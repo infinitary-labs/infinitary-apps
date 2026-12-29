@@ -101,8 +101,9 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
         ? "show-card"
         : null
       : // A card away for its critique or advice comes forward early from its record
-        // (docs/delivery-rigor.md, "Critiquing a plan").
-        task.awayCardId
+        // (docs/delivery-rigor.md, "Critiquing a plan"), and a step's card stays in reach
+        // while the first mate owes its answer.
+        task.awayCardId || task.requiredAction?.answering
         ? "show-card"
         : mark === "starting"
           ? "starting"

@@ -30,6 +30,7 @@ class PhoneBoardTest {
         "seq" to 41, "tasks" to tasks, "projects" to listOf(mapOf("id" to "proj-harbour", "name" to "Harbour")),
     )))
 
+    /** [awaiting] "answer" is a card the captain replied under, which its computer keeps on the stage (`sentBackAt`). */
     private fun card(id: String, title: String, task: String?, minimized: Boolean, awaiting: String? = null): PhoneCard {
         val value = mutableMapOf<String, Any?>(
             "id" to id, "title" to title, "author" to (if (task == null) "firstmate" else "crewmate"),
@@ -38,6 +39,7 @@ class PhoneBoardTest {
         if (task != null) value["taskId"] = task
         if (minimized) value["minimized"] = true
         if (awaiting != null) value["awaiting"] = awaiting
+        if (awaiting == "answer") value["sentBackAt"] = 1_793_000_001_000
         return PhoneCard.read(json(value))
     }
 
@@ -202,6 +204,57 @@ class PhoneBoardTest {
             card("c-open", "Keep the harbour note", null, false),
         )
         assertEquals(listOf("Your phone is reading your Mac"), raw.presenting(cards).tasklessMinimized(cards).map { it.title })
+    }
+
+    /**
+     * Issue #1244: while the captain's reply is the newest line under a card, its author has the turn. A card put aside
+     * with no task lists under Working, before the rows resting at its end, and returns to Waiting on you once answered.
+     */
+    @Test fun aCardPutAsideAfterYourReplyListsUnderWorkingUntilItsAnswerLands() {
+        val raw = board(listOf(
+            task("t-chart", "INF-12", "Chart the northern entrance", "active", "running"),
+            task("t-tide", "INF-15", "Read the tide table", "active", "idle").also {
+                it["workPosture"] = mapOf("state" to "idle", "reason" to "inactive", "putOff" to "word")
+            },
+        ))
+        fun parts(awaiting: String?) =
+            PhoneTaskList(raw, listOf(card("c-note", "Which harbour first?", null, true, awaiting))).parts.associateBy { it.id }
+        val replied = parts("answer")
+        assertNull(replied["waiting"])
+        val working = replied.getValue("working")
+        assertEquals(listOf("Which harbour first?"), working.aside.map { it.title })
+        assertEquals(listOf("t-chart", "t-tide"), working.rows.map { it.id })
+        assertEquals(1, working.rowsBeforeAside)
+        val answered = parts(null)
+        assertEquals(listOf("Which harbour first?"), answered.getValue("waiting").aside.map { it.title })
+        assertEquals(emptyList<PhoneCard>(), answered.getValue("working").aside)
+    }
+
+    /**
+     * Issue #1244: a step reads as the first mate's while its card owes the captain an answer, and its row still opens
+     * that card. One held on its waits asked nothing, so a reply under its card moves no turn.
+     */
+    @Test fun aStepYouRepliedUnderListsUnderWorkingUntilItsAnswerLands() {
+        fun step(state: String, awaiting: String?): List<Any?> {
+            val row = task("t-permit", "INF-31", "Sign the harbour permit", "open")
+            row["requiredAction"] = mapOf("cardId" to "c-permit", "state" to state)
+            row["flags"] = mapOf("blocked" to false, "held" to true, "needsYou" to true, "ready" to false)
+            row["waits"] = listOf(mapOf("id" to "decision", "kind" to "decision", "label" to "Waiting for your decision"))
+            val cards = listOf(card("c-permit", "Sign the harbour permit", null, false, awaiting))
+            val shown = board(listOf(row)).presenting(cards)
+            val presented = shown.tasks.first()
+            return listOf(
+                shown.groups["t-permit"], PhoneTaskList.word(presented), PhoneBoard.opening(presented, cards, canChange = true),
+                PhoneRecord.attention(presented, now = 1_793_000_002_000.0)?.title,
+            )
+        }
+        for (state in listOf("ready", "deferred")) {
+            assertEquals(listOf(PhoneTaskGroup.working, "first mate", PhoneRowOpening.showCard, null), step(state, "answer"))
+            val asking = step(state, null)
+            assertEquals(PhoneTaskGroup.waiting, asking.first())
+            assertEquals("Waiting for your decision", asking.last())
+        }
+        assertEquals(PhoneTaskGroup.queued, step("blocked", "answer").first())
     }
 
     // INF-3588, the captain's report on INF-3586: a task's row should show its latest available card, and open the task

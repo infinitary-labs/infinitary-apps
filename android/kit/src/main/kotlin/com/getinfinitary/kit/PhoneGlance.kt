@@ -128,10 +128,12 @@ data class PhoneGlance(
          * author's first close-out left out as Home leaves them out - and of those only the ones that still wait on the
          * captain: Home keeps an answered card, or one its author ended, until it is put aside, but it waits on nothing of
          * theirs. The working tasks are the ones the working total counts (`PhoneProjectFocus.light`), the most recently
-         * written first, so an idle one and one resting at Working's end take no row.
+         * written first, so an idle one and one resting at Working's end take no row. A step whose card was replied under
+         * counts as working until its answer lands (`PhoneBoard.presentingSteps`).
          */
         fun of(computer: Computer, board: PhoneBoard, cards: List<PhoneCard>, at: Double, colors: Colors?): PhoneGlance {
-            val pills = PhoneProjectFocus.pills(board)
+            val presented = board.presentingSteps(cards)
+            val pills = PhoneProjectFocus.pills(presented)
             val tasks = board.tasks.associateBy { it.id }
             val projects = board.projects.associate { it.id to it.name }
             val waiting = cards.filter { (it.awaiting == null || it.sentBackAt != null) && !it.minimized && !it.isPast && it.value["ended"].isNull }
@@ -140,7 +142,7 @@ data class PhoneGlance(
                 Card(card.id, card.taskId, task?.key, card.title, ask(card), task?.let { projects[it.projectId] })
             }
             // Tasks written at the same moment keep the board's order, so the widget's rows hold still between writes.
-            val working = board.tasks.withIndex().filter { PhoneProjectFocus.light(it.value) == PhoneProjectFocus.Light.now }
+            val working = presented.tasks.withIndex().filter { PhoneProjectFocus.light(it.value) == PhoneProjectFocus.Light.now }
                 .sortedWith(compareByDescending<IndexedValue<PhoneTask>> { it.value.updatedAt ?: it.value.createdAt }.thenBy { it.index })
                 .take(TASK_LIMIT).map { Task(it.value.id, it.value.key, it.value.title) }
             return make(computer, at, pills.waiting, pills.working, waiting.size, rows, working, colors)

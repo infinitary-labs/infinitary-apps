@@ -141,11 +141,13 @@ export function boardLaneOf(task: PanelTaskRow, at: number): BoardLane | null {
 }
 
 /**
- * A tile's one dim word: blocked or held open work first, then open work
- * assigned to the first mate, a crew filing's origin, then the parent of a child standing
- * alone. Priority is its own mark beside the key (`TaskPriorityMark`), never this word.
+ * A tile's one dim word: a step the first mate owes an answer, then
+ * blocked or held open work, open work assigned to the first mate, a crew
+ * filing's origin, and the parent of a child standing alone. Priority is its
+ * own mark beside the key (`TaskPriorityMark`), never this word.
  */
 export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
+  if (task.status === "open" && task.requiredAction?.answering) return m.nowPanelRowFirstmate();
   if (task.status === "open" && task.flags.blocked) return m.nowPanelRowBlocked();
   if (task.status === "open" && task.flags.held) return m.nowPanelRowHeld();
   // The list row's first-mate word (`wordOf`), so a tile says whose task it

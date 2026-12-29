@@ -33,6 +33,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Always allowed (a secret's or an integration action's setting) | „Immer erlaubt“ | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Immer verwenden | Quoted „Immer verwenden“ mid-sentence. |
 | any device (who the web address's switch lets in to the page) | jedes Gerät | Devices outside the person's own Tailscale network too; never Funnel. |
+| Answering (a card's mark) | Wird beantwortet | The chip on a card you replied under, until its author answers. |
 | Appearance | Erscheinungsbild | As macOS German names it. |
 | approval mode (`allowedApprovalModes`) | Genehmigungsmodus | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | Bestätigungsbildschirm | |

@@ -351,10 +351,14 @@ object PhoneConversation {
 
     /**
      * Cards waiting on the captain, newest first: every live card the computer shows, those put aside included; a card
-     * its author ended, or one still waiting on its author's first close-out, waits on nothing of theirs (`onStage`).
+     * its author ended, one still waiting on its author's first close-out (`onStage`), or one the captain replied under
+     * and its author has not answered (`PhoneCard.authorOwesAnswer`) waits on nothing of theirs.
      * The project focus leaves out the cards it holds off Home (`PhoneProjectFocus.holdsBack`).
      */
     fun waiting(cards: List<PhoneCard>, focus: String? = null, board: PhoneBoard? = null): List<PhoneCard> =
-        cards.filter { (it.awaiting == null || it.sentBackAt != null) && it.value["ended"].isNull && !PhoneProjectFocus.holdsBack(it, focus, board) }
+        cards.filter {
+            (it.awaiting == null || it.sentBackAt != null) && !it.authorOwesAnswer && it.value["ended"].isNull &&
+                !PhoneProjectFocus.holdsBack(it, focus, board)
+        }
             .sortedByDescending { it.value["createdAt"].numeric ?: 0.0 }
 }

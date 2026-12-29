@@ -1,6 +1,8 @@
 import type { Card } from "@shared/cards";
 import { endedLineOf } from "@shared/endedCard";
+import { nowGroupOf } from "@shared/nowPanel";
 import type { TaskBoard, TaskDetail } from "@shared/tasks";
+import { presentBoard } from "@shared/taskWaiting";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../../../tests/helpers/deferred";
 import { shownEntry } from "../../app/stack";
@@ -268,6 +270,22 @@ describe("row cards and task links", () => {
     ]);
     await openTask({ taskId: row.id });
     expect(useShellStore.getState().cardFocusTarget).toBe("reply");
+  });
+  // Issue #1244: the row of a card you replied under has moved to Working, and still opens that card.
+  it("opens a taskless card put aside after your reply from its row in Working", async () => {
+    const { taskId: _task, ...standalone } = card("reply", 1, {
+      author: "firstmate",
+      minimized: true,
+      awaiting: "answer",
+      sentBackAt: 1,
+    });
+    prepare([standalone]);
+    const board = presentBoard({ seq: 1, at: 1, tasks: [], projects: [], links: [] }, [standalone]);
+    const listed = board.tasks[0]!;
+    expect(nowGroupOf(listed)).toBe("working");
+    await openTask({ taskId: listed.id });
+    expect(useShellStore.getState().cardFocusTarget).toBe("reply");
+    expect(useShellStore.getState().records).toEqual([]);
   });
   it("restores put-aside notes before choosing the newest one", async () => {
     const notes = [card("earlier", 1, { minimized: true }), card("newest", 2, { minimized: true })];

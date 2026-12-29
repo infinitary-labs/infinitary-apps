@@ -378,6 +378,16 @@ describe("a tile's one dim word", () => {
     );
     expect(tileWordOf(task({ firstmate: "handed", status: "done" }), null)).toBe("");
   });
+
+  // Issue #1244: the step's own gate holds the task, so without the reply its tile would read held.
+  it("names a step whose card you replied under as the first mate's, ahead of held", () => {
+    const step = { cardId: "card-9", state: "ready" as const, result: "Approve the launch" };
+    const held = { flags: { ...task().flags, held: true } };
+    expect(tileWordOf(task({ ...held, requiredAction: step }), null)).toBe("held");
+    expect(tileWordOf(task({ ...held, requiredAction: { ...step, answering: true } }), null)).toBe(
+      "first mate",
+    );
+  });
 });
 
 describe("the board's words in the chosen language", () => {

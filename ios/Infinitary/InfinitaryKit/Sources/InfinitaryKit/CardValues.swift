@@ -263,6 +263,15 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
     public var isPast: Bool { value["ending"] != .null }
     /// Minimized on the Mac: still open, but off its stack.
     public var minimized: Bool { value["minimized"] == .bool(true) }
+    /// Whether the captain replied last and the card's author has not answered, as the Mac's `authorOwesAnswer`
+    /// (src/shared/cardStanding.ts): the turn is the author's.
+    public var authorOwesAnswer: Bool { awaiting == "answer" }
+    /// The first mate's line in the head: the task a core from before INF-2714 names, or a step's "Waiting on you", which
+    /// leaves once the captain replied under it, as on the Mac's card (`StackedCard`).
+    public var headLine: String? {
+        guard author == "firstmate", let meta, meta != "firstmate" else { return nil }
+        return authorOwesAnswer && meta == "Waiting on you" ? nil : meta
+    }
     /// A merge card whose Merge the computer holds behind its change, as the Mac's `mergeHeldOn` (src/shared/cardStanding.ts):
     /// it asks nothing until its crewmate shows the newer version, so its task never waits on the captain for it.
     /// The search reads the whole body, so ask it last (INF-18779).

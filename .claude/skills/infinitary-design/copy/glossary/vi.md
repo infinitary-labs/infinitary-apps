@@ -31,6 +31,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Always allow (secrets approval button) | Luôn cho phép | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | “Luôn cho phép” | Quoted mid-sentence; the status line writes it bare. |
 | any device (who the web address's switch lets in to the page) | mọi thiết bị | Devices outside the person's own Tailscale network too; never Funnel. |
+| Answering (a card's mark) | Đang trả lời | The chip on a card you replied under, until its author answers. |
 | Appearance | Giao diện | |
 | approval mode (`allowedApprovalModes`) | chế độ phê duyệt | One of the Crew actions modes an organization's policy allows. |
 | Approve and build / Save and defer (a plan card's buttons) | Duyệt và xây dựng / Lưu và để sau | |

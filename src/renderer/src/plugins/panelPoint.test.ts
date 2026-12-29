@@ -19,6 +19,8 @@ const board = {
   tasks: [
     { id: "t-open", key: "FM-1", projectId: "p-fm", waitingCardId: null },
     { id: "t-waits", key: "FM-2", waitingCardId: "card-decide" },
+    // As `presentBoard` lists a card with no task, put aside once the captain replied under it.
+    { id: "minimized-card:card-replied", key: "", firstmate: "handed", waitingCardId: null },
   ],
 } as unknown as TaskBoard;
 
@@ -137,6 +139,21 @@ describe("point", () => {
     await expect(panelPoint("desk", page(true)).openRecord("t-waits")).resolves.toBe(true);
     expect(openRecord).toHaveBeenCalledWith("t-waits");
     expect(opened).not.toHaveBeenCalled();
+  });
+
+  // #1244: the row of a card put aside after a reply stands under Working and still opens its card.
+  it("opens a replied card put aside with no task from its row, only from the captain's click or key", async () => {
+    const real = shell().focusCard;
+    const focusCard = vi.fn(async (_cardId: string) => true);
+    useShellStore.setState({ focusCard } as never);
+    onTestFinished(() => useShellStore.setState({ focusCard: real }));
+    const row = "minimized-card:card-replied";
+    await expect(panelPoint("desk", page(false)).openRecord(row)).resolves.toBe(false);
+    await expect(panelPoint("desk", page(false)).showCard("card-replied")).resolves.toBe(false);
+    expect(focusCard).not.toHaveBeenCalled();
+    await expect(panelPoint("desk", page(true)).openRecord(row)).resolves.toBe(true);
+    await expect(panelPoint("desk", page(true)).showCard("card-replied")).resolves.toBe(true);
+    expect(focusCard.mock.calls.map(([card]) => card)).toEqual(["card-replied", "card-replied"]);
   });
 
   it("points at closed work a search found only for a panel that searches", async () => {

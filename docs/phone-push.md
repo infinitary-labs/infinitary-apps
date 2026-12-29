@@ -215,7 +215,26 @@ What differs:
 ## What the widget is told
 
 Each card push and each withdrawal also carries what the phone's Home Screen widget shows of this computer (`glance`, `phonePushGlanceSchema`; INF-7404's approved plan, piece 3), so the widget stays current while Infinitary is closed on the phone (`docs/ios.md`, "The Home Screen widget").
-It holds the same facts the phone's app writes to the widget's record from the same board and cards (`glanceOf`, `src/core/phoneGlance.ts`, beside `PhoneGlance.of`): `at`, when they were true in milliseconds by the computer's clock; the waiting and working totals; how many cards are open on the stage, minimized, ended and author-awaited ones left out; up to four of those cards in the broadcast's order, each with its id, task, key, title, what it asks and its project; and up to three tasks of crew working now, the ones the working total counts (`workingLightOf`), so none idle under Working or resting at its end, the most recently written first.
+It holds the same facts the phone's app writes to the widget's record from the same board and cards (`glanceOf`,
+`src/core/phoneGlance.ts`,
+beside `PhoneGlance.of`):
+`at`,
+when they were true in milliseconds by the computer's clock;
+the waiting and working totals,
+a step the captain replied under counted as working until its answer lands (`presentStep`);
+how many cards are open on the stage,
+minimized,
+ended and author-awaited ones left out;
+up to four of those cards in the broadcast's order,
+each with its id,
+task,
+key,
+title,
+what it asks and its project;
+and up to three tasks of crew working now,
+the ones the working total counts (`workingLightOf`),
+so none idle under Working or resting at its end,
+the most recently written first.
 A row's title is cut at 100 characters (`GLANCE_TITLE_CUT`).
 The facts are read from the board and the newest cards broadcast as each push or withdrawal goes, never kept from an earlier one.
 

@@ -206,7 +206,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     );
   }
   // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
-  if (task.requiredAction) return reading("queued", stepStatusWords(task.requiredAction));
+  // One the captain replied under is with the first mate until its answer lands.
+  if (task.requiredAction)
+    return task.requiredAction.answering
+      ? reading("working", m.taskStatusWithFirstmate())
+      : reading("queued", stepStatusWords(task.requiredAction));
   // Preparation is not Working and not Idle. A ready decision above still wins.
   if (
     task.startAttempt?.phase === "preparing" ||

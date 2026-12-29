@@ -82,6 +82,17 @@ describe("the record's action bar, from typed state only", () => {
     });
   });
 
+  // Issue #1244: a step you replied under waits on nothing of yours, and its card stays one press away.
+  it("keeps Show the card on a step you replied under", () => {
+    const step = { cardId: "card-9", state: "ready" as const, result: "Approve the launch" };
+    const replied = task({ requiredAction: { ...step, answering: true } });
+    expect(recordBarOf(replied)).toEqual({
+      end: "drop-task",
+      next: "show-card",
+      blocked: false,
+    });
+  });
+
   // INF-16580, the captain's "dismiss the plan card and let it come back when critique is done";
   // its plan: opening the card early from its task shows it with its running line.
   it("offers Show the card while the task's plan is away for its critique", () => {

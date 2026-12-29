@@ -3,6 +3,7 @@ import * as m from "./i18n/messages.generated";
 import { wordedLine } from "./i18n/said";
 import { fewSentences, type NamedLine, namedLine, namesLeftOut } from "./namedList";
 import { recordBarOf } from "./recordBarRule";
+import { stepAsksCaptain } from "./stepWaits";
 import { PRESSING_STATUS, type TaskStatus, taskStatusOf } from "./taskPresentation";
 import type { TaskDetail, TaskView } from "./tasks";
 import {
@@ -46,6 +47,7 @@ type AttentionDetail = Pick<
   | "flags"
   | "blockedBy"
   | "waitingCardId"
+  | "requiredAction"
   | "workPosture"
   | "captainWait"
   | "outcomeSummary"
@@ -89,6 +91,8 @@ export function recordAttentionOf(task: AttentionDetail, now: number): RecordAtt
     urgent = true;
   } else if (live && task.waitingCardId) {
     // The status says a decision is waiting, and the bar has Show the card.
+  } else if (live && task.requiredAction && !stepAsksCaptain(task.requiredAction)) {
+    // The status says what brings the step's card up, or that the first mate has it.
   } else if (task.status === "open" && task.flags.blocked) {
     // Blocked with no live blocker: what it waited on was dropped, and its
     // edge still needs the first mate's decision before it starts

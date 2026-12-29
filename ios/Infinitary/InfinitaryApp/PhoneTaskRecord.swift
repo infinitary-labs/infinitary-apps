@@ -55,7 +55,7 @@ struct PhoneTaskRecord: View {
     @State private var planEarlier = false
     /// INF-2553: the record as the home last read it, with the captain's pending start, finish, interrupt or steer
     /// drawn over it.
-    private var task: PhoneTask { session.shown(detail ?? initial) }
+    private var task: PhoneTask { session.shown(detail ?? initial).presentingStep(session.cards) }
     private var transcript: PhoneCrew? { crew.map(session.shown) }
 
     var body: some View {

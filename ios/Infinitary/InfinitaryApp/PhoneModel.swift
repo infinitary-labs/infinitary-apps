@@ -784,7 +784,7 @@ struct AddressJoin: Equatable {
               let board = session.board, let heard = session.heardAt else { return nil }
         // Launched by the action, the app has drawn no window to give the theme, so the record keeps the colors it had.
         let colors = glance.colors ?? (try? PhoneGlanceStore.read(.app))?.colors
-        var facts = PhoneGlance.of(computer: .init(pin: session.mac.pin, name: session.mac.name), board: board,
+        var facts = PhoneGlance.of(computer: .init(pin: session.mac.pin, name: session.mac.name), board: board.presentingSteps(session.cards),
                                    stack: session.openStack, at: heard, colors: colors)
         glance.shown(facts, heard: heard)
         facts.at = min(heard, Date()).timeIntervalSince1970

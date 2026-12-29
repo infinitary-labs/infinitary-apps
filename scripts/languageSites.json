@@ -364,6 +364,7 @@
         "on": [
           "ar-XB home/allow-menu",
           "ar-XB home/approval-card-five-actions",
+          "ar-XB home/card-answering",
           "ar-XB home/card-close-flash",
           "ar-XB home/card-cursor-while-loading",
           "ar-XB home/card-drafts-prepared",
@@ -403,6 +404,7 @@
           "ar-XB home/story-slider",
           "pl home/allow-menu",
           "pl home/approval-card-five-actions",
+          "pl home/card-answering",
           "pl home/card-close-flash",
           "pl home/card-cursor-while-loading",
           "pl home/card-drafts-prepared",
@@ -1353,6 +1355,7 @@
       },
       {
         "on": [
+          "en-XA home/card-answering",
           "en-XA home/card-close-flash",
           "en-XA home/card-cursor-while-loading",
           "en-XA home/card-drafts-prepared",

@@ -566,8 +566,9 @@ test("under focus the Conversation card and the strip keep to the focused projec
       await conversationView(page, m.shellConversationCards()).click();
       await expect
         .poll(() => conversationCards(page, "waiting"))
-        .toEqual([mateCard.id, webCard.id, infCard.id]);
-      expect(await conversationCards(page, "answered")).toEqual([labCard.id]);
+        .toEqual([mateCard.id, infCard.id]);
+      // The website card's author owes the reply an answer, so it waits on nobody here (#1244).
+      expect(await conversationCards(page, "answered")).toEqual([labCard.id, webCard.id]);
       await closeConversation();
     });
   } finally {

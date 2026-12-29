@@ -6,6 +6,7 @@ import { followsWords } from "@shared/cardFollows";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
+import { authorOwesAnswer } from "@shared/cardStanding";
 import {
   CARD_FILES_FIRST,
   type Card,
@@ -29,6 +30,7 @@ import { wordedCardText } from "@shared/i18n/said";
 import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
 import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
+import { STEP_WAITING } from "@shared/requiredActions";
 import { hasModelMenu } from "@shared/reviewModels";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
@@ -494,7 +496,9 @@ export function StackedCard({
   // of the tasks it acts on or names (#311). Every task key in the card's
   // words is a link on every card, its own task's included.
   const firstmate = firstmateOwnCard(card);
-  const meta = cardMetaWords(card.meta);
+  const authorsTurn = authorOwesAnswer(card);
+  // A step's own "Waiting on you" would contradict the Answering label beside it.
+  const meta = authorsTurn && card.meta === STEP_WAITING ? "" : cardMetaWords(card.meta);
   const found = useCardTask(card);
   const task = firstmate ? null : found;
   // The terminal open in a step's card (docs/terminals.md, "A step in its card").
@@ -1149,7 +1153,7 @@ export function StackedCard({
           choicesIn,
         )}
       <ResponseCard
-        kind={card.ended ? "ended" : chrome}
+        kind={card.ended ? "ended" : authorsTurn ? "answering" : chrome}
         bodyRef={bodyRef}
         title={shownTitle}
         titleWords={<KeyedText text={shownTitle} />}

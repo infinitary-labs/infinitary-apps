@@ -25,6 +25,9 @@ class PhoneConversationTest {
         val pages = json["pages"].list.map(PhoneConversationPage::read)
         val strip = PhoneConversationPage.read(json["strip"]!!)
         val cards = PhoneCard.list(json["cards"]!!)
+        /** The cards and the page as they stood between the captain's line under a card and its author's answer. */
+        val repliedCards = PhoneCard.list(json["replied"]["cards"]!!)
+        val repliedPage = PhoneConversationPage.read(json["replied"]["page"]!!)
     }
 
     private val reading by lazy { Reading() }
@@ -136,5 +139,15 @@ class PhoneConversationTest {
         val answered = PhoneConversation.answered(reading.whole.rounds, waiting.map { it.id }.toSet())
         assertEquals(listOf("Usage this week", "A panel that charts your backlog"), answered.map { it.card.title })
         assertEquals(listOf("Got it", "Approve and build"), answered.map { it.round.you })
+    }
+
+    /** Issue #1244: a card the captain replied under is its author's turn, so it lists as answered until the answer lands. */
+    @Test fun aCardYouRepliedUnderListsAsAnsweredUntilItsAnswerLands() {
+        assertEquals(listOf("Which chart reads best?"), reading.repliedCards.map { it.title })
+        val waiting = PhoneConversation.waiting(reading.repliedCards)
+        assertEquals(emptyList<PhoneCard>(), waiting)
+        val answered = PhoneConversation.answered(reading.repliedPage.rounds, waiting.map { it.id }.toSet())
+        assertEquals(listOf("Which chart reads best?", "A panel that charts your backlog"), answered.map { it.card.title })
+        assertEquals(listOf("use bars, not lines", "Approve and build"), answered.map { it.round.you })
     }
 }

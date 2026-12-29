@@ -20,7 +20,9 @@ import { waitsForTime } from "./workPostureWords";
  *               live task with a reachable ready decision or a step whose
  *               card is up or put off, a note's answer, a card put aside.
  *               Rows shown by default.
- * - `working` - active, whether still working or idle with unmerged work.
+ * - `working` - active, whether still working or idle with unmerged work, or
+ *               with the first mate: handed to it, or a step whose card the
+ *               captain replied under until the answer lands.
  *               Rows shown by default. A task still starting is not here.
  *               The panel lists a working task's live tree beside it
  *               (`nowGroupsOf`); its finished parts stay under `landed`.
@@ -100,8 +102,10 @@ export type NowGroupInput = Pick<
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (waitsOnCaptain(task)) return "waiting";
   // A step held on its waits comes up by itself once they clear
-  // (docs/required-actions.md, "A step's waits"), as queued work starts.
-  if (task.requiredAction && (task.status === "open" || task.status === "active")) return "queued";
+  // (docs/required-actions.md, "A step's waits"), as queued work starts. One the
+  // captain replied under is the first mate's until its answer lands.
+  if (task.requiredAction && (task.status === "open" || task.status === "active"))
+    return task.requiredAction.answering ? "working" : "queued";
   // A task that is starting (a start attempt preparing or checking, or a
   // claimed row whose crewmate has not begun) is queued until it begins.
   if (

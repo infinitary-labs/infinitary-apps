@@ -33,6 +33,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Always allowed (a secret's or an integration action's setting) | “始终允许” | Quoted mid-sentence; the status line writes it bare. |
 | Always use | 始终使用 | The setting that sends all crew work to one model; quoted as “始终使用” in sentences. |
 | any device (who the web address's switch lets in to the page) | 任何设备 | Devices outside the person's own Tailscale network too; never Funnel. |
+| Answering (a card's mark) | 正在回答 | The chip on a card you replied under, until its author answers. |
 | Appearance | 外观 | |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 审批模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
 | Approve and build / Save and defer (a plan card's buttons) | 批准并构建 / 保存并推迟 | |

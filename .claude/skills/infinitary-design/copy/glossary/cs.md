@@ -42,6 +42,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Always use | Vždy používat | Quoted „Vždy používat“ mid-sentence. |
 | ambient music | ambientní hudba | |
 | any device (who the web address's switch lets in to the page) | jakékoli zařízení | Devices outside the person's own Tailscale network too; never Funnel. |
+| Answering (a card's mark) | Odpovídá | The chip on a card you replied under, until its author answers. |
 | Appearance | Vzhled | As macOS Czech names it. |
 | approval mode (`allowedApprovalModes`) | režim schvalování | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | obrazovka se souhlasem | |

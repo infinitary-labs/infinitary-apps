@@ -36,7 +36,7 @@ Oldest at the top, the newest at the foot, the body scrolled to the foot on open
 
 ## Cards
 
-- "Waiting on you", a mono `--text-xs` heading in `--fg-3`, over the live cards, those put aside included, newest first, each a tile with its time under it.
+- "Waiting on you", a mono `--text-xs` heading in `--fg-3`, over the live cards, those put aside included and those whose author owes the captain's reply an answer left out, newest first, each a tile with its time under it.
 - "Answered" over the cards the captain acted on, newest first, each once: its tile, then "You chose “…”" or "You replied “…”" and when, in `--fg-3` at `--text-xs`.
 - A tile opens its card in front of it by Depth: a live card on the stack, a closed one as a past card; Esc, the past card's minus, the Conversation segment or the card's Hide returns to the conversation in this view.
 - ↓ and ↑ on a tile go to the next or the previous tile; Enter opens it.

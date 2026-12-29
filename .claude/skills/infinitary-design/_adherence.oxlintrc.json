@@ -148,8 +148,8 @@
         "message": "<ResponseCard> doesn't accept that prop. Declared props: kind, kindChip, chrome, recordTaskId, title, titleWords, taskKey, reviewFinding, quick, theirs, meta, place, model, actions, attachment, comment, commentEnd, facts, factsLine, aside, closeRef, corner, pointAt, children, width, minHeight, surface, headExtra, revised, asked, unsafeData, capture, footer, bare, phone, count, thread, style, bodyStyle, bodyRef."
       },
       {
-        "selector": "JSXOpeningElement[name.name='ResponseCard'] > JSXAttribute[name.name='kind'] > Literal[value!=/^(?:decision|note|attention|record|ended)$/]",
-        "message": "<ResponseCard> kind must be one of 'decision' | 'note' | 'attention' | 'record' | 'ended'."
+        "selector": "JSXOpeningElement[name.name='ResponseCard'] > JSXAttribute[name.name='kind'] > Literal[value!=/^(?:decision|note|attention|record|answering|ended)$/]",
+        "message": "<ResponseCard> kind must be one of 'decision' | 'note' | 'attention' | 'record' | 'answering' | 'ended'."
       },
       {
         "selector": "JSXOpeningElement[name.name='SubscriptionCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:provider|plan|account|status|windows|models|onToggleModel|width|style|key|ref|className|style|children)$/]",

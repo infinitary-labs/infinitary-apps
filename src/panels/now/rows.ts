@@ -173,7 +173,8 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
  * The one dim word a row may carry. A crew filing reads "found on X"; work
  * waiting on its checks reads "checks", or "batch" for a pending batch status;
  * work resting on someone outside names who, work the captain put off
- * reads "put off", and a task assigned to the first mate reads "first mate".
+ * reads "put off", and a task assigned to the first mate, or a step or card
+ * put aside that it owes an answer, reads "first mate".
  */
 export function wordOf(task: PanelTaskRow): string {
   const marks = startMarks(task);
@@ -195,6 +196,8 @@ export function wordOf(task: PanelTaskRow): string {
   if (reading?.wait === "checks") return ROW_WORDS.checks;
   if (reading?.waitsOn) return ROW_WORDS.waiting;
   if (task.status !== "open") return "";
+  // Its own captain gate still holds a step the captain replied under, so this comes before held.
+  if (task.requiredAction?.answering) return ROW_WORDS.firstmate;
   if (task.flags.blocked) return ROW_WORDS.blocked;
   if (task.flags.held) return ROW_WORDS.held;
   // A task assigned to the first mate, handed or not, says whose it is (the
@@ -347,7 +350,7 @@ export function isPinned(task: PanelTaskRow): boolean {
  * move - only its card to show.
  */
 export function isCardOnly(task: PanelTaskRow): boolean {
-  return !task.key && Boolean(task.minimizedCardId);
+  return !task.key;
 }
 
 /** What a row offers while the pointer or the keyboard rests on it: its Start, and Pin or Unpin. */

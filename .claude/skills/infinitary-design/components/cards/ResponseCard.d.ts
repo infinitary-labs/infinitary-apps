@@ -6,9 +6,10 @@ export interface ResponseCardProps {
    * Derived from what the card is, never declared on the wire: decision = has actions (the user
    * chooses); note = no actions (a fact); attention = the app's own card (a provider needs sign
    * in, Firstmate is down); working = mid-revision; record = a task's record (no card actions,
-   * ever; its footer is the host's lifecycle toggles).
+   * ever; its footer is the host's lifecycle toggles); answering = the captain replied last and
+   * its author has not answered.
    */
-  kind?: "decision" | "note" | "attention" | "working" | "record" | "ended";
+  kind?: "decision" | "note" | "attention" | "working" | "record" | "answering" | "ended";
   title?: React.ReactNode;
   /**
    * The Quick answer mark: a quiet outline chip "Quick answer" right after the kind chip on a

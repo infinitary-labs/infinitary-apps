@@ -289,7 +289,13 @@ A round is one thing the captain did and what came back: a message and the reply
   and during a call the live turn is drawn there too,
   in the inks of the strip (`docs/live-voice/the-words.md`).
   A call's spoken request that finished the message before it is the exception: the message it replaced is left out of the strip and the conversation, and the request draws no Edited mark (`docs/live-voice.md`, "The bridge").
-  Cards lists the cards waiting on the captain first, those put aside included and those still waiting on their author's first close-out left out, newest first, then the cards they answered, newest first, each once with what they last did and when.
+  Cards lists the cards waiting on the captain first,
+  those put aside included,
+  and those still waiting on their author's first close-out or on its answer to the captain's reply left out,
+  newest first,
+  then the cards they answered,
+  newest first,
+  each once with what they last did and when.
   Under a project focus both views keep to it: Everything reads only the rounds about the focused project and those about no project, Waiting on you leaves out the cards the stack holds back, and All projects brings every round back (`docs/project-focus.md`, "The conversation").
   Pressing a view's name brings the reader to where that view starts: Cards at its top, on the cards waiting on the captain, and Everything at its newest round, since both views share one scroller.
   A tile opens its card in front of the conversation by Depth (`ConversationEntry.opened`): a live card shows on the stack and a closed one as a past card; Esc, the past card's minus, the Conversation segment or the card leaving the stage by Hide or an answer brings the conversation back by Depth, in the view it showed, over the list as it stood when the tile was pressed.

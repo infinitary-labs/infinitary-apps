@@ -16,6 +16,7 @@ import {
   PASTED_TEXT_WORDS,
 } from "../../src/shared/composer";
 import { reportSummary } from "../../src/shared/feed";
+import * as m from "../../src/shared/i18n/messages.generated";
 import type { TaskBoard, TaskBoardDelta } from "../../src/shared/tasks";
 import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -49,6 +50,7 @@ import {
   expandDock,
   expectRecordBody,
   feedLine,
+  nowFrame,
   nowRowGroup,
   pressRow,
   putInLine,
@@ -75,6 +77,7 @@ import {
 import {
   cardLeave,
   cardReply,
+  clickInBody,
   closeOpenCards,
   closeQuestion,
   endedCloseCard,
@@ -758,6 +761,47 @@ test("INF-1879: a lone replied-under card stays open while put away and returns 
   ).toBe(true);
   await expect(shownCard(page, THREAD_ACK_REVISED_TITLE)).toBeVisible();
   await expect(page.locator("[data-card-pager]")).toHaveCount(0);
+  await closeOpenCards(page);
+});
+
+// #1244: the first mate's closing words alone leave the captain's question
+// open, so the card is the first mate's to answer once its turn has ended too.
+test("a first mate's card replied under reads Answering, and put aside it lists under Working until it is answered", async () => {
+  const { page } = launched;
+  await waitForFirstmateIdle(page);
+  await closeOpenCards(page);
+  await sendPrompt(page, FM_THREAD_PROMPT_MARKER);
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+  await waitForFirstmateIdle(page);
+  const head = shownEntry(page).locator("[data-card-head]");
+  await expect(head).toContainText(m.uiCardKindDecision());
+
+  await sendReply(page, "Can you ask a crewmate to try both on a phone first?");
+  await expect(head).toContainText(m.uiCardKindAnswering());
+  await expect(head).not.toContainText(m.uiCardKindDecision());
+  await expect(
+    shownEntry(page).getByRole("button", { name: FM_THREAD_DEFAULT_LABEL, exact: true }),
+  ).toBeEnabled();
+  await waitForFirstmateIdle(page);
+  await expect(head).toContainText(m.uiCardKindAnswering());
+
+  await cardLeave(page).click();
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeHidden();
+  await expandDock(page, "now");
+  // The decision has a row of its own under its key, so the card's row is read by its group.
+  const rowIn = (group: string) =>
+    nowFrame(page)
+      .locator(`[data-now-group="${group}"]`)
+      .getByRole("button", { name: new RegExp(FM_THREAD_CARD_TITLE) });
+  await expect(rowIn("working")).toBeVisible();
+  await expect(rowIn("waiting")).toHaveCount(0);
+  await clickInBody(rowIn("working"));
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible();
+
+  await sendReply(page, THREAD_REVISE_REPLY);
+  await expect(shownCard(page, FM_THREAD_CARD_REVISED_TITLE)).toBeVisible({ timeout: 30_000 });
+  await expect(head).toContainText(m.uiCardKindDecision());
+  await expect(head).not.toContainText(m.uiCardKindAnswering());
   await closeOpenCards(page);
 });
 

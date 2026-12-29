@@ -701,7 +701,7 @@ Shift-Command-[ and Shift-Command-] turn one page per press, as `cards.previous`
 They are UIKit key commands on the window's root view controller with `repeatBehavior` `.nonRepeatable`, because a page turn builds the web view of the card it brings in and can hold the main thread past UIKit's key repeat delay, and SwiftUI's shortcuts repeat even with `buttonRepeatBehavior(.disabled)`.
 Before iOS 26 UIKit offers no way to stop that repeat.
 The stack follows the Mac's stage rule (`onStage` in `src/shared/cards.ts`): a new card awaiting its author's close-out stays out of the stage, pager and unread count until it is released.
-A replied-under card carrying `sentBackAt` keeps its place while its author answers.
+A replied-under card carrying `sentBackAt` keeps its place while its author answers, its kind reading Answering until then.
 A card minimized on any Mac leaves the phone's stack and count, and waits in Tasks, as on the Mac (INF-1517).
 A tap on its row there sends `inf:cards:minimize` with `false`, which brings it back on every Mac too, and shows it on Home.
 A card is one framed surface that fits the stage: its top bar, one 44-point line, stays at the top (below, for a short stage), its choices stay at its foot where there is room (below), and the rest of its head, the body and attachments scroll between them in one native scroller (INF-6136).
@@ -1931,7 +1931,11 @@ a message that was only photos reads "A picture".
 Once the newest round is complete on screen for 15 seconds (a completed reply, or any card round) the older round fades over 0.7 seconds, an instant under reduced motion, keeping its room so the input never moves; the count runs only while Home is shown, the app is in front, the phone is upright and the first mate is idle.
 A tap anywhere else on a round opens the Conversation sheet at that round, with its medium and large sizes, the page size on an iPad, and Done dismissal.
 Its Everything view draws every round oldest first with day and time marks, the captain's words whole, the first mate's whole replies, a card's tile before each act on it and the card author's answer under a line typed there; scrolling to the top reads the page before (30 rounds a page).
-Its Cards view lists the cards waiting on the captain, newest first and those put aside included, then the cards they answered, each once with their newest act on it.
+Its Cards view lists the cards waiting on the captain,
+newest first and those put aside included,
+then the cards they answered,
+each once with their newest act on it;
+a card they replied under is among the answered ones until its author answers.
 A tile opens its card on Home:
 one on the stage comes forward,
 one put aside comes back first,
@@ -2043,6 +2047,10 @@ a wait the Mac saved with its fact (`said`) is worded in it with when the wait b
 and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
+A card or required step the captain replied under lists under Working,
+with the word first mate,
+until its answer lands (`PhoneCard.authorOwesAnswer`);
+such a card's row comes before the ones resting at the group's end (`rowsBeforeAside`).
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.
 Then it shows on Home the first of these: the decision the task waits on; the card of a required step put off, which the Mac's `show-card` move puts up again; the newest card the task owns or waits on that is on the stack and not ended, a note or a card replied under included.
 A row with none of these opens the task's record.

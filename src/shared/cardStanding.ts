@@ -13,6 +13,11 @@ export function isReadyDecision(card: Card): boolean {
   return !card.awaiting && card.actions.length > 0 && !mergeHeldOn(card);
 }
 
+/** Whether the captain replied last and the card's author has not answered: the turn is the author's. */
+export function authorOwesAnswer(card: Pick<Card, "awaiting">): boolean {
+  return card.awaiting === "answer";
+}
+
 /**
  * Whether the host holds a merge card's Merge behind its change
  * (`MERGE_HELD_MARK`, INF-4031): a newer version, a conflict or unpushed

@@ -124,8 +124,10 @@ struct PhoneTasks: View {
         for part in list.parts {
             items.append(.header(part))
             if !part.section.folds || searching || expanded.contains(part.section) {
-                items += part.rows.map { .task($0, part) }
-                items += part.aside.map { .aside($0, last: $0.id == part.aside.last?.id) }
+                let before = part.rowsBeforeAside
+                items += part.rows.prefix(before).map { .task($0, part) }
+                items += part.aside.map { .aside($0, last: before == part.rows.count && $0.id == part.aside.last?.id) }
+                items += part.rows.dropFirst(before).map { .task($0, part) }
             }
         }
         return items
@@ -160,10 +162,11 @@ struct PhoneTasks: View {
                                 // A rest sub-line rides in the item of the row that starts its run, so the item list needs no case for it.
                                 VStack(alignment: .leading, spacing: 0) {
                                     if let rest = part.restStart(of: row) { restSubline(rest) }
-                                    taskRow(row, in: part, list: list, last: part.aside.isEmpty && row.id == part.rows.last?.id)
+                                    taskRow(row, in: part, list: list,
+                                            last: row.id == part.rows.last?.id && (part.aside.isEmpty || part.rowsBeforeAside < part.rows.count))
                                 }
                             case .aside(let card, let last):
-                                // A card put aside with no task is a row of its own under Waiting on you.
+                                // A card put aside with no task is a row of its own.
                                 asideRow(card, last: last)
                             }
                         }
@@ -690,18 +693,25 @@ struct PhoneTasks: View {
         }
     }
 
-    // A card put aside with no task: the Mac's presentation-only row, titled by the card, with no key or project.
+    // A card put aside with no task: the Mac's presentation-only row, titled by the card, with no key or project. One
+    // the first mate owes an answer reads as its other Working rows do.
     private func asideRow(_ card: PhoneCard, last: Bool) -> some View {
-        Button { restore(card) } label: {
+        let answering = card.authorOwesAnswer
+        return Button { restore(card) } label: {
             HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) {
-                Image(systemName: "circle.fill").font(.system(size: PhoneTheme.space2)).foregroundStyle(PhoneTheme.accent)
+                Image(systemName: "circle.fill").font(.system(size: PhoneTheme.space2))
+                    .foregroundStyle(answering ? PhoneTheme.warning : PhoneTheme.accent)
                     .frame(width: Self.markWidth).accessibilityHidden(true)
-                Text(card.title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text).lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(card.title).foregroundStyle(answering ? PhoneTheme.secondary : PhoneTheme.text).lineLimit(1)
+                    // Its own text, so a long title gives way and the word stays.
+                    if answering { Text(" · \(PhoneTaskRowWords.firstmate)").foregroundStyle(PhoneTheme.muted).fixedSize() }
+                }.font(PhoneFont.body).frame(maxWidth: .infinity, alignment: .leading)
             }.padding(.vertical, PhoneTheme.space3).frame(minHeight: 44)
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(!session.canChange).accessibilityIdentifier("minimized-card")
-            .accessibilityLabel(card.title).accessibilityHint(PhoneMessages.phoneTasksRestoreHint())
+            .accessibilityLabel(answering ? "\(card.title), \(PhoneTaskRowWords.firstmate)" : card.title)
+            .accessibilityHint(PhoneMessages.phoneTasksRestoreHint())
         .overlay(alignment: .bottom) {
             if !last { Rectangle().fill(PhoneTheme.line).frame(height: 1).padding(.leading, Self.markWidth + PhoneTheme.space3) }
         }

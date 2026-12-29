@@ -93,7 +93,10 @@ class PhoneTaskList(
         }
     }
 
-    /** A section that has rows, with the cards put aside that belong to no task, which list under Waiting on you. */
+    /**
+     * A section that has rows, with the cards put aside that belong to no task: they list under Waiting on you, or under
+     * Working while the first mate owes the captain's reply an answer.
+     */
     class Part internal constructor(
         val section: Section,
         val rows: List<Row>,
@@ -105,6 +108,8 @@ class PhoneTaskList(
     ) {
         val id: String get() = section.id
         val count: Int get() = rows.size + aside.size + leftOut
+        /** How many rows list before the cards put aside: every one, except those resting at Working's end. */
+        val rowsBeforeAside: Int get() = rows.indexOfFirst { it.rest != null }.let { if (it < 0) rows.size else it }
         /** Crew filings here not opened yet, and starts that failed (`newFilingCount`, `failedStartCount`). */
         val new: Int get() = rows.count { it.task.filingNew == true }
         val failed: Int get() = rows.count { it.task.startNotice != null }
@@ -143,7 +148,7 @@ class PhoneTaskList(
         val handle: String get() = id ?: "all"
     }
 
-    /** The board as the Mac's Tasks presents it, with each card put aside under Waiting on you (INF-1517). */
+    /** The board as the Mac's Tasks presents it, each card put aside on its row (INF-1517). */
     val board: PhoneBoard? = raw?.presenting(cards)
     val parts: List<Part>
     /** The tag row: empty while no project's tags apply, as the Mac's row does not show then. */
@@ -235,6 +240,7 @@ class PhoneTaskList(
             positions.getOrPut(group) { mutableListOf() }.add(at)
             groupOf[task.id] = group
         }
+        val put = board?.tasklessMinimized(cards).orEmpty().filter { asideMatches(it.title) }
         val parts = mutableListOf<Part>()
         if (pinned.isNotEmpty()) {
             val homes = LinkedHashMap<String, PhoneTaskGroup>()
@@ -286,7 +292,12 @@ class PhoneTaskList(
                 // A part whose parents only name each other has no root; it still lists, at the top level.
                 for (at in members) if (tasks[at].id !in placed) place(at, 0)
             }
-            val aside = if (group == PhoneTaskGroup.waiting) board?.tasklessMinimized(cards).orEmpty().filter { asideMatches(it.title) } else emptyList()
+            // One whose author owes the captain an answer is the first mate's until it lands, as `presentBoard` lists it.
+            val aside = when (group) {
+                PhoneTaskGroup.waiting -> put.filterNot { it.authorOwesAnswer }
+                PhoneTaskGroup.working -> put.filter { it.authorOwesAnswer }
+                else -> emptyList()
+            }
             // A search or a pressed tag reads the closed rows whole, so only the unnarrowed list counts the ones left out.
             val leftOut = if (group == PhoneTaskGroup.landed && words.isEmpty() && tag == null) {
                 if (focus != null) board?.closedLeftOut?.done?.get(focus)?.size ?: 0 else board?.leftOutDone ?: 0
@@ -412,6 +423,8 @@ class PhoneTaskList(
                 if (reading.waitsOn != null) return PhoneTaskRowWords.waiting
             }
             if (task.status != "open") return ""
+            // Its own captain gate still holds a step the captain replied under, so this comes before held.
+            if (task.requiredAction?.answering == true) return PhoneTaskRowWords.firstmate
             if (task.flags?.blocked == true) return PhoneTaskRowWords.blocked
             if (task.flags?.held == true) return PhoneTaskRowWords.held
             // The Mac's `wordOf`: a task assigned to the first mate, handed or not, says whose it is; a wait says itself first.

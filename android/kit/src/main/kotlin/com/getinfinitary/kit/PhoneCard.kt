@@ -139,6 +139,12 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
     val minimized: Boolean get() = value["minimized"].flag
 
     /**
+     * Whether the captain replied last and the card's author has not answered, as the Mac's `authorOwesAnswer`
+     * (src/shared/cardStanding.ts) and the iPhone's: the turn is the author's.
+     */
+    val authorOwesAnswer: Boolean get() = awaiting == "answer"
+
+    /**
      * A merge card whose Merge the computer holds behind its change, as the Mac's `mergeHeldOn` (src/shared/cardStanding.ts) and
      * the iPhone's `mergeHeld`: it asks nothing until its crewmate shows the newer version, so its task never waits on the
      * captain for it.

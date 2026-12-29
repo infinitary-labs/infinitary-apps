@@ -2053,11 +2053,17 @@ A minimized message remains open, with its task and operational ready-decision a
 The desktop’s `presentTask` overlays the optional `minimizedCardId` for presentation only, never a gate or a task move.
 `nowGroupOf` puts that task’s own row under waiting on you without an added word, even for a note on a finished task.
 On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply.
+On a task in any other state, a put-aside card whose author owes a reply sets no `minimizedCardId` either (`authorOwesAnswer`), so the row keeps its own group until the answer lands.
 A ready decision, or a required captain action whose card is up or put off, still puts the row under waiting on you; a paused author keeps its honest status mark.
+While the first mate owes the captain’s reply under that action’s card an answer,
+`presentStep` marks it `answering` and the row reads as Working,
+with your first mate (`docs/required-actions.md`,
+"A step's waits").
 A merge card whose Merge the host holds behind its change sets no `minimizedCardId` (`mergeHeldOn`), since it asks nothing until Merge returns.
 Masking changes only placement and its counts, not the card’s minimized state: clicking the Working row still restores its cards.
 The raw board includes finished tasks while they have minimized cards, however old; the phone keeps its existing card list.
 `presentBoard` gives a taskless minimized card one presentation-only row, titled by the card, never a saved task.
+That row lists under waiting on you, or under Working with the word first mate while the first mate owes the captain’s reply an answer; either way pressing it brings the card back (`minimizedCardOf`).
 The task board and compact Tasks count use that same projection, and restoring or withdrawing the last minimized card removes that presentation override.
 Click or Enter restores the task’s minimized cards, then `openTask` shows its waiting decision, deferred required action, newest showable card, or record, in that order.
 Newest means `createdAt`, not revision time; off-stage and ended cards do not count.

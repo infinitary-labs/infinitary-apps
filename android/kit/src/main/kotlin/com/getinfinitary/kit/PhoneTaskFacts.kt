@@ -193,9 +193,11 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             if (task.waitingCardId != null) {
                 return reading("waiting", if (task.waitingCardMerges == true) PhoneMessages.phoneTaskFactsWaitingMerge() else PhoneMessages.phoneTaskFactsDecisionReady())
             }
-            // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
+            // A step whose card is held on its waits comes up by itself: Queued, with what brings it up. One the captain
+            // replied under is with the first mate until its answer lands.
             task.requiredAction?.let { required ->
-                return reading("queued", stepStatusWords(required))
+                return if (required.answering) reading("working", PhoneMessages.taskStatusWithFirstmate())
+                else reading("queued", stepStatusWords(required))
             }
             if (task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking" ||
                 (task.status == "active" && task.activity == "starting")) {
@@ -599,7 +601,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
 
 /** Whether an open step asks the captain now, as the Mac's `stepAsksCaptain` reads it (src/shared/stepWaits.ts). */
 fun stepAsksCaptain(required: PhoneTask.RequiredAction): Boolean =
-    required.state != "blocked"
+    required.state != "blocked" && !required.answering
 
 /** A step's reason beside Queued or Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts). */
 internal fun stepStatusWords(required: PhoneTask.RequiredAction): String {

@@ -2,6 +2,7 @@ import { type Card, onStage } from "@shared/cards";
 import { workingCountsOf, workingLightOf } from "@shared/nowPanel";
 import { GLANCE_CARD_LIMIT, GLANCE_TASK_LIMIT, type PhonePushGlance } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
+import { presentStep } from "@shared/taskWaiting";
 import { cutText } from "@shared/textCut";
 
 /**
@@ -28,6 +29,7 @@ export const GLANCE_TITLE_CUT = 100;
  * The glance for `board` and the cards broadcast, as of `now`. The counts are
  * the phone's `PhoneProjectFocus.pills` totals: every task waiting on you, and
  * every one working now by its row's ember mark (`workingCountsOf`, INF-9261),
+ * a step the captain replied under among them until its answer lands (`presentStep`),
  * so an idle crewmate, a checks wait included, and a task resting at
  * Working's end are left out; the cards are the open stack in the broadcast's
  * order, minimized, ended and author-awaited ones left out; the working tasks
@@ -39,7 +41,8 @@ export function glanceOf(
   cards: readonly GlanceCard[],
   now: number,
 ): PhonePushGlance {
-  const { waiting, working } = workingCountsOf(board.tasks);
+  const rows = board.tasks.map((task) => presentStep(task, cards));
+  const { waiting, working } = workingCountsOf(rows);
   const tasks = new Map(board.tasks.map((task) => [task.id, task]));
   const projects = new Map(board.projects.map((project) => [project.id, project.name]));
   const open = cards.filter((card) => onStage(card) && !card.minimized && card.ended === undefined);
@@ -60,7 +63,7 @@ export function glanceOf(
         ...(project ? { project } : {}),
       };
     }),
-    tasks: board.tasks
+    tasks: rows
       .map((task, index) => ({ task, index }))
       .filter(({ task }) => workingLightOf(task) === "now")
       .sort((a, b) => b.task.updatedAt - a.task.updatedAt || a.index - b.index)

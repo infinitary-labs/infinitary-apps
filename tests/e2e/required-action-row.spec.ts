@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { STEP_WAITING } from "../../src/shared/requiredActions";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
@@ -20,7 +21,7 @@ import {
   FAILED_ACTION_OUTPUT,
   requiredActionFailure,
 } from "./scenarios/requiredActionFailure";
-import { cardReply, shownCard, shownEntry } from "./stack";
+import { cardLeave, cardReply, shownCard, shownEntry } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -127,6 +128,8 @@ test("a failed required action sends its output to the first mate on the same ca
     await pressRow(page, row.key);
     const card = shownCard(page, ACTION_TITLE);
     await expect(card).toBeVisible();
+    const headWords = card.locator("[data-card-meta]");
+    await expect(headWords).toHaveText(STEP_WAITING);
     // Captain's revision: It failed is a normal footer choice, not a body starter.
     const failure = card.getByRole("button", { name: /^It failed/ });
     const reply = cardReply(page);
@@ -147,6 +150,16 @@ test("a failed required action sends its output to the first mate on the same ca
     ).toBeVisible();
     const tasks = await page.evaluate(() => window.infinitary.tasks.board());
     expect(tasks.tasks.find((task) => task.id === row.id)?.status).toBe("open");
+    // #1244: a handoff leaves the captain's report open, so the step is the
+    // first mate's to answer: its row stands under Working and still opens it.
+    await expect.poll(() => nowRowGroup(page, row.key)).toBe("working");
+    await expect(headWords).toHaveCount(0);
+    await cardLeave(page).click();
+    await expect(card).toBeHidden();
+    expect(await nowRowGroup(page, row.key)).toBe("working");
+    await pressRow(page, row.key);
+    await expect(card).toBeVisible();
+    await expect(recordCard(page)).toHaveCount(0);
   } finally {
     await launched.close();
   }

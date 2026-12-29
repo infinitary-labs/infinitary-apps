@@ -391,10 +391,8 @@ describe("waiting on you holds only what the captain can act on now", () => {
                         const presented = presentBoard(board, shown ? [shown] : []).tasks[0]!;
                         const live = status === "open" || status === "active";
                         const choiceNow = cardKind === "ready";
-                        const asideAsks =
-                          aside &&
-                          cardKind !== "held" &&
-                          !(status === "active" && cardKind === "replied");
+                        // Issue #1244: a card you replied under is its author's turn, whatever its task's status.
+                        const asideAsks = aside && cardKind !== "held" && cardKind !== "replied";
                         const stepAsks = step === "ready" || step === "deferred";
                         const asks = answer || asideAsks || (live && (choiceNow || stepAsks));
                         const group = nowGroupOf(presented);
@@ -411,6 +409,53 @@ describe("waiting on you holds only what the captain can act on now", () => {
                         cases += 1;
                       }
     expect(cases).toBe(4 * 2 * 4 * (1 + 4 * 2) * 2 * 2 * 2 * 2 * 2);
+  });
+
+  // Issue #1244: while your reply is the newest line under a card, its author has the turn.
+  it("lists a taskless card put aside after your reply in Working, with your first mate, until its answer lands", () => {
+    const { taskId: _task, ...standalone } = putAside(note);
+    const rowOf = (card: Card) =>
+      presentBoard({ seq: 1, at: 1, projects: [], tasks: [], links: [] }, [card]).tasks[0]!;
+    const replied = rowOf({ ...standalone, awaiting: "answer" });
+    expect(replied).toMatchObject({ key: "", title: note.title });
+    expect(nowGroupOf(replied)).toBe("working");
+    expect(taskStatusOf(replied)).toMatchObject({
+      mark: "working",
+      reason: "With your first mate",
+    });
+    const answered = rowOf(standalone);
+    expect(replied.id).toBe(answered.id);
+    expect(nowGroupOf(answered)).toBe("waiting");
+  });
+
+  it("lists a step whose card you replied under in Working, with your first mate, until its answer lands", () => {
+    const stepCard: Card = { ...readyMerge, id: "card-step", author: "firstmate" };
+    const project = { id: "infinitary", name: "infinitary", counts: { waitingOnYou: 1 } };
+    for (const state of ["ready", "deferred"] as const) {
+      const row = task({
+        projectId: "infinitary",
+        kind: "operation",
+        waitingCardId: stepCard.id,
+        requiredAction: stepOf(state),
+      });
+      const board = { seq: 1, at: 1, projects: [project], tasks: [row], links: [] } as never;
+      const replied = presentBoard(board, [{ ...stepCard, awaiting: "answer" }]);
+      expect(nowGroupOf(replied.tasks[0]!), state).toBe("working");
+      expect(taskStatusOf(replied.tasks[0]!), state).toMatchObject({
+        mark: "working",
+        reason: "With your first mate",
+      });
+      expect(replied.projects[0]?.counts.waitingOnYou, state).toBe(0);
+      // Read again over cards that no longer owe an answer, the same row asks again.
+      const answered = presentBoard(replied, [stepCard]);
+      expect(nowGroupOf(answered.tasks[0]!), state).toBe("waiting");
+      expect(answered.projects[0]?.counts.waitingOnYou, state).toBe(1);
+    }
+    // A step still held on its waits asked nothing, so a reply under its card moves no turn.
+    const held = task({ kind: "operation", requiredAction: stepOf("blocked") });
+    const board = { seq: 1, at: 1, projects: [], tasks: [held], links: [] };
+    const presented = presentBoard(board, [{ ...stepCard, awaiting: "answer" }]).tasks[0]!;
+    expect(nowGroupOf(presented)).toBe("queued");
   });
 
   it("reads a step held on a tag as queued with what brings its card up", () => {

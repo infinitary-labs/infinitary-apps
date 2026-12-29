@@ -1,5 +1,6 @@
 import type { SentFile, SentPictures } from "@shared/attachments";
 import type { DrawnTurn } from "@shared/callShare";
+import { authorOwesAnswer } from "@shared/cardStanding";
 import { type Card, cardPresentation, onStage } from "@shared/cards";
 import type {
   ConversationPage,
@@ -1007,10 +1008,17 @@ export function ConversationCard({
   }, [view, readEarlier]);
 
   // Cards waiting on the captain: every live card the stack shows, those put
-  // aside included, newest first. A card its author ended, or one still
-  // waiting on its author's first close-out, waits on nothing of theirs.
+  // aside included, newest first. A card its author ended, one still waiting
+  // on its author's first close-out, or one whose author owes an answer waits
+  // on nothing of theirs.
   const waiting = cards
-    .filter((card) => card.ended === undefined && onStage(card) && !focusHoldsBack(card))
+    .filter(
+      (card) =>
+        card.ended === undefined &&
+        onStage(card) &&
+        !authorOwesAnswer(card) &&
+        !focusHoldsBack(card),
+    )
     .sort((a, b) => b.createdAt - a.createdAt);
 
   return (

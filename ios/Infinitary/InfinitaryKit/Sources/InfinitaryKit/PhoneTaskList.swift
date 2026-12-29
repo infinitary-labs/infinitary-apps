@@ -61,7 +61,8 @@ public struct PhoneTaskList: Sendable {
         return posture.putOff == "word" ? .you : nil
     }
 
-    /// A section that has rows, with the cards put aside that belong to no task, which list under Waiting on you.
+    /// A section that has rows, with the cards put aside that belong to no task: they list under Waiting on you, or under
+    /// Working while the first mate owes the captain's reply an answer.
     public struct Part: Identifiable, Sendable {
         public let section: Section
         public let rows: [Row]
@@ -72,6 +73,8 @@ public struct PhoneTaskList: Sendable {
         var leftOut = 0
         public var id: String { section.id }
         public var count: Int { rows.count + aside.count + leftOut }
+        /// How many rows list before the cards put aside: every one, except those resting at Working's end.
+        public var rowsBeforeAside: Int { rows.firstIndex { $0.rest != nil } ?? rows.count }
         /// Crew filings here not opened yet, and starts that failed (`newFilingCount`, `failedStartCount`).
         public var new: Int { rows.filter { $0.task.filingNew == true }.count }
         public var failed: Int { rows.filter { $0.task.startNotice != nil }.count }
@@ -115,7 +118,7 @@ public struct PhoneTaskList: Sendable {
     /// The No tag chip's value, the Mac's `NO_TAG`; a tag's id is never this.
     public static let noTag = "none"
 
-    /// The board as the Mac's Tasks presents it, with each card put aside under Waiting on you (INF-1517).
+    /// The board as the Mac's Tasks presents it, each card put aside on its row (INF-1517).
     public let board: PhoneBoard?
     public let parts: [Part]
     /// The tag row: empty while no project's tags apply, as the Mac's row does not show then.
@@ -221,6 +224,7 @@ public struct PhoneTaskList: Sendable {
             positions[group, default: []].append(at)
             groupOf[task.id] = group
         }
+        let put = (board?.tasklessMinimized(cards) ?? []).filter { asideMatches($0.title) }
         var parts: [Part] = []
         if !pinned.isEmpty {
             parts.append(Part(section: .pinned, rows: pinned, aside: [],
@@ -268,7 +272,8 @@ public struct PhoneTaskList: Sendable {
                 // A part whose parents only name each other has no root; it still lists, at the top level.
                 for at in members where !placed.contains(tasks[at].id) { place(at, 0) }
             }
-            let aside = group == .waiting ? (board?.tasklessMinimized(cards) ?? []).filter { asideMatches($0.title) } : []
+            // One whose author owes the captain an answer is the first mate's until it lands, as `presentBoard` lists it.
+            let aside = group == .waiting ? put.filter { !$0.authorOwesAnswer } : group == .working ? put.filter(\.authorOwesAnswer) : []
             // A search or a pressed tag reads the closed rows whole, so only the unnarrowed list counts the ones left out.
             let leftOut = group == .landed && words.isEmpty && tag == nil
                 ? (focus.map { board?.closedLeftOut?.done[$0]?.count ?? 0 } ?? board?.leftOutDone ?? 0) : 0
@@ -396,6 +401,8 @@ public struct PhoneTaskList: Sendable {
             if reading.waitsOn != nil { return PhoneTaskRowWords.waiting }
         }
         guard task.status == "open" else { return "" }
+        // Its own captain gate still holds a step the captain replied under, so this comes before held.
+        if task.requiredAction?.answering == true { return PhoneTaskRowWords.firstmate }
         if task.flags?.blocked == true { return PhoneTaskRowWords.blocked }
         if task.flags?.held == true { return PhoneTaskRowWords.held }
         // The Mac's `wordOf`: a task assigned to the first mate, handed or not, says whose it is; a wait says itself first.

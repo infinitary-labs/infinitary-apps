@@ -69,6 +69,29 @@ struct PhoneGlanceTests {
         return try JSONDecoder().decode(Fixture.self, from: JSONSerialization.data(withJSONObject: json))
     }
 
+    /// Issue #1244: a step the captain replied under is the first mate's until its answer lands, so the widget and the
+    /// Filter count it as the Mac's glance does.
+    @MainActor @Test func aStepYouRepliedUnderCountsAsWorkingUntilItsAnswerLands() throws {
+        let home = try fixture(changing: ["t-7": [
+            "status": "open", "activity": NSNull(), "updatedAt": 1_793_984_400_000,
+            "requiredAction": ["cardId": "card-99", "state": "ready", "result": "Approve the launch"],
+        ]])
+        func readings(awaiting: String) throws -> PhoneHomeReadings {
+            let step = try card(#"{"id":"card-99","title":"Approve the launch","author":"firstmate","body":"<p>Ready to launch.</p>","status":"ready","createdAt":1793984300000,"actions":[]\#(awaiting)}"#)
+            let read = PhoneHomeReadings()
+            read.settle(board: home.board, open: [step], cards: [step], saved: nil, letThrough: PhoneProjectFocus.LetThrough())
+            return read
+        }
+        let asked = try readings(awaiting: "")
+        let replied = try readings(awaiting: #","awaiting":"answer","sentBackAt":1793984400000"#)
+        #expect(asked.projectPills.waiting == 5)
+        #expect(asked.projectPills.working == 5)
+        #expect(replied.projectPills.waiting == 4)
+        #expect(replied.projectPills.working == 6)
+        #expect(replied.glance?.waiting == 4)
+        #expect(replied.glance?.tasks.first?.id == "t-7")
+    }
+
     // INF-7417's live proof: Home keeps a card that was answered or that its author ended until it is put aside, but the
     // widget names only cards that still wait, and counts only those under "+N more".
     @Test func anAnsweredOrEndedCardIsLeftOut() throws {

@@ -8,6 +8,7 @@ import {
   panelRestSchema,
 } from "@shared/plugins/panelActionIds";
 import { settingsShowSchema } from "@shared/settingsShow";
+import { minimizedCardOf } from "@shared/taskWaiting";
 import { useMemo } from "react";
 import { z } from "zod";
 import { mainMessageRefusal } from "../app/composer";
@@ -153,8 +154,8 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       const task = listed(id);
       const newest = beginPointing();
       if (!task || !(await page.gate()) || !newest()) return false;
-      if (task.minimizedCardId && !task.key)
-        return useShellStore.getState().focusCard(task.minimizedCardId, since);
+      const card = task.key ? undefined : minimizedCardOf(task.id);
+      if (card) return useShellStore.getState().focusCard(card, since);
       const shell = useShellStore.getState();
       const from = shownEntry(shell);
       if (from && !isHeldEntry(from)) shell.openRecord(id, { cardId: from.id });
@@ -208,7 +209,10 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       const id = z.string().min(1).max(128).safeParse(cardId);
       if (!id.success) throw new Error("point.showCard: name the card by its waitingCardId");
       const waits = boardOnScreen()?.tasks.some(
-        (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
+        (task) =>
+          task.waitingCardId === id.data ||
+          task.minimizedCardId === id.data ||
+          minimizedCardOf(task.id) === id.data,
       );
       if (!waits || !(await page.gate())) return false;
       return useShellStore.getState().focusCard(id.data, since);

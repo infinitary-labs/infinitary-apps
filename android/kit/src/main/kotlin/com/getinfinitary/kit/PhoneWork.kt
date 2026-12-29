@@ -513,7 +513,11 @@ data class PhoneTask(
             }
         }
     }
-    data class RequiredAction(val state: String?, val result: String?, val wayBack: WayBack? = null)
+    data class RequiredAction(
+        val state: String?, val result: String?, val wayBack: WayBack? = null, val cardId: String? = null,
+        /** The captain replied under the step's card and its author has not answered: set by `PhoneTask.presentingStep`, never by the computer. */
+        val answering: Boolean = false,
+    )
 
     data class Sandbox(val provider: String, val stopped: Boolean) {
         /** The provider's own name, or null for one only a newer computer knows, whose crew sit with the first mate's. */
@@ -699,16 +703,33 @@ data class PhoneTask(
     val canSteer: Boolean get() = status == "active" && startedAt != null
 
     /**
+     * An open step whose card the captain replied under says so until its author answers, as the Mac's `presentStep` says
+     * it, so it reads as Working with the first mate in the list, its counts and its record. The computer knows no reply
+     * here, so what it says for the open gate, a decision the captain owes, is left out.
+     */
+    fun presentingStep(cards: List<PhoneCard>): PhoneTask {
+        val step = requiredAction?.takeIf { it.state != "blocked" && (status == "open" || status == "active") } ?: return this
+        if (cards.none { it.id == step.cardId && it.authorOwesAnswer }) return this
+        return copy(
+            requiredAction = step.copy(answering = true),
+            flags = flags?.copy(needsYou = false),
+            waits = waits?.filter { it.kind != "decision" },
+        )
+    }
+
+    /**
      * The Mac's `nowGroupOf` (src/shared/nowPanel.ts) through its generated table. A note's answer, like a card put
      * aside, lists under Waiting on you whatever the task's state, as the table's minimized input does; a step whose
-     * card is still held on its waits lists under Queued.
+     * card is still held on its waits lists under Queued, and one the captain replied under lists under Working.
      */
     val group: PhoneTaskGroup?
         get() = PhoneTaskGroup.reading(
-            status = status, work = kind == "work", required = requiredAction != null, waiting = waitingCardId != null,
+            // The table has no answering step, so one reads as what it is to the list: open work handed to the first mate.
+            status = status, work = kind == "work", required = requiredAction != null && !requiredAction.answering, waiting = waitingCardId != null,
             starting = startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
             onRequest = startPolicy == "on-request", minimized = minimizedCardId != null || answerNoteId != null,
-            backlog = backlogSince != null, handed = firstmate == "handed", held = requiredAction?.let { !stepAsksCaptain(it) } == true,
+            backlog = backlogSince != null, handed = firstmate == "handed" || requiredAction?.answering == true,
+            held = requiredAction?.let { !stepAsksCaptain(it) } == true,
         )
 
     val state: String
@@ -751,7 +772,7 @@ data class PhoneTask(
                 startAttempt = f.objOr("startAttempt") { val s = PhoneFields.of(it); StartAttempt(s.string("phase"), s.doubleOr("since")) },
                 requiredAction = f.objOr("requiredAction") {
                     val r = PhoneFields.of(it)
-                    RequiredAction(r.stringOr("state"), r.stringOr("result"), r.objOr("wayBack", WayBack::read))
+                    RequiredAction(r.stringOr("state"), r.stringOr("result"), r.objOr("wayBack", WayBack::read), r.stringOr("cardId"), r.boolOr("answering") == true)
                 },
                 activity = f.stringOr("activity"),
                 tier = f.stringOr("tier"),
@@ -998,17 +1019,28 @@ data class PhoneBoard(
 
     /**
      * INF-1517: the Mac's `presentTask` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in Tasks")
-     * for a card put aside: its task lists under Waiting on you, unless the task is active and its author still works or
-     * owes the card an answer, or the card is a merge card whose Merge is held (`PhoneCard.mergeHeld`). Presentation
-     * only; the card stays minimized until a row brings it back.
+     * for a card put aside: its task lists under Waiting on you, unless the task is active and its author still works,
+     * the card's author owes it an answer (`PhoneCard.authorOwesAnswer`), or the card is a merge card whose Merge is held
+     * (`PhoneCard.mergeHeld`). An open step whose card is owed an answer says so (`presentingSteps`). Presentation only;
+     * the card stays minimized until a row brings it back.
      */
     fun presenting(cards: List<PhoneCard>): PhoneBoard = copy(tasks = tasks.map { task ->
         val associated = { card: PhoneCard -> card.taskId == task.id || card.id == task.waitingCardId }
         val authorWorking = task.status == "active" && (task.workPosture?.state == "active" ||
             (task.workPosture == null && task.activity == "running") ||
-            cards.any { associated(it) && it.awaiting == "answer" })
-        task.copy(minimizedCardId = if (authorWorking) null else cards.firstOrNull { it.minimized && associated(it) && !it.mergeHeld }?.id)
-    })
+            cards.any { associated(it) && it.authorOwesAnswer })
+        task.copy(
+            minimizedCardId = if (authorWorking) null
+                else cards.firstOrNull { it.minimized && associated(it) && !it.authorOwesAnswer && !it.mergeHeld }?.id,
+        )
+    }).presentingSteps(cards)
+
+    /**
+     * Every step as `PhoneTask.presentingStep` says it. The Filter's counts and the widget read this alone, since they
+     * leave cards put aside out of whose turn it is, as the Mac's `glanceOf` does.
+     */
+    fun presentingSteps(cards: List<PhoneCard>): PhoneBoard =
+        if (cards.none { it.authorOwesAnswer }) this else copy(tasks = tasks.map { it.presentingStep(cards) })
 
     /**
      * The cards put aside that belong to no task here, each listed as its own row titled by the card, as the Mac's

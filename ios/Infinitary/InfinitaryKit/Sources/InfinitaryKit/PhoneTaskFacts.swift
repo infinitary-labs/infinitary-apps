@@ -169,8 +169,11 @@ public struct PhoneTaskFacts: Sendable {
         if task.waitingCardId != nil {
             return reading("waiting", task.waitingCardMerges == true ? PhoneMessages.phoneTaskFactsWaitingMerge() : PhoneMessages.phoneTaskFactsDecisionReady())
         }
-        // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
-        if let required = task.requiredAction { return reading("queued", stepStatusWords(required)) }
+        // A step whose card is held on its waits comes up by itself: Queued, with what brings it up. One the captain
+        // replied under is with the first mate until its answer lands.
+        if let required = task.requiredAction {
+            return required.answering == true ? reading("working", PhoneMessages.taskStatusWithFirstmate()) : reading("queued", stepStatusWords(required))
+        }
         if task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking"
             || (task.status == "active" && task.activity == "starting") {
             return reading("starting", "")
@@ -578,7 +581,7 @@ public struct PhoneTaskFacts: Sendable {
 
 /// Whether an open step asks the captain now, as the Mac's `stepAsksCaptain` reads it (src/shared/stepWaits.ts).
 func stepAsksCaptain(_ required: PhoneTask.RequiredAction) -> Bool {
-    required.state != "blocked"
+    required.state != "blocked" && required.answering != true
 }
 
 /// A step's reason beside Queued or Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts).

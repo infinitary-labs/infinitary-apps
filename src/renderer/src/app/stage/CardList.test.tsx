@@ -88,6 +88,39 @@ describe("CardList working and unread dot", () => {
   });
 });
 
+// #1244: a card the captain replied under keeps its row and reads Answering
+// until its author answers.
+describe("CardList kind chip", () => {
+  it("reads Answering while a card's author owes an answer, and the card's own kind otherwise", () => {
+    const replied = { ...sampleCard("c-replied", "Pick the release window"), sentBackAt: 1 };
+    const html = renderToStaticMarkup(
+      <CardList
+        entries={[
+          { ...replied, awaiting: "answer" },
+          sampleCard("c-waiting", "Ship the rate limit fix today?"),
+        ]}
+        aside={[]}
+        lit={0}
+        unreadIds={[]}
+        width={800}
+        resting
+        onLight={() => {}}
+        onOpen={() => {}}
+        onPutAside={() => {}}
+        onPutAllAside={() => {}}
+        onDone={() => {}}
+        onBringBack={() => {}}
+      />,
+    );
+    const [, first = "", second = ""] = html.split("data-list-row-id=");
+    expect(first.startsWith('"c-replied"')).toBe(true);
+    expect(first).toContain(m.uiCardKindAnswering());
+    expect(first).not.toContain(m.uiCardKindDecision());
+    expect(second).toContain(m.uiCardKindDecision());
+    expect(second).not.toContain(m.uiCardKindAnswering());
+  });
+});
+
 // The captain's ask (INF-9496): add a title bar ("Waiting on you") to the
 // resting card list with a top-right put-aside button that minimizes all cards.
 describe("CardList title bar", () => {

@@ -78,10 +78,8 @@ extension PhoneCardPane {
     var headRest: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             PhoneCardHeadChips(card: card)
-            // A core from before INF-2714 names the task a first mate card speaks about; a crewmate's own name stays off the head.
-            if card.author == "firstmate", let meta = card.meta, meta != "firstmate" {
-                Text(meta).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
-            }
+            // The first mate's line alone: a crewmate's own name stays off the head.
+            if let line = card.headLine { Text(line).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary) }
             Text(card.title).font(.custom("SpaceGrotesk-Light", size: 20, relativeTo: .title3).weight(.semibold))
                 .accessibilityIdentifier("card-title")
             if let revised { Text(revised).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("card-revised") }

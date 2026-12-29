@@ -2,7 +2,7 @@ import type { CardFile } from "@shared/cardFiles";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidMark } from "@shared/i18n/said";
-import type { CaptainAction, RequiredAction } from "@shared/requiredActions";
+import { type CaptainAction, type RequiredAction, STEP_WAITING } from "@shared/requiredActions";
 import {
   type RequiredActionTerminal,
   TERMINAL_HERE_OP,
@@ -136,7 +136,7 @@ export function requiredActionCard(
     author: "firstmate",
     priority: 40,
     title: first.action.title,
-    meta: "Waiting on you",
+    meta: STEP_WAITING,
     status: "ready",
     createdAt: now,
     ...(files.length ? { files } : {}),

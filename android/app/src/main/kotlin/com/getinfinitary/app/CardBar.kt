@@ -133,22 +133,27 @@ internal fun CardTheirsChip(theirs: PhoneTheirs, modifier: Modifier = Modifier) 
     )
 }
 
-/** The kind of card in the Mac's chip: Past, Ended, Attention in the danger color, Note or Decision, as the iPhone's `kind`. */
+/**
+ * The kind of card in the Mac's chip: Past, Ended, Answering while its author owes the captain's reply an answer,
+ * Attention in the danger color, Note or Decision, as the iPhone's `kind`.
+ */
 @Composable
 private fun CardKind(card: PhoneCard) {
     val palette = LocalPalette.current
-    val attention = !card.isPast && card.author == "host"
     val ended = !card.isPast && !card.value["ended"].isNull
+    val answering = !card.isPast && !ended && card.authorOwesAnswer
+    val attention = !card.isPast && !answering && card.author == "host"
     val words = when {
         card.isPast -> PhoneMessages.`cardPastMark`()
         ended -> PhoneMessages.`uiCardKindEnded`()
+        answering -> PhoneMessages.`uiCardKindAnswering`()
         attention -> PhoneMessages.`uiCardKindAttention`()
         card.actions.isEmpty() -> PhoneMessages.`uiCardKindNote`()
         else -> PhoneMessages.`uiCardKindDecision`()
     }
     val color = when {
         attention -> palette.danger
-        card.actions.isEmpty() || card.isPast -> palette.secondary
+        answering || card.actions.isEmpty() || card.isPast -> palette.secondary
         else -> palette.accent
     }
     Text(

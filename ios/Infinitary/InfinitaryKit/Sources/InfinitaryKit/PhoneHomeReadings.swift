@@ -26,6 +26,7 @@ import Observation
 
     /// `open` is the session's open stack, `cards` every card it holds, open or past.
     func settle(board: PhoneBoard?, open: [PhoneCard], cards: [PhoneCard], saved: String?, letThrough: PhoneProjectFocus.LetThrough) {
+        let board = board?.presentingSteps(cards)
         let tally = board.map(PhoneProjectFocus.tally)
         let pills = tally?.pills ?? .none
         projectPills = pills

@@ -1,4 +1,5 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
+import { authorOwesAnswer } from "@shared/cardStanding";
 import { type Card, cardPresentation, firstmateOwnCard } from "@shared/cards";
 import { endedAsideCornerOf } from "@shared/endedCard";
 import { FACT_GAP } from "@shared/factGap";
@@ -381,7 +382,9 @@ function useCardRow(card: Card): RowFacts {
   const task = useCardTask(card);
   const firstmate = firstmateOwnCard(card);
   return {
-    chip: cardKindChip(card.ended ? "ended" : cardPresentation(card)),
+    chip: cardKindChip(
+      card.ended ? "ended" : authorOwesAnswer(card) ? "answering" : cardPresentation(card),
+    ),
     key: firstmate ? m.crewmateFirstmate() : (task?.key ?? ""),
     ...(firstmate && card.projects
       ? { projects: card.projects.map((project) => project.key) }

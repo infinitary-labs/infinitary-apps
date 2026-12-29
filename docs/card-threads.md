@@ -115,6 +115,12 @@ A note asks nothing, so the close does not answer it, and an unread note must no
 A question card still comes down with the close, and a dropped or cancelled task still retires everything.
 The crewmate is gone, so a captain reply on its kept note goes to the first mate, as on its own cards: its closing words land in the note's thread (`recordFirstmateThreadAnswer`), its reply naming the captain's message answers it, its turn's end after that answer releases the wait (`closeOut`), and the WI-12 refusal does not send it to steer a crewmate that is gone, so a card of its own on that task shows.
 A captain reply keeps the card on the stage, in its place, until the answer and close-out.
+Until the author answers,
+the turn is the author's (`authorOwesAnswer`,
+`src/shared/cardStanding.ts`):
+the card's kind chip reads Answering,
+in the head and in the list,
+while its buttons stay and the stack still counts it.
 Every reply stamps `Card.sentBackAt`, retaining the shown version until close-out; the stamp survives reload and restart, and a later arrival does not dismiss the card.
 The optional fourth `inf:cards:reply` argument an older view sends, whether the card was leaving, is read no more.
 Every write in between lands on the record and paints the thread; the card does not redraw.
@@ -164,6 +170,12 @@ A click on a waiting card resolves against the version on the stage.
 Observe and the tests read the same snapshot.
 
 The whose-turn rule, the idle ladder and the first mate's thread activity lines also read the persisted `answer` hold through `CardStore.awaitingAuthor`, restricted to open cards.
+Every list of what waits on the captain reads the same hold from the cards it is given:
+the Conversation's Cards view lists such a card with the ones they answered (`docs/composer.md`),
+and Tasks lists it,
+or its step,
+under Working (`docs/task-record.md`,
+"Minimized cards in Tasks").
 They do not read `close-out` as an unanswered reply: the author has already written.
 Historical captain messages stay on the thread through withdrawal and same-id reopening, but do not create an obligation in the new lifecycle.
 

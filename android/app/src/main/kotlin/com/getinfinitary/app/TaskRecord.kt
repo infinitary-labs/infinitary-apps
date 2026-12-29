@@ -172,7 +172,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     LaunchedEffect(opened, tab) { if (!holdsFocus) runCatching { keys.requestFocus() } }
     var now by remember { mutableDoubleStateOf(System.currentTimeMillis().toDouble()) }
     // The board's row already carries the person's changes; the record's own read takes them the same way.
-    val task = detail?.let { PhoneIntentFold.task(it, intents) } ?: listed
+    val task = (detail?.let { PhoneIntentFold.task(it, intents) } ?: listed)?.presentingStep(liveCards)
 
     suspend fun refresh(crewmate: Boolean) {
         try {

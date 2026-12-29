@@ -244,6 +244,9 @@ export type RequiredActionOffer = {
   chain?: PlanChain;
 };
 
+/** The stored English of a step that waits on the captain: its record's result, and its card's meta line. */
+export const STEP_WAITING = "Waiting on you";
+
 export function captainActionResult(action: CaptainAction): string {
   if (action.state === "confirmed" || action.state === "checked")
     return englishOf(captainActionDoneSaid(action.state, action.ran));
@@ -252,7 +255,7 @@ export function captainActionResult(action: CaptainAction): string {
       ? m.feedCarriedOnBy({ key: action.carriedBy })
       : // i18n-exempt: the task record's result line, as the other states' are
         "Cancelled"
-    : "Waiting on you";
+    : STEP_WAITING;
 }
 
 /**
@@ -291,5 +294,7 @@ export const requiredActionStatusSchema = z.object({
   wayBack: stepWayBackSchema.optional(),
   /** The step's command runs in a terminal inside its card now, which every window draws. */
   run: terminalRunSchema.optional(),
+  /** The captain replied under the step's card and its author has not answered: `presentStep` sets it, never the core. */
+  answering: z.boolean().optional(),
 });
 export type RequiredActionStatus = z.infer<typeof requiredActionStatusSchema>;

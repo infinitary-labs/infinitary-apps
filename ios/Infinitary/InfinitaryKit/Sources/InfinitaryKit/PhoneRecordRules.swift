@@ -77,8 +77,9 @@ public enum PhoneRecord {
         let startable = backlog || (task.status == "open" && !parent && (task.startPolicy == "on-request" || blocked))
         let next: Next? = mark == "waiting"
             ? (task.waitingCardId != nil || (task.requiredAction != nil && task.requiredAction?.state != "blocked") ? .showCard : nil)
-            // A card away for its critique or advice comes forward early from its record, as the Mac's `recordBarOf` says.
-            : task.awayCardId != nil ? .showCard
+            // A card away for its critique or advice comes forward early from its record, and a step's card stays in reach
+            // while the first mate owes its answer, as the Mac's `recordBarOf` says.
+            : task.awayCardId != nil || task.requiredAction?.answering == true ? .showCard
             : mark == "starting" ? .starting
             : !work ? nil
             : startable ? (task.startNotice != nil ? .tryAgain : task.savedPlan == true ? .reopenPlan : .start)
@@ -331,6 +332,8 @@ public enum PhoneRecord {
             urgent = true
         } else if live && task.waitingCardId != nil {
             // The status says a decision waits, and the bar has Show the card.
+        } else if live, let step = task.requiredAction, !stepAsksCaptain(step) {
+            // The status says what brings the step's card up, or that the first mate has it.
         } else if task.status == "open" && task.flags?.blocked == true {
             title = PhoneMessages.phoneRecordAttentionDependencyDropped()
             guidance = PhoneMessages.phoneRecordAttentionDependencyDroppedGuidance()

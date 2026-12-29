@@ -89,6 +89,34 @@ describe("glanceOf", () => {
     expect(glanceOf(home.board, back, AT).cards[0]?.id).toBe("card-fm");
   });
 
+  // Issue #1244: the widget counts a step you replied under as the phone's own Tasks list does.
+  it("counts a step you replied under as working, and lists it, until its answer lands", () => {
+    const home = focus();
+    const step = { cardId: "card-99", state: "ready" as const, result: "Approve the launch" };
+    const tasks = home.board.tasks.map((task) =>
+      task.id === "t-7"
+        ? {
+            ...task,
+            status: "open" as const,
+            activity: null,
+            requiredAction: step,
+            updatedAt: AT,
+          }
+        : task,
+    );
+    const board = { ...home.board, tasks };
+    const asked = glanceOf(board, home.cards, AT);
+    const replied = glanceOf(
+      board,
+      home.cards.map((card) => (card.id === step.cardId ? { ...card, awaiting: "answer" } : card)),
+      AT,
+    );
+    expect(replied.waiting).toBe(asked.waiting - 1);
+    expect(replied.working).toBe(asked.working + 1);
+    expect(asked.tasks.map((task) => task.id)).not.toContain("t-7");
+    expect(replied.tasks[0]?.id).toBe("t-7");
+  });
+
   it("lists the most recently written working task first, the board's order breaking a tie", () => {
     const home = focus();
     const tasks = home.board.tasks.map((task) =>

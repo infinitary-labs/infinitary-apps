@@ -92,9 +92,12 @@ try {
     cards.resolve(plan, "build", "build");
     const asked = crewCard("asked", "Which chart reads best?");
     tick();
-    cards.addMessage(asked.id, "captain", "use bars, not lines");
+    const question = cards.addMessage(asked.id, "captain", "use bars, not lines");
+    // Read before the crewmate answers: the card owes the captain an answer.
+    const replied = { cards: cards.snapshot(), page: readConversation(db) };
     tick();
-    cards.addMessage(asked.id, "crewmate", "Bars it is.");
+    cards.replyFromCrewmate("panel", { cardId: asked.id, text: "Bars it is.", answersMessage: question.id });
+    cards.closeOut({ kind: "crewmate", taskId: "panel" }, "report");
     // The next day: a line typed under the first mate's own card, saved as a message and a card line.
     tick(24 * 60 * 60_000);
     const reminders = cards.addFirstmateCard({ title: "Your reminders", body: "<p>One reminder on Friday.</p>", actions: [] });
@@ -103,7 +106,7 @@ try {
     tasks.capture.openAsk({ id: "under-card", text: "move it to Monday", at: line.at, typedUnder: { cardId: reminders, line: line.id } });
     tasks.capture.setAskReply("under-card", { text: "Moved to Monday.", eligibility: "completed" });
     tick();
-    cards.addMessage(reminders, "firstmate", "Moved to Monday at 9:00 AM.");
+    cards.replyAs({ actor: "firstmate" }, { cardId: reminders, text: "Moved to Monday at 9:00 AM.", answersMessage: line.id });
     tick();
     const note = cards.addFirstmateCard({ title: "Usage this week", body: "<p>Light so far.</p>", actions: [] });
     tick();
@@ -236,6 +239,7 @@ try {
       sent,
       // Last, so the stable stand-ins numbered by first appearance above stay as they were.
       notePressed: { before: beforePress, after: afterPress },
+      replied,
     };
     // The core draws card ids and offer ids at random; each gets a stable stand-in, the same one wherever it recurs.
     const stable = new Map<string, string>();

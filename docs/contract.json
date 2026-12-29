@@ -120592,6 +120592,9 @@
                         "id",
                         "computer"
                       ]
+                    },
+                    "answering": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -123529,6 +123532,9 @@
                   "id",
                   "computer"
                 ]
+              },
+              "answering": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -126373,6 +126379,9 @@
                         "id",
                         "computer"
                       ]
+                    },
+                    "answering": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -129190,6 +129199,9 @@
                         "id",
                         "computer"
                       ]
+                    },
+                    "answering": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -143219,6 +143231,9 @@
                     "id",
                     "computer"
                   ]
+                },
+                "answering": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -146085,6 +146100,9 @@
                     "id",
                     "computer"
                   ]
+                },
+                "answering": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -148953,6 +148971,9 @@
                         "id",
                         "computer"
                       ]
+                    },
+                    "answering": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -235627,6 +235648,9 @@
                         "id",
                         "computer"
                       ]
+                    },
+                    "answering": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -238515,6 +238539,9 @@
                         "id",
                         "computer"
                       ]
+                    },
+                    "answering": {
+                      "type": "boolean"
                     }
                   },
                   "required": [

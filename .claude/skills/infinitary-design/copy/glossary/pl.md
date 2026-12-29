@@ -38,6 +38,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Always allowed (a secret's or an integration action's setting) | „Zawsze dozwolone” | Quoted mid-sentence; the status line writes it bare. |
 | Always use | Zawsze używaj | Quoted „Zawsze używaj” mid-sentence. |
 | any device (who the web address's switch lets in to the page) | każde urządzenie | Devices outside the person's own Tailscale network too; never Funnel. |
+| Answering (a card's mark) | Odpowiedź w toku | The chip on a card you replied under, until its author answers. |
 | Appearance | Wygląd | As macOS Polish names it. |
 | approval mode (`allowedApprovalModes`) | tryb zatwierdzania | One of the Crew actions modes an organization's policy allows. |
 | Approve and build / Save and defer (a plan card's buttons) | Zatwierdź i zbuduj / Zapisz i odłóż | |

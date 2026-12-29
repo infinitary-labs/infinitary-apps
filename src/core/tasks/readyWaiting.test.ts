@@ -259,6 +259,66 @@ describe("ready decisions and saved answers are the waiting facts", () => {
     }
   });
 
+  // Issue #1244: a reply sends the author back to work, so the card stops counting as waiting on
+  // the captain. Only the card is written between the reply and each reading.
+  it("a saved answer replied under leaves the waiting rows and counts until its author answers", async () => {
+    const h = setup();
+    try {
+      h.tasks.create({
+        id: "answer",
+        title: "Explain the launch window",
+        prompt: "Explain the launch window without changing it.",
+        repoId: null,
+        shape: { kind: "research", deliverable: "answer" },
+      });
+      h.tasks.starts.dispatch("answer", {
+        workspace: { repoDir: "r", worktreeDir: "w", branch: "b" },
+        accountId: null,
+        assignee: "crew",
+      });
+      h.tasks.turns.setActivity("answer", "idle");
+      h.subscribe("answer");
+      await h.flush();
+      const reading = () => {
+        const board = required(h.boards.at(-1));
+        const row = required(board.tasks.find((task) => task.id === "answer"));
+        return {
+          note: row.answerNoteId,
+          needsYou: row.flags.needsYou,
+          group: nowGroupOf(row),
+          count: board.projects[0]?.counts.waitingOnYou,
+        };
+      };
+      const id = h.cards.emitCrewmateCard(
+        "answer",
+        {
+          title: "The launch window is ready",
+          body: "<p>The review stays beside the launch checklist.</p>",
+          actions: [],
+          answering: true,
+        },
+        "route",
+      );
+      h.cards.closeOut({ kind: "crewmate", taskId: "answer" }, "report");
+      await h.flush();
+      const ready = { note: id, needsYou: true, group: "waiting", count: 1 };
+      expect(reading()).toEqual(ready);
+      const asked = h.cards.addMessage(id, "captain", "Does the window move with the weather?");
+      await h.flush();
+      expect(reading()).toEqual({ note: undefined, needsYou: false, group: "working", count: 0 });
+      h.cards.replyFromCrewmate("answer", {
+        cardId: id,
+        text: "Yes, by a day at most.",
+        answersMessage: asked.id,
+      });
+      h.cards.closeOut({ kind: "crewmate", taskId: "answer" }, "idle");
+      await h.flush();
+      expect(reading()).toEqual(ready);
+    } finally {
+      h.dispose();
+    }
+  });
+
   it("a declaration alone never counts as waiting, including after a ready card closes", async () => {
     const h = setup();
     try {

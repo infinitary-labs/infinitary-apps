@@ -334,6 +334,17 @@ describe("the Tasks panel's rows", () => {
     ).toBe("blocked");
   });
 
+  // Issue #1244: the step's own gate holds the task, so without the reply its row would read held.
+  it("marks a step whose card you replied under with the words first mate, ahead of held", () => {
+    const step = { cardId: "card-9", state: "ready" as const, result: "Approve the launch" };
+    const held = { ...task().flags, held: true };
+    const open = { status: "open" as const, activity: null, flags: held };
+    expect(wordOf(task({ ...open, requiredAction: step }))).toBe("held");
+    expect(wordOf(task({ ...open, requiredAction: { ...step, answering: true } }))).toBe(
+      "first mate",
+    );
+  });
+
   it("carries one dim word for an open row", () => {
     const open = { status: "open" as const, activity: null };
     expect(wordOf(task({ ...open, flags: { ...task().flags, blocked: true } }))).toBe("blocked");

@@ -88,6 +88,7 @@ import com.getinfinitary.kit.PhoneTask
 import com.getinfinitary.kit.PhoneTaskFacts
 import com.getinfinitary.kit.PhoneTaskGroup
 import com.getinfinitary.kit.PhoneTaskList
+import com.getinfinitary.kit.PhoneTaskRowWords
 import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.press
 import kotlinx.coroutines.launch
@@ -356,14 +357,19 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                     GroupHeader(part, open) { expanded = if (part.id in expanded) expanded - part.id else expanded + part.id }
                 }
                 if (open) {
-                    items(part.rows, key = { "row-${part.id}-${it.id}" }) { row ->
+                    val before = part.rowsBeforeAside
+                    val drawRow: @Composable (PhoneTaskList.Row) -> Unit = { row ->
                         part.restStart(row)?.let { rest ->
                             Text(rest.title, style = PhoneFonts.caption, color = palette.muted,
                                 modifier = Modifier.padding(top = PhoneTheme.space2, bottom = 2.dp).semantics { heading() }.testTag("subline-${rest.raw}"))
                         }
-                        TaskRow(session, canChange, row.task.id in working, row, part, list, { open(it) }, ::act, { run(it, "start-task") }, row == part.rows.last() && part.aside.isEmpty())
+                        TaskRow(session, canChange, row.task.id in working, row, part, list, { open(it) }, ::act, { run(it, "start-task") },
+                            row == part.rows.last() && (part.aside.isEmpty() || before < part.rows.size))
                     }
+                    items(part.rows.take(before), key = { "row-${part.id}-${it.id}" }) { drawRow(it) }
                     items(part.aside, key = { "aside-${part.id}-${it.id}" }) { card ->
+                        // One the first mate owes an answer reads as its other Working rows do.
+                        val answering = card.authorOwesAnswer
                         Row(
                             Modifier.fillMaxWidth().clickable(role = Role.Button) {
                                 scope.launch { attempt { session.bringBack(card.id) } }
@@ -373,11 +379,16 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                                 .semantics { stateDescription = PhoneMessages.`phoneTasksRestoreHint`() },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(PhoneIcons.card, contentDescription = null, tint = palette.accent, modifier = Modifier.size(14.dp).padding(end = 0.dp))
+                            Icon(PhoneIcons.card, contentDescription = null, tint = if (answering) palette.warning else palette.accent, modifier = Modifier.size(14.dp).padding(end = 0.dp))
                             Spacer(Modifier.width(PhoneTheme.space3))
-                            Text(card.title, style = PhoneFonts.body.ownDirectionFromLeading(), color = palette.text, maxLines = 2)
+                            val title = buildAnnotatedString {
+                                append(card.title)
+                                if (answering) withStyle(SpanStyle(color = palette.muted)) { append(" · ${PhoneTaskRowWords.firstmate}") }
+                            }
+                            Text(title, style = PhoneFonts.body.ownDirectionFromLeading(), color = if (answering) palette.secondary else palette.text, maxLines = 2)
                         }
                     }
+                    items(part.rows.drop(before), key = { "row-${part.id}-${it.id}" }) { drawRow(it) }
                 }
             }
         }

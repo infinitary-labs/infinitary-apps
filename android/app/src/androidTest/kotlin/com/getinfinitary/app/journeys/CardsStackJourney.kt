@@ -122,6 +122,7 @@ class CardsStackJourney : CardPagesJourney() {
         seeText(ANSWERING_WORDS, BODY_MS)
         cardTitle(held)
         requireAbsent(By.res("card-pager"), "A reply leaves its card the stage's one page")
+        requireVisible(By.res("card-kind").text("Answering"), "#1244: the card says its author owes the reply an answer")
         picture("card-readiness-replied-under")
         home("release-held-card")
         seeText(HELD_WORDS, BODY_MS)

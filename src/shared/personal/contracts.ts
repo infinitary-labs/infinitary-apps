@@ -286,6 +286,8 @@ export type PanelTaskRow = {
     cardId: string;
     state: "blocked" | "ready" | "deferred" | "confirmed" | "checked" | "cancelled";
     result: string;
+    /** The captain replied under its card and the first mate has not answered, so it lists under Working. */
+    answering?: boolean;
   };
   /** The key of the task a crewmate filed it from; absent for one the captain asked for. */
   foundOn?: string;

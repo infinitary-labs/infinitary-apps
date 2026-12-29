@@ -159,6 +159,20 @@ class PhoneGlanceTest {
         assertEquals(1, pills.projects.first { it.id == "p-ws" }.working)
     }
 
+    // Issue #1244: a step the captain replied under is the first mate's until its answer lands, so the widget counts it as
+    // the Mac's glance does.
+    @Test fun aStepYouRepliedUnderCountsAsWorkingUntilItsAnswerLands() {
+        val changed = board(mapOf("t-7" to mapOf(
+            "status" to "open", "activity" to null, "updatedAt" to 1_793_984_400_000,
+            "requiredAction" to mapOf("cardId" to "card-99", "state" to "ready", "result" to "Approve the launch"),
+        )))
+        val asked = PhoneGlance.of(mac, changed, cards, at = 1.0, colors = null)
+        val replied = PhoneGlance.of(mac, changed, cards(mapOf("card-99" to ("awaiting" to "answer"))), at = 1.0, colors = null)
+        assertEquals(listOf(5, 5), listOf(asked.waiting, asked.working))
+        assertEquals(listOf(4, 6), listOf(replied.waiting, replied.working))
+        assertEquals("t-7", replied.tasks.first().id)
+    }
+
     // The widget words what a card asks: a merge, a decision among buttons, or a note to read.
     @Test fun aCardSaysWhatItAsks() {
         fun card(text: String) = PhoneCard.read(PhoneJson.parse(text))

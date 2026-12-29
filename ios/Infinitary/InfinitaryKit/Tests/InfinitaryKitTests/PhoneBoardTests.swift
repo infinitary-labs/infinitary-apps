@@ -20,14 +20,17 @@ struct PhoneBoardTests {
         return try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
     }
 
-    private func card(_ id: String, title: String, task: String?, minimized: Bool, awaiting: String? = nil) throws -> PhoneCard {
+    /// `awaiting` "answer" is a card the captain replied under, which its computer keeps on the stage (`sentBackAt`).
+    private func card(_ id: String, title: String, task: String?, minimized: Bool, awaiting: String? = nil, meta: String? = nil) throws -> PhoneCard {
         var value: [String: PhoneJSON] = [
             "id": .string(id), "title": .string(title), "author": .string(task == nil ? "firstmate" : "crewmate"),
             "body": .string("<p>\(title).</p>"), "actions": .array([]),
         ]
+        if let meta { value["meta"] = .string(meta) }
         if let task { value["taskId"] = .string(task) }
         if minimized { value["minimized"] = .bool(true) }
         if let awaiting { value["awaiting"] = .string(awaiting) }
+        if awaiting == "answer" { value["sentBackAt"] = .number(1_793_000_001_000) }
         return try PhoneCard(.object(value))
     }
 
@@ -184,6 +187,56 @@ struct PhoneBoardTests {
             try card("c-open", title: "Keep the harbour note", task: nil, minimized: false),
         ]
         #expect(raw.presenting(cards).tasklessMinimized(cards).map(\.title) == ["Your phone is reading your Mac"])
+    }
+
+    /// Issue #1244: while the captain's reply is the newest line under a card, its author has the turn. A card put aside
+    /// with no task lists under Working, before the rows resting at its end, and returns to Waiting on you once answered.
+    @Test func aCardPutAsideAfterYourReplyListsUnderWorkingUntilItsAnswerLands() throws {
+        var resting = task("t-tide", key: "INF-15", title: "Read the tide table", status: "active", activity: "idle")
+        resting["workPosture"] = ["state": "idle", "reason": "inactive", "putOff": "word"]
+        let raw = try board([task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "running"), resting])
+        func parts(awaiting: String?) throws -> [String: PhoneTaskList.Part] {
+            let note = try card("c-note", title: "Which harbour first?", task: nil, minimized: true, awaiting: awaiting)
+            return Dictionary(uniqueKeysWithValues: PhoneTaskList(board: raw, cards: [note]).parts.map { ($0.id, $0) })
+        }
+        let replied = try parts(awaiting: "answer")
+        #expect(replied["waiting"] == nil)
+        let working = try #require(replied["working"])
+        #expect(working.aside.map(\.title) == ["Which harbour first?"])
+        #expect(working.rows.map(\.id) == ["t-chart", "t-tide"])
+        #expect(working.rowsBeforeAside == 1)
+        let answered = try parts(awaiting: nil)
+        #expect(answered["waiting"]?.aside.map(\.title) == ["Which harbour first?"])
+        #expect(answered["working"]?.aside.isEmpty == true)
+    }
+
+    /// Issue #1244: a step reads as the first mate's while its card owes the captain an answer, and its row still opens
+    /// that card. One held on its waits asked nothing, so a reply under its card moves no turn.
+    @Test func aStepYouRepliedUnderListsUnderWorkingUntilItsAnswerLands() throws {
+        func step(_ state: String, awaiting: String?) throws -> (group: PhoneTaskGroup?, word: String, opening: PhoneRowOpening, attention: String?, head: String?) {
+            var row = task("t-permit", key: "INF-31", title: "Sign the harbour permit", status: "open")
+            row["requiredAction"] = ["cardId": "c-permit", "state": state]
+            row["flags"] = ["blocked": false, "held": true, "needsYou": true, "ready": false]
+            row["waits"] = [["id": "decision", "kind": "decision", "label": "Waiting for your decision"]]
+            let cards = [try card("c-permit", title: "Sign the harbour permit", task: nil, minimized: false, awaiting: awaiting, meta: "Waiting on you")]
+            let shown = try board([row]).presenting(cards)
+            let presented = try #require(shown.tasks.first)
+            return (shown.groups["t-permit"], PhoneTaskList.word(presented), PhoneBoard.opening(presented, in: cards, canChange: true),
+                    PhoneRecord.attention(presented, now: 1_793_000_002_000)?.title, cards[0].headLine)
+        }
+        for state in ["ready", "deferred"] {
+            let replied = try step(state, awaiting: "answer")
+            #expect(replied.group == .working)
+            #expect(replied.word == "first mate")
+            #expect(replied.opening == .showCard)
+            #expect(replied.attention == nil)
+            #expect(replied.head == nil)
+            let asking = try step(state, awaiting: nil)
+            #expect(asking.group == .waiting)
+            #expect(asking.attention == "Waiting for your decision")
+            #expect(asking.head == "Waiting on you")
+        }
+        #expect(try step("blocked", awaiting: "answer").group == .queued)
     }
 
     // INF-3588, the captain's report on INF-3586: a task's row should show its latest available card, and open the task

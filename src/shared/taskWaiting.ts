@@ -1,4 +1,4 @@
-import { isReadyDecision, mergeHeldOn } from "./cardStanding";
+import { authorOwesAnswer, isReadyDecision, mergeHeldOn } from "./cardStanding";
 import type { Card } from "./cards";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
@@ -32,6 +32,33 @@ export function wordedTaskPlace<T extends TaskView>(task: T): T {
   return row;
 }
 
+/**
+ * An open step whose card the captain replied under says so (`answering`), so
+ * every reader of whose turn it is agrees (`stepAsksCaptain`). The cards decide
+ * it at each read; a step still held on its waits asked nothing, so a reply
+ * under its card moves no turn. The core knows no reply, so what it says for
+ * the open gate, a decision the captain owes, is left out here.
+ */
+export function presentStep<
+  T extends Pick<TaskView, "status" | "requiredAction" | "flags" | "waits">,
+>(task: T, cards: readonly Pick<Card, "id" | "awaiting">[]): T {
+  const step = task.requiredAction;
+  if (!step) return task;
+  const answering =
+    (task.status === "open" || task.status === "active") &&
+    step.state !== "blocked" &&
+    cards.some((card) => card.id === step.cardId && authorOwesAnswer(card));
+  if (answering === (step.answering === true)) return task;
+  const { answering: _was, ...asked } = step;
+  if (!answering) return { ...task, requiredAction: asked };
+  return {
+    ...task,
+    requiredAction: { ...asked, answering },
+    flags: { ...task.flags, needsYou: false },
+    ...(task.waits ? { waits: task.waits.filter((wait) => wait.kind !== "decision") } : {}),
+  };
+}
+
 /** Reconcile a wire waiting shortcut with the stack the shell can focus now.
  * Direct siblings use stage order; a gate-backed association uses the wire id.
  * The core admits the association first; locally only mask it or choose an
@@ -53,11 +80,15 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
   // A merge card whose Merge is held asks nothing even put aside (`mergeHeldOn`).
   const minimized = authorWorking
     ? undefined
-    : cards.find((card) => card.minimized && associated(card) && !mergeHeldOn(card));
+    : cards.find(
+        (card) =>
+          card.minimized && associated(card) && !authorOwesAnswer(card) && !mergeHeldOn(card),
+      );
   if (task.minimizedCardId !== minimized?.id) {
     const { minimizedCardId: _old, ...raw } = task;
     task = { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;
   }
+  task = presentStep(task, cards);
   const waitingCard =
     task.waitingCardId && (task.status === "open" || task.status === "active")
       ? cards.find(
@@ -129,7 +160,8 @@ export function presentBoard(board: TaskBoard, cards: readonly Card[]): TaskBoar
       delivery: null,
       outcomeSummary: null,
       waitingCardId: null,
-      minimizedCardId: card.id,
+      // Its author has the turn: listed with the first mate, still a way back to the card.
+      ...(authorOwesAnswer(card) ? { firstmate: "handed" as const } : { minimizedCardId: card.id }),
       createdAt: card.createdAt,
       updatedAt: card.createdAt,
       startedAt: null,
@@ -141,3 +173,7 @@ export function presentBoard(board: TaskBoard, cards: readonly Card[]): TaskBoar
 
 /** Stable id for the presentation-only row of a card with no task. */
 export const minimizedRowId = (cardId: string): string => `minimized-card:${cardId}`;
+
+/** The put-aside card a presentation-only row stands for; undefined for a task's row. */
+export const minimizedCardOf = (rowId: string): string | undefined =>
+  rowId.startsWith("minimized-card:") ? rowId.slice("minimized-card:".length) : undefined;

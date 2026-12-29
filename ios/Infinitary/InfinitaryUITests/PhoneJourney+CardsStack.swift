@@ -115,6 +115,7 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.staticTexts["The surveyor is answering your harbour question."].waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(cardHeading(held).exists)
         XCTAssertEqual(pager.label, "1 of 1")
+        XCTAssertEqual(app.staticTexts["card-kind"].label, "Answering", "#1244: the card says its author owes the reply an answer")
         picture("card-readiness-replied-under")
         _ = try await home("release-held-card")
         XCTAssertTrue(app.webViews.staticTexts["The harbour survey is ready for your choice."].waitForPresence(timeout: 10), app.debugDescription)

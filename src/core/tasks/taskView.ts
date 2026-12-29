@@ -89,6 +89,8 @@ export type Graph = {
   /** The tasks whose plan the captain saved, by the put-off that keeps each one's card (`savesToBacklog`). */
   savedPlans: ReadonlySet<string>;
   durableDecisions: Set<string>;
+  /** Each task's answer note the captain can act on now, by task id: none once they reply, until its answer lands. */
+  answerNotes: Map<string, Card>;
   /** What carries each dropped or superseded row's work on (`TaskService.graph.replacementsOf`). */
   replacedBy: ReadonlyMap<string, string>;
   /**
@@ -114,15 +116,15 @@ export function factsKey(facts: LiveFacts): string {
 
 /**
  * The card facts a view reads: the decision card it waits on and whether
- * that card merges, a durable decision on it, and whether its gate's card
- * is up. Read from the cards at each read, so a card raised or resolved
- * with no write of the row still rebuilds it.
+ * that card merges, a durable decision on it, whether its gate's card is up,
+ * and its answer note. Read from the cards at each read, so a card raised,
+ * replied under or resolved with no write of the row still rebuilds it.
  */
 export function cardFactsOf(record: TaskRecord, graph: Graph): string {
   const card = TaskService.isClosed(record) ? undefined : graph.decisionCards.get(record.id);
   const ref = liveGates(record).decision?.ref;
   const gateUp = ref ? graph.openCardIds.has(ref) : false;
-  return `${card?.id ?? ""}\0${card ? cardMerges(card) : false}\0${graph.durableDecisions.has(record.id)}\0${gateUp}`;
+  return `${card?.id ?? ""}\0${card ? cardMerges(card) : false}\0${graph.durableDecisions.has(record.id)}\0${gateUp}\0${graph.answerNotes.get(record.id)?.id ?? ""}`;
 }
 
 /**
@@ -130,7 +132,11 @@ export function cardFactsOf(record: TaskRecord, graph: Graph): string {
  * this read's set nor the last one's has the card facts it was built with.
  */
 export function rowsWithCards(graph: Graph, index: GraphIndex): Set<string> {
-  const rows = new Set([...graph.decisionCards.keys(), ...graph.durableDecisions]);
+  const rows = new Set([
+    ...graph.decisionCards.keys(),
+    ...graph.durableDecisions,
+    ...graph.answerNotes.keys(),
+  ]);
   for (const card of graph.openCardIds) for (const { id } of index.gatedBy(card)) rows.add(id);
   return rows;
 }
@@ -182,12 +188,17 @@ export function graphOf(
   const byId = index.records;
   const decisionCards = new Map<string, Card>();
   const durableDecisions = new Set<string>();
+  const answerNotes = new Map<string, Card>();
   const openCardIds = new Set<string>();
   const awayCardIds = new Set<string>();
   const awayCards = new Map<string, string>();
   // A Review finding card outlives its review, so its closed reviewer may be off this index.
   const records = { get: (id: string) => byId.get(id) ?? options.tasks.get(id) };
   for (const card of options.cards.listOpen()) {
+    if (card.answering && card.taskId) {
+      const note = options.cards.answerNoteForTask?.(card.taskId);
+      if (note) answerNotes.set(card.taskId, note);
+    }
     // A card away for its critique or advice is not the captain's turn - as
     // its task, a gate or a captain wait naming it - until it returns.
     if (card.taskId && secondReadHolds(records, card, false, (options.now ?? Date.now)())) {
@@ -235,6 +246,7 @@ export function graphOf(
     },
     decisionCards,
     durableDecisions,
+    answerNotes,
     openCardIds,
     awayCardIds,
     awayCards,
@@ -331,7 +343,7 @@ export function viewOf(
   const waitingCardId = waitingCard
     ? (options.cards.shownAs?.(waitingCard.id) ?? waitingCard.id)
     : null;
-  const answerNote = options.cards.answerNoteForTask?.(record.id);
+  const answerNote = graph.answerNotes.get(record.id);
   const awayCard = graph.awayCards.get(record.id);
   const run = openTerminalOf(record);
   const crewStop =

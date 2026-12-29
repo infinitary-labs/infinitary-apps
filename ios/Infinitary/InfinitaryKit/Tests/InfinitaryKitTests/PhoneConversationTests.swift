@@ -13,7 +13,10 @@ struct PhoneConversationTests {
         let pages: [PhoneConversationPage]
         let strip: PhoneConversationPage
         let cards: [PhoneCard]
+        let replied: Replied
     }
+    /// The cards and the page as they stood between the captain's line under a card and its author's answer.
+    private struct Replied: Decodable { let cards: [PhoneCard]; let page: PhoneConversationPage }
 
     private static let reading: Reading = {
         let url = Bundle.module.url(forResource: "PhoneConversation.generated", withExtension: "json", subdirectory: "Fixtures")!
@@ -127,5 +130,16 @@ struct PhoneConversationTests {
         let answered = PhoneConversation.answered(reading.whole.rounds, waiting: Set(waiting.map(\.id)))
         #expect(answered.map(\.card.title) == ["Usage this week", "A panel that charts your backlog"])
         #expect(answered.map(\.round.you) == ["Got it", "Approve and build"])
+    }
+
+    /// Issue #1244: a card the captain replied under is its author's turn, so it lists as answered until the answer lands.
+    @Test func aCardYouRepliedUnderListsAsAnsweredUntilItsAnswerLands() {
+        let replied = reading.replied
+        #expect(replied.cards.map(\.title) == ["Which chart reads best?"])
+        let waiting = PhoneConversation.waiting(replied.cards)
+        #expect(waiting.isEmpty)
+        let answered = PhoneConversation.answered(replied.page.rounds, waiting: Set(waiting.map(\.id)))
+        #expect(answered.map(\.card.title) == ["Which chart reads best?", "A panel that charts your backlog"])
+        #expect(answered.map(\.round.you) == ["use bars, not lines", "Approve and build"])
     }
 }

@@ -6,6 +6,8 @@ A card the app writes about a task - a required action, a closing note, a stuck 
 An independent reviewer's own decision card on its review task carries that review task as `reviewTaskId`, which the host sets; the host draws a “Review finding” badge in `warn` beside the kind badge.
 Its foot keeps only the reference of its builder's task beside the buttons - the project, the change, its lines and the rigor level - with no status line states and nothing under them: the checks and the review verdict stay on the merge card, so they never pull the eye from the question.
 A working preview is a decision whose body is interactive, not a kind of its own.
+A card the captain replied under (chip "Answering", neutral, the desktop's `authorOwesAnswer`) has its author's turn: from the reply until the author's answer is out, the chip takes the place of Decision, Note or Attention, whatever the card is, and everything else on it stays as it was, its place in the stack, its count and its buttons included.
+A step's card alone also drops the "Waiting on you" beside its key.
 An ended card (chip "Ended", neutral) is a card its author ended, or its task's close took down unanswered, after the user had seen it: it keeps its place, its body as last seen and its field, and its choices give way to one primary Close on ⌘1, where a note's button sits; the corner minus reads Close too, or puts the card aside, and says so, while the user has something on it they have not sent, and its thread ends with the app's line saying who ended it and why (`CardThread.prompt.md`, "An ended card's line").
 While it holds something the user entered and never sent, a quiet `--text-xs` line in `--fg-3` at the footer's start says `2 picks not sent. Close deletes them.`, Send my answers is the primary button on ⌘1, and Close is secondary beside it on ⌘2.
 A decision that starts with picks brought over from a card that ended says so at that same place in the same quiet line, `2 picks brought over from the card that ended.`, at `--text-xs`, followed by one `Clear` as a small ghost button (`BroughtOver.tsx`); the line leaves once those picks are cleared or changed, and on a phone it stands above the buttons with a 44pt target.
@@ -560,7 +562,7 @@ A card that merges nothing draws its steps for the captain in the same strip at 
 A plan card, and any card with a step filed at once, draws those steps in its body instead, in the `.inf-plan-steps` panel after its words and questions, and the strip leaves them out.
 In the strip each names its action, target and consequence in the normal body size, followed by its “Why only you” line when available, with no count, disclosure or truncation.
 After successful merging, each independent obligation gets a decision card that repeats the reason beside its inert instructions, with a specific confirmation and Not now.
-Deferred obligations remain under Waiting on you in Tasks with Show the card; manual results read Confirmed by you and observed results Checked by your first mate.
+Deferred obligations remain under Waiting on you in Tasks with Show the card, and one the captain replied under is under Working until the first mate answers; manual results read Confirmed by you and observed results Checked by your first mate.
 
 A merge card whose story lists after-merge steps draws them in the same strip, below the required actions when both appear.
 Their lead reads “After merging, the crew starts” in `--fg-1`, and lists each step as its task title, “Continue: ” and the step's title, with the step's goal beneath in `--fg-2`.

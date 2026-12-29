@@ -3,6 +3,7 @@
 // the body, above the goal"). These moved from the record's frame to the
 // window with the Info tab; each case is the frame test it was ported from.
 import { describe, expect, it } from "vitest";
+import type { Card } from "./cards";
 import { inLanguage } from "./i18n/current";
 import * as m from "./i18n/messages.generated";
 import type { Said } from "./i18n/said";
@@ -15,6 +16,7 @@ import {
 } from "./recordAttention";
 import { waitChainWords } from "./taskPresentation";
 import type { TaskDetail } from "./tasks";
+import { presentTask } from "./taskWaiting";
 
 const now = new Date("2026-09-16T14:30:00Z").getTime();
 
@@ -375,6 +377,32 @@ describe("the record's attention sentence", () => {
         }),
       ),
     ).toBeNull();
+  });
+
+  // Issue #1244.
+  it("leaves a step you replied under to its status, though its own gate still holds it", () => {
+    const step = (cards: Parameters<typeof presentTask>[1] = []) =>
+      say(
+        presentTask(
+          task({
+            kind: "operation",
+            status: "open",
+            activity: null,
+            startedAt: null,
+            requiredAction: {
+              cardId: "card-step",
+              state: "ready",
+              result: "Waiting on you",
+              wayBack: { kind: "none" },
+            },
+            flags: { blocked: false, held: true, needsYou: true, ready: false },
+            waits: [{ id: "decision", kind: "decision", label: "Waiting for your decision" }],
+          }),
+          cards,
+        ),
+      );
+    expect(step()?.title).toBe("Waiting for your decision");
+    expect(step([{ id: "card-step", awaiting: "answer" } as Card])).toBeNull();
   });
 
   it("names a failed task's problem", () => {

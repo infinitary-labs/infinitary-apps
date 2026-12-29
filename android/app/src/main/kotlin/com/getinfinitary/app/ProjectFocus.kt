@@ -56,6 +56,7 @@ import com.getinfinitary.kit.PhoneSession
 @Stable
 class ProjectFocus internal constructor(
     held: State<PhoneBoard?>,
+    private val cards: State<List<PhoneCard>>,
     private val picked: State<String?>,
     private val through: State<PhoneProjectFocus.LetThrough>,
     private val pick: (String?) -> Unit,
@@ -64,7 +65,7 @@ class ProjectFocus internal constructor(
     // The board changes at every push while the crew works, and the workspace holds this: each part here draws its
     // readers again only when that part changes, so only a reader of `board` itself draws at every push.
     val board: PhoneBoard? by held
-    private val read by derivedStateOf { board?.let(PhoneProjectFocus::pills) }
+    private val read by derivedStateOf { board?.presentingSteps(cards.value)?.let(PhoneProjectFocus::pills) }
     val pills: PhoneProjectFocus.Pills get() = read ?: PhoneProjectFocus.Pills.none
     /** The project in focus, or null for All projects. */
     val focus: String? by derivedStateOf { picked.value?.let { PhoneProjectFocus.held(it, read) } }
@@ -91,13 +92,14 @@ fun rememberProjectFocus(session: PhoneSession): ProjectFocus {
     val context = LocalContext.current
     val saved: PhoneSaved = remember { PreferencesSaved(context) }
     val board = session.taskBoard.collectAsState()
+    val cards = session.cards.collectAsState()
     val pin by session.mac.collectPart { it.pin }
-    return remember(board, pin) {
+    return remember(board, cards, pin) {
         val picked = mutableStateOf(PhoneProjectFocus.saved(pin, saved))
         val through = mutableStateOf(PhoneProjectFocus.LetThrough())
         lateinit var focus: ProjectFocus
         focus = ProjectFocus(
-            board, picked, through,
+            board, cards, picked, through,
             pick = { project ->
                 // As on the iPhone, a card pointed at stays only until the focus changes, so All projects and back holds it again.
                 if (project != picked.value) through.value = PhoneProjectFocus.LetThrough()

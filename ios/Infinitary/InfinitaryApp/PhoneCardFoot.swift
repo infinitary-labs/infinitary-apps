@@ -553,12 +553,14 @@ extension PhoneCardPane {
         }
     }
     var kind: some View {
-        let attention = !card.isPast && card.author == "host"
         let ended = !card.isPast && card.value["ended"] != .null
-        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded() : attention ? PhoneMessages.uiCardKindAttention()
+        let answering = !card.isPast && !ended && card.authorOwesAnswer
+        let attention = !card.isPast && !answering && card.author == "host"
+        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded()
+            : answering ? PhoneMessages.uiCardKindAnswering() : attention ? PhoneMessages.uiCardKindAttention()
             : card.actions.isEmpty ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
             .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
-            .foregroundStyle(attention ? PhoneTheme.danger : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
+            .foregroundStyle(attention ? PhoneTheme.danger : answering || card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
             .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
             .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
             .lineLimit(1).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("card-kind")

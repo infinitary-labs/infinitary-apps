@@ -18,7 +18,7 @@ import { PHONE_PLATE, usePhoneCard } from "./phoneCard";
  * `record` is a task's record; `ended` is a card its author, or its task's
  * close, ended while the captain had it up, which stays until they close it.
  */
-export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "ended";
+export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "answering" | "ended";
 
 /**
  * The design skill's adherence lint (`_adherence.oxlintrc.json`) lists these
@@ -240,6 +240,13 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
   record: {
     get label() {
       return m.uiCardKindTask();
+    },
+    tone: "neutral",
+  },
+  /** The captain replied last: its author has the turn, and its choices stay open. */
+  answering: {
+    get label() {
+      return m.uiCardKindAnswering();
     },
     tone: "neutral",
   },

@@ -1,3 +1,4 @@
+import { changePageUrl } from "@shared/forgeKinds";
 import type { CheckedOut } from "@shared/workCopies";
 import { describe, expect, it } from "vitest";
 import { FakeForge, insertTask, setup } from "../../../tests/helpers/prCiHarness";
@@ -34,7 +35,7 @@ class HostedDraft extends FakeForge {
 /** A draft on the task's branch that the app neither opened nor published a story to. */
 function fixture(kind: Forge["kind"] = "github", origin = githubOrigin) {
   const forge = new HostedDraft({ kind });
-  const url = origin.replace(/\.git$/, kind === "gitlab" ? "/-/merge_requests/23" : "/pull/23");
+  const url = changePageUrl(kind, new URL(origin).host, "x/y", 23);
   forge.change = {
     number: 23,
     url,

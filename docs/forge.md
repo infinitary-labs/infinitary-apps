@@ -3667,6 +3667,17 @@ It reads `batches.list` and `tasks.board`, and shows only the focused project's 
 `batches.list` (`batchesView`, `src/core/batches/view.ts`) answers each project repository on batched pull requests, or whose record still holds something, from the app's saved record plus its in-memory checks reading and waiting-line practice snapshot: its line with why each change waits and its practice state, its open batch with its state, hold, members, declared fixes, the fix its early run carries and checks, the changes left out and why, and the batches that ended in the last day.
 Each change left out also carries what says its next step: the open review or repair assessment of its task (`reviewBuilderOf`, `isRepairAssessment`), whether its task's standing approval covers a newer version than the one left out while its newest run waits on that version's checks or has not stopped yet (`rejoins`), and whether it is an outside pull request its kept approval merges alone (`BatchLeftOut.alone`).
 Nothing in it asks where the project lives.
+
+The first mate and every crewmate read the same with `infinitary-task-axi tasks --batches` (`readBatches`,
+`src/core/batches/agentRead.ts`),
+from the same `batches.list` answer and board rows,
+as one line per fact.
+How a change or a batch stands is worked out for that read in `src/shared/batchStanding.ts`;
+the panel keeps its own copy of each rule in its `words.ts`,
+since it imports only its own files,
+and `src/shared/batchStanding.bounded.test.ts` runs every combination of what the rules read through both and compares them.
+A title an unsafe data reader wrote is marked (`servedTaskTitle`), and the host's words, such as why it refused a merge, are fenced as data.
+
 The open batch's checks (`Batches.checksReading`) and the waiting line's practice snapshot (`Batches.practiceSnapshot`) are kept in memory and pushed with the `batch_checks` event when either changes;
 a batch that ends,
 or a restart,

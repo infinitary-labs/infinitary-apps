@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { BatchHoldRow } from "@shared/batches";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
@@ -8,6 +9,7 @@ import { isFolderRepair } from "@shared/routingPolicy";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
+import { readBatches } from "../batches/agentRead";
 import { withoutBrowserAttachment } from "../browser/browserPolicy";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
@@ -185,7 +187,10 @@ export function startHomeCrew({
   onCardPlaced,
   later,
   theirStories,
+  boardTasks,
 }: {
+  /** The board's rows as its panels read them, waiting for a board not built yet. */
+  boardTasks: () => Promise<readonly BatchHoldRow[]>;
   theirStories: NonNullable<CrewSupervisorOptions["theirStories"]>;
   /** The app's routed web search (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
@@ -249,7 +254,10 @@ export function startHomeCrew({
   githubGateway: GithubGatewayService;
   panelAsks: HomeIntegrations["panelAsks"];
   workflowEvidence: WorkflowEvidenceService;
-  batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition" | "standing">;
+  batches: Pick<
+    import("../batches/batches").Batches,
+    "record" | "stackDisposition" | "standing" | "checksReading" | "practiceSnapshot"
+  >;
   forgeFor: HomeForges["forgeFor"];
   /** The home's one gate, shared with Automation's watches. */
   watchGate: WatchGate;
@@ -634,6 +642,7 @@ export function startHomeCrew({
     readNewerRun: (taskId, runId) => workflowEvidence.newerRun(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),
     batchStanding: batches.standing.bind(batches),
+    readBatches: (ask) => readBatches({ repos, batches, tasks, board: boardTasks }, ask),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
     killJobs: (taskId, also) => jobs.killForOwner(taskId, also),
     purgedFolders,

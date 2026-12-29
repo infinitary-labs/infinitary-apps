@@ -188163,6 +188163,9 @@
                   "projects": {
                     "type": "boolean"
                   },
+                  "batches": {
+                    "type": "boolean"
+                  },
                   "tag": {
                     "type": "string"
                   },
@@ -188248,6 +188251,28 @@
               "required": [
                 "key",
                 "name"
+              ]
+            }
+          },
+          "batches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string"
+                },
+                "part": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "project",
+                "part",
+                "text"
               ]
             }
           },

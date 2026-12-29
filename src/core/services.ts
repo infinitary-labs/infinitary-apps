@@ -944,6 +944,7 @@ async function buildServices(
   const watchGate = new WatchGate(forges.calls);
   const supervisor: CrewSupervisor = startHomeCrew({
     theirStories,
+    boardTasks: async () => (await taskProtocol.boardRead()).tasks,
     watchGate,
     actionGate,
     webSearch,

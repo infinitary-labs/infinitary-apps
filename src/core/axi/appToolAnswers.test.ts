@@ -4,6 +4,7 @@ import type { ForgeApi } from "../forge/api";
 import { renderSearch } from "../knowledge/render";
 import { render as renderGatewayAnswer } from "../orchestrator/gatewayAnswer";
 import { savedPlanText } from "../orchestrator/savedPlan";
+import { batchReads } from "../pi/batchPages";
 import {
   renderProjectsResult,
   renderTaskOverview,
@@ -270,6 +271,35 @@ describe("appToolAnswers AXI output shaping", () => {
     );
     expect(empty.decoded.matching).toBe(0);
     expect(empty.decoded.tasks).toBe("0 matching tasks");
+  });
+
+  // The approved plan for reading the batches (INF-20846): the shell prints the page the tool
+  // served, a line per fact, and names the command for the rest.
+  it("shapes a page of the batches as its lines, with the command for the next page", async () => {
+    const reads = batchReads();
+    const lines = ["MTR-18: fits", "MTR-19: waits for MTR-18"].map((text) => ({
+      project: "MTR, meter",
+      part: "In line, in the order they join (2)",
+      text,
+    }));
+    const page = await reads.first(lines, 1);
+    const { decoded } = renderAndDecode("infinitary-task-axi", "tasks", "tasks", {}, page);
+    const next = decoded.next as string;
+    expect(decoded).toMatchObject({
+      lines: "1 to 1 of 2",
+      batches: ["MTR, meter", "In line, in the order they join (2):", "- MTR-18: fits"],
+      help: [`Run \`infinitary-task-axi tasks --next ${next}\` for the next page`],
+    });
+    const last = renderAndDecode(
+      "infinitary-task-axi",
+      "tasks",
+      "tasks",
+      { next },
+      (await reads.next({ next })) ?? "",
+    );
+    expect(last.decoded.lines).toBe("2 to 2 of 2");
+    expect((last.decoded.batches as string[]).at(-1)).toBe("- MTR-19: waits for MTR-18");
+    expect(last.decoded.next).toBeUndefined();
   });
 
   // INF-16593's plan, part task-markers: a list by marker is the answer intake's switch reads,

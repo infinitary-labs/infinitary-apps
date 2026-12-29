@@ -88,6 +88,7 @@ const TASKS_TAG = contractChange("tasks-tag");
 const REVIEW_WINDOW_READS = contractChange("review-window-reads");
 /** A tasks query's `side_effect` filter reaches a home only once it reads it. */
 const TASKS_SIDE_EFFECT = contractChange("tasks-side-effect");
+const TASKS_BATCHES = contractChange("tasks-batches");
 /** A follow-up's markers and a tasks query's marker finds reach a home only once it keeps them. */
 const TASK_MARKERS = contractChange("task-markers");
 /** A reword of a waiting write (`github-write-replaces.md`). */
@@ -386,6 +387,12 @@ export function toolCallbacks(
         // i18n-exempt: served to the crewmate as a tool error
         throw new Error(
           `${HOME.the} runs an older Infinitary that cannot list tasks by side_effect.`,
+        );
+      // An older home drops batches and would list every task.
+      if (input.batches && !listsChange(options.homeChanges?.() ?? null, TASKS_BATCHES))
+        // i18n-exempt: served to the crewmate as a tool error
+        throw new Error(
+          `${HOME.the} runs an older Infinitary that cannot read the batches yet. Update Infinitary there, or read one change's task with tasks and its key.`,
         );
       // An older home drops the window and would list tasks outside it.
       if (

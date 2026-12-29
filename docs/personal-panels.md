@@ -437,6 +437,11 @@ that the panel can run and still offers it.
 While the panels are off, it reads the offers from the manifests on disk and runs no code, so the captain's rules stay in view and a caller hears why nothing ran.
 What an action answers is fenced as data.
 
+A built-in panel offers nothing.
+What it shows is the app's own, which the first mate and the crew read with the app's commands, so an offer would be a second way to the same answer.
+`AGENT_READS` in `scripts/panel-reads.ts` names, for each read a built-in panel's manifest names, the command agents read it by or the reason there is none;
+`pnpm check` refuses a read with no entry, so a new built-in panel's read gets its command or its reason in the change that adds it.
+
 ## Files a panel shows
 
 Outside issue #623 asks that a panel of the captain's own show a PDF or a video, such as a report its background work fetched, without leaving the app.

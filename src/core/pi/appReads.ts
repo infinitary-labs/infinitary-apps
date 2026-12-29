@@ -28,7 +28,7 @@ import { DEFAULT_USAGE_QUERY, USAGE_TASK_PAGE } from "@shared/usage";
 import { DEFAULT_USAGE_WRAPPED_QUERY } from "@shared/usageWrapped";
 import { z } from "zod";
 import { collectFieldDescriptions, type JsonSchema, shapeText } from "../axi/appToolCommands";
-import { inSeatCommands } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { CoreDispatch } from "../dispatcher";
 import { AUTOMATION_RULE_READ } from "../orchestrator/rulePointer";
 import { FIRSTMATE_GUIDES, type FirstmateGuideName, GUIDE_READ } from "../prompts/firstmateGuides";
@@ -394,7 +394,7 @@ export const APP_READ_NAMES = Object.keys(APP_READS) as AppReadName[];
  * carries.
  */
 export function appReadList(): string {
-  return APP_READ_NAMES.map((name) => {
+  const reads = APP_READ_NAMES.map((name) => {
     const read: AppRead = APP_READS[name];
     const schema = read.args.toJSONSchema() as JsonSchema;
     const rules = collectFieldDescriptions(schema).map(
@@ -407,7 +407,11 @@ export function appReadList(): string {
       ...(read.defaults ? [`defaults ${JSON.stringify(read.defaults)}`] : []),
     ];
     return `- ${takes.join(" ")}: ${[read.about, ...rules].join(" ")}`;
-  }).join("\n");
+  });
+  // The first mate looks for the batches here, and they are the task query's to answer.
+  // i18n-exempt: served to the first mate, a model, never shown
+  const batches = `The Batches panel is not one of these reads: \`${seatTool("tasks")} --batches\` answers what it shows, the changes in line, the open batch, those left out and the last day's batches, and --project or --key narrows it.`;
+  return [...reads, batches].join("\n");
 }
 
 function isEmptyArgs(schema: JsonSchema): boolean {

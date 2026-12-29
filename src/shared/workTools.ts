@@ -250,6 +250,8 @@ export const WORK_TOOL_REQUESTS = {
         ids: z.array(z.string()).max(100).optional(),
         // Every project and its folder instead of tasks (`project-folders.md`).
         projects: z.boolean().optional(),
+        // What the Batches panel shows instead of tasks (`tasks-batches.md`).
+        batches: z.boolean().optional(),
         // With key: which tag names first_tag counts (`tasks-tag.md`).
         tag: z.string().optional(),
         // Only side-effect tasks, or none of them (`tasks-side-effect.md`).
@@ -277,6 +279,10 @@ export const WORK_TOOL_REQUESTS = {
               .optional(),
           }),
         )
+        .optional(),
+      // A line per fact, under its project and part (`tasks-batches.md`).
+      batches: z
+        .array(z.object({ project: z.string(), part: z.string(), text: z.string() }))
         .optional(),
       order: z.array(z.string()).optional(),
       // A review window's first page (`review-window-reads.md`).

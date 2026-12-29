@@ -13,6 +13,7 @@ const EVERY_CHANGE = [
   "report-waits-on",
   "tasks-tag",
   "tasks-side-effect",
+  "tasks-batches",
   "task-markers",
   "check-list-card",
   "read-many-runs",
@@ -388,7 +389,29 @@ describe("a crewmate tool on a computer that runs work", () => {
     ]);
   });
 
-  // followup-build-rows.md, followup-offer.md, report-waits-on.md, tasks-tag.md, tasks-side-effect.md: a home without
+  // The approved plan for reading the batches (INF-20846): a crewmate on another computer asks the
+  // home, and the answer arrives as the home wrote it.
+  it("brings a read of the batches to the home, and its lines back whole", async () => {
+    const heard: unknown[] = [];
+    const lines = [
+      { project: "MTR, meter", part: "Open batch #31 (1 change)", text: "Changes: MTR-12" },
+      { project: "", part: "", text: "No project merges in batches." },
+    ];
+    const { computer } = crossing(
+      {
+        onQueryTasks: (input) => {
+          heard.push(input);
+          return { rows: [], total: 0, batches: lines };
+        },
+      },
+      EVERY_CHANGE,
+    );
+    const read = await computer.onQueryTasks?.({ batches: true, project: "MTR", key: "MTR-12" });
+    expect(heard).toEqual([{ batches: true, project: "MTR", key: "MTR-12" }]);
+    expect(read?.batches).toEqual(lines);
+  });
+
+  // followup-build-rows.md, followup-offer.md, report-waits-on.md, tasks-tag.md, tasks-side-effect.md, tasks-batches.md: a home without
   // the change would drop the field and act as if it were never given.
   it("refuses each newly carried field to an older home without asking it", async () => {
     const { computer, asked } = crossing(
@@ -422,6 +445,11 @@ describe("a crewmate tool on a computer that runs work", () => {
       Promise.resolve().then(() => computer.onQueryTasks?.({ status: "open", side_effect: true })),
     ).rejects.toThrow(
       "the computer where your first mate lives runs an older Infinitary that cannot list tasks by side_effect.",
+    );
+    await expect(
+      Promise.resolve().then(() => computer.onQueryTasks?.({ batches: true })),
+    ).rejects.toThrow(
+      "the computer where your first mate lives runs an older Infinitary that cannot read the batches yet. Update Infinitary there, or read one change's task with tasks and its key.",
     );
     expect(
       await computer.onFollowup?.({

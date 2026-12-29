@@ -39,6 +39,7 @@ import {
   type TaskQueryRow,
 } from "../tasks/taskQuery";
 import { inTurns } from "../turnParts";
+import { batchesRefusal, batchLinesOf, batchReads } from "./batchPages";
 import {
   CONSTRAINTS_PARAM,
   checkInto,
@@ -1148,9 +1149,9 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
   "Beyond context: a list row is key, status, title, waiting line, hold and closing reason; a key read gives the rest.",
   "Key reads: reports with their whole asks, cards, choices, brief, checks/reviews, sessions, earlier attempt. Timeline and exact sources only with field: timeline.",
   "Resolution is facts; HANDOFF governs authorization.",
-  "A key read is an overview: long fields are named with their length, one field read away; card_words is the newest card's words, card its markup; a closing body is its words, its markup in field: resolution.",
+  "A key read names long fields with their length, one field read away; card_words is the newest card's words, card its markup; a closing body is its words, its markup in field: resolution.",
   "field: timeline or reports gives entries newest first, limit of them or what fits a short read; its next gives the older ones.",
-  "A text search lists a typed key, title or goal substrings, then tasks ranked by words in reports, cards, answers, messages and replies; rows add match: where it matched (in), its ref and a snippet.",
+  "A text search lists a typed key, title or goal substrings, then tasks ranked by words in reports, cards, answers, messages and replies; rows add match: its place (in), ref and a snippet.",
 ].join(" ");
 
 /**
@@ -1453,6 +1454,12 @@ const TASKS_QUERY_OBJECT = Type.Object(TASKS_QUERY_PARAMETERS);
 
 /** The `tasks` query also lists projects and their folders (INF-1217). */
 const PROJECTS_PARAMETER = Type.Optional(Type.Boolean({ description: "List project folders" }));
+const BATCHES_PARAMETER = Type.Optional(
+  Type.Boolean({
+    description:
+      "What the Batches panel shows: line, open batch, left out, last day; project or key narrows",
+  }),
+);
 
 export const TIMELINE_PAGING_RESTART =
   "This timeline read is no longer retained. Read field timeline from offset 1.";
@@ -1502,6 +1509,7 @@ function tasksQueryRun(
     { id: string; filters: Omit<TaskQueryInput, "ids">; order: string[]; size: number }
   >();
   const entryReads = taskEntryReads();
+  const batches = batchReads();
   // A cut entry, on the first page or an older one, names the character offset that reads it
   // whole, and a later timeline offset reads only the copy kept here.
   const entryPage = (read: EntryRead | { text: string }) => {
@@ -1514,6 +1522,7 @@ function tasksQueryRun(
   return async (
     params: Static<typeof TASKS_QUERY_OBJECT> & {
       projects?: boolean;
+      batches?: boolean;
       skip?: number;
       next?: string;
     },
@@ -1526,6 +1535,17 @@ function tasksQueryRun(
         return { text: "card reads one card alone; give it without other filters." };
       if (!onReadCard) return { text: "Card reads are not available here." };
       return { text: await callWithSignal(onReadCard, [card], signal) };
+    }
+    const onward = await batches.next(params);
+    if (onward) return { text: onward };
+    if (params.batches) {
+      const refused = batchesRefusal(params);
+      if (refused) return { text: refused };
+      if (params.next !== undefined) return { text: LIST_PAGING_RESTART };
+      const { project, key, limit } = params;
+      const ask = { batches: true, ...(project ? { project } : {}), ...(key ? { key } : {}) };
+      const read = await callWithSignal(onQueryTasks, [ask], signal);
+      return { text: await batches.first(batchLinesOf(read), limit) };
     }
     const older =
       params.next !== undefined ? await inTurns(entryReads.next(params.next, params)) : undefined;
@@ -1738,6 +1758,7 @@ const tasksQueryTool = (overview: OverviewForm) =>
     parameters: Type.Object({
       ...TASKS_QUERY_PARAMETERS,
       projects: PROJECTS_PARAMETER,
+      batches: BATCHES_PARAMETER,
       skip: Type.Optional(
         Type.Integer({
           minimum: 0,

@@ -345,6 +345,28 @@ function shapeTaskEntries(commandName: string, rawText: string): ShapedAppAnswer
   };
 }
 
+/** A page of `tasks` with `batches`, its first line as `renderBatchLines` writes it. */
+const BATCHES_MORE = /^More: read with next "([^"]*)" for the next page\.$/;
+const BATCHES_HEADING = /^Batches, lines (\d+ to \d+ of \d+):\n/;
+
+function shapeBatchLines(commandName: string, rawText: string): ShapedAppAnswer | undefined {
+  const heading = BATCHES_HEADING.exec(rawText);
+  if (!heading?.[1]) return undefined;
+  const lines = rawText.slice(heading[0].length).split("\n");
+  const next = BATCHES_MORE.exec(lines.at(-1) ?? "")?.[1];
+  return {
+    data: {
+      lines: heading[1],
+      ...(next ? { next } : {}),
+      batches: next ? lines.slice(0, -1) : lines,
+    },
+    help: next
+      ? // i18n-exempt: served to the crew in English
+        [`Run \`${commandName} tasks --next ${next}\` for the next page`]
+      : [],
+  };
+}
+
 function shapeTasksAnswer(
   commandName: string,
   params: Record<string, unknown>,
@@ -386,6 +408,8 @@ function shapeTasksAnswer(
       }
     }
   }
+  const batches = shapeBatchLines(commandName, rawText);
+  if (batches) return batches;
   const entries = shapeTaskEntries(commandName, rawText);
   if (entries) return entries;
   if (typeof params.field === "string") {

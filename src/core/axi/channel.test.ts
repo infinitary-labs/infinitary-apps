@@ -654,7 +654,8 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     const granted = channel.grant("load-task", {
       load: {
         claim: async (_input, hold) => {
-          commits.push(await hold?.readCommit?.());
+          if (!hold?.readCommit) throw new Error("The load claim did not offer a commit lookup.");
+          commits.push(await hold.readCommit(new AbortController().signal));
           return { state: "waiting", ahead: 0, reason: "unavailable" };
         },
         read: () => ({ runs: [] }),

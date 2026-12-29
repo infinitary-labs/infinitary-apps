@@ -534,6 +534,7 @@ within the project focus,
 so the count in the button's words is what the press takes.
 `gotItAll.ts` leaves out a note this window holds something unsent for: a typed reply, a comment, a paste, a file or a picture, an answer picked in its body, a reply on its way or a press on its way.
 Each note goes through `pressNote`, the press its own Got it makes, so the computer records each one alone and a refusal brings only that note back.
+The presses go together (`pressTogether`), so the stage moves once and a refused note comes back behind the card being read.
 The press asks nothing first: it closes no task, sends no words and approves nothing, and each note stays in the conversation.
 `gotItAll.test.ts` runs the window's part over every combination of these facts.
 

@@ -1,8 +1,9 @@
 import { heldAnswerDone, noteDoneOf } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stackOf } from "./stack";
 import { useShellStore } from "./store";
-import { card, picture, resetShell } from "./storeTestKit";
+import { card, picture, resetShell, throughDoor } from "./storeTestKit";
 
 /**
  * Issue #3258, "Clear many waiting note cards at once": its maintainers
@@ -211,5 +212,36 @@ describe("Got it on every merge note (issue #3258)", () => {
     expect(noteDone.mock.calls.map(([id]) => id)).toEqual(["changed", "read"]);
     expect(shell().cardActionErrors).toEqual({ changed: "This card changed. Look at it again." });
     expect(shell().pendingCardActions).toEqual({});
+  });
+
+  // primitives/predicted-changes.md: several presses made as one are drawn in one move.
+  it("moves the stage once, and a refused note comes back behind the card being read", async () => {
+    const refuse = new Map<string, (error: Error) => void>();
+    noteDone.mockImplementation(
+      (id: string) => new Promise((_resolve, reject) => refuse.set(id, reject)),
+    );
+    vi.stubGlobal("window", {
+      infinitary: throughDoor({ cards: { noteDone, list: async () => [] } }),
+    });
+    shell().applyCards([
+      card({ id: "decide", status: "ready" }),
+      card({ id: "read", status: "ready", noteDone: GOT_IT }),
+      card({ id: "changed", status: "ready", noteDone: GOT_IT }),
+    ]);
+    const stack = () => stackOf(shell()).map((entry) => entry.id);
+    const drawn = [stack().join()];
+    const stop = useShellStore.subscribe(() => {
+      if (stack().join() !== drawn.at(-1)) drawn.push(stack().join());
+    });
+    const pressed = shell().pressEveryGotIt();
+    stop();
+    expect(drawn).toEqual(["decide,read,changed", "decide"]);
+
+    refuse.get("changed")?.(new Error("This card changed. Look at it again."));
+    refuse.get("read")?.(new Error("This card changed. Look at it again."));
+    await pressed;
+    expect(stack()).toEqual(["decide", "read", "changed"]);
+    expect(stack()[shell().cardIndex]).toBe("decide");
+    shell().forgetCards();
   });
 });

@@ -6,10 +6,11 @@
  * now or, while it is lost or its computer cannot say, as it last answered. A
  * task with no copy to ask names none.
  *
- * A copy on another computer replays every case of the checked design
+ * A copy on another computer replays every merge the checked design writes
  * (tests/proofs/unpushed-hold/UnpushedHold.lean) through the home's own reader
- * of that computer's reply and the real merge, over a fresh record. A copy here
- * is bounded: tried once with its check passed, or first while it still runs.
+ * of that computer's reply and the real merge, over a fresh record: each tried
+ * once with its check passed, and pairs of them, the first while it still runs.
+ * A copy here is bounded the same way.
  * The host and the replies are stand-ins: workingCopies.test.ts holds a real
  * computer's replies to the same cases, and mergeCard.unpushed.test.ts and
  * placedWorkingCopies.test.ts read real copies.
@@ -65,6 +66,8 @@ const HOLDS = {
   "of an earlier version": "earlier",
 } as const;
 const SENDERS = ["an approved pull request", "a pull request", "a batch"] as const;
+/** One copy for each reply an up-to-date computer in reach can give: commits ahead, none ahead, and no word that it compared. */
+const REPLIES = ["newer commit", "older commit", "newer commit, git cannot compare"];
 type Copies = Pick<ChangeDeliveryOptions, "workspace" | "unpushed">;
 
 /** A host whose pull request is open at `HEAD` and may merge once its checks pass. */
@@ -191,14 +194,17 @@ describe("a merge while its task's copy on another computer may hold commits nev
       it(`sends ${sender} as the checked design does in every case, its last reading ${which}`, async () => {
         const { unpushed, stands } = there();
         const from = (version: Named | null) => CASES.filter((one) => one.hold === version);
-        const away = (version: Named | null) =>
-          from(version).filter((one) => one.reply === "out of reach");
-        const orders = from(hold).flatMap((one) => [
-          [one],
-          // It goes out of reach before the next try, once a first try sent nothing.
-          ...(one.peer === "current" ? away(one.after).map((then) => [one, then]) : []),
-        ]);
-        expect(orders.length).toBeGreaterThan(CASES.length / 3);
+        const current = (version: Named | null) =>
+          from(version).filter((one) => one.peer === "current" && one.reply !== "refused");
+        const away = (one: Case) => one.reply === "out of reach";
+        const replies = (one: Case) => !away(one) && REPLIES.includes(one.copy);
+        const orders = from(hold).map((one) => [one]);
+        // A first try sends nothing while the check runs, so the next starts from the reading it left.
+        for (const one of current(hold))
+          for (const then of current(one.after))
+            if (away(then) || (replies(one) && replies(then))) orders.push([one, then]);
+        // Each merge once, each of the 8 that then goes out of reach, and each reply after each.
+        expect(orders).toHaveLength(CASES.length / 3 + 8 + REPLIES.length ** 2);
         const wrong: string[] = [];
         for (const order of orders) {
           const last = order.at(-1) as Case;

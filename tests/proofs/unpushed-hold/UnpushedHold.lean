@@ -14,10 +14,13 @@ and merges, and for a computer that updates, goes out of reach, loses its copy
 or has a git that cannot compare the two at any point between them.
 
 This file proves the design, never the TypeScript.
-`cases.jsonl` ties the two: every step of this design from every hold,
-written by `main` below. Two tests replay it on the real code:
-`src/core/helper/workingCopies.test.ts` the reply,
-`src/core/orchestrator/changeMerge.unpushed.bounded.test.ts` the home's reading of it and the merge.
+`cases.jsonl`, written by `main` below, ties the two at one step only: a merge
+of one pushed version, from each hold, for each way that computer can stand.
+Two tests replay those merges on the real code:
+`src/core/helper/workingCopies.test.ts` the reply, and
+`src/core/orchestrator/changeMerge.unpushed.bounded.test.ts` the home's reading of it and the merge,
+which also follows some of them with a second try.
+No case replays a push or a look after a turn (`Step.push`, `Step.look`), nor the arbitrary orders the proofs cover.
 
 Check it, and write the cases again after a change, from this folder:
 
@@ -416,7 +419,7 @@ theorem new_version_starts_free {h : Home} (s : Sound h) {v : Commit}
   simp only [step, fresh, Bool.false_eq_true, ite_false, owes] at this ⊢
   rw [this, owes_only_pushed s.asked_pushed fresh]
 
-/-! ## The cases the real code replays -/
+/-! ## The merges the real code replays -/
 
 /-- A copy at `tip` that holds `ahead` past every other version. -/
 def copyAt (tip : Commit) (ahead : List Commit) (compares : Bool) : Copy where

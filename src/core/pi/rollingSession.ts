@@ -175,6 +175,7 @@ export class PiRollingSession implements ModelSession {
   private readonly promptFinishes = new Set<Promise<void>>();
   /** The app's own inputs that go before every queued steer (`steerFirst`). */
   private readonly firstSteers = new WeakSet<object>();
+  private readonly guidanceSteers = new WeakSet<QueuedMessage>();
   /** Calls the tool gate let run in this prompt whose result Pi has not recorded yet. */
   private readonly executing = new Map<string, RunningCall>();
   /** A tool batch is running: from its first call until its turn ends. */
@@ -775,14 +776,28 @@ export class PiRollingSession implements ModelSession {
   }
 
   async backgroundCommands(afterGuidance?: true): Promise<boolean> {
-    const canRelease = () => !this.stop && !this.disposed;
-    if (!canRelease()) return false;
+    if (this.stop || this.disposed) return false;
     if (!afterGuidance) return (await this.options.backgroundBash?.()) ?? false;
+    // This order follows the steer. Track its queue entry, not unrelated messages Pi may read later.
+    const steer = steeringQueue(this.session.agent)?.messages.at(-1);
+    if (steer) this.guidanceSteers.add(steer);
+    this.releaseAfterGrace();
+    return false;
+  }
+
+  /** The runner has registered the shell; Pi's earlier tool-start event does not mean it has. */
+  shellStarted(): void {
+    if (steeringQueue(this.session.agent)?.messages.some((steer) => this.guidanceSteers.has(steer)))
+      this.releaseAfterGrace();
+  }
+
+  private releaseAfterGrace(): void {
+    const canRelease = () => !this.stop && !this.disposed;
+    if (!canRelease()) return;
     // A work computer must be free to take Interrupt or a heavy-run warning during the grace.
     void Promise.resolve(this.options.backgroundBash?.(canRelease)).catch((error: unknown) => {
       console.warn("[pi] Could not release a shell after guidance:", error);
     });
-    return false;
   }
 
   /**

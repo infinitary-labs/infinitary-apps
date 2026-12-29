@@ -432,6 +432,7 @@ async function openCoding(
   // Pi's own call events start and end each command; the bash runner adds
   // its exit code, or the job it became and that job's end.
   const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
+  let rolling: PiRollingSession | undefined;
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
   const given: ToolDefinition[] = [
@@ -447,7 +448,7 @@ async function openCoding(
       ? [
           createEventBashTool(async (input, callId, signal) => {
             if (inside) await inside.give();
-            const outcome = await runBash({
+            const running = runBash({
               ownerId: spec.owner,
               command: input.command,
               cwd: spec.cwd,
@@ -457,6 +458,8 @@ async function openCoding(
               ...(spec.shell ? { shell: spec.shell } : {}),
               jobEnded: (end) => shellCalls.jobEnded(callId, end),
             });
+            rolling?.shellStarted();
+            const outcome = await running;
             shellCalls.answered(
               callId,
               outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
@@ -523,7 +526,7 @@ async function openCoding(
       digestsFrom(personal.digests, projectNames.partial),
     );
   endSpentRetries(session);
-  return new PiRollingSession(session, {
+  rolling = new PiRollingSession(session, {
     owner: spec.owner,
     maxModelTurns: request?.maxModelTurns ?? 0,
     servedPrefix: new ServedPrefix(),
@@ -545,6 +548,7 @@ async function openCoding(
       ? { backgroundBash: (canRelease) => backgroundBash(spec.owner, canRelease) }
       : {}),
   });
+  return rolling;
 }
 
 /**

@@ -302,7 +302,7 @@ export class JobManager {
     return moved;
   }
 
-  /** Only shells already waiting when guidance arrived can move on its grace timer. */
+  /** A grace timer can move only the shells waiting when it starts. */
   async backgroundAfterGuidance(ownerId: string, canRelease: () => boolean): Promise<boolean> {
     const waiting = [...this.limited.values()].filter(({ job }) => job.ownerId === ownerId);
     if (waiting.length === 0) return false;

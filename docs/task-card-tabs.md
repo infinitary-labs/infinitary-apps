@@ -284,7 +284,7 @@ A card does not know what the task's other cards hold, so Show Files from a card
 While the record shows a view the strip has no tab for, no tab reads as selected, the first tab holds the strip's Tab stop, and every tab, Info included, shows its view.
 Inside the Timeline tab the lanes are one Tab stop: the up and down arrows, Home and End move between lanes, and each lane reads its name and total.
 Inside the Files tab each card link, file row button, thumbnail and Listen button is a Tab stop, and Enter or Space acts on it.
-Inside the Crewmate tab the transcript is one Tab stop that scrolls by keys, each fold, hidden secret, Show the card and Stop are Tab stops, and the prompt takes Enter to send and ⌃C to interrupt.
+Inside the Crewmate tab the transcript is one Tab stop that scrolls by keys, each fold, hidden secret, Show the card and Stop are Tab stops, and the prompt takes the send key and ⌃C to interrupt.
 
 ## Tests
 

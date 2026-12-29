@@ -27,6 +27,7 @@
   "settleApprovalDraftUnknown": "クリックでレビューに送り、承認されたらマージします",
   "settleApprovalLabel": "承認",
   "settleApprovalNoOne": "必須、まだ誰にも依頼されていません",
+  "settleApprovalOlderCommits": "承認は以前のコミットにのみ適用されます",
   "settleApprovalSignInMaySkip": "{state}。あなたのサインインはこれなしでマージできます",
   "settleApprovalUnread": "必須、誰が承認したかをまだ読み取れていません",
   "settleApprovalWaitsOn": "{who} 待ち",

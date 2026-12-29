@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "approvals-on-earlier-commits",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Merge cards show when GitHub approvals cover earlier commits only",
+      "body": "When GitHub reports that all approvals are for earlier commits, the merge card tells you so. The warning does not change whether the pull request can merge.",
+      "picture": {
+        "dark": "approvals-on-earlier-commits-dark.webp",
+        "light": "approvals-on-earlier-commits-light.webp",
+        "alt": "Merge card with an Approval warning that approvals cover earlier commits only."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

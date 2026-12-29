@@ -352,12 +352,17 @@ export async function startGitHubStub(
           }
           // GitHub's review state of one pull request, which its REST reading does not carry.
           if (asked.query?.includes("reviewDecision")) {
-            const review = reviewsHeld.get(asked.variables?.number ?? -1);
+            const number = asked.variables?.number ?? -1;
+            const review = reviewsHeld.get(number);
+            const pull =
+              [...opened.values()].find((entry) => entry.number === number) ??
+              (anyPull?.number === number ? anyPull : undefined);
             const newestReviews = newestReviewsOf(review);
             send(200, {
               data: {
                 repository: {
                   pullRequest: {
+                    headRefOid: pull ? headOfPull(pull) : null,
                     reviewDecision: review?.decision ?? null,
                     viewerCanMergeAsAdmin: review?.adminMayMerge === true,
                     reviewRequests: {
@@ -368,7 +373,22 @@ export async function startGitHubStub(
                           : { __typename: "User", login: who.login },
                       })),
                     },
-                    latestOpinionatedReviews: newestReviews,
+                    latestOpinionatedReviews: {
+                      pageInfo: { hasNextPage: false },
+                      nodes: !review?.approvals ? newestReviews.nodes : [
+                        ...(review?.changesBy ?? []).map((login) => ({
+                          state: "CHANGES_REQUESTED",
+                          author: { login },
+                        })),
+                        ...(review?.approvals ?? []).map(({ login, oid }) => ({
+                          state: "APPROVED",
+                          author: { login },
+                          ...(asked.query?.includes("commit { oid }")
+                            ? { commit: oid ? { oid } : null }
+                            : {}),
+                        })),
+                      ],
+                    },
                     counted: newestReviews,
                   },
                 },

@@ -44,6 +44,8 @@ export const pullReviewSchema = z.strictObject({
   state: z.enum(PULL_REVIEW_STATES),
   /** Who the host asked and has not answered yet. */
   waitsOn: z.array(pullReviewerSchema).optional(),
+  /** Commit IDs of the latest approvals, present only when every approval commit is known. */
+  approvalCommits: z.array(z.string().min(1)).min(1).optional(),
   /** Whose newest review asks for changes. */
   changesBy: z.array(pullReviewerSchema).optional(),
   /**

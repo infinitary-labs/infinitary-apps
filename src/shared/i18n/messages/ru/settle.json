@@ -36,6 +36,7 @@
   "settleApprovalDraftUnknown": "ваше нажатие отправит его на ревью, а слияние выполнится после одобрения",
   "settleApprovalLabel": "Одобрение",
   "settleApprovalNoOne": "требуется, но пока никого не запросили",
+  "settleApprovalOlderCommits": "одобрения относятся только к предыдущим коммитам",
   "settleApprovalSignInMaySkip": "{state}; ваш вход позволяет сливать без одобрения",
   "settleApprovalUnread": "требуется; пока не удалось прочитать, кто одобрил",
   "settleApprovalWaitsOn": "ждёт: {who}",

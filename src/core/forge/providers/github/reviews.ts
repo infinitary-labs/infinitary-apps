@@ -12,7 +12,7 @@ import { ForgeError, isSignInForgeFailure } from "../../forge";
  * repository, the ones GitHub counts: anyone may approve a public one.
  */
 export const REVIEW_QUERY =
-  "query Review($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewDecision viewerCanMergeAsAdmin reviewRequests(first: 50) { nodes { asCodeOwner requestedReviewer { __typename ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Team { slug organization { login } } } } } latestOpinionatedReviews(first: 50) { nodes { state author { login } } } counted: latestOpinionatedReviews(first: 100, writersOnly: true) { nodes { state author { login } } } } } }";
+  "query Review($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { headRefOid reviewDecision viewerCanMergeAsAdmin reviewRequests(first: 50) { nodes { asCodeOwner requestedReviewer { __typename ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Team { slug organization { login } } } } } latestOpinionatedReviews(first: 50) { pageInfo { hasNextPage } nodes { state author { login } commit { oid } } } counted: latestOpinionatedReviews(first: 100, writersOnly: true) { nodes { state author { login } } } } } }";
 
 type ReviewNodes = {
   nodes?: ({ state?: string; author?: { login?: string } | null } | null)[];
@@ -23,6 +23,7 @@ type ReviewAnswer = {
   data?: {
     repository?: {
       pullRequest?: {
+        headRefOid?: string;
         reviewDecision?: string | null;
         viewerCanMergeAsAdmin?: boolean;
         reviewRequests?: {
@@ -36,7 +37,16 @@ type ReviewAnswer = {
             } | null;
           } | null)[];
         } | null;
-        latestOpinionatedReviews?: ReviewNodes;
+        latestOpinionatedReviews?: {
+          pageInfo?: { hasNextPage?: boolean };
+          nodes?:
+            | ({
+                state?: string;
+                author?: { login?: string } | null;
+                commit?: { oid?: string } | null;
+              } | null)[]
+            | null;
+        } | null;
         counted?: ReviewNodes;
       } | null;
     } | null;
@@ -48,7 +58,12 @@ type ReviewAnswer = {
  * names no decision field, or carries errors, is one GitHub did not give:
  * it throws, so the caller reads it as unknown.
  */
-export function reviewOfAnswer(answer: unknown, place: string, number: number): PullReview {
+export function reviewOfAnswer(
+  answer: unknown,
+  place: string,
+  number: number,
+  head: string,
+): PullReview {
   const pull = (answer as ReviewAnswer)?.data?.repository?.pullRequest;
   if ((answer as ReviewAnswer)?.errors?.length || !pull || !("reviewDecision" in pull))
     throw new ForgeError("transient", `${place} did not say whether #${number} needs a review`);
@@ -71,6 +86,20 @@ export function reviewOfAnswer(answer: unknown, place: string, number: number): 
   const changesBy: PullReviewer[] = (pull.latestOpinionatedReviews?.nodes ?? []).flatMap((node) =>
     node?.state === "CHANGES_REQUESTED" && node.author?.login ? [{ name: node.author.login }] : [],
   );
+  const reviews = pull.latestOpinionatedReviews;
+  // The REST and GraphQL reads can straddle a push. An incomplete page also
+  // cannot rule out an approval on the current version.
+  const commits =
+    pull.headRefOid === head &&
+    reviews?.pageInfo?.hasNextPage === false &&
+    reviews.nodes?.every((node) => node?.state)
+      ? reviews.nodes.flatMap((node) =>
+          node?.state === "APPROVED" ? [node.commit?.oid || undefined] : [],
+        )
+      : undefined;
+  const approvalCommits = commits?.every((oid) => typeof oid === "string")
+    ? [...new Set(commits)].sort()
+    : undefined;
   const state =
     pull.reviewDecision === "CHANGES_REQUESTED"
       ? "changes-requested"
@@ -83,6 +112,7 @@ export function reviewOfAnswer(answer: unknown, place: string, number: number): 
             : "unknown";
   return {
     state,
+    ...(approvalCommits?.length ? { approvalCommits } : {}),
     ...(waitsOn.length ? { waitsOn } : {}),
     ...(changesBy.length ? { changesBy } : {}),
     ...(pull.viewerCanMergeAsAdmin === true ? { signInMaySkip: true as const } : {}),
@@ -118,10 +148,11 @@ export async function readReview(
   ask: () => Promise<unknown>,
   place: string,
   number: number,
+  head: string,
 ): Promise<ReviewReading> {
   try {
     const answer = await ask();
-    const review = reviewOfAnswer(answer, place, number);
+    const review = reviewOfAnswer(answer, place, number, head);
     const approvals = approvalsOfAnswer(answer, review.waitsOn);
     return { review, ...(approvals ? { approvals } : {}) };
   } catch (caught) {

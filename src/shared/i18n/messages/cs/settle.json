@@ -36,6 +36,7 @@
   "settleApprovalDraftUnknown": "vaše kliknutí ho pošle k posouzení a po schválení se sloučí",
   "settleApprovalLabel": "Schválení",
   "settleApprovalNoOne": "vyžadováno, zatím nebyl nikdo požádán",
+  "settleApprovalOlderCommits": "Schválení platí jen pro starší commity",
   "settleApprovalSignInMaySkip": "{state}; vaše přihlášení smí sloučit i bez něj",
   "settleApprovalUnread": "vyžadováno; zatím se nepodařilo přečíst, kdo schválil",
   "settleApprovalWaitsOn": "čeká na {who}",

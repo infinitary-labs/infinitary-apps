@@ -338,7 +338,9 @@ export class ChangeChecks {
           (refresh && noneStarted(checks)) ||
           waitsOnlyForRuns(checks.items) ||
           !this.checksPending(record, { change, forge, ...project }, checks))
-          ? await inTurn(this.context.readPull(taskId, forge, change.number).catch(() => undefined))
+          ? await inTurn(
+              this.context.readPull(taskId, forge, change.number, { approvalCommits: true }).catch(() => undefined),
+            )
           : undefined;
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
@@ -775,7 +777,7 @@ export class ChangeChecks {
       noteStep("reading the pull request");
       const mergeability =
         change.number !== undefined && forge.pull
-          ? await this.context.readPull(record.id, forge, change.number)
+          ? await this.context.readPull(record.id, forge, change.number, { approvalCommits: true })
           : undefined;
       this.assertCheckTarget(record, change);
       if (mergeability) {

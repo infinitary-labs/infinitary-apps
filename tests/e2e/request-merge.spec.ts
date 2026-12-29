@@ -326,7 +326,7 @@ async function seedReviewedOffer(
     priority: 30,
     title,
     meta: "crewmate 1",
-    body: `<p>The checks passed. GitHub still asks for a review.</p>${SETTLE_FACTS_OPEN}</div>`,
+    body: `<p>${review.decision === "APPROVED" ? "The checks passed." : "The checks passed. GitHub still asks for a review."}</p>${SETTLE_FACTS_OPEN}</div>`,
     status: "ready",
     createdAt: Date.now(),
     actions: [
@@ -342,6 +342,40 @@ async function seedReviewedOffer(
   db.close();
   return { userDataDir, taskId, repo, github, change, title };
 }
+
+test("the merge card warns when GitHub approvals cover only earlier commits (#3334)", async () => {
+  const { userDataDir, repo, github, change, title } = await seedReviewedOffer("older-approval", {
+    decision: "APPROVED",
+  });
+  const earlier = execFileSync("git", ["-C", repo.worktreeDir, "rev-parse", "HEAD^"], {
+    encoding: "utf8",
+  }).trim();
+  github.setReview(change.number, {
+    decision: "APPROVED",
+    approvals: [{ login: "alice", oid: earlier }],
+  });
+  const launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1280, height: 800 });
+    const button = page.getByRole("button", { name: MERGE, exact: true });
+    await expect(button).toBeVisible();
+    const strip = factsStrip(cardBody(page, title));
+    await expect(strip.approval).toHaveText("approvals cover earlier commits only");
+    await regionShot(strip.strip, test.info().outputPath("approval-after.png"));
+    await heroShot(app, page, {
+      region: shownCard(page, title),
+      anchors: [strip.approval, button],
+      name: "approvals-on-earlier-commits",
+      dir: test.info().outputPath("hero"),
+    });
+
+    await expect(button).toBeEnabled();
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
 
 // INF-8759's approved plan, piece 1: a pull request GitHub still holds for a
 // review its rules require reads Merge once approved and names who it waits

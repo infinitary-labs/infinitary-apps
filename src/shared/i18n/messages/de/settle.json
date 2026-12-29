@@ -30,6 +30,7 @@
   "settleApprovalDraftUnknown": "dein Klick sendet ihn zum Review und führt zusammen, sobald er genehmigt ist",
   "settleApprovalLabel": "Genehmigung",
   "settleApprovalNoOne": "erforderlich, noch niemand angefragt",
+  "settleApprovalOlderCommits": "Genehmigungen gelten nur für frühere Commits",
   "settleApprovalSignInMaySkip": "{state}; deine Anmeldung darf ohne sie zusammenführen",
   "settleApprovalUnread": "erforderlich; wer genehmigt hat, konnte noch nicht gelesen werden",
   "settleApprovalWaitsOn": "wartet auf {who}",

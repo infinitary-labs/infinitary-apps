@@ -27,6 +27,7 @@ import {
   type ForgeChange,
   ForgeError,
   type ForgePull,
+  type ForgePullOptions,
   type ForgeRepo,
   forkStoryForge,
   isForkReview,
@@ -563,10 +564,15 @@ export class ChangeContext {
    * keeps the review or decides a merge reads it here, so none sees the
    * host's looser answer.
    */
-  async readPull(taskId: string, forge: Forge, prNumber: number): Promise<ForgePull> {
+  async readPull(
+    taskId: string,
+    forge: Forge,
+    prNumber: number,
+    options?: ForgePullOptions,
+  ): Promise<ForgePull> {
     if (!forge.pull) return this.pullOf(forge, prNumber);
-    if (!this.needsProjectReview(taskId, prNumber)) return forge.pull(prNumber);
-    return projectReviewed(await forge.pull(prNumber, { approvals: true }));
+    if (!this.needsProjectReview(taskId, prNumber)) return forge.pull(prNumber, options);
+    return projectReviewed(await forge.pull(prNumber, { ...options, approvals: true }));
   }
 
   /** Whether the project's own rule asks for an approval on this pull request, whatever its host requires. */

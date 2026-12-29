@@ -23,7 +23,7 @@ export function servePlacedToCrew({
 }): void {
   placed.serve({
     adopt: (taskId) => supervisor.adoptPlaced(taskId),
-    caughtUp: (taskIds) => supervisor.placedCaughtUp(taskIds),
+    caughtUp: (taskIds, ahead) => supervisor.placedCaughtUp(taskIds, ahead),
     settled: (taskId) => supervisor.placedSettled(taskId),
     jobExit: (_taskId, exit) => void supervisor.watch.deliverJobEnd(exit),
     reopened: (taskId) => supervisor.placedReopened(taskId),

@@ -7,8 +7,9 @@
  * and so cannot learn a time such as the oldest open item's filing to write a read's path itself.
  */
 
+import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { decode } from "@toon-format/toon";
@@ -98,7 +99,8 @@ const repliedByLabel = (item) => labelsOf(item).some((name) => REPLIED_LABELS.in
  * and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
  * until a waiting task carries it and again on news, on `unanswered` news whatever the crew replied
  * since, and, while GitHub hands over, an unlabeled one only once it left GitHub's list
- * (`onGitHubsList`); one labeled `pr-welcome`, which GitHub never takes, at once.
+ * (`onGitHubsList`); one labeled `pr-welcome`, which GitHub never takes, at once. `quiet` numbers
+ * the items a round owed nothing and nothing moved since (`quietItems`), which no batch holds.
  *
  * `turns` is GitHub's newest index of whose turn each item is, or null: a pull request whose check
  * fails waits on its author through any reply the index read, and an edit or reopening that answered
@@ -113,6 +115,7 @@ export function owedItems({
   pulls = [],
   pushes = [],
   inFlight = [],
+  quiet = [],
   local = null,
   turns = null,
   batchSize = BATCH_SIZE,
@@ -136,6 +139,8 @@ export function owedItems({
     if (first === undefined || at(push.created_at) < first) pushTimes.set(push.head_sha, at(push.created_at));
   }
   const flying = new Set(inFlight.map(Number));
+  const resting = new Set(quiet);
+  const rested = [];
   // The label follows a listing pull request's opening by some minutes; its base says so at once.
   const baseOf = new Map(pulls.map((pull) => [pull.number, pull.base?.ref ?? pull.base_ref]));
   const news = new Map();
@@ -143,7 +148,7 @@ export function owedItems({
   const unanswered = new Set((local?.news ?? []).filter((item) => item.unanswered).map((item) => item.number));
   const waiting = new Set(local?.waiting ?? []);
   const turnNow = new Map((turns?.items ?? []).map((entry) => [entry.number, entry]));
-  const skipped = { registry: 0, waitingOnAuthor: 0, canWrite: 0, automation: 0, inFlight: 0, unchanged: 0, ...(local ? { onGitHub: 0 } : {}) };
+  const skipped = { registry: 0, waitingOnAuthor: 0, canWrite: 0, automation: 0, inFlight: 0, unchanged: 0, ...(local ? { onGitHub: 0, quiet: 0 } : {}) };
 
   const fresh = [];
   const follow = [];
@@ -154,6 +159,10 @@ export function owedItems({
     const never = neverListed(item, canWrite, baseOf.get(item.number));
     if (never) return skipped[never]++;
     if (flying.has(item.number)) return skipped.inFlight++;
+    if (!isClosed && resting.has(item.number)) {
+      rested.push(item.number);
+      return skipped.quiet++;
+    }
     const seen = byItem.get(item.number) ?? [];
     const handedOver = HANDOFF_LABELS.some((name) => labels.includes(name));
     const replied = repliedByLabel(item);
@@ -220,8 +229,129 @@ export function owedItems({
   for (let i = 0; i < listed.length; i += batchSize) batches.push(listed.slice(i, i + batchSize));
   // `acts`: each listed item's newest outside act as an ISO time, or null where no act moves it.
   const acts = Object.fromEntries(entries.map((e) => [e.number, e.act === null ? null : new Date(e.act).toISOString()]));
-  return { since, listed: listed.length, noReply: fresh.length, fresh: fresh.map((entry) => entry.number), batches, skipped, acts, owedSince };
+  return { since, listed: listed.length, noReply: fresh.length, fresh: fresh.map((entry) => entry.number), batches, skipped, rested, acts, owedSince };
 }
+
+/**
+ * The entries of `quiet` (`roundsFrom`, in-flight.mjs) nothing moved on GitHub or in the record
+ * since: an accepted pull request on its own, or an issue with the pull request that says it closes
+ * it, both open. Each gets the `head` its conflicts with `main` are read from (`movedByMain`). An
+ * item's `updated_at` moves with every push, comment, edited comment, label and leaving of draft; an
+ * entry whose facts are missing is left out, so its item is listed.
+ */
+export function quietItems({ open = [], pulls = [], quiet = [], news = [] }) {
+  const items = new Map(open.map((item) => [item.number, item]));
+  const heads = new Map(pulls.map((pull) => [pull.number, pull.head?.sha ?? pull.head_sha]));
+  return quiet.flatMap((entry) => {
+    const item = items.get(entry.number);
+    const pull = items.get(entry.holder ?? entry.number);
+    const right = item?.pull_request ? entry.holder === null && labelsOf(item).includes(ACCEPTED_LABEL) : pull?.pull_request;
+    const still = (thing) => at(thing.updated_at) < entry.since;
+    const head = heads.get(pull?.number);
+    if (!right || !head || !still(item) || !still(pull)) return [];
+    if (news.some(({ number, at: time }) => number === entry.number && at(time) >= entry.since)) return [];
+    return [{ ...entry, head }];
+  });
+}
+
+/** Git's answer, or a rejection; `input` goes to its standard input. */
+const git = (cwd, args, input = "") =>
+  new Promise((done, fail) => {
+    const child = execFile("git", args, { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }, (error, out) => (error ? fail(error) : done(out)));
+    // A git that ends before it read everything closes the pipe; its exit already says why.
+    child.stdin.on("error", () => {});
+    child.stdin.end(input);
+  });
+
+/** Merges in one git process at a time, so a list of a hundred pull requests takes seconds. */
+const MERGERS = 4;
+
+/** The files each `COMMIT COMMIT` pair conflicts in, by pair. */
+async function conflictsOf(cwd, pairs) {
+  const found = new Map();
+  const merge = async (part) => {
+    if (!part.length) return;
+    // For each pair: 1 or 0, the merged tree, each conflicting file, and an empty name.
+    const names = (await git(cwd, ["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", "--stdin"], `${part.join("\n")}\n`)).split("\0");
+    let next = 0;
+    for (const pair of part) {
+      const end = names.indexOf("", next + 2);
+      found.set(pair, names.slice(next + 2, end));
+      next = end + 1;
+    }
+  };
+  await Promise.all(Array.from({ length: MERGERS }, (_, i) => merge(pairs.filter((_pair, n) => n % MERGERS === i))));
+  return found;
+}
+
+/** Of `files`, those git's attributes mark as generated, which conflict on every move and are written again at a merge. */
+async function generatedOf(cwd, files) {
+  if (!files.length) return new Set();
+  const fields = (await git(cwd, ["check-attr", "-z", "--stdin", "linguist-generated"], files.join("\0"))).split("\0");
+  return new Set(files.filter((_file, i) => ["set", "true"].includes(fields[i * 3 + 2])));
+}
+
+/**
+ * The numbers of `items` that `main` moved: their pull request conflicts with it now in a file it
+ * did not when the list that found nothing owed began, as when `main` got the same fix. Files both
+ * sides changed with no conflict are no sign: each move of `main` shares one with most open pull
+ * requests. `untold` numbers those git could not answer for, which count as moved.
+ *
+ * `main`'s own commit dates say where it was, since GitHub writes them as it merges.
+ */
+export async function movedByMain(items, cwd) {
+  const every = new Set(items.map((item) => item.number));
+  if (!items.length) return { moved: every, untold: every };
+  const fetch = (commits) => git(cwd, ["fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", ...commits]);
+  // One commit GitHub no longer serves refuses the whole fetch, so halves find it and bring the rest.
+  const fetchServed = (commits) =>
+    fetch(commits).catch(async () => {
+      const half = Math.ceil(commits.length / 2);
+      if (commits.length > 1) for (const part of [commits.slice(0, half), commits.slice(half)]) await fetchServed(part);
+    });
+  try {
+    const main = (await git(cwd, ["ls-remote", "--exit-code", "origin", "refs/heads/main"])).split("\t")[0];
+    await fetch([main]);
+    const mainAt = new Map();
+    for (const { since } of items) {
+      if (!mainAt.has(since)) mainAt.set(since, (await git(cwd, ["rev-list", "-1", "--first-parent", `--before=${Math.floor(since / 1000)}`, main])).trim());
+    }
+    const behind = items.filter((item) => mainAt.get(item.since) !== main);
+    if (!behind.length) return { moved: new Set(), untold: new Set() };
+    const heads = [...new Set(behind.map((item) => item.head))];
+    await fetchServed(heads);
+    const missing = new Set((await git(cwd, ["cat-file", "--batch-check=%(objectname)"], `${heads.join("\n")}\n`)).split("\n").filter((line) => line.endsWith(" missing")).map((line) => line.split(" ")[0]));
+    const untold = new Set(behind.filter((item) => missing.has(item.head) || !mainAt.get(item.since)).map((item) => item.number));
+    const told = behind.filter((item) => !untold.has(item.number));
+    const pairs = (commitOf, of) => [...new Set(of.map((item) => `${commitOf(item)} ${item.head}`))];
+    const now = await conflictsOf(cwd, pairs(() => main, told));
+    const clashing = told.filter((item) => now.get(`${main} ${item.head}`).length);
+    const before = await conflictsOf(cwd, pairs((item) => mainAt.get(item.since), clashing));
+    const fresh = (item) => {
+      const old = new Set(before.get(`${mainAt.get(item.since)} ${item.head}`));
+      return now.get(`${main} ${item.head}`).filter((file) => !old.has(file));
+    };
+    const generated = await generatedOf(cwd, [...new Set(clashing.flatMap(fresh))]);
+    const moved = clashing.filter((item) => fresh(item).some((file) => !generated.has(file))).map((item) => item.number);
+    return { moved: new Set([...moved, ...untold]), untold };
+  } catch {
+    return { moved: every, untold: every };
+  }
+}
+
+const pacificDay = (time) => new Date(time).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" });
+
+/**
+ * The pull requests no batch holds that still wait for the crew's review, which the list asks for
+ * itself: none whose review is open, and none whose review ended today, since a version the
+ * maintainer put off is asked about again only from the next day's first round.
+ */
+export const reviewsOwed = (items, reviews, { now, firstToday }) =>
+  items
+    .filter(({ number, review }) => review && !reviews.live.includes(number))
+    .filter(({ number }) => firstToday || !(number in reviews.ended) || pacificDay(reviews.ended[number]) !== pacificDay(now))
+    .map(({ number }) => number)
+    .sort((a, b) => a - b);
 
 /**
  * The listing with the items whose digest GitHub's side already wrote taken out of the read
@@ -529,17 +659,25 @@ const acceptedOwed = ({ open, pages }) => {
   return open.filter((item) => labelsOf(item).includes(ACCEPTED_LABEL) && !labelsOf(item).includes(NEVER_LABEL) && !isRegistryItem(labelsOf(item))).map((item) => item.number);
 };
 
-/** What the task record is asked for: news since the previous round, waiting tasks once an open issue was handed over, and on the day's first round which accepted items no live task names. */
-const recordScope = (since, saved, now) => ({
-  ...(since === null ? { accepted: acceptedOwed(saved) } : {}),
-  newsSince: since === null ? utc(Math.floor((now - NEWS_LOOKBACK) / HOUR) * HOUR) : utc(since),
-  waitingTasks: saved.open.some((item) => labelsOf(item).some((name) => HANDOFF_LABELS.includes(name))),
-});
+/**
+ * What the task record is asked for: news since the previous round, waiting tasks once an open issue
+ * was handed over, on the day's first round which accepted items no live task names, and what
+ * earlier rounds owed nothing once an open item could be one they named.
+ */
+const recordScope = (since, saved, now) => {
+  const waitingTasks = saved.open.some((item) => labelsOf(item).some((name) => HANDOFF_LABELS.includes(name)));
+  return {
+    ...(since === null ? { accepted: acceptedOwed(saved) } : {}),
+    newsSince: since === null ? utc(Math.floor((now - NEWS_LOOKBACK) / HOUR) * HOUR) : utc(since),
+    waitingTasks,
+    rounds: waitingTasks || saved.open.some((item) => item.pull_request && labelsOf(item).includes(ACCEPTED_LABEL)),
+  };
+};
 
 const readCommand = (read, dir) =>
   `${read.command ?? `infinitary-forge-axi read --path ${shellWord(read.path)} ${read.fields.map((field) => `--fields ${field}`).join(" ")}`} > ${shellWord(join(dir, read.file))}`;
 
-function main() {
+async function main() {
   let parsed;
   try {
     parsed = parseArgs({
@@ -572,7 +710,10 @@ function main() {
     if (command === "in-flight") {
       const flight = inFlightFrom(readTaskAnswers(values.dir), recordScope(sinceOf(values.since), readSaved(values.dir, []), now));
       if (flight.reads.length) {
-        for (const read of flight.reads) console.log(`${read.command} > ${shellWord(join(values.dir, read.file))}`);
+        for (const read of flight.reads) {
+          const rows = read.rows ? ` --out ${shellWord(resolve(values.dir, read.rows))}` : "";
+          console.log(`${read.command}${rows} > ${shellWord(join(values.dir, read.file))}`);
+        }
         return;
       }
       console.log(`In flight: ${flight.items.length} items from ${flight.tasks.length} live tasks; news on ${new Set(flight.news.map((entry) => entry.number)).size}.`);
@@ -622,23 +763,31 @@ function main() {
     const { run, artifact, index, lab } = saved.handoff;
     const local = { now, sends: GITHUB_HANDS_OVER, news: [...flight.news, ...labNews(index)], waiting: flight.waiting };
     const fresh = saved.turns.index && now - at(saved.turns.index.readAt) <= TURNS_KEPT ? saved.turns.index : null;
-    const result = splitDigests(owedItems({ ...saved, turns: fresh, since: windowOf(since), inFlight: flight.items, local, batchSize }), index ? { run, artifact, items: index } : null, batchSize);
+    const resting = quietItems({ ...saved, quiet: flight.quiet, news: local.news });
+    const { moved, untold } = await movedByMain(resting, process.cwd());
+    const quiet = resting.map((item) => item.number).filter((number) => !moved.has(number));
+    const result = splitDigests(owedItems({ ...saved, turns: fresh, since: windowOf(since), inFlight: flight.items, quiet, local, batchSize }), index ? { run, artifact, items: index } : null, batchSize);
+    // Only of what the batches left out for this alone: a live task may still hold the reply a review waits for.
+    const reviews = reviewsOwed(resting.filter((item) => result.rested.includes(item.number)), flight.reviews, { now, firstToday: since === null });
     if (values.json) {
-      console.log(JSON.stringify(result));
+      console.log(JSON.stringify({ ...result, reviews }));
       return;
     }
     const s = result.skipped;
     console.log(
-      `Listed ${result.listed} (${result.noReply} with no crew reply) in ${result.batches.length + result.digests.length} batches; not listed: ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.inFlight} in flight, ${s.onGitHub} still with GitHub, ${s.unchanged} unchanged.`,
+      `Listed ${result.listed} (${result.noReply} with no crew reply) in ${result.batches.length + result.digests.length} batches; not listed: ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.inFlight} in flight, ${s.onGitHub} still with GitHub, ${s.quiet} unmoved since a round owed them nothing, ${s.unchanged} unchanged.`,
     );
+    if (flight.roundsUnread) console.log("The record's earlier rounds could not be read, so items they owed nothing are listed again.");
+    if (untold.size) console.log(`Git could not compare ${untold.size} items with main, so they are listed again: ${[...untold].join(", ")}`);
     for (const digest of result.digests) console.log(`Digest batch, run ${digest.run}, artifact ${digest.artifact}, file ${digest.file}: ${digest.items.join(", ")}`);
     for (const line of labLines(lab, { now, firstToday: since === null })) console.log(line);
     if (flight.unheld.length) console.log(`Accepted items no open task holds (${flight.unheld.length}): ${flight.unheld.join(", ")}`);
     result.batches.forEach((batch, i) => console.log(`Batch ${i + 1}: ${batch.join(", ")}`));
+    if (reviews.length) console.log(`For the first mate: review ${reviews.map((number) => `#${number}`).join(", ")}`);
   } catch (error) {
     console.error(error.message);
     process.exit(2);
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

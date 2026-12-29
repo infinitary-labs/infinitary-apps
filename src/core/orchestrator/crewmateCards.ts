@@ -1077,8 +1077,13 @@ export class CrewmateCards {
           : !decision.choice.startsWith("merge:") && decision.choice !== "unsure")
           ? mergeAnswerWords(decision)
           : undefined;
+      // The card is itself the asking, so what the change is comes first and
+      // why it asks last, muted.
       const withReason = reason
-        ? { ...card, body: `<p>${saidMark(reason)}</p>${card.body}` }
+        ? {
+            ...card,
+            body: `${card.body}${saidMark(reason, "p", 'class="inf-muted" style="margin-top: var(--space-4)"')}`,
+          }
         : card;
       const id = this.host.cards.emitCrewmateCard(
         task.id,

@@ -168,12 +168,15 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/reworkHold.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/core/orchestrator/settleCardFacts.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/settleService.ts": [stands("one record", BRANCH_HOME, 1)],
+    "src/core/orchestrator/sharedAnswers.ts": [
+      stands("owns", "the files that hold long answers are kept on the first mate's computer, so a crewmate on another computer cannot open them", 1),
+    ],
     "src/core/orchestrator/standingWork.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/core/orchestrator/starts.ts": [
       stands("owns", "a task on a computer that runs work has its working copy made there, none here, and its background jobs are named by that computer", 2),
     ],
     "src/core/orchestrator/startSettle.ts": [
-      stands("link", "a start on another computer waits for that computer and its sign-in over the connection", 8),
+      stands("link", "a start on another computer waits for that computer and its sign-in over the connection", 9),
     ],
     "src/core/orchestrator/taskClose.ts": [
       stands("link", "a closed task's copy on another computer is retired by the same rule once that computer is in reach, so the home never reads a path there", 1),
@@ -380,6 +383,7 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/devicesWords.ts deviceStatus": "words for a computer's state; knowledge's status reads an entry's",
     "src/renderer/src/settings/devicesWords.ts deviceSummary": "words summing up a computer; knowledge's summary reads an entry's",
     "src/shared/deviceSetup.ts deviceSetupCardId": "the setup card of a computer; setupCardId is a project's setup card",
+    "src/shared/devices.ts DeviceFold": "the proof that two records are one computer; the panel kit's Fold is a card's row that opens",
     "src/shared/devices.ts deviceLabel": "a computer's label; the scheduler's label names a schedule",
     "src/shared/devices.ts deviceTakesWork":
       "whether a computer's Can take work switch is on; contractFeatures' takesWork reads whether a version can run work",

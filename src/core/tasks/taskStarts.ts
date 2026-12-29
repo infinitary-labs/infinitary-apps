@@ -759,6 +759,15 @@ export class TaskStarts {
     return this.writer.startGoAt(id);
   }
 
+  /**
+   * When the task's start was first tried since its last start began work (`dispatch`), or ever
+   * when none did. Each claim writes a go line (`claimForDispatch`), so a start tried again every
+   * minute without beginning anything leaves one a minute; only the first of them began the try.
+   */
+  firstTryAt(id: string, sinceBegan: number | undefined): number | undefined {
+    return this.writer.events.firstStartGoAfter(id, sinceBegan ?? Number.MIN_SAFE_INTEGER);
+  }
+
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */
   clearStartAttempt(id: string): void {
     if (!this.startAttempts.has(id)) return;

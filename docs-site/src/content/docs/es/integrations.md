@@ -19,6 +19,7 @@ La pestaña tiene dos listas.
 **Donde se alojan tus proyectos** tiene un grupo por cada una de tus computadoras, primero la computadora de tu primer oficial.
 Cada grupo muestra los inicios de sesión de esa computadora en GitHub, GitLab, GitHub Enterprise o Bitbucket y, debajo de cada inicio de sesión, **Confirma como**: el nombre y el correo que llevan ahí las nuevas confirmaciones de las tareas.
 **Conexiones** tiene todo lo demás que alcanzan tu primer oficial y tu tripulación, desde cada computadora.
+Un panel que pediste y que ofrece acciones a tu tripulación también tiene una fila ahí (consulta [Paneles](/es/panels/#let-your-crew-use-a-panel)).
 
 Cada fila es una conexión.
 Muestra el nombre de la conexión, como quién tiene la sesión iniciada o dónde se ejecuta, y cuántas de sus acciones están activadas.
@@ -43,6 +44,7 @@ Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para
 
 - **GitHub**: escribes un código en la página de GitHub en tu navegador.
   Si GitHub CLI está en la computadora donde vive tu primer oficial y tu organización bloquea apps como Infinitary, **Usar GitHub CLI** usa el inicio de sesión que ya tiene GitHub CLI.
+  Consulta [Una organización que bloquea Infinitary](/es/projects/#an-organization-that-blocks-infinitary) para saber qué ves entonces y cuál es la otra manera de seguir.
 - **GitLab**: inicias sesión en tu navegador o pegas una clave, en gitlab.com o en tu propio servidor de GitLab.
 - **GitHub Enterprise**: creas una clave en tu propio servidor y la pegas aquí.
 - **Bitbucket**: creas un token de API en tu cuenta de Atlassian y lo pegas aquí, para bitbucket.org.
@@ -364,7 +366,10 @@ Un cambio de un tripulante en GitHub, GitLab o Bitbucket que te espera llega en 
 Tu ajuste **Acciones de la tripulación** va primero. Con **Preguntar antes**, cada añadido, cambio o envío que pide un tripulante te espera, aunque antes hayas elegido **Permitir siempre**, y su tarjeta solo ofrece **Solo esta vez** y **Ahora no**; sus lecturas se ejecutan como antes. Con **Revisión automática**, el revisor comprueba primero cada añadido, cambio o envío, y el que detiene te espera en la tarjeta.
 Una lectura o un cambio de un tripulante en GitHub, GitLab o Bitbucket solo pregunta cuando también lo haría su propio comando allí: lo que ese comando hace sin preguntar, como iniciar las comprobaciones de su propio proyecto, no muestra ninguna tarjeta en ningún modo.
 
-Cuando un tripulante pregunta varias veces en una misma conexión, las peticiones comparten una tarjeta, con una fila para cada una y una casilla **Permitir** marcada.
+Cuando tu primer oficial, un tripulante o un panel pregunta varias veces en una misma conexión, sus peticiones comparten una tarjeta, con una fila para cada una y una casilla **Permitir** marcada.
+Una sola pulsación ejecuta todas las filas marcadas, primero la más antigua.
+Otra petición se suma a la tarjeta mientras espera, y lo que desmarcaste o abriste sigue igual.
+Un texto largo muestra sus dos primeras líneas; debajo se abre el resto.
 Desmarca una fila, y nunca se ejecuta.
 Apartar la tarjeta deja sus peticiones en espera.
 

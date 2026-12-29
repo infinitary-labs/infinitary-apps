@@ -54,7 +54,7 @@ import { provisionTaskTemp } from "../tasks/taskTemp";
 import { withAppCommands } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { waitsForItsOpen } from "./crewFacts";
-import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
+import { type FoldToTell, foldRecoveryText, foldTold, heardFold, returnedFold } from "./crewFolds";
 import { CrewHandover } from "./crewHandover";
 import { crewHostedTools } from "./crewHostedTools";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
@@ -662,6 +662,18 @@ export class CrewSessions {
       task.foldSteer = undefined;
       if (token) this.core.options.tasks.turns.foldTold(task.id, token);
     }
+  }
+
+  /**
+   * The prompt that told `told` came back unread: the next input tells that fold again, and the
+   * record holds it again when a request had cleared it, so a reopen tells it too.
+   */
+  returnFold(task: TaskRuntime, told: FoldToTell): void {
+    if (told.conversation !== task.session?.sessionId) return;
+    const cleared = task.fold === undefined;
+    task.fold = returnedFold(task.fold, told);
+    const token = cleared ? this.core.options.tasks.get(task.id)?.sessionFile : undefined;
+    if (token) this.core.options.tasks.turns.holdFold(task.id, token);
   }
 
   /**
@@ -1483,7 +1495,7 @@ export class CrewSessions {
       {
         ...this.facts(runtime),
         jobs: (runtime.clientJobs ?? 0) + (options.hasRunningJobs?.(runtime.id) === true ? 1 : 0),
-        waiting: options.inbox.deliverable(runtime.id, INBOX_ATTEMPT_MAX).length,
+        waiting: options.inbox.hasDeliverable(runtime.id, INBOX_ATTEMPT_MAX) ? 1 : 0,
       },
       true,
     );

@@ -22,6 +22,8 @@ export const MAC_UNIT_FILES = [
   "src/core/freeze/readyTime.integration.test.ts",
   // The kernel's memory answers beside the vm_stat and sysctl they replace.
   "src/main/host/macMemoryNative.integration.test.ts",
+  // The kernel's answer for which file a program runs once an install moved it away.
+  "src/main/installedCopy.integration.test.ts",
   // The kernel's physical footprint of a real program, and a heavy run's peak read from it.
   "src/core/placed/processResources.integration.test.ts",
   "src/core/placed/loadPeak.integration.test.ts",

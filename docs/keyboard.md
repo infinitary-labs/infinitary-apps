@@ -691,6 +691,11 @@ The task record's body is a page of its own, which the window's label cannot rea
 - A side panel's busy dot, while its work runs.
 - A collapsed panel's summary while any of its parts is left out, named by every part whole (`SaidParts.tsx`).
 - The Batches panel: a left-out row's next step in a sentence and why it was left out (`docs/forge.md`, "The Batches panel").
+- A list of checks that did not pass,
+  in the Batches details card and Settings -> Projects:
+  a check's whole name while its row or the line that says which failed first shows a short one,
+  and a group's whole name on the button that opens it (`CheckList` and `ChecksLead`,
+  `src/renderer/src/design/panel/CheckList.tsx`).
 - A merge card about someone else's pull request:
   its "@handle's pull request" chip,
   its label naming the author and host and that none of the captain's sign-ins there opened it (`docs/delivery-rigor.md`,
@@ -818,6 +823,15 @@ A preview's unnamed controls, hidden fields and staged settings are not steps; a
 - ⌘J goes to the next question and ⇧⌘J to the previous one, from anywhere in the window while a card whose body asks questions is shown; each preset adds its own keys beside them ("Presets").
   Focus lands on the question's picked option, else its Recommended option, else its first control, and landing picks nothing.
   The question comes into view, inside an opened `<details>` if it sat in a closed one, and its box shows the revision highlight for a moment.
+  With focus on no question,
+  a step goes on from the one last used,
+  by focus,
+  a step or a pick,
+  which this window keeps with its reading of the card (`LAST_QUESTION_ANSWER`) and never sends to another,
+  so a revision that redraws the body,
+  such as a call joining an approval card,
+  keeps the place;
+  it moves no focus by itself.
   A plan card's careful review ticks are one question spread over the strip's part rows, so its box is the focused tick's row (`[data-inf-plan-part]`), never the whole strip.
   Each row of a card's list of live checks is a question of its own, so its box is that row.
 - Next past the last question puts focus on the card's default button, which nothing presses; next from the card's buttons starts again at the first question, and previous from them at the last.

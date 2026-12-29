@@ -87,6 +87,12 @@ export async function git(
     /** Laid over the app's environment; a name set to undefined drops the inherited one. */
     env?: NodeJS.ProcessEnv;
     timeoutMs?: number;
+    /**
+     * How long each git this call starts may run, the reads of its version
+     * and hooks included, each with the whole of it to itself. Counted where
+     * git runs, so a held main thread spends none of it (`gitProcess.ts`).
+     */
+    limitMs?: number;
     trim?: boolean;
     /** What git reads on its standard input, such as a list too long for its arguments. */
     input?: string;
@@ -109,7 +115,12 @@ export async function git(
   if (!options.cloneOwnSettings && cloneAround(repoDir)) {
     const asked = asCloneCommand(args);
     if (asked.kind === "status") {
-      const whole = { timeoutMs: options.timeoutMs, signal: options.signal, trim: false };
+      const whole = {
+        timeoutMs: options.timeoutMs,
+        limitMs: options.limitMs,
+        signal: options.signal,
+        trim: false,
+      };
       const status = await withInnerStatus(
         (at, asks) => git(at, asks, whole),
         repoDir,
@@ -481,33 +492,51 @@ async function unsetConfig(repo: string, args: string[]): Promise<void> {
   });
 }
 
-export async function configValues(
-  repo: string,
-  scope: string[],
-  key: string,
-  signal?: AbortSignal,
-): Promise<string[]> {
-  const data = await git(repo, ["config", ...scope, "--null", "--get-all", key], {
-    trim: false,
-    ...(signal ? { signal } : {}),
-  }).catch((error: unknown) => {
-    if (
-      error instanceof Error &&
-      "code" in error &&
-      (error as Error & { code?: number }).code === 1
-    )
-      return "";
-    throw error;
-  });
+export async function configValues(repo: string, scope: string[], key: string): Promise<string[]> {
+  const data = await readConfig(repo, [...scope, "--null", "--get-all", key]);
   return data ? data.split("\0").slice(0, -1) : [];
 }
 
-export function effectiveConfigValues(values: string[]): string[] {
+/**
+ * Every setting whose name `pattern` matches, read by one git: its values in
+ * git's order, by its name as git writes it, the section and the last part in
+ * lower case.
+ */
+export async function configMatching(
+  repo: string,
+  pattern: string,
+  limitMs?: number,
+): Promise<ReadonlyMap<string, readonly string[]>> {
+  const found = new Map<string, string[]>();
+  const data = await readConfig(repo, ["--null", "--get-regexp", pattern], limitMs);
+  for (const entry of data.split("\0").slice(0, -1)) {
+    // A setting written with no value has no line of its own for one.
+    const end = entry.indexOf("\n");
+    const name = end < 0 ? entry : entry.slice(0, end);
+    const values = found.get(name) ?? [];
+    values.push(end < 0 ? "" : entry.slice(end + 1));
+    found.set(name, values);
+  }
+  return found;
+}
+
+/** What `git config` prints, or nothing where it ends 1: no such setting. */
+async function readConfig(repo: string, args: string[], limitMs?: number): Promise<string> {
+  return git(repo, ["config", ...args], {
+    trim: false,
+    ...(limitMs ? { limitMs } : {}),
+  }).catch((error: unknown) => {
+    if ((error as { code?: unknown }).code === 1) return "";
+    throw error;
+  });
+}
+
+export function effectiveConfigValues(values: readonly string[]): string[] {
   return values.slice(values.lastIndexOf("") + 1);
 }
 
 /** Git's quoted-value grammar; private values never become process arguments. */
-function gitConfigValue(value: string): string {
+export function gitConfigValue(value: string): string {
   return `"${value
     .replace(/\\/g, "\\\\")
     .replace(/"/g, '\\"')
@@ -577,6 +606,7 @@ function runGit(
         ...options.env,
       }),
       ...(options.signal ? { signal: options.signal } : {}),
+      ...(options.limitMs ? { limitMs: options.limitMs } : {}),
     }).then(start);
   return options.cloneOwnSettings || !cloneAround(repoDir)
     ? read()
@@ -589,6 +619,7 @@ async function startGit(
   options: {
     env?: NodeJS.ProcessEnv;
     timeoutMs?: number;
+    limitMs?: number;
     trim?: boolean;
     input?: string;
     signal?: AbortSignal;
@@ -625,6 +656,7 @@ async function startGit(
   const stdout = await runGitProcess(command.file, command.args, {
     maxBuffer: 16 * 1024 * 1024,
     ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+    ...(options.limitMs ? { limitMs: options.limitMs } : {}),
     ...(options.input === undefined ? {} : { input: options.input }),
     ...(options.signal ? { signal: options.signal } : {}),
     ...(options.ownGroup ? { ownGroup: true } : {}),

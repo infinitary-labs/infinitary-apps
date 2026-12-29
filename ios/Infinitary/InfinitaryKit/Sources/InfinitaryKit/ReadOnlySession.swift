@@ -92,7 +92,7 @@ import Observation
         didSet { if cardDrafts.cards(syncedCards) { readDrafts() } }
     }
     @ObservationIgnored private var syncedThreads: [String: PhoneJSON] = [:]
-    @ObservationIgnored private var syncedBoard: PhoneBoard?
+    @ObservationIgnored private(set) var syncedBoard: PhoneBoard?
     @ObservationIgnored private var syncedTurn: PhoneLastTurn?
     /// The captain's changes this phone already shows and its computer has not yet confirmed, in the order sent.
     public internal(set) var ledger = PhoneIntentLedger()
@@ -119,6 +119,7 @@ import Observation
     public private(set) var sceneGeneration = 0
     @ObservationIgnored private var sceneObservations = false
     public private(set) var workRevision = 0
+    public let asks = PhoneSessionAsks()
     /// Runs once for each Secrets change the home announces and each time contact comes back, so this phone reads its
     /// approvals again (`PhoneSecrets.changed`). It is called here, never through a view: SwiftUI drops a `.task(id:)`
     /// restart when its id moves twice in one frame, and the last of several changes that arrived together went unread.
@@ -322,9 +323,11 @@ import Observation
     /// The computer takes a report of a model's words (`output-report`; docs/sharing.md, "A report of a model's words").
     public private(set) var homeTakesReports = false
     /// The computer shares cards as links (`card-links`; docs/card-links.md, "Sharing from the app").
-    public private(set) var homeSharesCards = false
+    public internal(set) var homeSharesCards = false
     /// The computer counts what came in from a card's links (`card-link-input`).
-    public private(set) var homeCountsLinkInput = false
+    public internal(set) var homeCountsLinkInput = false
+    /// The computer draws what posts and chats show for a link (`card-link-previews`).
+    public internal(set) var homePreviewsLinks = false
     /// Every open link and the allowance, as the computer last said; nil until it answers.
     public internal(set) var cardLinks: PhoneCardLinksView?
     /// Each shared card's votes and notes by card id.
@@ -632,6 +635,7 @@ import Observation
     private func clearContent() {
         computers = []
         held = nil; boardAwaitsRead = false; _ = moving.drain()
+        asks.clear()
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
@@ -1238,6 +1242,7 @@ import Observation
             homeTakesUsage = homeMajor >= PhoneContract.phoneDiagnosticsSince
                 || homeChanges.contains(PhoneDiagnosticEvent.change)
             homeTakesSignInReturn = folded || homeChanges.contains(PhoneGoogleWords.signInReturn)
+            asks.welcomed(homeChanges)
             homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
             homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
@@ -1259,10 +1264,7 @@ import Observation
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
             homeTakesReports = homeChanges.contains(PhoneContract.outputReport)
-            homeSharesCards = homeChanges.contains(PhoneContract.cardLinks)
-            homeCountsLinkInput = homeChanges.contains(PhoneContract.cardLinkInput)
-            if !homeSharesCards { cardLinks = nil }
-            if !homeCountsLinkInput { cardLinkCounts = [:] }
+            learnCardLinkDoors(homeChanges)
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
             homeTakesPhoneTailscale = homeChanges.contains(PhoneContract.phoneTailscale)
             homeKeepsGivenAddresses = homeChanges.contains(PhoneContract.homeAddedAddresses)
@@ -1389,6 +1391,7 @@ import Observation
                 if type == "user_turn" || type == "firstmate_reply" {
                     try await refresh(PhoneRequest.lastTurn.rawValue, on: socket)
                 }
+                asks.heard(type)
                 if ["task_changed", "task_event", "turn_end", "tool_execution_end"].contains(type) {
                     if holding { held?.work = true } else { workRevision += 1 }
                 }

@@ -8,6 +8,7 @@ import type { FrameAnnotationTarget, FramePicture } from "@shared/plugins/bridge
 import type { FrameTheme } from "@shared/plugins/frameDocument";
 import type { FrameVoteMessage } from "@shared/plugins/frameVoteScript";
 import { cardCarriesScripts } from "@shared/share/cardScripts";
+import { typedName } from "@shared/share/names";
 import {
   fromBase64url,
   type ShareKeys,
@@ -28,7 +29,6 @@ import {
 } from "@shared/share/sharedCard";
 import { CardFrame } from "./cardFrame";
 import { linkVerdict } from "./links";
-import { typedName } from "./names";
 import { noteEnter, noteFieldHeight } from "./noteBox";
 import { type NoteThread, noteThreads, type OpenNote, openNote } from "./notes";
 import { pressHold } from "./pressHold";

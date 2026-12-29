@@ -34,6 +34,7 @@ import {
   whichIs,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
+import { failureWithBlock } from "../forge/projectBlocks";
 import { type MergeSend, sendMerge } from "../forge/sendMerge";
 import { currentChange, storyNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
@@ -653,7 +654,7 @@ export class ChangeMerge {
         };
       return withdrawnOutcome(caught.refusal ?? caught.held ?? caught.message);
     }
-    const message = caught instanceof Error ? caught.message : String(caught);
+    const message = await failureWithBlock(forge, caught);
     const repoId = this.options.tasks.get(taskId)?.repoId;
 
     const stop = guard ? await this.refusalStop(forge, guard, caught, message, taskId) : undefined;
@@ -904,7 +905,7 @@ export class ChangeMerge {
         stop: "queue",
       };
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : String(caught);
+      const message = await failureWithBlock(forge, caught);
       return {
         ok: false,
         text: `Cannot merge: ${message}`,

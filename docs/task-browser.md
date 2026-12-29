@@ -982,7 +982,14 @@ A watch without options, as every window's is, gets the page's stream as it come
   and the page sees no resize and no other pixel ratio.
   A resize, a crewmate's picture and every input, the captain's or the crewmate's, wait for a still to end, at most a second:
   the browser puts back at a still's end the layout it found at its start,
-  and loses most presses sent beside one or before the page is drawn again after it, so a still ends two drawn frames after its picture.
+  and beside one sends the pointer by the page as the still draws it, twice its size.
+  A still ends two drawn frames after its picture, since a stream asked for sooner would start at the still's scale.
+  For a few milliseconds more the browser may send the pointer by the still's drawing,
+  so a press on the page could go to another site's frame, at half its place, answered as if it landed.
+  On a page with such frames, a press, a release or a wheel within half a second of a still therefore moves the pointer to its place first,
+  again until the document the page shows there hears it at that very place (`pointerArrives`, `src/main/host/pointerArrival.ts`).
+  It waits no longer than that half second, or a second and a half from the start of a still that runs on, and then goes as it is.
+  A place in a frame from the page's own site, or on a page that keeps moves from its own window, takes that whole wait, since nothing hears the move there.
   A still waits for the pictures and inputs already sent.
   The page's stream stops before a still and is asked for again after it:
   it would catch the page drawn at the still's scale,
@@ -2158,6 +2165,8 @@ and that every spacing of five pictures keeps the interval and ends on the newes
 a frame inside another included,
 and sends nothing while Electron takes that frame down.
 `pageStill.test.ts` holds that a press and its release beside a still that never ends go after one second, in order.
+`pointerArrival.bounded.test.ts` holds that every press, release and wheel around a still reaches the document the page shows there, at that place and in the order given,
+for every moment it is given at and however late the browser leaves the still's drawing, up to a bound.
 `chromeEngine.integration.test.ts` holds,
 in the installed Chrome,
 stills the page sees no resize from with no resize lost beside one,

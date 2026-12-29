@@ -702,6 +702,7 @@ async function buildServices(
     panelAsks,
     outsideReads,
     moveKeys: moveIntegrationKeys,
+    offerPanels,
   } = startHomeIntegrations({
     host,
     paths,
@@ -749,6 +750,7 @@ async function buildServices(
     preferences,
     sql,
     integrations,
+    offerPanels,
     panelAsks,
     crew: () => supervisor,
     pluginRecords,
@@ -783,6 +785,7 @@ async function buildServices(
     runsInside: (taskId) => Boolean(tasks.get(taskId)?.runsIn),
     load: loadLine,
     sample: sampleHere,
+    copyInside: standIns.copyInside,
     log: (line) => console.warn(`[environments] ${line}`),
   });
   const { browserData, readBrowsers, browserDisabled } = startHomeBrowsers({
@@ -843,6 +846,7 @@ async function buildServices(
       homeRouting,
       supervisor: () => supervisor,
       forgeSignIns,
+      projectReading: forges.projectReading,
       homeName,
       decisions,
       knowledge,
@@ -1030,6 +1034,7 @@ async function buildServices(
     beforeAct,
     supervisor,
     tasks,
+    environments,
     emit,
     homeName,
     deviceById,
@@ -1312,6 +1317,7 @@ async function buildServices(
     ],
     version: host.app.version,
     created: () => sharing.record({ name: "card_link_created", data: {} }),
+    ...(host.linkPreview ? { drawer: host.linkPreview } : {}),
     ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
   });
   supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
@@ -1458,7 +1464,7 @@ async function buildServices(
     step,
   });
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
-  crewTools.attachSignIns((machineId) => computerPort.atMachine(machineId).signIns.now());
+  crewTools.attachComputers((machineId) => computerPort.atMachine(machineId));
   firstmate.startDeliveryAtBoot();
   const homeCredits = startHomeCredits({
     homeQuota,

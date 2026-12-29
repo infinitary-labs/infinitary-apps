@@ -18,6 +18,7 @@ import { appPanelGates } from "../personal/appPanelsServed";
 import type { HomePersonal } from "../personal/homePersonal";
 import type { PersonalExtensions } from "../personal/personalExtensions";
 import type { AccountVault } from "../pi/accountVault";
+import { onlyComputerKeyServed } from "../pi/modelRuntime";
 import type { PiAuthService } from "../pi/piAuth";
 import { parseAccountKey } from "../placed/placedAccounts";
 import type { WorkDevices } from "../placed/workDevices";
@@ -287,6 +288,7 @@ export function startHomeFirstmate({
     seats: sessionFactories,
     ...(localSeat ? { localOrchestrator: localSeat } : {}),
     availableModels: routing.availableModels,
+    onlyComputerKeyServed: (providerId) => onlyComputerKeyServed(auth.modelRuntime, providerId),
     listedModels: () => slots.listedOf(routing.availableModels()),
     slotsOf: (ref) => slots.slotsOf(ref),
     offeredModels: () => slots.view(),

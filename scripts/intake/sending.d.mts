@@ -11,3 +11,5 @@ export function localFrom(iso: string): number;
 export function onGitHubsList(iso: string, now: number): boolean;
 export function postsUntil(iso: string): number;
 export function windowOf(since: string | null, sends?: boolean): string | null;
+export const GITHUB_THANKS: boolean;
+export function readThanksSetting(text: string): boolean;

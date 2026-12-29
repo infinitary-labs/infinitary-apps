@@ -135,7 +135,7 @@ import { deleteTree } from "../workspace/workspaceService";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { Conversations } from "./conversations";
-import { computerGitSource, holdsForgeSignIn } from "./forges";
+import { computerGitSource, computerKnownHosts, holdsForgeSignIn } from "./forges";
 import { HandOverEnd } from "./handOverEnd";
 import { homePlace, workKindsOf } from "./homePlace";
 import { homeDialAddress } from "./join";
@@ -143,6 +143,7 @@ import { FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { handedOverMoves, workHomeMoves } from "./movedHomeWork";
 import { giveWayBackToPackage } from "./packageCopy";
 import { PlacedTasks } from "./placedTasks";
+import { ProjectAccounts } from "./projectAccounts";
 import { homeDialOptions } from "./route";
 import {
   HELPER_LET_GO_MS,
@@ -477,10 +478,19 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         resetHosts: gitSource.gitHosts,
       })
     : undefined;
-  gitRoute?.catch((error: unknown) =>
-    // i18n-exempt: a line of the work log, never shown
-    log(`the git endpoint did not open: ${String(error)}`),
-  );
+  const projectAccounts = new ProjectAccounts(() => computerKnownHosts(dataDir));
+  gitRoute
+    ?.then((route) =>
+      // Until the conversations load and attach their own reads, no task has a branch here.
+      route.attach({
+        ownedBranches: () => [],
+        accountFor: (_owner, host, repository) => projectAccounts.at(host, repository),
+      }),
+    )
+    .catch((error: unknown) =>
+      // i18n-exempt: a line of the work log, never shown
+      log(`the git endpoint did not open: ${String(error)}`),
+    );
   // This computer's own files, as the home reads them for a crewmate on
   // another computer (docs/files.md), with only declared working data
   // readable inside the work folder and its enclosing app data folder.
@@ -781,6 +791,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             : {}),
           accounts: async () => (await signingIn()).accounts,
           ...(gitRoute ? { gitRoute } : {}),
+          projectAccounts,
+          projectBlock: async (origin, account) =>
+            (await signingIn()).forges.projectBlock(origin, account ? { account } : {}),
           signedIn: () => signIns?.then((held) => held.accounts),
           ...(options.mediaProbe ? { mediaProbe: options.mediaProbe } : {}),
           ...(options.source ? { source: options.source } : {}),
@@ -1088,8 +1101,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         return updates.progress();
       }
       if (channel === PLACEMENT_FACTS_ORDER) {
-        return answerPlacementFacts(args, dataDir, () =>
-          signingIn().then((held) => held.host.list()),
+        return answerPlacementFacts(
+          args,
+          dataDir,
+          () => signingIn().then((held) => held.host.list()),
+          {
+            nameAccount: (origin, account) => projectAccounts.name(origin, account),
+            projectBlock: async (origin, account) =>
+              (await signingIn()).forges.projectBlock(origin, account ? { account } : {}),
+          },
         );
       }
       if (channel === LOAD_ORDER) return answerLoad(args);

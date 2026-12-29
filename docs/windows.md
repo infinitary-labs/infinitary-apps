@@ -264,6 +264,7 @@ That journey checks, in order:
    A port nobody answers is refused as SSH off; the check line names the server's own key, read by `ssh.exe`; after the yes, `ssh.exe` signs in with the person's own key, the home's door answers a one-use link, and the window joins, sets up the same task, and leaves the same way when the home removes it.
    The PC's first mate offers no add by address, since Windows' own ssh keeps no control connection.
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
+   These steps are in `tests/windows/homeJoins.ts`.
 7. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
 
 The card overlay's own job installs the checked installer, silently and without opening it, and runs `tests/windows/card-overlay-windows.spec.ts`, the card overlay's journey (`docs/card-overlay.md`, "On Windows").

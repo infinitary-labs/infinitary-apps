@@ -751,7 +751,7 @@ export class ComputerMoves {
           out = { head: home.head, branch: home.branch, repoDir: home.repoDir };
         } else if (move.from === RUNS_ON_THIS_MAC) {
           const cwd = record.worktreeDir || "";
-          await bringTaskBranch(cwd);
+          await bringTaskBranch(cwd, { whole: true });
           const { manifest } = await packWork(
             cwd,
             record.branch || "",

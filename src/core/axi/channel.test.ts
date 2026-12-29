@@ -19,6 +19,7 @@ import type { BrowsersCore } from "../browser/browserRecord";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { TaskFiles } from "../files/taskFiles";
+import type { HostChildProcess } from "../host";
 import type { IntegrationAnswer, TaskIntegrations } from "../integrations";
 import { JobManager } from "../jobs/jobManager";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
@@ -533,9 +534,65 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(decode(click.stdout)).toMatchObject({ code: "NO_CHANNEL" });
   });
 
+  // INF-19739: the app's main thread waited for each command's own process to finish ending, 163
+  // times in one alpha's nine hours, up to 267 ms. The order check in commandProcess.bounded.test.ts
+  // holds which answer each command hears; this one runs the real process and its threads.
+  it("runs overlapping commands of two tasks in one process, which goes on after them, and starts another when it ends", async () => {
+    const spawned: HostChildProcess[] = [];
+    let ended = 0;
+    const native = forkChildProcess(fixture.entry);
+    const channel = await AxiChannel.open({
+      spawner: {
+        spawn: () => {
+          const child = native.spawn();
+          child.onExit(() => {
+            ended += 1;
+          });
+          spawned.push(child);
+          return child;
+        },
+      },
+      binDir: BIN_DIR,
+      version: "9.9.9-test",
+      keysDir: join(scratchDir("infinitary-axi-kept-"), "task-channel"),
+    });
+    channels.push(channel);
+    const mine = standIn("Mine");
+    const theirs = standIn("Theirs");
+    const left = channel.grant("task-a", { browser: mine });
+    const right = channel.grant("task-b", { browser: theirs });
+
+    const [ownPage, malformed, otherPage] = await Promise.all([
+      shell(left, ["snapshot"]),
+      shell(left, ["press", "Explode"]),
+      shell(right, ["snapshot"]),
+    ]);
+    expect(ownPage.exitCode).toBe(0);
+    expect(ownPage.stdout).toContain("title: Mine\n");
+    expect(malformed.exitCode).toBe(2);
+    expect(otherPage.exitCode).toBe(0);
+    expect(otherPage.stdout).toContain("title: Theirs\n");
+    expect((await shell(right, ["snapshot"])).exitCode).toBe(0);
+    expect({ started: spawned.length, ended }).toEqual({ started: 1, ended: 0 });
+
+    const opening = deferred<void>();
+    mine.navigate = async () => {
+      opening.resolve();
+      return new Promise<never>(() => {});
+    };
+    const open = shell(left, ["open", "http://127.0.0.1:5555/"]);
+    await opening.promise;
+    spawned[0]?.kill();
+    const stopped = await open;
+    expect(stopped.exitCode).toBe(1);
+    expect(stopped.stdout).toContain("The command stopped before it answered.");
+    expect((await shell(left, ["snapshot"])).exitCode).toBe(0);
+    expect({ started: spawned.length, ended }).toEqual({ started: 2, ended: 1 });
+  });
+
   // INF-8835: a command process per ask cost waiting runs about four processors.
   // The wrapper's claims, receipts and peak requests are answered by the app itself; its other
-  // commands still run in a process of their own.
+  // commands still run in the command process.
   it("answers load claims, receipts and peak requests without a command process, with the words one would print", async () => {
     let spawns = 0;
     const native = forkChildProcess(fixture.entry);
@@ -658,7 +715,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     );
     expect(peaks).toEqual([4242, 4243]);
     expect(spawns).toBe(0);
-    // The bare command, its help and anything else still run in a command process.
+    // The bare command, its help and anything else still run in the command process.
     const help = await load(["claim", "--help"]);
     expect(help.exitCode).toBe(0);
     expect(decode(help.stdout)).toMatchObject({ command: "claim" });

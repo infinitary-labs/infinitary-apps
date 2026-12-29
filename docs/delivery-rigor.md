@@ -372,6 +372,16 @@ and the task's setting merges it (the captain's answer to the careful review:
 correct the words that promise a wait").
 A receipt that failed to record does not end it either, as long as the cited direction's words were read as permitting merges.
 A direction that forbids the merge, recorded or first read after that, does end it, and the card waits for the captain's click (`MergeDirections.settingHeld`).
+At an update that asks a new question of the directions' words, nothing has read them at its first start:
+the approval waits for that read, keeps its place in line,
+and goes on once the cited direction reads as permitting merges and no direction, that one included, as forbidding any.
+Where a direction forbids only some merges, which nothing has weighed against this change yet,
+or the cited direction got no reading,
+the merge question is asked again with the card's own words, up to three times while a direction stays unread,
+and the approval stands or ends on that answer (`MergeDirections.askAgain`).
+Otherwise it ends,
+naming the direction that forbids every merge or that permits none,
+or saying the task no longer merges on its own where the words were kept as unsure.
 The merging and merged lines name the direction and item; the captain's own words for one task stand over it, and a batch repair of the app's own code still runs at Careful.
 “Asks first” cancels unsent merges and kept approvals even when the displayed value already says Asks first, while a later explicit self-merging request remains possible.
 A delivery edit also invalidates approval for the previous destination, but changing delivery or care alone grants no merge permission.

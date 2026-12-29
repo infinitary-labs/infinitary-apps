@@ -343,6 +343,19 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   `intake-lab.yml` reads what it found every 30 minutes,
   from `main` alone,
   and starts `intake-handoff.yml` when that is news.
+- **Thanked on GitHub.**
+  `intake-thank-yous.yml` thanks the author of each outside issue and merged outside pull request once the work is out, with no model (`docs/outside-intake.md`, "Thanked on GitHub").
+  It follows each successful release run on `main`,
+  since a release made with the run's own token starts no workflow,
+  and also runs every four hours and by hand,
+  where it writes nothing unless told to.
+  `scripts/intake/thank-yous.mjs` finds an issue's work from the `Outside-issue` lines of `main`'s commits ("The line in the commit"),
+  posts each reply once as the workflow's bot and applies the `released` mark itself.
+  It reads `GITHUB_THANKS` on `main` just before its first write.
+  Its one job runs on GitHub's hosted Ubuntu,
+  checks out only its scripts and the method page from the default branch with no file contents of the rest,
+  uses no secret beyond its token,
+  and holds only issue and pull request writes.
 - **The pull request limit.**
   The project's interaction limits allow each account without write access at most 3 open pull requests, drafts not counted; GitHub offers this setting in Settings, Moderation options, Interaction limits, and only the repository's admins can read it through the API (`GET /repos/{owner}/{repo}/interaction-limits/pulls/creation-cap`).
 

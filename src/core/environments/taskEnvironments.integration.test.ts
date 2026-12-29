@@ -15,8 +15,13 @@ import { join, relative, resolve } from "node:path";
 import { text } from "node:stream/consumers";
 import type { LoadDemand } from "@shared/load";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  containersHere,
+  freePort,
+  gitRouteHere,
+  RUNTIME_HERE,
+} from "../../../tests/helpers/containersHere";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { MemoryComputer } from "../../../tests/worker-environments/memoryRuntime";
 import { ContainerDriver } from "../../../worker-environments/drivers/container/driver.ts";
 import { carryServices } from "../../../worker-environments/lib/carry.ts";
 import { configureGitRoute } from "../hostEnv";
@@ -38,22 +43,9 @@ import { TaskEnvironments, type TaskEnvironmentsOptions } from "./taskEnvironmen
  * rest against real runtimes.
  */
 
-/** Runs what follows `--`, and says which variables crossed, as the real script would pass them. */
-const EXEC = `#!/bin/sh
-state=$2
-shift 3
-crossed=
-while [ "$1" != -- ]; do
-  if [ "$1" = --env ]; then crossed="$crossed $2"; fi
-  shift
-done
-shift
-echo "$crossed" >>"$state.crossed"
-exec "$@"
-`;
-
 let root: string;
-let computer: MemoryComputer;
+let here: ReturnType<typeof containersHere>;
+let computer: typeof here.computer;
 let endpoint: Server;
 let asked: { authorization: string | undefined; url: string | undefined }[];
 let port: number;
@@ -61,12 +53,10 @@ let opened: TaskEnvironments[];
 
 beforeEach(async () => {
   root = realpathSync(scratchDir("task-environments-"));
-  computer = new MemoryComputer();
+  here = containersHere(root);
+  computer = here.computer;
   opened = [];
   asked = [];
-  mkdirSync(join(root, "scripts/drivers/container"), { recursive: true });
-  writeFileSync(join(root, "scripts/drivers/container/exec.sh"), EXEC);
-  symlinkSync(resolve("worker-environments/helpers"), join(root, "scripts/helpers"));
   // Its own answer is what it was sent, as a push's pack goes up and a fetch's comes down.
   endpoint = createServer((incoming, outgoing) => {
     asked.push({ authorization: incoming.headers.authorization, url: incoming.url });
@@ -84,38 +74,12 @@ afterEach(async () => {
   await new Promise((done) => endpoint.close(done));
 });
 
-async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const { port } = server.address() as AddressInfo;
-  await new Promise((done) => server.close(done));
-  return port;
-}
+const RUNTIME = RUNTIME_HERE;
 
-const RUNTIME = "docker" as const;
-
-/** The real driver over the runtime in memory, for the app `owner`. */
-const hostOf = (stateDir: string, owner: string) => () => {
-  const driver = new ContainerDriver(computer.runtime("app"), computer.ledger());
-  const exec = join(root, "scripts/drivers/container/exec.sh");
-  return new DriverHost({
-    driver: { command: "/bin/sh", args: [exec, RUNTIME, join(stateDir, RUNTIME)] },
-    owner,
-    connect: () => inProcess(driver),
-  });
-};
+const hostOf = (stateDir: string, owner: string) => here.hostOf(stateDir, owner);
 
 function environments(more: Partial<TaskEnvironmentsOptions> = {}): TaskEnvironments {
-  const stateDir = join(root, "state");
-  const made = new TaskEnvironments({
-    stateDir,
-    scriptsDir: join(root, "scripts"),
-    owner: "this-app",
-    folderOf: (taskId) => join(root, taskId),
-    runsInside: () => false,
-    hostOf: hostOf(stateDir, "this-app"),
-    ...more,
-  });
+  const made = new TaskEnvironments({ ...here.options, ...more });
   opened.push(made);
   return made;
 }
@@ -161,15 +125,7 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
 
   beforeEach(async () => {
     relayPort = await freePort();
-    configureGitRoute({
-      endpoint: `http://127.0.0.1:${relayPort}`,
-      helper: "/unused",
-      hosts: () => ["github.com"],
-      resetHosts: () => ["github.com"],
-      taskKey: () => join(root, "key"),
-      fetchKey: () => join(root, "key"),
-      operationKey: () => ({ file: "", done: () => {} }),
-    });
+    gitRouteHere(relayPort, join(root, "key"));
   });
 
   it("runs a command where its shell stood, with its words, output and exit code unchanged", async () => {
@@ -180,6 +136,23 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
     expect(out).toBe(`${one.folders[0]}\nit's\na "quoted" $HOME\n`);
     expect(errors).toBe("oops\n");
     expect(code).toBe(7);
+  });
+
+  // INF-18983: a protected run starts inside, "and never starts it on the computer instead".
+  it("starts the app's own program with a value no command line holds, or nothing at all where the environment is not open", async () => {
+    const one = task("t1");
+    const { taskId } = one;
+    const tasks = environments({ runsInside: (id) => id === taskId });
+    await expect(tasks.insideOf(taskId)).rejects.toThrow("gone");
+    expect(await tasks.insideOf("in-a-working-copy")).toBeUndefined();
+    await tasks.open(one);
+    const inside = await tasks.insideOf(taskId);
+    expect(inside).toEqual({ name: "Docker", exec: expect.any(Function) });
+    const run = await inside?.exec(["/bin/sh", "-c", 'printf %s "$KEY"'], {
+      KEY: "an invented value",
+    });
+    expect(await text(run?.child.stdout as NodeJS.ReadableStream)).toBe("an invented value");
+    expect(run?.child.spawnargs.join(" ")).not.toContain("an invented value");
   });
 
   it("lets the commit's name and git's settings cross, and never the app's channel, a key or a sign-in", async () => {

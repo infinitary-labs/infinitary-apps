@@ -64,6 +64,7 @@ La barre du haut comporte **Accueil**, **Tâches** et **Activité**.
   **Critiquer**, **Conseiller** et **Revoir minutieusement** y ont aussi leur petite flèche : touchez-la, ou maintenez le bouton appuyé, pour choisir le modèle.
 - **Tâches** liste vos tâches dans les mêmes groupes que votre ordinateur, comme **En attente de vous**, **En cours** et **En attente**.
   Touchez une tâche pour ouvrir sa carte ou sa fiche, où vous pouvez la démarrer ou la poursuivre.
+  En haut, **Vos demandes** liste chacun de vos messages qui a lancé du travail, le plus récent d’abord, avec ses tâches en dessous ; touchez une tâche pour ouvrir sa fiche, ou la ligne des tâches terminées pour les voir.
 - **Activité** montre ce qui s’est passé, le plus récent en bas.
 
 Quand vos panneaux sont activés, un quatrième onglet, **Panneaux**, les affiche les uns sous les autres.

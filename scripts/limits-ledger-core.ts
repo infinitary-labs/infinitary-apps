@@ -648,6 +648,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a due file past it is read and replaced again when the pass writes it, as it was before the pass kept any",
     ),
   },
+  "src/core/integrations/providers/panelOffers.ts": {
+    ID_MAX: physical("an integration's id holds no more; a longer panel's id is cut and ends in a mark of its own"),
+  },
   "src/core/integrations/readerReach.ts": {
     READER_INTEGRATION_ANSWER_MAX: outside(
       "not served, in words naming the length and asking for fewer items, one item or a narrower query",
@@ -727,8 +730,20 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a conversation takes seconds to open, and one that never answered held every later message; the opening ends, the message waits on the lane, and the failure card offers Retry",
     ),
   },
+  "src/core/orchestrator/sharedAnswers.ts": {
+    FILED_ANSWERS_MAX: physical("each past it is saved whole; the message names its file"),
+    UNFILED_ANSWERS_MAX: physical("each past it is left out; the message names the read for it"),
+  },
   "src/core/orchestrator/workflowEvidence.ts": {
     SHORT_READ_MAX_CHARS: physical("jobs past it are left out; the answer counts how many"),
+  },
+  "src/core/pi/settingsLines.ts": {
+    LINE_VALUE_MAX: physical(
+      "an area's line gives a longer value's length; the first mate reads it whole on the action's page",
+    ),
+    SAME_VALUE_MIN: physical(
+      "nothing is lost: a shorter repeated value is said again, a longer one names the line that shows it",
+    ),
   },
   "src/core/overflow.ts": {
     MESSAGE_EXCERPT_LIMIT: physical("spilled whole to a file; the excerpt carries a pointer to it"),
@@ -1105,5 +1120,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     UNTOLD_MAX: physical(
       "the oldest wake or restart Activity was never told of leaves the file; guard.log keeps its line",
     ),
+  },
+  "src/core/cardLinks/linkPreview.ts": {
+    POST_TITLE_MAX: outside("the share service refuses a longer title for a link's preview; a longer name is cut with an ellipsis, so share under a shorter one"),
+    POST_DESCRIPTION_MAX: outside("the share service refuses a longer description for a link's preview; the app's own sentences are far below it"),
   },
 };

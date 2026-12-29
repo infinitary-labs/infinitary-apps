@@ -19,6 +19,7 @@ L’onglet a deux listes.
 **Là où vos projets sont hébergés** a un groupe pour chacun de vos ordinateurs, celui de votre second en premier.
 Chaque groupe affiche les connexions de cet ordinateur à GitHub, GitLab, GitHub Enterprise ou Bitbucket et, sous chaque connexion, **Commits au nom de** : le nom et l’adresse e-mail que portent là-bas les nouveaux commits des tâches.
 **Connexions** contient tout le reste que votre second et votre équipage joignent, depuis chaque ordinateur.
+Un panneau que vous avez demandé et qui propose des actions à votre équipage y a aussi sa ligne (voir [Panneaux](/fr/panels/#let-your-crew-use-a-panel)).
 
 Chaque ligne est une connexion.
 Elle affiche le nom de la connexion, le compte auquel elle est connectée ou l’endroit où elle s’exécute, et combien de ses actions sont activées.
@@ -43,6 +44,7 @@ Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoi
 
 - **GitHub** : vous saisissez un code sur la page de GitHub dans votre navigateur.
   Si GitHub CLI est installé sur l’ordinateur où vit votre second et que votre organisation bloque les apps comme Infinitary, **Utiliser GitHub CLI** utilise la connexion que GitHub CLI détient déjà.
+  Voir [Une organisation qui bloque Infinitary](/fr/projects/#an-organization-that-blocks-infinitary) pour ce que vous voyez alors et l’autre façon de continuer.
 - **GitLab** : vous vous connectez dans votre navigateur ou collez une clé, sur gitlab.com ou sur votre propre serveur GitLab.
 - **GitHub Enterprise** : vous créez une clé sur votre propre serveur et la collez ici.
 - **Bitbucket** : vous créez un jeton d’API sur votre compte Atlassian et le collez ici, pour bitbucket.org.
@@ -364,7 +366,10 @@ Une modification d’un équipier sur GitHub, GitLab ou Bitbucket qui vous atten
 Votre réglage **Actions de l’équipage** passe en premier. En **Demander d’abord**, chaque ajout, modification ou envoi qu’un équipier demande vous attend, même là où vous aviez choisi **Toujours autoriser**, et sa carte ne propose que **Seulement cette fois** et **Pas maintenant** ; ses lectures s’exécutent comme avant. En **Revue automatique**, le relecteur vérifie d’abord chaque ajout, modification ou envoi, et celui qu’il arrête vous attend sur la carte.
 Une lecture ou une modification d’un équipier sur GitHub, GitLab ou Bitbucket ne demande que lorsque sa propre commande le ferait aussi : ce que cette commande fait sans demander, comme lancer les vérifications de son propre projet, n’affiche aucune carte, quel que soit le mode.
 
-Quand un équipier demande plusieurs fois sur une même connexion, les demandes partagent une seule carte, une ligne chacune avec une case **Autoriser** cochée.
+Quand votre second, un équipier ou un panneau demande plusieurs fois sur une même connexion, ses demandes partagent une seule carte, une ligne chacune avec une case **Autoriser** cochée.
+Une seule pression exécute toutes les lignes cochées, la plus ancienne d’abord.
+Une autre demande rejoint la carte tant qu’elle attend, et ce que vous avez décoché ou ouvert le reste.
+Un texte long montre ses deux premières lignes ; le reste s’ouvre juste en dessous.
 Décochez une ligne, et elle ne s’exécute jamais.
 Mettre la carte de côté laisse ses demandes en attente.
 

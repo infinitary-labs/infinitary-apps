@@ -6,9 +6,11 @@ import type { Core } from "@core/index";
 import { openDatabase } from "@core/storage/db";
 import { seedTask } from "@core/tasks/seedTask";
 import { seedProject } from "@core/workspace/seedProject";
+import { pauseAfter } from "@shared/batches";
 import { englishOf, said } from "@shared/i18n/said";
 import type { StoreValue } from "@shared/personal/contracts";
 import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/manifest";
+import type { RepoView } from "@shared/repos";
 import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
   type: "json",
 };
@@ -563,12 +565,12 @@ export function phonePanelControls(
       await core.dispatch("inf:settings:runbooks:set", ["batches", false]);
       return { ok: true };
     },
-    /** Since when the computer's own record says the batched project's new batches are paused, or null. */
+    /**
+     * Since when the batched project's new batches are paused, or null, as the panel reads it: a press is on the
+     * batch record only once the project's running turn ends (docs/forge.md, "Batch controls").
+     */
     async batchesState() {
-      const repos = (await core.dispatch("inf:repos:list", [])) as {
-        id: string;
-        batch?: { paused?: { at: number } };
-      }[];
+      const repos = (await core.dispatch("inf:repos:list", [])) as RepoView[];
       const repo = repos.find((each) => each.id === PHONE_BATCHED_REPO);
       // Activity's lines that name the Batches panel as where the captain set it, as a Mac window's press writes them.
       const named = englishOf(
@@ -577,7 +579,7 @@ export function phonePanelControls(
       const lines = (await core.dispatch("inf:feed:recent", [])) as { text: string }[];
       return {
         listed: repo !== undefined,
-        paused: repo?.batch?.paused?.at ?? null,
+        paused: pauseAfter(repo?.batch, repo?.batchAsks)?.at ?? null,
         namedPanel: lines.filter((line) => line.text.startsWith(named)).length,
       };
     },

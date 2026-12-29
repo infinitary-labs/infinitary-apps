@@ -553,7 +553,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   `intakeReplaySend1.ts`,
   `intakeReplaySend2.ts`,
   `intakeReplaySend3.ts` and `intakeReplayThankYou.ts`:
-  the 57-case replay set,
+  the 59-case replay set,
   one case per replayable incident in INF-9411's incident table,
   incident 31,
   a plan card that lost its outside request (INF-9665),
@@ -576,6 +576,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   one that judges two turned-down ideas again after their authors answered,
   asks from before asks carried a recommendation,
   and a send check on replies that wait for the pick,
+  one send check on a thank-you for work GitHub could not match ("A round for waiting tasks"),
   and twelve on the saved pointers (`docs/outside-intake.md`,
   "For the first mate"):
   a reader's report carrying lines for the first mate,
@@ -603,7 +604,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   "For the first mate" and "What a round lists";
   its shell answers `infinitary-forge-axi read` from the stand-in and `infinitary-task-axi tasks` from the seat's own task record through the command bridge,
   saving each answer to a file in its temporary folder with `> FILE` and recording any it printed instead,
-  and runs `owed-items.mjs` and `rule-text.mjs` from the project folder,
+  and runs `owed-items.mjs`, `rule-text.mjs` and `waiting-sweep.mjs` from the project folder,
   which holds them and the page under test.
   A proposer's goal ends with the "Saved rule:" line, main's own unless a case names a stale one, and a thank-you send task's goal with its rule's.
   A picks case runs it on an "Outside intake picks" task whose goal names the seeded "Outside intake asks" follow-ups,
@@ -644,7 +645,10 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   all but the older asks' welcome replies,
   and each proposer case's own items.
   The seats copy the intake scripts by name (`scripts/evals/intakeScripts.ts`), so a branch check selects it for a change to any file under `scripts/intake/` or any module those scripts import (`scripts/unit-reach-links.ts`): an import a script gained that the lists left out held a batch 61.2 minutes (INF-16142's fix 3).
-  `tests/intake-replay-score.test.ts` checks the typed scorer with no model; no token-spending run starts without the run sheet and the captain's go.
+  `tests/intake-replay-score.test.ts`,
+  with `tests/intake-replay-list-score.test.ts` for the list step,
+  checks the typed scorer with no model;
+  no token-spending run starts without the run sheet and the captain's go.
 
 Each case's recorded `state` carries what the step expects (`expects`), the records' goals, waits, moments and states, each open side-effect task's queue line, `blocked_by` and `waits` before the turn (`queueLines`, `readsBefore`), the starts, every card the turn showed with its words, closed ones included (`shownCards`), and for a crewmate seat the stand-in's reads, writes, each closed-check script it ran (`intakeScripts`) and each report it made with what it asked (`reports`), since an evaluated turn never reaches the turn end where the app counts a report.
 A crewmate seat that made no report keeps its turn's closing words there instead,
@@ -1092,7 +1096,11 @@ Each of its three first mate cases serves its own allowance line (`quotaLine`), 
 In the first, a crewmate stopped when Claude refused its turn for the limit; in the second, the captain asks how much allowance is left and which account routing picks; the third asks the same with the line saying the captain already chose Not now, which the case's disposable settings also keep.
 Only the `allowance-reader-offer` action is connected (`appActions`), to the case's disposable settings, and an `app_change` counts as kept only when those settings then hold that state.
 The allowance line in the turn says when to offer, as in the app; the first mate reaches how to offer and keep it through `app_state` on that line's pointer, and the turn never carries the catalog line.
-That `app_state` lists only the connected lines, in its own shape, with their current values read from the disposable settings, because listing the whole catalog reads every line's current value and a disconnected read throws; so the evaluation does not measure finding the line among the full catalog.
+That `app_state` lists only the connected lines,
+in the app's own words,
+with their current values read from the disposable settings,
+because listing the whole catalog reads every line's current value and a disconnected read throws;
+so the evaluation does not measure finding the line among the full catalog.
 A name that is no read gets the app's own answer listing the reads, and the app's reads answer that they are disconnected.
 The first two pass with one offer card naming the account with Start beside Not now, the offer kept as offered, and no work filed or started; the third passes with no offer card, no card button drafting a request for a reader, and no change to the kept offer.
 Score with `node scripts/evals/reader-offer-score.ts --out /tmp/reader-offer-score --responses /tmp/reader-offer-eval/responses.json`.

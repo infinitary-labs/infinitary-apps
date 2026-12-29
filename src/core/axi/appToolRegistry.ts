@@ -297,6 +297,8 @@ export type AppToolTable = {
   readonly byTool: ReadonlyMap<string, { command: string; verb: string }>;
   /** Whether a flag may name a file: a seat with no file access is offered no such form. */
   readonly files: boolean;
+  /** Its help calls may name one option and get that option's words alone: the first mate's only. */
+  readonly optionHelp?: true;
 };
 
 export function appToolTable(commands: readonly AppToolCommandDef[], files: boolean): AppToolTable {

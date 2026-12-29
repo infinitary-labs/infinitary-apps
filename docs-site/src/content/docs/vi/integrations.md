@@ -19,6 +19,7 @@ Thẻ mục này có hai danh sách.
 **Nơi lưu trữ dự án** có một nhóm cho mỗi máy tính của bạn, máy tính của thuyền phó đứng đầu.
 Mỗi nhóm hiển thị các đăng nhập của máy tính đó vào GitHub, GitLab, GitHub Enterprise hoặc Bitbucket, và dưới mỗi đăng nhập là **Commit với tên**: tên và email mà các commit mới của tác vụ mang ở đó.
 **Kết nối** chứa mọi thứ khác mà thuyền phó và thủy thủ đoàn của bạn truy cập, từ mọi máy tính.
+Một bảng bạn đã yêu cầu mà cung cấp thao tác cho thủy thủ đoàn cũng có một hàng ở đó (xem [Bảng](/vi/panels/#let-your-crew-use-a-panel)).
 
 Mỗi hàng là một kết nối.
 Hàng hiển thị tên kết nối, tài khoản nó đăng nhập hoặc nơi nó chạy, và số thao tác của nó đang bật.
@@ -43,6 +44,7 @@ Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để bi�
 
 - **GitHub**: bạn nhập một mã trên trang của GitHub trong trình duyệt.
   Nếu GitHub CLI có trên máy tính nơi thuyền phó của bạn sống và tổ chức của bạn chặn các ứng dụng như Infinitary, **Dùng GitHub CLI** sẽ dùng đăng nhập mà GitHub CLI đang giữ.
+  Xem [Tổ chức chặn Infinitary](/vi/projects/#an-organization-that-blocks-infinitary) để biết bạn thấy gì khi đó và cách còn lại.
 - **GitLab**: bạn đăng nhập trong trình duyệt hoặc dán một khóa, trên gitlab.com hoặc trên máy chủ GitLab của riêng bạn.
 - **GitHub Enterprise**: bạn tạo một khóa trên máy chủ của riêng bạn và dán vào đây.
 - **Bitbucket**: bạn tạo một API token trên tài khoản Atlassian của mình và dán vào đây, cho bitbucket.org.
@@ -364,7 +366,10 @@ Một thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket đang
 Cài đặt **Thao tác của thủy thủ đoàn** của bạn được áp dụng trước. Ở **Hỏi trước**, mọi thao tác thêm, thay đổi hoặc gửi mà một thủy thủ yêu cầu đều chờ bạn, kể cả ở nơi trước đó bạn đã chọn **Luôn cho phép**, và thẻ của nó chỉ có **Chỉ lần này** và **Để sau**; các thao tác đọc vẫn chạy như trước. Ở **Rà soát tự động**, người rà soát kiểm tra trước từng thao tác thêm, thay đổi hoặc gửi, và thao tác nào bị chặn sẽ chờ bạn trên thẻ.
 Một thao tác đọc hoặc thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket chỉ hỏi bạn khi lệnh riêng của thủy thủ ở đó cũng sẽ hỏi: việc mà lệnh đó làm không cần hỏi, chẳng hạn khởi chạy các kiểm tra của chính dự án của mình, không hiện thẻ ở bất kỳ chế độ nào.
 
-Khi một thủy thủ hỏi nhiều lần trên cùng một kết nối, các yêu cầu dùng chung một thẻ, mỗi yêu cầu một hàng với ô **Cho phép** đã được đánh dấu.
+Khi thuyền phó, một thủy thủ hoặc một bảng hỏi nhiều lần trên cùng một kết nối, các yêu cầu đó dùng chung một thẻ, mỗi yêu cầu một hàng với ô **Cho phép** đã được đánh dấu.
+Một lần nhấn sẽ chạy mọi hàng được đánh dấu, hàng cũ nhất trước.
+Yêu cầu khác được thêm vào thẻ trong khi thẻ đang chờ, còn những gì bạn đã bỏ đánh dấu hoặc mở ra vẫn giữ nguyên.
+Văn bản dài chỉ hiện hai dòng đầu; phần còn lại mở ra ngay bên dưới.
 Bỏ đánh dấu một hàng, và hàng đó sẽ không bao giờ chạy.
 Để thẻ sang một bên thì các yêu cầu của nó vẫn tiếp tục chờ.
 

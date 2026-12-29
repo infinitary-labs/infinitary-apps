@@ -301,6 +301,9 @@ The strip is at most two parts: the status line, and under it what needs the cap
 - What needs the captain stands under the status line, in the open (`inf-foot-needs`), and only under a state that is not passing.
   A batch check that failed or paused says its batch's own words there, wrapped whole, followed by the link to the batch's pull request (`data-why="batch"`, `docs/forge.md` "Batches of your own").
   Checks the app could not read say why there (`data-why="checks"`).
+  A change its batches sent back carries one line saying how often (`data-history="batch"`), which opens on each send-back's batch, reason and the batch checks that never ran there, oldest first.
+  Its `data-inf-disclosure` identity is the same in every reading, so an opened one stays open through a refresh, even one that adds a send-back.
+  A line that appears above it still closes it, since the bridge matches elements by position (`morphChildren` in `src/shared/plugins/frameScript.ts`).
   A failed reading adds one row per failed check at the offered version (`checkVerdicts`, `src/core/orchestrator/checkVerdicts.ts`; nightly session audit finding 3).
   The row leads with the crewmate's recorded `check_change` classification - Caused by this change, Broken on main too, Suspected intermittent failure, or Cause not established - then the check's name in mono, on one line, the name cut by an ellipsis where the card is too narrow, so no verdict breaks inside a word.
   A check without a diagnosis says Not diagnosed yet; the host never infers a verdict from a report or the logs, and a suspected flake is not presented as a proven intermittent failure.
@@ -758,7 +761,8 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A JSON block named by a URL, such as another card's `app-frame://data/` address, is left as written, and the bridge answers it as a name the body carries, as with pictures.
   The copies never ride the body, SQLite or the `inf:cards` push; they stay beside the task's pictures until the Settings purge.
   A first mate card names one only from a task it names ("A first mate card's files", above).
-  A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`).
+  A crewmate on a computer that runs work has each file checked there and sent home before the card as a card's media (`inf:work:media`),
+  and before a change story whose free-form part or sections name it (`src/core/helper/placedStoryMedia.ts`).
   A paired view and the phone read the home's copy by name (`inf:cards:data`, `docs/view.md`, `docs/ios.md`); a view or phone too old to know the verb draws the card with its script unable to read the file.
 - **Code and binary files by reference.**
   A card's own code can bring a library and the files it needs, as a website's does: a tracker of a face, hands or a body, or a game engine.
@@ -1497,6 +1501,20 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   since it reads a draft strictly (`src/core/connection/reviewModelDraftCompatibility.ts`);
   a window whose home does not read a pick neither sends nor takes one.
 - The phone follows the same rules, keeping what it changed out of reach in memory only (`docs/ios.md`, "Unsent picks on the phone").
+- A text the card folds under a mark of its own (`<details data-inf-fold="<mark>">`),
+  as an approval card's row does for a long value,
+  is kept open the same way:
+  the bridge names each opened one beside the body's questions (`OPENED_TEXT_ANSWER`,
+  `src/shared/plugins/frameFormScript.ts`),
+  and the card's next version,
+  whose text keeps its mark,
+  draws it open.
+  The question the captain last used is named there too (`LAST_QUESTION_ANSWER`),
+  so a step from the keyboard goes on from it,
+  but as unchanged:
+  its window keeps it and the shared draft never holds it.
+  Neither is a question: they are never counted as one, and no press or reply carries them (`questionAnswers`,
+  `src/shared/cardAnswers.ts`).
 
 ## An answer task's card is its deliverable
 
@@ -2129,7 +2147,14 @@ The renderer keeps answers and reply drafts in their existing stores while a car
 A person's own scroll before a saved place is reachable ends the pending restore: a wheel, touch or key the card's own page hears, or a scroll through the body's frame, whose wheel and keys reach only the frame's page, read from the body standing above both where the restore left it and its own end (INF-11003).
 So a body that ends short of its saved place, such as one whose fold read last visit reloads closed, stands at its end and still scrolls to its top.
 Only the shown copy of a live card saves its place or ends its restore: the copy the stage prepares unseen is bare, so its body has less room to scroll, and whatever its scroller does there, such as a restore its final height cuts short, saves nothing, and the restore runs again once the copy is shown (INF-2043).
-A record also keeps the sections the captain opened, per task, and hands them to its frame at birth (`openSections` view state), until the record is closed, which reopens compact; a live card's own `<details>` still reload closed.
+A record also keeps the sections the captain opened,
+per task,
+and hands them to its frame at birth (`openSections` view state),
+until the record is closed,
+which reopens compact;
+a live card's own `<details>` still reload closed,
+except a text marked `data-inf-fold`,
+which the card's draft keeps open ("Unsent picks follow you").
 Bringing it back focuses the card at the default size; after a restart it returns with its picks and without an unsent reply.
 The first mate’s asked `show-card` action uses `inf:cards:show`: an open card returns, and a closed card opens read-only.
 The first mate has no action that puts a card aside.

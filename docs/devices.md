@@ -387,7 +387,9 @@ The row of a Mac whose window is connected and whose work is not in reach carrie
 - after that moment a run that has not reached this Mac is `blocked` with this Mac's own reading:
   `local-network` when its work's dial is held on the local network (below,
   "Held on the local network"),
-  never of a Windows PC,
+  read only of a Mac or of an entry from before devices said their system,
+  never of a Linux computer, whose reading is `not-reached`,
+  nor of a Windows PC,
   whose reading is `not-running` when its window found no run,
   since a slow start may still come up and only that window can read that Windows holds it back,
   and `not-reached` otherwise;
@@ -847,7 +849,9 @@ The same steps, with each computer's version, list under the first mate's comput
 The row says the step in a strip after the app's version, beside Update app while it is offered: how much of the version it downloaded, that it waits for nobody to use it there, that it starts again, that it could not and, when it said any, the app's own words, as its card says them, or that it cannot by itself and what to do there (`appFollowLine`).
 Update app on the row (`inf:devices:update-app`, `appUpdateOffered`) has that app get the version at once and start again as soon as it has it, even with a window open in front there, once no words are left unsent there; it is offered while the app gets the version, waits or failed, and never while it restarts or cannot.
 While a press waits for those words, the app says `waiting` with `pressed`, and the row says it starts again once the words typed there are sent or cleared, so the press shows it arrived; a reconnect ends the press and the row says it waits for nobody to use it again.
-The card "Update the app on Mac mini" goes up only when the app said it cannot follow by itself or that following did not go through after its last try by itself (`appUpdateCard`, `DeviceUpdateNudge.appsChanged`): both versions, why, what to do there and, when it said any, the app's own words.
+The card "Update the app on Mac mini" goes up only when the app said it cannot follow by itself or that following did not go through.
+An app whose following failed says so after its last try by itself, or at once when only opening it again gets past the failure.
+The card says both versions, why, what to do there and any words of the app's own (`appUpdateCard`, `DeviceUpdateNudge.appsChanged`).
 A copy that cannot follow offers Got it, since nothing here installs it; one that failed offers Open Devices, where Update app tries again, beside Not now.
 An app whose package manager already offers a newer version than this computer runs says `home-first`: running that package manager would install past this computer, so its row says to update this computer first, after which the app follows by itself, and no card goes up, since this computer's own Version row offers that update.
 Its answers carry both versions and the step in their action ids (`not-now@app:<this>><that>:<step>`), so Not now holds for that gap and step only; it comes down by itself once the app follows, runs this computer's version, or goes.
@@ -2395,7 +2399,11 @@ Its one dial to another computer's address, a move's reach check, goes through n
 
 A Mac a command added joins, since the command runs under Terminal or SSH, and then its background work dials this Mac from a launchd agent.
 On a local-network address macOS holds that dial until someone at that Mac allows Infinitary there, so with nobody at its screen it never comes into reach (captain's pick on FI3-1001).
-This Mac cannot see a dial macOS holds on another Mac, so it says what it knows (`DevicePairing.heldOnLocalNetwork`, `heldOnLocalNetwork` on the list):
+This Mac cannot see a dial macOS holds on another Mac,
+so it says what it knows (`DevicePairing.heldOnLocalNetwork`,
+`heldOnLocalNetwork` on the list),
+and only of a Mac or of an entry that never said its system,
+since neither Linux nor Windows holds such a dial:
 
 - a computer that runs work, joined from another Mac, out of reach now,
 - not reached through this Mac's own SSH connection (above, "Through the home's SSH"),

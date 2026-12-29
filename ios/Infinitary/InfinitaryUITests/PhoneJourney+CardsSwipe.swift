@@ -12,7 +12,8 @@ import XCTest
 /// computer as a critique and takes the card off the deck unanswered until the critique ends (#426, INF-16580), and a Review finding
 /// card's Advise tap does the same as advice; each of the two, and a merge card's Review carefully, reaches the computer
 /// with the model picked on its menu. A note whose body has not drawn takes neither
-/// a tap nor a throw toward its button until the body draws, and one whose body stopped keeps both (INF-14163).
+/// a tap nor a throw toward its button until the body draws, and one whose body stopped keeps both (INF-14163). At a large
+/// text size, an open Discard question keeps its buttons in view as a new card's count takes a row from the card.
 extension PhoneJourney {
     func testCardsSwipeToDecide() async throws {
         try await launchJoined()
@@ -193,6 +194,9 @@ extension PhoneJourney {
         try await verifyFindingAdviseTap()
         try await verifyReviewCarefullyPick()
         try await verifyNoteWaitsForItsBody()
+        try await verifyQuestionStaysInViewAsACardArrives(readFirst: false)
+        // Reading steps nothing aside on an iPad.
+        if UIDevice.current.userInterfaceIdiom != .pad { try await verifyQuestionStaysInViewAsACardArrives(readFirst: true) }
     }
 
     /// #1316: a menu pick and a footer tap ask the same question before a merge card can discard.
@@ -625,6 +629,61 @@ extension PhoneJourney {
         throwCard(right: true, from: cardHeading(stopped))
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "A throw right on a stopped note must enter the Undo hold")
         try await waitForHomeToClose("swipe-stopped-note")
+    }
+
+    /// The fix's ask: an open question on a card, such as Discard, "keeps its buttons in view while the card changes". At a
+    /// large text size the pager fits beside the message box until it counts a new card, then takes a row of its own from
+    /// the card. With `readFirst` the question opens while reading has stepped the top bar and the bottom row aside on an
+    /// iPhone, and a tap on the card's head brings them back, which could leave a blank as tall as the row under the buttons.
+    private func verifyQuestionStaysInViewAsACardArrives(readFirst: Bool) async throws {
+        let iPad = UIDevice.current.userInterfaceIdiom == .pad
+        try await relaunch(englishPhone + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        let fixture = try await home("swipe-discard-tall-fixture")
+        let title = try XCTUnwrap(fixture["title"] as? String)
+        XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 20), app.debugDescription)
+        waitForShownBodyRevealed()
+        let discard = app.buttons["card-action-discard"].firstMatch
+        let card = app.scrollViews["card-scroll"].firstMatch
+        if readFirst { readDown(to: discard, in: card) } else { reveal(discard) }
+        tapOnPhone(discard)
+        let cancel = app.buttons["card-discard-cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForPresence(timeout: 10), app.debugDescription)
+        chromeBackOnPhone(in: app)
+        waitForSteadyTarget(cancel)
+        func inView() -> Bool { phoneCardReadingBounds(card, app: app).insetBy(dx: -1, dy: -1).contains(cancel.frame) }
+        XCTAssertTrue(inView(), "The question opens with Cancel \(cancel.frame) in the card \(card.frame)")
+        let before = card.frame
+        let name = readFirst ? "large-text-question-read-first" : "large-text-question"
+        picture("\(name)-before")
+        // The card ends 12 points under the buttons, and the scroll may rest as much again past that end.
+        if !iPad { XCTAssertLessThan(before.maxY - cancel.frame.maxY, 30, "A blank stands under Cancel \(cancel.frame) in the card \(before)") }
+
+        _ = try await home("swipe-strip-rewrite")
+        let pager = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label ENDSWITH ' of 2'"), object: pager, timeout: 10),
+                       .completed, "The new card must be counted while the question is open: \(pager.label)")
+        XCTAssertTrue(app.buttons["card-new"].waitForPresence(timeout: 10), "The arriving card must count as new: \(app.debugDescription)")
+        waitForSteadyTarget(cancel)
+        picture("\(name)-after")
+        // An iPad has room for the count beside its box, so only the iPhone's card loses a row.
+        if !iPad {
+            XCTAssertLessThan(card.frame.maxY, before.maxY - 20, "The pager must take a row from the card, or this shows nothing")
+        }
+        XCTAssertTrue(inView(), "Cancel \(cancel.frame) must stay in view in the card \(card.frame)")
+        tapOnPhone(cancel)
+        XCTAssertTrue(cancel.waitForAbsence(timeout: 10), app.debugDescription)
+    }
+
+    /// Reads the card down in slow drags until `button` shows, which steps the top bar and the bottom row aside. A flick
+    /// carries this card to its end, which brings them back.
+    private func readDown(to button: XCUIElement, in card: XCUIElement) {
+        for _ in 0..<3 {
+            waitForSteadyTarget(button)
+            if button.isHittable, button.frame.midY < app.frame.maxY - 16 { break }
+            let start = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 200))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -350)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        XCTAssertTrue(app.staticTexts["card-head-count"].waitForPresence(timeout: 5), "Reading must step the row aside: \(app.debugDescription)")
     }
 
     /// Waits until the computer records the plan's critique, which only a Critique press starts.

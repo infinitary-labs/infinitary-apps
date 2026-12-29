@@ -5,6 +5,8 @@
  * The intent is the maintainer's ask that each round handle every owed item with no cap (INF-11447),
  * and the listing incidents 10, 25 and 30 the reader's replay cases recorded before the list step.
  * What a round lists beside GitHub's own side is INF-15909's approved plan, part intake-send.
+ * What an earlier round owed nothing (INF-20677) is tests/intake-nothing-owed.test.ts's, but for
+ * the comparison with main and the command line, which need child processes.
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
@@ -21,6 +23,7 @@ import {
   BATCH_SIZE,
   botCommentsToRead,
   loginsToRead,
+  movedByMain,
   owedItems,
   readSaved,
   readsToSave,
@@ -1127,6 +1130,159 @@ describe("what a local round lists beside GitHub's side", () => {
     writeFileSync(join(dir, "unpacked.json"), "not JSON");
     expect(readSaved(dir).handoff).toMatchObject({ index: null });
     expect(next()).toEqual([]);
+  });
+});
+
+// INF-20677: an accepted pull request nothing moved on is read again only once main's own move
+// changed it. INF-20891 found #2839 and #2568 that way: main had changed the lines they change.
+describe("items a round owed nothing, against where main is now", () => {
+  const LISTED = Date.parse("2026-12-28T05:28:33Z");
+  const HOUR = 3_600_000;
+  const GIT_ENV = {
+    ...process.env,
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_AUTHOR_NAME: "Test",
+    GIT_AUTHOR_EMAIL: "test@example.com",
+    GIT_COMMITTER_NAME: "Test",
+    GIT_COMMITTER_EMAIL: "test@example.com",
+  };
+
+  /** Where the project lives, and a checkout of it that has fetched nothing since it was made. */
+  function project() {
+    const root = mkdtempSync(join(tmpdir(), "owed-items-main-"));
+    dirs.push(root);
+    const origin = join(root, "origin");
+    const checkout = join(root, "checkout");
+    const git = (cwd: string, args: string[], env = {}) =>
+      execFileSync("git", args, { cwd, encoding: "utf8", env: { ...GIT_ENV, ...env } }).trim();
+    git(root, ["init", "-q", "-b", "main", origin]);
+    /** A commit of `files` on the branch checked out, dated `at`; its sha. */
+    const commit = (files: Record<string, string>, at: number) => {
+      for (const [name, text] of Object.entries(files)) writeFileSync(join(origin, name), text);
+      git(origin, ["add", "-A"]);
+      const date = new Date(at).toISOString();
+      git(origin, ["commit", "-qm", "change"], { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
+      return git(origin, ["rev-parse", "HEAD"]);
+    };
+    /** A pull request's version: `files` changed from `main` as it is now. */
+    const pull = (number: number, files: Record<string, string>) => {
+      git(origin, ["switch", "-qc", `pull-${number}`]);
+      const head = commit(files, LISTED - HOUR);
+      git(origin, ["switch", "-q", "main"]);
+      return { number, holder: null, review: true, since: LISTED - 60_000, head };
+    };
+    commit(
+      {
+        ".gitattributes": "words.json linguist-generated=true\n",
+        "clone.ts": "retry once\n",
+        "menu.ts": "open on hover\n",
+        "words.json": "{}\n",
+      },
+      LISTED - 48 * HOUR,
+    );
+    git(root, ["clone", "-q", origin, checkout]);
+    return { origin, checkout, commit, pull };
+  }
+
+  it("names the one whose lines main changed since, not one that merges cleanly, conflicted before or conflicts in a generated file alone", async () => {
+    const { checkout, commit, pull } = project();
+    const conflicted = pull(2881, { "menu.ts": "open on press\n" });
+    commit({ "menu.ts": "open on focus\n" }, LISTED - 24 * HOUR);
+    const fixedOnMain = pull(2568, { "clone.ts": "retry three times\n", "words.json": "[1]\n" });
+    const clean = pull(2874, { "sound.ts": "quiet\n" });
+    const generated = pull(2890, { "words.json": "[2]\n" });
+    commit({ "clone.ts": "retry twice\n", "words.json": "[3]\n" }, LISTED + HOUR);
+
+    const items = [conflicted, fixedOnMain, clean, generated];
+    expect(await movedByMain(items, checkout)).toEqual({
+      moved: new Set([2568]),
+      untold: new Set(),
+    });
+  });
+
+  it("names every one git cannot compare, so it is listed again", async () => {
+    const { origin, checkout, commit, pull } = project();
+    const known = pull(2874, { "sound.ts": "quiet\n" });
+    const gone = { ...known, number: 2900, head: "c".repeat(40) };
+    const other = pull(2881, { "menu.ts": "open on press\n" });
+    commit({ "clone.ts": "retry twice\n" }, LISTED + HOUR);
+    expect(await movedByMain([known, gone, other], checkout)).toEqual({
+      moved: new Set([2900]),
+      untold: new Set([2900]),
+    });
+    rmSync(origin, { recursive: true });
+    expect(await movedByMain([known], checkout)).toEqual({
+      moved: new Set([2874]),
+      untold: new Set([2874]),
+    });
+  });
+
+  it("asks the record for its rounds, then leaves what they owed nothing out of the batches and asks the reviews no live task holds back", () => {
+    const { checkout, commit, pull } = project();
+    const waits = pull(2848, { "sound.ts": "quiet\n" });
+    const moved = pull(2568, { "clone.ts": "retry three times\n" });
+    commit({ "clone.ts": "retry twice\n" }, LISTED + HOUR);
+    const dir = mkdtempSync(join(tmpdir(), "owed-items-quiet-"));
+    dirs.push(dir);
+    const cli = (command: string, ...more: string[]) =>
+      execFileSync(
+        process.execPath,
+        [OWED_CLI, command, "--dir", dir, "--since", "none today", ...more],
+        { encoding: "utf8", cwd: checkout },
+      );
+    const accepted = [waits, moved, { number: 2943 }, { number: 2874 }].map(({ number }) =>
+      item(number, "2026-12-20T08:00:00Z", { pull: true, labels: ["accepted"] }),
+    );
+    writeFileSync(join(dir, "open-1"), printedRead("/open", ["number"], accepted));
+    const heads = [waits, moved, { ...waits, number: 2943 }, { ...waits, number: 2874 }].map(
+      ({ number, head }) => ({
+        number,
+        head: { sha: head },
+        base: { ref: "main" },
+      }),
+    );
+    writeFileSync(join(dir, "pulls-1"), printedRead("/pulls", ["number"], heads));
+    saveEmpty(dir, ["closed-1", "comments-1"]);
+    saveNoneInFlight(dir);
+    // Its accepted reply is still a draft, and its review waits for that.
+    writeFileSync(
+      join(dir, "tasks-items-1"),
+      'shown: 1\ntotal: 1\ntasks[1]:\n  - key: INF-4\n    status: open\n    title: Outside intake drafts to send\n    matching_markers[1]{marker}:\n      "item:2874"\n',
+    );
+    writeFileSync(join(dir, "tasks-unheld-1"), "columns[1]: item\nrow_count: 0\nrows[0]:\n");
+    saveNoPushes(dir);
+    saveNoIndexes(dir);
+
+    const asked = cli("in-flight").trim();
+    const rows = join(dir, "rounds-1.jsonl");
+    expect(asked).toMatch(/^infinitary-task-axi sql --query "WITH [^"$`\\]+" --out /);
+    expect(asked.endsWith(` --out ${rows} > ${join(dir, "tasks-rounds-1")}`)).toBe(true);
+    const goal = 'Read items 2848, 2568, 2874 and return their digests alone, by "The read".';
+    const line =
+      "Nothing owed: #2848 waits for review, #2568 waits for review, #2874 waits for review";
+    writeFileSync(
+      rows,
+      [
+        { step: "round", at: LISTED + 9_000, key: "INF-3", goal, said_at: LISTED + 99_000, line },
+        { step: "read", at: LISTED + 5_000, key: "INF-2", goal },
+        { step: "list", at: LISTED, key: "INF-1" },
+      ]
+        .map((row) => `${JSON.stringify(row)}\n`)
+        .join(""),
+    );
+    writeFileSync(join(dir, "tasks-rounds-1"), `written: 3\nfile: ${rows}\n`);
+    const out = cli("batches");
+    expect(out).toContain(" 1 in flight,");
+    expect(out).toContain(" 1 unmoved since a round owed them nothing,");
+    expect(out).toContain("Batch 1: 2568, 2943\n");
+    expect(out.trimEnd().endsWith("\nFor the first mate: review #2848")).toBe(true);
+
+    writeFileSync(join(dir, "tasks-rounds-1"), "error: the record is busy\n");
+    rmSync(rows);
+    const unread = cli("batches");
+    expect(unread).toContain("earlier rounds could not be read");
+    expect(unread).toContain("Batch 1: 2568, 2848, 2943\n");
   });
 });
 

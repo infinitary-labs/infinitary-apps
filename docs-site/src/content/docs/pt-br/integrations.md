@@ -19,6 +19,7 @@ A aba tem duas listas.
 **Onde seus projetos ficam** tem um grupo para cada um dos seus computadores, começando pelo computador do seu imediato.
 Cada grupo mostra os logins desse computador no GitHub, GitLab, GitHub Enterprise ou Bitbucket e, abaixo de cada login, **Commits como**: o nome e o e-mail que os novos commits de tarefas levam ali.
 **Conexões** tem todo o resto que seu imediato e sua tripulação alcançam, de qualquer computador.
+Um painel que você pediu e que oferece ações à sua tripulação também tem uma linha ali (veja [Painéis](/pt-br/panels/#let-your-crew-use-a-panel)).
 
 Cada linha é uma conexão.
 Ela mostra o nome da conexão, com qual login ela está ou onde ela roda, e quantas das suas ações estão ativadas.
@@ -43,6 +44,7 @@ Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) com
 
 - **GitHub**: você digita um código na página do GitHub no seu navegador.
   Se o GitHub CLI estiver no computador onde seu imediato mora e a sua organização bloquear apps como o Infinitary, **Usar o GitHub CLI** usa o login que o GitHub CLI já tem.
+  Veja em [Uma organização que bloqueia o Infinitary](/pt-br/projects/#an-organization-that-blocks-infinitary) o que aparece nesse caso e a outra forma de seguir.
 - **GitLab**: você faz login no navegador ou cola uma chave, no gitlab.com ou no seu próprio servidor GitLab.
 - **GitHub Enterprise**: você cria uma chave no seu próprio servidor e a cola aqui.
 - **Bitbucket**: você cria um token de API na sua conta da Atlassian e o cola aqui, para o bitbucket.org.
@@ -364,7 +366,10 @@ Uma alteração de um tripulante no GitHub, GitLab ou Bitbucket que espera por v
 Seu ajuste **Ações da tripulação** vem primeiro. Em **Perguntar antes**, cada adição, alteração ou envio que um tripulante pede espera por você, mesmo onde você escolheu **Sempre permitir** antes, e o cartão oferece só **Só desta vez** e **Agora não**; as leituras rodam como antes. Em **Revisão automática**, o revisor confere primeiro cada adição, alteração ou envio, e o que ele barrar espera por você no cartão.
 Uma leitura ou alteração de um tripulante no GitHub, GitLab ou Bitbucket só pergunta quando o próprio comando dele ali também perguntaria: o que esse comando faz sem perguntar, como iniciar as verificações do próprio projeto, não mostra cartão em nenhum modo.
 
-Quando um tripulante pergunta várias vezes sobre uma mesma conexão, os pedidos dividem um único cartão, com uma linha para cada um e uma caixa **Permitir** marcada.
+Quando seu imediato, um tripulante ou um painel pergunta várias vezes sobre uma mesma conexão, os pedidos dividem um único cartão, com uma linha para cada um e uma caixa **Permitir** marcada.
+Um único clique executa todas as linhas marcadas, da mais antiga para a mais nova.
+Outro pedido entra no cartão enquanto ele espera, e o que você desmarcou ou abriu continua assim.
+Um texto longo mostra as duas primeiras linhas; o resto se abre logo abaixo.
 Desmarque uma linha, e ela nunca é executada.
 Deixar o cartão de lado mantém os pedidos dele esperando.
 

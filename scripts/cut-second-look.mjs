@@ -7,11 +7,17 @@
  * cut-second-look.yml, also when another job stopped the cut. That run names
  * the cut, the file, the job and the first failure's log.
  *
+ * A Linux package check, the signed Mac test copies and the published-alpha
+ * update check run once more on a new machine instead (batch-stop.mjs,
+ * `SECOND_TRIES`). One that passed there is named the same way, with the log of
+ * the job that failed first.
+ *
  * Which checks those are is read from the cut's own jobs, never from what the
  * run was told: a job names one by the step it confirmed its files in, and its
- * log names each file and holds that file's first failure.
+ * log names each file and holds that file's first failure; a second try is a
+ * job of its own, named after the first.
  */
-import { JOB_CONFIRM_STEPS } from "./batch-stop.mjs";
+import { JOB_CONFIRM_STEPS, SECOND_TRY } from "./batch-stop.mjs";
 import { waitOutGitHub } from "./github-patience.mjs";
 
 /** The workflow a cut with a second look starts. */
@@ -78,6 +84,13 @@ export function confirmedFiles(log) {
   });
 }
 
+/** A failed job's log up to its first error line, which is where its first failed step ended. */
+function failedLog(log) {
+  const lines = plainLines(log);
+  const error = lines.findIndex((line) => line.startsWith("##[error]"));
+  return lines.slice(0, error < 0 ? undefined : error + 1).slice(-TAIL_LINES).join("\n").trim();
+}
+
 /** Whether a job ran a confirm that passed, however the job itself ended. */
 export const lookedTwice = (job) =>
   job.steps?.some((step) => CONFIRM_STEPS.includes(step.name) && step.conclusion === "success") ?? false;
@@ -88,47 +101,75 @@ const own = (name) => name.split(" / ").at(-1).split(" · ").slice(1).join(" · 
 /**
  * Every second look of `run`: the job's name and page, the test file, and its
  * first failure. A job whose log GitHub cannot give, or names no file, is one
- * second look with neither. With `attempt`, only that attempt's own: a rerun
- * lists the jobs it did not run again under new ids with the times they first
- * ran at, and the attempt that ran them already named them.
+ * second look with neither. A second try that passed is one second look, with
+ * the first try's name, page and failure and the second try's page in `again`.
+ * With `attempt`, only that attempt's own: a rerun lists the jobs it did not
+ * run again under new ids with the times they first ran at, and the attempt
+ * that ran them already named them.
  */
 export async function readSecondLooks({ github, owner, repo, run, attempt }) {
   const at = { owner, repo, run_id: run };
-  let jobs;
+  let listed;
+  let since = Number.NEGATIVE_INFINITY;
   if (attempt) {
     const { data } = await github.rest.actions.getWorkflowRunAttempt({ ...at, attempt_number: attempt });
-    const listed = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+    listed = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
       ...at,
       attempt_number: attempt,
       per_page: 100,
     });
-    jobs = listed.filter((job) => Date.parse(job.started_at) >= Date.parse(data.run_started_at));
+    since = Date.parse(data.run_started_at);
   } else {
-    jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { ...at, filter: "latest", per_page: 100 });
+    listed = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { ...at, filter: "latest", per_page: 100 });
   }
-  const looks = [];
-  for (const job of jobs.filter(lookedTwice)) {
-    const look = { job: own(job.name), url: job.html_url };
-    let files = [];
+  const jobs = attempt ? listed.filter((job) => Date.parse(job.started_at) >= since) : listed;
+  // Null when GitHub cannot give it: the jobs already say which looked twice, so only its words are unknown.
+  const logOf = async (job) => {
     try {
       const { data: log } = await github.rest.actions.downloadJobLogsForWorkflowRun({ owner, repo, job_id: job.id });
-      files = confirmedFiles(typeof log === "string" ? log : Buffer.from(log).toString("utf8"));
+      return typeof log === "string" ? log : Buffer.from(log).toString("utf8");
     } catch {
-      // The job's step already says it looked twice; only the file is unknown.
+      return null;
     }
+  };
+  const looks = [];
+  for (const job of jobs) {
+    const again = own(job.name);
+    if (again.startsWith(SECOND_TRY) && job.conclusion === "success") {
+      const name = again.slice(SECOND_TRY.length);
+      const first = listed.find((each) => own(each.name) === name);
+      const log = first ? await logOf(first) : null;
+      looks.push({
+        job: name,
+        url: first?.html_url ?? job.html_url,
+        file: null,
+        failure: log === null ? null : failedLog(log),
+        again: job.html_url,
+      });
+      continue;
+    }
+    if (!lookedTwice(job)) continue;
+    const look = { job: again, url: job.html_url };
+    const log = await logOf(job);
+    const files = log === null ? [] : confirmedFiles(log);
     if (files.length) looks.push(...files.map((found) => ({ ...look, ...found })));
     else looks.push({ ...look, file: null, failure: null });
   }
   return looks;
 }
 
-const said = (look) => `${look.file ?? "a test file its log could not name"} (${look.job})`;
+const said = (look) =>
+  look.again ? `${look.job} on a new machine` : `${look.file ?? "a test file its log could not name"} (${look.job})`;
 
 /** The second looks in one line, for the release's record; empty when there was none. */
-export const recordLine = (looks) =>
-  looks.length
-    ? `Passed only on a second look, three more rounds after one failure: ${looks.map(said).join("; ")}.`
-    : "";
+export function recordLine(looks) {
+  const files = looks.filter((look) => !look.again).map(said);
+  const tries = looks.filter((look) => look.again).map((look) => look.job);
+  return [
+    ...(files.length ? [`Passed only on a second look, three more rounds after one failure: ${files.join("; ")}.`] : []),
+    ...(tries.length ? [`Passed only on a second try, on a new machine after one failure: ${tries.join("; ")}.`] : []),
+  ].join(" ");
+}
 
 /** What the record says when the second looks could not be read. */
 export const UNREAD = "Whether a check passed only on a second look could not be read.";
@@ -194,15 +235,20 @@ export async function nameSecondLooks({ github, context, core, cut, run, attempt
   const page = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${run}/attempts/${attempt}`;
   const parts = looks.map((look) =>
     [
-      `### ${look.file ?? "A test file its log could not name"}`,
-      `Failed once, then passed three more rounds in the same job: [${look.job}](${look.url}).`,
+      `### ${look.again ? look.job : (look.file ?? "A test file its log could not name")}`,
+      look.again
+        ? `[Failed once](${look.url}), then [passed on a second try](${look.again}) on a new machine.`
+        : `Failed once, then passed three more rounds in the same job: [${look.job}](${look.url}).`,
       look.failure ? `The first failure's log:\n\n${fenced(look.failure)}` : "Its log could not be read here; the job's page has it.",
     ].join("\n\n"),
   );
   await core.summary.addRaw(`## Second look in ${cut}\n\nThe cut: ${page}\n\n${parts.join("\n\n")}\n`).write();
   core.info(`Cut: ${cut} ${page}`);
   for (const look of looks) {
-    core.info(`\nTest file: ${look.file ?? "not named by the log"}\nJob: ${look.job} ${look.url}\nFirst failure:`);
+    const what = look.again
+      ? `Check: ${look.job}, which passed on a second try on a new machine ${look.again}\nFirst try: ${look.url}`
+      : `Test file: ${look.file ?? "not named by the log"}\nJob: ${look.job} ${look.url}`;
+    core.info(`\n${what}\nFirst failure:`);
     // Each line keeps a mark before it, so no line of a test's own output is read as a workflow command.
     for (const line of (look.failure ?? "The log could not be read.").split("\n")) core.info(`| ${line.replaceAll("##[", "[")}`);
   }

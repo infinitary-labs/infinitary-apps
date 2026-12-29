@@ -474,6 +474,13 @@ export type IntegrationBinding = {
    */
   one?: IntegrationOneConnection;
   /**
+   * Its connections are the person's own panels
+   * (docs/integrations.md, "A panel's own actions"): they come and go with
+   * the panels, so nothing adds or removes one here, and no panel reaches
+   * one, since a panel never calls another.
+   */
+  panels?: true;
+  /**
    * A kind whose identity exists even while signed out. Its id, default
    * name and saved name belong to it; another connection cannot take them
    * while it is absent. `several` marks a kind that takes several

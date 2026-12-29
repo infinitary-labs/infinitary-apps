@@ -817,6 +817,27 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger,
     scenario: { github: { event_name, ref: "refs/heads/main" } },
   })),
+  // The thank-yous for shipped outside work (intake-thank-yous.yml, docs/public-ci.md "Intake"):
+  // the end of a release run, its timer, and a preview started by hand.
+  ...(
+    [
+      [
+        "Release run",
+        {
+          event_name: "workflow_run",
+          event: { workflow_run: { conclusion: "success", head_branch: "main" } },
+        },
+      ],
+      ["Every four hours", { event_name: "schedule" }],
+      ["Manual request", { event_name: "workflow_dispatch" }],
+    ] as const
+  ).map(([trigger, github]) => ({
+    file: "intake-thank-yous.yml",
+    trigger,
+    scenario: {
+      github: { ...github, repository: releaseConfig.repository, ref: "refs/heads/main" },
+    },
+  })),
   // The start of reviewed outside checks (outside-start.yml, docs/public-ci.md
   // "Starting a reviewed version"): its timer, the end of main's run, a
   // review's pass, and a start by hand.
@@ -1055,7 +1076,7 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
     (_label, { file, trigger, scenario }) => {
       const names = runJobNames(file, scenario);
       expect(names.length).toBeGreaterThan(0);
-      if (file === "app-store-watch.yml") expect(names).toHaveLength(2);
+      if (file === "app-store-watch.yml") expect(names).toHaveLength(3);
       expect(TRIGGERS).toContain(trigger);
       for (const name of names) {
         for (const level of name.split(" / ")) {

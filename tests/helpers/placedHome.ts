@@ -630,6 +630,7 @@ export function startPlacedHome(options: {
               const said = machineId === LOCAL_MACHINE_ID ? null : signIns.lastSaid(machineId);
               return said ? signInsNowOf(said, now()) : null;
             },
+            allows: () => true,
             workComputers: () => signIns.deviceIds(),
             sessions: {},
             bindAccount: async () => options.binding,
@@ -765,7 +766,7 @@ export function startPlacedHome(options: {
   };
   placed.serve({
     adopt: (taskId) => supervisor.adoptPlaced(taskId),
-    caughtUp: (taskIds) => supervisor.placedCaughtUp(taskIds),
+    caughtUp: (taskIds, ahead) => supervisor.placedCaughtUp(taskIds, ahead),
     settled: (taskId) => supervisor.placedSettled(taskId),
     jobExit: (taskId, exit) =>
       supervisor.watch.deliverJobResult(taskId, jobExitWake(exit, "crewmate")),

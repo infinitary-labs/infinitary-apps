@@ -1,3 +1,4 @@
+import type { Quiet, Reviews } from "./in-flight.mjs";
 import type { LabOff } from "./reproduce/lab.mjs";
 import type { Week } from "./reproduce/week.mjs";
 import type { TurnIndex } from "../turn-labels.mjs";
@@ -51,7 +52,9 @@ export type OwedItems = {
   listed: number;
   noReply: number;
   batches: number[][];
-  skipped: { registry: number; waitingOnAuthor: number; canWrite: number; automation: number; inFlight: number; unchanged: number; onGitHub?: number };
+  skipped: { registry: number; waitingOnAuthor: number; canWrite: number; automation: number; inFlight: number; unchanged: number; onGitHub?: number; quiet?: number };
+  /** The items left out only because a round owed them nothing. */
+  rested: number[];
   /** The listed items with no crew reply. */
   fresh: number[];
   acts: Record<number, string | null>;
@@ -59,7 +62,10 @@ export type OwedItems = {
   owedSince: Record<number, string>;
 };
 export function loginsToRead(saved: Saved): string[];
-export function owedItems(input: Omit<Saved, "turns"> & { turns?: TurnIndex | null; since?: string | null; inFlight?: number[]; local?: LocalSide | null; batchSize?: number }): OwedItems;
+export function owedItems(input: Omit<Saved, "turns"> & { turns?: TurnIndex | null; since?: string | null; inFlight?: number[]; quiet?: number[]; local?: LocalSide | null; batchSize?: number }): OwedItems;
+export function quietItems(input: Pick<Saved, "open" | "pulls"> & { quiet?: Quiet[]; news?: { number: number; at: string }[] }): (Quiet & { head: string })[];
+export function movedByMain(items: { number: number; head: string; since: number }[], cwd: string): Promise<{ moved: Set<number>; untold: Set<number> }>;
+export function reviewsOwed(items: Pick<Quiet, "number" | "review">[], reviews: Reviews, when: { now: number; firstToday: boolean }): number[];
 export function splitDigests<T extends Pick<OwedItems, "batches" | "acts">>(
   listing: T,
   handoff: { run?: number | null; artifact?: number | null; items: HandoffIndexItem[] } | null,

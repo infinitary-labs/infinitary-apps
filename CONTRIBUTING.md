@@ -71,6 +71,7 @@ Each account without write access to the project may have at most 3 pull request
 - Passing checks never grants merge permission.
 - All UI work follows the design skill under `.claude/skills/infinitary-design/`.
 - Commit subjects and pull request titles use `type(scope): summary` or `type: summary`, optionally with `!` and a `BREAKING CHANGE` footer. Types are `feat`, `fix`, `chore`, `test`, `refactor`, `docs`, and `perf`; scopes are open-ended. `feat`, `fix` and breaking changes drive release versions, so do not call a fix a feature to force a release.
+- A maintainers' change made for an outside issue names it in its squash message on a line of its own, `Outside-issue: #N`, or `Outside-issue: #N 1 of 2` when more changes must ship first (`docs/outside-intake.md`, "The line in the commit"). Your own pull request needs no such line.
 - A pull request says why it is needed, what changed, what stood before and after, how it was verified, its risks, required actions and unfinished work.
   Infinitary-authored new pull and merge requests share the completion card's saved story (`docs/forge.md`, "Saved change stories"): public GitHub and GitLab carry native attachments, while other description hosts carry text and keep media on the card.
   Plain branches and local-only changes keep the same story on their completion card; existing PRs that predate stories keep the five-heading format.

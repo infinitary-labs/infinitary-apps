@@ -138,6 +138,7 @@ class PhoneSession(
     private val _taskBoard = MutableStateFlow<PhoneBoard?>(null)
     val taskBoard: StateFlow<PhoneBoard?> = _taskBoard.asStateFlow()
     private var syncedBoard: PhoneBoard? = null
+    val asks = PhoneSessionAsks({ read -> follow(PhoneSessionAsks.POLL_MS, read) }, { read(PhoneRequest.`asks`.raw) }, { listOf(reaches, syncedBoard?.seq ?: -1) }, { _mac.value.name })
     private val _intents = MutableStateFlow<List<PhoneIntent>>(emptyList())
     /** The person's changes still waiting on the computer, which the task record draws over its own read. */
     val intents: StateFlow<List<PhoneIntent>> = _intents.asStateFlow()
@@ -284,6 +285,7 @@ class PhoneSession(
     val cardLinkCounts: StateFlow<Map<String, PhoneCardLinks.Counts>> = _cardLinkCounts.asStateFlow()
     private var homeSharesCards = false
     private var homeCountsLinkInput = false
+    private var homePreviewsLinks = false
     private val _homeOffersCalls = MutableStateFlow(false)
     private var homeSaysCalls = false
     /** The home keeps where a call's voice plays in its trace (`call-output`). */
@@ -914,7 +916,7 @@ class PhoneSession(
         sceneObservations = major >= PhoneContract.sceneObservationsSince || PhoneContract.sceneObservations in changes
         cardNotes = folded || PhoneContract.cardAnnotations in changes
         homeLeavesClosed = folded || PhoneContract.boardWithoutClosed in changes
-        closedRowsWanted = false
+        closedRowsWanted = false; asks.welcomed(changes)
         homeHearsWhileReading = folded || PhoneContract.messagesWhileReading in changes
         homeHoldsTranscripts = PhoneContract.crewmateTranscriptHeld in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
@@ -931,6 +933,7 @@ class PhoneSession(
         _homeTakesReports.value = PhoneContract.outputReport in changes
         homeSharesCards = PhoneContract.cardLinks in changes && !isSample
         homeCountsLinkInput = PhoneContract.cardLinkInput in changes && !isSample
+        homePreviewsLinks = PhoneContract.cardLinkPreviews in changes && !isSample
         if (!homeSharesCards) _cardLinks.value = null
         if (!homeCountsLinkInput) _cardLinkCounts.value = emptyMap()
         homeSaysCalls = PhoneContract.callsOffered in changes && !isSample
@@ -1062,6 +1065,7 @@ class PhoneSession(
 
     private suspend fun event(event: JsonElement, replayed: Boolean, holding: Boolean, socket: PhoneSocket, feedChanged: Boolean) {
         val type = event["type"].text ?: return
+        asks.heard(type)
         if (type == "firstmate_state") event["busy"].bool?.let { busy ->
             if (holding) held?.busy = busy else { _firstmateBusy.value = busy; _firstmateObserved.value = true }
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
@@ -1342,6 +1346,12 @@ class PhoneSession(
     suspend fun sharePreview(cardId: String, choices: PhoneCardLinks.Choices?, look: JsonObject): PhoneCardLinks.Answer<PhoneCardLinks.Preview> =
         linkAsks.preview(cardId, choices, look)
 
+    /** What posts and chats would show for the link; null when the computer or the share service offers no preview. */
+    suspend fun linkPost(cardId: String, choices: PhoneCardLinks.Choices, look: JsonObject): PhoneCardLinks.Post? =
+        if (homePreviewsLinks) linkAsks.post(cardId, choices, look) else null
+
+    suspend fun switchLinkPosts(on: Boolean): Boolean = linkAsks.switchPosts(on)
+
     suspend fun createLink(cardId: String, choices: PhoneCardLinks.Choices, look: JsonObject): PhoneCardLinks.Answer<PhoneCardLinks.Link> =
         linkAsks.create(cardId, choices, look)
 
@@ -1527,7 +1537,7 @@ class PhoneSession(
         waitingReads.wake()
         moving.drain()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
-        syncedBoard = null
+        syncedBoard = null; asks.clear()
         attention.clear()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()

@@ -486,6 +486,10 @@ such as how long ago its checks finished,
 changes none of them,
 so the held choice still goes.
 The same value closes the swipe menu and the question before Discard or Review carefully, and returns a card still flying off.
+The open question's buttons stay in view when the card loses room (`PhoneQuestionHold`),
+as when a new card's count takes the pager from beside the message box to a row of its own at a large text size,
+and they rest at the card's end once the top bar and the bottom row are back after reading;
+a fold opened, a body still growing or a scroll leaves what the captain reads where it is, as on Android (`docs/android/swipe-changed-card.md`).
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
 Cancel takes focus; Enter never confirms, and only a separate Discard press sends the choice.
 Undo flies the card back in from the side it was thrown to; a held card dropped because it changed, closed or lost reach comes back the same way once no finger or flight holds the deck, and the count's place says for 4 seconds that it was not sent and why.
@@ -564,6 +568,12 @@ The page itself never hides the body: on iOS 27.0, a frame hidden from accessibi
 Native code reveals the body from the web view's own layout once its bounds hold the drawn height, never from the SwiftUI update that reads it, which runs before that layout; the footer choices and a note's one button enable at the same moment (INF-1574, INF-14163).
 The shown pane publishes `frame-drawn` for journeys from `CardWebHost.cardReady`, the same value its buttons, answers count and swipes read.
 `waitForShownBodyRevealed` requires that marker, or the separate facts host's `facts-drawn` for a merge card's strip.
+A revision of the card being read,
+such as another row joining an approval card,
+builds its pane again,
+which goes back to where the last version was being read once its body is that tall,
+the words staying put when the head above them grew (`PhoneReadPlace`),
+unless a finger moves it first (`PhoneCardPane.keepPlace`).
 In an isolated simulator run the pane also publishes `card-settled` while its scroll phase is idle and the keyboard is between frame changes.
 The keyboard journeys check that signal alongside the field's position and keyboard visibility.
 The marker sits beside the card so it cannot replace `card-frame` or `card-scroll`, takes no touches and stays out of the accessibility tree while VoiceOver runs.
@@ -847,7 +857,26 @@ The sample shows Report too, and its Send sends nothing and says so.
 
 The phone shares a card as the Mac does (`docs/card-links.md`, "Sharing from the app"); the computer builds, seals and sends the copy, and the phone only names the card and the author's choices.
 While the computer's welcome lists `card-links` and sharing is not turned off, every card, open or past, carries the card menu (`card-menu`, labeled Card menu) before Report's flag; the menu asks the computer whether the card can be shared now and offers Share… (`card-share`) and, with a link open, Copy link (`card-copy-link`), or one line saying why not.
-The Share sheet (`PhoneShareSheet`, `share-sheet`) follows the Mac's panel section by section: the finished page drawn by the card host's `phoneCard.preview` in a web view of its own (`share-preview`), words to hide from a selection on that page or a field, the private details found, pictures left out, the name people see, what stays on the computer, how long the link lasts, with the lengths past the allowance held off in its menu and naming the day they open, and the allowance; every choice asks the computer for the preview again, and nothing leaves until Create link or Update link.
+The Share sheet (`PhoneShareSheet`,
+`share-sheet`) follows the Mac's panel section by section:
+the finished page drawn by the card host's `phoneCard.preview` in a web view of its own (`share-preview`),
+words to hide from a selection on that page or a field,
+the private details found,
+pictures left out,
+the name people see,
+Preview in posts and chats,
+what stays on the computer,
+how long the link lasts,
+with the lengths past the allowance held off in its menu and naming the day they open,
+and the allowance;
+every choice asks the computer for the preview again,
+and nothing leaves until Create link or Update link.
+Preview in posts and chats (`share-posts`) shows while the welcome lists `card-link-previews` and the share service takes previews:
+the switch,
+the picture and title the computer drew,
+and who sees them;
+the press names the picture shown,
+and `PhoneCardLinks.postOwed` says when Update link would add or remove one.
 Create link hands the link to the system's share sheet, a popover from Create link on an iPad.
 While the welcome lists `card-link-input`, a shared card's count (`card-link-input`, "1 vote · 1 note") opens From the link (`PhoneLinkInputSheet`, `link-input-sheet`): every vote with who cast it, every note with its place, Use in my reply (`link-input-use`) and Remove (`link-input-remove`), then what sits on an earlier version.
 Use in my reply puts the quoted note after what is typed in the card's own reply field, or in the message box on a past card or one with no field; nothing is sent.
@@ -1557,6 +1586,7 @@ While a photo is ringed the box's keys come before the cards' own (`waitingPhoto
 A send clears the box and its photos at the tap, and a refusal puts them back in front of anything typed since.
 The newest message may be taken back for its first minute by the Mac's rules (`docs/composer.md`, "Taking back"; INF-6763's plan), once the computer lists `take-back-message` and while changes are on (`ReadOnlySession.canTakeBack`, `PhoneTakeBack` in the kit).
 While it may, a revert icon (`arrow.uturn.backward`, no words of its own; the captain's words on the plan: "don't make the button literally "take back". use a "revert" icon or something like that") stands just left of its bubble in a 44-point touch area, labeled Revert your last message, and a long press on the bubble offers Revert your last message and Edit your last message; both leave when the minute ends, and never stand on a card round or the older round.
+The newest message's row keeps the icon's 32 points whether or not it shows, so the icon leaving moves nothing, the box at the top for Apple Pencil included.
 Revert sends `inf:conversation:take-back` and the round reads Reverted at the tap, settling on the next last turn, which the phone reads again; a refusal takes it back with the Mac's words.
 Edit puts the message's words in the box, in front of anything typed, marked Replaces your last message with a cross that drops the mark and keeps the words, so the next send goes as a new message, as Esc does on the Mac; an emptied box drops the mark too.
 A mark already shown stays even if the minute ends while the captain edits, as on the Mac (`docs/task-capture.md`, "Taking back a message"), and goes once that message is no longer the newest or is taken back (`PhoneTakeBack.replaces`).
@@ -1580,7 +1610,13 @@ The scroll view corrects a viewport beyond the remaining content after a size re
 Pull-to-search independently observes threshold crossings, so unrelated geometry changes do not reopen a search the person closed.
 Pinned comes first, never folds, and holds every task the captain pinned, whatever its state or age, by priority, then in the order it was pinned, newest last, as on the Mac (INF-3127, INF-11097); a pinned task's parts list under it there and nowhere else, each still unpinned (INF-3512), except a finished part not pinned itself, which stays in Done.
 Waiting on you, Working and Queued always show their rows, under a micro uppercase label with no count; Backlog and Done fold, start folded and show their count, and Backlog adds "· N could not start" and "· N new".
-On a home on major 16 or later, or one that lists `board-without-closed`, the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`, "A view's first board read"); Done counts the rows left out, and opening Done, a search or a task the light board lacks reads the whole board once (`ReadOnlySession.readClosedRows`).
+On a home on major 16 or later,
+or one that lists `board-without-closed`,
+the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`,
+"A view's first board read");
+Done counts the rows left out,
+and opening Done or Your asks,
+a search or a task the light board lacks reads the whole board once (`ReadOnlySession.readClosedRows`).
 Rows follow the Mac's order: priority, then oldest first, with Done newest closed first and a part indented under its parent in the same group, up to three levels.
 Each row shows the Mac's status mark (`PhoneTaskMark`), the key, the title and the Mac's one dim word: starting, could not start, checks, waiting, blocked, held, first mate or found on another task.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`PhoneTaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
@@ -1682,6 +1718,44 @@ Stop ends a running turn and keeps its task steerable; Continue is offered only 
 Unlike the Mac's, the record stays open after Start, Start again, Drop task and Stop, since it already shows their result.
 Tool results open on demand through their published read.
 Tags shows the tags the task carries, or No tags, once its project has tags or it carries one, as the Mac's record does; the phone offers no Edit tags.
+### Your asks
+
+On a computer whose welcome lists `task-asks-read`,
+a switch pinned above the list picks Tasks or Your asks (`PhoneTasksSwitch`,
+`PhoneAsks.swift`);
+any other computer,
+and the sample,
+shows no switch and lists Tasks.
+Your asks is the Mac task board's own view (`docs/task-board.md`,
+"Your asks"):
+each of the captain's messages that started work,
+newest first,
+with You asked and the time,
+how many of its tasks are done,
+its words on up to three lines,
+then its tasks.
+Each task's line has its status mark,
+its priority mark as its Tasks row draws it,
+its key and short name,
+or its title without one,
+and under them its state,
+what it waits for and where that stops,
+then its release.
+Done work folds into one "N done" line naming its keys, which a tap opens and closes; a merged task whose change is not in the captain's app yet keeps a line of its own.
+A tap on a task opens its record, never its card, and a line has no long press.
+The project filter,
+a pressed tag and the search narrow both sides together:
+a message stays while one of its tasks passes the project and the tag,
+and the words are in the message,
+or in the key, title or short name of a task that passes.
+`PhoneAskList` holds these rules, and `PhoneAskListTests` replays the Mac board's own reading of one answer (`boardAsksOf`), recorded by `scripts/generate-phone-scene.ts`.
+
+The phone reads `inf:tasks:asks` only while Your asks shows (`PhoneSessionAsks.follow`):
+on reach,
+then at most every two seconds when the board moved or the computer said its answer did (`task_asks`).
+It needs the closed rows the first board read leaves out, so it asks for them and lists nothing until they are in; after a reconnect it keeps its last whole reading until then.
+The `tasks-rest` part drives it.
+
 ### The computer by its name
 
 Once the phone has joined a computer, the phone's own words name that computer by the name its welcome gave (`ReadOnlySession.mac.name`) instead of "your computer" or "this computer": out of reach, refused, a change that failed, the update line, Settings' capability and conversation lines, Forget and Leave, a panel file's wait, swiping, a recording that failed and an approval still waiting.
@@ -2167,6 +2241,10 @@ The first build of a version keeps its tag, and the job never moves or deletes o
 A later build of the same version passes when the tag names its source or a commit on the same line of history, which GitHub's comparison of the two reads as ahead or behind.
 So a rebuild of a version from a later `main` passes and leaves the tag at the first build's commit, and work merged between the two builds waits for the next version's tag.
 A tag at a commit on another line of history, or at something other than a commit, fails the job naming both, and so does an answer the job cannot read.
+When main's workflow files differ from the source's,
+GitHub refuses the job's token the tag,
+and the error names the tag and commit to make it on with a GitHub sign-in that may change workflow files (`docs/alpha.md`,
+"When main's workflow files changed").
 Nothing waits on the job, and no desktop release reads the tag: `scripts/resolve-release.sh` lists only `v*` tags.
 
 ## App Store releases
@@ -2254,6 +2332,10 @@ It writes nothing to Apple, opens no journal and grants each job only `contents:
 Its first job holds no release secrets and uses only the built-in GitHub token with `issues: read` to read the public submission journals, marked `infinitary-app-store-submission`.
 It trusts only issues and matching events written by the GitHub Actions bot, and picks the highest version number whose last submission event is `submission_completed`.
 A read error fails the first job instead of arming the watch.
+The first job also lists the open records of finished versions, journals and review issues alike, and a second job with no release secrets and only `issues: write` closes them.
+A version is finished once a higher version's submission completed, or once a review issue newer than its last `submission_completed` says it was approved or otherwise left review.
+A rejection does not finish it, since App Review can still approve that submission; the watched version's records stay open until then.
+Records the GitHub Actions bot did not write are never closed, and closing loses nothing, since the tool searches open and closed issues and a resumed submission finds its journal.
 When there is no eligible version, the job that holds the release secrets skips.
 Otherwise that job checks out the same pinned tool with the same read-only deploy key and passes the selected version as `APP_STORE_REVIEW_VERSION`.
 The tool reads Apple's review of that version with GET requests only.
@@ -2532,11 +2614,17 @@ This checks the journey's fixtures, not the appearance of arbitrary pictures or 
 Its load clock, `PhoneWaitDeadline`, lives in `PhoneLoadClock/`, which both test targets compile, so the app-hosted display samples read the same clock.
 On ordinary runs it samples the same load clock as journeys, with 25 ms ticks, at most two ticks counted across a stall, and a share reduced by one-minute load per active processor above 1.
 Each wait ends by 20 times its budget on the monotonic wall clock, at most ten minutes or its own budget where that is longer; direct predicate evaluation preserves INF-975's short-window fix.
+A wait that pauses between reads,
+`readPhoneUntil`,
+looks at its deadline every tick through each pause,
+so a wait read once a second still counts the whole pause and ends near its budget on an idle Mac,
+and prints its budget and cap when its condition never held.
 The phone launcher starts the Node load clock for its failure timers too, and the disposable control server keeps idle connections for a finite capped interval so a queued POST survives a frozen home.
 A graded run keeps each original wall-clock budget, and the launcher writes that reading into every test target's own test plan.
 XCTest timeouts are enabled in both modes: an ordinary test's default and maximum allowance is its part's deadline (`phonePartBudget`, below), while graded tests use Xcode's own allowances.
 `PhoneWaitsTests` observes a real delayed file across a stalled reader,
 fails a missing file,
+ends a wait read once a second near its budget,
 expires a stalled clock at its wall cap,
 checks direct short-window observation and places the cards-share part's dismissing touch inside the card's Share sheet on the iPad (`phoneShareDismissPoint`).
 Its delayed file is written by a thread of its own, never a Swift task, and the reader's stall ends only after that write, so busy shared task threads cannot hold the write past the wall cap (INF-1396).

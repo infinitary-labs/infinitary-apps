@@ -144,9 +144,10 @@ export const MIGRATION_71_TABLE =
 export const TASK_REFERENCES_TABLE =
   "CREATE TABLE task_references (task_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, target_id TEXT, actor TEXT, recorded_at INTEGER, PRIMARY KEY (task_id, kind));";
 /** A rule's notes (docs/automation.md, "A rule's notes"), undone: its one table. */
-/** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"; the newest tables), undone: its three tables, with their indexes. */
-const REVERSE_CARD_LINK_INPUT =
-  "DROP TABLE IF EXISTS card_link_notes;\nDROP TABLE IF EXISTS card_link_votes;\nDROP TABLE IF EXISTS card_link_shared;\n";
+/** The switch Preview in posts and chats (docs/saved-data/card-link-preview.md; the newest table), undone: its one table. */
+const REVERSE_CARD_LINK_PREVIEW = "DROP TABLE IF EXISTS card_link_preview_switch;\n";
+/** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"), undone with the newer table: its three tables, with their indexes. */
+const REVERSE_CARD_LINK_INPUT = `${REVERSE_CARD_LINK_PREVIEW}DROP TABLE IF EXISTS card_link_notes;\nDROP TABLE IF EXISTS card_link_votes;\nDROP TABLE IF EXISTS card_link_shared;\n`;
 /** Cards shared as links (docs/saved-data-compatibility.md, "Card links"), undone with the newer tables: both tables, with the index. */
 const REVERSE_CARD_LINKS = `${REVERSE_CARD_LINK_INPUT}DROP TABLE IF EXISTS card_link_fingerprint;\nDROP TABLE IF EXISTS card_links;\n`;
 /** A finished task's time, kept (docs/saved-data-compatibility.md, "A finished task's time, kept"), undone with the newer tables: its one table, with its index. */

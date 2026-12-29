@@ -91,7 +91,10 @@ A pack written by `pnpm export:corpus --human-supervision` is a separate local c
 ## A closed task's leftover files
 
 Each task has a folder of its own, `crewmates/<taskId>/` (`src/core/paths.ts`).
-The app keeps seven parts of it for itself: `sessions/` (D2), `cards/` (the host's copies of every picture and recording a card showed, made when the card went up), `card-bodies/`, `source-cards/`, `placed/`, `captures/` and `leftovers.json`, what its close could not stop (`docs/leftover-programs.md`) (`APP_KEPT_PARTS` in `src/core/tasks/taskLeftovers.ts`).
+The app keeps eight parts of it for itself, named by `APP_KEPT_PARTS` in `src/core/tasks/taskLeftovers.ts`.
+They are `sessions/` (D2), `cards/`, `card-bodies/`, `source-cards/`, `placed/`, `captures/`, `leftovers.json` and `environment.json`.
+`cards/` holds the host's copies of every picture and recording a card showed, made when the card went up.
+`leftovers.json` says what its close could not stop (`docs/leftover-programs.md`), and `environment.json` is the record of a container that still stands (`docs/worker-environments.md`).
 Everything else there is the crewmate's: its evidence folder and whatever scratch it left beside it, such as project copies, scripts and logs.
 A temporary folder the app provisioned is not part of that week: it goes when the task closes, as the next section says.
 
@@ -472,7 +475,13 @@ The Settings purge removes these files with the rest of the folder (next section
 ## Long texts in the overflow folder
 
 A text past its limit is cut where it is shown to an agent, with a pointer to its whole copy in `overflow/` (`capWithOverflow` and `overflowFilePath` in `src/core/overflow.ts`):
-reports, command output, pasted text, message excerpts and plan cards.
+reports,
+command output,
+pasted text,
+message excerpts,
+plan cards and the answers a message about one click on several calls has no room for (`sharedAnswers.ts`),
+except words from outside kept only for some days and answers for an unsafe data reader or a crewmate whose task runs on another computer,
+which could not open the file.
 A saved conversation can name such a file at any age, so nothing but the crew status report pass above removes one outside a purge.
 Words from outside in one are replaced in place once due ("Words from outside" below).
 

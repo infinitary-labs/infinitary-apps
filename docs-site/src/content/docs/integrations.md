@@ -19,6 +19,7 @@ The tab has two lists.
 **Where your projects live** has one group for each of your computers, your first mate's computer first.
 Each group shows that computer's sign-ins to GitHub, GitLab, GitHub Enterprise or Bitbucket, and under each sign-in, **Commits as**: the name and email new task commits carry there.
 **Connections** has everything else your first mate and crew reach, from every computer.
+A panel you asked for that offers actions to your crew has a row there too (see [Panels](/panels/#let-your-crew-use-a-panel)).
 
 Each row is one connection.
 It shows the connection's name, who it is signed in as or where it runs, and how many of its actions are on.
@@ -43,6 +44,7 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 
 - **GitHub**: you enter a code on GitHub's page in your browser.
   If GitHub CLI is on the computer where your first mate lives and your organization blocks apps like Infinitary, **Use GitHub CLI** uses the sign-in GitHub CLI already holds.
+  See [An organization that blocks Infinitary](/projects/#an-organization-that-blocks-infinitary) for what you see then, and the other way on.
 - **GitLab**: you sign in in your browser or paste a key, on gitlab.com or on your own GitLab server.
 - **GitHub Enterprise**: you make a key on your own server and paste it here.
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
@@ -364,7 +366,10 @@ A crewmate's change on GitHub, GitLab or Bitbucket that waits for you comes on t
 Your **Crew actions** setting comes first. Under **Ask first**, each add, change or send a crewmate asks for waits for you, even where you chose **Always allow** before, and its card offers only **Only this time** and **Not now**; its reads run as before. Under **Automatic review**, the reviewer checks each add, change or send first, and one it stops waits for you on the card.
 A crewmate's read or change on GitHub, GitLab or Bitbucket asks only when its own command there would: what that command does without asking, such as starting its own project's checks, brings up no card in any mode.
 
-When a crewmate asks several times on one connection, the asks share one card, a row each with a ticked **Allow** box.
+When your first mate, a crewmate or a panel asks several times on one connection, its asks share one card, a row each with a ticked **Allow** box.
+One press runs every ticked row, oldest first.
+Another ask joins the card while it waits, and what you unticked or opened stays that way.
+Long text shows its first two lines; press **Show all** on it to read the rest.
 Untick a row, and it never runs.
 Putting the card aside leaves its asks waiting.
 

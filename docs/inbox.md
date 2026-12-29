@@ -57,6 +57,15 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   The first mate's own lane keeps its own retry.
 - A review's current assignment and the pending-requests snapshot are held the same way as the standing directions (`crewDirections.ts`): a turn sends each again only when it changed, or when its conversation never read it, started over or folded (`heldAssignment`, `heldPending`).
   A review assignment that changed after its conversation read it is sent as only what changed since that read (`heldReview`, `docs/review-handoffs.md`).
+- A prompt that comes back unread told its conversation nothing (`src/core/orchestrator/unreadPrompt.ts`).
+  A prompt can join a turn the Claude client started by itself, whose own requests read as reads of it, and that turn can end without taking it (`ModelSession.promptOrJoin`).
+  Its rows go back to the lane,
+  and before the turn ends every fact it carried is unread again (`returnServedFacts`),
+  the fold it told is told again and held on the task record again (`CrewSessions.returnFold`),
+  and the kept report it named is named again,
+  so the next turn carries them all.
+  From then on only a read naming that prompt counts, never a request that begins later.
+  A prompt refused before any model took it (`refusedUnread`), such as one too long for its computer's link, is handled the same way.
 - Before a first mate's or crewmate's Pi prompt is sent,
   its conversation and the prompt are measured against the model's context window,
   less the smaller of Pi's 16,384 and the session's compaction reserve,
@@ -436,7 +445,7 @@ Nothing routes on the kept copy: it wakes nobody, closes nothing and is not the 
 - **The crewmate's next turn names it, once.**
   That turn opens with `keptReportNote` (`src/core/orchestrator/wakes.ts`), after a renewed conversation's reason and before the message: the report is kept but did not count, the crewmate checks what already took effect before it repeats a step, and reports again if the report still stands.
   The honest retry's own message follows word for word.
-  A runtime names each kept report once (`keptReportTold`), so a restart names it again.
+  A runtime names each kept report once (`keptReportTold`), so a restart names it again, as does the turn after a prompt that named it and came back unread.
 - **Nothing is replayed for it.**
   The host never treats the kept report as the turn's result and never repeats an effect the failed turn may have had; the crewmate checks, then reports.
   A task the Claude client's own exit closes as failed keeps the copy on its record and is closed as before.

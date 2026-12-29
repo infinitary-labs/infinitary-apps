@@ -12,7 +12,7 @@ import { RUN_EVENT, RUN_NUMBER, RUN_RULE } from "./runTasks";
 export { hasQueryIndex, indexedBy };
 
 import { savedWorkNote } from "./savedWork";
-import { OUTSIDE_ASK, UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
+import { OUTSIDE_ASK, UNFILED_CHAIN, UNRESOLVED_SEND, UNTOLD_PRESS } from "./taskDeliveryStore";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
 import { ORIGIN_EVENT, OUTSIDE_EVENT, START_GO_LINE, STEER_READS } from "./taskEventStore";
 import { EVERY_STATUS, everyTask, MISSING_INVARIANTS } from "./taskInvariants";
@@ -369,6 +369,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     sql: `CREATE INDEX task_permissions_unfiled_chain ON task_permissions ((${UNFILED_CHAIN}), task_id) WHERE (${UNFILED_CHAIN}) = 1`,
   },
   {
+    name: "task_permissions_untold_press",
+    table: "task_permissions",
+    sql: `CREATE INDEX task_permissions_untold_press ON task_permissions ((${UNTOLD_PRESS}), task_id) WHERE (${UNTOLD_PRESS}) = 1`,
+  },
+  {
     name: "tasks_specification",
     table: "tasks",
     sql: "CREATE INDEX tasks_specification ON tasks (specification_id)",
@@ -477,6 +482,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_placement_requests_away_copies",
     table: "task_placement_requests",
     sql: "CREATE INDEX task_placement_requests_away_copies ON task_placement_requests (json_type(value_json, '$.away_copies'))",
+  },
+  {
+    name: "task_placement_requests_line_places",
+    table: "task_placement_requests",
+    sql: "CREATE INDEX task_placement_requests_line_places ON task_placement_requests (json_type(value_json, '$.line_places'))",
   },
   {
     name: "change_versions_head",

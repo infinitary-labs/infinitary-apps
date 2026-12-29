@@ -9,6 +9,7 @@ import { type ReplyRefused, replyRefusedOf, replyRuleSaid } from "./customReplyR
 import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
+import { blockSaidIn } from "./projectBlocks.ts";
 
 /**
  * What a failure means for the person, in the vocabulary's words (roadmap
@@ -107,7 +108,10 @@ type Rule = {
 };
 
 /** A rule whose line is always a catalog message. */
-type WordedRule = Rule & { line: SaidPart };
+type WordedRule = Omit<Rule, "line"> & { line: SaidPart | ((error: string) => SaidPart) };
+
+/** A rule whose catalog message is the same whatever the failure's text names. */
+type FixedRule = Omit<Rule, "line"> & { line: SaidPart };
 
 /**
  * A typed failure: its cut-off class and, for a lost sign-in on Claude
@@ -148,6 +152,13 @@ const ALLOWANCE_LINE = "your plan's allowance ran out - it comes back when it re
  * Keyed on the exact texts those programs print, never on loose words.
  */
 const GIT_RULES: readonly WordedRule[] = [
+  // Before every rule that would say the project is missing or refused: the
+  // organization that stops the sign-in, named (docs/forge.md, "An
+  // organization that blocks the app").
+  {
+    test: (error) => blockSaidIn(error) !== undefined,
+    line: (error) => blockSaidIn(error) ?? saidPart("settleProblemProjectNotFound"),
+  },
   // The app's own sign-in where projects live (git integration PR 1.2):
   // the forge seam's words for no sign-in, and a host's REST answers as the
   // REST forges phrase them (`GitHub answered <status> to <request>`).
@@ -287,13 +298,13 @@ const namesHold =
   };
 
 /** A refusal the boundary already words from the catalog, read back as its message. */
-const wordedBy = (line: SaidPart): WordedRule => ({
+const wordedBy = (line: SaidPart): FixedRule => ({
   test: (error) => error.startsWith(englishOf(line)),
   line,
 });
 
 /** The specific reasons come first; a refusal none of them opens is named by the hold its sentence ends with. */
-const MERGE_HOLD_RULES: readonly WordedRule[] = [
+const MERGE_HOLD_RULES: readonly FixedRule[] = [
   {
     test: opensWith(MERGE_HOLD_REFUSAL.captainWait("")),
     line: saidPart("settleHoldCrewmateWaiting"),
@@ -538,7 +549,7 @@ export function plainProblemSaid(
 export function settleProblemSaid(error: string): SaidPart {
   const raw = error.trim();
   const line = SETTLE_RULES.find((rule) => rule.test(raw))?.line;
-  if (line) return line;
+  if (line) return typeof line === "function" ? line(raw) : line;
   return isConnectionFailure(raw) ? HOST_UNREACHED_LINE : saidPart("settleProblemUnknown");
 }
 

@@ -45,6 +45,7 @@ export const TRIGGERS = Object.freeze([
   "Hourly",
   "Agreement check",
   "Handed over",
+  "Release run",
 ]);
 
 const LEAD = " · ";
@@ -74,6 +75,8 @@ const LEGACY = new Map([
   ["Install and update (Mac; Intel)", "Intel"],
   ["Published-alpha update check", "Update from the last published alpha"],
   ["Apply published-alpha update (Mac; Apple silicon)", "Apple silicon"],
+  // The same check's second try, which an alpha's stable promotion reads as the check itself.
+  ["Second try: Apply published-alpha update (Mac; Apple silicon)", "Apple silicon"],
   ["Check release notes", "Check the release notes"],
   ["Phone checks (iPhone and iPad)", "native-phone"],
   ["Wait-clock tests (iPhone and iPad)", "native-phone"],

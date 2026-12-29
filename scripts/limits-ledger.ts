@@ -226,6 +226,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Settings' field takes no more and the order refuses it; a longer command goes in a script the command names",
     ),
   },
+  "src/shared/plugins/panelOffers.ts": {
+    SCHEMA_DEPTH_MAX: physical("the manifest is refused in words naming the depth; the action takes a flatter input"),
+  },
   // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
   "src/shared/projectFiles.ts": {
     FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
@@ -704,6 +707,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/writeAsk.ts": {
+    APPROVAL_ROW_LIMIT: physical(
+      "the next ask starts another card, so none is dropped; a click carries at most 256 answers",
+    ),
     WRITE_ASK_CAP: physical(
       "answered asks drop first; a waiting one that drops is refused at once; ask again",
     ),

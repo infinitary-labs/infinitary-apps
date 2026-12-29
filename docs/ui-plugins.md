@@ -592,6 +592,7 @@ The security review is `docs/live-prototype-security.md`, "Live reads on a card"
 | control | `personalize` moves or hides it | the switch, safe mode, `personalize remove` | consent, the switch, safe mode, `personalize remove` |
 
 **One manifest** (items 1 and 5; PR 326): the personal `manifest.json` is the plugin manifest (`personalManifestSchema`); its capability keys `reads`, `sql`, `integrations`, `storage`, `moves` and `actions` are the grant block `manifestCapabilities` reads, and the retired `net` and `secrets` are refused for every source.
+`offers` is no capability: it lets the crew run the panel's own actions, and only the captain's own panel may name it (`docs/personal-panels.md`, "What a panel offers").
 The host stamps `source` (`yours` | `installed`) from the root it found the plugin in.
 `personalPlugins.ts` registers both sources from one snapshot through `registerPlugin`, the captain's own unattributed and an added one by the maker it names, if any, with the grants it is served.
 
@@ -977,7 +978,11 @@ actions callable by name;
 background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s,
 a run in flight skipped rather than overlapped,
 a throw logged and the timer kept),
-watches the workspace with `watchFolder` recursive and a 150 ms debounce (`workspaceWatch.ts` beside it),
+watches the workspace with `watchTree` (`src/core/treeWatch.ts`:
+recursive,
+never entering `node_modules` or `.git`,
+and on a thread of its own on Linux,
+where Node's recursive watch on the main thread held it for seconds while a large folder was removed) and a 150 ms debounce (`workspaceWatch.ts` beside it),
 scanning source mtimes on a short clock only while no watch holds,
 so a workspace at rest wakes nothing,
 and pushes ONE snapshot (`inf:plugins:personal`,
@@ -1163,6 +1168,11 @@ Settings' tabs run down a column on its left (the design skill's `components/cor
 
 `Rail.tsx` measures the rail’s available height, excluding padding and the create-panel invitation, and reads the minimum from the design skill’s `--rail-body-min-height` token.
 `railRoom.ts` folds panels nearest the middle first, keeping an explicit expand (the existing false collapse record) until unpinned panels fold.
+The rail's newest explicit expand folds after every other panel,
+older expands included,
+so the panel just expanded opens and another folds in its place;
+`collapsedPanels` keeps its keys in the order they were last pressed,
+which is how a relaunch still knows the newest (`railStore.ts`).
 Top and bottom groups keep their anchored ends; equal distances fold the top panel first.
 Bodies with less than four rows of content need only their full content height.
 A fold never writes collapse or visibility settings, and room returning restores the panel.

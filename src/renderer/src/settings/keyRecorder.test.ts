@@ -1,14 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { RecordedKey } from "@shared/ipc";
 import { bindingLabel, DEFAULT_BINDINGS } from "@shared/keyboard";
-import {
-  clashesWith,
-  clashWords,
-  DEFAULT_SAVED_KEYMAP,
-  keymapRefusal,
-  presetKeymap,
-  resolveBindings,
-} from "@shared/keymap";
+import { DEFAULT_SAVED_KEYMAP, keymapRefusal, presetKeymap, resolveBindings } from "@shared/keymap";
 import { TMUX_PREFIX } from "@shared/keyPresets";
 import { describe, expect, it } from "vitest";
 import {
@@ -39,14 +32,8 @@ describe("Keyboard settings' recorder", () => {
       key("’", { code: "BracketRight", meta: true, alt: true, shift: true }),
     );
     const verdict = recorderVerdict("settings.keyboard", keys, DEFAULT_BINDINGS);
-    const [first] = clashesWith(DEFAULT_BINDINGS, "settings.keyboard", keys);
-    if (!first) throw new Error("no clash named");
-    const clash = clashWords("settings.keyboard", first);
     expect(verdict.kind === "moves" && verdict.words).toBe(
-      m.settingsKeyboardClashMovesNoKey({
-        clash,
-        command: m.commandCardsNextNew(),
-      }),
+      "⌥⇧⌘] already runs “Show the next new card” anywhere in the window. Saving moves it here, and “Show the next new card” will have no key.",
     );
     const next = savedAfterRecording(
       DEFAULT_SAVED_KEYMAP,

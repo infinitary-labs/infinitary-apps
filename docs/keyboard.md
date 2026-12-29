@@ -266,7 +266,7 @@ Cmd, Ctrl and Option must be held exactly as the chord says.
 A letter matches in either case, with Shift only when the chord holds it; it is the layout's own letter, or the physical key's (`KeyboardEvent.code`) on a layout without Latin letters or under a modifier that types another character, so ⌃U still works on a Cyrillic layout.
 A digit or punctuation chord that holds Option also matches its key on a U.S. layout (`KeyboardEvent.code`) when the press typed that key's U.S. Option character there (’ for ⌥⇧]),
 with Shift as the key needs it.
-The clash check reads the same list, so a key saved as that character and the key it is typed on are one key.
+The clash check reads the same list, so between two commands a key saved as that character and the key it is typed on are one key; one command may hold both.
 A named key (`ArrowUp`, `F6`) matches by name, with Shift only when the chord holds it.
 Any other character matches as typed, and Shift is part of the character, so `+` is one chord whether or not the layout needs Shift to type it.
 A chord that holds Shift with a character is that character with Shift held, and nothing else, so ⇧⌘] is not ⌘].

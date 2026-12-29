@@ -317,7 +317,8 @@ describe("the keys a command may take", () => {
     expect(clashes("’", true).map((clash) => clash.binding.key)).toEqual(["]", "}"]);
     // ⌥⇧⌘2 types €, another press than the review model menu's ⌥⌘2.
     expect(clashes("€", true)).toEqual([]);
-    expect(chordsOverlap({ key: "£", ...held }, { key: "‹", ...shown })).toBe(false);
+    // A British Mac types ™ with ⌥⇧⌘2: with Shift held it is not ⌥⌘2.
+    expect(clashes("™", true)).toEqual([]);
   });
 
   // docs/keyboard.md, "The installed map": a key a newer version gives a command
@@ -335,6 +336,19 @@ describe("the keys a command may take", () => {
     ]);
     expect(bindings[panel]).toEqual([saved]);
     expect(bindings["cards.review-model"]).toEqual([]);
+  });
+
+  // Issue #2687's workaround: ’ recorded beside the command's own keys.
+  it("keeps an Option character saved beside the same command's U.S. keys", () => {
+    const shown = { meta: true, alt: true, shift: true };
+    const own = ["]", "}", "’"].map((key) => ({ key, ...shown }));
+    const current = { ...DEFAULT_SAVED_KEYMAP, keys: { "cards.next-new": own } };
+    expect(resolveBindings(current)["cards.next-new"]).toEqual(own);
+    const next = {
+      ...current,
+      keys: { ...current.keys, "settings.keyboard": [{ key: "j", meta: true, ctrl: true }] },
+    };
+    expect(keymapRefusal(next, current)).toBeNull();
   });
 
   it("finds two chords the same press would run", () => {

@@ -402,7 +402,8 @@ export function optionPress(chord: KeyChord): KeyPress | undefined {
   if (!chord.alt) return undefined;
   for (const [code, [, , option, optionShift]] of Object.entries(US_KEYS)) {
     const shift = chord.key === optionShift;
-    if (!shift && chord.key !== option) continue;
+    // With Shift held, a character typed without it is that character alone.
+    if (!shift && (chord.key !== option || chord.shift)) continue;
     const { key, meta = false, ctrl = false } = chord;
     return { key, code, meta, ctrl, alt: true, shift, composing: false, repeat: false };
   }

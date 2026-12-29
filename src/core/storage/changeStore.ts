@@ -213,31 +213,38 @@ function joined(own: VersionRow, other: VersionRow): VersionRow {
 }
 
 /**
- * Two rows' versions of one pull request as one row's: a head both kept joins its facts, and the
- * heads keep the order the host first saw them - dated heads by their dates, and an undated head
- * right after the one its own row kept before it, the own row's first.
+ * Two rows' versions of one pull request as one row's: a head both kept joins its facts, dated
+ * heads go in the order of their dates - when the host first saw each, which a later write can
+ * move without renumbering - and an undated head follows the head its row kept before it, the
+ * own row's where both kept it.
  */
 export function joinedVersions(own: VersionRow[], other: VersionRow[]): VersionRow[] {
-  const heads = new Set(own.map((entry) => entry.head));
-  const ours = own.map((entry) => {
+  const byHead = new Map<string, VersionRow>();
+  for (const entry of own) {
     const same = other.find((theirs) => theirs.head === entry.head);
-    return same ? joined(entry, same) : entry;
-  });
-  const rest = other.filter((entry) => !heads.has(entry.head));
-  const order: VersionRow[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < ours.length || j < rest.length) {
-    const mine = ours[i];
-    const theirs = rest[j];
-    if (mine && (!theirs || mine.at === null || (theirs.at !== null && mine.at <= theirs.at))) {
-      order.push(mine);
-      i += 1;
-    } else if (theirs) {
-      order.push(theirs);
-      j += 1;
-    }
+    byHead.set(entry.head, same ? joined(entry, same) : entry);
   }
+  for (const entry of other) if (!byHead.has(entry.head)) byHead.set(entry.head, entry);
+  const following = new Map<string | null, string[]>();
+  const undated = new Set<string>();
+  for (const row of [own, other])
+    for (const [index, entry] of row.entries()) {
+      if (byHead.get(entry.head)?.at !== null || undated.has(entry.head)) continue;
+      undated.add(entry.head);
+      const before = row[index - 1]?.head ?? null;
+      following.set(before, [...(following.get(before) ?? []), entry.head]);
+    }
+  const order: VersionRow[] = [];
+  const place = (head: string | null): void => {
+    const entry = head === null ? undefined : byHead.get(head);
+    if (entry) order.push(entry);
+    for (const next of following.get(head) ?? []) place(next);
+  };
+  const dated = [...byHead.values()]
+    .filter((version): version is VersionRow & { at: number } => version.at !== null)
+    .sort((a, b) => a.at - b.at);
+  place(null);
+  for (const entry of dated) place(entry.head);
   return order;
 }
 

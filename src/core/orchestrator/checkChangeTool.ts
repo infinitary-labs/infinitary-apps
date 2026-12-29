@@ -368,7 +368,9 @@ export class CheckChangeTool {
         )
         .sort((a, b) => b.at - a.at)[0];
       const own =
-        record && review ? isOwnReview(review, record) : named.head.branch === record?.branch;
+        record && review
+          ? isOwnReview(review, record)
+          : named.id === this.options.tasks.changeFor(taskId.trim())?.id;
       if (record && !own && !review && input.pull === undefined) {
         // Its review is no longer kept: the change is read again by its
         // number, never swapped for the current one.

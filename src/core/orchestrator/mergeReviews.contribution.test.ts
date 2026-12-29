@@ -177,6 +177,17 @@ describe("a contribution's own pull request named by its number", () => {
     await at.service.checkTool.checkForCrew(at.task.id, { change: ownChange?.id });
     expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toBeUndefined();
     expect(at.tasks.get(at.task.id)?.delivery?.prNumber).toBe(23);
+
+    // Once the capped list no longer keeps #24's review, its change is read again from the host.
+    seedDelivery(at.tasks, at.task.id, {
+      mergeReviews: at.reviews().filter((review) => review.number !== 24),
+    });
+    at.host.pull = openPull({ headRepo: FORK.fullName, headRepoId: FORK.id, base: "release" });
+    expect(await at.service.checkTool.checkForCrew(at.task.id, { change: sibling?.id })).toContain(
+      CONTRIBUTOR_WORDS,
+    );
+    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget?.number).toBe(24);
+    expect(at.tasks.changeFor(at.task.id)?.handle?.number).toBe(23);
   });
 
   it("replaces the story and its review record in the description after a push, from what an earlier app saved", async () => {

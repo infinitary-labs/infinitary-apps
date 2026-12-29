@@ -83,3 +83,26 @@ it("keeps the newest of each fact at a head both kept, and dated heads in date o
   });
   expect(JSON.parse(opened?.consent_json ?? "null")).toEqual({ override: override(2_500) });
 });
+
+it("keeps an undated head after the head its row kept before it", () => {
+  const own = [row("own", 1, OPENED, 1_000), row("own", 2, PUSHED, 4_000)];
+  const earlier = [
+    row("earlier", 1, OPENED, 1_000),
+    row("earlier", 2, STORY, null),
+    row("earlier", 3, READ, 3_000),
+  ];
+  expect(joinedVersions(own, earlier).map((version) => version.head)).toEqual([
+    OPENED,
+    STORY,
+    READ,
+    PUSHED,
+  ]);
+});
+
+it("keeps dated heads in date order when a later write moved a date without renumbering", () => {
+  const LATER = "5d7f9b1c3e4a6c8e0b2d4f6a8c1e3b5d7f9a2c4e";
+  const own = [row("own", 1, READ, 3_000), row("own", 2, LATER, 2_000)];
+  expect(
+    joinedVersions(own, [row("earlier", 1, OPENED, 1_000)]).map((version) => version.head),
+  ).toEqual([OPENED, LATER, READ]);
+});

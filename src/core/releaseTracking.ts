@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { ReleaseIdentity, ReleaseTrackingRecord } from "@shared/releaseTracking";
 import { compareSemver, parseSemver } from "@shared/semver";
 
@@ -30,21 +28,6 @@ export type LaunchOutcome =
   | "downgraded"
   /** The running version is not a SemVer, so nothing was recorded. */
   | "unreadable";
-
-/** The source commit a packaged build was made from, or null when it carries none. */
-export function bundledSource(resourcesDir: string, version: string): string | null {
-  try {
-    const catalog = JSON.parse(readFileSync(join(resourcesDir, "release-notes.json"), "utf8")) as {
-      release?: { version?: unknown; sourceCommit?: unknown };
-    };
-    const release = catalog.release;
-    return release?.version === version && typeof release.sourceCommit === "string"
-      ? release.sourceCommit
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Records this launch. The previous identity is read before the new one is

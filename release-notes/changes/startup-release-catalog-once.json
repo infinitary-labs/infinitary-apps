@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "startup-release-catalog-once",
+      "kind": "fix",
+      "area": "updates",
+      "title": "Infinitary does less work when it opens",
+      "body": "Reopening the same version skips reading the release notes. An upgrade reads them once and still shows what changed.",
+      "noPicture": "This shortens startup without changing any view.",
+      "noDocsSite": "The update and release notes controls work as before.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

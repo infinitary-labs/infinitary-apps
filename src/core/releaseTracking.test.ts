@@ -2,7 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { bundledSource, recordLaunch } from "./releaseTracking";
+import { readStartupCatalog } from "./releaseNotes/startup";
+import { recordLaunch } from "./releaseTracking";
 import { openInMemoryDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
 
@@ -122,12 +123,12 @@ describe("the bundled source", () => {
 
   it("reads the source commit only from a catalog for the running version", () => {
     const dir = resources({ release: { version: "0.1.28-alpha.3", sourceCommit: SOURCE } });
-    expect(bundledSource(dir, "0.1.28-alpha.3")).toBe(SOURCE);
-    expect(bundledSource(dir, "0.1.28-alpha.4")).toBeNull();
+    expect(readStartupCatalog(dir, "0.1.28-alpha.3").source).toBe(SOURCE);
+    expect(readStartupCatalog(dir, "0.1.28-alpha.4").source).toBeNull();
   });
 
   it("is null when the build carries no readable catalog", () => {
-    expect(bundledSource(scratchDir("infinitary-bundled-none-"), "0.1.28")).toBeNull();
-    expect(bundledSource(resources("not an object"), "0.1.28")).toBeNull();
+    expect(readStartupCatalog(scratchDir("infinitary-bundled-none-"), "0.1.28").source).toBeNull();
+    expect(readStartupCatalog(resources("not an object"), "0.1.28").source).toBeNull();
   });
 });

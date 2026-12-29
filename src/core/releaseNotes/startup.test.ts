@@ -9,7 +9,12 @@ import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { TaskService } from "../tasks/taskService";
-import { type CatalogLoad, loadCatalog, ReleaseNotesService } from "./startup";
+import {
+  type CatalogLoad,
+  ReleaseNotesService,
+  readStartupCatalog,
+  type StartupCatalog,
+} from "./startup";
 import { catalogFor, ENTRIES, RELEASES } from "./testCatalog";
 
 /**
@@ -54,12 +59,15 @@ function setup(profile: "fresh" | "legacy" = "legacy") {
     catalog: catalogFor(version),
     picturesDir,
   });
-  const service = (version: string) =>
+  const service = (
+    version: string,
+    catalog: () => StartupCatalog = () => ({ source: null, validated: () => load(version) }),
+  ) =>
     new ReleaseNotesService(
       {
         settings,
         isOpen: (id) => cards.has(id),
-        catalog: () => load(version),
+        catalog,
         createNote: (note, record) => {
           cards.addRecordedFirstmateNote(note, record, { onTop: true });
         },
@@ -67,7 +75,7 @@ function setup(profile: "fresh" | "legacy" = "legacy") {
         githubSignedIn: () => githubSignedIn,
         now,
       },
-      { version, source: null },
+      version,
     );
   return {
     db,
@@ -564,6 +572,8 @@ describe("hero pictures", () => {
 });
 
 describe("the bundled catalog", () => {
+  const loadCatalog = (dir: string, version: string) =>
+    readStartupCatalog(dir, version).validated();
   const write = (value: unknown) => {
     const dir = scratchDir("infinitary-release-notes-");
     mkdirSync(dir, { recursive: true });
@@ -592,5 +602,38 @@ describe("the bundled catalog", () => {
     expect(loadCatalog(write({ ...torn, entries: torn.entries.slice(1) }), "0.1.27").kind).toBe(
       "unavailable",
     );
+  });
+
+  it("skips the catalog lookup on the same version and leaves the saved baseline alone (#3403)", () => {
+    const f = setup();
+    f.seed("0.1.27");
+    const before = f.tracking();
+    const dir = write(catalogFor("0.1.27"));
+    const read = vi.fn(() => readStartupCatalog(dir, "0.1.27"));
+
+    expect(f.service("0.1.27", read).reconcile()).toBe("unchanged");
+
+    expect(read).not.toHaveBeenCalled();
+    expect(f.tracking()).toEqual(before);
+    expect(f.releaseNotes()).toEqual([]);
+  });
+
+  it("reuses the failed history lookup for the upgrade fallback and keeps the matching commit (#3403)", () => {
+    const f = setup();
+    const version = "0.1.27";
+    f.seed("0.1.25");
+    f.settings.setReleaseTracking({ ...f.tracking(), previous: null });
+    const catalog = catalogFor(version);
+    const dir = write({ ...catalog, entries: catalog.entries.slice(1) });
+    const read = vi.fn(() => readStartupCatalog(dir, version));
+
+    expect(f.service(version, read).reconcile()).toBe("delivered");
+
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(f.tracking()).toMatchObject({
+      baseline: { version, source: catalog.release.sourceCommit },
+      deliveries: { [version]: { coverage: "unavailable", entryIds: [] } },
+    });
+    expect(f.releaseNotes()).toHaveLength(1);
   });
 });

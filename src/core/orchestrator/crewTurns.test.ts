@@ -328,6 +328,8 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     expect(joined[0]).toContain("Withdrawn: d:review-once");
     expect(joined[1]).toContain("Count the long presses too.");
     expect(joined[1]).toContain("Withdrawn: d:review-once");
+    // Only the opening turn was sent as a plain prompt: a joined one is never sent twice.
+    expect(crewmate.promptCalls).toHaveLength(1);
   });
 
   // The same review: Antigravity shortens its history near the model's context limit and reports

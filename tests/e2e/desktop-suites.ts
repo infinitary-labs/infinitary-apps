@@ -68,6 +68,7 @@ export const DESKTOP_SUITES = [
   "card-pager-pending.spec.ts",
   "card-pager-ring.spec.ts",
   "card-places.spec.ts",
+  "card-presses.spec.ts",
   "card-private-site-links.spec.ts",
   "card-question-send-keys.spec.ts",
   "card-search-keys.spec.ts",

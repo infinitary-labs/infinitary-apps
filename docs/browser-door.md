@@ -171,6 +171,9 @@ The bridge (`src/web/bridge.ts`) runs before the window's scripts and gives them
 with the hello a desktop view sends,
 its pushes and its `live` frames.
 A dropped connection dials again with a fresh challenge; an `unpaired` close ends the page.
+While it is down, a read waits for the next welcome and a change is refused at once,
+as in a window on another computer (`DoorLink.ask`,
+`src/web/doorLink.ts`).
 A `controlOff` close,
 while an administrator's policy asks for a yes on this computer,
 keeps the key:

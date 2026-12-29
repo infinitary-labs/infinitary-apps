@@ -84,7 +84,6 @@ export type RefusalState = Pick<
       | "replyNotes"
       | "letThroughCardIds"
       | "letThroughFocus"
-      | "goingAsideCardIds"
       | "cardAnswers"
       | "newPass"
       | "conversation"

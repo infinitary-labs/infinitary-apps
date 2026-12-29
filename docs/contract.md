@@ -78,6 +78,7 @@ Every change to the contract adds one Markdown file to `src/shared/contract-chan
 - **Minor**: additive - a new request, a new push, a new optional field, a new capability, a new order.
   Nothing a client already sends or reads changes meaning, except for the narrow local MCP grant exception below.
   A minor change adds its file and moves no number, so two changes open at once each add a file of their own and merge cleanly.
+  A new change request a window can send also takes a row in the press table (`src/shared/changePresses.ts`; `primitives/predicted-changes.md`, "Classing a change").
 - **Major**: anything a client written against an older version could not survive - a request, push or field removed or renamed, a field made required, a new member of a closed set, a meaning changed.
   A major change replaces the folder's one major file, `major-<N>.md`, with `major-<N+1>.md`, removes every minor file, and sets `PROTOCOL_VERSION` to `<N+1>.0.0`.
   Its file says on a line of its own whether it broke views: `Views: keep.` or `Views: break.`

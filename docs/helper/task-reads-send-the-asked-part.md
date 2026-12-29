@@ -1,10 +1,10 @@
 # A task read sends only the asked part
 
-A crewmate here reads a task by key through the home, and the home answers with only what the crewmate is shown (`servedTaskRead`, `src/core/pi/taskTools.ts`).
+A crewmate here reads a task by key through the home, and the home answers with the asked field or the overview (`servedTaskRead`, `src/core/pi/taskTools.ts`).
 A field read gets a row of that field, `task_id` and `key`.
-A row without the asked field comes whole, since the tool's refusal lists the row's field names.
+A row without the asked field keeps each field name with a null value beside `task_id` and `key`, since the tool's refusal lists the row's field names.
 An overview read names the tool's overview form in `overview`, and the home answers with the overview's words in place of the row.
-So a long record does not cross the link for each read, as it did when a crewmate read its own record again and again.
+The tool pages a field here, so a field read still sends the whole field, while a long record's other fields stay home.
 
 - **Older sides.**
   A home without `tasks-overview-answer` drops `overview` and answers the whole row, which the tool here turns into the overview itself.

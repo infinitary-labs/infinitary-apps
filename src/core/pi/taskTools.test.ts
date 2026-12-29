@@ -718,7 +718,8 @@ it("names a key read's long fields and keeps its short ones", async () => {
 
 // A home and a computer that runs work on different versions still answer each
 // other: an older home drops `overview` and sends the whole row, and an older
-// computer asks for no overview and reads a field from the row it gets.
+// computer asks for no overview and reads a field, or the refusal for one the
+// task lacks, from the row it gets.
 it("shows a key read alike whichever side sends only the asked part", async () => {
   const rows = JSON.parse(readFileSync("tests/fixtures/accepted-plan/inf91.json", "utf8"));
   const whole = { rows, total: 1 };
@@ -741,6 +742,15 @@ it("shows a key read alike whichever side sends only the asked part", async () =
   const field = servedTaskRead({ key, field: "brief" }, whole).rows[0];
   expect(field).toEqual({ task_id: rows[0].task_id, key: rows[0].key, brief: rows[0].brief });
   expect(renderTasksFieldPage(field!, "brief", 1)).toBe(renderTasksFieldPage(rows[0], "brief", 1));
+  const refusal = (await newer.run({ key, field: "live_validation" })).text;
+  expect(refusal).toBe((await olderHome.run({ key, field: "live_validation" })).text);
+  expect(refusal).toContain('No field "live_validation"');
+  const missing = servedTaskRead({ key, field: "live_validation" }, whole).rows[0]!;
+  expect(Object.keys(missing)).toEqual(Object.keys(rows[0]));
+  expect(Object.values(missing).filter((value) => value !== null)).toEqual([
+    rows[0].key,
+    rows[0].task_id,
+  ]);
 });
 
 // INF-133 F2 narrowed by INF-8684 fix 3: a by-key record whose fields are each 1,000

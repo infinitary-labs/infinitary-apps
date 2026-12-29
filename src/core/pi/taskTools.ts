@@ -1307,20 +1307,18 @@ export function renderTaskOverview(
 
 /**
  * The home's answer to a crewmate's by-key read, so a long record does not cross to a computer
- * that runs work for every read: a field read's row holds that field alone (or is whole when it
- * lacks the field, whose names the refusal lists), and an asked overview is its words.
+ * that runs work for every read: a field read's row holds that field alone, and an asked overview
+ * is its words. A row lacking the field keeps every name with a null value, since the tool's
+ * refusal lists the row's field names in order.
  */
 export function servedTaskRead(input: TaskQueryInput, result: TaskQueryResult): TaskQueryResult {
   const row = result.rows[0];
   if (!input.key || input.projects || !row) return result;
   if (input.field) {
-    if (!Object.hasOwn(row, input.field)) return result;
-    const field = {
-      task_id: row.task_id,
-      key: row.key,
-      [input.field]: row[input.field as keyof TaskQueryRow],
-    };
-    return { ...result, rows: [field as TaskQueryRow] };
+    const field = Object.hasOwn(row, input.field)
+      ? { [input.field]: row[input.field as keyof TaskQueryRow] }
+      : Object.fromEntries(Object.keys(row).map((name) => [name, null]));
+    return { ...result, rows: [{ ...field, task_id: row.task_id, key: row.key } as TaskQueryRow] };
   }
   if (!input.overview) return result;
   return { rows: [], total: result.total, overview: renderTaskOverview(result, input.overview) };

@@ -492,7 +492,7 @@ describe("a task that runs on a computer that runs work", () => {
     const at = await world();
     const home = at.home();
     const target = seedTask(home.tasks, {
-      id: "timeline-target",
+      id: "release-checks",
       title: "Read the saved practice release checks",
       status: "queued",
       startPolicy: "on-request",
@@ -533,14 +533,13 @@ describe("a task that runs on a computer that runs work", () => {
       .map((call) => call.answer);
     expect(replies).toHaveLength(2);
     expect(replies[0]?.overview).toContain(`"task_id": "${target.id}"`);
-    expect(replies[0]?.overview).not.toContain('"timeline"');
+    expect(replies[0]?.overview).not.toMatch(/\btimeline\b/);
     expect(replies[1]?.rows[0]?.timeline).toEqual(expected);
     console.info("Placed on-ask history replies", JSON.stringify({ task: target.key, replies }));
   });
 
-  // A day's 4,895 one-row reads from a computer that runs work sent 1,201.5 MB to it,
-  // because the home answered every by-key read with the whole record and the
-  // computer cut it to the asked field or the overview after the bytes crossed.
+  // A by-key read answered with the whole record fills the link to a computer that
+  // runs work when a crewmate there reads a long record again and again.
   it("sends a by-key read's asked field, or its overview, across the link instead of the whole record", async () => {
     const at = await world();
     const home = at.home();

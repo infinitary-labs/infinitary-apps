@@ -1,7 +1,10 @@
 /** A job as GitHub lists it, read by its steps. */
 export type LookedJob = { steps?: readonly { name: string; conclusion?: string | null }[] };
-/** One check of a cut that passed only on a second look; the file and its first failure are null when its log could not say. */
-export type SecondLook = { job: string; url: string; file: string | null; failure: string | null };
+/**
+ * One check of a cut that passed only on a second look; the file and its first failure are null when its log could not
+ * say. A second try on a new machine has no file, and its own page in `again`; `job` and `url` are then the first try's.
+ */
+export type SecondLook = { job: string; url: string; file: string | null; failure: string | null; again?: string };
 type Repo = { owner: string; repo: string };
 type Core = {
   info(text: string): void;
@@ -22,7 +25,7 @@ export function confirmedFiles(log: string): { file: string; failure: string }[]
 export function lookedTwice(job: LookedJob): boolean;
 /** Every second look of a run, or with `attempt` only that attempt's own. */
 export function readSecondLooks(read: Repo & { github: unknown; run: number; attempt?: number }): Promise<SecondLook[]>;
-/** The second looks in one line, for the release's record; empty when there was none. */
+/** The second looks and second tries in one line, for the release's record; empty when there was none. */
 export function recordLine(looks: readonly SecondLook[]): string;
 /** What the record says when the second looks could not be read. */
 export const UNREAD: string;

@@ -8,6 +8,7 @@ import {
   CLAUDE_GATEWAY_LABEL,
 } from "@shared/claudeAccess";
 import { awayWord } from "@shared/devices";
+import { formatDurationShort } from "@shared/durationWords";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -27,7 +28,6 @@ import {
 } from "@shared/quota";
 import {
   CREW_NEAR_FLOOR_PERCENT,
-  formatDurationShort,
   providerScopes,
   type ScopeSignals,
   windowSignals,

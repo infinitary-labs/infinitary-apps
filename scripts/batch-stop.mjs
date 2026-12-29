@@ -40,6 +40,12 @@
  * the watch beside the jobs it re-runs. An alpha's job that confirms its own
  * failed test files (JOB_CONFIRM_STEPS) has not ended while it does, so the
  * rule reads only what the job answered after them.
+ *
+ * An alpha's Linux package checks, signed Mac test copies and published-alpha
+ * update check run once more on a new machine when they fail (`SECOND_TRIES`
+ * below), so the alpha's rule (`alphaCut`) waits for that second try, and the
+ * cut stops when it fails. Any other failure still stops it at once, and a
+ * stable (`cut`) stops at every first failure.
  */
 
 /** How the code checks' job name ends, at every level of a batch run's names. */
@@ -327,14 +333,58 @@ export const CUT_UNSTOPPED = [
   " · Report the checks that needed a second look",
 ];
 
+/** What a second try's own name leads with, before its first try's. */
+export const SECOND_TRY = "Second try: ";
+
+const linux = (rows) => rows.map((row) => ({ name: `Install and run ${row.label}`, ...row }));
+
+/**
+ * The checks an alpha cut tries a second time on a new machine, and no others:
+ * each first try's own name, by the call that runs both. A Linux check's row is
+ * its row in linux-packages.yml's matrix, which its second try runs with. The
+ * list lives here because the watch loads this file alone.
+ */
+export const SECOND_TRIES = {
+  "linux-x64": linux([
+    { system: "ubuntu-host", runner: "ubuntu-24.04", label: "package (Ubuntu 24.04 host)" },
+    { system: "ubuntu-host", runner: "ubuntu-26.04", label: "package (Ubuntu 26.04 host)" },
+    { system: "ubuntu", runner: "ubuntu-24.04", image: "ubuntu:24.04", label: "package (Ubuntu 24.04 container)" },
+    { system: "ubuntu", runner: "ubuntu-24.04", image: "ubuntu:26.04", label: "package (Ubuntu 26.04 container)" },
+    { system: "fedora", runner: "ubuntu-24.04", image: "fedora:latest", label: "package (Fedora; latest image)" },
+    { system: "opensuse", runner: "ubuntu-24.04", image: "opensuse/tumbleweed:latest", label: "package (openSUSE Tumbleweed; latest image)" },
+    { system: "opensuse", runner: "ubuntu-24.04", image: "opensuse/leap:16.0", label: "package (openSUSE Leap 16.0 container)" },
+    { system: "arch", runner: "ubuntu-24.04", image: "archlinux:latest", label: "package (Arch; latest image)" },
+    { system: "appimage", runner: "ubuntu-24.04", image: "fedora:latest", label: "AppImage (Fedora; latest image)" },
+    { system: "nix", runner: "ubuntu-24.04", label: "package (Nix on Ubuntu 24.04)" },
+  ]),
+  "linux-arm64": linux([
+    { system: "ubuntu-host", runner: "ubuntu-24.04-arm", label: "package (ARM64; Ubuntu 24.04 host)" },
+    { system: "ubuntu", runner: "ubuntu-24.04-arm", image: "ubuntu:24.04", label: "package (ARM64; Ubuntu 24.04 container)" },
+    { system: "ubuntu", runner: "ubuntu-24.04-arm", image: "ubuntu:26.04", label: "package (ARM64; Ubuntu 26.04 container)" },
+    { system: "fedora", runner: "ubuntu-24.04-arm", image: "fedora:latest", label: "package (ARM64; Fedora; latest image)" },
+    { system: "opensuse", runner: "ubuntu-24.04-arm", image: "opensuse/tumbleweed:latest", label: "package (ARM64; openSUSE Tumbleweed; latest image)" },
+    { system: "arch", runner: "ubuntu-24.04-arm", image: "menci/archlinuxarm:latest", label: "package (ARM64; Arch; latest image)" },
+    { system: "appimage", runner: "ubuntu-24.04-arm", image: "fedora:latest", label: "AppImage (ARM64; Fedora; latest image)" },
+    { system: "nix", runner: "ubuntu-24.04-arm", label: "package (ARM64; Nix on Ubuntu 24.04)" },
+  ]),
+  "mac-installer": [{ name: "Build signed test copies (Mac)" }],
+  "mac-update": [{ name: "Apply published-alpha update (Mac; Apple silicon)" }],
+};
+
+const FIRST_TRIES = new Set(Object.values(SECOND_TRIES).flatMap((tries) => tries.map(({ name }) => name)));
+
 /**
  * The cut's failed jobs in one reading, the first to end first, by their
  * last name part: every job of the run but the watch, its stops, the
  * upload and the `published` job whose conclusion is a failure or a timeout. A cancelled or skipped job is no failure of its own.
+ * With `secondTries`, an alpha's, a failed first try is none either: its
+ * second try's answer counts, or the failure of the job that reads which
+ * first tries failed.
  */
-export function cutFailures(jobs) {
+export function cutFailures(jobs, secondTries = false) {
   return jobs
     .filter((job) => watched(job) && job.status === "completed" && FAILED.includes(job.conclusion))
+    .filter((job) => !(secondTries && FIRST_TRIES.has(lastPart(job.name))))
     .sort((a, b) => String(a.completed_at ?? "").localeCompare(String(b.completed_at ?? "")))
     .map((job) => lastPart(job.name));
 }
@@ -350,14 +400,9 @@ export function cutState(jobs) {
   return jobs.filter(watched).every((job) => job.status === "completed") ? "quiet" : "running";
 }
 
-/**
- * An alpha cut's rule, a rehearsal's too: it stops at the first job that
- * failed or timed out, whatever job it is, and ends once the upload job is
- * listed. The output `failed` names the failed jobs.
- */
-export const cut = {
+const cutRule = (secondTries) => ({
   async stop(jobs) {
-    const failed = cutFailures(jobs);
+    const failed = cutFailures(jobs, secondTries);
     if (!failed.length) return null;
     return {
       kind: "failed",
@@ -368,8 +413,20 @@ export const cut = {
   },
   stops: (_kind, job) => watched(job) && !CUT_UNSTOPPED.some((end) => job.name.endsWith(end)),
   state: cutState,
-  none: "Every job before the upload ended with none failed, so nothing stops this cut.",
-};
+  none: secondTries
+    ? "Every job before the upload ended with no failure left standing, so nothing stops this cut."
+    : "Every job before the upload ended with none failed, so nothing stops this cut.",
+});
+
+/**
+ * A cut's rule: it stops at the first job that failed or timed out, whatever
+ * job it is, and ends once the upload job is listed. The output `failed`
+ * names the failed jobs.
+ */
+export const cut = cutRule(false);
+
+/** An alpha cut's rule, a rehearsal's too: as `cut`, but it waits for the second try of a failed `SECOND_TRIES` check. */
+export const alphaCut = cutRule(true);
 
 /**
  * The watch job: reads the run's latest jobs every half minute until its

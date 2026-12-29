@@ -67,7 +67,6 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 - **Aufgaben** listet deine Aufgaben in denselben Gruppen wie dein Computer auf, etwa **Wartet auf dich**, **Arbeitet** und **Eingereiht**.
   Tipp auf eine Aufgabe, um ihre Karte oder ihr Protokoll zu öffnen, wo du sie starten oder fortsetzen kannst.
   Oben listet **Deine Anfragen** jede deiner Nachrichten, die Arbeit gestartet hat, die neueste zuerst, mit ihren Aufgaben darunter; tipp auf eine Aufgabe, um ihr Protokoll zu öffnen, oder auf die Fertig-Zeile, um die fertigen zu sehen.
-  **Verstanden: 12 zusammengeführt** neben **Wartet auf dich** schließt auf einmal jede Notiz zu zusammengeführter Arbeit, die nur ein **Verstanden** braucht; jede andere Karte bleibt, ebenso Notizen mit einem Verlauf oder ungesendetem Text.
 - **Aktivität** zeigt, was passiert ist, das Neueste unten.
 
 Wenn deine Panels eingeschaltet sind, zeigt ein vierter Tab, **Panels**, sie untereinander.

@@ -67,7 +67,6 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 - **Tarefas** lista suas tarefas nos mesmos grupos do seu computador, como **Aguardando você**, **Trabalhando** e **Na fila**.
   Toque em uma tarefa para abrir o cartão ou o registro dela, onde você pode iniciá-la ou continuá-la.
   No topo, **Seus pedidos** lista cada mensagem sua que iniciou trabalho, a mais recente primeiro, com as tarefas dela embaixo; toque em uma tarefa para abrir o registro, ou na linha de concluídas para vê-las.
-  Ao lado de **Aguardando você**, **Entendi em 12 mesclagens** fecha de uma vez todas as notas sobre trabalho mesclado que só precisam de um **Entendi**; todos os outros cartões ficam, assim como as notas com uma conversa ou com texto não enviado.
 - **Atividade** mostra o que aconteceu, com o mais recente embaixo.
 
 Quando seus painéis estão ativados, uma quarta aba, **Painéis**, mostra todos eles, um embaixo do outro.

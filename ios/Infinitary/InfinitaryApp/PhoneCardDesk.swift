@@ -36,16 +36,7 @@ struct PhoneCardSide: Equatable {
     /// goes back to this place once its body is as tall (`PhoneCardPane.keepPlace`). Unobserved: nothing draws from it.
     @ObservationIgnored var place: (offer: String, read: PhoneReadPlace)?
     /// INF-5608 piece 2: the field's photos, kept here past the pane, so a refused press brings them back to it.
-    var photos: [PhonePhoto] = [] { didSet { session.cardDrafts.keep(id, .photos, !photos.isEmpty) } }
-    /// The part or words being noted, which the note editor under it shows (INF-3746, the captain's direction B). Kept here
-    /// since a pane is told it disappears when another tab shows, while its open comment stays.
-    var pick: PhoneNotePick? { didSet { session.cardDrafts.keep(id, .comment, pick != nil) } }
-    @ObservationIgnored private var drawn: String?
-    /// A pane of this card draws `face`. A note names a part of the body it was picked in, so another body closes it.
-    func draws(_ face: String) {
-        if drawn != face && pick != nil { pick = nil }
-        drawn = face
-    }
+    var photos: [PhonePhoto] = []
     /// How much of the pane is built. The card underneath the deck builds one part at a turn of the run loop, so no turn
     /// takes a frame; every other card is whole.
     var built = PhoneCardPart.whole
@@ -146,10 +137,7 @@ struct PhoneVoiceScroll: Equatable {
 
     /// A card off the stack comes back on its face.
     func turnBack(except ids: Set<String>) {
-        for (id, desk) in desks where !ids.contains(id) {
-            desk.side = PhoneCardSide(); desk.place = nil
-            if desk.pick != nil { desk.pick = nil }
-        }
+        for (id, desk) in desks where !ids.contains(id) { desk.side = PhoneCardSide(); desk.place = nil }
     }
 }
 

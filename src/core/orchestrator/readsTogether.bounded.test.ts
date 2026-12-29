@@ -10,7 +10,7 @@
  *
  * Every combination of the values below is put on a real CrewSupervisor over
  * a real database, and read from the snapshot every window and phone gets.
- * What a window or phone still holds unsent is each surface's own check.
+ * What a window still holds unsent is the window's own check.
  */
 
 import type { Card, CardMessageWho } from "@shared/cards";

@@ -3,7 +3,6 @@ import { seedTask } from "@core/tasks/seedTask";
 import { taskGroupPutOffByYou, taskGroupWaitingOnOthers } from "@shared/i18n/messages.generated";
 import { taskPriorityLevelWords } from "@shared/taskPriority";
 import { clearPhoneCards } from "./phoneCrewCards";
-import { gotItAllCommand } from "./phoneGotItAll";
 
 const ASK_WORDS = "Get everything ready for the regatta weekend";
 
@@ -100,12 +99,7 @@ export async function seedRestingTasks(core: Core) {
   };
 }
 
-/** One control request of the Tasks list parts, this one and the notes Got it on every merge note takes, or undefined. */
-export async function tasksListCommand(
-  core: Core,
-  until: (met: () => boolean) => Promise<void>,
-  command: string,
-): Promise<unknown> {
-  if (command === "tasks-rest-fixture") return await seedRestingTasks(core);
-  return await gotItAllCommand(core, until, command);
+/** One control request of this part, or undefined for one it does not own. */
+export async function tasksRestCommand(core: Core, command: string): Promise<unknown> {
+  return command === "tasks-rest-fixture" ? await seedRestingTasks(core) : undefined;
 }

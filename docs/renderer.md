@@ -522,7 +522,7 @@ When the list returns because its open entry left, the shell already holds the n
 ### Got it on every merge note
 
 The list's head and the `cards.got-it-all` command press Got it on every waiting note about merged work that needs nothing else, in one press (issue #3258).
-The core decides which notes those are and marks their button, `noteDone.together` (`CardStageView.readsTogether`), so the Mac, the iPhone, the iPad and Android read one rule.
+The core decides which notes those are and marks their button, `noteDone.together` (`CardStageView.readsTogether`), so every window reads one rule; the phones ignore the mark.
 A marked note tells of work that already merged: its task closed by that merge, or it is the story note of a merge that kept its task open (`StoryNoteReads.aboutMergedWork`).
 Nothing is in its thread, whoever wrote there, its author owes no answer, and it lists no step or question for the captain; a saved answer, whose Done closes its open task, is never marked.
 Every other note keeps its own Got it, and so does every note from a core older than the mark.

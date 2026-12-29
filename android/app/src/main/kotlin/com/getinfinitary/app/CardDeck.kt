@@ -90,7 +90,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDeckOrder
-import com.getinfinitary.kit.PhoneCardDrafts
 import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneChrome
 import com.getinfinitary.kit.PhoneMessages
@@ -239,11 +238,6 @@ internal fun CardDeck(
     val stageNow by rememberUpdatedState(stage)
     val canChangeNow by rememberUpdatedState(canChange)
     val hidden = held.let { hold.hidden }
-    val holding = held.let { hold.current?.version?.cardId }
-    DisposableEffect(session, holding) {
-        holding?.let { session.drafts.keep(it, PhoneCardDrafts.Kept.Choice, true) }
-        onDispose { holding?.let { session.drafts.keep(it, PhoneCardDrafts.Kept.Choice, false) } }
-    }
     val ids = stage.map { it.id }
     val previous = remember { arrayOf(ids) }
     val isNew: (PhoneCard) -> Boolean = { card -> card.panelEntryId?.let { panels?.isNew(it) == true } ?: !card.currentUpdateSeen }

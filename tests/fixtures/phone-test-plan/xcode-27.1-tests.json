@@ -132,7 +132,6 @@
   "InfinitaryUITests/PhoneJourney/testFirstMateStaysWhereDraggedAfterCards",
   "InfinitaryUITests/PhoneJourney/testFoldedPanels",
   "InfinitaryUITests/PhoneJourney/testGoogleSignInAndOut",
-  "InfinitaryUITests/PhoneJourney/testGotItOnEveryNote",
   "InfinitaryUITests/PhoneJourney/testJoinAndRead",
   "InfinitaryUITests/PhoneJourney/testJoinByAddress",
   "InfinitaryUITests/PhoneJourney/testKeyboardOverPinnedCard",

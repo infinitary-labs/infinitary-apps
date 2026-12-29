@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.getinfinitary.kit.PhoneCardDrafts
 import com.getinfinitary.kit.PhoneCardNotes
 import com.getinfinitary.kit.PhoneChoiceCarry
 import com.getinfinitary.kit.PhoneMessages
@@ -57,21 +56,20 @@ import kotlinx.serialization.json.JsonObject
  * card's photos stay while another card, Tasks or Activity shows. The card's queued notes are its draft's
  * (`PhoneCardDrafts.notes`), which the computer keeps for every screen; photos stay on this phone.
  */
-class CardFieldPhotos(private val drafts: PhoneCardDrafts? = null) {
+class CardFieldPhotos {
     private val held = mutableStateMapOf<String, List<PhonePhoto>>()
 
     operator fun get(cardId: String): List<PhonePhoto> = held[cardId].orEmpty()
 
     operator fun set(cardId: String, photos: List<PhonePhoto>) {
         if (photos.isEmpty()) held.remove(cardId) else held[cardId] = photos
-        drafts?.keep(cardId, PhoneCardDrafts.Kept.Photos, photos.isNotEmpty())
     }
 
     fun add(cardId: String, photo: PhonePhoto) { this[cardId] = this[cardId] + photo }
 
     /** A card the computer no longer holds takes its photos with it. */
     fun keepOnly(cardIds: Set<String>) {
-        for (cardId in held.keys.filter { it !in cardIds }) this[cardId] = emptyList()
+        for (cardId in held.keys.filter { it !in cardIds }) held.remove(cardId)
     }
 }
 

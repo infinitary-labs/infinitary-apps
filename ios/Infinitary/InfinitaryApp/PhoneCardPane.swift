@@ -31,7 +31,6 @@ struct PhoneCardPane: View {
     var reply: String { get { desk.reply } nonmutating set { desk.reply = newValue } }
     var notes: [PhoneJSON] { get { desk.notes } nonmutating set { desk.notes = newValue } }
     var photos: [PhonePhoto] { get { desk.photos } nonmutating set { desk.photos = newValue } }
-    var pick: PhoneNotePick? { get { desk.pick } nonmutating set { desk.pick = newValue } }
     let onSeen: () -> Void
     /// The card drew while shown at rest, in reach or not, which is what "N new" counts as read (`newRead`).
     let onRead: () -> Void
@@ -132,6 +131,8 @@ struct PhoneCardPane: View {
     @State var cameraOpen = false
     /// INF-3296's phone piece: Point at is on, so a tap on a part of the body picks it.
     @State var pointAt = false
+    /// The part or words being noted, which the note editor under it shows (INF-3746, the captain's direction B).
+    @State var pick: PhoneNotePick?
     /// The note editor's comment holds the focus, which counts as the card's own text box (INF-3468).
     @FocusState var noteFocus: Bool
     /// The note editor's height, and where it sits in the pane while it takes the pinned foot of a card on an iPhone on
@@ -388,7 +389,6 @@ struct PhoneCardPane: View {
         // Another screen's words wait while this card's field is typed in, so they never move the caret.
         .onChange(of: replyFocus != nil) { _, typing in if !card.isPast { session.cardDrafts.typing(card.id, typing) } }
         .onChange(of: shown) { _, shown in connectHost(); if !shown { replyFocus = nil; pointAt = false; pick = nil } }
-        .onAppear { desk.draws("\(offer):\(card.isPast)") }
         .onDisappear {
             atRest.visible = false
             if shown && (replyFocus != nil || noteFocus || host.typing) { messageContext.replyFocused = false }
@@ -528,7 +528,7 @@ struct PhoneCardPane: View {
 
     /// The one note editor, under the part or in the foot, with the place the card's scroller keeps in view.
     var noteEditor: some View {
-        PhoneNoteEditor(pick: $desk.pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote, onCancel: cancelNote)
+        PhoneNoteEditor(pick: $pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote, onCancel: cancelNote)
             .background(alignment: .top) {
                 Color.clear.frame(height: noteEditorHeight + PhoneTyping.margin).allowsHitTesting(false).id(Self.noteRest)
             }

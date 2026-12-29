@@ -436,16 +436,22 @@ async function writesOf(
  * or container runtime other work may share, judged by where it writes
  * against the task's `folders` as at the close (`mayBeShared`): such a
  * machine stays in the group of the command that started it, as
- * `podman machine start` leaves it on a Mac. A group number the system gave
- * a new group meanwhile is told apart by its leader's birth while that
- * leader lives (`inCrewShell`), and is no longer kept once the old group was
- * found gone (`ShellGroups`). Each ends as `endHolder` ends a holder; while
- * the process table cannot be read, nothing is signalled.
+ * `podman machine start` leaves it on a Mac. A program whose name was not
+ * read is left too, since it may be such a machine and one that cannot be
+ * told counts as shared. A group number the system gave a new group
+ * meanwhile is told apart by its leader's birth while that leader lives
+ * (`inCrewShell`), and is no longer kept once the old group was found gone
+ * (`ShellGroups`). Each ends as `endHolder` ends a holder; while the process
+ * table cannot be read, nothing is signalled. `names` reads the programs'
+ * names in place of the system's own reading.
  */
 export async function endShellLeftovers(
   shells: (group: number) => ShellGroup | undefined,
   folders: readonly string[],
-  options: Pick<HolderOptions, "appPid" | "ownedElsewhere"> & { graceMs?: number } = {},
+  options: Pick<HolderOptions, "appPid" | "ownedElsewhere"> & {
+    graceMs?: number;
+    names?: (pids: readonly number[]) => Promise<Map<number, string>>;
+  } = {},
 ): Promise<ProgramOutcome[]> {
   const rows = await readProcesses();
   if (!rows) return [];
@@ -459,16 +465,22 @@ export async function endShellLeftovers(
       !options.ownedElsewhere?.(row) &&
       inCrewShell(row, byPid, shells),
   );
-  const names = await programNames(members.map((row) => row.pid));
-  const runtimes = members.map((row) => row.pid).filter((pid) => isRuntime(names.get(pid) ?? ""));
-  const writes = await writesOf(runtimes, folders);
-  const left = members.filter(
-    (row) => !mayBeShared(names.get(row.pid) ?? "", writes.get(row.pid) ?? NO_WRITES),
+  const names = await (options.names ?? programNames)(members.map((row) => row.pid));
+  const named = members.flatMap((row) => {
+    const name = names.get(row.pid);
+    return name === undefined ? [] : [{ row, name }];
+  });
+  const writes = await writesOf(
+    named.filter(({ name }) => isRuntime(name)).map(({ row }) => row.pid),
+    folders,
+  );
+  const left = named.filter(
+    ({ row, name }) => !mayBeShared(name, writes.get(row.pid) ?? NO_WRITES),
   );
   return Promise.all(
-    left.map((row) =>
+    left.map(({ row, name }) =>
       endHolder(
-        { pid: row.pid, started: row.started, name: cutText(names.get(row.pid) ?? "", 64) },
+        { pid: row.pid, started: row.started, name: cutText(name, 64) },
         options.graceMs !== undefined ? { graceMs: options.graceMs } : {},
       ),
     ),

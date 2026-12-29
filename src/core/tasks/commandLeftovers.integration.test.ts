@@ -22,6 +22,7 @@ import { alive, endedPids, MachineWorld, WAIT } from "../../../tests/helpers/lef
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PlacedTasks } from "../helper/placedTasks";
 import { IDLE_CLIENT_MS } from "../orchestrator/crewSessions";
+import { endShellLeftovers } from "../placed/folderHolders";
 import { readProcesses } from "../placed/processResources";
 import {
   claimShellGroup,
@@ -227,6 +228,40 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       there.end();
     }
   }, 35_000);
+
+  /**
+   * The review of this change on #2154: a program in a command's group whose
+   * name the let-go could not read may be a machine other work shares, and
+   * one that cannot be told counts as shared ("A shared machine"), so it stays
+   * running.
+   */
+  it("leaves a program in a command's group running when its name could not be read", async () => {
+    const groups = new ShellGroups();
+    const folder = scratchDir("infinitary-let-go-unnamed-");
+    const command = commandShell(folder);
+    let leftover: number | undefined;
+    try {
+      expect(await claimShellGroup(groups, "task-open", pidOf(command))).toBe(true);
+      await once(command, "exit");
+      leftover = await leftBy(pidOf(command));
+      const shells = letGoShellsOf(groups, "task-open");
+
+      // What the name reading answers when ps fails or passes its time limit
+      // on a Mac, or Windows gives no answer.
+      const unread = async () => new Map<number, string>();
+      expect(await endShellLeftovers(shells, [folder], { graceMs: 2000, names: unread })).toEqual(
+        [],
+      );
+      expect(await leftIn(pidOf(command))).toEqual([leftover]);
+
+      expect(await endShellLeftovers(shells, [folder], { graceMs: 2000 })).toEqual([
+        { pid: leftover, name: "sleep", outcome: "ended", started: expect.any(String) },
+      ]);
+      expect(await leftIn(pidOf(command))).toEqual([]);
+    } finally {
+      if (leftover !== undefined) killIfRunning(leftover);
+    }
+  });
 
   /**
    * The review of this change on #2154: where a task's commands run in a

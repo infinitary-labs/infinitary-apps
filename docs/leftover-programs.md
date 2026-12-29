@@ -80,6 +80,7 @@ Such a machine holds a task's folder from the moment a container or guest mounts
 A machine a crewmate's command started can also stay in that command's process group,
 as `podman machine start` leaves its machine on a Mac,
 so the same rule holds for every program in a command's group (`endShellLeftovers`).
+There a program whose name the system did not give, as when `ps` fails or passes its time limit on a Mac, is left running too, since one that cannot be told counts as shared.
 `src/core/placed/sharedRuntimes.ts` decides, from two facts the system lists:
 
 - **What it is.**
@@ -265,7 +266,7 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
    An emptied group never refills, so while any group is kept the app checks each one every 5 seconds with signal 0 to the group, and forgets one that is gone (`ShellGroups`).
    A Mac and Linux give a number out again only after cycling through the others, so a new group under it almost never comes first; on Windows the job's own birth tells the two apart.
    A program outside the task could be signalled only if, within those 5 seconds, a kept group emptied, a new group took its number and that group's own leader ended.
-   The app, what it still runs, a heavy-run group another live task declared, and a machine other work may share ("A shared machine") are left alone.
+   The app, what it still runs, a heavy-run group another live task declared, a machine other work may share and a program whose name could not be read ("A shared machine") are left alone.
    It ends wherever the program works now, inside the task's folders or not.
 2. The app lists the other programs still holding the task's working copy or temporary folder, with the close's guards and a machine other work may share left out.
    It ends none of them: the task is still open, so one may be a person's terminal or editor, or a program the crewmate keeps for rework.

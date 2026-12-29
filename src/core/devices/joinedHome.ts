@@ -533,15 +533,18 @@ export class JoinedHome {
     this.dropGrant();
     // The look stays while this computer keeps other first mates, which share it.
     if (!keepLook) {
-      rmSync(join(this.dir, LOOK_FILE), { force: true });
-      rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
-      rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
-      rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
-      rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
-      rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
-      rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
-      rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
-      rmSync(join(this.dir, HOME_FIGURE_FILE), { force: true });
+      for (const file of [
+        LOOK_FILE,
+        WASH_MOVED_FILE,
+        COLOR_THEME_FILE,
+        SMALLER_SIZE_FILE,
+        PANEL_PROJECTS_FILE,
+        CREW_LABELS_FILE,
+        CREW_LABELS_MOVED_FILE,
+        CREW_GROUPING_FILE,
+        HOME_FIGURE_FILE,
+      ])
+        rmSync(join(this.dir, file), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }

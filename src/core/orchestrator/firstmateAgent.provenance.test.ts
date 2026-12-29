@@ -16,6 +16,7 @@ import {
 } from "../../../tests/helpers/firstmateHarness";
 import { pngImage } from "../../../tests/helpers/images";
 import { attachmentPath } from "../attachments";
+import { seatCommandsNote } from "../axi/seatCommands";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
@@ -72,7 +73,9 @@ describe("FirstmateAgent provenance (R2)", () => {
       callId: "call-1",
       toolName: "interrupt_crewmate",
     });
-    await interrupt?.execute("call-1", { task_id: "t2", mode: "interrupt" });
+    // The wake shares the turn, so the action names the message it answers (INF-11307).
+    const asked = tasks.capture.listAsks()[0]?.id;
+    await interrupt?.execute("call-1", { task_id: "t2", mode: "interrupt", ask_id: asked });
     session.emit({
       type: "tool_end",
       taskId: "firstmate",
@@ -104,7 +107,9 @@ describe("FirstmateAgent provenance (R2)", () => {
       thinkingLevel: "medium",
     });
     expect(record.contract.version).toBe(FIRSTMATE_CONTRACT_VERSION);
-    expect(record.contract.promptSha).toBe(firstmatePromptSha());
+    expect(record.contract.promptSha).toBe(
+      firstmatePromptSha("pi", seatCommandsNote(specs[0]?.appCommands ?? [])),
+    );
     expect(record.contract.toolsSha).toMatch(/^[0-9a-f]{64}$/);
     expect(record.served?.prompt.textSha256).toBe(
       createHash("sha256")
@@ -146,6 +151,7 @@ describe("FirstmateAgent provenance (R2)", () => {
       error: null,
       via: "tool",
       decision: record.decision,
+      said: { m: "recordInterruptRequested" },
     });
   });
 
@@ -355,6 +361,7 @@ describe("FirstmateAgent provenance (R2)", () => {
       error: null,
       via: "shell",
       decision: null,
+      said: { m: "recordCancelRequested" },
     });
     // Request, then effect.
     const kinds = tasks.timeline("t2").map((event) => event.kind);

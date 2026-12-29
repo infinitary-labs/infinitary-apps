@@ -1,6 +1,8 @@
 import type { FirstMates } from "@core/devices/firstMates";
 import { JoinedHome } from "@core/devices/joinedHome";
+import { endEveryContainer } from "@core/environments/computerEnvironments";
 import { workFromWindow } from "@core/helper/fromWindow";
+import { takeStopsLeftHere } from "@core/homeMove/leavingStops";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { HOME_MOVING, setAsideRecord, WAY_BACK_KEY } from "@core/homeMove/record";
 import { HERE } from "@shared/deviceNames";
@@ -8,6 +10,7 @@ import { replayedPointing } from "@shared/events";
 import type { PushChannel } from "@shared/ipc";
 import type { Attendance } from "./attendance";
 import type { OwnedRun } from "./runCommand";
+import { followHomeNetwork } from "./shellHomeNetwork";
 import type { SwitchablePreferences } from "./shellLooks";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
 import { LocalWindow } from "./view/localWindow";
@@ -126,18 +129,7 @@ export class ShellHome {
     // The core reaches the computers that run work through it (docs/helper.md),
     // each one the connection welcomed while the window opened included.
     const unreach = core.services.workDevices.attach(connection);
-    // It listens where this Mac is now, and Devices says it, as the network
-    // moves (docs/devices.md).
-    const unfollow = core.services.devices.followNetwork();
-    // And those it added by their address through its own SSH connection to
-    // each, which only an attached connection carries (docs/devices.md).
-    const stopConnections = core.services.sshConnections.start();
-    // And a reset's computers out of reach reached over Remote Login (docs/reset.md).
-    const stopFarewells = core.services.resetFarewells.start();
-    const stopSsh = () => {
-      stopFarewells();
-      return stopConnections();
-    };
+    const stopSsh = followHomeNetwork(core.services);
     // The first mate in this program hears whether someone is at this
     // computer from its own reading, and tells it when the captain acts on a phone.
     const stopHearingPhone = this.host.attendance
@@ -154,7 +146,6 @@ export class ShellHome {
       stopSsh,
       detach: () => {
         stopHearingPhone();
-        unfollow();
         unreach();
         detach();
       },
@@ -165,10 +156,14 @@ export class ShellHome {
 
   /**
    * Back to this Mac's own Firstmate after controlling another: in place
-   * when this process never ran its core, otherwise in a new process.
+   * when this process never ran its core, otherwise in a new process. A
+   * window opened beside a command starts a new process too: its browser
+   * profile is not the data folder (`windowProfileDir`), so a core started
+   * here would be an empty first mate, and the next launch starts the
+   * command again (docs/run.md, "The window starts it").
    */
   async becomeHomeAgain(): Promise<void> {
-    if (this.coreStarted) {
+    if (this.coreStarted || this.options.beside) {
       this.host.mode = null;
       this.options.relaunch();
       return;
@@ -204,18 +199,37 @@ export class ShellHome {
     await this.stopHome().catch((error: unknown) =>
       console.warn(`[shell] the first mate did not stop cleanly: ${String(error)}`),
     );
+    const work = this.options.work;
+    let aside: string | null = null;
     try {
-      if (userData) setAsideRecord(userData, handOver.move, [HOME_MOVING, WAY_BACK_KEY]);
+      if (userData) aside = setAsideRecord(userData, handOver.move, [HOME_MOVING, WAY_BACK_KEY]);
     } catch (error) {
       console.warn(`[shell] could not set the moved record aside: ${String(error)}`);
     }
+    // A move leaves each task's stops here for this computer's work to run
+    // (docs/leftover-programs.md, "A first mate's move"), and so does a
+    // step-down: the home that took over set them aside, since their
+    // commands were written for this computer ("A takeover").
+    if (aside && work)
+      await takeStopsLeftHere(aside, work.dataDir, (line) => console.warn(`[shell] ${line}`)).catch(
+        (error: unknown) =>
+          console.warn(
+            `[shell] the stops registered here stay with the moved record: ${String(error)}`,
+          ),
+      );
+    // Its tasks run on under the first mate that took over, in containers of their own, so nothing
+    // closes these. In a move each task left first, and its container with it.
+    if (userData && handOver.steppedDown)
+      await endEveryContainer({
+        dataDir: userData,
+        log: (line) => console.warn(`[shell] ${line}`),
+      });
     const joinedAt = this.host.now();
     this.host.firstMates.joinAsTop(handOver.grant, joinedAt, handOver.name);
     this.options.joined.keepHomeNumber(handOver.homeNumber);
     if (handOver.steppedDown) this.options.joined.keepSteppedDown(handOver.steppedDown);
     // It stays a computer that runs work: its work keeps the same grant and
     // starts in the background, as a Mac that joined does.
-    const work = this.options.work;
     if (work) {
       const outcome = await workFromWindow({
         dataDir: work.dataDir,

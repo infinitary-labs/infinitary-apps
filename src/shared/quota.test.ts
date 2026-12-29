@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { panelQuotaSnapshot, type QuotaSnapshotView } from "./quota";
+import { panelQuotaSnapshot } from "./panelQuota";
+import { formatResetDate, type QuotaSnapshotView } from "./quota";
 
 /**
  * A panel granted `quota.snapshot` is handed `PanelQuotaSnapshot` and
  * nothing more. The reading below sets every field the sensor writes,
- * the account's id and the identity the provider reported among them.
+ * the account's id and the identity the provider reported among them, and
+ * labels the Claude account with its sign-in email, as the vault does.
  */
 const reading: QuotaSnapshotView = {
   generatedAt: "2026-11-26T00:00:00.000Z",
@@ -14,7 +16,8 @@ const reading: QuotaSnapshotView = {
       provider: "claude",
       label: "Claude",
       accountId: "acct-claude-7f3e",
-      accountLabel: "Personal",
+      accountLabel: "someone@example.com",
+      panelAccountLabel: "Account 1",
       account: "someone@example.com",
       plan: "Max",
       status: "ok",
@@ -40,6 +43,7 @@ const reading: QuotaSnapshotView = {
       label: "Codex",
       accountId: "acct-codex-21aa",
       accountLabel: "Work",
+      panelAccountLabel: "Work",
       account: "Example Org",
       status: "rate_limited",
       reason: "vendor_429",
@@ -61,7 +65,7 @@ describe("panelQuotaSnapshot", () => {
         {
           provider: "claude",
           label: "Claude",
-          accountLabel: "Personal",
+          accountLabel: "Account 1",
           plan: "Max",
           status: "ok",
           stale: false,
@@ -115,7 +119,44 @@ describe("panelQuotaSnapshot", () => {
     });
   });
 
+  it("names no account on a row the home did not name, rather than its label", () => {
+    const projected = panelQuotaSnapshot({
+      generatedAt: "2026-11-26T00:00:00.000Z",
+      fetchedAt: 1,
+      providers: [
+        {
+          provider: "claude",
+          label: "Claude",
+          accountId: "acct-claude-7f3e",
+          accountLabel: "someone@example.com",
+          status: "ok",
+          stale: false,
+          windows: [],
+        },
+      ],
+    });
+    expect(projected?.providers[0]).toStrictEqual({
+      provider: "claude",
+      label: "Claude",
+      status: "ok",
+      stale: false,
+      windows: [],
+    });
+  });
+
   it("answers null before the first reading", () => {
     expect(panelQuotaSnapshot(null)).toBeNull();
+  });
+});
+
+// The approved plan for OpenCode Go's credits: a card names the local day of
+// a monthly reset, since a weekday alone reads as this week's.
+describe("the reset a run-out card names", () => {
+  const now = new Date(2026, 11, 24, 10, 0).getTime();
+
+  it("is the time today, the weekday within the week and the date after that", () => {
+    expect(formatResetDate(new Date(2026, 11, 24, 16, 0).getTime(), now)).toBe("resets 4pm");
+    expect(formatResetDate(new Date(2026, 11, 26, 16, 0).getTime(), now)).toBe("resets Sat");
+    expect(formatResetDate(new Date(2027, 0, 14, 16, 0).getTime(), now)).toBe("resets Jan 14");
   });
 });

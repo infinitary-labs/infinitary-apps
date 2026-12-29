@@ -1,6 +1,7 @@
 import { USAGE_WORK_KINDS, type UsageWorkKind } from "@shared/usage";
 import { describe, expect, it } from "vitest";
 import { decodeOtlp } from "../../../tests/helpers/otlpProto";
+import { type OrgComputer, orgErrorBodies, orgHeartbeatBodies } from "./orgTelemetryFormats";
 import { otlpProtobuf } from "./otlpProtobuf";
 import type { WordsMessage } from "./sessionWords";
 import {
@@ -43,6 +44,8 @@ const MODELS = ["gpt-5.5", "claude-opus-5-5", "qwen3-coder:30b", "モデル-日�
 /** Token counts from none to past 2^32, where a 32-bit slip would show. */
 const TOKENS = [null, 0, 1, 12, 340, 40_000, 1_048_577, 2 ** 33 + 7];
 const COSTS = [null, 0, 0.0000015, 0.0123, 0.41, 12.5, 1234.5678];
+const EFFORTS = [null, "off", "default", "minimal", "low", "xhigh", "max"] as const;
+const PROVIDER_NAMES = [undefined, "anthropic", "openai", "baseten", "ベンダー"];
 const ROLES: UsageRole[] = ["firstmate", "crewmate", "other"];
 const TEXTS = [
   "",
@@ -60,10 +63,15 @@ function caseOf(random: () => number) {
         .toString(16)
         .padStart(2, "0"),
     ).join("");
+  const uuid = () => {
+    const digits = hex(16);
+    return `${digits.slice(0, 8)}-${digits.slice(8, 12)}-4${digits.slice(13, 16)}-a${digits.slice(17, 20)}-${digits.slice(20)}`;
+  };
   const start = Date.parse("2026-12-07T18:00:00Z") + Math.floor(random() * 86_400_000);
   const rows: ReportedRow[] = Array.from({ length: Math.floor(random() * 6) }, (_, index) => {
     const parent =
       random() < 0.5 ? { traceId: hex(16), spanId: hex(8), since: start + index } : undefined;
+    const providerName = pick(PROVIDER_NAMES);
     return {
       taskId: pick(["task-1", "task-2", "firstmate"]),
       accountId: pick(["acct-codex", "acct-claude", null]),
@@ -75,9 +83,13 @@ function caseOf(random: () => number) {
       cacheRead: pick(TOKENS),
       cacheWrite: pick(TOKENS),
       cost: pick(COSTS),
+      effort: pick(EFFORTS),
       at: start + 1_000 * (index + 1),
       role: pick(ROLES),
       workKind: random() < 0.3 ? null : pick<UsageWorkKind>(USAGE_WORK_KINDS),
+      sessionId: uuid(),
+      promptId: uuid(),
+      ...(providerName ? { providerName } : {}),
       ...(parent ? { parent } : {}),
     };
   });
@@ -108,6 +120,8 @@ function caseOf(random: () => number) {
             role: pick(ROLES),
             workKind: pick<UsageWorkKind>(USAGE_WORK_KINDS),
             runs: new Map([[`call_${hex(4)}`, { failed: random() < 0.5, ms: 1_234 }]]),
+            promptId: uuid(),
+            sessionId: uuid(),
           },
         ];
   const turn: ReportedSpan = {
@@ -178,5 +192,58 @@ describe("the report's bodies as OTLP protobuf", () => {
         resourceLogs: [{ resource: { attributes: [], droppedAttributesCount: 0 } }],
       }),
     ).toThrow("Resource.droppedAttributesCount is not in the OTLP table");
+  });
+
+  /**
+   * INF-10426's plan, part org-telemetry: a managed collector set to OTLP/gRPC
+   * or OTLP/HTTP with protobuf gets the app's errors and heartbeat too, so
+   * their bodies, the heartbeat's gauges among them, must encode.
+   */
+  it("encodes the errors and the heartbeat a managed collector gets, gauges included", () => {
+    const computer: OrgComputer = { kind: "work", name: "build-mac-2", account: "ci" };
+    const resource = { department: "platform", "service.name": "infinitary" };
+    const person = { "user.email": "dev@example.com" };
+    const bodies = [
+      orgErrorBodies(
+        [
+          {
+            source: "turn",
+            kind: "signed_out",
+            at: Date.parse("2026-12-07T18:04:05Z"),
+            role: "crewmate",
+            workKind: "implement",
+            task: { id: "63de1122", key: "INF-10841" },
+            harness: "claude",
+            provider: "anthropic-claude",
+            model: "claude-opus-5-5",
+            message: "OAuth token has expired",
+          },
+          {
+            source: "process",
+            kind: "process_gone",
+            at: Date.parse("2026-12-07T18:05:00Z"),
+            process: { type: "GPU", reason: "crashed", exitCode: 139 },
+          },
+          { source: "report", kind: "report_dropped", droppedCount: 42 },
+        ],
+        { resource, person, computer, withMessage: true, message: (text) => text },
+      ),
+      orgHeartbeatBodies({
+        at: Date.parse("2026-12-07T18:10:00Z"),
+        resource,
+        person,
+        computer,
+        version: "0.8.17",
+        policyDigest: "sha256:4f1c",
+        switchesOn: ["telemetry"],
+        waiting: 3,
+      }),
+    ];
+    const signals = bodies.flatMap((built) => Object.entries(built) as [OtlpSignal, unknown][]);
+    expect(signals.map(([signal]) => signal)).toEqual(["logs", "metrics"]);
+    for (const [signal, body] of signals)
+      expect(decodeOtlp(signal, otlpProtobuf(signal, body)), signal).toEqual(
+        JSON.parse(JSON.stringify(body)),
+      );
   });
 });

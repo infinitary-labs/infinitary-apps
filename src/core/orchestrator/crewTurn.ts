@@ -1,5 +1,3 @@
-import type { MoveAsk } from "./crewRuntime";
-
 export type TurnPause = {
   computer?: string;
   row?: number;
@@ -10,8 +8,12 @@ export type TurnPause = {
   /** The computer's update is a restart (`Computers.restartingOf`): its words say restarted. */
   restart?: true;
   /**
-   * Its conversation did not open there again (`NotOpenThere`): no update
-   * paused it, and the let-go or the wait for a model says why.
+   * Its conversation did not open there again (`NotOpenThere`), or it is a
+   * review whose turn lost its builder's computer (`ReviewReads.refreshReview`), or its
+   * computer refused its words for want of its person's yes
+   * (`LocalYesRefusal`), or it holds for an update no pause of this Mac's
+   * follows (`CrewUpdates.letGoHeld`): no update paused it, and the let-go,
+   * the wait for a model or the task's Waiting for a yes line says why.
    */
   notOpen?: true;
 };
@@ -30,8 +32,8 @@ type Phase =
   | {
       kind: "opening" | "preparing" | "prompt" | "continuation";
       batch: Batch;
+      disconnected?: true;
       end?: End;
-      move?: MoveAsk;
     };
 
 function isRest(phase: Phase): phase is Extract<Phase, { kind: "idle" | "stopped" }> {
@@ -39,13 +41,18 @@ function isRest(phase: Phase): phase is Extract<Phase, { kind: "idle" | "stopped
 }
 
 /** A mid-turn account switch waiting for the turn's idle boundary. */
-export type QueuedAccountSwitch = { providerId: string; fallbackAccountId: string };
+export type QueuedAccountSwitch = {
+  providerId: string;
+  fallbackAccountId: string;
+  disconnect?: true;
+};
 
 /** One owner for a runtime's phase and the durable rows its current work carries. */
 export class CrewTurn {
   private phase: Phase;
   /** An account switch asked for mid-turn, carried out at the turn's end. */
   private pendingAccountSwitch: QueuedAccountSwitch | undefined;
+  private stops = new AbortController();
 
   constructor(kind: "opening" | "idle") {
     this.phase = kind === "idle" ? { kind } : { kind, batch: { ids: [], steers: [], prompt: [] } };
@@ -97,7 +104,7 @@ export class CrewTurn {
     this.phase = {
       kind: continuation ? "continuation" : "prompt",
       batch: { ids, steers: [], prompt: ids.slice() },
-      ...(isRest(this.phase) ? {} : { end: this.phase.end, move: this.phase.move }),
+      ...(isRest(this.phase) ? {} : { end: this.phase.end, disconnected: this.phase.disconnected }),
     };
   }
 
@@ -109,11 +116,31 @@ export class CrewTurn {
     batch.prompt = batch.prompt.filter((id) => !ids.includes(id));
   }
 
+  /**
+   * The home's stop order for the app's own tool requests a turn has waiting
+   * (outside issue #1507): it aborts as a stop, cancel or settle is asked,
+   * before the session is told, so a request the home answers - such as a
+   * panel picture its window may never take - ends at once rather than
+   * holding a stop that waits for its tool, as a Pi crewmate's does. A
+   * computer that runs work ends its own waiting requests the same way
+   * (docs/helper.md, "Holding a conversation"). Read as a call starts,
+   * joined with the call's own cancellation when its runtime gave one.
+   */
+  stopOf(own?: AbortSignal): AbortSignal {
+    return own ? AbortSignal.any([own, this.stops.signal]) : this.stops.signal;
+  }
+
+  private stopWaiting(): void {
+    this.stops.abort();
+    this.stops = new AbortController();
+  }
+
   /** Undo only this request if abort fails, never an end requested later. */
   request(kind: "stop" | "cancel" | "settle"): () => void {
     const phase = this.phase;
     if (isRest(phase)) {
       if (kind !== "settle" && kind !== "cancel") return () => {};
+      this.stopWaiting();
       this.phase = { kind: "opening", batch: { ids: [], steers: [], prompt: [] }, end: { kind } };
       const requested = this.phase;
       return () => {
@@ -122,6 +149,7 @@ export class CrewTurn {
     }
     if (phase.end?.kind === "settle" || (phase.end?.kind === "cancel" && kind === "stop"))
       return () => {};
+    this.stopWaiting();
     const before = phase.end;
     const end: End = kind === "stop" ? { kind, pause: this.pause } : { kind };
     phase.end = end;
@@ -150,12 +178,16 @@ export class CrewTurn {
     return pause;
   }
 
-  queueMove(move: MoveAsk): void {
-    if (!isRest(this.phase)) this.phase.move = move;
-  }
-
   queueAccountSwitch(next: QueuedAccountSwitch): void {
     if (!isRest(this.phase)) this.pendingAccountSwitch = next;
+  }
+
+  noteDisconnect(): void {
+    if (!isRest(this.phase)) this.phase.disconnected = true;
+  }
+
+  get disconnecting(): boolean {
+    return !isRest(this.phase) && this.phase.disconnected === true;
   }
 
   takeAccountSwitch(): QueuedAccountSwitch | undefined {
@@ -247,10 +279,8 @@ export class CrewTurn {
     return ids;
   }
 
-  rest(kind: "idle" | "stopped" = "idle"): MoveAsk | undefined {
+  rest(kind: "idle" | "stopped" = "idle"): void {
     if (this.rows.length) throw new Error("A turn must release its rows before resting");
-    const move = isRest(this.phase) ? undefined : this.phase.move;
     this.phase = { kind };
-    return move;
   }
 }

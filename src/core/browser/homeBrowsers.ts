@@ -1,5 +1,5 @@
 import type { FmEvent } from "@shared/events";
-import { strictestPolicy } from "@shared/managedPolicy";
+import { browserRuleValues, strictestPolicy } from "@shared/managedPolicy";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
@@ -9,7 +9,12 @@ import type { SaidPolicies } from "../policy/computerPolicies";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { LateTaskFacts } from "../tasks/homeTaskProtocol";
 import type { TaskService } from "../tasks/taskService";
-import { createHomeBrowserStores, startTaskBrowsers } from "./homeTaskBrowsers";
+import {
+  createHomeBrowserStores,
+  type HomeBrowserAudit,
+  type HomeBrowserOptions,
+  startTaskBrowsers,
+} from "./homeTaskBrowsers";
 
 /**
  * The home's task browsers (docs/task-browser.md) and the administrator's
@@ -28,8 +33,10 @@ export function startHomeBrowsers({
   saidPolicies,
   placed,
   emit,
+  audit,
+  environments,
 }: {
-  host: Pick<HostCapabilities, "app" | "browser">;
+  host: Pick<HostCapabilities, "app" | "browser" | "localDialProcess">;
   paths: AppPaths;
   tasks: Pick<TaskService, "get" | "note" | "listActive" | "onChange">;
   workDevices: HomeDevices["work"];
@@ -40,8 +47,10 @@ export function startHomeBrowsers({
   saidPolicies: SaidPolicies;
   placed: Pick<PlacedSessions, "browserCapability" | "legacyBrowserGrant">;
   emit: CoreEventSink;
+  /** The audit stream's sender (docs/audit-stream.md). */
+  audit?: HomeBrowserAudit;
+  environments: HomeBrowserOptions["environments"];
 }) {
-  const homeBrowserDisabled = () => policy.current().effective.disableBrowser;
   const browserDisabled = (taskId: string) => {
     const device = tasks.get(taskId)?.deviceId;
     return strictestPolicy([
@@ -57,31 +66,55 @@ export function startHomeBrowsers({
     devices,
     cardStack: () => taskFacts.cardStack,
     broadcastEvent,
-    disabled: homeBrowserDisabled,
+    policy: () => policy.current().effective,
     taskDisabled: browserDisabled,
     browserCapability: (device: string) => placed.browserCapability(device),
     computerDisabled: (device: string) => saidPolicies.of(device)?.effective.disableBrowser,
     browserPolicyReported: (device: string) => saidPolicies.reportedInContact(device),
     legacyGrant: (task: string) => placed.legacyBrowserGrant(task),
+    audit,
+    environments,
   };
   const browserData = createHomeBrowserStores(browserOptions);
+  // Every window and phone hears the list whole, as a card's plain http links follow it.
+  browserData?.privateSites.onChange((sites) =>
+    emit("inf:browser:private-sites", { available: true, sites }),
+  );
   const readBrowsers = () =>
     browserData && startTaskBrowsers({ ...browserOptions, stores: browserData });
-  let disabled = homeBrowserDisabled();
   const refreshBrowserPolicy = (deviceId?: string) => {
     browserData?.policyChanged(deviceId);
     emit("inf:policy:worker", null);
     taskFacts.cardStack?.cards.scheduleBroadcast();
   };
-  policy.subscribe(() => {
-    const next = homeBrowserDisabled();
-    if (disabled === next) return;
-    disabled = next;
-    refreshBrowserPolicy();
-  });
+  watchHomeBrowserPolicy(policy, () => refreshBrowserPolicy());
   saidPolicies.subscribe(refreshBrowserPolicy);
   workDevices.onWorkDevice(({ deviceId, contact }) => {
     if (contact === "gone") saidPolicies.disconnected(deviceId);
   });
   return { browserData, readBrowsers, browserDisabled };
+}
+
+/**
+ * Calls `refresh` each time the home's own browser policy changes: its
+ * `disableBrowser`, or any of the five keys a computer that runs work joins
+ * with its own (`browserRuleValues`). The refresh sends each computer the
+ * policy order, on which it asks the home's keys again, and redraws the
+ * home's own open browsers; a change to any other key sends nothing.
+ */
+export function watchHomeBrowserPolicy(
+  policy: Pick<ManagedPolicyOwner, "current" | "subscribe">,
+  refresh: () => void,
+): void {
+  const said = () => {
+    const effective = policy.current().effective;
+    return JSON.stringify([effective.disableBrowser, browserRuleValues(effective)]);
+  };
+  let last = said();
+  policy.subscribe(() => {
+    const next = said();
+    if (next === last) return;
+    last = next;
+    refresh();
+  });
 }

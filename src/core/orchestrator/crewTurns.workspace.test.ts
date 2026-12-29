@@ -8,7 +8,7 @@
  * The workspace is a real git folder.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -25,7 +25,12 @@ import {
   syncCardId,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { type HomeCopiesWorkspace, homeCopies, recordedCopy } from "../computers/homeCopies";
 import { KnowledgeService } from "../knowledge/knowledgeService";
+import { sha256 } from "../knowledge/sources";
+import { KnowledgeStore } from "../storage/knowledgeStore";
+import type { TaskRecord } from "../storage/taskRecords";
+import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { BUILD_IN_PLACE_OPENING } from "./intentBrief";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -44,7 +49,10 @@ fakeCrewTimersEachTest();
  * other settle and every settle-effect card.
  */
 describe("CrewSupervisor personal workspace (Step 4)", () => {
-  function liveSetup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
+  function liveSetup(
+    crewmate: FakeCrewmate,
+    extras: SetupExtras & { copiesOf?: CrewSupervisorOptions["copiesOf"] } = {},
+  ) {
     const base = setup(crewmate, extras);
     const workspaceDir = join(base.paths.fleetDir, "personal");
     mkdirSync(workspaceDir, { recursive: true });
@@ -64,6 +72,7 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
       endLiveTask: (taskId: string) => {
         live.ended.push(taskId);
       },
+      wrote: () => {},
       commitTurn: vi.fn(async (taskId: string, message: string) => {
         commits.push({ taskId, message });
         return { committed: true, sha: "abcdef0123456789", touched: ["tokyo-clock"], findings: [] };
@@ -106,6 +115,7 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
       specs: base.specs,
       personal,
       ...(extras.knowledge ? { knowledge: extras.knowledge(base.repos) } : {}),
+      ...(extras.copiesOf ? { copiesOf: extras.copiesOf } : {}),
       recordSort: (input) => {
         base.sorts.push({ taskId: input.taskId, verdict: input.verdict, rule: input.rule });
         input.effect?.();
@@ -243,6 +253,61 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     expect(crewmate.promptCalls.at(-1)).not.toContain("Always use compact rows in my panels.");
   });
 
+  // Review finding (INF-11366's plan, part copy-shape): a task that works in
+  // place on this computer records no working copy for the computer port to
+  // find, so a kept file it reads is checked in its own folder, as before.
+  it("checks a kept file source in the personal workspace's own folder, not through the computer port", async () => {
+    const crewmate = fakeCrewmate();
+    const kept = "export const zone = 'Asia/Tokyo';\n";
+    const store = KnowledgeStore.inMemory();
+    let tasks: { get: (taskId: string) => TaskRecord | undefined } | undefined;
+    const h = liveSetup(crewmate, {
+      knowledge: (registry) =>
+        new KnowledgeService({
+          store,
+          projects: { get: (id) => registry.get(id), list: () => registry.list() },
+        }),
+      // The home's own side as the app wires it (`homeCopiesOf`), over a
+      // computer where no task folder is in the working copies area.
+      copiesOf: () =>
+        homeCopies(
+          { listWorktreeDirs: () => [] } as unknown as HomeCopiesWorkspace,
+          recordedCopy({ get: (taskId) => tasks?.get(taskId) }, { workspaceAt: async () => null }),
+        ),
+    });
+    tasks = h.tasks;
+    const personal = h.repos.ensurePersonal(h.workspaceDir);
+    writeFileSync(join(h.workspaceDir, "zone.ts"), kept);
+    store.insertSource({
+      id: "s-zone01",
+      scope: "captain",
+      kind: "file",
+      origin: {
+        kind: "file",
+        project: personal.id,
+        path: "zone.ts",
+        startLine: 1,
+        endLine: 1,
+        commit: null,
+        dirty: true,
+        fileDigest: sha256(kept),
+      },
+      text: "export const zone = 'Asia/Tokyo';",
+      digest: sha256("export const zone = 'Asia/Tokyo';"),
+      actor: "task:earlier",
+      capturedAt: 1_700_000_000_000,
+    });
+    await h.supervisor.intake.commission({
+      title: "Tokyo clock",
+      intent: { goal: "g", userWords: "w", kind: "personal-ui" },
+    });
+    await tick();
+
+    const read = await h.specs[0]?.knowledge?.read({ action: "get", ids: ["s-zone01"] });
+
+    expect(read).toContain("zone.ts is unchanged since it was kept");
+  });
+
   // INF-1677: a panel build ends with the default completion. The host saves
   // the turn, the report reaches the first mate, and its finished close ends it.
   it("commits the turn with the report, routes it, and closes done when the first mate declares it finished", async () => {
@@ -299,6 +364,34 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     expect(h.ops).toHaveLength(1);
     expect(h.live.ended).toContain(taskId);
     expect(crewmate.dispose).toHaveBeenCalled();
+  });
+
+  // INF-17646's plan, part followup-priority: "a report wakes the first mate for a high filing
+  // and never for a normal one alone", on ongoing work too, whose own reports stay quiet.
+  it("keeps ongoing work's report quiet with a normal follow-up, and wakes for a high one", async () => {
+    const crewmate = fakeCrewmate();
+    const h = liveSetup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Tokyo clock",
+      intent: { goal: "g", userWords: "w", kind: "personal-ui" },
+      shape: { ongoing: true },
+    });
+    await tick();
+    const turn = async (title: string, priority: "high" | "normal", text: string) => {
+      h.specs.at(-1)?.onFollowup?.({ title, goal: "It holds.", why: "It does not.", priority });
+      crewmate.emit({ type: "assistant_delta", taskId, text });
+      crewmate.emit({ type: "turn_end", taskId });
+      crewmate.finishPrompt();
+      await vi.waitFor(() => expect(h.commits.at(-1)?.message).toBe(text));
+      await tick();
+    };
+    await turn("Tidy the clock names", "normal", "The clock keeps Tokyo time.");
+    expect(h.ops).toEqual([]);
+    await h.supervisor.steer.steerCrewmate(taskId, "go on");
+    await tick();
+    await turn("The clock hides the panel beside it", "high", "The clock shows seconds.");
+    await vi.waitFor(() => expect(h.ops).toHaveLength(1));
+    expect(h.ops[0]).toContain('"The clock hides the panel beside it" (high priority,');
   });
 
   it("keeps the task open and tells the Firstmate when the commit fails, and routes the report once a later one commits", async () => {
@@ -466,6 +559,36 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     expect(h.tasks.get(taskId)?.status).toBe("active");
     expect(h.ops.filter((line) => line.includes("reported on task"))).toEqual([]);
     expect(h.sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "captain-card" });
+  });
+
+  // Issue #2004's accepted fix: a declared wait with no card up wakes the first
+  // mate, and "no new wake for a routine report" keeps ongoing work's progress quiet.
+  it.each<[string, { wait: { reason: string } } | undefined, string[]]>([
+    ["commits an ongoing turn's progress without waking the first mate", undefined, []],
+    [
+      "wakes the first mate for an ongoing turn that waits on the captain",
+      { wait: { reason: "choose the zone" } },
+      ["captain-gate"],
+    ],
+  ])("%s", async (_name, declared, rules) => {
+    const crewmate = fakeCrewmate();
+    const h = liveSetup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Tokyo clock",
+      intent: { goal: "g", userWords: "w", kind: "personal-ui" },
+      shape: { ongoing: true },
+    });
+    await tick();
+    const receipt = await h.specs.at(-1)?.onReport?.("Built the clock.", undefined, declared);
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.commits).toHaveLength(1));
+    await tick();
+    expect(h.sorts.map((sort) => sort.rule)).toEqual(rules);
+    expect(h.ops.filter((line) => line.includes("Built the clock."))).toHaveLength(rules.length);
+    expect(String(receipt).includes("the first mate is woken to ask them")).toBe(
+      rules.length === 1,
+    );
   });
 
   // INF-3307's audit, row 16: a personal task whose conversation was let go

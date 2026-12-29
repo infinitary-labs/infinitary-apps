@@ -1,4 +1,7 @@
 import { join } from "node:path";
+import { englishOf } from "@shared/i18n/said";
+import type { TaskBrowserField } from "@shared/taskBrowser";
+import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
 import {
@@ -11,17 +14,21 @@ import {
 import type { WebSignIns } from "../../src/core/browser/webSignIns";
 import type {
   HostBrowserCookies,
+  HostBrowserEngine,
   HostBrowserFrame,
   HostBrowserInput,
   HostBrowserInputAnswer,
   HostBrowserOpen,
   HostBrowserPage,
   HostCookie,
+  HostDialogAnswer,
+  HostEngineRefused,
   HostLoadOutcome,
   HostOriginStorage,
   HostPageStorage,
   HostTaskBrowser,
 } from "../../src/core/host";
+import { MAC_16GB } from "./computerSizes";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -300,6 +307,17 @@ export class FakePage implements HostBrowserPage {
       this.watcher = undefined;
     };
   };
+  /** The sharp still a resting page gives, or nothing as on Linux and Windows. */
+  stillAnswer: string | undefined;
+  /** How many stills it was asked for. */
+  stills = 0;
+  still = async () => {
+    this.stills += 1;
+    return this.stillAnswer;
+  };
+  /** The field that has its focus. */
+  focused: TaskBrowserField | null = null;
+  field = async () => this.focused;
   input = async (input: HostBrowserInput, options?: { carry?: boolean }) => {
     this.effects.push(`input ${input.kind} ${"type" in input ? input.type : ""}`.trim());
     this.carried.push(options?.carry === true);
@@ -325,10 +343,39 @@ export class FakePage implements HostBrowserPage {
   };
   /** Set to stand in for Chrome, whose own window shows a passkey's prompt; the built-in engine has none. */
   showWindow?: (shown: boolean) => Promise<void>;
+  /** Which engine draws it, on a browser's first page, as the host sets it; absent when the test names none. */
+  engine?: HostBrowserEngine;
   close = () => {
     this.closed = true;
     this.watcher = undefined;
+    // A page that goes ends its open dialog, as the real page's protocol does.
+    for (const end of this.dialogs) end();
+    this.dialogs.clear();
   };
+  /** The ends of the dialogs it holds open, which `close` and `endDialog` settle. */
+  private readonly dialogs = new Set<() => void>();
+  /**
+   * The page raises a dialog, as the engine's protocol reports one at the
+   * page's address: the core's answer, and `end` to close it unanswered, as
+   * the engine reports a dialog that closed on its own.
+   */
+  dialog(
+    kind: string,
+    message: string,
+    text = "",
+  ): { answer: Promise<HostDialogAnswer>; end: () => void } {
+    let end = (): void => undefined;
+    const ended = new Promise<void>((resolve) => {
+      end = () => {
+        this.dialogs.delete(end);
+        resolve();
+      };
+    });
+    this.dialogs.add(end);
+    const answer = this.opened.onDialog({ kind, message, url: this.current, text, ended });
+    void answer.then(() => this.dialogs.delete(end));
+    return { answer, end };
+  }
 }
 
 /** Let every step already started run to where it waits next. */
@@ -346,20 +393,40 @@ export function harness(
     now?: () => number;
     workingCopy?: string;
     chooseFiles?: HostTaskBrowser["chooseFiles"];
+    /** How the host opens an app link the captain allowed; a host that cannot when absent. */
+    openApp?: HostTaskBrowser["openApp"];
     serve?: TaskBrowsersOptions["serve"];
     privateSites?: TaskBrowsersOptions["privateSites"];
     /** Set when the host should open no page, as one that cannot start a browser. */
     refuseOpen?: () => boolean;
+    /** Awaited as each open the host was asked for begins: a test then decides when it finishes, or makes it fail. */
+    holdOpen?: () => Promise<void>;
+    /** Whether the organization's policy keeps the browser in an installed Chrome or Edge. */
+    installedOnly?: TaskBrowsersOptions["installedOnly"];
+    /** The organization's rules for the browser (docs/task-browser.md, "An organization's rules"); none when absent. */
+    rules?: TaskBrowsersOptions["rules"];
+    /** Why no installed browser opens, as the host refuses an open that may use only one; one opens when absent. */
+    installedRefusal?: HostEngineRefused;
+    /** Which engine the host says draws each browser's first page; none when absent. */
+    engine?: HostBrowserEngine;
     /** Where stopped pages are kept across a restart; none when absent. */
     keptPages?: TaskBrowsersOptions["kept"];
     /** What a loopback port answers; unknown, and so nothing, when absent. */
     probe?: TaskBrowsersOptions["probe"];
+    /** The loopback of a task's container; every task is in a working copy when absent. */
+    inside?: TaskBrowsersOptions["inside"];
     /** This run's name, so a test can start the browsers again after a restart. */
     session?: string;
     /** The pages' saved starts; none, so `--start` is refused, when absent. */
     starts?: TaskBrowsersOptions["starts"];
     /** Runs as each change is told, after it is recorded, so a test can act at that moment. */
     onChange?: (taskId: string) => void;
+    /** Where each audit event goes (docs/audit-stream.md); none when absent. */
+    audit?: TaskBrowsersOptions["audit"];
+    /** Whether anything takes the audit events now; always when absent. */
+    auditing?: TaskBrowsersOptions["auditing"];
+    /** The browsers' own clock in place of the one above, for a test about how long a wait is. */
+    timer?: TaskBrowsersOptions["timer"];
   } = {},
 ) {
   const pages: FakePage[] = [];
@@ -371,7 +438,14 @@ export function harness(
   const pending: { ms: number; fn: () => void; cancelled: boolean }[] = [];
   const evidence = scratchDir("infinitary-browser-");
   /** Each browser's connection guard, as the stand-in for the real one on loopback. */
-  const guards: (ConnectionGuardOptions & { closed: boolean; rechecks: number })[] = [];
+  const guards: (ConnectionGuardOptions & {
+    closed: boolean;
+    rechecks: number;
+    /** Each window it carried callers without the sign-in, by `admitUnsigned`. */
+    unsigned: { ms: number; open: boolean }[];
+  })[] = [];
+  /** For each open the host was asked for, whether a guard's unsigned window was open then. */
+  const unsignedAtOpen: boolean[] = [];
   /** The kept profile's site data, which every page opened in it shares and no browser's stop clears. */
   const kept: {
     cookies: FakeJar;
@@ -381,12 +455,17 @@ export function harness(
   } = { cookies: new FakeJar(), store: new FakeStore() };
   const host: HostTaskBrowser = {
     open: async (input) => {
+      unsignedAtOpen.push(guards.some((guard) => guard.unsigned.some((window) => window.open)));
       if (options.refuseOpen?.()) throw new Error("no browser could start");
+      await options.holdOpen?.();
+      if (input.installedOnly && options.installedRefusal) throw options.installedRefusal;
       const page = input.kept ? new FakePage(input, kept.cookies, kept.store) : new FakePage(input);
+      if (options.engine) page.engine = options.engine;
       pages.push(page);
       return page;
     },
     ...(options.chooseFiles ? { chooseFiles: options.chooseFiles } : {}),
+    ...(options.openApp ? { openApp: options.openApp } : {}),
     kept: {
       forget: async (pick, origins) => {
         await kept.cookies.remove(pick(kept.cookies.cookies));
@@ -403,7 +482,8 @@ export function harness(
     host,
     ...(options.workingCopy ? { workingCopy: () => options.workingCopy } : {}),
     evidenceDir: (taskId) => join(evidence, taskId),
-    note: (taskId, text) => notes.push(`${taskId}: ${text}`),
+    note: (taskId, line) =>
+      notes.push(`${taskId}: ${typeof line === "string" ? line : englishOf(line)}`),
     onChange: (taskId) => {
       changes.push(taskId);
       options.onChange?.(taskId);
@@ -413,16 +493,27 @@ export function harness(
     onSlotFree: (taskId, wake) => slotFree.push({ taskId, free: wake }),
     // A unit test never reaches a real port: unknown changes nothing.
     probe: options.probe ?? (async () => "unknown"),
+    ...(options.inside ? { inside: options.inside } : {}),
     ...(options.keptPages ? { kept: options.keptPages } : {}),
     ...(options.starts ? { starts: options.starts } : {}),
     ...(options.session ? { session: options.session } : {}),
-    ...(options.max !== undefined ? { max: options.max } : {}),
+    // The common 16 GB computer's limit, whatever computer runs the test.
+    max: options.max ?? taskBrowserLimit(MAC_16GB),
     ...(options.signIns ? { signIns: options.signIns } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...(options.serve ? { serve: options.serve } : {}),
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),
+    ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
+    ...(options.rules ? { rules: options.rules } : {}),
+    ...(options.audit ? { audit: options.audit } : {}),
+    ...(options.auditing ? { auditing: options.auditing } : {}),
     guard: async (guardOptions) => {
-      const guard = { ...guardOptions, closed: false, rechecks: 0 };
+      const guard = {
+        ...guardOptions,
+        closed: false,
+        rechecks: 0,
+        unsigned: [] as { ms: number; open: boolean }[],
+      };
       guards.push(guard);
       return {
         host: "127.0.0.1",
@@ -435,19 +526,28 @@ export function harness(
         recheck: () => {
           guard.rechecks += 1;
         },
+        admitUnsigned: (ms) => {
+          const window = { ms, open: true };
+          guard.unsigned.push(window);
+          return () => {
+            window.open = false;
+          };
+        },
       };
     },
-    timer: (ms, fn) => {
-      if (ms <= 1_000) {
-        queueMicrotask(fn);
-        return () => undefined;
-      }
-      const entry = { ms, fn, cancelled: false };
-      pending.push(entry);
-      return () => {
-        entry.cancelled = true;
-      };
-    },
+    timer:
+      options.timer ??
+      ((ms, fn) => {
+        if (ms <= 1_000) {
+          queueMicrotask(fn);
+          return () => undefined;
+        }
+        const entry = { ms, fn, cancelled: false };
+        pending.push(entry);
+        return () => {
+          entry.cancelled = true;
+        };
+      }),
   });
   const fire = (ms: number): void => {
     for (const entry of pending.splice(0)) {
@@ -467,6 +567,7 @@ export function harness(
     unanswered,
     slotFree,
     guards,
+    unsignedAtOpen,
     kept,
   };
 }

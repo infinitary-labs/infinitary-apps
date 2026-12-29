@@ -407,7 +407,7 @@ describe("a kept merge held by the branch rules (INF-4360)", () => {
     const click = await world.settle.reportCardSettle(TASK, "merge-pr");
     expect(approvalOf(world)?.waiting?.on).toBe("protected");
     expect(click.text).toContain(REFUSAL);
-    expect(click.text).toContain(`prepare check_change skipRules at ${HEAD}`);
+    expect(click.text).toContain(`prepare infinitary-change-axi check skipRules at ${HEAD}`);
     expect(click.text).toContain("a review before merging (main)");
     expect(click.text).toContain("Never ask the captain to get an approval");
     expect(click.text).not.toContain("never bypasses");
@@ -431,7 +431,9 @@ describe("a kept merge held by the branch rules (INF-4360)", () => {
     expect(world.wakes).toEqual([
       expect.objectContaining({
         kind: "settled",
-        outcome: expect.stringContaining(`prepare check_change skipRules at ${HEAD}`),
+        outcome: expect.stringContaining(
+          `prepare infinitary-change-axi check skipRules at ${HEAD}`,
+        ),
       }),
     ]);
   });
@@ -493,7 +495,7 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
     });
     const click = await world.settle.reportCardSettle(TASK, "merge-pr");
     expect(approvalOf(world)?.waiting?.on).toBe("review");
-    expect(click.text).toContain(`prepare check_change skipRules at ${HEAD}`);
+    expect(click.text).toContain(`prepare infinitary-change-axi check skipRules at ${HEAD}`);
     expect(click.text).toContain("a code owner's review (main)");
   });
 
@@ -577,9 +579,11 @@ describe("what a kept merge's wait shows", () => {
   });
 });
 
-// Captain F3: local approval holds/withdrawals remove the exact remote queue eligibility.
+// Captain F3: a local withdrawal removes the exact remote queue eligibility. The captain's newer
+// words remove none: the change keeps its place until its crewmate answers them (docs/forge.md,
+// "Words to a change's crewmate").
 describe("removing queue marks when an approval stops", () => {
-  it("removes marks on guidance and withdrawal and waits for the effect before any resumed merge", async () => {
+  it("keeps marks on guidance, removes them on withdrawal and waits for the effect before any resumed merge", async () => {
     const removed: string[] = [];
     let release: (() => void) | undefined;
     const held = new Promise<void>((resolve) => {
@@ -593,6 +597,9 @@ describe("removing queue marks when an approval stops", () => {
     });
     seedDelivery(world.tasks, TASK, { mergeAuthorization: standingApproval() });
     expect(world.approvals.holdForGuidance(TASK)).toBe(1);
+    await world.approvals.queueMarksSettled(TASK);
+    expect(removed).toEqual([]);
+    expect(world.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it")).toBe(true);
     let settled = false;
     const waiting = world.approvals.queueMarksSettled(TASK).then(() => {
       settled = true;
@@ -602,9 +609,6 @@ describe("removing queue marks when an approval stops", () => {
     release?.();
     await waiting;
     expect(removed).toEqual([HEAD]);
-    expect(world.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it")).toBe(true);
-    await world.approvals.queueMarksSettled(TASK);
-    expect(removed).toEqual([HEAD, HEAD]);
     expect(world.log.some((line) => line.startsWith("merge:"))).toBe(false);
   });
 });
@@ -711,7 +715,7 @@ it("continues other queue removals after one fails and retains only the unacknow
   seedDelivery(world.tasks, TASK, {
     mergeAuthorization: standingApproval({ queued: [secondary] }),
   });
-  world.approvals.holdForGuidance(TASK);
+  world.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it");
   await expect(world.approvals.queueMarksSettled(TASK)).rejects.toThrow("first destination");
   expect(visited).toEqual([HEAD, OTHER_HEAD]);
   expect(approvalOf(world)?.queueRemovals?.map((item) => item.head)).toEqual([HEAD]);

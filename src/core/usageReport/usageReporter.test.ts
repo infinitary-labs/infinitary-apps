@@ -25,6 +25,7 @@ import { TaskService } from "../tasks/taskService";
 import { companyDestination, readManagedReporting } from "./companyDestination";
 import { SessionWords } from "./sessionWords";
 import type { UsageReportDestination } from "./usageReporter";
+import type { OtlpSignal } from "./usageReportFormats";
 
 /**
  * INF-6587's approved plan, piece 2: Infinitary's own usage report, in one
@@ -89,6 +90,7 @@ function destination(
 function home(
   destinations: () => readonly UsageReportDestination[],
   sessionFiles: (taskId: string) => readonly string[] = () => [],
+  keepReport?: (signal: OtlpSignal, body: unknown) => void,
 ) {
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db });
@@ -110,6 +112,7 @@ function home(
     },
     reportDestinations: destinations,
     turnWords: (taskId, since, until) => words.between(taskId, since, until),
+    ...(keepReport ? { keepReport } : {}),
   });
   return { usage, hear: (event: FmEvent) => hear(event) };
 }
@@ -128,6 +131,10 @@ const CODEX_CALL = {
     costParts: { input: 0.0015, output: 0.0034, cacheRead: 0.0074 },
   },
 };
+
+/** A Pi session's id as it names its conversation file. */
+const CREW_SESSION = "019b1f7e-3c2a-7d41-9a8e-5f0c2b6d4e13";
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** A Claude crewmate result as the normalizer reports it: each served model's own share. */
 const CLAUDE_CALL = {
@@ -218,10 +225,11 @@ describe("UsageReporter", () => {
       ],
     ]);
     const tokens = metrics.find((metric: any) => metric.name === "claude_code.token.usage");
-    expect(tokens.sum.dataPoints.map((point: any) => [attrs(point).type, point.asInt])).toEqual([
-      ["input", "1200"],
-      ["output", "340"],
-      ["cacheRead", "8000"],
+    // Claude Code's own client sends its token counters as doubles.
+    expect(tokens.sum.dataPoints.map((point: any) => [attrs(point).type, point.asDouble])).toEqual([
+      ["input", 1200],
+      ["output", 340],
+      ["cacheRead", 8000],
     ]);
     const logs = received
       .filter((entry) => entry.path === "/company/v1/logs")
@@ -252,6 +260,129 @@ describe("UsageReporter", () => {
       "user.email": "dev@example.com",
       team: "platform",
     });
+  });
+
+  // Issue #1506, Claude Code parity: each request names its session and turn, the level it ran at,
+  // and who served it, as Claude Code's own client does; a custom connection's model by its provider name.
+  it("names each request's session, turn, level and provider as Claude Code does", async () => {
+    const { url, received } = await collector();
+    const { usage, hear } = home(() => [destination(url, "claude-code", "company")]);
+    const gateway = (id: string, usageOf: Record<string, unknown>) => ({
+      taskId: "task-1",
+      accountId: "acct-gateway",
+      model: { provider: "fm-custom-0123456789abcdef", id },
+      usage: { costSource: "listed-prices" as const, ...usageOf },
+      sessionId: CREW_SESSION,
+    });
+    hear({ type: "assistant_delta", taskId: "task-1", text: "Reading the file." });
+    usage.recordUsage(
+      gateway("claude-opus-5-5", {
+        input: 6,
+        output: 1180,
+        cacheRead: 41_230,
+        cacheWrite: 2048,
+        cost: 0.0731,
+        effort: "xhigh",
+        providerName: "anthropic",
+      }),
+    );
+    usage.recordUsage(
+      gateway("deepseek/deepseek-v4-pro", {
+        input: 3200,
+        output: 410,
+        cost: 0.0009,
+        effort: "max",
+        providerName: "baseten",
+      }),
+    );
+    // A model that keeps its own level, and one sent no level, carry no effort.
+    usage.recordUsage(
+      gateway("qwen3:4b", { input: 900, output: 120, effort: "default", providerName: "openai" }),
+    );
+    // A request no heard turn or session made, such as a model question.
+    usage.recordUsage({ ...CODEX_CALL, taskId: "firstmate" });
+    await usage.usageReporter.flush();
+
+    const events = received
+      .filter((entry) => entry.path === "/company/v1/logs")
+      .flatMap((entry) => entry.body.resourceLogs[0].scopeLogs[0].logRecords)
+      .map((record: any) => attrs(record));
+    const named = events.map((event) => [
+      event.model,
+      event.provider,
+      event.effort,
+      event["session.id"] === CREW_SESSION,
+    ]);
+    expect(named).toEqual([
+      ["claude-opus-5-5", "anthropic", "xhigh", true],
+      ["deepseek/deepseek-v4-pro", "baseten", "max", true],
+      ["qwen3:4b", "openai", undefined, true],
+      ["gpt-5.5", "openai-codex", undefined, false],
+    ]);
+    const prompts = events.map((event) => event["prompt.id"]);
+    for (const id of prompts) expect(id).toMatch(UUID_V4);
+    // One turn's requests share its prompt; a request outside it is a prompt of its own.
+    expect(new Set(prompts.slice(0, 3)).size).toBe(1);
+    expect(prompts[3]).not.toBe(prompts[0]);
+    expect(events[3]?.["session.id"]).toMatch(UUID_V4);
+
+    const tokens = metricsOf(received, "/company/v1/metrics").find(
+      (metric: any) => metric.name === "claude_code.token.usage",
+    );
+    expect(
+      tokens.sum.dataPoints
+        .filter((point: any) => attrs(point).type === "output")
+        .map((point: any) => [attrs(point).provider, attrs(point).effort, point.asDouble]),
+    ).toEqual([
+      ["anthropic", "xhigh", 1180],
+      ["baseten", "max", 410],
+      ["openai", undefined, 120],
+      ["openai-codex", undefined, 340],
+    ]);
+    const cost = metricsOf(received, "/company/v1/metrics").find(
+      (metric: any) => metric.name === "claude_code.cost.usage",
+    );
+    expect(cost.sum.dataPoints.map((point: any) => [attrs(point).effort, point.asDouble])).toEqual([
+      ["xhigh", 0.0731],
+      ["max", 0.0009],
+      [undefined, 0.0123],
+    ]);
+    expect(JSON.stringify(received)).not.toContain("fm-custom-");
+  });
+
+  // The Provider name field's hint: usage reports name the model's provider as stated, in the
+  // standard format too.
+  it("names a custom connection's model by its provider name in the standard names", async () => {
+    const { url, received } = await collector();
+    const { usage } = home(() => [destination(url, "standard", "tool")]);
+    usage.recordUsage({
+      taskId: "task-1",
+      accountId: "acct-gateway",
+      model: { provider: "fm-custom-0123456789abcdef", id: "deepseek/deepseek-v4-pro" },
+      usage: {
+        costSource: "listed-prices" as const,
+        input: 3200,
+        output: 410,
+        cost: 0.0009,
+        effort: "max",
+        providerName: "baseten",
+      },
+      sessionId: CREW_SESSION,
+    });
+    await usage.usageReporter.flush();
+
+    const metrics = metricsOf(received, "/tool/v1/metrics");
+    const cost = metrics.find((metric: any) => metric.name === "infinitary.cost.usage");
+    const tokens = metrics.find((metric: any) => metric.name === "gen_ai.client.token.usage");
+    const spans = received
+      .filter((entry) => entry.path === "/tool/v1/traces")
+      .flatMap((entry) => entry.body.resourceSpans[0].scopeSpans[0].spans);
+    expect([
+      ...cost.sum.dataPoints.map((point: any) => attrs(point)["gen_ai.provider.name"]),
+      ...tokens.histogram.dataPoints.map((point: any) => attrs(point)["gen_ai.provider.name"]),
+      ...spans.map((span: any) => attrs(span)["gen_ai.provider.name"]),
+    ]).toEqual(["baseten", "baseten", "baseten", "baseten"]);
+    expect(JSON.stringify(received)).not.toContain("fm-custom-");
   });
 
   it("reports all work, Claude's included, in the standard names with one trace per settled turn", async () => {
@@ -379,6 +510,26 @@ describe("UsageReporter", () => {
         .dataPoints;
       expect(points.map((point: any) => point.asDouble)).toEqual([0.0123]);
     }
+  });
+
+  // The plan's part (3): the managed setup's batches are kept on disk until its collector takes them.
+  it("hands a kept destination's batches to be kept and sends the rest as before", async () => {
+    const { url, received } = await collector();
+    const kept: { signal: OtlpSignal; body: unknown }[] = [];
+    const { usage } = home(
+      () => [
+        { ...destination(url, "claude-code", "managed"), kept: true },
+        destination(url, "standard", "tool"),
+      ],
+      () => [],
+      (signal, body) => kept.push({ signal, body }),
+    );
+    usage.recordUsage(CODEX_CALL);
+    await usage.usageReporter.flush();
+    expect(received.filter((entry) => entry.path.startsWith("/managed/"))).toEqual([]);
+    expect(namesAt(received, "/tool/")).toContain("infinitary.cost.usage");
+    expect(kept.map((entry) => entry.signal).sort()).toEqual(["logs", "metrics"]);
+    expect(JSON.stringify(kept)).toContain("claude_code.api_request");
   });
 
   it("drops a refused batch with one line naming no header, and sends the next", async () => {
@@ -639,6 +790,7 @@ describe("a turn's prompts and replies", () => {
       toolName: "read",
       isError: false,
     });
+    usage.recordUsage({ ...CODEX_CALL, sessionId: CREW_SESSION });
     vi.setSystemTime(start + 500);
     hear({
       type: "task_changed",
@@ -658,8 +810,17 @@ describe("a turn's prompts and replies", () => {
       .filter((entry) => entry.path === "/mine/v1/logs")
       .flatMap((entry) => entry.body.resourceLogs[0].scopeLogs[0].logRecords)
       .map((record: any) => [record.body.stringValue, attrs(record)]);
-    const grouping = { "infinitary.role": "crewmate", "infinitary.work_kind": "fix" };
-    expect(events).toEqual([
+    // Claude Code ties a prompt's events to its requests by `prompt.id` (a UUID v4) in one `session.id`.
+    const [request, ...words] = events;
+    expect(request?.[0]).toBe("claude_code.api_request");
+    expect(request?.[1]["prompt.id"]).toMatch(UUID_V4);
+    const grouping = {
+      "session.id": CREW_SESSION,
+      "prompt.id": request?.[1]["prompt.id"],
+      "infinitary.role": "crewmate",
+      "infinitary.work_kind": "fix",
+    };
+    expect(words).toEqual([
       [
         "claude_code.user_prompt",
         {
@@ -990,7 +1151,10 @@ describe("the company's Claude Code setup as a destination", () => {
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc",
       OTEL_EXPORTER_OTLP_ENDPOINT: url,
     });
-    expect(await sourceWith(managed, undefined).reporting()).toEqual({ host: "otel.example.com" });
+    expect(await sourceWith(managed, undefined).reporting()).toEqual({
+      host: "otel.example.com",
+      managed: true,
+    });
     expect(await sourceWith(undefined, companySetup(url)).reporting()).toEqual({ host });
     // INF-10595: a setup over gRPC takes every model's work too, so its line says so.
     expect(await sourceWith(undefined, grpcOnly).reporting()).toEqual({ host });
@@ -1000,8 +1164,10 @@ describe("the company's Claude Code setup as a destination", () => {
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc",
       OTEL_EXPORTER_OTLP_ENDPOINT: "https://otel.example.com:4317",
     });
+    // A managed setup over gRPC gets the app's errors and heartbeat too, so General names it.
     expect(await sourceWith(managedGrpc, undefined).reporting()).toEqual({
       host: "otel.example.com:4317",
+      managed: true,
     });
     // A managed policy helper: Claude's client reports somewhere this app cannot know.
     expect(await sourceWith(null, companySetup(url)).reporting()).toEqual({ host: null });
@@ -1011,7 +1177,8 @@ describe("the company's Claude Code setup as a destination", () => {
   describe("while its collector keeps refusing", () => {
     afterEach(() => resetRefusalsForTests());
 
-    it("warns beside the person's own setup, and not beside a managed one", async () => {
+    // The plan's part (5): a managed setup's line warns only while its kept batches keep failing.
+    it("warns beside the person's own setup, and beside a managed one only for its kept batches", async () => {
       const { url } = await collector([403, 403]);
       const host = new URL(url).host;
       const refusing = companyReportingFrom({
@@ -1027,19 +1194,29 @@ describe("the company's Claude Code setup as a destination", () => {
       await forward.send("logs", Buffer.from("{}"), "application/json");
       at = Date.now();
       await forward.send("logs", Buffer.from("{}"), "application/json");
-      const sourceWith = (managed: typeof refusing | undefined) =>
+      const sourceWith = (
+        managed: typeof refusing | undefined,
+        kept?: { host: string; reason: "unreachable" },
+      ) =>
         companyDestination({
           env: () => ({}),
           managed: async () => managed,
           costReportingAllowed: async () => true,
           read: async () => refusing,
           email: async () => undefined,
+          keptRefusal: () => kept,
         });
-      expect(await sourceWith(undefined).reporting()).toEqual({
+      expect(await sourceWith(undefined, { host, reason: "unreachable" }).reporting()).toEqual({
         host,
         refusal: { host, reason: "refused" },
       });
-      expect(await sourceWith(refusing).reporting()).toEqual({ host });
+      // The receiver's forward refusals belong to the person's own setup, never a managed one.
+      expect(await sourceWith(refusing).reporting()).toEqual({ host, managed: true });
+      expect(await sourceWith(refusing, { host, reason: "unreachable" }).reporting()).toEqual({
+        host,
+        managed: true,
+        refusal: { host, reason: "unreachable" },
+      });
     });
   });
 });

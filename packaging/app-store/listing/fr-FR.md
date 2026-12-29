@@ -36,15 +36,13 @@ Pas encore d’ordinateur ? Touchez Découvrir un exemple pour essayer l’app a
 
 ## What's New
 
-- Ouvrez les fichiers qu’un équipier vous remet sur une carte, y compris sur les cartes auxquelles vous avez déjà répondu.
-- Envoyez toute une série de photos d’un coup, et donnez des photos à un équipier depuis l’onglet « Équipier » d’une tâche.
-- Les images que vous envoyez s’affichent en petit sous vos mots. Touchez-en une pour l’agrandir.
-- Pincez l’écran pour voir une plus grande partie de votre équipage.
-- Une carte de plan montre sous forme de graphique quand chaque partie démarre, après le texte du plan.
-- « Filtre » et le widget de l’écran d’accueil comptent les tâches sur lesquelles votre équipage travaille en ce moment, séparément de celles au repos.
-- Le défilement et le déplacement restent fluides pendant que votre équipage travaille, et la liste des tâches garde ses lignes quand les tâches changent.
+- Correction d’un blocage qui pouvait se produire environ une fois par minute lorsque l’app était inactive.
+- Trouvez et ajoutez des guides et des panneaux partagés dans la rubrique Communauté des réglages.
+- Retrouvez vos anciennes tâches en recherchant des mots dans leurs messages, cartes et comptes rendus.
+- Lorsque vous balayez une carte de fusion pour y répondre, votre choix est conservé si seul l’état des vérifications change.
+- Annuler une note désélectionne désormais le texte sur la carte.
 
-Certaines de ces nouveautés demandent la dernière version d’Infinitary sur votre ordinateur.
+Certaines de ces nouveautés nécessitent la dernière version d’Infinitary sur votre ordinateur.
 
 ## URLs
 

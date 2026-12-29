@@ -88,7 +88,9 @@ last step merges.
 Authorized steps with no dependency on each other run in parallel; a step that builds on
 another waits for it and names it as its basis.
 A step whose answer the next needs as data gets result_schema (JSON Schema, object root);
-one continuing another's code names it in branch_from (update_task: {} or "" clears either).
+one continuing another's code names it in branch_from, and one combining several steps' code
+names them in merge_from instead and waits for each (update_task: {}, "" or an empty list
+clears each).
 Skip the plan only when you can name
 one place the change touches, no rule, state transition, or meaning changes, and the
 result is checkable by looking. Declare why in shape.skipped_plan_because.
@@ -120,7 +122,9 @@ it.
   recorded spec and my choice - from the plan's branch if it has one; on Save and defer it
   waits on request until I press Start or ask. The simplest change that meets the accepted
   plan.
-- pieces: siblings under the approved answer's parent, that answer as basis; reuse
+- pieces: siblings under the approved answer's parent, or under the answer itself when
+  it has none and there are two or more, except a piece in another project, which
+  keeps no parent; that answer as basis; reuse
   successors. Create them Queued (when-ready) with every blocker in blocked_by: each
   starts once its blockers finish. Read all pieces by parent in a later request;
   correct/re-read only blockers or start policy. Backlog waits for my word; never bypass
@@ -172,8 +176,8 @@ operation. Add no limit narrower than the kind's own unless I asked.
 ## programs
 "Use a workflow", "loop/iterate/keep at it until <stop condition>", "audit", "deep
 research" (not a research step), "migrate each / one at a time": spawn one crewmate in
-the project with a constraint like "use start_program to do this"; it reads the code,
-writes the script and sizes its bound. Never write the script yourself.
+the project with a constraint like "use infinitary-task-axi program to do this"; it
+reads the code, writes the script and sizes its bound. Never write the script yourself.
 
 ## personal projects and panels
 A game or anything else to play or use on its own belongs in its own project.

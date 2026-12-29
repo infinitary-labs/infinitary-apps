@@ -1,29 +1,36 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { antigravityAvailableModels } from "../../src/core/antigravity/antigravityModels";
-import { ANTIGRAVITY_CREW_PROFILE } from "../../src/core/antigravity/antigravitySession";
+import { ANTIGRAVITY_CONTROL_PROFILE } from "../../src/core/antigravity/antigravitySession";
 import { readUsageReport } from "../../src/core/antigravity/antigravityUsage";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { startComputerAccounts } from "../../src/core/helper/accounts";
 import { joinHome } from "../../src/core/helper/join";
 import { startSignIns } from "../../src/core/helper/signIns";
 import { hostEnv } from "../../src/core/hostEnv";
+import { appPathsFor, crewmateSessionsDir } from "../../src/core/paths";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/controlProfile";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity";
 import { deviceSetupTitle } from "../../src/shared/deviceSetup";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { GOOGLE_DATA_KEPT } from "../../src/shared/integrations";
+import { fencedAnswer, GOOGLE_DATA_FENCE } from "../../src/shared/outsideData";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "../../src/shared/providers";
+import { outsideDataDeletedNote } from "../../src/shared/savedOutsideData";
 import { signInPlace } from "../../src/shared/signIns";
+import type { AgyStep } from "../helpers/agyStandIn";
 import { claimedPort } from "../helpers/claimedPort";
 import { startPlacedHome } from "../helpers/placedHome";
 import { scratchDir } from "../helpers/scratchDirs";
-import { agyHome, standInAgy } from "./agyStandIn";
+import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
+import { showComputerAccounts } from "./deviceFixtures";
 import { startHelper } from "./helperRun";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
-import { endRunWork, homes, ME, pairings, user, work } from "./runWork";
+import { endRunWork, homes, ME, pairings, RUN_START_TIMEOUT_MS, user, work } from "./runWork";
 import { shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
@@ -32,6 +39,12 @@ const LINK = "https://accounts.google.com/o/oauth2/auth?access_type=offline&clie
 const CODE = "4/0Abc-stand-in-code";
 
 test.afterEach(endRunWork);
+
+// The computer and the home this journey runs in its own process run
+// Antigravity, which is off for now for everyone, as the launched app and the
+// `work` processes do through ANTIGRAVITY_ON.
+runComingSoonProviders(true);
+runAntigravityMultiAccount(true);
 
 // Approved Antigravity work-computer plan + INF-9071 part 2 (per-account folders):
 // a new Antigravity account on a paired computer signs into its own folder by
@@ -48,7 +61,7 @@ test("a paired computer receives Google's code from home for its Antigravity fol
     print: { stdout: readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8") },
   });
   agyHome(agy)(worker.homeDir);
-  const launched = await launchApp({ withMockProvider: true });
+  const launched = await launchApp({ withMockProvider: true, env: ANTIGRAVITY_ON });
   try {
     const { app, page } = launched;
     await app.evaluate(({ shell }) => {
@@ -103,7 +116,7 @@ test("a paired computer receives Google's code from home for its Antigravity fol
       await resizeWindow(app, page, { width: 1280, height: 1000 });
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Intelligence", exact: true }).click();
-      const group = page.locator(`[data-device-sign-ins="${joined.grant.deviceId}"]`);
+      const group = await showComputerAccounts(page, joined.grant.deviceId);
       const chip = group.locator(`[data-connect-provider="${ANTIGRAVITY_PROVIDER_ID}"]`);
       await expect(chip).toBeVisible({ timeout: 25_000 });
       await pressKey(chip, "Enter");
@@ -138,7 +151,10 @@ test("a paired computer receives Google's code from home for its Antigravity fol
             Math.round(window.percentRemaining ?? -1),
           ]);
         })
-        .toEqual([["seven_day", 98]]);
+        .toEqual([
+          ["model:claude+gpt:7d", 100],
+          ["model:gemini:7d", 98],
+        ]);
       const dir = process.env.INFINITARY_ANTIGRAVITY_EVIDENCE;
       if (dir) await heroShot(app, page, { region: group, name: "antigravity-on-computers", dir });
       // Approved work-computer plan, part 2: the row's menu signs in with another
@@ -182,24 +198,21 @@ test("a paired computer receives Google's code from home for its Antigravity fol
   }
 });
 
-// Approved Antigravity work-computer plan: the session belongs to the work
-// computer and reopens from its own provider token, not a home sign-in.
-test("a Gemini crewmate resumes on the work computer and its signed-out account stops serving", async () => {
-  test.setTimeout(120_000);
+/**
+ * A Gemini crewmate's task on a paired computer that runs work, signed in
+ * there and not started yet, the stand-in program playing `turns`.
+ */
+async function geminiThere(turns: AgyStep[][], options: { keepsStore?: true } = {}) {
   const worker = user();
   const [model] = antigravityAvailableModels();
   if (!model) throw new Error("No shipped Antigravity model.");
   const agy = standInAgy({
-    acp: {
-      models: [model],
-      currentModel: model.id,
-      resume: true,
-      turns: [[{ say: "The print alignment is correct." }], [{ signedOut: true }]],
-    },
+    acp: { models: [model], currentModel: model.id, resume: true, turns, ...options },
     login: { exit: 0 },
     print: { stdout: readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8") },
   });
   agyHome(agy)(worker.homeDir);
+  const env = { ...worker.env, ...ANTIGRAVITY_ON };
   const userData = scratchDir("infinitary-paired-antigravity-home-");
   const port = await claimedPort();
   const pairing = new DevicePairing({
@@ -214,15 +227,15 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     pairing: () => pairing,
     now: Date.now,
     binding: { backend: "antigravity", accountId: "home-google-ai" },
-    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CREW_PROFILE },
+    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CONTROL_PROFILE },
   });
   homes.push(home);
   await home.listen();
   const { link } = pairing.invite({ kind: "work", at: `127.0.0.1:${port}` });
   await home.settled();
-  expect(await work(["join", link], worker.env, "yes\n").exited).toBe(0);
+  expect(await work(["join", link], env, "yes\n").exited).toBe(0);
   const deviceId = pairing.list()[0]?.id ?? "";
-  const running = work(["run"], worker.env);
+  const running = work(["run"], env);
   const owner = "task-print-alignment";
   seedTask(home.tasks, {
     id: owner,
@@ -231,12 +244,26 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     status: "queued",
     deviceId,
   });
-  const ready = () => expect.poll(() => home.placed.ready(deviceId, owner)).toBe(true);
+  const ready = () =>
+    expect
+      .poll(() => home.placed.ready(deviceId, owner), { timeout: RUN_START_TIMEOUT_MS })
+      .toBe(true);
   await ready();
   await home.signIns.start(deviceId, ANTIGRAVITY_PROVIDER_ID, "oauth");
   await expect
     .poll(async () => (await home.placed.served(deviceId)).accounts.has(model.provider))
     .toBe(true);
+  return { model, agy, env, home, userData, deviceId, running, owner, ready };
+}
+
+// Approved Antigravity work-computer plan: the session belongs to the work
+// computer and reopens from its own provider token, not a home sign-in.
+test("a Gemini crewmate resumes on the work computer and its signed-out account stops serving", async () => {
+  test.setTimeout(120_000);
+  const { model, agy, env, home, deviceId, running, owner, ready } = await geminiThere([
+    [{ say: "The print alignment is correct." }],
+    [{ signedOut: true }],
+  ]);
   const binding = await home.supervisor.placement.placedBinding(deviceId, model.provider);
   expect(binding).toMatchObject({ backend: "antigravity" });
   expect(binding.accountId).not.toBe("home-google-ai");
@@ -247,7 +274,7 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
   running.child.kill("SIGTERM");
   expect(await running.exited).toBe(0);
   await expect.poll(() => home.devices.inReach(deviceId)).toBe(false);
-  work(["run"], worker.env);
+  work(["run"], env);
   await ready();
   await home.supervisor.steer.steerCrewmate(owner, "Check the next page.", "captain");
   await expect.poll(() => agy.log().some((entry) => entry.method === "session/resume")).toBe(true);
@@ -256,4 +283,74 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     .poll(() => home.placed.cutOffOf(`${binding.accountId}@${deviceId}`)?.class)
     .toBe("signed_out");
   await expect(home.supervisor.placement.placedBinding(deviceId, model.provider)).rejects.toThrow();
+});
+
+// INF-17920: Google or X content past its days "no longer stays in the Antigravity
+// program's own conversation store ... on every computer that runs work". The store there
+// goes whole with the words, and a task still open goes on in a new conversation that is
+// told what it was doing.
+test("Google's words go with a Gemini crewmate's own store on the work computer, and its next turn hears its brief again", async () => {
+  test.setTimeout(120_000);
+  const words = "Payment for invoice 2214 is due by Nov 4.";
+  const readAt = Date.now() - 31 * 24 * 60 * 60 * 1000;
+  const output = fencedAnswer(words, {
+    label: GOOGLE_DATA_FENCE,
+    value: "00aa11bb22cc33dd",
+    at: readAt,
+  });
+  const { agy, home, userData, owner, deviceId } = await geminiThere(
+    [
+      [
+        { shell: { command: "infinitary-integrations-axi call Google read_message", output } },
+        { say: "Lena's invoice is noted." },
+      ],
+      [{ say: "The next page is aligned." }],
+    ],
+    { keepsStore: true },
+  );
+  await home.supervisor.starts.dispatchQueuedTask(owner);
+  await expect.poll(() => home.tasks.get(owner)?.activity).toBe("idle");
+  const there = home.placed.folders(deviceId, owner)?.sessions ?? "";
+  const here = crewmateSessionsDir(appPathsFor(userData), owner);
+  const holding = (dir: string) =>
+    readdirSync(dir, { recursive: true, withFileTypes: true }).flatMap((entry) =>
+      entry.isFile() && readFileSync(join(entry.parentPath, entry.name), "utf8").includes(words)
+        ? [entry.name.replace(/^standin-\w+/, "conversation")]
+        : [],
+    );
+  await expect.poll(() => holding(there).sort()).toEqual(["conversation.db", "conversation.jsonl"]);
+  // The program's store stays on that computer; only the app's own record comes home.
+  await expect.poll(() => holding(here)).toEqual(["conversation.jsonl"]);
+  const first = home.tasks.get(owner)?.sessionFile;
+  const record = home.tasks.get(owner);
+  if (!record) throw new Error("no task record");
+
+  const note = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
+  const kinds = [{ label: GOOGLE_DATA_FENCE, until: readAt + 1, note }];
+  expect(await home.placed.deleteOutside(record, { kinds, legacy: [], store: true })).toMatchObject(
+    { visit: "changed", storeWent: true },
+  );
+  expect(existsSync(join(there, "antigravity"))).toBe(false);
+  expect([...holding(there), ...holding(here)]).toEqual([]);
+
+  await home.supervisor.steer.steerCrewmate(owner, "Check the next page.", "captain");
+  await expect.poll(() => home.tasks.get(owner)?.outcome).toBe("The next page is aligned.");
+  expect(home.tasks.get(owner)?.sessionFile).not.toBe(first);
+  const prompts = readFileSync(agy.logPath, "utf8")
+    .split("\n")
+    .filter((line) => line.includes('"session/prompt"'));
+  expect(prompts.at(-1)).toContain("your earlier conversation could not be reopened");
+  expect(prompts.at(-1)).toContain("Check the alignment of the print proof.");
+  expect(prompts.at(-1)).toContain("Check the next page.");
+
+  // The new conversation's store goes with the close, whatever it read.
+  expect(existsSync(join(there, "antigravity"))).toBe(true);
+  home.tasks.close(owner, { status: "done", reason: "answered", actor: "captain" });
+  const closed = home.tasks.get(owner);
+  if (!closed) throw new Error("no task record");
+  await expect
+    .poll(() => home.placed.removeClosedTaskTemp(closed).then(({ status }) => status))
+    .not.toBe("pending");
+  expect(existsSync(join(there, "antigravity"))).toBe(false);
+  expect(readdirSync(there).some((name) => name.endsWith(".jsonl"))).toBe(true);
 });

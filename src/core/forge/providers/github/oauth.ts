@@ -1,5 +1,6 @@
 import { settingFrom } from "@shared/envSettings";
-import { GITHUB_ENTERPRISE, serverHostName } from "@shared/forges";
+import { type CommitIdentity, GITHUB_ENTERPRISE, serverHostName } from "@shared/forges";
+import { accountAddress } from "../../accountAddress";
 import { fetchWithin } from "../../api";
 
 /**
@@ -283,18 +284,25 @@ export async function refreshSignIn(
 /**
  * Who a sign-in is, as GitHub answers `GET /user`: the one health read. A
  * 401 is GitHub refusing the sign-in (the proof `needs_reauth` needs); a
- * 403 on a spent allowance, a 5xx, and an unreachable host are
+ * 403 for reaching the rate limit, a 5xx, and an unreachable host are
  * `unavailable` - retried, never a sign-out. `status` is GitHub's HTTP
  * status wherever it answered at all, for the sign-in's health log.
  */
 export type GitHubUserReading =
-  | { state: "ok"; login: string; status: number; scopes?: string[] }
+  | {
+      state: "ok";
+      login: string;
+      status: number;
+      scopes?: string[];
+      user?: string;
+      address?: CommitIdentity;
+    }
   | { state: "rejected"; status: number }
   | { state: "unavailable"; reason: string; status?: number };
 
 export async function readGitHubUser(
   token: string,
-  options: { apiBaseUrl: string; fetch?: typeof fetch },
+  options: { apiBaseUrl: string; host: string; fetch?: typeof fetch },
 ): Promise<GitHubUserReading> {
   const fetcher = options.fetch ?? fetch;
   let response: Response;
@@ -327,14 +335,21 @@ export async function readGitHubUser(
     };
   }
   try {
-    const user = (await response.json()) as { login?: unknown };
+    const user = (await response.json()) as { login?: unknown; id?: unknown; name?: unknown };
     if (typeof user.login === "string" && user.login) {
+      const address = accountAddress("github", options.host, {
+        id: user.id,
+        login: user.login,
+        name: user.name,
+      });
       // A classic key names what it may do; a fine-grained one names nothing.
       const scopes = response.headers.get("x-oauth-scopes");
       return {
         state: "ok",
         login: user.login,
         status,
+        ...(typeof user.id === "number" ? { user: String(user.id) } : {}),
+        ...(address ? { address } : {}),
         ...(scopes !== null
           ? {
               scopes: scopes
@@ -369,6 +384,7 @@ export function createGitHubServer(options: {
     ...GITHUB_ENTERPRISE,
     kind: "github" as const,
     gitUser: GITHUB_GIT_USER,
+    apiBaseFor: options.apiBaseFor,
     signIn: (host: string) => ({
       host,
       name: serverHostName(host, GITHUB_ENTERPRISE),
@@ -376,6 +392,7 @@ export function createGitHubServer(options: {
       whoAmI: (token: string) =>
         readGitHubUser(token, {
           apiBaseUrl: options.apiBaseFor(host),
+          host,
           ...(options.fetch ? { fetch: options.fetch } : {}),
         }),
     }),
@@ -410,6 +427,7 @@ export function createGitHubSignIn(options: {
     whoAmI: async (token: string) => {
       const reading = await readGitHubUser(token, {
         apiBaseUrl: options.apiBaseUrl,
+        host: "github.com",
         ...(options.fetch ? { fetch: options.fetch } : {}),
       });
       return reading;

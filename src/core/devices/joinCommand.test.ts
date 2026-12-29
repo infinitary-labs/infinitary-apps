@@ -205,6 +205,8 @@ type LinuxStandIns = {
   apt?: { t64: boolean; fails?: "part" | "needs" };
   /** What `sudo` lets this account do: install with no password, with the password `secret`, or not at all. */
   sudo?: "free" | "password" | "no";
+  /** What its `sudo -n` says where it needs the password or refuses: classic sudo's words unless said. */
+  sudoSays?: string;
   /** Something of this account's replaces the package it fetched while sudo asks the password. */
   swaps?: boolean;
   /** Whether systemd lets this user keep its work on after logout itself, or runs at all (`none`, as in a container). */
@@ -290,9 +292,14 @@ function linuxTools(has: LinuxStandIns): string {
       'if [ "$1" = -n ]; then',
       ...(has.sudo === "free"
         ? ["  exit 0"]
-        : has.sudo === "password"
-          ? ["  echo 'sudo: a password is required' >&2; exit 1"]
-          : ["  echo 'Sorry, user may not run sudo on this computer.' >&2; exit 1"]),
+        : [
+            `  echo ${shellWord(
+              has.sudoSays ??
+                (has.sudo === "password"
+                  ? "sudo: a password is required"
+                  : "Sorry, user may not run sudo on this computer."),
+            )} >&2; exit 1`,
+          ]),
       "fi",
       ...(has.sudo === "password"
         ? ['IFS= read -r pw; if [ "$pw" != secret ]; then echo "Sorry, try again." >&2; exit 1; fi']
@@ -651,6 +658,7 @@ describe.runIf(process.platform === "darwin")(
       link: string,
       release: Awaited<ReturnType<typeof macRelease>>,
       expiresAt = Date.now() + 10 * 60_000,
+      url = release.downloads[release.publicUrl] ?? "",
     ): string {
       const text = joinCommand({
         for: "another-mac",
@@ -659,7 +667,7 @@ describe.runIf(process.platform === "darwin")(
         launcher: LAUNCHER,
         version: VERSION,
         download: {
-          url: release.downloads[release.publicUrl] ?? "",
+          url,
           sha256: release.sha256,
           expiresAt,
         },
@@ -750,6 +758,29 @@ describe.runIf(process.platform === "darwin")(
       ]);
       expect(readFileSync(record, "utf8").split("\n")[5]).toBe("the home's own copy");
       expect(at.fetched()).toBe(1);
+    });
+
+    // The approved plan "app updates on networks that reach Cloudflare badly", for paired computers.
+    it("goes on from GitHub's copy when our download host fails, getting nothing from this Mac", async () => {
+      const record = join(scratchDir("infinitary-command-record-"), "started");
+      const at = await home({
+        bundle: standInBundle(join(scratchDir("infinitary-command-home-"), "x")),
+      });
+      const release = await published(record);
+      const invite = await at.invite();
+      const asset = "v0.13.0/Infinitary-0.13.0-universal.zip";
+      const hosted = `https://downloads.getinfinitary.com/releases/${asset}`;
+      const text = command(invite.link, release, undefined, hosted)
+        .split(hosted)
+        .join("https://127.0.0.1:1/app.zip")
+        .split(`https://github.com/infinitary-labs/infinitary-apps/releases/download/${asset}`)
+        .join(release.downloads[release.publicUrl] ?? "");
+      const { out, code } = await run(text, "yes\n", macUname(), trusting(release));
+      expect(code).toBe(0);
+      expect(shown(out)).not.toContain(commandDownloadFallback("MacBook Pro", false));
+      expect(readFileSync(record, "utf8").split("\n")[5]).toBe("the published copy");
+      expect(release.requests()).toBe(1);
+      expect(at.fetched()).toBe(0);
     });
 
     // INF-369 F2, the captain's choice: reserve time sized to the copy, so a slow network still finishes.
@@ -1034,6 +1065,76 @@ describe("the command run on a Linux computer", () => {
     },
   );
 
+  // #2413: on a Linux server with a locked keyring, a released copy prints a note
+  // before its version, and the command refused the right version. The note and the
+  // version line are what the published v0.8.23 package printed there (INF-18318).
+  it("joins with an Infinitary installed there that prints a note before its version", async () => {
+    const at = await home({
+      bundle: standInBundle(join(scratchDir("infinitary-command-x-"), "x")),
+    });
+    const invite = await at.invite();
+    const files = linuxFiles();
+    writeFileSync(
+      files.linux.packageBin,
+      packageProgram(VERSION, join(files.record, "joined")).replace(
+        'then echo "Infinitary',
+        'then echo "[keyring] default keyring locked: Chromium uses its basic password store"; echo "Infinitary',
+      ),
+      { mode: 0o755 },
+    );
+    const { out, code } = await run(
+      joinCommand({ ...MAC, link: invite.link, linux: files.linux, update: { x64: UPDATE_LINE } }),
+      "",
+      linuxTools({ dpkg: true, linger: "allowed", record: files.record }),
+    );
+    expect(out).toBe(["Joined (stand-in).", ...afterLogout(ME, true), ""].join("\n"));
+    expect(code).toBe(0);
+    expect(recorded(files.record, "joined")).toEqual(["work", "join", invite.link]);
+    expect(at.fetched()).toBe(0);
+  });
+
+  // #2413: in a container with Docker's defaults the installed copy cannot start, and the
+  // command offered an update that changes nothing. The error is the one the published
+  // v0.8.23 package printed there, exiting 133 (INF-18318).
+  it.each([
+    [
+      "its own error",
+      [
+        "Failed to move to new namespace: PID namespaces supported, Network namespace supported, but failed: errno = Operation not permitted",
+        "[9:1229/080821.901900:FATAL:content/browser/zygote_host/zygote_host_impl_linux.cc:207] Check failed: . : Invalid argument (22)",
+      ],
+    ],
+    ["that it could not start where it printed nothing", []],
+  ])("stops when the Infinitary installed there cannot start, saying %s", async (_, error) => {
+    const at = await home({
+      bundle: standInBundle(join(scratchDir("infinitary-command-x-"), "x")),
+    });
+    const invite = await at.invite();
+    const files = linuxFiles();
+    writeFileSync(
+      files.linux.packageBin,
+      ["#!/bin/sh", ...error.map((line) => `echo ${shellWord(line)} >&2`), "exit 133", ""].join(
+        "\n",
+      ),
+      { mode: 0o755 },
+    );
+    const { out, code } = await run(
+      joinCommand({ ...MAC, link: invite.link, linux: files.linux, update: { x64: UPDATE_LINE } }),
+      "",
+      linuxTools({ dpkg: true, record: files.record }),
+    );
+    expect(code).toBe(1);
+    expect(out).toBe(
+      [
+        "The Infinitary installed on this computer could not start.",
+        ...(error.length > 0 ? ["It said:", ...error] : []),
+        "Nothing changed on this computer.",
+        "",
+      ].join("\n"),
+    );
+    expect(at.fetched()).toBe(0);
+  });
+
   describe("on Ubuntu 24.04 with no Infinitary", () => {
     /** A home that sends the Ubuntu package it was asked for, and an Ubuntu computer that lacks it. */
     async function ubuntu(
@@ -1044,6 +1145,7 @@ describe("the command run on a Linux computer", () => {
         aptFails?: "part" | "needs";
         joinExits?: number;
         arch?: string;
+        sudoSays?: string;
       } = {},
     ) {
       const deb = join(scratchDir("infinitary-command-deb-"), "infinitary.deb");
@@ -1065,6 +1167,7 @@ describe("the command run on a Linux computer", () => {
         ...(also.arch ? { arch: also.arch } : {}),
         apt: { t64: true, ...(also.aptFails ? { fails: also.aptFails } : {}) },
         sudo,
+        ...(also.sudoSays ? { sudoSays: also.sudoSays } : {}),
         ...(also.swaps ? { swaps: true } : {}),
         installs: {
           program: files.linux.packageBin,
@@ -1289,6 +1392,37 @@ describe("the command run on a Linux computer", () => {
       expect(asked).toEqual([]);
       expect(at.fetched()).toBe(0);
       expect(existsSync(files.linux.packageBin)).toBe(false);
+    });
+
+    // #643: sudo-rs words the password case its own way, and refuses an account it lets run
+    // nothing before it asks. Each is what sudo-rs 0.2.13 said to `sudo -n true` on Ubuntu 26.04.1.
+    describe("where sudo is sudo-rs", () => {
+      it("asks, installs the Ubuntu package with the account's password, and joins with it", async () => {
+        const { at, asked, invite, files, tools, command } = await ubuntu("password", undefined, {
+          sudoSays: "sudo: interactive authentication is required",
+        });
+        const { out, code } = await run(command, "yes\nsecret\n", tools);
+        expect(code).toBe(0);
+        expect(out).toContain(COMMAND_INSTALLING);
+        expect(asked).toEqual(["linux x64 deb"]);
+        expect(readFileSync(join(files.record, "installed.deb"), "utf8")).toBe(
+          "the home's Ubuntu package\n",
+        );
+        expect(recorded(files.record, "joined")).toEqual(["work", "join", "--agreed", invite.link]);
+        expect(at.fetched()).toBe(1);
+      });
+
+      it("stops before it asks where sudo-rs refuses the account", async () => {
+        const { at, asked, files, tools, command } = await ubuntu("no", undefined, {
+          sudoSays: `sudo: I'm sorry ${ME}. I'm afraid I can't do that`,
+        });
+        const { out, code } = await run(command, "yes\n", tools);
+        expect(code).toBe(1);
+        expect(out).toBe([...commandCannotInstall(), ""].join("\n"));
+        expect(asked).toEqual([]);
+        expect(at.fetched()).toBe(0);
+        expect(existsSync(files.linux.packageBin)).toBe(false);
+      });
     });
   });
 });

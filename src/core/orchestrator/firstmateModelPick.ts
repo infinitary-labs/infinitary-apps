@@ -1,4 +1,4 @@
-import { isRetiredProvider, providerServesRole } from "@shared/providers";
+import { catalogEntry, isOfferedProvider, providerServesRole } from "@shared/providers";
 import { PREMIUM_SLOT, type Slot, servedModelKey, servedProviderOf } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
@@ -12,6 +12,7 @@ import type { LocalOrchestratorSeat } from "./localOrchestrator";
 type ModelPickOptions = Pick<
   FirstmateAgentOptions,
   | "availableModels"
+  | "onlyComputerKeyServed"
   | "listedModels"
   | "slotsOf"
   | "quotaModels"
@@ -62,9 +63,22 @@ export function preflightModel(
   options: ModelPickOptions,
   localSeat: LocalOrchestratorSeat | undefined,
 ): ModelRef | undefined {
-  return (
-    localSeat?.model ?? options.settings.getFirstmateModel() ?? resolveModel(options, localSeat)
-  );
+  return localSeat?.model ?? savedPick(options) ?? resolveModel(options, localSeat);
+}
+
+/**
+ * The saved model, unless only a key set on the computer ever served it: an
+ * earlier version took OPENAI_API_KEY from the environment and could save an
+ * OpenAI model as the automatic pick. Pi still knows such a provider, so a
+ * session would open on it and fail for want of a key. The caller replaces
+ * what this drops for good, so a model that merely cannot answer now stays.
+ */
+function savedPick(options: ModelPickOptions): ModelRef | undefined {
+  const saved = options.settings.getFirstmateModel();
+  if (!saved) return undefined;
+  const neverTheirs =
+    !catalogEntry(saved.provider) && options.onlyComputerKeyServed?.(saved.provider);
+  return neverTheirs ? undefined : saved;
 }
 
 /**
@@ -81,13 +95,18 @@ export function resolveModel(
   localSeat: LocalOrchestratorSeat | undefined,
 ): ModelRef | undefined {
   if (localSeat) return localSeat.model;
-  const chosen = options.settings.getFirstmateModel();
+  const chosen = savedPick(options);
   // Leftover Anthropic sessions stay on disk; they are not offered until
   // API-key support lands, so pick a new default rather than crashing.
-  // A pin onto a provider this build no longer offers (Cursor) is
-  // the same as a leftover Anthropic pin: derive a default instead of
-  // opening a session that cannot run.
-  if (chosen && chosen.provider !== "anthropic" && !isRetiredProvider(chosen.provider)) {
+  // A pin onto a provider this build no longer offers (Cursor), has off for
+  // now, or runs crewmates only on (Antigravity) is the same as a leftover
+  // Anthropic pin: derive a default instead of opening a session that
+  // cannot run.
+  if (
+    chosen &&
+    chosen.provider !== "anthropic" &&
+    providerServesRole(chosen.provider, "firstmate")
+  ) {
     return chosen;
   }
   const available = firstmateCandidates(options);
@@ -97,6 +116,20 @@ export function resolveModel(
   const derived = deriveFrom(options, available);
   if (derived) options.settings.setFirstmateModel(derived);
   return derived;
+}
+
+/**
+ * The saved first mate model whose provider the build still offers but runs
+ * crewmates only on (Antigravity): the next attach moves it to the Auto pick
+ * and says so (`FirstmateSeat.doCreateSession`). A provider that is retired
+ * or off for now is not one; it has its own words.
+ */
+export function crewOnlyFirstmate(options: ModelPickOptions): ModelRef | undefined {
+  const chosen = options.settings.getFirstmateModel();
+  if (!chosen || !catalogEntry(chosen.provider) || !isOfferedProvider(chosen.provider)) {
+    return undefined;
+  }
+  return providerServesRole(chosen.provider, "firstmate") ? undefined : chosen;
 }
 
 /**
@@ -151,7 +184,7 @@ function firstmateCandidates(options: ModelPickOptions): ModelRef[] {
     .filter(
       (model) =>
         model.provider !== "anthropic" &&
-        !isRetiredProvider(model.provider) &&
+        providerServesRole(model.provider, "firstmate") &&
         servesFirstmate(model.provider),
     );
 }

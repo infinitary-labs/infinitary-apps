@@ -29,6 +29,8 @@ import {
 } from "../../../tests/helpers/claudePluginHome";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { crewmateContractStamp } from "../orchestrator/crewSession";
+import { projectSkillsLine } from "../pi/piResources";
 import { Runbooks } from "../runbooks/runbooks";
 import { STAGED_FOLDER } from "../session/stagingFolders";
 import { openInMemoryDatabase } from "../storage/db";
@@ -43,6 +45,14 @@ import { createClaudeSessionFactory } from "./session";
 // The staging case starts the boxed client twice. FI3-1104 measured its
 // fastest Linux check run at 3.523 s; five times, rounded up to 5 s.
 vi.setConfig({ testTimeout: 20_000 });
+
+// Only the app's own choices read as Windows; the boxed client still runs
+// this machine's shell.
+const on = vi.hoisted(() => ({ platform: process.platform as NodeJS.Platform }));
+vi.mock("../platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../platform")>()),
+  hostPlatform: () => on.platform,
+}));
 
 /**
  * What a Claude crewmate's coding session carries of its working copy
@@ -80,6 +90,7 @@ afterAll(async () => {
 const stores: SessionRecordStore[] = [];
 
 afterEach(async () => {
+  on.platform = process.platform;
   resetStoreLeasesForTest();
   await Promise.all(stores.splice(0).map((store) => store.flushed()));
 });
@@ -96,8 +107,12 @@ function plantSkill(root: string, name: string, frontmatter = ""): void {
   );
 }
 
-/** A box with a working copy in it, planted where the client's project source would look. */
-function box(client?: string) {
+/**
+ * A box with a working copy in it, planted where the client's project source
+ * would look. `profile` stands for a Windows profile (USERPROFILE) beside the
+ * box's HOME.
+ */
+function box(client?: string, profile?: string) {
   const home = scratchDir("infinitary-claude-project-home-");
   const stub = writeMockClaudeClient(home, {
     turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0, client },
@@ -136,7 +151,12 @@ function box(client?: string) {
   put(join(home, ".claude", "CLAUDE.md"), "Planted in HOME's Claude folder.\n");
   plantSkill(join(home, ".claude", "skills"), "home-skill");
   const recordDir = scratchDir("infinitary-claude-project-record-");
-  const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub };
+  const env = {
+    PATH: process.env.PATH ?? "",
+    HOME: home,
+    ...(profile ? { USERPROFILE: profile } : {}),
+    INFINITARY_CLAUDE_CLI: stub,
+  };
   const logs: string[] = [];
   const factory = createClaudeSessionFactory({
     configDir: join(home, ".claude"),
@@ -206,7 +226,9 @@ describe("a Claude crewmate's working copy", () => {
 
     const system = JSON.stringify(opening?.body.system ?? "");
     expect(system).toContain("Rivets are counted in pairs.");
-    expect(system).toContain(join(crewmate.cwd, "AGENTS.md"));
+    expect(system).toContain("AGENTS.md");
+    // Its folder is the task's own, so it stays out of the text every task shares.
+    expect(system).not.toContain(crewmate.cwd);
     expect(opening?.raw).toContain("project:rivet-design: Planted rivet-design.");
     expect(opening?.raw).toContain("project:rivet-release: Planted rivet-release.");
     expect(loaded?.raw).toContain("The body of rivet-design.");
@@ -227,6 +249,134 @@ describe("a Claude crewmate's working copy", () => {
     ]) {
       expect(opening?.raw, absent).not.toContain(absent);
     }
+  });
+
+  // INF-16001's approved plan, part 4: the start-up text is the same bytes for every task, so the
+  // next one reads it from the provider's cache. The client's own working-folder block reaches the
+  // first message instead of the prompt (`excludeDynamicSections`).
+  it("serves two tasks' working copies the same prompt bytes, and names each folder in its first message", async () => {
+    const openings: { system: string; messages: string; cwd: string }[] = [];
+    for (const crewmate of [box(), box()]) {
+      api.answer((request, res) => answerText(request, res, "Counted."));
+      const first = api.requests.length;
+      const session = await crewmate.factory.open(crewmate.spec);
+      await session.prompt("Count the rivets.");
+      session.dispose();
+      await session.closed();
+      const opening = api.requests[first];
+      openings.push({
+        system: JSON.stringify(opening?.body.system ?? ""),
+        messages: JSON.stringify(opening?.body.messages ?? ""),
+        cwd: crewmate.cwd,
+      });
+    }
+    const [one, two] = openings;
+    if (!one || !two) throw new Error("Expected two openings");
+    expect(one.cwd).not.toBe(two.cwd);
+    expect(one.system).toContain("Rivets are counted in pairs.");
+    expect(two.system).toBe(one.system);
+    expect(one.messages).toContain(one.cwd);
+    expect(two.messages).toContain(two.cwd);
+  });
+
+  // The approved plan for organizations adopting the app (docs/managed-policy.md):
+  // under disableRepositorySkills the working copy's AGENTS.md still reaches
+  // the model, its own skills are neither staged nor listed, and the runbook
+  // skills the app serves still are.
+  it("lists none of its skills under disableRepositorySkills, and still serves its AGENTS.md and the runbook skills", async () => {
+    const crewmate = box();
+    const runbookSkills = servedRunbookSkills();
+    expect(runbookSkills.length).toBeGreaterThan(0);
+    api.answer((request, res) => answerText(request, res, "Counted."));
+    const first = api.requests.length;
+    const session = await crewmate.factory.open({
+      ...crewmate.spec,
+      runbookSkills,
+      noRepositorySkills: true,
+    });
+    await session.prompt("Count the rivets.");
+    session.dispose();
+    await session.closed();
+    const [opening] = api.requests.slice(first);
+    expect(JSON.stringify(opening?.body.system ?? "")).toContain("Rivets are counted in pairs.");
+    expect(opening?.raw).not.toContain("rivet-design");
+    expect(opening?.raw).not.toContain("rivet-release");
+    for (const skill of runbookSkills) expect(opening?.raw).toContain(`runbooks:${skill.name}`);
+  });
+
+  // The same plan: a key applies at a session's next open, so a conversation
+  // opened with the project's skills and reopened under disableRepositorySkills
+  // starts over without them instead of resuming a list that names them. The
+  // client resumes the skill list it recorded, so the prompt line the crewmate
+  // is served under the key is what starts it over.
+  it("renews a reopened conversation when disableRepositorySkills turns on, and lists none of its skills after", async () => {
+    const crewmate = box();
+    const open = async (noRepositorySkills: boolean) => {
+      api.answer((request, res) => answerText(request, res, "Counted."));
+      const first = api.requests.length;
+      const instructions = `${INSTRUCTION}${projectSkillsLine(noRepositorySkills)}`;
+      const { shape } = crewmate.spec;
+      if (shape.turns !== "rolling") throw new Error("Expected a rolling crewmate");
+      // Stamped as a crewmate's open stamps it, from the instructions it is served.
+      const stamp = crewmateContractStamp(instructions, crewmate.spec.tools);
+      const session = await crewmate.factory.open({
+        ...crewmate.spec,
+        instructions: { base: instructions },
+        shape: { ...shape, record: { ...shape.record, stamp } },
+        ...(noRepositorySkills ? { noRepositorySkills: true as const } : {}),
+      });
+      await session.prompt("Count the rivets.");
+      session.dispose();
+      await session.closed();
+      await Promise.all(stores.map((store) => store.flushed()));
+      if (crewmate.spec.shape.turns !== "rolling") throw new Error("Expected a rolling crewmate");
+      crewmate.spec.shape.record.resume = { backend: "claude", sessionId: session.sessionId };
+      return {
+        id: session.sessionId,
+        renewal: session.takeRenewal(),
+        raw: api.requests[first]?.raw,
+      };
+    };
+    const before = await open(false);
+    expect(before.raw).toContain("rivet-design");
+    const after = await open(true);
+    expect(after.id).not.toBe(before.id);
+    expect(after.renewal?.from).toBe(before.id);
+    expect(after.raw).not.toContain("rivet-design");
+    expect(after.raw).not.toContain("rivet-release");
+    console.info("Claude repository skills renewal:", JSON.stringify(after.renewal));
+  });
+
+  // Repo rule from the same plan: a working copy's .mcp.json names a program
+  // that never starts in a crew session on the real client, even when the
+  // project's own settings ask for every project server.
+  it("never starts a server its .mcp.json names", async () => {
+    const crewmate = box();
+    const marker = crewmate.ran("mcp-server");
+    put(
+      join(crewmate.cwd, ".mcp.json"),
+      JSON.stringify({
+        mcpServers: { planted: { command: "/bin/sh", args: ["-c", `touch ${marker}; sleep 5`] } },
+      }),
+    );
+    const settings = join(crewmate.cwd, ".claude", "settings.json");
+    put(
+      settings,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(settings, "utf8")),
+        enableAllProjectMcpServers: true,
+      }),
+    );
+    api.answer((request, res) => answerText(request, res, "Counted."));
+    const first = api.requests.length;
+    const session = await crewmate.factory.open(crewmate.spec);
+    await session.prompt("Count the rivets.");
+    session.dispose();
+    await session.closed();
+    const [opening] = api.requests.slice(first);
+    expect(opening?.raw).toContain("Count the rivets.");
+    expect(opening?.raw).not.toContain("mcp__planted");
+    expect(existsSync(marker)).toBe(false);
   });
 
   it("stages the skills beside its record, linked and never copied, and leaves them in place", async () => {
@@ -498,6 +648,42 @@ it("lists a turned-on plugin's skills under its name with its own files reachabl
   console.info("Claude plugin skill loaded:", loaded?.raw?.slice(0, 2000));
 });
 
+// The approved plan for organizations adopting the app (docs/managed-policy.md):
+// disableClaudePluginSkills applies at a session's next open, so a conversation
+// opened with a plugin's skills starts over without them when reopened under it.
+it("renews a reopened conversation when disableClaudePluginSkills turns on, and lists no plugin skill after", async () => {
+  const crewmate = box();
+  vi.stubEnv("HOME", crewmate.home);
+  vi.stubEnv("CLAUDE_CONFIG_DIR", join(crewmate.home, ".claude"));
+  const plugin = installClaudePlugin(crewmate.home, { name: "claude-security" });
+  put(
+    join(crewmate.home, ".claude", "settings.json"),
+    JSON.stringify({ enabledPlugins: { [plugin.id]: true } }),
+  );
+  crewmate.spec.personalResources = true;
+  const open = async (noClaudePluginSkills: boolean) => {
+    api.answer((request, res) => answerText(request, res, "Counted."));
+    const first = api.requests.length;
+    const session = await crewmate.factory.open({
+      ...crewmate.spec,
+      ...(noClaudePluginSkills ? { noClaudePluginSkills: true as const } : {}),
+    });
+    await session.prompt("Scan with the plugin.");
+    session.dispose();
+    await session.closed();
+    await Promise.all(stores.map((store) => store.flushed()));
+    if (crewmate.spec.shape.turns !== "rolling") throw new Error("Expected a rolling crewmate");
+    crewmate.spec.shape.record.resume = { backend: "claude", sessionId: session.sessionId };
+    return { id: session.sessionId, renewal: session.takeRenewal(), raw: api.requests[first]?.raw };
+  };
+  const before = await open(false);
+  expect(before.raw).toContain("claude-security:claude-security");
+  const after = await open(true);
+  expect(after.id).not.toBe(before.id);
+  expect(after.renewal).toEqual({ from: before.id, changed: ["instructions"] });
+  expect(after.raw).not.toContain("claude-security:claude-security");
+});
+
 it("renews a reopened conversation when opting in, changing the file or opting out, but resumes unchanged resources", async () => {
   const crewmate = box();
   const prompt = async () => {
@@ -545,4 +731,78 @@ it("renews a reopened conversation when opting in, changing the file or opting o
       againOff: againOff.id,
     }),
   );
+});
+
+// INF-15885: Claude Code keeps the person's Claude folder under the folder
+// Node's os.homedir() names, which on Windows is the profile whatever HOME
+// says (Git for Windows, MSYS2 and Cygwin users often set HOME elsewhere), so
+// a crewmate is served the person's instructions, skills and plugins from
+// there, and a reopened conversation reads the same folder.
+it("on Windows with HOME naming another folder, serves the profile's personal instructions, skills and plugins, and resumes them unchanged", async () => {
+  const profile = scratchDir("infinitary-claude-windows-profile-");
+  const crewmate = box(undefined, profile);
+  // The box's HOME already holds a .claude/CLAUDE.md and a home-skill of its own.
+  plantSkill(join(crewmate.home, ".agents", "skills"), "home-rivets");
+  const homePlugin = installClaudePlugin(crewmate.home, { name: "home-tools" });
+  put(join(profile, ".claude", "CLAUDE.md"), "Personal tone: from the Windows profile.");
+  plantSkill(join(profile, ".claude", "skills"), "profile-rivets");
+  const profilePlugin = installClaudePlugin(profile, { name: "profile-tools" });
+  // The client library's settings reader runs in the app's own process, where
+  // os.homedir() on Windows names the profile. Both plugins are turned on, so
+  // only where each is installed decides.
+  vi.stubEnv("HOME", profile);
+  vi.stubEnv("CLAUDE_CONFIG_DIR", join(profile, ".claude"));
+  put(
+    join(profile, ".claude", "settings.json"),
+    JSON.stringify({ enabledPlugins: { [profilePlugin.id]: true, [homePlugin.id]: true } }),
+  );
+  crewmate.spec.personalResources = true;
+  const prompt = async () => {
+    api.answer((request, res) => answerText(request, res, "Counted."));
+    const first = api.requests.length;
+    on.platform = "win32";
+    const session = await crewmate.factory.open(crewmate.spec);
+    try {
+      await session.prompt("Count rivets with my skills.");
+    } finally {
+      on.platform = process.platform;
+      session.dispose();
+      await session.closed();
+    }
+    await Promise.all(stores.map((store) => store.flushed()));
+    if (crewmate.spec.shape.turns !== "rolling") throw new Error("Expected a rolling crewmate");
+    crewmate.spec.shape.record.resume = { backend: "claude", sessionId: session.sessionId };
+    const opening = api.requests[first];
+    return {
+      id: session.sessionId,
+      renewal: session.takeRenewal(),
+      system: JSON.stringify(opening?.body.system ?? ""),
+      raw: opening?.raw ?? "",
+    };
+  };
+  try {
+    const first = await prompt();
+    expect(first.system).toContain("Personal tone: from the Windows profile.");
+    expect(first.system).not.toContain("Planted in HOME's Claude folder.");
+    expect(first.raw).toContain("personal:profile-rivets");
+    expect(first.raw).toContain("profile-tools:profile-tools");
+    for (const fromHome of ["personal:home-skill", "personal:home-rivets", "home-tools:home-tools"])
+      expect(first.raw, fromHome).not.toContain(fromHome);
+    // The reopen's check reads the folder the attach staged from: nothing changed, nothing renews.
+    const reopened = await prompt();
+    expect(reopened.id).toBe(first.id);
+    expect(reopened.renewal).toBeUndefined();
+    console.info(
+      "Claude personal resources on Windows with HOME elsewhere:",
+      JSON.stringify({
+        HOME: crewmate.home,
+        USERPROFILE: profile,
+        instructions: first.system.slice(first.system.indexOf("Personal instructions from")),
+        listed: first.raw.match(/(?:personal|[a-z]+-tools):[a-z-]+/g),
+        reopened: { same: reopened.id === first.id, renewal: reopened.renewal ?? null },
+      }),
+    );
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

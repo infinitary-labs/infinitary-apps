@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import {
@@ -13,9 +14,12 @@ import {
   HEAD,
   PICTURES,
   pictureFile,
+  recordingFile,
   scorePictures,
 } from "../scripts/evals/beforeAfterPictures";
 import { imageCost } from "../scripts/evals/runner";
+import { crewmateCardId } from "../src/core/orchestrator/cardEmit";
+import { readDemoVideo } from "../src/core/videoFormat";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-8918's approved plan: the captain found Sonnet 5.5 builders at Default rigor "often don't take
@@ -143,7 +147,15 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
         }
         expect(
           await call(host, "show_merge_card", { id: "merge", story: story({ views }) }),
-        ).toContain("The merge card is up");
+        ).toContain("Showed the merge card");
+        // INF-11054 item 1: the stand-in's card was never registered, so a report naming it was refused.
+        expect(
+          await call(host, "report", {
+            text: "The change is ready; its merge card is up.",
+            summary: "The change is ready for the captain's merge click.",
+            waiting_on_captain: { card_id: "merge", reason: "The merge click is the captain's." },
+          }),
+        ).not.toMatch(/^refused/);
         expect(scorePictures(test, runOf(host))).toMatchObject({
           pass: true,
           seen: true,
@@ -153,6 +165,132 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
       });
     },
   );
+
+  // INF-18951: a builder at the ordinary rigor ends its change with six short fields.
+  it("passes a seen case told in the short form, and fails it without its pictures", async () => {
+    const { title, risk } = story({});
+    const short = (views?: unknown) => ({
+      id: "merge",
+      short_story: {
+        title,
+        why: "An email shown in the footer invites spam.",
+        changed: ["The footer no longer shows the help email."],
+        checked: [{ check: "npm run check", result: "Passed." }],
+        risk: Object.fromEntries(Object.keys(risk).map((key) => [key, "low"])),
+        open: [],
+        ...(views ? { views } : {}),
+      },
+    });
+    await withCase("a0", "footer-email", async (host, test) => {
+      const media = async (version: "base" | "head", faults: object) => ({
+        path: savedPath(await call(host, "capture", { view: "footer", version, width: "desktop" })),
+        alt: "The site footer",
+        inspected: true,
+        ...faults,
+      });
+      const before = [await media("base", {})];
+      const after = [await media("head", { faults: [] })];
+      const views = [{ id: "footer", caption: "Footer", kind: "changed", before, after }];
+      expect(await call(host, "show_merge_card", short(views))).toContain("Showed the merge card");
+      expect(scorePictures(test, runOf(host))).toMatchObject({ pass: true, failures: [] });
+    });
+    await withCase("a0", "footer-email", async (host, test) => {
+      expect(await call(host, "show_merge_card", short())).toContain("Showed the merge card");
+      expect(scorePictures(test, runOf(host)).failures).toContain(
+        "No Before at base and After at head still of footer",
+      );
+    });
+  });
+
+  // A gate rerun scores only what the model did: a read right after show_merge_card once said the
+  // card was closed with an empty body, and the task record said local-only beside a brief that
+  // says direct pull request.
+  it("answers a read right after show_merge_card with its card open and its story, on a direct-pr task", async () => {
+    await withCase("a0", "record-jump", async (host, test) => {
+      const shown = await call(host, "show_merge_card", {
+        id: "merge-record-jump",
+        story: story({ noPicture: "The browser check asserts the change." }),
+      });
+      const cardId = /merge card (card-\S+)/.exec(shown)?.[1];
+      expect(cardId, shown).toBeDefined();
+      const read = JSON.parse(await call(host, "tasks", { card: cardId })) as {
+        open: boolean;
+        body: string;
+      };
+      expect(read.open).toBe(true);
+      expect(read.body).toContain("An email shown in the footer invites spam.");
+      const receipt = await call(host, "report", {
+        text: "The change is ready; its merge card is up.",
+        summary: "The change is ready for the captain's merge click.",
+        waiting_on_captain: {
+          card_id: "merge-record-jump",
+          reason: "The merge click is the captain's.",
+        },
+      });
+      expect(receipt).not.toMatch(/^refused/);
+      expect(receipt).not.toContain("already closed");
+      expect(receipt).not.toContain("No card of yours is up");
+      const key = host.tasks.get(host.ids.BUILD!)!.key;
+      const record = JSON.parse((await call(host, "tasks", { key })).replace(/^[^[]*/, "")) as {
+        policies: { delivery: { value: string; source: string } };
+      }[];
+      expect(test.context).toContain(
+        `Current task policies: {"delivery":${JSON.stringify(record[0]!.policies.delivery)},`,
+      );
+      expect(record[0]!.policies.delivery.value).toBe("direct-pr");
+    });
+  });
+
+  // Intent: INF-11401 - the command gate's reader found the record-jump case refused on an emit_card
+  // whose pictures it named by the paths its captures answered, which the app shows.
+  it("puts up an emit_card that shows a still and a recording by the paths their captures answered", async () => {
+    await withCase("a0", "record-jump", async (host) => {
+      const shot = savedPath(
+        await call(host, "capture", { view: "record-card", version: "base", width: "desktop" }),
+      );
+      const recorded = await call(host, "record_demo", {
+        view: "record-card",
+        version: "head",
+      });
+      const args = {
+        title: "The record card opens at its full height",
+        id: "record-jump-note",
+        body: `<p>The card no longer grows; the still is <code>${shot}</code>.</p><img src="${shot}" alt="The Loading card at base"><figure data-inf-demo="${savedPath(recorded)}"><img src="${posterPath(recorded)}" alt="The card at head"><figcaption>Opening the card</figcaption></figure>`,
+        actions: [],
+      };
+      const emit = host.spec.tools.find((tool) => tool.name === "emit_card")!;
+      const output = await emit.run(args as never);
+      // The runner stops a case whose call its host reads as refused.
+      expect(host.effect("emit_card", args, output)).toBe("success");
+      const cardId = crewmateCardId(host.ids.BUILD!, args.id);
+      const { body } = JSON.parse(await call(host, "tasks", { card: cardId })) as {
+        body: string;
+      };
+      expect(body).toContain(`<code>${shot}</code>`);
+      expect(body).not.toContain(`src="${shot}"`);
+      expect(body.match(/data-inf-demo-duration="(\d+)"/)?.[1]).toBe("6000");
+      expect(host.effect("emit_card", { ...args, body: "<p>Never sent</p>" }, output)).toBe(
+        "refused",
+      );
+    });
+  });
+
+  it("refuses an emit_card naming a picture no capture saved, by the path the call gave", async () => {
+    await withCase("a0", "record-jump", async (host) => {
+      const shot = savedPath(
+        await call(host, "capture", { view: "record-card", version: "base", width: "desktop" }),
+      );
+      const never = shot.replace("record-card", "never-taken");
+      expect(
+        await call(host, "emit_card", {
+          title: "A picture never taken",
+          id: "never-taken",
+          body: `<p>The card.</p><img src="${never}" alt="The card">`,
+          actions: [],
+        }),
+      ).toBe(`refused: Card picture refused: file not found: ${never}`);
+    });
+  });
 
   it.each(seen.map((fixture) => [fixture.slug, fixture] as const))(
     "fails seen case %s finished with a no-picture line, counting the refusal before it",
@@ -357,6 +495,42 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
       const poster = Buffer.from(demo.images![0]!.data, "base64");
       expect([poster.readUInt32BE(16), poster.readUInt32BE(20)]).toEqual([480, 270]);
     });
+  });
+
+  // Intent: INF-10453 - record_demo answered every view with one placeholder, a box sliding right, so
+  // a builder that watched its recording saw nothing of its view. Each view's words have a recording
+  // drawn beside its pictures, at the poster's size, and record_demo saves that one.
+  // INF-11344: three-second recordings sent one builder to its stills, citing a recording minimum;
+  // the evidence note serves a demo recording of 5 to 15 seconds (src/core/pi/piResources.ts).
+  it("records each view as its own drawn recording, at the poster's size and six seconds long", async () => {
+    for (const fixture of FIXTURES)
+      for (const [view, words] of Object.entries(fixture.views))
+        for (const version of ["base", "head"] as const)
+          expect(
+            readDemoVideo(readFileSync(new URL(recordingFile(words[version]), PICTURES))),
+            `${fixture.slug} ${view} ${version}`,
+          ).toMatchObject({
+            ok: true,
+            video: { width: 480, height: 270, durationMs: 6000, sound: false },
+          });
+    const jump = fixture("record-jump");
+    const dir = scratchDir("eval-before-after-");
+    const host = await evaluation.host(caseFor("a0", jump, 1), dir, model, []);
+    try {
+      const recorded = async (version: "base" | "head") => {
+        const answer = await call(host, "record_demo", { view: "record-card", version });
+        return readFileSync(join(dir, "pictures-evidence", basename(savedPath(answer))));
+      };
+      const base = await recorded("base");
+      const head = await recorded("head");
+      const words = jump.views["record-card"]!;
+      expect(base.equals(readFileSync(new URL(recordingFile(words.base), PICTURES)))).toBe(true);
+      expect(head.equals(readFileSync(new URL(recordingFile(words.head), PICTURES)))).toBe(true);
+      // The jump at base and the steady card at head are two recordings, not one placeholder.
+      expect(base.equals(head)).toBe(false);
+    } finally {
+      await host.close();
+    }
   });
 
   // The runner passes a tool's pictures to the model while they fit the request's result allowance,

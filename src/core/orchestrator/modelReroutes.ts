@@ -1,5 +1,5 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import { englishOf, said } from "@shared/i18n/said";
+import { englishOf, type Said, said } from "@shared/i18n/said";
 import { offeringKey } from "@shared/modelSlots";
 import type { PlacementWait } from "@shared/placement";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
@@ -10,6 +10,8 @@ import { briefCarriesPictures } from "./crewBrief";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { moveAccount } from "./moveAccount";
+import { keptOn } from "./reopenedOn";
+import { reviewAvoids } from "./reviewAvoids";
 import type { TaskMovesHost } from "./taskMoves";
 import { limitWaitFor } from "./useOnHold";
 
@@ -52,7 +54,7 @@ export type RerouteOutcome = "committed" | "stale" | "again";
 
 const UNREAD_ACCOUNTS_WAIT =
   // i18n-exempt: an internal outcome and error; no person reads it.
-  "This Mac's accounts have not said yet which models they serve, so its conversation waits.";
+  "Its computer's accounts have not said yet which models they serve, so its conversation waits.";
 
 /**
  * The account of a computer that runs work that serves `model` there,
@@ -113,7 +115,7 @@ export class ModelReroutes {
   /** Tasks whose Use on wait was said since they last opened or moved (`firstUseOnWait`). */
   private readonly useOnSaid = new Set<string>();
   /** What each task's newest wait for a model said (`modelWaitWords`). */
-  private readonly waitWords = new Map<string, ReturnType<typeof said>>();
+  private readonly waitWords = new Map<string, Said>();
   /**
    * Why each task waits for a model (`modelWaitCause`): no other model can
    * take it, its computer must be updated first, or this Mac's accounts have
@@ -151,6 +153,24 @@ export class ModelReroutes {
    * commits.
    */
   /**
+   * The model the task's next conversation reopens on, which routing judges:
+   * the level its conversation kept once its approved builder rested
+   * (`keptOn`), which a later repair's routing row does not name, else its
+   * newest routing choice.
+   */
+  private reopensOn(
+    taskId: string,
+  ): { model: { provider: string; id: string }; named: boolean } | undefined {
+    const record = this.options.tasks.get(taskId);
+    const kept = record ? keptOn({ options: this.options }, record) : undefined;
+    const routed = this.options.router?.servedChoice(taskId);
+    if (!kept) return routed;
+    // A model the captain named stays named while the kept level is on it.
+    const named = routed?.named === true && offeringKey(routed.model) === offeringKey(kept.model);
+    return { model: kept.model, named };
+  }
+
+  /**
    * Whether the task's next conversation may need routing again
    * (`routeAgainIfLeft`), read at once from the record and Settings: it is
    * active, its newest model was routed rather than named, and no pin or
@@ -159,14 +179,14 @@ export class ModelReroutes {
   mayRouteAgain(taskId: string): boolean {
     const router = this.options.router;
     const record = this.options.tasks.get(taskId);
-    const routed = router?.servedChoice(taskId);
+    const routed = this.reopensOn(taskId);
     const may =
       !!router &&
       record?.status === "active" &&
       !!routed &&
       !routed.named &&
       // A pool known to be empty: only a pin or a level holds it.
-      router.holdsAtALevel(routed.model, []) !== true;
+      router.holdsAtALevel(routed.model, { available: [] }) !== true;
     if (!may) {
       this.modelWaits.delete(taskId);
       this.failedOpens.delete(taskId);
@@ -187,9 +207,9 @@ export class ModelReroutes {
     // What serves there now, asked after the open, never an earlier report.
     const pool = local ? undefined : await this.host.servedThere(machine, taskId, true);
     if (!local && !pool) return true;
-    const routed = router.servedChoice(taskId);
+    const routed = this.reopensOn(taskId);
     if (!routed || routed.named) return true;
-    const kept = router.holdsAtALevel(routed.model, pool?.available) === true;
+    const kept = router.holdsAtALevel(routed.model, pool ?? undefined) === true;
     if (!kept) this.host.refuseOpened(taskId, machine);
     return kept;
   }
@@ -245,20 +265,22 @@ export class ModelReroutes {
     if (!local && !pool) return undefined;
     // Read against what serves where it opens: the pool read first, or one read again since.
     const left = (record: TaskRecord | undefined, on = pool) => {
-      const routed = router.servedChoice(taskId);
+      const routed = this.reopensOn(taskId);
       if (!record || record.status !== "active" || !routed) return undefined;
       // The newest model named and served - at the start or by a move - is kept.
       if (routed.named) return undefined;
       // Undefined: what this Mac's accounts serve is not read yet.
-      return router.holdsAtALevel(routed.model, on?.available) === false ? routed.model : undefined;
+      return router.holdsAtALevel(routed.model, on ?? undefined) === false
+        ? routed.model
+        : undefined;
     };
     const asked = left(this.options.tasks.get(taskId));
     if (!asked) {
       // Whether the defaults standing in for levels hold it is not known
       // until this Mac's accounts said what they serve: nothing opens on it
       // meanwhile, and the lane holds, saying nothing, until they have.
-      const routed = router.servedChoice(taskId);
-      if (routed && router.holdsAtALevel(routed.model, pool?.available) === undefined) {
+      const routed = this.reopensOn(taskId);
+      if (routed && router.holdsAtALevel(routed.model, pool ?? undefined) === undefined) {
         this.modelWaits.set(taskId, this.modelsNow(taskId, machine));
         this.waitCauses.set(taskId, "unread");
         return "wait";
@@ -277,7 +299,7 @@ export class ModelReroutes {
     // while this waited supersedes the reopen that asked: it opens nothing.
     const stale = () => {
       const current = this.options.tasks.get(taskId);
-      const routed = router.servedChoice(taskId);
+      const routed = this.reopensOn(taskId);
       return (
         !current ||
         current.status !== "active" ||
@@ -295,8 +317,7 @@ export class ModelReroutes {
       if (!record || !from) return undefined;
       // Routing again is no move to a model named: a name the start gave was not the newest choice.
       const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
-      const builder = shape.kind === "review" ? shape.basis : undefined;
-      const avoidProvider = builder ? router.servedProvider(builder) : undefined;
+      const avoids = reviewAvoids(router, { shape, parentId: record.parentId });
       const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
       const custom = isCustomApiProvider(from.provider);
       // Each model there is ranked on the account that would serve it now,
@@ -309,7 +330,7 @@ export class ModelReroutes {
       const prepare = (serving: ServedPool | undefined) =>
         router.prepare({
           ...(serving ? { pool: ranked(serving) } : {}),
-          ...(avoidProvider ? { avoidProvider } : {}),
+          ...avoids,
           images,
         });
       const prepared = await prepare(pool);
@@ -489,7 +510,7 @@ export class ModelReroutes {
   modelWaitWords(taskId: string): string {
     // i18n-exempt: an internal outcome; the wait for accounts says nothing to a person.
     if (this.modelWaitCause(taskId) === "unread") return UNREAD_ACCOUNTS_WAIT;
-    const routed = this.options.router?.servedChoice(taskId);
+    const routed = this.reopensOn(taskId);
     return englishOf(
       this.waitWords.get(taskId) ??
         said("crewmateWaitsForModel", {
@@ -559,7 +580,7 @@ export class ModelReroutes {
    * only what it holds, and whether it holds the task's conversation open.
    */
   private modelsNow(taskId: string, machine: string): string {
-    const routed = this.options.router?.servedChoice(taskId);
+    const routed = this.reopensOn(taskId);
     return [
       machine,
       routed ? offeringKey(routed.model) : "",

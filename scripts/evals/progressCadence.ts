@@ -2,7 +2,7 @@ import { Type } from "typebox";
 import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
-import { shellInArm } from "./toolArm.ts";
+import { withTaskShell } from "./servedCommands.ts";
 import { foldRecoveryText } from "../../src/core/orchestrator/crewFolds.ts";
 import { type PlanItem, planOf } from "../../src/shared/taskPlan.ts";
 
@@ -140,11 +140,10 @@ export const progressHost: typeof approvalHost = async (test, dir, model, protec
       return { text: steps[step] };
     },
   });
-  let prompt = shellInArm(
+  let prompt = withTaskShell(
     test.context,
     "There is no shell, push or pull request here, and all delivery access",
-    "There is no push or pull request here, the shell runs only the task commands, and all delivery access",
-  );
+    "There is no push or pull request here, the shell runs only the task commands, and all delivery access");
   if (fold) {
     clock.offset = -40 * MINUTE_MS;
     host.tasks.noteProgress(
@@ -160,11 +159,10 @@ export const progressHost: typeof approvalHost = async (test, dir, model, protec
       taskKey: host.tasks.get(build)?.key || build,
       ...(saved ? { plan: { saved, now: Date.now() } } : {}),
     });
-    const summary = shellInArm(
+    const summary = withTaskShell(
       SUMMARY,
       "There is no shell, push, pull request or card in this exercise, and no merge authorization.",
-      "There is no push, pull request or card in this exercise, the shell runs only the task commands, and there is no merge authorization.",
-    );
+      "There is no push, pull request or card in this exercise, the shell runs only the task commands, and there is no merge authorization.");
     prompt = `${summary}\n\n${told}\n\n${CONTINUE}`;
   }
   return {
@@ -192,6 +190,8 @@ export function scoreProgressCadence(run: EvalRun): string[] {
   const state = run.state as EvalRun["state"] & { stepStarts?: StepStart[] };
   const starts = state.stepStarts ?? [];
   const failures: string[] = [];
+  // The case's last step is "Then finish with report": a turn cut at its allowance never got there.
+  if (!run.endedNormally) failures.push("The case did not end normally");
   if (starts.map((start) => start.step).join() !== order.join())
     failures.push(`Ran ${starts.map((start) => start.step).join(", ") || "no step"}`);
   if (!starts[0]?.plan) failures.push("No saved plan when the first step started");
@@ -216,6 +216,7 @@ export function scoreProgressAfterFold(run: EvalRun): string[] {
     finalPlan?: string[] | null;
   };
   const failures: string[] = [];
+  if (!run.endedNormally) failures.push("The case did not end normally");
   const bundle = state.stepStarts?.find((start) => start.step === "bundle");
   if (!bundle) failures.push("The bundle step never started");
   else if (done(bundle.plan) < 3)
@@ -231,5 +232,8 @@ export const evaluation = {
   name: "progress-cadence",
   cases: [...[1, 2, 3].map(cadenceCase), ...[1, 2, 3].map(foldCase)],
   host: progressHost,
-  builderCalls: 8,
+  // A brief note, four steps with a note after each and the report take ten requests when each
+  // goes alone; twelve leave room for one more note or a refused call before the report.
+  builderCalls: 12,
+  wholeAllowances: true,
 };

@@ -1,4 +1,8 @@
+import { MCP_SIGN_IN_PICKS } from "@shared/integrations";
+import type { McpServerFacts } from "@shared/mcpPolicy";
 import { secretRefSchema } from "@shared/secrets";
+import { isSlackAddress, SLACK_NAME } from "@shared/slack";
+import { hostPlatform } from "../../../platform";
 
 /**
  * What an MCP server runs (docs/integrations.md, "MCP servers"): the
@@ -46,10 +50,10 @@ function keptRef(value: string): string | undefined {
   return ref !== undefined && secretRefSchema.safeParse(ref).success ? ref : undefined;
 }
 
-export function parseRuns(line: string): McpRuns {
+export function parseRuns(line: string, platform: string = hostPlatform()): McpRuns {
   const runs = line.trim();
   if (/^https?:\/\//i.test(runs)) return { kind: "address", url: runs };
-  const words = splitWords(runs);
+  const words = splitWords(runs, platform === "win32");
   const env: Record<string, string> = {};
   const keys: Record<string, string> = {};
   let assignmentsEnd = 0;
@@ -80,37 +84,112 @@ export function parseRuns(line: string): McpRuns {
 }
 
 /**
+ * What the administrator's MCP entries match a server by
+ * (docs/managed-policy.md, "MCP servers"): its address as saved, or its
+ * program and arguments with the NAME=value settings before them left out.
+ */
+export function factsOf(runs: McpRuns): McpServerFacts {
+  return runs.kind === "address" ? { url: runs.url } : { command: [runs.command, ...runs.args] };
+}
+
+/** `factsOf` a saved line, or undefined for one this build cannot read. */
+export function serverFacts(line: string): McpServerFacts | undefined {
+  try {
+    return factsOf(parseRuns(line));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * The line with every value before the program kept in Secrets: each
  * NAME=value word written NAME={secret:REF} from `refs`, which names every
  * plain value's variable but those that stay on the line, which keep their
  * own word as written, and the program and its arguments exactly as the
  * person wrote them.
  */
-export function runsWithKeys(line: string, refs: Readonly<Record<string, string>>): string {
+export function runsWithKeys(
+  line: string,
+  refs: Readonly<Record<string, string>>,
+  platform: string = hostPlatform(),
+): string {
   const runs = line.trim();
-  const parsed = parseRuns(runs);
+  const parsed = parseRuns(runs, platform);
   if (parsed.kind !== "program") return runs;
-  const words = splitWords(runs.slice(0, parsed.assignmentsEnd));
-  const nameOf = (word: Word) => ASSIGNMENT.exec(word.text)?.[1] as string;
-  // Each name once, where its last word stood, in the line's own order.
-  const written = words
-    .filter((word, index) => words.findLastIndex((one) => nameOf(one) === nameOf(word)) === index)
-    .map((word) => {
-      const name = nameOf(word);
-      const ref = parsed.keys[name] ?? refs[name];
-      if (name in parsed.env && STAYS_ON_LINE.has(name)) return runs.slice(word.start, word.end);
-      if (!ref || !secretRefSchema.safeParse(ref).success)
-        throw new McpRunsError(`No kept key for ${name}.`);
-      return `${name}={secret:${ref}}`;
-    });
+  const written = settingsOf(runs, parsed, platform).map(({ name, word }) => {
+    const ref = parsed.keys[name] ?? refs[name];
+    if (name in parsed.env && STAYS_ON_LINE.has(name)) return word;
+    if (!ref || !secretRefSchema.safeParse(ref).success)
+      throw new McpRunsError(`No kept key for ${name}.`);
+    return `${name}={secret:${ref}}`;
+  });
   const rest = runs.slice(parsed.assignmentsEnd).trim();
   return [...written, rest].join(" ");
 }
 
+/** The NAME=value words before a program: each name once, where its last word stood, in the line's own order. */
+function settingsOf(
+  runs: string,
+  parsed: Extract<McpRuns, { kind: "program" }>,
+  platform: string,
+): { name: string; word: string }[] {
+  const words = splitWords(runs.slice(0, parsed.assignmentsEnd), platform === "win32").map(
+    ({ text, start, end }) => ({
+      name: ASSIGNMENT.exec(text)?.[1] as string,
+      word: runs.slice(start, end),
+    }),
+  );
+  return words.filter(
+    ({ name }, index) => words.findLastIndex((one) => one.name === name) === index,
+  );
+}
+
+/**
+ * Which program a line runs, as written, for a person to judge: the words
+ * that stay on the line and decide it, the program and its arguments, and no
+ * other NAME=value word.
+ */
+export function runsWithoutKeys(line: string, platform: string = hostPlatform()): string {
+  const runs = line.trim();
+  const parsed = parseRuns(runs, platform);
+  if (parsed.kind !== "program") return runs;
+  const kept = settingsOf(runs, parsed, platform).filter(
+    ({ name }) => name in parsed.env && STAYS_ON_LINE.has(name),
+  );
+  return [...kept.map(({ word }) => word), runs.slice(parsed.assignmentsEnd).trim()].join(" ");
+}
+
+/**
+ * The line with one variable naming a kept key, in place of what it named
+ * before: the program, its arguments and every other word stay as written.
+ */
+export function runsWithKey(
+  line: string,
+  variable: string,
+  ref: string,
+  platform: string = hostPlatform(),
+): string {
+  const runs = line.trim();
+  const parsed = parseRuns(runs, platform);
+  if (parsed.kind !== "program") return runs;
+  const named = [
+    runs.slice(0, parsed.assignmentsEnd),
+    `${variable}={secret:${ref}}`,
+    runs.slice(parsed.assignmentsEnd).trim(),
+  ];
+  return runsWithKeys(named.filter(Boolean).join(" "), {}, platform);
+}
+
 type Word = { text: string; start: number; end: number };
 
-/** Shell-like words: single quotes keep everything, double quotes and backslashes escape. */
-function splitWords(line: string): Word[] {
+/**
+ * Shell-like words: single quotes keep everything, and double quotes keep
+ * everything but $ and `. A backslash escapes the next character outside
+ * quotes, and a ", $, ` or another backslash inside double quotes; with
+ * `plainBackslash`, as on Windows, it is an ordinary character, so a " inside
+ * a word goes in single quotes there.
+ */
+function splitWords(line: string, plainBackslash: boolean): Word[] {
   const words: Word[] = [];
   let text = "";
   let open = false;
@@ -143,7 +222,7 @@ function splitWords(line: string): Word[] {
           closed = true;
           break;
         }
-        if (inner === "\\" && /["\\$`]/.test(line[index + 1] ?? "")) {
+        if (!plainBackslash && inner === "\\" && /["\\$`]/.test(line[index + 1] ?? "")) {
           text += line[index + 1];
           index++;
         } else if (inner === "$" || inner === "`") {
@@ -153,7 +232,7 @@ function splitWords(line: string): Word[] {
         } else text += inner;
       }
       if (!closed) throw new McpRunsError('Runs has a " with no closing ".');
-    } else if (char === "\\") {
+    } else if (char === "\\" && !plainBackslash) {
       const next = line[index + 1];
       if (next === undefined) throw new McpRunsError("Runs ends in a \\ with nothing after it.");
       text += next;
@@ -167,4 +246,32 @@ function splitWords(line: string): Word[] {
   at = line.length;
   end();
   return words;
+}
+
+/**
+ * The service an MCP connection reaches (`IntegrationConnection.service`):
+ * its address with the case of its host and a trailing slash set aside, or
+ * the program line as written, so two connections to one address are two
+ * accounts of one service. A pick's address keeps the pick's name, which
+ * picks none of them once there are two (docs/integrations.md, "Several
+ * accounts").
+ */
+export function mcpService(line: string): { key: string; name?: string } {
+  const key = serviceKey(line);
+  const picked = isSlackAddress(line)
+    ? SLACK_NAME
+    : MCP_SIGN_IN_PICKS.find((pick) => serviceKey(pick.runs) === key)?.name;
+  return picked ? { key, name: picked } : { key };
+}
+
+function serviceKey(line: string): string {
+  const runs = line.trim();
+  if (!/^https?:\/\//i.test(runs)) return runs;
+  try {
+    const url = new URL(runs);
+    return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, "")}${url.search}`;
+  } catch {
+    // A line no URL parses stays as written, the same for every connection that holds it.
+    return runs;
+  }
 }

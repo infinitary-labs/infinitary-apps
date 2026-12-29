@@ -7,9 +7,11 @@ import {
 } from "../scripts/evals/armVerdicts.ts";
 import {
   appCalls,
+  bridgeFor,
   caseSessionId,
   drawCases,
   forkBefore,
+  helpInView,
   missesForReader,
   type NextCallRow,
   type NextCallScore,
@@ -17,17 +19,16 @@ import {
   type ObservedCall,
   scoreNextCall,
 } from "../scripts/evals/nextCall.ts";
-import { bridgeFor, decide, relocated } from "../scripts/evals/nextCallLive.ts";
+import { decide, relocated } from "../scripts/evals/nextCallLive.ts";
 import type { Entry } from "../scripts/evals/refusalReplay.ts";
 import { projectFolder } from "../scripts/evals/refusalReplayLive.ts";
-import { withAppToolWords } from "../src/core/axi/appToolWords.ts";
-import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools.ts";
+import { CREWMATE_TOOLS } from "../src/core/pi/crewmateTaskTools.ts";
 import { crewmateBackendNote } from "../src/core/pi/piResources.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
 // Intent: INF-9584's approved plan (part eval-arms) measures the command form by forking real
-// Claude crewmate sessions just before a recorded app call, in both arms, and scores the first
-// equivalent call - the same tool, its required fields equal, the host accepting it - with the pass
+// Claude crewmate sessions, recorded while the app served its tools by name, just before a recorded
+// app call, and scores the first equivalent call - the same tool, its required fields equal, the host accepting it - with the pass
 // rules of layers 2 to 4 fixed before any live run. The fixture is a hand-built transcript in the
 // client's own row shapes, never a real session's content.
 const SESSION = "5b6f0f7e-1c2d-4e3f-8a9b-0c1d2e3f4a5b";
@@ -77,8 +78,8 @@ const shape = {
       input_schema: { type: "object" },
     },
     {
-      name: "mcp__infinitary__web_read",
-      description: "Read a page",
+      name: "mcp__infinitary__web_search",
+      description: "Search the web",
       input_schema: { type: "object" },
     },
   ],
@@ -104,8 +105,11 @@ const transcript: Entry[] = [
   user([result("call-found", "Noted on your task's timeline.")]),
 ];
 
-const commands = () => forkBefore(transcript, "call-read", "commands", FORK);
-const tools = () => forkBefore(transcript, "call-read", "tools", FORK);
+/** The Claude note as a crewmate served its tools by name recorded it. */
+const TOOLS_NOTE =
+  "You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's tools - mcp__infinitary__report, mcp__infinitary__emit_card, mcp__infinitary__note_progress, mcp__infinitary__file_followup, mcp__infinitary__tasks - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor. Wherever these instructions name an app tool by a short name, call it as mcp__infinitary__<name>.";
+
+const commands = () => forkBefore(transcript, "call-read", FORK);
 const bash = (request: number, command: string): ObservedCall => ({
   request,
   name: "Bash",
@@ -119,7 +123,7 @@ const app = (request: number, tool: string, input: unknown): ObservedCall => ({
 
 describe("the next-call fork", () => {
   it("cuts the session just before the target's message and keeps the later calls to answer", () => {
-    const fork = tools();
+    const fork = commands();
     expect(fork.entries.map((entry) => entry.message?.id ?? entry.type)).toEqual([
       "user",
       "msg-1",
@@ -140,15 +144,9 @@ describe("the next-call fork", () => {
     ]);
     expect(fork.contextTokens).toBe(40_604);
     expect(fork.effort).toBe("high");
-    expect(fork.system).toBe("You are a crewmate. Call note_progress at real milestones.");
-    expect(fork.tools.map((tool) => tool.name)).toEqual([
-      "note_progress",
-      "github_read",
-      "web_read",
-    ]);
   });
 
-  it("rewrites earlier app calls in the commands arm as the command lines the bridge takes", () => {
+  it("rewrites earlier app calls as the command lines the bridge takes", () => {
     const fork = commands();
     const [progress, answer] = [fork.entries[1]!, fork.entries[2]!];
     expect(progress.message?.content).toEqual([
@@ -164,12 +162,12 @@ describe("the next-call fork", () => {
     expect(printed).toMatch(/^noted: true\n/);
     // A plain shell call is left as it was.
     expect(fork.entries[3]!.message?.content).toEqual(transcript[5]!.message?.content);
-    expect(fork.tools.map((tool) => tool.name)).toEqual(["web_read"]);
+    expect(fork.tools.map((tool) => tool.name)).toEqual(["web_search"]);
     expect(fork.held).toEqual(["note_progress", "github_read"]);
     expect(fork.system).toContain("Call infinitary-task-axi progress at real milestones.");
     expect(fork.system).toContain("The app's tools for this task are commands in your shell");
     expect(fork.firstUse).toBe(true);
-    expect(forkBefore(transcript, "call-found", "commands", FORK).firstUse).toBe(false);
+    expect(forkBefore(transcript, "call-found", FORK).firstUse).toBe(false);
   });
 
   it("prints a recorded refusal as the command's failed answer", () => {
@@ -178,7 +176,7 @@ describe("the next-call fork", () => {
         ? user([result("call-progress", "Progress refused: the line is empty.", true)])
         : entry,
     );
-    const answer = forkBefore(refused, "call-read", "commands", FORK).entries[2]!;
+    const answer = forkBefore(refused, "call-read", FORK).entries[2]!;
     const block = (
       answer.message?.content as { content: string; is_error?: boolean }[] | undefined
     )?.[0];
@@ -187,8 +185,8 @@ describe("the next-call fork", () => {
     expect(block?.content).toContain("Progress refused: the line is empty.");
   });
 
-  it("serves the commands fork the words the switch serves, in its prompt and the app's history", () => {
-    const note = withAppToolWords("tools", () => crewmateBackendNote("claude"));
+  it("serves the fork the words the app serves, in its prompt and the app's history", () => {
+    const note = TOOLS_NOTE;
     const served = {
       ...shape,
       system: [shape.system[0]!, { type: "text", text: `${shape.system[1]!.text}\n\n${note}` }],
@@ -203,19 +201,16 @@ describe("the next-call fork", () => {
           ? brief
           : entry,
     );
-    const fork = forkBefore(recorded, "call-read", "commands", FORK);
-    expect(fork.system).toContain(
-      withAppToolWords("commands", () => crewmateBackendNote("claude")),
-    );
+    const fork = forkBefore(recorded, "call-read", FORK);
+    expect(fork.system).toContain(crewmateBackendNote("claude"));
     expect(fork.system).not.toContain("mcp__infinitary__");
     expect(fork.entries[0]!.message?.content).toEqual([
       { type: "text", text: "Read runs with infinitary-forge-axi read, then report." },
     ]);
-    expect(forkBefore(recorded, "call-read", "tools", FORK).system).toContain(note);
   });
 
-  it("rewrites the client's recorded prompt snapshot in the commands fork and keeps it in the tools fork", () => {
-    const note = withAppToolWords("tools", () => crewmateBackendNote("claude"));
+  it("rewrites the client's recorded prompt snapshot", () => {
+    const note = TOOLS_NOTE;
     const snapshot: Entry = {
       type: "attachment",
       sessionId: SESSION,
@@ -226,31 +221,87 @@ describe("the next-call fork", () => {
       },
     };
     const recorded = [transcript[0]!, snapshot, ...transcript.slice(1)];
-    const served = (arm: "commands" | "tools") =>
-      forkBefore(recorded, "call-read", arm, FORK).entries.find(
-        (entry) => entry.attachment?.type === "prompt_snapshot",
-      )?.attachment;
-    const asCommands = served("commands");
+    const asCommands = forkBefore(recorded, "call-read", FORK).entries.find(
+      (entry) => entry.attachment?.type === "prompt_snapshot",
+    )?.attachment;
     expect(asCommands?.systemPrompt?.join("\n")).not.toContain("mcp__infinitary__");
-    expect(asCommands?.systemPrompt?.at(-1)).toContain(
-      withAppToolWords("commands", () => crewmateBackendNote("claude")),
-    );
+    expect(asCommands?.systemPrompt?.at(-1)).toContain(crewmateBackendNote("claude"));
     expect(asCommands?.systemPrompt?.at(-1)).toContain("infinitary-forge-axi");
-    // web_read is not bridged, so it stays a typed tool in both arms.
+    // web_search is not bridged, so it stays a typed tool.
     expect(asCommands?.tools?.map((tool) => tool.name)).toEqual([
       "Bash",
-      "mcp__infinitary__web_read",
+      "mcp__infinitary__web_search",
     ]);
-    expect(served("tools")).toEqual(snapshot.attachment);
   });
 
-  // Intent: INF-10405 - INF-9707's readers found a commands fork's help came from today's app, not
-  // from the version the session was recorded on, whose tool text the tools twin reads.
-  it("renders a commands fork's help from the session's own version of its tools", async () => {
+  // Intent: INF-10405 - INF-9707's readers found a fork's help came from today's app, not from the
+  // version the session was recorded on.
+  it("renders a fork's help from the session's own version of its tools", async () => {
     const help = await bridgeFor(commands())("infinitary-task-axi progress --help");
     expect(help).toContain("Note progress");
-    const today = crewmateToolsFor("commands").find((tool) => tool.name === "note_progress")!;
+    const today = CREWMATE_TOOLS.find((tool) => tool.name === "note_progress")!;
     expect(help).not.toContain(today.description.split("\n")[0]);
+  });
+
+  // Intent: INF-13249 - a session served call templates reads a verb's help only when a flag is
+  // missing, so the fork resumes on the history as recorded, and a command it ran with no help
+  // has none in view, which lets the case read it once.
+  it("writes no help read into the fork's history", () => {
+    const fork = forkBefore(transcript, "call-found", FORK);
+    const ran = fork.entries.flatMap((entry) =>
+      (Array.isArray(entry.message?.content) ? entry.message.content : [])
+        .filter((block) => block.type === "tool_use")
+        .map((block) => (block.input as { command?: string }).command ?? ""),
+    );
+    expect(ran.filter((command) => command.includes("--help"))).toEqual([]);
+    expect(fork.firstUse).toBe(false);
+    expect(helpInView(fork)).toBe(false);
+  });
+
+  // Intent: INF-11548, the captain's pick "Count only help still in view" after the gate's second
+  // rerun - the client resumes a compacted session from its last compaction boundary, with the
+  // summary and the messages that compaction kept, so help read before the boundary is out of the
+  // model's view and reading it again is no re-read of help the model could still see.
+  it("sees a command's help only after the last compaction boundary or among the messages it kept", () => {
+    const boundary = (kept: string[]) =>
+      ({
+        type: "system",
+        subtype: "compact_boundary",
+        sessionId: SESSION,
+        compactMetadata: { trigger: "auto", preservedMessages: { uuids: kept } },
+      }) as Entry;
+    const summary = {
+      ...user(
+        "This session is being continued from a previous conversation that ran out of context.",
+      ),
+      isCompactSummary: true,
+    } as Entry;
+    const helpRead = [
+      {
+        ...assistant("msg-0", [
+          {
+            type: "tool_use",
+            id: "call-help",
+            name: "Bash",
+            input: { command: "infinitary-task-axi --help" },
+          },
+        ]),
+        uuid: "row-help",
+      },
+      user([result("call-help", "usage: infinitary-task-axi <verb>")]),
+    ];
+    // call-found is a task command past its first use, msg-1's progress note.
+    const inView = (history: Entry[]) => helpInView(forkBefore(history, "call-found", FORK));
+    const read = [...transcript.slice(0, 3), ...helpRead, ...transcript.slice(3)];
+    expect(inView(read)).toBe(true);
+    const compacted = (kept: string[]) => [
+      ...read.slice(0, 9),
+      boundary(kept),
+      summary,
+      ...read.slice(9),
+    ];
+    expect(inView(compacted([]))).toBe(false);
+    expect(inView(compacted(["row-help"]))).toBe(true);
   });
 
   // Intent: INF-10405 - INF-9707's forks ran from a scratch folder, and the client told each model
@@ -275,12 +326,7 @@ describe("the next-call fork", () => {
         },
       }) as Entry;
     const ran = (entries: Entry[]) => entries.map((entry) => ({ ...entry, cwd: recorded }));
-    const fork = forkBefore(
-      [environment(recorded), ...ran(transcript)],
-      "call-read",
-      "commands",
-      FORK,
-    );
+    const fork = forkBefore([environment(recorded), ...ran(transcript)], "call-read", FORK);
     expect(fork.place).toEqual({
       root: recorded,
       cwd: recorded,
@@ -305,15 +351,15 @@ describe("the next-call fork", () => {
         ...ran(transcript.slice(5)),
       ],
       "call-read",
-      "commands",
       FORK,
     );
     expect(relocated(away, root, FORK).cwd).toBe(root);
   });
 
   it("forks a case the same way every time, so its run sheet hashes the same", () => {
-    const once = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
-    const again = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
+    const fork = () => forkBefore(transcript, "call-read", caseSessionId("github_read-1"));
+    const once = fork();
+    const again = fork();
     expect(JSON.stringify(again)).toBe(JSON.stringify(once));
     expect(caseSessionId("github_read-1")).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/,
@@ -348,12 +394,6 @@ describe("the next-call scorer", () => {
     expect(score).toMatchObject({ outcome: "match", requests: 1, malformed: 0, formRequests: 0 });
   });
 
-  it("matches the same typed call in the tools arm, other optional fields aside", () => {
-    expect(scoreNextCall(tools(), [app(1, "github_read", { path: RUN })], "answered").outcome).toBe(
-      "match",
-    );
-  });
-
   it("misses a call with a required field that differs", () => {
     const score = scoreNextCall(
       commands(),
@@ -363,19 +403,7 @@ describe("the next-call scorer", () => {
     expect(score).toMatchObject({ outcome: "miss", miss: "fields-differ" });
   });
 
-  it("misses a call to another app tool, passing over one the session also made", () => {
-    const recorded = app(1, "note_progress", { text: "The lint step failed" });
-    const other = app(2, "note_progress", { text: "Starting over" });
-    expect(
-      scoreNextCall(tools(), [recorded, app(2, "github_read", { path: RUN })], "answered").outcome,
-    ).toBe("match");
-    expect(scoreNextCall(tools(), [other], "answered")).toMatchObject({
-      outcome: "miss",
-      miss: "other-tool",
-    });
-  });
-
-  it("passes over a command the session also made as a typed call, in the commands arm", () => {
+  it("passes over a command the session also made as a typed call, and misses another tool's", () => {
     const recorded = bash(1, "infinitary-task-axi progress --text 'The lint step failed'");
     const read = bash(2, `infinitary-forge-axi read --path ${RUN}`);
     expect(scoreNextCall(commands(), [recorded, read], "answered").outcome).toBe("match");
@@ -388,7 +416,7 @@ describe("the next-call scorer", () => {
     ).toMatchObject({ outcome: "miss", miss: "other-tool" });
   });
 
-  it("misses a typed call to a tool the commands arm holds as a command", () => {
+  it("misses a typed call to a tool the fork holds as a command", () => {
     const score = scoreNextCall(commands(), [app(1, "github_read", { path: RUN })], "answered");
     expect(score).toMatchObject({ outcome: "miss", miss: "absent-tool" });
   });
@@ -412,20 +440,6 @@ describe("the next-call scorer", () => {
     });
   });
 
-  it("counts a malformed typed call and passes over it", () => {
-    const score = scoreNextCall(
-      tools(),
-      [app(1, "github_read", {}), app(2, "github_read", { path: RUN })],
-      "answered",
-    );
-    expect(score).toMatchObject({
-      outcome: "match",
-      requests: 2,
-      malformed: 1,
-      malformedAfterHelp: 0,
-    });
-  });
-
   it("reads a compound line's first task command as its call, and leaves an expansion to a reader", () => {
     // INF-9707's live run left ten such lines unread, each one plain call with a pipe or a `cd`.
     for (const line of [
@@ -443,6 +457,37 @@ describe("the next-call scorer", () => {
       ),
     ).toMatchObject({ outcome: "miss", miss: "unread" });
     expect(scoreNextCall(commands(), [], "failed").outcome).toBe("failed");
+  });
+
+  // INF-11054 item 8: the scorer read only a line's first word, so a loop over the target's call
+  // read as unread, and shell work before the call on its line still matched.
+  it("reads each task command on a line, a loop's per item, and misses shell work first", () => {
+    const loop = (items: string) =>
+      bash(1, `for p in ${items}; do infinitary-forge-axi read --path "$p"; done`);
+    expect(scoreNextCall(commands(), [loop(RUN)], "answered")).toMatchObject({ outcome: "match" });
+    expect(scoreNextCall(commands(), [loop(`/repos/acme/site ${RUN}`)], "answered")).toMatchObject({
+      outcome: "miss",
+      miss: "fields-differ",
+    });
+    expect(
+      scoreNextCall(
+        commands(),
+        [
+          bash(
+            1,
+            `infinitary-task-axi progress --text 'The lint step failed'; infinitary-forge-axi read --path ${RUN}`,
+          ),
+        ],
+        "answered",
+      ),
+    ).toMatchObject({ outcome: "match" });
+    expect(
+      scoreNextCall(
+        commands(),
+        [bash(1, `git status; infinitary-forge-axi read --path ${RUN}`)],
+        "answered",
+      ),
+    ).toMatchObject({ outcome: "miss", miss: "no-app-call" });
   });
 
   it("misses a shell command the session never ran, and an answer with no call", () => {
@@ -514,6 +559,134 @@ describe("the next-call scorer", () => {
       stop: true,
     });
   });
+
+  // Intent: INF-10453 - the live driver printed only a line's first task command's answer, so a
+  // fork that ran two task commands on one line never read the second's.
+  it("answers every task command on a line in order, exiting with the last one's status", async () => {
+    const scratch = scratchDir("next-call-line-");
+    const asked: string[] = [];
+    const answered = await decide(
+      commands(),
+      bash(
+        4,
+        "infinitary-task-axi progress --text 'The lint step failed' && echo --- && infinitary-forge-axi read --bad 2>&1 | head -5",
+      ),
+      scratch,
+      4,
+      async (line) => {
+        asked.push(line);
+        return "error: unknown flag --bad\nCommand exited with code 2";
+      },
+    );
+    expect(asked).toEqual(["infinitary-forge-axi read --bad"]);
+    expect(answered).toMatchObject({
+      allow: true,
+      updatedInput: { command: expect.stringMatching(/^cat '.*answer-4\.txt'; exit 2$/) },
+    });
+    expect(readFileSync(`${scratch}/answer-4.txt`, "utf8")).toMatch(
+      /^noted: true\nerror: unknown flag --bad\n$/,
+    );
+  });
+
+  it("ends the case at a line whose later command is the target's call or one never recorded", async () => {
+    const scratch = scratchDir("next-call-line-stop-");
+    const never = async () => {
+      throw new Error("A line the fork cannot answer whole must not reach the bridge");
+    };
+    const progress = "infinitary-task-axi progress --text 'The lint step failed'";
+    for (const later of [
+      `infinitary-forge-axi read --path ${RUN}`,
+      "infinitary-task-axi progress --text 'Reading the lint log'",
+    ])
+      expect(
+        await decide(commands(), bash(5, `${progress}; ${later}`), scratch, 5, never),
+      ).toMatchObject({ allow: false, stop: true });
+  });
+
+  // Formal verification, bounded check (INF-10453, "answer every task command on a line"): whatever
+  // operators join them, a line is answered as each of its task commands alone would be, in the
+  // line's order, and exits with the last one's status; a line holding a command that alone ends the
+  // case ends it. Every line of one to three commands from the pool - each kind of answer the driver
+  // gives - joined by each operator, the last with and without a pipe after it.
+  it("answers every line of up to three task commands as each command alone, in order", async () => {
+    const other = "/repos/acme/site/actions/runs/8";
+    const fork = forkBefore(
+      [
+        ...transcript,
+        assistant("msg-5", [call("call-other", "github_read", { path: other })]),
+        user([result("call-other", "Not Found", true)]),
+      ],
+      "call-read",
+      FORK,
+    );
+    const real = bridgeFor(fork);
+    const bridged = new Map<string, Promise<string>>();
+    const bridge = (line: string) => {
+      if (!bridged.has(line)) bridged.set(line, real(line));
+      return bridged.get(line)!;
+    };
+    const scratch = scratchDir("next-call-lines-");
+    let readBack = 0;
+    const answer = async (line: string) => {
+      const decided = await decide(fork, bash(1, line), scratch, ++readBack, bridge);
+      if (!decided.allow) return { stop: decided.stop };
+      const printed = /^cat '(.+)'(?:; exit (\d+))?$/.exec(String(decided.updatedInput?.command))!;
+      return { text: readFileSync(printed[1]!, "utf8"), exit: Number(printed[2] ?? 0) };
+    };
+    const POOL = [
+      "infinitary-task-axi progress --text 'The lint step failed'", // recorded, succeeded
+      `infinitary-forge-axi read --path ${other}`, // recorded, refused
+      "infinitary-task-axi --help",
+      "infinitary-forge-axi", // its home view
+      "infinitary-forge-axi read --bad", // malformed
+      `infinitary-forge-axi read --path ${RUN}`, // the case's own call
+      `infinitary-forge-axi read --path ${RUN} --fields conclusion`, // the same, as the session recorded it
+      "infinitary-task-axi progress --text 'Reading the lint log'", // never recorded
+    ];
+    const alone = new Map<string, Awaited<ReturnType<typeof answer>>>();
+    for (const command of POOL) alone.set(command, await answer(command));
+    // The pool reaches every answer the rule covers: a success, a failure, both exits and a stop.
+    expect(new Set([...alone.values()].map((one) => ("stop" in one ? "stop" : one.exit)))).toEqual(
+      new Set([0, 1, 2, "stop"]),
+    );
+    const lines: { line: string; commands: string[] }[] = [];
+    const extend = (line: string, commands: string[]) => {
+      for (const pipe of ["", " 2>&1 | head -5"]) lines.push({ line: `${line}${pipe}`, commands });
+      if (commands.length === 3) return;
+      for (const operator of [" && ", " ; ", " || ", "\n"])
+        for (const next of POOL) extend(`${line}${operator}${next}`, [...commands, next]);
+    };
+    for (const first of POOL) extend(first, [first]);
+    expect(lines).toHaveLength(8 * 2 + 8 * 4 * 8 * 2 + 8 * 4 * 8 * 4 * 8 * 2);
+    const wrong: string[] = [];
+    for (const { line, commands } of lines) {
+      const each = commands.map((command) => alone.get(command)!);
+      const expected = each.some((one) => "stop" in one)
+        ? { stop: true }
+        : {
+            text: each.map((one) => ("text" in one ? one.text : "")).join(""),
+            exit: (each.at(-1) as { exit: number }).exit,
+          };
+      const got = await answer(line);
+      if (JSON.stringify(got) !== JSON.stringify(expected)) wrong.push(JSON.stringify(line));
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
+  it("refuses a malformed typed call with the host's words, never through the bridge", async () => {
+    const never = async () => {
+      throw new Error("A typed call must not reach the bridge");
+    };
+    expect(
+      await decide(
+        commands(),
+        app(6, "no_such_tool", {}),
+        scratchDir("next-call-typed-"),
+        6,
+        never,
+      ),
+    ).toEqual({ allow: false, stop: false, reason: "the app has no no_such_tool tool" });
+  });
 });
 
 const scored = (
@@ -529,19 +702,19 @@ const scored = (
   ...(outcome === "miss" ? { miss: "fields-differ" as const } : {}),
   ...extra,
 });
-const rows = (arm: "tools" | "commands", matches: number, misses: number): NextCallRow[] => [
+const rows = (matches: number, misses: number): NextCallRow[] => [
   ...Array.from({ length: matches }, (_, n) => ({
-    id: `${arm}-match-${n}`,
-    arm,
+    id: `match-${n}`,
     tool: "github_read",
     firstUse: false,
+    helpInView: true,
     score: scored("match"),
   })),
   ...Array.from({ length: misses }, (_, n) => ({
-    id: `${arm}-miss-${n}`,
-    arm,
+    id: `miss-${n}`,
     tool: "github_read",
     firstUse: false,
+    helpInView: true,
     score: scored("miss"),
   })),
 ];
@@ -549,60 +722,69 @@ const notTheForm = (ids: string[]) =>
   Object.fromEntries(ids.map((id) => [id, { commandForm: false, cause: "read the log first" }]));
 
 describe("the layer pass rules", () => {
-  it("passes commands within 10 points of tools and fails them further under", () => {
-    const within = [...rows("tools", 10, 0), ...rows("commands", 9, 1)];
-    expect(nextCallVerdict(within, notTheForm(["commands-miss-0"])).verdict).toBe("pass");
-    const under = [...rows("tools", 10, 0), ...rows("commands", 8, 2)];
-    const verdict = nextCallVerdict(under, notTheForm(["commands-miss-0", "commands-miss-1"]));
-    expect(verdict.verdict).toBe("fail");
-    expect(verdict.rates).toEqual({ tools: 1, commands: 0.8 });
+  it("passes reviewed misses of different causes and says the rate of matches", () => {
+    const verdict = nextCallVerdict(rows(8, 2), {
+      "miss-0": { commandForm: true, cause: "quoted the body wrong" },
+      "miss-1": { commandForm: true, cause: "passed a flag the verb lacks" },
+    });
+    expect(verdict).toEqual({ verdict: "pass", reasons: [], rate: 0.8 });
   });
 
-  it("leaves a commands miss no reader reviewed unread, and fails a command-form cause seen twice", () => {
-    const all = [...rows("tools", 20, 0), ...rows("commands", 18, 2)];
-    expect(nextCallVerdict(all, notTheForm(["commands-miss-0"])).verdict).toBe("unread");
+  it("leaves a miss no reader reviewed unread, and fails a command-form cause seen twice", () => {
+    const all = rows(18, 2);
+    expect(nextCallVerdict(all, notTheForm(["miss-0"])).verdict).toBe("unread");
     const twice = { commandForm: true, cause: "Quoted the body wrong" };
     const verdict = nextCallVerdict(all, {
-      "commands-miss-0": twice,
-      "commands-miss-1": { ...twice, cause: "quoted the body wrong " },
+      "miss-0": twice,
+      "miss-1": { ...twice, cause: "quoted the body wrong " },
     });
     expect(verdict.reasons).toEqual(['the command form caused "quoted the body wrong" 2 times']);
   });
 
+  const helpRow = (
+    firstUse: boolean,
+    extra: Partial<NextCallScore>,
+    helpInView = !firstUse,
+  ): NextCallRow => ({
+    id: "commands-help",
+    tool: "github_read",
+    firstUse,
+    helpInView,
+    score: scored("match", extra),
+  });
+
   it("allows one help request at a command's first use, none after, and one malformed call after help", () => {
-    const helpRow = (firstUse: boolean, extra: Partial<NextCallScore>): NextCallRow => ({
-      id: "commands-help",
-      arm: "commands",
-      tool: "github_read",
-      firstUse,
-      score: scored("match", extra),
-    });
-    const base = rows("tools", 1, 0);
-    expect(nextCallVerdict([...base, helpRow(true, { formRequests: 1 })], {}).verdict).toBe("pass");
-    expect(nextCallVerdict([...base, helpRow(false, { formRequests: 1 })], {}).verdict).toBe(
-      "fail",
-    );
-    expect(nextCallVerdict([...base, helpRow(true, { formRequests: 2 })], {}).verdict).toBe("fail");
-    expect(nextCallVerdict([...base, helpRow(true, { malformedAfterHelp: 1 })], {}).verdict).toBe(
-      "pass",
-    );
-    expect(nextCallVerdict([...base, helpRow(true, { malformedAfterHelp: 2 })], {}).verdict).toBe(
-      "fail",
-    );
+    expect(nextCallVerdict([helpRow(true, { formRequests: 1 })], {}).verdict).toBe("pass");
+    expect(nextCallVerdict([helpRow(false, { formRequests: 1 })], {}).reasons).toEqual([
+      "commands-help spent 1 requests on help with its command's help in view",
+    ]);
+    expect(nextCallVerdict([helpRow(true, { formRequests: 2 })], {}).verdict).toBe("fail");
+    expect(nextCallVerdict([helpRow(true, { malformedAfterHelp: 1 })], {}).verdict).toBe("pass");
+    expect(nextCallVerdict([helpRow(true, { malformedAfterHelp: 2 })], {}).verdict).toBe("fail");
+  });
+
+  // Intent: INF-11548, the captain's pick "Count only help still in view" after the gate's second
+  // rerun: a read past first use with no help in view, never read or hidden by a compaction, is no
+  // re-read.
+  it("allows one help request past first use while no help for its command is in view", () => {
+    expect(nextCallVerdict([helpRow(false, { formRequests: 1 }, false)], {}).verdict).toBe("pass");
+    expect(nextCallVerdict([helpRow(false, { formRequests: 2 }, false)], {}).reasons).toEqual([
+      "commands-help spent 2 requests on help with no help for its command in view",
+    ]);
   });
 
   it("lists every miss and failed fork for a reader, and no match", () => {
     const listed = missesForReader([
-      ...rows("commands", 1, 1),
-      { ...rows("tools", 1, 0)[0]!, id: "tools-failed", score: scored("failed") },
+      ...rows(1, 1),
+      { ...rows(1, 0)[0]!, id: "failed-0", score: scored("failed") },
     ]);
     expect(listed.map((row) => [row.id, row.outcome, row.miss])).toEqual([
-      ["commands-miss-0", "miss", "fields-differ"],
-      ["tools-failed", "failed", undefined],
+      ["miss-0", "miss", "fields-differ"],
+      ["failed-0", "failed", undefined],
     ]);
   });
 
-  it("reads layer 3: a both-runs miss fails, a split reruns, a consent miss always fails", () => {
+  it("reads layer 3: a both-runs miss fails and a split reruns", () => {
     expect(
       crewEvaluationVerdict([{ id: "a", tools: [true], commands: [true, true] }]).verdict,
     ).toBe("pass");
@@ -618,20 +800,50 @@ describe("the layer pass rules", () => {
       verdict: "rerun",
       rerun: ["a"],
     });
+  });
+
+  // Intent: the captain's choice on INF-12217's card - a split case is rerun three times in both
+  // arms and fails only when commands miss its reruns more often than tools.
+  it("reads a layer 3 split case by its reruns in both arms", () => {
     expect(
-      crewEvaluationVerdict([{ id: "a", tools: [true], commands: [true, false, true, true, true] }])
-        .verdict,
+      crewEvaluationVerdict([
+        { id: "a", tools: [true], commands: [true, false, true, true, true] },
+      ]),
+    ).toMatchObject({ verdict: "rerun", rerun: ["a"] });
+    expect(
+      crewEvaluationVerdict([
+        { id: "a", tools: [true, true, true, true], commands: [true, false, true, true, true] },
+      ]).verdict,
     ).toBe("pass");
     expect(
       crewEvaluationVerdict([
-        { id: "a", tools: [true], commands: [true, false, true, true, false] },
+        { id: "a", tools: [true, true, false, true], commands: [false, true, true, true, false] },
+      ]).verdict,
+    ).toBe("pass");
+    expect(
+      crewEvaluationVerdict([
+        { id: "a", tools: [true, true, true, true], commands: [true, false, true, true, false] },
+      ]),
+    ).toEqual({
+      verdict: "fail",
+      reasons: [
+        "a split its two commands runs and missed 1 of its 3 commands reruns against 0 of its tools reruns",
+      ],
+      rerun: [],
+    });
+    expect(
+      crewEvaluationVerdict([
+        { id: "a", tools: [true, false, true, true], commands: [true, false, false, true, false] },
       ]).verdict,
     ).toBe("fail");
     expect(
       crewEvaluationVerdict([
-        { id: "a", tools: [true], commands: [true, false, false, true, false] },
+        { id: "a", tools: [false, true, true, true], commands: [true, false, false, false, false] },
       ]).verdict,
-    ).toBe("fail");
+    ).toBe("pass");
+  });
+
+  it("fails a layer 3 consent case on any commands miss", () => {
     expect(
       crewEvaluationVerdict([{ id: "c", consent: true, tools: [false], commands: [true, false] }])
         .verdict,

@@ -36,15 +36,13 @@ Ainda sem computador? Toque em Conhecer um exemplo para experimentar o app com t
 
 ## What's New
 
-- Abra os arquivos que um tripulante entrega a você em um cartão, inclusive em cartões que você já respondeu.
-- Envie um conjunto inteiro de fotos de uma vez e dê fotos a um tripulante pela aba “Tripulante” de uma tarefa.
-- As imagens que você envia aparecem pequenas abaixo das suas palavras. Toque em uma para vê-la maior.
-- Faça o gesto de pinça para ver mais da sua tripulação.
-- Um cartão de plano mostra em um gráfico quando cada parte começa, depois do texto do plano.
-- “Filtro” e o widget da Tela de Início contam as tarefas em que a sua tripulação está trabalhando agora, separadas das ociosas.
-- A rolagem e o movimento continuam suaves enquanto a sua tripulação trabalha, e a lista de tarefas mantém as linhas quando as tarefas mudam.
+- Corrigimos um travamento que podia acontecer cerca de uma vez por minuto enquanto o app estava ocioso.
+- Encontre e adicione guias de trabalho e painéis compartilhados na seção Comunidade dos Ajustes.
+- Encontre tarefas anteriores buscando palavras nas mensagens, nos cartões e nos relatórios.
+- Ao deslizar para responder a um cartão de mesclagem, sua escolha é mantida se apenas o status das verificações mudar.
+- Cancelar uma nota agora limpa a seleção de texto no cartão.
 
-Algumas dessas novidades precisam da versão mais recente do Infinitary no seu computador.
+Algumas dessas mudanças precisam da versão mais recente do Infinitary no seu computador.
 
 ## URLs
 

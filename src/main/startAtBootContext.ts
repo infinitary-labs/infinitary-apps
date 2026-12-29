@@ -1,15 +1,15 @@
 import { existsSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
-import { join } from "node:path";
-import { systemSystemctl } from "@core/helper/background";
+import { systemSchtasks, systemSystemctl } from "@core/helper/background";
 import { appLauncher } from "@core/helper/launcher";
 import { userUnitsDir } from "@core/helper/serviceLifecycle";
-import { powerShellTaskLookup, type Schtasks, windowsAccount } from "@core/helper/windowsTask";
+import { type Schtasks, windowsAccount } from "@core/helper/windowsTask";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
 import { findOnPath } from "@core/userBin";
 import { runLabelOf } from "@shared/codeNames";
 import { SETTING_PREFIXES, settingFrom } from "@shared/envSettings";
+import { ALLOW_UPDATES, ALLOW_UPDATES_LINE, ROOT_UPDATER } from "@shared/passwordFreeUpdates";
 import { app } from "electron";
 import type { StartEntry } from "./besideRun";
 import {
@@ -18,6 +18,7 @@ import {
   bootAsked,
   helpWords,
   MAC_DAEMONS_DIR,
+  readLinger,
   runStartAtBoot,
   startEntryInPlace,
 } from "./startAtBoot";
@@ -54,9 +55,19 @@ export function carriedRunEnv(env: NodeJS.ProcessEnv): Record<string, string> {
 export function windowsSchtasks(env: NodeJS.ProcessEnv, packaged: boolean): Schtasks {
   const standIn = packaged ? undefined : settingFrom(env, "SCHTASKS")?.trim();
   if (standIn) return systemSystemctl(standIn);
-  return Object.assign(
-    systemSystemctl(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
-    { lookup: (label: string) => powerShellTaskLookup(env, label) },
+  return systemSchtasks(env);
+}
+
+function program(name: "SYSTEMCTL" | "LOGINCTL" | "LAUNCHCTL", command: string) {
+  const path = app.isPackaged ? undefined : settingFrom(process.env, name)?.trim();
+  const found = path || findOnPath(command, hostEnv());
+  return found ? systemSystemctl(found) : null;
+}
+
+export async function needsLinger(dataDir: string): Promise<boolean> {
+  return (
+    ownStartEntry(dataDir) === "linux-unit" &&
+    (await readLinger(program("LOGINCTL", "loginctl"), userInfo().username)) === "no"
   );
 }
 
@@ -74,7 +85,18 @@ export async function answerBootCommand(
     env,
   });
   if (asked.help) {
-    const answer = helpWords(asked.help, launcher, hostPlatform());
+    // A deb or rpm that ships its own updater names the one line that lets it update with no password.
+    const ships =
+      app.isPackaged &&
+      hostPlatform() === "linux" &&
+      existsSync(ROOT_UPDATER) &&
+      existsSync(ALLOW_UPDATES);
+    const answer = helpWords(
+      asked.help,
+      launcher,
+      hostPlatform(),
+      ships ? ALLOW_UPDATES_LINE : undefined,
+    );
     const text = `${answer.lines.join("\n")}\n`;
     return answer.code === 0
       ? { code: 0, out: text, error: "" }
@@ -82,11 +104,6 @@ export async function answerBootCommand(
   }
   const words = bootAsked(asked.boot ?? []);
   if (!words) return { code: 2, out: "", error: `${BOOT_WORDS.usage.join("\n")}\n` };
-  const program = (name: "SYSTEMCTL" | "LOGINCTL" | "LAUNCHCTL", command: string) => {
-    const path = app.isPackaged ? undefined : settingFrom(env, name)?.trim();
-    const found = path || findOnPath(command, hostEnv());
-    return found ? systemSystemctl(found) : null;
-  };
   const flavor = ownRunFlavor();
   const platform = hostPlatform();
   return runStartAtBoot(words, {

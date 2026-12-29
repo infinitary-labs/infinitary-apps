@@ -1,29 +1,60 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer as createSecureServer } from "node:https";
-import { connect } from "node:net";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { type ConnectionGuardHandle, startConnectionGuard } from "@core/browser/connectionGuard";
+import { BrowserViews } from "@core/browser/browserViews";
+import { HIDDEN_PAGE_WORDS } from "@core/browser/crewmateCommands";
+import { decidePageRequest, headersOf } from "@core/browser/destinations";
+import { TaskBrowsers } from "@core/browser/taskBrowsers";
+import { cookiesOfSite, siteOrigins } from "@core/browser/webSignIns";
 import {
   FORM_RESEND,
   type HostAskKind,
   type HostBrowserOpen,
   type HostBrowserPage,
-  type HostBrowserRefusal,
-  type HostDownloadOutcome,
-  type HostPopup,
+  type HostCookie,
+  type HostDialogAnswer,
+  type HostPageDialog,
 } from "@core/host";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { customApiCaFixture } from "../../../../tests/helpers/customApiCaFixture";
-import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { createOrgTelemetry } from "@core/usageReport/createOrgTelemetry";
+import { type BrowserRules, NO_BROWSER_RULES } from "@shared/browserRules";
+import type { TaskBrowserFrame } from "@shared/taskBrowser";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
-  type ChromeEngine,
-  ChromeUnavailable,
-  chromeMajor,
-  createChromeEngine,
-} from "./chromeEngine";
-import { findChrome } from "./findChrome";
+  APP,
+  CLIPBOARD_CASES,
+  captainPress,
+  chrome,
+  displaylessLinux,
+  engine,
+  guarded,
+  local,
+  openedPorts,
+  opening,
+  other,
+  PUBLIC_ADDRESS,
+  PUBLIC_NAME,
+  press,
+  secondPages,
+  seen,
+  serveChromeEngineSite,
+  site,
+  targetNamed,
+  textOf,
+  UNCLAIMED,
+  until,
+} from "../../../../tests/helpers/chromeEngineSite";
+import { customApiCaFixture } from "../../../../tests/helpers/customApiCaFixture";
+import { jpegSize } from "../../../../tests/helpers/jpegSize";
+import {
+  closeCollectors,
+  collector,
+  managedSettings,
+  records,
+} from "../../../../tests/helpers/otlpCollector";
+import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { workComputerBrowsers } from "../../../../tests/helpers/workComputerBrowsers";
+import { chromeMajor } from "./chromeEngine";
 
 /**
  * Google Chrome as the task browser's second engine (docs/task-browser.md,
@@ -31,370 +62,15 @@ import { findChrome } from "./findChrome";
  * real: the Chrome installed on this computer, a local site, and the
  * browser's own connection guard. Each case is a promise the plan makes of
  * the engine. A computer without Chrome has nothing to drive, so the file
- * is a probe and its cases say so rather than pass.
+ * is a probe and its cases say so rather than pass. The person's own browser
+ * is in chromeEngine.ownBrowser.integration.test.ts, and how Chrome starts
+ * and what its profiles leave in chromeEngine.profiles.integration.test.ts.
  */
 
 // Each case starts its own Chrome (docs/test-cohorts.md budget).
 vi.setConfig({ testTimeout: 15_000 });
 
-/**
- * The Chrome to drive: this computer's, where it can draw. Chrome opens
- * real windows, so a Linux computer with no display has nothing to drive
- * even when Chrome is installed.
- */
-const chrome =
-  process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY
-    ? undefined
-    : findChrome(process.platform, process.env, homedir());
-const site = { server: undefined as Server | undefined, port: 0 };
-/** What the local site saw: each path it was asked for. */
-const seen: { path: string }[] = [];
-/** Connections the guard made for a browser, each to a public address it checked. */
-const guarded: string[] = [];
-/** A name off this computer the guard resolves to a stand-in address, which it reaches on loopback. */
-const PUBLIC_NAME = "shop.example.com";
-const PUBLIC_ADDRESS = "93.184.215.14";
-/** No page here pastes or copies: an empty clipboard that keeps nothing, so the Mac's own is never touched. */
-const NO_CLIPBOARD = {
-  readText: () => "",
-  keep: () => undefined,
-  clear: () => undefined,
-  empty: () => true,
-};
-
-const PAGES: Record<string, string> = {
-  "/": `<!doctype html><title>Sign up</title><h1>Sign up</h1>
-<label>Name <input id="name"></label>
-<button id="go" onclick="document.getElementById('out').textContent = 'hi ' + document.getElementById('name').value">Go</button>
-<p id="out"></p>`,
-  "/facts": `<!doctype html><title>Facts</title><p id="facts"></p><script>
-document.getElementById('facts').textContent = JSON.stringify({
-  webdriver: navigator.webdriver,
-  brands: (navigator.userAgentData?.brands ?? []).map((b) => b.brand),
-  ua: navigator.userAgent,
-  width: innerWidth,
-  height: innerHeight,
-});</script>`,
-  "/picture": `<!doctype html><title>Picture</title><img src="/refused.png"><img src="/allowed.png">`,
-  "/dialog": `<!doctype html><title>Dialog</title><button id="ask" onclick="document.getElementById('said').textContent = String(confirm('Pay now?'))">Ask</button><p id="said"></p>`,
-  "/file": `<!doctype html><title>File</title><input type="file" id="f">`,
-  "/opens": `<!doctype html><title>Opener</title><button id="open" onclick="window.open('/second')">Open</button><button id="other" onclick="window.open('/refused-window')">Other</button>`,
-  "/second": `<!doctype html><title>Second</title><p>second page</p>`,
-  "/opens-check": `<!doctype html><title>Shop</title><button onclick="window.open('/check', 'bank-check')">Pay</button>`,
-  "/check": `<!doctype html><title>Check</title><button onclick="window.close()">Approve</button>`,
-  "/download": `<!doctype html><title>Download</title><a id="get" href="/file.txt" download>Get</a>`,
-  "/form": `<!doctype html><title>Form</title><form method="post" action="/sent"><button id="send">Send</button></form>`,
-  "/form-popup": `<!doctype html><title>Form popup</title><form method="post" action="/sent" target="_blank"><input name="confirmation" value="draft"><button>Send</button></form>`,
-  "/asks": `<!doctype html><title>Asks</title><button id="notify" onclick="Notification.requestPermission().then((a) => { document.getElementById('said').textContent = 'answer ' + a + ', now ' + Notification.permission })">Notify</button><p id="said"></p>`,
-  "/cookie": `<!doctype html><title>Cookie</title><script>document.cookie = "club=member; path=/"</script>`,
-  "/stored": `<!doctype html><title>Stored</title><script>localStorage.setItem("session", "sam")</script>`,
-  "/long": `<!doctype html><title>Long</title><style>body{margin:0} .band{height:1000px;border-bottom:4px solid #000}</style><div class="band" style="background:#e5484d">top</div>${Array.from({ length: 11 }, (_, at) => `<div class="band">band ${at}</div>`).join("")}<div role="button" aria-label="Green" style="width:300px;height:120px;background:#30a46c"></div>`,
-  "/ticking": `<!doctype html><title>Ticking</title><p id="tick"></p><script>let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();</script>`,
-  "/show": `<!doctype html><title>Show</title><p id="v"></p><script>document.getElementById("v").textContent = "stored " + localStorage.getItem("session")</script>`,
-};
-
-/**
- * An address only another app opens: Dictionary claims it on a Mac, so
- * Chrome there asks whether to open Dictionary, in a question that stops
- * the page taking input until someone answers it in Chrome's own window
- * (outside request #743). Nobody answers it here, so no app opens.
- */
-const APP = "dict://word";
-/** An address of a scheme no app on any computer claims. */
-const UNCLAIMED = "infinitary-unclaimed-probe://word";
-/** A button whose presses the page counts, which only reach it while the page takes input. */
-const PROBE = `<button id="probe" onclick="window.pressed=(window.pressed||0)+1;document.getElementById('presses').textContent='presses '+window.pressed">Probe</button><p id="presses">presses 0</p>`;
-/** A page with every way it can move itself, or a frame of its own, to another app (INF-10590's lab). */
-const APP_PAGES: Record<string, string> = {
-  "/app": `<!doctype html><title>App</title>
-<a href="${APP}">Link</a>
-<button onclick="location.href='${APP}'">Assign</button>
-<a href="/app-redirect">Redirect</a>
-<button onclick="const f=document.createElement('iframe');f.src='${APP}';document.body.append(f)">Frame</button>
-<button onclick="window.open('${APP}')">Window</button>
-<a href="${APP}" target="_blank">Blank</a>
-<form action="${APP}" method="get"><button>Form</button></form>
-${PROBE}`,
-  "/app-meta": `<!doctype html><title>Meta</title><meta http-equiv="refresh" content="0;url=${APP}">${PROBE}`,
-  "/app-timed": `<!doctype html><title>Timed</title><script>setTimeout(() => { location.href = '${APP}' }, 300)</script>${PROBE}`,
-  "/app-frame": `<!doctype html><title>Markup frame</title><iframe src="${APP}"></iframe>${PROBE}`,
-  "/app-redirect-frame": `<!doctype html><title>Redirect frame</title><iframe src="/app-redirect"></iframe>${PROBE}`,
-  "/unclaimed-frame": `<!doctype html><title>Unclaimed frame</title><iframe src="${UNCLAIMED}"></iframe>${PROBE}`,
-  "/app-form": `<!doctype html><title>App form</title><form method="post" action="/app-sent"><button>Send</button></form>`,
-};
-
-function serve(request: IncomingMessage, response: ServerResponse): void {
-  const path = (request.url ?? "/").replace(/^https?:\/\/[^/]+/, "");
-  seen.push({ path });
-  if (path === "/app-redirect") {
-    response.writeHead(302, { location: APP });
-    response.end();
-    return;
-  }
-  if (path === "/sign-in-box") {
-    response.writeHead(401, { "www-authenticate": 'Basic realm="club"' });
-    response.end("no");
-    return;
-  }
-  if (path === "/file.txt") {
-    response.writeHead(200, {
-      "content-type": "text/plain",
-      "content-disposition": 'attachment; filename="receipt.txt"',
-    });
-    response.end("a receipt");
-    return;
-  }
-  // A form's answer whose own markup holds a frame to another app.
-  if (path === "/app-sent") {
-    response.writeHead(200, { "content-type": "text/html" });
-    response.end(`<!doctype html><title>App sent</title><iframe src="${APP}"></iframe>`);
-    return;
-  }
-  if (path === "/sent") {
-    response.writeHead(200, { "content-type": "text/html" });
-    response.end("<title>Sent</title><p>sent</p>");
-    return;
-  }
-  if (path.endsWith(".png")) {
-    response.writeHead(200, { "content-type": "image/png" });
-    response.end();
-    return;
-  }
-  // Three sites: a page off this computer, a frame on localhost, and inside
-  // it a frame on 127.0.0.1, which Chrome runs in a process of its own
-  // under the middle frame's. Its own requests and its worker's reach a
-  // loopback address: the core judges each.
-  const nested: Record<string, string> = {
-    "/nest-top": `<!doctype html><title>Nest</title><iframe src="http://localhost:${site.port}/nest-middle"></iframe>`,
-    "/nest-middle": `<!doctype html><title>Middle</title><iframe src="http://127.0.0.1:${site.port}/nest-inner"></iframe>`,
-    "/nest-inner": `<!doctype html><title>Inner</title><script>
-fetch("http://127.0.0.1:${site.port}/refused-nested").catch(() => undefined);
-new Worker(URL.createObjectURL(new Blob(['fetch("http://127.0.0.1:${site.port}/refused-worker").catch(() => undefined)'], { type: "text/javascript" })));
-</script>`,
-  };
-  // A page that opens a websocket to the site it is on, and one to a port
-  // no browser opened, which only the guard can refuse.
-  if (path === "/sockets") {
-    nested[path] = `<!doctype html><title>Sockets</title><script>
-new WebSocket("ws://127.0.0.1:${site.port}/live");
-new WebSocket("ws://127.0.0.1:${other.port}/elsewhere");
-new WebSocket("ws://localhost:${other.port}/elsewhere");
-</script>`;
-  }
-  const page = nested[path] ?? PAGES[path] ?? APP_PAGES[path];
-  response.writeHead(page === undefined ? 404 : 200, { "content-type": "text/html" });
-  response.end(page ?? "not here");
-}
-
-/** Other ports on this computer a case's browser opened, as a crewmate opening them registers them. */
-const openedPorts = new Set<number>();
-
-/** A server on another port of this computer, which no browser opened: each connection it was asked for. */
-const other = { server: undefined as Server | undefined, port: 0, reached: 0 };
-
-beforeAll(async () => {
-  const unopened = createServer(() => undefined);
-  unopened.on("connection", (socket) => {
-    other.reached += 1;
-    socket.destroy();
-  });
-  await new Promise<void>((resolve) => unopened.listen(0, "127.0.0.1", resolve));
-  other.server = unopened;
-  other.port = (unopened.address() as { port: number }).port;
-  const server = createServer(serve);
-  // A live-reload socket asks to upgrade; the site notes it and hangs up.
-  server.on("upgrade", (request: IncomingMessage, socket) => {
-    seen.push({ path: `upgrade ${request.url}` });
-    socket.destroy();
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  site.server = server;
-  site.port = (server.address() as { port: number }).port;
-});
-
-afterAll(async () => {
-  await new Promise<void>((resolve) => other.server?.close(() => resolve()) ?? resolve());
-  await new Promise<void>((resolve) => site.server?.close(() => resolve()) ?? resolve());
-});
-
-type Recorded = {
-  refused: HostBrowserRefusal[];
-  dialogs: string[];
-  choosers: number;
-  popups: string[];
-  navigated: string[];
-  downloads: HostDownloadOutcome[];
-  blocked: string[];
-  /** How each page that went ended: closed itself, or gone with a reason. */
-  ended: string[];
-  /** Each ask the page put to the core. */
-  asks: HostAskKind[];
-};
-
-const engines: ChromeEngine[] = [];
-const guards: ConnectionGuardHandle[] = [];
-
-afterEach(async () => {
-  // Chrome lets go of its profile only when it exits, before the scratch folder goes.
-  await Promise.all(engines.splice(0).map((engine) => engine.stop()));
-  for (const guard of guards.splice(0)) guard.close();
-});
-
-function engine(
-  dir = scratchDir("chrome-engine-"),
-  kept?: { kept: true },
-  claims?: (url: string) => boolean,
-): ChromeEngine {
-  const made = createChromeEngine({
-    ...kept,
-    ...(claims ? { claims } : {}),
-    executable: () => chrome,
-    platform: process.platform,
-    profileDir: join(dir, "profile"),
-    downloadsDir: join(dir, "downloads"),
-    env: () => process.env,
-    clipboard: NO_CLIPBOARD,
-    log: () => undefined,
-  });
-  engines.push(made);
-  return made;
-}
-
-/** A browser open as the core asks for one: its policy refuses `/refused` paths. */
-async function opening(
-  options: { popups?: boolean; downloads?: string; ask?: (kind: HostAskKind) => boolean } = {},
-): Promise<{ open: HostBrowserOpen; recorded: Recorded }> {
-  const recorded: Recorded = {
-    refused: [],
-    dialogs: [],
-    choosers: 0,
-    popups: [],
-    navigated: [],
-    downloads: [],
-    blocked: [],
-    ended: [],
-    asks: [],
-  };
-  const guard = await startConnectionGuard({
-    onRefused: () => undefined,
-    lookup: async (host) => (host === PUBLIC_NAME ? [PUBLIC_ADDRESS] : []),
-    // A plain http page off this computer is carried only for a listed name.
-    listed: (host) => host === PUBLIC_NAME,
-    // The browser opened the local site, on either of its names: only its
-    // port on this computer is the browser's.
-    local: (_host, port) => port === site.port || openedPorts.has(port),
-    connect: (address, port) => {
-      if (address !== PUBLIC_ADDRESS) return connect(port, address);
-      // The stand-in public address is the local site.
-      guarded.push(address);
-      return connect(site.port, "127.0.0.1");
-    },
-  });
-  guards.push(guard);
-  const events = (sink: string[]) => ({
-    onNavigated: (url: string) => sink.push(url),
-    onLoadFailed: () => undefined,
-    onDialog: (kind: string, message: string) => recorded.dialogs.push(`${kind}: ${message}`),
-    onFileChooser: () => {
-      recorded.choosers += 1;
-    },
-    onPicker: () => undefined,
-    onPopup: (url: string): HostPopup | undefined => {
-      recorded.popups.push(url);
-      if (!options.popups || url.includes("refused")) return undefined;
-      return {
-        events: events([]),
-        viewport: { width: 800, height: 600 },
-        opened: (page) => secondPages.push(page),
-      };
-    },
-    onPageError: () => undefined,
-    onConsole: () => undefined,
-    onNetwork: () => undefined,
-    onGone: (reason: string) => recorded.ended.push(`gone: ${reason}`),
-    onClosed: () => recorded.ended.push("closed itself"),
-    onAsk: async ({ kind }: { kind: HostAskKind }) => {
-      recorded.asks.push(kind);
-      return options.ask?.(kind) ?? false;
-    },
-  });
-  const open: HostBrowserOpen = {
-    ...events(recorded.navigated),
-    viewport: { width: 1280, height: 800 },
-    proxy: {
-      host: guard.host,
-      port: guard.port,
-      username: guard.username,
-      password: guard.password,
-    },
-    allow: ({ url }) => {
-      // As the core does, an address the browser cannot load itself is refused.
-      if (
-        !/^(https?|wss?|data|blob|about):/.test(url) ||
-        new URL(url).pathname.startsWith("/refused")
-      ) {
-        recorded.blocked.push(url);
-        return false;
-      }
-      return true;
-    },
-    onRefused: (refusal) => recorded.refused.push(refusal),
-    onDownload: (offer) =>
-      options.downloads
-        ? {
-            path: join(options.downloads, offer.name),
-            done: (outcome) => recorded.downloads.push(outcome),
-          }
-        : undefined,
-  };
-  return { open, recorded };
-}
-
-const secondPages: HostBrowserPage[] = [];
-const local = (path: string): string => `http://127.0.0.1:${site.port}${path}`;
-
-async function until<T>(read: () => T | undefined | Promise<T | undefined>): Promise<T> {
-  for (let round = 0; round < 100; round++) {
-    const value = await read();
-    if (value !== undefined && value !== false) return value;
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  throw new Error("the page never showed it");
-}
-
-/** The page's own words for one element, read from its accessibility tree. */
-async function textOf(page: HostBrowserPage, words: string): Promise<string | undefined> {
-  const nodes = await page.nodes();
-  return nodes.find((node) => node.name.includes(words))?.name;
-}
-
-/** A JPEG's own width and height, from its start-of-frame segment. */
-function jpegSize(data: Buffer): { width: number; height: number } | undefined {
-  for (let at = 2; at + 9 < data.length; ) {
-    if (data[at] !== 0xff) return undefined;
-    const marker = data[at + 1] ?? 0;
-    const length = data.readUInt16BE(at + 2);
-    // SOF0 to SOF15, less DHT (C4), JPG (C8) and DAC (CC), which share the range.
-    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-      return { height: data.readUInt16BE(at + 5), width: data.readUInt16BE(at + 7) };
-    }
-    at += 2 + length;
-  }
-  return undefined;
-}
-
-async function targetNamed(page: HostBrowserPage, name: string, role?: string): Promise<number> {
-  const nodes = await page.nodes();
-  const node = nodes.find((n) => n.name === name && (!role || n.role === role) && n.target);
-  if (!node?.target) throw new Error(`no ${name} on the page`);
-  return node.target;
-}
-
-async function press(page: HostBrowserPage, name: string, role = "button"): Promise<void> {
-  const box = await page.box(await targetNamed(page, name, role));
-  if (!box) throw new Error(`${name} has no box`);
-  await page.click({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
-}
+serveChromeEngineSite();
 
 describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", () => {
   it("opens a page in this computer's Chrome that sites see as Google Chrome, not automation", async () => {
@@ -487,6 +163,162 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     page.close();
   });
 
+  // Outside request #1382's approved plan, part 1: a resting page gives a small
+  // view one picture at two pixels per point, "with no resize seen by the page".
+  // Its lab lost half the resizes sent beside a still. Linux and Windows take no still.
+  it.runIf(process.platform === "darwin")(
+    "takes a sharp still the page sees nothing of, and loses no resize or picture beside one",
+    async () => {
+      const { open } = await opening();
+      const running = engine();
+      const page = await running.open(open);
+      await page.load(local("/rests"));
+      const reading = running.pages()[0];
+      const streamed = new Set<string>();
+      let last = "";
+      let lastSize = "";
+      const stop = page.watch((frame) => {
+        lastSize = `${frame.width}x${frame.height}`;
+        streamed.add(lastSize);
+        last = frame.data;
+      });
+      await until(() => last || undefined);
+      const resting = last;
+      const sizeOf = (still: string | undefined) => jpegSize(Buffer.from(still ?? "", "base64"));
+      for (let taken = 0; taken < 5; taken += 1)
+        expect(sizeOf(await page.still())).toEqual({ width: 2560, height: 1600 });
+      const said = "JSON.stringify([resizes, ratios.length, innerWidth, innerHeight])";
+      expect(await reading?.evaluate(said)).toBe("[0,1,1280,800]");
+      expect([...streamed]).toEqual(["1280x800"]);
+      for (let round = 0; round < 10; round += 1) {
+        const size = round % 2 ? { width: 1280, height: 800 } : { width: 390, height: 640 };
+        await Promise.all([page.still(), page.resize(size)]);
+        expect(await reading?.evaluate("innerWidth")).toBe(size.width);
+        await until(() => lastSize === `${size.width}x${size.height}` || undefined);
+      }
+      const [picture] = await Promise.all([page.capture({ fullPage: false }), page.still()]);
+      expect(picture).toMatchObject({ width: 1280, height: 800 });
+      await until(() => last === resting || undefined);
+      // No still reached the stream at its own size, and the stream goes on after one beside a crewmate's picture.
+      expect([...streamed].sort()).toEqual(["1280x800", "390x640"]);
+      // A change drawn as a still begins reaches the stream too, whose last picture is the page now.
+      const painted = (color: string) =>
+        reading?.evaluate(`void (document.body.style.background = "${color}")`);
+      await painted("blue");
+      const blue = await until(() => (last !== resting ? last : undefined));
+      await painted("red");
+      const red = await until(() => (last !== blue ? last : undefined));
+      await painted("blue");
+      await until(() => last === blue || undefined);
+      await painted("red");
+      await page.still();
+      await until(() => last === red || undefined);
+      stop();
+      page.close();
+    },
+  );
+
+  // The review of the same plan's part 1: an input beside a still was lost, by
+  // measure in Chrome every one sent 20 ms into it, on the page as in a frame.
+  it.skipIf(process.platform !== "darwin")(
+    "loses no press, click or key beside a still, on the page or in another site's frame",
+    async () => {
+      const { open } = await opening();
+      const running = engine();
+      const page = await running.open(open);
+      await page.load(local("/signs-in"));
+      await until(() => targetNamed(page, "Your vault password").catch(() => undefined));
+      const reading = running.pages()[0];
+      await reading?.evaluate(
+        "window.heard = []; for (const type of ['mousedown', 'mouseup', 'keydown']) addEventListener(type, (event) => { heard.push([type, event.key ?? [event.clientX, event.clientY].join()].join(' ')); }, true); void 0",
+      );
+      const pointer = (type: "move" | "down" | "up", x: number, y: number) =>
+        page.input({
+          kind: "pointer",
+          type,
+          x,
+          y,
+          button: type === "move" ? "none" : "left",
+          clickCount: type === "move" ? 0 : 1,
+          modifiers: 0,
+        });
+      const beside = async (intoIt: number, send: () => Promise<unknown>) => {
+        const still = page.still();
+        await new Promise((resolve) => setTimeout(resolve, intoIt));
+        await send();
+        expect(jpegSize(Buffer.from((await still) ?? "", "base64"))).toEqual({
+          width: 2560,
+          height: 1600,
+        });
+      };
+      for (const intoIt of [0, 5, 20, 40]) {
+        for (let round = 0; round < 5; round += 1) {
+          await reading?.evaluate("void (heard.length = 0)");
+          await beside(intoIt, async () => {
+            // Sent together, as a quick press is: the release never overtakes its press.
+            await Promise.all([
+              pointer("move", 700, 500),
+              pointer("down", 700, 500),
+              pointer("up", 700, 500),
+            ]);
+          });
+          await beside(intoIt, () => page.click({ x: 640, y: 420 }));
+          await beside(intoIt, () => page.press("Escape"));
+          // A still that begins while the button is held.
+          await pointer("down", 710, 510);
+          await beside(intoIt, () => pointer("up", 710, 510));
+          expect(JSON.parse(String(await reading?.evaluate("JSON.stringify(heard)")))).toEqual([
+            "mousedown 700,500",
+            "mouseup 700,500",
+            "mousedown 640,420",
+            "mouseup 640,420",
+            "keydown Escape",
+            "mousedown 710,510",
+            "mouseup 710,510",
+          ]);
+          expect(await page.field()).toBeNull();
+          await beside(intoIt, async () => {
+            await pointer("move", 130, 140);
+            await pointer("down", 130, 140);
+            await pointer("up", 130, 140);
+          });
+          expect((await page.field())?.kind).toBe("password");
+        }
+      }
+      page.close();
+    },
+    60_000,
+  );
+
+  // The same plan: "Never its value, name or label", also in a frame from another site.
+  it("names the focused field by its kind and box alone, inside another site's frame and a closed shadow root", async () => {
+    const { open } = await opening();
+    const running = engine();
+    const page = await running.open(open);
+    await page.load(local("/signs-in"));
+    expect(await page.field()).toBeNull();
+    await page.focus(
+      await until(() => targetNamed(page, "Your vault password").catch(() => undefined)),
+    );
+    await page.insertText("hunter2");
+    expect(await page.field()).toEqual({
+      kind: "password",
+      box: { x: 30, y: 120, width: 200, height: 40 },
+    });
+    await page.load(local("/fields"));
+    const reading = running.pages()[0];
+    await reading?.evaluate("shut.querySelector('input').focus()");
+    expect(await page.field()).toMatchObject({ kind: "email" });
+    await until(() => reading?.evaluate("Boolean(frames[0]?.document.getElementById('code'))"));
+    await reading?.evaluate("frames[0].document.getElementById('code').focus()");
+    expect(await page.field()).toMatchObject({ kind: "code" });
+    await reading?.evaluate("document.getElementById('note').focus()");
+    expect(await page.field()).toMatchObject({ kind: "multiline" });
+    await reading?.evaluate("document.activeElement.blur()");
+    expect(await page.field()).toBeNull();
+    page.close();
+  });
+
   it("types and clicks with real input, and asks the core about every request", async () => {
     const { open, recorded } = await opening();
     const page = await engine().open(open);
@@ -522,6 +354,39 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     expect(seen.map((hit) => hit.path)).not.toContain("/refused-nested");
     expect(seen.map((hit) => hit.path)).not.toContain("/refused-worker");
     page.close();
+  });
+
+  // Intent: a large upload in a task's Chrome never freezes the app (INF-17844's
+  // ask), which it did while each event about it was decoded with the whole
+  // body in it. Only the installed Chrome can say where it puts a body, so a
+  // version that moves it fails here.
+  it("never decodes the body of an upload or of a form a page sends", async () => {
+    const { open } = await opening();
+    const running = engine();
+    const page = await running.open(open);
+    await page.load(local("/"));
+    seen.length = 0;
+    const parse = vi.spyOn(JSON, "parse");
+    onTestFinished(() => parse.mockRestore());
+    const reading = running.pages()[0];
+    const size = 2 * 1024 * 1024;
+    await reading?.evaluate(
+      `fetch("/uploaded", { method: "PUT", body: "a".repeat(${size}) }).then(() => {
+        const form = Object.assign(document.createElement("form"), { method: "post", action: "/sent" });
+        form.append(Object.assign(document.createElement("input"), { type: "hidden", name: "a", value: "a".repeat(${size}) }));
+        document.body.append(form);
+        setTimeout(() => form.submit());
+      })`,
+    );
+    await until(() => page.url().endsWith("/sent") || undefined);
+    expect(seen.map((each) => [each.path, Number(each.headers?.["content-length"])])).toEqual(
+      expect.arrayContaining([
+        ["/uploaded", size],
+        ["/sent", size + "a=".length],
+      ]),
+    );
+    const longest = Math.max(...parse.mock.calls.map(([text]) => String(text).length));
+    expect(longest).toBeLessThan(size);
   });
 
   it("opens a websocket only to a port on this computer the browser opened, from a page here or off it", async () => {
@@ -613,6 +478,47 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     page.close();
   });
 
+  // A page's confirm and prompt wait on the captain's own answer (INF-14662: a site's
+  // Next opened a confirm the browser answered Cancel, so the captain's press did nothing).
+  it("holds a page's dialog until the core answers, and gives the page that answer", async () => {
+    const held: HostPageDialog[] = [];
+    const answers: ((answer: HostDialogAnswer) => void)[] = [];
+    const { open } = await opening({
+      dialog: (dialog) => {
+        held.push(dialog);
+        return new Promise((resolve) => answers.push(resolve));
+      },
+    });
+    const page = await engine().open(open);
+    await page.load(local("/dialogs"));
+    // The press goes on only once the dialog it opened is answered.
+    const confirmed = captainPress(page, "Confirm");
+    await until(() => answers.length === 1 || undefined);
+    expect(held[0]).toMatchObject({
+      kind: "confirm",
+      message: "Are you sure you have reviewed all information?",
+      url: local("/dialogs"),
+    });
+    answers[0]?.({ accept: true });
+    await confirmed;
+    expect(await until(() => textOf(page, "confirm"))).toBe("confirm true");
+    const prompted = captainPress(page, "Prompt");
+    await until(() => answers.length === 2 || undefined);
+    expect(held[1]).toMatchObject({ kind: "prompt", message: "Your name?", text: "Sam" });
+    answers[1]?.({ accept: true, text: "Ada Lovelace" });
+    await prompted;
+    expect(await until(() => textOf(page, "prompt"))).toBe("prompt Ada Lovelace");
+    // A dialog nobody answered ends with its page.
+    void captainPress(page, "Confirm").catch(() => undefined);
+    await until(() => answers.length === 3 || undefined);
+    let ended = false;
+    void held[2]?.ended.then(() => {
+      ended = true;
+    });
+    page.close();
+    expect(await until(() => ended || undefined)).toBe(true);
+  });
+
   it("asks the core before a site's permission, grants a yes in Chrome, and takes it back", async () => {
     let allow = true;
     const { open, recorded } = await opening({ ask: (kind) => allow && kind === "notifications" });
@@ -629,6 +535,83 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     expect(recorded.asks).toEqual(["notifications", "notifications"]);
     page.close();
   });
+
+  // INF-7386 found a crewmate's click on a site's copy button wrote this
+  // computer's clipboard, and INF-7387's review that in the kept profile the
+  // captain's write grant for a site reaches every browser on that site.
+  it("runs a site's copy command only in the kept browser the captain holds, its frames and later pages included, until the return", async () => {
+    const kept = engine(undefined, { kept: true });
+    // The kept profile's browsers share its one connection guard.
+    const { open } = await opening();
+    const held = await kept.open(open);
+    const driven = await kept.open(open);
+    for (const page of [held, driven]) {
+      await page.load(local("/copies"));
+      await until(() => textOf(page, "Copy in the frame never pressed"));
+    }
+    const answered = (page: HostBrowserPage, name: string, presses: number) =>
+      until(() =>
+        textOf(page, `${name} answered`).then((said) =>
+          said?.endsWith(` ${presses}`) ? said : undefined,
+        ),
+      );
+    held.allowCopies();
+    for (const name of ["Copy on the page", "Copy in the frame"]) {
+      await captainPress(held, name);
+      expect(await answered(held, name, 1)).toBe(`${name} answered true 1`);
+      await press(driven, name);
+      expect(await answered(driven, name, 1)).toBe(`${name} answered false 1`);
+    }
+    await held.load(local("/copies"));
+    await until(() => textOf(held, "Copy in the frame never pressed"));
+    for (const name of ["Copy on the page", "Copy in the frame"]) {
+      await captainPress(held, name);
+      expect(await answered(held, name, 1)).toBe(`${name} answered true 1`);
+    }
+    await held.revokeAsks();
+    for (const name of ["Copy on the page", "Copy in the frame"]) {
+      await press(held, name);
+      expect(await answered(held, name, 2)).toBe(`${name} answered false 2`);
+    }
+    held.close();
+    driven.close();
+  });
+
+  // INF-16537: in the kept profile Chrome's clipboard grant is by site and
+  // reaches every browser of the profile, so a browser the crewmate drives
+  // stays off the captain's clipboard because the page guard sees each call;
+  // the engine holds each window a site opens until the guard is in it. No
+  // browser holds a clipboard grant here, so Chrome itself refuses a call the
+  // guard missed, and this computer's clipboard is never touched.
+  it("asks the core for every clipboard read in a kept browser the crewmate drives, through a window the site opened and a frame inside it too", async () => {
+    const { open, recorded } = await opening({ popups: true });
+    const driven = await engine(undefined, { kept: true }).open(open);
+    await driven.load(local("/clipboard"));
+    await until(() => textOf(driven, "nothing answered"));
+    let presses = 0;
+    const answer = async (name: string) => {
+      const asked = recorded.asks.length;
+      const [lead, end] = [`${name} answered `, ` ${++presses}`];
+      await press(driven, name);
+      const said = await until(() =>
+        textOf(driven, lead).then((words) => (words?.endsWith(end) ? words : undefined)),
+      );
+      return { answer: said.slice(lead.length, -end.length), asks: recorded.asks.slice(asked) };
+    };
+    expect(await answer("Read the permissions")).toEqual({
+      answer: "read denied write denied",
+      asks: [],
+    });
+    const answers: Record<string, { answer: string; asks: HostAskKind[] }> = {};
+    for (const { name } of CLIPBOARD_CASES) answers[name] = await answer(name);
+    // A write needs no ask: unheld, the guard refuses it outright.
+    const asks = (call: string): HostAskKind[] => (call.startsWith("read") ? ["clipboard"] : []);
+    const refused = (call: string) => ({ answer: "refused NotAllowedError", asks: asks(call) });
+    expect(answers).toEqual(
+      Object.fromEntries(CLIPBOARD_CASES.map(({ call, name }) => [name, refused(call)])),
+    );
+    driven.close();
+  }, 60_000);
 
   it("opens a second page the core lets in, and never one it refuses", async () => {
     secondPages.length = 0;
@@ -690,6 +673,37 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     page.close();
   });
 
+  // INF-11627: a key Google Cloud console built in such a frame stayed in
+  // Chrome's temporary folder, told to no task, in the kept profile.
+  it.each([
+    ["an empty context", undefined],
+    ["the kept profile", { kept: true }],
+  ] as const)(
+    "saves a file a frame from another site builds, and one in a frame inside it, where the core says, in %s",
+    async (_where, kept) => {
+      const downloads = scratchDir("chrome-downloads-");
+      const dir = scratchDir("chrome-engine-");
+      const { open, recorded } = await opening({ downloads });
+      const page = await engine(dir, kept).open(open);
+      await page.load(`http://${PUBLIC_NAME}:${site.port}/build-top`);
+      await until(() => textOf(page, "Build inner"));
+      await press(page, "Build middle");
+      await until(() => recorded.downloads[0]);
+      await press(page, "Build inner");
+      await until(() => recorded.downloads[1]);
+      expect(recorded.downloads.map((outcome) => outcome.state)).toEqual([
+        "completed",
+        "completed",
+      ]);
+      for (const name of ["middle.json", "inner.json"]) {
+        expect(readFileSync(join(downloads, name), "utf8")).toBe('{"type":"service_account"}');
+      }
+      const left = readdirSync(join(dir, "downloads"), { recursive: true, withFileTypes: true });
+      expect(left.filter((entry) => entry.isFile()).map((entry) => entry.name)).toEqual([]);
+      page.close();
+    },
+  );
+
   it("never reloads the answer to a form that was sent", async () => {
     const { open } = await opening();
     const page = await engine().open(open);
@@ -714,19 +728,23 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     two.close();
   });
 
-  it("keeps a sign-in held only for the browser's session in the kept profile after its last browser closed", async () => {
-    // The kept profile lasts while the app runs, as the built-in engine's
-    // kept partition does: a later task allowed the site finds the cookie.
-    const kept = engine(undefined, { kept: true });
-    const { open } = await opening();
-    const one = await kept.open(open);
-    await one.load(local("/cookie"));
-    expect((await one.cookies.all()).map((cookie) => cookie.name)).toContain("club");
-    one.close();
-    const two = await kept.open(open);
-    expect((await two.cookies.all()).map((cookie) => cookie.name)).toContain("club");
-    two.close();
-  });
+  // INF-12325: Chrome on Linux drops the kept profile's session as its last page closes.
+  it.skipIf(displaylessLinux)(
+    "keeps a sign-in held only for the browser's session in the kept profile after its last browser closed",
+    async () => {
+      // The kept profile lasts while the app runs, as the built-in engine's
+      // kept partition does: a later task allowed the site finds the cookie.
+      const kept = engine(undefined, { kept: true });
+      const { open } = await opening();
+      const one = await kept.open(open);
+      await one.load(local("/cookie"));
+      expect((await one.cookies.all()).map((cookie) => cookie.name)).toContain("club");
+      one.close();
+      const two = await kept.open(open);
+      expect((await two.cookies.all()).map((cookie) => cookie.name)).toContain("club");
+      two.close();
+    },
+  );
 
   it("signs the kept profile out of a site's page storage, with a page open there and with none", async () => {
     const kept = engine(undefined, { kept: true });
@@ -748,6 +766,101 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     await two.load(local("/show"));
     expect(await until(() => textOf(two, "stored"))).toBe("stored null");
     two.close();
+  });
+
+  // INF-21928: Remove said a site was signed out while the cookie it set in a
+  // frame on another site's page stayed, so that frame was still signed in.
+  it.each(["running", "stopped"])(
+    "signs the kept profile out of a site signed in inside another site's page, with its Chrome %s",
+    async (chromeIs) => {
+      const dir = scratchDir("chrome-engine-");
+      const { open } = await opening();
+      const names = ["localhost", "127.0.0.1"];
+      /** The cookies each name was sent in its frame on the other's page. */
+      const sentEmbedded = async (page: HostBrowserPage): Promise<Record<string, string>> => {
+        seen.length = 0;
+        for (const name of names) await page.load(`http://${name}:${site.port}/embeds-account`);
+        const asked = await until(() => {
+          const frames = seen.filter((request) => request.path === "/embedded-account");
+          return frames.length === names.length ? frames : undefined;
+        });
+        return Object.fromEntries(
+          asked.map(({ headers }) => [
+            String(headers?.host).replace(`:${site.port}`, ""),
+            headers?.cookie ?? "",
+          ]),
+        );
+      };
+      const signedIn = engine(dir, { kept: true });
+      const one = await signedIn.open(open);
+      for (const name of names) await one.load(`http://${name}:${site.port}/embeds-sign-in`);
+      expect(await sentEmbedded(one)).toEqual({ localhost: "sid=sam", "127.0.0.1": "sid=sam" });
+      one.close();
+      if (chromeIs === "stopped") await signedIn.stop();
+      const removing = chromeIs === "stopped" ? engine(dir, { kept: true }) : signedIn;
+      const removed = `localhost:${site.port}`;
+      await removing.forget?.((all) => cookiesOfSite(all, removed), siteOrigins(removed));
+      const two = await removing.open(open);
+      expect(await sentEmbedded(two)).toEqual({ localhost: "", "127.0.0.1": "sid=sam" });
+      two.close();
+    },
+  );
+
+  // INF-21928's rule, over every kind of cookie a site can hold: whichever
+  // page a cookie was set inside, Remove takes the site's and no other site's.
+  it("takes every cookie of a removed site and none of another's, whichever page each was set inside", async () => {
+    const kept = engine(undefined, { kept: true });
+    const { open } = await opening();
+    const page = await kept.open(open);
+    const own = "https://club.example";
+    const partitions: HostCookie["partitionKey"][] = [
+      undefined,
+      { topLevelSite: own, hasCrossSiteAncestor: false },
+      // Its own page again, in a frame inside another site's frame.
+      { topLevelSite: own, hasCrossSiteAncestor: true },
+      { topLevelSite: "https://shop.example", hasCrossSiteAncestor: true },
+      { topLevelSite: "https://news.example", hasCrossSiteAncestor: true },
+    ];
+    const tomorrow = Math.floor(Date.now() / 1_000) + 86_400;
+    const cookies = ["club.example", "members.club.example", "shop.example"].flatMap((host) =>
+      partitions.flatMap((partitionKey) =>
+        [true, false].flatMap((hostOnly) =>
+          ["/", "/account"].flatMap((path) =>
+            [true, false].map(
+              (lasting): HostCookie => ({
+                // One name in every partition, as a site signing in on several pages has.
+                name: lasting ? "remembered" : "session",
+                value: "sam",
+                domain: hostOnly ? host : `.${host}`,
+                hostOnly,
+                path,
+                secure: true,
+                httpOnly: lasting,
+                ...(lasting ? { expirationDate: tomorrow } : {}),
+                sameSite: "no_restriction",
+                ...(partitionKey ? { partitionKey } : {}),
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    const listed = (some: readonly HostCookie[]): string[] =>
+      some
+        .map(({ name, domain, path, partitionKey }) =>
+          [name, domain, path, partitionKey?.topLevelSite, partitionKey?.hasCrossSiteAncestor].join(
+            " ",
+          ),
+        )
+        .sort();
+    await page.cookies.set(cookies);
+    expect(cookies).toHaveLength(120);
+    expect(listed(await page.cookies.all())).toEqual(listed(cookies));
+    await kept.forget?.((all) => cookiesOfSite(all, "club.example"), siteOrigins("club.example"));
+    expect(listed(await page.cookies.all())).toEqual(
+      listed(cookies.filter((cookie) => cookie.domain.endsWith("shop.example"))),
+    );
+    page.close();
   });
 });
 
@@ -814,20 +927,23 @@ describe.skipIf(!chrome)(
       });
     }
 
-    it("goes to a blank page and back once until new input reaches the page, never in a loop", {
+    it("goes to a blank page and back once until new input reaches the page, never in a loop, and comes back taking input", {
       timeout: 30_000,
     }, async () => {
       const { open, recorded } = await opening();
       const page = await engine(undefined, undefined, (url) => url.startsWith("dict:")).open(open);
       await page.load(local("/app-frame"));
       await until(() => recorded.navigated.includes("about:blank") || undefined);
-      // Back on the page, its frame asks again, which Chrome refuses by itself.
+      // Back on the page, its frame asks again, which the return's policy refuses.
       await until(
         () => recorded.blocked.filter((url) => url.startsWith("dict:")).length >= 2 || undefined,
       );
+      // Chrome 159 shows a new question for that ask well within this wait,
+      // which a press after it would never pass (INF-11061).
       await new Promise((resolve) => setTimeout(resolve, 2_000));
       expect(recorded.navigated.filter((url) => url === "about:blank")).toHaveLength(1);
       expect(page.url()).toBe(local("/app-frame"));
+      expect(await probed(page)).toBe("presses 1");
       page.close();
     });
 
@@ -871,100 +987,258 @@ describe.skipIf(!chrome)(
   },
 );
 
-describe("a computer whose Chrome cannot open the browser", () => {
-  it("says Chrome is not installed when the computer has none", async () => {
-    const { open } = await opening();
-    const dir = scratchDir("chrome-none-");
-    const none = createChromeEngine({
-      executable: () => undefined,
-      platform: process.platform,
-      profileDir: join(dir, "profile"),
-      downloadsDir: join(dir, "downloads"),
-      env: () => process.env,
-      clipboard: NO_CLIPBOARD,
-      log: () => undefined,
-    });
-    await expect(none.open(open)).rejects.toMatchObject({ reason: "not-installed" });
-  });
+/**
+ * Intent: the approved plan's part "browser-native rules" and the captain's
+ * answer "pages-only" (docs/task-browser.md, "An organization's rules"): in
+ * Chrome, the organization's blocked path is refused as a page and as a
+ * frame while a picture from it loads, and its header reaches every request
+ * to the site it names, in a browser of its own and in the kept profile,
+ * with the site's cookies still sent. The core's real decision and headers
+ * (`decidePageRequest`, `headersOf`) answer the engine.
+ */
+describe.skipIf(!chrome)("the organization's rules in Chrome", () => {
+  const HEADER = "X-GoogApps-Allowed-Domains";
+  const ruled = async () => {
+    const { open, recorded } = await opening();
+    // The browser opened the site under both names, and the rules name one.
+    const opened = new Set([`http://127.0.0.1:${site.port}`, `http://localhost:${site.port}`]);
+    const rules: BrowserRules = {
+      ...NO_BROWSER_RULES,
+      blocked: [`127.0.0.1:${site.port}/blocked`],
+      headers: [{ urls: [`127.0.0.1:${site.port}`], name: HEADER, value: "example.com" }],
+    };
+    const ruledOpen: HostBrowserOpen = {
+      ...open,
+      allow: (request) => {
+        const decision = decidePageRequest(request, opened, new Set(), undefined, undefined, rules);
+        if (!decision.allowed) recorded.blocked.push(request.url);
+        return decision.allowed;
+      },
+      headers: (url) => headersOf(rules, url),
+    };
+    return { open: ruledOpen, recorded };
+  };
+  const asked = (path: string) => seen.filter((hit) => hit.path === path);
 
-  /** A stand-in Chrome that answers its pipe as a Chrome of `product` would, or ends at once. */
-  function standIn(dir: string, product: string | undefined): string {
-    const path = join(dir, "chrome");
-    const answer = product
-      ? `const out = require("node:fs").createWriteStream(null, { fd: 4 });
-require("node:fs").createReadStream(null, { fd: 3 }).on("data", (chunk) => {
-  for (const text of chunk.toString().split("\\0").filter(Boolean)) {
-    const { id } = JSON.parse(text);
-    out.write(JSON.stringify({ id, result: { product: ${JSON.stringify(product)} } }) + "\\0");
-  }
-});`
-      : "process.exit(3);";
-    writeFileSync(path, `#!${process.execPath}\n${answer}\n`, { mode: 0o755 });
-    return path;
-  }
+  it("refuses a blocked path as a page and as a frame, and loads a picture from it", async () => {
+    const { open, recorded } = await ruled();
+    const page = await engine().open(open);
+    seen.length = 0;
+    expect(await page.load(local("/blocked/page"))).toEqual({
+      ok: false,
+      code: "ERR_BLOCKED_BY_CLIENT",
+    });
+    await page.load(local("/rules-frames"));
+    await until(() => recorded.blocked.includes(local("/blocked/frame")) || undefined);
+    await until(() => asked("/blocked/logo.png").length > 0 || undefined);
+    expect(asked("/blocked/page")).toEqual([]);
+    expect(asked("/blocked/frame")).toEqual([]);
+    page.close();
+  });
 
   it.each([
-    ["too-old", "Chrome/120.0.6099.71"],
-    ["would-not-start", undefined],
-  ] as const)("says %s for a Chrome that answers as %s", async (reason, product) => {
-    const { open } = await opening();
-    const dir = scratchDir("chrome-stand-in-");
-    const executable = standIn(dir, product);
-    expect(existsSync(executable)).toBe(true);
-    const declined = createChromeEngine({
-      executable: () => executable,
-      platform: process.platform,
-      profileDir: join(dir, "profile"),
-      downloadsDir: join(dir, "downloads"),
-      env: () => process.env,
-      clipboard: NO_CLIPBOARD,
-      log: () => undefined,
+    ["a browser of its own", undefined],
+    ["the kept profile", { kept: true } as const],
+  ])(
+    "adds the header to the site's requests in %s, with its cookie, and to no other site",
+    async (_, kept) => {
+      const { open } = await ruled();
+      const page = await engine(undefined, kept).open(open);
+      await page.load(local("/cookie"));
+      seen.length = 0;
+      await page.load(local("/rules-frames"));
+      await until(() => asked("/blocked/logo.png").length > 0 || undefined);
+      const document = asked("/rules-frames")[0];
+      expect(document?.headers?.[HEADER.toLowerCase()]).toBe("example.com");
+      expect(document?.headers?.cookie).toContain("club=member");
+      expect(asked("/blocked/logo.png")[0]?.headers?.[HEADER.toLowerCase()]).toBe("example.com");
+      seen.length = 0;
+      await page.load(`http://localhost:${site.port}/second`);
+      expect(asked("/second")[0]?.headers?.[HEADER.toLowerCase()]).toBeUndefined();
+      page.close();
+    },
+  );
+
+  /**
+   * Intent: a fault found while fixing INF-19369: a request the header was
+   * added to told the site it was redirected to the page's whole address,
+   * which can hold a sign-in's code, where the page's referrer policy names
+   * only its origin.
+   */
+  it("tells a site such a request is redirected to only the page's origin, as the page's referrer policy does", async () => {
+    const { open } = await ruled();
+    const page = await engine().open(open);
+    seen.length = 0;
+    await page.load(local("/rules-hop"));
+    await until(() => asked("/hopped").length > 0 || undefined);
+    expect(asked("/hop-elsewhere")[0]?.headers?.[HEADER.toLowerCase()]).toBe("example.com");
+    expect(asked("/hop-elsewhere")[0]?.headers?.referer).toBe(local("/rules-hop"));
+    expect(asked("/hopped")[0]?.headers?.referer).toBe(local("/"));
+    page.close();
+  });
+});
+
+// Hiding the page at Return control (docs/task-browser.md, "Hiding the
+// page") through Chrome. Intent: INF-4121's approved plan, piece 2: the
+// crewmate reads nothing of the page until it reloads it or goes to another
+// page; the captain's answer on its review: coming back to it keeps it hidden
+// "until the crewmate reloads the page".
+describe.skipIf(!chrome)("a page hidden at Return control in Google Chrome", () => {
+  it("stays hidden through a move within it and on going back to it, and reads once reloaded", async () => {
+    const chromeEngine = engine();
+    const browsers = new TaskBrowsers({
+      host: { open: (input) => chromeEngine.open(input) },
+      evidenceDir: () => scratchDir("chrome-hidden-evidence-"),
     });
-    const error = await declined.open(open).then(
-      () => undefined,
-      (thrown: unknown) => thrown,
+    try {
+      const browser = browsers.forTask("t1");
+      expect((await browser.navigate({ url: local("/loads") })).text).toContain("load 1");
+      const handle = { session: browsers.session, generation: 1 };
+      expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
+      expect(await browsers.returnControl("t1", handle, { hidePage: true })).toEqual({ ok: true });
+      const page = chromeEngine.pages()[0];
+      await page?.evaluate("location.hash = 'key'");
+      await until(async () => (await page?.evaluate("location.hash")) === "#key" || undefined);
+      const hidden = (text: string) => {
+        expect(text).toContain(HIDDEN_PAGE_WORDS);
+        expect(text).not.toMatch(/load \d/);
+      };
+      hidden((await browser.inspect({})).text);
+      expect((await browser.navigate({ url: local("/dialog") })).text).toContain("Ask");
+      hidden((await browser.navigate({ go: "back" })).text);
+      hidden((await browser.inspect({})).text);
+      expect((await browser.navigate({ go: "reload" })).text).toMatch(/load [23]/);
+    } finally {
+      browsers.closeAll();
+    }
+  });
+});
+
+// Outside request #1382's approved plan, part 1: orders to a computer that runs
+// work carry a small view's options, and one without the change sends its
+// stream, which the home still paces.
+describe.skipIf(!chrome)("a work computer's page in Google Chrome, watched from the home", () => {
+  it.each([
+    { there: "with the change", changes: ["paced-browser-pictures"] },
+    { there: "without the change", changes: [] },
+  ])("paces a phone's pictures beside a window's stream, $there", async ({ changes }) => {
+    const chromeEngine = engine();
+    const { home, computer } = await workComputerBrowsers({
+      url: local("/ticking"),
+      changes,
+      open: (input) => chromeEngine.open(input),
+    });
+    const views = new BrowserViews(() => home);
+    const watched = () => {
+      const seen: TaskBrowserFrame[] = [];
+      return {
+        seen,
+        view: { show: (frame: TaskBrowserFrame) => void seen.push(frame), onGone: () => {} },
+      };
+    };
+    const phone = watched();
+    const desktop = watched();
+    const began = performance.now();
+    views.watch(phone.view, "t1", { everyMs: 100, still: true });
+    views.watch(desktop.view, "t1");
+    await until(() => phone.seen.length > 15);
+    expect(phone.seen.length).toBeLessThanOrEqual(1 + (performance.now() - began) / 100);
+    expect(desktop.seen.length).toBeGreaterThan(phone.seen.length);
+    expect(
+      phone.seen.every((frame) => (changes.length ? frame.field === null : !("field" in frame))),
+    ).toBe(true);
+    await computer.browsers.forTask("t1").navigate({ url: local("/rests") });
+    // Only a Mac takes a still; elsewhere, and without the change, the stream's last picture stands.
+    const sharp = changes.length > 0 && process.platform === "darwin";
+    await until(() =>
+      sharp ? phone.seen.at(-1)?.sharp : phone.seen.at(-1)?.data === desktop.seen.at(-1)?.data,
     );
-    expect(error).toBeInstanceOf(ChromeUnavailable);
-    expect(error).toMatchObject({ reason });
+    const last = phone.seen.at(-1);
+    expect(jpegSize(Buffer.from(last?.data ?? "", "base64"))).toEqual(
+      sharp ? { width: 2560, height: 1600 } : { width: 1280, height: 800 },
+    );
+    expect(last).toMatchObject({ width: 1280, height: 800 });
+    expect(desktop.seen.some((frame) => "field" in frame || "sharp" in frame)).toBe(false);
+  });
+});
+
+// The audit stream (docs/audit-stream.md) through Chrome: the real task
+// browsers on this engine send each top-level page, a redirect's hop, a
+// page the browser refuses and a download with its file's hash to a real
+// organization sender and a local collector, and never a frame.
+describe.skipIf(!chrome)("the audit stream through Google Chrome", () => {
+  beforeEach(() => {
+    vi.stubEnv("HOME", scratchDir("chrome-audit-home-"));
+    vi.stubEnv("CLAUDE_CONFIG_DIR", "");
+  });
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    await closeCollectors();
   });
 
-  it("stops a Chrome that a failed open was the only use of", async () => {
-    const { open } = await opening();
-    const dir = scratchDir("chrome-refuses-");
-    const executable = join(dir, "chrome");
-    const closed = join(dir, "closed");
-    // Answers as a current Chrome, refuses to make a browser, and marks Browser.close.
-    writeFileSync(
-      executable,
-      `#!${process.execPath}
-const fs = require("node:fs");
-const out = fs.createWriteStream(null, { fd: 4 });
-fs.createReadStream(null, { fd: 3 }).on("data", (chunk) => {
-  for (const text of chunk.toString().split("\\0").filter(Boolean)) {
-    const { id, method } = JSON.parse(text);
-    if (method === "Browser.close") {
-      fs.writeFileSync(${JSON.stringify(closed)}, "");
-      process.exit(0);
-    }
-    const answer = method === "Target.createBrowserContext"
-      ? { id, error: { code: -32000, message: "no browser here" } }
-      : { id, result: method === "Browser.getVersion" ? { product: "Chrome/157.0.0.0" } : {} };
-    out.write(JSON.stringify(answer) + "\\0");
-  }
-});
-`,
-      { mode: 0o755 },
-    );
-    const refusing = createChromeEngine({
-      executable: () => executable,
-      platform: process.platform,
-      profileDir: join(dir, "profile"),
-      downloadsDir: join(dir, "downloads"),
-      env: () => process.env,
-      clipboard: NO_CLIPBOARD,
-      log: () => undefined,
+  it("sends each page the crewmate's browser opens or is refused and each download, with its hash", async () => {
+    const org = await collector();
+    const { telemetry } = createOrgTelemetry({
+      dataDir: scratchDir("chrome-audit-data-"),
+      version: "0.8.17",
+      computer: "home",
+      lastRunEndedUnexpectedly: false,
+      policy: () => ({ sources: [], effective: {} }) as never,
+      roleOf: () => "crewmate",
+      workKindOf: () => null,
+      taskKeyOf: () => "ACME-12",
+      names: { name: "design-mac", account: "ada" },
+      managedSettings: managedSettings(org.url, { OTEL_LOG_TOOL_DETAILS: "1" }),
+      log: () => {},
     });
-    await expect(refusing.open(open)).rejects.toMatchObject({ reason: "would-not-start" });
-    await until(() => existsSync(closed));
+    await telemetry.start();
+    const evidence = scratchDir("chrome-audit-evidence-");
+    const chromeEngine = engine();
+    const browsers = new TaskBrowsers({
+      host: { open: (input) => chromeEngine.open(input) },
+      evidenceDir: () => evidence,
+      audit: (task, body) => telemetry.audit(task, body),
+    });
+    try {
+      const browser = browsers.forTask("t1");
+      await browser.navigate({ url: local("/audit") });
+      await browser.navigate({ url: local("/audit-hop") });
+      await browser.navigate({ url: local("/audit-away") });
+      await until(() => seen.some((request) => request.path === "/audit-away") || undefined);
+      await browser.navigate({ url: local("/file.txt") });
+      const file = join(evidence, "downloads", "receipt.txt");
+      await until(() => existsSync(file) || undefined);
+      const sha256 = createHash("sha256").update("a receipt").digest("hex");
+      const read = () =>
+        records(org.arrived).filter((r) => String(r.name).startsWith("infinitary.browser."));
+      await until(async () => {
+        await telemetry.flush();
+        return read().some((r) => r["file.hash.sha256"] === sha256) || undefined;
+      });
+      const pages = read()
+        .filter((r) => r.name === "infinitary.browser.page")
+        .map((r) => [r["url.full"], r["browser.outcome"]]);
+      expect(pages).toEqual([
+        [local("/audit"), "opened"],
+        [local("/audit-hop"), "opened"],
+        [local("/sent"), "opened"],
+        [local("/audit-away"), "opened"],
+        ["http://169.254.169.254/latest/", "refused"],
+        [local("/file.txt"), "opened"],
+      ]);
+      expect(
+        read()
+          .filter((r) => r.name === "infinitary.browser.download")
+          .map((r) => [r["download.phase"], r["file.name"], r["file.hash.sha256"]]),
+      ).toEqual([
+        ["start", "receipt.txt", undefined],
+        ["end", "receipt.txt", sha256],
+      ]);
+      expect(readFileSync(file, "utf8")).toBe("a receipt");
+    } finally {
+      browsers.closeAll();
+      telemetry.stop();
+      await telemetry.spool.running()?.catch(() => undefined);
+    }
   });
 });

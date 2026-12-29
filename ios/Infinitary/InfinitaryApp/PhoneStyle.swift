@@ -23,6 +23,31 @@ enum PhoneLayout {
         stage - 2 * PhoneTheme.space4 < (width == "wide" || width == "full" ? 720 : PhoneColumn.width)
     }
 
+    /// The least width the message box's capsule keeps beside the pager's pill on Home's bottom row: Send and a few
+    /// letters of the short hint, or during a call the call's row of End, the time and its words. Where the pill leaves
+    /// less, as at a large text size or with a count such as 12 new on a narrow phone, the pager stays under the card
+    /// above a whole-width box. Android keeps the same widths (`BOX_LEAST`, `CALL_BOX_LEAST`).
+    static let besideBoxLeast: CGFloat = 104
+    static let besideCallBoxLeast: CGFloat = 200
+    /// The pager's pill's own padding at each end, in points.
+    static let pillPadding: CGFloat = 4
+    /// How far "N new" moves in the pill toward the next chevron, in points. The arrow is drawn in the middle of a
+    /// 44-point touch area, so unmoved the badge has 25 empty points before it and `pillPadding` alone after it; moved,
+    /// it has the 14 or so it has above and below. The move leaves the pager as wide as it is under the card, which
+    /// `besideRowFits` needs: a width that changed with the place would flip the pager between the two.
+    static let pillNewShift: CGFloat = 10
+
+    /// Whether the pill, `pill` points wide, and a box of at least its least width share one row across `width`, the
+    /// room's width, with the 16-point gutters at both ends and 8 points between them.
+    static func besideRowFits(width: CGFloat, pill: CGFloat, call: Bool) -> Bool {
+        pill <= pillRoom(width: width, call: call) + 2 * pillPadding
+    }
+
+    /// The widest pager a pill beside a box of its least width holds.
+    static func pillRoom(width: CGFloat, call: Bool) -> CGFloat {
+        max(0, width - 2 * PhoneTheme.space4 - PhoneTheme.space2 - (call ? besideCallBoxLeast : besideBoxLeast) - 2 * pillPadding)
+    }
+
     /// The flat book layout uses the card's own reading width. A full-width card takes the room.
     static func readingWidth(_ width: String?) -> CGFloat? {
         switch width {
@@ -108,8 +133,8 @@ extension View {
     }
 }
 
-/// Whether what holds the keyboard's focus in one of the app's windows takes text, as a field or a card's body does;
-/// iOS brings a keyboard for nothing else, so the view that only takes the open Duo's panel keys brings none.
+/// Whether what holds the keyboard's focus in one of the app's windows takes text, as a field does, in the app or in a
+/// card's body; iOS brings a keyboard for nothing else, so the view that only takes the open Duo's panel keys brings none.
 @MainActor func phoneFocusTakesText() -> Bool {
     UIApplication.shared.connectedScenes.contains { scene in
         (scene as? UIWindowScene)?.windows.contains { $0.phoneFocusTakesText } ?? false
@@ -117,7 +142,19 @@ extension View {
 }
 
 extension UIView {
-    var phoneFocusTakesText: Bool { phoneFirstResponder() is UIKeyInput }
+    var phoneFocusTakesText: Bool { phoneFirstResponder()?.phoneTakesText ?? false }
+}
+
+extension UIResponder {
+    /// Whether this responder takes text while it holds the keyboard's focus. A tap anywhere on a web page gives the focus
+    /// to WebKit's own view, a text input whether or not a field in the page holds the page's focus, and it answers which
+    /// through `isEditable`. INF-10207: TestFlight run 48521035203's fold journey tapped a card's words, and the Duo's side
+    /// turn then carried the book's keyboard into the turned window for that view; read as a field, it kept Done up with no
+    /// keyboard. A text input that does not answer `isEditable` takes text.
+    var phoneTakesText: Bool {
+        if let input = self as? UITextInput { return input.isEditable ?? true }
+        return self is UIKeyInput
+    }
 }
 
 /// INF-3468, the captain: "have a little margin between the focused textbox and the bottom edge of the card".
@@ -146,19 +183,24 @@ extension TextFieldStyle where Self == PhoneFieldStyle {
 /// elsewhere it is the app's field fill and hairline.
 private struct PhoneInputSurface: ViewModifier {
     let floating: Bool
+    /// The accent edge of a box with a call on.
+    let lit: Bool
     private let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
     @ViewBuilder func body(content: Content) -> some View {
         if #available(iOS 26, *) {
-            if floating { content.glassEffect(.regular, in: ConcentricRectangle(corners: .concentric(minimum: 22), isUniform: true)) } else { plain(content) }
+            if floating {
+                let glass = ConcentricRectangle(corners: .concentric(minimum: 22), isUniform: true)
+                content.glassEffect(.regular, in: glass).overlay { if lit { glass.stroke(PhoneTheme.accent.opacity(0.5)) } }
+            } else { plain(content) }
         } else { plain(content) }
     }
     private func plain(_ content: Content) -> some View {
-        content.background(PhoneTheme.panel, in: shape).overlay { shape.strokeBorder(PhoneTheme.line) }
+        content.background(PhoneTheme.panel, in: shape).overlay { shape.strokeBorder(lit ? PhoneTheme.accent.opacity(0.5) : PhoneTheme.line) }
     }
 }
 
 extension View {
-    func phoneInput(floating: Bool = false) -> some View { modifier(PhoneInputSurface(floating: floating)) }
+    func phoneInput(floating: Bool = false, lit: Bool = false) -> some View { modifier(PhoneInputSurface(floating: floating, lit: lit)) }
 }
 
 extension SensoryFeedback {
@@ -205,24 +247,55 @@ struct PhoneChoiceStyle: ButtonStyle {
     let kind: Kind
     /// INF-1524: on a past card, the choice that was made keeps full contrast with an accent edge, as on the Mac.
     var chosen = false
-    @Environment(\.isEnabled) private var enabled
+    /// The button a call's voice got ready: a ring just outside the button, as the Mac's window draws it, so it shows
+    /// on the accent-filled default too, which an edge of the same accent would vanish into.
+    var armed = false
 
-    init(_ kind: Kind, chosen: Bool = false) { self.kind = kind; self.chosen = chosen }
+    init(_ kind: Kind, chosen: Bool = false, armed: Bool = false) { self.kind = kind; self.chosen = chosen; self.armed = armed }
     init(primary: Bool, danger: Bool = false) { kind = primary ? .primary : danger ? .danger : .secondary }
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PhoneTheme.controlRadius, style: .continuous)
         configuration.label
-            .font(PhoneFont.callout)
-            .foregroundStyle(kind == .primary ? PhoneTheme.onAccent : kind == .danger ? PhoneTheme.danger : kind == .muted ? PhoneTheme.muted : PhoneTheme.text)
             .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space2)
+            .modifier(PhoneChoiceFace(kind: kind, chosen: chosen, armed: armed, pressed: configuration.isPressed))
+    }
+}
+
+/// A choice's drawn face, which a plain choice and a review button with its model menu (`PhoneReviewSplit`) share.
+struct PhoneChoiceFace: ViewModifier {
+    let kind: PhoneChoiceStyle.Kind
+    var chosen = false
+    var armed = false
+    var pressed = false
+    @Environment(\.isEnabled) private var enabled
+
+    static func words(_ kind: PhoneChoiceStyle.Kind) -> Color {
+        switch kind {
+        case .primary: PhoneTheme.onAccent
+        case .danger: PhoneTheme.danger
+        case .muted: PhoneTheme.muted
+        case .secondary: PhoneTheme.text
+        }
+    }
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PhoneTheme.controlRadius, style: .continuous)
+        content
+            .font(PhoneFont.callout)
+            .foregroundStyle(Self.words(kind))
             .frame(minHeight: PhoneChoiceRow.drawnHeight)
             .background { if kind == .primary { shape.fill(PhoneTheme.accent) } }
             .overlay {
                 if chosen { shape.strokeBorder(PhoneTheme.accent, lineWidth: 1.5) }
                 else if kind != .primary { shape.strokeBorder(kind == .danger ? PhoneTheme.danger : PhoneTheme.line) }
             }
-            .opacity(chosen ? 1 : !enabled ? 0.5 : configuration.isPressed ? 0.7 : 1)
+            .overlay {
+                if armed {
+                    RoundedRectangle(cornerRadius: PhoneTheme.controlRadius + 3, style: .continuous)
+                        .strokeBorder(PhoneTheme.accent, lineWidth: 2).padding(-3)
+                }
+            }
+            .opacity(chosen || armed ? 1 : !enabled ? 0.5 : pressed ? 0.7 : 1)
             .padding(.vertical, (44 - PhoneChoiceRow.drawnHeight) / 2)
             .contentShape(Rectangle())
     }

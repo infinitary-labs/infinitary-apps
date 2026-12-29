@@ -1,16 +1,24 @@
-import type { IntegrationsView } from "@shared/integrations";
+import type { ReviewVerdict } from "@shared/actionGate";
+import type { ApprovalMode } from "@shared/approvalMode";
+import type { AuditBody } from "@shared/auditEvents";
+import type { Said } from "@shared/i18n/said";
+import type { IntegrationPlacesView, IntegrationsView } from "@shared/integrations";
+import type { McpPolicy } from "@shared/mcpPolicy";
+import type { OpenTaskAllowances } from "../yeses/integrationYeses";
+import type { WatchConsent } from "./answerWatch";
 import type { AheadAnswer } from "./askAhead";
 import type { IntegrationAskStore } from "./askStore";
 import type {
   IntegrationAnswer,
   IntegrationBinding,
+  IntegrationCaller,
   IntegrationEventFilter,
   IntegrationEventSpec,
   IntegrationLook,
 } from "./binding";
 import type { InsideJobModels } from "./insideJob";
+import type { KeysReady } from "./keysReady";
 import type { IntegrationSettingsStore } from "./store";
-import type { OpenTaskAllowances } from "./yeses";
 
 /**
  * The shapes `IntegrationsService` (`service.ts`) is built with and answers
@@ -22,17 +30,32 @@ export type IntegrationsServiceOptions = {
   bindings: readonly IntegrationBinding[];
   store: IntegrationSettingsStore;
   /**
+   * The administrator's MCP limits a caller's call is held to
+   * (docs/managed-policy.md, "MCP servers"): a task's are its effective
+   * policy, the strictest of its home's and its computer's; every other
+   * caller's, and what Settings and the lists show, the home's own.
+   */
+  mcpPolicy?: (caller?: IntegrationCaller) => McpPolicy;
+  /**
+   * Each call that reached a rule's decision, for the organization's audit
+   * stream (docs/audit-stream.md): who called, what let it run, and how it
+   * ended. Its input leaves only where the managed setup allows a tool's
+   * details.
+   */
+  audit?: (caller: IntegrationCaller, call: IntegrationCallAudit) => void;
+  /**
    * An unapproved action is kept with its reason and exact input - on the
    * caller's task, or for the first mate on the row the host files - the
    * host presents its card and the captain's choice takes it once.
    */
   asks?: IntegrationAskStore;
   /**
-   * Which conversation received fenced words, and when (`OutsideReads`):
-   * a call's caller, and the first mate for a rule's events.
+   * Which conversation received fenced words, when, and of which kind, by
+   * the fence's label (`OutsideReads`): a call's caller, and the first mate
+   * for a rule's events.
    */
   reads?: {
-    note: (reader: string, at: number) => void;
+    note: (reader: string, at: number, label: string) => void;
     /** A file from outside a task's call saved, by its kept name, so it goes when due. */
     saved?: (reader: string, file: string, label: string, at: number) => void;
   };
@@ -68,29 +91,58 @@ export type IntegrationsServiceOptions = {
    * The captain's delete of words from outside (`SavedOutsideData.deleteNow`),
    * which a removed connection whose kind keeps them for days starts: what
    * agents read through it may not outlive the connection (docs/integrations.md,
-   * "Google"). It covers every kept kind, as the Settings delete does.
+   * "Google"). It covers only the removed row's kind, by its label; the
+   * Settings delete covers every kept kind.
    */
-  deleteOutside?: () => Promise<unknown>;
+  deleteOutside?: (label: string) => Promise<unknown>;
+  /**
+   * Waited for before a call, a look or an approved ask reaches its
+   * connection, and ended as the service is disposed. Absent, nothing waits.
+   */
+  keysReady?: Pick<KeysReady, "wait" | "end">;
   now?: () => number;
   /**
    * A request inside a job the captain allowed (INF-7339 piece 6,
    * `insideJob.ts`): the decision models, read only once a crewmate's call
    * would raise a card, and the task's timeline, which names each call a
-   * model placed inside a job. Absent, every such call raises its card.
+   * model placed inside a job and each send held back with no click to say
+   * so. Absent, every such call raises its card.
    */
   jobs?: {
     models: () => InsideJobModels;
-    note: (taskId: string, text: string) => void;
+    note: (taskId: string, line: string | Said) => void;
   };
+  /**
+   * The crew's mode on the computer a task runs on, and the action gate's
+   * reviewer for a crewmate's write under Automatic review, which the one
+   * check reads (`coverReviewed`, docs/action-gate.md). Absent, every
+   * crewmate's call is checked as under Full access.
+   */
+  crew?: CrewModeReach;
   /** Each open task's Allow for this task, for Settings' list (INF-7339 piece 2). */
   openAllowances?: () => readonly OpenTaskAllowances[];
+  /** Where heard directions can let a write go, for Settings' list (`IntegrationPlacesView.directions`). */
+  directionYeses?: () => NonNullable<IntegrationPlacesView["directions"]>;
   /** The whole view, after every change (`inf:integrations`). */
   push?: (view: IntegrationsView) => void;
+  /**
+   * The project a task is in, by its id, which Use on reads
+   * (docs/integrations.md, "Use on"); null for an id that names no task.
+   * Absent, every task is work tied to no project.
+   */
+  projectOf?: (taskId: string) => string | null;
   /**
    * The captain changed an action's rule: a place's question up on a card
    * reads it, so its card is drawn again (`IntegrationAsks.redrawQuestions`).
    */
   ruleChanged?: () => void;
+};
+
+/** What the one check reads of the crew's mode for a task's write (`IntegrationsServiceOptions.crew`). */
+export type CrewModeReach = {
+  mode: (taskId: string) => ApprovalMode;
+  /** The reviewer's answer for one write, named as a tool and its exact input. */
+  review: (taskId: string, call: { tool: string; input: string }) => Promise<ReviewVerdict>;
 };
 
 /**
@@ -113,6 +165,8 @@ export type TaskIntegrations = {
     input: unknown,
     signal?: AbortSignal,
     reason?: string,
+    /** The task's own waiting ask this call takes the place of. */
+    replaces?: string,
   ) => Promise<IntegrationAnswer>;
   /** Ask ahead (docs/integrations.md, "Asking ahead"); absent where the computer holding the sign-ins predates it. */
   ahead?: (rows: unknown, signal?: AbortSignal) => Promise<AheadAnswer>;
@@ -162,12 +216,24 @@ export type IntegrationListen = {
   /** Paused in Settings → Integrations: it answers no look until resumed. */
   paused?: boolean;
   /**
-   * The first mate's model cannot read this integration (`undeletableWords`):
-   * a look for the first mate is refused until the captain picks another
-   * model, however often it is tried.
+   * The connection's Use on, which a rule's project must be on
+   * (docs/integrations.md, "Use on"): absent on All projects and for a
+   * code host's connection, `unread` while the app cannot read it.
    */
-  withheldFromFirstmate?: true;
+  useOn?: readonly string[] | "unread";
+  /**
+   * The event is a watch (docs/integrations.md, "A watch"): the sign-in its
+   * reads go through, whose waits every watch on it keeps, and whether a
+   * rule's filter names a read the watch may make now.
+   */
+  watch?: {
+    signIn: string;
+    consent: (filter: Record<string, string> | undefined) => WatchConsent;
+  };
 };
 
 /** A refusal the catalog line's caller reads as the reason. */
 export class IntegrationRefusal extends Error {}
+
+/** One integration call as the audit stream hears it (`AuditBody`'s `integration.call`). */
+export type IntegrationCallAudit = Extract<AuditBody, { name: "integration.call" }>;

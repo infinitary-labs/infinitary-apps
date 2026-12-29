@@ -36,13 +36,11 @@ Chưa có máy tính? Chạm Xem thử bản mẫu để dùng thử ứng dụn
 
 ## What's New
 
-- Mở các tệp mà một thủy thủ đưa cho bạn trên thẻ, kể cả trên những thẻ bạn đã trả lời.
-- Gửi cả một loạt ảnh cùng lúc, và đưa ảnh cho một thủy thủ từ tab Thủy thủ của tác vụ.
-- Ảnh bạn gửi hiển thị nhỏ bên dưới lời của bạn. Chạm vào một ảnh để xem lớn hơn.
-- Chụm hai ngón để xem được nhiều hơn thủy thủ đoàn của bạn.
-- Thẻ kế hoạch cho thấy khi nào mỗi phần bắt đầu dưới dạng biểu đồ, sau phần lời của kế hoạch.
-- Lọc và tiện ích trên Màn hình chính đếm riêng các tác vụ thủy thủ đoàn đang làm lúc này với các tác vụ đang nghỉ.
-- Cuộn và kéo vẫn mượt khi thủy thủ đoàn làm việc, và danh sách tác vụ giữ nguyên các hàng khi tác vụ thay đổi.
+- Đã sửa lỗi khiến ứng dụng có thể bị đơ khoảng một lần mỗi phút khi không thao tác.
+- Tìm và thêm sổ tay quy trình và bảng điều khiển được chia sẻ trong mục Cộng đồng của Cài đặt.
+- Tìm các tác vụ trước đây bằng từ ngữ trong tin nhắn, thẻ và báo cáo của chúng.
+- Khi bạn vuốt để trả lời thẻ hợp nhất, lựa chọn của bạn được giữ nguyên nếu chỉ trạng thái kiểm tra thay đổi.
+- Khi hủy ghi chú, phần văn bản được chọn trên thẻ sẽ không còn được tô sáng.
 
 Một số thay đổi cần phiên bản Infinitary mới nhất trên máy tính của bạn.
 

@@ -3,11 +3,12 @@ import { bandOf, SPEND_BANDS } from "@shared/quotaSignals";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
 import { choiceOver, computerSelectors } from "../../../tests/helpers/accountSelectors";
-import { heldThere } from "../computers/accountChoice";
+import { heldBySignIn } from "../computers/accountChoice";
 import { effectiveFromProvider } from "../quota/catalog";
 import {
   actualComputerPool as actualPoolBy,
   computerBoardModels,
+  computerServedSpeed,
   computerPool as poolBy,
 } from "./computerPool";
 import { route } from "./routingEngine";
@@ -128,19 +129,34 @@ describe("computerPool", () => {
     expect(pool.accounts).toEqual(new Map([["openai-codex", "acct_codex"]]));
     expect(pool.available.every((model) => model.provider === "openai-codex")).toBe(true);
     // Something there still serves, so nothing waits for the cut-off one.
-    expect(heldThere(signIns, NOW)).toBeUndefined();
+    expect(heldBySignIn(signIns, NOW)).toBeUndefined();
   });
 
-  it("waits for the sign-in a cut-off alone keeps from serving, and a spent allowance only until its reset", () => {
+  it("waits for the sign-in a lost sign-in or a refusal alone keeps from serving, never for a spent allowance", () => {
     for (const cutOff of [
       { class: "signed_out" as const, since: NOW - 60_000 },
       { class: "refused" as const, since: NOW - 60_000 },
-      { class: "no_headroom" as const, since: NOW - 60_000, resetsAt: NOW + 3_600_000 },
     ]) {
       const signIns = said([account("acct_claude", "anthropic-claude", { cutOff })]);
       expect(computerPool("Mac mini", signIns, CATALOG, NOW).available, cutOff.class).toEqual([]);
-      expect(heldThere(signIns, NOW)?.id, cutOff.class).toBe("acct_claude");
+      expect(heldBySignIn(signIns, NOW)?.id, cutOff.class).toBe("acct_claude");
     }
+    // The Dec 8 session audit, finding 4: a spent allowance keeps the sign-in's models, each
+    // read as spent until the hold's reset, so a start there names the spent allowance rather
+    // than a missing sign-in. INF-11370 (INF-11366's plan, one wait-or-fail rule): it is no
+    // sign-in wait; the start routes and stops on INF-11308's run-out card instead.
+    const held = said([
+      account("acct_claude", "anthropic-claude", {
+        cutOff: { class: "no_headroom", since: NOW - 60_000, resetsAt: NOW + 3_600_000 },
+      }),
+    ]);
+    const heldPool = computerPool("Mac mini", held, CATALOG, NOW);
+    expect(heldPool.available).toEqual([
+      { provider: "anthropic-claude", id: "claude-opus-5-5" },
+      { provider: "anthropic-claude", id: "claude-sonnet-5-5" },
+    ]);
+    expect(heldPool.catalog.map((model) => model.effectivePercentRemaining)).toEqual([0, 0]);
+    expect(heldBySignIn(held, NOW)).toBeUndefined();
     // Past its reset a spent allowance stands no more: the sign-in serves again.
     const spent = said([
       account("acct_claude", "anthropic-claude", {
@@ -150,7 +166,7 @@ describe("computerPool", () => {
     expect(computerPool("Mac mini", spent, CATALOG, NOW).accounts.get("anthropic-claude")).toBe(
       "acct_claude",
     );
-    expect(heldThere(spent, NOW)).toBeUndefined();
+    expect(heldBySignIn(spent, NOW)).toBeUndefined();
     // A sign-in that would not serve anyway is no cut-off's to wait for.
     const off = said([
       account("acct_claude", "anthropic-claude", {
@@ -158,8 +174,8 @@ describe("computerPool", () => {
         cutOff: { class: "signed_out", since: NOW - 60_000 },
       }),
     ]);
-    expect(heldThere(off, NOW)).toBeUndefined();
-    expect(heldThere(null, NOW)).toBeUndefined();
+    expect(heldBySignIn(off, NOW)).toBeUndefined();
+    expect(heldBySignIn(null, NOW)).toBeUndefined();
   });
 
   it("names the pinned account there for its provider, else the first that serves", () => {
@@ -180,7 +196,8 @@ describe("computerPool", () => {
 
   // INF-8204, the captain's claude-moves answer: a computer that runs work ranks its Claude
   // accounts as this Mac ranks its own, by the pin, then the allowance band of its own reading.
-  it("ranks a computer's Claude accounts by the pin, then the room each has there", () => {
+  // #921's approved plan: on every computer, a pin with 10% or less left gives way to one with more.
+  it("ranks a computer's Claude accounts by the pin unless it is nearly spent, then the room each has there", () => {
     const reading = (accountId: string, percentRemaining: number) => ({
       provider: "claude",
       label: "Claude",
@@ -198,16 +215,16 @@ describe("computerPool", () => {
         },
       ],
     });
-    const quota = {
+    const quota = (low: number) => ({
       generatedAt: new Date(NOW).toISOString(),
       fetchedAt: NOW,
-      providers: [reading("acct_low", 5), reading("acct_room", 70)],
-    };
+      providers: [reading("acct_low", low), reading("acct_room", 70)],
+    });
     const models = [{ provider: "anthropic-claude", id: "claude-opus-5-5" }];
-    const there = (low: Partial<AccountView>) => ({
+    const there = (low: Partial<AccountView>, percent = 5) => ({
       ...said(
         [account("acct_low", "anthropic-claude", low), account("acct_room", "anthropic-claude")],
-        quota,
+        quota(percent),
       ),
       served: [
         { accountId: "acct_low", models },
@@ -217,14 +234,23 @@ describe("computerPool", () => {
     const unpinned = actualComputerPool("Mac mini", there({}), CATALOG, NOW);
     expect(unpinned?.accounts.get("anthropic-claude")).toBe("acct_room");
     expect(unpinned?.modelAccounts.get("anthropic-claude/claude-opus-5-5")).toBe("acct_room");
-    const pinned = actualComputerPool("Mac mini", there({ pinned: true }), CATALOG, NOW);
-    expect(pinned?.modelAccounts.get("anthropic-claude/claude-opus-5-5")).toBe("acct_low");
+    const pinnedAt = (percent: number) =>
+      actualComputerPool(
+        "Mac mini",
+        there({ pinned: true }, percent),
+        CATALOG,
+        NOW,
+      )?.modelAccounts.get("anthropic-claude/claude-opus-5-5");
+    expect(pinnedAt(11)).toBe("acct_low");
+    expect(pinnedAt(10)).toBe("acct_room");
+    expect(pinnedAt(5)).toBe("acct_room");
   });
 
   // The same rule across many computers: one to four Claude accounts, each read at any
   // allowance or not read, with or without a pin. Fixed seed, so the run is deterministic.
-  // A spent account, pinned or not, is passed over, as this Mac passes over its own (`selectAccount`).
-  it("binds the pinned account there while it has room, else never one in a worse allowance band than another with room", () => {
+  // A spent account, pinned or not, is passed over, as this Mac passes over its own (`selectAccount`),
+  // and so is a pin with 10% or less left while another has more (#921's approved plan).
+  it("binds the pinned account there unless it is nearly spent beside one with more, else never one in a worse allowance band than another with room", () => {
     let seed = 8204;
     const next = (n: number) => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -232,6 +258,8 @@ describe("computerPool", () => {
       return Math.floor(seed / 2 ** 16) % n;
     };
     const models = [{ provider: "anthropic-claude", id: "claude-opus-5-5" }];
+    let kept = 0;
+    let gaveWay = 0;
     for (let round = 0; round < 500; round += 1) {
       const count = 1 + next(4);
       const pin = next(count + 1);
@@ -273,9 +301,24 @@ describe("computerPool", () => {
           providers.find((row) => row.accountId === id),
           NOW,
         ).effectivePercentRemaining === 0;
-      if (pin < count && !spent(`acct_${pin}`)) {
-        expect(bound).toBe(`acct_${pin}`);
-        continue;
+      const left = (id: string) =>
+        providers.find((row) => row.accountId === id)?.windows[0]?.percentRemaining;
+      // A window that has only just started shows no pace yet, so its room is
+      // unknown and a pin never gives way to it.
+      const hasMore = (id: string) =>
+        (left(id) ?? 0) > 10 &&
+        (providers.find((row) => row.accountId === id)?.windows[0]?.resetsAtMs ?? 0) - NOW <
+          5 * 3_600_000;
+      const pinned = `acct_${pin}`;
+      if (pin < count && !spent(pinned)) {
+        const nearlySpent = (left(pinned) ?? 100) <= 10;
+        if (!nearlySpent || !ids.some(hasMore)) {
+          expect(bound).toBe(pinned);
+          kept += 1;
+          continue;
+        }
+        expect(bound).not.toBe(pinned);
+        gaveWay += 1;
       }
       const band = (id: string | undefined) =>
         SPEND_BANDS.indexOf(
@@ -289,6 +332,7 @@ describe("computerPool", () => {
       for (const id of ids.filter((id) => !spent(id)))
         expect(band(bound)).toBeLessThanOrEqual(band(id));
     }
+    expect(Math.min(kept, gaveWay)).toBeGreaterThan(0);
   });
 
   // INF-8853: on a computer that runs work, every Claude sign-in sat at or under 10% of
@@ -597,4 +641,47 @@ it("carries the executing computer's backend reasoning choices without inventing
     [],
   );
   expect(rows[0]?.models[0]?.reasoningCapabilities).toEqual(capabilities);
+});
+
+// INF-13274's approved plan, part 2, step 3: under "replies", the Models
+// board shows the speed a Grok reply last served, newest across accounts,
+// including a work computer's account for a model this Mac also offers.
+it("reads a work computer's fresh served speed, whether or not this Mac offers the model", () => {
+  const now = Date.now();
+  const grokThere = (servedSpeedAt: number) => ({
+    deviceId: "there",
+    name: "Other Mac",
+    onThisMac: false,
+    reach: "in-reach" as const,
+    user: "captain",
+    signIns: {
+      accounts: [account("other", "xai")],
+      providers: [],
+      quota: null,
+      served: [
+        {
+          accountId: "other",
+          models: [
+            { provider: "xai", id: "grok-4.7", servedSpeed: "fast" as const, servedSpeedAt },
+          ],
+        },
+      ],
+    },
+  });
+  const fresh = grokThere(now - 60_000);
+  expect(computerBoardModels([fresh], [])[0]?.models[0]?.servedSpeed).toEqual({
+    speed: "fast",
+    at: now - 60_000,
+  });
+  expect(computerBoardModels([fresh], [{ models: [{ provider: "xai", id: "grok-4.7" }] }])).toEqual(
+    [],
+  );
+  expect(computerServedSpeed([fresh], { provider: "xai", id: "grok-4.7" })).toEqual({
+    speed: "fast",
+    at: now - 60_000,
+  });
+  expect(computerServedSpeed([fresh], { provider: "xai", id: "grok-4.6" })).toBeUndefined();
+  const dayOld = grokThere(now - 24 * 60 * 60 * 1000 - 1);
+  expect(computerServedSpeed([dayOld], { provider: "xai", id: "grok-4.7" })).toBeUndefined();
+  expect(computerBoardModels([dayOld], [])[0]?.models[0]?.servedSpeed).toBeUndefined();
 });

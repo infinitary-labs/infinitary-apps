@@ -1,10 +1,11 @@
 import { clearTimeout, setTimeout } from "node:timers";
 import { Worker } from "node:worker_threads";
-import type { DiskLocation } from "@shared/diskResources";
+import type { DiskLocation, DiskResources } from "@shared/diskResources";
 import { hostEnv } from "../hostEnv";
 import { READ_VOLUME, READ_VOLUMES } from "./diskVolumeProbe";
 
 export type VolumeSpace = {
+  diskName?: DiskResources["volumes"][number]["panelDisk"];
   device: bigint;
   mountIdentity: string;
   volumeIdentity: string;
@@ -12,7 +13,16 @@ export type VolumeSpace = {
   totalBytes: number;
   location: DiskLocation;
 };
-export type VolumeRead = { volumes: VolumeSpace[]; incomplete: boolean };
+export type VolumeRead = {
+  volumes: VolumeSpace[];
+  incomplete: boolean;
+  /**
+   * Where each listed folder that answered this round sits, by its volume's mount, so a
+   * reader can find the volume holding one task's working copy (`lineDiskOf`); a volume
+   * keeps only its first folder's location.
+   */
+  placed?: { location: DiskLocation; mountIdentity: string }[];
+};
 export type DiskPath = { path: string; location: DiskLocation };
 const DISK_READ_BUDGET_MS = 150;
 
@@ -23,9 +33,15 @@ export type PathReading = Omit<VolumeSpace, "location"> | null | undefined;
  * `DISCOVERY_TIME_LIMIT_MS`; a path left out of the answer went unanswered. `undefined` means
  * no probe ran, so no path was tried.
  */
-export type DiskDiscovery = (
+export type DiskDiscovery = ((
   paths: readonly string[],
-) => Promise<ReadonlyMap<string, PathReading> | undefined>;
+) => Promise<ReadonlyMap<string, PathReading> | undefined>) & {
+  /**
+   * How folders that each answered before are read again every `DISK_RECHECK_MS`; without it the
+   * discovery itself reads them, so a discovery that never reads the disk keeps rechecks off it too.
+   */
+  readonly recheck?: DiskDiscovery;
+};
 
 /** The discovery process's last message, after every path it could answer. */
 export const DISCOVERY_DONE = "done";
@@ -48,10 +64,14 @@ export function pathAnswer(message: unknown): [string, PathReading] | undefined 
 function readPath(path: string): Promise<PathReading> {
   return new Promise((resolve) => {
     const worker = new Worker(READ_VOLUME, { eval: true, workerData: path, env: hostEnv() });
-    worker.unref();
     worker.once("message", resolve);
     worker.once("error", () => resolve(undefined));
     worker.once("exit", () => resolve(undefined));
+    // The caller's budget timer holds the process while it waits; the thread holds none, so a
+    // read on a slow mount ends with the process once its call under way returns, which Node's
+    // exit waits for. After the listener: adding a worker's first "message" listener refs it
+    // again in Node.
+    worker.unref();
   });
 }
 
@@ -114,14 +134,66 @@ export class DiscoveryProbes {
   };
 }
 
-/** Without Electron, a worker reads the list; one blocked in a read cannot be stopped. */
-function workerProbes(): DiskDiscovery {
+type DiscoveryBatch = { left: number; message: (message: unknown) => void; exited: () => void };
+type DiscoveryThread = { worker: Worker; batch: DiscoveryBatch | null };
+
+/**
+ * The discovery thread kept between batches, shared by every reader in the process: Electron on
+ * ARM64 Linux never releases some memory mappings of a thread that ended, so a thread for each
+ * 30-second recheck ends the app at the system's mapping limit (issue #789). It is not the
+ * `VolumeThread`, whose 150 ms reads would wait behind a recheck allowed two seconds.
+ */
+let idleDiscovery: DiscoveryThread | null = null;
+
+function startDiscoveryThread(): DiscoveryThread {
+  const worker = new Worker(READ_VOLUMES, { eval: true, env: hostEnv() });
+  const thread: DiscoveryThread = { worker, batch: null };
+  const finish = () => {
+    const batch = thread.batch;
+    thread.batch = null;
+    batch?.exited();
+  };
+  worker.on("message", (message) => {
+    const batch = thread.batch;
+    if (!batch) return;
+    batch.left--;
+    batch.message(message);
+    if (batch.left > 0) return;
+    // Two batches at once ran on two threads; one is enough to keep.
+    if (idleDiscovery) void worker.terminate();
+    else idleDiscovery = thread;
+    finish();
+  });
+  const gone = () => {
+    if (idleDiscovery === thread) idleDiscovery = null;
+    finish();
+  };
+  worker.once("error", gone);
+  worker.once("exit", gone);
+  // A probe holds no process, as its time limit's timer holds none. After the listeners: adding
+  // a worker's first "message" listener refs it again in Node.
+  worker.unref();
+  return thread;
+}
+
+/**
+ * The thread seam: a kept worker reads each list, and one blocked in a read past the time limit is
+ * ended once that read returns, never used again. It is the default discovery without Electron,
+ * and the app's process discovery rechecks with it.
+ */
+export function threadDiscovery(): DiskDiscovery {
   return new DiscoveryProbes((paths, message, exited) => {
-    const worker = new Worker(READ_VOLUME, { eval: true, workerData: paths, env: hostEnv() });
-    worker.unref();
-    worker.on("message", message);
-    worker.once("exit", exited);
-    return () => void worker.terminate();
+    const thread = idleDiscovery ?? startDiscoveryThread();
+    idleDiscovery = null;
+    const batch: DiscoveryBatch = { left: paths.length, message, exited };
+    thread.batch = batch;
+    thread.worker.postMessage(paths);
+    return () => {
+      if (thread.batch !== batch || batch.left === 0) return;
+      // Answers already on their way must not make a thread being ended the idle one.
+      batch.left = Number.POSITIVE_INFINITY;
+      void thread.worker.terminate();
+    };
   }).discover;
 }
 
@@ -171,7 +243,6 @@ class VolumeThread {
       thread: new Worker(READ_VOLUMES, { eval: true, env: hostEnv() }),
       held: null,
     };
-    slot.thread.unref();
     const answer = (reading: PathReading) => {
       const held = slot.held;
       slot.held = null;
@@ -189,6 +260,10 @@ class VolumeThread {
     };
     slot.thread.once("error", gone);
     slot.thread.once("exit", gone);
+    // No read keeps the process alive, as its budget's timer keeps none: a
+    // read held on a mount that stopped answering never ends. After the
+    // listeners: adding a worker's first "message" listener refs it again in Node.
+    slot.thread.unref();
     this.slot = slot;
     return slot;
   }
@@ -205,7 +280,10 @@ type Placed = { device: bigint; mountIdentity: string };
  * that volume's reading; only one folder per volume, its first in the listed order, is read on a
  * thread each round. A folder not yet placed goes through the discovery seam, which the app gives
  * a killable process, in one batch at a time. A missing folder is remembered as missing; it and
- * every folder that is not read itself go through discovery again every `DISK_RECHECK_MS`.
+ * every folder that is not read itself are read again every `DISK_RECHECK_MS`: by the discovery's
+ * own `recheck` when each already answered, which the app's process discovery gives a kept thread,
+ * since a recheck every 30 seconds would otherwise start a process at rest; a folder that never
+ * answered, or blocked discovery, goes to discovery.
  */
 export class DiskVolumeReader {
   /** Each listed folder's volume, as its own last reading gave it. */
@@ -230,7 +308,11 @@ export class DiskVolumeReader {
   private checkedAt = Number.NEGATIVE_INFINITY;
   private round?: { key: string; promise: Promise<VolumeRead> };
 
-  constructor(private readonly discover: DiskDiscovery = workerProbes()) {}
+  private readonly recheck: DiskDiscovery;
+
+  constructor(private readonly discover: DiskDiscovery = threadDiscovery()) {
+    this.recheck = discover.recheck ?? discover;
+  }
 
   /** One folder read now on a thread of its own, unanswered past the round budget. */
   async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
@@ -294,10 +376,13 @@ export class DiskVolumeReader {
       });
   }
 
-  private runDiscovery(paths: readonly string[]): Promise<void> {
+  private runDiscovery(
+    paths: readonly string[],
+    discover: DiskDiscovery = this.discover,
+  ): Promise<void> {
     this.discovering = true;
     for (const path of paths) this.tried.add(path);
-    return this.discover(paths)
+    return discover(paths)
       .catch(() => undefined)
       .then((answers) => {
         if (!answers) {
@@ -357,7 +442,13 @@ export class DiskVolumeReader {
             : !this.placed.has(path) && !this.missing.has(path) && !this.tried.has(path),
         );
       lookup.sort((a, b) => Number(this.blocked.has(a)) - Number(this.blocked.has(b)));
-      if (lookup.length) started.push(this.runDiscovery(lookup));
+      // A folder that answered before is on a volume that answered, so a thread may read it
+      // again; one that never answered, or blocked, still needs a process the watch can end.
+      const answered = (path: string) =>
+        (this.placed.has(path) || this.missing.has(path)) && !this.blocked.has(path);
+      if (lookup.length && lookup.every(answered))
+        started.push(this.runDiscovery(lookup, this.recheck));
+      else if (lookup.length) started.push(this.runDiscovery(lookup));
     }
     if (started.length) {
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -371,6 +462,7 @@ export class DiskVolumeReader {
     }
 
     const volumes = new Map<string, VolumeSpace>();
+    const placed: { location: DiskLocation; mountIdentity: string }[] = [];
     let incomplete = false;
     for (const { path, location } of ordered) {
       let result = this.completed.get(path)?.result;
@@ -381,10 +473,13 @@ export class DiskVolumeReader {
         else if (this.missing.has(path)) result = null;
       }
       if (result === undefined) incomplete = true;
-      else if (result && !volumes.has(result.mountIdentity))
-        volumes.set(result.mountIdentity, { ...result, location });
+      else if (result) {
+        placed.push({ location, mountIdentity: result.mountIdentity });
+        if (!volumes.has(result.mountIdentity))
+          volumes.set(result.mountIdentity, { ...result, location });
+      }
     }
     for (const { path } of ordered) this.completed.delete(path);
-    return { incomplete: incomplete || !volumes.size, volumes: [...volumes.values()] };
+    return { incomplete: incomplete || !volumes.size, volumes: [...volumes.values()], placed };
   }
 }

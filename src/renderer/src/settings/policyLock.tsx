@@ -6,8 +6,9 @@ import {
   setBy,
 } from "@shared/managedPolicy";
 import type React from "react";
-import { useEffect, useState } from "react";
 import { SETTINGS_QUIET_TEXT } from "./settingRows";
+
+export { useManagedPolicy } from "./useManagedPolicy";
 
 /**
  * A setting the administrator's policy locks (docs/managed-policy.md, "In
@@ -17,29 +18,11 @@ import { SETTINGS_QUIET_TEXT } from "./settingRows";
  * these pieces, so the organization's rows read alike wherever they are.
  */
 
-/** The first mate's computer's policy, read once and followed on every push; null before the read. */
-export function useManagedPolicy(): ManagedPolicy | null {
-  const [policy, setPolicy] = useState<ManagedPolicy | null>(null);
-  useEffect(() => {
-    let live = true;
-    void window.infinitary.policy
-      .get()
-      .then((read) => {
-        if (live) setPolicy(read);
-      })
-      // A home without the policy read locks nothing a window can show.
-      .catch(() => {});
-    const stop = window.infinitary.policy.onChange((pushed) => setPolicy(pushed));
-    return () => {
-      live = false;
-      stop();
-    };
-  }, []);
-  return policy;
-}
-
 /** A source as a person finds it: its kind in words, or a file by its path. */
-export function policySourceWords(source: { kind: PolicySourceKind; location: string }): string {
+export function policySourceWords(source: {
+  kind: PolicySourceKind | string;
+  location: string;
+}): string {
   switch (source.kind) {
     case "mac-profile":
       return m.settingsPolicySourceProfile();
@@ -74,8 +57,27 @@ export function PolicyLockedLine({
   policy: ManagedPolicy | null;
   policyKey: ManagedPolicyKey;
 }) {
-  if (!policy?.effective[policyKey]) return null;
-  const sources = setBy(policy, policyKey).map(policySourceWords).join(", ");
+  const value = policy?.effective[policyKey];
+  if (
+    !policy ||
+    !value ||
+    (typeof value === "object" && !Array.isArray(value) && !Object.keys(value).length)
+  )
+    return null;
+  return <PolicySourcesLine policyKey={policyKey} sources={setBy(policy, policyKey)} />;
+}
+
+/**
+ * The same line for sources read where the setting is applied, as an
+ * update status carries them for the computer that updates.
+ */
+export function PolicySourcesLine({
+  policyKey,
+  sources,
+}: {
+  policyKey: ManagedPolicyKey;
+  sources: readonly { kind: PolicySourceKind | string; location: string }[];
+}) {
   return (
     <span
       data-policy-locked={policyKey}
@@ -87,7 +89,7 @@ export function PolicyLockedLine({
         overflowWrap: "anywhere",
       }}
     >
-      {m.settingsPolicyLockedFrom({ sources })}
+      {m.settingsPolicyLockedFrom({ sources: sources.map(policySourceWords).join(", ") })}
     </span>
   );
 }

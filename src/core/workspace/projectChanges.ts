@@ -20,6 +20,7 @@ import {
   RUNS_ON_THIS_MAC,
   reviewGateOn,
 } from "@shared/repos";
+import { runsInLabel } from "@shared/runsInWords";
 import { devicePlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
 import { resolveTakingWork } from "@shared/workComputer";
@@ -73,6 +74,8 @@ export class ProjectChanges {
     action: ActionName,
     raw: unknown,
     actor: ActionActor,
+    /** The app's own look found the folder's address differs; nobody asked. */
+    found?: "folder-address",
   ): Promise<{ text: string; cardId?: string }> {
     if (!isProjectChange(action)) throw new Error("Not a project change.");
     const line = ACTIONS[action];
@@ -141,7 +144,10 @@ export class ProjectChanges {
       id: cardId,
       title,
       meta: FIRSTMATE_CARD_META,
-      body: `<p>Your first mate asks for this project change. Nothing changes until you click Apply change.</p>${changeRows(offer, this.options.devices())}<p>Your project keeps its history and key.</p>`,
+      body:
+        found === "folder-address"
+          ? `${saidMark(said("projectsAddressDiffers"), "p")}${changeRows(offer, this.options.devices())}${saidMark(said("projectsAddressKept"), "p")}`
+          : `<p>Your first mate asks for this project change. Nothing changes until you click Apply change.</p>${changeRows(offer, this.options.devices())}<p>Your project keeps its history and key.</p>`,
       actions: [
         {
           id: `apply-${offer.token}`,
@@ -219,6 +225,7 @@ export class ProjectChanges {
         "project-settings",
         { repoId, changes: { origin, ...(!origin ? { delivery: "local-only" } : {}) } },
         { kind: "firstmate", wake: "other" },
+        "folder-address",
       );
   }
   async inspectAll(): Promise<void> {
@@ -372,6 +379,10 @@ function moveBody(plan: RepositoryMove, joining: MoveImpact): string {
     );
   if (joining.fileRules)
     parts.push(saidMark(said("projectsMoveFileRules", { count: joining.fileRules, project }), "p"));
+  if (joining.runbooks)
+    parts.push(saidMark(said("projectsMoveRunbooks", { count: joining.runbooks, project }), "p"));
+  if (joining.panels)
+    parts.push(saidMark(said("projectsMovePanels", { count: joining.panels, project }), "p"));
   if (plan.target.kind === "existing")
     parts.push(saidMark(said("projectsMoveDirections", { project }), "p"));
   const leaving = plan.sources.filter((source) => source.empties);
@@ -411,6 +422,8 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     delivery: "Where changes go",
     autonomy: "Ask before merging",
     decisionCards: DECISION_CARDS_WORDS.title,
+    mergeNotes: m.settingsProjectsMergeNotes(),
+    runsIn: m.settingsProjectsRunsIn(),
     rigor: "Rigor",
     costLimit: "Cost limit",
     runsOn: "Runs on",
@@ -428,7 +441,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
       ? !previous.noChecks
       : key === "reviewGate"
         ? reviewGateOn(previous)
-        : previous[key as keyof typeof previous];
+        : key === "mergeNotes"
+          ? previous.mergeNotes !== false
+          : previous[key as keyof typeof previous];
   const words = (key: string, value: unknown): string => {
     if (key === "costLimit") {
       const limit = value as CostLimit | null | undefined;
@@ -441,7 +456,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];
     if (key === "origin" && value === null) return "Kept on this computer";
-    if (key === "requireChecks" || key === "reviewGate") return value ? "On" : "Off";
+    if (key === "requireChecks" || key === "reviewGate" || key === "mergeNotes")
+      return value ? "On" : "Off";
+    if (key === "runsIn") return runsInLabel(value as string | null | undefined);
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);
     if (key === "contributorDisclosure")
       return value == null

@@ -189,6 +189,11 @@ export class CrewServing {
       usage,
       ...(wokenBy !== undefined ? { wokenBy } : {}),
       ...(observed ? { observed } : {}),
+      ...(task.lastRequestStartedAt !== undefined
+        ? { requestStartedAt: task.lastRequestStartedAt }
+        : {}),
+      ...(task.quietLook !== undefined ? { quietLook: task.quietLook } : {}),
+      ...(task.session ? { sessionId: task.session.sessionId } : {}),
     });
     // Each recorded response is where a task meets its cost limit.
     if (!observed) this.core.costLimits.recorded(task.id);

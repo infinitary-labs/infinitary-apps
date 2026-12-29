@@ -77,7 +77,11 @@ function home() {
   const windows: Window[] = [];
   const drafts = new CardDrafts(db, (draft) => {
     // A live frame reaches only the windows in reach.
-    for (const w of windows) if (w.reachable) w.sync.heardLive(draft);
+    for (const w of windows) {
+      if (!w.reachable) continue;
+      if (w.liveAfterAnswer) setTimeout(() => w.sync.heardLive(draft), 0);
+      else w.sync.heardLive(draft);
+    }
   });
   return { db, drafts, windows };
 }
@@ -88,13 +92,17 @@ type Clock = ReturnType<typeof clock>;
 class Window {
   local: DraftLocal = { answers: null, words: null, notes: null };
   reachable = true;
+  /** Live frames reach this window after the answer to its own request, as two routes over the link may. */
+  liveAfterAnswer = false;
   requests: CardDraftChange[] = [];
   /** The captain is typing here: another window's changes wait, the newest last, as the window holds them. */
   typing = false;
   readonly waiting: DraftParts[] = [];
+  /** Every change this window handed its body. */
+  readonly applied: DraftParts[] = [];
   /** Answers held back until `release`, to show one request in flight. */
   hold = false;
-  private held: (() => void)[] = [];
+  private held: { arrives: () => void; lost: () => void }[] = [];
   readonly bases = new Map<string, DraftBase>();
   /** The card's opening as this window's stack holds it. */
   lifecycle: string | null | undefined = card.lifecycleId;
@@ -108,6 +116,7 @@ class Window {
       local: () => this.local,
       lifecycle: () => this.lifecycle,
       apply: (_cardId, parts: DraftParts) => {
+        this.applied.push(parts);
         if (this.typing) {
           this.waiting.push(parts);
           return;
@@ -123,10 +132,10 @@ class Window {
       send: (cardId, change) => {
         this.requests.push(change);
         if (!this.reachable) return Promise.reject(new Error("out of reach"));
-        return new Promise<CardDraftChanged>((resolve) => {
-          const answer = () => resolve(at.drafts.change(cardId, change));
-          if (this.hold) this.held.push(answer);
-          else answer();
+        return new Promise<CardDraftChanged>((resolve, reject) => {
+          const arrives = () => resolve(at.drafts.change(cardId, change));
+          if (this.hold) this.held.push({ arrives, lost: () => reject(new Error("link lost")) });
+          else arrives();
         });
       },
       canSend: () => this.reachable,
@@ -154,7 +163,13 @@ class Window {
 
   release() {
     this.hold = false;
-    for (const answer of this.held.splice(0)) answer();
+    for (const request of this.held.splice(0)) request.arrives();
+  }
+
+  /** The link drops while a request held back is on its way, so it never arrives. */
+  lose() {
+    this.hold = false;
+    for (const request of this.held.splice(0)) request.lost();
   }
 
   answer(name: string): string[] | undefined {
@@ -297,6 +312,24 @@ describe("DraftSync", () => {
     expect(desk.requests.map((change) => change.words)).toEqual(["Keep the header row", ""]);
     expect(stored(at)?.words).toBe("");
     expect(laptop.local.words).toBe("");
+  });
+
+  // A browser journey (tests/browser/card-cursor-chart.test.tsx) lost its second pick this way:
+  // the first pick's answer arrived between the body's second pick and its reading.
+  it("never hands the body back its own pick the draft kept, which would undo a newer pick", async () => {
+    const { at, time, desk } = twoWindows();
+    desk.liveAfterAnswer = true;
+    desk.hold = true;
+    desk.edit({ answers: [pick("format", "csv")] });
+    await time.advance(DRAFT_QUIET_MS);
+    // The body picks json now; its reading reaches the window only after the request comes back.
+    desk.release();
+    await settle();
+    await settle();
+    expect(desk.applied).toEqual([]);
+    desk.edit({ answers: [pick("format", "json")] });
+    await time.advance(DRAFT_QUIET_MS);
+    expect(stored(at)?.answers[0]?.values).toEqual(["json"]);
   });
 
   it("waits for the pause after a request comes back or a welcome, never sending the next keys at once", async () => {
@@ -456,6 +489,57 @@ describe("DraftSync", () => {
     await settle();
     expect(restarted.requests.map((change) => change.answers?.[0]?.values)).toEqual([["csv"]]);
     expect(stored(at)?.answers[0]?.values).toEqual(["csv"]);
+  });
+
+  // INF-21585: a page "never sends its opening staged value over newer answers
+  // from another window or phone", after a restart too, where its page opens
+  // before this window has read the draft.
+  it("sends a restarted window's own unsent setting while its page shows it, and never one its page set", async () => {
+    const cases = [
+      { left: "unsent here", shows: "45", home: ["45"] },
+      { left: "unsent here", shows: "16", home: undefined },
+      { left: "sent by the other window", shows: "16", home: ["72"] },
+    ];
+    for (const { left, shows, home } of cases) {
+      const { at, time, desk, laptop } = twoWindows();
+      if (left === "unsent here") laptop.edit({ answers: [pick("look", "45")] });
+      else {
+        desk.edit({ answers: [pick("look", "72")] });
+        await time.advance(DRAFT_QUIET_MS);
+      }
+      at.windows.splice(at.windows.indexOf(laptop), 1);
+      const restarted = new Window(at, time);
+      const kept = laptop.bases.get(card.id);
+      if (!kept) throw new Error("The window that closed saved nothing of the card's draft");
+      restarted.bases.set(card.id, kept);
+      restarted.local = laptop.local;
+      restarted.edit({ answers: [pick("look", shows)], pageSet: ["look"] });
+      restarted.welcome();
+      await settle();
+      expect(stored(at)?.answers[0]?.values).toEqual(home);
+      expect(desk.answer("look")).toEqual(home);
+      expect(restarted.answer("look")).toEqual(home ?? [shows]);
+    }
+  });
+
+  // INF-21585: the same rule where the change that did not arrive was the
+  // captain's own, and a page born since shows its own value in its place.
+  it("sends a setting that did not arrive again only while the card still shows it", async () => {
+    for (const reborn of [false, true]) {
+      const { at, time, desk, laptop } = twoWindows();
+      laptop.hold = true;
+      laptop.edit({ answers: [pick("look", "45")] });
+      await time.advance(DRAFT_QUIET_MS);
+      if (reborn) laptop.edit({ answers: [pick("look", "16")], pageSet: ["look"] });
+      laptop.lose();
+      await settle();
+      laptop.welcome();
+      await time.advance(DRAFT_QUIET_MS);
+      expect(stored(at)?.answers.map(({ values }) => values)).toEqual(
+        reborn ? undefined : [["45"]],
+      );
+      expect(desk.answer("look")).toEqual(reborn ? undefined : ["45"]);
+    }
   });
 
   it("still sends a card's later change when an older change is refused for its size", async () => {

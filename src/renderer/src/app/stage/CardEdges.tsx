@@ -4,6 +4,8 @@ import { CARD_DRAG_MIN } from "../../cards/cardGeometry";
 import { useRestLabel } from "../../design";
 import { useCommandKeys } from "../keyHints";
 
+const EDGE_CORNER = "calc(2px * var(--corners, 1))";
+
 /**
  * The folded docks' edge tabs (the captain's tweak 2): a 4px accent strip
  * at each side whose panels gave up their width, saying they are one click
@@ -60,7 +62,10 @@ function RailTab({ side, onShow }: { side: "left" | "right"; onShow: () => void 
         cursor: "pointer",
         background: "var(--accent)",
         opacity: 0.5,
-        borderRadius: side === "left" ? "0 2px 2px 0" : "2px 0 0 2px",
+        borderRadius:
+          side === "left"
+            ? `0 ${EDGE_CORNER} ${EDGE_CORNER} 0`
+            : `${EDGE_CORNER} 0 0 ${EDGE_CORNER}`,
         pointerEvents: "auto",
       }}
     />
@@ -68,10 +73,11 @@ function RailTab({ side, onShow }: { side: "left" | "right"; onShow: () => void 
 }
 
 /**
- * One end of a maximized card's Tab round: focus that reaches it goes on to
- * the card's other end, so Tab and ⇧Tab stay with the card and its pager
- * while the rest of the window is aside (design skill ResponseCard,
- * "Maximize"). Nothing is drawn, and a pointer never lands on it.
+ * One end of a maximized card's Tab round: focus that reaches it from the
+ * card goes on to the card's other end, so Tab and ⇧Tab stay with the card
+ * and its pager, and focus that reaches it from a side panel beside the card
+ * goes on to the card's near end (design skill ResponseCard, "Maximize").
+ * Nothing is drawn, and a pointer never lands on it.
  */
 export function FocusEdge({ onFocus }: { onFocus: () => void }) {
   return (
@@ -191,6 +197,10 @@ export function CardEdges({
           top: "var(--space-4)",
           bottom: "var(--space-4)",
           [side]: -6,
+          // Where bars take room, the edge beside the card's bar stands wholly
+          // outside the card, so the bar's whole strip takes the press. The
+          // other edge does not move: it is not placed from its inline end.
+          marginInlineEnd: "calc(var(--bar-room) / -2)",
           width: 12,
           cursor: "ew-resize",
           outline: "none",

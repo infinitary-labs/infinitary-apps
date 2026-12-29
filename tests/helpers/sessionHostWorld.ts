@@ -3,6 +3,7 @@ import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { HOME_CAPABILITIES, PROTOCOL_VERSION } from "@shared/ipc";
+import { CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import type {
   PlacedEventRecord,
   PlacedSpec,
@@ -37,6 +38,7 @@ import {
 import { claimedPort } from "./claimedPort";
 import { piStubRuntime } from "./piStubRuntime";
 import { scratchDir } from "./scratchDirs";
+import { throughCommandTool } from "./scriptedCalls";
 import { scriptedClaudeCleanup } from "./scriptedClaudeContract";
 import type { ContractWorld } from "./sessionContract";
 import { moveWorkFolder, olderWorkFolder } from "./workFolderMove";
@@ -87,7 +89,7 @@ export function png(width = 4): Buffer {
   ]);
 }
 
-/** What the model does on one request: call tools, or answer and end the turn. */
+/** What the model does on one request: call tools, an app tool through the command tool, or answer and end the turn. */
 export type Step = { tools: { name: string; args: Record<string, unknown> }[] } | { text: string };
 
 /** The model, one step per request from now on; past the last step it answers "Done." */
@@ -101,7 +103,7 @@ export function model(steps: Step[]): void {
       finishAnthropicStream(res, "end_turn", 3);
       return;
     }
-    for (const [index, tool] of step.tools.entries())
+    for (const [index, tool] of step.tools.map((tool) => throughCommandTool(tool)).entries())
       writeAnthropicToolUse(res, index, {
         id: `toolu_${request.n}_${index}`,
         name: tool.name,
@@ -138,6 +140,7 @@ export function standInHome() {
   let kept = 0;
   const gates = new Map<string, { reached: () => void; open: Promise<void> }>();
   const answers = new Map<string, unknown>();
+  const routes = new Map<string, (request: Record<string, unknown>) => Promise<unknown>>();
   let cards = 0;
 
   const answerFor = (channel: string, request: Record<string, unknown>): unknown => {
@@ -210,7 +213,8 @@ export function standInHome() {
     // Asked again while the first one waited: one effect, one answer.
     if (ledger.has(callId)) return ledger.get(callId);
     effects.push({ channel, callId, request, after: through });
-    const answer = answerFor(channel, request);
+    const route = routes.get(channel);
+    const answer = route ? await route(request) : answerFor(channel, request);
     ledger.set(callId, answer);
     return answer;
   }) as CoreDispatch;
@@ -228,6 +232,10 @@ export function standInHome() {
     /** The home's answer to every request of one kind from now on, in place of its usual one. */
     answer(channel: string, value: unknown) {
       answers.set(channel, value);
+    },
+    /** The home's answer to every request of one kind from now on, worked out from each request. */
+    route(channel: string, answer: (request: Record<string, unknown>) => Promise<unknown>) {
+      routes.set(channel, answer);
     },
     /** Holds every request of one kind until `open()`; `reached` resolves when the first arrives. */
     hold(channel: string) {
@@ -281,7 +289,8 @@ export function sessionHostHooks(): void {
 /**
  * The working copies a computer keeps, as far as a conversation reads them:
  * a task's is its folder under `worktrees/`, made and deleted by the test as
- * `WorkingCopies` makes and retires one, with no git.
+ * `WorkingCopies` makes and retires one, with no git, so no task branch is
+ * ever left behind without its folder.
  */
 export function folderCopies(dataDir: string): WorkingCopies {
   const worktreesDir = join(dataDir, "worktrees");
@@ -289,6 +298,8 @@ export function folderCopies(dataDir: string): WorkingCopies {
     worktreesDir,
     has: (task: string) => existsSync(join(worktreesDir, task)),
     list: () => (existsSync(join(worktreesDir, TASK)) ? [TASK] : []),
+    leftovers: () => [],
+    leftover: () => false,
   } as Partial<WorkingCopies> as WorkingCopies;
 }
 
@@ -316,6 +327,8 @@ export async function placed(
     tools?: readonly CrewmateTool[];
     /** The close order's sweep of what a task left running (docs/leftover-programs.md). */
     leftovers?: SessionHostOptions["leftovers"];
+    /** What commands still running there have printed (`JobManager.runningOutputs`). */
+    runningOutputs?: SessionHostOptions["runningOutputs"];
     /** How long a saved update waits for the home before it lets the save go there. */
     updateReturnMs?: number;
     /** The commit name a conversation's shell carries (`workspace/commitName.ts`). */
@@ -326,6 +339,16 @@ export async function placed(
     commands?: SessionHostOptions["commands"];
     /** The routed `web_search` it runs beside a crewmate (`besideWebSearch`). */
     webSearch?: SessionHostOptions["webSearch"];
+    /** The `generate_image` it runs beside a crewmate (`besideImages`). */
+    images?: SessionHostOptions["images"];
+    /** The `generate_video` it runs beside a crewmate (`besideVideos`). */
+    videos?: SessionHostOptions["videos"];
+    /** The runtime a binding to one of its Codex accounts gets, in place of the stub model's. */
+    codex?: ModelRuntime;
+    /** The runtime a binding to one of its Grok accounts gets, in place of the stub model's. */
+    grok?: ModelRuntime;
+    /** The computer's own administrator policy (`SessionHostOptions.policy`). */
+    policy?: SessionHostOptions["policy"];
   } = {},
 ) {
   const home = standInHome();
@@ -368,8 +391,9 @@ export async function placed(
   /** Each line the computer's conversations logged, in order. */
   const logs: string[] = [];
   let belowUi: boolean | undefined;
-  /** Each session spec this computer's Pi factory was asked to open, in order. */
+  /** Each session spec this computer's Pi and Claude factories were asked to open, in order. */
   const opened: SessionSpec[] = [];
+  const claudeFactory = options.claude?.factory;
   const start = () => {
     const started = startHelper({
       dataDir,
@@ -391,10 +415,14 @@ export async function placed(
           tasks: new PlacedTasks(dir, copies?.worktreesDir),
           ...(copies ? { copies } : {}),
           ...(options.leftovers ? { leftovers: options.leftovers } : {}),
+          ...(options.runningOutputs ? { runningOutputs: options.runningOutputs } : {}),
           ...(options.commitName ? { commitName: options.commitName } : {}),
           ...(options.accounts ? { accounts: options.accounts } : {}),
           ...(options.commands ? { commands: options.commands } : {}),
           ...(options.webSearch ? { webSearch: options.webSearch } : {}),
+          ...(options.images ? { images: options.images } : {}),
+          ...(options.videos ? { videos: options.videos } : {}),
+          ...(options.policy ? { policy: options.policy } : {}),
           ask,
           factories: {
             pi: options.toolSignal
@@ -410,12 +438,34 @@ export async function placed(
                     }),
                 }
               : pi,
-            ...(options.claude ? { claude: options.claude.factory } : {}),
+            ...(claudeFactory
+              ? {
+                  claude: {
+                    ...claudeFactory,
+                    open: (spec: SessionSpec) => {
+                      opened.push(spec);
+                      return claudeFactory.open(spec);
+                    },
+                  },
+                }
+              : {}),
           },
           bind: async (binding) =>
             binding.backend === "claude" && options.claude
               ? options.claude.binding
-              : { backend: "pi", runtime },
+              : binding.provider === CODEX_PROVIDER_ID && options.codex
+                ? {
+                    backend: "pi",
+                    ...(binding.accountId ? { accountId: binding.accountId } : {}),
+                    runtime: options.codex,
+                  }
+                : binding.provider === GROK_PROVIDER_ID && options.grok
+                  ? {
+                      backend: "pi",
+                      ...(binding.accountId ? { accountId: binding.accountId } : {}),
+                      runtime: options.grok,
+                    }
+                  : { backend: "pi", runtime },
           ...(options.mediaProbe ? { mediaProbe: options.mediaProbe } : {}),
           ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
           ...(options.tools ? { tools: options.tools } : {}),
@@ -467,6 +517,8 @@ export async function placed(
       "tasks",
       "github_write",
     ],
+    // As the home asks: commands in the shell where a task channel grants them, else a command tool.
+    ...(options.commands ? { appCommands: true } : { appCommandTool: true }),
   };
   return {
     home,

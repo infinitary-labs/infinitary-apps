@@ -1,7 +1,7 @@
 import { HERE } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall } from "@shared/devices";
-import { homeMoveText } from "@shared/homeMove";
-import { formatNumber } from "@shared/i18n/format";
+import { type HomeDialWhy, homeMoveText } from "@shared/homeMove";
+import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { isTailscaleDialTarget } from "@shared/tailscale";
 import type { ReachResult, ReachWhy } from "./reach";
@@ -82,6 +82,18 @@ function reachNoneSaid(name: string, reach: Omit<ReachResult, "answered">): stri
   ].join(" ");
 }
 
+/** A device's line when it reached none of the destination's addresses, each address with why beside it. */
+function deviceReachNone(
+  device: string,
+  name: string,
+  tried: readonly { address: string; why: HomeDialWhy }[],
+) {
+  return {
+    text: homeMoveText(m.devicesMoveReachDeviceNone({ device, computer: name })),
+    tried: tried.map(({ address, why }) => ({ address, why: reachWhy(name, { kind: why }) })),
+  };
+}
+
 /**
  * What moving the first mate says (docs/devices.md, "Moving the first
  * mate", "The Ready list"): each line of the Ready list, and each step of
@@ -114,6 +126,18 @@ export const HOME_MOVE_WORDS = {
     isTailscaleDialTarget(address)
       ? m.devicesMoveReachedTailscale({ computer: name, address })
       : m.devicesMoveReached({ computer: name, address }),
+  givenAddressFailed: (name: string, address: string, result?: string) =>
+    result === "other-key"
+      ? m.settingsControllingReachOtherKey({ name, address })
+      : m.settingsControllingReachNoAnswer({ address }),
+  /** Your other devices that reached the destination, as their rows name them. */
+  devicesReached: (name: string, devices: readonly string[]) =>
+    homeMoveText(m.devicesMoveReachDevices({ devices: formatList(devices), computer: name })),
+  /** A device that reached none of its addresses: the line, and each address with why. */
+  deviceReachNone,
+  /** Your other devices not checked: not connected now, a phone, or an older Infinitary. */
+  devicesUnchecked: (name: string, devices: readonly string[]) =>
+    homeMoveText(m.devicesMoveReachUnchecked({ devices: formatList(devices), computer: name })),
   space: (name: string, free: number, needs: number) =>
     m.devicesMoveSpace({ computer: name, ...spaceFigures(free, needs) }),
   /** `name` is this computer's own, which stages the move. */
@@ -131,27 +155,44 @@ export const HOME_MOVE_WORDS = {
     `${refusal} Let it finish or stop it before moving your first mate.`,
   tasksMoveFirst: (count: number, name: string) =>
     `${count === 1 ? "One started task moves" : `${count} started tasks move`} to ${name} first, keeping ${count === 1 ? "its" : "their"} key, branch, files and record.`,
+  /** The first mate there would run from a copy outside Applications, which cannot update itself. */
+  noSelfUpdate: (name: string) => m.devicesMoveNoSelfUpdate({ computer: name }),
   ownRecord: (name: string) =>
     `${name} keeps a first mate's record of its own. The move sets it aside there and deletes nothing.`,
   signInAgain: (name: string, signIns: readonly string[]) =>
     `You sign in to ${list(signIns)} again on ${name}. The move copies no sign-in, and your first mate there asks you for each one.`,
+  /** `providers` are each one the first mate could run on there, any one of which is enough. */
+  firstMateStops: (name: string, providers: readonly string[]) =>
+    m.devicesMoveFirstMateStops({ computer: name, provider: formatList(providers, "or") }),
+  destinationSsh: (computer: string) => m.devicesMoveDestinationSsh({ computer }),
   overSsh: (computer: string, name: string) =>
-    `${computer} reaches your first mate only through ${HERE.this}'s SSH connection, so it is out of reach once your first mate runs on ${name}. Add it again from there after the move.`,
+    m.devicesMoveOverSsh({ device: computer, computer: name }),
   secrets: (name: string) =>
     `Your Secrets stay on ${HERE.this}, sealed by its own keychain. Add them again on ${name} after the move.`,
   secretsGo: (name: string) =>
     `Your Secrets go along, sealed with ${name}'s own lock. Saved choices and approving devices start empty there, as after a restore.`,
   /**
-   * Secrets sealed for the move once the captain confirms here, and what
+   * Secrets sealed for the move once the captain confirms, and what
    * goes along of who may approve a use (docs/devices.md, "Secrets in a
    * move" and "Approving devices in a move").
    */
-  secretsMove: (name: string, own: boolean, approvers: "devices" | "here") =>
-    own
-      ? m.settingsDevicesMoveSecretsGoOwn({ device: name })
-      : approvers === "here"
-        ? m.settingsDevicesMoveSecretsGoApproversHere({ device: name })
-        : m.settingsDevicesMoveSecretsGoApprovers({ device: name }),
+  secretsMove: (name: string, own: boolean, approvers: "devices" | "here", signed = false) => {
+    const at = { device: name };
+    if (own)
+      return signed
+        ? m.settingsDevicesMoveSecretsGoOwnView(at)
+        : m.settingsDevicesMoveSecretsGoOwn(at);
+    if (approvers === "here")
+      return signed
+        ? m.settingsDevicesMoveSecretsGoApproversHereView(at)
+        : m.settingsDevicesMoveSecretsGoApproversHere(at);
+    return signed
+      ? m.settingsDevicesMoveSecretsGoApproversView(at)
+      : m.settingsDevicesMoveSecretsGoApprovers(at);
+  },
+  get secretsNotSigned() {
+    return m.settingsDevicesMoveSecretsNotSigned();
+  },
   get secretsRefused() {
     return m.settingsDevicesMoveSecretsRefused();
   },
@@ -161,45 +202,79 @@ export const HOME_MOVE_WORDS = {
   movedSecretsStayed: (name: string) => m.settingsDevicesMoveMovedSecretsStayed({ device: name }),
   movedSecretsWent: (name: string) => m.settingsDevicesMoveMovedSecretsWent({ device: name }),
   /** Why the Secrets stay, when the Ready list cannot send them along. */
-  secretsStay: (name: string, why: "older" | "no-lock" | "closed" | "no-confirm") =>
-    why === "older"
-      ? m.settingsDevicesMoveSecretsStayOlder({ device: name })
-      : why === "no-lock"
-        ? m.settingsDevicesMoveSecretsStayNoLock({ device: name })
-        : why === "closed"
-          ? m.settingsDevicesMoveSecretsStayClosed()
-          : m.settingsDevicesMoveSecretsStayNoConfirm({ device: name }),
+  secretsStay: (
+    name: string,
+    why: "older" | "no-lock" | "closed" | "no-confirm" | "no-approver",
+  ) =>
+    why === "no-approver"
+      ? m.settingsDevicesMoveSecretsNoApprover({ device: name })
+      : why === "older"
+        ? m.settingsDevicesMoveSecretsStayOlder({ device: name })
+        : why === "no-lock"
+          ? m.settingsDevicesMoveSecretsStayNoLock({ device: name })
+          : why === "closed"
+            ? m.settingsDevicesMoveSecretsStayClosed()
+            : m.settingsDevicesMoveSecretsStayNoConfirm({ device: name }),
   integrations: (name: string, kinds: readonly string[]) =>
     `${list(kinds)} ${kinds.length === 1 ? "is" : "are"} signed in on ${HERE.this} only. Connect ${kinds.length === 1 ? "it" : "them"} again on ${name} after the move.`,
+  /** A path longer than the line has room for keeps its end, which names the program. */
+  programMissing: (server: string, program: string, computer: string) =>
+    m.devicesMoveProgramMissing({
+      server,
+      program: program.length > 300 ? `…${program.slice(-299)}` : program,
+      computer,
+    }),
   uncommitted: (path: string) =>
-    `${path} has changes that are not committed. The move carries every commit and branch, and leaves these changes in the folder here.`,
-  dictation: (name: string) =>
-    `Dictation stays off in ${HERE.this}'s window once your first mate runs on ${name}. Dictate from ${name}'s own window.`,
+    `${path} has changes that are not committed. The move carries every commit and branch, and leaves these changes in the folder on ${HERE.this}.`,
   started: (name: string) => `Moving your first mate to ${name}.`,
   cancelling: "Cancelling the move.",
-  cancelled: "The move was cancelled. Your first mate stays here.",
+  cancelled: `The move was cancelled. Your first mate stays on ${HERE.this}.`,
   tooLate: (name: string) =>
     `Your first mate has already stopped to move to ${name}, so the move can no longer be cancelled.`,
-  tasks: (count: number, name: string) =>
-    `Moving ${count === 1 ? "one started task" : `${count} started tasks`} to ${name} first.`,
+  /**
+   * Started tasks moving first: how many of those asked have moved, said in
+   * words so it never reads as the move's own step number.
+   */
+  tasks: (done: number, total: number, name: string) =>
+    total === 1
+      ? m.devicesMoveTask({ computer: name })
+      : m.devicesMoveTasks({
+          computer: name,
+          done: formatNumber(done),
+          total: formatNumber(total),
+        }),
+  /** `index` counts from 1: the project being bundled and sent now. */
+  projects: (index: number, count: number, name: string) =>
+    count === 1
+      ? m.devicesMoveProject({ computer: name })
+      : m.devicesMoveProjects({
+          computer: name,
+          index: formatNumber(index),
+          count: formatNumber(count),
+        }),
+  /** The record's walk into the move's list, with the files found so far once it has a count to say. */
+  listing: (name: string, found?: number) =>
+    found === undefined
+      ? m.devicesMoveListing({ computer: name })
+      : m.devicesMoveListed({ computer: name, count: formatNumber(found) }),
   copying: (name: string) => `Copying your first mate's record to ${name}.`,
   stopping: "Your first mate stopped for the last copy.",
   holding: (name: string) => `Your first mate is moving to ${name}. Try again once it has.`,
   arriving: (name: string) => `Starting your first mate on ${name}.`,
   moved: (name: string) => `Your first mate now runs on ${name}.`,
   failed: (name: string, why: string) =>
-    `Your first mate could not move to ${name}, and stays here. ${why}`,
+    `Your first mate could not move to ${name}, and stays on ${HERE.this}. ${why}`,
   waitingFor: (name: string) =>
     `Waiting for ${name} to answer. Your first mate starts again on one computer only, once ${name} says where it is.`,
   notDropped: (name: string, why: string) =>
-    `${name} has not dropped the move yet, so your first mate stays stopped here and asks again. ${why}`,
+    `${name} has not dropped the move yet, so your first mate stays stopped on ${HERE.this} and asks again. ${why}`,
   stillAsking: (name: string) =>
-    `${HERE.This} is still asking ${name}. Your first mate can start here again only once ${name} has been out of reach for a while.`,
+    `${HERE.This} is still asking ${name}. Your first mate can start on ${HERE.this} again only once ${name} has been out of reach for a while.`,
   startedHere: (name: string) =>
-    `Your first mate starts here again. If ${name} comes back running it too, your devices stay with ${HERE.this} and refuse ${name}.`,
+    `Your first mate starts on ${HERE.this} again. If ${name} comes back running it too, your devices stay with ${HERE.this} and refuse ${name}.`,
   notStarted: (name: string) => `${name} could not start your first mate.`,
   taskStopped: (handle: string) =>
     `The move of ${handle} stopped before it reached the other computer.`,
   failedAfterStop: (name: string, why: string) =>
-    `Your first mate could not move to ${name}. It starts again here with nothing lost. ${why}`,
+    `Your first mate could not move to ${name}. It starts again on ${HERE.this} with nothing lost. ${why}`,
 };

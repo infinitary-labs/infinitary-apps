@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sentFilesOf } from "@shared/attachments";
+import { type CardNote, cardNotesSchema } from "@shared/cardNotes";
+import { type NoteWhereBody, withNoteWhere } from "@shared/cardNoteWhere";
 import {
   CARD_ANSWERS_BOUND_REFUSAL,
   CARD_ANSWERS_MAX_BYTES,
@@ -7,9 +9,11 @@ import {
   type ChoiceCarriedRecord,
   cardAnswersBytes,
   cardSubmissionSchema,
+  questionAnswers,
   type TurnImage,
 } from "@shared/cards";
 import { type ChoiceCarried, cardChromeValueSchema } from "@shared/choiceCarried";
+import type { ReviewModelPick } from "@shared/reviewModelPick";
 import { z } from "zod";
 import { type FileReferenceComputer, keepFiles, keepImages } from "../attachments";
 import {
@@ -27,11 +31,16 @@ import type { WakeChoice } from "./captainWakes";
  * names answers and does not parse, or weighs more than the value bound,
  * refuses the click rather than dropping the captain's picks unsaid.
  */
-export function chromeValue(value: unknown): { answers?: CardAnswer[]; carried?: ChoiceCarried } {
+export function chromeValue(value: unknown): {
+  answers?: CardAnswer[];
+  carried?: ChoiceCarried;
+  reviewModel?: ReviewModelPick;
+} {
   if (typeof value !== "object" || value === null || !("answers" in value)) return {};
   const parsed = cardChromeValueSchema.safeParse(value);
   if (!parsed.success) throw new Error("The card's answers could not be read.");
-  const { answers, notes, files, attachedFiles, images } = parsed.data;
+  const { notes, files, attachedFiles, images, reviewModel } = parsed.data;
+  const answers = questionAnswers(parsed.data.answers);
   if (cardAnswersBytes(answers) > CARD_ANSWERS_MAX_BYTES) {
     throw new Error(CARD_ANSWERS_BOUND_REFUSAL);
   }
@@ -45,6 +54,7 @@ export function chromeValue(value: unknown): { answers?: CardAnswer[]; carried?:
   return {
     ...(answers.length > 0 ? { answers } : {}),
     ...(Object.keys(carried).length > 0 ? { carried } : {}),
+    ...(reviewModel ? { reviewModel } : {}),
   };
 }
 
@@ -61,9 +71,19 @@ export type NotePress = { words: string; carried?: ChoiceCarried };
  */
 export type KeptCarried = { record: ChoiceCarriedRecord; images?: ChoiceCarried["images"] };
 
+/**
+ * A reply's notes, each naming its place in words from the body the captain answered
+ * (docs/card-threads.md, "The author reads a Pointed at block"); refuses notes that do not parse.
+ */
+export function placedNotes(shown: NoteWhereBody, notes: readonly CardNote[]): CardNote[] {
+  return withNoteWhere(shown, cardNotesSchema.parse(notes));
+}
+
+/** `shown` is the card the choice was made on, whose body places the notes it carried. */
 export function keepCarried(
   carried: ChoiceCarried,
   sourceComputer?: FileReferenceComputer,
+  shown?: NoteWhereBody,
 ): KeptCarried {
   const cut: MessageFile[] = [];
   let files = carried.files?.length ? withPastedFiles("", carried.files, cut, "firstmate") : "";
@@ -78,7 +98,9 @@ export function keepCarried(
   const pictures = carried.images?.length ? keepImages(randomUUID(), carried.images) : undefined;
   return {
     record: {
-      ...(carried.notes?.length ? { notes: carried.notes } : {}),
+      ...(carried.notes?.length
+        ? { notes: shown ? withNoteWhere(shown, carried.notes) : carried.notes }
+        : {}),
       ...(files ? { files } : {}),
       ...(pictures?.length ? { pictures } : {}),
       ...(keptFiles?.length

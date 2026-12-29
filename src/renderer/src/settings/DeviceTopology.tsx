@@ -1,9 +1,9 @@
 import {
   type DeviceView,
-  deviceLabel,
   deviceRunsWork,
   isPhoneSystem,
   reachFrom,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -17,6 +17,7 @@ import {
   useState,
 } from "react";
 import { focusWithRing } from "../design/focus";
+import { useFirstMateName } from "../devices/useFirstMatePlace";
 import "./deviceTopology.css";
 import { linkWithoutTailscale, onTailnet, type Tailnets, tailnetGap } from "./deviceTailnet";
 
@@ -229,6 +230,7 @@ export function DeviceTopology({
   onSelect: (id: string | null) => void;
   tailnets: Tailnets;
 }) {
+  const firstMateName = useFirstMateName();
   const stage = useRef<HTMLDivElement>(null);
   const mapButton = useRef<HTMLButtonElement>(null);
   const listButton = useRef<HTMLButtonElement>(null);
@@ -389,7 +391,7 @@ export function DeviceTopology({
   };
   const node = (device: DeviceView | null, point: Point) => {
     const contact = device ? deviceContact(device) : null;
-    const label = device ? deviceLabel(device) : home;
+    const label = device ? wordedDeviceLabel(device) : home;
     const status = device && contact ? deviceStatus(device, contact) : m.settingsDevicesMapHome();
     const line = device ? lineOf(device, tailnets) : null;
     // On the map the line carries contact, so a tile keeps only a longer status;
@@ -420,6 +422,7 @@ export function DeviceTopology({
           { "--node-x": `${point[0] * 100}%`, "--node-y": `${point[1] * 100}%` } as CSSProperties
         }
         data-device-select={device?.id ?? "this-mac"}
+        data-says-this-computer={(!device && firstMateName === null) || undefined}
         data-line-tone={line?.tone}
         data-tailscale-gap={(device ? line?.tone === "warn" : homeGap) || undefined}
         aria-pressed={selected === (device?.id ?? null)}

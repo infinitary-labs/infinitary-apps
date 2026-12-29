@@ -6,7 +6,6 @@ import { forkBefore } from "../scripts/evals/nextCall.ts";
 import { nextCallOnce } from "../scripts/evals/nextCallLive.ts";
 import type { Entry } from "../scripts/evals/refusalReplay.ts";
 import { projectFolder } from "../scripts/evals/refusalReplayLive.ts";
-import { withAppToolWords } from "../src/core/axi/appToolWords.ts";
 import { resolveClaudeExecutable } from "../src/core/claude/claudeCli.ts";
 import { CLAUDE_MODEL_PROVIDER } from "../src/core/claude/claudeQueryCore.ts";
 import { resetStoreLeasesForTest } from "../src/core/claude/claudeStoreLease.ts";
@@ -28,17 +27,17 @@ import {
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
-// Three client starts in turn (one recorded session, two forks of it); the boxed client starts in
+// Two client starts in turn (one recorded session and a fork of it); the boxed client starts in
 // about 2 s on the Linux checks (claudeCrewAgents), so 40 s as claudeCrewContract sizes four.
 vi.setConfig({ testTimeout: 40_000 });
 
 /**
  * Intent: INF-9584's approved plan (part eval-gate) measures the command form by forking a real
- * Claude crewmate session in the words the command switch serves. The client resumes a session on
+ * Claude crewmate session in the words a commands seat is served. The client resumes a session on
  * the system prompt and tool list its `prompt_snapshot` recorded, not on the ones it is handed
  * (docs/claude-client.md), so this runs the next-call driver on the client the product would run,
- * boxed against a local stub API, over a session that client recorded itself: the commands fork's
- * request must carry the switch's words and no bridged tool, and the tools fork's the recorded ones.
+ * boxed against a local stub API, over a session that client recorded itself: the fork's
+ * request must carry the commands' words and no bridged tool.
  */
 
 const MODEL = "claude-haiku-4-5";
@@ -57,8 +56,8 @@ afterAll(async () => {
 });
 
 /**
- * A crewmate session the boxed client records in a task's worktree, as the app runs one: a progress
- * note, a read of the run, an answer.
+ * A crewmate session the boxed client records in a task's worktree, holding the app's tools by name
+ * as the sessions this evaluation reads do: a progress note, a read of the run, an answer.
  */
 async function recordedSession(home: string, executable: string) {
   const configDir = join(home, ".claude");
@@ -91,7 +90,7 @@ async function recordedSession(home: string, executable: string) {
     records: () => store,
   });
   const { calls: _calls, ...delegate } = crewmateToolDelegate();
-  const spec = crewmateSessionSpec(
+  const { appCommands = [], ...spec } = crewmateSessionSpec(
     paths,
     {
       ...delegate,
@@ -117,7 +116,7 @@ async function recordedSession(home: string, executable: string) {
     writeAnthropicToolUse(res, 0, call);
     finishAnthropicStream(res, "tool_use", 7);
   });
-  const session = await factory.open(spec);
+  const session = await factory.open({ ...spec, tools: [...spec.tools, ...appCommands] });
   await session.prompt("Find why the site's check failed.");
   const sessionId = session.sessionId;
   session.dispose();
@@ -151,11 +150,14 @@ async function recordedSession(home: string, executable: string) {
   return { configDir, entries, cwd: realpathSync(cwd) };
 }
 
+type ServedBlock = { type: string; input?: { command?: string } };
+
 const served = (n: number) => {
   const body = api.requests[n]?.body ?? {};
   const system = (body.system ?? []).map((block) => block.text ?? "").join("\n");
   return {
     system,
+    messages: (body.messages ?? []) as { role: string; content: unknown }[],
     tools: (body.tools ?? []).map((offered) => offered.name),
     // A client names its working copy in the system prompt (the SDK's 2.1.234) or in an
     // environment message (later ones), so what it told the model is read from both.
@@ -163,7 +165,7 @@ const served = (n: number) => {
   };
 };
 
-it("resumes each fork on its own arm's words", async () => {
+it("resumes a fork on the app's commands", async () => {
   const home = scratchDir("next-call-resume-");
   const client = resolveClaudeExecutable() ?? sdkBundledClaudeClient();
   const executable = writeMockClaudeClient(home, {
@@ -177,7 +179,8 @@ it("resumes each fork on its own arm's words", async () => {
 
   api.answer((request, res) => answerText(request, res, "I will read the run's log next."));
   const commandsAt = api.requests.length;
-  const commands = await nextCallOnce(forkBefore(entries, "toolu_read", "commands"), {
+  const commandsFork = forkBefore(entries, "toolu_read");
+  const commands = await nextCallOnce(commandsFork, {
     configDir,
     model: MODEL,
     scratch: join(home, "fork-commands"),
@@ -185,11 +188,18 @@ it("resumes each fork on its own arm's words", async () => {
   });
   expect(commands.ended).toBe("answered");
   const asCommands = served(commandsAt);
+  // INF-13249: the client is served the history as recorded, with no help read written in.
+  const blocks = asCommands.messages.flatMap((message) =>
+    Array.isArray(message.content) ? (message.content as ServedBlock[]) : [],
+  );
+  const ran = blocks.flatMap((block) =>
+    block.type === "tool_use" && block.input?.command ? [block.input.command] : [],
+  );
+  expect(ran).toContain("infinitary-task-axi progress --text 'Reading the failed run'");
+  expect(ran.filter((command) => command.includes("--help"))).toEqual([]);
   expect(asCommands.system).not.toContain("mcp__infinitary__");
   expect(asCommands.system).toContain("infinitary-forge-axi");
-  expect(asCommands.system).toContain(
-    withAppToolWords("commands", () => crewmateBackendNote("claude")),
-  );
+  expect(asCommands.system).toContain(crewmateBackendNote("claude"));
   expect(asCommands.tools).not.toContain("mcp__infinitary__note_progress");
   expect(asCommands.tools).not.toContain("mcp__infinitary__github_read");
   expect(asCommands.tools).toContain("Bash");
@@ -199,19 +209,4 @@ it("resumes each fork on its own arm's words", async () => {
   expect(asCommands.told).not.toContain("Environment update");
   expect(asCommands.told).not.toContain(cwd);
   expect(asCommands.told).toContain(`Primary working directory: ${forkCopy}`);
-
-  const toolsAt = api.requests.length;
-  const tools = await nextCallOnce(forkBefore(entries, "toolu_read", "tools"), {
-    configDir,
-    model: MODEL,
-    scratch: join(home, "fork-tools"),
-    client: box,
-  });
-  expect(tools.ended).toBe("answered");
-  const asTools = served(toolsAt);
-  expect(asTools.system).toContain("mcp__infinitary__");
-  expect(asTools.tools).toContain("mcp__infinitary__github_read");
-  expect(asTools.tools).toContain("mcp__infinitary__note_progress");
-  expect(asTools.told).not.toContain("Environment update");
-  expect(asTools.told).not.toContain(cwd);
 });

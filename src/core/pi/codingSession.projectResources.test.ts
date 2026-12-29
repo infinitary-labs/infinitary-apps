@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -28,6 +28,20 @@ import { createPiSessionFactory } from "./session";
  * Pi's own loader would look, never does.
  */
 
+/** The folder whose listing never answers, given up at a limit short enough to wait for. */
+const reads = vi.hoisted(() => ({ held: undefined as string | undefined }));
+vi.mock("../workspace/heldReads", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../workspace/heldReads")>();
+  return {
+    ...real,
+    FOLDER_READ_LIMIT_MS: 1_000,
+    sharedRead: <T>(key: string, read: () => Promise<T>) =>
+      reads.held && key.includes(reads.held)
+        ? new Promise<T>(() => {})
+        : real.sharedRead(key, read),
+  };
+});
+
 const PROVIDER = "fm-project";
 const MODEL = "stub-1";
 
@@ -41,7 +55,10 @@ afterAll(async () => {
   await api.close();
 });
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  reads.held = undefined;
+  vi.unstubAllEnvs();
+});
 
 function put(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
@@ -103,8 +120,11 @@ async function world() {
     const request = await next;
     return JSON.stringify(request.body.system ?? "");
   };
-  const served = async (personalResources = false): Promise<string> => {
-    const session = await open({ personalResources });
+  const served = async (
+    personalResources = false,
+    extra: Partial<SessionSpec> = {},
+  ): Promise<string> => {
+    const session = await open({ personalResources, ...extra });
     const sent = await system(session);
     session.dispose();
     return sent;
@@ -113,6 +133,27 @@ async function world() {
 }
 
 describe("a Pi crewmate's working copy", () => {
+  // docs/personal-resources.md: a skill digest worked out from part of the
+  // project's skill names is recorded as unknown.
+  it("records the person's skill digest as unknown when the project's skills were read only in part", async () => {
+    const { cwd, open, system, home } = await world();
+    put(join(home, "AGENTS.md"), "Personal tone.");
+    const recordDir = join(home, "record");
+    mkdirSync(recordDir);
+    reads.held = join(cwd, ".claude", "skills");
+    const session = await open({ personalResources: true, personalRoot: home }, recordDir);
+    await system(session);
+    session.dispose();
+    const [file] = readdirSync(recordDir).filter((name) => name.endsWith(".jsonl"));
+    const recorded = readFileSync(join(recordDir, file as string), "utf8")
+      .split("\n")
+      .filter((line) => line.includes('"personal-resources"'))
+      .map((line) => JSON.parse(line).data);
+    expect(recorded).toEqual([
+      { instructions: expect.stringMatching(/^[0-9a-f]{64}$/), skills: null },
+    ]);
+  });
+
   it("reaches the model as its AGENTS.md and the skills in both of its skill folders, and nothing from above or the agentDir", async () => {
     const { cwd, served } = await world();
     put(join(cwd, "AGENTS.md"), "Rivets are counted in pairs.\n");
@@ -123,7 +164,7 @@ describe("a Pi crewmate's working copy", () => {
     plantSkill(join(cwd, ".agents", "skills"), "design", "A second design, never served.");
     const system = await served();
     expect(system).toContain("Rivets are counted in pairs.");
-    expect(system).toContain(`<project_instructions path=\\"${join(cwd, "AGENTS.md")}\\">`);
+    expect(system).toContain(`<project_instructions path=\\"AGENTS.md\\">`);
     expect(system).toContain("<name>design</name>");
     expect(system).toContain(`<location>${design}</location>`);
     expect(system).toContain("<name>release</name>");
@@ -144,7 +185,7 @@ describe("a Pi crewmate's working copy", () => {
     const { cwd, served } = await world();
     put(join(cwd, "CLAUDE.md"), "Rivets are counted alone.\n");
     const system = await served();
-    expect(system).toContain(`<project_instructions path=\\"${join(cwd, "CLAUDE.md")}\\">`);
+    expect(system).toContain(`<project_instructions path=\\"CLAUDE.md\\">`);
     expect(system).toContain("Rivets are counted alone.");
   });
 
@@ -154,6 +195,57 @@ describe("a Pi crewmate's working copy", () => {
     expect(system).not.toContain("project_instructions");
     expect(system).not.toContain("available_skills");
     expect(system).not.toContain("Planted");
+  });
+});
+
+// The project's own instructions and skills are the ones inside its working
+// copy (docs/delivery-rigor.md); a fenced session reads nothing past it
+// (docs/agents-reach.md, "An unsafe data reader").
+describe.each([
+  { who: "an unsafe data reader", extra: { fenced: true as const } },
+  { who: "an ordinary crewmate", extra: {} },
+])("$who whose working copy links its instructions and skills", ({ extra }) => {
+  const outside = async () => {
+    const made = await world();
+    const shared = join(made.home, "shared");
+    put(join(shared, "rules.md"), "Rules kept outside the project.\n");
+    plantSkill(shared, "polish", "A skill kept outside the project.");
+    mkdirSync(join(made.cwd, ".claude", "skills"), { recursive: true });
+    return { ...made, shared };
+  };
+
+  it("is served none that lead out of it, and is told which were left out", async () => {
+    const { cwd, served, shared } = await outside();
+    symlinkSync(join(shared, "rules.md"), join(cwd, "AGENTS.md"));
+    symlinkSync(join(shared, "polish"), join(cwd, ".claude", "skills", "polish"), "junction");
+    const skipped: unknown[] = [];
+    const system = await served(false, {
+      ...extra,
+      projectFilesSkipped: (files) => skipped.push(...files),
+    });
+    expect(system).not.toContain("Rules kept outside the project.");
+    expect(system).not.toContain("A skill kept outside the project.");
+    expect(system).toContain("AGENTS.md, .claude/skills/polish");
+    expect(skipped).toEqual([
+      { path: "AGENTS.md", why: "outside" },
+      { path: ".claude/skills/polish", why: "outside" },
+    ]);
+  });
+
+  it("is served those that stay inside it", async () => {
+    const { cwd, served } = await outside();
+    put(join(cwd, "docs", "rules.md"), "Rivets are counted in pairs.\n");
+    plantSkill(join(cwd, "tools"), "polish", "Project polish.");
+    symlinkSync(join("docs", "rules.md"), join(cwd, "AGENTS.md"));
+    symlinkSync(join(cwd, "tools", "polish"), join(cwd, ".claude", "skills", "polish"), "junction");
+    const skipped: unknown[] = [];
+    const system = await served(false, {
+      ...extra,
+      projectFilesSkipped: (files) => skipped.push(...files),
+    });
+    expect(system).toContain("Rivets are counted in pairs.");
+    expect(system).toContain("Project polish.");
+    expect(skipped).toEqual([]);
   });
 });
 
@@ -216,6 +308,43 @@ it("serves a turned-on Claude Code plugin's skills below the person's own, namin
   expect(on).toContain("Your own rivets.");
   for (const absent of ["Plugin rivets, shadowed.", "hookify", "scan-verifier", OUTSIDE_THE_PLUGIN])
     expect(on, absent).not.toContain(absent);
+});
+
+// The approved plan for organizations adopting the app: an administrator's
+// disableRepositorySkills leaves a working copy's skills out and its
+// AGENTS.md in, and the person's own skills still load (docs/managed-policy.md).
+it("lists no working-copy skill under the repository skills policy, keeping its AGENTS.md and the person's own skills", async () => {
+  const { cwd, served, home } = await world();
+  vi.stubEnv("HOME", home);
+  put(join(cwd, "AGENTS.md"), "Rivets are counted in pairs.\n");
+  plantSkill(join(cwd, ".claude", "skills"), "design", "The project's design rules.");
+  plantSkill(join(cwd, ".agents", "skills"), "release", "The project's release steps.");
+  plantSkill(join(home, ".agents", "skills"), "personal-rivets", "Personal rivet guidance.");
+  const on = await served(true);
+  expect(on).toContain("<name>design</name>");
+  const off = await served(true, { noRepositorySkills: true });
+  expect(off).toContain("Rivets are counted in pairs.");
+  expect(off).toContain("Personal rivet guidance.");
+  for (const absent of ["<name>design</name>", "<name>release</name>", "The project's design"])
+    expect(off, absent).not.toContain(absent);
+});
+
+// The approved plan's disableClaudePluginSkills: no Claude Code plugin skill
+// is served, while the person's own skills still are (docs/managed-policy.md).
+it("serves no Claude Code plugin skill under the plugin skills policy, keeping the person's own", async () => {
+  const { served, home } = await world();
+  vi.stubEnv("HOME", home);
+  vi.stubEnv("CLAUDE_CONFIG_DIR", join(home, ".claude"));
+  const plugin = installClaudePlugin(home, { name: "claude-security" });
+  put(
+    join(home, ".claude", "settings.json"),
+    JSON.stringify({ enabledPlugins: { [plugin.id]: true } }),
+  );
+  plantSkill(join(home, ".agents", "skills"), "rivets", "Your own rivets.");
+  expect(await served(true)).toContain("<name>claude-security</name>");
+  const off = await served(true, { noClaudePluginSkills: true });
+  expect(off).toContain("Your own rivets.");
+  expect(off).not.toContain("claude-security");
 });
 
 it("INF-2054 keeps a session's runbook skills where its prompt names them while another session of its task opens", async () => {

@@ -18,8 +18,31 @@ import type { ApprovalDevice } from "./authority";
 export interface FreshAuthentication {
   /** Whether this computer can confirm the person at all. Not a confirmation. */
   available(): Promise<boolean>;
-  confirm(reason: string): Promise<boolean>;
+  /**
+   * Whether it cannot because this person's account has no password to ask
+   * for, which names the way out. Only Windows answers it.
+   */
+  lacksPassword?(): Promise<boolean>;
+  /**
+   * `ended` aborts once the confirmation can no longer approve anything: an
+   * adapter that can take its prompt down does, and one still waiting its
+   * turn asks nothing.
+   */
+  confirm(reason: string, ended?: AbortSignal): Promise<boolean>;
+  /**
+   * The same confirmation, its prompts taking turns with this one's, shown
+   * over another program's window where this program has none: `window`
+   * answers that window's native handle as each prompt goes out. Only
+   * Windows, whose prompt opens behind every window without one, has it.
+   */
+  over?(window: () => Promise<number | undefined>): FreshAuthentication;
 }
+
+/** The words a confirmation shows, and with `asked`, whether what it would approve still waits. */
+export type ConfirmReason = string | { reason: string; asked: () => boolean };
+
+/** How often a shown confirmation checks that it can still approve something. */
+const STILL_LIVE_MS = 500;
 
 /** An opaque, single-use, in-process proof. Only `LocalApprovals.confirm` makes one. */
 export type LocalProof = { readonly kind: "local" };
@@ -53,7 +76,7 @@ export class LocalApprovals {
     subject: string,
     digest: string,
     expires: number,
-    reason: string,
+    reason: ConfirmReason,
   ): Promise<LocalProof | undefined> {
     return (await this.confirmEach([{ subject, digest, expires }], reason))?.[0];
   }
@@ -63,22 +86,41 @@ export class LocalApprovals {
    * as running a use now and saving it as a decision: each proof still binds its
    * own subject and digest and is spent once, and none is made unless every
    * one is still live once the system confirmed the person.
+   *
+   * A confirmation nobody answers ends with the first window among its
+   * subjects, or as soon as a `reason` naming `asked` says what it would
+   * approve no longer waits (docs/secrets.md, "Trusted approvals"): its
+   * prompt is taken down where the system lets the app, and it approves
+   * nothing.
    */
   async confirmEach(
     subjects: readonly { subject: string; digest: string; expires: number }[],
-    reason: string,
+    asking: ConfirmReason,
   ): Promise<LocalProof[] | undefined> {
-    const live = () => subjects.every(({ expires }) => this.now() < expires);
+    const reason = typeof asking === "string" ? asking : asking.reason;
+    const asked = typeof asking === "string" ? undefined : asking.asked;
+    const live = () => subjects.every(({ expires }) => this.now() < expires) && asked?.() !== false;
     if (!this.authentication || subjects.length === 0 || !live()) return undefined;
     // A computer that cannot confirm the person (polkit with no registered
     // action, as under an AppImage) may still show a dialog-less refusal that
     // reads as a declined confirmation; asking it would only repeat that.
     if (!(await this.available())) return undefined;
     let confirmed = false;
+    const ended = new AbortController();
+    const gaveUp = new Promise<false>((resolve) =>
+      ended.signal.addEventListener("abort", () => resolve(false), { once: true }),
+    );
+    // The watch ticks in real time while `live` reads `now`; the check after the answer still decides.
+    const watch = setInterval(() => {
+      if (!live()) ended.abort();
+    }, STILL_LIVE_MS);
     try {
-      confirmed = (await this.authentication.confirm(reason)) === true;
+      confirmed =
+        (await Promise.race([this.authentication.confirm(reason, ended.signal), gaveUp])) === true;
     } catch {
       // A failed or cancelled confirmation reveals nothing and approves nothing.
+    } finally {
+      clearInterval(watch);
     }
     if (!confirmed || !live()) return undefined;
     return subjects.map(({ subject, digest, expires }) => {
@@ -145,6 +187,14 @@ export const DECISION_BINDINGS = [
 ] as const satisfies readonly (keyof DecisionFields)[];
 /** The last line: a signed decision only ever allows. A refusal needs no key. */
 export const DECISION_ALLOW = "decision:allow";
+/**
+ * The last line of a rows decision that allows its uses for their tasks
+ * (docs/secrets.md, "Allow for this task"; INF-10968's plan, part 3): each
+ * use runs, and its task holds the allowance the computer's own Allow for
+ * this task grants. Its own line, so a signature for one use never reads as
+ * a lasting yes, nor the reverse.
+ */
+export const DECISION_ALLOW_TASK = "decision:allow-task";
 
 /** The exact bytes a device signs: every binding on its own line, so none can be confused for another. */
 export function decisionMessage(fields: DecisionFields): string {
@@ -152,6 +202,66 @@ export function decisionMessage(fields: DecisionFields): string {
     DECISION_FORMAT,
     ...DECISION_BINDINGS.map((binding) => `${binding}:${fields[binding]}`),
     DECISION_ALLOW,
+  ].join("\n");
+}
+
+/**
+ * The first line of one decision over a shared card's ticked rows
+ * (docs/secrets.md, "Remote decisions"; INF-10968's plan, part 2).
+ */
+export const ROWS_DECISION_FORMAT = "infinitary-secrets-decision/2";
+/** What a rows decision names once, in the order signed, before its uses. */
+export const ROWS_DECISION_HEAD = [
+  "home",
+  "device",
+  "generation",
+] as const satisfies readonly (keyof DecisionFields)[];
+/** What it names for each use, in the order signed, one group per use in the signed order. */
+export const ROWS_DECISION_USE = [
+  "request",
+  "digest",
+  "nonce",
+  "expires",
+] as const satisfies readonly (keyof DecisionFields)[];
+
+/**
+ * What a home lists in `formats` beside `ROWS_DECISION_FORMAT` when it reads
+ * a rows decision ending `DECISION_ALLOW_TASK`; a device sends that kind only
+ * to such a home.
+ */
+export const ROWS_DECISION_TASK = `${ROWS_DECISION_FORMAT}:allow-task`;
+
+export const ROWS_DECISION_ALWAYS = `${ROWS_DECISION_FORMAT}:allow-always`;
+export const ROWS_DECISION_SHORT = `${ROWS_DECISION_FORMAT}:allow-short`;
+export type RowsDecisionKind = "once" | "task" | "always" | "short";
+const decisionLines: Record<RowsDecisionKind, string> = {
+  once: DECISION_ALLOW,
+  task: DECISION_ALLOW_TASK,
+  always: "decision:allow-always",
+  short: "decision:allow-short",
+};
+
+export type RowsDecisionFields = Pick<DecisionFields, (typeof ROWS_DECISION_HEAD)[number]> & {
+  uses: readonly Pick<DecisionFields, (typeof ROWS_DECISION_USE)[number]>[];
+  /** Absent for `once`, whose bytes are those every format 2 device signs. */
+  kind?: RowsDecisionKind;
+};
+
+/**
+ * The exact bytes a device signs for several uses at once: the format line,
+ * the head's lines, a `uses:` line with their count, each use's four lines in
+ * the signed order, then the signed decision line for that scope. The count and the fixed group of lines keep one list
+ * from reading as another.
+ */
+export function rowsDecisionMessage(fields: RowsDecisionFields): string {
+  return [
+    ROWS_DECISION_FORMAT,
+    ...ROWS_DECISION_HEAD.map((binding) => `${binding}:${fields[binding]}`),
+    `uses:${fields.uses.length}`,
+    ...fields.uses.flatMap((use) =>
+      ROWS_DECISION_USE.map((binding) => `${binding}:${use[binding]}`),
+    ),
+    decisionLines[fields.kind ?? "once"],
   ].join("\n");
 }
 
@@ -210,12 +320,25 @@ export function verifyDecision(
   fields: DecisionFields,
   signature: string,
 ): boolean {
+  return verifyMessage(publicKey, decisionMessage(fields), signature);
+}
+
+/** `verifyDecision` for one signature over several uses (`rowsDecisionMessage`). */
+export function verifyRowsDecision(
+  publicKey: string,
+  fields: RowsDecisionFields,
+  signature: string,
+): boolean {
+  return verifyMessage(publicKey, rowsDecisionMessage(fields), signature);
+}
+
+function verifyMessage(publicKey: string, message: string, signature: string): boolean {
   const held = approvalKeyOf(publicKey);
   if (!held) return false;
   try {
     return verify(
       "sha256",
-      Buffer.from(decisionMessage(fields)),
+      Buffer.from(message),
       held.kind === "p256"
         ? { key: held.key, dsaEncoding: "der" }
         : { key: held.key, padding: constants.RSA_PKCS1_PADDING },
@@ -242,6 +365,29 @@ export function approvalCode(publicKey: string): string {
 type Challenge = { nonce: string; digest: string; expires: number; used: boolean };
 
 /**
+ * One use a rows decision allowed: bound to its request and digest and to the
+ * kind the device signed, spent once, dead at its challenge's expiry.
+ */
+type RowProof = {
+  request: string;
+  digest: string;
+  expires: number;
+  device: string;
+  kind: RowsDecisionKind;
+  used: boolean;
+};
+
+/** One signature over several uses, as a device sends it (`allow-rows`). */
+export type RowsDecision = {
+  device: string;
+  generation: number;
+  signature: string;
+  uses: readonly { request: string; nonce: string }[];
+  /** Absent for `once`. */
+  kind?: RowsDecisionKind;
+};
+
+/**
  * Authenticated remote decisions (docs/secrets.md, "Remote decisions"). A
  * request gets one random nonce; a decision passes only when an enrolled
  * device, at its current generation, signed this home, request, digest, nonce
@@ -250,6 +396,7 @@ type Challenge = { nonce: string; digest: string; expires: number; used: boolean
  */
 export class RemoteApprovals {
   private readonly challenges = new Map<string, Challenge>();
+  private readonly rowProofs = new WeakMap<object, RowProof>();
 
   constructor(private readonly now: () => number = Date.now) {}
 
@@ -306,6 +453,128 @@ export class RemoteApprovals {
     if (!passed || kept.used) return undefined;
     kept.used = true;
     return device.device;
+  }
+
+  /**
+   * One signature over several uses (`ROWS_DECISION_FORMAT`): it passes only
+   * when the device, at its current generation, signed this home and exactly
+   * `fields.uses` in their order, each with its kept, unspent, unexpired
+   * nonce and its expiry, under the last line of the decision's kind. Then
+   * every nonce is spent at once and each use gets its own proof, which
+   * `spendKind` passes only as the signed kind, once for that use and digest before its challenge's
+   * expiry; otherwise no nonce is spent and no proof
+   * is made. Nothing here awaits, so no other decision runs between the
+   * check and the spend.
+   */
+  consumeRows(
+    decision: RowsDecision,
+    fields: {
+      home: string;
+      uses: readonly { request: string; digest: string }[];
+      devices: ApprovalDevice[];
+    },
+  ): { device: string; proofs: object[] } | undefined {
+    const { uses } = fields;
+    if (
+      uses.length === 0 ||
+      decision.uses.length !== uses.length ||
+      new Set(uses.map(({ request }) => request)).size !== uses.length
+    )
+      return undefined;
+    const kept: Challenge[] = [];
+    for (const [i, use] of uses.entries()) {
+      const signed = decision.uses[i];
+      const challenge = this.challenges.get(use.request);
+      if (
+        !signed ||
+        signed.request !== use.request ||
+        !challenge ||
+        challenge.used ||
+        challenge.digest !== use.digest ||
+        challenge.nonce !== signed.nonce ||
+        this.now() >= challenge.expires
+      )
+        return undefined;
+      kept.push(challenge);
+    }
+    const device = fields.devices.find((one) => one.device === decision.device);
+    if (!device || device.generation !== decision.generation) return undefined;
+    const passed = verifyRowsDecision(
+      device.publicKey,
+      {
+        home: fields.home,
+        device: device.device,
+        generation: device.generation,
+        kind: decision.kind ?? "once",
+        uses: uses.map(({ request, digest }, i) => ({
+          request,
+          digest,
+          nonce: kept[i]?.nonce ?? "",
+          expires: kept[i]?.expires ?? 0,
+        })),
+      },
+      decision.signature,
+    );
+    if (!passed) return undefined;
+    for (const challenge of kept) challenge.used = true;
+    const proofs = uses.map(({ request, digest }, i) => {
+      const proof = Object.freeze({ kind: "remote-row" });
+      this.rowProofs.set(proof, {
+        request,
+        digest,
+        expires: kept[i]?.expires ?? 0,
+        device: device.device,
+        kind: decision.kind ?? "once",
+        used: false,
+      });
+      return proof;
+    });
+    return { device: device.device, proofs };
+  }
+
+  /** The device whose rows decision allowed this use once, once, or nothing for any other proof. */
+  spend(proof: unknown, request: string, digest: string): string | undefined {
+    return this.spendKind(proof, request, digest, "once");
+  }
+
+  /**
+   * The device whose rows decision allowed this use for its task, once, or
+   * nothing for any other proof: the caller grants the task's allowance.
+   */
+  spendTask(proof: unknown, request: string, digest: string): string | undefined {
+    return this.spendKind(proof, request, digest, "task");
+  }
+
+  /** The authority writer may save only after every use spent its own proof. */
+  launchedAlways(proofs: readonly object[]): boolean {
+    return (
+      proofs.length > 0 &&
+      proofs.every((proof) => {
+        const row = this.rowProofs.get(proof);
+        return row?.kind === "always" && row.used && this.now() < row.expires;
+      })
+    );
+  }
+
+  spendKind(
+    proof: unknown,
+    request: string,
+    digest: string,
+    kind: RowsDecisionKind,
+  ): string | undefined {
+    if (!proof || typeof proof !== "object") return undefined;
+    const held = this.rowProofs.get(proof);
+    if (
+      !held ||
+      held.used ||
+      held.kind !== kind ||
+      held.request !== request ||
+      held.digest !== digest ||
+      this.now() >= held.expires
+    )
+      return undefined;
+    held.used = true;
+    return held.device;
   }
 
   forget(request: string): void {

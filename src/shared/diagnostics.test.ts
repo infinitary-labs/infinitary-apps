@@ -97,6 +97,9 @@ describe("the allowlist", () => {
           "superseded",
         ],
       },
+      // INF-16627, the captain's choice "Yes: a Diagnostics event per share,
+      // under its install ID": a share counted with nothing of the card.
+      card_link_created: {},
       // INF-2631: a phone's events, handed to its computer; the Android
       // kinds are the android-contract part's "Android phone kinds".
       ios_launch: { device: phones },
@@ -105,6 +108,29 @@ describe("the allowlist", () => {
       ios_ftue_first_message: { device: phones },
       ios_message_sent: { device: phones },
       ios_card_answered: { device: phones },
+      // INF-10376's goal: "The settled level goes to anonymous diagnostics where diagnostics are on".
+      ios_scene_level: { device: phones, level: ["full", "light", "lean"] },
+      // INF-14415, the captain's choice "Privately to Infinitary Labs, typed
+      // facts only, no words": a phone's report of a model's words.
+      output_reported: {
+        device: phones,
+        reason: ["offensive", "sexual", "violent", "other"],
+        place: ["card", "reply"],
+        writer: ["firstmate", "crewmate"],
+        provider: [
+          "openai_codex",
+          "xai",
+          "anthropic_claude",
+          "kimi_coding",
+          "github_copilot",
+          "opencode_go",
+          "google_antigravity",
+          "openrouter",
+          "amazon_bedrock",
+          "custom",
+          "unknown",
+        ],
+      },
     });
   });
 });

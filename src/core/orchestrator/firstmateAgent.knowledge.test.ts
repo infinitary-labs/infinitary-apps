@@ -14,6 +14,7 @@ import {
   tick,
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
+import { inSeatCommands } from "../axi/appToolWords";
 import { ANSWER_ONLY_REFUSAL } from "./answerDelivery";
 import { ANSWER_MISSING_OPENING } from "./captainWakes";
 import { idleStallWays } from "./holds";
@@ -138,7 +139,7 @@ describe("FirstmateAgent with knowledge", () => {
     const refused = await tools
       .get("record_knowledge")
       ?.execute("k5", { ...call, request_id: "n" });
-    expect(refused?.content[0]?.text).toBe(ANSWER_ONLY_REFUSAL);
+    expect(refused?.content[0]?.text).toBe(inSeatCommands(ANSWER_ONLY_REFUSAL));
   });
 
   it("serves neither the knowledge pair nor a lookup where knowledge is off", async () => {
@@ -413,9 +414,11 @@ describe("the captain's override, from a click, a thread or words typed mid-turn
       f.session.resolveNextPrompt();
       await tick();
     };
-    const declare = async (override: Record<string, unknown>) =>
+    const declare = async (override: Record<string, unknown>, askId?: string) =>
       JSON.stringify(
-        await toolsOf(f.specs).get("update_task")?.execute("override", { task: "ab12", override }),
+        await toolsOf(f.specs)
+          .get("update_task")
+          ?.execute("override", { task: "ab12", override, ...(askId ? { ask_id: askId } : {}) }),
       );
     const report = (excerpt: string) =>
       notifyProse(
@@ -508,7 +511,9 @@ describe("the captain's override, from a click, a thread or words typed mid-turn
     const words = "Rerun them, and merge if they pass.";
     await f.agent.converse(words);
     expect(f.session.steers).toHaveLength(1);
-    expect(await f.declare({ holds: ["checks"], until: "task" })).toContain(
+    // The override names the message it acts on, beside the report (INF-11307, "Per action").
+    const ask = f.tasks.capture.listAsks().find((entry) => entry.text === words)?.id;
+    expect(await f.declare({ holds: ["checks"], until: "task" }, ask)).toContain(
       "Recorded the captain's override",
     );
     expect(f.recorded()).toMatchObject({ words, holds: ["checks"], until: "task" });

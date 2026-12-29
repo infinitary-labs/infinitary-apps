@@ -1,7 +1,6 @@
 import { appFollowLine } from "@shared/appFollow";
 import type { DeviceAbility } from "@shared/deviceAbilities";
 import { offersAddressChange, offersRestart } from "@shared/deviceActs";
-import { HERE } from "@shared/deviceNames";
 import {
   appBehind,
   approvesSecretUses,
@@ -10,11 +9,11 @@ import {
   automaticStartupWords,
   type DeviceView,
   deviceConnecting,
-  deviceLabel,
   deviceRunsWork,
   deviceWords,
   installedThere,
   isPhone,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { remoteLoginWords } from "@shared/remoteLogin";
@@ -25,9 +24,10 @@ import type React from "react";
 import { Fragment, useState } from "react";
 import { Button, GroupedPills, Input, RowMenu, type RowMenuItem } from "../design";
 import { sshMustBeOn } from "../devices/NearbyList";
-import { useHereAs } from "../devices/useFirstMatePlace";
+import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
 import { abilitiesLead, DeviceAbilities, type FirstMateSwitches } from "./DeviceAbilities";
 import { TailscaleWayRow } from "./DevicesLinks";
+import { DirectedLine } from "./DirectedLine";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
   addingWords,
@@ -40,7 +40,6 @@ import {
   removeLines,
   sshStoppedLine,
   strandedLine,
-  updateLetGoLine,
   updateWorkLine,
   wayBack,
   workSetupLine,
@@ -50,6 +49,8 @@ import { LocalTailscaleRow } from "./LocalTailscaleRow";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { PhoneTailscaleRow } from "./PhoneTailscaleRow";
 import { StandbyLine } from "./Standby";
+import { WhileItWorks } from "./WhileItWorks";
+import { WorkHoursLine } from "./WorkHoursLine";
 
 /** One thing on a row that needs the captain: its sentence, and the one button that answers it. */
 type Notice = {
@@ -91,7 +92,6 @@ export function DeviceRow({
   onFixWork,
   onUpdateApp,
   onUpdateLater,
-  onUpdateNow,
   onRestart,
   onAskChangeAddress,
   standby,
@@ -107,6 +107,7 @@ export function DeviceRow({
   homePlace,
   askAbility,
   onAbilityAsked,
+  directions,
 }: DevicesTabViewProps & {
   device: DeviceView;
   /** A card's button arrived to turn this switch off: its question opens on the row. */
@@ -115,11 +116,12 @@ export function DeviceRow({
   onAskRename?: (deviceId: string) => void;
   /** Where its copy of the first mate stands; undefined while it keeps none. */
   standby?: StandbyView | undefined;
-  /** Can run and Runs your first mate; absent in a window of another computer. */
+  /** Can run and Runs your first mate; an older pairing lacks these controls. */
   firstMate?: FirstMateSwitches | undefined;
 }) {
   const here = useHereAs();
-  const label = deviceLabel(device);
+  const firstMateName = useFirstMateName();
+  const label = wordedDeviceLabel(device);
   const works = deviceRunsWork(device.kind);
   const peerTailscale = deviceTailscales?.[device.id];
   const home = homePlace ?? m.placeThisComputer();
@@ -184,26 +186,6 @@ export function DeviceRow({
           {device.restarting ? m.devicesRestartLater() : m.devicesUpdateLater()}
         </Button>
       ) : undefined,
-    });
-  // Its last update's save passed its limit and let it go: Update now takes it with no wait.
-  const letGoLine = updatingHere ? null : updateLetGoLine(device);
-  if (letGoLine)
-    notices.unshift({
-      id: "update-let-go",
-      text: here(letGoLine),
-      hook: { "data-device-update-let-go": "" },
-      act:
-        onUpdateNow && !settling ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-label={m.devicesUpdateNowNamed({ device: label })}
-            data-device-update-now={device.id}
-            onClick={() => onUpdateNow(device.id)}
-          >
-            {m.devicesUpdateNow()}
-          </Button>
-        ) : undefined,
     });
   const versions = deviceWords.copyVersions(device);
   const behind = device.appVersion !== undefined && appBehind(device, device.appVersion);
@@ -274,7 +256,7 @@ export function DeviceRow({
           : moved
             ? remoteLoginWords.reachingRow(moved.address)
             : device.carrying
-              ? m.settingsDevicesCarrying({ to: carryName(devices, device.carrying) })
+              ? carryingLine(carryName(devices, device.carrying, firstMateName))
               : device.restarting
                 ? m.devicesRestartingRow({ device: label })
                 : updatingHere
@@ -354,6 +336,7 @@ export function DeviceRow({
             {here(versions)}
           </span>
         )}
+        {works && <DirectedLine directions={directions} computerId={device.id} />}
         {standby && !firstMate && <StandbyLine view={standby} now={now} />}
         {approvesSecretUses(device) && <PhoneApprovals paired={device.id} name={label} />}
       </div>
@@ -372,6 +355,13 @@ export function DeviceRow({
           onAskRemove={onAskRemove}
         />
       )}
+      {works && <WorkHoursLine computerId={device.id} device={label} hours={device.workHours} />}
+      <WhileItWorks
+        computerId={device.id}
+        label={label}
+        awake={device.awake}
+        scheduler={device.scheduler}
+      />
       {works && onRestart && offersRestart(device, settling) && (
         <div className="fm-devices-row-acts">
           <Button
@@ -398,6 +388,10 @@ export function DeviceRow({
               switchLabel={m.settingsDevicesTailscaleSwitchOnPlace({ place: label })}
               offSummary={m.settingsDevicesTailscaleOffPlace({ place: label })}
               needsLoginSummary={m.settingsDevicesTailscaleNeedsLoginPlace({ place: label })}
+              waitingSummary={m.settingsDevicesTailscaleSignInWaitingPlace({ place: label })}
+              unreachableSummary={m.settingsDevicesTailscaleSignInUnreachablePlace({
+                place: label,
+              })}
               unavailableSummary={
                 peerTailscale.needsUpdate
                   ? m.settingsDevicesTailscaleNeedsUpdatePlace({ place: label })
@@ -533,6 +527,16 @@ function computerNotices({
     </Button>
   );
   const notices: Notice[] = [];
+  // This computer's own work service, put back after its work could not
+  // join the first mate (docs/devices.md, "Work a move left beside the first
+  // mate"): nothing for the captain to do, since the next update tries again.
+  if (device.joinFailed)
+    notices.push({
+      id: "join-failed",
+      text: m.settingsDevicesWorkJoinFailed(),
+      tone: "warn",
+      hook: { "data-device-join-failed": "" },
+    });
   if (device.removal === "when-back")
     notices.push({
       id: "removal",
@@ -600,14 +604,14 @@ function computerNotices({
       text: here(
         deviceWords.otherVersion(
           other,
-          installedThere(device),
+          installedThere(device, other),
           device.systemPackage,
           device.packageOrder,
         ),
       ),
       tone: other.takesWork ? undefined : "warn",
       act:
-        !settling && device.removal !== "when-back" && !installedThere(device)
+        !settling && device.removal !== "when-back" && !installedThere(device, other)
           ? act(m.settingsDevicesMatch(), () => onUpdate(device), {
               disabled: busy === "link",
               "aria-label": m.settingsDevicesMatchNamed({ device: label }),
@@ -709,9 +713,18 @@ export function AddressChange({
   );
 }
 
-function carryName(devices: readonly DeviceView[], id: string): string {
+/** Where tasks are carried to, by name; null for this computer, which takes sentences of its own. */
+function carryName(
+  devices: readonly DeviceView[],
+  id: string,
+  firstMateName: string | null,
+): string | null {
   const device = devices.find((each) => each.id === id);
-  return device ? deviceLabel(device) : HERE.this;
+  return device ? wordedDeviceLabel(device) : firstMateName;
+}
+
+function carryingLine(to: string | null): string {
+  return to === null ? m.settingsDevicesCarryingToThis() : m.settingsDevicesCarrying({ to });
 }
 
 /**
@@ -731,6 +744,7 @@ export function CarryQuestion({
   onCarry,
 }: DevicesTabViewProps & { ask: CarryAsk }) {
   const here = useHereAs();
+  const firstMateName = useFirstMateName();
   const [picked, setPicked] = useState(ask.to ?? "");
   const from = devices.find((each) => each.id === ask.from);
   if (!from) return null;
@@ -746,11 +760,11 @@ export function CarryQuestion({
               each.removal === undefined &&
               each.carrying === undefined,
           )
-          .map((each) => ({ value: each.id, label: deviceLabel(each) })),
-        { value: RUNS_ON_THIS_MAC, label: here(HERE.This) },
+          .map((each) => ({ value: each.id, label: wordedDeviceLabel(each) })),
+        { value: RUNS_ON_THIS_MAC, label: firstMateName ?? m.settingsDevicesThisComputerAlone() },
       ];
-  const to = picked ? here(carryName(devices, picked)) : "";
-  const fromName = deviceLabel(from);
+  const to = carryName(devices, picked, firstMateName);
+  const fromName = wordedDeviceLabel(from);
   // Only tasks that move: a review follows its builder, and Remove now stops it.
   const count = from.carriesOn ?? 0;
   return (
@@ -773,21 +787,25 @@ export function CarryQuestion({
             />
           </span>
         )}
-        {to && (
+        {picked && (
           <span className="fm-devices-question" data-device-carry-ask="">
             {count > 0
-              ? here(m.settingsDevicesCarryAsk({ count, to }))
+              ? to === null
+                ? m.settingsDevicesCarryAskOnThis({ count })
+                : here(m.settingsDevicesCarryAsk({ count, to }))
               : m.settingsDevicesCarryAskNone()}
           </span>
         )}
-        {to && count > 0 && (
+        {picked && count > 0 && (
           <span className="fm-devices-question">
             {m.settingsDevicesCarryLeft({ from: fromName })}
           </span>
         )}
-        {to && (
+        {picked && (
           <span className="fm-devices-question">
-            {m.settingsDevicesCarryThen({ from: fromName, to })}
+            {to === null
+              ? m.settingsDevicesCarryThenOnThis({ from: fromName })
+              : m.settingsDevicesCarryThen({ from: fromName, to })}
           </span>
         )}
       </span>

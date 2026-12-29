@@ -51,6 +51,7 @@ import {
   cardReply,
   cardThread,
   clickInBody,
+  crewCardReady,
   pager,
   showCard,
   shownCard,
@@ -88,6 +89,7 @@ for (const author of ["crewmate", "firstmate"] as const) {
           : ANNOTATION_FIRSTMATE_PROMPT,
       );
       await pressKey(prompt, "Enter");
+      if (author === "crewmate") await crewCardReady(a.page, ANNOTATION_TITLE);
       await expect(shownCard(a.page, ANNOTATION_TITLE)).toBeVisible();
       const frame = cardBody(a.page, ANNOTATION_TITLE),
         body = frame.locator("body");
@@ -96,17 +98,16 @@ for (const author of ["crewmate", "firstmate"] as const) {
       const annotate = a.page.getByRole("button", { name: new RegExp(`^${ANNOTATE}`) });
       const pointAt = a.page.getByRole("button", { name: new RegExp(`^${POINT_AT}`) });
       const title = shownCard(a.page, ANNOTATION_TITLE).getByText(ANNOTATION_TITLE).first();
-      // Point at leads the card head's corner, before find (the captain's ask, INF-9039:
-      // "the annotation button should move to the top bar to the left of the search button").
+      // Point at leads the card head's corner (the captain's ask, INF-9039: "the annotation button
+      // should move to the top bar to the left of the search button"), before the ⋯ menu that holds
+      // find since INF-15064.
       const corner = shownCard(a.page, ANNOTATION_TITLE).locator(
         "[data-card-head] [data-card-corner]",
       );
       await expect(corner.getByRole("button").first()).toHaveAccessibleName(
         new RegExp(`^${POINT_AT}`),
       );
-      await expect(corner.getByRole("button").nth(1)).toHaveAccessibleName(
-        new RegExp(`^${m.uiCardFind()}`),
-      );
+      await expect(corner.getByRole("button").nth(1)).toHaveAccessibleName(m.cardShareMenu());
       await runFromSearch(a.app, a.page, "cards.point-at");
       await pressKey(body, "ArrowDown");
       await pressKey(body, "Enter");
@@ -678,6 +679,7 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
     const prompt = promptInput(a.page);
     await prompt.fill(`${SPAWN_PROMPT_MARKER} ${ANNOTATION_CREW_PROMPT}`);
     await pressKey(prompt, "Enter");
+    await crewCardReady(a.page, ANNOTATION_TITLE);
     const card = shownCard(a.page, ANNOTATION_TITLE);
     await expect(card).toBeVisible();
     const frame = cardBody(a.page, ANNOTATION_TITLE);
@@ -746,6 +748,11 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
     expect(readings[0]).toContain(`${POINTED_AT}:`);
     expect(readings[0]).toContain(ANNOTATION_RANGE);
     expect(readings[0]).toContain(ANNOTATION_COMMENT);
+    // INF-11399's approved plan: the line also names the line holding the picked words, as the
+    // card the captain answered draws it, so a word the card repeats still names one place.
+    expect(readings[0]).toContain(
+      'body line 1, in "A change the queue sent back showed as a plain failed check."',
+    );
     const sent = readSavedData(
       a.userDataDir,
       (db) =>
@@ -758,6 +765,10 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
     const notes = JSON.parse(sent[0]?.notes_json ?? "[]") as CardNote[];
     expect(notes).toHaveLength(1);
     expect(notes[0]?.excerpt).toBe(ANNOTATION_RANGE);
+    expect(notes[0]?.where).toEqual({
+      found: true,
+      line: "A change the queue sent back showed as a plain failed check.",
+    });
     // An exact range of the picked words, not the whole part.
     const span = notes[0]?.span;
     expect(span && span.end - span.start).toBe(ANNOTATION_RANGE.length);

@@ -18,7 +18,15 @@ import {
   visibleStack,
 } from "./stack";
 import { useShellStore } from "./store";
-import { card, DECIDE, gesture, picture, resetShell, viewOfOlderHome } from "./storeTestKit";
+import {
+  card,
+  DECIDE,
+  gesture,
+  picture,
+  resetShell,
+  throughDoor,
+  viewOfOlderHome,
+} from "./storeTestKit";
 
 /**
  * The window's project focus, as the stack reads it: the focused project and
@@ -694,6 +702,24 @@ describe("stack visibility (WI-18)", () => {
     expect(reconciled.state.cardIndex).toBe(0);
   });
 
+  // INF-11095's plan: a task priority change re-sorts the stack the core
+  // sends, and the shown card stays shown at its new place.
+  it("keeps the shown card shown when a push moves it to another place", () => {
+    const a = ready("a", { actions: DECIDE });
+    const b = ready("b", { actions: DECIDE });
+    const c = ready("c", { actions: DECIDE });
+    state().applyCards([a, b, c]);
+    state().nextCard();
+    state().nextCard();
+    expect(shownId()).toBe("c");
+    const reconciled = reconcileStack(state(), [c, a, b]);
+    expect(reconciled.lostCard).toBe(false);
+    expect(reconciled.noticed).toBe(0);
+    state().applyCards([c, a, b]);
+    expect(shownId()).toBe("c");
+    expect(state().cardIndex).toBe(0);
+  });
+
   it("marks a card unread when its author answers, unless it is the shown one", () => {
     const a = ready("a", { actions: DECIDE });
     const b = ready("b", { actions: DECIDE });
@@ -1065,7 +1091,7 @@ describe("put every card aside or bring them back (INF-4002)", () => {
     const close = vi.fn((_id: string, _submission?: unknown) => answered);
     const minimize = vi.fn(async () => ({ ok: true as const }));
     vi.stubGlobal("window", {
-      infinitary: { cards: { close, minimize, list: async () => owned } },
+      infinitary: throughDoor({ cards: { close, minimize, list: async () => owned } }),
     });
     state().applyCards(owned);
     focus.on = "repo-inf";
@@ -1086,7 +1112,9 @@ describe("put every card aside or bring them back (INF-4002)", () => {
 
     owned = [{ ...inf, minimized: true }, { ...mate, minimized: true }, web, asideWeb];
     answer();
-    await vi.waitFor(() => expect(state().goingAsideCardIds).toEqual([]));
+    // The owner's push carries what it did.
+    state().applyCards(owned);
+    await vi.waitFor(() => expect(state().presses).toEqual([]));
     await vi.waitFor(() => expect(state().cards).toEqual(owned));
     expect(stackIds()).toEqual([]);
 
@@ -1112,7 +1140,7 @@ describe("put every card aside or bring them back (INF-4002)", () => {
       return { ok: true as const };
     });
     vi.stubGlobal("window", {
-      infinitary: { cards: { minimize, list: async () => owned } },
+      infinitary: throughDoor({ cards: { minimize, list: async () => owned } }),
     });
     useShellStore.setState({ cardView: "list", listOpen: false });
     state().applyCards(owned);

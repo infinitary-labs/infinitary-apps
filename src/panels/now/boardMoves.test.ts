@@ -12,6 +12,7 @@ import {
   dropAskOf,
   moveContextOf,
   STARTED_BACKLOG_TEXT,
+  stopSentenceOf,
 } from "./boardMoves";
 import { type BoardLane, boardLaneOf } from "./boardTiles";
 
@@ -216,6 +217,18 @@ describe("the task board's moves", () => {
     });
   });
 
+  it("names the cards still asking before a drop, on work started or not", () => {
+    const questions = [{ id: "card-1", title: "Make the charts public?" }];
+    const named =
+      ' Its card "Make the charts public?" still waits for your answer and goes away with it.';
+    expect(dropAskOf("FI3-12", { parts: [], waiting: [], underway: [] }, questions)).toMatchObject({
+      sentence: `Drop FI3-12? It won't start, and there is no unfinished work to keep. Its record stays.${named}`,
+    });
+    expect(stopSentenceOf("FI3-12", questions)).toBe(
+      `Drop FI3-12? It ends the task and keeps a copy of its unfinished work.${named}`,
+    );
+  });
+
   it("never picks up Done or Dropped tiles", () => {
     expect(boardMovable("landed")).toBe(false);
     expect(boardMovable("dropped")).toBe(false);
@@ -277,6 +290,28 @@ describe("a tile's ⋯ menu", () => {
     expect(boardMenuOf(parent, "backlog", NO_CARD).at(-1)).toMatchObject({
       label: "Drop task",
       disabled: false,
+    });
+  });
+
+  // Intent: INF-18586's goal: the board menu of "a task whose current wait is for room" offers
+  // Start now, and asks once, "naming the computer and its memory level".
+  it("offers Start now on queued work that waits for room, asking once with the computer named", () => {
+    const waits = task({
+      startPolicy: "when-ready",
+      queueWait: {
+        line: "Waiting for a computer with enough spare memory",
+        startNow: { computer: "Kun's Mac mini", short: "warning" },
+      },
+    });
+    const entry = boardMenuOf(waits, "queued", NO_CARD).find(
+      (each) => "id" in each && each.id === "start",
+    );
+    expect(entry).toMatchObject({ label: "Start now", target: "working", disabled: false });
+    expect(move(waits, "working")).toEqual({
+      kind: "ask",
+      op: "start-anyway",
+      sentence: "Kun's Mac mini is low on memory. Starting this task can slow it down.",
+      confirm: "Start now",
     });
   });
 

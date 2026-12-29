@@ -1,33 +1,35 @@
-import { join } from "node:path";
-import type { BatchHoldRow } from "@shared/batches";
+import { englishOf } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
 import { describe, expect, it, vi } from "vitest";
 import { BatchHostForge, commitId, standInGit } from "../../../tests/helpers/batchHost";
-import { freshDatabase } from "../../../tests/helpers/database";
+import {
+  approvalOf,
+  branchOf,
+  type Change,
+  EXPORT,
+  home,
+  LEGEND,
+  PARSER,
+  REPO,
+} from "../../../tests/helpers/ownBatchesHome";
 import { insertTask } from "../../../tests/helpers/prCiHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import type { Batches, BatchesOptions } from "../batches/batches";
+import type { BatchesOptions } from "../batches/batches";
 import { type CombineInput, LEFT_OUT_WORDS, type MergedBase } from "../batches/combine";
-import { batchesViewOf } from "../batches/viewSources";
 import { BATCH_WORDS } from "../batches/words";
-import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, QueueApprovalRemoval } from "../storage/taskRecordTypes";
-import { TaskService } from "../tasks/taskService";
-import { RepoRegistry } from "../workspace/repoRegistry";
-import { seedProject } from "../workspace/seedProject";
 import type { ChangeChecks } from "./changeChecks";
 import { ChangeContext, type ChangeDeliveryOptions } from "./changeContext";
 import { ChangeMerge } from "./changeMerge";
 import { BATCH_SENT_BACK_WORDS } from "./deliveryWakes";
 import { KeptApproval } from "./keptApproval";
-import { coveredNextStep } from "./mergeAuthorization";
-import { createOwnBatches, runBatchFacts, settleBatchMembers } from "./ownBatches";
+import { coveredNextStep, keptMergeRestsNow } from "./mergeAuthorization";
+import { runBatchFacts, settleBatchMembers } from "./ownBatches";
 import type { SettleServiceHost } from "./settleHost";
 import { SettleLocks } from "./settleLocks";
 import { TICK_PERIOD_MS } from "./ticker";
-import { renderWake, type TypedWake } from "./wakes";
+import { renderWake } from "./wakes";
 
 // Intent: the captain's approved plan for batches of their own, piece 1: "The merge
 // click, or autonomy, keeps the approval at that version and puts the change in line";
@@ -37,184 +39,6 @@ import { renderWake, type TypedWake } from "./wakes";
 //
 // The wiring runs over a fresh task record and project list; the stand-ins are the host
 // (its pull request and checks), git, and the owners the wiring only calls.
-
-const REPO = "repo-meter";
-const PARSER = {
-  id: "parser01",
-  title: "fix(parser): read dates with a time zone",
-  head: "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
-};
-const EXPORT = {
-  id: "export02",
-  title: "feat(export): add a CSV export",
-  head: "0f9e8d7c6b5a49382716f5e4d3c2b1a009182736",
-};
-const LEGEND = {
-  id: "legend03",
-  title: "fix(chart): keep the legend inside the chart",
-  head: "7e6d5c4b3a2918070f6e5d4c3b2a190817263544",
-};
-type Change = typeof PARSER;
-const branchOf = (change: Change) => `fm/task-${change.id}`;
-
-/** The captain's click on a change's merge card: no pull request of its own, at this version. */
-function approvalOf(change: Change, patch: Partial<MergeAuthorization> = {}): MergeAuthorization {
-  return standingApproval({
-    id: `approval-${change.id}`,
-    target: {
-      repoId: REPO,
-      host: "github.com",
-      owner: "acme",
-      name: "meter",
-      branch: branchOf(change),
-      delivery: "direct-pr",
-      method: "squash",
-    },
-    approvedHead: change.head,
-    ...patch,
-  });
-}
-
-function home(
-  git:
-    | ReturnType<typeof standInGit>
-    | ((forge: BatchHostForge) => ReturnType<typeof standInGit>)
-    | undefined = undefined,
-  /** Whether the start reads the stuck rule's sources, as the app's wiring does. */
-  options: { stalled?: true } = {},
-) {
-  const db = freshDatabase();
-  const tasks = new TaskService({ db, strict: true });
-  const repos = new RepoRegistry(db, join(scratchDir("infinitary-own-batches-"), "fleet"));
-  seedProject(db, {
-    id: REPO,
-    name: "meter",
-    path: "/code/meter",
-    origin: "https://github.com/acme/meter.git",
-    delivery: "queue-pr",
-  });
-  const forge = new BatchHostForge();
-  let clock = 10_000;
-  const tick = () => {
-    clock += 1;
-    return clock;
-  };
-  // The real kept approval's end: only a former address's change has its approval ended.
-  const approvals = new KeptApproval(
-    { tasks, now: () => clock } as unknown as SettleServiceHost,
-    new SettleLocks({} as never),
-  );
-  // The real store's once rule: a wake naming a fact already told goes nowhere.
-  const store = new InboxStore(db, { now: () => clock });
-  const heard = {
-    ran: [] as string[],
-    steered: [] as { taskId: string; wake: TypedWake }[],
-    told: [] as { wake: TypedWake; origin: string }[],
-    regions: [] as string[],
-    ticks: [] as { name: string; period: number; run: (now: number) => void }[],
-  };
-  /** The board's rows as the task protocol lists them, for the stuck rule. */
-  const board: BatchHoldRow[] = [];
-  /** One run of the app: the wiring as the app builds it when it starts. */
-  const start = () =>
-    createOwnBatches({
-      repos,
-      forgeFor: () => forge,
-      ticker: {
-        now: tick,
-        register: (name, period, run) => {
-          heard.ticks.push({ name, period, run });
-          return () => {};
-        },
-      },
-      tasks,
-      presentations: {
-        batchRegion: async (taskId, branch) => {
-          heard.regions.push(`${taskId} ${branch}`);
-          return {
-            story: { projectText: "" } as never,
-            region: `<!-- the story of ${taskId} -->`,
-          };
-        },
-      },
-      inbox: {
-        enqueue: (taskId, wake) => {
-          heard.steered.push({ taskId, wake: wake as TypedWake });
-          return heard.steered.length;
-        },
-        enqueueWake: (taskId, wake, origin, ref) => {
-          const id = store.enqueueWake(taskId, wake, origin, ref);
-          if (id !== null) heard.steered.push({ taskId, wake: wake as TypedWake });
-          return id;
-        },
-      },
-      late: () => ({
-        settling: {
-          kept: {
-            runMergeAuthorization: async (taskId) => {
-              heard.ran.push(taskId);
-            },
-          },
-          // The app's own ending of a kept approval, over the task record.
-          approvals,
-        },
-      }),
-      firstmate: () => ({
-        notifyOp: (wake, origin, ref) => {
-          if (wake.once && store.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin, ref) === null)
-            return null;
-          heard.told.push({ wake, origin });
-          return heard.told.length;
-        },
-      }),
-      note: () => {},
-      git: typeof git === "function" ? git(forge) : (git ?? standInGit(forge)),
-      ...(options.stalled
-        ? {
-            stalled: {
-              view: (own: Batches) => batchesViewOf({ repos, batches: own, tasks }),
-              rows: () => board,
-            },
-          }
-        : {}),
-    });
-  let batches = start();
-  /** A change whose merge card the captain approved, put in line as the merge does. */
-  const approve = (change: Change, approval: MergeAuthorization = approvalOf(change)) => {
-    insertTask(tasks, { id: change.id, repoId: REPO, branch: branchOf(change) });
-    seedDelivery(tasks, change.id, { mergeAuthorization: approval });
-    batches.enqueue(REPO, {
-      taskId: change.id,
-      branch: branchOf(change),
-      head: change.head,
-      title: change.title,
-      body: "",
-      at: tick(),
-    });
-  };
-  return {
-    tasks,
-    repos,
-    forge,
-    heard,
-    board,
-    approvals,
-    approve,
-    enqueue: (change: Parameters<Batches["enqueue"]>[1]) => batches.enqueue(REPO, change),
-    pass: () => batches.pass(REPO),
-    /** Time passes on the batches' clock. */
-    advance(ms: number) {
-      clock += ms;
-    },
-    members: () => batches.record(REPO).open?.members.map((member) => member.taskId),
-    record: () => batches.record(REPO),
-    batches: () => batches,
-    restart() {
-      heard.ticks.length = 0;
-      batches = start();
-    },
-  };
-}
 
 describe("the batches of a person's own, wired to the task record", () => {
   it("carries a change only while a standing approval of the task's own branch covers that version", async () => {
@@ -246,6 +70,84 @@ describe("the batches of a person's own, wired to the task record", () => {
     at.tasks.close(EXPORT.id, { status: "dropped", reason: "cancelled", actor: "captain" });
     await at.pass();
     expect(at.members()).toEqual([PARSER.id]);
+  });
+
+  // INF-17161: a start reads ahead what the merge question reads for every kept approval, off the
+  // main thread; a pass that asked it for all of them first would read them all from disk itself.
+  it("asks no approved change's merge question while a start still reads their answers ahead", async () => {
+    let read = () => {};
+    let reading: Promise<void> | undefined = new Promise((resolve) => {
+      read = () => {
+        reading = undefined;
+        resolve();
+      };
+    });
+    const asked: string[] = [];
+    const at = home(undefined, {
+      approvalsRead: () => reading,
+      mergeDecision: (record) => {
+        asked.push(record.id);
+        return undefined;
+      },
+    });
+    at.approve(PARSER, approvalOf(PARSER, { questionHead: PARSER.head }));
+    at.approve(EXPORT, approvalOf(EXPORT, { questionHead: EXPORT.head }));
+    const turn = () => new Promise((resolve) => setImmediate(resolve));
+    await turn();
+    // Each asked for itself alone as it joined the line.
+    expect(asked).toEqual([PARSER.id, EXPORT.id]);
+    asked.length = 0;
+    const pass = at.pass();
+    await turn();
+    expect(asked).toEqual([]);
+    expect(at.members()).toBeUndefined();
+    read();
+    await pass;
+    expect(new Set(asked)).toEqual(new Set([PARSER.id, EXPORT.id]));
+    expect(at.members()).toEqual([PARSER.id, EXPORT.id]);
+  });
+
+  // The second review of INF-19882: only an approval kept to the version its question was asked at
+  // waited here, so one the project's setting gave could ride a batch past a ban still being read.
+  it("waits for a direction still being read before it carries a merge the project's setting approved", async () => {
+    let reading: "checking" | undefined = "checking";
+    const at = home(undefined, { mergeDecision: () => reading });
+    at.approve(PARSER, approvalOf(PARSER, { issuer: "autonomy" }));
+    await at.pass();
+    expect(at.members()).toBeUndefined();
+    reading = undefined;
+    await at.pass();
+    expect(at.members()).toEqual([PARSER.id]);
+  });
+
+  // INF-20976's report: an update that changed the merge question held such a merge on what its
+  // answer never weighed, and the next pass dropped the change from the line.
+  it("keeps a merge a setting approved in line while it is asked again after an update, and drops one whose answer holds it", async () => {
+    let outdated = true;
+    const at = home(undefined, {
+      mergeDecision: () => ({
+        row: 0,
+        head: PARSER.head,
+        version: "merge15+reading11+words2",
+        stateSha: "",
+        contextSha: "",
+        choice: "ask:d:d-meter-kinds",
+        stoppedBy: "d-meter-kinds",
+      }),
+      mergeOutdated: () => outdated,
+    });
+    at.approve(PARSER, approvalOf(PARSER, { issuer: "autonomy" }));
+    at.approve(EXPORT, approvalOf(EXPORT));
+    const line = () => at.record().line.map((entry) => entry.taskId);
+    await at.pass();
+    expect(at.heard.ran).toEqual([PARSER.id]);
+    expect(line()).toEqual([PARSER.id]);
+    // What it waits for holds up no other approved change.
+    expect(at.members()).toEqual([EXPORT.id]);
+    outdated = false;
+    await at.pass();
+    expect(line()).toEqual([]);
+    expect(at.members()).toEqual([EXPORT.id]);
   });
 
   // An outside pull request a review task approved on its saved-story card, put in line.
@@ -496,6 +398,91 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
   });
 
+  // Intent: outside issue #1941: a batch whose checks all passed sat unmerged for hours while
+  // GitHub answered each merge with its server error, and nobody heard. Half an hour after its
+  // checks passed, the first mate hears it once for that version, with the tries and the host's
+  // words, through the inbox's once rule.
+  it("tells the first mate once when a batch whose checks passed has not merged half an hour later", async () => {
+    const said = "GitHub answered 502 to PUT /repos/acme/meter/pulls/31/merge-async: Server Error";
+    const at = home();
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([{ name: "build", state: "success" }], "clean");
+    at.forge.mergeFails = said;
+    await at.pass();
+    const told = () =>
+      at.heard.told.filter((t) => t.wake.facts.kind === "batch-unmerged").map((t) => t.wake);
+    at.advance(30 * 60_000 - 1_000);
+    await at.pass();
+    expect(told()).toEqual([]);
+    at.advance(1_000);
+    await at.pass();
+    const sent = () => at.forge.calls.filter((call) => call.startsWith("putIn")).length;
+    const tries = sent();
+    await at.pass();
+    const head = at.forge.batchHead;
+    expect(told()).toEqual([
+      {
+        facts: {
+          kind: "batch-unmerged",
+          project: { id: REPO, name: "meter" },
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          place: "GitHub",
+          head,
+          waitedMs: expect.any(Number),
+          tries,
+          said,
+          readiness: "clean",
+          members: [at.tasks.get(PARSER.id)?.key, at.tasks.get(EXPORT.id)?.key],
+        },
+        once: `batch-unmerged:${REPO}:${head}`,
+      },
+    ]);
+    expect(
+      Number((told()[0]?.facts as { waitedMs?: number } | undefined)?.waitedMs),
+    ).toBeGreaterThanOrEqual(30 * 60_000);
+    // Each pass sends the merge again, and the batch merges once GitHub takes it.
+    expect(tries).toBeGreaterThan(1);
+    expect(sent()).toBe(tries + 1);
+    at.forge.mergeFails = undefined;
+    await at.pass();
+    expect(at.record().open).toBeUndefined();
+    expect(told()).toHaveLength(1);
+  });
+
+  // Intent: INF-17435: "A start that fails says so on the panel and in Activity, and wakes the
+  // first mate if it asked."
+  it("tells the first mate once why the start-now it asked for started no batch, and nobody when the captain pressed it", async () => {
+    const at = home((forge) => standInGit(forge, new Set([PARSER.id, EXPORT.id])));
+    // Paused, so only a Start now takes the line into a batch.
+    await at.batches().control(REPO, { control: "pause" });
+    at.approve(PARSER);
+    await at.pass();
+    expect(await at.batches().control(REPO, { control: "start-now" })).toBeUndefined();
+    await at.pass();
+    const told = () => at.heard.told.map((t) => t.wake);
+    expect(told()).toEqual([]);
+
+    await at.batches().control(REPO, { control: "pause" });
+    at.approve(EXPORT);
+    await at.pass();
+    expect(await at.batches().control(REPO, { control: "start-now" }, true)).toBeUndefined();
+    await at.pass();
+    expect(told()).toEqual([
+      {
+        facts: {
+          kind: "batch-start-failed",
+          project: { id: REPO, name: "meter" },
+          reason:
+            "None of the changes in line could go in a batch, so no batch started. Each change's task says why.",
+        },
+        once: expect.stringMatching(new RegExp(`^batch-start-failed:${REPO}:\\d+$`)),
+      },
+    ]);
+  });
+
   it("wakes the one change's own task when a batch of one fails, and tells the first mate nothing", async () => {
     const at = home();
     at.approve(PARSER);
@@ -504,6 +491,62 @@ describe("the batches of a person's own, wired to the task record", () => {
     await at.pass();
     expect(at.heard.ran).toEqual([PARSER.id]);
     expect(at.heard.told).toEqual([]);
+  });
+
+  // Intent: INF-12070's fix 1, "A change sent back from a batch stops counting as resting until
+  // its crewmate declares the repair": its batch carried an older version than the one the
+  // approval had moved to, as for INF-10838, which rested in line for nine hours.
+  it("keeps a change sent back at a version its approval already moved past from resting, and tells its crewmate how to answer it", async () => {
+    const at = home();
+    at.approve(PARSER);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    // While the batch holds, its crewmate declares a repair the approval accepts.
+    const repaired = commitId("the parser's rebuild");
+    const step = {
+      fromHead: PARSER.head,
+      toHead: repaired,
+      newBase: commitId("main"),
+      impact: "none" as const,
+      changedPaths: [],
+      evidence: "rebuilt on main",
+      validation: "unit tests",
+      generation: 1,
+      at: 5,
+    };
+    seedDelivery(at.tasks, PARSER.id, {
+      mergeAuthorization: approvalOf(PARSER, {
+        lineage: [step],
+        waiting: { on: "queue", head: repaired, at: 6 },
+      }),
+    });
+    const rests = () => {
+      const record = at.tasks.get(PARSER.id);
+      return record ? keptMergeRestsNow(record, at.tasks.graph) : undefined;
+    };
+    expect(rests()).toBe(true);
+    await at.batches().answer(REPO, {
+      action: "send-back",
+      head: at.forge.batchHead,
+      changes: [{ taskId: PARSER.id, reason: "its date test fails" }],
+    });
+    const kept = at.tasks.get(PARSER.id)?.delivery?.mergeAuthorization;
+    expect(kept?.status).toBe("standing");
+    expect(kept?.sentBack).toEqual({ head: PARSER.head, at: expect.any(Number) });
+    expect(rests()).toBe(false);
+    const facts = at.heard.steered.at(-1)?.wake.facts;
+    expect(facts).toMatchObject({
+      kind: "batch-sent-back",
+      head: PARSER.head,
+      past: true,
+      approval: BATCH_SENT_BACK_WORDS.past(repaired, "captain"),
+    });
+    const words = facts ? renderWake({ facts }) : "";
+    expect(words).toContain(
+      `declare conflictRepair from ${repaired} to ${repaired} with impact none`,
+    );
+    expect(words).not.toContain("put up a new merge card for the new version");
   });
 
   // Intent: INF-5097 piece 1 with the captain's answer Keep: "a sent-back change's approval
@@ -686,69 +729,76 @@ describe("the batches of a person's own, wired to the task record", () => {
 
   // Intent: the captain's approved plan for a held batch's declared fix: a red early run with the
   // fix "keeps the hold and the repair hears it before any approval", as does the fix's crewmate.
-  it("tells the fix's crewmate and the batch's repair once when the batch's early run with the fix fails", async () => {
-    const forge = { at: new BatchHostForge() };
-    const plain = standInGit(forge.at);
-    const git: ReturnType<typeof standInGit> = {
-      ...plain,
-      push: async (input) => {
-        forge.at.batchHead = input.head;
-      },
-      // As git reads it (combine.held.test.ts): the fix's branch builds on the held version.
-      combine: (input: CombineInput) =>
-        plain.combine({
-          ...input,
-          changes: input.changes.map((change) =>
-            input.fixTasks?.has(change.taskId)
-              ? { ...change, heldBase: input.held?.at(-1) as string }
-              : change,
-          ),
-        }),
-    };
-    const at = home(git);
-    forge.at = at.forge;
-    at.approve(PARSER);
-    at.approve(EXPORT);
-    await at.pass();
-    at.forge.report([{ name: "unit-tests", state: "failure" }]);
-    await at.pass();
-    const held = at.forge.batchHead;
-    insertTask(at.tasks, { id: "repair04", repoId: REPO, branch: "fm/task-repair04" });
-    insertTask(at.tasks, { id: LEGEND.id, repoId: REPO, branch: branchOf(LEGEND) });
-    expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
-    // The first mate started another task as the hold's repair.
-    expect(await at.batches().markRepair(REPO, "repair04")).toBeUndefined();
-    const steered = at.heard.steered.length;
+  // The second case's source: INF-19750, a repair counts from the moment it is filed, a pass running or not.
+  it.each(["before the pass that reads the failure", "while that pass runs"])(
+    "tells the fix's crewmate and the batch's repair, filed %s, once when the batch's early run with the fix fails",
+    async (filed) => {
+      const midPass = filed === "while that pass runs";
+      const forge = { at: new BatchHostForge() };
+      const plain = standInGit(forge.at);
+      const git: ReturnType<typeof standInGit> = {
+        ...plain,
+        push: async (input) => {
+          forge.at.batchHead = input.head;
+        },
+        // As git reads it (combine.held.test.ts): the fix's branch builds on the held version.
+        combine: (input: CombineInput) =>
+          plain.combine({
+            ...input,
+            changes: input.changes.map((change) =>
+              input.fixTasks?.has(change.taskId)
+                ? { ...change, heldBase: input.held?.at(-1) as string }
+                : change,
+            ),
+          }),
+      };
+      const at = home(git);
+      forge.at = at.forge;
+      at.approve(PARSER);
+      at.approve(EXPORT);
+      await at.pass();
+      at.forge.report([{ name: "unit-tests", state: "failure" }]);
+      await at.pass();
+      const held = at.forge.batchHead;
+      insertTask(at.tasks, { id: "repair04", repoId: REPO, branch: "fm/task-repair04" });
+      insertTask(at.tasks, { id: LEGEND.id, repoId: REPO, branch: branchOf(LEGEND) });
+      expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
+      // The first mate started another task as the hold's repair.
+      const file = () => expect(at.batches().markRepair(REPO, "repair04")).toBeUndefined();
+      if (!midPass) file();
+      const steered = at.heard.steered.length;
 
-    await at.batches().revise(REPO, {
-      taskId: LEGEND.id,
-      branch: branchOf(LEGEND),
-      head: LEGEND.head,
-      title: LEGEND.title,
-      body: "",
-    });
-    await at.pass();
-    const trial = at.forge.batchHead;
-    expect(trial).not.toBe(held);
-    at.forge.report([{ name: "unit-tests", state: "failure" }]);
-    await at.pass();
-    await at.pass();
+      await at.batches().revise(REPO, {
+        taskId: LEGEND.id,
+        branch: branchOf(LEGEND),
+        head: LEGEND.head,
+        title: LEGEND.title,
+        body: "",
+      });
+      await at.pass();
+      const trial = at.forge.batchHead;
+      expect(trial).not.toBe(held);
+      at.forge.report([{ name: "unit-tests", state: "failure" }]);
+      if (midPass) await at.duringPass(file);
+      await at.pass();
+      await at.pass();
 
-    const facts = {
-      kind: "batch-trial-failed",
-      head: LEGEND.head,
-      held,
-      trial,
-      change: "#31",
-      url: expect.any(String),
-      checks: ["unit-tests"],
-    };
-    expect(at.heard.steered.slice(steered)).toEqual([
-      { taskId: LEGEND.id, wake: { facts } },
-      { taskId: "repair04", wake: { facts: { ...facts, fix: at.tasks.get(LEGEND.id)?.key } } },
-    ]);
-    expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
-  });
+      const facts = {
+        kind: "batch-trial-failed",
+        head: LEGEND.head,
+        held,
+        trial,
+        change: "#31",
+        url: expect.any(String),
+        checks: ["unit-tests"],
+      };
+      expect(at.heard.steered.slice(steered)).toEqual([
+        { taskId: LEGEND.id, wake: { facts } },
+        { taskId: "repair04", wake: { facts: { ...facts, fix: at.tasks.get(LEGEND.id)?.key } } },
+      ]);
+      expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
+    },
+  );
 
   // Intent: INF-9970. A confirmed fix whose early run cannot start, though its combine left
   // nothing out, tells its crewmate and the batch's repair why, once, instead of returning silently.
@@ -794,6 +844,72 @@ describe("the batches of a person's own, wired to the task record", () => {
     ]);
     expect(at.forge.batchHead).toBe(held);
     expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
+  });
+
+  // Intent: a bug being fixed: a fix declared after its story was confirmed started no run and
+  // nobody heard why (docs/forge.md, "A held batch"). The app reads the story its ledger keeps,
+  // tells a start that failed to the fix's crewmate once, and tries it again.
+  it("starts the early run of a fix confirmed before its declaration, telling its crewmate once of a start that failed", async () => {
+    let refusals = 0;
+    const at = home((forge) => {
+      const plain = standInGit(forge);
+      return {
+        ...plain,
+        push: async (input) => {
+          if (refusals > 0) {
+            refusals -= 1;
+            throw new Error("remote: the push did not come back");
+          }
+          forge.batchHead = input.head;
+        },
+        // As git reads it (combine.held.test.ts): the fix's branch builds on the held version.
+        combine: (input: CombineInput) =>
+          plain.combine({
+            ...input,
+            changes: input.changes.map((change) =>
+              input.fixTasks?.has(change.taskId)
+                ? { ...change, heldBase: input.held?.at(-1) as string }
+                : change,
+            ),
+          }),
+      };
+    });
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    const held = at.forge.batchHead;
+    insertTask(at.tasks, { id: LEGEND.id, repoId: REPO, branch: branchOf(LEGEND) });
+    at.confirmedStories.set(LEGEND.id, {
+      taskId: LEGEND.id,
+      branch: branchOf(LEGEND),
+      head: LEGEND.head,
+      title: LEGEND.title,
+      body: "",
+    });
+    const steered = at.heard.steered.length;
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    refusals = 2;
+
+    expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
+    await at.pass();
+    await at.pass();
+    warned.mockRestore();
+
+    const facts = {
+      kind: "batch-trial-not-started",
+      head: LEGEND.head,
+      held,
+      reason: BATCH_WORDS.trialFailedToStart("remote: the push did not come back"),
+      retry: true,
+      change: "#31",
+      url: expect.any(String),
+    };
+    expect(refusals).toBe(0);
+    expect(at.heard.steered.slice(steered)).toEqual([{ taskId: LEGEND.id, wake: { facts } }]);
+    expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
+    expect(at.forge.batchHead).not.toBe(held);
   });
 
   // When a joined fix cannot be carried on a later combine (e.g. behind a moved
@@ -873,6 +989,86 @@ describe("the batches of a person's own, wired to the task record", () => {
       },
     ]);
   });
+
+  // Intent: outside request #1514, as INF-13559 reproduced it: a task that becomes the held
+  // batch's repair after a member's approval ended hears that refusal once, naming the member,
+  // and the member's own crewmate, which heard it when the approval ended, is not told again.
+  it("tells a repair recorded after a held member's approval ended, once and only it", async () => {
+    const at = home();
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    const held = at.forge.batchHead;
+    seedDelivery(at.tasks, EXPORT.id, {
+      mergeAuthorization: approvalOf(EXPORT, { status: "revoked", reason: "a newer version" }),
+    });
+    await at.pass();
+    const facts = {
+      kind: "batch-repair-refused",
+      role: "member",
+      head: EXPORT.head,
+      held,
+      reason: "its approval ended while the batch was held",
+      cause: "approval",
+      change: "#31",
+      url: expect.any(String),
+    };
+    expect(
+      at.heard.steered.filter((entry) => entry.wake.facts.kind === "batch-repair-refused"),
+    ).toEqual([{ taskId: EXPORT.id, wake: { facts } }]);
+    const steered = at.heard.steered.length;
+
+    at.approve(LEGEND);
+    expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
+    expect(await at.batches().markRepair(REPO, LEGEND.id)).toBeUndefined();
+    await at.pass();
+    expect(
+      at.heard.steered
+        .slice(steered)
+        .filter((entry) => entry.wake.facts.kind === "batch-repair-refused"),
+    ).toEqual([
+      {
+        taskId: LEGEND.id,
+        wake: { facts: { ...facts, other: at.tasks.get(EXPORT.id)?.key } },
+      },
+    ]);
+  });
+
+  // Intent: INF-19750. A repair filed while a pass runs hears once that a held member's approval
+  // ended: from the filing when it had ended before, and from that pass when it ends after.
+  it.each(["before", "after"])(
+    "tells a repair filed while a pass runs, once, of a held member's approval that ended %s the filing",
+    async (ended) => {
+      const at = home();
+      at.approve(PARSER);
+      at.approve(EXPORT);
+      await at.pass();
+      at.forge.report([{ name: "unit-tests", state: "failure" }]);
+      await at.pass();
+      insertTask(at.tasks, { id: "repair04", repoId: REPO, branch: "fm/task-repair04" });
+      const endApproval = () =>
+        seedDelivery(at.tasks, EXPORT.id, {
+          mergeAuthorization: approvalOf(EXPORT, { status: "revoked", reason: "a newer version" }),
+        });
+      if (ended === "before") endApproval();
+      // Green on a rerun, the pass reads the members' approvals again before it lets the hold go.
+      else at.forge.report([{ name: "unit-tests", state: "success" }]);
+      await at.duringPass(() => {
+        expect(at.batches().markRepair(REPO, "repair04")).toBeUndefined();
+        if (ended === "after") endApproval();
+      });
+      await at.pass();
+      await at.pass();
+      expect(at.record().open?.repair).toBe("repair04");
+      expect(
+        at.heard.steered
+          .filter((entry) => entry.wake.facts.kind === "batch-repair-refused")
+          .map((entry) => entry.taskId),
+      ).toEqual([EXPORT.id, "repair04"]);
+    },
+  );
 
   it("reads its open batch from the host on the first pass after a start", async () => {
     const at = home();
@@ -1180,11 +1376,61 @@ describe("a later part built on an earlier part's approved version, wired to the
     expect(new Set(seen.map((answer) => JSON.stringify(answer)))).toEqual(
       new Set([
         JSON.stringify({ unmergedBase: [EXPORT.head, repaired] }),
-        // The version it was built on merged: no other version of it may be carried.
-        JSON.stringify({ merged: PARSER.head, mergedBase: { versions: [] } }),
+        // The version it was built on merged: no other version of it may be carried, and the
+        // combine is told the title that version's own commit landed under (INF-18540).
+        JSON.stringify({
+          merged: PARSER.head,
+          mergedBase: {
+            versions: [],
+            subject: `${PARSER.id} on ${branchOf(PARSER)} at ${PARSER.head}`,
+          },
+        }),
       ]),
     );
   });
+});
+
+// Intent: a bug being fixed, in the words it was filed with: a change built on another change's
+// earlier version goes into the batch without what the newer version dropped, or is left out. The
+// batch can tell only from the versions the record keeps of that other change.
+it("names to the batch each version an earlier part was approved at, though the later part's record has moved to its newest", async () => {
+  const seen: (readonly string[] | undefined)[] = [];
+  const git = standInGit(new BatchHostForge());
+  const at = home({
+    ...git,
+    combine: async (input: CombineInput) => {
+      seen.push(...input.changes.map((change) => input.parentVersions?.(change)));
+      return git.combine({ ...input, changes: [] });
+    },
+  });
+  insertTask(at.tasks, { id: PARSER.id, repoId: REPO, branch: branchOf(PARSER) });
+  const earlier = { ...PARSER, head: commitId("parser-earlier") };
+  seedDelivery(at.tasks, PARSER.id, { mergeAuthorization: approvalOf(earlier) });
+  seedDelivery(at.tasks, PARSER.id, {
+    mergeAuthorization: approvalOf(PARSER, { status: "consumed" }),
+  });
+  at.tasks.close(PARSER.id, { status: "done", reason: "merged", actor: "host" });
+  const zones = { id: "zones05", title: "feat(panel): zones", head: commitId("zones05") };
+  const built_on = { task: PARSER.id, branch: branchOf(PARSER), head: PARSER.head };
+  insertTask(at.tasks, {
+    id: zones.id,
+    repoId: REPO,
+    branch: branchOf(zones),
+    shape: { kind: "implement", built_on },
+  });
+  seedDelivery(at.tasks, zones.id, { mergeAuthorization: approvalOf(zones) });
+  await at.enqueue({
+    taskId: zones.id,
+    branch: branchOf(zones),
+    head: zones.head,
+    title: zones.title,
+    body: "",
+    at: 1,
+    base: branchOf(PARSER),
+    after: PARSER.id,
+  });
+  await at.pass();
+  expect([...(seen.at(-1) ?? [])].sort()).toEqual([earlier.head, PARSER.head].sort());
 });
 
 // Intent: INF-7706's approved plan, piece B: "When an approval ends while its change is in line,
@@ -1488,7 +1734,7 @@ describe("an approval that ends while its change waits, wired to the task record
         .timeline(EXPORT.id)
         .filter((event) => event.kind === "note")
         .map((event) => event.text),
-    ).toContain(BATCH_WORDS.clashMerged);
+    ).toContain(englishOf(BATCH_WORDS.clashMerged));
   });
 
   it("leaves a clash that ends at a merge to the kept merge while the approval stands", async () => {

@@ -88,9 +88,10 @@ public struct PhoneTaskList: Sendable {
             guard let rest = row.rest, let at = rows.firstIndex(where: { $0.id == row.id }) else { return nil }
             return at == 0 || rows[at - 1].rest != rest ? rest : nil
         }
-        /// The home's dated wait line, under a Queued row only, and under a pinned one that would list there, as on the Mac.
+        /// The home's dated wait line, under a Queued row, a pinned one that would list there, and any row whose start
+        /// failed, which says why in Backlog too, as on the Mac.
         public func waitLine(of task: PhoneTask) -> String? {
-            home(of: task) == .queued && task.status == "open" ? task.queueWait?.line : nil
+            (home(of: task) == .queued || task.startNotice != nil) && task.status == "open" ? task.queueWait?.line : nil
         }
     }
 
@@ -133,8 +134,8 @@ public struct PhoneTaskList: Sendable {
         let tasks = board?.tasks ?? []
         let groups = board?.groups ?? [:]
         let words = Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
-        func wordsMatch(_ title: String, _ key: String = "") -> Bool {
-            words.isEmpty || Self.fold(title).contains(words) || Self.fold(key).contains(words)
+        func wordsMatch(_ texts: String...) -> Bool {
+            words.isEmpty || texts.contains { Self.fold($0).contains(words) }
         }
         // The Mac's `tagChipsOf`: All tags, each of the project's tags even at 0, then No tag, each counting the open
         // tasks the list would show under it after the typed words. A card put aside with no task carries no tag.
@@ -143,7 +144,7 @@ public struct PhoneTaskList: Sendable {
         if let project = Self.tagProject(board, focus: focus) {
             let open = tasks.filter { task in
                 (task.status == "open" || task.status == "active") && (groups[task.id] != nil || task.pinnedAt != nil)
-                    && inFocus(task) && wordsMatch(task.title, task.key)
+                    && inFocus(task) && wordsMatch(task.title, task.shortTitle ?? "", task.key)
             }
             let aside = (board?.tasklessMinimized(cards) ?? []).filter { wordsMatch($0.title) }.count
             chips = [TagChip(id: nil, name: PhoneMessages.nowPanelAllTags(), count: nil)]
@@ -157,9 +158,10 @@ public struct PhoneTaskList: Sendable {
         let tag = asked.flatMap { asked in chips.contains { $0.id == asked } ? asked : nil }
         self.tag = tag
         func asideMatches(_ title: String) -> Bool { wordsMatch(title) && (tag == nil || tag == Self.noTag) }
-        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.key) && Self.carries(task, tag) }
-        // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, in the order it was pinned,
-        // newest last. INF-3512: its parts, and theirs, move there with it, under it, by priority then age, each still
+        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.shortTitle ?? "", task.key) && Self.carries(task, tag) }
+        // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, by priority, then in the order
+        // it was pinned, newest last (INF-11097's question 2, the captain's "By priority, then the order you pinned
+        // them"). INF-3512: its parts, and theirs, move there with it, under it, by priority then age, each still
         // unpinned; only parts some group would list come along, and each task lists once (the Mac's `pinnedRowsOf`).
         // A finished part stays in Done unless pinned itself, and its own parts move up in its place.
         var pinned: [Row] = []
@@ -168,6 +170,8 @@ public struct PhoneTaskList: Sendable {
         var pins = tasks.indices.filter { tasks[$0].pinnedAt != nil }
         if !pins.isEmpty {
             pins.sort { a, b in
+                let (x, y) = (tasks[a].priority ?? 0, tasks[b].priority ?? 0)
+                if x != y { return x < y }
                 let (p, q) = (tasks[a].pinnedAt ?? 0, tasks[b].pinnedAt ?? 0)
                 return p != q ? p < q : a < b
             }
@@ -272,15 +276,11 @@ public struct PhoneTaskList: Sendable {
                 parts.append(Part(section: .group(group), rows: rows, aside: aside, leftOut: leftOut))
             }
         }
-        // A search's older closed work from the computer, minus what the groups list, newest closed first.
+        // A search's older closed work from the computer, minus what the groups list, in the computer's own order.
         if !words.isEmpty {
             let shown = Set(parts.flatMap { $0.rows.map(\.id) })
-            let older = earlier.filter { !shown.contains($0.id) && inFocus($0) && Self.carries($0, tag) }.enumerated()
-                .sorted { a, b in
-                    let (p, q) = (a.element.closedAt ?? 0, b.element.closedAt ?? 0)
-                    return p != q ? p > q : a.offset < b.offset
-                }
-                .map { Row(task: $0.element, depth: 0) }
+            let older = earlier.filter { !shown.contains($0.id) && inFocus($0) && Self.carries($0, tag) }
+                .map { Row(task: $0, depth: 0) }
             if !older.isEmpty { parts.append(Part(section: .earlier, rows: older, aside: [])) }
         }
         self.parts = parts
@@ -291,6 +291,27 @@ public struct PhoneTaskList: Sendable {
     }
 
     public var isEmpty: Bool { parts.isEmpty }
+
+    public struct MatchLine: Equatable, Sendable {
+        public let place: String
+        public let snippet: String
+    }
+    /// The line under a found row, the Mac's `taskMatchLine` (src/shared/taskMatch.ts): where the typed words matched and
+    /// a snippet of them. Nil for a match in the key or title, which the row shows, and for a place this app cannot name.
+    public static func matchLine(_ task: PhoneTask) -> MatchLine? {
+        guard let match = task.match, let snippet = match.snippet, !snippet.isEmpty else { return nil }
+        let place: String
+        switch match.in {
+        case "goal": place = PhoneMessages.taskMatchGoal()
+        case "report": place = PhoneMessages.taskMatchReport()
+        case "card": place = PhoneMessages.taskMatchCard()
+        case "card answer": place = PhoneMessages.taskMatchAnswer()
+        case "captain's message": place = PhoneMessages.taskMatchMessage()
+        case "thread reply": place = PhoneMessages.taskMatchReply()
+        default: return nil
+        }
+        return MatchLine(place: place, snippet: snippet)
+    }
 
     /// The project whose tags apply (the Mac's `tagProjectOf`): the focused project while it has tags, or with no
     /// focus the only project that is not archived and has tags; otherwise none, and no tag row shows.
@@ -323,6 +344,37 @@ public struct PhoneTaskList: Sendable {
             reach: updating ? PhoneTaskRowWords.reachUpdating
                 : connecting ? PhoneTaskRowWords.reachConnecting
                 : task.place?.noNewWork == true ? PhoneTaskRowWords.reachNoNewWork : PhoneTaskRowWords.reachAway)
+    }
+
+    /// The level a task's priority mark draws (the Mac's `taskPriorityMarkOf`): urgent, high or low, on open and
+    /// active work only; normal (2), any other number and closed work draw nothing. A row from an older Mac without a
+    /// priority draws none.
+    public enum Priority: String, Sendable {
+        case urgent, high, low
+
+        /// Its word: the mark's spoken label and the record's Priority value.
+        public var word: String {
+            switch self {
+            case .urgent: PhoneMessages.`uiTaskPriorityUrgent`()
+            case .high: PhoneMessages.`uiTaskPriorityHigh`()
+            case .low: PhoneMessages.`uiTaskPriorityLow`()
+            }
+        }
+
+        /// The Mac's `taskPriorityLevel`: 0, 1 and 3 read urgent, high and low; 2 and any other number read none.
+        public init?(number: Double?) {
+            switch number {
+            case 0: self = .urgent
+            case 1: self = .high
+            case 3: self = .low
+            default: return nil
+            }
+        }
+    }
+
+    public static func priority(_ task: PhoneTask) -> Priority? {
+        guard task.status == "open" || task.status == "active" else { return nil }
+        return Priority(number: task.priority)
     }
 
     /// The one dim word a row may carry after its title (the Mac's `wordOf`).

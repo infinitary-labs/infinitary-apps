@@ -4,11 +4,16 @@ import { COMPUTER } from "@shared/deviceNames";
 import { type DeviceChip, type DeviceView, deviceLabel, KEY_TEXT_PATTERN } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { HomeAtAnswer, HomeAtOptions } from "@shared/homeAt";
+import * as m from "@shared/i18n/messages.generated";
 import type { JoinAtOptions, LinkAtAnswer } from "@shared/joinByAddress";
+import { REMOTE_ACCESS_DISABLED, REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import {
   LINUX_INSTALLERS,
   type LinuxInstaller,
   type LinuxInstalls,
+  type LocalYesUpdateState,
+  localYesUpdateState,
+  POLICY_STABLE,
   parseRemoteLoginAddress,
   REMOTE_LOGIN_TIME_LIMIT_MS,
   type RemoteLoginAddAnswer,
@@ -16,17 +21,22 @@ import {
   type RemoteLoginConfirmQuestion,
   type RemoteLoginCopy,
   type RemoteLoginDoing,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
   type RemoteLoginReach,
   type RemoteLoginRefusal,
   type RemoteLoginStage,
   type RemoteLoginUpdateOptions,
   readWorkOutcome,
-  remoteLoginWords,
+  remoteLoginEnglish,
+  remoteLoginLineFacts,
+  remoteLoginSaid,
 } from "@shared/remoteLogin";
 import { SSH_MESSAGE_VERSION, sshConnectionWords, sshMessageLine } from "@shared/sshConnection";
 import type { BuildFlavor } from "@shared/userDataFolders";
+import { UPDATE_RETURN_MS } from "@shared/workUpdate";
 import { thisDeviceSystem } from "../platform";
+import { githubTwin } from "../update/updateSource";
 import { AddressSignIn, RemoteLoginRefusedError, type SignInStep } from "./addressSignIn";
 import { copyCount } from "./appArchive";
 import { asDeviceName } from "./computerName";
@@ -43,6 +53,7 @@ import {
   REMOVE,
   RESTART,
 } from "./farSystems";
+import { fuseMountLimit } from "./fuseMountLimit";
 import { type HomeReach, homeAt } from "./homeAt";
 import { signInUser } from "./hostKey";
 import { type Locality, type LocalityChallenge, placeLocalityChallenge } from "./locality";
@@ -53,6 +64,7 @@ import {
   DOWNLOAD_READY,
   MAC_DOWNLOAD,
   MAC_DOWNLOAD_UPDATE,
+  macDownloadWords,
   readDownloadCount,
   UPDATE_STARTING,
 } from "./remoteDownload";
@@ -119,6 +131,7 @@ import { PACKAGE_SETUP, type SudoRight, ubuntuPackageRelease } from "./ubuntuPac
 export type DeviceSetupEvent = Extract<FmEvent, { type: "device_setup" }>;
 
 export type RemoteLoginOptions = {
+  remoteAccessDisabled?: () => boolean;
   pairing: DevicePairing;
   ssh: SshProgram;
   /** This app's flavor, which names the data folder its copy keeps on the other Mac. */
@@ -151,7 +164,11 @@ export type RemoteLoginOptions = {
    * computer set up waits until it is done. None in a test that keeps none.
    */
   connections?: {
-    hold: <T>(deviceId: string, operation: () => Promise<T>) => Promise<T>;
+    hold: <T>(
+      deviceId: string,
+      operation: (cut: () => Promise<void>) => Promise<T>,
+      how?: { keepUp?: boolean },
+    ) => Promise<T>;
     settingUp: <T>(operation: () => Promise<T>) => Promise<T>;
   };
   /** Where control sockets' folders are made; `/tmp` unless a test stands in its own. */
@@ -161,6 +178,8 @@ export type RemoteLoginOptions = {
   sendTimeoutMs?: number;
   /** How often the copy's count is said while it moves; `COPY_EVERY_MS` unless a test says every chunk. */
   copyEveryMs?: number;
+  /** How often an update asks its crew's saved work there again while its copy moves; `STILL_SAVING_MS` unless a test says sooner. */
+  stillSavingMs?: number;
   /** No movement for two minutes ends a Mac download or send. */
   idleTimeoutMs?: number;
   /** This app's version, which an Ubuntu package there is compared with. */
@@ -224,6 +243,12 @@ const SEND_TIMEOUT_MS = REMOTE_LOGIN_TIME_LIMIT_MS;
 const PIPE_HOLDS = 1024 * 1024;
 /** The copy's count is said at most this often between its first bytes and its end. */
 const COPY_EVERY_MS = 1_000;
+/**
+ * A computer lets its saved work go by itself once its home asks it nothing
+ * for `UPDATE_RETURN_MS`, so an update whose copy takes longer to move asks
+ * it again well inside that wait.
+ */
+const STILL_SAVING_MS = UPDATE_RETURN_MS / 3;
 const IDLE_TIMEOUT_MS = 2 * 60_000;
 
 export class RemoteLogin {
@@ -265,10 +290,10 @@ export class RemoteLogin {
     if ("asks" in answer)
       throw new Error(
         answer.asks === "confirm"
-          ? remoteLoginWords.confirmQuestion(answer.address)[0]
+          ? remoteLoginEnglish.confirmQuestion(answer.address)[0]
           : answer.asks === "password"
-            ? remoteLoginWords.passwordQuestion(answer.address)[0]
-            : remoteLoginWords.leaveQuestion(answer)[0],
+            ? remoteLoginEnglish.passwordQuestion(answer.address)[0]
+            : remoteLoginEnglish.leaveQuestion(answer)[0],
       );
     return answer;
   }
@@ -282,6 +307,7 @@ export class RemoteLogin {
     text: string,
     options: Partial<RemoteLoginAddOptions> = {},
   ): Promise<RemoteLoginAddAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const address = parseRemoteLoginAddress(text);
     if (!address)
       throw new Error(
@@ -294,7 +320,7 @@ export class RemoteLogin {
       const gated = await this.confirmHost(address, options.confirm);
       if ("asks" in gated) return gated;
       if ("refusal" in gated) return step.refuse(gated.refusal, reachOf(gated.reach));
-      step.say("reaching", remoteLoginWords.reaching(address));
+      step.say("reaching", remoteLoginSaid.reaching(address));
       // Whether that Mac is this one is this Mac's own finding, bound to the
       // link it makes, never where the device later dials from.
       let here: LocalityChallenge;
@@ -368,9 +394,9 @@ export class RemoteLogin {
           .find((entry) => entry.id === look.windowDevice && entry.kind === "mac");
       }
       const name = found ? deviceLabel(found) : (look.name ?? address);
-      if (found) step.say("finding", remoteLoginWords.finding(found), { name, deviceId: found.id });
+      if (found) step.say("finding", remoteLoginSaid.finding(found), { name, deviceId: found.id });
       else
-        step.say("setting-up", remoteLoginWords.settingUp(name), {
+        step.say("setting-up", remoteLoginSaid.settingUp(name), {
           name,
           copy: { state: "preparing" },
         });
@@ -410,6 +436,7 @@ export class RemoteLogin {
    * join dials first; a link this app made for itself is refused.
    */
   async linkAt(text: string, options: JoinAtOptions = {}): Promise<LinkAtAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const address = parseRemoteLoginAddress(text);
     if (!address) return { refused: "not-an-address" };
     return this.once(address, address, () =>
@@ -422,7 +449,8 @@ export class RemoteLogin {
    * screen's Another computer (`homeAt`, ./homeAt.ts): one step each call,
    * as Join by its address asks, the first five of seven.
    */
-  homeAt(text: string, options: HomeAtOptions = {}): Promise<HomeAtAnswer> {
+  async homeAt(text: string, options: HomeAtOptions = {}): Promise<HomeAtAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     return homeAt(this.homeReach(), text, options);
   }
 
@@ -479,236 +507,286 @@ export class RemoteLogin {
     deviceId: string,
     options: RemoteLoginUpdateOptions & BeforeUpdateSteps = {},
   ): Promise<DeviceView | RemoteLoginPasswordQuestion | RemoteLoginConfirmQuestion> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const device = this.device(deviceId);
     const oneTime = !device.remoteLogin && options.address !== undefined;
     const address = device.remoteLogin ?? parseRemoteLoginAddress(options.address ?? "");
     if (!address) throw new Error(`${deviceLabel(device)} could not be reached at that address.`);
     return this.once(deviceId, deviceLabel(device), () =>
-      this.holding(deviceId, async () => {
-        // A joined computer brought to this Mac's version meanwhile is told
-        // no refusal or question its update no longer needs.
-        const stillNeeded = oneTime ? options.stillNeeded : undefined;
-        const step = this.stepper(address, "update", device, stillNeeded);
-        if (!this.builds.canSendAny()) return step.refuse("cannot-send");
-        if (oneTime) {
-          // A join link does not grant Remote Login. Ask for a verified host
-          // before signing in, and check the joined folder before installing.
-          const gated = await this.confirmHost(address, options.confirm);
-          if ("asks" in gated) {
-            stillNeeded?.();
-            return gated;
-          }
-          if ("refusal" in gated) return step.refuse(gated.refusal, reachOf(gated.reach));
-          const look = await this.look(address, "");
-          if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
-          if (!look.joined) return step.packageAddressRefused();
-          if (look.home !== this.options.pairing.identity().pin)
-            return step.refuse("already-joined");
-          if (look.device !== deviceId) return step.refuse("another-computer");
-          // Do not switch an AppImage worker to the package in this path.
-          const far = farSystemOf(look.os);
-          const chip = far?.chips[look.arch ?? ""];
-          if (
-            far?.system !== "linux" ||
-            !chip ||
-            !ubuntuPackageRelease(look) ||
-            !look.pkg ||
-            look.keptAppImage
-          )
-            return step.packageAddressRefused();
-          step.say("updating", remoteLoginWords.updating(device), { deviceId });
-          const outcome = await this.ubuntu.updateUbuntu(
-            device,
-            look,
-            chip,
-            options,
-            step,
-            address,
-            true,
-          );
-          if ("asks" in outcome) stillNeeded?.();
-          else this.options.pairing.rememberPackageUpdateAddress(deviceId, address);
-          return outcome;
-        }
-        const changed = await this.changedKey(address);
-        if (changed) return step.refuse(changed.refusal, reachOf(changed.reach));
-        step.say("updating", remoteLoginWords.updating(device), { deviceId });
-        // The system it said in its hello; one that never said is asked there.
-        let far = device.system ? farSystemNamed(device.system) : null;
-        let chip = far
-          ? (device.chip ?? (far.system === "macos" ? Object.values(far.chips)[0] : undefined))
-          : undefined;
-        let looked: Look | null = null;
-        if (!device.system || (far?.system === "linux" && !chip)) {
-          const look = await this.look(address, "");
-          if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
-          looked = look;
-          far = farSystemOf(look.os);
-          chip = far?.chips[look.arch ?? ""];
-        }
-        if (!far || !chip) return step.refuse("other-system");
-        if (far.system === "linux" && this.builds.readsPublished()) {
-          if (!looked) {
-            const look = await this.look(address, "");
-            if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
-            looked = look;
-          }
-          const lookedChip = far.chips[looked.arch ?? ""];
-          if (looked.arch && !lookedChip) return step.refuse("other-system");
-          if (ubuntuPackageRelease(looked))
-            return this.ubuntu.updateUbuntu(device, looked, lookedChip ?? chip, options, step);
-        }
-        if (!this.builds.canSend(far, chip)) return step.refuse("cannot-send");
-        await options.pause?.(() => step.refuse("out-of-reach"));
-        const name = deviceLabel(device);
-        const download = device.onThisMac ? null : await this.builds.downloadFor(far, chip);
-        const idleTimeoutMs = this.options.idleTimeoutMs ?? IDLE_TIMEOUT_MS;
-        let ran: Awaited<ReturnType<typeof runSsh>> | undefined;
-        let starting = false;
-        // Infinitary began to go there: its download answered, or SSH read
-        // more of the copy than a pipe holds, which it does only once signed in.
-        let sending = false;
-        const start = () => {
-          starting = true;
-          step.say("updating", remoteLoginWords.starting(name), {
-            deviceId,
-            copy: { state: "starting" },
-          });
-        };
-        const backstopMs = this.options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
-        if (download) {
-          let install: () => void = () => {};
-          const observe = this.downloadProgress(name, step, "updating", { deviceId });
-          ran = await runSsh({
-            ...this.sshFor(address),
-            command: [
-              "/bin/sh",
-              "-c",
-              MAC_DOWNLOAD_UPDATE,
-              "infinitary",
-              ...this.expected(deviceId),
-              onHomeMacWord(device),
-              download.sha256,
-              download.url,
-            ],
-            idleTimeoutMs,
-            timeoutMs: backstopMs,
-            stdin: async (sink) => {
-              install = () => {
-                sink.write(`${DOWNLOAD_INSTALL}\n`);
-              };
-              await new Promise<void>((resolve) => sink.once("close", resolve));
-            },
-            onLine: (line, activity) => {
-              sending = true;
-              if (line === DOWNLOAD_FETCHED) {
-                activity.end();
-                return false;
+      this.holding(
+        deviceId,
+        async (cut) => {
+          // Its connection stays up while its crew's work is saved over it and
+          // the copy moves, asking the save again so nothing new starts there,
+          // and ends just before anything there is replaced: the controller
+          // never runs from a copy being replaced.
+          let still: NodeJS.Timeout | undefined;
+          const pause = async (lost: () => never): Promise<void> => {
+            await options.pause?.(lost);
+            const ask = options.stillSaving;
+            if (!ask || still) return;
+            still = setInterval(ask, this.options.stillSavingMs ?? STILL_SAVING_MS);
+            still.unref?.();
+          };
+          const replacing = async (): Promise<void> => {
+            clearInterval(still);
+            await cut();
+          };
+          const steps = { ...options, pause, replacing };
+          try {
+            // A joined computer brought to this Mac's version meanwhile is told
+            // no refusal or question its update no longer needs.
+            const stillNeeded = oneTime ? options.stillNeeded : undefined;
+            const step = this.stepper(address, "update", device, stillNeeded);
+            if (!this.builds.canSendAny()) return step.refuse("cannot-send");
+            if (oneTime) {
+              // A join link does not grant Remote Login. Ask for a verified host
+              // before signing in, and check the joined folder before installing.
+              const gated = await this.confirmHost(address, options.confirm);
+              if ("asks" in gated) {
+                stillNeeded?.();
+                return gated;
               }
-              if (line === DOWNLOAD_READY && !starting) {
-                // Decide before sending the acknowledgement: a lost reply
-                // must never retry an update that may already have started.
-                activity.end();
-                start();
-                install();
-                return true;
+              if ("refusal" in gated) return step.refuse(gated.refusal, reachOf(gated.reach));
+              const look = await this.look(address, "");
+              if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
+              if (!look.joined) return step.packageAddressRefused();
+              if (look.home !== this.options.pairing.identity().pin)
+                return step.refuse("already-joined");
+              if (look.device !== deviceId) return step.refuse("another-computer");
+              // Do not switch an AppImage worker to the package in this path.
+              const far = farSystemOf(look.os);
+              const chip = far?.chips[look.arch ?? ""];
+              if (
+                far?.system !== "linux" ||
+                !chip ||
+                !ubuntuPackageRelease(look) ||
+                !look.pkg ||
+                look.keptAppImage
+              )
+                return step.packageAddressRefused();
+              step.say("updating", remoteLoginSaid.updating(device), { deviceId });
+              const outcome = await this.ubuntu.updateUbuntu(
+                device,
+                look,
+                chip,
+                steps,
+                step,
+                address,
+                true,
+              );
+              if ("asks" in outcome) stillNeeded?.();
+              else this.options.pairing.rememberPackageUpdateAddress(deviceId, address);
+              return outcome;
+            }
+            const changed = await this.changedKey(address);
+            if (changed) return step.refuse(changed.refusal, reachOf(changed.reach));
+            step.say("updating", remoteLoginSaid.updating(device), { deviceId });
+            // The system it said in its hello; one that never said is asked there.
+            let far = device.system ? farSystemNamed(device.system) : null;
+            let chip = far
+              ? (device.chip ?? (far.system === "macos" ? Object.values(far.chips)[0] : undefined))
+              : undefined;
+            let looked: Look | null = null;
+            if (!device.system || (far?.system === "linux" && !chip)) {
+              const look = await this.look(address, "");
+              if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
+              looked = look;
+              far = farSystemOf(look.os);
+              chip = far?.chips[look.arch ?? ""];
+            }
+            if (!far || !chip) return step.refuse("other-system");
+            if (far.system === "linux" && this.builds.readsPublished()) {
+              if (!looked) {
+                const look = await this.look(address, "");
+                if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
+                looked = look;
               }
-              return observe(line);
-            },
-          });
-          // Only a fetch/check/unpack failure retries. Never repeat work update.
-          if (!starting && (ran.stopped || [6, 7, 8].includes(ran.code ?? -1))) {
-            step.say("updating", remoteLoginWords.downloadFallback(name, ran.code === 7), {
-              deviceId,
-              copy: { state: "preparing" },
-            });
-            ran = undefined;
-          }
-        }
-        if (!ran) {
-          if (this.builds.fetches(far, chip))
-            step.say("updating", remoteLoginWords.gettingBuild(name), {
-              deviceId,
-              copy: { state: "preparing" },
-            });
-          const build = await this.builds.for(far, chip);
-          if ("refusal" in build) return step.refuse(build.refusal);
-          const script = far.update[build.form];
-          if (!script) return step.refuse("failed");
-          const run = { id: `copy-${randomUUID()}` };
-          const copy = copyCount((sent) => {
-            if (far.system === "macos")
-              step.say("updating", remoteLoginWords.sendingRow(name, sent), {
+              const lookedChip = far.chips[looked.arch ?? ""];
+              if (looked.arch && !lookedChip) return step.refuse("other-system");
+              if (ubuntuPackageRelease(looked))
+                return this.ubuntu.updateUbuntu(device, looked, lookedChip ?? chip, steps, step);
+            }
+            if (!this.builds.canSend(far, chip)) return step.refuse("cannot-send");
+            await pause(() => step.refuse("out-of-reach"));
+            const name = deviceLabel(device);
+            const download = device.onThisMac ? null : await this.builds.downloadFor(far, chip);
+            const idleTimeoutMs = this.options.idleTimeoutMs ?? IDLE_TIMEOUT_MS;
+            let ran: Awaited<ReturnType<typeof runSsh>> | undefined;
+            let starting = false;
+            // Infinitary began to go there: its download answered, or SSH read
+            // more of the copy than a pipe holds, which it does only once signed in.
+            let sending = false;
+            const sayStarting = () =>
+              step.say("updating", remoteLoginSaid.starting(name), {
                 deviceId,
-                copy: { state: "sending", sent },
-                run,
+                copy: { state: "starting" },
               });
-          }, this.options.copyEveryMs ?? COPY_EVERY_MS);
-          ran = await runSsh({
-            ...this.sshFor(address),
-            command: [
-              "/bin/sh",
-              "-c",
-              script,
-              "firstmate",
-              ...this.expected(deviceId),
-              onHomeMacWord(device),
-              ...(build.form === "bundle" ? [] : [build.sha256]),
-            ],
-            stdin: async (sink, activity) => {
-              let sent = 0;
-              await sendCopy(build, sink, (bytes) => {
-                activity();
-                copy.add(bytes);
-                sent += bytes;
-                if (sent > PIPE_HOLDS) sending = true;
+            const start = () => {
+              starting = true;
+              sayStarting();
+            };
+            const backstopMs = this.options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
+            if (download) {
+              let install: () => void = () => {};
+              const observe = this.downloadProgress(name, step, "updating", { deviceId });
+              ran = await runSsh({
+                ...this.sshFor(address),
+                command: [
+                  "/bin/sh",
+                  "-c",
+                  MAC_DOWNLOAD_UPDATE,
+                  "infinitary",
+                  ...this.expected(deviceId),
+                  onHomeMacWord(device),
+                  download.sha256,
+                  download.url,
+                  githubTwin(download.url) ?? "",
+                ],
+                idleTimeoutMs,
+                timeoutMs: backstopMs,
+                stdin: async (sink) => {
+                  install = () => {
+                    sink.write(`${DOWNLOAD_INSTALL}\n`);
+                  };
+                  await new Promise<void>((resolve) => sink.once("close", resolve));
+                },
+                onLine: (line, activity) => {
+                  sending = true;
+                  if (line === DOWNLOAD_FETCHED) {
+                    activity.end();
+                    return false;
+                  }
+                  if (line === DOWNLOAD_READY && !starting) {
+                    // Decide before sending the acknowledgement: a lost reply
+                    // must never retry an update that may already have started.
+                    activity.end();
+                    start();
+                    void replacing().finally(install);
+                    return true;
+                  }
+                  return observe(line);
+                },
+              });
+              // Only a fetch/check/unpack failure retries. Never repeat work update.
+              if (!starting && (ran.stopped || [6, 7, 8].includes(ran.code ?? -1))) {
+                step.say("updating", remoteLoginSaid.downloadFallback(name, ran.code === 7), {
+                  deviceId,
+                  copy: { state: "preparing" },
+                });
+                ran = undefined;
+              }
+            }
+            if (!ran) {
+              if (this.builds.fetches(far, chip))
+                step.say("updating", remoteLoginSaid.gettingBuild(name), {
+                  deviceId,
+                  copy: { state: "preparing" },
+                });
+              const build = await this.builds.for(far, chip);
+              if ("refusal" in build) return step.refuse(build.refusal);
+              const script = far.update[build.form];
+              if (!script) return step.refuse("failed");
+              const run = { id: `copy-${randomUUID()}` };
+              const copy = copyCount((sent) => {
+                if (far.system === "macos")
+                  step.say("updating", remoteLoginSaid.sendingRow(name, sent), {
+                    deviceId,
+                    copy: { state: "sending", sent },
+                    run,
+                  });
+              }, this.options.copyEveryMs ?? COPY_EVERY_MS);
+              // Starting waits for the copy's last count, whenever that computer
+              // says it: a count said after it would put the row back to sending
+              // while the update ran there (INF-11233).
+              let counted = false;
+              ran = await runSsh({
+                ...this.sshFor(address),
+                command: [
+                  "/bin/sh",
+                  "-c",
+                  script,
+                  "firstmate",
+                  ...this.expected(deviceId),
+                  onHomeMacWord(device),
+                  ...(build.form === "bundle" ? [] : [build.sha256]),
+                ],
+                stdin: async (sink, activity) => {
+                  let sent = 0;
+                  try {
+                    await sendCopy(build, sink, (bytes) => {
+                      activity();
+                      copy.add(bytes);
+                      sent += bytes;
+                      if (sent > PIPE_HOLDS) sending = true;
+                    });
+                  } finally {
+                    copy.end();
+                    counted = true;
+                    if (starting) sayStarting();
+                  }
+                  activity.end();
+                  // The script there goes on only once its input ends.
+                  await replacing();
+                },
+                onLine: (line, activity) => {
+                  if (line === UPDATE_STARTING && !starting) {
+                    activity.end();
+                    starting = true;
+                    if (counted) sayStarting();
+                  }
+                  return false;
+                },
+                ...(far.system === "macos"
+                  ? { idleTimeoutMs, timeoutMs: backstopMs }
+                  : { timeoutMs: backstopMs }),
               });
               copy.end();
-              activity.end();
-            },
-            onLine: (line, activity) => {
-              if (line === UPDATE_STARTING && !starting) {
-                activity.end();
-                start();
+              // Stopped before it started there: what stopped it, never what SSH answered after.
+              if (ran.stopped && !starting) return step.stopped(name, ran.stopped);
+            }
+            const outcome = readWorkOutcome(ran.stdout);
+            if (outcome?.firstmate === "updated") {
+              if (outcome.background === "unavailable" || outcome.background === "unknown") {
+                this.options.pairing.noteSystem(deviceId, { automaticStartup: outcome.background });
+                step.caution([remoteLoginSaid.startup(device, outcome.background)], { deviceId });
               }
-              return false;
-            },
-            ...(far.system === "macos"
-              ? { idleTimeoutMs, timeoutMs: backstopMs }
-              : { timeoutMs: backstopMs }),
-          });
-          copy.end();
-          // Stopped before it started there: what stopped it, never what SSH answered after.
-          if (ran.stopped && !starting) return step.stopped(name, ran.stopped);
-        }
-        const outcome = readWorkOutcome(ran.stdout);
-        if (outcome?.firstmate === "updated") {
-          if (outcome.background === "unavailable" || outcome.background === "unknown") {
-            this.options.pairing.noteSystem(deviceId, { automaticStartup: outcome.background });
-            step.caution([remoteLoginWords.startup(device, outcome.background)], { deviceId });
+              step.say("done", remoteLoginSaid.updated(device, outcome.background), { deviceId });
+              if (outcome.background === "failed")
+                step.caution(remoteLoginSaid.notInBackground(device, "update"), { deviceId });
+              return this.device(deviceId);
+            }
+            if (
+              outcome?.firstmate === "refused" &&
+              outcome.reason === REMOTE_ACCESS_DISABLED_REASON
+            )
+              return step.policyRefused();
+            if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
+              return step.policyStable(name, this.options.version ?? "");
+            const yes = localYesUpdateState(outcome);
+            if (yes) return step.localYes(name, yes);
+            if (outcome?.firstmate === "refused")
+              return step.refuse(
+                outcome.reason === "not-joined"
+                  ? "not-set-up"
+                  : outcome.reason === "busy"
+                    ? "busy"
+                    : outcome.reason === "other-home"
+                      ? "already-joined"
+                      : "failed",
+              );
+            if (starting) return step.uncertain(name);
+            if (ran.code === SSH_FAILED) {
+              const refused = await this.refusedOver(address, sshRefusal(ran.stderr), sending);
+              return step.refuse(refused.refusal, reachOf(refused.reach));
+            }
+            return step.refuse("failed");
+          } finally {
+            clearInterval(still);
           }
-          step.say("done", remoteLoginWords.updated(device, outcome.background), { deviceId });
-          if (outcome.background === "failed")
-            step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId });
-          return this.device(deviceId);
-        }
-        if (outcome?.firstmate === "refused")
-          return step.refuse(
-            outcome.reason === "not-joined"
-              ? "not-set-up"
-              : outcome.reason === "busy"
-                ? "busy"
-                : outcome.reason === "other-home"
-                  ? "already-joined"
-                  : "failed",
-          );
-        if (starting) return step.uncertain(name);
-        if (ran.code === SSH_FAILED) {
-          const refused = await this.refusedOver(address, sshRefusal(ran.stderr), sending);
-          return step.refuse(refused.refusal, reachOf(refused.reach));
-        }
-        return step.refuse("failed");
-      }),
+        },
+        { keepUp: true },
+      ),
     );
   }
 
@@ -731,21 +809,22 @@ export class RemoteLogin {
     const address = device.remoteLogin;
     if (!address) return false;
     const step = this.stepper(address, "remove", device);
-    step.say("removing", remoteLoginWords.removing(device), { deviceId: device.id });
+    step.say("removing", remoteLoginSaid.removing(device), { deviceId: device.id });
     const outcome = await this.removeOver(address, device.id);
     if (outcome === "unremoved") {
-      step.caution(remoteLoginWords.notAllRemovedThere(device, 0), { deviceId: device.id });
+      step.caution(remoteLoginSaid.notAllRemovedThere(device, 0), { deviceId: device.id });
       return true;
     }
     if (outcome === "nothing") {
-      step.say("done", remoteLoginWords.nothingThere(device), { deviceId: device.id });
+      step.say("done", remoteLoginSaid.nothingThere(device), { deviceId: device.id });
       return true;
     }
     if (typeof outcome === "number") {
-      step.say("done", remoteLoginWords.removedThere(device, outcome), { deviceId: device.id });
+      step.say("done", remoteLoginSaid.removedThere(device, outcome), { deviceId: device.id });
       return true;
     }
-    step.warn("failed");
+    if (outcome === REMOTE_ACCESS_DISABLED_REASON) step.policyWarning();
+    else step.warn("failed");
     return false;
   }
 
@@ -758,23 +837,22 @@ export class RemoteLogin {
    */
   async cleanUpThere(cleanup: SshCleanup): Promise<"done" | "failed"> {
     const outcome = await this.removeOver(cleanup.address, cleanup.deviceId);
-    if (outcome === "failed") return "failed";
+    if (outcome === "failed" || outcome === REMOTE_ACCESS_DISABLED_REASON) return "failed";
     const named = { name: cleanup.name };
-    const say = (text: string, tone: "info" | "warn") =>
+    const say = (line: RemoteLoginLine, tone: "info" | "warn") =>
       this.options.emit({
         type: "device_setup",
         address: cleanup.address,
         doing: "remove",
         stage: "done",
-        text,
+        ...remoteLoginLineFacts(line),
         tone,
         name: cleanup.name,
         deviceId: cleanup.deviceId,
       });
     if (outcome === "unremoved")
-      for (const text of remoteLoginWords.notAllRemovedThere(named, 0)) say(text, "warn");
-    else if (typeof outcome === "number")
-      say(remoteLoginWords.removedThere(named, outcome), "info");
+      for (const line of remoteLoginSaid.notAllRemovedThere(named, 0)) say(line, "warn");
+    else if (typeof outcome === "number") say(remoteLoginSaid.removedThere(named, outcome), "info");
     return "done";
   }
 
@@ -801,7 +879,7 @@ export class RemoteLogin {
         const step = this.stepper(address, "address", device);
         const changed = await this.changedKey(address);
         if (changed) return step.refuse(changed.refusal, reachOf(changed.reach));
-        step.say("reaching", remoteLoginWords.reaching(address), { deviceId });
+        step.say("reaching", remoteLoginSaid.reaching(address), { deviceId });
         const look = await this.look(address, "");
         if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
         if (!farSystemOf(look.os)) return step.refuse("other-system");
@@ -879,7 +957,7 @@ export class RemoteLogin {
       let build: FarBuild | null = null;
       if (!at.package && !download) {
         if (this.builds.fetches(at.far, at.chip))
-          step.say(at.stage, remoteLoginWords.gettingBuild(name), said({ state: "preparing" }));
+          step.say(at.stage, remoteLoginSaid.gettingBuild(name), said({ state: "preparing" }));
         const got = await this.builds.for(at.far, at.chip);
         if ("refusal" in got) return step.refuse(got.refusal, { name });
         build = got;
@@ -964,7 +1042,7 @@ export class RemoteLogin {
             (bytes) =>
               step.say(
                 at.stage,
-                remoteLoginWords.sending(name, bytes),
+                remoteLoginSaid.sending(name, bytes),
                 said({ state: "sending", sent: bytes }, run),
               ),
             this.options.copyEveryMs ?? COPY_EVERY_MS,
@@ -979,7 +1057,7 @@ export class RemoteLogin {
               at.deviceId ? { deviceId: at.deviceId } : {},
             );
             const got = await master.session(
-              ["/bin/sh", "-c", MAC_DOWNLOAD, "infinitary", stage, download.sha256, download.url],
+              ["/bin/sh", "-c", MAC_DOWNLOAD, "infinitary", ...macDownloadWords(stage, download)],
               undefined,
               backstopMs,
               {
@@ -999,13 +1077,13 @@ export class RemoteLogin {
               if (!master.alive()) return refuse("unreachable", { step: "send" });
               step.say(
                 at.stage,
-                remoteLoginWords.downloadFallback(name, got.code === 7),
+                remoteLoginSaid.downloadFallback(name, got.code === 7),
                 said({ state: "preparing" }),
               );
               if (this.builds.fetches(at.far, at.chip))
                 step.say(
                   at.stage,
-                  remoteLoginWords.gettingBuild(name),
+                  remoteLoginSaid.gettingBuild(name),
                   said({ state: "preparing" }),
                 );
               const gotBuild = await Promise.race([
@@ -1049,7 +1127,7 @@ export class RemoteLogin {
             copy.end();
           }
           if (mac) startBackstop();
-          step.say(at.stage, remoteLoginWords.starting(name), said({ state: "starting" }));
+          step.say(at.stage, remoteLoginSaid.starting(name), said({ state: "starting" }));
           master.write(
             sshMessageLine({
               firstmate: "join",
@@ -1068,7 +1146,7 @@ export class RemoteLogin {
           if (device) {
             // It left the other Firstmate first: said once, and what it could not remove there.
             if (outcome?.firstmate === "joined" && outcome.left) {
-              const [left, ...unremoved] = remoteLoginWords.leftOther(device, outcome.left);
+              const [left, ...unremoved] = remoteLoginSaid.leftOther(device, outcome.left);
               if (left) step.say("done", left, { name, deviceId: device.id });
               step.caution(unremoved, { name, deviceId: device.id });
             }
@@ -1077,15 +1155,15 @@ export class RemoteLogin {
               (outcome.background === "unavailable" || outcome.background === "unknown")
             ) {
               pairing.noteSystem(device.id, { automaticStartup: outcome.background });
-              step.caution([remoteLoginWords.startup(device, outcome.background)], {
+              step.caution([remoteLoginSaid.startup(device, outcome.background)], {
                 name,
                 deviceId: device.id,
               });
             }
             if (outcome?.firstmate === "joined" && outcome.background === "at-login")
-              step.say("done", remoteLoginWords.atLogin(device), { name, deviceId: device.id });
+              step.say("done", remoteLoginSaid.atLogin(device), { name, deviceId: device.id });
             if (outcome?.firstmate === "joined" && outcome.background === "failed")
-              step.caution(remoteLoginWords.notInBackground(device, "add"), {
+              step.caution(remoteLoginSaid.notInBackground(device, "add"), {
                 name,
                 deviceId: device.id,
               });
@@ -1097,6 +1175,7 @@ export class RemoteLogin {
             return device;
           }
           if (outcome?.firstmate === "refused") {
+            if (outcome.reason === REMOTE_ACCESS_DISABLED_REASON) return step.policyRefused(name);
             const refusal = joinRefusal(outcome.reason);
             // The other Firstmate answered there after all, so it stays.
             return step.refuse(
@@ -1106,6 +1185,7 @@ export class RemoteLogin {
               },
             );
           }
+          if (fuseMountLimit(ran.stderr)) return step.mountLimit(name);
           if (ran.code === SSH_FAILED) return refuse(sshRefusal(ran.stderr), { step: "send" });
           return refuse("failed");
         } finally {
@@ -1152,6 +1232,7 @@ export class RemoteLogin {
     const outcome = readWorkOutcome(ran.stdout);
     if (outcome?.firstmate === "restarted") return "restarted";
     if (outcome?.firstmate === "refused") {
+      if (outcome.reason === REMOTE_ACCESS_DISABLED_REASON) return REMOTE_ACCESS_DISABLED_REASON;
       if (outcome.reason === "not-logged-in") return "not-logged-in";
       if (outcome.reason === "not-joined" || outcome.reason === "other-home") return "out-of-reach";
       return "failed";
@@ -1170,7 +1251,7 @@ export class RemoteLogin {
   private async removeOver(
     address: string,
     deviceId: string,
-  ): Promise<number | "unremoved" | "nothing" | "failed"> {
+  ): Promise<number | "unremoved" | "nothing" | "failed" | typeof REMOTE_ACCESS_DISABLED_REASON> {
     const changed = await this.changedKey(address);
     if (changed) return "failed";
     const ran = await runSsh({
@@ -1179,6 +1260,8 @@ export class RemoteLogin {
       timeoutMs: this.options.lookTimeoutMs ?? LOOK_TIMEOUT_MS,
     });
     const outcome = readWorkOutcome(ran.stdout);
+    if (outcome?.firstmate === "refused" && outcome.reason === REMOTE_ACCESS_DISABLED_REASON)
+      return REMOTE_ACCESS_DISABLED_REASON;
     if (outcome?.firstmate === "removed")
       return outcome.unremoved?.length ? "unremoved" : outcome.kept.length;
     if (
@@ -1195,10 +1278,14 @@ export class RemoteLogin {
   }
 
   /** Runs `operation` with this Mac's SSH connection to the computer held, when it keeps one. */
-  private holding<T>(deviceId: string, operation: () => Promise<T>): Promise<T> {
+  private holding<T>(
+    deviceId: string,
+    operation: (cut: () => Promise<void>) => Promise<T>,
+    how?: { keepUp?: boolean },
+  ): Promise<T> {
     return this.options.connections
-      ? this.options.connections.hold(deviceId, operation)
-      : operation();
+      ? this.options.connections.hold(deviceId, operation, how)
+      : operation(async () => {});
   }
 
   /**
@@ -1335,7 +1422,7 @@ export class RemoteLogin {
         return false;
       const moved = count.received > Math.max(0, last);
       last = count.received;
-      step.say(stage, remoteLoginWords.downloading(name, count.received, count.total), {
+      step.say(stage, remoteLoginSaid.downloading(name, count.received, count.total), {
         ...facts,
         name,
         copy: { state: "preparing", download: count },
@@ -1363,7 +1450,7 @@ export class RemoteLogin {
     };
     const emit = (
       stage: RemoteLoginStage,
-      text: string,
+      line: RemoteLoginLine,
       tone: "info" | "warn",
       extra: StepFacts = {},
     ) =>
@@ -1372,7 +1459,7 @@ export class RemoteLogin {
         address,
         doing,
         stage,
-        text,
+        ...remoteLoginLineFacts(line),
         tone,
         ...(device ? { name: deviceLabel(device), deviceId: device.id } : {}),
         ...extra,
@@ -1384,7 +1471,7 @@ export class RemoteLogin {
       reach?: RemoteLoginReach;
     };
     const lines = (refusal: RemoteLoginRefusal, at: At) =>
-      remoteLoginWords.refused(refusal, {
+      remoteLoginSaid.refused(refusal, {
         address,
         doing,
         name: at.name ?? (device ? deviceLabel(device) : undefined),
@@ -1392,30 +1479,66 @@ export class RemoteLogin {
         installs: at.installs,
         reach: at.reach,
       });
+    const policyWarning = (name?: string) => {
+      unneeded();
+      const said = [
+        `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}`,
+        m.settingsPolicyRemoteOff(),
+      ] as const;
+      for (const line of said) emit("refused", line, "warn", name ? { name } : {});
+      return said;
+    };
     return {
-      say: (stage: RemoteLoginStage, text: string, extra: StepFacts = {}) =>
-        emit(stage, text, "info", extra),
+      say: (stage: RemoteLoginStage, line: RemoteLoginLine, extra: StepFacts = {}) =>
+        emit(stage, line, "info", extra),
       /** Lines that finish the step but say what is still wrong there. */
-      caution: (said: readonly string[], extra: { name?: string; deviceId?: string } = {}) => {
+      caution: (
+        said: readonly RemoteLoginLine[],
+        extra: { name?: string; deviceId?: string } = {},
+      ) => {
         for (const line of said) emit("done", line, "warn", extra);
       },
       installing: () => {
         installing = true;
       },
+      policyStable: (name: string, version: string): never => {
+        unneeded();
+        const said = remoteLoginSaid.policyStable(name, version);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
+      },
+      /** The person at that computer has not allowed this update (docs/managed-policy.md). */
+      localYes: (name: string, state: LocalYesUpdateState): never => {
+        unneeded();
+        const said = remoteLoginSaid.localYes(name, state);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
+      },
+      /** Its AppImage could not mount there: FUSE holds as many mounts as it allows (#775). */
+      mountLimit: (name: string): never => {
+        unneeded();
+        const said = remoteLoginSaid.mountLimit(name);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
+      },
       packageAddressRefused: (): never => {
         unneeded();
-        const said = remoteLoginWords.packageAddressRefused(device ? deviceLabel(device) : address);
+        const said = remoteLoginSaid.packageAddressRefused(device ? deviceLabel(device) : address);
         for (const line of said) emit("refused", line, "warn");
         throw new RemoteLoginRefusedError("failed", said);
       },
+      policyWarning,
+      policyRefused: (name?: string): never => {
+        throw new RemoteLoginRefusedError("failed", policyWarning(name));
+      },
       uncertain: (name: string): never => {
-        const said = remoteLoginWords.uncertain(name);
+        const said = remoteLoginSaid.uncertain(name);
         for (const line of said) emit("refused", line, "warn", { name });
-        throw new RemoteLoginRefusedError("failed", said, said.join("\n"), true);
+        throw new RemoteLoginRefusedError("failed", said, undefined, true);
       },
       stopped: (name: string, why: NonNullable<SshResult["stopped"]>): never => {
         unneeded();
-        const said = remoteLoginWords.stopped(name, doing, why);
+        const said = remoteLoginSaid.stopped(name, doing, why);
         for (const line of said) emit("refused", line, "warn", { name });
         throw new RemoteLoginRefusedError("failed", said);
       },

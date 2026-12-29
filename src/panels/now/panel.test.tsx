@@ -1,4 +1,9 @@
-import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import type {
+  PanelFoundTask,
+  PanelProject,
+  PanelTaskBoard,
+  PanelTaskRow,
+} from "@infinitary/contracts";
 import { PanelExpandChevron } from "@infinitary/ui";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -49,7 +54,7 @@ function board(): PanelTaskBoard {
 function group(
   name: "backlog" | "landed" | "earlier",
   open: boolean,
-  row = task(),
+  row: PanelFoundTask = task(),
   litTaskId: string | null = null,
 ): string {
   return renderToStaticMarkup(
@@ -99,6 +104,23 @@ describe("the earlier group", () => {
     );
     expect(html).toContain("data-now-dot");
     expect(html).toContain('data-now-status="done"');
+  });
+
+  // INF-8383's approved plan, part 2: "Each found row shows one muted line
+  // saying where the words matched, with the snippet." The title's own match
+  // is on the row already.
+  it("says under the title where the words matched, and nothing for a match the title shows", () => {
+    const inReport = group("earlier", true, {
+      ...earlierTask,
+      match: { in: "report", ref: "7", snippet: "…idle rows close themselves" },
+    });
+    expect(inReport).toContain(
+      '<span data-now-match="">In a report · <bdi>…idle rows close themselves</bdi></span>',
+    );
+    expect(inReport).toContain('· Done · In a report: …idle rows close themselves"');
+    expect(group("earlier", true, { ...earlierTask, match: { in: "title" } })).not.toContain(
+      "data-now-match",
+    );
   });
 });
 
@@ -198,5 +220,54 @@ describe("a folded tag group", () => {
     expect(html).toMatch(/data-now-row="tw" data-now-row-group="waiting"/);
     expect(html).not.toContain('data-now-row="tb"');
     expect(html).toContain('data-now-count="tag:tag-b">2<');
+  });
+});
+
+// INF-11097's plan: a priority group's heading is the level's mark beside
+// its word, normal with no mark, as a normal row has none; folded, it says
+// its count and still lists its rows waiting on you.
+describe("a priority group's heading", () => {
+  const heading = (level: "urgent" | "normal" | "low", label: string) =>
+    renderToStaticMarkup(
+      <Group
+        group={`priority:${level}`}
+        label={label}
+        rows={[
+          {
+            task: task({ id: "pw", key: "FI3-40", waitingCardId: "card-p" }),
+            group: "waiting",
+            depth: 0,
+          },
+          { task: task({ id: "pq", key: "FI3-41" }), group: "queued", depth: 0 },
+        ]}
+        board={board()}
+        open={false}
+        selectedTaskIds={[]}
+        litTaskId={null}
+        onToggle={() => {}}
+        onOpen={() => {}}
+      />,
+    );
+
+  it("draws the level's mark, hidden from assistive technology, before its word", () => {
+    const html = heading("urgent", "Urgent");
+    expect(html).toMatch(
+      /<span aria-hidden="true" data-task-priority="urgent"[^>]*>[\s\S]*?<\/span><span class="label" data-now-group-label="" data-now-priority-group="urgent">Urgent</,
+    );
+    expect(heading("low", "Low")).toContain('data-task-priority="low"');
+  });
+
+  it("draws no mark for normal", () => {
+    const html = heading("normal", "Normal");
+    expect(html).not.toContain("data-task-priority");
+    expect(html).toContain(">Normal<");
+  });
+
+  it("folded, says its count and lists only its rows waiting on you", () => {
+    const html = heading("normal", "Normal");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('data-now-count="priority:normal">2<');
+    expect(html).toContain('data-now-row="pw"');
+    expect(html).not.toContain('data-now-row="pq"');
   });
 });

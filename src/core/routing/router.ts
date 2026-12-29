@@ -1,13 +1,21 @@
-import { findNamedOffering, offeringKey, type Slot, slotSchema } from "@shared/modelSlots";
-import { providerFencesReaders } from "@shared/providers";
+import {
+  findNamedOffering,
+  offeringKey,
+  type ReasoningChoice,
+  type Slot,
+  slotSchema,
+} from "@shared/modelSlots";
+import { providerEntersContainers, providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
   type IntelligenceBucket,
+  type QuotaProviderView,
   SLOTS,
   servedModelKey,
   servedProviderOf,
 } from "@shared/quota";
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { RuleId, WorkShape } from "@shared/routingPolicy";
 import type { QuotaService } from "../quota/quotaService";
 import type { DecisionStore, RoutingCandidateFact, SelectionFacts } from "../storage/decisionStore";
@@ -25,7 +33,9 @@ import {
   fallbackRank,
   isDowngrade,
   type PiModelRef,
+  type PreferenceMissKind,
   preferenceMiss,
+  preferenceMissKind,
   type RoutingInput,
   route,
 } from "./routingEngine";
@@ -44,10 +54,11 @@ export type RouteResult = {
   /**
    * Set beside a downgrade when the slot asked for would have served from a
    * model whose account is withheld (a standing sign-out or refusal, no
-   * client to run it): that model's provider and the account's reason, so
-   * the feed says what kept it out instead of blaming an allowance.
+   * client to run it): that model's provider and the account's reason, and
+   * the computer it is withheld on when that is not this Mac, so the feed
+   * says what kept it out instead of blaming an allowance.
    */
-  withheld?: { provider: string; reason: string };
+  withheld?: { provider: string; reason: string; place?: string };
   /**
    * Set beside a downgrade, or a level nothing could serve, when the turn
    * carries pictures and every model placed at the level asked for reads
@@ -82,7 +93,7 @@ export type RouteResult = {
   spent?: SpentAllowance;
 };
 
-/** A model a withheld account would serve, with why it is withheld (`AccountVault.withheldModels`). */
+/** A model a withheld account would serve, with why it is withheld (`withheldModelsOf`). */
 export type WithheldModel = PiModelRef & { reason: string };
 
 /**
@@ -108,6 +119,11 @@ export type RoutingPool = {
   unowned?: PiModelRef[];
   /** Models only accounts whose Use on leaves the task's project out serve there (`usedThere`). */
   leftOut?: PiModelRef[];
+  /**
+   * Models a withheld account there would serve, with why (`withheldModelsOf`):
+   * read only to say why a task there took a lower level, as this Mac's own.
+   */
+  withheld?: WithheldModel[];
 };
 
 /** A read-only evaluation: smaller rank preserves the stronger requested preference. */
@@ -126,6 +142,8 @@ export type RoutePreview = {
   requiresReasoningWait: boolean;
   /** Every candidate weighed, with its score and reading; saved with the decision. */
   candidates?: RoutingCandidateFact[];
+  /** How many offered models sat at no level; saved with the decision (INF-11730). */
+  unplaced?: number;
   /** How the choice was made, saved with the decision (INF-1714). */
   selection?: SelectionFacts;
   /**
@@ -149,10 +167,12 @@ export type RouteOptions = {
   /**
    * Reviewer placement (delivery rigor phase 3, Q5): the Pi provider
    * that served the builder, which the ladder prefers away from at the
-   * same tier. Recorded as rule R9; the tier still comes from the
-   * shape's own row.
+   * same tier. Recorded as rule R9, unless the shape names a model (R0);
+   * the tier still comes from the shape's own row.
    */
   avoidProvider?: string;
+  /** A second provider to prefer away from, after `avoidProvider` (`RoutingInput.avoidAlso`). */
+  avoidAlso?: string;
   /**
    * A provider left out entirely, with no fallback to it: a started task
    * moved off the provider that failed it (INF-849) routes only among the
@@ -206,9 +226,17 @@ export class Router {
   constructor(
     private readonly options: {
       quota: QuotaService;
+      /**
+       * Lays each of this Mac's held accounts at no room over its reading: a
+       * refusal holds the account at once, and the reading that shows it
+       * lands only with the next allowance request.
+       */
+      layHeld?: (rows: readonly QuotaProviderView[]) => QuotaProviderView[];
       placedWork?: PlacedWorkScores;
       settings: SettingsStore;
       decisions: DecisionStore;
+      /** Whether the task's commands run in a container, which some providers' own programs cannot enter. */
+      contained?: (taskId: string) => boolean;
       availableModels: () => PiModelRef[];
       /** Whether this Mac's pool is read, so an empty one is known empty. */
       poolRead?: () => boolean;
@@ -259,15 +287,28 @@ export class Router {
 
   /** Read and score history apart from the window before the synchronous policy runs. */
   async prepare(options: RouteOptions = {}): Promise<PreparedRouteOptions> {
-    const rows = options.pool
-      ? (options.pool.readings ?? [])
-      : (this.options.quota.latest()?.providers ?? []);
-    const placed = await this.options.placedWork?.prepare(rows);
+    const rows = options.pool ? (options.pool.readings ?? []) : this.homeReadings();
+    const placed = await this.options.placedWork?.prepare(rows, Date.now(), options.pool?.deviceId);
     return { ...options, placed: placed ?? { work: [], samples: [], charges: {}, readings: rows } };
+  }
+
+  private homeReadings(): QuotaProviderView[] {
+    const rows = this.options.quota.latest()?.providers ?? [];
+    return this.options.layHeld?.(rows) ?? rows;
   }
 
   reasoningChoice(ref: PiModelRef, slot: Slot) {
     return this.options.slots?.reasoningChoice(ref, slot);
+  }
+
+  /** Whether that choice is Persistent (`ModelSlots.persistentChoice`). */
+  persistentChoice(ref: PiModelRef, slot: Slot): boolean {
+    return this.options.slots?.persistentChoice(ref, slot) === true;
+  }
+
+  /** The reasoning a session on `ref` asked for `requested` opens at (`ModelSlots.servedReasoning`). */
+  servedReasoning(ref: PiModelRef, requested: ReasoningChoice, quick: boolean) {
+    return this.options.slots?.servedReasoning(ref, requested, quick);
   }
 
   /**
@@ -306,6 +347,7 @@ export class Router {
       creditsAt,
       spentOn,
       named,
+      unplaced,
     } = evaluation;
     if (spentAt && spentAt.length > 0) this.options.onSpentAt?.(spentAt, spentOn);
     if (creditsAt && creditsAt.length > 0) this.options.onCreditsAt?.(creditsAt, spentOn);
@@ -325,6 +367,7 @@ export class Router {
               ...(accountId ? { accountId } : {}),
               ...(selection ? { selection } : {}),
               ...(named ? { named: named.served } : {}),
+              ...(unplaced !== undefined ? { unplaced } : {}),
             },
           }
         : {}),
@@ -352,21 +395,45 @@ export class Router {
     prompt: string,
     shape: WorkShape,
     options: PreparedRouteOptions,
-  ): { usual: RoutePreview; models: { ref: PiModelRef; slots: Slot[]; miss?: string }[] } {
+  ): {
+    usual: RoutePreview;
+    models: { ref: PiModelRef; slots: Slot[]; miss?: string; missKind?: PreferenceMissKind }[];
+  } {
     const { input } = this.inputFor(prompt, shape, options);
-    const models = new Map<string, { ref: PiModelRef; slots: Slot[]; miss?: string }>();
-    for (const placed of input.slotted ?? []) {
-      const key = `${placed.provider}/${placed.id}`;
-      const ref = { provider: placed.provider, id: placed.id };
-      const known = models.get(key);
-      if (known) {
-        if (!known.slots.includes(placed.slot)) known.slots.push(placed.slot);
-        continue;
-      }
+    const models = placedModels(input).map(({ ref, slots }) => {
       const miss = preferenceMiss(input, ref);
-      models.set(key, { ref, slots: [placed.slot], ...(miss ? { miss } : {}) });
-    }
-    return { usual: this.evaluate(prompt, shape, options), models: [...models.values()] };
+      const missKind = miss ? preferenceMissKind(input, ref) : undefined;
+      return { ref, slots, ...(miss ? { miss } : {}), ...(missKind ? { missKind } : {}) };
+    });
+    return { usual: this.evaluate(prompt, shape, options), models };
+  }
+
+  /**
+   * The record's model menu (docs/task-record.md, "The model menu"): each
+   * model a person placed at a level, premium included, whether or not the
+   * computer the task runs on serves it, or the ladder's rung when nothing
+   * is placed, with what keeps it from this task now: the settings that
+   * keep it off (`kept`), else the ladder's own per-model checks
+   * (`preferenceMissKind`), so the menu words why.
+   */
+  switchModels(
+    prompt: string,
+    shape: WorkShape,
+    options: PreparedRouteOptions,
+  ): { ref: PiModelRef; slots: Slot[]; miss?: PreferenceMissKind | "kept" }[] {
+    const { input, pooled } = this.inputFor(prompt, shape, options);
+    const assigned = this.options.slots?.placements() ?? [];
+    const has = (models: readonly PiModelRef[], ref: PiModelRef) =>
+      models.some((model) => servedModelKey(model) === servedModelKey(ref));
+    // A computer's pool keeps what only Use on leaves out in `leftOut`, and
+    // models admitted by slot membership alone in `unowned`: both are served there.
+    const served = [...pooled, ...(options.pool?.leftOut ?? []), ...(options.pool?.unowned ?? [])];
+    const usable = [...input.available, ...(input.unowned ?? [])];
+    return (assigned.length > 0 ? assigned : placedModels(input)).map(({ ref, slots }) => {
+      // Served, but Use on, the crew's approval mode or the reader fence leaves it out.
+      const miss = has(served, ref) && !has(usable, ref) ? "kept" : preferenceMissKind(input, ref);
+      return { ref, slots, ...(miss ? { miss } : {}) };
+    });
   }
 
   /** The engine's input for one evaluation, and the facts the record reads beside it. */
@@ -388,6 +455,13 @@ export class Router {
         ? (model: { provider: string; id: string }) => asked(model) && forTask(model)
         : (asked ?? forTask);
     const reader = shape.unsafe_data_reader === true;
+    // Named by the captain, such a model still answers, so that the start
+    // refuses it by its name (`refuseUncontained`) and never swaps it.
+    const contained = Boolean(options.taskId && this.options.contained?.(options.taskId));
+    const enters = <T extends { provider: string }>(models: T[]): T[] =>
+      contained
+        ? models.filter((model) => providerEntersContainers(servedProviderOf(model.provider)))
+        : models;
     const kept = <T extends { provider: string; id: string }>(models: T[]): T[] =>
       models.filter(
         (model) =>
@@ -411,15 +485,20 @@ export class Router {
             crewAccount(servedProviderOf(model.provider), model.id, placed, options.taskId)
         : undefined;
     const readings =
-      options.placed?.readings ??
-      (pool ? (pool.readings ?? []) : (this.options.quota.latest()?.providers ?? []));
+      options.placed?.readings ?? (pool ? (pool.readings ?? []) : this.homeReadings());
     const catalog =
-      this.options.placedWork?.catalog(rawCatalog, readings, Date.now(), bound, options.placed) ??
-      rawCatalog;
+      this.options.placedWork?.catalog(
+        rawCatalog,
+        readings,
+        Date.now(),
+        bound,
+        options.placed,
+        pool?.deviceId,
+      ) ?? rawCatalog;
     const pooled = (options.pool?.available ?? this.options.availableModels()).filter(
       (model) => !without || model.provider !== without,
     );
-    const available = kept(pooled);
+    const servable = kept(pooled);
     // What Use on alone keeps from this task: the models it would route among but for that.
     const leftOut = options.pool
       ? kept(options.pool.leftOut ?? [])
@@ -432,22 +511,43 @@ export class Router {
           )
         : [];
     // The levels are read from the whole pool, so a model `only` passes over
-    // never lets the starter map stand in; `only` then narrows what they hold.
-    const levels = this.options.slots?.routable(pooled);
+    // or Use on leaves out never lets the starter map stand in; `only` then
+    // narrows what they hold.
+    const levels = this.options.slots?.routable(
+      options.pool || !forTask ? pooled : pooled.filter(forTask),
+      options.pool
+        ? (options.pool.leftOut ?? []).filter((model) => !without || model.provider !== without)
+        : forTask
+          ? pooled.filter((model) => !forTask(model))
+          : [],
+    );
     const routable =
       levels && only ? { ...levels, models: levels.models.filter((model) => only(model)) } : levels;
     const tier = tierFor(shape);
     const modelId = tier.pin;
-    const askPin = modelId ? findNamedOffering(modelId, available) : undefined;
+    const askPin = modelId ? findNamedOffering(modelId, servable) : undefined;
+    const entering = new Set(enters(servable));
+    const available = servable.filter(
+      (model) =>
+        entering.has(model) || (askPin && servedModelKey(model) === servedModelKey(askPin)),
+    );
     const useOnOnly = modelId
       ? !askPin && findNamedOffering(modelId, leftOut) !== undefined
       : available.length === 0 && leftOut.length > 0;
+    // The levels hold models for this task, and Use on keeps every one from it.
+    const levelsLeftOut =
+      !modelId &&
+      levels !== undefined &&
+      kept(levels.models).length === 0 &&
+      levels.leftOut?.some((model) =>
+        leftOut.some((out) => offeringKey(out) === offeringKey(model)),
+      ) === true;
     // R0's tier is whichever slot the named model sits in; a model in no
     // slot (off, but still pinnable) leaves the engine's medium default.
     const bucket = tier.bucket ?? (askPin ? this.slotOf(askPin) : undefined);
     // Taking turns (INF-3782) reads, for each model a person placed that has
     // no allowance row, the newest routing row that chose it.
-    const unowned = options.pool?.unowned ? kept(options.pool.unowned) : undefined;
+    const unowned = options.pool?.unowned ? enters(kept(options.pool.unowned)) : undefined;
     const catalogKeys = new Set(catalog.map((model) => servedModelKey(model)));
     const unownedKeys = new Set((unowned ?? []).map((ref) => `${ref.provider}/${ref.id}`));
     const turnTakers = routable?.placed
@@ -462,10 +562,13 @@ export class Router {
       available,
       ...(routable ? { slotted: routable.models, slotNote: routable.note } : {}),
       ...(unowned ? { unowned } : {}),
-      pins: kept(askPin ? [askPin, ...pins] : pins),
+      ...(askPin && kept([askPin]).length > 0 ? { named: askPin } : {}),
+      pins: enters(kept(pins)),
       ...(bucket ? { bucket } : {}),
       ...(this.options.capabilityFor ? { capabilityFor: this.options.capabilityFor } : {}),
       ...(options.avoidProvider ? { avoidProvider: options.avoidProvider } : {}),
+      ...(options.avoidAlso ? { avoidAlso: options.avoidAlso } : {}),
+      ...(isReviewAdvice(shape) ? { avoids: "reviewer" as const } : {}),
       ...(turnTakers.length >= 2
         ? { turns: { lastPicked: this.options.decisions.lastChosenIds(turnTakers) } }
         : {}),
@@ -490,6 +593,7 @@ export class Router {
       askPin,
       without,
       useOnOnly,
+      levelsLeftOut,
       preferMissing: Boolean(shape.review_model && !prefer),
       pooled,
     };
@@ -507,6 +611,7 @@ export class Router {
       askPin,
       without,
       useOnOnly,
+      levelsLeftOut,
       preferMissing,
       pooled,
     } = this.inputFor(prompt, shape, options);
@@ -517,10 +622,13 @@ export class Router {
         `passed over the preferred ${shape.review_model}: ${decision.preferPassed}`,
       );
     }
-    // This Mac's own withheld accounts; a computer's pool says nothing of its own.
+    // The withheld accounts where the task runs: this Mac's, or the pool's own.
     const withheld =
-      !options.pool && decision.servedBucket && isDowngrade(decision.bucket, decision.servedBucket)
-        ? this.withheldCause(input)
+      decision.servedBucket && isDowngrade(decision.bucket, decision.servedBucket)
+        ? this.withheldCause(
+            input,
+            options.pool ? (options.pool.withheld ?? []) : (this.options.withheldModels?.() ?? []),
+          )
         : undefined;
     if (withheld) {
       decision.reasons.push(
@@ -542,12 +650,15 @@ export class Router {
     // The shape and the rule lead the record (S2): what the work was taken
     // to be is why this slot was asked for, so a routing decision reads
     // top to bottom without a second table. Reviewer placement (R9) is
-    // recorded as the rule and names the tier row it rode on.
-    const rule: RuleId = options.avoidProvider ? "R9" : tier.rule;
+    // recorded as the rule and names the tier row it rode on, except under
+    // a named model: R0 wins outright, so a review started on a model keeps
+    // R0, the rule Why this model reads as the captain's own choice.
+    const avoided = tier.rule === "R0" ? undefined : options.avoidProvider;
+    const rule: RuleId = avoided ? "R9" : tier.rule;
     decision.reasons.unshift(
       ...shapeReasons(shape),
-      options.avoidProvider
-        ? `rule R9: reviewer placement away from ${options.avoidProvider}; tier from ${tier.reason}`
+      avoided
+        ? `rule R9: reviewer placement away from ${avoided}; tier from ${tier.reason}`
         : tier.reason,
       ...(options.pool ? [`routed among ${options.pool.note}`] : []),
       ...(without ? [`left out ${without}, the provider the task moved off`] : []),
@@ -572,11 +683,20 @@ export class Router {
       ...(decision.servedBucket ? { servedBucket: decision.servedBucket } : {}),
       ...(decision.unserveable ? { unserveable: true as const } : {}),
       ...(decision.emptyBucket ? { emptyBucket: true as const } : {}),
-      ...(withheld ? { withheld: { provider: withheld.provider, reason: withheld.reason } } : {}),
+      ...(withheld
+        ? {
+            withheld: {
+              provider: withheld.provider,
+              reason: withheld.reason,
+              ...(options.pool?.place ? { place: options.pool.place } : {}),
+            },
+          }
+        : {}),
       ...(picturesUnread ? { picturesUnread: true as const } : {}),
       ...(decision.choice ? { choice: decision.choice } : {}),
       ...(decision.preferPassed ? { preferPassed: decision.preferPassed } : {}),
-      ...(useOnOnly ? { useOnOnly: true as const } : {}),
+      // A Settings pin outside the levels may still serve it.
+      ...(useOnOnly || (levelsLeftOut && !decision.choice) ? { useOnOnly: true as const } : {}),
       ...(spent ? { spent } : {}),
     };
     // A named model first, then saved pins in their order, then the existing
@@ -610,6 +730,7 @@ export class Router {
       requiresReasoningWait: requiresReasoningWait(shape, result),
       ...spentAt,
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
+      ...(decision.unplaced !== undefined ? { unplaced: decision.unplaced } : {}),
       candidates: decision.candidates.map((candidate) => {
         const ranked = (catalog as RankedModel[]).find(
           (model) => servedModelKey(model) === `${candidate.provider}/${candidate.model}`,
@@ -689,29 +810,32 @@ export class Router {
    * model that left every level"): a Settings pin names it, a level in
    * Settings → Intelligence → Models holds it, or, while the starter map or
    * the listed models stand in for placements of the person's own
-   * (`ModelSlots.routable`), those defaults include it among `available` -
-   * this Mac's models, or a computer's own pool. With no slot record every
+   * (`ModelSlots.routable`), those defaults include it among this Mac's
+   * models, or those of `pool`, a computer's own. With no slot record every
    * model counts as held; a pool known to be empty - a computer's, or this
    * Mac's once every account said what it serves - holds none but a pin or
    * level. Undefined: this Mac's pool is not read yet - empty, or with the
    * defaults leaving the model out while an account has not said what it
    * serves - so whether the defaults hold it is not known until it is.
    */
-  holdsAtALevel(ref: PiModelRef, available?: readonly PiModelRef[]): boolean | undefined {
+  holdsAtALevel(
+    ref: PiModelRef,
+    pool?: Pick<RoutingPool, "available" | "leftOut">,
+  ): boolean | undefined {
     const key = servedModelKey(ref);
     if (this.options.settings.getRoutingSettings().pins.some((pin) => servedModelKey(pin) === key))
       return true;
     const slots = this.options.slots;
     if (!slots || slots.slotsOf(ref).length > 0) return true;
-    const models = [...(available ?? this.options.availableModels())];
+    const models = pool?.available ?? this.options.availableModels();
     // Nothing read here yet: not known; a pool known to be empty holds it not.
     if (models.length === 0)
-      return available === undefined && this.options.poolRead?.() !== true ? undefined : false;
-    const routable = slots.routable(models);
+      return pool === undefined && this.options.poolRead?.() !== true ? undefined : false;
+    const routable = slots.routable(models, pool?.leftOut);
     if (routable.placed === true) return false;
     if (routable.models.some((model) => servedModelKey(model) === key)) return true;
     // Left out while an account here has not said what it serves: not known.
-    return available === undefined && this.options.poolRead?.() === false ? undefined : false;
+    return pool === undefined && this.options.poolRead?.() === false ? undefined : false;
   }
 
   /**
@@ -756,16 +880,26 @@ export class Router {
    * pool's own are. Undefined when that ladder still falls back, or picks a
    * model that was never withheld - then the withheld account is not why.
    */
-  private withheldCause(input: RoutingInput): WithheldModel | undefined {
+  private withheldCause(
+    input: RoutingInput,
+    withheld: readonly WithheldModel[],
+  ): WithheldModel | undefined {
     const pooled = new Set(input.available.map((model) => `${model.provider}/${model.id}`));
-    const held = (this.options.withheldModels?.() ?? []).filter(
-      (model) => !pooled.has(`${model.provider}/${model.id}`),
-    );
+    const held = withheld.filter((model) => !pooled.has(`${model.provider}/${model.id}`));
     if (held.length === 0) return undefined;
     const available = [...input.available, ...held.map(({ provider, id }) => ({ provider, id }))];
     const routable = this.options.slots?.routable(available);
+    // A withheld account reads no allowance, so its models may have no
+    // catalog row - a computer's pool lists only what serves there - and a
+    // model with no row is never walked while the catalog lists others: each
+    // takes a row without a reading, so it is walked at its own level.
+    const described = new Set(input.catalog.map((model) => servedModelKey(model)));
+    const unread = held
+      .filter((model) => !described.has(servedModelKey(model)))
+      .map(({ provider, id }) => ({ provider, id, label: id }));
     const unheld = route({
       ...input,
+      catalog: [...input.catalog, ...unread],
       available,
       ...(routable ? { slotted: routable.models, slotNote: routable.note } : {}),
     });
@@ -923,4 +1057,19 @@ export function servedSlots(
     else out.delete(row.taskId);
   }
   return out;
+}
+
+/** Each model placed at a level, once, with every level it is placed at, in the slot record's order. */
+function placedModels(input: RoutingInput): { ref: PiModelRef; slots: Slot[] }[] {
+  const models = new Map<string, { ref: PiModelRef; slots: Slot[] }>();
+  for (const placed of input.slotted ?? []) {
+    const key = `${placed.provider}/${placed.id}`;
+    const known = models.get(key);
+    if (known) {
+      if (!known.slots.includes(placed.slot)) known.slots.push(placed.slot);
+      continue;
+    }
+    models.set(key, { ref: { provider: placed.provider, id: placed.id }, slots: [placed.slot] });
+  }
+  return [...models.values()];
 }

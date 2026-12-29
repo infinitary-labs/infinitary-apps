@@ -3,8 +3,10 @@
  * the options `TaskBrowsers` is built with and what its wakes carry
  * (docs/task-browser.md).
  */
+import type { Said } from "@shared/i18n/said";
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
-import type { HostBrowserFrame, HostTaskBrowser } from "../host";
+import type { HostChildSpawner, HostTaskBrowser } from "../host";
+import type { BrowserAudit } from "./browserAudit";
 import type { ConnectionGuardHandle, ConnectionGuardOptions, GuardLookup } from "./connectionGuard";
 import type {
   BrowserActInput,
@@ -15,7 +17,8 @@ import type {
   BrowserNavigateInput,
 } from "./crewmateCommands";
 import type { KeptPages } from "./keptPages";
-import type { AnswerProbe } from "./pageAnswers";
+import type { AnswerProbe, InsideLoopback } from "./pageAnswers";
+import type { PagePicture } from "./pagePictures";
 import type { PageStarts } from "./pageStarts";
 import type { ProjectServer } from "./projectServer";
 import type { SignInStore } from "./savedSignInGrants";
@@ -38,6 +41,23 @@ export type TaskBrowsersOptions = {
   host: HostTaskBrowser;
   /** The effective policy of this browser’s home and the computer where it runs. */
   disabled?: () => boolean;
+  /**
+   * Whether the task's administrator turned off the built-in engine (the
+   * managed policy key `disableBuiltInBrowserEngine` in the task's effective
+   * policy: its home's and the computer it runs on), read at each open: the
+   * browser then opens only in an installed Chrome or Edge, or not at all,
+   * and its crewmate and the captain are told why. A read that fails counts
+   * as on.
+   */
+  installedOnly?: (taskId: string) => boolean | Promise<boolean>;
+  /**
+   * The organization's rules for the crew's browser on this computer
+   * (docs/task-browser.md, "An organization's rules"): its own effective
+   * policy, and on a computer that runs work the strictest of that and its
+   * home's, read as each page, request, header and download is decided, so a
+   * change applies at once. None when absent.
+   */
+  rules?: () => import("@shared/browserRules").BrowserRules;
   /** Where a task's pictures go: its evidence folder, outside the working copy. */
   evidenceDir: (taskId: string) => string;
   /**
@@ -46,8 +66,19 @@ export type TaskBrowsersOptions = {
    * for a file"). With none, it attaches nothing.
    */
   workingCopy?: (taskId: string) => string | undefined;
-  /** One line on the task's own timeline. */
-  note?: (taskId: string, text: string) => void;
+  /**
+   * One line on the task's own timeline: words, or the app's own words as a
+   * fact the record words in the reader's language (docs/i18n.md, "Saved facts").
+   */
+  note?: (taskId: string, line: string | Said) => void;
+  /**
+   * Each top-level page the crewmate's browser opens or is refused, and each
+   * download's start and end, for the organization's audit stream
+   * (docs/audit-stream.md); nothing while the captain holds the browser.
+   */
+  audit?: BrowserAudit;
+  /** Whether anything takes `audit`'s events now: a managed setup with logs, or a home that hears the stream. */
+  auditing?: () => boolean;
   /** A task's browser changed for the captain: it opened, moved, acted or stopped. */
   onChange?: (taskId: string) => void;
   /**
@@ -56,6 +87,7 @@ export type TaskBrowsersOptions = {
    * control").
    */
   onReturned?: (taskId: string, returned: BrowserReturned) => void;
+  /** Task browsers this computer runs at once: its own limit (`browserLimit.ts`) when none is given. */
   max?: number;
   idleMs?: number;
   /** Runs `fn` after `ms` and answers its cancel; injected so a test drives the clock. */
@@ -64,6 +96,8 @@ export type TaskBrowsersOptions = {
   session?: string;
   /** Starts a browser's connection guard; the real one on loopback when absent. */
   guard?: (options: ConnectionGuardOptions) => Promise<ConnectionGuardHandle>;
+  /** Starts the process that holds a guard's connections to this computer's own servers (`HostCapabilities.localDialProcess`). */
+  localDialProcess?: HostChildSpawner;
   /** How a guard resolves a name; the system's resolver when absent. */
   lookup?: GuardLookup;
   /** The signed-in sites this computer keeps; with none, nothing is kept or offered. */
@@ -87,6 +121,11 @@ export type TaskBrowsersOptions = {
   kept?: KeptPages;
   /** Tries a loopback port, as this computer; the real connection attempt when absent. */
   probe?: AnswerProbe;
+  /**
+   * The loopback of a task's container, which its pages reach in place of
+   * this computer's; none for a task in a working copy.
+   */
+  inside?: (taskId: string) => Promise<InsideLoopback | undefined>;
   /**
    * Nothing answers at the loopback address the captain opened a task's
    * page on, and he waits there (docs/task-browser.md, "When nothing
@@ -156,5 +195,8 @@ export type BrowserReturned = {
   once: string;
 };
 
-/** A watcher's sink: one picture of the page each time it changes. */
-export type BrowserFrameSink = (frame: HostBrowserFrame) => void;
+/**
+ * A watcher's sink: one picture of the page each time it changes. `paced`
+ * marks one made for the watches that gave options (`BrowserWatchWants`).
+ */
+export type BrowserFrameSink = (picture: PagePicture, paced?: true) => void;

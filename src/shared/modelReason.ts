@@ -1,9 +1,9 @@
 import { z } from "zod";
 import * as m from "./i18n/messages.generated.ts";
-import { levelModels } from "./levelWords";
+import { levelModel, levelModels } from "./levelWords";
 import { slotSchema } from "./modelSlots";
 import { type Reasoning, reasoningNote } from "./reasoning";
-import { ruleIdSchema } from "./routingPolicy";
+import { ruleIdSchema, workKindSchema } from "./routingPolicy";
 
 /**
  * Why a crewmate runs on its model, as its routing decision recorded it
@@ -24,6 +24,11 @@ export const modelReasonSchema = z.object({
   escalatedFrom: z.string().optional(),
   /** A review: the key of the builder whose change it reads. */
   reviewOf: z.string().optional(),
+  /**
+   * The work is advice on a review's findings: `reviewOf` is that review, and
+   * `elsewhere` and `kept` speak of its reviewer's provider, not a builder's.
+   */
+  advice: z.literal(true).optional(),
   /** R9: another provider than the builder's serves the review. */
   elsewhere: z.boolean().optional(),
   /**
@@ -36,6 +41,22 @@ export const modelReasonSchema = z.object({
   named: z.boolean().optional(),
   /** The served model is pinned in Settings, which outranks every slot. */
   pinned: z.boolean().optional(),
+  /**
+   * The kind of work as its shape saved it, for every rule (INF-11730): the
+   * Why this model drawing's first step names it in words.
+   */
+  work: workKindSchema.optional(),
+  /** The work is an operation (R12's deliverable), whatever its kind. */
+  operation: z.literal(true).optional(),
+  /**
+   * Why the level asked for could not serve, read from the outcomes the
+   * decision saved for the models placed there (INF-11730): none was
+   * offered there (`empty`), each had used up its allowance (`used-up`),
+   * each could not serve the turn (`cannot-serve`), or some of each
+   * (`mixed`). Absent when it served as asked, or on a decision saved before
+   * those outcomes, which says only that none could take it.
+   */
+  fell: z.enum(["empty", "used-up", "cannot-serve", "mixed"]).optional(),
 });
 export type ModelReason = z.infer<typeof modelReasonSchema>;
 
@@ -80,6 +101,14 @@ function workOf(reason: ModelReason): string | null {
   }
 }
 
+/** Why advice on a review's findings runs on its model: whose findings, and the reviewer's provider it left or stayed on. */
+function adviceLine(reason: ModelReason): string {
+  const task = reason.reviewOf;
+  if (!task) return m.modelWhyKindReview();
+  if (reason.kept) return m.modelReasonAdviceKept({ task });
+  return reason.elsewhere ? m.modelReasonAdviceAway({ task }) : m.modelWhyKindAdviceOf({ task });
+}
+
 /**
  * Why a crewmate runs on its model, in the captain's words (FI3-427). What
  * chose the model outranks what chose its level: a model the captain named
@@ -93,7 +122,8 @@ export function modelReasonLine(reason: ModelReason): string | null {
   if (reason.rule === "R0") return "The model you named was not available";
   if (reason.served !== reason.asked)
     return `None of your ${levelModels(reason.asked)} could take it`;
-  if (reason.rule === "R1a") return "You asked for premium";
+  if (reason.rule === "R1a") return `You asked for ${levelModel("premium")}`;
+  if (reason.advice) return adviceLine(reason);
   if (reason.rule === "R9" && reason.kept)
     return reason.reviewOf
       ? m.modelReasonReviewKept({ task: reason.reviewOf })

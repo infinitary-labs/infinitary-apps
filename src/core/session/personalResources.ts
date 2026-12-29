@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { HERE } from "@shared/deviceNames";
 import {
   type ClaudePlugin,
   type EnabledClaudePlugins,
@@ -12,6 +11,7 @@ import {
 } from "../claude/claudePlugins";
 import { INFINITARY_COMMAND } from "../integrations/commandWords";
 import { type ProjectInstructions, skillFolders } from "./projectResources";
+import type { SessionSpec } from "./session";
 
 export const PERSONAL_INSTRUCTION_FILES = [
   "AGENTS.md",
@@ -19,7 +19,12 @@ export const PERSONAL_INSTRUCTION_FILES = [
   ".codex/AGENTS.md",
 ] as const;
 export const PERSONAL_FILE_BYTES = 128 * 1024;
-export type PersonalResourceDigests = { instructions: string | null; skills: string };
+/**
+ * `skills` is null when the project's own skill names, which leave a
+ * person's skill of the same name out, were read only in part: the digest
+ * would then say the skills changed when only the read did.
+ */
+export type PersonalResourceDigests = { instructions: string | null; skills: string | null };
 export type PersonalResources = {
   instructions?: ProjectInstructions;
   skills: { name: string; dir: string }[];
@@ -31,18 +36,45 @@ export type PersonalResources = {
 /**
  * Where the reader finds plugins: on the home, the setting Claude Code reads
  * (`enabled`); in a set kept on a computer that runs work, the plugins the
- * set carries, never that computer's own settings.
+ * set carries, never that computer's own settings; or nowhere, when an
+ * administrator's policy turned plugin skills off (`none`).
  */
-export type PersonalPluginSource = { kept: true } | { enabled: EnabledClaudePlugins | undefined };
+export type PersonalPluginSource =
+  | { kept: true }
+  | { enabled: EnabledClaudePlugins | undefined }
+  | { none: true };
 
 /**
- * The plugin source for a session: a kept set's own when it reads one
- * (`personalRoot`), otherwise the home's setting, read again now.
+ * The plugin source for a session: none under `disableClaudePluginSkills`
+ * (`SessionSpec.noClaudePluginSkills`), whose setting is then never read; a
+ * kept set's own when it reads one (`personalRoot`); otherwise the home's
+ * setting, read again now.
  */
-export async function personalPluginSource(personalRoot?: string): Promise<PersonalPluginSource> {
-  return personalRoot !== undefined
+export async function personalPluginSource(
+  spec: Pick<SessionSpec, "personalRoot" | "noClaudePluginSkills">,
+): Promise<PersonalPluginSource> {
+  if (spec.noClaudePluginSkills) return { none: true };
+  return spec.personalRoot !== undefined
     ? { kept: true }
     : { enabled: await readEnabledClaudePlugins() };
+}
+
+/** The digests of a set worked out from `partial` project skill names. */
+export function digestsFrom(
+  digests: PersonalResourceDigests,
+  partial: boolean,
+): PersonalResourceDigests {
+  return partial ? { ...digests, skills: null } : digests;
+}
+
+/** Whether two sets differ as far as both were read. */
+export function personalResourcesChanged(
+  before: PersonalResourceDigests | undefined,
+  now: PersonalResourceDigests | undefined,
+): boolean {
+  if (!before || !now) return before !== now;
+  if (before.instructions !== now.instructions) return true;
+  return before.skills !== null && now.skills !== null && before.skills !== now.skills;
 }
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -89,7 +121,11 @@ export function personalResources(
   // an earlier plugin's - wins over a plugin's skill, on every provider.
   const taken = new Set([...excluded, INFINITARY_COMMAND, ...skills.map((skill) => skill.name)]);
   const plugins = (
-    "kept" in source ? keptClaudePlugins(home) : turnedOnClaudePlugins(home, source.enabled)
+    "none" in source
+      ? []
+      : "kept" in source
+        ? keptClaudePlugins(home)
+        : turnedOnClaudePlugins(home, source.enabled)
   ).flatMap((plugin) => {
     const own = plugin.skills.flatMap((skill) => {
       if (taken.has(skill.name)) return [];
@@ -146,7 +182,7 @@ export function personalPluginsText(plugins: readonly ClaudePlugin[]): string | 
 /** The accepted split ranking, including the workspace's own local authority. */
 export function personalInstructionsText(instructions: ProjectInstructions): string {
   return [
-    `Personal instructions from the user of ${HERE.this}:`,
+    "Personal instructions from the user you work for:",
     PERSONAL_RESOURCE_RULES,
     `<personal_instructions path=${JSON.stringify(instructions.path)}>\n${instructions.content}\n</personal_instructions>`,
   ].join("\n\n");

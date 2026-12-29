@@ -8,6 +8,7 @@ import {
   CLAUDE_GATEWAY_LABEL,
 } from "@shared/claudeAccess";
 import { awayWord } from "@shared/devices";
+import { formatDurationShort } from "@shared/durationWords";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -23,7 +24,7 @@ import {
   isSensedProvider,
   type QuotaProviderView,
 } from "@shared/quota";
-import { formatDurationShort, providerScopes, windowSignals } from "@shared/quotaSignals";
+import { providerScopes, windowSignals } from "@shared/quotaSignals";
 import type { DeviceSignIns } from "@shared/signIns";
 import type { StatusDotTone } from "../design/core/StatusDot";
 import {
@@ -278,7 +279,9 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
         .join(" · ")
     : [
         plan ?? kindCopy(account.kind),
-        identity,
+        // The row's name already says an identity it equals, such as a Claude
+        // account named by its email; a renamed account still shows it here.
+        identity === account.label ? undefined : identity,
         // A row signed out names no login; its state says what to do instead.
         account.claudeLogin && account.connected
           ? CLAUDE_LOGIN_WORDS[account.claudeLogin]()
@@ -440,6 +443,38 @@ function withHold(view: RowView, account: AccountView, now: number): RowView {
     }
   }
   return view;
+}
+
+/**
+ * The row's state as its computer's group draws it (`AccountRow`): on a
+ * computer that runs work, its terminal is not the person's, so a row on that
+ * terminal's sign-in reads as one with no login named, and the once-more
+ * sign-in into a folder of its own still shows its button.
+ */
+export function groupRowView(
+  account: AccountView,
+  row: QuotaProviderView | undefined,
+  now: number,
+  there: boolean,
+): RowView {
+  const terminalThere =
+    there && (account.claudeLogin === "terminal" || account.antigravityLogin === "terminal");
+  const { claudeLogin: _terminal, antigravityLogin: _agyTerminal, ...withoutLogin } = account;
+  return ownFolderSignIn(rowView(terminalThere ? withoutLogin : account, row, now), account);
+}
+
+/**
+ * Why a computer's tab in Settings -> Intelligence carries its `--warn` mark,
+ * or null for none: the away note while the computer is out of reach,
+ * connecting or updating, else the accounts' summary while a row there needs
+ * a sign-in.
+ */
+export function computerTabWhy(
+  rows: readonly Pick<RowView, "signIn">[],
+  away: string | null,
+): string | null {
+  if (away !== null) return away;
+  return rows.some((row) => row.signIn) ? accountsSummary(rows) : null;
 }
 
 /**

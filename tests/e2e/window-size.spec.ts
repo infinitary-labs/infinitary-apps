@@ -60,6 +60,13 @@ async function capture(launched: LaunchedApp, name: string) {
   await writeFile(test.info().outputPath(name), Buffer.from(png, "base64"));
 }
 
+/**
+ * The sizes whose page can be too small for the main message beside the
+ * side panels: a size below 100 only makes the page wider and taller than at
+ * 100, so it gives the message more room than 100 already proves.
+ */
+const ROOM_SIZES = UI_SIZES.filter((size) => size >= 100);
+
 // It only reads, so `readInMain` may ask again when a busy main process loses
 // its answer to a garbage collection.
 const zoomFactor = (app: ElectronApplication) =>
@@ -492,7 +499,7 @@ async function expectHeadersClearOfInput(page: Page, { cardUp }: { cardUp: boole
   }
 }
 
-for (const size of UI_SIZES) {
+for (const size of ROOM_SIZES) {
   test(`Size ${size}% keeps the collapsed panel headers clear of the main message`, async () => {
     const launched = await launchApp({
       scenarios: [everyCardKind, cardWidths],
@@ -592,7 +599,7 @@ async function expectMainMessageUsable(page: Page) {
   }
 }
 
-for (const size of UI_SIZES) {
+for (const size of ROOM_SIZES) {
   test(`Size ${size}% keeps the main message usable between two expanded side panels`, async () => {
     const launched = await launchApp({
       scenarios: [everyCardKind, cardWidths],
@@ -679,7 +686,7 @@ async function expectLonePanelClear(page: Page, dock: Dock) {
     .toEqual([]);
 }
 
-for (const size of UI_SIZES) {
+for (const size of ROOM_SIZES) {
   test(`Size ${size}% keeps a lone expanded side panel clear of the main message`, async () => {
     // A feed long enough to fill Activity's list, as a used app's is, so a
     // panel that gets shorter has lines to lose.
@@ -909,8 +916,8 @@ test("a short window's full right rail settles with Tasks folded beside the main
     await chooseSize(page, 150);
     // The ladder reads a panel's height while it draws it, so Tasks draws whole first.
     await resizeWindow(app, page, { width: 1200, height: 1050 });
-    // A new Size draws the panels afresh, with the Backlog group closed.
-    await clickInBody(panelBody(page, "now").getByText("Backlog", { exact: false }).first());
+    // A new Size draws the panels afresh from the place Tasks kept, so the
+    // Backlog group opened above is still open (docs/ui-plugins.md, "A panel let go").
     await expect(panelBody(page, "now").getByText("Backlog item number 12")).toBeVisible();
     await expectStill();
     await resizeWindow(app, page, { width: 1200, height: 660 });

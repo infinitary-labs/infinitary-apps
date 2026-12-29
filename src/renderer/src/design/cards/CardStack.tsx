@@ -27,7 +27,7 @@ const unreadDot: React.CSSProperties = {
   right: 6,
   width: 6,
   height: 6,
-  borderRadius: "var(--radius-pill)",
+  borderRadius: "50%",
   background: "var(--accent)",
   boxShadow: "0 0 0 2px var(--bg-0)",
   pointerEvents: "none",
@@ -54,23 +54,36 @@ export type CardViewSwitch = {
   onScreen?: readonly CardStageView[];
 };
 
+/**
+ * Whether the stack draws its lane under the card: the pager's, for two or
+ * more entries, or the view switch's. A maximized card stops short of that
+ * lane by this same rule (`app/stage/CardLayer.tsx`), so the two never
+ * disagree about a lone card under its switch.
+ */
+export const drawsLane = (count: number, viewSwitch: CardViewSwitch | undefined): boolean =>
+  count > 1 || viewSwitch !== undefined;
+
+/** The switch's icon side, px: each icon is drawn on a grid of this many units. */
+const SWITCH_ICON = 16;
+
+// 1 px lines on half-unit coordinates of a SWITCH_ICON-unit grid, so at one
+// device pixel per px each line fills whole pixels instead of blurring
+// across two (INF-10906's plan). Scaling a 24-unit drawing down cannot.
 const SWITCH_ICONS: Record<CardStageView, React.ReactNode> = {
   list: (
     <>
-      <path d="M9 6h11M9 12h11M9 18h11" />
-      <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+      <path d="M6.5 3.5h7M6.5 7.5h7M6.5 11.5h7" />
+      <path strokeLinecap="square" d="M2.5 3.5h1M2.5 7.5h1M2.5 11.5h1" />
     </>
   ),
   stack: (
     <>
-      <rect x="4" y="9" width="16" height="11" rx="2.5" />
-      <path d="M6.5 5.5h11" />
+      <rect x="2.5" y="5.5" width="11" height="8" rx="2" />
+      <path d="M4.5 2.5h7" />
     </>
   ),
   conversation: (
-    <>
-      <path d="M4 8.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3V14a3 3 0 0 1-3 3h-2.5L12 20l-2.5-3H7a3 3 0 0 1-3-3Z" />
-    </>
+    <path d="M2.5 5.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H9.5L8 13.5l-1.5-2h-2a2 2 0 0 1-2-2Z" />
   ),
 };
 
@@ -81,22 +94,53 @@ const switchLabel = (view: CardStageView) =>
       ? m.uiCardListStack()
       : m.shellConversationHeading();
 
-/** The segments' track, as the grouped pills draw theirs (../core/GroupedPills). */
-const SWITCH_TRACK: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 2,
-  padding: 1,
-  background: "var(--bg-0)",
-  border: "1px solid var(--line-1)",
-  borderRadius: "var(--radius-pill)",
+/** The mark under the segment whose column holds the keyboard, side by side: 12 by 1 px, 2 px above the button's foot, in the segment's own color. */
+const FOCUSED_LINE: React.CSSProperties = {
+  position: "absolute",
+  insetInlineStart: "calc(50% - 6px)",
+  // From the padding box, inside the button's 1 px border.
+  bottom: 1,
+  width: 12,
+  height: 1,
+  background: "currentColor",
+  pointerEvents: "none",
 };
 
-/** The view switch's segments: one button each, the lit one pressed. */
+/**
+ * The view switch's segments: one button each, the lit one pressed. At rest
+ * only the lit views show, in the quiet tone with no outline; the pointer
+ * over the switch or the keyboard in it brings in the others, the hairline
+ * track and the lit views' fill. The hidden ones keep their room, so nothing
+ * moves as they come in.
+ */
 function ViewSegments({ viewSwitch }: { viewSwitch: CardViewSwitch }) {
+  const [pointer, setPointer] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const open = pointer || keyboard;
   return (
     // biome-ignore lint/a11y/useSemanticElements: a row of toggle buttons, not a form's fieldset
-    <span role="group" aria-label={m.uiCardViews()} style={SWITCH_TRACK}>
+    <span
+      role="group"
+      aria-label={m.uiCardViews()}
+      onPointerEnter={() => setPointer(true)}
+      onPointerLeave={() => setPointer(false)}
+      // Only the keyboard's focus opens it: a press leaves its button
+      // focused, and the switch closes once the pointer leaves.
+      onFocus={(event) => setKeyboard(event.target.matches(":focus-visible"))}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setKeyboard(false);
+      }}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 2,
+        padding: 1,
+        border: "1px solid",
+        borderColor: open ? "var(--line-1)" : "transparent",
+        borderRadius: "var(--radius-pill)",
+        transition: "border-color var(--dur-fast) var(--ease-out)",
+      }}
+    >
       {viewSwitch.views.map(({ view, onPress, keys }) => {
         const columns = viewSwitch.onScreen;
         const lit = columns ? columns.includes(view) : view === viewSwitch.current;
@@ -107,27 +151,39 @@ function ViewSegments({ viewSwitch }: { viewSwitch: CardViewSwitch }) {
             data-card-view={view}
             data-lit={lit ? "" : undefined}
             data-focused={focused ? "" : undefined}
+            style={{
+              display: "inline-flex",
+              opacity: lit || open ? 1 : 0,
+              transition: "opacity var(--dur-fast) var(--ease-out)",
+            }}
           >
             <IconButton
               label={switchLabel(view)}
-              size={24}
-              tone={lit ? "accent" : "quiet"}
+              size={SWITCH_ICON + 8}
+              tone="quiet"
               aria-pressed={lit}
               aria-current={focused ? "true" : undefined}
               onClick={lit && !columns ? undefined : onPress}
-              style={
-                lit
-                  ? {
-                      background: "var(--accent-dim)",
-                      ...(focused ? { boxShadow: "inset 0 -2px 0 var(--accent)" } : {}),
-                    }
-                  : undefined
-              }
+              style={{
+                position: "relative",
+                // A button's own inline padding would leave the icon 10 px of
+                // its 16 inside a 24 px button and shrink it to fit.
+                padding: 0,
+                ...(lit && open ? { color: "var(--fg-1)", background: "var(--bg-3)" } : {}),
+              }}
               {...(lit && !columns ? {} : keys)}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
+              <svg
+                width={SWITCH_ICON}
+                height={SWITCH_ICON}
+                viewBox={`0 0 ${SWITCH_ICON} ${SWITCH_ICON}`}
+                {...csIcoS}
+                strokeWidth={1}
+                aria-hidden="true"
+              >
                 {SWITCH_ICONS[view]}
               </svg>
+              {focused && <span aria-hidden="true" style={FOCUSED_LINE} />}
             </IconButton>
           </span>
         );
@@ -151,6 +207,11 @@ export type CardStackProps = {
   onNext?: () => void;
   /** A press on "N new": shows the next new card besides the shown one (INF-4541). */
   onNew?: () => void;
+  /**
+   * A press on "1 new" when the shown card is the only new one: sends that
+   * card's sighting at once, the press itself being someone there (INF-13019).
+   */
+  onSeeShown?: (() => void) | undefined;
   /** A new card besides the shown one that "N new" has not yet shown (`newCardIndex`). */
   newLeft?: boolean;
   /**
@@ -171,11 +232,10 @@ export type CardStackProps = {
   envelopeHeight?: string;
   /** The switch between the stage's views, hung left of the pager. */
   viewSwitch?: CardViewSwitch | undefined;
-  /**
-   * The list rests on the stage, or the conversation is on it: the count of
-   * cards stands where the arrows and number are.
-   */
-  listing?: boolean;
+  /** Whether the stack may draw its lane; the phone layout keeps its pager beside the message box. */
+  lane?: boolean;
+  /** The view this pager sits under; in columns it sits under the stack. */
+  pagerView?: CardStageView;
 };
 
 export function CardStack({
@@ -188,6 +248,7 @@ export function CardStack({
   onPrev,
   onNext,
   onNew,
+  onSeeShown,
   newLeft = true,
   turn,
   prevKeys,
@@ -198,8 +259,10 @@ export function CardStack({
   style,
   envelopeHeight,
   viewSwitch,
-  listing = false,
+  lane = true,
+  pagerView = "stack",
 }: CardStackProps) {
+  const showCardCount = pagerView !== "stack";
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
   // Once "N new" has shown each new card besides the shown one it goes away,
   // as on the phone, rather than going round (INF-7399); the arrows' dots
@@ -221,7 +284,7 @@ export function CardStack({
       >
         <div style={{ position: "relative" }}>{children}</div>
       </div>
-      {(count > 1 || viewSwitch) && (
+      {lane && drawsLane(count, viewSwitch) && (
         <div
           data-card-pager-lane=""
           data-card-pager={count > 1 ? "" : undefined}
@@ -265,11 +328,11 @@ export function CardStack({
               // hidden, so the switch and the badge stay put as the view changes.
               <div style={{ display: "grid", justifyItems: "center", alignItems: "center" }}>
                 <span
-                  data-card-list-count={listing ? "" : undefined}
-                  aria-hidden={listing ? undefined : true}
+                  data-card-list-count={showCardCount ? "" : undefined}
+                  aria-hidden={showCardCount ? undefined : true}
                   style={{
                     gridArea: "1 / 1",
-                    visibility: listing ? "visible" : "hidden",
+                    visibility: showCardCount ? "visible" : "hidden",
                     fontFamily: "var(--font-mono)",
                     fontSize: "var(--text-xs)",
                     color: "var(--fg-3)",
@@ -285,7 +348,7 @@ export function CardStack({
                     display: "flex",
                     alignItems: "center",
                     gap: 6,
-                    visibility: listing ? "hidden" : "visible",
+                    visibility: showCardCount ? "hidden" : "visible",
                   }}
                 >
                   <PagerArrows
@@ -316,9 +379,22 @@ export function CardStack({
                 }}
               >
                 {/* A new card besides the shown one: a press shows it. The shown
-                    card alone, its sighting not yet confirmed, is only counted. */}
-                {unreadBefore + unreadAfter > 0 && !listing ? (
-                  <NewBadgeButton count={unread} onPress={onNew} keys={newKeys} />
+                    card alone, its sighting not yet confirmed, is marked read by
+                    a press; the resting list's count is only counted. */}
+                {unreadBefore + unreadAfter > 0 && pagerView !== "list" ? (
+                  <NewBadgeButton
+                    count={unread}
+                    onPress={onNew}
+                    keys={newKeys}
+                    description={m.uiCardStackShowNew()}
+                  />
+                ) : onSeeShown && pagerView === "stack" ? (
+                  <NewBadgeButton
+                    count={unread}
+                    onPress={onSeeShown}
+                    keys={undefined}
+                    description={m.uiCardStackMarkShownRead()}
+                  />
                 ) : (
                   <Badge tone="accent" mono>
                     {m.uiCardStackNew({ count: unread })}
@@ -391,20 +467,23 @@ function NewBadgeButton({
   count,
   onPress,
   keys,
+  description,
 }: {
   count: number;
   onPress: (() => void) | undefined;
   keys: CommandKeyHint | undefined;
+  /** What a press does, read on rest and by a screen reader. */
+  description: string;
 }) {
   const [hover, setHover] = useState(false);
-  const restLabel = useRestLabel(m.uiCardStackShowNew(), { keys: keys?.keys });
+  const restLabel = useRestLabel(description, { keys: keys?.keys });
   return (
     <button
       {...restLabel}
       type="button"
       data-card-new=""
       aria-keyshortcuts={keys?.["aria-keyshortcuts"]}
-      aria-description={m.uiCardStackShowNew()}
+      aria-description={description}
       onClick={onPress}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

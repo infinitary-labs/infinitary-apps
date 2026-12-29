@@ -13,7 +13,7 @@ Every hand-off is a decision the first mate makes on a wake it already receives.
 Nothing in the host advances a sequence: there is no new runner or card effect, and the words "sequence" and "step" reach no user surface.
 A program (`docs/programs.md`) is the agent's reach, not a sequence runner: a crewmate may write the steps a script can decide as one script the host runs, and sequences themselves stay guidance.
 The separate Programs runbook says how, so "use a workflow" or a loop toward a goal goes to one crewmate that starts one program rather than a parent with steps; its crew skill holds the loop and the audit, deep research and migrate shapes in the program's own names (`docs/programs.md`, "The shapes a crewmate is served").
-The task's shape gained facts the first mate declares and the host only stores and honours - `internal_step` and `skipped_plan_because` - and two it declares and the host checks - `result_schema` and `branch_from` (`src/shared/routingPolicy.ts`).
+The task's shape gained facts the first mate declares and the host only stores and honours - `internal_step` and `skipped_plan_because` - and three it declares and the host checks - `result_schema`, `branch_from` and `merge_from` (`src/shared/routingPolicy.ts`).
 
 A read-only answer from what the app can already read - a fact, or how or why something is so - is retrieval, with its question stated faithfully and the captain's words preserved verbatim; it is not broadened into an investigation by default.
 The goal names every source the answer needs, another computer included, because the classifier reads where the evidence lives from the words alone.
@@ -109,8 +109,8 @@ The host judges nothing: no dispatch rule reads a row's children.
 
 - `create_task` takes `basis`, stored on the planned row's shape; its verdict is derived at every read and never stored (`TaskService.graph.basisHolds`), because the task it names is usually still running when the step is planned.
   A step whose basis answered starts grounded (R4/R6).
-- A step whose answer the next step needs as data carries `result_schema`: its report's `result` is checked against it, reaches the first mate on the report wake, and reaches the next step through its basis section; a step that continues another's code names it in `branch_from`, so its working copy starts at that step's last commit (`docs/task-record.md`, "A typed result and where a working copy starts").
-  The preamble says both once; the host advances nothing and reads no loop.
+- A step whose answer the next step needs as data carries `result_schema`: its report's `result` is checked against it, reaches the first mate on the report wake, and reaches the next step through its basis section; a step that continues another's code names it in `branch_from`, so its working copy starts at that step's last commit, and a step that combines several steps' code names them in `merge_from` instead, so it waits for each and its working copy starts at the branch work goes into with each one's commit named in its brief (`docs/task-record.md`, "A typed result and where a working copy starts").
+  The preamble says all three once; the host advances nothing and reads no loop.
 - Only the typed `read-only` constraint makes a step an answer task (`deliverableFor`): the document marks every plan, retrieval, research and reproduce step read-only, the constraint's description says a task without it ships a change, and the classifier's kind only routes, so a build that shows a preview first is never closed by the captain's choice on it (INF-990 friction 7).
 - `settle_task` done, why `answered`, closes an idle answer task the first mate declared an internal step (`internal_step`) once a live task names it as its basis or waits on it through a `blocks` link, or once its crewmate reported its answer, which the first mate may have passed on by a steer to a task already under way (INF-1137).
   A finished answer closes `done/answered`, never as a discard.
@@ -121,8 +121,26 @@ The host judges nothing: no dispatch rule reads a row's children.
 - The card goes as a file, never pasted into the brief: at the mint the host saves its body whole - script, style and picture paths included, never cut - to the new task's own `crewmates/<taskId>/source-cards/<key>.html` (`CrewBrief.withCardFile` in `crewBrief.ts`), and the section names that file beside the picture files.
   The choice, the submitted answers and the thread stay words in the brief.
   A discovered-from origin's card goes the same way; a card that cannot be saved rides in the brief whole.
-- The card the basis section carries is the one its own crewmate answered with: the newest of its crewmate's cards the captain chose an action on, else its crewmate's newest card, never a merge decision while another card exists, and never a first mate or host card filed under the task (`CardStore.newestAnswerForTask`).
-  A basis that prototyped and then built hands over its prototype, not its merge card or a note that came after; the thread, the choice and the submitted answers come off that same card.
+- The card the basis section carries is the one its own crewmate answered with,
+  never a merge decision while another card exists,
+  and never a first mate or host card filed under the task (`CardStore.answersForTask`).
+  An answer task stays open while another of its cards asks,
+  so several of its cards can each have answered it:
+  a choice the captain or the app made on it,
+  a reply that settled it or Done,
+  never a card marked `continues` or a put-off (`endingAnswers`,
+  `src/core/orchestrator/answerTaskResponse.ts`).
+  When a choice answered such a task,
+  or more than one card did in any way,
+  the card the plan's own offer names (`requiredActionOffer.cardId`) goes alone when it is one of those,
+  and otherwise each of them goes,
+  newest first,
+  each as its own file with its own thread,
+  choice and answers (`BasisBriefFacts.others`).
+  In every other case one card goes:
+  the newest the captain chose an action on,
+  else its crewmate's newest card.
+  A basis that prototyped and then built hands over its prototype, not its merge card or a note that came after; the thread, the choice and the submitted answers come off the card they belong to.
 - The context index nests live children under their live parent, and a parent with no crewmate says so with its children's counts; a parent and its children count as one row against the caps.
 
 ## The plan's final spec is on the record
@@ -187,7 +205,7 @@ The authorization rule has one home, `HANDOFF` in `src/core/prompts/cardContract
 A by-key `tasks` read exposes the persisted closing `resolution` (card, action, time and submitted answers), including the dispatched `offer` when captured; lists omit it.
 Basis briefs retain full report and thread history alongside these facts.
 Legacy resolutions without capture retain their stored card.
-For an approved multi-piece plan, the first mate reuses existing successors and files the other pieces Queued (`when-ready`), under the approved answer's parent with that answer as basis.
+For an approved multi-piece plan, the first mate reuses existing successors and files the other pieces Queued (`when-ready`), under the approved answer's parent, or under the answer itself when it has none and there are two or more pieces, except a piece in another project, which keeps no parent, as `start_plan` files declared parts (`docs/task-graph.md`, "An approved plan's chain"), with that answer as basis.
 The answer's kind need not be `plan`; the existing basis check and briefing path remain the owners of grounding.
 It files prerequisites first and declares every blocker atomically in `blocked_by`; list order is not a dependency.
 A queued update of a reused successor adds any declared prerequisite that is not linked yet and does not require the declaration to echo the current links.

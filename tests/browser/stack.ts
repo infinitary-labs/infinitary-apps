@@ -31,12 +31,24 @@ export const cardBodyFrame = (title: string) => shownFrame(`${title} body`);
 export const cardFactsFrame = (title: string) => shownFrame(`${title} facts`);
 
 /**
+ * How long a card's body may take to draw. The frame draws in a process of its
+ * own, which the load clock (./loadClock.ts) does not follow: the time a busy
+ * machine keeps that process waiting counts, and can fill a poll's usual second.
+ */
+const BODY_DRAWN_LIMIT_MS = 10_000;
+
+/**
  * Returns once the shown card titled `title` has drawn its body: its title
  * shows while the frame still holds the empty document it was born with
  * (docs/renderer.md), and loading the body replaces that document.
  */
 export async function bodyDrawn(title: string): Promise<HTMLIFrameElement> {
-  await expect.poll(() => cardBodyFrame(title)?.hasAttribute("data-frame-drawn")).toBe(true);
+  await expect
+    .poll(() => cardBodyFrame(title)?.hasAttribute("data-frame-drawn"), {
+      message: `the body of "${title}" is drawn`,
+      timeout: BODY_DRAWN_LIMIT_MS,
+    })
+    .toBe(true);
   return cardBodyFrame(title) as HTMLIFrameElement;
 }
 
@@ -61,6 +73,12 @@ export const inCardBody = <T, A = null>(title: string, read: (argument: A) => T,
 
 /** INF-1879: read the shown card's shared minus through its chrome owner. */
 export const cardLeave = (): HTMLElement => inShown("[data-card-leave]");
+
+/** Picks `row` in the shown card's ⋯ menu (INF-15064), the way a pointer does: the kebab, then the row. */
+export async function pickFromCardMenu(row: string): Promise<void> {
+  await userEvent.click(inShown('[data-card-menu] [aria-haspopup="menu"]'));
+  await userEvent.click(page.getByRole("menuitem", { name: row, exact: true }));
+}
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 

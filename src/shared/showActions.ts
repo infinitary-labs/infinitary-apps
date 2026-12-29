@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
+import { settingsShowSchema } from "./settingsShow.ts";
 
 /**
  * The built-in Settings sections by id, with the name the window shows each
@@ -21,33 +22,10 @@ export const SETTINGS_SECTION_NAMES = {
   integrations: "Integrations",
   secrets: "Secrets",
   devices: "Devices",
+  // i18n-exempt: the section's name in the first mate's own words, which stay English; the window words its tab from the catalog
+  community: "Community",
   observe: "Observe",
 } as const;
-
-/** A Settings section by the id it was registered with, built in or a plugin's. */
-export const settingsSectionSchema = z.string().trim().min(1).max(64);
-
-/**
- * What a section shows on arrival, as a panel's `point.openSettings` names
- * it: one line of at most 128 characters.
- */
-export const settingsItemSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(128)
-  .regex(/^[^\r\n]*$/);
-
-/**
- * The request that opens Settings in the captain's window, a section and
- * what it shows: one shape for a panel's `point.openSettings` and the first
- * mate's `show-settings`.
- */
-export const settingsShowSchema = z.strictObject({
-  section: settingsSectionSchema,
-  item: settingsItemSchema.optional(),
-});
-export type SettingsShow = z.infer<typeof settingsShowSchema>;
 
 /**
  * Pointing, as `show-card` points at a card (primitives/app-actions.md):
@@ -74,7 +52,7 @@ export const showLines = {
     change: "inf:settings:show",
     current: "inf:app:healthcheck",
     value: settingsShowSchema,
-    line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet. It changes nothing; every control there stays the captain's.`,
+    line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet, or a row an open effect's item names, such as inbox in integrations, with its control ringed. It changes nothing; every control there stays the captain's.`,
     alwaysTrail: true,
     toRequest: (v) => [{ section: v.section, ...(v.item ? { item: v.item } : {}) }],
     readValue: () => ({}),

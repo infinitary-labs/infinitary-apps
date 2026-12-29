@@ -8,7 +8,6 @@ import type { MergeReview } from "@shared/mergeReview";
 import type { HostedPresentationDestination } from "@shared/presentationDestination";
 import { describe, expect, it, vi } from "vitest";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
-import { BUNDLED_NAMING } from "../../../tests/helpers/namingRunbook";
 import { insertDirectPrTask, insertTask, setup } from "../../../tests/helpers/prCiHarness";
 import {
   deliveringFromAnotherBranch,
@@ -20,6 +19,7 @@ import {
   storyFixture,
 } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { inSeatCommands } from "../axi/appToolWords";
 import {
   type Forge,
   type ForgeApi,
@@ -126,7 +126,7 @@ describe("shared story delivery boundaries", () => {
         expect(outcome.text).toContain(
           "The current story and all evidence must be published and read back before the merge card or merge.",
         );
-        expect(outcome.text).toContain(softHoldWords("story", "firstmate"));
+        expect(outcome.text).toContain(inSeatCommands(softHoldWords("story", "firstmate")));
         expect(at.putIn).not.toHaveBeenCalled();
       },
     );
@@ -240,7 +240,7 @@ describe("shared story delivery boundaries", () => {
         }
         expect(outcome.ok).toBe(false);
         expect(outcome.text).toContain("must be published and read back");
-        expect(outcome.text).toContain(softHoldWords("story", "firstmate"));
+        expect(outcome.text).toContain(inSeatCommands(softHoldWords("story", "firstmate")));
         expect(skipping).not.toHaveBeenCalled();
       },
     );
@@ -360,7 +360,7 @@ describe("shared story delivery boundaries", () => {
       presentation: 3,
     });
     expect(refused).toBe(
-      `Nothing was sent: the pull request's title on GitHub reads "fix: ship it today", not the story's "fix: ship it". The app last left "${breaking}" there, so someone renamed it. To keep that title, prepare the story with it and call open_change again. To use the story's title instead, ask the captain on a card first, then set the title alone with github_write and call open_change again.`,
+      `Nothing was sent: the pull request's title on GitHub reads "fix: ship it today", not the story's "fix: ship it". The app last left "${breaking}" there, so someone renamed it. To keep that title, prepare the story with it and call infinitary-change-axi open again. To use the story's title instead, ask the captain on a card first, then set the title alone with infinitary-forge-axi write and call infinitary-change-axi open again.`,
     );
     expect(at.update).toHaveBeenCalledTimes(1);
   });
@@ -464,7 +464,7 @@ describe("shared story delivery boundaries", () => {
       revisions: [...record!.revisions, { ...at.story, revision: 3, head: repaired }],
     }));
     await expect(at.service.publication.completionPresentation("ab12cd34", 3)).rejects.toThrow(
-      "Story revision 3 is prepared at the pushed version but not yet published and read back: publish it with open_change, then show the merge card with presentation 3.",
+      "Story revision 3 is prepared at the pushed version but not yet published and read back: publish it with infinitary-change-axi open, then show the merge card with presentation 3.",
     );
     // The merge path's words reach the captain, so they name no tool.
     await expect(
@@ -493,7 +493,7 @@ describe("shared story delivery boundaries", () => {
     }));
     at.forge.change = { ...(at.forge.change as ForgeChange), headSha: unpushed };
     await expect(at.service.publication.completionPresentation("ab12cd34", 4)).rejects.toThrow(
-      `Story revision 4 was prepared at ${repaired} and never published, and the pushed branch is now at ${unpushed}. Prepare a new story revision at the pushed version with prepare_change, keeping its base and title, publish it with open_change, then show the merge card with the revision prepare_change returns as presentation.`,
+      `Story revision 4 was prepared at ${repaired} and never published, and the pushed branch is now at ${unpushed}. Prepare a new story revision at the pushed version with infinitary-change-axi prepare, keeping its base and title, publish it with infinitary-change-axi open, then show the merge card with the revision infinitary-change-axi prepare returns as presentation.`,
     );
   });
 
@@ -507,7 +507,7 @@ describe("shared story delivery boundaries", () => {
     expect(outcome.ok).toBe(true);
     expect(at.update).toHaveBeenCalledTimes(1);
     expect(putIn).toHaveBeenCalledWith(
-      { ...at.forge.change, squashMessage: presentationCommitMessage(at.story, BUNDLED_NAMING) },
+      { ...at.forge.change, squashMessage: presentationCommitMessage(at.story) },
       repaired,
       // This stand-in forge reads no allowed merges, so none is chosen for it.
       undefined,
@@ -585,7 +585,7 @@ describe("shared story delivery boundaries", () => {
     expect(at.update).toHaveBeenCalledTimes(1);
     // INF-169 R2 / INF-228 F2: the current description and its plain squash summary travel together.
     expect(putIn).toHaveBeenCalledWith(
-      { ...at.forge.change, squashMessage: presentationCommitMessage(at.story, BUNDLED_NAMING) },
+      { ...at.forge.change, squashMessage: presentationCommitMessage(at.story) },
       repaired,
       // This stand-in forge reads no allowed merges, so none is chosen for it.
       undefined,
@@ -629,9 +629,7 @@ describe("shared story delivery boundaries", () => {
       ?.revisions.at(-1) as ChangePresentation;
     expect(newest.after).toEqual(["A different account of the work."]);
     expect(putIn).toHaveBeenCalledTimes(2);
-    expect(putIn.mock.calls[1]?.[0].squashMessage).toBe(
-      presentationCommitMessage(newest, BUNDLED_NAMING),
-    );
+    expect(putIn.mock.calls[1]?.[0].squashMessage).toBe(presentationCommitMessage(newest));
     expect(
       at.tasks
         .timeline("ab12cd34")
@@ -728,7 +726,7 @@ describe("shared story delivery boundaries", () => {
     expect(at.update).toHaveBeenCalledTimes(1);
     expect(putIn).toHaveBeenCalledTimes(1);
     expect(putIn.mock.calls[0]?.[0]).toMatchObject({
-      squashMessage: presentationCommitMessage(at.story, BUNDLED_NAMING),
+      squashMessage: presentationCommitMessage(at.story),
     });
     expect(putIn.mock.calls[0]?.[1]).toBe(repaired);
     expect(putIn.mock.calls[0]?.[0].body).toContain(`demonstrated version ${repaired}`);
@@ -790,7 +788,7 @@ describe("shared story delivery boundaries", () => {
     const merged = await at.service.merges.merge("ab12cd34");
     expect(merged.ok).toBe(true);
     expect(putIn.mock.calls[0]?.[0]).toMatchObject({
-      squashMessage: presentationCommitMessage(at.story, BUNDLED_NAMING),
+      squashMessage: presentationCommitMessage(at.story),
     });
   });
 
@@ -1186,7 +1184,7 @@ describe("shared story delivery boundaries", () => {
         presentation: 1,
       });
       expect(refused).toBe(
-        `Story revision 1 was prepared for ${own}, the branch the working copy has checked out, at ${original}, and ${named} is at ${repaired}. A story goes with a named branch only at the version it was prepared for: check out ${named} (git switch ${named}; where another working copy holds it, git switch --detach ${named}) and prepare its story there with prepare_change.`,
+        `Story revision 1 was prepared for ${own}, the branch the working copy has checked out, at ${original}, and ${named} is at ${repaired}. A story goes with a named branch only at the version it was prepared for: check out ${named} (git switch ${named}; where another working copy holds it, git switch --detach ${named}) and prepare its story there with infinitary-change-axi prepare.`,
       );
       expect(at.forge.calls.filter((call) => call.startsWith("openChange"))).toEqual([]);
       expect(at.tasks.delivery.changePresentation("ab12cd34", own)?.revisions).toHaveLength(1);
@@ -1221,7 +1219,7 @@ describe("shared story delivery boundaries", () => {
         presentation: 1,
       });
       expect(refused).toContain(
-        `${own}, the branch the working copy has checked out, keeps a story already sent where the project lives, so the story stays with that change. Check out ${named} (git switch ${named}; where another working copy holds it, git switch --detach ${named}) and prepare its own story there with prepare_change.`,
+        `${own}, the branch the working copy has checked out, keeps a story already sent where the project lives, so the story stays with that change. Check out ${named} (git switch ${named}; where another working copy holds it, git switch --detach ${named}) and prepare its own story there with infinitary-change-axi prepare.`,
       );
       expect(at.forge.calls.filter((call) => call.startsWith("openChange"))).toEqual([]);
       expect(at.tasks.delivery.changePresentation("ab12cd34", own)?.published?.number).toBe(23);
@@ -1663,6 +1661,10 @@ describe("shared story delivery boundaries", () => {
       const story = {
         ...at.story,
         title: "fix: retain the reviewed contributor story",
+        squash: {
+          subject: "fix: retain the reviewed contributor story",
+          body: "The reviewed contribution keeps its own story.",
+        },
         whatChanged: ["The reviewed contribution keeps its own story."],
       };
       // A review story comment keeps its hidden first line, by which the app finds it.
@@ -1671,6 +1673,10 @@ describe("shared story delivery boundaries", () => {
       const publication = {
         ...own.published,
         number: 151,
+        observedTitle: "Fix typo",
+        contributorDescriptionHash: createHash("sha256")
+          .update("Correct the meter label.")
+          .digest("hex"),
         region,
         regionHash: createHash("sha256").update(region).digest("hex"),
         contentHash: presentationContentHash(story),
@@ -1681,6 +1687,7 @@ describe("shared story delivery boundaries", () => {
         headSha: original,
         base: "main",
         title: "Fix typo",
+        description: "Correct the meter label.",
         headRepo: "contributor/y",
         headRepoId: 99,
         state: "open",
@@ -1725,7 +1732,7 @@ describe("shared story delivery boundaries", () => {
       const walk = await at.service.mergeCard.walk(task.id);
       expect(walk).toMatchObject({ did: [], stop: { step: "story", by: "crewmate" } });
       expect(walk.stop?.missing).toMatch(
-        /prepare_change.*open_change.*presentation.*emit_card.*asks_first/,
+        /infinitary-change-axi prepare.*infinitary-change-axi open.*presentation.*infinitary-card-axi emit.*asks_first/,
       );
       expect(prepareContribution).not.toHaveBeenCalled();
       expect(headRead).not.toHaveBeenCalled();
@@ -1740,13 +1747,19 @@ describe("shared story delivery boundaries", () => {
       expect(at.tasks.get(task.id)?.delivery?.checkTarget?.id).toBe(review.id);
       const putIn = vi.spyOn(at.forge, "putIn");
       at.tasks.delivery.selectOwnChange(task.id, { number: 23, headSha: original, base: "main" });
+      fork.description = "BREAKING CHANGE: rename the meter field.";
+      const changed = await at.service.reviews.mergeReview(task.id, review.id);
+      expect(changed.ok).toBe(false);
+      expect(changed.text).toContain("Reconcile the squash");
+      expect(putIn).not.toHaveBeenCalled();
+      fork.description = "Correct the meter label.";
       const outcome = await at.service.reviews.mergeReview(task.id, review.id);
       expect(outcome.ok, outcome.text).toBe(true);
       expect(putIn).toHaveBeenCalledWith(
         expect.objectContaining({
           number: 151,
           title: story.title,
-          squashMessage: presentationCommitMessage(story, BUNDLED_NAMING),
+          squashMessage: presentationCommitMessage(story),
           body: region,
         }),
         original,

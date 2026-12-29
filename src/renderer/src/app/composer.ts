@@ -15,6 +15,7 @@ import {
   takeWithinBudget,
   toTurnFile,
 } from "@shared/pictureSets";
+import { RecognizerError } from "@shared/voiceRecognizer";
 import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
 import { changesOff, isView, messagesWhileReading } from "../devices/viewWords";
@@ -31,6 +32,19 @@ import { markedTakenBack, revertible } from "./takeBack";
  * notice itself is worded when it goes up.
  */
 export const TRANSCRIBE_FAILED = m.shellTranscribeFailed();
+
+/**
+ * The voice notice for a recording that could not be turned into words: the
+ * graphics card when it is the reason (docs/architecture.md section 8, "A
+ * graphics card too small for the model" and "A graphics card without 16-bit
+ * shaders"), otherwise that it failed.
+ */
+export function transcribeFailedWords(error: unknown): string {
+  const failure = error instanceof RecognizerError ? error.failure : null;
+  if (failure === "graphics-memory") return m.shellTranscribeGraphicsMemory();
+  if (failure === "graphics-f16") return m.shellTranscribeGraphicsUnsupported();
+  return m.shellTranscribeFailed();
+}
 
 /** The main message: what the captain is writing to the Firstmate, and its send (docs/composer.md). */
 export type ComposerSlice = {
@@ -134,6 +148,10 @@ export type ComposerSlice = {
    * withdraws, stops or undoes it, and the round draws taken back.
    */
   takeBackLast: () => Promise<void>;
+  /** Ends the first mate's turn this window shows and puts the cursor in the message box; the draft stays. */
+  interruptFirstmate: () => Promise<void>;
+  /** Puts a message an interrupt set aside back to the first mate. */
+  tryAgain: (askId: string) => Promise<void>;
   /**
    * Puts words at the head of the Firstmate input and focuses it right after
    * them, for the captain to finish; what was already typed stays after them,
@@ -182,6 +200,17 @@ export function mainMessageRefusal(
   if (s.recording) return m.shellMainMessageRecording();
   if (mainInputHeld(s)) return m.shellMainMessageConnectFirst();
   return null;
+}
+
+/**
+ * Why a new call cannot start now, or null: a build that offers none
+ * (docs/live-voice.md, "Where calls are offered"), or what holds the message
+ * box, whose dictation key the call would take.
+ */
+export function callRefusal(
+  s: Pick<ShellState, "callsShown"> & Parameters<typeof mainMessageRefusal>[0],
+): string | null {
+  return s.callsShown ? mainMessageRefusal(s) : m.refuseCallsAreNotInThisBuild();
 }
 
 /**
@@ -260,10 +289,10 @@ export function transcribeRecording(
   void voiceController
     .finish(held)
     .then((text) => (get().dictation?.enabled && current() ? use(text, current) : undefined))
-    .catch(() => {
+    .catch((error: unknown) => {
       if (!get().dictation?.enabled || !current()) return;
       set({
-        voiceNotice: { kind: "error", message: m.shellTranscribeFailed() },
+        voiceNotice: { kind: "error", message: transcribeFailedWords(error) },
       });
     })
     .finally(() => {
@@ -390,6 +419,21 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         lastTurn: markedTakenBack(now.lastTurn, newest.askId),
         ...(now.replacing === newest.askId ? { replacing: null } : {}),
       }));
+    },
+    interruptFirstmate: async () => {
+      const s = get();
+      const turn = s.firstmateTurn;
+      if (!turn || changesOff(s.thisMac)) return;
+      if (s.view === "home") s.focusMainMessage();
+      if (turn.stopping) return;
+      // Its home tells every window that the turn is ending, this one too; out of reach, nothing changed.
+      await window.infinitary.conversation.interrupt(turn.id).catch(() => null);
+    },
+    tryAgain: async (askId) => {
+      if (changesOff(get().thisMac)) return;
+      const result = await window.infinitary.conversation.tryAgain(askId).catch(() => null);
+      // A message another window sent on already is drawn so here too.
+      if (result) await get().loadTriedAgain();
     },
     beginDraft: (text) =>
       set((s) => {

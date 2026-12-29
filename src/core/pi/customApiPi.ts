@@ -2,7 +2,6 @@ import {
   type AssistantMessage,
   type AssistantMessageEvent,
   calculateCost,
-  getCurrentTools,
   getSupportedThinkingLevels,
   isContextOverflow,
   isRecoverableLength,
@@ -14,16 +13,15 @@ import { streamSimple as streamMessages } from "@earendil-works/pi-ai/api/anthro
 import { streamSimple as streamCompletions } from "@earendil-works/pi-ai/api/openai-completions";
 import { streamSimple as streamResponses } from "@earendil-works/pi-ai/api/openai-responses";
 import { calculateContextTokens } from "@earendil-works/pi-ai/utils/estimate";
-import { customDefaultCacheRetention } from "@shared/customApi";
+import { CUSTOM_REMOVED_REQUEST_KEYS, customDefaultCacheRetention } from "@shared/customApi";
+import type { CustomReplyRule } from "@shared/customReplyRules";
 import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./customApiModels";
 import { CustomApiError } from "./customApiPolicy";
-import {
-  type CustomGeneration,
-  customCallId,
-  customPictures,
-  customToolName,
-} from "./customApiProtocol";
+import { type CustomGeneration, callRule, customPictures, usedCallIds } from "./customApiProtocol";
+import { CustomReplyRefusedError } from "./customApiReplyRefused";
 import type { CustomApiTransport } from "./customApiTransport";
+import { assertUnofferedToolBound } from "./customApiUnofferedTool";
+import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
 import {
   readReportedCounts,
   rememberReportedCounts,
@@ -56,6 +54,7 @@ export async function readCustomApiWithPi(
   // The allowance Pi actually sent. It trims this below `output` when its
   // estimate leaves no room; that trim is not the connection's output cap.
   let sentMax = output;
+  let sentEffort: WireEffort["level"];
   const remember = (error: unknown) => {
     if (!refusal && error instanceof CustomApiError) refusal = error;
     return error;
@@ -83,6 +82,19 @@ export async function readCustomApiWithPi(
     env: {},
     onPayload: (payload) => {
       const body = enforcePolicy(input, payload);
+      // A gateway that takes the level in its own field gets it from the model's
+      // per-level fields (docs/custom-api.md, "Request fields"). Pi merges the
+      // chosen level's fields only when it sends that level (`options.reasoning`),
+      // and the off level's otherwise, which may share their keys.
+      const levelFields =
+        input.capabilities?.reasoning && input.reasoning
+          ? model.samplingParamsByThinkingLevel?.[input.reasoning]
+          : undefined;
+      sentEffort =
+        wireEffort(body) ??
+        (levelFields && Object.keys(levelFields).some((key) => body[key] !== undefined)
+          ? input.reasoning
+          : undefined);
       onSent?.({ reasoning: sendsReasoning(body, model) });
       const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
         (key) => typeof body[key] === "number",
@@ -150,6 +162,8 @@ export async function readCustomApiWithPi(
   for (const key of counts.present) if (!presence.has(key)) counts.present.delete(key);
   if (!presence.has("input")) delete counts.promptTotal;
   rememberReportedCounts(message, counts);
+  if (sentEffort)
+    rememberCustomEffort(message, { provider: model.provider, model: model.id, level: sentEffort });
   for (const event of events) onEvent?.(event);
   return message;
 }
@@ -174,7 +188,12 @@ function sendsReasoning(
 ): boolean {
   const budget = (model.compat as { thinkingTokenBudgetField?: string } | undefined)
     ?.thinkingTokenBudgetField;
-  return [...REASONING_FIELDS, ...(budget ? [budget] : [])].some((key) => body[key] !== undefined);
+  const perLevel = Object.values(model.samplingParamsByThinkingLevel ?? {}).flatMap((params) =>
+    Object.keys(params),
+  );
+  return [...REASONING_FIELDS, ...(budget ? [budget] : []), ...perLevel].some(
+    (key) => body[key] !== undefined,
+  );
 }
 
 /** Narrow transport/storage policy, not a second request serializer. */
@@ -213,6 +232,9 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
     delete body.metadata;
     delete body.service_tier;
   }
+  // The connection's compat never lets Pi send these, so only a file's
+  // sampling fields could; they would choose a cache the person did not.
+  for (const key of CUSTOM_REMOVED_REQUEST_KEYS) delete body[key];
   if ((input.cacheRetention ?? customDefaultCacheRetention(input.protocol)) === "none") {
     delete body.prompt_cache_key;
     delete body.prompt_cache_retention;
@@ -224,29 +246,48 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
 function validateReply(message: AssistantMessage, input: CustomGeneration): void {
   if (!["stop", "toolUse", "length"].includes(message.stopReason))
     throw new CustomApiError("incompatible");
-  const tools = getCurrentTools(input.context.messages);
-  const calls = message.content.filter((block) => block.type === "toolCall");
-  for (const call of calls) {
+  // Pi reads arguments that are no JSON object as none and tells the model, so none reaches here.
+  for (const call of message.content)
     if (
-      !customCallId.test(call.id) ||
-      !customToolName.test(call.name) ||
-      !tools.some((tool) => tool.name === call.name) ||
-      !call.arguments ||
-      typeof call.arguments !== "object" ||
-      Array.isArray(call.arguments)
+      call.type === "toolCall" &&
+      (!call.arguments || typeof call.arguments !== "object" || Array.isArray(call.arguments))
     )
       throw new CustomApiError("incompatible");
+  const broken = replyRule(message, input);
+  if (broken) throw new CustomReplyRefusedError(broken);
+  assertUnofferedToolBound(message, input);
+}
+
+/** The first text and tool rule a finished reply breaks. */
+function replyRule(
+  message: AssistantMessage,
+  input: CustomGeneration,
+): CustomReplyRule | undefined {
+  const calls = message.content.filter((block) => block.type === "toolCall");
+  const used = usedCallIds(input.context.messages);
+  for (const call of calls) {
+    const joined = input.protocol === "openai-responses" ? call.id?.split("|") : undefined;
+    // Pi joins an empty id to its item's as well, so only the part before the `|` shows it.
+    if (joined?.[0] === "") return "call-id-empty";
+    const broken = callRule(call);
+    if (broken) return broken;
+    // Pi splits the id it joined at every `|`, so a server's own `|` would
+    // send back only the part before it.
+    if (joined && joined.length > 2) return "call-id-characters";
+    if (used.has(call.id)) return "call-id-reused";
+    used.add(call.id);
   }
   // Pi opens a thinking block only for reasoning the server sent, as words or
   // as replay details; a reasoning model may end its turn with that alone.
   const said = message.content.some(
     (block) => (block.type === "text" && block.text.trim()) || block.type === "thinking",
   );
-  if (
-    (message.stopReason !== "length" && !said && calls.length === 0) ||
-    new Set(calls.map((call) => call.id)).size !== calls.length
-  )
-    throw new CustomApiError("incompatible");
+  // A model may end its turn with nothing to add once its tool results are
+  // answered; a LiteLLM proxy in front of Vertex AI sends that as blank text.
+  const answered = input.context.messages.at(-1)?.role === "toolResult";
+  return message.stopReason !== "length" && !said && !answered && calls.length === 0
+    ? "empty-reply"
+    : undefined;
 }
 
 function record(value: unknown): Record<string, unknown> {

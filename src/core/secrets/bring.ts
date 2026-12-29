@@ -13,23 +13,27 @@ import { z } from "zod";
 import { askedFromAView } from "../askedFromAView";
 import { secretAllowsWhere } from "./approvalCard";
 import type { ChallengeNonce, RemoteDecision } from "./approvals";
+import { namedSecrets } from "./authority";
 import { bringCardBody, bringCardId, bringCardTitle } from "./bringCard";
 import type { SourceOutput } from "./bringOutput";
 import { type BringRead, readBrought } from "./bringRead";
 import { type BringReads, judged, type ReadValue, zeroFill } from "./bringReaders";
-import { type BoundSource, type BringSourceInput, bindSource } from "./bringSource";
+import { type BoundBring, type BringSourceInput, bindSource, type PageKeys } from "./bringSource";
 import { type PreparedBringUnlock, prepareBringUnlock, validBringUses } from "./bringUnlock";
 import { SECRET_BRING_WORDS } from "./commandWords";
 import { canonical, sha256 } from "./custody";
 import type { ProtectedSecrets } from "./protected";
+import type { LaunchResult, RecipientFacts } from "./recipient";
 import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
 import { newReference } from "./settings";
 
 /**
  * Bringing secrets from another tool (docs/secrets.md, "Bringing secrets
  * from another tool"; INF-4718's plan, piece 1): the reverse of `inject`. A
- * crewmate names a source - a program to run, or a file to read - how its
- * output holds secrets, and the names it wants, never a value. Infinitary
+ * crewmate names a source - a program to run, a file to read, or a key its
+ * own browser's page shows and hides from it ("Bringing a key a website
+ * shows") - how its output holds secrets, and the names it wants, never a
+ * value. Infinitary
  * raises its own card; on the captain's press it runs or reads the source
  * itself, reads the output through a pipe into buffers inside this
  * process, seals each ticked value with `putSecret`, fills every buffer
@@ -39,24 +43,36 @@ export type SecretBringRequest = {
   /** The asker's own id for this bring: bringing again with it while it waits raises nothing new. */
   id: string;
   reason: string;
-  from: {
-    /** The asker's word for the other tool, shown on the card as theirs. */
-    tool: string;
-    source: BringSourceInput;
-    reads: BringReads;
-    /**
-     * Each secret by the name the source gives it, with the name and place
-     * it is kept under, or the reference of a kept secret it replaces.
-     * Required for `value` (exactly one), `env0` and `json`; leaving it out of
-     * `lines` brings every name the source holds, listed after a first read.
-     */
-    secrets?: { name: string; as?: string; place?: string; replace?: string }[];
-    /** `value` only: drop one line end at the very end of the output. */
-    trim?: "newline";
-    /** Environment variable to kept secret reference; only for a run with named fields. */
-    uses?: Record<string, string>;
-  };
+  from: SecretBringFrom | SecretBringFromPage;
 };
+
+export type SecretBringFrom = {
+  /** The asker's word for the other tool, shown on the card as theirs. */
+  tool: string;
+  source: BringSourceInput;
+  reads: BringReads;
+  /**
+   * Each secret by the name the source gives it, with the name and place
+   * it is kept under, or the reference of a kept secret it replaces.
+   * Required for `value` (exactly one), `env0` and `json`; leaving it out of
+   * `lines` brings every name the source holds, listed after a first read.
+   */
+  secrets?: { name: string; as?: string; place?: string; replace?: string }[];
+  /** `value` only: drop one line end at the very end of the output. */
+  trim?: "newline";
+  /** Environment variable to kept secret reference; only for a run with named fields. */
+  uses?: Record<string, string>;
+};
+
+/** The one key at a ref of the asker's own browser; the card names the site itself, never the asker's word for it. */
+export type SecretBringFromPage = {
+  source: { page: string };
+  secrets: { name: string; place?: string; replace?: string }[];
+};
+
+export const fromPage = (
+  from: SecretBringFrom | SecretBringFromPage,
+): from is SecretBringFromPage => "page" in from.source;
 
 /** How one secret of a bring ended. Never a value. */
 export type BringOutcome =
@@ -89,7 +105,7 @@ export type SecretBringEnded =
   | { bring: string; state: "not-brought" }
   /** The source failed: its exit code or signal, never its output. */
   | { bring: string; state: "failed"; exitCode?: number; signal?: string; why: string }
-  /** The program or file changed since the card showed it: nothing ran or was kept. */
+  /** The program, file or page changed since the card showed it: nothing was kept. */
   | { bring: string; state: "changed" }
   | { bring: string; state: "expired" }
   | { bring: string; state: "withdrawn"; why: string };
@@ -108,13 +124,20 @@ export function validSecretBring(input: SecretBringRequest): boolean {
   if (typeof input.id !== "string" || !REFERENCE.test(input.id)) return false;
   if (!filled(input.reason)) return false;
   const from = input.from;
-  if (!from || typeof from !== "object") return false;
+  if (!from || typeof from !== "object" || !from.source || typeof from.source !== "object")
+    return false;
+  if (fromPage(from))
+    return (
+      only(from, ["source", "secrets"]) &&
+      only(from.source, ["page"]) &&
+      filled(from.source.page) &&
+      validNamed(from.secrets, ["name", "place", "replace"], 1)
+    );
   if (!only(from, ["tool", "source", "reads", "secrets", "trim", "uses"])) return false;
   if (!filled(from.tool)) return false;
   if (!["value", "lines", "env0", "json"].includes(from.reads)) return false;
   if (from.trim !== undefined && (from.trim !== "newline" || from.reads !== "value")) return false;
-  const source = from.source as Record<string, unknown> | undefined;
-  if (!source || typeof source !== "object") return false;
+  const source = from.source as Record<string, unknown>;
   if ("file" in source) {
     if (!only(source, ["file"]) || !filled(source.file)) return false;
     if (!(source.file as string).startsWith("/")) return false;
@@ -140,14 +163,25 @@ export function validSecretBring(input: SecretBringRequest): boolean {
   )
     return false;
   if (from.secrets === undefined) return from.reads === "lines";
-  if (!Array.isArray(from.secrets) || from.secrets.length === 0 || from.secrets.length > 1000)
-    return false;
-  if (from.reads === "value" && from.secrets.length !== 1) return false;
+  return validNamed(
+    from.secrets,
+    ["name", "as", "place", "replace"],
+    from.reads === "value" ? 1 : 1000,
+  );
+}
+
+/** The secrets a bring names: at least one, at most `max`, each only the `keys` its shape takes. */
+function validNamed(
+  secrets: SecretBringFrom["secrets"],
+  keys: string[],
+  max: number,
+): secrets is NonNullable<SecretBringFrom["secrets"]> {
+  if (!Array.isArray(secrets) || secrets.length === 0 || secrets.length > max) return false;
   const kept = new Set<string>();
   const named = new Set<string>();
-  for (const secret of from.secrets) {
+  for (const secret of secrets) {
     if (!secret || typeof secret !== "object") return false;
-    if (!only(secret, ["name", "as", "place", "replace"])) return false;
+    if (!only(secret, keys)) return false;
     if (!filled(secret.name)) return false;
     if (secret.as !== undefined && !filled(secret.as)) return false;
     if (
@@ -211,6 +245,14 @@ const bringSchema = z.strictObject({
       folder: z.string(),
     }),
     z.strictObject({ kind: z.literal("file"), file: boundFileSchema }),
+    z.strictObject({
+      kind: z.literal("page"),
+      place: z.string(),
+      site: z.string(),
+      frame: z.string().optional(),
+      title: z.string(),
+      beside: z.string(),
+    }),
   ]),
   /** Null until a read of `lines` with no named secrets lists what the source holds. */
   rows: z.array(rowSchema).nullable(),
@@ -285,6 +327,8 @@ export type SecretBringsOptions = {
   offered: boolean;
   /** The base environment a source starts from; only the recipient's base variables are kept. */
   environment: () => NodeJS.ProcessEnv;
+  /** This computer's task browsers, for a key a page shows; none refuses a page's bring. */
+  pageKeys?: () => PageKeys | undefined;
   raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
   withdraw: (id: string, reason: string) => void;
   /** Secrets' page changed: something was kept. */
@@ -330,8 +374,24 @@ type RunThere = {
   run: string;
   names: string[] | null;
   delivered: boolean;
+  /** A bring whose program gets kept keys: they go to one `next` call, once. */
+  keys?: KeysThere;
+
   /** False when the press already ended, so the caller still owns what it read. */
   settle: (read: BringRead | { ended: SecretBringEnded }) => boolean;
+};
+
+/**
+ * The kept keys of a bring whose program runs on a computer that runs work,
+ * in transit encoding: answered to the first `next` call that asks after the
+ * press and to that call alone when the work route asks it again after a
+ * cut-off, after the owner's authorization holds once more at that moment.
+ */
+type KeysThere = {
+  values: Record<string, string>;
+  authorized: () => boolean;
+  launched?: () => void;
+  takenBy?: string;
 };
 
 /** The command a task's shell reaches for brings (`infinitary-secrets-axi bring`). */
@@ -365,6 +425,10 @@ export class SecretBrings {
   private readonly there = new Map<string, RunThere>();
   /** That computer's `next` calls waiting for a press, by bring. */
   private readonly waiters = new Map<string, Set<() => void>>();
+  /** The names a running press reads there, for its keys' run (`handThere`). */
+  private readonly pressNames = new Map<string, string[]>();
+  /** What that keys' run delivered, until its press takes it. */
+  private readonly readThere = new Map<string, BringRead | { ended: SecretBringEnded }>();
   private readonly now: () => number;
   private readonly lifetime: number;
 
@@ -413,38 +477,70 @@ export class SecretBrings {
     task: string,
     computer: BringComputer,
     input: PlacedSecretBringInput,
+    call = "",
   ): Promise<PlacedSecretBringAnswer> {
     if (input.op === "status") return { status: this.statusOf(task, input.id) ?? null };
     if (input.op === "cancel") return { withdrawn: this.cancel(task, input.id) };
     const key = SecretBrings.key(task, input.id);
-    if (input.op === "next") return this.next(key, computer);
+    if (input.op === "next") return this.next(key, computer, call);
     if (input.op === "deliver") return this.deliver(key, computer, input);
     const source = boundFrom(input.source);
+    const facts = input.unlock ? (structuredClone(input.unlock) as RecipientFacts) : undefined;
     const request: SecretBringRequest = {
       id: input.id,
       reason: input.reason,
-      from: {
-        ...structuredClone(input.from),
-        source:
-          source.kind === "run"
-            ? { run: [...source.argv], folder: source.folder }
-            : { file: source.file.path },
-      },
+      from:
+        source.kind === "page"
+          ? {
+              source: { page: source.place },
+              secrets: structuredClone(input.from.secrets ?? []),
+            }
+          : {
+              ...structuredClone(input.from),
+              source:
+                source.kind === "run"
+                  ? { run: [...source.argv], folder: source.folder }
+                  : { file: source.file.path },
+              // The keys' mapping is the one that computer's recipient bound.
+              ...(facts ? { uses: { ...facts.env } } : {}),
+            },
     };
-    return { bring: await this.start(task, request, undefined, { computer, source }) };
+    return {
+      bring: await this.start(task, request, undefined, {
+        computer,
+        source,
+        ...(facts ? { facts } : {}),
+      }),
+    };
   }
 
   /**
    * That computer's wait for the press: what to run and read once the
    * captain pressed, `wait` to ask again after a lifetime with no press, and
-   * `over` once the bring ended or is not that computer's.
+   * `over` once the bring ended or is not that computer's. A run that gets
+   * kept keys carries them to this one call (`KeysThere`); any other call
+   * waits for the bring to end.
    */
-  private async next(key: string, computer: BringComputer): Promise<PlacedSecretBringAnswer> {
+  private async next(
+    key: string,
+    computer: BringComputer,
+    call: string,
+  ): Promise<PlacedSecretBringAnswer> {
     for (;;) {
       const bring = this.book.get(key);
       if (!bring || bring.computer?.id !== computer.id) return { over: true };
       const pending = this.there.get(key);
-      if (pending && !pending.delivered)
+      const keys = pending?.keys;
+      if (pending && !pending.delivered && keys && keys.takenBy === undefined) {
+        // Checked again as they leave, as a use's take is (`SecretHandoffs.take`).
+        if (!keys.authorized()) {
+          pending.settle({ ended: { bring: bring.id, state: "changed" } });
+          continue;
+        }
+        keys.takenBy = call;
+        keys.launched?.();
+      }
+      if (pending && !pending.delivered && (!keys || keys.takenBy === call))
         return {
           run: {
             run: pending.run,
@@ -452,6 +548,7 @@ export class SecretBrings {
             reads: bring.reads,
             ...(bring.trim ? { trim: bring.trim } : {}),
             names: pending.names,
+            ...(keys ? { keys: keys.values } : {}),
           },
         };
       if (!(await this.waitFor(key))) return { wait: true };
@@ -507,6 +604,7 @@ export class SecretBrings {
   private fromThere(
     bring: WaitingBring,
     names: string[] | null,
+    keys?: KeysThere,
   ): Promise<BringRead | { ended: SecretBringEnded }> {
     return new Promise((resolve) => {
       let done = false;
@@ -518,7 +616,13 @@ export class SecretBrings {
         resolve(read);
         return true;
       };
-      const entry: RunThere = { run: randomUUID(), names, delivered: false, settle };
+      const entry: RunThere = {
+        run: randomUUID(),
+        names,
+        delivered: false,
+        ...(keys ? { keys } : {}),
+        settle,
+      };
       const timer = setTimeout(
         () =>
           settle({
@@ -592,18 +696,19 @@ export class SecretBrings {
     task: string,
     input: SecretBringRequest,
     cwd?: string,
-    there?: { computer: BringComputer; source: BoundSource },
+    there?: { computer: BringComputer; source: BoundBring; facts?: RecipientFacts },
   ): Promise<SecretBringStarted> {
     const copied = structuredClone(input);
     if (!validSecretBring(copied)) throw new Error("Invalid bring.");
+    const uses = fromPage(copied.from) ? undefined : copied.from.uses;
     const unavailable = (help: string): SecretBringStarted => ({
       bring: copied.id,
       state: "unavailable",
       help,
     });
     if (!this.options.offered) return unavailable(SECRET_BRING_WORDS.notOffered);
-    // Kept keys are handed only to a program on this computer.
-    if (there && copied.from.uses) return unavailable(SECRET_BRING_WORDS.usesNotThere);
+    // Kept keys go only to a program whose recipient that computer bound.
+    if (there && uses && !there.facts) return unavailable(SECRET_BRING_WORDS.usesNotThere);
     const key = SecretBrings.key(task, copied.id);
     const waiting = this.book.get(key);
     if (waiting) {
@@ -616,12 +721,8 @@ export class SecretBrings {
     // allowed; a bring already waiting above keeps its card.
     if (owner && (await secretAllowsWhere(owner)) === "nowhere")
       return unavailable(SECRET_BRING_WORDS.cannotConfirm);
-    const bound =
-      there?.source ??
-      (await bindSource(copied.from.source, this.options.environment(), cwd).catch(
-        () => "program" as const,
-      ));
-    if (typeof bound === "string") return unavailable(SECRET_BRING_WORDS.refused[bound]);
+    const bound = there?.source ?? (await this.bind(task, copied.from, cwd));
+    if ("refused" in bound) return unavailable(bound.refused);
     const state = owner ? await owner.status().catch(() => "unavailable" as const) : "unavailable";
     if (state !== "available" && state !== "uninitialized")
       return unavailable(SECRET_BRING_WORDS.cannotRead);
@@ -630,9 +731,10 @@ export class SecretBrings {
         ? (await owner.metadata().catch(() => [])).filter((one) => one.discoverable)
         : [];
     let rows: BringRow[] | null = null;
-    if (copied.from.secrets) {
+    const named: SecretBringFrom["secrets"] = copied.from.secrets;
+    if (named) {
       rows = [];
-      for (const secret of copied.from.secrets) {
+      for (const secret of named) {
         const id = `s${rows.length + 1}`;
         if (secret.replace !== undefined) {
           const entry = entries.find((one) => one.ref === secret.replace);
@@ -653,11 +755,11 @@ export class SecretBrings {
       }
     }
     const prepared =
-      copied.from.uses && owner && state === "available" && bound.kind === "run"
+      uses && owner && state === "available" && bound.kind === "run"
         ? await prepareBringUnlock(
             owner,
             bound,
-            copied.from.uses,
+            uses,
             copied.reason,
             key,
             this.lifetime,
@@ -670,9 +772,17 @@ export class SecretBrings {
                 (!this.options.taskOpen || this.options.taskOpen(task))
               );
             },
+            there?.facts
+              ? {
+                  computer: { id: there.computer.id, label: there.computer.label },
+                  facts: there.facts,
+                  hand: (_request, values, authorized, launched) =>
+                    this.handThere(key, values, authorized, launched),
+                }
+              : undefined,
           ).catch(() => undefined)
         : undefined;
-    if (copied.from.uses && !prepared) return unavailable(SECRET_BRING_WORDS.unlockUnavailable);
+    if (uses && !prepared) return unavailable(SECRET_BRING_WORDS.unlockUnavailable);
     const existing = this.book.get(key);
     if (existing) {
       await prepared?.use.dispose("cancelled").catch(() => undefined);
@@ -691,10 +801,14 @@ export class SecretBrings {
       task,
       id: copied.id,
       reason: copied.reason.trim(),
-      tool: copied.from.tool.trim(),
+      ...(fromPage(copied.from)
+        ? { tool: bound.kind === "page" ? bound.site : "", reads: "value" as const }
+        : {
+            tool: copied.from.tool.trim(),
+            reads: copied.from.reads,
+            ...(copied.from.trim ? { trim: copied.from.trim } : {}),
+          }),
       at: this.now(),
-      reads: copied.from.reads,
-      ...(copied.from.trim ? { trim: copied.from.trim } : {}),
       source: bound,
       ...(unlocks ? { unlocks } : {}),
       rows,
@@ -708,6 +822,24 @@ export class SecretBrings {
     // Approving devices read `keyBrings` again on a Secrets change, as they do for a waiting use.
     if (prepared) this.options.changed();
     return { bring: copied.id, state: "waiting" };
+  }
+
+  /** Resolves a source on this computer to what its card shows and its press reads, or why it cannot. */
+  private async bind(
+    task: string,
+    from: SecretBringRequest["from"],
+    cwd?: string,
+  ): Promise<BoundBring | { refused: string }> {
+    if (fromPage(from)) {
+      const keys = this.options.pageKeys?.()?.forTask(task);
+      return keys
+        ? keys.bind(from.source.page).catch(() => ({ refused: SECRET_BRING_WORDS.pageUnread }))
+        : { refused: SECRET_BRING_WORDS.pagesNotHere };
+    }
+    const bound = await bindSource(from.source, this.options.environment(), cwd).catch(
+      () => "program" as const,
+    );
+    return typeof bound === "string" ? { refused: SECRET_BRING_WORDS.refused[bound] } : bound;
   }
 
   /**
@@ -907,35 +1039,52 @@ export class SecretBrings {
     names: string[] | null,
     captured?: SourceOutput,
   ): Promise<{ values: Map<string, ReadValue> } | { ended: SecretBringEnded }> {
-    const read = bring.computer
-      ? await this.fromThere(bring, names)
-      : await readBrought(
-          bring.source as BoundSource,
-          this.options.environment(),
-          this.lifetime,
-          { reads: bring.reads, ...(bring.trim ? { trim: bring.trim } : {}), names },
-          captured,
-        );
-    if ("values" in read) return read;
-    if ("failed" in read)
-      return {
-        ended: {
-          bring: bring.id,
-          state: "failed",
-          ...read.failed,
-          why: SECRET_BRING_WORDS.failed,
-        },
-      };
-    if (typeof read.ended === "object") return { ended: read.ended };
-    if (read.ended === "changed") return { ended: { bring: bring.id, state: "changed" } };
-    return {
-      ended: {
-        bring: bring.id,
-        state: "failed",
-        why:
-          read.ended === "too-large" ? SECRET_BRING_WORDS.tooLarge : SECRET_BRING_WORDS.invalidJson,
-      },
+    if (bring.computer) return judgedRead(bring, await this.fromThere(bring, names));
+    const source = bring.source as BoundBring;
+    const shown =
+      source.kind === "page"
+        ? await this.options
+            .pageKeys?.()
+            ?.forTask(bring.task)
+            .read(source)
+            .catch(() => undefined)
+        : captured;
+    const read = await readBrought(
+      source,
+      this.options.environment(),
+      this.lifetime,
+      { reads: bring.reads, ...(bring.trim ? { trim: bring.trim } : {}), names },
+      shown,
+    );
+    return judgedRead(bring, read);
+  }
+
+  /**
+   * Hands a bring's kept keys to the computer that runs work its program is
+   * on, for this press's one run (`handThere` is the use's `hand`), and
+   * answers how that program ended from what the computer delivered. The
+   * keys are encoded before anything awaits, since the owner fills its
+   * buffers with zeros once this returns.
+   */
+  private async handThere(
+    key: string,
+    values: Record<string, Buffer>,
+    authorized: () => boolean,
+    launched?: () => void,
+  ): Promise<LaunchResult> {
+    const keys: KeysThere = {
+      values: Object.fromEntries(
+        Object.entries(values).map(([name, value]) => [name, value.toString("base64")]),
+      ),
+      authorized,
+      ...(launched ? { launched } : {}),
     };
+    const bring = this.book.get(key);
+    const names = this.pressNames.get(key);
+    if (!bring?.computer || names === undefined) return "changed";
+    const read = await this.fromThere(bring, names, keys);
+    this.readThere.set(key, read);
+    return ranThere(read, keys.takenBy !== undefined);
   }
 
   /**
@@ -986,7 +1135,7 @@ export class SecretBrings {
       const chosen = rows.filter((row) => picked.has(row.id));
       const taken = [
         ...(await owner.metadata()).map((entry) => entry.ref),
-        ...(owner.authority()?.rules.map((rule) => rule.secret) ?? []),
+        ...namedSecrets(owner.authority()),
         ...owner.history().flatMap((item) => item.secrets),
       ];
       const refs = new Map<string, string>();
@@ -1001,21 +1150,23 @@ export class SecretBrings {
         return { brought: false, words: words.unavailable };
       }
       if (!values) {
+        // A computer that runs work sends only the ticked values; here every named one is read.
+        const names = bring.computer
+          ? chosen.map((row) => row.source)
+          : rows.map((row) => row.source);
+        let read: { values: Map<string, ReadValue> } | { ended: SecretBringEnded } | undefined;
         if (bring.unlocks) {
+          this.pressNames.set(bring.key, names);
           const unlocked = await this.captureWithUnlock(owner, bring, signed);
           if ("ended" in unlocked) {
             await use.ended(unlocked.ended);
             this.end(bring.key, unlocked.ended);
             return { brought: true };
           }
-          captured = unlocked.output;
+          if ("values" in unlocked) read = unlocked;
+          else captured = unlocked.output;
         }
-        // A computer that runs work sends only the ticked values; here every named one is read.
-        const read = await this.readOnce(
-          bring,
-          bring.computer ? chosen.map((row) => row.source) : rows.map((row) => row.source),
-          captured,
-        );
+        read ??= await this.readOnce(bring, names, captured);
         if (!("values" in read)) {
           await use.ended(read.ended);
           this.end(bring.key, read.ended);
@@ -1060,6 +1211,10 @@ export class SecretBrings {
     } finally {
       if (typeof captured === "object" && "output" in captured) captured.output.fill(0);
       if (values) zeroFill(values.values());
+      const left = this.readThere.get(bring.key);
+      if (left && "values" in left) zeroFill(left.values.values());
+      this.readThere.delete(bring.key);
+      this.pressNames.delete(bring.key);
       this.running.delete(bring.key);
     }
   }
@@ -1067,13 +1222,17 @@ export class SecretBrings {
   /**
    * The keys go to the program once the person confirmed this one run: a
    * phone's or Mac's signed Allow when the press carried one, which spends
-   * its challenge, and otherwise this computer's own confirmation.
+   * its challenge, and otherwise this computer's own confirmation. A program
+   * on a computer that runs work gets them there for its one run, and what it
+   * read comes back as values (`handThere`).
    */
   private async captureWithUnlock(
     owner: ProtectedSecrets,
     bring: WaitingBring,
     signed: RemoteDecision | undefined,
-  ): Promise<{ output: SourceOutput } | { ended: SecretBringEnded }> {
+  ): Promise<
+    { output: SourceOutput } | { values: Map<string, ReadValue> } | { ended: SecretBringEnded }
+  > {
     const prepared = this.unlocks.get(bring.key);
     const words = SECRET_BRING_CARD_WORDS;
     const changed = { ended: { bring: bring.id, state: "changed" } } as const;
@@ -1098,6 +1257,12 @@ export class SecretBrings {
           : changed;
       if (!(await use.current())) return changed;
       await use.execute();
+      if (bring.computer) {
+        // The keys went there once, and that computer delivered what it read.
+        const read = this.readThere.get(bring.key);
+        this.readThere.delete(bring.key);
+        return read ? judgedRead(bring, read) : changed;
+      }
       const output = prepared.takeOutput();
       return output ? { output } : changed;
     } catch {
@@ -1152,7 +1317,7 @@ export class SecretBrings {
 
 /**
  * A run or read of a bring's source as a use in Secrets' journal, before it
- * starts: the tool, the program or file, the reason and the references it
+ * starts: the tool, the program, file or website, the reason and the references it
  * would keep, never a value. `ended` records how it ended: completed, with
  * the source's exit code, or invalidated when it never ran.
  */
@@ -1163,7 +1328,12 @@ async function journaled(
   rows: readonly BringRow[],
 ): Promise<{ ended: (how?: SecretBringEnded) => Promise<void> }> {
   const request = randomUUID();
-  const program = bring.source.kind === "run" ? bring.source.program : bring.source.file;
+  const program =
+    bring.source.kind === "run"
+      ? bring.source.program
+      : bring.source.kind === "file"
+        ? bring.source.file
+        : { path: bring.source.site };
   const facts = { source: bring.source, reads: bring.reads, rows };
   await owner.journalBring({
     kind: "requested",
@@ -1196,10 +1366,66 @@ async function journaled(
   };
 }
 
+/** A read's values, or how the bring ended without them. */
+function judgedRead(
+  bring: WaitingBring,
+  read: BringRead | { ended: SecretBringEnded },
+): { values: Map<string, ReadValue> } | { ended: SecretBringEnded } {
+  if ("values" in read) return read;
+  if ("failed" in read)
+    return {
+      ended: { bring: bring.id, state: "failed", ...read.failed, why: SECRET_BRING_WORDS.failed },
+    };
+  if (typeof read.ended === "object") return { ended: read.ended };
+  if (read.ended === "changed") return { ended: { bring: bring.id, state: "changed" } };
+  return {
+    ended: {
+      bring: bring.id,
+      state: "failed",
+      why:
+        read.ended === "too-large" ? SECRET_BRING_WORDS.tooLarge : SECRET_BRING_WORDS.invalidJson,
+    },
+  };
+}
+
+/**
+ * How a bring's program on a computer that runs work ended, as its use's
+ * launch answers it (`LaunchResult`), from what that computer delivered, as
+ * a capture here answers (`prepareRecipient`): read output or unreadable
+ * JSON exited 0, a failed run its code or signal, a changed program changed,
+ * and output too large undeliverable. A bring that ended with no delivery
+ * is undeliverable when the keys never left, and otherwise unknown (thrown).
+ */
+function ranThere(read: BringRead | { ended: SecretBringEnded }, taken: boolean): LaunchResult {
+  if ("values" in read) return { exitCode: 0 };
+  if ("failed" in read) {
+    if (read.failed.exitCode !== undefined) return { exitCode: read.failed.exitCode };
+    if (read.failed.signal !== undefined) return { signal: read.failed.signal };
+    throw new Error("The program there failed to start or report.");
+  }
+  if (typeof read.ended === "object") {
+    if (read.ended.state === "changed") return "changed";
+    if (!taken) return "undeliverable";
+    throw new Error("The program there took the keys and sent nothing back.");
+  }
+  if (read.ended === "changed") return "changed";
+  if (read.ended === "too-large") return "undeliverable";
+  return { exitCode: 0 };
+}
+
 /** A source as the work route carries it, with only the fields it holds. */
 export function boundFrom(
   source: Extract<PlacedSecretBringInput, { op: "bring" }>["source"],
-): BoundSource {
+): BoundBring {
+  if (source.kind === "page")
+    return {
+      kind: "page",
+      place: source.place,
+      site: source.site,
+      ...(source.frame !== undefined ? { frame: source.frame } : {}),
+      title: source.title,
+      beside: source.beside,
+    };
   if (source.kind === "file")
     return { kind: "file", file: { path: source.file.path, sha256: source.file.sha256 } };
   const interpreter = source.interpreter;

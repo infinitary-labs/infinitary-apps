@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { DEFAULT_COMPACTION_SETTINGS, shouldCompact } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +38,11 @@ const piMocks = vi.hoisted(() => {
     },
     settingsManager: {
       applyOverrides: vi.fn((_settings: { compaction?: { reserveTokens?: number } }) => {}),
+      getCompactionKeepRecentTokens: () => 20_000,
     },
+    // What the seat's size check reads before each prompt (`fitsWindow`).
+    systemPrompt: "",
+    agent: { convertToLlm: async (messages: unknown[]) => messages, state: { tools: [] } },
     subscribe: vi.fn((_listener: (event: unknown) => void) => () => {}),
     prompt: vi.fn(async () => {}),
     steer: vi.fn(async () => {}),
@@ -79,6 +85,7 @@ const {
   FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
   FIRSTMATE_REQUEST_TIMEOUT_MS,
 } = await import("../orchestrator/seat");
+const { seatCommandsNote } = await import("../axi/seatCommands");
 const { TICK_PERIOD_MS } = await import("../orchestrator/ticker");
 const {
   BoundsWatcher,
@@ -96,6 +103,11 @@ const {
 const { seatSpec } = await import("../../../tests/helpers/seatSession");
 
 const { boundTool } = await import("../session/tools");
+const { scratchDir } = await import("../../../tests/helpers/scratchDirs");
+
+// A resumed seat names a file that is there: one that is gone opens a new conversation.
+const savedRecord = join(scratchDir("fm-seat-record-"), "session.jsonl");
+writeFileSync(savedRecord, "");
 
 const fakeTool = boundTool({
   name: "emit_card",
@@ -168,7 +180,7 @@ describe("the served sequences at the session boundary (contract v4.6)", () => {
       FIRSTMATE_CONTRACT_ENTRY,
       {
         version: FIRSTMATE_CONTRACT_VERSION,
-        prompt_sha: firstmatePromptSha(),
+        prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
         instructions_sha: "sha-two",
         tools_sha: toolsFingerprint([fakeTool]),
       },
@@ -295,7 +307,7 @@ describe("the Pi seat's production contract", () => {
     >;
     expect(created.appendCustomEntry).toHaveBeenCalledWith(FIRSTMATE_CONTRACT_ENTRY, {
       version: FIRSTMATE_CONTRACT_VERSION,
-      prompt_sha: firstmatePromptSha(),
+      prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
       tools_sha: toolsFingerprint([fakeTool]),
     });
     // A resumed session whose newest stamp names this prompt is not re-stamped.
@@ -310,7 +322,7 @@ describe("the Pi seat's production contract", () => {
         customType: FIRSTMATE_CONTRACT_ENTRY,
         data: {
           version: FIRSTMATE_CONTRACT_VERSION,
-          prompt_sha: firstmatePromptSha(),
+          prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
           tools_sha: toolsFingerprint([fakeTool]),
         },
       },
@@ -318,7 +330,7 @@ describe("the Pi seat's production contract", () => {
     piMocks.sessionManagerOpen.mockReturnValueOnce({ kind: "opened", ...resumed });
     await openSeat({
       ...spec,
-      resume: { backend: "pi", sessionFile: "/tmp/firstmate/sessions/session.jsonl" },
+      resume: { backend: "pi", sessionFile: savedRecord },
     });
     expect(resumed.appendCustomEntry).not.toHaveBeenCalled();
     // A contract redline is stamped even when its served prompt is unchanged.
@@ -326,17 +338,17 @@ describe("the Pi seat's production contract", () => {
       {
         type: "custom",
         customType: FIRSTMATE_CONTRACT_ENTRY,
-        data: { version: "2.5", prompt_sha: firstmatePromptSha() },
+        data: { version: "2.5", prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])) },
       },
     ]);
     piMocks.sessionManagerOpen.mockReturnValueOnce({ kind: "opened", ...oldRevision });
     await openSeat({
       ...spec,
-      resume: { backend: "pi", sessionFile: "/tmp/firstmate/sessions/session.jsonl" },
+      resume: { backend: "pi", sessionFile: savedRecord },
     });
     expect(oldRevision.appendCustomEntry).toHaveBeenCalledWith(FIRSTMATE_CONTRACT_ENTRY, {
       version: FIRSTMATE_CONTRACT_VERSION,
-      prompt_sha: firstmatePromptSha(),
+      prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
       tools_sha: toolsFingerprint([fakeTool]),
     });
     // One that last ran an older prompt is.
@@ -350,7 +362,7 @@ describe("the Pi seat's production contract", () => {
     piMocks.sessionManagerOpen.mockReturnValueOnce({ kind: "opened", ...stale });
     await openSeat({
       ...spec,
-      resume: { backend: "pi", sessionFile: "/tmp/firstmate/sessions/session.jsonl" },
+      resume: { backend: "pi", sessionFile: savedRecord },
     });
     expect(stale.appendCustomEntry).toHaveBeenCalledTimes(1);
   });
@@ -367,10 +379,10 @@ describe("the Pi seat's production contract", () => {
   it("opens the recorded session file when resuming (Q4)", async () => {
     await openSeat({
       ...spec,
-      resume: { backend: "pi", sessionFile: "/tmp/existing.jsonl" },
+      resume: { backend: "pi", sessionFile: savedRecord },
     });
     expect(piMocks.sessionManagerOpen).toHaveBeenCalledWith(
-      "/tmp/existing.jsonl",
+      savedRecord,
       "/tmp/firstmate/sessions",
       "/tmp/firstmate/home",
     );
@@ -443,7 +455,7 @@ describe("the seat's bounds", () => {
     const { session, ticks } = await openWatchedSeat(spec);
     const seen: unknown[] = [];
     session.subscribe((event) => seen.push(event));
-    void session.prompt("hello");
+    const sent = session.prompt("hello");
     ticks(5);
     expect(piMocks.agentSession.abort).toHaveBeenCalled();
     emit({ type: "turn_end", message: { stopReason: "aborted" } });
@@ -457,13 +469,15 @@ describe("the seat's bounds", () => {
       { type: "turn_closed" },
     ]);
     session.dispose();
+    // Disposed while the size check still measured it, before it reached Pi.
+    await expect(sent).rejects.toThrow("This conversation has ended.");
   });
 
   it("does not abort a multi-request turn whose each request stays under the bound", async () => {
     const { session, ticks } = await openWatchedSeat(spec);
     // Nineteen minutes of work, inside the 20-minute backstop, and no request
     // runs its five.
-    void session.prompt("hello");
+    const sent = session.prompt("hello");
     ticks(3);
     emit({ type: "tool_execution_start", toolCallId: "c1", toolName: "tasks" });
     ticks(5);
@@ -482,11 +496,13 @@ describe("the seat's bounds", () => {
     ticks(3);
     expect(piMocks.agentSession.abort).not.toHaveBeenCalled();
     session.dispose();
+    // Disposed while the size check still measured it, before it reached Pi.
+    await expect(sent).rejects.toThrow("This conversation has ended.");
   });
 
   it("aborts a later over-budget request after earlier short ones", async () => {
     const { session, ticks } = await openWatchedSeat(spec);
-    void session.prompt("hello");
+    const sent = session.prompt("hello");
     emit({ type: "tool_execution_start", toolCallId: "c1", toolName: "tasks" });
     ticks(10);
     expect(piMocks.agentSession.abort).not.toHaveBeenCalled();
@@ -501,13 +517,15 @@ describe("the seat's bounds", () => {
     ticks(1);
     expect(piMocks.agentSession.abort).toHaveBeenCalled();
     session.dispose();
+    // Disposed while the size check still measured it, before it reached Pi.
+    await expect(sent).rejects.toThrow("This conversation has ended.");
   });
 
   it("reports a cut that lands while a tool runs in the bound's words, not Pi's", async () => {
     const { session, ticks } = await openWatchedSeat(spec);
     const seen: unknown[] = [];
     session.subscribe((event) => seen.push(event));
-    void session.prompt("hello");
+    const sent = session.prompt("hello");
     emit({ type: "tool_execution_start", toolCallId: "c1", toolName: "tasks" });
     ticks(20);
     expect(piMocks.agentSession.abort).toHaveBeenCalledTimes(1);
@@ -536,6 +554,8 @@ describe("the seat's bounds", () => {
       { type: "turn_closed" },
     ]);
     session.dispose();
+    // Disposed while the size check still measured it, before it reached Pi.
+    await expect(sent).rejects.toThrow("This conversation has ended.");
   });
 
   function toolTurn(n: number): unknown {
@@ -550,7 +570,7 @@ describe("the seat's bounds", () => {
     const session = await openSeat(spec);
     const seen: unknown[] = [];
     session.subscribe((event) => seen.push(event));
-    void session.prompt("hello");
+    const sent = session.prompt("hello");
     for (let n = 1; n < FIRSTMATE_MAX_MODEL_TURNS; n += 1) emit(toolTurn(n));
     // A failed attempt Pi retries is not a turn that answered.
     emit({ type: "turn_end", message: { role: "assistant", stopReason: "error", content: [] } });
@@ -570,11 +590,13 @@ describe("the seat's bounds", () => {
       { type: "turn_closed" },
     ]);
     session.dispose();
+    // Disposed while the size check still measured it, before it reached Pi.
+    await expect(sent).rejects.toThrow("This conversation has ended.");
   });
 
   it("lets a prompt whose last turn answers at the cap finish", async () => {
     const session = await openSeat(spec);
-    void session.prompt("hello");
+    const sent = session.prompt("hello");
     for (let n = 1; n < FIRSTMATE_MAX_MODEL_TURNS; n += 1) emit(toolTurn(n));
     emit({
       type: "turn_end",
@@ -583,6 +605,8 @@ describe("the seat's bounds", () => {
     });
     expect(piMocks.agentSession.abort).not.toHaveBeenCalled();
     session.dispose();
+    // Disposed while the size check still measured it, before it reached Pi.
+    await expect(sent).rejects.toThrow("This conversation has ended.");
   });
 });
 

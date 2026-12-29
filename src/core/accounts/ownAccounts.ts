@@ -7,14 +7,23 @@ import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import { CODEX_PROVIDER_ID } from "@shared/providers";
 import {
   KEYCHAIN_VALUE_FAILURE_THERE,
+  learnsCredits,
   type QuotaSnapshotView,
   type QuotaWindowView,
 } from "@shared/quota";
+import type { LimitRefusal } from "@shared/signIns";
 import { AntigravityHome } from "../antigravity/antigravityHome";
 import type { ClaudeAccess } from "../claude/claudeAccess";
-import { claudeCredentialStamp, clearKeychainLock, readClaudeStore } from "../claude/claudeQuota";
+import type { ClaudeRateLimit } from "../claude/claudeEvents";
+import {
+  claudeCredentialStamp,
+  clearKeychainLock,
+  heldClaudeLogin,
+  readClaudeStore,
+} from "../claude/claudeQuota";
 import type { HostKeychain } from "../host";
 import {
   type AccountStore,
@@ -22,12 +31,17 @@ import {
   createAccountStore,
 } from "../models/accountStore";
 import { PlanWatch } from "../models/planWatch";
+import {
+  createServedStarters,
+  type ServedStartersReader,
+  type ServedStartersStore,
+} from "../models/servedStarters";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { type AllowanceReaderRun, runAllowanceReader } from "../quota/allowanceReader";
 import { type ManagedAuth, type QuotaAccountRef, quotaEntryForPiProvider } from "../quota/auth";
 import { managedFromClaudeStore } from "../quota/claudeAuthResolve";
-import { CreditsWatch } from "../quota/creditsSwitch";
+import { CreditsWatch, stampSwitch } from "../quota/creditsSwitch";
 import {
   ASK_SLACK_MS,
   CLAUDE_ASK_INTERVAL_MS,
@@ -36,8 +50,16 @@ import {
 } from "../quota/fetchQuota";
 import type { ProviderOutcome } from "../quota/outcome";
 import { claudeAccessOutcome } from "../quota/outcome";
+import { codexLoginHash } from "../quota/providers/codex";
+import {
+  type PushedQuotaStore,
+  pushedCredits,
+  withPushedCredits,
+  withRejectedReadings,
+} from "../quota/pushedQuota";
 import type { QuotaRefresh } from "../quota/quotaService";
 import {
+  latestSpentWindow,
   lowestLeft,
   readerHold,
   recordCutOff,
@@ -63,6 +85,18 @@ export type OwnAccountsOptions = {
   now?: () => number;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
   clientVersion?: string;
+  /**
+   * The served starter list's reader (docs/model-lists.md, "The served
+   * starter list"), which moves the Codex client version this computer's
+   * Codex lists are asked as. `starters` says whether the served starting
+   * levels go in force here too: the home keeps them, a computer that runs
+   * work keeps none. `store` is read only from the first refresh on.
+   */
+  servedStarters: {
+    store: () => ServedStartersStore;
+    url: string | undefined;
+    starters: boolean;
+  };
 };
 
 /** This computer's Claude Code, which an account's allowance is read through. */
@@ -80,12 +114,16 @@ export type OwnClaude = {
    * said at the home in words for a computer.
    */
   mayAsk: boolean;
+  /** When supplied for a read, the client replaces any need to acquire a new credential. */
+  clientUsage?: (dir: string) => ManagedAuth["clientUsage"];
   /** Runs an allowance reader (`runAllowanceReader`); a test stands in its own. */
   reader?: AllowanceReaderRun;
 };
 
 export type OwnAccounts = AccountStore & {
   antigravity: AntigravityHome;
+  /** Refreshed on each computer's own clock: the home's ticker, a work computer's timers. */
+  servedStarters: ServedStartersReader;
   health: CredentialHealthService;
   allowance: OwnAllowance;
 };
@@ -106,7 +144,8 @@ export type OwnAllowance = {
   sensor: (options: SensorOptions) => QuotaRefresh;
   /**
    * Each allowance read, the sensor's or a fixture's: a model-list read a
-   * session's hold on its store deferred is tried again once it settles.
+   * sign-in, sign-out or renewal of its store deferred is tried again once
+   * it settles.
    * Never a snapshot push: a list read's own settle pushes one again, so a
    * retry started from a push would start itself.
    */
@@ -130,13 +169,31 @@ export type OwnAllowance = {
   /**
    * An account's Keep going on credits switch, saved on this computer: a
    * spent allowance held after a refusal ends at once when `latest` says
-   * its credits answer, since the switch was what was missing.
+   * its credits answer, since the switch was what was missing, or when the
+   * provider never says so (`learnsCredits`), whose next request is the try.
    */
   setKeepGoingOnCredits: (
     accountId: string,
     on: boolean,
     latest: QuotaSnapshotView | null | undefined,
   ) => void;
+  /**
+   * The captain's Recheck allowance, before its reading is taken: ends the
+   * refusal held on each account whose switch is on and whose provider never
+   * says its credits answer again (`learnsCredits`). Only their press does.
+   */
+  recheckCredits: () => void;
+  /**
+   * A provider served a request it charges for, asked at `startedAt`: one
+   * asked after a reading that showed the allowance spent was paid from
+   * credits. Answers whether that is news. Nothing where the reading itself
+   * says what credits do.
+   */
+  noteServedPaid: (
+    accountId: string,
+    startedAt: number,
+    latest: QuotaSnapshotView | null | undefined,
+  ) => boolean;
   /**
    * What a new snapshot changed for an account that keeps going: its feed
    * lines, said once, and the accounts whose held spent allowance ended
@@ -163,6 +220,42 @@ export type OwnAllowance = {
     latest: () => QuotaSnapshotView | null | undefined,
     refusal?: OwnRefusal,
   ) => Promise<void>;
+  /**
+   * Each account `limitRefused` heard of, with when its newest refusal came,
+   * for the first mate's allowance line on every computer (docs/quota.md,
+   * "Offering a reader"): a fact of this run only, kept whether or not the
+   * account has a reader.
+   */
+  refusedForLimit: () => LimitRefusal[];
+  /**
+   * What sessions on this computer said of its accounts' windows, laid over
+   * its own readings, on every computer alike (docs/quota.md, "Pushed
+   * readings"): a window a session said refused reads spent until its
+   * reset, what extra usage can do reads as the session said it, and each
+   * row carries its Keep going on credits switch. `pushed` is this
+   * computer's store of what sessions said.
+   */
+  pushedWords: (pushed: PushedWords) => OwnPushedWords;
+};
+
+/** Where a computer keeps what its sessions said of its accounts' windows. */
+export type PushedWords = Pick<PushedQuotaStore, "windowsFor" | "record">;
+
+export type OwnPushedWords = {
+  /** The sensor's `overlay`: each row with what its sessions said laid over it. */
+  overlay: NonNullable<SensorOptions["overlay"]>;
+  /** The sensor's `refusalEnded`: a reading with more left ends the refusals laid over it. */
+  refusalEnded: (accountId: string) => void;
+  /**
+   * A Claude session's rate-limit event on an account. A window that just
+   * said no, or just stopped saying it, or a change in what extra usage can
+   * do, reads the allowance again now (`refresh`) rather than at the next
+   * pass. A refusal for a model that needs usage credits is the model's
+   * (held on it by its cut-off), never the window's.
+   */
+  rateLimit: (accountId: string, reading: ClaudeRateLimit, refresh: () => void) => void;
+  /** The refusal a typed cut-off lays over this computer's readings (`noteCutOff`). */
+  refusal: (refresh: () => void) => OwnRefusal;
 };
 
 /** One allowance reader run, kept for the Claude ask interval. */
@@ -177,6 +270,7 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
     ...options.store,
     backends: [...(options.store.backends ?? []), antigravity.backend],
     antigravityOffers: antigravity.offers,
+    routeCheck: (accountId, read) => antigravity.checkModels(accountId, read),
     now,
   });
   const { vault } = store;
@@ -189,9 +283,19 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
     },
     now,
   });
+  const servedStarters = createServedStarters({
+    settings: {
+      getServedStarters: () => options.servedStarters.store().getServedStarters(),
+      setServedStarters: (saved) => options.servedStarters.store().setServedStarters(saved),
+    },
+    ...(options.servedStarters.url ? { url: options.servedStarters.url } : {}),
+    now,
+    starters: options.servedStarters.starters,
+  });
   return {
     ...store,
     antigravity,
+    servedStarters,
     health,
     allowance: ownAllowance(
       store,
@@ -219,6 +323,7 @@ export function ownAllowance(
   // The last run of each account's reader, served until the Claude ask
   // interval passes, and the one run in flight: one at a time per account.
   const readerReads = new Map<string, ReaderRead>();
+  const refusedAt = new Map<string, number>();
   const readerRuns = new Map<string, Promise<ReaderRead>>();
   let readerStarted = 0;
   // What a reading with more left than a held refusal ends (`SensorOptions.refusalEnded`).
@@ -231,6 +336,14 @@ export function ownAllowance(
     if (left === undefined) sensedLeft.delete(accountId);
     else sensedLeft.set(accountId, left);
     if (left !== undefined && vault.noteReading(accountId, left)) refusalEnded?.(accountId);
+    const held = vault.cutOff(accountId);
+    // A refusal of learned credits is held to the reading of the moment:
+    // another meter found spent that resets later moves the hold with it.
+    if (held?.class === "no_headroom" && held.creditsState !== undefined) {
+      const later = latestSpentWindow(windows, now())?.resetsAt;
+      if (later !== undefined && later > (held.resetsAt ?? 0))
+        vault.noteCutOff(accountId, { class: "no_headroom", resetsAt: later });
+    }
     const room = roomOf(windows);
     sensedRoom.set(accountId, room);
     return room;
@@ -286,10 +399,21 @@ export function ownAllowance(
     readerRuns.set(accountId, run);
     return run;
   };
+  // No reading says a balance was topped up or Use balance turned on, so
+  // where credits are learned the captain's own press is what ends the hold,
+  // and the next request is the try.
+  const tryCreditsAgain = (accountId: string): boolean => {
+    const provider = vault.get(accountId)?.providerId;
+    if (!provider || !learnsCredits(provider)) return false;
+    if (!vault.noteCreditsAvailable(accountId)) return false;
+    refusalEnded?.(accountId);
+    return true;
+  };
   const creditsWatch = new CreditsWatch((accountId) => vault.keepsGoingOnCredits(accountId));
 
   // A Claude account's usage credential is the login in its own config
-  // folder, read by that folder's exact Keychain name (`keychainServiceFor`).
+  // folder. A remote or unattended Mac read must reach the installed client
+  // before any request to read that folder’s Keychain item.
   // Every other sensed account resolves through its Pi runtime. Infinitary
   // never mints Anthropic OAuth.
   const resolve = async (
@@ -306,7 +430,15 @@ export function ownAllowance(
       return undefined;
     }
     const dir = claudeFolderOf(vault, accountId, claude.configDir);
-    if (dir === undefined) return vault.resolveForQuota(accountId);
+    if (dir === undefined) {
+      const auth = await vault.resolveForQuota(accountId);
+      const login =
+        auth?.apiKey && vault.get(accountId)?.providerId === CODEX_PROVIDER_ID
+          ? codexLoginHash(auth.apiKey)
+          : undefined;
+      if (login) vault.noteCredentialRead(accountId, { login });
+      return auth;
+    }
     // Access set up for Claude Code serves no subscription allowance, and
     // its sign-in is not the store's: the store is not read.
     const access = await claude.access();
@@ -320,12 +452,21 @@ export function ownAllowance(
       );
       return undefined;
     }
+    const clientUsage = claude.clientUsage?.(dir);
     if (!claude.mayAsk) clearKeychainLock(dir);
-    const read = await readClaudeStore(dir, {
-      keychain: claude.keychain,
-      allowPrompt: claude.mayAsk ? asked?.allowPrompt : false,
-      ...(claude.mayAsk ? {} : { persistLock: false }),
-    });
+    // Only the client needs an exclusive lease. A session can keep running
+    // while the ordinary web meter reads with the login we already hold.
+    const read = clientUsage
+      ? await heldClaudeLogin(dir, claude.keychain)
+      : await readClaudeStore(dir, {
+          keychain: claude.keychain,
+          allowPrompt: claude.mayAsk ? asked?.allowPrompt : false,
+          ...(claude.mayAsk ? {} : { persistLock: false }),
+        });
+    if (!read) {
+      unread.delete(accountId);
+      return { usingOAuth: true, clientUsage };
+    }
     vault.noteCredentialRead(
       accountId,
       claudeCredentialStamp(read),
@@ -340,6 +481,71 @@ export function ownAllowance(
   };
 
   return {
+    pushedWords: (pushed) => ({
+      overlay: (view, at) => {
+        if (!view.accountId) return view;
+        const readings = pushed.windowsFor(view.accountId);
+        // The row carries the switch only while the provider has not
+        // refused the account, so a refusal moves work to another account.
+        return stampSwitch(
+          withPushedCredits(withRejectedReadings(view, readings, at), readings, at),
+          vault,
+        );
+      },
+      refusalEnded: (accountId) => {
+        for (const window of pushed.windowsFor(accountId)) {
+          if (window.status === "rejected") {
+            // Ending the refusal is not a new word from the session: whether it
+            // was answering on extra usage is not carried to the new time.
+            const { usingOverage: _using, ...rest } = window;
+            pushed.record(accountId, { ...rest, status: "allowed", at: now() });
+          }
+        }
+      },
+      rateLimit: (accountId, said, refresh) => {
+        if (!said.windowId) return;
+        const reading: ClaudeRateLimit =
+          said.errorCode === "credits_required" && said.status === "rejected"
+            ? { ...said, status: "allowed" }
+            : said;
+        const windowId = said.windowId;
+        const at = now();
+        const before = pushed.windowsFor(accountId);
+        const refusedBefore = before.some(
+          (window) => window.windowId === windowId && window.status === "rejected",
+        );
+        const creditsBefore = pushedCredits(before, at)?.credits;
+        pushed.record(accountId, {
+          windowId,
+          status: reading.status,
+          ...(reading.utilization !== undefined ? { utilization: reading.utilization } : {}),
+          ...(reading.resetsAt !== undefined ? { resetsAt: reading.resetsAt } : {}),
+          ...(reading.overageStatus !== undefined ? { overageStatus: reading.overageStatus } : {}),
+          ...(reading.overageDisabledReason !== undefined
+            ? { overageReason: reading.overageDisabledReason }
+            : {}),
+          ...(reading.usingOverage !== undefined ? { usingOverage: reading.usingOverage } : {}),
+          at,
+        });
+        const creditsAfter = pushedCredits(pushed.windowsFor(accountId), at)?.credits;
+        if (
+          (reading.status === "rejected") !== refusedBefore ||
+          creditsBefore?.state !== creditsAfter?.state ||
+          Boolean(creditsBefore?.inUse) !== Boolean(creditsAfter?.inUse)
+        )
+          refresh();
+      },
+      refusal: (refresh) => ({
+        refuse: (id, refused) =>
+          pushed.record(id, {
+            windowId: refused.windowId,
+            status: "rejected",
+            resetsAt: refused.resetsAt,
+            at: refused.at,
+          }),
+        refresh,
+      }),
+    }),
     sensor: (sensorOptions) => {
       refusalEnded = sensorOptions.refusalEnded;
       return createQuotaFetcher({
@@ -433,8 +639,10 @@ export function ownAllowance(
       readerReads.delete(accountId);
     },
     checkReader: (command) => runReader(command),
+    refusedForLimit: () => [...refusedAt].map(([accountId, at]) => ({ accountId, at })),
     limitRefused: async (accountId, latest, refusal) => {
-      const refusedAt = now();
+      const at = now();
+      refusedAt.set(accountId, at);
       const command = vault.allowanceReader(accountId);
       if (!command) return;
       const provider = vault.get(accountId)?.providerId;
@@ -445,7 +653,7 @@ export function ownAllowance(
         if (!(await claude.access())) return;
       }
       const read = await readerRead(accountId, command, true);
-      const hold = readerHold(read, refusedAt, now());
+      const hold = readerHold(read, at, now());
       if (hold)
         recordOwnCutOff(
           {
@@ -477,7 +685,19 @@ export function ownAllowance(
     setKeepGoingOnCredits: (accountId, on, latest) => {
       vault.setKeepGoingOnCredits(accountId, on);
       const row = latest?.providers.find((provider) => provider.accountId === accountId);
-      if (on && row?.credits?.state === "available") vault.noteCreditsAvailable(accountId);
+      if (!on || tryCreditsAgain(accountId)) return;
+      if (row?.credits?.state === "available") vault.noteCreditsAvailable(accountId);
+    },
+    recheckCredits: () => {
+      for (const account of vault.list()) tryCreditsAgain(account.id);
+    },
+    noteServedPaid: (accountId, startedAt, latest) => {
+      const provider = vault.get(accountId)?.providerId;
+      if (!provider || !learnsCredits(provider)) return false;
+      const row = latest?.providers.find((entry) => entry.accountId === accountId);
+      if (!latest || !row || (row.measuredAt ?? latest.fetchedAt) > startedAt) return false;
+      if (!latestSpentWindow(row.windows, startedAt)) return false;
+      return vault.noteServedOnCredits(accountId);
     },
     noteCredits: (snapshot) => {
       const change = creditsWatch.observe(snapshot, now());

@@ -150,7 +150,7 @@ test("command search opens from inside a card, says why a command cannot run, an
   await expect(search.dialog).toBeVisible();
   await expect(search.field).toBeFocused();
 
-  await test.step("every window command is listed by name with its key, and one that cannot run says why", async () => {
+  await test.step("every command that can run is listed by name with its key, and words find one that cannot, with why", async () => {
     await expect(search.row("commands.search")).toHaveCount(0);
     for (const command of [
       "focus.main-message",
@@ -161,12 +161,16 @@ test("command search opens from inside a card, says why a command cannot run, an
       await expect(search.row(command).locator("kbd")).toHaveCount(1);
     await expect(search.row("cards.maximize").locator("kbd")).toHaveCount(0);
     // The arrows go round past either end (INF-4541), so neither refuses;
-    // the shown card has no revised areas, so going to the next one does.
+    // the shown card has no revised areas, so going to the next one does
+    // and waits for typed words (INF-17677).
     await expect(search.row("cards.next")).not.toHaveAttribute("aria-disabled", "true");
     await expect(search.row("cards.previous")).not.toHaveAttribute("aria-disabled", "true");
+    await expect(search.row("focus.card-reply")).not.toHaveAttribute("aria-disabled", "true");
+    await expect(search.row(REFUSED)).toHaveCount(0);
+    await expect(search.dialog.locator("[data-command-refusal]")).toHaveCount(0);
+    await search.field.fill("revised");
     await expect(search.row(REFUSED)).toHaveAttribute("aria-disabled", "true");
     await expect(search.row(REFUSED).locator("[data-command-refusal]")).not.toBeEmpty();
-    await expect(search.row("focus.card-reply")).not.toHaveAttribute("aria-disabled", "true");
   });
 
   await test.step("typed words narrow the list", async () => {
@@ -244,9 +248,9 @@ test("a command chosen in command search runs, and a refused one runs nothing", 
     await pressWindowKey(app, "k", ["meta"]);
     await search.field.fill("larger");
     await page.keyboard.press("Enter");
-    await expect.poll(saved).toBe(UI_SIZES[1]);
+    await expect.poll(saved).toBe(UI_SIZES[UI_SIZES.indexOf(100) + 1]);
     await pressWindowKey(app, "0", ["meta"]);
-    await expect.poll(saved).toBe(UI_SIZES[0]);
+    await expect.poll(saved).toBe(100);
   });
   await prompt.fill("");
 });

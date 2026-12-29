@@ -1,11 +1,35 @@
 import InfinitaryKit
+import QuartzCore
 import SwiftUI
+import UIKit
+
+/// The card's rounded frame, its bottom edge `bottomInset` above its view's: the captain's full-screen cards raise the
+/// edge as the bottom row rides back in at the end of the words, while the scroller under it keeps its frame.
+struct PhoneCardShape: InsettableShape {
+    var bottomInset: CGFloat = 0
+    var inset: CGFloat = 0
+    /// The edge comes down as the pane under it shortens: let go at once, it dipped behind the bottom row and came back.
+    var animatableData: CGFloat { get { bottomInset } set { bottomInset = newValue } }
+
+    func path(in rect: CGRect) -> Path {
+        var frame = rect
+        frame.size.height = max(0, rect.height - bottomInset)
+        return RoundedRectangle(cornerRadius: PhoneTheme.cardRadius, style: .continuous).inset(by: inset).path(in: frame)
+    }
+
+    func inset(by amount: CGFloat) -> PhoneCardShape {
+        var shape = self
+        shape.inset += amount
+        return shape
+    }
+}
 
 /// INF-1524 piece 1, the captain's pick: the Mac's raised card. A solid fill, its thin edge, the light line inside its top
 /// and its soft drop shadows, all read from the Mac's tokens through the theme generator, so both follow light and dark.
 struct PhoneCardSurface: ViewModifier {
     @Environment(\.colorScheme) private var scheme
-    private let shape = RoundedRectangle(cornerRadius: PhoneTheme.cardRadius, style: .continuous)
+    var bottomInset: CGFloat = 0
+    private var shape: PhoneCardShape { PhoneCardShape(bottomInset: bottomInset) }
 
     func body(content: Content) -> some View {
         content
@@ -37,7 +61,20 @@ struct PhoneCardSurface: ViewModifier {
 }
 
 extension View {
-    func phoneCardSurface() -> some View { modifier(PhoneCardSurface()) }
+    func phoneCardSurface(bottomInset: CGFloat = 0) -> some View { modifier(PhoneCardSurface(bottomInset: bottomInset)) }
+}
+
+/// INF-16705: someone else's pull request, named by its author as the Mac's head names it, leads the head's first line,
+/// since the bar's key and controls leave it little width; a long handle shortens in the middle, so it keeps "pull request".
+struct PhoneTheirsChip: View {
+    let theirs: PhoneTheirs
+
+    var body: some View {
+        Text(theirs.label).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.middle)
+            .padding(.horizontal, 6).padding(.vertical, 2).overlay { Capsule().strokeBorder(PhoneTheme.line) }
+            .accessibilityElement(children: .ignore).accessibilityLabel(theirs.label).accessibilityHint(theirs.rest)
+            .accessibilityIdentifier("card-theirs")
+    }
 }
 
 /// INF-1524 piece 3, the captain's C: a merge card's risk as one row of seven dots, one per dimension in the Mac's
@@ -127,7 +164,7 @@ struct PhoneAfterMerge: View {
                             entry("\(action["title"].text ?? "") · \(action["target"].text ?? "")", [
                                 action["consequence"].text,
                                 action["whyOnlyYou"].text.map { PhoneMessages.cardWhyOnlyYou(reason: $0) },
-                            ].compactMap { $0 })
+                            ].compactMap { $0 } + Self.stepMomentLines(action))
                         }
                     }
                 }
@@ -159,6 +196,16 @@ struct PhoneAfterMerge: View {
         .accessibilityElement(children: .contain).accessibilityIdentifier(id)
     }
 
+    /// The Mac's stepMomentLines: when a step for the captain asks beyond the merge its lead names, a tag holding the
+    /// merged work or an outside event.
+    static func stepMomentLines(_ action: PhoneJSON) -> [String] {
+        let tag = action["moment"].text == "tag"
+            ? (action["moment_tag"].text.map { PhoneMessages.planNeedTagMatching(expression: $0) } ?? PhoneMessages.planNeedTag())
+            : nil
+        let event = action["waits_for"]["why"].text.map { PhoneMessages.planNeedEvent(event: $0) }
+        return [tag, event].compactMap { $0 }.map { PhoneMessages.planStepAsksAfter(need: $0) }
+    }
+
     private func entry(_ title: String, _ lines: [String]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
@@ -170,8 +217,9 @@ struct PhoneAfterMerge: View {
 }
 
 /// INF-1524 piece 4: a crewmate's browser on its card, as the Mac's strip names it: Browser, the page's site and who is
-/// driving, read from its task's record. The browser itself stays on the computer. INF-4578 piece 2: a request stays up
-/// while the captain holds its page there, so the line reads the record again as the take and the return land.
+/// driving, read from its task's record. Its button shows the page over the app. INF-4578 piece 2: a request stays up
+/// while the captain holds its page there, so the line reads the record again as the take and the return land, and each
+/// time the computer comes in reach (INF-14068).
 struct PhoneBrowserStrip: View {
     let attachment: PhoneJSON
     let session: ReadOnlySession
@@ -179,21 +227,16 @@ struct PhoneBrowserStrip: View {
     @State private var line: (site: String?, words: String)?
 
     var body: some View {
-        HStack(spacing: PhoneTheme.space3) {
-            Text(PhoneMessages.phoneCardBrowser()).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.secondary).fixedSize()
-            Group {
-                if let line {
-                    Text("\(Text(line.site ?? "").font(PhoneFont.mono).foregroundStyle(PhoneTheme.text))\(line.site == nil ? "" : " · ")\(line.words)")
-                } else { Text(verbatim: "") }
-            }.font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
-            Spacer(minLength: 0)
-            if !attachment["handoff"].flag {
-                Button(attachment["label"].text ?? PhoneMessages.phoneCardOpenBrowser(), action: open)
-                    .buttonStyle(PhoneChoiceStyle(.secondary)).fixedSize().accessibilityIdentifier("card-browser")
-            }
-        }
+        PhoneBrowserRow(site: line?.site, words: line?.words ?? "",
+                        button: attachment["handoff"].flag ? nil : attachment["label"].text ?? PhoneMessages.phoneCardOpenBrowser(),
+                        open: open)
         .accessibilityElement(children: .contain).accessibilityIdentifier("card-browser-strip")
-        .task(id: PhoneRecord.browserLineRead(session.board?.tasks.first { $0.id == attachment["taskId"].text })) { await read() }
+        // Home draws the strip from the first cards read, and a record's read is refused until contact is in reach and
+        // cut off by a reconnect. The board can land before that reach, or come back unchanged, so it alone does not say
+        // when to ask again.
+        .task(id: PhoneRecord.browserLineRead(session.board?.tasks.first { $0.id == attachment["taskId"].text })) {
+            await session.follow { await read() }
+        }
     }
 
     private func read() async {
@@ -208,13 +251,61 @@ struct PhoneBrowserStrip: View {
         if fact["state"].text == "stopped" {
             line = (site, PhoneCardWords.stopLineWords[fact["stopped"].text ?? ""] ?? ""); return
         }
-        // The Mac's browserDriverOf: who holds it, else the crewmate while its turn runs, else nobody.
-        let driver: String
-        if let control = fact["control"].text { driver = control }
-        else if detail["workPosture"] != .null {
-            driver = detail["workPosture"]["state"].text == "active" && detail["workPosture"]["reason"].text == "turn" ? "crewmate" : "nobody"
-        } else { driver = ["running", "starting"].contains(detail["activity"].text ?? "") ? "crewmate" : "nobody" }
-        line = (site, PhoneCardWords.driverWords[driver] ?? "")
+        line = (site, PhoneCardWords.driverWords[PhoneBrowserFact.driver(detail)] ?? "")
+    }
+}
+
+/// The strip's layout (INF-14070): its line wraps and is never cut. The button goes under the line, as on Android's
+/// `CardBrowserStrip`, and then the label above it, where sharing the row would leave the line less than `lineRoom`.
+struct PhoneBrowserRow: View {
+    let site: String?
+    let words: String
+    let button: String?
+    let open: () -> Void
+    /// In points at the default text size, where a site of up to 27 letters stays on one line. Android's 120 would break a
+    /// site of 18 letters beside the button of a 402 point iPhone.
+    @ScaledMetric(relativeTo: .caption) private var lineRoom: CGFloat = 200
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PhoneTheme.space3) {
+                named
+                if let button { choice(button).fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                named
+                if let button { choice(button) }
+            }
+        }
+    }
+
+    private var named: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) { label; line }
+            VStack(alignment: .leading, spacing: 2) { label; line }
+        }.foregroundStyle(PhoneTheme.secondary)
+    }
+
+    private var label: some View {
+        Text(PhoneMessages.phoneCardBrowser()).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).fixedSize()
+    }
+
+    private var said: Text {
+        guard let site else { return Text(words) }
+        let row = PhoneWords.row([site, words])
+        return Text(row[0]).font(PhoneFont.mono).foregroundStyle(PhoneTheme.text) + Text(row[1])
+    }
+
+    private var line: some View {
+        said
+            .font(PhoneFont.caption)
+            .fixedSize(horizontal: false, vertical: true)
+            // The ideal width is the room, not the words' own, so the button stays put when the words land or change.
+            .frame(idealWidth: lineRoom, maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func choice(_ label: String) -> some View {
+        Button(label, action: open).buttonStyle(PhoneChoiceStyle(.secondary)).accessibilityIdentifier("card-browser")
     }
 }
 
@@ -225,6 +316,11 @@ struct PhoneCardThread: View {
     let working: Bool
     /// INF-3296's phone piece: a sent note's press lights it in the card's body.
     var onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)? = nil
+    /// Where the thread stands, which the card scrolls as the top bar leaves and returns (`PhoneTopShift`).
+    var position: Binding<ScrollPosition> = .constant(ScrollPosition())
+    /// Each reading: the offset from the top and the travel, in points, for the full-screen chrome's rule, and the
+    /// scroller's raw offsets for `position`.
+    var onReading: ((Double, Double, PhoneVoiceScroll) -> Void)? = nil
 
     /// The color a message's writer is named in: the captain's own, the author's accent, the app's quiet one.
     static func color(_ who: String) -> Color {
@@ -258,6 +354,13 @@ struct PhoneThreadScroller: View {
     let onHeight: (CGFloat) -> Void
     let onPhase: (ScrollPhase) -> Void
     var onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)? = nil
+    /// Where the thread stands, which the card scrolls as the top bar leaves and returns (`PhoneTopShift`).
+    var position: Binding<ScrollPosition> = .constant(ScrollPosition())
+    /// Keeps the thread's lines still while the top bar's leaving or return moves the card's top.
+    var hold: PhoneWordsHold? = nil
+    /// Each reading: the offset from the top and the travel, in points, for the full-screen chrome's rule, and the
+    /// scroller's raw offsets for `position`.
+    var onReading: ((Double, Double, PhoneVoiceScroll) -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Whether the thread follows: true at its foot, false once the captain leaves it or a long reply opens at its start.
     @State private var follows = true
@@ -284,6 +387,7 @@ struct PhoneThreadScroller: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(Self.content)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
+                    .background { if let hold { PhoneWordsHoldFinder(hold: hold).accessibilityHidden(true) } }
             }
             .defaultScrollAnchor(.bottom, for: .initialOffset)
             // A following thread holds its foot through every change of size, its content's or its room's: the keyboard,
@@ -299,6 +403,13 @@ struct PhoneThreadScroller: View {
                 follows && messages.count == taken && (opening == nil || atFoot) ? .bottom : nil, for: .sizeChanges)
             .scrollBounceBehavior(bounce)
             .scrollDismissesKeyboard(.interactively)
+            .scrollPosition(position)
+            .onScrollGeometryChange(for: [Double].self) { geometry in
+                let at = geometry.voiceScroll
+                return [geometry.fromTop, geometry.travel, at.offset, at.top, at.end, at.room]
+            } action: { _, r in
+                onReading?(r[0], r[1], PhoneVoiceScroll(offset: r[2], top: r[3], end: r[4], room: r[5]))
+            }
             // About one line from the foot still counts as at it, the Mac's slack. Read again whenever the content grows
             // too, so new lines that fit, which leave the distance below unchanged, still end an opening.
             .onScrollGeometryChange(for: ThreadFoot.self) { geometry in
@@ -407,6 +518,7 @@ private struct ThreadFoot: Equatable {
 private struct PhoneThreadMessage: View {
     let message: PhoneJSON
     let onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)?
+    @Environment(\.phoneSentSession) private var session
     @State private var settingsOpen = false
 
     private var who: String { message["who"].text ?? "host" }
@@ -431,7 +543,7 @@ private struct PhoneThreadMessage: View {
             let files = who == "captain" ? PhoneSentFile.list(message["files"]) : []
             let words = PhoneSentLine.words(message)
             if !words.isEmpty || (message["notes"].list.isEmpty && sent == nil && files.isEmpty) {
-                Text(Self.linkedWords(words)).textSelection(.enabled)
+                Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
                     .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
             }
             if !message["notes"].list.isEmpty { PhoneThreadNotes(notes: message["notes"].list, onReveal: onNote) }
@@ -450,7 +562,8 @@ private struct PhoneThreadMessage: View {
                 DisclosureGroup(PhoneCardWords.settingsCount(rows.count), isExpanded: $settingsOpen) {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                            Text("\(Text(row.key).foregroundStyle(PhoneTheme.secondary))  \(row.value)").font(PhoneFont.mono)
+                            let said = PhoneWords.row([row.key, row.value], between: "  ")
+                            (Text(said[0]).foregroundStyle(PhoneTheme.secondary) + Text(said[1])).font(PhoneFont.mono)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }.font(PhoneFont.mono).tint(PhoneTheme.secondary).accessibilityIdentifier("thread-settings")
@@ -461,9 +574,10 @@ private struct PhoneThreadMessage: View {
     }
 
     /// INF-7045's plan, part 2: the reply's words with each address the safe opener takes a link, split where the Mac
-    /// splits them (`PhoneLinkedWords`); a tap opens it in the phone's default browser, as a body's link does.
-    static func linkedWords(_ text: String) -> AttributedString {
-        PhoneLinkedWords.parts(text).reduce(into: AttributedString()) { words, part in
+    /// splits them (`PhoneLinkedWords`); a tap opens it in the phone's default browser, as a body's link does. `sites`
+    /// is the computer's Private sites list, so plain http to a name it covers opens as on the Mac.
+    static func linkedWords(_ text: String, sites: [String] = []) -> AttributedString {
+        PhoneLinkedWords.parts(text, sites: sites).reduce(into: AttributedString()) { words, part in
             switch part {
             case .text(let value):
                 words += AttributedString(value)
@@ -525,6 +639,7 @@ private struct PhoneThreadMessage: View {
 /// each centred on its line.
 struct PhoneFlowRow: Layout {
     var spacing: CGFloat
+    var wrapOversize = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let lines = arrange(width: proposal.width ?? .infinity, subviews)
@@ -538,7 +653,7 @@ struct PhoneFlowRow: Layout {
         for line in arrange(width: bounds.width, subviews) {
             var x = bounds.minX
             for index in line.items {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = itemSize(subviews[index], width: bounds.width)
                 subviews[index].place(at: CGPoint(x: x, y: y + (line.height - size.height) / 2), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
@@ -547,11 +662,16 @@ struct PhoneFlowRow: Layout {
     }
 
     private struct Line { var items: [Int] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
+    private func itemSize(_ view: LayoutSubview, width: CGFloat) -> CGSize {
+        let ideal = view.sizeThatFits(.unspecified)
+        guard wrapOversize, ideal.width > width else { return ideal }
+        return view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
     private func arrange(width: CGFloat, _ subviews: Subviews) -> [Line] {
         var lines: [Line] = []
         var line = Line()
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = itemSize(subviews[index], width: width)
             let next = line.items.isEmpty ? size.width : line.width + spacing + size.width
             if !line.items.isEmpty && next > width { lines.append(line); line = Line() }
             line.width = line.items.isEmpty ? size.width : line.width + spacing + size.width
@@ -616,5 +736,163 @@ struct PhonePaneClip: Shape {
 
     func path(in rect: CGRect) -> Path {
         Path(clips ? rect.insetBy(dx: -rect.width, dy: 0) : rect.insetBy(dx: -rect.width, dy: -max(rect.width, rect.height)))
+    }
+}
+
+/// Keeps a card's words still on screen while its scroller's top moves, as the top bar's leaving or return moves the
+/// stage's top (`PhoneTopShift`): each frame it scrolls by as far as the scroller's top moved on screen, read from the
+/// presentation layers, so it follows whatever curve moves the edge, under a finger, in a coast or at rest. UIKit's
+/// pan adds the finger's travel to the offset it finds each frame, so the finger keeps the line it touched; SwiftUI's
+/// animated `scrollTo` set the offset from its own start each frame instead, which fought the pan and flickered.
+@MainActor final class PhoneWordsHold {
+    fileprivate weak var scroller: UIScrollView?
+    private var link: CADisplayLink?
+    private var lastTop: CGFloat?
+    private var until: CFTimeInterval = 0
+    /// The whole move and what is still owed of it, so a frame the edge moved before the hold began is made up at its
+    /// end once the edge was seen moving; an edge that never moved owes nothing.
+    private var move: CGFloat = 0
+    private var owed: CGFloat = 0
+    private var tick: Tick?
+
+    /// Holds the words for `seconds` while the edge moves `by` points down the screen (up when negative); `done` runs once
+    /// the hold ends, or is replaced by a later move.
+    /// While the bar itself moves, `follows` is false: `edgeMoved` moves the words, and the hold only waits the move out.
+    func hold(by: CGFloat, follows: Bool, for seconds: Double, done: @escaping () -> Void) {
+        finish()
+        guard let scroller, let top = top(of: scroller) else { done(); return }
+        self.follows = follows
+        move = by; owed = by; lastTop = top
+        until = CACurrentMediaTime() + seconds
+        let tick = Tick(self, done: done)
+        self.tick = tick
+        let link = CADisplayLink(target: tick, selector: #selector(Tick.tick(_:)))
+        // Every frame the display draws, so the words keep step with an edge moving at 120 a second.
+        let most = Float(scroller.window?.windowScene?.screen.maximumFramesPerSecond ?? 120)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 1, maximum: most, preferred: most)
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    private var follows = true
+    /// The scroller's top was laid out `by` points lower: the words move with it before the frame is drawn, where the
+    /// display link's own reading comes a frame late and drew the whole card out of place for that frame.
+    func edgeMoved(by: CGFloat) {
+        guard let scroller, by != 0 else { return }
+        let lowest = -scroller.adjustedContentInset.top
+        // With a line under the bar the top moves in two steps, and between them UIKit pulls words at their end back to an end
+        // that is about to move: at rest the second step goes on from where the first left them.
+        let still = !scroller.isTracking && !scroller.isDecelerating
+        let from = still ? kept.flatMap { CACurrentMediaTime() - $0.at < 0.3 ? $0.offset : nil } ?? scroller.contentOffset.y : scroller.contentOffset.y
+        scroller.contentOffset.y = max(from + by, lowest)
+        kept = (scroller.contentOffset.y, CACurrentMediaTime())
+    }
+    private var kept: (offset: CGFloat, at: CFTimeInterval)?
+
+    private var glide: Glide?
+    /// Carries the words `by` points on over `seconds`, beside any hold, until the reader's next touch (`endCarry`).
+    func carry(by: CGFloat, for seconds: Double) {
+        endCarry()
+        glide = scroller.map { Glide($0, by: by, for: seconds) { [weak self] in self?.kept = nil } }
+    }
+    func endCarry() { glide?.link?.invalidate(); glide = nil }
+    @MainActor private final class Glide: NSObject {
+        weak var scroller: UIScrollView?
+        private(set) var link: CADisplayLink?
+        private let by: CGFloat, seconds: Double, moved: () -> Void
+        private var gone: CGFloat = 0, spent: Double = 0, last: CFTimeInterval?
+        init(_ scroller: UIScrollView, by: CGFloat, for seconds: Double, moved: @escaping () -> Void) {
+            self.scroller = scroller; self.by = by; self.seconds = seconds; self.moved = moved
+            super.init()
+            let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+        @objc func tick(_ link: CADisplayLink) {
+            guard let scroller else { return link.invalidate() }
+            // Laying out the returning bar and row holds the first frames for 60 ms or more. Timed by the clock, the words then
+            // jumped up to 48 of their 72 points in one frame, so no frame counts for more than a sixtieth of a second.
+            spent += min(max(link.targetTimestamp - (last ?? link.timestamp), 0), 1.0 / 60); last = link.targetTimestamp
+            let part = min(spent / seconds, 1)
+            let to = by * (1 - pow(1 - part, 3))
+            // UIKit rounds every offset to a whole pixel. Counted as asked, the rounding added up to a point over a carry and left
+            // the words past their end, where the next touch sprang them back and its tap pressed nothing.
+            let was = scroller.contentOffset.y
+            scroller.contentOffset.y += to - gone; gone += scroller.contentOffset.y - was; moved()
+            if part >= 1 { link.invalidate() }
+        }
+    }
+
+    private func top(of scroller: UIScrollView) -> CGFloat? {
+        guard let window = scroller.window else { return nil }
+        let layer = scroller.layer.presentation() ?? scroller.layer
+        return layer.convert(layer.bounds.origin, to: window.layer.presentation() ?? window.layer).y
+    }
+
+    /// Scrolls by `moved` points, never past the words' top or end.
+    private func scroll(_ scroller: UIScrollView, by moved: CGFloat) {
+        guard moved != 0 else { return }
+        let lowest = -scroller.adjustedContentInset.top
+        let highest = max(lowest, scroller.contentSize.height + scroller.adjustedContentInset.bottom - scroller.bounds.height)
+        scroller.contentOffset.y = min(max(scroller.contentOffset.y + moved, lowest), highest)
+    }
+
+    fileprivate func advance(at time: CFTimeInterval) {
+        guard follows else { if time >= until { finish() }; return }
+        guard let scroller, let now = top(of: scroller), let last = lastTop else { return finish() }
+        let moved = now - last
+        scroll(scroller, by: moved)
+        owed -= moved; lastTop = now
+        if time >= until {
+            if abs(owed) >= 0.5 && abs(move - owed) >= 0.5 { scroll(scroller, by: owed) }
+            finish()
+        }
+    }
+
+    private func finish() {
+        link?.invalidate(); link = nil
+        lastTop = nil; move = 0; owed = 0
+        let done = tick?.done
+        tick?.done = nil; tick = nil
+        done?()
+    }
+
+    /// The display link holds its target strongly, so it holds this instead, with the hold's `done`: a hold freed with
+    /// its card's pane mid-move still ends its link and runs `done`, or the chrome's settle count would never return to
+    /// zero and no later read would step the chrome aside.
+    @MainActor private final class Tick: NSObject {
+        weak var owner: PhoneWordsHold?
+        var done: (() -> Void)?
+        init(_ owner: PhoneWordsHold, done: @escaping () -> Void) { self.owner = owner; self.done = done }
+        @objc func tick(_ link: CADisplayLink) {
+            if let owner { return owner.advance(at: link.timestamp) }
+            link.invalidate()
+            let done = self.done
+            self.done = nil
+            done?()
+        }
+    }
+}
+
+/// Finds the scroller its content stands in for a `PhoneWordsHold`.
+struct PhoneWordsHoldFinder: UIViewRepresentable {
+    let hold: PhoneWordsHold
+    func makeUIView(context: Context) -> Finder { Finder(hold) }
+    func updateUIView(_ view: Finder, context: Context) {}
+
+    final class Finder: UIView {
+        private let hold: PhoneWordsHold
+        init(_ hold: PhoneWordsHold) {
+            self.hold = hold
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+        required init?(coder: NSCoder) { nil }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            var parent = superview
+            while let view = parent, !(view is UIScrollView) { parent = view.superview }
+            hold.scroller = parent as? UIScrollView
+        }
     }
 }

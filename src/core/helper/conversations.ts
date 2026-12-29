@@ -4,46 +4,52 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
+import type { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
-import {
-  accessFlagSettings,
-  readClaudeAccess,
-  resolvePlacedClaudePolicyFixture,
-} from "../claude/claudeAccess";
+import { computerSizeStandIn } from "../browser/browserLimit";
+import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
+import { claudePersonSetupDeps } from "../claude/claudeNetwork";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
 import { ForgeSignInStore } from "../forge";
+import { accountCommitNames } from "../forge/commitAs";
 import { captureLoginPath, hostEnv } from "../hostEnv";
+import { PlanRefusals } from "../image/imageService";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
+import { removeEarlierCommandOutput } from "../overflow";
 import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
-import type { SessionBinding } from "../session/session";
+import type { SessionBinding, SessionFactories } from "../session/session";
+import { grokVideoStandIns, readStandIns } from "../standIns";
 import { placedLeftovers } from "../tasks/leftoverPrograms";
+import { RESTING_PASS_MS, RestingTaskFiles } from "../tasks/restingTaskFiles";
+import { VideoRequests } from "../video/videoRequests";
 import { sessionCommitName } from "../workspace/commitName";
+import { taskCloneAt } from "../workspace/taskCloneFile";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
 import { claudeFoldersHere } from "./claudeFolders";
 import { computerForgesDir, computerKnownHosts } from "./forges";
 import type { OwnAccounts } from "./ownAccounts";
-import { PersonalCopy } from "./personalCopy";
+import { followPersonalPolicy, PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
-import { readOnRefusal } from "./readOnRefusal";
+import type { ProjectAccounts } from "./projectAccounts";
 import { SessionHost } from "./sessionHost";
 import { PLACED_TOOL_WAIT_MS } from "./toolWait";
-import { WorkingCopies } from "./workingCopies";
+import { WorkingCopies, type WorkingCopiesOptions } from "./workingCopies";
 
 /**
  * The conversations a computer that runs work holds, composed with this
@@ -104,7 +110,7 @@ export async function bindHere(
     const here = vault?.list(ANTIGRAVITY_PROVIDER_ID).filter(signedIn) ?? [];
     const account = here.find(({ id }) => allowed(id));
     if (!account && here.length > 0) throw new UseOnLeftOut();
-    if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
+    if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: m.placeThisComputer() }));
     return { backend: "antigravity", accountId: account.id };
   }
   const provider =
@@ -173,6 +179,7 @@ async function pickHere(
           withheldReason: (id) => vault.withheldReason(id),
           markSelected: (id) => vault.markSelected(id),
           heldSpent: (id) => vault.heldSpent(id),
+          heldModels: (id) => vault.heldModels(id),
         }
       : vault;
   const selector = new AccountSelector({
@@ -236,6 +243,8 @@ export type Conversations = {
   host: SessionHost;
   /** This computer's task browsers, where it has a browser engine (docs/task-browser.md, "On another computer"). */
   browsers?: ComputerBrowsers;
+  /** What the containers here ask a container app, which a stop ends as it begins: `close` can wait on a save first. */
+  containerAsks?: Questions;
   close: () => Promise<void>;
 };
 
@@ -246,12 +255,23 @@ export type Conversations = {
  */
 export type ComputerBrowserParts = Pick<
   ComputerBrowsersOptions,
-  "host" | "spawner" | "binDir" | "version" | "lookup"
+  | "host"
+  | "spawner"
+  | "localDialProcess"
+  | "binDir"
+  | "version"
+  | "lookup"
+  | "installedOnly"
+  | "homeDevice"
 >;
 
 export async function startConversations(options: {
   source?: import("../selfSource/resolve").SelfSourceReader;
   dataDir: string;
+  /** The folder the app's own shipped scripts are in; absent, no task here runs in a container. */
+  resourcesDir?: string;
+  /** Infinitary's own command folders here, which a protected run may never name. */
+  commandFolders?: string[];
   /**
    * The run's own task folders' writer, whose open tasks the resource sample
    * reads, so a close saved here leaves that list.
@@ -259,7 +279,13 @@ export async function startConversations(options: {
   tasks: PlacedTasks;
   /** A disposable policy payload, supplied only by unpackaged work helpers. */
   placedClaudePolicy?: string;
+  /** This computer's own session factories, each failed turn heard (`OrgTelemetry.factories`). */
+  watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
   load?: import("../placed/loadLine").LoadLine;
+  /** Takes a resource reading here, for a task container waiting in that line (`computerEnvironments`). */
+  sample?: () => Promise<unknown>;
+  /** Where the crew's shells here are kept (`ShellGroups`), which the yes door refuses. */
+  shellGroups?: import("../placed/shellGroups").ShellGroups;
   /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
   leftBehind?: import("../tasks/leftBehind").LeftBehindHere;
   ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
@@ -270,6 +296,15 @@ export async function startConversations(options: {
   policy?: ComputerBrowsersOptions["policy"];
   /** This computer's own sign-ins, which a Pi conversation binds to. */
   accounts?: () => Promise<ComputerAccounts>;
+  /**
+   * This computer's git endpoint (`openGitRoute`), awaited before any work
+   * starts so no git runs outside it; it reads each task's branch here.
+   */
+  gitRoute?: Promise<import("../forge/gitEndpoint/openGitRoute").GitRouteHandle>;
+  /** The work mode's record of the account each project uses. */
+  projectAccounts?: ProjectAccounts;
+  /** What a project's host names as stopping this computer's own sign-in from it. */
+  projectBlock?: WorkingCopiesOptions["projectBlock"];
   /**
    * Those sign-ins when this computer keeps or is making any, without loading
    * them: a Claude conversation runs on this user's login either way, and
@@ -284,6 +319,8 @@ export async function startConversations(options: {
   homeVersion?: () => string | null;
   /** The contract changes its home listed, while known (`handover-files.md`). */
   homeChanges?: () => readonly string[] | null;
+  /** This computer's sender of the organization's audit events (`ComputerBrowsersOptions.audit`). */
+  audit?: ComputerBrowsersOptions["audit"];
   /** The last run of the work here ended without its stop (src/core/runNote.ts). */
   lastRunEndedUnexpectedly?: true;
   /**
@@ -314,15 +351,48 @@ export async function startConversations(options: {
   // and client hygiene ride its ticks, as on the home.
   const ticker = new Ticker();
   ticker.start();
+  const tasks = options.tasks;
+  const environments = options.resourcesDir
+    ? computerEnvironments({
+        dataDir: options.dataDir,
+        resourcesDir: options.resourcesDir,
+        folderOf: (task) => tasks.folders(task).root,
+        // A clone is made only for a task that runs in one.
+        runsInside: (task) => taskCloneAt(tasks.folders(task).work) !== null,
+        ...(options.load ? { load: options.load } : {}),
+        ...(options.sample ? { sample: options.sample } : {}),
+        log: (line) => log(`environments: ${line}`),
+      })
+    : undefined;
   // Its clones and pushes answer where a project lives with this
-  // computer's own sign-in there, when it has one (`configureComputerGit`).
+  // computer's own sign-in there, when it has one, through its git endpoint.
+  const gitRoute = await options.gitRoute?.catch(() => undefined);
   const copies = new WorkingCopies(options.dataDir, {
+    ...(gitRoute ? { gitCreated: gitRoute.endpoint } : {}),
     signedInTo: (host) =>
       new ForgeSignInStore(computerForgesDir(options.dataDir)).hosts().includes(host),
+    signedInAs: (host, account) =>
+      new ForgeSignInStore(computerForgesDir(options.dataDir))
+        .accounts(host)
+        .some((held) => held.user === account),
     knownHosts: () => computerKnownHosts(options.dataDir),
+    ...(options.projectAccounts ? { projectAccounts: options.projectAccounts } : {}),
+    ...(options.projectBlock ? { projectBlock: options.projectBlock } : {}),
+    ...(environments ? { runtimeFact: (runtime) => environments.fact(runtime) } : {}),
+  });
+  // Here a task owns the branch the home named for its working copy, and a
+  // project's working branch is the one the home named with it, both kept
+  // in this computer's own data: the repository's branch mark is the crew's
+  // to write.
+  gitRoute?.attach({
+    ownedBranches: async (task) => {
+      const branch = await copies.branchOf(task).catch(() => null);
+      return branch ? [branch] : [];
+    },
+    workingBranches: (forgeHost, repository) => copies.workingBranchesOf(forgeHost, repository),
+    accountFor: (owner, forgeHost, repository) => copies.accountFor(owner, forgeHost, repository),
   });
   copies.sweep();
-  const tasks = options.tasks;
   let host: SessionHost | undefined;
   const jobs = new JobManager({
     // Each job's row in its task's folder, so the next start can tell the
@@ -331,6 +401,7 @@ export async function startConversations(options: {
     onChange: () => host?.jobsChanged(),
     onExit: (exit) => host?.jobExit(exit),
     now: ticker.now,
+    ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     // Below the UI on the home's own Mac, where its window draws the
     // character; on a separate Mac, at the run's own priority.
     belowUi: options.belowUi,
@@ -339,6 +410,7 @@ export async function startConversations(options: {
   // "On another computer"); with no channel, no crewmate here has one.
   const parts = options.browser;
   const tell = options.tell;
+  const sizeStandIn = computerSizeStandIn(process.env, options.packaged ?? false);
   const browsers =
     parts && tell
       ? await ComputerBrowsers.open({
@@ -347,7 +419,12 @@ export async function startConversations(options: {
           ...(options.policy ? { policy: options.policy } : {}),
           // The signed-in sites this computer keeps for this home (docs/task-browser.md, "Signed-in sites").
           signInsDir: join(options.dataDir, "web-sign-ins"),
+          // The home's last disableBuiltInBrowserEngine and browser keys answer, kept for when it is out of reach.
+          homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
           ...(options.load ? { load: options.load } : {}),
+          ...(environments ? { environments } : {}),
+          // Its crewmate stops its own background job here with its load command's cancel.
+          stopJob: (task, jobId) => jobs.stopOwned(task, jobId),
           ...(options.leftBehind ? { leftBehind: options.leftBehind } : {}),
           evidenceDir: (task) => tasks.folders(task).evidence,
           taskFolder: (task) => tasks.folders(task).root,
@@ -355,10 +432,13 @@ export async function startConversations(options: {
           workingCopy: (task) => tasks.folders(task).work,
           // A command that reached this computer keeps its shell waiting for its answer.
           answering: (shell) => jobs.answering(shell),
+          ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
           tell,
           ask: options.ask,
           log: (line) => log(`browser: ${line}`),
           ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
+          ...(options.audit ? { audit: options.audit } : {}),
+          ...(sizeStandIn ? { size: sizeStandIn } : {}),
         }).catch((error: unknown) => {
           log(`no task channel, so no crewmate here has a browser: ${messageOf(error)}`);
           return undefined;
@@ -370,18 +450,33 @@ export async function startConversations(options: {
   await rm(secretRunsDir, { recursive: true, force: true }).catch((error: unknown) =>
     log(`could not remove the Secrets runs an earlier start left: ${messageOf(error)}`),
   );
+  await removeEarlierCommandOutput().catch((error: unknown) =>
+    // i18n-exempt: a line in this computer's own log, read in English like its others
+    log(`could not remove the command output an earlier version left: ${messageOf(error)}`),
+  );
+  void tasks.removeClosedProgramStores(log);
   const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
+  const personal = new PersonalCopy(join(options.dataDir, "personal"));
+  const droppingPersonal = options.policy
+    ? followPersonalPolicy(personal, options.policy, log)
+    : undefined;
   const forgeStore = new ForgeSignInStore(computerForgesDir(options.dataDir));
   host = new SessionHost({
     tasks,
     copies,
-    commitName: (cwd, taskId) =>
-      sessionCommitName(cwd, { taskId }, (host) => forgeStore.commitIdentity(host)),
+    ...(options.load ? { stayBegan: options.load.beganStay.bind(options.load) } : {}),
+    commitName: async (cwd, taskId) =>
+      sessionCommitName(
+        cwd,
+        { taskId },
+        accountCommitNames(forgeStore, await copies.accountOfTask(taskId)),
+      ),
     secretRunsDir,
-    personal: new PersonalCopy(join(options.dataDir, "personal")),
+    ...(options.commandFolders ? { commandFolders: options.commandFolders } : {}),
+    personal,
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
-    factories: {
+    factories: (options.watchFactories ?? ((factories) => factories))({
       antigravity: {
         backend: "antigravity",
         controlProfile: ANTIGRAVITY_CONTROL_PROFILE,
@@ -398,12 +493,30 @@ export async function startConversations(options: {
           const accounts = await options.signedIn?.();
           return accountId ? accounts?.speedCapabilities?.(accountId, id) : undefined;
         },
+        persistentOffered: async (accountId, id) => {
+          const accounts = await options.signedIn?.();
+          const until = accountId ? accounts?.persistentUntil?.(accountId, id) : undefined;
+          return until !== undefined && until > Date.now();
+        },
+        onServedPaid: (accountId, startedAt) =>
+          void options
+            .signedIn?.()
+            ?.then((accounts) => accounts?.noteServedPaid?.(accountId, startedAt))
+            // What served is a display fact; losing one never fails the request.
+            .catch(() => undefined),
+        onServedSpeed: (accountId, id, speed) =>
+          void options
+            .signedIn?.()
+            ?.then((accounts) => accounts?.noteServedSpeed?.(accountId, id, speed))
+            // A served speed is a display fact; losing one never fails the request.
+            .catch(() => undefined),
       }),
       claude: createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
         configDirOf: claudeFolders.folderOf,
         loginFolders: claudeFolders.all,
         clock: ticker,
+        runBash: (input) => jobs.run(input),
         env: () => hostEnv(PLACED_CLAUDE_ENV),
         onServed: (accountId) => {
           const loaded = options.signedIn?.();
@@ -414,9 +527,11 @@ export async function startConversations(options: {
               log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
             );
         },
-        onRateLimit: readOnRefusal((reason) => {
-          void options.signedIn?.()?.then((accounts) => accounts.readAllowance(reason));
-        }),
+        onRateLimit: (accountId, reading) => {
+          void options
+            .signedIn?.()
+            ?.then((accounts) => accounts.recordClaudeRateLimit(accountId, reading));
+        },
         // A 429 on Claude Code access asks this computer's allowance reader for the account.
         onLimitRefused: (accountId) => {
           void options.signedIn?.()?.then((accounts) => accounts.limitRefused?.(accountId));
@@ -436,13 +551,13 @@ export async function startConversations(options: {
             );
         },
         log: (line) => log(`claude: ${line}`),
-        accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        ...claudePersonSetupDeps(),
         ...(options.placedClaudePolicy
           ? { resolveWorkSettings: resolvePlacedClaudePolicyFixture(options.placedClaudePolicy) }
           : {}),
         ...claudeReportingDeps(),
       }),
-    },
+    }),
     bind: async (binding, model) =>
       bindHere(
         binding,
@@ -457,10 +572,28 @@ export async function startConversations(options: {
       claudeLoginHere: CLAUDE_LOGIN_HERE,
       exaUrl: exaFreeUrl(options.packaged ?? false),
     },
+    // A crewmate's pictures are made here, on this computer's own Codex and Grok accounts (docs/image-generation.md).
+    images: {
+      accounts: async () => {
+        const vault = (await options.signedIn?.())?.vault;
+        return vault ? [...vault.list(CODEX_PROVIDER_ID), ...vault.list(GROK_PROVIDER_ID)] : [];
+      },
+      allowance: async () => (await options.signedIn?.())?.allowance?.() ?? undefined,
+      refusals: new PlanRefusals(),
+    },
+    // Its videos likewise, on this computer's own Grok subscriptions (docs/video-generation.md).
+    videos: {
+      accounts: async () => (await options.signedIn?.())?.vault.list(GROK_PROVIDER_ID) ?? [],
+      refusals: new PlanRefusals(),
+      requests: new VideoRequests(options.dataDir),
+      ...grokVideoStandIns(readStandIns(options.packaged ?? false, process.env)),
+    },
     runningJobCount: (task) => jobs.runningJobCount(task),
     oldestRunningJob: (task) => jobs.oldestRunningJob(task),
+    runningOutputs: (task) => jobs.runningOutputs(task),
     killJobs: (task) => jobs.killForOwner(task),
-    // The app's own sign-ins and keys here, which a card's files never copy.
+    ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
+    // A card must respect the same closed places as the files command on this computer.
     protectedPlaces: protectedPlaces({
       userData: dirname(options.dataDir),
       home: hostEnv().HOME ?? homedir(),
@@ -470,29 +603,55 @@ export async function startConversations(options: {
     ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
     ...(options.homeVersion ? { homeVersion: options.homeVersion } : {}),
     ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
+    ...(options.policy ? { policy: () => options.policy?.current().effective } : {}),
     ...(options.lastRunEndedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
     ...(browsers
       ? {
           commands: {
             keepsBrowserEngine: browsers.keepsBrowserEngine(),
             grant: (task, tools) => browsers.grant(task, tools),
-            grantAppTools: (task, appTools) => browsers.grantAppTools(task, appTools),
+            grantAppTools: (task, appTools, appHome) =>
+              browsers.grantAppTools(task, appTools, appHome),
             close: (task) => browsers.close(task),
+            pageKeys: browsers.browsers.pageKeys,
           },
         }
       : {}),
     claudeConfigDirs: claudeFolders.all,
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
-    leftovers: placedLeftovers(tasks, { pauses: diskPausesAt(options.dataDir) }),
+    ...(environments ? { environments } : {}),
+    leftovers: placedLeftovers(tasks, {
+      pauses: diskPausesAt(options.dataDir),
+      ...(environments ? { environments } : {}),
+    }),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });
   const held = host;
+  const restingTaskFiles = new RestingTaskFiles({
+    tasks: () =>
+      tasks
+        .list()
+        .filter((task) => !tasks.state(task).closed)
+        .map((task) => ({ id: task, ...tasks.folders(task) })),
+    lastWorked: (task) => tasks.lastWorked(task),
+    working: (task) => held.working(task) || jobs.hasRunningJobs(task),
+    ...copies.restingFiles(),
+    now: ticker.now,
+  });
+  void restingTaskFiles.settle();
+  // What a closed task's container left here, once the start's own work is done.
+  void environments
+    ?.sweep((task) => tasks.open().includes(task))
+    .catch((error: unknown) => log(`environments: ${messageOf(error)}`));
+  ticker.register("resting-task-files", RESTING_PASS_MS, () => restingTaskFiles.sweep());
   return {
     host: held,
     ...(browsers ? { browsers } : {}),
+    ...(environments ? { containerAsks: environments.questions } : {}),
     close: async () => {
+      droppingPersonal?.stop();
       const closing = held.close();
       // Every browser goes with this computer's run, and every key with it,
       // and every job: at once, as a session that does not let go may hold
@@ -500,7 +659,9 @@ export async function startConversations(options: {
       // a frozen Claude client's kill rides its ticks.
       browsers?.closeAll();
       jobs.disposeAll();
+      const asksEnded = environments?.dispose();
       await closing;
+      await asksEnded;
       ticker.stop();
     },
   };

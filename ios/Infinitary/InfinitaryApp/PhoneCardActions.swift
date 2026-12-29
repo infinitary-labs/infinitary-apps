@@ -1,9 +1,8 @@
 import InfinitaryKit
-import PhotosUI
 import SwiftUI
 
 /// What the card pane does on a press: secret fields, choosing, replying, notes, putting aside and connecting the host.
-/// Split from PhoneCards.swift; the pane's state stays there.
+/// The pane's state stays in PhoneCardPane.swift.
 
 extension PhoneCardPane {
     /// INF-4239 piece 4: one masked field per secret an ask names, as the Mac's SecretAskFields draws them: each under
@@ -61,8 +60,17 @@ extension PhoneCardPane {
     }
 
     func choose(_ action: PhoneJSON) {
+        guard host.cardReady else { return }
+        if action["confirmDiscard"].flag { discardOffer = PhoneSwipeCardVersion(card); return }
+        if PhoneTheirs.carefulQuestion(card.value, action: action) != nil { carefulOffer = PhoneSwipeCardVersion(card); return }
+        sendChoice(action)
+    }
+
+    func sendChoice(_ action: PhoneJSON) {
+        guard host.cardReady else { return }
         deckBridge?.flushBeforeTap?()
         if onMac(action) { host.notice = PhoneMessages.phoneCardsDoThisOn(computer: session.mac.name); return }
+        if PhoneSwipeDecision.opensBrowser(action) { openBrowser(action); return }
         if PhoneSecretAsk.isKeep(action) {
             if let ask = PhoneSecretAsk.of(card) { CharacterCues.pressed(card.id); keepSecrets(ask) }
             return
@@ -83,9 +91,32 @@ extension PhoneCardPane {
         }
     }
 
+    /// The press takes control on the computer and leaves the card up until Return control, so the card stays, its words
+    /// with it, and the page shows over the app.
+    private func openBrowser(_ action: PhoneJSON) {
+        guard session.showsBrowsers else {
+            host.notice = PhoneMessages.phoneBrowserUpdateThere(computer: session.mac.name)
+            return
+        }
+        let label = card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback()
+        perform {
+            pending = action["id"].text
+            defer { pending = nil }
+            let prepared = try await buildSwipeRequest(.action(action, label: label))
+            if let task = try await session.pressOpenBrowser(prepared.args, gate: .phone) {
+                messageContext.browser = PhoneBrowserOpening(task: task, card: card)
+            } else {
+                // Its browser was gone, and the press answered the card instead, words and all.
+                if replyWords == prepared.words { reply = "" }
+                host.chosen = true; onSent()
+            }
+        }
+    }
+
     /// The answers as the home reads them: one that does not list `card-answer-skipped` reads them strictly, so each skip's
     /// mark is left out and its Default goes as an answer kept as proposed (the Mac's `skippedAnswersFor`, INF-4425).
-    func sendable(_ answers: [PhoneJSON]) -> [PhoneJSON] {
+    func sendable(_ answers: [PhoneJSON]) -> [PhoneJSON] { Self.sendable(answers, session) }
+    static func sendable(_ answers: [PhoneJSON], _ session: ReadOnlySession) -> [PhoneJSON] {
         guard !session.homeReadsSkips else { return answers }
         return answers.map { answer in
             guard case .object(var fields) = answer else { return answer }
@@ -108,13 +139,13 @@ extension PhoneCardPane {
             // INF-2553: the words join the thread at once, marked sending, and the draft clears; a refusal puts the
             // words and photos back. INF-1919: a send from either side shows its line on the back, the first included.
             if reply == text { reply = "" }
-            held.take(from: $photos, $notes)
+            held.take(from: $desk.photos, $desk.notes)
             pointAt = false
             turned = true; replyFocus = nil
             let before = PhoneIntentLedger.captainMessages(session.threads[card.id])
             let delivered = await self.send(.reply(card: card.id, text: PhoneCardNotes.sendingText(text, held.notes), before: before), .reply,
                 [.string(card.id), .object(payload), card.submission(reading: reading, fresh: snapshot.fresh), .bool(replyLeaves)],
-                restore: held.restoring(words: text, $reply, $photos, $notes))
+                restore: held.restoring(words: text, $desk.reply, $desk.photos, $desk.notes))
             if delivered { onSent() }
         }
     }
@@ -124,7 +155,7 @@ extension PhoneCardPane {
     /// A live note's own button (INF-2794): the computer decides whether it closes the task (Done) or reads the note (Got it).
     func pressNote() {
         deckBridge?.flushBeforeTap?()
-        let label = card.value["noteDone"]["label"].text ?? PhoneMessages.phoneCardsChooseFallback()
+        let label = card.noteDone?.label ?? PhoneMessages.phoneCardsChooseFallback()
         perform {
             pending = Self.noteDoneID
             defer { pending = nil }
@@ -152,15 +183,18 @@ extension PhoneCardPane {
 
     /// Plays deck fly-off while the tapped card is still on stage, clears its draft (when carried), and sends through `session.change`.
     private func dispatchPrepared(_ prepared: PhoneSwipePreparedSend, flyOff: PhoneSwipeTapDirection) async -> Bool {
-        await deckBridge?.tapFlyOff?(flyOff)
+        // INF-11143: a fly-off that Undo, a chevron, the count's menu, the switch or a close took over sends nothing.
+        if let fly = deckBridge?.tapFlyOff, !(await fly(card.id, flyOff)) { return false }
+        let id = card.id
+        defer { deckBridge?.tapSettled?(id) }
         let held = PhoneCardHeld(photos: prepared.photos, notes: prepared.notes)
         // INF-2553: the card leaves at the tap with its words; a refusal brings it back to its place with them.
         if prepared.clearsDraft {
             if replyWords == prepared.words { reply = "" }
-            held.take(from: $photos, $notes)
+            held.take(from: $desk.photos, $desk.notes)
         }
         return await send(prepared.intent, prepared.channel, prepared.args,
-                          restore: prepared.clearsDraft ? held.restoring(words: prepared.words, $reply, $photos, $notes) : nil)
+                          restore: prepared.clearsDraft ? held.restoring(words: prepared.words, $desk.reply, $desk.photos, $desk.notes) : nil)
     }
 
     /// Sends one change through the session's intent layer, which shows it now and says why when it is taken back,
@@ -227,6 +261,13 @@ extension PhoneCardPane {
         if picked.note["span"] != .null { host.annotate(mode: pointAt && shown, queued: queue, current: nil, clearsSelection: true) }
         if send { sendReply() }
     }
+    /// The editor's Cancel, or Escape on an empty comment: a text note's words leave the selection too. Kept selected,
+    /// they stayed tinted under the next note's editor, and a long press beside them opened no menu (INF-19379).
+    func cancelNote() {
+        guard let picked = pick else { return }
+        pick = nil
+        if picked.note["span"] != .null { host.annotate(mode: pointAt && shown, queued: notes, current: nil, clearsSelection: true) }
+    }
     /// A queued note's Edit: the body shows its part again and its editor opens under it, with its comment.
     func editNote(_ note: PhoneJSON) {
         Task {
@@ -270,13 +311,11 @@ extension PhoneCardPane {
     }
     /// A read the connection's end fails says nothing on the card: the card asks again once back in reach, and the
     /// reach line and Settings' value already say whether it is (the captain: "everywhere else in the ios app said it's in reach").
-    func readThread() {
+    func readThread() async {
         guard !card.isPast, reachable else { return }
-        Task {
-            do { try await session.readThread(card.id) }
-            catch PhoneError.unavailable {}
-            catch { problem = error.localizedDescription }
-        }
+        do { try await session.readThread(card.id) }
+        catch PhoneError.unavailable {}
+        catch { if !Task.isCancelled { problem = error.localizedDescription } }
     }
     /// INF-9611: binds the shown card pane to the deck controller so Swipe to decide reads live form state,
     /// steps to unanswered required questions, and captures the exact payload a tap would send.
@@ -286,8 +325,8 @@ extension PhoneCardPane {
         deckBridge.readState = {
             PhoneSwipeCardState(
                 canChange: session.canChange,
-                changing: host.changing,
-                revealed: host.revealed,
+                changing: host.changing || discardOffer != nil || carefulOffer != nil,
+                revealed: host.cardReady,
                 showsBack: showsBack,
                 requiredUnanswered: unanswered,
                 carryHolds: carry.holds,
@@ -315,9 +354,11 @@ extension PhoneCardPane {
             if !words.isEmpty { answers.append(PhoneCardHeld.written(words)) }
             // INF-5608 piece 2: the field's photos and queued notes go in the same press to a computer that takes them.
             let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
+            var value = held.value(answers: answers)
+            if let picked = reviewPick(action) { value["reviewModel"] = picked.sent }
             let args: [PhoneJSON] = [
                 .string(card.id), action["id"], .string("chrome"),
-                .object(held.value(answers: answers)),
+                .object(value),
                 card.submission(reading: reading, fresh: snapshot.fresh),
             ]
             return PhoneSwipePreparedSend(
@@ -379,12 +420,15 @@ extension PhoneCardPane {
 
     /// Runs a popover menu row whose button has special handling (`onMac` or Secrets approval/save/bring).
     func runMenuDirectAction(_ action: PhoneJSON) {
-        if !card.isPast, let secrets, let use = secrets.use(card: card.id) {
+        guard host.cardReady else { return }
+        if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
             let choice = secrets.choice(action["id"].text, for: use)
-            if let words = choice.notice(computer: session.mac.name) {
+            if let words = choice.notice(computer: session.mac.name, approvers: secrets.approvals?.approvers) {
                 host.notice = words
+            } else if choice == .deny && secrets.shares(card: card.id) {
+                choose(action)
             } else {
-                decide { try await secrets.decide(choice, use) }
+                decide { try await secrets.decide(choice, use, card: card.id, pass: action["id"].text, answers: host.reading["answers"].list) }
             }
             return
         }
@@ -394,11 +438,11 @@ extension PhoneCardPane {
     func loadPhotos() async {
         guard !photoSelection.isEmpty else { return }
         defer { photoSelection = [] }
-        if let words = await addPickedPhotos(photoSelection, to: $photos, sets: session.homeTakesPictureSets,
+        if let words = await addPickedPhotos(photoSelection, to: $desk.photos, sets: session.homeTakesPictureSets,
                                              failed: PhoneMessages.phoneCardsPhotoNotAdded()) { problem = words }
     }
     func pastePhotos(_ pictures: [Data]) async {
-        if let words = await addPastedPhotos(pictures, to: $photos, sets: session.homeTakesPictureSets,
+        if let words = await addPastedPhotos(pictures, to: $desk.photos, sets: session.homeTakesPictureSets,
                                              failed: PhoneMessages.phoneCardsPhotoNotAdded()) { problem = words }
     }
 }

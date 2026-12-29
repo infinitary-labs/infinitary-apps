@@ -33,12 +33,14 @@ import {
   type GoogleMcpService,
   type GoogleMcpWorld,
   gmailMcpServer,
+  mailOf,
   type Outgoing,
   type StandInMail,
+  type StoredDraft,
 } from "./googleMcpStandIn";
 
 export type { StandInDriveFile } from "./driveMcpStandIn";
-export type { Outgoing, StandInMail } from "./googleMcpStandIn";
+export type { Outgoing, StandInMail, StoredDraft } from "./googleMcpStandIn";
 
 export const STAND_IN_CLIENT_ID = "1084716423951-k2v7o3lq.apps.googleusercontent.com";
 export const STAND_IN_CLIENT_SECRET = "GOCSPX-stand-in-desktop-secret";
@@ -49,6 +51,10 @@ export const OWN_CLIENT_SECRET = "GOCSPX-own-desktop-secret-7Qd2";
 export const STAND_IN_PROJECT = "582093176224";
 
 export const STAND_IN_ACCOUNT = "ada.park@gmail.com";
+/** A second person's Google account, with the Desktop client they made in their own Google Cloud project. */
+export const SECOND_ACCOUNT = "bo.lindqvist@gmail.com";
+export const SECOND_CLIENT_ID = "731940258613-r4k8m2x9q1w7e5t3.apps.googleusercontent.com";
+export const SECOND_CLIENT_SECRET = "GOCSPX-second-desktop-secret-3Lp8";
 
 export type Arriving = {
   from: string;
@@ -202,7 +208,7 @@ export async function startGoogleStandIn() {
   /** Every token request, with its form. */
   const tokens: Record<string, string>[] = [];
   const revoked: string[] = [];
-  const drafts: Outgoing[] = [];
+  const held = new Map<string, StoredDraft>();
   const sent: Outgoing[] = [];
   const mail = new Map<string, StandInMail>();
   let delivered = 0;
@@ -223,15 +229,16 @@ export async function startGoogleStandIn() {
     limited: [] as StandInLimit[],
     /**
      * What Google does after each of the next calls that changed something:
-     * the connection drops before it answers, or it answers 500.
+     * it answers, the connection drops before it answers, or it answers 500.
      */
-    afterTaking: [] as ("drop" | 500)[],
+    afterTaking: [] as ("answer" | "drop" | 500)[],
     /** The Gmail address the person signs in as on the consent page. */
     account: STAND_IN_ACCOUNT,
     /** The clients Google knows, by id, with their secrets: Infinitary's and the person's own. */
     clients: new Map([
       [STAND_IN_CLIENT_ID, STAND_IN_CLIENT_SECRET],
       [OWN_CLIENT_ID, OWN_CLIENT_SECRET],
+      [SECOND_CLIENT_ID, SECOND_CLIENT_SECRET],
     ]),
     /** Clients their owner deleted in Google Cloud: Google answers `deleted_client`. */
     deleted: new Set<string>(),
@@ -253,12 +260,20 @@ export async function startGoogleStandIn() {
     off: new Set<StandInService>(),
     /** Tools Google asks the person about before it runs them, by name. */
     confirm: new Set<string>(),
+    /** Words of the person's own content Google quotes in its next questions and refusals. */
+    quoting: "",
     /** Gmail's list offers no `send_message`. */
     withoutSend: false,
     /** Google answers at most this many conversations or events a page, fewer than asked. */
     pageSize: undefined as number | undefined,
     /** Calendar lists a cancelled event with its status, as its event schema allows. */
     listsCancelled: false,
+    /** Gmail stores a link as it was written; Google's server rewrites each one today. */
+    keepsLinks: false,
+    /** Gmail puts a quote of the answered mail under a reply, as on some accounts. */
+    quotesReplies: false,
+    /** Runs as Gmail stores a draft, for a test to change what its server wrote. */
+    onStored: undefined as ((draft: StoredDraft) => void) | undefined,
     /** The stand-in's clock, for Calendar's default window and an event's `updated`. */
     now: () => Date.now(),
   };
@@ -298,7 +313,7 @@ export async function startGoogleStandIn() {
 
   const world = (granted: string[]): GoogleMcpWorld => ({
     mail,
-    drafts,
+    held,
     sent,
     calendars: calendar.calendars,
     change: calendar.change,
@@ -436,8 +451,9 @@ export async function startGoogleStandIn() {
       });
       const bearer = request.headers.authorization?.replace(/^Bearer /, "") ?? "";
       if (!live.has(bearer)) return json(response, 401, UNAUTHENTICATED);
+      // Each sign-in reads the account that consented to it; `knobs.account` is who signs in next.
       return json(response, 200, {
-        emailAddress: knobs.account,
+        emailAddress: grantedFor.get(live.get(bearer) ?? "") ?? knobs.account,
         messagesTotal: mail.size,
         threadsTotal: new Set([...mail.values()].map((entry) => entry.threadId)).size,
         historyId: "4812331",
@@ -585,6 +601,10 @@ export async function startGoogleStandIn() {
     }
     return json(response, 404, NOT_FOUND);
   });
+  // Node ends an idle connection after 5 seconds. A test process stalled for
+  // longer then sends its next call into the ended connection, which reads as
+  // Google out of reach.
+  server.keepAliveTimeout = 0;
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
@@ -600,7 +620,12 @@ export async function startGoogleStandIn() {
       ),
     tokens,
     revoked,
-    drafts,
+    /** The mails of the drafts Gmail holds now: a draft that was sent is none. */
+    get drafts(): Outgoing[] {
+      return [...held.values()].map(mailOf);
+    },
+    /** Those drafts by id, as Gmail stores them: a test edits one as the person would there. */
+    held,
     sent,
     mail,
     /** The person's Drive: a test puts files in it by id. */
@@ -617,6 +642,15 @@ export async function startGoogleStandIn() {
       grants.set(refresh, scopes);
       grantedTo.set(refresh, client);
       return { access: issue(refresh), refresh };
+    },
+    /** The account and client an access key's sign-in was granted to, as Google knows them. */
+    grantOf(
+      access: string,
+    ): { account: string | undefined; client: string | undefined } | undefined {
+      const refresh = live.get(access);
+      return refresh === undefined
+        ? undefined
+        : { account: grantedFor.get(refresh), client: grantedTo.get(refresh) };
     },
     /** The keys Google issued and has not revoked; a test asserts none reaches a reader. */
     issued: () => [...live.keys(), ...grants.keys()],
@@ -650,6 +684,14 @@ export async function startGoogleStandIn() {
     /** The access keys Google issued lapse, as an hour passing would. */
     lapse() {
       live.clear();
+    },
+    /** One person removes the app's access from their own Google account; other accounts keep theirs. */
+    revokeAccount(account: string) {
+      for (const [refresh, who] of grantedFor) {
+        if (who !== account) continue;
+        grants.delete(refresh);
+        for (const [access, of] of live) if (of === refresh) live.delete(access);
+      }
     },
     /** The person removes the app's access from their Google account. */
     revokeElsewhere() {

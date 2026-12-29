@@ -20,9 +20,10 @@ Every card has the field and Chat except the welcome (FI3-1164), whose words sen
 A card shown while the first mate is down has both too: a reply there waits until the first mate is back, and the card stays until it answers in the thread.
 
 The reply field is the composer's own field (`components/voice/VoiceInput.prompt.md`) at `--text-sm`: one line is a pill `--reply-height` tall, and it grows upward one line at a time to 5 lines inside the card, then scrolls; its radius stays `--reply-radius` (half the pill) at every height.
+A sent reply leaves the field at once, but the row keeps the height it was drawn at until the sent line paints in the thread, so a reply that wrapped onto several lines never drops the card for a frame and grows it back (outside issue #1055).
 The clip sits inside it at its left end, centred in the pill as the main input's is.
 The keys are the composer's: Enter sends, Shift+Enter or Option+Enter adds a line, Cmd+Enter always sends, Enter inside an open ``` code block adds a line, an Enter that confirms an input-method candidate neither sends nor adds a line, and the shell keys (Ctrl+U, Ctrl+K, Ctrl+W, Ctrl+Y) edit as they do in the task prompt.
-Every paste over 20 lines or 2,000 characters becomes the same remove-only file chip as the task prompt, up to four files of 5 MB each.
+Every paste over 20 lines or 2,000 characters becomes the same file chip as the task prompt, which opens its whole text to read, up to four files of 5 MB each.
 Files are written only on send; previews and pointers appear as plain words in the thread.
 The limit is a reply's 4,000 typed characters (file previews do not count), with the composer's count and refusal: from 80% the mono count ("3,200 / 4,000") sits under the field on the right; over it the count turns `--warn`, Chat is off, Enter does nothing, and "Too long to send.
 Trim it, or paste the long part so it goes as a file." sits on the left in `--fg-2`.
@@ -55,7 +56,7 @@ Headers of panels the person collapsed stay visible but reserve no card clearanc
 A panel folded only because its rail ends above the input reserves clearance as an expanded one does.
 So does one held on a header-only rail (`docs/renderer.md`, "The header-only fallback").
 The create-your-own-panel slot reserves it as an expanded panel does, so a wide card never covers it.
-A maximized card (`ResponseCard.prompt.md`, "Maximize") keeps its open thread as the right column at the same width rule, on a stage that is the whole window, and the card takes the rest; there are no edge tabs while it is maximized.
+A maximized card (`ResponseCard.prompt.md`, "Maximize") keeps its open thread as the right column at the same width rule, on a stage that is the room between the open side panels, or the whole window where they fold or none is open, and the card takes the rest; there are no edge tabs while it is maximized.
 Only if the pair still does not fit does the thread go **in place** - a segmented control in the card's head (`card` · `thread · N`) swaps the body for the message list - which needs a stage under 720px: out of reach at the window's 960px minimum, and the case in the card overlay's panel on a narrow display or at a large Size.
 A line that arrives after the thread's first read, the captain's own reply or its author's answer, turns the control to `thread`.
 
@@ -74,9 +75,10 @@ The status line never gives back height it reached while the same card version s
 A past card's thread keeps no status line.
 
 A message is a two-column grid: a mono `--fg-3` who in a column as wide as the longest of the language's four whos and never under `34px`, then the text at `--text-sm` / `--leading-body` in `--fg-1`, its line breaks kept (`pre-wrap`), with the time trailing in mono `--fg-3` on one line.
+The time takes no selection (`user-select: none`), so words copied from a line, by a drag or a triple-click, never end glued to its time.
 The who column is the same width on every row, so the words start at one edge, and a long who such as Spanish `tripulante` never runs into them; the width comes from the words themselves, never a count of characters, so it holds in any font and script.
 The captain's who takes `--captain`, the author's `--accent`.
-A host line - "revised: …", what the author changed instead of answering - is the whole row in `--fg-3` at one step down, with no accent: it is the app speaking, not a party to the conversation.
+A host line - "Changed “Checked”; the question and its choices are unchanged", what the author changed instead of answering - is the whole row in `--fg-3` at one step down, with no accent: it is the app speaking, not a party to the conversation.
 The settings a card sent with a captain's reply are never shown as the captain's words (the captain: "captain's message should not visibly show the appended settings value").
 Under the captain's words sits one quiet line, collapsed by default: a mono `--fg-3` button at `--text-xs` with a right-pointing caret and "settings · N values", `--fg-2` on hover, the caret turning down when open.
 It is a real button with `aria-expanded` and `aria-controls`.
@@ -110,6 +112,14 @@ A focused reply field keeps the focus through either move; otherwise collapsing 
 In a narrow window collapsing brings the folded panels back, and opening folds them again.
 Any new line - the author's, the app's, or the captain's own reply sent from the collapsed row - opens the thread beside the card again, so nothing written goes unseen; a read that brings nothing new leaves it collapsed.
 The collapse is this window's view of this card while it is up, like a dragged width: nothing is saved or sent to the author.
+
+**Working before a thread**: a crewmate's card nobody wrote under has no thread, so while that crewmate's turn runs the card draws a **working row** where the latest line would sit - between the hairline and the field, or above the buttons on a card with no field (INF-16612, the captain: "because I haven't replied to the card, so there's no thread where we show that spinner").
+It is the latest line's shape: the list's still ember dot (`StatusDot` busy, 6px), `working` in mono `--text-xs` `--fg-3`, then the crewmate's Now line once it is no older than the running turn's start, sans `--text-xs` `--fg-3`, one line cut with an ellipsis, and a 14px chevron pointing toward the trailing edge.
+It is a button named "Crewmate working, show its conversation"; a click, Enter or Space opens the task's Crewmate tab in front of the card, which Hide returns to.
+Unlike the status line it holds no room: when the turn ends the row goes and the field moves back up under the hairline.
+One place at a time says the answerer works: the thread's row while it is open, the latest line while it is collapsed, this row before any message; a first mate card with no thread shows none, since the composer's mark says the first mate works.
+The phones draw the same row with `working`, their own spinner and a chevron, no Now line, and a tap opens the task record's Crewmate tab.
+In the app it is `WorkingBeforeThread` (`src/renderer/src/cards/WorkingBeforeThread.tsx`), placed by `cardWorkingSign`.
 
 In the app this is `src/renderer/src/cards/CardThread.tsx` (`CardThread`, `ThreadCue` and `LatestLine` for the collapsed cue, styled in `cardThread.css`), with the ladder's arithmetic in `threadGeometry.ts` and the prototype the captain reviewed at `board/thread-prototype.html` of `fm3000-card-close-decision-model-s1`.
 
@@ -145,8 +155,9 @@ No incoming revision scrolls the card automatically; a collapsed thread keeps it
 ## An ended card's line
 
 When its author ends a card the user has seen, the thread opens beside it with one app line, in the app's quiet row: who ended it (`Its crewmate` or `Your first mate`), the reason it gave, and "Nothing on it waits on you.", with its time.
+When its task's close took the card down before the user answered, the line instead names the task, how it ended and that nothing on the card was done.
 Under it sits a small secondary `Close card` button, a Tab stop, which closes the card as the footer's Close does.
-No waiting line follows it, and the line is never saved on the thread: the card's past view reads "Withdrawn by its author".
+No waiting line follows it, and the line is never saved on the thread: the card's past view reads "Withdrawn by its author", or "Taken down when the task ended".
 The line sits among the messages by when the card ended, so a line written after it, such as the one below naming the work the reply started, reads under it.
 
 ## The line naming the work a reply started

@@ -1,16 +1,5 @@
-import {
-  constants,
-  copyFileSync,
-  existsSync,
-  type FSWatcher,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  watch,
-} from "node:fs";
-import { open } from "node:fs/promises";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { access, mkdir, open, readdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { HOME_MOVE_MANIFEST, type HomeMoveManifest } from "@shared/homeMove";
 import {
@@ -32,8 +21,11 @@ import type { PhoneOffer } from "@shared/standbyPhone";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 import { handedOver, readNames } from "../devices/pairingNames";
-import { hashFile } from "../homeMove/record";
+import { type FolderWatcher, watchFolder } from "../folderWatch";
+import { hashFile, KEPT_JOBS_RECORD } from "../homeMove/record";
+import { privateCopyApart } from "../storage/privateCopyApart";
 import { readStandbyHome, readStandbyState, STANDBY_COPY, STANDBY_DIR } from "./keeper";
+import { takeOverKept } from "./takeOverKept";
 import { TAKE_OVER_WORDS } from "./words";
 
 /** The window's ask, in the work folder, which the work running there answers. */
@@ -46,8 +38,8 @@ export const TAKE_OVER_ANSWER = "take-over-answer.json";
  */
 export const TAKE_OVER_LOOK_MS = 1_000;
 
-export type FolderWatch = (dir: string, changed: () => void) => FSWatcher;
-export const folderWatch: FolderWatch = (dir, changed) => watch(dir, () => changed());
+export type FolderWatch = (dir: string, changed: () => void) => FolderWatcher;
+export const folderWatch: FolderWatch = (dir, changed) => watchFolder(dir, {}, () => changed());
 /** Which takeover made this home, in its record (`standbyTakeOverSchema`). */
 export const TAKE_OVER_RECORD = "devices/take-over.json";
 /** The identity an old home keeps to find the home that took over, named in its record. */
@@ -192,6 +184,7 @@ export function askTakeOver(
 }
 
 export type TakeOverHereOptions = {
+  remoteAccessSignal?: () => AbortSignal;
   /** The work folder, which holds the copy and the window's ask. */
   workDir: string;
   /** This computer, as the home's list names it; null before it joined. */
@@ -211,6 +204,7 @@ export type TakeOverHereOptions = {
     move: string;
     homeNumber: number;
     manifestSha256: string;
+    signal?: AbortSignal;
   }) => Promise<{ addresses: string[] }>;
   filesOf: (move: string) => string;
   /**
@@ -218,7 +212,10 @@ export type TakeOverHereOptions = {
    * its addresses and home number when its first mate is in place here, or
    * null once it is undone.
    */
-  recover?: (move: string) => Promise<{ addresses: string[]; homeNumber: number } | null>;
+  recover?: (
+    move: string,
+    signal: AbortSignal,
+  ) => Promise<{ addresses: string[]; homeNumber: number } | null>;
   /**
    * The other copies reached over their links now (docs/devices.md,
    * "Copies that reach each other"), asked where each stands so a newer
@@ -248,10 +245,11 @@ export type TakeOverHereOptions = {
  * home number. A refusal or a failure leaves the copy as it was.
  */
 export class TakeOverHere {
-  private watcher: FSWatcher | null = null;
+  private watcher: FolderWatcher | null = null;
   private running: Promise<void> | null = null;
   private timer: NodeJS.Timeout | null = null;
   private disposed = false;
+  private readonly lifetime = new AbortController();
 
   constructor(private readonly options: TakeOverHereOptions) {}
 
@@ -272,6 +270,7 @@ export class TakeOverHere {
 
   dispose(): void {
     this.disposed = true;
+    this.lifetime.abort();
     this.watcher?.close();
     this.watcher = null;
     if (this.timer) clearInterval(this.timer);
@@ -284,12 +283,14 @@ export class TakeOverHere {
    * settled or undone, and answered.
    */
   look(): void {
-    if (this.running || this.disposed) return;
+    if (this.running || this.disposed || this.options.remoteAccessSignal?.().aborted) return;
     const ask = readTakeOverAsk(this.options.workDir);
     if (!ask) return;
     const answered = readTakeOverAnswer(this.options.workDir);
     if (answered?.id === ask.id && answered.state !== "running") return;
-    const run = answered?.id === ask.id ? this.recover(ask) : this.run(ask);
+    const policy = this.options.remoteAccessSignal?.();
+    const signal = AbortSignal.any([this.lifetime.signal, ...(policy ? [policy] : [])]);
+    const run = answered?.id === ask.id ? this.recover(ask, signal) : this.run(ask, signal);
     this.running = run.finally(() => {
       this.running = null;
       // Another ask written meanwhile.
@@ -304,7 +305,7 @@ export class TakeOverHere {
     );
   }
 
-  private async run(ask: TakeOverAsk): Promise<void> {
+  private async run(ask: TakeOverAsk, signal: AbortSignal): Promise<void> {
     const { workDir } = this.options;
     const words = TAKE_OVER_WORDS;
     const now = this.options.now ?? Date.now;
@@ -312,6 +313,7 @@ export class TakeOverHere {
     const home = readStandbyHome(workDir);
     const copy = readStandbyState(workDir);
     const own = await this.options.own();
+    if (signal.aborted) return;
     const refused = this.options.inReach()
       ? words.homeInReach(home?.name ?? null)
       : !copy.stream || copy.at === null || !existsSync(join(workDir, STANDBY_DIR, STANDBY_COPY))
@@ -336,13 +338,38 @@ export class TakeOverHere {
       // A newer copy on another computer in reach is brought in first; the
       // copy here stays as it is: its files are cloned where the disk can,
       // copied where not.
+      signal.throwIfAborted();
       const newer = await this.newest(copy as Where, homeNumber);
+      signal.throwIfAborted();
       const brought = newer ? await this.bringIn(newer, ownCopy, files) : null;
-      const paths = brought ? brought.paths : lay(ownCopy, files);
+      signal.throwIfAborted();
+      let paths = brought ? brought.paths : await layCopy(ownCopy, files);
       const at = (path: string) => join(files, ...path.split("/"));
+      // A copy brought in without the record of kept jobs was never sent it
+      // (`KeptJobs` never deletes its file): a computer from before, or one
+      // updated after the old home was lost. This copy's own stands in when
+      // both name the same old home's way back.
+      if (brought && !paths.includes(KEPT_JOBS_RECORD)) {
+        const here = join(ownCopy, ...KEPT_JOBS_RECORD.split("/"));
+        const ownWayBack = await wayBackOf(join(ownCopy, ...RETURNING_RECORD.split("/")));
+        if (
+          (await access(here).then(
+            () => true,
+            () => false,
+          )) &&
+          ownWayBack === (await wayBackOf(at(RETURNING_RECORD)))
+        ) {
+          await mkdir(dirname(at(KEPT_JOBS_RECORD)), { recursive: true, mode: 0o700 });
+          await privateCopyApart(here, at(KEPT_JOBS_RECORD));
+          paths.push(KEPT_JOBS_RECORD);
+        }
+      }
       // The new home keeps no copy of itself, and names the old one's way back a copy to keep.
-      keepCopiesBut(at(STANDBYS_RECORD), own.deviceId, at(RETURNING_RECORD));
-      takeOwnName(at(NAMES_RECORD), own.deviceId, at(RETURNING_RECORD));
+      const wayBack = await wayBackOf(at(RETURNING_RECORD));
+      keepCopiesBut(at(STANDBYS_RECORD), own.deviceId, wayBack);
+      takeOwnName(at(NAMES_RECORD), own.deviceId, wayBack);
+      // The old home's jobs and stops stay its own, as a move's stop leaves them.
+      paths = await takeOverKept(files, paths, { computer: wayBack, name: home.name });
       const takeOver: StandbyTakeOver = {
         version: 1,
         id: ask.id,
@@ -359,6 +386,7 @@ export class TakeOverHere {
       const listed: HomeMoveManifest["files"] = [];
       for (const path of paths) {
         if (!existsSync(at(path))) continue;
+        signal.throwIfAborted();
         listed.push({ path, size: statSync(at(path)).size, sha256: await hashFile(at(path)) });
       }
       const manifest: HomeMoveManifest = {
@@ -371,7 +399,8 @@ export class TakeOverHere {
       };
       writePrivate(join(files, HOME_MOVE_MANIFEST), `${JSON.stringify(manifest)}\n`);
       const manifestSha256 = await hashFile(join(files, HOME_MOVE_MANIFEST));
-      const arrived = await this.options.arrive({ move, homeNumber, manifestSha256 });
+      signal.throwIfAborted();
+      const arrived = await this.options.arrive({ move, homeNumber, manifestSha256, signal });
       this.options.started(arrived.addresses, homeNumber);
       this.options.log(`took over as the home from the copy, as home ${homeNumber}`);
       this.answer(
@@ -380,6 +409,7 @@ export class TakeOverHere {
         brought ? words.startedNewer(home.name, brought.name) : words.started(home.name),
       );
     } catch (error) {
+      if (signal.aborted) return;
       this.options.log(`could not take over: ${String(error)}`);
       rmSync(dirname(files), { recursive: true, force: true });
       this.answer(
@@ -393,12 +423,13 @@ export class TakeOverHere {
   }
 
   /** Settles or undoes a takeover a restart cut short, and answers it. */
-  private async recover(ask: TakeOverAsk): Promise<void> {
+  private async recover(ask: TakeOverAsk, signal: AbortSignal): Promise<void> {
     const words = TAKE_OVER_WORDS;
     try {
-      const recovered = this.options.recover ? await this.options.recover(ask.id) : null;
-      rmSync(dirname(this.options.filesOf(ask.id)), { recursive: true, force: true });
+      const recovered = this.options.recover ? await this.options.recover(ask.id, signal) : null;
       if (!recovered) {
+        if (signal.aborted) return;
+        rmSync(dirname(this.options.filesOf(ask.id)), { recursive: true, force: true });
         this.answer(ask.id, "refused", words.cutShort);
         return;
       }
@@ -406,7 +437,9 @@ export class TakeOverHere {
       this.options.started(recovered.addresses, homeNumber);
       this.options.log(`took over as the home after a restart, as home ${homeNumber}`);
       this.answer(ask.id, "started", words.restarted);
+      rmSync(dirname(this.options.filesOf(ask.id)), { recursive: true, force: true });
     } catch (error) {
+      if (signal.aborted) return;
       this.options.log(`could not settle a takeover cut short: ${String(error)}`);
       this.answer(
         ask.id,
@@ -476,14 +509,14 @@ export class TakeOverHere {
     const paths: string[] = [];
     for (const file of listed) {
       const dest = join(to, ...file.path.split("/"));
-      mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
+      await mkdir(dirname(dest), { recursive: true, mode: 0o700 });
       const here = join(ownCopy, ...file.path.split("/"));
       if (
         existsSync(here) &&
         statSync(here).size === file.size &&
         (await hashFile(here)) === file.sha256
       )
-        copyFileSync(here, dest, constants.COPYFILE_FICLONE);
+        await privateCopyApart(here, dest);
       else await this.fetch(from.deviceId, file, dest);
       if ((await hashFile(dest)) !== file.sha256) throw moved();
       paths.push(file.path);
@@ -534,24 +567,25 @@ class Refused extends Error {}
 
 /**
  * Lays the copy out in `to` as a move's files, file by file, cloned on a
- * disk that can and copied where not, and answers each record path.
+ * disk that can and copied where not, and answers each record path. Every
+ * step waits off this thread, so a large record holds up nothing else.
  */
-function lay(from: string, to: string): string[] {
+export async function layCopy(from: string, to: string): Promise<string[]> {
   const paths: string[] = [];
-  const walk = (dir: string, prefix: string) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+  const walk = async (dir: string, prefix: string): Promise<void> => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
       const path = prefix ? `${prefix}/${entry.name}` : entry.name;
       const abs = join(dir, entry.name);
-      if (entry.isDirectory()) walk(abs, path);
+      if (entry.isDirectory()) await walk(abs, path);
       else if (entry.isFile()) {
         const dest = join(to, ...path.split("/"));
-        mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
-        copyFileSync(abs, dest, constants.COPYFILE_FICLONE);
+        await mkdir(dirname(dest), { recursive: true, mode: 0o700 });
+        await privateCopyApart(abs, dest);
         paths.push(path);
       }
     }
   };
-  walk(from, "");
+  await walk(from, "");
   return paths;
 }
 
@@ -560,7 +594,7 @@ function lay(from: string, to: string): string[] {
  * computer, and the old home's own way back, so a returned old home keeps a
  * copy once it found the new one.
  */
-function keepCopiesBut(file: string, own: string, returningFile: string): void {
+function keepCopiesBut(file: string, own: string, wayBack: string | null): void {
   let standbys: {
     version: 1;
     standbys: { deviceId: string; copyAt: number | null }[];
@@ -573,15 +607,20 @@ function keepCopiesBut(file: string, own: string, returningFile: string): void {
     standbys = { version: 1, standbys: [] };
   }
   standbys.standbys = standbys.standbys.filter((each) => each.deviceId !== own);
-  try {
-    const returning = returningSchema.parse(JSON.parse(readFileSync(returningFile, "utf8")));
-    if (!standbys.standbys.some((each) => each.deviceId === returning.deviceId))
-      standbys.standbys.push({ deviceId: returning.deviceId, copyAt: null });
-  } catch {
-    // An old home from before keeps no way back.
-  }
+  // An old home from before keeps no way back.
+  if (wayBack && !standbys.standbys.some((each) => each.deviceId === wayBack))
+    standbys.standbys.push({ deviceId: wayBack, copyAt: null });
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   writePrivate(file, `${JSON.stringify(standbys)}\n`);
+}
+
+/** The old home's way back, as the copy names it; null for an old home from before, which keeps none. */
+async function wayBackOf(returningFile: string): Promise<string | null> {
+  try {
+    return returningSchema.parse(JSON.parse(await readFile(returningFile, "utf8"))).deviceId;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -590,7 +629,7 @@ function keepCopiesBut(file: string, own: string, returningFile: string): void {
  * the old home's own goes to its way back. A file that cannot be read is
  * left as it is, as the home that wrote it would.
  */
-function takeOwnName(file: string, own: string, returningFile: string): void {
+function takeOwnName(file: string, own: string, wayBack: string | null): void {
   let names: ReturnType<typeof readNames>;
   try {
     names = readNames(file);
@@ -598,11 +637,6 @@ function takeOwnName(file: string, own: string, returningFile: string): void {
     return;
   }
   if (!names) return;
-  let oldHome: string | undefined;
-  try {
-    oldHome = returningSchema.parse(JSON.parse(readFileSync(returningFile, "utf8"))).deviceId;
-  } catch {
-    // An old home from before keeps no way back, so its own name has no entry to go to.
-  }
-  writePrivate(file, `${JSON.stringify(handedOver(names, own, oldHome))}\n`);
+  // An old home from before keeps no way back, so its own name has no entry to go to.
+  writePrivate(file, `${JSON.stringify(handedOver(names, own, wayBack ?? undefined))}\n`);
 }

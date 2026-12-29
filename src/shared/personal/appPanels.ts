@@ -1,12 +1,13 @@
 import { z } from "zod";
+import { PANEL_NAME_PATTERN } from "../plugins/panelCardEmit";
 import {
   PANEL_CARD_VIEWS_MAX,
-  PANEL_NAME_PATTERN,
   panelCardsDeclarationSchema,
   panelHeaderSchema,
 } from "../plugins/panelCards";
 import { sqlViewNameSchema } from "../sql";
-import { panelReadNameSchema, personalIdSchema, personalPlacementSchema } from "./manifest";
+import { panelReadNameSchema, panelSettingNameSchema, personalPlacementSchema } from "./manifest";
+import { personalIdSchema } from "./storeRequest";
 
 /**
  * The app's own panels a view that carries no copy of this build may draw
@@ -27,6 +28,12 @@ export const appPanelViewSchema = z.strictObject({
   moves: z.boolean(),
   reads: z.array(panelReadNameSchema),
   sql: z.array(sqlViewNameSchema),
+  /**
+   * The settings its manifest grants it to change on the captain's press
+   * (docs/ui-plugins.md, "Changing settings"); absent from a home before
+   * `panel-settings-from-a-view`, which a view reads as no grant.
+   */
+  actions: z.array(panelSettingNameSchema).optional(),
   /** Its card views, compiled beside its panel: the views `cards.emit` may name. */
   cardViews: z.array(z.string().regex(PANEL_NAME_PATTERN)).max(PANEL_CARD_VIEWS_MAX),
   cards: panelCardsDeclarationSchema,

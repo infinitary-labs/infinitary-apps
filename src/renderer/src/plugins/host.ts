@@ -1,4 +1,5 @@
 import { type ArrangedPanel, arrangePanels, RAIL_SLOTS } from "@shared/panelArrangement";
+import type { ReadGrant } from "@shared/plugins/frameReads";
 import {
   type HostCapabilitySupport,
   type PluginCapabilities,
@@ -7,7 +8,7 @@ import {
   unservableGrants,
 } from "@shared/plugins/manifest";
 import { DEFAULT_LAYOUT, isPanelHidden, type Layout } from "@shared/preferences";
-import { READ_NAMES, type ReadGrant } from "@shared/reads";
+import { READ_NAMES } from "@shared/reads";
 import { SQL_VIEWS } from "@shared/sql";
 import { BUILTIN_SURFACES } from "@shared/surfaces";
 import { useSyncExternalStore } from "react";
@@ -99,9 +100,9 @@ export class PluginHost {
    *
    * `firstParty` marks the host's own UI (the built-in plugin): its panels
    * carry no attribution, because the app never names itself in its own
-   * chrome. `unattributed` marks the captain's own panels, which name no
-   * maker either: they are the captain's. Every other plugin is attributed by its
-   * manifest name.
+   * chrome. `unattributed` marks a panel that names no maker: the
+   * captain's own, and one added from a folder that names none. Every other
+   * plugin is attributed by its manifest name.
    */
   registerPlugin(
     manifest: PluginManifest,
@@ -150,8 +151,16 @@ export class PluginHost {
       for (const entry of contributes.sidePanels) {
         const binding = bindings.sidePanels?.[entry.id];
         if (!binding) continue;
+        // The entry's own getters stay getters: the app's panel titles are
+        // worded when they are read (./builtin/manifest.ts).
+        const panel: typeof entry = Object.defineProperties(
+          {} as typeof entry,
+          Object.getOwnPropertyDescriptors(entry),
+        );
         undo.push(
-          this.sidePanels.register({ ...entry, ...binding, pluginId, attribution, ...firstParty }),
+          this.sidePanels.register(
+            Object.assign(panel, binding, { pluginId, attribution }, firstParty),
+          ),
         );
       }
     } catch (error) {

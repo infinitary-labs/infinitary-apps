@@ -15,9 +15,7 @@ import {
   type UsageCategory,
   type UsageDay,
   type UsageModel,
-  type UsagePeriod,
   type UsagePriceSource,
-  type UsageScope,
   type UsageSummary,
   type UsageTask,
   type UsageTaskCost,
@@ -28,6 +26,7 @@ import {
   usageTokens,
   usageValue,
 } from "@shared/usage";
+import type { UsagePeriod, UsageScope } from "@shared/usageReadArgs";
 
 /**
  * Settings → Usage's words and numbers (docs/usage.md; the design skill's
@@ -102,6 +101,16 @@ export function formatUsage(value: number | null, unit: UsageUnit): string {
 
 export function formatAmount(amount: UsageAmount, unit: UsageUnit): string {
   return formatUsage(usageValue(amount, unit), unit);
+}
+
+/**
+ * A model's recorded tokens where nothing priced it: the dollars view names
+ * them beside "Not available", so a model the ledger has usage for never
+ * reads as if nothing was recorded (docs/usage.md).
+ */
+export function tokensRecorded(amount: UsageAmount): string | undefined {
+  if (amount.priced > 0 || amount.counted === 0) return undefined;
+  return m.settingsUsageTokensRecorded({ tokens: compactTokens(usageTokens(amount)) });
 }
 
 /** An amount with nothing recorded says so; it is not a measured zero. */
@@ -213,12 +222,17 @@ export function modelName(model: UsageModel): string {
   return model.name ?? m.settingsUsageModelNotRecorded();
 }
 
-/** The line under a model's name: its provider, and how loosely it is named. */
-export function modelLine(model: UsageModel): string {
+/**
+ * The line under a model's name: its provider, and how loosely it is named.
+ * In dollars it also names the tokens nothing priced, so a row the ledger has
+ * usage for never reads as if nothing was recorded (docs/usage.md).
+ */
+export function modelLine(model: UsageModel, unit?: UsageUnit): string {
   const provider = model.providerName ?? m.settingsUsageProviderNotRecorded();
-  return model.attribution === "recorded"
-    ? m.settingsUsageModelLineRecorded({ provider })
-    : provider;
+  const line =
+    model.attribution === "recorded" ? m.settingsUsageModelLineRecorded({ provider }) : provider;
+  const recorded = unit === "usd" ? tokensRecorded(model.amount) : undefined;
+  return recorded ? `${line} · ${recorded}` : line;
 }
 
 const ATTRIBUTION_WORDS: Readonly<Record<UsageAttribution, () => string>> = {

@@ -1,9 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
+import type { CrewApproval } from "@shared/approvalMode";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import { HERE } from "@shared/deviceNames";
+import type { HookRun } from "@shared/hooks";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
+import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import type {
   PlacedEvent,
   PlacedRosterTask,
@@ -30,6 +33,7 @@ import {
 } from "../session/session";
 import type { CrewmateToolDelegate } from "../session/tools";
 import { UseOnRefusal } from "./crewMachines";
+import { nextMark } from "./placedState";
 
 /**
  * The home's stand-in for a crewmate's conversation held on a computer that
@@ -59,13 +63,29 @@ export type PlacedSessionLink = {
   order<C extends WorkOrderChannel>(channel: C, args: unknown): Promise<WorkOrderResponse<C>>;
   /** The home's summary rule as it is now, which each prompt carries (`summary-point.md`). */
   compaction?(): SessionCompaction | undefined;
+  /**
+   * The crew's approval as it is now, which each prompt carries to a
+   * computer that lists `crew-approval.md`; undefined for one that does not.
+   */
+  approval?(): CrewApproval | undefined;
+  /**
+   * The task's turned-on hooks now, which each prompt carries to a computer
+   * that lists `personal-hooks.md`; undefined for one that does not.
+   */
+  hooks?(): HookRun[] | undefined;
+  /** Hears what the conversation there opened without (`SessionSpec.projectFilesSkipped`). */
+  projectFilesSkipped?(files: readonly SkippedProjectFile[]): void;
   inReach(): boolean;
   /** The computer lists the idle form of the detach order (`idle-let-go.md`). */
   takesIdleLetGo(): boolean;
+  /** The computer lists the steer order's `first` (`steer-first.md`). */
+  takesFirstSteer(): boolean;
+  /** The computer lists the order that moves waiting commands (`background-commands.md`). */
+  takesBackgroundCommands(): boolean;
   /** Brings the record's copy home up to the computer's. */
   copy(): Promise<void>;
   /** What a turn the computer quit in the middle of failed with, in the person's words. */
-  interrupted(retry?: boolean): string;
+  interrupted(): string;
   /** What a prompt's turn whose end never arrived failed with, in the person's words. */
   unheard(): string;
   released(session: PlacedSession): void;
@@ -105,6 +125,8 @@ export function promptOrderArgs(
   text: string,
   images: readonly SessionImage[] | undefined,
   compaction: SessionCompaction | undefined,
+  approval?: CrewApproval | undefined,
+  hooks?: HookRun[] | undefined,
 ) {
   return [
     {
@@ -113,6 +135,8 @@ export function promptOrderArgs(
       text,
       ...(images?.length ? { images } : {}),
       ...(compaction ? { compaction } : {}),
+      ...(approval ? { approval } : {}),
+      ...(hooks?.length ? { hooks } : {}),
     },
   ];
 }
@@ -134,9 +158,12 @@ export class PlacedSession implements ModelSession {
   /**
    * The turn the computer runs now, whether this session started it, and
    * whether its start event was taken here yet (`seen`); a prompt's answer
-   * can name its turn before that event arrives.
+   * can name its turn before that event arrives, and `answered` is when it
+   * came (`nextMark`).
    */
-  private running: { turn: number; orderId: string; adopted: boolean; seen: boolean } | undefined;
+  private running:
+    | { turn: number; orderId: string; adopted: boolean; seen: boolean; answered?: number }
+    | undefined;
   /** A client continuation, or a replayed report whose prompt's start is before the kept checkpoint. */
   private continuing: "client" | "report" | undefined;
   /** The newest turn that ended there. */
@@ -157,6 +184,7 @@ export class PlacedSession implements ModelSession {
     opened: PlacedState,
   ) {
     this.state = opened;
+    this.saySkipped(undefined);
     this.sessionId = opened.sessionId;
     this.renewal = opened.renewal;
     this.retired = new Promise((resolve) => {
@@ -202,6 +230,19 @@ export class PlacedSession implements ModelSession {
   /** The version of the home's personal set the conversation read there, when it read one. */
   personalVersion(): PlacedState["personal"] {
     return this.state.personal;
+  }
+
+  private hold(state: PlacedState): void {
+    const before = this.state.skippedProjectFiles;
+    this.state = state;
+    this.saySkipped(before);
+  }
+
+  /** Says what the conversation there opened without, once each time the list changes. */
+  private saySkipped(before: PlacedState["skippedProjectFiles"]): void {
+    const files = this.state.skippedProjectFiles;
+    if (files?.length && JSON.stringify(files) !== JSON.stringify(before))
+      this.link.projectFilesSkipped?.(files);
   }
 
   /**
@@ -261,7 +302,8 @@ export class PlacedSession implements ModelSession {
             resolve(undefined);
             return;
           }
-          if (!this.running) this.running = { turn, orderId, adopted: false, seen: false };
+          if (!this.running)
+            this.running = { turn, orderId, adopted: false, seen: false, answered: nextMark() };
         },
         (error: unknown) => {
           if (this.prompts.get(orderId) !== asked) return;
@@ -280,15 +322,46 @@ export class PlacedSession implements ModelSession {
   }
 
   private promptArgs(orderId: string, text: string, images?: SessionImage[]) {
-    return promptOrderArgs(orderId, this.link.task, text, images, this.link.compaction?.());
+    return promptOrderArgs(
+      orderId,
+      this.link.task,
+      text,
+      images,
+      this.link.compaction?.(),
+      this.link.approval?.(),
+      this.link.hooks?.(),
+    );
   }
 
   async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
+    await this.steerThere(text, images, order, false);
+  }
+
+  /**
+   * Ahead of the steers still queued there, on a computer that lists the
+   * steer order's `first`; an older one is sent an ordinary steer.
+   */
+  async steerFirst(text: string, images?: SessionImage[]): Promise<void> {
+    await this.steerThere(text, images, undefined, this.link.takesFirstSteer());
+  }
+
+  private async steerThere(
+    text: string,
+    images: SessionImage[] | undefined,
+    order: string | undefined,
+    first: boolean,
+  ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_TEXT);
-    const asked = this.send(
-      "inf:session:steer",
-      promptOrderArgs(order ?? `steer:${randomUUID()}`, this.link.task, text, images, undefined),
-    ).then(({ delivered }) => {
+    const [args] = promptOrderArgs(
+      order ?? `steer:${randomUUID()}`,
+      this.link.task,
+      text,
+      images,
+      undefined,
+    );
+    const asked = this.send("inf:session:steer", [
+      { ...args, ...(first ? { first: true as const } : {}) },
+    ]).then(({ delivered }) => {
       // No turn ran there to take them: the words are left over, newest
       // last, and the turn's end here gives them back.
       if (!delivered) this.undelivered.push(text);
@@ -299,6 +372,20 @@ export class PlacedSession implements ModelSession {
     } finally {
       this.steering.delete(asked);
     }
+  }
+
+  /**
+   * Its own order rather than a part of the steer's: the wake says whether a
+   * command moved, and its words are recorded before they are sent.
+   */
+  async backgroundCommands(): Promise<boolean> {
+    if (this.disposed || !this.link.inReach() || !this.link.takesBackgroundCommands()) return false;
+    const answer = await this.link
+      .order("inf:session:background", [
+        { orderId: `background:${randomUUID()}`, task: this.link.task },
+      ])
+      .catch(() => undefined);
+    return answer?.moved === true;
   }
 
   hasUnreadPrompt(): boolean {
@@ -433,8 +520,16 @@ export class PlacedSession implements ModelSession {
         // A prompt that joined this continuation finishes with its numbered
         // turn, which also returns any input the client did not read.
         if (this.running?.seen) return;
-        const { interrupted, ...ended } = event;
-        this.emit(interrupted ? { ...ended, error: this.link.interrupted(false) } : ended);
+        // A stop or crash there cut it, as the home's own quit cuts one: no
+        // provider failed it (`continuation-cut.md`).
+        const { interrupted, unexpected, ...ended } = event;
+        if (!interrupted) {
+          this.emit(ended);
+          return;
+        }
+        // Its plain error is for an older home, which reads no cut.
+        const { error: _error, ...cut } = ended;
+        this.emit({ ...cut, cut: true, ...(unexpected ? { unexpected } : {}) });
         return;
       }
       case "model_served":
@@ -468,7 +563,7 @@ export class PlacedSession implements ModelSession {
    * an open's is (`takeRenewal`).
    */
   reopened(state: PlacedState): void {
-    this.state = state;
+    this.hold(state);
     this.renewal = state.renewal;
   }
 
@@ -486,7 +581,7 @@ export class PlacedSession implements ModelSession {
    * (`current`), since its end has no turn number to compare.
    */
   adopt(entry: PlacedRosterTask, current: boolean): void {
-    if (entry.state) this.state = entry.state;
+    if (entry.state) this.hold(entry.state);
     const running = entry.running;
     if (!running) {
       if (current && entry.state?.streaming && !this.isStreaming()) {
@@ -505,11 +600,18 @@ export class PlacedSession implements ModelSession {
    * holds as running there, which began by an event taken here, ended out of
    * sight. It ends as interrupted. A prompt not started there yet is left to
    * its own answer.
+   *
+   * An answer that found the home's place an earlier conversation's says
+   * when it was asked (`askedAfter`): the events of a turn whose prompt was
+   * answered before then may have been taken as that place's and dropped
+   * (INF-14979), so that turn ended out of sight too.
    */
-  async endedThere(): Promise<void> {
+  async endedThere(askedAfter?: number): Promise<void> {
     const running = this.running;
     const continuing = this.continuing;
-    if (running?.seen) {
+    const answeredBefore =
+      askedAfter !== undefined && running?.answered !== undefined && running.answered < askedAfter;
+    if (running?.seen || answeredBefore) {
       await this.ended(
         { type: "turn_ended", turn: running.turn, outcome: "interrupted", undelivered: [] },
         true,
@@ -570,7 +672,7 @@ export class PlacedSession implements ModelSession {
     const knownFailure = event.failure?.error ?? this.heardFailure;
     if (event.failure && this.heardFailure !== event.failure.error) this.emit(event.failure);
     this.heardFailure = undefined;
-    if (event.state) this.state = event.state;
+    if (event.state) this.hold(event.state);
     // What the turn there never took in, then the steers that came after it ended.
     this.undelivered = [...event.undelivered, ...this.undelivered];
     this.lastEnded = Math.max(this.lastEnded, event.turn);
@@ -625,11 +727,19 @@ export class PlacedSession implements ModelSession {
           ? { type: "continuation_ended", unheard: true, promptUnread: true }
           : event.leftOut
             ? { type: "continuation_ended", leftOut: true, promptUnread: true }
-            : {
-                type: "continuation_ended",
-                ...(error !== undefined && knownFailure === undefined ? { error } : {}),
-                ...(event.promptUnread ? { promptUnread: true } : {}),
-              },
+            : event.outcome === "interrupted" && knownFailure === undefined
+              ? {
+                  // Cut by a stop or crash there, as a continuation's own end is (`continuation-cut.md`).
+                  type: "continuation_ended",
+                  cut: true,
+                  ...(event.unexpected ? { unexpected: true as const } : {}),
+                  ...(event.promptUnread ? { promptUnread: true } : {}),
+                }
+              : {
+                  type: "continuation_ended",
+                  ...(error !== undefined && knownFailure === undefined ? { error } : {}),
+                  ...(event.promptUnread ? { promptUnread: true } : {}),
+                },
       );
   }
 

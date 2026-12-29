@@ -4,7 +4,7 @@ import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import { catalogEntry } from "@shared/providers";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { AccountSelectors } from "../computers/accountChoice";
-import { choiceThere, heldThere } from "../computers/accountChoice";
+import { choiceThere, choiceWhateverUseOn, heldBySignIn } from "../computers/accountChoice";
 import type { QuotaCatalogModel } from "../quota/auth";
 import {
   actualComputerPool,
@@ -13,10 +13,14 @@ import {
   computerPool,
   type PoolChoice,
   type ServedPool,
+  withLeftOut,
 } from "../routing/computerPool";
 import type { ModelSession } from "../session/session";
+import { accountKey, parseAccountKey } from "./accountKeys";
 import type { CrewMachines } from "./crewMachines";
 import { PlacedSession } from "./placedSession";
+
+export { accountKey, accountKeyOn, accountOnKey, parseAccountKey } from "./accountKeys";
 
 /**
  * What the crew reads of a computer's own sign-ins and accounts (docs/helper.md,
@@ -88,21 +92,14 @@ export class PlacedAccounts
       );
     const said = (await this.options.signIns?.(machine)) ?? null;
     const selector = this.options.selectors().over(machine, () => said);
-    const pool = this.poolOf(machine, said, taskId);
-    // What Use on alone keeps from the task there, for its wait's words
-    // (`RouteResult.useOnOnly`): the models of accounts that serve but whose
-    // Use on leaves the task's project out. Work tied to no task reads only
-    // the accounts on All projects.
-    const kept = new Set(pool.available.map((model) => `${model.provider}/${model.id}`));
-    const leftOut = this.poolOf(machine, said, taskId, undefined, {
-      serves: (account) => selector.serving(account.id),
-      account: () => undefined,
-    }).available.filter((model) => !kept.has(`${model.provider}/${model.id}`));
+    // What Use on alone keeps from the task there, for its levels and its
+    // wait's words (`RouteResult.useOnOnly`). Work tied to no task reads
+    // only the accounts on All projects.
+    const whole = this.poolOf(machine, said, taskId, undefined, choiceWhateverUseOn(selector));
     const project = selector.projectOf(taskId);
     return {
-      ...pool,
-      ...(leftOut.length > 0 ? { leftOut } : {}),
-      passingOver: (passing) => this.poolOf(machine, said, taskId, passing),
+      ...withLeftOut(this.poolOf(machine, said, taskId), whole),
+      passingOver: (passing) => withLeftOut(this.poolOf(machine, said, taskId, passing), whole),
       servesNow: (account, model) =>
         account !== undefined && selector.servesNow(account, model, project),
     };
@@ -163,12 +160,21 @@ export class PlacedAccounts
     return this.accountRow(account)?.access;
   }
 
-  modelHeldOf(account: string, model: string): { since: number; resetsAt: number } | undefined {
+  modelHeldOf(
+    account: string,
+    model: string,
+  ): { since: number; resetsAt: number; limit?: string } | undefined {
     const now = this.options.now();
     const hold = this.accountRow(account)?.modelHolds?.find(
       (held) => held.model === model && held.resetsAt > now,
     );
-    return hold ? { since: hold.since, resetsAt: hold.resetsAt } : undefined;
+    return hold
+      ? {
+          since: hold.since,
+          resetsAt: hold.resetsAt,
+          ...(hold.limit !== undefined ? { limit: hold.limit } : {}),
+        }
+      : undefined;
   }
 
   knows(account: string): boolean {
@@ -191,7 +197,7 @@ export class PlacedAccounts
     machine: string,
   ): { account: string; provider: string; class: CutOffClass; resetsAt?: number } | undefined {
     const now = this.options.now();
-    const held = heldThere(this.options.saidSignIns?.(machine), now);
+    const held = heldBySignIn(this.options.saidSignIns?.(machine), now);
     const cutOff = held ? standingCutOff(held, now) : undefined;
     return held && cutOff
       ? {
@@ -212,36 +218,7 @@ export class PlacedAccounts
   }
 }
 
-/**
- * A computer's own account, keyed apart from this Mac's own account ids (a
- * device id is a UUID and an account id holds no `@`), so the cut-off
- * contract's wakes and once-names can name it beside them.
- */
-export function accountKey(deviceId: string, accountId: string): string {
-  return `${accountId}@${deviceId}`;
-}
-
-export function parseAccountKey(
-  account: string,
-): { deviceId: string; accountId: string } | undefined {
-  const at = account.lastIndexOf("@");
-  if (at <= 0 || at === account.length - 1) return undefined;
-  return { accountId: account.slice(0, at), deviceId: account.slice(at + 1) };
-}
-
-/**
- * How the home names an account on any computer: its own by its id, one of
- * a computer that runs work by its key there (`accountKey`). Null is the home.
- */
-export function accountKeyOn(deviceId: string | null, accountId: string): string {
-  return deviceId === null ? accountId : accountKey(deviceId, accountId);
-}
-
-/** The computer an account named by `accountKeyOn` lives on (null for the home), and its id there. */
-export function accountOnKey(key: string): { deviceId: string | null; accountId: string } {
-  return parseAccountKey(key) ?? { deviceId: null, accountId: key };
-}
-
-function providerWord(providerId: string | undefined): string {
+/** A provider's name as wait words say it, its id when the catalog has none. */
+export function providerWord(providerId: string | undefined): string {
   return (providerId && catalogEntry(providerId)?.name) || providerId || "its subscription";
 }

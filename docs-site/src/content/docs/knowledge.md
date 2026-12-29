@@ -10,8 +10,8 @@ It holds three kinds of thing:
 - Personal context: what you tell your first mate about yourself.
 - Saved sources: articles and pages you asked your crew to keep, with what they say.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="876" height="493" />
 
 ## Give a standing direction
 
@@ -19,12 +19,25 @@ Tell your first mate, in your own words, how you want something done from now on
 For example, "from now on, ask me before merging anything in website", or "use Claude for every task in the docs project".
 Your first mate decides when your words are meant to last, and keeps them as a direction.
 It can also keep one from a choice you make on a card, when that choice should hold for later work.
+When you correct your crew in a reply, your first mate may offer, on a card titled **Keep this for future work?**, to keep your correction where it fits: for one project, everywhere, or for your first mate only.
+The card asks about the place your first mate proposes, such as **Keep for Harbor**, and may offer one more, such as **Keep everywhere**; the rule is kept where the button you press says.
+The card also says that the rule is a standing direction the app keeps, not part of the project's own documents, and who follows it.
+When a task is writing the same rule into those documents, the card names that task and says whether the direction stays or retires once it merges.
+Choose **Just this time** to keep nothing, or reply on the card to change the wording or the place first, or to put the rule in the project's own documents instead.
+When your correction changes a direction you already have, the card shows the current wording beside the proposed wording: the words it removes are struck through and the words it adds are highlighted.
+
+When you want a rule followed now while a task builds it into the app, your first mate can keep it until that work ships: when the task merges, or, when the change reaches you in a release, once a release holds it.
+The app then retires the direction and says so on the task.
+If the work closes without shipping, the direction stays, and your first mate asks whether to keep it.
 
 A direction is for one of these, which says who reads it:
 
 - **Everywhere**: your first mate reads it, and so does every crewmate in every project, including projects you add later.
 - **First mate only**: your first mate reads it, and no crewmate does.
 - One project: your first mate reads it, and so does every crewmate on that project's tasks.
+
+To widen a direction you kept earlier, ask your first mate in your own words, such as "keep that rule everywhere".
+It moves the direction and keeps its history.
 
 A rule about how a project's own code is written, tested or committed is not kept as a direction.
 Your first mate has a crewmate write it into the project's own documents, so it stays with the code.
@@ -112,6 +125,7 @@ Knowledge opens on its own card, with four tabs:
 - **Graph**: your concepts, drawn in three dimensions.
   A solid arrow is a claim a finding makes from one idea to another, and a dashed line joins two ideas worth reading together.
   Drag to turn it, or use the arrow keys to pick a concept and Enter to read it.
+  The buttons in its corner turn it, zoom it and reset the view.
 - **Concepts**: every concept by name, with how many findings each has.
 - **Findings**: every finding, newest first.
   **Show** narrows the list to **Needs rechecking** or **Differing evidence**.

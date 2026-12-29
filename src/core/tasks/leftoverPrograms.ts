@@ -337,6 +337,12 @@ export type LetGoSweep = {
   shells: (group: number) => ShellGroup | undefined;
   /** Its working copy and temporary folder, whose holders it names and leaves running. */
   folders: readonly string[];
+  /**
+   * Its commands run in a container: as at the close, the folders' holders
+   * are not looked for, since the runtime's virtual machine holds them for
+   * every task's container.
+   */
+  inContainer?: boolean;
   holders?: HolderOptions;
   graceMs?: number;
 };
@@ -364,7 +370,7 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
     ),
   );
   const reading = await findFolderHolders(
-    present.filter((folder) => folder !== undefined),
+    input.inContainer ? [] : present.filter((folder) => folder !== undefined),
     input.holders,
   );
   if (reading.status !== "checked") return { programs, stillRunning: [], holders: reading.status };
@@ -403,13 +409,14 @@ export function letGoShellsOf(
 export function placedLetGo(
   tasks: PlacedTasksPart,
   groups: Pick<ShellGroups, "of">,
-  timing: { graceMs?: number } = {},
+  { environments, ...timing }: { graceMs?: number; environments?: ClosingEnvironments } = {},
 ): (task: string) => Promise<LetGoReport> {
-  return (task) => {
+  return async (task) => {
     const folders = tasks.folders(task);
     return sweepLetGo({
       shells: letGoShellsOf(groups, task),
       folders: [folders.work, folders.temp],
+      ...((await environments?.closing(task)) ? { inContainer: true } : {}),
       holders: {
         ownedElsewhere: ownedByOtherTask(
           task,
@@ -792,6 +799,7 @@ export class LeftoverPrograms {
     const report = await sweepLetGo({
       shells: letGoShellsOf(shellGroups, taskId),
       folders: this.foldersOf(record),
+      ...((await this.options.environments?.closing(taskId)) ? { inContainer: true } : {}),
       holders: {
         ...(record.startedAt !== null ? { startedAt: record.startedAt } : {}),
         ownedElsewhere: ownedByOtherTask(taskId, (owner) => {

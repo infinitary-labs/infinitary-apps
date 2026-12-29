@@ -1515,6 +1515,90 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     }
   }, 40_000);
 
+  /**
+   * The review of this change on #2154: where a task's commands run in a
+   * container, the let-go does not look for its folders' holders, as the close
+   * does not, and leaves the container to the close.
+   */
+  it("names no holder of a contained task's folders at the let-go, and leaves its container, here and on a computer that runs work", async () => {
+    const root = scratchDir("infinitary-let-go-contained-");
+    const crewmatesDir = join(root, "crewmates");
+    const temp = join(crewmatesDir, "task-open", TEMP_DIR_NAME);
+    mkdirSync(temp, { recursive: true });
+    const placed = new PlacedTasks(join(root, "work"), join(root, "worktrees"));
+    const tempThere = placed.ensure("task-open").temp;
+    let closes = 0;
+    const environments = {
+      closing: async (taskId: string) =>
+        taskId === "task-open"
+          ? {
+              name: "Docker",
+              close: async () => {
+                closes += 1;
+              },
+            }
+          : undefined,
+    };
+    const record = {
+      id: "task-open",
+      key: "INF-1",
+      status: "running",
+      closedReason: null,
+      startedAt: Date.now() - 60_000,
+      worktreeDir: "",
+      workspaceState: "removed",
+      deviceId: null,
+    } as unknown as TaskRecord;
+    const notes: (Record<string, unknown> | undefined)[] = [];
+    const groups = new ShellGroups();
+    const sweeps = new LeftoverPrograms({
+      crewmatesDir,
+      graceMs: 2000,
+      shellGroups: groups,
+      environments,
+      tasks: {
+        get: (id) => (id === record.id ? record : undefined),
+        note: (_id, _text, options) => notes.push(options.data),
+        graph: { carrierOf: () => undefined, escalatedTo: () => [] },
+      },
+    });
+    const left: number[] = [];
+    try {
+      const here = await leftRunning(groups, "task-open", temp, left);
+
+      await sweeps.letGo("task-open");
+
+      expect(notes).toEqual([
+        expect.objectContaining({
+          [LET_GO_DATA_KEY]: {
+            programs: [
+              { pid: here.leftover, name: "sleep", outcome: "ended", started: expect.any(String) },
+            ],
+            stillRunning: [],
+            holders: "checked",
+          },
+        }),
+      ]);
+      expect(await leftIn(here.other)).toEqual([here.outsider]);
+
+      const kept = new ShellGroups();
+      const there = await leftRunning(kept, "task-open", tempThere, left);
+      const report = await placedLetGo(placed, kept, { graceMs: 2000, environments })("task-open");
+
+      expect(report).toEqual({
+        programs: [
+          { pid: there.leftover, name: "sleep", outcome: "ended", started: expect.any(String) },
+        ],
+        stillRunning: [],
+        holders: "checked",
+      });
+      expect(await leftIn(there.other)).toEqual([there.outsider]);
+      expect(closes).toBe(0);
+    } finally {
+      for (const pid of left) killIfRunning(pid);
+    }
+  }, 20_000);
+
   it("ends at its close though it holds none of the task's folders, here and on a computer that runs work", async () => {
     const crewmate = fakeCrewmate();
     let sweeps: LeftoverPrograms | undefined;

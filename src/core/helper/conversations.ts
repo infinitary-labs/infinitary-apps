@@ -636,7 +636,11 @@ export async function startConversations(options: {
       },
       options.shellGroups,
     ),
-    ...(options.shellGroups ? { letGo: placedLetGo(tasks, options.shellGroups) } : {}),
+    ...(options.shellGroups
+      ? {
+          letGo: placedLetGo(tasks, options.shellGroups, environments ? { environments } : {}),
+        }
+      : {}),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

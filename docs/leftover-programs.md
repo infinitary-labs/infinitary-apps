@@ -285,6 +285,7 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
    the task is still open,
    so one may be a person's terminal or editor,
    or a program the crewmate keeps for rework.
+   Where the task's commands run in a container, the app does not look, as at the close: the runtime's virtual machine holds the folders for every task's container.
 3. One timeline line names each program it ended or could not end,
    and each other program still holding the folders ("While its crewmate waits,
    the app ended what its commands left running:
@@ -315,6 +316,7 @@ A Claude crewmate is told so in its backend note (`src/core/pi/piResources.ts`).
 On Windows the group is the job the app makes for a command, which every program that command starts is in, the stops launcher among them.
 The line names a kept program while it holds the task's folders, and the close runs its stop, then ends what is left in its group.
 A program in a group of its own, started through its own daemon mode or `setsid`, is in no command's group, so the let-go leaves it too, and the close ends it only while it holds the task's folders.
+A program a command left running inside a task's container is in no group on the computer either, so the let-go does not reach it; the close destroys the container, and every program in it with it.
 A Claude client's own background command keeps the client, so nothing ends while it runs.
 A Pi crewmate's commands run in groups the app keeps too (`JobManager`),
 but a Pi conversation has no client that lets go while it waits:

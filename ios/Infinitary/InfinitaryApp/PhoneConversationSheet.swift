@@ -403,7 +403,8 @@ struct PhoneConversationBubble: Shape {
     }
 }
 
-/// A card the captain acted on, drawn small: its kind's chip, its title and its task's key; the tap opens it on Home.
+/// A card the captain acted on, drawn small: its kind's chip while it still waits or Past once it is over, its title and
+/// its task's key; the tap opens it on Home.
 struct PhoneConversationTile: View {
     let id: String
     let title: String

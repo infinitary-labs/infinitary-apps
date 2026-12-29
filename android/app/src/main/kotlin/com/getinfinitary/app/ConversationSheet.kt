@@ -503,7 +503,10 @@ private fun Mate(
 /** The captain's bubble, its corner nearest the box tucked in, as on the strip. */
 private val BUBBLE = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomEnd = 5.dp, bottomStart = 14.dp)
 
-/** A card the captain acted on, drawn small: its kind's chip, its title and its task's key; a press opens it on Home. */
+/**
+ * A card the captain acted on, drawn small: its kind's chip while it still waits or Past once it is over, its title and
+ * its task's key; a press opens it on Home.
+ */
 @Composable
 private fun Tile(id: String, title: String, presentation: String, taskKey: String?, open: (String) -> Unit) {
     val palette = LocalPalette.current

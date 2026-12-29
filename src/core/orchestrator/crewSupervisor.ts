@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import type { CardMutation } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
-import { waitingForMaintainers } from "@shared/contributions";
+import { contributionDraftOpen, waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
@@ -1017,7 +1017,8 @@ export class CrewSupervisor {
             checksWatched: (record: TaskRecord) =>
               checksFollowed(record.delivery) !== undefined ||
               (record.delivery?.runWatches?.length ?? 0) > 0 ||
-              waitingForMaintainers(record.delivery),
+              waitingForMaintainers(record.delivery) ||
+              contributionDraftOpen(record.delivery),
           }
         : {}),
       browserWithCaptain: (taskId) => options.browsers?.withCaptain(taskId) === true,

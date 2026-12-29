@@ -249,6 +249,7 @@
   "taskPostureChangesRequested": "Změny požaduje {who}",
   "taskPostureChangesRequestedUnnamed": "Požadovány změny",
   "taskPostureChecks": "Čeká na kontroly",
+  "taskPostureContributionDraft": "Koncept, dokud ho neoznačíte jako připravený",
   "taskPostureCrashHeld": "Aplikace se během jeho kola dvakrát nečekaně ukončila",
   "taskPostureCritique": "Kritika běží na modelu {model}",
   "taskPostureCritiqueStarting": "Kritika se spouští",

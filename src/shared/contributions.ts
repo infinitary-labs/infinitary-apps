@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { forgeOf } from "./forge";
 import { changeRequestHost } from "./forgeKinds";
+import * as m from "./i18n/messages.generated";
 
 /** Host identities, never credentials, for a project's contribution route. */
 export const contributionProjectSchema = z.strictObject({
@@ -63,6 +64,7 @@ export type ContributionRoute = z.infer<typeof contributionRouteSchema>;
 export const contributionStateSchema = z.strictObject({
   number: z.number().int().positive(),
   state: z.enum(["open", "merged", "closed"]),
+  draft: z.boolean().optional(),
   updatedAt: z.string().optional(),
 });
 export type ContributionState = z.infer<typeof contributionStateSchema>;
@@ -89,6 +91,25 @@ export function waitingForMaintainers(
   return (
     contributesUpstream(delivery?.contribution) &&
     delivery?.contributionState?.state === "open" &&
+    !delivery.contributionState.draft &&
+    delivery.contributionState.number === delivery.prNumber
+  );
+}
+
+export function contributionDraftOpen(
+  delivery:
+    | {
+        contribution?: ContributionRoute;
+        contributionState?: ContributionState;
+        prNumber?: number;
+      }
+    | null
+    | undefined,
+): boolean {
+  return (
+    contributesUpstream(delivery?.contribution) &&
+    delivery?.contributionState?.state === "open" &&
+    delivery.contributionState.draft === true &&
     delivery.contributionState.number === delivery.prNumber
   );
 }
@@ -98,6 +119,9 @@ export const CONTRIBUTION_WORDS = {
   upstream: "Original project",
   fork: "My fork",
   description: "Choose whether changes contribute to the original project or stay in your fork.",
+  get draft() {
+    return m.taskPostureContributionDraft();
+  },
   waiting: "Waiting for the maintainers",
   merged: "The maintainers merged this contribution",
   closed: "The maintainers closed this contribution without merging",

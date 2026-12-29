@@ -192,6 +192,7 @@
   "taskPostureChangesRequested": "{who} 要求修改",
   "taskPostureChangesRequestedUnnamed": "已要求修改",
   "taskPostureChecks": "正在等待检查",
+  "taskPostureContributionDraft": "草稿，待你标为就绪",
   "taskPostureCrashHeld": "应用在它的回合中意外停止了两次",
   "taskPostureCritique": "评审正在 {model} 上进行",
   "taskPostureCritiqueStarting": "评审正在开始",

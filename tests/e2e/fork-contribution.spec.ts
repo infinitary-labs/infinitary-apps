@@ -133,14 +133,24 @@ test("a contribution asked for as a draft opens upstream as a draft and stays on
     await prompt.press("Enter");
     await expect(shownCard(page, CONTRIBUTION_TITLE)).toBeVisible({ timeout: 60_000 });
     await expect(
-      cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.waiting, { exact: true }),
+      cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.draft, { exact: true }),
     ).toBeVisible();
+    await expect(
+      cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.waiting, { exact: true }),
+    ).toHaveCount(0);
     await expect(
       shownCard(page, CONTRIBUTION_TITLE).getByRole("button", {
         name: MERGE_WORDS["merge-pr"],
         exact: true,
       }),
     ).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const board = await page.evaluate(() => window.infinitary.tasks.board());
+        const task = board.tasks.find((item) => item.title.includes(DRAFT_CONTRIBUTION_TASK));
+        return task?.workPosture;
+      })
+      .toMatchObject({ state: "idle", reason: "captain", contributionDraft: true });
     const openings = world.forge.writes.filter(
       (call) => call.method === "POST" && call.path === "/repos/examples/project/pulls",
     );
@@ -153,6 +163,24 @@ test("a contribution asked for as a draft opens upstream as a draft and stays on
     expect(world.forge.base.pulls()).toEqual([expect.objectContaining({ draft: true })]);
     expect(world.forge.base.readied()).toEqual([]);
     expect(world.forge.base.merges()).toEqual([]);
+    const number = world.forge.openedNumber();
+    if (number === undefined) throw new Error("The host did not confirm a contribution number");
+    world.forge.readyByHand(number);
+    await prompt.fill(
+      `${STEER_PROMPT_MARKER} ${DRAFT_CONTRIBUTION_TASK}: ${READ_CONTRIBUTION_STATUS}`,
+    );
+    await prompt.press("Enter");
+    await expect(
+      cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.waiting, { exact: true }),
+    ).toBeVisible({ timeout: 60_000 });
+    await expect
+      .poll(async () => {
+        const board = await page.evaluate(() => window.infinitary.tasks.board());
+        const task = board.tasks.find((item) => item.title.includes(DRAFT_CONTRIBUTION_TASK));
+        return task?.workPosture;
+      })
+      .toMatchObject({ state: "idle", reason: "checks", maintainers: true });
+    expect(world.forge.base.readied()).toEqual([]);
   } finally {
     await world.close();
   }

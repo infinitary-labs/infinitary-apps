@@ -192,6 +192,7 @@
   "taskPostureChangesRequested": "{who} đã yêu cầu chỉnh sửa",
   "taskPostureChangesRequestedUnnamed": "Đã có yêu cầu chỉnh sửa",
   "taskPostureChecks": "Đang chờ các kiểm tra",
+  "taskPostureContributionDraft": "Nháp cho đến khi bạn đánh dấu sẵn sàng",
   "taskPostureCrashHeld": "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ",
   "taskPostureCritique": "Phản biện đang chạy trên {model}",
   "taskPostureCritiqueStarting": "Phản biện đang bắt đầu",

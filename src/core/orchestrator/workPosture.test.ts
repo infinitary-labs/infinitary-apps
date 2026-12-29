@@ -144,7 +144,7 @@ describe("rests on someone outside or on the captain's put-off", () => {
   function contribution(
     state: "pending" | "success" | null,
     reading: { complete?: boolean; problem?: string } = {},
-    watched: { readonly runWatches?: readonly RunWatch[] } = {},
+    watched: { readonly runWatches?: readonly RunWatch[]; draft?: boolean } = {},
   ) {
     const fixture = record();
     seedDelivery(fixture.tasks, "t", {
@@ -160,7 +160,11 @@ describe("rests on someone outside or on the captain's put-off", () => {
         fork: { id: 12, fullName: "o/widgets", origin: "https://github.com/o/widgets.git" },
         destination: "upstream",
       },
-      contributionState: { number: 41, state: "open" },
+      contributionState: {
+        number: 41,
+        state: "open",
+        ...(watched.draft ? { draft: true } : {}),
+      },
       ...(state
         ? {
             checks: {
@@ -195,6 +199,27 @@ describe("rests on someone outside or on the captain's put-off", () => {
       fixture.db.close();
     }
   });
+  it.each([
+    ["pending", "active", "checks"],
+    [null, "active", "checks"],
+    ["success", "idle", "captain"],
+  ] as const)(
+    "reads a draft contribution whose check is %s as %s with reason %s instead of maintainers",
+    (state, at, reason) => {
+      const fixture = contribution(state, {}, { draft: true });
+      try {
+        expect(deriveWorkPosture(fixture.record, () => ({ ...base, checksWatched: true }))).toEqual(
+          {
+            state: at,
+            reason,
+            contributionDraft: true,
+          },
+        );
+      } finally {
+        fixture.db.close();
+      }
+    },
+  );
   // The plan's careful rule: a running check always wins over an outside wait.
   it.each([
     ["an incomplete reading", { complete: false }, {}],

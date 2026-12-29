@@ -31,7 +31,7 @@ export class DraftReadiness {
     if (
       change.number === undefined ||
       this.readinessInFlight.has(taskId) ||
-      this.options.tasks.get(taskId)?.delivery?.askedDraft === change.number
+      this.options.tasks.get(taskId)?.delivery?.askedDraft
     )
       return change;
     this.readinessInFlight.add(taskId);
@@ -39,6 +39,7 @@ export class DraftReadiness {
       const task = this.options.tasks.get(taskId);
       return (
         task?.branch === change.branch &&
+        !task.delivery?.askedDraft &&
         reviewCoversHead(task.delivery, change.headSha) &&
         acceptedValidation(
           task.delivery?.liveValidation,

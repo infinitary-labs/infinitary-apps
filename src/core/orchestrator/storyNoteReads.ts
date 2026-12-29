@@ -150,13 +150,12 @@ export class StoryNoteReads {
     if (!card.taskId || !isStoryNote(card) || !hasMergeLine(card.body)) return undefined;
     const record = this.host.options.tasks.get(card.taskId);
     if (
+      record &&
       taskContributesUpstream(
         record,
-        record?.repoId ? this.host.options.repos.get(record.repoId) : undefined,
+        record.repoId ? this.host.options.repos.get(record.repoId) : undefined,
       ) &&
-      (record?.delivery?.ci === "merged" ||
-        record?.delivery?.contributionState?.state === "merged" ||
-        record?.delivery?.contributionState?.state === "closed")
+      (record.delivery?.ci === "merged" || record.delivery?.contributionState !== undefined)
     )
       return contributionStatusLine(record);
     const merge = record ? storyNoteMergeReceipt(record, card) : undefined;

@@ -230,6 +230,7 @@
   "taskPostureChangesRequested": "Mudanças pedidas por {who}",
   "taskPostureChangesRequestedUnnamed": "Mudanças solicitadas",
   "taskPostureChecks": "Aguardando as verificações",
+  "taskPostureContributionDraft": "Rascunho até você marcar como pronto",
   "taskPostureCrashHeld": "O app parou de forma inesperada duas vezes durante a vez dela",
   "taskPostureCritique": "Crítica em andamento no {model}",
   "taskPostureCritiqueStarting": "Crítica começando",

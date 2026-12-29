@@ -28,6 +28,7 @@ export function workPostureLabel(posture: WorkPosture): string {
       ? m.taskPostureAdvice({ model: posture.advice.model })
       : m.taskPostureAdviceStarting();
   if (posture.maintainers) return m.taskPostureMaintainers();
+  if (posture.contributionDraft) return m.taskPostureContributionDraft();
   if (posture.putOff === "event" && posture.outside)
     return m.taskPosturePutOffEvent({ source: posture.outside });
   if (posture.putOff === "date") return m.taskPosturePutOffDate();

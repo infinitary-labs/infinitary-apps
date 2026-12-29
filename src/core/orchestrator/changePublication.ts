@@ -1172,10 +1172,10 @@ export class ChangePublication extends ChangeRequestPublication {
             reviewDraft: { number: opened.number, draft: opened.draft === true },
           });
       };
-      const keepAskedDraft = (opened: ForgeChange) => {
-        if (opened.draft && opened.number !== undefined)
-          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: opened.number });
-      };
+      // Save the person's draft request before opening so a lost answer still
+      // keeps prerequisite readiness from marking it ready.
+      if (input.draft)
+        this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: true });
       let change: ForgeChange;
       let described = "";
       noteStep(usesStory ? OPEN_STEPS.publishing : OPEN_STEPS.opening);
@@ -1200,7 +1200,7 @@ export class ChangePublication extends ChangeRequestPublication {
                 }
               : {}),
             ...(reviewDraft ? { draft: true, opened: keepReviewDraft } : {}),
-            ...(input.draft ? { draft: true, opened: keepAskedDraft } : {}),
+            ...(input.draft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
@@ -1264,7 +1264,6 @@ export class ChangePublication extends ChangeRequestPublication {
           },
           { head: validationHead ?? "" },
         );
-      if (input.draft) keepAskedDraft(change);
       change = await this.readiness.readyPrerequisite(record.id, forge, change);
       if (reviewDraft) keepReviewDraft(change);
       const origin = this.context.approvedOrigin(taskId);
@@ -1298,12 +1297,34 @@ export class ChangePublication extends ChangeRequestPublication {
         });
       else if (!own) await this.selectOpened(record, forge, change, base);
       this.checks.noteChange(record.id, { change, forge });
+      const upstream = contributesUpstream(current.delivery?.contribution);
+      if (upstream && change.number !== undefined) {
+        const before = this.options.tasks.get(record.id)?.delivery?.contributionState;
+        const draft = change.draft === true;
+        if (
+          before?.number !== change.number ||
+          before.state !== "open" ||
+          (before.draft === true) !== draft
+        )
+          this.options.tasks.delivery.recordChangeEvidence(record.id, {
+            contributionState: {
+              number: change.number,
+              state: "open",
+              ...(draft ? { draft: true } : {}),
+              ...(before?.number === change.number && before.updatedAt
+                ? { updatedAt: before.updatedAt }
+                : {}),
+            },
+          });
+      }
       if (credit)
         this.options.tasks.delivery.recordChangeEvidence(taskId, { contributionCredit: credit });
+      const askedDraft = this.options.tasks.get(taskId)?.delivery?.askedDraft === true;
       const next = [
         credit?.uncredited ? uncreditedCommitWords(credit) : "",
-        input.draft ? (change.draft ? DRAFT_OPEN_WORDS.kept : DRAFT_OPEN_WORDS.hostReady) : "",
-        contributesUpstream(current.delivery?.contribution)
+        input.draft && !change.draft ? DRAFT_OPEN_WORDS.hostReady : "",
+        (input.draft || askedDraft) && change.draft ? DRAFT_OPEN_WORDS.kept : "",
+        upstream
           ? CONTRIBUTION_DELIVERY_WORDS
           : `Read its checks with ${appTool("check_change")}. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.`,
         this.readiness.readinessProblem(taskId, change),

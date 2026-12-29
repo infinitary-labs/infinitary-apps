@@ -390,12 +390,15 @@ export function contributionStatusLine(record: TaskRecord): string {
     record.delivery?.ci === "merged" || record.closedReason === "merged"
       ? "merged"
       : (record.delivery?.contributionState?.state ?? "open");
+  const draft = state === "open" && record.delivery?.contributionState?.draft === true;
   const words =
     state === "merged"
       ? CONTRIBUTION_WORDS.merged
       : state === "closed"
         ? CONTRIBUTION_WORDS.closed
-        : CONTRIBUTION_WORDS.waiting;
+        : draft
+          ? CONTRIBUTION_WORDS.draft
+          : CONTRIBUTION_WORDS.waiting;
   const url = record.delivery?.prUrl;
   const change = record.delivery?.prNumber;
   const link =

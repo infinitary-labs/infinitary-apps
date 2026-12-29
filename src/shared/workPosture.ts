@@ -88,6 +88,12 @@ export const workPostureSchema = z.object({
    */
   maintainers: z.boolean().optional(),
   /**
+   * The watched contribution is open as a draft: `active` while a check still
+   * runs on its version, `idle` with reason `captain` until the person marks
+   * it ready on the host.
+   */
+  contributionDraft: z.boolean().optional(),
+  /**
    * What a card of it the captain put off waits for, when nothing nearer
    * moves it (`PutOffUntil`'s kind): `date`, `event` or the captain's `word`.
    * A put-off until another task's close reads as that task's wait instead.

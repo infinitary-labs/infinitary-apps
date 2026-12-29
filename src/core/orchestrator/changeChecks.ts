@@ -1094,15 +1094,18 @@ export class ChangeChecks {
       if (!matches) return undefined;
     }
     if (!pull) return undefined;
+    const draft = !pull.merged && pull.state === "open" && pull.readiness === "draft";
     const next: ContributionState = {
       number: pull.number,
       state: pull.merged ? "merged" : pull.state,
+      ...(draft ? { draft: true } : {}),
       ...(pull.updatedAt ? { updatedAt: pull.updatedAt } : {}),
     };
     const before = this.options.tasks.get(record.id)?.delivery?.contributionState;
     if (
       before?.number === next.number &&
       before.state === next.state &&
+      before.draft === next.draft &&
       before.updatedAt === next.updatedAt
     )
       return pull;

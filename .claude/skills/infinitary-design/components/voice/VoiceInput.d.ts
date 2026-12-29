@@ -20,7 +20,7 @@ export interface VoiceInputProps {
   onSubmit?: () => void;
   /** Fired with true/false as the idle input gains/loses focus — hosts use it to put the Firstmate into listening. */
   onFocusChange?: (focused: boolean) => void;
-  /** Fired per keydown in the idle input other than Enter. Enter sends (onSubmit) when there is something to send; Shift/left-Option+Enter, or Enter inside an open ``` block, adds a line; Cmd/Ctrl+Enter always sends; an Enter confirming an input-method candidate neither sends nor adds a line. Hosts use it to kick the Firstmate's spin. */
+  /** Fired per keydown in the idle input other than Enter. The send key sends (onSubmit) when there is something to send; with Enter as that key, Shift/left-Option+Enter, or Enter inside an open ``` block, adds a line; Cmd/Ctrl+Enter always sends; an Enter confirming an input-method candidate neither sends nor adds a line. Hosts use it to kick the Firstmate's spin. */
   onKeystroke?: () => void;
   width?: number | string;
   style?: React.CSSProperties;

@@ -412,7 +412,15 @@ The main process's own commands, the size keys, are never refused by the page.
   A tab a command chose takes focus, with its ring, on the strip the swap draws.
   On a card about a task - a crewmate's, the app's own, or a first mate decision whose buttons act on a task - each Show command opens that task's tab in front of the card, which Hide or Esc returns to (`docs/task-card-tabs.md`, "From a card"); the key in a crewmate's or the app's card's head is the same door for the pointer, and two Tab stops with Enter, its project part then its number part (#311), while a first mate card names its tasks only in its words (INF-2714).
   They refuse on a card about no task ("This card is not about a task"), and Show Crewmate while no crewmate has run the task.
-  The Crewmate tab's prompt keeps two keys of its own, as a message field keeps Enter: Enter sends its line to the crewmate, and ⌃C stops the crewmate's running turn, with Stop beside the hint for the pointer; Esc still hides the card (`docs/task-card-tabs.md`, "Typing").
+  The Crewmate tab's prompt keeps two keys of its own,
+  as a message field keeps its send key:
+  the send key (Enter unless changed,
+  `docs/composer.md`,
+  "Keys") sends its line to the crewmate,
+  and ⌃C stops the crewmate's running turn,
+  with Stop beside the hint for the pointer;
+  Esc still hides the card (`docs/task-card-tabs.md`,
+  "Typing").
 - `cards.point-at`, Point at a part of the card, enters pointing from the card's head or command search with ⇧⌘A (Ctrl+Shift+A on Linux).
   The head's control, first before find, shows the installed key, and the mode uses arrows, Enter and Escape inside the card body.
   Selecting words keeps their usual Copy behavior, and the Copy shown beside Annotate copies them with the pointer ("Copy with the pointer"); Tab enters the popover's comment field.
@@ -757,8 +765,19 @@ The shown card is one of the window's parts, and inside it a person reads its bo
   On a Mac, Emacs’s ⌃V presses Page Down into the field, so it scrolls the card while Page Down is still bound to Scroll the card down.
 - Go to the card's body, Go to the card's buttons and Go to the card's reply (⇧⌘L) go to the card's own places (`toShownPart`), each found inside the `StageEntry` that names the entry; a prepared, leaving or not-yet-ready entry is inert and takes none.
 - Except for Enter on the final Discard beside Cancel, a button pressed with Enter or Space is the click itself: it reads the body's answers fresh, a default with a question unanswered puts focus on that question inside the body instead of sending, a default sent with every answer given leaves focus in the window's own page, the shared minus preserves picked answers without a close question, and a choice carries the offer the card showed (`docs/card-evidence.md`, "What a click carries"). ⌘1 presses the default and ⌘2 through ⌘4 the other footer choices from right to left, through that same click, and the button shows the key (`cards.choice-1` and the three after it).
-  They work from inside the card's one field too, which Tab reaches after the body's last control and before the buttons, so its words go with the choice; Enter there sends them as a reply instead.
-  Chat, after the choices, takes no number key: it shows ⏎, which does the same from the field, and ⌘⏎ (Ctrl+Enter on Linux and Windows) while focus rests on one of the body's questions, where that key sends the reply ("Moving between a card's questions").
+  They work from inside the card's one field too,
+  which Tab reaches after the body's last control and before the buttons,
+  so its words go with the choice;
+  the send key there (Enter unless changed,
+  `docs/composer.md`,
+  "Keys") sends them as a reply instead.
+  Chat,
+  after the choices,
+  takes no number key:
+  it shows the send key (⏎ unless changed),
+  which does the same from the field,
+  and ⌘⏎ (Ctrl+Enter on Linux and Windows) while focus rests on one of the body's questions,
+  where that key sends the reply ("Moving between a card's questions").
 - A held key presses a control once: the window drops a held Enter's repeats on its buttons and links (`guardHeldPresses`), and a message field's held Enter sends once (`enterAction`), so an Enter held on a button that closes its card never sends the main message focus goes back to.
 - Enter on a card's edge, once Tab has reached it, gives the card back the width the host chose, as a double click does; the arrows, Home and End move it.
 - The size control, Maximize card, sits right before the card's put-away control, and the keyboard's focus lands on it after each change of size, by click, command or Escape.

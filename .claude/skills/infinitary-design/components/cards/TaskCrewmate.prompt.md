@@ -43,8 +43,8 @@ It follows its end while the captain reads there, and stays where the captain sc
 **Under the transcript**, a `--line-1` hairline, then:
 
 - The status line, mono `--text-xs` `--fg-3`: a `StatusDot` and the state - `Working…` in `--hot` with the turn's age (`12s`, `4m 05s`), the `⌃C` KeyCap and `to interrupt`, then `Stop` as an `--accent` text button (`Stopping…` while it goes); `Paused · you hold its browser` (`captain`); `Waiting on you` (`warn`); `Idle` (`idle`).
-- The prompt: a box at `--radius-m` on `--surface-input` with a `--line-1` border, the hairline and focus ring taking `--line-2` and `--focus-ring` while it is focused; a mono `>` in `--accent`, the shared message field at `--text-sm` growing to six lines or to the room the card has left, then scrolling inside, and `to the crewmate · ↩` in `--text-xs` `--fg-3` at its right.
-  Notes made with Point at on the task's running page wait above the box as queued notes (`TaskBrowser.prompt.md`, "Point at"); while any wait the caption reads `Send 1 note · ↩`, and Enter sends them with whatever is typed, or alone.
+- The prompt: a box at `--radius-m` on `--surface-input` with a `--line-1` border, the hairline and focus ring taking `--line-2` and `--focus-ring` while it is focused; a mono `>` in `--accent`, the shared message field at `--text-sm` growing to six lines or to the room the card has left, then scrolling inside, and `to the crewmate · ↩` (the send key, ↩ unless changed, `docs/composer.md`, "Keys") in `--text-xs` `--fg-3` at its right.
+  Notes made with Point at on the task's running page wait above the box as queued notes (`TaskBrowser.prompt.md`, "Point at"); while any wait the caption reads `Send 1 note · ↩`, and the send key sends them with whatever is typed, or alone.
   Its placeholder reads `Tell the crewmate something; it hears it at its next step` while a turn runs, else `Tell the crewmate what to do next`.
   A refusal is one `--danger` `--text-sm` line under it; the draft stays.
 
@@ -52,7 +52,7 @@ A closed task reads as it ran: no status line and no prompt, only `This task is 
 
 **Keys.**
 The transcript is one Tab stop that scrolls by the arrows and the page keys, with `--focus-ring-inset`; each fold, Show the card, a picture and Stop are Tab stops after it, and Enter or Space presses them.
-In the prompt, Enter sends, ⌃C stops the running turn, and Esc hides the card as it does anywhere on a task's card.
+In the prompt, the send key sends, ⌃C stops the running turn, and Esc hides the card as it does anywhere on a task's card.
 The dictation key records into the prompt while it has focus, the dictation mark under it (`../voice/VoiceInput.prompt.md`, "Dictating into another field"); Esc then abandons the recording first, and the card stays.
 Show Crewmate in command search shows this tab (`docs/keyboard.md`).
 

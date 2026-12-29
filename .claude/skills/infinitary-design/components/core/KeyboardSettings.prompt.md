@@ -10,6 +10,7 @@ The pills take Tab once and the arrows between them, and are disabled while a ro
 Picking one installs its keys at once; the keys a person changed in each preset come back when it is picked again.
 Under it a `SettingRow` "Send key" says which key sends a message and what the others then do, with `GroupedPills` Enter, ⌘Enter and ⌥Enter (Ctrl+Enter and Alt+Enter off the Mac) at its end.
 Picking one saves at once, and Reset all keys brings Enter back.
+While Option+Enter is chosen and dictation is on with right Option, the row's words say that right Option starts dictation and to press left Option.
 While Tmux is chosen, the Prefix row follows: a `SettingRow` "Prefix" with "The key every Tmux key starts with, such as ⌃B then N for the next card.
 It works anywhere, while typing too.
 Changing it here moves every key that starts with it." and at its end the prefix as one `KeyCap`, a secondary `Button` sm "Record" and a ghost `Button` sm "Reset" (disabled while the prefix is ⌃B), named "Record a key for the prefix" and "Reset the prefix to its own key" for assistive technology.

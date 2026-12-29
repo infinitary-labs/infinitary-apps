@@ -215,13 +215,24 @@ With no card docked in the Browser tab, its folded Crewmate line opens this same
 
 ## Typing
 
-The boxed prompt is the captain's direct door to the crewmate: Enter sends the line as the captain's steer on the crewmate's own lane (`window.infinitary.task.steer`, `inf:task:steer`), the path a reply under its card takes (`docs/card-threads.md`), never a first mate turn.
+The boxed prompt is the captain's direct door to the crewmate:
+the send key (Enter unless changed,
+`docs/composer.md`,
+"Keys") sends the line as the captain's steer on the crewmate's own lane (`window.infinitary.task.steer`,
+`inf:task:steer`),
+the path a reply under its card takes (`docs/card-threads.md`),
+never a first mate turn.
 `CrewSteer.steerFromCrewmateTab` refuses in words, writing nothing, when no crewmate can be told anything: an empty line with no notes, pictures or files, a task not started, a closed one.
 Otherwise the steer is a typed wake (`crewmate-tab-line`, `CREWMATE_TAB_STEER_LEAD` then the captain's words verbatim), recorded as a `steered` event with `via: "crewmate-tab"` (`CREWMATE_TAB_VIA`, `src/shared/provenance.ts`) and the span of the captain's words, which Activity reads as `You told the crewmate: ...`, and one task-less feed line (`toldInCrewmateTabLine`).
 Notes the captain made with Point at on the task's running page wait above the box and leave with its next line, or alone, with one marked picture per held picture (`docs/task-browser.md`, "Pointing at a page"): the wake words them as Pointed at lines after the captain's words, the span covers both, and the transcript's line shows both.
-While notes wait, the box's caption reads Send 1 note or Send N notes, and Enter sends them even with nothing typed.
+While notes wait, the box's caption reads Send 1 note or Send N notes, and the send key sends them even with nothing typed.
 The box takes pasted, dropped and chosen pictures and files as a card's reply does (`docs/composer.md`, "Files"): the whole box is the drop target, **Add files** sits beside the field, pictures, text files and other attached files up to 25 MB wait side by side in one row of chips above the field, and a file that does not fit has its path typed on the first mate's computer or is refused with `files-budget` on a view whose home lists `message-any-files` (an older home keeps `file-other-mac`).
-They wait under the page's own queue, beside its notes, so the box's pictures and the pictures its notes mark share one message's pictures, as many as the home takes (`takesPictureSets`, `pictures-budget` or `pictures-max`), and Enter sends pictures or files with nothing typed.
+They wait under the page's own queue,
+beside its notes,
+so the box's pictures and the pictures its notes mark share one message's pictures,
+as many as the home takes (`takesPictureSets`,
+`pictures-budget` or `pictures-max`),
+and the send key sends pictures or files with nothing typed.
 They ride `inf:task:steer`'s third value (`images`, `files`), and each file reaches the crewmate as it does under a card: its name, its start and where its whole text is kept.
 The files sit in the wake's own `files` fact, after the captain's words and outside their span, so nothing cites a file's text as words the captain typed; a reply under a card keeps its files the same way.
 The timeline's steered event keeps each file by name and size (`files`) with the captain's words apart (`typed`), so the transcript draws a row for each (`docs/composer.md`, "Files you sent"); it leaves the files block out of its text and names where it stood (`filesAt`), each side written alone, so the transcript still matches the line in the crewmate's prompt, read as the record writes it (outside words noted, then redacted), each place in a prompt once, so two lines of files alone are two lines.
@@ -257,7 +268,7 @@ A refused line keeps its draft, chips and notes and says why under the prompt, i
 With no turn running it refuses.
 Esc still hides the card; every other key in the prompt but the dictation key is the prompt's own.
 The dictation key records into the prompt while it has focus, at its caret, with the mark row and microphone lines under it, and Esc while it records abandons the recording before it hides anything (`docs/composer.md`, "Where the words go").
-The prompt's limit is a card reply's 4,000 characters: from 80% the count shows under it, and past it the too-long words show and Enter sends nothing.
+The prompt's limit is a card reply's 4,000 characters: from 80% the count shows under it, and past it the too-long words show and the send key sends nothing.
 The one slash command is `/feedback`, which goes to the first mate, never to the crewmate (`docs/feedback.md`); there is no shell and no file editing.
 
 ## Keys

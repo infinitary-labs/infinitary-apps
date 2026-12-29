@@ -36,6 +36,7 @@ One pure function decides every Enter, `enterAction`, and the field calls `preve
 
 An Enter keydown cannot tell left Option from right.
 The chosen dictation key starts recording (`dictationKey.ts`, "Voice"), and Enter while recording is `ignore`.
+So while Option+Enter is the send key and right Option is the dictation key, the Send key row says to press left Option.
 Otherwise Option+Enter and Command/Control+Enter do what the send key says, including while dictation is off.
 
 `isInsideOpenFence(text, caret)` counts the lines before the caret that open with ``` (indentation allowed), the caret's own line up to the caret; an odd count is inside. `~~~` and a ``` in the middle of a line are not fences.
@@ -53,6 +54,7 @@ Tab is never captured.
 The send key is one of three choices in Settings → Keyboard (`docs/keyboard.md`, "What is saved"): Enter, the default, Ctrl+Enter (⌘Enter on a Mac) or Alt+Enter.
 No other key can be recorded for it.
 The message box, a card's reply, a task's Crewmate tab and a card note's comment follow it; in a note's comment the send key queues the note, and Cmd or Ctrl + Enter queues and sends.
+With Ctrl+Enter as the send key, that press queues and sends, so Queue is the way to queue a note without sending it.
 The hint under the message box and the key on Chat show the chosen key.
 A card body's questions, a panel's and Settings' own fields, a shared card's page and the iPhone, iPad and Android apps keep their own Enter.
 
@@ -546,9 +548,14 @@ A right ⌘ press there stays the app's, as every ⌘ shortcut does, and records
 
 `lastSent` holds the last turn sent - words, pastes and pictures - in memory only, never persisted.
 Up in an empty field restores it with the caret at the end.
-When the turn restored is the newest message and it may still be taken back (above, "Taking back"), the draft is marked: Replaces your last message stands over the field in `--fg-3`, and the hint reads ⏎ replaces · Esc sends as new.
-Enter sends the draft as that message's replacement (`replaces` on the turn), which takes it back first.
-Esc drops the mark and keeps the draft, so Enter sends it as a new message; a second Esc does what Esc did before.
+When the turn restored is the newest message and it may still be taken back (above,
+"Taking back"),
+the draft is marked:
+Replaces your last message stands over the field in `--fg-3`,
+and the hint reads ⏎ replaces · Esc sends as new,
+with the send key in ⏎'s place.
+The send key sends the draft as that message's replacement (`replaces` on the turn), which takes it back first.
+Esc drops the mark and keeps the draft, so the send key sends it as a new message; a second Esc does what Esc did before.
 The mark stays while the draft is edited, even once the minute ends, and goes with a send or an emptied field; Up marks nothing past the minute, for a send the core refused, or on a view whose changes are off.
 A send the core did not take puts everything back in an empty composer; if the captain has started a new draft, that draft is never overwritten, and the unsent turn waits in `lastSent` for Up.
 

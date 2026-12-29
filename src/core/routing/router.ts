@@ -665,7 +665,7 @@ export class Router {
    * the pick made without them stands unless a model that reads pictures
    * serves the same preference - the same named model, pin or level - without
    * passing over a review's preferred model, landing on a provider the review
-   * avoids, or spending a nearer spent account or credits.
+   * avoids more, or spending a nearer spent account or credits.
    */
   private evaluate(prompt: string, shape: WorkShape, options: PreparedRouteOptions): RoutePreview {
     const { frames, ...rest } = options;
@@ -681,14 +681,14 @@ export class Router {
         (!rest.only || rest.only(model)),
     });
     const other = reading.result.choice;
-    const avoided = (ref: PiModelRef) =>
-      ref.provider === rest.avoidProvider || ref.provider === rest.avoidAlso;
+    const avoidance = ({ provider }: PiModelRef) =>
+      provider === rest.avoidProvider ? 2 : provider === rest.avoidAlso ? 1 : 0;
     if (
       other &&
       this.takesFrames(other) &&
       reading.preferenceRank === plain.preferenceRank &&
       (!reading.result.preferPassed || plain.result.preferPassed) &&
-      (!avoided(other) || avoided(choice)) &&
+      avoidance(other) <= avoidance(choice) &&
       chosenBandCost(reading) <= chosenBandCost(plain)
     )
       return reading;

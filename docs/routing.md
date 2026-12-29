@@ -49,7 +49,7 @@ and takes the second answer only when it serves the task as well:
 at the same level,
 on a named,
 pinned or preferred model whenever the first was,
-never on a provider a review avoids that the first kept clear of,
+never on a provider the review avoids more than the first one's (`avoidProvider` before `avoidAlso`),
 and never on an account nearer its limit or billed by the credit when the first was not.
 Otherwise the first answer stands, the routing record says the frames do not ride, and the brief says why.
 Every start routes with it: a queued or spawned task's dispatch, Automatic's comparison of computers, and a review or repair assessment, whose basis is the builder whose pictures ride its brief.

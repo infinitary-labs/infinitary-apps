@@ -1,3 +1,4 @@
+import { REVIEW_ADVICE_SOURCE } from "@shared/reviewAdvice";
 import type { WorkShape } from "@shared/routingPolicy";
 import { expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -15,13 +16,13 @@ import { Router } from "./router";
  * 1. With a video's frames, work goes where it goes without them, except to a
  *    model that reads pictures at the same level: never held, never at another
  *    level, never off a model a person named, pinned or prefers, never onto a
- *    provider a review avoids, and never onto a nearly spent account or
+ *    provider a review avoids more, and never onto a nearly spent account or
  *    credits it did not need.
  * 2. Where such a model can take the work, it does.
  *
  * A bounded check on the real router and levels: every combination of what
  * three models read, what is left of each one's allowance and whether it is
- * placed at the level asked for, at the next one tried or at none, for seven
+ * placed at the level asked for, at the next one tried or at none, for eight
  * kinds of ask.
  */
 
@@ -72,6 +73,7 @@ const ASKS: readonly {
   levels?: { asked: Level; next: Level };
   pin?: typeof CODEX;
   avoidProvider?: string;
+  avoidAlso?: string;
   /** The model a person named, pinned or gave the review: while it serves, nothing swaps it. */
   chosen?: typeof CODEX;
 }[] = [
@@ -94,11 +96,21 @@ const ASKS: readonly {
     avoidProvider: CODEX.provider,
   },
   {
+    name: "advice on Codex's review of Grok's work",
+    shape: { ...work, kind: "review", kind_source: REVIEW_ADVICE_SOURCE },
+    avoidProvider: CODEX.provider,
+    avoidAlso: GROK.provider,
+  },
+  {
     name: "a review a direction gives to Codex",
     shape: { ...work, kind: "review", kind_source: "host:review", review_model: keyOf(CODEX) },
     chosen: CODEX,
   },
 ];
+
+/** How much a review avoids a provider: `avoidProvider` first, `avoidAlso` after it. */
+const avoidance = (ask: (typeof ASKS)[number], provider: string) =>
+  provider === ask.avoidProvider ? 2 : provider === ask.avoidAlso ? 1 : 0;
 
 /** The router over one placement of the models, answering for the states it is given. */
 function routing(placed: readonly Placed[], { levels, pin }: (typeof ASKS)[number]) {
@@ -158,6 +170,7 @@ function routing(placed: readonly Placed[], { levels, pin }: (typeof ASKS)[numbe
     return router.preview("say what happens in this recording", ask.shape, {
       placed: { work: [], samples: [], charges: {} },
       ...(ask.avoidProvider ? { avoidProvider: ask.avoidProvider } : {}),
+      ...(ask.avoidAlso ? { avoidAlso: ask.avoidAlso } : {}),
       ...(frames ? { frames } : {}),
     });
   };
@@ -202,7 +215,7 @@ it("a start with a video's frames goes where it goes without them, or to a model
             state.placed === was.placed &&
             state.allowance !== "spent" &&
             DEARNESS[state.allowance] <= DEARNESS[was.allowance] &&
-            (ref.provider !== ask.avoidProvider || usual.provider === ask.avoidProvider);
+            avoidance(ask, ref.provider) <= avoidance(ask, usual.provider);
           if (keyOf(taken) !== keyOf(usual)) {
             seen.moved.add(ask.name);
             expect(byChoice || was.reads === "pictures", `left: ${context}`).toBe(false);

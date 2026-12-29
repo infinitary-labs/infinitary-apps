@@ -93,7 +93,7 @@ it("honors an override recorded while an oversized claim waits for a reading", a
   expect(await claim()).toMatchObject({ id: waiting.id, state: "running" });
 });
 
-// Review INF-235: task containers keep their previous admission behavior above the limit.
+// Task containers are exempt from the processor limit but still follow the line's admission rules.
 it("does not refuse an oversized task container with a fresh reading", async () => {
   const line = makeLine();
   line.observe({ ...reading, cpu: { logicalCpus: 2, idleFraction: 0.12 } }, rows);

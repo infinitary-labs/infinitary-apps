@@ -612,6 +612,12 @@ export interface Forge {
     since?: string,
     seen?: ReadonlySet<number>,
   ): Promise<ForgePullComment[]>;
+  /**
+   * Set on a host whose pull request time can stand still while a comment
+   * arrives: its reading asks for the comments at every pass instead of
+   * resting on that time.
+   */
+  readonly commentsIgnoreUpdatedAt?: boolean;
   /** The files one commit changes, for handing a batch's line comment to its change. */
   commitFiles?(sha: string): Promise<string[]>;
   /**

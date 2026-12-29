@@ -1,5 +1,6 @@
 import type { CommentRelation } from "@shared/pullComments";
 import { ForgeError, type ForgePullComment } from "../../forge";
+import { BATCH_STORIES_MARKER } from "../../presentationText";
 
 /**
  * A merge request's discussions as the comment wake reads them
@@ -13,17 +14,14 @@ import { ForgeError, type ForgePullComment } from "../../forge";
 
 const PAGE = 100;
 
-/** Pages read per reading; a merge request with more discussions is read up to here. */
-const PAGES = 10;
+/** Pages read per reading. GitLab pages discussions before it hides the ones a reader may not see, so a short page can still have a successor: the reading follows the next page it names, and a longer list is unreadable, never taken for complete. */
+const PAGES = 50;
 
 /** The marker the app's own story comment opens with (`presentationRegionMarkers`). */
 const STORY_MARKER = "<!-- infinitary-story:";
 
 /** Developer, the lowest role that may push: Guest and Reporter may not. */
 const DEVELOPER = 30;
-
-/** A project or group access token's user: `project_<id>_bot_<hash>` or `group_<id>_bot_<hash>`. */
-const TOKEN_BOT = /^(?:project|group)_\d+_bot/;
 
 type Author = { id?: number; username?: string; name?: string; bot?: boolean } | null;
 
@@ -44,7 +42,8 @@ type NoteRow = {
 
 type DiscussionRow = { id?: string; notes?: NoteRow[] };
 
-type Get = (path: string) => Promise<unknown>;
+/** One page of a GitLab list and the page after it that GitLab names, if any. */
+type List = (path: string) => Promise<{ body: unknown; next: number | null }>;
 
 /**
  * The notes changed at or after `since`, oldest first by id, leaving out
@@ -56,7 +55,7 @@ type Get = (path: string) => Promise<unknown>;
  * as one who cannot write.
  */
 export async function readGitLabMergeRequestComments(
-  get: Get,
+  list: List,
   mergeRequestPath: string,
   viewer: () => Promise<number | undefined>,
   roleOf: (userId: number) => Promise<number | undefined>,
@@ -64,9 +63,12 @@ export async function readGitLabMergeRequestComments(
   seen?: ReadonlySet<number>,
 ): Promise<ForgePullComment[]> {
   const rows: { note: NoteRow; discussion: string | undefined; first: number | undefined }[] = [];
-  for (let page = 1; page <= PAGES; page++) {
-    const read = await get(`${mergeRequestPath}/discussions?per_page=${PAGE}&page=${page}`);
-    const discussions = Array.isArray(read) ? (read as DiscussionRow[]) : [];
+  let page: number | null = 1;
+  for (let read = 0; page !== null; read++) {
+    if (read === PAGES)
+      throw new ForgeError("transient", `merge request discussions run past ${PAGES} pages`);
+    const answer = await list(`${mergeRequestPath}/discussions?per_page=${PAGE}&page=${page}`);
+    const discussions = Array.isArray(answer.body) ? (answer.body as DiscussionRow[]) : [];
     for (const discussion of discussions) {
       const notes = Array.isArray(discussion.notes) ? discussion.notes : [];
       for (const note of notes)
@@ -76,7 +78,7 @@ export async function readGitLabMergeRequestComments(
           first: notes[0]?.id,
         });
     }
-    if (discussions.length < PAGE) break;
+    page = answer.next;
   }
   const fresh = rows
     .filter(({ note }) => Number.isSafeInteger(note.id) && note.system !== true)
@@ -106,13 +108,47 @@ export async function readGitLabMergeRequestComments(
       ...(typeof line === "number" ? { line } : {}),
       ...(first !== undefined && first !== note.id ? { replyTo: first } : {}),
       ...(discussion ? { discussion } : {}),
-      ...((note.body ?? "").includes(STORY_MARKER) ? { story: true as const } : {}),
+      ...(isStory(note, me) ? { story: true as const } : {}),
     };
   });
 }
 
+/** A bot only where GitLab says so: a name is no proof, and anyone else is judged by their project access. */
 function isBot(author: Author | undefined): boolean {
-  return author?.bot === true || TOKEN_BOT.test(author?.username ?? "");
+  return author?.bot === true;
+}
+
+/** The app's own story note or a batch's continuation note, written under the signed-in account. */
+function isStory(note: NoteRow, viewer: number | undefined): boolean {
+  if (viewer === undefined || note.author?.id !== viewer) return false;
+  const body = note.body ?? "";
+  return body.includes(STORY_MARKER) || body.trimStart().startsWith(BATCH_STORIES_MARKER);
+}
+
+/**
+ * The files one commit changes, for routing a batch's line note to its
+ * change: the paths of the commit's diff, new and old.
+ */
+export async function readGitLabCommitFiles(
+  list: List,
+  projectPath: string,
+  sha: string,
+): Promise<string[]> {
+  const files = new Set<string>();
+  let page: number | null = 1;
+  for (let read = 0; page !== null; read++) {
+    if (read === PAGES) throw new ForgeError("transient", `commit ${sha} changes too many files`);
+    const answer = await list(
+      `${projectPath}/repository/commits/${encodeURIComponent(sha)}/diff?per_page=${PAGE}&page=${page}`,
+    );
+    if (!Array.isArray(answer.body))
+      throw new ForgeError("transient", `the files commit ${sha} changes could not be read`);
+    for (const entry of answer.body as { new_path?: unknown; old_path?: unknown }[])
+      for (const path of [entry.new_path, entry.old_path])
+        if (typeof path === "string" && path) files.add(path);
+    page = answer.next;
+  }
+  return [...files];
 }
 
 function relationOf(

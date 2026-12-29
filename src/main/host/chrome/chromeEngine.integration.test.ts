@@ -707,6 +707,21 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     },
   );
 
+  // Issue 2623: the person's own press takes the pointer path that moves onto
+  // the target and waits for its hover, not the crewmate's click.
+  it("takes the person's own press on a button in a frame inside a frame from another site", async () => {
+    const downloads = scratchDir("chrome-downloads-");
+    const { open, recorded } = await opening({ downloads });
+    const page = await engine().open(open);
+    await page.load(`http://${PUBLIC_NAME}:${site.port}/build-top`);
+    await until(() => textOf(page, "Build inner"));
+    await captainPress(page, "Build inner");
+    await until(() => recorded.downloads[0]);
+    expect(recorded.downloads.map((outcome) => outcome.state)).toEqual(["completed"]);
+    expect(readFileSync(join(downloads, "inner.json"), "utf8")).toBe('{"type":"service_account"}');
+    page.close();
+  });
+
   it("never reloads the answer to a form that was sent", async () => {
     const { open } = await opening();
     const page = await engine().open(open);

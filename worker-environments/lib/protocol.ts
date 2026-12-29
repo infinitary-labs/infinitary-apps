@@ -54,6 +54,8 @@ export type Capabilities = {
 export type DriverFacts = {
   protocolVersion: string;
   driver: { name: string; version: string };
+  /** Whose machines the environments run on, as a person knows them; null for the computer the driver runs on. */
+  provider: string | null;
   platforms: Platform[];
   isolation: Isolation;
   capabilities: Capabilities;

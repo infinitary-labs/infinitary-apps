@@ -101,14 +101,14 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   pictures and previews,
   with where a first mate card's files and reads come from (the readers of the same names);
   `delivery`,
-  holds (including `update_task`'s `hold` fields and wake rules,
+  holds (including `update_task`'s `hold` and `override` fields and wake rules,
   and the link a filing takes when its close ends held work's wait),
   reviews (including `spawn_crewmate`'s `review_of` fields),
   waits between tasks and the rules of `into`,
   a branch the captain names for one piece of work,
   and that it wins over the project's working branch,
   beyond the core's checks,
-  merge and rigor rules (`DELIVERY_GUIDE`);
+  merge and rigor rules, and how standing directions set merging at start (`DELIVERY_GUIDE`);
   `outside-actions`,
   an outside action that waits on work finishing (including `create_task`'s `side_effect` and `moment` rules),
   a side-effect task whose waits closed with nothing merged,
@@ -123,7 +123,8 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   the `runs_on` automatic placement order,
   the fields of `placement_requirements`,
   how `update_task` moves a task to another repository in its project,
-  and what `move_task` waits for and keeps and its `from_card` and `keep` take;
+  when to choose an unsafe data reader and what it can read,
+  and what `move_task` waits for and keeps and its `from_card`, `keep` and `stay_from` take;
   `required-actions`,
   what declaring a required action needs beyond the field names `emit_card`'s `required_actions` keeps:
   the check of access,

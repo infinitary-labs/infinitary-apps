@@ -1459,6 +1459,16 @@
     },
     {
       "from": "secrets",
+      "to": "environments",
+      "why": "finds the environment a task's protected run starts in"
+    },
+    {
+      "from": "secrets",
+      "to": "worker environments",
+      "why": "starts a protected run through an environment's driver"
+    },
+    {
+      "from": "secrets",
       "to": "integrations",
       "why": "hands a kept secret to a connection's program or to an integration's key field"
     },

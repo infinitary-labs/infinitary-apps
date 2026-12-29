@@ -50,6 +50,7 @@
   "crewmateField": "Message à l’équipier",
   "crewmateFirstmate": "Second",
   "crewmateFold": "replier",
+  "crewmateGitTookTooLong": "Git a mis trop de temps à répondre, Infinitary l’a donc arrêté.",
   "crewmateIdle": "Au repos",
   "crewmateInterruptHint": "pour interrompre",
   "crewmateModelChoiceKeptCaptain": "vous avez choisi {choice}, ce qui la garde sur {running}",

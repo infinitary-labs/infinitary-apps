@@ -19,6 +19,10 @@ import {
   DELIVERY_COMPLETE,
 } from "../src/core/orchestrator/contextDelivery";
 import { IN_TURN } from "../src/core/orchestrator/openWork";
+import {
+  PENDING_RESPONSES_END,
+  PENDING_RESPONSES_OPENING,
+} from "../src/core/orchestrator/reportWakes";
 import { renderWake } from "../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../src/core/pi/bashWords";
 import { type CrewDelegate, createCrewTools } from "../src/core/pi/crewTools";
@@ -54,7 +58,13 @@ import {
   spawnedTaskOf,
   toolCallCount,
 } from "./e2e/providerRequest";
-import { asScripted, scriptedCallId, slowCommandLine } from "./e2e/scriptedView";
+import {
+  asScripted,
+  MOST_WAITS,
+  scriptedCallId,
+  slowCommandStep,
+  WAIT_LINE,
+} from "./e2e/scriptedView";
 import { firstmateTools } from "./helpers/firstmateTools";
 
 /** A chat-completions tool loop's two legs, as Pi sends them. */
@@ -1043,7 +1053,7 @@ describe("a slow app command's answer reaches the script that made the call", ()
       const body = JSON.stringify(request(legs));
       const scripted = asScripted(body);
       return {
-        next: slowCommandLine(body),
+        next: slowCommandStep(body, false),
         calls: providerToolCalls(scripted).map((call) => call.name),
         answers: providerMessages(scripted).flatMap((message) =>
           message.role === "tool" ? [message.text] : [],
@@ -1130,7 +1140,129 @@ describe("a slow app command's answer reaches the script that made the call", ()
       expect(read(slow)).toEqual({
         next: undefined,
         calls: ["check_change", "prepare_change"],
-        answers: [receipt, PREPARED],
+        answers: ["No checks yet.", PREPARED],
+      });
+    });
+
+    // Intent: INF-21321. A restart journey's report took eight seconds on a hosted Mac; its script
+    // took the receipt for the report, ended its turn, and the report landed after it.
+    describe("when the shell moved the call itself to the background", () => {
+      const receipt = backgroundJobReceipt("208591c7", undefined, true);
+      const ended = (printed: string, interrupted?: "quit") =>
+        renderWake({
+          facts: {
+            kind: "job-exit",
+            to: "crewmate",
+            jobId: "208591c7",
+            command: CHECK,
+            exitCode: 0,
+            durationMs: 8_000,
+            ...(interrupted ? { interrupted } : { tail: printed.replace(/^exit 0\n/, "") }),
+          },
+        });
+      const CHECKED = answer("check", "No checks yet.");
+      /** The call, `waits` lines the stand-in ran meanwhile, then each message the app served. */
+      const conversation = (
+        waits: string[],
+        served: string[],
+        call: Record<string, unknown> = { command: CHECK },
+      ) => {
+        const body = request([
+          [{ command: CHECK, printed: receipt }],
+          ...waits.map((printed) => [{ command: WAIT_LINE, printed }]),
+        ]) as { messages?: unknown[]; input?: unknown[] };
+        (body.messages ?? body.input)?.push(
+          ...served.map((content) => ({ role: "user", content })),
+        );
+        const quoted = (given: unknown) => JSON.stringify(given);
+        const text = quoted(body);
+        // Chat and Responses carry a call's arguments as text, Anthropic's messages as they are.
+        return text
+          .replace(quoted(quoted({ command: CHECK })), quoted(quoted(call)))
+          .replace(`"input":${quoted({ command: CHECK })}`, `"input":${quoted(call)}`);
+      };
+      const heard = (body: string) =>
+        providerMessages(asScripted(body)).filter((message) => message.role !== "assistant");
+
+      it("waits for its end, then gives the call what it printed, in the turn that made it", () => {
+        expect(slowCommandStep(conversation(["exit 0\n"], []), true)).toBe(WAIT_LINE);
+        const told = conversation(["exit 0\n", "exit 0\n"], [ended(CHECKED)]);
+        expect(slowCommandStep(told, true)).toBeUndefined();
+        expect(heard(told)).toEqual([{ role: "tool", text: "No checks yet." }]);
+        expect(providerToolCalls(asScripted(told)).map((call) => call.name)).toEqual([
+          "check_change",
+        ]);
+      });
+
+      it("ends a turn that heard of no end in all its waits", () => {
+        const waits = Array.from({ length: MOST_WAITS }, () => "exit 0\n");
+        expect(slowCommandStep(conversation(waits.slice(1), []), true)).toBe(WAIT_LINE);
+        expect(slowCommandStep(conversation(waits, []), true)).toBe("");
+      });
+
+      // Intent: the same ask. A question that reached a reader while its report still ran was
+      // answered with silence, then hidden behind the message that said the report had landed.
+      it("asks the script about a message that starts another turn meanwhile", () => {
+        const question = { role: "user", text: "Which base?" };
+        const asked = conversation([], [question.text]);
+        expect(slowCommandStep(asked, false)).toBeUndefined();
+        expect(heard(asked)).toEqual([{ role: "tool", text: receipt }, question]);
+        expect(heard(conversation([], [question.text, ended(CHECKED)]))).toEqual([
+          { role: "tool", text: "No checks yet." },
+          question,
+        ]);
+      });
+
+      // Intent: the same ask. A reviewer read the assignment under its report's end as a new one,
+      // and sent its first findings again after it had passed the change.
+      it("leaves out what the app adds to a message that only says it ended", () => {
+        const open = `${PENDING_RESPONSES_OPENING}INF-1 after context loss):\nreq-1: Which base?${PENDING_RESPONSES_END}`;
+        const assignment =
+          "\n\nCurrent review assignment (supersedes earlier heads):\nRead the new version.";
+        for (const added of [open, assignment, open + assignment])
+          expect(heard(conversation([], [`${ended(CHECKED)}${added}`]))).toEqual([
+            { role: "tool", text: "No checks yet." },
+          ]);
+        const handed = `Host handoff from INF-2.${assignment}`;
+        expect(heard(conversation([], [`${ended(CHECKED)}\n\n${handed}`]))).toEqual([
+          { role: "tool", text: "No checks yet." },
+          { role: "user", text: handed },
+        ]);
+      });
+
+      it("leaves the other words of the message that says it ended", () => {
+        expect(heard(conversation([], [`${ended(CHECKED)}\n\nAlso name the base.`]))).toEqual([
+          { role: "tool", text: "No checks yet." },
+          { role: "user", text: "Also name the base." },
+        ]);
+      });
+
+      it("reads the kept answer of one that ended still answering", () => {
+        expect(slowCommandStep(conversation([], [ended(RUNNING)]), false)).toBe(CHANGE);
+      });
+
+      it("waits for a wait the shell moved to the background too", () => {
+        const late = conversation(
+          [backgroundJobReceipt("91c72085", undefined, true)],
+          [ended(CHECKED)],
+        );
+        expect(slowCommandStep(late, true)).toBe(WAIT_LINE);
+      });
+
+      it("tells the script when a quit cut the command off, and waits no more", () => {
+        const cut = ended("", "quit");
+        const body = conversation([], [cut]);
+        expect(slowCommandStep(body, true)).toBeUndefined();
+        expect(heard(body)).toEqual([
+          { role: "tool", text: receipt },
+          { role: "user", text: cut },
+        ]);
+      });
+
+      it("goes on from the receipt of a line its script ran in the background", () => {
+        const body = conversation([], [], { command: CHECK, background: true });
+        expect(slowCommandStep(body, true)).toBeUndefined();
+        expect(heard(body)).toEqual([{ role: "tool", text: receipt }]);
       });
     });
 

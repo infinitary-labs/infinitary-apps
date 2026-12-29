@@ -484,6 +484,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     sql: "CREATE INDEX task_placement_requests_away_copies ON task_placement_requests (json_type(value_json, '$.away_copies'))",
   },
   {
+    name: "task_placement_requests_line_places",
+    table: "task_placement_requests",
+    sql: "CREATE INDEX task_placement_requests_line_places ON task_placement_requests (json_type(value_json, '$.line_places'))",
+  },
+  {
     name: "change_versions_head",
     table: "change_versions",
     sql: "CREATE INDEX change_versions_head ON change_versions (head, change_id)",

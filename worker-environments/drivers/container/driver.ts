@@ -135,6 +135,7 @@ export class ContainerDriver {
     return {
       protocolVersion: PROTOCOL_VERSION,
       driver: { name: this.#runtime.name, version: DRIVER_VERSION },
+      provider: null,
       platforms: [{ os: "linux", arch: host.arch }],
       isolation: this.#runtime.isolation,
       capabilities: {

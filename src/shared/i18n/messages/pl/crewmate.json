@@ -52,6 +52,7 @@
   "crewmateField": "Wiadomość do członka załogi",
   "crewmateFirstmate": "Pierwszy oficer",
   "crewmateFold": "zwiń",
+  "crewmateGitTookTooLong": "Git zbyt długo nie odpowiadał, więc Infinitary go zatrzymał.",
   "crewmateIdle": "Bezczynny",
   "crewmateInterruptHint": "aby przerwać",
   "crewmateModelChoiceKeptCaptain": "twój wybór: {choice}, więc zostaje na modelu {running}",

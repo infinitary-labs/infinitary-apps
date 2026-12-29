@@ -126,7 +126,8 @@ export type PlacementCandidate = {
   /**
    * This computer starts a task its routing names no model for on its own
    * runtime default, as a This computer project's task starts. The caller
-   * declares it; absent, a computer needs a model its own sign-ins serve.
+   * declares it; absent, a computer needs a model its own sign-ins serve,
+   * and so does one where Use on alone leaves none (`keptByUseOn`).
    */
   runtimeDefault?: boolean;
 };
@@ -272,7 +273,7 @@ export function evaluatePlacement(input: {
     else if (
       candidate.model.result.choice
         ? !Number.isFinite(candidate.model.preferenceRank)
-        : !candidate.runtimeDefault
+        : !candidate.runtimeDefault || keptByUseOn(candidate.model)
     )
       rejections.push("model-unavailable");
     else if (candidate.model.requiresReasoningWait) rejections.push("model-floor");
@@ -628,6 +629,26 @@ export function floorHold(candidates: readonly PlacementEvaluation[]): RouteResu
         a.preferenceRank - b.preferenceRank,
     );
   return held[0]?.result;
+}
+
+/** Whether Use on alone leaves a computer no model the task may take (`RouteResult.useOnOnly`). */
+export function keptByUseOn({ result, named }: Pick<RoutePreview, "result" | "named">): boolean {
+  return result.useOnOnly === true && (named ? !named.served : !result.choice);
+}
+
+/**
+ * Whether a task no computer took waits for an account's Use on: some
+ * computer was refused for its model alone, and Use on is why. The caller
+ * asks only once neither a level's reset (`floorHold`) nor a sign-in
+ * (`signInHold`) would start the task, since either ends the wait first.
+ */
+export function leftOutHold(candidates: readonly PlacementEvaluation[]): boolean {
+  return candidates.some(
+    (row) =>
+      row.model !== null &&
+      keptByUseOn(row.model) &&
+      row.rejections.every((reason) => reason === "model-unavailable"),
+  );
 }
 
 /**

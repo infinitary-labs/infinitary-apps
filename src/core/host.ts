@@ -968,11 +968,11 @@ export type HostCapabilities = {
    */
   readonly awake?: import("./placed/stayAwake").AwakePort;
   /**
-   * Starts the process that runs one task command (`infinitary-browser-axi`,
-   * src/core/axi/axiProcess.ts): axi-sdk-js writes `process.exitCode`, so
-   * each command runs in a process of its own. Electron spawns a utility
-   * process; a test forks the same entry with Node. Absent, no task is
-   * given a command, and so no crewmate has a browser.
+   * Starts the process task commands (`infinitary-browser-axi`) run in, each
+   * in a thread of its own (src/core/axi/axiProcess.ts): axi-sdk-js writes
+   * `process.exitCode`, so none runs in the core's own process. Electron
+   * spawns a utility process; a test forks the same entry with Node. Absent,
+   * no task is given a command, and so no crewmate has a browser.
    */
   readonly axiProcess?: HostChildSpawner;
   /**

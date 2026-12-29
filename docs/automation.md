@@ -152,6 +152,11 @@ The captain's ask was one general way to see a task that is not progressing inst
 - **Begun** means a start was given, or work was assigned to the first mate, and the captain has not stopped it since (`begun`, `standingWork.ts`).
 - **The clock starts at the last real step** (`lastRealStep`):
   the task filed or started,
+  where a start is its first try since a start last began work:
+  a start tried again and again without beginning anything,
+  such as a placement never confirmed,
+  is that one step (`firstTryAt`,
+  `taskStarts.ts`),
   a start that failed,
   a change opened,
   checks started or finished,

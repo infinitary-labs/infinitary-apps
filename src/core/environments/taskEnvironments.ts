@@ -13,6 +13,7 @@ import {
   DEFAULT_MEMORY_MIB,
 } from "../../../worker-environments/drivers/container/driver.ts";
 import { carryServices } from "../../../worker-environments/lib/carry.ts";
+import type { Exec, ExecValues } from "../../../worker-environments/lib/client.ts";
 import { type Environment, EnvironmentError } from "../../../worker-environments/lib/protocol.ts";
 import type { AnswerReading, InsideLoopback } from "../browser/pageAnswers";
 import { environmentGitRoute } from "../hostEnv";
@@ -95,6 +96,13 @@ export type TaskEnvironment = {
   runtime: ContainerRuntime;
   enter: string;
   size: Environment["size"];
+};
+
+/** A task's environment by the name a person knows, whose machines it is on when they are not theirs, and its exec. */
+export type InsideTask = {
+  name: string;
+  provider?: string;
+  exec: (command: readonly string[], values?: ExecValues) => Promise<Exec>;
 };
 
 type Live = TaskEnvironment & { host: DriverHost; id: string; stopRelay: () => void };
@@ -332,6 +340,23 @@ export class TaskEnvironments {
     const live = this.#live.get(taskId);
     if (!live && this.#options.runsInside(taskId)) throw new Error(WORDS.gone);
     return live?.enter;
+  }
+
+  /**
+   * The task's open environment for a program the app starts there itself with
+   * values in its variables (docs/secrets.md, "In a task's environment"), or
+   * nothing for a task in a working copy. It throws as `enterOf` does.
+   */
+  async insideOf(taskId: string): Promise<InsideTask | undefined> {
+    const live = this.#live.get(taskId);
+    if (!live && this.#options.runsInside(taskId)) throw new Error(WORDS.gone);
+    if (!live) return undefined;
+    const { provider } = await live.host.facts();
+    return {
+      name: RUNTIME_NAMES[live.runtime],
+      ...(provider === null ? {} : { provider }),
+      exec: (command, values) => live.host.exec(live.id, command, values),
+    };
   }
 
   /**

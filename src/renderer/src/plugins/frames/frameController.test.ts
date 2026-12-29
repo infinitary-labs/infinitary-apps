@@ -187,7 +187,10 @@ describe("FrameController", () => {
     ]) {
       controller.receive({ fm: 2, type: "resize", document: "facts", live: false, ...reading });
     }
-    expect(onResize.mock.calls).toEqual([[110.546875], [110.546875]]);
+    expect(onResize.mock.calls).toEqual([
+      [110.546875, false],
+      [110.546875, true],
+    ]);
     expect(onDrawn).toHaveBeenCalledExactlyOnceWith(110.546875, 614, false);
     controller.dispose();
   });

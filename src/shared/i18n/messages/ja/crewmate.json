@@ -46,6 +46,7 @@
   "crewmateField": "乗組員へのメッセージ",
   "crewmateFirstmate": "航海士",
   "crewmateFold": "たたむ",
+  "crewmateGitTookTooLong": "Git の応答に時間がかかりすぎたため、Infinitary が停止しました。",
   "crewmateIdle": "待機中",
   "crewmateInterruptHint": "で中断",
   "crewmateModelChoiceKeptCaptain": "あなたが {choice} を選び、{running} のままです",

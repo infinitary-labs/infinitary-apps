@@ -52,6 +52,7 @@
   "crewmateField": "Zpráva pro člena posádky",
   "crewmateFirstmate": "První důstojník",
   "crewmateFold": "sbalit",
+  "crewmateGitTookTooLong": "Git příliš dlouho neodpovídal, a proto ho Infinitary zastavil.",
   "crewmateIdle": "Nečinný",
   "crewmateInterruptHint": "pro přerušení",
   "crewmateModelChoiceKeptCaptain": "vaše volba {choice} ponechává úkol na modelu {running}",

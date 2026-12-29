@@ -1373,6 +1373,7 @@ export class CrewStarts {
         if (moved()) return this.dispatchOnce(taskId, options);
         // A wait whose computers were compared says why; another keeps what was said.
         const waiting = choice && "wait" in choice ? choice : undefined;
+        if (waiting?.useOnOnly && heldForUseOn(this.core, record, waiting, ignoreAsk)) return;
         const wait =
           waiting?.wait ??
           this.core.options.tasks.get(taskId)?.shape?.placement_wait ??

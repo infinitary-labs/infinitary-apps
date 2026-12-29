@@ -128,8 +128,11 @@ export type FrameMountSpec = DocumentSpec & {
    * action's result (a panel's `cards.emit` answers the card's id).
    */
   onAction: (actionId: string, value: unknown, frame?: DOMRect) => unknown;
-  /** The page's height, measured at a width: a reading at width 0 is never passed on. */
-  onResize?: (height: number) => void;
+  /**
+   * The page's height, measured at a width: a reading at width 0 is never passed on. Until
+   * `initialized`, a page can report the height of only the part it has read so far.
+   */
+  onResize?: (height: number, initialized: boolean) => void;
   /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
   onFactsLine?: (width: number | undefined) => void;
   /** Whether the page scrolls a list of its own, with each reading of its height. */
@@ -839,7 +842,7 @@ export class FrameController {
         // every frame's width under its drawing (INF-4619). The page
         // reports again once it has its width.
         if (message.width !== 0) {
-          this.spec.onResize?.(message.height);
+          this.spec.onResize?.(message.height, message.initialized === true);
           this.spec.onFactsLine?.(message.line);
         }
         this.spec.onScrollsItself?.(message.scrolls === true);

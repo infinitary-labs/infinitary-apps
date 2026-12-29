@@ -341,6 +341,26 @@ function actionIndex(): { areas: { area: string; actions: ActionName[] }[]; next
   };
 }
 
+// i18n-exempt: command help served to the first mate
+const changeAction = Type.String({
+  description: "Catalog action name; list them with app_state, or read one with its --action.",
+  examples: [ACTION_NAMES[0]],
+});
+const changeFields = {
+  action: changeAction,
+  value: Type.Object({}, { additionalProperties: true }),
+  evidence: Type.String({ minLength: 1 }),
+  on_words: Type.Optional(Type.Boolean()),
+  computer: Type.Optional(
+    Type.String({
+      minLength: 1,
+      description:
+        "As app_state's computer, for the window the captain means, usually the one captain_at names.",
+    }),
+  ),
+};
+const changeParameters = Type.Object(changeFields);
+
 export function createAppTools(delegate: AppToolsDelegate) {
   /** What a one-action read answers, and every area line carries too. */
   const actionReading = async (
@@ -463,19 +483,9 @@ export function createAppTools(delegate: AppToolsDelegate) {
       name: "app_change",
       label: "Change app setting",
       description: `Apply a catalog action (schema: app_state). evidence quotes the captain's ask (their message, card choice or schedule), never your own, except a judgment action's reason; ${OWN_WORDS_ACTIONS.join(", ")} need their typed words. For project-settings, project-runs-on and project-move, on_words true declares the exact change their words named; omit it to propose with its source as evidence, applied only on the app’s card, once. Hands offer a card (project-setup at any wake); yours explain.`,
-      parameters: Type.Object({
-        action: stringEnum(ACTION_NAMES),
-        value: Type.Object({}, { additionalProperties: true }),
-        evidence: Type.String({ minLength: 1 }),
-        on_words: Type.Optional(Type.Boolean()),
-        computer: Type.Optional(
-          Type.String({
-            minLength: 1,
-            description:
-              "As app_state's computer, for the window the captain means, usually the one captain_at names.",
-          }),
-        ),
-      }),
+      parameters: changeParameters,
+      // A guessed action must fail preflight, before any earlier command on its line runs.
+      validationFields: { action: stringEnum(ACTION_NAMES) },
       run: async (params) => {
         try {
           const action = params.action as ActionName;

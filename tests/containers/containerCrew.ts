@@ -1,3 +1,4 @@
+import { SECRETS_USE_ENDED_LEAD } from "../../src/core/orchestrator/wakes";
 import { browserShellMessages } from "../e2e/browserScript";
 import type { Scenario } from "../e2e/mockProvider";
 import { providerMessages, sinceLastUser } from "../e2e/providerRequest";
@@ -160,5 +161,67 @@ export const movingCrew =
           `infinitary-stops-axi add --label ${quoted(markStop(mark))} ${quoted(`grep -q ${mark} ${MARK}`)}`,
         ),
       ],
+    };
+  };
+
+export const SECRET_TITLE = "check the website's deploy key inside its container";
+export const SECRET_REPORT = "The deploy key works inside the container.";
+export const SECRET_REFERENCE = "website-deploy";
+export const SECRET_VALUE = "invented-website-deploy-value";
+/** The program and what it received are outside every shared folder, so only the task's own container holds them. */
+const SECRET_PROGRAM = "/var/tmp/infinitary-check-key.sh";
+export const SECRET_RECEIVED = "/var/tmp/infinitary-received";
+
+/**
+ * A crewmate that writes a program inside its container and asks Secrets to
+ * run it there: a check first, then the ask, and once its end arrives the
+ * receipt and a report. The program prints the value, as a careless one can.
+ */
+export const secretCrew =
+  (/** What each app command answered, in order. */ answered: string[]): Scenario =>
+  () => {
+    const inject = (verb: string) =>
+      appCommand(
+        `infinitary-secrets-axi ${verb} --env ${quoted(JSON.stringify({ DEPLOY_KEY: SECRET_REFERENCE }))} ${verb === "inject" ? `--reason ${quoted(SECRET_TITLE)} --id container-proof ` : ""}-- /bin/sh ${SECRET_PROGRAM}`,
+      );
+    let asked = false;
+    return ({ body, isFirstmate, wantsStream }) => {
+      if (isFirstmate || !wantsStream || !body.includes(SECRET_TITLE)) return undefined;
+      const { user, results } = sinceLastUser(body);
+      const said = results.at(-1) ?? "";
+      const end = /: completed\./.test(user) && user.includes(SECRETS_USE_ENDED_LEAD);
+      if (!end) {
+        if (asked) {
+          if (said) answered[1] = said;
+          return { text: "The protected run waits." };
+        }
+        if (results.length === 0)
+          return {
+            calls: [
+              {
+                name: "bash",
+                args: {
+                  command: `printf '%s\\n' 'uname -s > ${SECRET_RECEIVED}' 'printf %s "$DEPLOY_KEY" >> ${SECRET_RECEIVED}' 'echo "$DEPLOY_KEY"' > ${SECRET_PROGRAM}`,
+                },
+              },
+            ],
+          };
+        if (results.length === 1) return { calls: [inject("check")] };
+        answered[0] = said;
+        asked = true;
+        return { calls: [inject("inject")] };
+      }
+      if (results.length === 0) return { calls: [appCommand("infinitary-secrets-axi")] };
+      if (results.length === 1) {
+        answered[2] = said;
+        return {
+          calls: [
+            appCommand(
+              `infinitary-task-axi report --text '${SECRET_REPORT}' --summary '${SECRET_REPORT}'`,
+            ),
+          ],
+        };
+      }
+      return { text: "done" };
     };
   };

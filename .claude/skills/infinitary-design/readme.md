@@ -385,7 +385,7 @@ KeyCap exists because keybinds are a first-class UI concept here.
 This package is fully self-contained; nothing loads from a CDN at runtime.
 - Fonts: Space Grotesk + JetBrains Mono woff2 binaries are vendored in `assets/fonts/` (SIL Open Font License 1.1); `tokens/fonts.css` declares local `@font-face` rules.
   Regeneration instructions are in the header of that file.
-- Mock runtime: the click-through pages (`ui_kits/`, `components/*.card.html`) load React 18.3.1, ReactDOM, and Babel standalone 7.29.0 from `vendor/` (verified against the upstream SRI hashes).
+- Mock runtime: the click-through pages (`ui_kits/`, `components/*.card.html`) load React 18.3.1, ReactDOM, and Babel standalone 7.29.6 from `vendor/` (verified against the upstream SRI hashes).
   This runtime is for the mock only - production code bundles its own dependencies.
   The app mock and the quota and voice cards load components the prebuilt `_ds_bundle.js` carries stale from their sources, which the browser reads only over HTTP, so serve the skill directory rather than opening those pages from disk.
 - Icons: components draw their icons inline; nothing loads Lucide at runtime.

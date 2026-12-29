@@ -14,6 +14,12 @@ extension ScrollGeometry {
     }
 }
 
+/// A pane's own hold on its open question, kept out of what draws it.
+@MainActor final class PhoneQuestionPlace {
+    var hold = PhoneQuestionHold()
+    var offset: Double = 0, content: Double = 0, height: Double = 0
+}
+
 struct PhoneCardPane: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     let card: PhoneCard
@@ -114,8 +120,11 @@ struct PhoneCardPane: View {
     @State var discardOffer: PhoneSwipeCardVersion?
     /// INF-16705: Review carefully on someone else's pull request whose author's record covers this version asks first.
     @State var carefulOffer: PhoneSwipeCardVersion?
-    /// Counts each layout of a question on the card's face (showsWhole).
-    @State var questionLaidOut = 0
+    /// Counts each time a question on the card's face is to be shown at the card's end: laid out (showsWhole), or brought
+    /// back (keepQuestion).
+    @State var questionMoves = 0
+    /// When that question is brought back (PhoneQuestionHold); an object, so a scroll's readings draw nothing.
+    @State var questionHold = PhoneQuestionPlace()
     @State var photoSelection: [NSItemProvider] = []
     @State var libraryOpen = false
     @State var look = PhonePhotoLook()
@@ -523,6 +532,20 @@ struct PhoneCardPane: View {
             }
     }
 
+    /// Brings an open question back to the card's end when `PhoneQuestionHold` says so. While the end zone outlasts the
+    /// chrome's return (`chromeEndRoom`), a scroll to the end lands a whole zone past it, so the answer waits.
+    func keepQuestion() {
+        guard questionHold.height > 0, questionHold.content > 0 else { return }
+        let zone = tucked && messageContext.chromeHidden ? endZone : 0
+        let room = questionHold.height - zone
+        let reading = PhoneQuestionHold.Reading(offset: questionHold.offset, room: room, content: questionHold.content)
+        let follows = questionHold.hold.follows(
+            reading, slack: PhoneTheme.space3,
+            moves: messageContext.readerScrolls || messageContext.keyboardUp || replyFocus != nil || noteFocus,
+            settles: tucked && messageContext.chromeEndRoom && !messageContext.chromeHidden)
+        if follows, shown, !showsBack, discardOffer != nil || carefulOffer != nil { questionMoves += 1 }
+    }
+
     /// A card's scroller closes the keyboard as a person starts to scroll it, never as the scroller follows the caret.
     func scrolled(_ phase: ScrollPhase) {
         #if targetEnvironment(simulator)
@@ -638,6 +661,13 @@ struct PhoneCardPane: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
                 .frame(maxHeight: contentHeight > 0 ? contentHeight : nil)
+                // The room comes from the scroller's own height: as a new card's pager took its row, `ScrollGeometry` gave
+                // the first steps of the move and never the last, so a question cut off by that step stayed cut off. The
+                // height leaves out what the scroller draws under a bar or past the card's edge, as the readings do.
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    questionHold.height = height
+                    keepQuestion()
+                }
                 // Clipping draws nothing past the scroller but still hit-tests its content there: while reading has
                 // stepped the chrome aside, a tap on the strip under the card's edge pressed the thread's line scrolled
                 // out of sight below it and turned the card over. Taps reach only what the scroller shows.
@@ -692,7 +722,12 @@ struct PhoneCardPane: View {
                 .onChange(of: revealedNote?.seq) {
                     withAnimation(reduceMotion ? nil : PhoneTheme.surfaceMove) { scroller.scrollTo(Self.noteReveal, anchor: .center) }
                 }
-                .onChange(of: questionLaidOut) { if !pinsFrame { scroller.scrollTo(Self.contentEnd, anchor: .bottom) } }
+                .onScrollGeometryChange(for: [Double].self) { [$0.fromTop, $0.contentSize.height] } action: { _, reading in
+                    questionHold.offset = reading[0]; questionHold.content = reading[1]
+                    keepQuestion()
+                }
+                .onChange(of: messageContext.chromeEndRoom) { keepQuestion() }
+                .onChange(of: questionMoves) { if !pinsFrame { scroller.scrollTo(Self.contentEnd, anchor: .bottom) } }
                 .onChange(of: replyGrew) {
                     if !pinsFrame { scroller.scrollTo(restsWithChoices ? Self.contentEnd : Self.replyRest, anchor: .bottom) }
                 }

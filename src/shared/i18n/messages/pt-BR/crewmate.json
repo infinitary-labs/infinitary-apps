@@ -50,6 +50,7 @@
   "crewmateField": "Mensagem ao tripulante",
   "crewmateFirstmate": "Imediato",
   "crewmateFold": "recolher",
+  "crewmateGitTookTooLong": "O Git demorou demais para responder, por isso o Infinitary o interrompeu.",
   "crewmateIdle": "Ocioso",
   "crewmateInterruptHint": "para interromper",
   "crewmateModelChoiceKeptCaptain": "você escolheu {choice}, que a mantém em {running}",

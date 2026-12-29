@@ -301,6 +301,9 @@ The strip is at most two parts: the status line, and under it what needs the cap
 - What needs the captain stands under the status line, in the open (`inf-foot-needs`), and only under a state that is not passing.
   A batch check that failed or paused says its batch's own words there, wrapped whole, followed by the link to the batch's pull request (`data-why="batch"`, `docs/forge.md` "Batches of your own").
   Checks the app could not read say why there (`data-why="checks"`).
+  A change its batches sent back carries one line saying how often (`data-history="batch"`), which opens on each send-back's batch, reason and the batch checks that never ran there, oldest first.
+  Its `data-inf-disclosure` identity is the same in every reading, so an opened one stays open through a refresh, even one that adds a send-back.
+  A line that appears above it still closes it, since the bridge matches elements by position (`morphChildren` in `src/shared/plugins/frameScript.ts`).
   A failed reading adds one row per failed check at the offered version (`checkVerdicts`, `src/core/orchestrator/checkVerdicts.ts`; nightly session audit finding 3).
   The row leads with the crewmate's recorded `check_change` classification - Caused by this change, Broken on main too, Suspected intermittent failure, or Cause not established - then the check's name in mono, on one line, the name cut by an ellipsis where the card is too narrow, so no verdict breaks inside a word.
   A check without a diagnosis says Not diagnosed yet; the host never infers a verdict from a report or the logs, and a suspected flake is not presented as a proven intermittent failure.

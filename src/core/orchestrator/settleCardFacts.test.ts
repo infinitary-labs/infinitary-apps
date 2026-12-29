@@ -770,7 +770,7 @@ describe("a merge card's batch check for a change sent back before (INF-5097)", 
     );
     // Each of the app's own words carries its fact, so a window words it in its own language.
     expect(html.replace(/ data-inf-said="[^"]*"/g, "")).toContain(
-      `<details class="inf-foot-why" data-history="batch"><summary>${BATCH_CHECK_WORDS.sentBackSummary(3)}</summary><ul>` +
+      `<details class="inf-foot-why" data-history="batch" data-inf-disclosure="batch-history"><summary>${BATCH_CHECK_WORDS.sentBackSummary(3)}</summary><ul>` +
         `<li><a href="https://github.com/acme/meter/pull/31">#31</a>: Its date test fails on the batch's version. <span>${BATCH_CHECK_WORDS.neverRan(["journeys", "browser-tests"])}</span></li>` +
         "<li>#33: Its repair still fails the leap-year &lt;date&gt; test.</li>" +
         `<li>#35: Its repair breaks the export of dates. <span>${BATCH_CHECK_WORDS.neverRanUnknown}</span></li></ul></details>`,

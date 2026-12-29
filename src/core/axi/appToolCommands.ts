@@ -1357,6 +1357,7 @@ function depth(value: unknown): number {
 function exampleValue(schema: JsonSchema, name: string): unknown {
   if (Object.hasOwn(schema, "const")) return schema.const;
   if (Array.isArray(schema.enum) && schema.enum.length > 0) return schema.enum[0];
+  if (Array.isArray(schema.examples) && schema.examples.length > 0) return schema.examples[0];
   const members = unionMembers(schema);
   if (members?.[0]) return exampleValue(members[0], name);
   const type = Array.isArray(schema.type) ? schema.type[0] : schema.type;

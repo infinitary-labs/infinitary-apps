@@ -754,6 +754,10 @@ export class CrewTurns {
     return this.sorting.relayWakesNow(task);
   }
 
+  replayProgramPart(partId: string): Promise<void> {
+    return this.sorting.replayProgramPart(partId);
+  }
+
   /**
    * Claude can continue after prompt() settled when background work
    * completes; a conversation on another computer runs a turn this Mac did

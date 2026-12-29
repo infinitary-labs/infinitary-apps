@@ -18,6 +18,7 @@ import { cardEmitter } from "./cardEmit";
 import { routineRepairReviewDeferred } from "./carefulRepair";
 import {
   type CarefulReviewOwed,
+  type CommittedVersion,
   carefulReviewOwed,
   refusedReviewStart,
   type UnstartedReview,
@@ -348,9 +349,15 @@ export class IdleLadder {
    * the report's sort and the reconciler read the same facts the same way.
    * Cards are read by task, never by id; guidance is what its lane holds that
    * a turn would serve, inside its bound (`CrewFacts.servesTurn`); a job
-   * counts inside its bound.
+   * counts inside its bound. `committed` is the version a replayed report
+   * was made at, which no runtime holds after a quit.
    */
-  witnesses(taskId: string, now: number, reportingWait?: boolean): Witnesses {
+  witnesses(
+    taskId: string,
+    now: number,
+    reportingWait?: boolean,
+    committed?: CommittedVersion,
+  ): Witnesses {
     const record = this.host.tasks.get(taskId);
     const { decision, continuation } = liveGates(record);
     const finished = record?.delivery?.finishedAt !== undefined;
@@ -377,7 +384,11 @@ export class IdleLadder {
     // An ordinary read can start its author's next turn; aside and saved-
     // answer reads cannot. A marked saved answer waits for explicit Done.
     const finishedCardUp = finished && screen.own;
-    const { proofUnread, carefulUnreviewed, unstartedReview } = this.reviewHolds(record, now);
+    const { proofUnread, carefulUnreviewed, unstartedReview } = this.reviewHolds(
+      record,
+      now,
+      committed,
+    );
     const waiting = this.host.threadsAwaitingAuthor(taskId);
     return {
       threadAwaitingAuthor: waiting.length > 0,
@@ -442,9 +453,9 @@ export class IdleLadder {
     return runtime !== undefined && isQuietTurn(runtime);
   }
 
-  reviewHolds(record: TaskRecord | undefined, now: number) {
+  reviewHolds(record: TaskRecord | undefined, now: number, committed?: CommittedVersion) {
     const proofUnread = record ? this.proofUnread(record) : undefined;
-    const carefulUnreviewed = record ? this.carefulUnreviewed(record) : undefined;
+    const carefulUnreviewed = record ? this.carefulUnreviewed(record, committed) : undefined;
     const unstartedReview =
       record && (proofUnread || carefulUnreviewed) ? this.unstartedReview(record, now) : undefined;
     // Unread proof needs the reviewer even while the builder still has a job running.
@@ -515,8 +526,10 @@ export class IdleLadder {
    * review open and no pass covering it (INF-7116 fix 3; `carefulReviewOwed`).
    * The report's sort and the crew status read it.
    */
-  carefulUnreviewed(record: TaskRecord): CarefulReviewOwed | undefined {
-    const committed = this.host.runtime(record.id)?.committed;
+  carefulUnreviewed(
+    record: TaskRecord,
+    committed = this.host.runtime(record.id)?.committed,
+  ): CarefulReviewOwed | undefined {
     if (committed && routineRepairReviewDeferred(record, committed.head)) return undefined;
     return carefulReviewOwed({
       rigor: this.host.tasks.policiesOf(record)?.rigor.value,

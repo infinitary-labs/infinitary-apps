@@ -56,6 +56,7 @@
   "crewmateField": "رسالة إلى فرد الطاقم",
   "crewmateFirstmate": "نائب القبطان",
   "crewmateFold": "طي",
+  "crewmateGitTookTooLong": "استغرق Git وقتًا طويلًا جدًا للرد، لذلك أوقفه Infinitary.",
   "crewmateIdle": "خامل",
   "crewmateInterruptHint": "للمقاطعة",
   "crewmateModelChoiceKeptCaptain": "اخترت {choice}، فتبقى المهمة على {running}",

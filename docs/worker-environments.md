@@ -80,7 +80,8 @@ The conversation, the model, the file tools, the app's own commands and every ke
   Its wrapper records the working folder in a file in the task's temporary folder, which is shared, so `cd` carries to the next command.
   Its snapshot of the person's shell is in a folder that is not shared, so the wrapper goes on without it: aliases, functions and `PATH` inside are the image's own.
 - **The app's commands** come through one tool, `app_command`, since no key or launcher is inside.
-  Those that start a program on the computer are refused by name there: a protected run, a program script, a run in the line of heavy runs and a job kept after the task.
+  A protected run with a secret starts inside too (`docs/secrets.md`, "In a task's environment").
+  Those that start a program on the computer are refused by name there: a program script, a run in the line of heavy runs and a job kept after the task.
 - **Git** reaches the code host over an exec stream.
   A relay listens on loopback inside,
   and `gitCarrier` on the computer adds the task's key and passes each connection to the app's git endpoint,
@@ -188,6 +189,8 @@ The same workflow runs `tests/containers/task-container.spec.ts` on Docker and o
 the real app opens a crewmate's container, its command, commit, push, page and stop run inside, and closing its task removes that container and no other.
 `tests/containers/placed-container.spec.ts` does the same with the app as another computer that runs work:
 Claude's client works in a container there, the task's commit comes home as it closes, and a runtime that does not answer there refuses the task by that computer's name.
+`tests/containers/secret-run.spec.ts` asks Secrets for a run that starts inside:
+the program there receives a stand-in value, and nothing the crewmate or the saved data reads holds it.
 `tests/containers/moved-container.spec.ts` moves a task's work from one such app to another and back,
 then closes it:
 each stop runs in the container it was registered in,

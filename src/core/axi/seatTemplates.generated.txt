@@ -139,6 +139,7 @@ Call a verb from its template. Read `<command> <verb> --help` when you need a fl
 Join reads, or calls that need nothing from each other's answers, with `;` in one line.
 
 ## fields shown as their bare name
+infinitary-app-axi change action: description 92 characters
 infinitary-app-axi install-plugin spec: description 105 characters
 infinitary-app-axi say-on-call words: description 77 characters
 infinitary-app-axi web-read url: description 66 characters

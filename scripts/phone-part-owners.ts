@@ -254,6 +254,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-secret-bring", "rest"], files: ["tests/helpers/phoneSecretBrings.ts"] },
   // INF-7344: the tasks-rest part's resting tasks on the test home.
   { parts: ["tasks-rest"], files: ["tests/helpers/phoneTasksRest.ts"] },
+  // An open question's hold on a card that loses room, at a large text size in the swipe part.
+  { parts: ["cards-swipe"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneQuestionHold.swift"] },
   // INF-4541 and INF-7399: the new cards "N new" walks on the test home, in the pager ring and the new cards walk.
   { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
   // The typeface the test home holds to keep a body undrawn, in the swipe part's late cards and the new cards walk.
@@ -544,6 +546,13 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["join-activity", "cards-merge", "panels", "rest", "big-home"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
   { parts: ["join-read", "join-activity", "cards-merge", "cards-media", "project-filter", "sample", "panels", "fold", "sent-rows", "rest",
     "big-home"], files: ["ios/Infinitary/InfinitaryApp/PhoneTasks.swift"] },
+  // The rest part's crew summary checks each fact row against the desktop's words: PhoneTaskFacts words the rows, and
+  // PhoneWork words the lines a task carries as saved facts, such as a waiting task's status. The summary's identifiers
+  // live in PhoneCrewSummary.swift, so the witness check (scripts/phone-owner-witnesses.ts) cannot find these two.
+  { parts: ["rest"], files: [
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFacts.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWork.swift",
+  ] },
 ];
 export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries(
   ALL.map((part) => [part, GROUPS.filter((group) => group.parts.includes(part)).flatMap((group) => group.files)]),

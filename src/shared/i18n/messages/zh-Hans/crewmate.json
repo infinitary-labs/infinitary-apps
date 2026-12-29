@@ -46,6 +46,7 @@
   "crewmateField": "发给船员的消息",
   "crewmateFirstmate": "大副",
   "crewmateFold": "收起",
+  "crewmateGitTookTooLong": "Git 响应时间过长，因此 Infinitary 已将其停止。",
   "crewmateIdle": "空闲",
   "crewmateInterruptHint": "以打断",
   "crewmateModelChoiceKeptCaptain": "你选择了 {choice}，任务仍在 {running} 上",

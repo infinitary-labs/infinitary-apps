@@ -48,6 +48,7 @@
   "crewmateField": "Nachricht an das Crewmitglied",
   "crewmateFirstmate": "Erster Offizier",
   "crewmateFold": "einklappen",
+  "crewmateGitTookTooLong": "Git hat zu lange nicht geantwortet, deshalb hat Infinitary es gestoppt.",
   "crewmateIdle": "Frei",
   "crewmateInterruptHint": "zum Unterbrechen",
   "crewmateModelChoiceKeptCaptain": "du hast {choice} gewählt, damit bleibt sie bei {running}",

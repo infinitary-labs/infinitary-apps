@@ -562,9 +562,6 @@ function outsideContainer(words: readonly string[]): string | undefined {
   // i18n-exempt: served to a crewmate's model in English
   if (command === STOPS_COMMAND && verb === "keep")
     return `${CONTAINED}, which goes when the task closes with everything running in it, so no job can be kept past the close.`;
-  // i18n-exempt: served to a crewmate's model in English
-  if (command === SECRETS_COMMAND && verb === "inject")
-    return `${CONTAINED}, and a protected run cannot start there yet, so nothing was asked. Say in your report which check needs the secret.`;
   if (command === SECRETS_COMMAND && verb === "bring" && !bringRunsNothing(words.slice(2)))
     // i18n-exempt: served to a crewmate's model in English
     return `${CONTAINED}, and a source's run would start on the computer, so ${SECRETS_COMMAND} bring takes only a --from whose source is {"file":"<absolute path>"} or {"page":"<ref>"} here, and nothing was asked.`;
@@ -574,7 +571,7 @@ function outsideContainer(words: readonly string[]): string | undefined {
 /** How a crewmate's shell reads when its commands run in a container (`TaskEnvironments`). */
 // i18n-exempt: served to a crewmate's model in English
 const containerWords = (runtime: string) =>
-  `${CONTAINED} (${runtime}, Linux), and your file tools read and write the same working copy and task folders on the computer. A path outside them, a program installed on the computer and its loopback ports are not there. Install what you need inside; it goes when the task closes, and may go when the computer restarts. The shell cannot reach Infinitary: run each line of the app's commands your instructions list through your ${APP_COMMAND_TOOL_NAME} tool, never your shell; it takes the same lines. A page you serve on the container's 127.0.0.1 opens in this task's browser at that address. Git reaches the project's code host with no sign-in inside. Nothing here waits in the line of heavy runs. A protected run with a secret is not available.`;
+  `${CONTAINED} (${runtime}, Linux), and your file tools read and write the same working copy and task folders on the computer. A path outside them, a program installed on the computer and its loopback ports are not there. Install what you need inside; it goes when the task closes, and may go when the computer restarts. The shell cannot reach Infinitary: run each line of the app's commands your instructions list through your ${APP_COMMAND_TOOL_NAME} tool, never your shell; it takes the same lines. A page you serve on the container's 127.0.0.1 opens in this task's browser at that address. Git reaches the project's code host with no sign-in inside. Nothing here waits in the line of heavy runs. A protected run with a secret starts inside too: name its program, folder and files by their paths there.`;
 
 /**
  * A crewmate's spec with its commands in a container: every command enters

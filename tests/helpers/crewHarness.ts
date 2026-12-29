@@ -288,6 +288,7 @@ export function reboot(
     paths: over.paths,
     broadcastEvent: () => {},
     broadcastCards: () => {},
+    heldPartSince: (taskId, since) => new DecisionStore(over.db).heldPartSince(taskId, since),
     ...given,
   });
   return supervisor;
@@ -882,8 +883,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       sorts.push({ taskId: input.taskId, verdict: input.verdict, rule: input.rule });
       ledger.push(input.wake);
       ledgerFacts.push(input.facts);
-      input.effect?.();
+      const { effect, ...row } = input;
+      new DecisionStore(db).recordSort(row);
+      effect?.();
     },
+    heldPartSince: (taskId, since) => new DecisionStore(db).heldPartSince(taskId, since),
     broadcastEvent: (event: FmEvent) => events.push(event),
     broadcastCards: (snapshot: Card[]) => {
       cards = snapshot;

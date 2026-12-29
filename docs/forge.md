@@ -49,6 +49,11 @@ GitHub documents the private address for github.com and GitHub Enterprise Cloud 
 The address is read with who the account is when the sign-in is made, and again on each health read, which also teaches it to a sign-in made by an earlier version and follows a renamed account; it is kept in the sign-in's file and never read when a session starts.
 A sign-in through GitHub CLI, a Bitbucket sign-in, and a sign-in whose host could not say who it is keep none, so their commits fall back to Infinitary.
 The address is each account's own: a project on a host with several accounts commits under the address of the account serving it ("Several accounts on one host"), and each computer that runs work uses its own sign-in for the account its task's working copy was made for (`projectCommitNames` and `accountCommitNames`, `src/core/forge/commitAs.ts`).
+Each git that reads this name as a session opens has 10 seconds of its own to answer,
+counted on the programs' thread from the git's start,
+so slow answers never add up to a stopped start and time the app's main thread is held spends none of it (`limitMs`,
+`src/core/workspace/git.ts`).
+A git that passes its 10 seconds is stopped and the open fails, saying that git took too long; no failed read falls back to another name.
 With nothing saved under Commits as, the row says Git's settings on that computer, else the account's name and private address where it has one.
 The app's own commits and a batch's scratch commits keep the Infinitary name (`APP_GIT_IDENTITY`, `src/core/workspace/git.ts`).
 
@@ -1309,9 +1314,19 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   It is a compiled program, not a `#!` script, because macOS 26 keeps a 1 KB kernel buffer for each script started from inside a script-started tool, and none for a compiled one.
   Only a Mac that builds Infinitary needs those tools; a person who installs the app gets the launcher built, and a checkout on a Mac without them skips it with a note and runs the system git.
   `electron-builder.yml` ships the two trees outside the archive (`extraResources` to `Contents/Resources/git/`), names them in `mac.x64ArchFiles`, and ships `vendor/git-bin/` beside them as `git-bin/`; the launcher already holds both chips, so the universal merge takes it as it is and it needs no line in `mac.x64ArchFiles`.
-  `scripts/check-bundled-git.sh` (run by `scripts/verify-app.sh` at every release gate and by `verify.yml`'s package smoke) fails a bundle without either tree, with the wrong architecture in one, or whose launcher is not a program for both chips, and runs the tree for its own architecture through `git-bin` with an empty environment.
+  `scripts/check-bundled-git.sh` (run by `scripts/verify-app.sh` at every release gate and by `verify.yml`'s package smoke) fails a bundle without either tree,
+  with the wrong architecture in one,
+  or whose launcher is not a program for both chips,
+  and runs the tree for its own architecture through `git-bin` with an empty environment,
+  `INFINITARY_GIT_DIR` unset too.
 - **Who runs it** (`src/core/workspace/bundledGit.ts`, taken once by each composition with `adoptBundledGit`: the app's own and the work mode's, `docs/helper.md` "Running"): every host git (`git.ts`) runs the tree for `process.arch` by path, with the environment dugite's `setupEnvironment` gives it (`GIT_EXEC_PATH`, `GIT_TEMPLATE_DIR`, `GIT_CONFIG_SYSTEM`, which includes the Mac's `/etc/gitconfig`); the person's own `~/.gitconfig` still applies.
   `hostEnv` puts `git-bin/` - holding only the launcher `git`, which runs the tree named by `INFINITARY_GIT_DIR` with the same three variables, or else steps aside once for the next git on the search path - first on every child's search path, so a crewmate's shell, and the shells Claude's client runs, find the app's git first.
+  Started with no `PATH` at all and no tree it can run named,
+  as by a program that finds git on its own search path and then clears the environment,
+  the launcher runs the tree beside its own folder (`../git/darwin-<arch>`) with those three variables:
+  there is no next git to step aside for,
+  and a caller can read the refusal as an empty answer (#1865).
+  A `PATH` that is set, even one that is empty or holds no other git, keeps the step-aside rule.
   The git sign-in environment above rides every one of those runs unchanged.
 - **Hooks** (`src/core/workspace/gitHooksOff.ts`):
   a crewmate's shell runs the person's git hooks as their own git does,

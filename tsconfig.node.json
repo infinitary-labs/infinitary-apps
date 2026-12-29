@@ -37,6 +37,8 @@
     "scripts/**/*.ts",
     // The docs site's languages; its scripts and checks read them here (docs/docs-site.md, "Languages").
     "docs-site/languages.ts",
+    // The line on a change no stable holds; the What's new script and its tests read it here (docs/docs-site.md, "The line on a change no stable holds").
+    "docs-site/not-in-stable.ts",
     "tests/**/*.ts",
     // A built-in runbook panel's compiled words; its journey reads the words it expects there.
     "resources/runbooks/*/panel/messages.generated.ts",

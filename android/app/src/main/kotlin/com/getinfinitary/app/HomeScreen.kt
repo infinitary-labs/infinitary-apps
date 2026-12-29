@@ -635,7 +635,8 @@ internal fun CardPage(
     val bodyKey = listOf(card.id, card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation, linkRevision != null)
     // A replacement starts waiting in the same composition, before the old view's release, even at a kept height.
     var drewBody by remember(bodyKey, retries, keepsBody) { mutableStateOf(false) }
-    val facts = remember(bodyKey, retries) { CardFactsSlot() }
+    val factsPlace = remember { CardFactsPlace() }
+    val facts = remember(bodyKey, retries) { CardFactsSlot(factsPlace) }
     val draw = PhoneCardDraw.of(CardBody.supported, drewBody, stopped)
     // The choices row keeps the press it was given while its own inputs stay the same, and a stop changes none of them, so a
     // press reads whether the body stopped now; otherwise it sends a stopped card's saved answers as a fresh reading.
@@ -823,6 +824,7 @@ internal fun CardPage(
         if (typingHere) typing.card = card.id
         onDispose { if (typing.card == card.id) typing.card = null }
     }
+    val typingNow by rememberUpdatedState(typingHere || keyboardUp)
     KeepCardPlace(scroll, typingHere, holdsKeyboard = typingHere && keyboardUp) { bodySpan }
     KeepsReplyKeyboard(shown, { replyFocused }, keyboardUp, faceReply)
     val softKeyboard = LocalSoftwareKeyboardController.current
@@ -1176,15 +1178,16 @@ internal fun CardPage(
     fun Choices(back: Boolean) {
         val question = discard
         val carefulAsk = careful
+        val face = if (back) null else CardFacePlace(scroll, { bodySpan.second - bodySpan.first }, { factsPlace.laid }, { typingNow }, placedIn)
         val carefulWords = carefulAsk?.let { PhoneTheirs.carefulQuestion(card.value, it) }
         if (question != null && back == showsBack && shown && !card.isPast) {
-            DiscardQuestion(enabled && draw.ready && !carry.holds) { confirm ->
+            DiscardQuestion(enabled && draw.ready && !carry.holds, face) { confirm ->
                 discard = null
                 if (confirm) prepareChoice(question)?.let(::pressNow)
             }
         } else if (carefulAsk != null && carefulWords != null && back == showsBack && shown && !card.isPast) {
             ConfirmQuestion(carefulWords, PhoneMessages.`cardCarefulConfirmYes`(), danger = false, tag = "card-careful",
-                enabled = enabled && draw.ready && !carry.holds) { confirm ->
+                enabled = enabled && draw.ready && !carry.holds, face = face) { confirm ->
                 careful = null
                 if (confirm) prepareChoice(carefulAsk)?.let(::pressNow)
             }
@@ -1290,10 +1293,10 @@ internal fun CardPage(
                 CardHead(card, keyboardNow, keyboardDown)
                 if (card.isPast) PastEnding(card)
                 CardSteps(card, beforeBody = true)
-                val bodyHeight = if (height > 0) height.dp else 48.dp
+                val bodyHeight = if (height > 0) pageHeight(height, density) else 48.dp
                 // Until the body draws in this page, its place stands at the height it last drew; the WebView itself keeps the
                 // placeholder's height until then, since Home's frost counts only the heights bodies drew (`PhoneGpu`).
-                val bodyPlace = if (height > 0) 0.dp else keptHeight.dp
+                val bodyPlace = if (height > 0) 0.dp else pageHeight(keptHeight, density)
                 // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
                 // A stopped body's notice takes its place, and Retry builds the body again from the drafts' fill.
                 if (!keepsBody) Box(placesBody.fillMaxWidth().height(maxOf(bodyHeight, bodyPlace)).testTag("card-body-held"))
@@ -1331,7 +1334,7 @@ internal fun CardPage(
                                 )
                             }
                             override fun stopped() { stoppedVersion = version }
-                            override fun facts(html: String?) { facts.html = html }
+                            override fun facts(html: String?) { facts.split(html) }
                             override fun ready() { notes.sync() }
                             override fun annotate(note: JsonElement, box: CardBody.NoteBox) { notes.annotated(note, box) }
                             override fun annotationIdle() { notes.sync() }
@@ -1387,7 +1390,7 @@ internal fun CardPage(
                     // A card with no status line composes no strip at all: the call alone, drawing nothing, crashed the card
                     // pager when a focused body left it (Compose's "pending composition has not been applied", in the
                     // cards-form and cards-run journeys).
-                    if (facts.html != null) CardFactsStrip(card, facts, drawsBody, session, front, faceUp)
+                    if (facts.stands) CardFactsStrip(card, facts, drawsBody, session, front, faceUp)
                     if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turnOver(true) }
                     else if (workingBefore) WorkingCue {
                         card.workTaskId?.let { id -> RecordVoiceTabs.asked.value = id to "crewmate"; openers?.task?.invoke(id) }
@@ -1550,25 +1553,26 @@ private class CardSidesFocus {
 }
 
 @Composable
-private fun DiscardQuestion(enabled: Boolean, answer: (Boolean) -> Unit) =
+private fun DiscardQuestion(enabled: Boolean, face: CardFacePlace?, answer: (Boolean) -> Unit) =
     ConfirmQuestion(PhoneMessages.`cardMergeDiscardConfirm`(), PhoneMessages.`cardMergeDiscard`(), danger = true,
-        tag = "card-discard", enabled = enabled, answer = answer)
+        tag = "card-discard", enabled = enabled, face = face, answer = answer)
 
 /**
  * A choice that asks first, in place of the foot's choices: its question, then Cancel, focused, and the choice itself.
  * It stands taller than the choices it replaces, so it scrolls into view as it opens, its buttons last: they win a card
- * too short for both.
+ * too short for both. On the card's face (`face`) they then stay in view as the card loses room or its status line changes height (`keepsInView`).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: String, enabled: Boolean, answer: (Boolean) -> Unit) {
+private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: String, enabled: Boolean, face: CardFacePlace?, answer: (Boolean) -> Unit) {
     val cancel = remember { FocusRequester() }
     val whole = remember { BringIntoViewRequester() }
     val buttons = remember { BringIntoViewRequester() }
+    var buttonsAt by remember { mutableStateOf<Rect?>(null) }
     val chrome = LocalHomeChrome.current
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(whole).padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2)) {
         Text(words, color = LocalPalette.current.secondary)
-        FlowRow(Modifier.fillMaxWidth().bringIntoViewRequester(buttons), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
+        FlowRow(Modifier.fillMaxWidth().bringIntoViewRequester(buttons).onGloballyPositioned { placed -> face?.of(placed)?.let { buttonsAt = it } }, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
             Box(Modifier.focusRequester(cancel)) {
                 PhoneButton(PhoneMessages.`recordDropCancel`(), tag = "$tag-cancel") { answer(false) }
             }
@@ -1587,5 +1591,6 @@ private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: St
         repeat(2) { withFrameNanos {} }
         whole.bringIntoView()
         buttons.bringIntoView()
+        face?.keepsInView { buttonsAt }
     }
 }

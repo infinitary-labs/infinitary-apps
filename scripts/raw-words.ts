@@ -330,7 +330,6 @@ export function isCheckedFile(path: string): boolean {
  */
 export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/attachments.ts": 1,
-  "src/core/axi/axiProcess.ts": 2,
   "src/core/axi/browserCommands.ts": 97,
   "src/core/axi/captainCommands.ts": 158,
   "src/core/axi/channel.ts": 33,
@@ -339,6 +338,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/axi/fileCommands.ts": 24,
   "src/core/axi/integrationCommands.ts": 21,
   "src/core/axi/loadCommands.ts": 7,
+  "src/core/axi/runCommands.ts": 2,
   "src/core/axi/secretsCommands.ts": 15,
   "src/core/axi/stopCommands.ts": 26,
   "src/core/batches/batches.ts": 14,

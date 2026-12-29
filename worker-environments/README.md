@@ -99,7 +99,7 @@ When its input ends, a driver finishes the requests it has begun and exits, and 
 
 | Method | Takes | Returns |
 | --- | --- | --- |
-| `initialize` | The caller's protocol version | The driver's name, version, platforms, isolation and capabilities |
+| `initialize` | The caller's protocol version | The driver's name, version, provider, platforms, isolation and capabilities |
 | `environment/create` | The caller's id and a spec | The environment |
 | `environment/get` | An id | The environment |
 | `environment/list` | An owner | That owner's environments |
@@ -115,6 +115,7 @@ An answer to `initialize`:
 {
   "protocolVersion": "0.1",
   "driver": { "name": "docker", "version": "0.1.0" },
+  "provider": null,
   "platforms": [{ "os": "linux", "arch": "amd64" }],
   "isolation": "container",
   "capabilities": {
@@ -131,6 +132,10 @@ An answer to `initialize`:
   }
 }
 ```
+
+`provider` says whose machines the environments run on, by the name a person knows, such as `E2B`.
+It is `null` when they run on the computer the driver runs on.
+What a command receives in an environment with a provider reaches that provider's machine, so an orchestrator should name the provider when it asks for consent, and a driver must never answer `null` for one.
 
 An answer to `environment/create`:
 
@@ -195,7 +200,8 @@ The process's input, output, error stream and exit code are the command's own.
 - Ending the exec process with TERM, INT or HUP ends the command and the processes it started.
   An exec process that is killed outright cannot do that, and may leave the command running until the environment ends.
 - `--env NAME` passes one variable, any number of times.
-  The driver reads the value from its own environment.
+  The driver reads the value from its own environment and hands it on unchanged.
+  It refuses a name it cannot hand on, such as one its own programs read or a shell sets for itself, with a `spec` failure on `env.NAME`.
   The value must not appear in any process's arguments or in what the provider stores.
 - `--failure-file PATH` tells the driver's failures from the command's.
   When the command never ran or its environment went away, the driver writes a failure there and exits with 125.

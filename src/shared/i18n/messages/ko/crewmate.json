@@ -46,6 +46,7 @@
   "crewmateField": "선원에게 보낼 메시지",
   "crewmateFirstmate": "일등항해사",
   "crewmateFold": "접기",
+  "crewmateGitTookTooLong": "Git의 응답이 너무 오래 걸려서 Infinitary가 중지했어요.",
   "crewmateIdle": "쉬는 중",
   "crewmateInterruptHint": "눌러서 중단",
   "crewmateModelChoiceKeptCaptain": "{choice}을(를) 선택해 {running}에 그대로 있습니다",

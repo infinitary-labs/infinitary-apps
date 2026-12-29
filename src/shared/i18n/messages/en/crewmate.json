@@ -48,6 +48,7 @@
   "crewmateField": "Message to the crewmate",
   "crewmateFirstmate": "First mate",
   "crewmateFold": "fold",
+  "crewmateGitTookTooLong": "Git took too long to answer, so Infinitary stopped it.",
   "crewmateIdle": "Idle",
   "crewmateInterruptHint": "to interrupt",
   "crewmateModelChoiceKeptCaptain": "you chose {choice}, which keeps it on {running}",

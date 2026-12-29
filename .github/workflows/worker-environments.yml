@@ -23,6 +23,7 @@ on:
       - "src/core/browser/pageStarts.ts"
       - "src/core/claude/claudeCrewShell.ts"
       - "src/core/hostEnv.ts"
+      - "src/core/secrets/insideRecipient.ts"
       - "src/core/tasks/leftoverPrograms.ts"
       - "src/core/workspace/cloneCommands.ts"
       - "src/core/workspace/cloneSettings.ts"

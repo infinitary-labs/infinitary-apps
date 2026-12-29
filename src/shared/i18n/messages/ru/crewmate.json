@@ -52,6 +52,7 @@
   "crewmateField": "Сообщение члену экипажа",
   "crewmateFirstmate": "Старпом",
   "crewmateFold": "свернуть",
+  "crewmateGitTookTooLong": "Git слишком долго не отвечал, поэтому Infinitary остановил его.",
   "crewmateIdle": "Свободен",
   "crewmateInterruptHint": "— прервать",
   "crewmateModelChoiceKeptCaptain": "вы выбрали {choice}, и задача остаётся на {running}",

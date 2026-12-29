@@ -48,6 +48,7 @@ export function rendered(
   api: ForgeApi,
   said: string[] = [],
   fields?: readonly string[],
+  cutAt?: number,
 ): { text: string; body: unknown } {
   let body: unknown = response.body;
   if (response.body) {
@@ -65,8 +66,17 @@ export function rendered(
     cleaned = kept.kept ?? null;
     unmatched = kept.unmatched;
   }
+  let longest = 0;
+  if (cutAt !== undefined)
+    cleaned = cutStrings(cleaned, cutAt, (length) => {
+      longest = Math.max(longest, length);
+    });
   const notes = [
     ...said,
+    longest > cutAt!
+      ? // i18n-exempt: a note in the gateway answer served to the crewmate
+        `A text of ${longest} characters is cut at ${cutAt}: the answer is one object, and the rest does not fit the read limit.`
+      : undefined,
     // i18n-exempt: a note in the gateway answer served to the crewmate
     response.status === 404 ? "404 can also mean the sign-in cannot see the route." : undefined,
     // i18n-exempt: a note in the gateway answer served to the crewmate
@@ -96,6 +106,57 @@ export function rendered(
     2,
   );
   return { text, body: cleaned };
+}
+
+/** The answer with every string cut to `at` characters; `seen` hears each string's own length. */
+function cutStrings(value: unknown, at: number, seen: (length: number) => void): unknown {
+  if (typeof value === "string") {
+    seen(value.length);
+    return value.length > at ? value.slice(0, at) : value;
+  }
+  if (Array.isArray(value)) return value.map((item) => cutStrings(item, at, seen));
+  if (value !== null && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, cutStrings(item, at, seen)]),
+    );
+  return value;
+}
+
+/**
+ * What a write answered, as a receipt, when its success passed the read
+ * limit: GitLab answers a resolve with the whole discussion. The write was
+ * accepted, so the receipt keeps each top-level fact and the ids of the
+ * lists' items, never the words, and says it is a receipt.
+ */
+export function receiptOf(response: ForgeApiResponse): ForgeApiResponse {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(response.body);
+  } catch {
+    parsed = null;
+  }
+  const kept: Record<string, unknown> = {};
+  if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed))
+    for (const [key, item] of Object.entries(parsed)) {
+      if (item === null || ["string", "number", "boolean"].includes(typeof item)) {
+        // A long text is the words around the write, not its receipt.
+        if (typeof item !== "string" || item.length <= 200) kept[key] = item;
+      } else if (Array.isArray(item))
+        kept[key] = item.map((entry) =>
+          entry !== null && typeof entry === "object" && "id" in entry
+            ? { id: (entry as { id: unknown }).id }
+            : null,
+        );
+    }
+  return {
+    ...response,
+    body: JSON.stringify({
+      ...kept,
+      // i18n-exempt: a note in the gateway answer served to the crewmate
+      receipt:
+        "The write was accepted. Its answer passed the read limit, so only its ids are kept.",
+    }),
+  };
 }
 
 /**

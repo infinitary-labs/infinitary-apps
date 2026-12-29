@@ -95,4 +95,43 @@ describe("comments on a GitLab merge request", () => {
     await h.delivery().comments.readTask("invite");
     expect(h.wakes("invite").map((wake) => wake.comments.map((c) => c.id))).toEqual([[701, 702]]);
   });
+
+  // The captain chose bounded recovery for large discussions: a page over the
+  // read bound is read again in narrower pages, a resolve answered with the
+  // whole discussion is a receipt, and one oversized note's words come cut.
+  it("reads on past a discussion page over the read bound, reads a huge note's words cut, and takes a resolve of it as accepted", async () => {
+    const h = setup();
+    const huge = (id: number, discussion: string) => ({
+      id: discussion,
+      notes: [
+        {
+          id,
+          body: `${"w".repeat(1_500_000)}`,
+          author: { id: WRITER, username: "maintainer" },
+        },
+      ],
+    });
+    h.discussions.push(huge(801, "big1"), huge(802, "big2"), huge(803, "big3"), {
+      id: "small",
+      notes: [{ id: 804, body: "short", author: { id: WRITER, username: "maintainer" } }],
+    });
+    await h.delivery().comments.readTask("invite");
+    expect(h.wakes("invite").map((wake) => wake.comments.map((c) => c.id))).toEqual([
+      [801, 802, 803, 804],
+    ]);
+    const base = "/projects/group%2Fapp/merge_requests/4";
+    const raw = (await h.read.run({ path: `${base}/notes/801`, fields: ["body"] })).text;
+    const words = JSON.parse(raw);
+    expect(words.body.body).toHaveLength(200_000);
+    expect(words.note).toContain("cut at 200000");
+    const resolved = JSON.parse(
+      (await h.write.run({ method: "PUT", path: `${base}/discussions/big1?resolved=true` })).text,
+    );
+    expect(resolved).toMatchObject({
+      status: 200,
+      ok: true,
+      body: { id: "big1", resolved: true, notes: [{ id: 801 }] },
+    });
+    expect(h.discussions[0]?.resolved).toBe(true);
+  });
 });

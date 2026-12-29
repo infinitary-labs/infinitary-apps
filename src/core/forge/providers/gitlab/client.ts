@@ -47,6 +47,14 @@ export type GitLabOptions = {
   onSignInRejected?: () => void;
 };
 
+/** A read that passed its byte bound, so a reader of a list may ask for fewer items. */
+export class OversizedRead extends ForgeError {
+  constructor(message: string) {
+    super("refused", message);
+    this.name = "OversizedRead";
+  }
+}
+
 /** The most a delivery read (a merge request, a pipeline's jobs) may answer. */
 export const GITLAB_READ_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -511,8 +519,7 @@ export class GitLabClient {
     const tooLarge = () => {
       const limit =
         maxBytes >= 1024 * 1024 ? `${maxBytes / 1024 / 1024} MiB` : `${maxBytes / 1024} KiB`;
-      return new ForgeError(
-        "refused",
+      return new OversizedRead(
         what
           ? `${what} exceeds the ${limit} read limit.`
           : `${this.place}'s answer is too large to read.`,

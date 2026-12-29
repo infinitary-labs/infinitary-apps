@@ -1,6 +1,7 @@
 import type { CommentRelation } from "@shared/pullComments";
 import { ForgeError, type ForgePullComment } from "../../forge";
 import { BATCH_STORIES_MARKER } from "../../presentationText";
+import { OversizedRead } from "./client";
 
 /**
  * A merge request's discussions as the comment wake reads them
@@ -21,6 +22,60 @@ const PAGE = 20;
 
 /** Pages read per reading. GitLab pages discussions before it hides the ones a reader may not see, so a short page can still have a successor: the reading follows the next page it names, and a longer list is unreadable, never taken for complete. */
 const PAGES = 50;
+
+/** The page sizes tried, widest first, after a page passes its byte bound. */
+const NARROWER = [5, 1];
+
+/** Calls one reading may make once pages shrink, so a long review of huge notes ends. */
+const RECOVERY_CALLS = 400;
+
+/**
+ * One page of discussions. A page over its byte bound is read again as the
+ * same discussions in narrower pages, so one large note keeps the unrelated
+ * ones readable. A single discussion that passes the bound alone cannot be
+ * read and is left out: every other one is still read and wakes.
+ */
+async function readPage(
+  list: List,
+  mergeRequestPath: string,
+  size: number,
+  page: number,
+  budget: { calls: number },
+): Promise<{ discussions: DiscussionRow[]; next: number | null }> {
+  if (++budget.calls > RECOVERY_CALLS)
+    throw new ForgeError("transient", "merge request discussions took too many reads");
+  try {
+    const answer = await list(`${mergeRequestPath}/discussions?per_page=${size}&page=${page}`);
+    return {
+      discussions: Array.isArray(answer.body) ? (answer.body as DiscussionRow[]) : [],
+      next: answer.next,
+    };
+  } catch (caught) {
+    if (!(caught instanceof OversizedRead)) throw caught;
+    const narrower = NARROWER.find((candidate) => candidate < size);
+    // Alone and still too large: the discussion is skipped, and the next one asked for.
+    if (narrower === undefined) return { discussions: [], next: page + 1 };
+    const each = size / narrower;
+    const discussions: DiscussionRow[] = [];
+    let next: number | null = page + 1;
+    for (let part = 0; part < each; part++) {
+      const sub = await readPage(
+        list,
+        mergeRequestPath,
+        narrower,
+        (page - 1) * each + part + 1,
+        budget,
+      );
+      discussions.push(...sub.discussions);
+      // GitLab names no next page after the last: this one's range ended there.
+      if (sub.next === null) {
+        next = null;
+        break;
+      }
+    }
+    return { discussions, next };
+  }
+}
 
 /** The marker the app's own story comment opens with (`presentationRegionMarkers`). */
 const STORY_MARKER = "<!-- infinitary-story:";
@@ -67,13 +122,13 @@ export async function readGitLabMergeRequestComments(
   seen?: ReadonlySet<number>,
 ): Promise<ForgePullComment[]> {
   const rows: { note: NoteRow; discussion: string | undefined; first: number | undefined }[] = [];
+  const budget = { calls: 0 };
   let page: number | null = 1;
   for (let read = 0; page !== null; read++) {
     if (read === PAGES)
       throw new ForgeError("transient", `merge request discussions run past ${PAGES} pages`);
-    const answer = await list(`${mergeRequestPath}/discussions?per_page=${PAGE}&page=${page}`);
-    const discussions = Array.isArray(answer.body) ? (answer.body as DiscussionRow[]) : [];
-    for (const discussion of discussions) {
+    const answer = await readPage(list, mergeRequestPath, PAGE, page, budget);
+    for (const discussion of answer.discussions) {
       const notes = Array.isArray(discussion.notes) ? discussion.notes : [];
       for (const note of notes)
         rows.push({

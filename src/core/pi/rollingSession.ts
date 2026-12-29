@@ -6,7 +6,8 @@ import {
   getCurrentTools,
   isContextOverflow,
 } from "@earendil-works/pi-ai";
-import { estimateMessageTokens } from "@earendil-works/pi-ai/utils/estimate";
+import { clampMaxTokensToContext } from "@earendil-works/pi-ai/api/simple-options";
+import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import {
   type AgentSession,
   DEFAULT_COMPACTION_SETTINGS,
@@ -62,7 +63,7 @@ import type { ServedPrefix } from "./servedPrefix";
 import { keepSentEffort, withReportFacts } from "./sessionReportFacts";
 import { type QueuedMessage, steeringQueue } from "./steeringQueue";
 import { SUMMARY_FAILED_TEXT, type SummaryGuard, summaryAtLimit } from "./summaryLimit";
-import { MIN_UNTRIMMED_REPLY_ROOM, replyRoomCrowded, summaryCrowded } from "./summaryRoom";
+import { MIN_UNTRIMMED_REPLY_ROOM, summaryCrowded } from "./summaryRoom";
 import { typedWordsBlocks } from "./typedWordsBlocks";
 
 /** A rolling session's custom entry recording the contract that served it. */
@@ -574,22 +575,23 @@ export class PiRollingSession implements ModelSession {
           ? input.messages.reduce((sum, message) => sum + multibyteUserRoom(message), 0)
           : 0);
       const conversation = total - (prompt ? estimateTokens(prompt) : 0) - extra;
-      // Pi can return a character estimate from getContextUsage(). Only a
-      // measured reply from the current prefix can trigger the second check.
+      // Only a measured reply from the current prefix can trigger the second check.
       const branch = this.session.sessionManager.getBranch();
       const boundary = branch.findLastIndex(
         (entry) => entry.type === "compaction" || entry.type === "context_edit",
       );
-      const current = getLastAssistantUsage(branch.slice(boundary + 1))
-        ? this.session.getContextUsage()?.tokens
-        : undefined;
+      const measured = getLastAssistantUsage(branch.slice(boundary + 1));
       return {
         total,
         conversation,
         replyCrowded:
           model.maxTokens >= MIN_UNTRIMMED_REPLY_ROOM &&
-          current != null &&
-          replyRoomCrowded(window, current + (prompt ? estimateMessageTokens(prompt) : 0) + extra),
+          measured != null &&
+          clampMaxTokensToContext(
+            { ...model, contextWindow: Math.max(1, window - extra) },
+            normalizeContext(input),
+            MIN_UNTRIMMED_REPLY_ROOM,
+          ) < MIN_UNTRIMMED_REPLY_ROOM,
       };
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;

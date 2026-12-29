@@ -328,8 +328,8 @@ though its session is served them as commands and pays less:
 the served size is the seat summary point's to read ("The first mate's commands" in `docs/axi-commands.md`).
 A crewmate's reading counts what its session is served: the prompt with its commands note (`appCommandsNote`) and the schemas of the tools it still holds by name, never a bridged tool's schema.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
-Those prompt budgets are in the app's own count, a token for every four characters.
-The four-character estimate reads the served text low,
+Those window budgets are in the app's own count, a token for every four characters, which the pre-send guard that keeps the window uses too.
+That count reads the served text low,
 so the tests state each budget and reading in real tokens,
 as `tests/helpers/realTokens.ts` estimates them from counts Claude Code reported for the served prompts and tools.
 Each budget is restated by what the text that filled it takes in real tokens,

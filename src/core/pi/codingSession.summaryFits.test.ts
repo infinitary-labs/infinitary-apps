@@ -22,6 +22,7 @@ import {
   type CodexRequest,
   type CodexStandIn,
   codexStandInRuntime,
+  filledTokens,
   fillingUpdate,
   startCodexStandIn,
 } from "../../../tests/helpers/codexDialect";
@@ -264,7 +265,13 @@ it.each(["answers", "refuses"] as const)(
     // usage and the incoming message reach the reply floor before the text check.
     const log =
       '{"level":"info","worker":"lease-renewal","state":"retrying","detail":"Upstream request timed out"}\n';
-    for (let turn = 0; turn < 3; turn++) await promptOnce(fm, log.repeat(2_600));
+    const target = 249_000;
+    const wireChars = JSON.stringify(log).length - 2;
+    for (let turn = 0; turn < 30 && filledTokens(service) < target; turn++) {
+      const tokens = Math.min(40_000, target - filledTokens(service));
+      await promptOnce(fm, log.repeat(Math.ceil((tokens * 4) / wireChars)));
+    }
+    expect(filledTokens(service)).toBeGreaterThanOrEqual(target);
     const { requests, events } = await promptOnce(fm, rows(18_000));
     expect(requests.slice(0, 2).map((request) => request.summary)).toEqual([true, false]);
     if (summary === "answers") {

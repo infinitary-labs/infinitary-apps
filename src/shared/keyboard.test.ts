@@ -140,6 +140,7 @@ describe("the command catalog", () => {
       "crew-grouping.computer",
       "crew-grouping.project",
       "crew-grouping.none",
+      "home-figure.toggle", // #1196: the figure's switch, with no default key.
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",
@@ -297,6 +298,7 @@ describe("the command catalog", () => {
       "crew-grouping.computer",
       "crew-grouping.project",
       "crew-grouping.none",
+      "home-figure.toggle", // #1196: the figure's switch, with no default key.
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",

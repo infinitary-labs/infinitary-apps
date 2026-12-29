@@ -190,6 +190,28 @@ it("keeps a window's No grouping beside its look, where an older version still r
   expect(existsSync(join(dir, "crew-grouping.json"))).toBe(false);
 });
 
+// #1196: a computer controlling from elsewhere keeps its own choice to hide
+// the first mate's figure, beside the look, which an older version reads
+// strictly.
+it("keeps a window's hidden first mate figure beside its look, and drops it when shown", () => {
+  const dir = scratchDir("joined-home-figure-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, homeFigure: false },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(joined.look()?.appearance.homeFigure).toBe(false);
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(saved.appearance).not.toHaveProperty("homeFigure");
+
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, homeFigure: true },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(joined.look()?.appearance).not.toHaveProperty("homeFigure");
+  expect(existsSync(join(dir, "home-figure.json"))).toBe(false);
+});
+
 // INF-12223: a window that controls another computer keeps each panel's
 // projects in a file of its own beside its look, so an older version's strict
 // read of appearance.json still parses, and a layout sent without them, as an

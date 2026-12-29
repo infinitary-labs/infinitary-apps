@@ -1,7 +1,9 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { ANNOTATE, POINT_AT, queuedNotesWords } from "../../src/shared/cardNotes";
 import { sendKeyName } from "../../src/shared/enterKeys";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { ANNOTATION_TITLE } from "../fixtures/cardAnnotations";
+import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { ANNOTATION_FIRSTMATE_PROMPT, cardAnnotations } from "./scenarios/cardAnnotations";
@@ -67,6 +69,16 @@ test("a chosen send key sends, Enter adds lines, and the choice holds until Rese
     await pressKey(prompt, "Alt+Enter");
     await expect(prompt).toHaveValue("");
     await expect.poll(() => sent(a, "message line one", "message line two")).toBe(true);
+
+    const note = a.page.getByRole("dialog", { name: new RegExp(`^${ANNOTATE} `) });
+    await a.page.getByRole("button", { name: new RegExp(`^${POINT_AT}`) }).click();
+    await cardBody(a.page, ANNOTATION_TITLE).locator("p").nth(1).dispatchEvent("click");
+    const comment = note.getByRole("textbox");
+    await typeTwoLines(comment, "note line one", "note line two");
+    await pressKey(comment, "Alt+Enter");
+    await expect(note).toHaveCount(0);
+    await expect(a.page.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
+    expect(sent(a, "note line one", "note line two")).toBe(false);
   } finally {
     await a.close();
   }

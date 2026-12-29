@@ -76,7 +76,8 @@ const savedKeymapV1Schema = z.strictObject({ version: z.literal(1), keys: change
  * the keys that replace the preset's. An empty list is a command with no
  * key at all, which is not the same as a command missing here, which keeps
  * the preset's keys. Every other preset's changes are kept beside them
- * (`kept`, by preset), so picking that preset again brings them back. An id
+ * (`kept`, by preset), so picking that preset again brings them back, and so
+ * is a chosen send key, under its own entry (`withSendKey`). An id
  * this version does not know is kept as it was saved and runs nothing
  * (`unknownCommands`); so is a preset it does not know in `kept`.
  * `prefix` is tmux's prefix when a person changed it from ⌃B: one key that

@@ -1711,6 +1711,7 @@
   "settingsKeyboardSearch": "Search keys",
   "settingsKeyboardSendKey": "Send key",
   "settingsKeyboardSendKeyDescription": "The key that sends a message. Every other Enter adds a line, and {always} always sends. With {alt} chosen, it no longer adds a line.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "The key that sends a message. Every other Enter adds a line, and {always} always sends. Right {key} starts dictation, so press left {key} for {alt}.",
   "settingsKeyboardTypingMark": "Show key hint when input is out of focus",
   "settingsKeyboardTypingMarkDescription": "Show a mark in the message box with the key to return to writing.",
   "settingsKeyboardTypingMarkDisabled": "letter shortcut mark disabled",

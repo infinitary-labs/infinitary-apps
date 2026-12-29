@@ -1787,6 +1787,7 @@
   "settingsKeyboardSearch": "Szukaj skrótów",
   "settingsKeyboardSendKey": "Klawisz wysyłania",
   "settingsKeyboardSendKeyDescription": "Klawisz, który wysyła wiadomość. Każdy inny Enter dodaje wiersz, a {always} zawsze wysyła. Gdy wybierzesz {alt}, ten skrót nie dodaje już wiersza.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "Klawisz, który wysyła wiadomość. Każdy inny Enter dodaje wiersz, a {always} zawsze wysyła. Prawy {key} rozpoczyna dyktowanie, więc do {alt} użyj lewego {key}.",
   "settingsKeyboardTypingMark": "Pokazuj podpowiedź skrótu, gdy pole wiadomości jest nieaktywne",
   "settingsKeyboardTypingMarkDescription": "Pokazuje w polu wiadomości znacznik z klawiszem, który wraca do pisania.",
   "settingsKeyboardTypingMarkDisabled": "znacznik skrótów literowych wyłączony",

@@ -4,7 +4,7 @@ import { type CardNote, markNumbers, noteLabel, placeKey } from "@shared/cardNot
 import { notePart } from "@shared/cardNoteTargets";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { limitBand } from "@shared/composer";
-import { sendKeyName } from "@shared/enterKeys";
+import { enterAction, sendKeyName } from "@shared/enterKeys";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -15,6 +15,7 @@ import { VoiceNotice } from "../app/VoiceNotice";
 import { Button, IconButton } from "../design";
 import { useMarkLook } from "../design/cards/PictureMarks";
 import { ComposerCount } from "../design/core/ComposerField";
+import { isComposing } from "../design/core/composing";
 import { thisDesktop } from "../design/core/desktop";
 import { useSendKey } from "../design/core/installedKeys";
 import { DictationMark } from "../design/voice/VoiceInput";
@@ -442,19 +443,24 @@ export function AnnotationPopover({
         if (event.nativeEvent.isComposing) return;
         if (dictation.keyDown(event)) return;
         // The send key in the comment queues; on a focused button Enter presses that button.
-        if (event.key === "Enter" && !event.shiftKey) {
+        if (event.key === "Enter") {
           event.stopPropagation();
-          if (event.target === field.current) {
-            const now = event.metaKey || event.ctrlKey;
-            const queues = now || chosen === "enter" || (chosen === "alt-enter" && event.altKey);
-            // A plain Enter that does not queue is the textarea's own new line.
-            if (!queues && !event.altKey && !dictation.recording) return;
-            event.preventDefault();
-            // While the comment records, Enter sends nothing, as in every field that records.
-            if (dictation.recording) return;
-            if (queues) queue(now);
-            else document.execCommand("insertText", false, "\n");
-          }
+          if (event.target !== field.current) return;
+          event.preventDefault();
+          const action = enterAction({
+            shift: event.shiftKey,
+            // With Enter as the send key, Alt + Enter queues a note too.
+            alt: chosen !== "enter" && event.altKey,
+            meta: event.metaKey,
+            ctrl: event.ctrlKey,
+            composing: isComposing(event),
+            inFence: false,
+            recording: dictation.recording,
+            repeat: event.repeat,
+            send: chosen,
+          });
+          if (action === "send") queue(event.metaKey || event.ctrlKey);
+          else if (action === "newline") document.execCommand("insertText", false, "\n");
         }
         if (event.key === "Escape") {
           event.preventDefault();

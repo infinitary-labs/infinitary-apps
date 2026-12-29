@@ -1787,6 +1787,7 @@
   "settingsKeyboardSearch": "Поиск клавиш",
   "settingsKeyboardSendKey": "Клавиша отправки",
   "settingsKeyboardSendKeyDescription": "Клавиша, которая отправляет сообщение. Любой другой Enter добавляет строку, а {always} отправляет всегда. Если выбрать {alt}, это сочетание больше не добавляет строку.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "Клавиша, которая отправляет сообщение. Любой другой Enter добавляет строку, а {always} отправляет всегда. Правый {key} запускает диктовку, поэтому для {alt} нажимайте левый {key}.",
   "settingsKeyboardTypingMark": "Показывать подсказку клавиши, когда поле ввода не в фокусе",
   "settingsKeyboardTypingMarkDescription": "Показывать в поле сообщения значок с клавишей для возврата к набору текста.",
   "settingsKeyboardTypingMarkDisabled": "значок однобуквенных сочетаний выключен",

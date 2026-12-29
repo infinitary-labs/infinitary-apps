@@ -1711,6 +1711,7 @@
   "settingsKeyboardSearch": "Tasten suchen",
   "settingsKeyboardSendKey": "Sendetaste",
   "settingsKeyboardSendKeyDescription": "Die Taste, die eine Nachricht sendet. Jedes andere Enter fügt eine Zeile ein, und {always} sendet immer. Wenn du {alt} wählst, fügt diese Taste keine Zeile mehr ein.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "Die Taste, die eine Nachricht sendet. Jedes andere Enter fügt eine Zeile ein, und {always} sendet immer. Rechte {key} startet das Diktat, drück für {alt} also linke {key}.",
   "settingsKeyboardTypingMark": "Tastenhinweis anzeigen, wenn das Eingabefeld nicht im Fokus ist",
   "settingsKeyboardTypingMarkDescription": "Im Nachrichtenfeld erscheint ein Hinweis mit der Taste zum Weiterschreiben.",
   "settingsKeyboardTypingMarkDisabled": "Hinweis für Buchstaben-Kurzbefehle deaktiviert",

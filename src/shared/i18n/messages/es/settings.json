@@ -1749,6 +1749,7 @@
   "settingsKeyboardSearch": "Buscar teclas",
   "settingsKeyboardSendKey": "Tecla de envío",
   "settingsKeyboardSendKeyDescription": "La tecla que envía un mensaje. Cualquier otro Enter añade una línea, y {always} siempre envía. Si eliges {alt}, deja de añadir una línea.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "La tecla que envía un mensaje. Cualquier otro Enter añade una línea, y {always} siempre envía. {key} derecha inicia el dictado, así que usa {key} izquierda para {alt}.",
   "settingsKeyboardTypingMark": "Mostrar la tecla cuando el campo de entrada no tiene el foco",
   "settingsKeyboardTypingMarkDescription": "Muestra un aviso en el cuadro de mensaje con la tecla para volver a escribir.",
   "settingsKeyboardTypingMarkDisabled": "aviso de atajos de letras desactivado",

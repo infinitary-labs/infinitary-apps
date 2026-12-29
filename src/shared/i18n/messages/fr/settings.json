@@ -1749,6 +1749,7 @@
   "settingsKeyboardSearch": "Rechercher des raccourcis",
   "settingsKeyboardSendKey": "Touche d’envoi",
   "settingsKeyboardSendKeyDescription": "La touche qui envoie un message. Tout autre Enter ajoute une ligne, et {always} envoie toujours. Si vous choisissez {alt}, elle n’ajoute plus de ligne.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "La touche qui envoie un message. Tout autre Enter ajoute une ligne, et {always} envoie toujours. {key} droite lance la dictée : utilisez {key} gauche pour {alt}.",
   "settingsKeyboardTypingMark": "Afficher la touche lorsque le champ de saisie n’a pas le focus",
   "settingsKeyboardTypingMarkDescription": "Affiche un repère dans la zone de message avec la touche pour reprendre la saisie.",
   "settingsKeyboardTypingMarkDisabled": "repère des raccourcis à une lettre désactivé",

@@ -283,7 +283,7 @@ export function ChatButton({
       data-card-chat={cardId}
       data-lit={lit ? "" : undefined}
       // Named, it needs no icon or key: the thread's column keeps room for the field,
-      // whose Enter still sends.
+      // whose send key still sends.
       icon={naming ? undefined : chatIcon}
       keys={naming ? undefined : asking ? questionSendKeyLabel(thisDesktop().keys) : sendCap}
       disabled={sending}

@@ -1673,6 +1673,7 @@
   "settingsKeyboardSearch": "Tìm kiếm phím tắt",
   "settingsKeyboardSendKey": "Phím gửi",
   "settingsKeyboardSendKeyDescription": "Phím dùng để gửi tin nhắn. Mọi phím Enter khác đều xuống dòng, còn {always} luôn gửi. Khi chọn {alt}, tổ hợp này không còn xuống dòng.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "Phím dùng để gửi tin nhắn. Mọi phím Enter khác đều xuống dòng, còn {always} luôn gửi. Phím {key} phải bắt đầu đọc chính tả, nên hãy dùng {key} trái cho {alt}.",
   "settingsKeyboardTypingMark": "Hiện gợi ý phím khi không chọn ô nhập",
   "settingsKeyboardTypingMarkDescription": "Hiện một dấu gợi ý trong ô tin nhắn kèm phím để quay lại viết.",
   "settingsKeyboardTypingMarkDisabled": "đã tắt dấu gợi ý phím chữ",

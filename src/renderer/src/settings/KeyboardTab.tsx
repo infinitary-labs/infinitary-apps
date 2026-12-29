@@ -1,6 +1,7 @@
 import type { CardOverlay, CardOverlayRefusal } from "@shared/cardOverlay";
 import { callMuteKey, overlayKeyAllowed } from "@shared/cardOverlay";
 import { SYSTEM_WORDS } from "@shared/deviceNames";
+import { dictationKeyCap } from "@shared/dictation";
 import { SEND_KEYS, type SendKey, sendKeyName } from "@shared/enterKeys";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -293,6 +294,12 @@ export function KeyboardTab() {
   // The catalog's commands, then each panel's under its own (docs/keyboard.md).
   const ids = allCommandIds(panels);
   const prefix = prefixOf(snapshot.saved);
+  const dictation = useShellStore((s) => s.dictation);
+  // Right Option starts a recording as it goes down, and Enter while recording sends nothing.
+  const rightAltRecords =
+    sendKeyOf(snapshot.saved) === "alt-enter" &&
+    dictation?.enabled === true &&
+    dictation.key === "AltRight";
   const changed =
     ids.some((id) => isChanged(snapshot.saved, id)) ||
     sendKeyOf(snapshot.saved) !== "enter" ||
@@ -400,9 +407,12 @@ export function KeyboardTab() {
         <SettingRow
           id="keyboard-send-key"
           title={m.settingsKeyboardSendKey()}
-          description={m.settingsKeyboardSendKeyDescription({
+          description={(rightAltRecords
+            ? m.settingsKeyboardSendKeyDescriptionLeftKey
+            : m.settingsKeyboardSendKeyDescription)({
             always: sendKeyName("ctrl-enter", thisDesktop().keys),
             alt: sendKeyName("alt-enter", thisDesktop().keys),
+            key: dictationKeyCap("AltRight", thisDesktop().keys),
           })}
           control={
             <GroupedPills<SendKey>

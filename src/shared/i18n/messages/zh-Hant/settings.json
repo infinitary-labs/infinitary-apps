@@ -1673,6 +1673,7 @@
   "settingsKeyboardSearch": "搜尋按鍵",
   "settingsKeyboardSendKey": "傳送鍵",
   "settingsKeyboardSendKeyDescription": "用來傳送訊息的按鍵。其他任何 Enter 都會換行，{always} 一律傳送。選擇 {alt} 後，它不再換行。",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "用來傳送訊息的按鍵。其他任何 Enter 都會換行，{always} 一律傳送。右側 {key} 會開始聽寫，請用左側 {key} 按 {alt}。",
   "settingsKeyboardTypingMark": "輸入框失去焦點時顯示按鍵提示",
   "settingsKeyboardTypingMarkDescription": "在訊息框顯示提示，並標出返回輸入的按鍵。",
   "settingsKeyboardTypingMarkDisabled": "已關閉字母快捷鍵提示",

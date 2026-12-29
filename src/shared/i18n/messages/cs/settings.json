@@ -1787,6 +1787,7 @@
   "settingsKeyboardSearch": "Hledat klávesy",
   "settingsKeyboardSendKey": "Klávesa pro odeslání",
   "settingsKeyboardSendKeyDescription": "Klávesa, která odešle zprávu. Každý jiný Enter přidá řádek a {always} odesílá vždy. Když zvolíte {alt}, už řádek nepřidává.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "Klávesa, která odešle zprávu. Každý jiný Enter přidá řádek a {always} odesílá vždy. Pravý {key} spouští diktování, proto pro {alt} stiskněte levý {key}.",
   "settingsKeyboardTypingMark": "Ukázat tip na klávesu, když pole pro zprávu není aktivní",
   "settingsKeyboardTypingMarkDescription": "V poli pro zprávu ukázat značku s klávesou pro návrat k psaní.",
   "settingsKeyboardTypingMarkDisabled": "značka pro zkratky písmeny vypnuta",

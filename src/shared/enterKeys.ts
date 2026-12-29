@@ -64,7 +64,7 @@ export type EnterKeys = {
  *
  * Option cannot say which side is held on an Enter keydown, and need not:
  * the chosen dictation key starts a recording, and Enter while recording is
- * `ignore`, so an Option+Enter that gets here is either side when not recording, and a line is harmless in both.
+ * `ignore`, so an Option+Enter that gets here means the same from either side.
  */
 export function enterAction(keys: EnterKeys): EnterAction {
   if (keys.composing || keys.recording) return "ignore";

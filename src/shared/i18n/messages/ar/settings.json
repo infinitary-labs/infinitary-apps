@@ -1863,6 +1863,7 @@
   "settingsKeyboardSearch": "البحث في المفاتيح",
   "settingsKeyboardSendKey": "مفتاح الإرسال",
   "settingsKeyboardSendKeyDescription": "المفتاح الذي يرسل الرسالة. كل ضغطة Enter أخرى تضيف سطرًا، و{always} يرسل دائمًا. عند اختيار {alt} لا يعود يضيف سطرًا.",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "المفتاح الذي يرسل الرسالة. كل ضغطة Enter أخرى تضيف سطرًا، و{always} يرسل دائمًا. يبدأ {key} الأيمن الإملاء، لذا استخدم {key} الأيسر مع {alt}.",
   "settingsKeyboardTypingMark": "إظهار تلميح المفتاح عندما لا يكون حقل الإدخال محددًا",
   "settingsKeyboardTypingMarkDescription": "إظهار علامة في مربع الرسالة مع مفتاح العودة إلى الكتابة.",
   "settingsKeyboardTypingMarkDisabled": "تم إيقاف علامة اختصارات الحروف",

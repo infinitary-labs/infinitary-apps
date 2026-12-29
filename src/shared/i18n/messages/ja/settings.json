@@ -1673,6 +1673,7 @@
   "settingsKeyboardSearch": "キーを検索",
   "settingsKeyboardSendKey": "送信キー",
   "settingsKeyboardSendKeyDescription": "メッセージを送信するキーです。それ以外の Enter は改行し、{always} はいつでも送信します。{alt} を選ぶと、そのキーでは改行しなくなります。",
+  "settingsKeyboardSendKeyDescriptionLeftKey": "メッセージを送信するキーです。それ以外の Enter は改行し、{always} はいつでも送信します。右 {key} は音声入力を始めるため、{alt} には左 {key} を使ってください。",
   "settingsKeyboardTypingMark": "入力欄にフォーカスがないときにキーのヒントを表示",
   "settingsKeyboardTypingMarkDescription": "メッセージ欄に、入力に戻るキーと目印を表示します。",
   "settingsKeyboardTypingMarkDisabled": "文字ショートカットの目印をオフにしました",

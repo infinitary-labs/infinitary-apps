@@ -23,6 +23,8 @@ const GROUP_ENDED_WHY = "its process group ended";
 // i18n-exempt: a journal line for reading later, never shown in the window
 const EXITED_WHY = "its program exited; the reservation drops to what its processes use";
 const NORMAL_LEVEL = lineLevel(NORMAL_PRIORITY, false);
+/** Placeholder `Held.started` when the process table was unreadable at `attach(pid)`. */
+export const UNKNOWN_HOST_START = "unknown";
 
 export type LoadDemandCheck =
   | { admit: true; status: "ready" }
@@ -86,6 +88,8 @@ export type LoadHostHost = {
   wallNow: () => number;
   held: () => Held[];
   commit: (next: Held[], why?: string, keep?: boolean, ending?: LoadEnding) => void;
+  landed: () => Promise<void>;
+  settle: () => void;
   journal: (entry: Omit<LoadJournalEntry, "at">) => void;
   admit: () => void;
   watch: () => void;
@@ -108,8 +112,7 @@ export type LoadHostHost = {
   levels: () => Map<string, LineLevel>;
   levelOf: (taskId: string) => LineLevel;
   holdings: () => Map<string, number>;
-  ordered: (levels: Map<string, LineLevel>, holdings: Map<string, number>) => QueueRun[];
-  aheadOf: (run: QueueRun) => number;
+  uncollected: ReadonlySet<string>;
   frontPassing: (id: string) => boolean;
   diskPass: () => { held: (taskId: string) => number | undefined; start: (taskId: string) => void };
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
@@ -134,39 +137,128 @@ export type LoadHostHost = {
  */
 export class LoadHostAdmission {
   readonly reservations = new Map<string, HostReservation>();
-  private readonly joinSeq = new Map<string, number>();
-  private nextJoinSeq = 0;
+  private readonly arrival = new Map<string, number>();
+  private nextArrival = 0;
 
   constructor(private readonly host: LoadHostHost) {}
 
-  /** Keeps monotonic interleaving order across persisted `Held` runs and in-memory reservations. */
-  syncHeldSeq(list: readonly Held[]): void {
-    for (let i = 0; i < list.length; i++) {
-      const entry = list[i];
-      if (!entry || this.joinSeq.has(entry.id)) continue;
-      const prevEntry = i > 0 ? list[i - 1] : undefined;
-      const prev = prevEntry ? this.joinSeq.get(prevEntry.id) : undefined;
-      let next: number | undefined;
-      for (let j = i + 1; j < list.length; j++) {
-        const nextEntry = list[j];
-        const candidate = nextEntry ? this.joinSeq.get(nextEntry.id) : undefined;
-        if (candidate !== undefined) {
-          next = candidate;
-          break;
-        }
-      }
-      if (next !== undefined)
-        this.joinSeq.set(entry.id, prev !== undefined ? (prev + next) / 2 : next - 1);
-      else this.joinSeq.set(entry.id, ++this.nextJoinSeq);
+  /** Records first-seen arrival numbers for `Held` runs and prunes departed ids. */
+  syncArrivals(list: readonly Held[]): void {
+    for (const entry of list) {
+      if (!this.arrival.has(entry.id)) this.arrival.set(entry.id, ++this.nextArrival);
     }
     const activeIds = new Set<string>();
     for (const h of list) activeIds.add(h.id);
     for (const id of this.reservations.keys()) activeIds.add(id);
-    for (const id of this.joinSeq.keys()) if (!activeIds.has(id)) this.joinSeq.delete(id);
+    for (const id of this.arrival.keys()) if (!activeIds.has(id)) this.arrival.delete(id);
   }
 
-  seqOf(id: string): number {
-    return this.joinSeq.get(id) ?? Number.MAX_SAFE_INTEGER;
+  /**
+   * Computes waiting-line tie-break positions across `held` and in-memory reservations.
+   * Preserves `held`'s exact array order on every change (including `rejoinBehind`) while
+   * ordering returning runs ahead of reservations that joined after their kept place.
+   */
+  waitingOrder(list: readonly Held[]): Map<string, number> {
+    const waitingRes: HostReservation[] = [];
+    for (const res of this.reservations.values()) {
+      if (res.state === "waiting") waitingRes.push(res);
+    }
+    if (waitingRes.length === 0) return new Map(list.map((h, i) => [h.id, i]));
+    const waitingHeld = list.filter((h) => h.state === "waiting");
+    const minSuffix = new Array<number>(waitingHeld.length);
+    let min = Number.MAX_SAFE_INTEGER;
+    for (let i = waitingHeld.length - 1; i >= 0; i--) {
+      const a = this.arrival.get(waitingHeld[i].id) ?? Number.MAX_SAFE_INTEGER;
+      if (a < min) min = a;
+      minSuffix[i] = min;
+    }
+    const positions = new Map<string, number>();
+    let i = 0;
+    let j = 0;
+    let pos = 0;
+    while (i < waitingHeld.length && j < waitingRes.length) {
+      const h = waitingHeld[i];
+      const r = waitingRes[j];
+      const rArrival = this.arrival.get(r.id) ?? Number.MAX_SAFE_INTEGER;
+      const takeH = (h.joined !== undefined && h.joined < r.joined) || minSuffix[i] < rArrival;
+      if (takeH) {
+        positions.set(h.id, pos++);
+        i++;
+      } else {
+        positions.set(r.id, pos++);
+        j++;
+      }
+    }
+    while (i < waitingHeld.length) positions.set(waitingHeld[i++].id, pos++);
+    while (j < waitingRes.length) positions.set(waitingRes[j++].id, pos++);
+    return positions;
+  }
+
+  /** Waiting runs across `held` and host reservations in admission order (`compareInLine`). */
+  ordered(levels: Map<string, LineLevel>, holdings: Map<string, number>): QueueRun[] {
+    const held = this.host.held();
+    const positions = this.waitingOrder(held);
+    const waiting: QueueRun[] = [];
+    for (const entry of held)
+      if (entry.state === "waiting" && !this.host.uncollected.has(entry.id)) waiting.push(entry);
+    for (const res of this.reservations.values()) if (res.state === "waiting") waiting.push(res);
+    return waiting
+      .map((entry) => ({
+        entry,
+        index: positions.get(entry.id) ?? Number.MAX_SAFE_INTEGER,
+        rank: (levels.get(entry.taskId) ?? NORMAL_LEVEL).rank,
+        holding: holdings.get(entry.taskId) ?? 0,
+      }))
+      .sort(compareInLine)
+      .map(({ entry }) => entry);
+  }
+
+  /** How many waiting runs across `held` and host reservations start ahead of `run`. */
+  aheadOf(run: QueueRun, levels: Map<string, LineLevel>, holdings: Map<string, number>): number {
+    const held = this.host.held();
+    const positions = this.waitingOrder(held);
+    const ranked = (entry: QueueRun): InLine => ({
+      rank: (levels.get(entry.taskId) ?? this.host.levelOf(entry.taskId)).rank,
+      holding: holdings.get(entry.taskId) ?? 0,
+      index: positions.get(entry.id) ?? Number.MAX_SAFE_INTEGER,
+    });
+    const own = ranked(run);
+    let count = 0;
+    for (const other of held) {
+      if (
+        other.state === "waiting" &&
+        !this.host.uncollected.has(other.id) &&
+        compareInLine(ranked(other), own) < 0
+      )
+        count++;
+    }
+    for (const other of this.reservations.values()) {
+      if (other.state === "waiting" && compareInLine(ranked(other), own) < 0) count++;
+    }
+    return count;
+  }
+
+  /** Fills in the real birth stamp for host-attached holds whose table was unreadable at attach. */
+  resolveUnknownStarts(
+    list: readonly Held[],
+    byPid: ReadonlyMap<number, ProcessReading>,
+    predates: (held: Held) => boolean,
+  ): Held[] | undefined {
+    if (!list.some((held) => held.startedUnknown && !predates(held))) return undefined;
+    let changed = false;
+    const next = list.map((held): Held => {
+      if (!held.startedUnknown || predates(held)) return held;
+      const leader = byPid.get(held.pid);
+      if (!leader || leader.group !== held.pid) return held;
+      changed = true;
+      const { startedUnknown: _unknown, ...rest } = held;
+      return {
+        ...rest,
+        started: leader.started,
+        launch: { pid: held.pid, started: leader.started },
+      };
+    });
+    return changed ? next : undefined;
   }
 
   /** Pure, read-only demand check; never mutates line state, journal, or `holds.json`. */
@@ -195,14 +287,15 @@ export class LoadHostAdmission {
     const level = this.host.levelOf(taskId);
     const holdings = this.host.holdings();
     const myHolding = holdings.get(taskId) ?? 0;
-    const order = this.host.ordered(levels, holdings);
+    const order = this.ordered(levels, holdings);
+    const positions = this.waitingOrder(this.host.held());
     const own: InLine = { rank: level.rank, holding: myHolding, index: Number.POSITIVE_INFINITY };
     let ahead = 0;
     for (const entry of order) {
       const other: InLine = {
         rank: (levels.get(entry.taskId) ?? NORMAL_LEVEL).rank,
         holding: holdings.get(entry.taskId) ?? 0,
-        index: this.seqOf(entry.id),
+        index: positions.get(entry.id) ?? Number.MAX_SAFE_INTEGER,
       };
       if (compareInLine(other, own) < 0) ahead++;
     }
@@ -283,7 +376,7 @@ export class LoadHostAdmission {
         childExited: false,
       };
       this.reservations.set(res.id, res);
-      this.joinSeq.set(res.id, ++this.nextJoinSeq);
+      this.arrival.set(res.id, ++this.nextArrival);
       const level = this.host.levelOf(taskId);
       this.host.journal({
         event: "wait",
@@ -291,7 +384,7 @@ export class LoadHostAdmission {
         hold: res.id,
         demand: copy,
         ...levelFacts(level),
-        ahead: this.host.aheadOf(res),
+        ahead: this.aheadOf(res, this.host.levels(), this.host.holdings()),
       });
       if (signal) {
         const onAbort = (): void => {
@@ -309,6 +402,7 @@ export class LoadHostAdmission {
       }
       try {
         this.host.admit();
+        this.host.settle();
       } catch (error) {
         this.host.fail(error);
         if (this.reservations.has(res.id) && res.state === "waiting") {
@@ -438,7 +532,7 @@ export class LoadHostAdmission {
         res.unlisten?.();
         res.unlisten = undefined;
         this.reservations.delete(res.id);
-        this.joinSeq.delete(res.id);
+        this.arrival.delete(res.id);
       }
     }
   }
@@ -453,7 +547,7 @@ export class LoadHostAdmission {
     res.unlisten = undefined;
     res.released = true;
     this.reservations.delete(res.id);
-    this.joinSeq.delete(res.id);
+    this.arrival.delete(res.id);
     this.host.journal({
       event: "release",
       taskId: res.taskId,
@@ -474,7 +568,7 @@ export class LoadHostAdmission {
     res.unlisten = undefined;
     res.released = true;
     this.reservations.delete(res.id);
-    this.joinSeq.delete(res.id);
+    this.arrival.delete(res.id);
     this.host.journal({
       event: "release",
       taskId: res.taskId,
@@ -522,13 +616,11 @@ export class LoadHostAdmission {
     }
     const jobs = this.host.jobs();
     let started: string | undefined;
+    let startedUnknown = false;
     let exitedWithDescendants: number | undefined;
     if (jobs) {
       // On Windows, attach to a job synchronously before any await so descendants inherit it.
-      started = (jobs.lead as (pid: number, started?: string) => string | undefined)(
-        pid,
-        undefined,
-      );
+      started = jobs.lead(pid);
       if (!started) {
         const rows = await this.host.rowsFor(pid);
         const row = rows?.find((r) => r.pid === pid);
@@ -552,6 +644,17 @@ export class LoadHostAdmission {
           }
           started = row.started;
           if (row.exited && living.length > 0) exitedWithDescendants = living.length;
+        } else if (row && (!row.exited || living.length === 0)) {
+          this.dropReservation(
+            res,
+            // i18n-exempt: a journal line for reading later, never shown in the window
+            "attached process does not lead its own process group",
+            "left",
+          );
+          this.host.reconsiderSafe();
+          throw new Error(
+            `Process ${pid} does not lead its own process group (group ${row.group}); spawn it detached before attaching.`,
+          );
         } else if (!row && living.length > 0) {
           started = `exited:${this.host.wallNow()}`;
           exitedWithDescendants = living.length;
@@ -566,12 +669,13 @@ export class LoadHostAdmission {
           this.host.reconsiderSafe();
           return;
         }
-        started = `host:${this.host.wallNow()}`;
+        started = UNKNOWN_HOST_START;
+        startedUnknown = true;
       }
     }
-    if (this.host.stopped() || this.host.hasFailure()) {
+    if (this.host.stopped()) {
       this.reservations.delete(res.id);
-      this.joinSeq.delete(res.id);
+      this.arrival.delete(res.id);
       this.host.notify();
       return;
     }
@@ -588,6 +692,7 @@ export class LoadHostAdmission {
       joined: res.joined,
       admitted: res.admitted ?? this.host.wallNow(),
       owned: true,
+      ...(startedUnknown ? { startedUnknown: true as const } : {}),
       ...(res.childExited || exitedWithDescendants !== undefined ? { over: true as const } : {}),
     };
     this.reservations.delete(res.id);
@@ -596,17 +701,12 @@ export class LoadHostAdmission {
     this.host.asked.set(held.id, now);
     this.host.startTold.set(held.id, this.host.wallNow());
     if (outside !== undefined) this.host.baselines.set(held.id, outside);
+    this.host.commit([...this.host.held(), held]);
     try {
-      this.host.commit([...this.host.held(), held]);
+      await this.host.landed();
     } catch (error) {
-      this.host.granted.delete(held.id);
-      this.host.verified.delete(held.id);
-      this.host.asked.delete(held.id);
-      this.host.startTold.delete(held.id);
-      this.host.baselines.delete(held.id);
-      this.joinSeq.delete(held.id);
+      // Keep the running program counted in memory so recovery persists it once the store works again.
       this.host.fail(error);
-      return;
     }
     if (exitedWithDescendants !== undefined) {
       this.host.setExited(held.id, exitedWithDescendants);
@@ -652,17 +752,37 @@ export class LoadHostAdmission {
         const living = rows.filter((row) => row.group === current.pid && !row.exited);
         const leader = rows.find((row) => row.pid === current.pid);
         const sameLeader =
-          !leader || leader.group !== current.pid || leader.started === current.started;
+          !leader ||
+          leader.group !== current.pid ||
+          current.startedUnknown === true ||
+          leader.started === current.started;
         if (living.length === 0 || !sameLeader) {
           this.host.commit(this.host.held().filter((h) => h.id !== id));
           this.host.admit();
+          this.host.settle();
           this.host.notify();
           return;
         }
         this.host.setExited(id, living.length);
-        if (!current.over)
+        const resolvedStart =
+          current.startedUnknown && leader && leader.group === current.pid
+            ? leader.started
+            : undefined;
+        if (!current.over || resolvedStart !== undefined)
           this.host.commit(
-            this.host.held().map((h) => (h.id === id ? { ...h, over: true as const } : h)),
+            this.host.held().map((h) => {
+              if (h.id !== id) return h;
+              if (resolvedStart !== undefined) {
+                const { startedUnknown: _unknown, ...rest } = h;
+                return {
+                  ...rest,
+                  started: resolvedStart,
+                  launch: { pid: h.pid, started: resolvedStart },
+                  over: true as const,
+                };
+              }
+              return { ...h, over: true as const };
+            }),
           );
         if (!this.host.journaledExits.has(id)) {
           this.host.journaledExits.add(id);
@@ -677,10 +797,12 @@ export class LoadHostAdmission {
           });
         }
         this.host.admit();
+        this.host.settle();
         this.host.notify();
       } else if (!this.host.groupLives(current)) {
         this.host.commit(this.host.held().filter((h) => h.id !== id));
         this.host.admit();
+        this.host.settle();
         this.host.notify();
       }
     } catch (error) {

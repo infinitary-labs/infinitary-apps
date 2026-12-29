@@ -20,7 +20,7 @@ type FrontLine = {
   used: Map<string, number>;
   levelOf: (taskId: string) => LineLevel;
   levels: () => Map<string, LineLevel>;
-  ordered: (levels: Map<string, LineLevel>) => Held[];
+  ordered: (levels: Map<string, LineLevel>) => { id: string }[];
 };
 
 /** The run first in line and its passing window, for the one `LoadLine` that builds it. */

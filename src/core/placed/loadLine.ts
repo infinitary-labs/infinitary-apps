@@ -56,8 +56,6 @@ import {
 import { JOURNAL_FILE, LoadJournal } from "./loadJournal";
 import {
   addReading,
-  compareInLine,
-  type InLine,
   type LineLevel,
   levelFacts,
   lineLevel,
@@ -80,6 +78,7 @@ import {
   shownTheTasks,
 } from "./loadRunCalls";
 import { LoadSaves } from "./loadSaves";
+import { buildLoadSnapshot } from "./loadSnapshot";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { memoryAsDeclared } from "./overAsk";
@@ -462,7 +461,7 @@ export class LoadLine {
       used: this.used,
       levelOf: (taskId) => this.levelOf(taskId),
       levels: () => this.levels(),
-      ordered: (levels) => this.ordered(levels) as unknown as Held[],
+      ordered: (levels) => this.ordered(levels),
     });
     this.runCalls = new LoadRunCalls({
       check: () => this.check(),
@@ -492,6 +491,8 @@ export class LoadLine {
       wallNow: () => this.wallNow(),
       held: () => this.held,
       commit: (next, why, keep, ending) => this.commit(next, why, keep, ending),
+      landed: () => this.saves.landed(),
+      settle: () => this.settle(),
       journal: (entry) => this.journal(entry),
       admit: () => this.admit(),
       watch: () => this.watch(),
@@ -508,8 +509,7 @@ export class LoadLine {
       levels: () => this.levels(),
       levelOf: (taskId) => this.levelOf(taskId),
       holdings: () => this.holdings(),
-      ordered: (levels, holdings) => this.ordered(levels, holdings),
-      aheadOf: (run) => this.aheadOf(run),
+      uncollected: this.uncollected,
       frontPassing: (id) => this.front.passing(id),
       diskPass: () => this.disk.pass(this.now(), this.allRuns()),
       rowsFor: (pid) => this.rowsFor(pid),
@@ -591,7 +591,7 @@ export class LoadLine {
       }
     }
     this.open = true;
-    this.hostAdmission.syncHeldSeq(this.held);
+    this.hostAdmission.syncArrivals(this.held);
     this.front.restore();
     this.watch();
   }
@@ -721,6 +721,8 @@ export class LoadLine {
           if (!row.exited) living.set(row.group, (living.get(row.group) ?? 0) + 1);
         const tableAt = this.latest.at;
         const predates = (held: Held) => (this.asked.get(held.id) ?? -Infinity) > tableAt;
+        const resolved = this.hostAdmission.resolveUnknownStarts(this.held, byPid, predates);
+        if (resolved) this.commit(resolved);
         this.commit(
           this.held.filter((held) => {
             if (predates(held)) return true;
@@ -896,113 +898,29 @@ export class LoadLine {
   }
 
   private lineRuns(): LoadSnapshot {
-    const wall = this.wallNow();
-    // A wall clock set back reads as no wait yet, never a negative one.
-    const elapsed = (at: number) => Math.max(0, Math.floor(wall - at));
-    const age = (run: QueueRun) => (run.joined === undefined ? {} : { ageMs: elapsed(run.joined) });
-    const unavailable = this.capacity();
-    const memory = this.observation()?.value.memory;
     const levels = this.levels();
     const holdings = this.holdings();
-    const order = this.ordered(levels, holdings);
-    const place = new Map(order.map((run, index) => [run.id, index]));
-    const level = (run: QueueRun) => levelFacts(levels.get(run.taskId) ?? NORMAL_LEVEL);
-    const container = (held: Held) => (held.container ? { container: true as const } : {});
-    const diskOf = (run: QueueRun) => {
-      const free = this.diskHeld.get(run.id);
-      return free === undefined ? {} : { diskFreeBytes: free };
-    };
-    const waitingRun = (run: QueueRun, extra: Partial<LoadRun> = {}): LoadRun => {
-      const ahead = place.get(run.id) ?? 0;
-      const reason =
-        memory && pressureBlocksAdmission(memory)
-          ? "pressure"
-          : unavailable === null
-            ? "unavailable"
-            : ahead > 0
-              ? "line"
-              : "capacity";
-      return {
-        id: run.id,
-        taskId: run.taskId,
-        demand: run.demand,
-        ...extra,
-        state: run.state,
-        ahead,
-        ...level(run),
-        reason,
-        ...(reason === "capacity" && this.room?.id === run.id ? { free: this.room.free } : {}),
-        ...diskOf(run),
-        ...age(run),
-      };
-    };
-    // A line stopped by a failed save lists what the disk kept: nothing after it was told to anyone.
-    const listed = this.failure ? this.saves.onDisk : this.held;
-    return {
-      runs: [
-        ...listed.map((held): LoadRun => {
-          if (held.state === "running") {
-            const left = this.exited.get(held.id);
-            return {
-              id: held.id,
-              taskId: held.taskId,
-              demand: held.demand,
-              ...container(held),
-              state: held.state,
-              ahead: 0,
-              ...level(held),
-              ...age(held),
-              ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
-              ...this.stretches.of(held),
-              ...(left ? { processesLeft: left } : {}),
-            };
-          }
-          // Not in line until its wrapper asks again, so no run behind it counts it.
-          if (this.uncollected.has(held.id))
-            return {
-              id: held.id,
-              taskId: held.taskId,
-              demand: held.demand,
-              ...container(held),
-              state: held.state,
-              ahead: this.aheadOf(held, levels, holdings),
-              ...level(held),
-              reason: "unavailable",
-              ...age(held),
-            };
-          return waitingRun(held, container(held));
-        }),
-        ...[...this.hostAdmission.reservations.values()].map((res): LoadRun => {
-          if (res.state === "running")
-            return {
-              id: res.id,
-              taskId: res.taskId,
-              demand: res.demand,
-              state: res.state,
-              ahead: 0,
-              ...level(res),
-              ...age(res),
-              ...(res.admitted === undefined ? {} : { runningMs: elapsed(res.admitted) }),
-            };
-          return waitingRun(res);
-        }),
-      ],
-      ...this.crewReading(),
-      ...(this.scheduled() ? {} : { scheduler: "off" as const }),
-      // The last pass's figure outlives its reading, which `capacity` judges now.
-      ...(this.spare && unavailable && this.scheduled() ? { room: { ...this.spare } } : {}),
-    };
-  }
-
-  private crewReading(): Pick<LoadSnapshot, "crew" | "captureStops" | "privacyWaits"> {
-    const crew = this.options.crew?.();
-    const captureStops = this.options.captureStops?.();
-    const privacyWaits = this.options.privacyWaits?.();
-    return {
-      ...(crew ? { crew } : {}),
-      ...(captureStops?.length ? { captureStops } : {}),
-      ...(privacyWaits?.length ? { privacyWaits } : {}),
-    };
+    return buildLoadSnapshot({
+      wall: this.wallNow(),
+      // A line stopped by a failed save lists what the disk kept: nothing after it was told to anyone.
+      listed: this.failure ? this.saves.onDisk : this.held,
+      reservations: this.hostAdmission.reservations.values(),
+      unavailable: this.capacity(),
+      memory: this.observation()?.value.memory,
+      levels,
+      order: this.ordered(levels, holdings),
+      aheadOfUncollected: (held) => this.aheadOf(held, levels, holdings),
+      exited: this.exited,
+      uncollected: this.uncollected,
+      diskHeld: this.diskHeld,
+      room: this.room,
+      spare: this.spare,
+      stretchesOf: (held) => this.stretches.of(held),
+      crew: this.options.crew?.(),
+      captureStops: this.options.captureStops?.(),
+      privacyWaits: this.options.privacyWaits?.(),
+      scheduled: this.scheduled(),
+    });
   }
 
   /** Stop observing only. Existing groups and their saved holds are untouched. */
@@ -1277,9 +1195,8 @@ export class LoadLine {
         );
       if (this.hostAdmission.evictExceeding(most, overridden)) hostChanged = true;
     }
-    this.claims.leaveForStays();
-    if (this.hostAdmission.evictLeaving(this.options.closing?.(), this.options.moving?.()))
-      hostChanged = true;
+    const { closes, moves } = this.claims.leaveForStays();
+    if (this.hostAdmission.evictLeaving(closes, moves)) hostChanged = true;
     // Read once for the whole pass: its commits only take runs out or start them.
     const levels = this.levels();
     this.front.mark(levels);
@@ -1440,7 +1357,7 @@ export class LoadLine {
         : undefined;
     for (const entry of entries) this.journal(entry);
     this.hostAdmission.resolveAdmitted(admittedHosts);
-    if (hostChanged && started.size === 0) {
+    if (admittedHosts.length > 0 || (hostChanged && started.size === 0)) {
       this.changedSafe();
       this.notify();
     }
@@ -1518,49 +1435,19 @@ export class LoadLine {
 
   /** The waiting runs in line, in the order they may start (`compareInLine`). */
   private ordered(levels = this.levels(), holdings = this.holdings()): QueueRun[] {
-    const waiting: QueueRun[] = [];
-    for (const held of this.held)
-      if (held.state === "waiting" && !this.uncollected.has(held.id)) waiting.push(held);
-    for (const res of this.hostAdmission.reservations.values())
-      if (res.state === "waiting") waiting.push(res);
-    return waiting
-      .map((held) => ({
-        held,
-        index: this.hostAdmission.seqOf(held.id),
-        rank: (levels.get(held.taskId) ?? NORMAL_LEVEL).rank,
-        holding: holdings.get(held.taskId) ?? 0,
-      }))
-      .sort(compareInLine)
-      .map(({ held }) => held);
+    return this.hostAdmission.ordered(levels, holdings);
   }
 
   /** How many waiting runs in line start ahead of `run` in `ordered`'s order. */
   private aheadOf(run: QueueRun, levels = this.levels(), holdings = this.holdings()): number {
-    const ranked = (entry: QueueRun): InLine => ({
-      rank: (levels.get(entry.taskId) ?? this.levelOf(entry.taskId)).rank,
-      holding: holdings.get(entry.taskId) ?? 0,
-      index: this.hostAdmission.seqOf(entry.id),
-    });
-    const own = ranked(run);
-    let count = 0;
-    for (const other of this.held) {
-      if (
-        other.state === "waiting" &&
-        !this.uncollected.has(other.id) &&
-        compareInLine(ranked(other), own) < 0
-      )
-        count++;
-    }
-    for (const other of this.hostAdmission.reservations.values()) {
-      if (other.state === "waiting" && compareInLine(ranked(other), own) < 0) count++;
-    }
-    return count;
+    return this.hostAdmission.aheadOf(run, levels, holdings);
   }
 
   private reconsiderSafe(): void {
     if (!this.stopped && this.recover()) {
       try {
         this.admit();
+        this.settle();
       } catch (error) {
         this.fail(error);
       }
@@ -1672,11 +1559,17 @@ export class LoadLine {
       }
       ended.push(record);
     }
+    const previousStarted = new Map(this.held.map((held) => [held.id, held.started]));
     this.unkept.add(ended);
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
     this.held = next;
-    this.hostAdmission.syncHeldSeq(this.held);
-    for (const held of next) if (!this.roots.has(held.id)) this.track(held);
+    this.hostAdmission.syncArrivals(this.held);
+    for (const held of next) {
+      if (!this.roots.has(held.id) || previousStarted.get(held.id) !== held.started) {
+        this.roots.get(held.id)?.();
+        this.track(held);
+      }
+    }
     try {
       this.options.changed?.();
     } catch (error) {
@@ -1841,6 +1734,7 @@ export class LoadLine {
     this.baselines.delete(id);
     this.used.delete(id);
     this.held = this.held.filter((held) => held.id !== id);
+    this.hostAdmission.syncArrivals(this.held);
     this.save(this.held);
     this.notify();
   }

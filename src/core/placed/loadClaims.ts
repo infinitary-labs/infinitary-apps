@@ -458,7 +458,10 @@ export class LoadClaims {
   }
 
   /** Takes every moving or closing task's runs that no wrapper was told to start out of the line. */
-  leaveForStays(): void {
+  leaveForStays(): {
+    closes: Pick<ReadonlySet<string>, "has"> | undefined;
+    moves: ReadonlySet<string> | undefined;
+  } {
     const { closing, moving } = this.host.options;
     const waiting = (tasks: Pick<ReadonlySet<string>, "has">) =>
       this.host.held().filter((held) => !this.host.granted.has(held.id) && tasks.has(held.taskId));
@@ -467,7 +470,7 @@ export class LoadClaims {
     const closed = closes ? waiting(closes) : [];
     if (closed.length) this.host.commit(stay(closed), CLOSED_WHY, false);
     const moves = moving?.();
-    if (!moves?.size) return;
+    if (!moves?.size) return { closes, moves };
     const leaving = waiting(moves);
     // Only a waiting run keeps its place: an admission no wrapper collected
     // was never started, and leaves as any other uncollected admission does.
@@ -479,6 +482,7 @@ export class LoadClaims {
         undefined,
         new Set(leaving.filter((held) => held.state === "waiting").map((held) => held.id)),
       );
+    return { closes, moves };
   }
 
   /** A waiting run's answer, with the empty computer's room when its ask is over half of it. */

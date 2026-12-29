@@ -35,6 +35,11 @@ export const heldSchema = z.object({
   owned: z.literal(true).optional(),
   /** It holds room for a task's open container (`holdRoom`), so its group runs no command. */
   container: z.literal(true).optional(),
+  /**
+   * Attached while the process table could not be read; the first readable table listing its
+   * group leader fills in `started` and clears this mark.
+   */
+  startedUnknown: z.literal(true).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 
@@ -232,17 +237,19 @@ export class LoadRunCalls {
     const members = rows.filter((row) => row.group === held.pid);
     // The leader's birth is the group's identity: a reused number is another program's.
     // A group of exited processes alone has already ended (`noneLiving`, #1139).
+    const sameLeader = (row: ProcessReading | undefined) =>
+      row !== undefined &&
+      (held.startedUnknown ? row.group === held.pid : row.started === held.started);
     const same =
       !(members.length && members.every((row) => row.exited === true)) &&
-      (leader ? leader.started === held.started : members.length > 0 || this.host.groupLives(held));
+      (leader ? sameLeader(leader) : members.length > 0 || this.host.groupLives(held));
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
     const state = current.state;
     let signal: LoadCancel["signal"] = "none";
     // The group leader is the supervisor, or on Windows the wrapper, that waits
     // for the program, so a living leader means the cancel ends a running program.
-    const running =
-      state === "running" && leader?.started === held.started && leader.exited !== true;
+    const running = state === "running" && sameLeader(leader) && leader?.exited !== true;
     this.host.cancelling.set(hold, running);
     // A held claim from the ended wrapper may wake on a table read before the
     // signal and would join the line again, as a caller-ended group's would;

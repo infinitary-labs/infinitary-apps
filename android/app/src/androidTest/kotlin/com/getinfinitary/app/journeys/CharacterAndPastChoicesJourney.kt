@@ -468,15 +468,12 @@ class CharacterAndPastChoicesJourney : TalkJourney() {
             back()
         }
         backToScene()
-        val turn = home("character-fixture")
-        type(By.res("message-input"), turn.getString("text"))
-        requireSoon("Send never lit") { device.findObject(By.res("send-button"))?.isEnabled == true }
-        tap(By.res("send-button"))
+        // The scene's steps run inside the turn `conversationCharacter` holds, so this reads that turn: the home refuses a
+        // second fixture until the first mate is free.
         fact("With the first mate hidden, a turn still shows the working line") {
             requireVisible(By.text(PhoneMessages.`phoneComposerWorking`()), "the working line", 20_000)
             picture("native-scene-figure-hidden-working")
         }
-        home("character-finished")
         relaunch()
         fact("The hidden first mate stays hidden after a relaunch") {
             requireVisible(By.res("crew-scene"), "the crew scene")

@@ -113,7 +113,7 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
 - **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, **Chave da tarefa**, **Título curto** (o padrão), poucas palavras que nomeiam a tarefa, ou **Desativado**.
   Os rótulos aparecem enquanto uma órbita tem 12 tripulantes ou menos, e apontar para um tripulante ainda abre o resumo dele.
-- **Primeiro oficial no Início** desenha seu imediato no meio do Início e vem ativado.
+- **Imediato no Início** desenha seu imediato no meio do Início e vem ativado.
   Desative para manter o anel da tripulação e a marca de trabalho, com o meio vazio.
   Vale só neste computador, e a busca de comandos e seu imediato também podem mudar isso.
   Seu iPhone, iPad e celular Android têm a mesma chave e guardam a própria escolha, partindo da deste computador.

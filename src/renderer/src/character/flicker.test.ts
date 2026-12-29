@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { discardCharacterRequests } from "./emoteSignal";
 import {
   FLICKER_TUNING,
   flickerEnvelope,
@@ -107,5 +108,13 @@ describe("the Firstmate's flicker channel", () => {
     drain();
     for (let i = 1; i <= 10; i++) requestFirstmateFlicker(i / 10);
     expect(drain()).toEqual([0.5, 0.6, 0.7, 0.8, 0.9, 1]);
+  });
+
+  // #1196: showing the hidden figure again replays nothing (docs/crew-orbits.md).
+  it("is emptied with the figure's other requests", () => {
+    drain();
+    requestFirstmateFlicker(1);
+    discardCharacterRequests();
+    expect(drain()).toEqual([]);
   });
 });

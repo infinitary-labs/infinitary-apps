@@ -1,3 +1,4 @@
+import { discardFirstmateFlickers } from "./flicker";
 import type { FirstmateEmote } from "./machine";
 import { characterRequested } from "./requests";
 
@@ -121,4 +122,5 @@ export function discardCharacterRequests(): void {
   sendoffPending = null;
   receivePending = false;
   stageClearedPending = false;
+  discardFirstmateFlickers();
 }

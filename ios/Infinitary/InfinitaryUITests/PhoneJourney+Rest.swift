@@ -234,13 +234,11 @@ extension PhoneJourney {
         XCTAssertTrue(app.staticTexts["task-record-title"].waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(app.buttons["close-record"])
 
-        let turn = try await home("character-fixture")
-        let input = app.textFields["message-box"]
-        focusForPhoneTyping(input, in: app); input.typeText(try XCTUnwrap(turn["text"] as? String))
-        tapOnPhone(app.buttons["send-message"])
-        XCTAssertTrue(app.staticTexts["Working…"].waitForPresence(timeout: 20), app.debugDescription)
+        // The scene's steps run inside the turn `verifyConversationCharacter` holds, so this reads that turn: the home
+        // refuses a second fixture until the first mate is free.
+        let working = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Working…'")).firstMatch
+        XCTAssertTrue(working.waitForPresence(timeout: 20), app.debugDescription)
         picture("native-scene-figure-hidden-working")
-        _ = try await home("character-finished")
 
         app.terminate()
         try await launchPhoneApp(app)

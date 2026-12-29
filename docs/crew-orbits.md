@@ -292,7 +292,7 @@ Off, Home does not mount the first mate's figure, so its animation loop stops.
 The crew ring, its labels and summaries, opening a task from it and the working mark above the message box stay, and the middle of the ring is left empty.
 The crew's effects that the figure sets off end with it, and requests for the figure made while it is hidden are dropped, so showing it again replays nothing.
 Each computer and each phone keeps its own choice, and a phone that has made none starts from the computer's, once (`docs/ios.md`, "Hiding the first mate's figure", and `docs/android/home-figure.md`).
-The phone-size browser draws no figure whatever the choice.
+A phone-size browser draws the figure too, and its own Appearance page has the same switch, kept in that browser.
 
 ## Visible seats
 

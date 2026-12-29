@@ -4,9 +4,19 @@
       "id": "home-figure-switch",
       "kind": "feature",
       "title": "Hide the first mate's figure on Home",
-      "body": "Settings → Appearance has a new switch, First mate on Home, on by default. Turn it off and Home draws no figure in the middle: the crew ring, its labels and summaries, and the working mark above the message box stay. iPhone, iPad and Android have the same switch. Each device keeps its own choice, and a phone starts from your computer's. Command search and your first mate can set the computer's.",
+      "body": "Settings → Appearance has a new switch, First mate on Home, on by default. Turn it off and Home draws no figure in the middle: the crew ring, its labels and summaries, and the working mark above the message box stay. iPhone, iPad, Android and a phone's browser have the same switch. Each device keeps its own choice, and a phone starts from your computer's. Command search and your first mate can set the computer's.",
       "area": "settings",
       "noPicture": "The switch takes a figure away, so a picture of it would show an empty middle of Home.",
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "browser-keeps-its-look",
+      "kind": "fix",
+      "title": "A paired browser keeps its own look after a reload",
+      "body": "A theme or other look you picked in a paired browser now stays when the page is reloaded or your computer's settings change, instead of turning back into your computer's look.",
+      "area": "settings",
+      "noPicture": "The change is that a choice stays after a reload, which a still picture cannot show.",
       "docsSite": ["settings"],
       "provenance": { "origin": "change" }
     }

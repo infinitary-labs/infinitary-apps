@@ -9,6 +9,7 @@ import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
 import {
   isContributorReview,
+  isOwnReview,
   MERGE_REVIEW_CAP,
   type MergeReview,
   type PullAuthor,
@@ -487,7 +488,7 @@ export class ChangeContext {
       named,
       ...(record.delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
     ].slice(0, MERGE_REVIEW_CAP);
-    const own = review.branch === record.branch && !isContributorReview(review, record);
+    const own = isOwnReview(review, record);
     this.options.tasks.delivery.recordPermissionRecords(record.id, {
       mergeReviews: kept,
       ...(own ? {} : { checkTarget: named }),

@@ -84,7 +84,7 @@ type ChangeRow = {
   updated_at: number;
 };
 
-type VersionRow = {
+export type VersionRow = {
   change_id: string;
   seq: number;
   head: string;
@@ -154,26 +154,49 @@ function keptStory(stored: ChangeStory | null, fresh: ChangeStory | null): Chang
   };
 }
 
+const dateOf = (fact: object): number =>
+  "at" in fact && typeof fact.at === "number" ? fact.at : Number.NEGATIVE_INFINITY;
+
 /** Of two facts read at one head, the one read last; the first where neither is dated. */
-function newer<T extends { at?: number }>(first: T | null, second: T | null): T | null {
+function newer<T extends object>(
+  first: T | null | undefined,
+  second: T | null | undefined,
+): T | null {
+  if (!first || !second) return first ?? second ?? null;
+  return dateOf(second) > dateOf(first) ? second : first;
+}
+
+/** Each part of two records of one head, the one read last by its own date. */
+function newestParts<T extends Record<string, object | undefined>>(
+  first: T | null,
+  second: T | null,
+): T | null {
   if (!first || !second) return first ?? second;
-  return (second.at ?? Number.NEGATIVE_INFINITY) > (first.at ?? Number.NEGATIVE_INFINITY)
-    ? second
-    : first;
+  const keys = new Set([...Object.keys(first), ...Object.keys(second)]);
+  return Object.fromEntries(
+    [...keys].map((key) => [key, newer(first[key], second[key]) ?? undefined]),
+  ) as T;
+}
+
+/** A head's checks as their two dated parts: the reading and the lines against the base. */
+function checkParts(checks: ChangeChecks | null) {
+  if (!checks) return null;
+  const { lines, ...reading } = checks;
+  return { reading: Object.keys(reading).length > 0 ? reading : undefined, lines };
 }
 
 /** One head's facts that two rows of the same pull request kept, as one version. */
 function joined(own: VersionRow, other: VersionRow): VersionRow {
-  const ownChecks = parsed<ChangeChecks>(own.checks_json);
-  const otherChecks = parsed<ChangeChecks>(other.checks_json);
-  const [earlier, later] =
-    newer(ownChecks, otherChecks) === ownChecks
-      ? [otherChecks, ownChecks]
-      : [ownChecks, otherChecks];
+  const checks = newestParts(
+    checkParts(parsed<ChangeChecks>(own.checks_json)),
+    checkParts(parsed<ChangeChecks>(other.checks_json)),
+  );
   return {
     ...own,
     at: earliest(own.at, other.at),
-    checks_json: json(keptChecks(earlier, later)),
+    checks_json: json(
+      checks && { ...checks.reading, ...(checks.lines && { lines: checks.lines }) },
+    ),
     review_json: json(
       newer(parsed<ChangeReview>(own.review_json), parsed<ChangeReview>(other.review_json)),
     ),
@@ -181,20 +204,33 @@ function joined(own: VersionRow, other: VersionRow): VersionRow {
       keptStory(parsed<ChangeStory>(other.story_json), parsed<ChangeStory>(own.story_json)),
     ),
     consent_json: json(
-      kept(parsed<ChangeConsent>(other.consent_json), parsed<ChangeConsent>(own.consent_json)),
+      newestParts(
+        parsed<ChangeConsent>(own.consent_json),
+        parsed<ChangeConsent>(other.consent_json),
+      ),
     ),
   };
 }
 
-/** Two rows' versions in the order the host first saw each head, the own row's first where undated. */
-function inOrderSeen(own: VersionRow[], other: VersionRow[]): VersionRow[] {
+/**
+ * Two rows' versions of one pull request as one row's: a head both kept joins its facts, and the
+ * heads keep the order the host first saw them - dated heads by their dates, and an undated head
+ * right after the one its own row kept before it, the own row's first.
+ */
+export function joinedVersions(own: VersionRow[], other: VersionRow[]): VersionRow[] {
+  const heads = new Set(own.map((entry) => entry.head));
+  const ours = own.map((entry) => {
+    const same = other.find((theirs) => theirs.head === entry.head);
+    return same ? joined(entry, same) : entry;
+  });
+  const rest = other.filter((entry) => !heads.has(entry.head));
   const order: VersionRow[] = [];
   let i = 0;
   let j = 0;
-  while (i < own.length || j < other.length) {
-    const mine = own[i];
-    const theirs = other[j];
-    if (mine && (!theirs || mine.at === null || theirs.at === null || mine.at <= theirs.at)) {
+  while (i < ours.length || j < rest.length) {
+    const mine = ours[i];
+    const theirs = rest[j];
+    if (mine && (!theirs || mine.at === null || (theirs.at !== null && mine.at <= theirs.at))) {
       order.push(mine);
       i += 1;
     } else if (theirs) {
@@ -446,16 +482,7 @@ export class ChangeStore {
         (row.handle_url === own.handle_url || sameRequestLink(row.handle_url, own.handle_url)),
     );
     for (const row of rows) {
-      const mine = this.versionsOf(own.id);
-      const theirs = this.versionsOf(row.id);
-      const heads = new Set(mine.map((entry) => entry.head));
-      const versions = inOrderSeen(
-        mine.map((entry) => {
-          const same = theirs.find((other) => other.head === entry.head);
-          return same ? joined(entry, same) : entry;
-        }),
-        theirs.filter((other) => !heads.has(other.head)),
-      );
+      const versions = joinedVersions(this.versionsOf(own.id), this.versionsOf(row.id));
       // i18n-exempt: SQL, never shown to a person
       prepared(this.db, "DELETE FROM change_versions WHERE change_id IN (?, ?)").run(
         own.id,

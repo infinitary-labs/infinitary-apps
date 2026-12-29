@@ -2,6 +2,7 @@ import { type BatchRecord, repairTrialOf } from "@shared/batches";
 import type { CheckChangeInput, MergeRepairDeclaration } from "@shared/checkRepair";
 import { checksThatRan } from "@shared/checkSnapshot";
 import { said } from "@shared/i18n/said";
+import { isOwnReview } from "@shared/mergeReview";
 import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
@@ -366,7 +367,9 @@ export class CheckChangeTool {
             !item.skips,
         )
         .sort((a, b) => b.at - a.at)[0];
-      if (record && named.head.branch !== record.branch && !review && input.pull === undefined) {
+      const own =
+        record && review ? isOwnReview(review, record) : named.head.branch === record?.branch;
+      if (record && !own && !review && input.pull === undefined) {
         // Its review is no longer kept: the change is read again by its
         // number, never swapped for the current one.
         if (named.handle?.number === undefined)
@@ -379,9 +382,8 @@ export class CheckChangeTool {
           repoId: named.repoId,
         });
       }
-      if (record && named.head.branch !== record.branch && review)
-        this.context.select(record, review);
-      else if (record && named.head.branch === record.branch)
+      if (record && !own && review) this.context.select(record, review);
+      else if (record && own)
         this.options.tasks.delivery.selectOwnChange(record.id, {
           number: named.handle?.number,
           headSha: named.versions.at(-1)?.head,

@@ -16,7 +16,7 @@ import {
 } from "@shared/changePresentation";
 import { type ForgeKind, forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
-import { isContributorReview, type MergeReview } from "@shared/mergeReview";
+import { isContributorReview, isOwnReview, type MergeReview } from "@shared/mergeReview";
 import type { RepoKind } from "@shared/repos";
 import type { TaskPullRequest } from "@shared/tasks";
 import type { MergeAuthorization, TaskDelivery, TaskRecord } from "./taskRecords";
@@ -191,8 +191,7 @@ function reviewsOf(delivery: TaskDelivery): MergeReview[] {
 function referencedNumbers(delivery: TaskDelivery, branch: string): Set<number> {
   const numbers = new Set<number>();
   for (const review of reviewsOf(delivery))
-    if (review.branch !== branch || isContributorReview(review, { branch, delivery }))
-      numbers.add(review.number);
+    if (!isOwnReview(review, { branch, delivery })) numbers.add(review.number);
   return numbers;
 }
 
@@ -238,9 +237,8 @@ function ownFacts(delivery: TaskDelivery, branch: string): TaskDelivery {
     delete own.changeLabel;
     delete own.prBase;
     const number =
-      (delivery.mergeReviews ?? []).find(
-        (review) => review.branch === branch && !isContributorReview(review, { branch, delivery }),
-      )?.number ?? own.completionOffers?.find((offer) => offer.prNumber !== undefined)?.prNumber;
+      (delivery.mergeReviews ?? []).find((review) => isOwnReview(review, { branch, delivery }))
+        ?.number ?? own.completionOffers?.find((offer) => offer.prNumber !== undefined)?.prNumber;
     if (number !== undefined) own.prNumber = number;
   }
   // An approval is of the pull request its target names: a spent one of an

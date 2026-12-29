@@ -18,6 +18,13 @@ import { TaskStore } from "../storage/taskRecords";
 /** The pull request the forge stand-in holds now, read past the narrowing of an earlier write. */
 const currentChange = (forge: FakeForge): ForgeChange | null => forge.change;
 
+/** The versions each review record in the pull request's description names. */
+const recordedHeads = (forge: FakeForge): unknown[] =>
+  (currentChange(forge)?.body ?? "")
+    .split(NO_MISTAKES_ATTESTATION_PREFIX)
+    .slice(1)
+    .map((part) => JSON.parse(part.slice(0, part.indexOf(" -->"))).head_sha);
+
 // A task contributing upstream opens its pull request from the person's fork,
 // so its head lives in another repository. Naming that pull request by its
 // number made it a contributor review, whose story the host then refused to
@@ -160,13 +167,31 @@ describe("a contribution's own pull request named by its number", () => {
       headRepo: "someone/y",
     });
     expect(at.tasks.changeFor(at.task.id)?.handle?.number).toBe(23);
-    expect(at.tasks.changesFor(at.task.id).map((change) => change.handle?.number)).toEqual([
-      23, 24, 25,
-    ]);
+    const changes = at.tasks.changesFor(at.task.id);
+    expect(changes.map((change) => change.handle?.number)).toEqual([23, 24, 25]);
+
+    const [ownChange, sibling] = changes;
+    await at.service.checkTool.checkForCrew(at.task.id, { change: sibling?.id });
+    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget?.number).toBe(24);
+    expect(at.tasks.changeFor(at.task.id)?.handle?.number).toBe(23);
+    await at.service.checkTool.checkForCrew(at.task.id, { change: ownChange?.id });
+    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toBeUndefined();
+    expect(at.tasks.get(at.task.id)?.delivery?.prNumber).toBe(23);
   });
 
-  it("publishes the story and its review record into the description after a push, from what an earlier app saved", async () => {
+  it("replaces the story and its review record in the description after a push, from what an earlier app saved", async () => {
     const at = await opened();
+    // Its reviewed version's record is in the description, as the project's checks read it.
+    at.forge.checksReadRecord = async () => true;
+    const reviewed = (head: string) =>
+      seedDelivery(at.tasks, at.task.id, {
+        reviewVerdict: "pass",
+        reviewSha: head,
+        liveValidation: noSurfaceProof(head),
+      });
+    reviewed(HEAD);
+    await at.publish(HEAD, "The example names the current command.");
+    expect(recordedHeads(at.forge)).toEqual([HEAD]);
     const changesOf23 = () =>
       at.tasks.changesFor(at.task.id).filter((change) => change.handle?.number === 23);
     // The selection an earlier app saved when it read the task's own pull
@@ -201,23 +226,12 @@ describe("a contribution's own pull request named by its number", () => {
       { number: 23, url: "https://github.com/x/y/pull/23", ci: "green" },
     ]);
 
-    // A passed review and accepted proof at the pushed version, on a project whose checks read the record.
-    at.forge.checksReadRecord = async () => true;
-    seedDelivery(at.tasks, at.task.id, {
-      reviewVerdict: "pass",
-      reviewSha: PUSHED,
-      liveValidation: noSurfaceProof(PUSHED),
-    });
+    reviewed(PUSHED);
     const republished = await at.publish(PUSHED, "The example names the pushed command.");
     expect(republished).not.toContain("source or version changed");
     expect(at.forge.calls).toContain("updateChangeBody #23");
-    const body = currentChange(at.forge)?.body ?? "";
-    expect(body).toContain("The example names the pushed command");
-    const [, record, ...others] = body.split(NO_MISTAKES_ATTESTATION_PREFIX);
-    expect(others).toEqual([]);
-    expect(JSON.parse(record?.slice(0, record.indexOf(" -->")) ?? "null")).toMatchObject({
-      head_sha: PUSHED,
-    });
+    expect(currentChange(at.forge)?.body).toContain("The example names the pushed command");
+    expect(recordedHeads(at.forge)).toEqual([PUSHED]);
     expect(at.forge.calls.filter((call) => call.startsWith("openChange"))).toHaveLength(1);
     expect(at.writes.filter((write) => !write.startsWith("GET"))).toEqual([]);
   });

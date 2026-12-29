@@ -261,6 +261,15 @@ export function isForkReview(review: MergeReview): boolean {
   );
 }
 
+type ReviewingTask = {
+  branch?: string | null;
+  delivery?: {
+    contribution?: ContributionRoute;
+    presentation?: ChangePresentationRecord;
+    presentations?: ChangePresentationRecord[];
+  } | null;
+};
+
 /**
  * A pull request from someone else's copy of the project. A task contributing
  * through the person's fork opens its own pull requests from that fork: one its
@@ -268,17 +277,7 @@ export function isForkReview(review: MergeReview): boolean {
  * contributes to, is the task's own change. Any other from a fork is a
  * contributor's, one from the same fork branch included.
  */
-export function isContributorReview(
-  review: MergeReview,
-  task: {
-    branch?: string | null;
-    delivery?: {
-      contribution?: ContributionRoute;
-      presentation?: ChangePresentationRecord;
-      presentations?: ChangePresentationRecord[];
-    } | null;
-  },
-): boolean {
+export function isContributorReview(review: MergeReview, task: ReviewingTask): boolean {
   if (!isForkReview(review)) return false;
   const route = task.delivery?.contribution;
   const fork = contributesUpstream(route) ? route?.fork : null;
@@ -297,4 +296,9 @@ export function isContributorReview(
       storyNumberOf(ledger) === review.number,
   );
   return !(fromFork && ontoUpstream && ownStory);
+}
+
+/** A pull request of the task's own change: on its branch, and not a contributor's. */
+export function isOwnReview(review: MergeReview, task: ReviewingTask): boolean {
+  return review.branch === task.branch && !isContributorReview(review, task);
 }

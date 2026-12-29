@@ -461,6 +461,8 @@
   "devicesStartupDisk": "Disco de arranque",
   "devicesTakesNoWork": "{device} no acepta trabajo. Activa Puede aceptar trabajo para él en Configuración → Dispositivos.",
   "devicesTerminalControlOnly": "Puede controlar a tu primer oficial desde Infinitary abierto en {here} y no acepta trabajo.",
+  "devicesTerminalInstalledSaid": "Dijo:",
+  "devicesTerminalInstalledStartFailed": "El Infinitary instalado en esta computadora no pudo iniciarse.",
   "devicesTerminalJoinNotSaved": "{here} no pudo guardar lo que le dio ese comando, y el comando ya está usado. Crea uno nuevo en {home}.",
   "devicesTerminalJoinedControlOnly": "Se unió. {here} no acepta trabajo para {home}.",
   "devicesTerminalStartHeld": "Windows aún no lo ha iniciado. Para usar Infinitary ahora, abre su ventana.",

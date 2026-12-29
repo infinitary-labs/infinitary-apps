@@ -449,6 +449,8 @@
   "devicesStartupDisk": "启动磁盘",
   "devicesTakesNoWork": "{device} 不接工作。请在设置 → 设备中为它打开“可以接工作”。",
   "devicesTerminalControlOnly": "它可以在 {here} 上打开的 Infinitary 中控制你的大副，不接工作。",
+  "devicesTerminalInstalledSaid": "它的回复：",
+  "devicesTerminalInstalledStartFailed": "这台电脑上安装的 Infinitary 无法启动。",
   "devicesTerminalJoinNotSaved": "{here} 无法保存该命令提供的内容，且该命令已被使用。请在 {home} 上生成一个新的。",
   "devicesTerminalJoinedControlOnly": "已加入。{here} 不为 {home} 接工作。",
   "devicesTerminalStartHeld": "Windows 还没有启动它。要现在使用 Infinitary，请打开它的窗口。",

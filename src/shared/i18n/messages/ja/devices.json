@@ -449,6 +449,8 @@
   "devicesStartupDisk": "起動ディスク",
   "devicesTakesNoWork": "{device} は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。",
   "devicesTerminalControlOnly": "{here} で開いた Infinitary から一等航海士を操作でき、作業は引き受けません。",
+  "devicesTerminalInstalledSaid": "理由:",
+  "devicesTerminalInstalledStartFailed": "このコンピューターにインストールされている Infinitary を起動できませんでした。",
   "devicesTerminalJoinNotSaved": "{here} はそのコマンドで受け取った内容を保存できませんでした。コマンドはもう使われています。{home} で新しく作成してください。",
   "devicesTerminalJoinedControlOnly": "参加しました。{here} は {home} の作業を引き受けません。",
   "devicesTerminalStartHeld": "Windows はまだ開始していません。今すぐ Infinitary を使うには、ウィンドウを開いてください。",

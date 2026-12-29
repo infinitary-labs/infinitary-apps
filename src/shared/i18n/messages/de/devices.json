@@ -455,6 +455,8 @@
   "devicesStartupDisk": "Startvolume",
   "devicesTakesNoWork": "{device} übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.",
   "devicesTerminalControlOnly": "Er kann deinen ersten Offizier über das auf {here} geöffnete Infinitary steuern und übernimmt keine Arbeit.",
+  "devicesTerminalInstalledSaid": "Die Meldung:",
+  "devicesTerminalInstalledStartFailed": "Das auf diesem Computer installierte Infinitary konnte nicht starten.",
   "devicesTerminalJoinNotSaved": "{here} konnte nicht speichern, was dieser Befehl ihm gegeben hat, und der Befehl ist jetzt verbraucht. Erstell einen neuen auf {home}.",
   "devicesTerminalJoinedControlOnly": "Beigetreten. {here} übernimmt keine Arbeit für {home}.",
   "devicesTerminalStartHeld": "Windows hat es noch nicht gestartet. Um Infinitary jetzt zu nutzen, öffne sein Fenster.",

@@ -479,6 +479,8 @@
   "devicesStartupDisk": "قرص بدء التشغيل",
   "devicesTakesNoWork": "لا يأخذ {device} عملًا. فعّل يمكنه أخذ العمل له في الإعدادات ← الأجهزة.",
   "devicesTerminalControlOnly": "يمكنه التحكم في نائب القبطان من Infinitary المفتوح على {here}، ولا يأخذ أي عمل.",
+  "devicesTerminalInstalledSaid": "قال:",
+  "devicesTerminalInstalledStartFailed": "تعذّر بدء Infinitary المثبّت على هذا الحاسوب.",
   "devicesTerminalJoinNotSaved": "تعذّر على {here} حفظ ما قدّمه ذلك الأمر، وقد استُخدم الأمر الآن. أنشئ أمرًا جديدًا على {home}.",
   "devicesTerminalJoinedControlOnly": "تم الانضمام. لا يأخذ {here} أي عمل لـ {home}.",
   "devicesTerminalStartHeld": "لم يبدأه Windows بعد. لاستخدام Infinitary الآن، افتح نافذته.",

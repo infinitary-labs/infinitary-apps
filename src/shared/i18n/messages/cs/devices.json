@@ -467,6 +467,8 @@
   "devicesStartupDisk": "Spouštěcí disk",
   "devicesTakesNoWork": "Zařízení {device} nepřijímá práci. Zapněte u něj „Může přijímat práci“ v Nastavení → Zařízení.",
   "devicesTerminalControlOnly": "Může ovládat vašeho prvního důstojníka z aplikace Infinitary, kterou má {here}, a nepřijímá práci.",
+  "devicesTerminalInstalledSaid": "Uvedl:",
+  "devicesTerminalInstalledStartFailed": "Infinitary nainstalovaný na tomto počítači se nepodařilo spustit.",
   "devicesTerminalJoinNotSaved": "{here} nemohl uložit to, co mu ten příkaz předal, a příkaz je už použitý. Vytvořte nový na počítači {home}.",
   "devicesTerminalJoinedControlOnly": "Připojeno. {here} nepřijímá práci pro počítač {home}.",
   "devicesTerminalStartHeld": "Windows to zatím nespustil. Pokud chcete Infinitary použít hned, otevřete jeho okno.",

@@ -92,7 +92,7 @@ export function claudeClientSpawn(input: {
     });
     input.exit?.watch(child);
     if (input.owner !== undefined && child.pid) {
-      const release = processRoots.add(child.pid, input.owner, true);
+      const release = processRoots.add(child.pid, input.owner, "session");
       child.once("exit", release);
     }
     child.stderr.setEncoding("utf8");

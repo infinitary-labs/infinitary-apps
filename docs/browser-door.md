@@ -20,6 +20,11 @@ A browser keeps its key for one origin, so the port never moves.
   on connections that device passes the door ("At the built-in Tailscale device").
 
 It never listens on a wildcard, a public or another private address.
+While it serves the Tailscale app's name,
+a Linux home looks whether its own firewall may keep the port closed,
+which under ufw it may only where Tailscale's own packet rules are turned off,
+and Settings -> Devices then shows the one command that opens it (`docs/devices.md`,
+"A home's firewall").
 A paired browser counts as another computer's window, so an administrator's policy that allows no `computer-windows` (`docs/managed-policy.md`) keeps all of them closed.
 Built-in Tailscale itself follows the policy for phones and computers that run work (`docs/devices.md`, "Built-in Tailscale"), so it can be on while the door stays closed there.
 
@@ -67,6 +72,8 @@ A browser keeps its key for one origin, so one paired at the app's name pairs ag
 and never otherwise (`tailscale status --json`,
 `src/core/browsers/tailscaleApp.ts`).
 It hears where the built-in device stands from its own status (`builtInReading`, `src/core/browsers/builtInTailscale.ts`).
+The look at a Linux home's firewall also asks it whether its own packet rules are off (`tailscale debug prefs`,
+`docs/devices.md`, "A home's firewall").
 Settings -> Devices says where that leaves a browser on another device:
 
 | Tailscale here, built in or its app | Settings says |
@@ -164,6 +171,9 @@ The bridge (`src/web/bridge.ts`) runs before the window's scripts and gives them
 with the hello a desktop view sends,
 its pushes and its `live` frames.
 A dropped connection dials again with a fresh challenge; an `unpaired` close ends the page.
+While it is down, a read waits for the next welcome and a change is refused at once,
+as in a window on another computer (`DoorLink.ask`,
+`src/web/doorLink.ts`).
 A `controlOff` close,
 while an administrator's policy asks for a yes on this computer,
 keeps the key:
@@ -204,6 +214,48 @@ It leaves out what only the desktop program can carry out: resetting Infinitary,
 Each field it never says is named with its reason (`BROWSER_NEVER_SAYS`,
 `src/web/thisMac.ts`),
 and `src/web/thisMac.test.ts` fails when a computer's window has one the page neither says nor names.
+
+## On a phone's screen
+
+A paired browser narrower than 960 px, the desktop window's smallest width, draws the phone layout (`PhoneShell`,
+`src/renderer/src/phone/PhoneShell.tsx`):
+the iPhone app's screens as the design skill's `components/devices/PhoneView.prompt.md` describes them, in one column at most 560 px wide.
+`usePhoneLayout` (`src/renderer/src/phone/phoneLayout.ts`) is the one gate, so turning a tablet across 960 px changes the layout in place.
+The desktop app's own window never takes it, whatever its Size does to the page's width.
+
+- **One bar.**
+  Settings, the tabs (Home, Tasks, Activity, and Panels while another panel has something to draw) and Filter while two projects are active.
+  Under it stand the reach line, while the first mate's computer is not simply live, and the focused project.
+- **Home is the window's own.**
+  The stage, the crew's scene and the message box are the ones the desktop layout draws, mounted once and inert behind another tab, so a card's body and the crew run on.
+  Opening the page raises no keyboard: focus starts on the stage, never in the message box.
+- **Tasks and Panels are the rails' panels**, in the column under their own headers (`PanelMount`'s `column`).
+  Tasks is always open and its header keeps Search alone, as the phone apps' Tasks has it.
+- **Settings is one sheet**, whose two sides are the first mate's computer and this phone.
+  This phone holds Notifications, the browser's own ("Notifications", below), by the same reading as Settings -> Devices (`useNotificationsHere`, `src/renderer/src/settings/notificationsHere.ts`).
+  Its pages read the same functions the phone apps' pages do (`src/renderer/src/settings/phonePages.ts`).
+- **The words** are the phone apps' own, from the same catalog (`docs/i18n.md`, "On the phone").
+
+A window command for a part no phone page has does nothing there, and one for a card or the message box shows Home first (`phoneCommand`,
+`src/renderer/src/phone/phoneCommands.ts`; `docs/keyboard.md`, "On a phone's screen").
+No key cap is drawn beside a control.
+
+A finger turns the cards (`src/renderer/src/phone/swipes.ts`): past 35% of the card's width, or on a quick flick, the next or previous card comes, as the pager's arrows do.
+A card's body is a frame, which keeps its touches from the page, so a document a paired browser loads carries a small script that says a sideways drag to the window (`src/shared/browserSwipes.ts`).
+The policy admits it by its hash, and only the first channel it sends counts, so a body's own script gains no more than turning the card it is on.
+The phone apps' and the desktop's documents never carry it.
+
+What the iPhone app has and a browser's page does not:
+dictation,
+scanning a code,
+Face ID,
+widgets and Shortcuts,
+Swipe to decide,
+a text size of its own,
+and approvals the app keeps in the phone's own keychain.
+
+`tests/browser/phone-layout.test.tsx` drives the layout at 393 × 852 and across 960,
+and `tests/e2e/browser-door-phone.spec.ts` a real paired tab.
 
 ## Pages it would open
 
@@ -298,7 +350,7 @@ An open page counts as a computer: it says someone is there while it is in front
 `src/web/pagePresence.ts`).
 
 There is no switch of ours for it.
-In the browser, Settings -> Devices offers Turn on notifications until the person has answered that browser's own question;
+In the browser, Settings -> Devices, or on a phone's screen Settings -> This phone -> Notifications, offers Turn on notifications until the person has answered that browser's own question;
 after that the browser's setting for the page decides,
 and the line says so when it blocks them.
 
@@ -325,6 +377,7 @@ when a push came and about how long it is,
 never a word of it.
 A push the service cannot deliver is kept for a day, and a newer one about the same card takes its place.
 When a service asks for a pause or does not answer, `BrowserPushes` (`src/core/browsers/browserPushes.ts`) tries once more after it, unless the card was seen meanwhile.
+It asks that of the card stack as the try comes due.
 A later answer can move a service's pause on; a card that comes due inside it waits for the rest, and that wait spends no try.
 
 `BrowserPushRecords` (`src/core/browsers/browserPushRecords.ts`) is the one writer of `userData/browsers/push.json`, kept 0600 and holding the computer's keys and each browser's address and keys.
@@ -387,7 +440,9 @@ It says there too when its window gains and loses focus, because Chromium goes o
 - The window's own move is a `focus()` on the frame element, from wherever in the window it comes, and says itself that it was one: Firefox tells the page nothing of it.
 - A Tab never says where it went.
   The first frame that gained focus since the Tab is the one it went to, and a frame that has focus after it took it.
+  Which frame was first is never read from their times ("What the times can order" below).
 - A Tab that stays in the page, or in the frame it was pressed in, has made its move.
+- A press explains the stay of focus it was made in, or the next one to begin in that frame, and no later one.
 - Each word carries the time of the press, Tab or focus it tells of, because a busy frame says it late: a press from before focus moved on explains nothing.
 - Firefox names the frame only a moment after the page heard its window lose focus, so the window looks again then.
 - A press and what it asks for come by two ways, in no order, so before the window refuses a link or a button it waits, a second at most, for the frame to say its presses.
@@ -402,7 +457,41 @@ It says there too when its window gains and loses focus, because Chromium goes o
   On a touch screen focus can move only as a tap ends, and then it counts from when the page hears of that.
   Time in another program is no typing, so a card that takes focus meanwhile only gives it back.
 
-What remains:
+### What the times can order
+
+Every frame reads a clock of its own, rounded by its browser, so two frames can date one moment a millisecond or two apart, and up to 50 milliseconds under Firefox's strict privacy setting.
+
+- **Two words of one frame**, and two moments the page itself dates, are in order.
+- **Two frames' words**, or a frame's and the page's, less than a tenth of a second apart (`CLOCKS_APART_MS`) are in no order.
+  Their times only tell whether a stay of focus is recent enough for a Tab to have begun it, or a press old enough to be spent.
+  A press that close to the captain's last act counts once its frame,
+  asked after that act,
+  still has the focus the press gave it,
+  or once that focus surely came after the page's own,
+  where the act was made.
+
+Which of two frames had focus first comes from what no clock touches:
+
+- **What a script moved is no Tab's move.**
+  A frame's bridge says of each focus whether a script was running as it came.
+  The browser never runs one while it moves focus for a Tab, so such a focus is never the one the Tab reached.
+  The other way round proves nothing.
+- **Only one frame holds focus at a time.**
+  A frame that still has focus when asked after another said it lost it came later than that other.
+  Whatever began after the focus the Tab was pressed in began after the Tab.
+- **A frame says its words in order.**
+  Once a Tab's frame is known the window asks every other one, and a focus said after the answer came after the Tab's.
+- **A Tab moves on from where the last one led.**
+  Tabs pressed one right after another can each hold a frame too briefly for it to be asked.
+  Where every focus that may have come before another was itself left by a Tab, that other is where the Tabs led, whichever came first.
+- **A Tab that left a frame does not lead back to it.**
+  Only another Tab does, so without one that frame's next focus is its own doing.
+
+While none of these settles it, the Tab vouches for no frame, and focus goes back to where Tab was pressed.
+Where that was a frame that has since taken focus again itself, focus goes back to the page instead.
+Tab again then moves on as usual.
+
+### What remains
 
 - A key typed in the moment before focus goes back can be lost, or land in the frame.
   While the captain types, nothing that frame then asks for opens.
@@ -414,7 +503,10 @@ What remains:
 The app's other guard, `guardFrameActivation`, does not run in a browser.
 It spends the captain's click so no frame can use it, but there the page opens links itself, which the browser's popup blocker allows only while that click is unspent.
 
-`frameEntry.bounded.test.ts` checks the rule over every order of four acts, in a page that hears what Chromium tells it and one that hears what Firefox does,
-`tests/share-page/frame-focus.spec.ts` in Chromium, Firefox and WebKit,
+`frameEntry.bounded.test.ts` checks the rule over every order of four acts, in a page that hears what Chromium tells it and one that hears what Firefox does.
+It then plays shorter orders and the longer ones it names with every mix of clock errors between the frames,
+with and without the word that a script moved focus,
+and every order of three moves of focus a few milliseconds apart.
+`tests/share-page/frame-focus.spec.ts` checks it in Chromium, Firefox and WebKit, `frame-focus-mark.spec.ts` beside it checks there that a frame knows what a script moved,
 and `tests/e2e/browser-door-focus.spec.ts` with a card in a paired tab.
 

@@ -1,6 +1,7 @@
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { FmEvent } from "@shared/events";
 import { servedTextBlocks } from "@shared/servedFrame";
+import type { JobManager } from "../jobs/jobManager";
 import type { SessionClock } from "../session/bounds";
 import type { ControlProfile, SessionImage } from "../session/session";
 import { bareToolName } from "../storage/sessionReader";
@@ -114,7 +115,7 @@ export type ClaudeSessionDeps = {
   /**
    * The client reported at start a mode in which a crewmate's work would
    * stop: a Claude Code policy leaves it in neither permission bypass nor
-   * auto mode on this account (`ClaudeRollingSession.notePermissionMode`).
+   * auto mode on this account (`ClaudeSessionMode.notePermissionMode`).
    */
   onBypassWithheld?: (accountId: string) => void;
   /** A turn succeeded on this account: the provider accepted its login. */
@@ -141,6 +142,11 @@ export type ClaudeSessionDeps = {
    */
   network?: () => Promise<ClaudeNetwork>;
   resolveWorkSettings?: ResolveClaudeSettings;
+  /**
+   * Runs the commands of a session whose working copy is inside an
+   * environment (`ClaudeInsideTools`). Absent, no such session opens.
+   */
+  runBash?: JobManager["run"];
 };
 
 export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {
@@ -154,13 +160,16 @@ export function noteTo(deps: ClaudeSessionDeps): (line: string) => void {
 /**
  * The machine's own client (F14), checked at every open and attachment:
  * refuse with its sentence, before anything is leased, when it is gone or old.
+ * Answers its version, where it says one.
  */
 export async function refuseMissingClient(
   deps: ClaudeSessionDeps,
   env: NodeJS.ProcessEnv,
-): Promise<void> {
-  const issue = claudeClientIssueText(await (deps.checkClient ?? checkClaudeClient)(env));
+): Promise<string | undefined> {
+  const check = await (deps.checkClient ?? checkClaudeClient)(env);
+  const issue = claudeClientIssueText(check);
   if (issue) throw new Error(issue);
+  return check.state === "ready" ? check.version : undefined;
 }
 
 /**

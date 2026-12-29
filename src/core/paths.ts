@@ -194,6 +194,8 @@ export type AppPaths = {
   installedCacheDir: string;
   /** The public list of shared panels and runbooks as last read, written only by `ListingIndex`. */
   listingsFile: string;
+  /** What the registry says of its items beside the list, written only by `ListingFacts`. */
+  listingFactsDir: string;
   /** The app-managed default local-only repo for repo-less tasks. */
   defaultWorkspaceDir: string;
   /** The Firstmate agent's neutral cwd - never a project or worktree. */
@@ -264,6 +266,7 @@ export function appPathsFor(userData: string): AppPaths {
     pluginsStagingDir: join(userData, "plugins-staging"),
     installedCacheDir: join(userData, "cache", "installed"),
     listingsFile: join(userData, "cache", "listings.json"),
+    listingFactsDir: join(userData, "cache", "listing-facts"),
     defaultWorkspaceDir: join(userData, "default-workspace"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),
@@ -431,6 +434,17 @@ export function crewmatePlacedDir(paths: AppPaths, taskId: string): string {
 /** Author-editable card bodies, separate from host picture copies and evidence. */
 export function crewmateCardBodiesDir(paths: AppPaths, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "card-bodies");
+}
+
+/** The task's folders its container shares beside its clone; nothing else of the task crosses. */
+export function containedFolders(paths: AppPaths, taskId: string): string[] {
+  return [
+    crewmateEvidenceDir(paths, taskId),
+    crewmateTempDir(paths, taskId),
+    crewmateCardBodiesDir(paths, taskId),
+    crewmateHandoverDir(paths, taskId),
+    crewmateSourceCardsDir(paths, taskId),
+  ];
 }
 
 /**

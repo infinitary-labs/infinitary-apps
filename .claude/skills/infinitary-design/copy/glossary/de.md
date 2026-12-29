@@ -191,6 +191,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Mine (Community's tab, and the mark on the person's own item) | Von mir | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | Modell | |
 | Models board | Modelltafel | The board of models under Intelligenz in the settings. |
+| Most added (an order of Community's Find) | Am häufigsten hinzugefügt | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | Mount | Masculine, plural "Mounts"; the Linux word, kept. |
 | Move to a computer (the button on a task's record) | Auf Computer verschieben | Opens the picker beside Verschieben auf; its confirm button is Verschieben. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Ohne das verschieben | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -200,6 +201,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Auf Abruf / Schwer / Normal / Einfach, Schwierigkeit | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | im Plan / leer | "leer in 2h", "jetzt leer". |
 | Only this time (secrets approval button) | Nur dieses Mal | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Reihenfolge | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | außer Reichweite | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Ausnahme | An exception your words make to a hold; "Überschreibung" reads as replacing data. |
 | Overruled (the Wrapped number) | Überstimmt | The share of decisions where the recommendation was changed. |
@@ -292,6 +294,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | tag (a project's name for a kind of task) | Tag | The loanword the app's catalog already uses and German software commonly says; neuter ("das Tag", "ein Tag"), plural "Tags". Tagging a task is "taggen" ("getaggt"), and a task "trägt" its tags. |
 | tailnet (a person's Tailscale network) | dein Tailscale-Netzwerk | Never "Tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | Zurücknehmen | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Kontrolle übernehmen / Kontrolle zurückgeben | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | Aufgabe | Feminine. |
 | task board | Aufgabenboard | "Board" alone for the board itself. |
 | task key (a project's task numbering, "INF") | Aufgabenkürzel, Kürzel | Kept apart from "Schlüssel", which is a key that unlocks something. |
@@ -306,6 +309,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | the checks passed | die Überprüfungen waren erfolgreich | GitHub's German wording. |
 | the project's host | der Host des Projekts | |
 | the record (a task's record) | das Protokoll, Aufgabenprotokoll | A record of every task. |
+| Theme look: corners, lines, glow, quiet text, scroll bar | Ecken, Linien, Leuchten, leiser Text, Scrollleiste | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | Darstellung: Gerät / Dunkel / Hell | Kept apart from "Erscheinungsbild" (Appearance). |
 | this computer | dieser Computer | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills mid-sentence holds the dative "diesem Computer", so it follows a preposition that takes the dative ("auf {computer}", "von {here}", "zu {place}"), never "für", "über" or a goal after "an" or "auf"; a blank that leads a sentence as its subject holds "Dieser Computer" ("{here} behält keine Kopie"), since a computer's name fills the same blank. |
 | This phone, This iPad (the phone's Settings side) | Dieses Telefon; Dieses iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

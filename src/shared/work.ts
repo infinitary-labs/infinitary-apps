@@ -26,6 +26,7 @@ import {
 import { privateSiteSchema } from "./privateSites";
 import { persistentAskSchema, persistentSelectionSchema, reasoningSchema } from "./reasoning";
 import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
+import { containerRuntimeSchema } from "./runsIn";
 import { outsideDueSchema } from "./savedOutsideData";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
@@ -313,8 +314,10 @@ export const placedSpecSchema = z.object({
   /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
-   * (docs/axi-commands.md, "The switch"). The home sends it only to a
-   * computer that lists `app-tool-commands` and supports a task channel.
+   * (docs/axi-commands.md). The home sends it only to a computer that lists
+   * `app-tool-commands` and supports a task channel, and every open names
+   * this or `appCommandTool`: a computer refuses one that names neither, as
+   * a home on an older version may send.
    */
   appCommands: z.boolean().optional(),
   /**
@@ -332,6 +335,13 @@ export const placedSpecSchema = z.object({
    * that lists `fenced-reader.md`, and keeps a reader at the home otherwise.
    */
   fenced: z.literal(true).optional(),
+  /**
+   * The container runtime the task's commands run in there
+   * (`SessionSpec.runsIn`). The home sends it only to a computer that lists
+   * `project-runs-in`, and that computer refuses the open where it cannot
+   * hold one: neither side falls back to a working copy.
+   */
+  runsIn: containerRuntimeSchema.optional(),
   /** The conversation to reopen, as the computer named it in an earlier state. */
   resume: z.string().min(1).max(4096).optional(),
   /** The provider's retries before a turn fails. */
@@ -703,6 +713,8 @@ export const workRequests = {
         action: z.string(),
         input: z.unknown(),
         reason: z.string().optional(),
+        /** The task's own waiting ask this call takes the place of (`integration-call-replaces.md`). */
+        replaces: z.string().optional(),
       }),
     }),
     response: integrationAnswerSchema,

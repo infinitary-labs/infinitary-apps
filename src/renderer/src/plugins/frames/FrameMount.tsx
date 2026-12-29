@@ -1,4 +1,5 @@
 import { windowFrameText } from "@shared/browserFrames";
+import { saysSwipes } from "@shared/browserSwipes";
 import * as m from "@shared/i18n/messages.generated";
 import type { FrameEntryRef, HostMessage } from "@shared/plugins/bridge";
 import { FRAME_ALLOW, FRAME_ALLOW_WITH_SOUND, FRAME_SANDBOX } from "@shared/plugins/containment";
@@ -20,6 +21,7 @@ import { railsFolded } from "../../app/shellLayout";
 import { reportFrameTyping } from "../../app/typingMarkState";
 import { Button } from "../../design";
 import { hasShellPainted } from "../../design/reveals";
+import { expectSwipes, hearSwipes } from "../../phone/swipes";
 import { appReadExecutor } from "../reads/appExecutor";
 import { windowReads } from "../reads/oneTime";
 import { onResync } from "../reads/resync";
@@ -233,7 +235,7 @@ export function useFrameController(
         },
         onAction: (id, value) =>
           specRef.current.onAction(id, value, frameRef.current?.getBoundingClientRect()),
-        onResize: (height) => specRef.current.onResize?.(height),
+        onResize: (height, initialized) => specRef.current.onResize?.(height, initialized),
         onDrawn: (height, width, held) => specRef.current.onDrawn?.(height, width, held),
         onReady: () => specRef.current.onReady?.(),
         onBorn: () => specRef.current.onBorn?.(),
@@ -317,6 +319,10 @@ export function useFrameController(
     const listener = (event: MessageEvent) => {
       const frame = frameRef.current;
       if (!frame || event.source !== frame.contentWindow) return;
+      if (saysSwipes(event.data)) {
+        if (event.ports[0]) hearSwipes(frame, event.ports[0]);
+        return;
+      }
       if (event.ports[0]) hearPresses(frame, event.ports[0]);
       controller.receive(event.data);
     };
@@ -440,6 +446,7 @@ export function useFrameController(
   // so expecting a birth can never un-ready a document already born.
   useLayoutEffect(() => {
     expectPresses(frameRef);
+    expectSwipes(frameRef);
     if (documentKey !== undefined) controllerRef.current?.expectDocument();
     else specRef.current.form?.onDocumentChange?.();
   }, [documentKey, frameRef]);
@@ -570,12 +577,12 @@ export function FrameMount({
         if (mount) setDrawnDocument(mount.mountId);
         spec.onDrawn?.(height, width, held);
       },
-      onResize: (reported) => {
+      onResize: (reported, initialized) => {
         // The document viewport is pixel-rounded. Auto-height panel documents
         // leave scrolling to their host; round up so the full fractional
         // content also fits that viewport without clipping its bottom edge.
         setHeight(Math.min(maxAutoHeight, Math.max(minAutoHeight, Math.ceil(reported))));
-        spec.onResize?.(reported);
+        spec.onResize?.(reported, initialized);
       },
       onScrollsItself: setScrolls,
       ...(spec.onUnresponsive

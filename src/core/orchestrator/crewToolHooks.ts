@@ -3,19 +3,14 @@ import { join } from "node:path";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { type SpeedSelection, speedNoteSaid, tierConfirmsSpeed } from "@shared/crewSpeed";
 import { COMPUTER, HOME } from "@shared/deviceNames";
+import { formatDurationShort } from "@shared/durationWords";
 import type { FmEvent } from "@shared/events";
 import { englishOf, said } from "@shared/i18n/said";
 import { catalogEntry } from "@shared/providers";
-import { formatDurationShort } from "@shared/quotaSignals";
 import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
 import { planOf } from "@shared/taskPlan";
 import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
-import {
-  CARD_AXI_COMMAND,
-  CHANGE_AXI_COMMAND,
-  isBridgedAppTool,
-  TASK_AXI_COMMAND,
-} from "../axi/appToolRegistry";
+import { CARD_AXI_COMMAND, CHANGE_AXI_COMMAND, TASK_AXI_COMMAND } from "../axi/appToolRegistry";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import { protectedPlaces } from "../files/fileReach";
 import type {
@@ -61,7 +56,7 @@ import {
   queryTasksAsync,
   type TaskQueryInput,
   type TaskQueryReach,
-  type TaskQueryRow,
+  type TaskQueryResult,
 } from "../tasks/taskQuery";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
@@ -78,6 +73,7 @@ import { holdsGithubPair } from "./githubPair";
 import { persistentAskFor, persistentNote, startPersistentBudget } from "./persistentAsk";
 import { READER_HIGH_REFUSED, readerReport, readerReportRefusal } from "./readerData";
 import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./readerResolution";
+import { reportFromStory } from "./storyReport";
 import { deliverableOf } from "./workShape";
 
 /** A crewmate's query over the record's views, asked of the home there (`agent-sql.md`). */
@@ -403,8 +399,16 @@ export class CrewToolHooks {
         return "refused" in shown ? String(shown.text) : JSON.stringify(shown);
       },
       onUseIntegration: async (input) =>
-        (await reach.call(input.name, input.action, input.input ?? {}, undefined, input.reason))
-          .text,
+        (
+          await reach.call(
+            input.name,
+            input.action,
+            input.input ?? {},
+            undefined,
+            input.reason,
+            input.replaces,
+          )
+        ).text,
     };
   }
 
@@ -450,7 +454,9 @@ export class CrewToolHooks {
       share,
     } = this.core.options;
     const browsers = this.core.options.browserDisabled?.(task.id) ? undefined : availableBrowsers;
-    const hasLoad = load?.available(machine) === true;
+    // A container is counted in the line once, as it starts, and no command in it waits there.
+    const hasLoad =
+      load?.available(machine) === true && !this.core.options.tasks.get(task.id)?.runsIn;
     // The command stays for cancel; its words on declaring a run come only with the line on.
     const schedulerOff = hasLoad && load?.scheduled?.(machine) === false;
     if (machine !== LOCAL_MACHINE_ID) {
@@ -528,7 +534,7 @@ export class CrewToolHooks {
     taskId: string,
     spec: Pick<
       import("../session/session").SessionSpec,
-      "tools" | "appCommands" | "appCommandTool" | "shellCommands" | "shell" | "cwd"
+      "appCommands" | "appCommandTool" | "shell" | "cwd"
     >,
     commitName?: (
       cwd: string,
@@ -539,13 +545,7 @@ export class CrewToolHooks {
     const taskCommands = this.core.options.taskCommands;
     // Commands its command tool runs are granted to no shell.
     if (taskCommands?.grantAppTools && !spec.appCommandTool) {
-      // Served commands, it holds them only in its shell; otherwise its
-      // shell is granted the bridged tools it is also served, and the
-      // command-only ones it holds there alone.
-      const bridged = spec.appCommands ?? [
-        ...spec.tools.filter((tool) => isBridgedAppTool(tool.name)),
-        ...(spec.shellCommands ?? []),
-      ];
+      const bridged = spec.appCommands ?? [];
       if (bridged.length > 0)
         shell = taskCommands.grantAppTools(taskId, bridged, (command) =>
           this.appCommandHome(taskId, command),
@@ -916,17 +916,30 @@ export class CrewToolHooks {
               ? {
                   onShowMergeCard: async (
                     input: import("@shared/changePresentation").ShowMergeCardInput,
-                  ) =>
-                    this.core.crewmateCards.whileShowing(task.id, () =>
+                  ) => {
+                    const shown = await this.core.crewmateCards.whileShowing(task.id, () =>
                       // The showing mark is let go at the request's limit,
                       // so a stuck gate never stops the app's redraws.
                       untilLimit(async () => {
                         const steps = await mergeCardSteps(task.id, input.story);
                         // A card written after the home gave up would race the redraw the mark kept apart.
                         throwIfGivenUp();
-                        return this.core.crewmateCards.showMergeCard(task, steps, input.card);
+                        return {
+                          branch: steps.branch,
+                          ...(await this.core.crewmateCards.showMergeCard(task, steps, input.card)),
+                        };
                       }),
-                    ),
+                    );
+                    const { said, reported } = await reportFromStory(
+                      this.core.options.tasks,
+                      task.id,
+                      shown,
+                      (text, summary, declared) =>
+                        this.core.turns.recordReportFromCommand(task, text, summary, declared),
+                    );
+                    if (reported) this.core.turns.storyReportedByCommand(task);
+                    return `${shown.answer}${said}`;
+                  },
                 }
               : {}),
             onCheckChange: async (input?: CheckChangeInput) => {
@@ -1096,6 +1109,7 @@ export class CrewToolHooks {
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnRefused = event.refused;
         task.lastTurnServerReason = event.serverReason;
+        task.lastTurnReplyRefused = event.replyRefused;
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;
         task.lastTurnUnexpected = event.unexpected;
@@ -1145,7 +1159,7 @@ export class CrewToolHooks {
    * the same query the Firstmate and supervision read, so a crewmate can
    * search the backlog before filing a follow-up.
    */
-  private queryTasks(input: TaskQueryInput): Promise<{ rows: TaskQueryRow[]; total: number }> {
+  private queryTasks(input: TaskQueryInput): Promise<TaskQueryResult> {
     return queryTasksAsync(
       this.core.options.tasks,
       input,
@@ -1190,6 +1204,7 @@ export class CrewToolHooks {
       select: this.core.options.taskSelection,
       ...(this.core.options.windowUsage ? { windowUsage: this.core.options.windowUsage } : {}),
       matches: this.core.options.taskMatches,
+      ...(this.core.options.readBatches ? { batches: this.core.options.readBatches } : {}),
       timeline: this.core.options.taskTimeline,
       time: this.core.options.taskTime,
       ahead: this.core.options.taskAhead,

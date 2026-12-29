@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { runCli } from "@core/helper/cli";
 import { APP_FRAME_SCHEME } from "@shared/csp";
 import { afterEach, expect, it, vi } from "vitest";
+import { scratchDir } from "../../tests/helpers/scratchDirs";
 
 const registered = vi.hoisted(() => vi.fn());
 
@@ -14,7 +18,11 @@ const electronApp = vi.hoisted(() => {
     }),
     setActivationPolicy: vi.fn(),
     disableHardwareAcceleration: vi.fn(),
-    commandLine: { appendSwitch: vi.fn(), getSwitchValue: vi.fn(() => "x11") },
+    commandLine: {
+      appendSwitch: vi.fn(),
+      getSwitchValue: vi.fn(() => "x11"),
+      hasSwitch: vi.fn(() => false),
+    },
     setPath: vi.fn(),
     getAppPath: vi.fn(() => "/Applications/Infinitary.app/Contents/Resources/app.asar"),
     getVersion: vi.fn(() => "0.0.0"),
@@ -26,6 +34,7 @@ const electronApp = vi.hoisted(() => {
 });
 const platform = vi.hoisted(() => ({ current: process.platform as NodeJS.Platform }));
 const execFile = vi.hoisted(() => vi.fn());
+const readKeyring = vi.hoisted(() => vi.fn());
 
 vi.mock("electron", () => ({
   app: electronApp,
@@ -52,6 +61,11 @@ vi.mock("./workContext", () => ({
   })),
 }));
 vi.mock("./mediaProbe", () => ({ createMediaProbe: vi.fn(), createTypefaceProbe: vi.fn() }));
+// Only the read of this computer's own keyring is stood in; what is chosen from it is the app's.
+vi.mock("./host/linuxPasswordStore", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./host/linuxPasswordStore")>()),
+  readDefaultKeyring: readKeyring,
+}));
 vi.mock("./host/taskBrowser", () => ({ createTaskBrowserHost: vi.fn() }));
 vi.mock("./host/axiProcess", () => ({ createAxiProcessSpawner: vi.fn() }));
 vi.mock("./host/localDialProcess", () => ({ createLocalDialProcessSpawner: vi.fn() }));
@@ -67,8 +81,10 @@ vi.mock("./ownDisplay", async (importOriginal) => ({
 
 import { frameScheme } from "./frames/frameScheme";
 import { startOwnDisplay } from "./ownDisplay";
+import { installMainProcessErrorHandlers } from "./processErrors";
 import { STOP_SIGNALS } from "./stopSignals";
 import { prepareWorkMode, runWorkMode } from "./work";
+import { workContext } from "./workContext";
 
 /**
  * A crewmate on another computer attaches a valid H.264 demo (INF-124).
@@ -91,7 +107,13 @@ const process_ = process as NodeJS.Process & { resourcesPath?: string };
 const before = {
   execPath: process.execPath,
   resourcesPath: process_.resourcesPath,
-  console: { log: console.log, info: console.info, debug: console.debug, warn: console.warn },
+  console: {
+    log: console.log,
+    info: console.info,
+    debug: console.debug,
+    warn: console.warn,
+    error: console.error,
+  },
   signals: Object.fromEntries(STOP_SIGNALS.map((signal) => [signal, process.listeners(signal)])),
 };
 
@@ -208,3 +230,71 @@ it.each([
     }
   },
 );
+
+/**
+ * Task Scheduler keeps nothing a run writes, so a work run on a Windows PC
+ * left no reason behind when an error ended it, or when one nothing caught
+ * left it going without its home.
+ */
+function runOn(dataDir: string, args: string[], on: NodeJS.Platform = "darwin") {
+  // One start on every host: Linux's own reads a keyring, which only its own test checks.
+  platform.current = on;
+  vi.mocked(workContext).mockReturnValueOnce({
+    place: { dataDir },
+    launcher: {},
+    serviceManager: {},
+    backgroundEnv: {},
+  } as unknown as ReturnType<typeof workContext>);
+  Object.defineProperty(process, "resourcesPath", {
+    value: dataDir,
+    configurable: true,
+    writable: true,
+  });
+  const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
+  runWorkMode(args, "/main");
+  return { stderr, log: () => readFileSync(join(dataDir, "work.log"), "utf8") };
+}
+
+it("a run that ends with an error leaves it in the work log and on stderr, and exits with code 1", async () => {
+  vi.mocked(runCli).mockRejectedValueOnce(new Error("the crew job did not open"));
+  const { stderr, log } = runOn(scratchDir("infinitary-work-log-"), ["status"]);
+  await expect.poll(() => electronApp.exit.mock.calls).toEqual([[1]]);
+  expect(log()).toContain("the crew job did not open");
+  expect(stderr.mock.calls).toEqual([[expect.stringContaining("the crew job did not open")]]);
+});
+
+it.each(["uncaughtException", "unhandledRejection"])(
+  "an error nothing catches (%s) is in the work log and on stderr, and the run goes on",
+  (event) => {
+    const uncaught = new Map<string, (...args: unknown[]) => void>();
+    installMainProcessErrorHandlers({ on: (name, listener) => uncaught.set(name, listener) });
+    const { stderr, log } = runOn(scratchDir("infinitary-work-log-"), ["run"]);
+    const error = new Error("the home was never dialed");
+    uncaught.get(event)?.(error);
+    expect(log()).toContain("the home was never dialed");
+    expect(stderr.mock.calls).toEqual([[expect.any(String), error]]);
+    expect(electronApp.exit).not.toHaveBeenCalled();
+  },
+);
+
+/**
+ * #2413: on a Linux server whose keyring is locked, `work version` printed a
+ * note about it on stdout before the version, and the command that adds that
+ * computer took the note for the version. The note belongs in the work log,
+ * with every other note (`noteToLog`, ./work.ts).
+ */
+it("a note about a locked keyring goes to the work log, never to the terminal", () => {
+  vi.stubEnv("XDG_CURRENT_DESKTOP", "");
+  readKeyring.mockReturnValue("locked");
+  const terminal = vi.spyOn(console, "info").mockImplementation(() => {});
+  try {
+    const { log } = runOn(scratchDir("infinitary-work-log-"), ["version"], "linux");
+    expect(terminal).not.toHaveBeenCalled();
+    expect(log()).toContain("default keyring locked");
+    // Chromium still starts on its basic store.
+    expect(electronApp.commandLine.appendSwitch).toHaveBeenCalledWith("password-store", "basic");
+  } finally {
+    terminal.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});

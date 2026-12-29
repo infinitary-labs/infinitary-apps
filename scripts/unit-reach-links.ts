@@ -3,15 +3,9 @@ import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { SHARED_HUB_LINKS } from "./shared-hub-links.ts";
 import { CODE_FILE, VITEST_FILE } from "./unit-files.ts";
+import { type ContractDependency, moduleImports } from "./module-imports.ts";
 
 export const PNPM_LOCKFILE = "pnpm-lock.yaml";
-
-/** One explicit link: the tests that read a file the import walk does not reach them from. */
-export type ContractDependency = {
-  owns: (path: string, root: string, lockfilePatch: string) => boolean;
-  readers: readonly string[];
-  includeTests?: true;
-};
 
 /** The migrations list, the generated order after it, and each step in a file of its own. */
 const isMigrationLedger = (path: string): boolean =>
@@ -41,6 +35,36 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
     ],
   },
+  // The Dec 28 audit (INF-21240): the harnesses reach settlement through the crew,
+  // and the Electron setup checks reach Vitest's setup when their child runs start.
+  {
+    owns: (path) => path === "src/core/orchestrator/cardEmit.ts",
+    readers: ["src/core/orchestrator/cardActions.settle.test.ts"],
+  },
+  {
+    owns: (path) => path === "src/core/orchestrator/settleService.ts",
+    readers: ["src/core/orchestrator/settleOwners.discard.test.ts"],
+  },
+  {
+    owns: (path) => path === "tests/helpers/vitestGlobalSetup.ts",
+    readers: ["tests/electron-builder-tools.test.ts", "tests/ensure-electron-installed.test.ts"],
+  },
+  // These Windows tests bundle a string of imports into Electron, so neither the
+  // test import walk nor runtime reads in Vitest see those app modules.
+  {
+    owns: (path) =>
+      path === "src/main/crashFile.ts" ||
+      path === "src/main/crashFiles.ts" ||
+      path === "src/core/removeWhole.ts",
+    readers: ["src/main/crashFile.windows.integration.test.ts"],
+  },
+  {
+    owns: (path) =>
+      path === "src/main/host/panelCapture.ts" ||
+      path === "src/main/windows.ts" ||
+      path === "src/main/windowsFront.ts",
+    readers: ["src/main/host/panelCapture.windows.integration.test.ts"],
+  },
   // What a move offers, refuses or waits for is read further off: the spent allowance's refusal
   // and the hours, unfinished and rehearsal moves through the move harness, and what a move
   // leaves behind through two placed computers (INF-17673).
@@ -48,6 +72,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/computerMoveEligibility.ts",
     readers: [
       "src/core/orchestrator/computerMoveSpent.test.ts",
+      "src/core/orchestrator/firstmateAgent.turns.test.ts",
       "src/core/orchestrator/taskMoves.hours.test.ts",
       "src/core/orchestrator/taskMoves.rehearsal.test.ts",
       "src/core/orchestrator/taskMoves.unfinished.test.ts",
@@ -87,9 +112,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) =>
       path === "src/core/browser/addresses.ts" ||
       path === "src/core/browser/destinations.ts" ||
+      path === "src/main/host/pageDocument.ts" ||
       path === "src/main/host/pageProtocol.ts" ||
       path === "src/shared/envSettings.ts",
     readers: [
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
       "src/main/host/chrome/chromeEngine.integration.test.ts",
       "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
@@ -190,9 +217,12 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: [
       "src/core/orchestrator/attachedFiles.test.ts",
       "src/core/orchestrator/crewSessions.lifecycle.test.ts",
+      "src/core/orchestrator/crewSessions.reopen.test.ts",
       "src/core/orchestrator/crewSteer.pictures.test.ts",
       "src/core/orchestrator/crewSteer.test.ts",
       "src/core/orchestrator/handedResult.test.ts",
+      "src/core/orchestrator/idleLadder.reminders.test.ts",
+      "src/core/orchestrator/idleLadder.turns.test.ts",
       "src/core/placed/placedCallbacks.keptAnswers.test.ts",
       "src/core/placed/placedCallbacks.test.ts",
       "src/core/placed/placedOutside.test.ts",
@@ -298,6 +328,27 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/wakes.words.firstmate.test.ts",
       "src/core/orchestrator/wakes.words.firstmate.turns.test.ts",
     ],
+  },
+  // These two tests import the rolling Claude session itself, whose owners beside it
+  // (claudeClientStart.ts, claudeSessionMode.ts, claudeOpeningResources.ts, claudeFoldProgress.ts
+  // and claudeServedModel.ts) put what they read a third import away.
+  {
+    owns: (path) =>
+      path === "src/core/axi/crewCommandTool.ts" ||
+      path === "src/core/claude/claudeReporting.ts" ||
+      path === "src/core/session/projectResources.ts" ||
+      path === "src/core/session/stagingFolders.ts" ||
+      path === "src/shared/events.ts",
+    readers: ["src/core/claude/claudeSession.test.ts"],
+  },
+  {
+    owns: (path) =>
+      path === "src/core/axi/crewCommandTool.ts" ||
+      path === "src/core/claude/claudePermissionMode.ts" ||
+      path === "src/core/claude/claudeProjectResources.ts" ||
+      path === "src/core/session/projectResources.ts" ||
+      path === "src/core/session/stagingFolders.ts",
+    readers: ["src/core/placed/placedReach.test.ts"],
   },
   // Failed-turn events reach these tests through the Pi session entry point,
   // a hub over TWO_HOP_IMPORTER_CAP.
@@ -717,6 +768,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/core/storage/cardThreadRows.ts" || path === "src/core/storage/cardStore.ts",
     readers: ["src/core/storage/cardThreadMigrations.test.ts"],
   },
+  // These tests read a lane's rows after a failed turn through their crew and first mate
+  // harnesses, further than the capped second hop; they import only the backoff from laneHolds.ts.
+  {
+    owns: (path) => path === "src/core/storage/inboxStore.ts",
+    readers: [
+      "src/core/orchestrator/crewTurns.ownTurnRetry.test.ts",
+      "src/core/orchestrator/crewTurns.startShortage.test.ts",
+      "src/core/orchestrator/firstmateAgent.commandWaits.test.ts",
+    ],
+  },
   // CardStore is a hub over TWO_HOP_IMPORTER_CAP, so its thread and evidence
   // owners select the tests that drive their tables through it here.
   {
@@ -828,7 +889,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "tests/served-boundary.test.ts",
       "tests/stall-recovery-eval.test.ts",
       "tests/statement-check.test.ts",
-      "tests/tool-arm-eval.test.ts",
+      "tests/served-commands-eval.test.ts",
     ],
   },
   {
@@ -963,7 +1024,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "tests/scale-check.test.ts",
       "tests/served-boundary.test.ts",
       "tests/stall-recovery-eval.test.ts",
-      "tests/tool-arm-eval.test.ts",
+      "tests/served-commands-eval.test.ts",
     ],
   },
   // The placed Claude contract reads the call ledger's bytes through
@@ -1228,6 +1289,13 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "scripts/publish-downloads.ts" || path === "scripts/release-storage.mjs",
     readers: ["tests/release-workflows-handoff.test.ts"],
   },
+  // The intake list test reads files saved as the forge command prints them, which
+  // tests/helpers/savedReads.ts renders through APP_TOOL_COMMANDS: what that renderer imports is
+  // three hops away, and a changed print can leave the list's reader unable to parse it.
+  {
+    owns: (path, root) => moduleImports(root, APP_TOOL_COMMANDS).has(path),
+    readers: ["tests/intake-owed-items.test.ts"],
+  },
   // These two files were one, and both run the Linux recipe renderer in the checkout
   // tests/helpers/publicationCheckout.ts lays out: the helper names the renderer and the
   // files it reads, and the reach reads such paths only in a test's own text.
@@ -1241,6 +1309,47 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "tests/release-workflows-fetch-back.test.ts",
       "tests/release-workflows-handoff.test.ts",
     ],
+  },
+  // The release handoff and fetch-back tests run the workflow's own copies of these
+  // scripts, which tests/helpers/publicationCheckout.ts and the sparse checkout of
+  // .release-tooling place, so neither names them in its own text. Only the handoff
+  // test runs the steps that source gh-patience.sh.
+  {
+    owns: (path) =>
+      path === "scripts/fetch-back-copies.sh" || path === "scripts/fetch-without-credential.sh",
+    readers: [
+      "tests/release-workflows-fetch-back.test.ts",
+      "tests/release-workflows-handoff.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "scripts/gh-patience.sh",
+    readers: ["tests/release-workflows-handoff.test.ts"],
+  },
+  // Each of these runs the branch check's base step through tests/helpers/pushedBranch.ts,
+  // and two of them the phone request's checkout: the helper names the action and both
+  // workflows, and the reach reads such paths only in a test's own text.
+  {
+    owns: (path) =>
+      path.startsWith(".github/actions/change-base/") || path === ".github/workflows/ci.yml",
+    readers: [
+      "tests/release-workflows-change-base.test.ts",
+      "tests/release-workflows-deleted-practice.test.ts",
+      "tests/release-workflows-reused-check.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === ".github/workflows/phone.yml",
+    readers: [
+      "tests/release-workflows-change-base.test.ts",
+      "tests/release-workflows-deleted-practice.test.ts",
+    ],
+  },
+  // The deleted practice version test starts the phone chooser as a program, never importing it,
+  // so it reaches what the chooser imports only here.
+  {
+    owns: (path, root) => moduleImports(root, "scripts/affected-phone.ts").has(path),
+    readers: ["tests/release-workflows-deleted-practice.test.ts"],
   },
   // The secret task folder and ask status tests build the command process into one bundle and
   // forks it, so every file the bundle inlines is read at run time: a change that
@@ -1343,10 +1452,10 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path.startsWith("src/shared/i18n/messages/en/") || path === "scripts/languageSites.json",
     readers: ["tests/browser/language-record.test.ts"],
   },
-  // A started core serves the words the command switch chooses, four imports away through
+  // A started core serves the words the app commands' owner writes, four imports away through
   // index.ts and services.ts, and this test pins one of them (INF-16309, merge batch #2794).
   {
-    owns: (path) => path === "src/core/axi/appToolSwitch.ts",
+    owns: (path) => path === "src/core/axi/servedAppCommands.ts",
     readers: ["src/core/core.lineWait.test.ts"],
   },
   // The card tool refuses an unknown Settings section by listing the ones showActions.ts names,
@@ -1363,42 +1472,10 @@ const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";
 const WORKSPACE_WATCH = "src/core/personal/workspaceWatch.ts";
 const ACTION_CATALOG = "src/shared/actions.ts";
+const APP_TOOL_COMMANDS = "src/core/axi/appToolCommands.ts";
 const PLACED_SESSION = "src/core/placed/placedSession.ts";
 const PI_STUB_RUNTIME = "tests/helpers/piStubRuntime.ts";
 const CORE_INDEX = "src/core/index.ts";
-const moduleImportsCache = new Map<string, ReadonlySet<string>>();
-
-/**
- * The project files a module imports, type-only imports included as the
- * selector counts them, read from its text so a new import needs no edit
- * here.
- */
-function moduleImports(root: string, module: string): ReadonlySet<string> {
-  const key = `${root}\0${module}`;
-  const known = moduleImportsCache.get(key);
-  if (known) return known;
-  const config = ts.readConfigFile(join(root, "tsconfig.node.json"), ts.sys.readFile);
-  const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, root).options;
-  const absolute = join(root, module);
-  const files = new Set<string>();
-  const source = ts.createSourceFile(
-    module,
-    readFileSync(absolute, "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  for (const statement of source.statements) {
-    if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
-    const specifier = statement.moduleSpecifier;
-    if (!specifier || !ts.isStringLiteral(specifier)) continue;
-    const resolved = ts.resolveModuleName(specifier.text, absolute, options, ts.sys).resolvedModule
-      ?.resolvedFileName;
-    const file = resolved === undefined ? undefined : relative(root, resolved);
-    if (file && !file.startsWith("..") && !file.includes("node_modules/")) files.add(file);
-  }
-  moduleImportsCache.set(key, files);
-  return files;
-}
 
 const AXI_PROCESS_ENTRY = "src/core/axi/axiProcess.ts";
 const bundleCache = new Map<string, ReadonlySet<string>>();

@@ -1,6 +1,6 @@
 import type { AccountView } from "@shared/accounts";
 import type { AddedItem } from "@shared/addedItems";
-import { addedStateLine } from "@shared/addedItemWords";
+import { addedFromLine, addedStateLine } from "@shared/addedItemWords";
 import type {
   AutomationList,
   AutomationRule,
@@ -35,13 +35,8 @@ import type { ProjectRunbookView, RunbookView } from "@shared/runbooks";
 import { runbookName, runbooksSummary } from "@shared/runbookWords";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import type { ProjectView } from "@shared/tasks";
-import {
-  DEFAULT_USAGE_QUERY,
-  type UsagePeriod,
-  type UsageSummary,
-  type UsageUnit,
-  usageValue,
-} from "@shared/usage";
+import { DEFAULT_USAGE_QUERY, type UsageSummary, type UsageUnit, usageValue } from "@shared/usage";
+import type { UsagePeriod } from "@shared/usageReadArgs";
 import {
   AUTONOMY_SWITCH_NAME,
   AUTONOMY_WORDS,
@@ -83,6 +78,7 @@ import {
   oneActiveSeats,
   saysNotActive,
 } from "./oneActiveGroup";
+import { communityPage } from "./phoneCommunityPage";
 import { projectAccountNames } from "./projectAccountsWords";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import { projectEntries } from "./projectGroups";
@@ -1245,7 +1241,7 @@ function addedLines(
 ): Pick<PhoneRunbook, "from" | "notes" | "error" | "presses"> {
   const line = addedStateLine(added);
   return {
-    from: m.settingsAddedFrom(added),
+    from: addedFromLine(added),
     ...(line ? (added.stopped ? { error: line } : { notes: [line] }) : {}),
     presses: [
       ...(added.stopped
@@ -1352,6 +1348,7 @@ export const PHONE_PAGES = {
   usage: usagePage,
   projects: projectsPage,
   runbooks: runbooksPage,
+  community: communityPage,
 } as const;
 
 export type PhonePageName = keyof typeof PHONE_PAGES;

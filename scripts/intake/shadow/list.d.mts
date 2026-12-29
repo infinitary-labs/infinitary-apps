@@ -14,7 +14,7 @@ export function capBatches(
 ): { start: number[][]; waiting: number; usedToday: number; ledger: Ledger };
 export function rerunBatches(
   gh: Pick<GitHubReader, "readAll">,
-  options: { now: number; run: number; attempt: number },
+  options: { now: number; run: number; attempt: number; workflow?: string; list?: string; unit?: RegExp },
 ): Promise<Record<string, number>>;
 export function recount(
   ledger: Ledger | null,
@@ -26,5 +26,5 @@ export function githubTakes<T extends Pick<OwedItems, "batches" | "fresh" | "act
   listing: T,
   options: { open: SavedItem[]; now: number; batchSize?: number },
 ): T & { handOver: { number: number; actAt: string | null }[] };
-export function readListMetadata(gh: GitHubReader, options: { since: string | null; now: number }): Promise<Saved>;
+export function readListMetadata(gh: GitHubReader, options: { since: string | null; now: number }): Promise<Omit<Saved, "turns">>;
 export function manualBatches(items: string, batchSize: number): number[][];

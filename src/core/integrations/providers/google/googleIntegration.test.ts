@@ -762,14 +762,22 @@ describe("Google as an integration", () => {
       fencedListReminder(GOOGLE_DATA_FENCE),
     ]);
 
-    // A refusal is the app's and Google's own words, so it stays as it is.
+    // INF-18841: Google's own words in a refusal can repeat what it holds, so they are marked and
+    // go as an answer's do; the app's words beside them stay outside the marks, as advice.
     const refused = await integrations
       .forTask("task-1")
       .call("Google", "read_message", { id: "18c0ffee00000000" }, undefined, CALL_REASON);
-    expect(refused).toEqual({
-      text: "Gmail refused: Requested entity was not found.",
-      refused: "refused",
+    expect(refused.refused).toBe("refused");
+    const [said, ...more] = fencedSpans(refused.text);
+    expect(more).toEqual([]);
+    expect(said).toMatchObject({
+      label: GOOGLE_DATA_FENCE,
+      at: clock.now,
+      closed: true,
+      words: "Requested entity was not found.",
     });
+    expect(refused.text.slice(0, said?.start)).toBe("Gmail refused: ");
+    expect(refused.text.slice(said?.end)).toBe(`\n${fencedListReminder(GOOGLE_DATA_FENCE)}`);
   });
 
   it("calls a send unknown when Gmail took it and then dropped the connection or failed, and never sends it again", async () => {
@@ -800,11 +808,15 @@ describe("Google as an integration", () => {
     const asks = tasks.get("task-1")?.delivery?.writeAsks ?? [];
     const send = asks.find((ask) => ask.kind === "integration" && ask.action === "send_message");
     const draft = asks.find((ask) => ask.kind === "integration" && ask.action === "draft_message");
-    google.knobs.afterTaking.push("drop", 500);
+    // The send's own draft is taken and answered; then the send, and the other draft, are not.
+    google.knobs.afterTaking.push("answer", "drop", 500);
 
     expect((await integrations.sendAsk("task-1", send?.id ?? "")).outcome).toEqual({
       kind: "unknown",
-      why: "Google's send_message has an unknown outcome: Could not reach Gmail. The change may have happened.\nDo not repeat this call; read Google to check what happened first.",
+      // Where the email was says how to tell whether it went (issue #3301: a send goes out of a draft).
+      why: expect.stringMatching(
+        /^Google's send_message has an unknown outcome: The email was a draft at https:\/\/mail\.google\.com\/mail\/u\/0\/#drafts\/[0-9a-f]{16}, and is still there if it was not sent\. Could not reach Gmail\. The change may have happened\.\nDo not repeat this call; read Google to check what happened first\.$/,
+      ),
     });
     expect((await integrations.sendAsk("task-1", draft?.id ?? "")).outcome).toEqual({
       kind: "unknown",

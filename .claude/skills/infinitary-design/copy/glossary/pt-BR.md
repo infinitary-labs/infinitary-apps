@@ -176,6 +176,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | middle half (Usage, Cost per task) | metade central | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | Meus | What the person made, whether or not it is shared; the mark on one item in Find is "Meu". |
 | model | modelo | |
+| Most added (an order of Community's Find) | Mais adicionados | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montagem | "limite de montagens" for FUSE's limit. |
 | Move to a computer (the button on a task's record) | Mover para um computador | Opens the picker beside Mover para; its confirm button is Mover. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Mover sem isso | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -185,6 +186,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Notifications (the phone's Settings row) | Notificações | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Sob demanda / Difícil / Normal / Simples, Dificuldade | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | Só desta vez | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Ordem | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | fora de alcance | |
 | Override (a merge card's state where your words pass a hold) | Exceção | An exception your words make to a hold. |
 | Overruled (the Wrapped number) | Corrigidas | |
@@ -295,6 +297,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Text size; Text Size, Control Center (iOS's own names) | Tamanho do texto; Tamanho do Texto, Central de Controle | iOS's own Portuguese names for the control. |
 | the checks | as verificações | "As verificações passaram", "As verificações falharam", "As verificações estão em execução"; their state alone agrees in the feminine plural, a run started by hand under the same label too: "aprovadas", "canceladas", "puladas", "com falha". |
 | the record (a task's record) | o registro, registro da tarefa | |
+| Theme look: corners, lines, glow, quiet text, scroll bar | cantos, linhas, brilho, texto secundário, barra de rolagem | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | Tema: Dispositivo / Escuro / Claro |  |
 | this computer | este computador | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills never follows "de" or "em", which join "este" into "deste" and "neste": it stands as subject or object, or after "para", "com" or "que" ("deixa {from} e passa para {to}", "continua com {computer}"); a blank that leads a sentence holds "Este computador", since a computer's name fills the same blank. |
 | This phone, This iPad (the phone's Settings side) | Este celular; Este iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

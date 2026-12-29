@@ -208,6 +208,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | model | модель | |
 | Models (Settings section) | Модели | |
 | Models board | Доска моделей | The board of models under Интеллект in Settings. |
+| Most added (an order of Community's Find) | Чаще всего добавляют | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | монтирование | "предел монтирований" for FUSE's limit. |
 | move (a task or a project to another computer) | перенос / перенести | |
 | Move to a computer (the button on a task's record) | Перенести на компьютер | Opens the picker beside Перенести на; its confirm button is Перенести. |
@@ -219,6 +220,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | По запросу / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | в норме / исчерпан | "исчерпан через 2 ч", "исчерпан сейчас". |
 | Only this time (secrets approval button) | Только в этот раз | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Порядок | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | вне досягаемости | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Исключение | An exception your words make to a hold. |
 | packages (software an update installs) | зависимости | "Пакет" names a batch; Infinitary's Ubuntu package is "пакет Infinitary для Ubuntu". |
@@ -319,6 +321,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | tag (a project's name for a kind of task) | метка | As GitHub's Russian docs name labels; tagging a task is "пометить меткой", and a task "носит" its tags. |
 | tailnet (a person's Tailscale network) | ваша сеть Tailscale | Never "tailnet", as the Tailscale rows already say. |
 | Take back (a listing the person shared) | Отозвать | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Взять управление / Вернуть управление | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | Take over (become your first mate's computer) | Принять роль | The button; "взять работу на себя" or "подхватить" in a sentence. |
 | task | задача | Feminine. |
 | task board | доска задач | "Доска" alone for the board itself. |
@@ -334,6 +337,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | the checks passed | проверки пройдены | |
 | the project's host | хостинг проекта | |
 | the record (a task's record) | журнал, журнал задачи | A record of every task. |
+| Theme look: corners, lines, glow, quiet text, scroll bar | углы, линии, свечение, второстепенный текст, полоса прокрутки | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | Тема: Как на устройстве / Тёмная / Светлая | Kept apart from "Оформление" (Appearance). |
 | this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills stands where the nominative or accusative reads ("её держит {computer}", "перейдёт на {to}", "покинет {from}"), never after "на компьютере" or "с", and after "на" only as a goal, never as where something is ("Выполняется на {computer}" becomes "Её запускает {computer}"); a blank that leads a sentence holds "Этот компьютер", since a computer's name fills the same blank. |
 | This phone, This iPad (the phone's Settings side) | Этот телефон; Этот iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

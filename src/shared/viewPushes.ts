@@ -7,6 +7,7 @@ import type { PushChannel } from "./ipc";
  */
 export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:event",
+  "inf:firstmate:turn",
   "inf:cards",
   "inf:cards:thread",
   "inf:quota",
@@ -45,4 +46,6 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   // The captain's panels, drawn here from the first mate's own files.
   "inf:plugins:personal",
   "inf:plugins:db",
+  // A change a card's press started is made, but the first mate's disk did not confirm its save.
+  "inf:save:unconfirmed",
 ]);

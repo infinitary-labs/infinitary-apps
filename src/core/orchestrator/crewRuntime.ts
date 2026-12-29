@@ -1,10 +1,10 @@
 import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
+import type { ReplyRefused } from "@shared/customReplyRules";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import type { Slot } from "@shared/modelSlots";
 import type { SpentHold } from "@shared/modelSwitch";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
-import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { CrewFolders } from "../prompts/crewGuides";
 import type { OpenReads } from "../session/openReads";
@@ -184,7 +184,7 @@ export type MoveAsk = {
   offered?: string;
   /**
    * An account switch handed it on (`switchTaskAccount`), not a move asked
-   * for this task: a crash hold stays (`InboxStore.movedProvider`).
+   * for this task: a crash hold stays (`LaneHolds.movedProvider`).
    */
   keepCrashHold?: true;
   /**
@@ -223,19 +223,6 @@ export function isQuietTurn(task: Pick<TaskRuntime, "quietLook" | "priorityTurn"
   return task.quietLook !== undefined || task.priorityTurn === true;
 }
 
-/**
- * Runs `work` in the words the task's open conversation names the app's
- * tools in (`TaskRuntime.appToolWords`): tools when it has none. Every path
- * that serves a crewmate text sets them, so a call that began in another
- * conversation's words never carries them over.
- */
-export function inTaskWords<T>(
-  task: Pick<TaskRuntime, "appToolWords"> | undefined,
-  work: () => T,
-): T {
-  return withAppToolWords(task?.appToolWords ?? "tools", work);
-}
-
 export type TaskRuntime = {
   id: string;
   title: string;
@@ -244,12 +231,6 @@ export type TaskRuntime = {
   crewmate: string;
   /** The backend serving the open conversation, a fact the runbook selectors read. */
   backend?: string;
-  /**
-   * How the open conversation's served text names the app's tools: as task
-   * commands where its runtime's switch served them, otherwise as tools
-   * (docs/axi-commands.md, "The switch"). Its wakes render in the same words.
-   */
-  appToolWords?: AppToolWordsMode;
   workspace?: TaskWorkspace;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */
@@ -292,7 +273,8 @@ export type TaskRuntime = {
   relayWoken?: RelayWoken;
   /**
    * The record's event of the kept report (`TaskTurns.keptReport`) this
-   * runtime's turns already named: a later turn names it only once.
+   * runtime's turns already named, so no later turn names it again. A prompt
+   * that named it and was never read clears it (`tellAgain`).
    */
   keptReportTold?: number;
   /**
@@ -340,6 +322,8 @@ export type TaskRuntime = {
   clientLetGo?: true;
   /** When its last turn ended: a turn can settle well after its last event. */
   turnEndedAt?: number;
+  /** The commit someone else put on its clone's branch in the project that its timeline named last. */
+  branchApartAt?: string;
   /**
    * When its model last answered in this runtime: a word or a tool call it
    * streamed, which only an answering provider sends. The still-down wake
@@ -416,6 +400,12 @@ export type TaskRuntime = {
    * turn ends, or when a report or a row that moves the task makes it an ordinary turn.
    */
   quietLook?: number;
+  /**
+   * A command that recorded the task's short story as its report
+   * (`reportFromStory`) ended between turns, and the turn that hears its end
+   * is still to come: that turn's closing words are no second report.
+   */
+  storyReported?: true;
   /**
    * The running turn reads a priority notice (`priorityNotice.ts`) and no row
    * that moves the task, so it leaves the task as it was, as a look does. Cleared as `quietLook` is.
@@ -504,6 +494,8 @@ export type TaskRuntime = {
   lastTurnRefused?: { category?: string };
   /** The server's reason beside `lastTurnError`, consumed with it (`turn_failed`'s `serverReason`). */
   lastTurnServerReason?: string;
+  /** `lastTurnError` is the app's own refusal of a custom connection's reply, consumed with it (`turn_failed`'s `replyRefused`). */
+  lastTurnReplyRefused?: ReplyRefused;
   /** `lastTurnError` is a Claude Code policy that left the client in neither permission bypass nor auto mode, as the backend typed it. */
   lastTurnBypassWithheld?: true;
   /**
@@ -526,9 +518,9 @@ export type TaskRuntime = {
    * This conversation is over the model's context limit and was not
    * recovered at once: the next turn anything wakes it for opens a new
    * conversation instead (`CrewTurns.deliverPendingToTask`), since every
-   * turn sent into this one fails the same way. Held in memory only: after
-   * an app restart the conversation reopens unmarked, and its next overflow
-   * is recovered as a first one.
+   * turn sent into this one fails the same way. The failed turn's record
+   * keeps it (`TaskTurns.conversationFull`), so the conversation reopened
+   * after an app restart is marked again (outside issue #529).
    */
   contextSpent?: true;
 };

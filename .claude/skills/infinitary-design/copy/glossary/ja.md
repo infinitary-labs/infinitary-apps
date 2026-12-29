@@ -189,6 +189,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | middle half (Usage, Cost per task) | 中間の半分 | The band between the quarter and three-quarter marks of a week's tasks. |
 | Mine (Community's tab, and the mark on the person's own item) | 自作 | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | モデル | Standard. |
+| Most added (an order of Community's Find) | 追加が多い順 | How often people added an item, never how good it is. |
 | Motion (macOS's Accessibility page, macOS 26 and later) | 視差効果 | macOS's own Japanese name for the page, used only in the path to Reduce motion; never モーション. |
 | mount (a FUSE file system's, on Linux) | マウント | |
 | Move to a computer (the button on a task's record) | コンピューターへ移す | Opens the picker beside 移動先; its confirm button is 移す. |
@@ -200,6 +201,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Notifications (the phone's Settings row) | 通知 | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | オンデマンド / 難しい / 普通 / 簡単, 難易度 | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
 | Only this time (secrets approval button) | 今回のみ | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | 並び順 | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | 連絡がつきません | Replaces offline; the short label is the same phrase. |
 | Override (a merge card's state where your words pass a hold) | 保留の解除 | Names what your words do: lift a hold (保留). |
 | Overruled (the Wrapped number) | 推奨を変更 | |
@@ -294,6 +296,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | tag (a project's name for a kind of task) | タグ | The app's own word and the standard loanword in Japanese software; no plural form. 「タグを付ける」 for tagging a task, 「タグ別」 for By tag. |
 | tailnet (a person's Tailscale network) | Tailscale ネットワーク | Never 「tailnet」, as the Tailscale rows already say. |
 | Take back (a listing the person shared) | 取り下げる | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | 操作を引き継ぐ / 操作を返す | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | タスク | Standard in Japanese software. |
 | task board | タスクボード | The Tasks panel's board; 列 for its columns. |
 | task key | タスクキー | The letters tasks are numbered with, such as {key}-1, as Japanese project tools say. |
@@ -308,6 +311,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | the project's host | プロジェクトのホスト | Used where English says host. |
 | the record (a task's record) | 記録 | 「タスクの記録」 for the pane's title. |
 | the task's lane (where its guidance waits) | タスクの送信待ちの列 |  |
+| Theme look: corners, lines, glow, quiet text, scroll bar | 角, 線, 光, 控えめな文字, スクロールバー | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | テーマ: デバイスに合わせる / ダーク / ライト |  |
 | this computer | このコンピューター | Never 本機 or ホスト. Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | このスマートフォン; この iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

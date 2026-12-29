@@ -40,9 +40,10 @@ import {
  * permission back and ends the camera and microphone the page and a frame on
  * it were let use, with every copy they made ("the crewmate never drives a
  * page with the camera on"). A page that copied its call through a window it
- * opened, whose own functions it had before the host reached that window, is
- * loaded again. The devices are Chromium's made-up ones, given
- * by the app's own permission handlers. The data is one page this Mac serves on a loopback port; the
+ * opened got copies that had ended, since that window has its own guard
+ * before the page goes on (INF-20197's goal), and is loaded again. The
+ * devices are Chromium's made-up ones, given by the app's own permission
+ * handlers. The data is one page this Mac serves on a loopback port; the
  * completion signal is the page's own answers and the view's rows; it needs
  * no Mac (the built-in engine runs on Linux too) and shares nothing but the
  * hermetic launcher's throwaway home. The crewmate is the take journey's
@@ -240,8 +241,9 @@ test("a site's asks reach the captain as Allow once or Not now, and a passkey en
       await expect(ask).toHaveCount(0);
       await clickOnPage(app, page, task.id, url, "windowCopy");
       const live = "held.filter((track) => track.readyState === 'live').length";
-      // The call's four, and a copy of each track held before, the ended ones ended.
-      await expect.poll(() => onPage(app, url, live)).toBe(8);
+      // The first call's four and this one's, and a copy of each: only this call's own are live.
+      await expect.poll(() => onPage(app, url, "held.length")).toBe(16);
+      expect(await onPage(app, url, live)).toBe(4);
       await control.getByRole("button", { name: RETURN_CONTROL_LABEL }).click();
       await expect(shown).not.toHaveAttribute("data-browser-state", "captain");
       expect(await onPage(app, url, live)).toBe(0);

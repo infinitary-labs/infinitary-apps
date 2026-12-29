@@ -55,6 +55,7 @@ A Dropped work record has only Start again in its next slot unless a replacement
 | Backlog, with parts and no program (its pill reads the most pressing word of its open parts and of the open work under its finished parts, Working or Waiting on you among them) | Drop task | empty | What its open parts wait on: Its last part waits for your Start, FI3-9 is in your backlog. This task closes by itself once its parts close. Several open: Waiting for 2 of its 5 parts, 1 working and 1 in your backlog. Open work under a finished part follows as Under its finished parts: 1 working; with no part of its own open, the title is Waiting for the work under its finished parts. |
 | Queued with parts, or a program | Drop task | empty | Its queue line: Waiting for its parts · since Nov 17, 4:44 PM |
 | Queued, held or not | Drop task | empty - no Start now | - (held: what it waits for and what ends the wait, Waiting for an on demand model, You asked for an on demand model, and no on demand model has allowance now. It starts by itself once one does. Ask your first mate to start it sooner on another model.) |
+| Queued, waiting for room, with a computer refused for room alone | Drop task | `Start now` | Its wait line. The press asks once: Kun's Mac mini is low on memory. Starting this task can slow it down. |
 | Dropped, with no replacement or parts | empty | `Start again` | - |
 | Working | Drop task | `Close as done` | - |
 | Idle | Drop task | `Close as done` | - |
@@ -82,7 +83,8 @@ It won't start, and there is no unfinished work to keep.
 Its record stays." before the work starts, or "Drop FI3-x?
 It ends the task and keeps a copy of its unfinished work." after.
 Cancel (secondary, takes focus) moves into the end slot at the left edge, the sentence (`--text-sm`, `--fg-2`) sits between the two buttons and wraps there on a narrow card, and the danger-outline Drop task takes the next slot at the right edge, so a second click on the same spot cancels; Enter does not approve.
-The confirmation names tasks still waiting on never-started work and says dropping will not start them.
+Start now asks once the same way, naming the computer and what it is short of: Cancel (secondary, takes focus) takes the next slot it was pressed in, and the primary Start now moves into the end slot, so a second click on the same spot cancels.
+The confirmation of Drop task names tasks still waiting on never-started work and says dropping will not start them.
 A parent with open parts is refused in plain words; nothing is written.
 Cancel, or hiding the record card, writes nothing.
 A click is pending until the record moves under it, and competing buttons disable immediately.
@@ -178,9 +180,9 @@ Each link is a tab stop in list order.
 **The Timeline tab** (the plan for outside request #457, the captain's place: "a \"timeline\" tab next to info").
 Its label is `Timeline`, with no count, and it sits between Info and Cards; it shows where the task's time went, read from its records at each read and never stored.
 It opens on one line: the whole in mono `--fg-1` and words in `--text-sm` `--fg-3` (`3h 12m from created to closed`, or `from created to now, still open`), with the start and end times in mono `--fg-3` `--text-xs` at the clock's two ends, above the tracks (`9:05 AM`, with the date too when the whole passes a day).
-Then one row per lane in this fixed order: Working, Checks, Review, Waiting on you, Waiting in line, Merging, Nothing recorded.
-A row is a 132px label in `--text-sm` `--fg-2`, a 10px track on `--bg-1`, sunk into the card's `--bg-2`, with `--radius-s` spanning the clock, and the lane's total in mono `--fg-2`, right-aligned in 72px.
-Each stretch is a bar on the track at its place on the clock, at least 2px wide, in `--accent` for Working, `--fg-2` for Checks, `--idle` for Review, `--warn` for Waiting on you, `--fg-3` for Waiting in line, `--accent-dim` outlined 1px inside in `--accent` for Merging and a dashed `--line-2` outline for Nothing recorded; lanes may overlap, so bars in two rows can share a moment.
+Then one row per lane in this fixed order: Working, Checks, Review, Waiting on you, Waiting on other work, Waiting for Start, Waiting in line, Merging, Nothing recorded.
+A row is a 148px label in `--text-sm` `--fg-2` that wraps rather than cuts short, a 10px track on `--bg-1`, sunk into the card's `--bg-2`, with `--radius-s` spanning the clock, and the lane's total in mono `--fg-2`, right-aligned in 72px.
+Each stretch is a bar on the track at its place on the clock, at least 2px wide, in `--accent` for Working, `--fg-2` for Checks, `--idle` for Review, `--warn` for Waiting on you, `--fg-3` for the three waits before a start (Waiting on other work, Waiting for Start and Waiting in line), `--accent-dim` outlined 1px inside in `--accent` for Merging and a dashed `--line-2` outline for Nothing recorded; lanes may overlap, so bars in two rows can share a moment.
 An empty lane keeps its row, its track bare and its total `0m`.
 The rows are one list and one Tab stop: ↑ and ↓ move between lanes, Home and End to the ends, a hovered lane's row lifts to `--bg-3`, and the focused or hovered lane lists its stretches under the clock in `--text-xs` mono `--fg-3` (`9:05 AM to 9:40 AM, 35m`).
 A line in `--text-xs` `--fg-3` ends the view: `Lanes can overlap, so their totals can add up to more than the whole.`

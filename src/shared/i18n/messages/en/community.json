@@ -1,16 +1,53 @@
 {
+  "communityAbout": "About",
   "communityAdd": "Add",
+  "communityAddCount": {
+    "plural": "count",
+    "one": "{count} add",
+    "other": "{count} adds"
+  },
   "communityAddNamed": "Add {name}",
   "communityAdded": "Added",
   "communityAddedNoPanels": "You added no panels yet.",
   "communityAddedNoRunbooks": "You added no runbooks yet.",
+  "communityAdds": "Adds",
+  "communityAddsFew": "Fewer than 10 adds",
+  "communityAddsMonth": "{total}, {month} of them in the last 30 days",
+  "communityAllFiles": "All files",
+  "communityAllKinds": "All",
+  "communityAwayAdd": "{computer} is out of reach, so nothing can be added now.",
+  "communityAwayChange": "{computer} is out of reach, so nothing can be changed now.",
+  "communityAwayOwn": "{computer} is out of reach. What you added and made shows once it is back.",
+  "communityAwayRead": "{computer} is out of reach. What people share shows once it is back.",
+  "communityBackTo": "Back to {tab}",
   "communityBy": "by {author} · v{version}",
+  "communityByAuthor": "by {author}",
+  "communityCrewCare": "Rigor",
+  "communityCrewChanges": "Reviews of a change to {files}",
+  "communityCrewCondition": "{what}: {values}",
+  "communityCrewEvery": "Every crewmate",
+  "communityCrewFiles": "Only in a new project, or one with a file named {files}",
+  "communityCrewInProject": "Project",
+  "communityCrewKind": "Kind of task",
+  "communityCrewNone": "No crewmate",
+  "communityCrewPersonal": "Your personal workspace",
+  "communityCrewPlace": "Place",
+  "communityCrewProject": "A project",
+  "communityCrewProjects": "Only in these projects: {projects}",
+  "communityCrewSkills": "Every crewmate can open its skills.",
+  "communityCrewWho": "Crew who get it",
   "communityDoorPanels": "Panels people share",
   "communityDoorPanelsLine": "Find a panel someone made and add it.",
   "communityDoorRunbooks": "Runbooks people share",
   "communityDoorRunbooksLine": "Find a runbook someone wrote and add it.",
-  "communityFiles": "Files",
+  "communityFileCount": {
+    "plural": "count",
+    "one": "{count} file",
+    "other": "{count} files"
+  },
   "communityFind": "Find a runbook or panel",
+  "communityGuideWhen": "First mate uses it when",
+  "communityInside": "What is in it",
   "communityLicense": "License",
   "communityMine": "Mine",
   "communityMineFailed": "Could not read what you made.",
@@ -20,19 +57,68 @@
   "communityMineNoRunbooks": "You made no runbooks yet. Ask the first mate to make one.",
   "communityMineNotShared": "Not shared.",
   "communityMineShared": "Shared as version {version}.",
+  "communityMineSharedAdds": {
+    "plural": "count",
+    "one": "Shared as version {version}, added {count} time.",
+    "other": "Shared as version {version}, added {count} times."
+  },
+  "communityMineSharedFew": "Shared as version {version}, added fewer than 10 times.",
   "communityMineSharing": "Being shared. A card asks you before anything is public.",
   "communityMineSignedOut": "Sign in to GitHub in Settings to see whether it is shared.",
   "communityMineTakenBack": "You took it back. People who added it keep their copy.",
   "communityMineTakingBack": "Being taken back. A card asks you before anything changes.",
+  "communityMoreBy": "More by {author}",
+  "communityMostAddedPanels": "Most added panels",
+  "communityMostAddedRunbooks": "Most added runbooks",
+  "communityNewestPanels": "Newest panels",
+  "communityNewestRunbooks": "Newest runbooks",
   "communityNoMatch": "Nothing shared matches “{words}”.",
+  "communityNoMatchPanels": "No panels match “{words}”.",
+  "communityNoMatchRunbooks": "No runbooks match “{words}”.",
   "communityNoPanels": "No panels are shared yet.",
   "communityNoRunbooks": "No runbooks are shared yet.",
   "communityNotRead": "Not read yet.",
+  "communityNothing": "Nothing",
+  "communityOrder": "Order",
+  "communityOrderAdded": "Most added",
+  "communityOrderBest": "Best match",
+  "communityOrderNewest": "Newest",
+  "communityOrderUpdated": "Recently updated",
   "communityOtherFiles": "Not shown as text: {files}.",
   "communityOutOfReach": "Could not reach the list. Last read: {ago}.",
   "communityOutOfReachNever": "Could not reach the list. Check the internet connection, then try again.",
+  "communityPanelCount": {
+    "plural": "count",
+    "one": "{count} panel",
+    "other": "{count} panels"
+  },
   "communityPanels": "Panels",
+  "communityPanelsAdded": {
+    "plural": "count",
+    "one": "{count} panel, most added first",
+    "other": "{count} panels, most added first"
+  },
+  "communityPanelsBest": {
+    "plural": "count",
+    "one": "{count} panel, best match first",
+    "other": "{count} panels, best match first"
+  },
+  "communityPanelsNewest": {
+    "plural": "count",
+    "one": "{count} panel, newest first",
+    "other": "{count} panels, newest first"
+  },
   "communityPanelsPlace": "Shared panels",
+  "communityPanelsUpdated": {
+    "plural": "count",
+    "one": "{count} panel, recently updated first",
+    "other": "{count} panels, recently updated first"
+  },
+  "communityPartCount": {
+    "plural": "count",
+    "one": "{count} card part",
+    "other": "{count} card parts"
+  },
   "communityPlaceWords": "find, add, browse, other people",
   "communityReading": "Reading the list…",
   "communityReadingFiles": "Reading its files…",
@@ -40,10 +126,60 @@
   "communityReportNamed": "Report {name}",
   "communityRepository": "Repository",
   "communityRunbooks": "Runbooks",
+  "communityRunbooksAdded": {
+    "plural": "count",
+    "one": "{count} runbook, most added first",
+    "other": "{count} runbooks, most added first"
+  },
+  "communityRunbooksBest": {
+    "plural": "count",
+    "one": "{count} runbook, best match first",
+    "other": "{count} runbooks, best match first"
+  },
+  "communityRunbooksNewest": {
+    "plural": "count",
+    "one": "{count} runbook, newest first",
+    "other": "{count} runbooks, newest first"
+  },
   "communityRunbooksPlace": "Shared runbooks",
+  "communityRunbooksUpdated": {
+    "plural": "count",
+    "one": "{count} runbook, recently updated first",
+    "other": "{count} runbooks, recently updated first"
+  },
   "communityShareNewVersion": "Share new version",
   "communityShareNewVersionNamed": "Share a new version of {name}",
-  "communityShowMore": "Show more",
+  "communityShared": "Runbooks and panels people share",
+  "communityShowAllCount": {
+    "plural": "count",
+    "one": "Show {count}",
+    "other": "Show all {count}"
+  },
+  "communityShowAllPanels": {
+    "plural": "count",
+    "one": "Show {count} panel",
+    "other": "Show all {count} panels"
+  },
+  "communityShowAllRunbooks": {
+    "plural": "count",
+    "one": "Show {count} runbook",
+    "other": "Show all {count} runbooks"
+  },
+  "communityShowAllVersions": {
+    "plural": "count",
+    "one": "Show {count} version",
+    "other": "Show all {count} versions"
+  },
+  "communityShowMoreCount": {
+    "plural": "count",
+    "one": "Show {count} more",
+    "other": "Show {count} more"
+  },
+  "communitySkillCount": {
+    "plural": "count",
+    "one": "{count} skill",
+    "other": "{count} skills"
+  },
   "communityTabFind": "Find",
   "communityTabMine": "Mine",
   "communityTabsUpdateThere": "Update Infinitary on {computer} to see what you added and made.",
@@ -53,6 +189,15 @@
   "communityTryAgain": "Try again",
   "communityUnreadable": "This version of Infinitary cannot read the newest list. Update Infinitary to see it.",
   "communityUpdateThere": "Update Infinitary on {computer} to see what people share.",
+  "communityUpdatedPanels": "Recently updated panels",
+  "communityUpdatedRunbooks": "Recently updated runbooks",
+  "communityVersionShared": "{version}, shared {day}",
+  "communityVersions": {
+    "plural": "count",
+    "one": "Version",
+    "other": "Versions"
+  },
+  "communityWhichKind": "Which kind",
   "communityWhyGone": "It is no longer shared.",
   "communityWhyMoved": "The list now names other files for this version, so it cannot be added.",
   "communityWhyTaken": "Something with this name is already here. Remove it first, then add this one.",

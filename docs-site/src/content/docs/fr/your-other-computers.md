@@ -127,10 +127,14 @@ Appuyez ensuite sur **Obtenir le certificat**.
 Le certificat de Tailscale inscrit le nom de cet ordinateur dans des journaux publics de certificats, que tout le monde peut lire.
 Tant que Tailscale intégré est activé, le second lien utilise son propre nom, qui commence par `infinitary-`.
 
+Sur un téléphone, ou dans toute fenêtre de navigateur de moins de 960 pixels de large, vous retrouvez les écrans d’Infinitary sur iPhone : **Accueil**, **Tâches**, **Activité** et **Panneaux**, avec Réglages en haut.
+Balayez une carte pour voir la suivante.
+
 Un navigateur n’a ni dictée, ni raccourci qui affiche les cartes par-dessus les autres apps, ni mises à jour propres.
 
 Un navigateur peut vous avertir des nouvelles cartes et des réponses à vos messages, même quand sa page est fermée.
 Dans ce navigateur, ouvrez Réglages → **Appareils**, appuyez sur **Activer les notifications** et autorisez-les quand le navigateur le demande.
+Sur un téléphone, ce bouton se trouve dans Réglages → **Ce téléphone** → **Notifications**.
 La ligne de chaque navigateur indique si ses notifications sont activées et quand la dernière s’est affichée.
 Rien n’est envoyé tant que vous êtes devant un ordinateur ou une page qui montre votre second.
 Sur un iPhone ou un iPad, ajoutez d’abord la page à votre écran d’accueil depuis le menu **Partager** de Safari, puis associez-la là avec un nouveau lien de **Contrôler depuis un navigateur web**.
@@ -301,6 +305,7 @@ Quand l’autre ordinateur revient, il cesse de travailler sur la tâche et enre
 
 Un équipier peut copier un fichier d’un autre de vos ordinateurs dans sa tâche, pour le lire.
 Il ne fait que lire : rien n’est écrit sur un autre ordinateur.
+Un équipier qui travaille sous un autre utilisateur de l’ordinateur où vit votre second ne copie que les fichiers de cet ordinateur, et demande à votre second ceux des autres.
 Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichier et l’ordinateur d’où il vient.
 
 ## Déplacer votre second {#move-your-first-mate}

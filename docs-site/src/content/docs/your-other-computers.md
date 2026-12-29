@@ -127,10 +127,14 @@ Then press **Get the certificate**.
 Tailscale's certificate puts that computer's name in public certificate logs, which anyone can read.
 While built-in Tailscale is on, the second link uses its own name, which starts with `infinitary-`.
 
+On a phone, or in any browser window narrower than 960 pixels, you get the screens of Infinitary on iPhone: **Home**, **Tasks**, **Activity** and **Panels**, with Settings at the top.
+Swipe a card to see the next one.
+
 A browser has no dictation, card overlay key or updates of its own.
 
 A browser can notify you of new cards, and of answers to your replies, even while its page is closed.
 In that browser, open Settings → **Devices**, press **Turn on notifications** and allow them when the browser asks.
+On a phone, that button is in Settings → **This phone** → **Notifications**.
 Each browser's row says whether its notifications are on and when one last showed.
 Nothing is sent while you are at a computer or page that shows your first mate.
 On an iPhone or iPad, first add the page to your Home Screen from Safari's **Share** menu, then pair it there with a new link from **Control from a web browser**.
@@ -301,6 +305,7 @@ When the other computer is back, it stops working on the task and saves its unme
 
 A crewmate can copy a file from another of your computers into its task, to read it.
 It only reads: nothing is written onto another computer.
+A crewmate that runs as another user on the computer where your first mate lives copies files only from that computer, and asks your first mate for one on any other.
 Each copy adds one line to the task's Activity, naming the file and the computer it came from.
 
 ## Move your first mate

@@ -53,7 +53,13 @@ A new kind of wait goes in that rule, so it holds a step's card as it holds a st
 `CrewWatch.sweepGates` runs it on the shared 60 s tick, after any close (`closeTask` sweeps), after any graph change (`graphChanged`), on quota refresh, and once at boot.
 The sweep reads in one projection (`docs/task-record.md`, "Specifications and composed records"), so it opens a write only for a change it makes: `TaskGraph.carryAnswers` and the container repair (`reopenHeldContainers`) look for their moves first and open none when nothing moves, since a write reads no kept record and clears the projection's lists and facts for the rest of the sweep.
 Its open-work lists (`listReady`, `listAwaitingApproval`, `listDeadBlocked`) and the work an approval starts (`TaskGraph.approvedCandidates`) are read once per projection, and a waiting task's delivery policy, which reads its project's settings, only once one of its waits is approved (INF-15078).
-The quit (`CrewSupervisor.disposeAll`) runs no new sweep and starts nothing, a start still waiting before its claim included, and it waits, at most `QUIT_SETTLE_MS`, for a sweep already running to end, so a host closes its database only after the sweep's last write; the next launch's sweep starts what the quit left.
+The quit (`CrewSupervisor.disposeAll`) runs no new sweep and starts nothing,
+a start still waiting before its claim included,
+and it waits,
+at most `QUIT_SETTLE_MS`,
+for a sweep or a start behind an answer already running to end,
+so a host closes its database and lets go of its folder only after their last write;
+the next launch's sweep starts what the quit left.
 A start the quit stops part way, whoever began it - the sweep, a computer's new sign-in, the captain's Start or the first mate - did not fail: `dispatchQueuedTask` neither settles nor tells its failure, since the database may already be closed, and the next launch starts it, a claimed row that began nothing back in the queue first (`TaskStarts.releaseUnstartedDispatches`).
 If a task closes during the workspace lookup, its start sends no session-open request.
 If it closes while its conversation opens, the start disposes the late session before it can record a dispatch.
@@ -182,6 +188,11 @@ A change that leaves a cycle or an unresolved need refuses the call, and nothing
 
 In that write each part is filed in an order where its part needs come first, when-ready, with the plan as basis, the plan's user words, its parent, and a constraint naming the part and what it needs, with each merged need's `why`.
 Its parent is the plan's parent; when the plan has none and files two or more parts, it is the plan itself, so the stream keeps one head and no container task is added: pinning the plan lists its parts under it in Tasks' Pinned (`pinnedRowsOf` in `src/panels/now/rows.ts`), and a by-key read of the plan counts them.
+When the first mate pins a part,
+the answer names its head (the topmost parent) and how many open parts the head lists when pinned,
+and `update_task`'s `pinned` tells the first mate to pin a stream's head,
+never each part;
+a part the captain names still pins.
 Once the plan closed more than seven days ago, Tasks and the board list it in no Done group or lane unless it is pinned; its parts still read part of its key (`closedPastWeek`, `docs/task-board.md`).
 The plan keeps its answered close while its parts carry the work on ("The close rules" below), and the next-move check reads each part on its own, as it reads any part under a task that delivers an answer, so begun work still always has a next move (INF-3846).
 Under a plan with no parent, a part in a project other than the plan's stays without a parent, since a child lives in its parent's project; a plan of one part files it with none.
@@ -330,7 +341,12 @@ An earlier build reads no `doer` and treats the task as crew work (`docs/saved-d
 A started part follows the part its `built_on` names while that part's work has not merged (`IdleLadder.followBase`, `newestBase`).
 The part under it's newest approved version is the newest head its standing approval covers: the approved version, or the last repair a kept approval accepted (`TaskGraph.newestApproved`).
 A part that starts at its prerequisite's approval starts on that version, and a prerequisite that merged counts as merged at the version its merge's receipt names (`TaskGraph.mergedAt`), so a part replayed onto a repaired version is not left behind once that version merges first.
-When that version is newer than the part's `built_on.head`, unless the approved batch can carry the part as described below, the idle ladder tells the part's crewmate once for each such version (`base-moved`), naming the old and the new version so it replays only its own commits onto the new one.
+When that version is newer than the part's `built_on.head`,
+unless the approved batch can carry the part as described below,
+the idle ladder tells the part's crewmate once for each such version (`base-moved`),
+naming the old and the new version so it brings its branch onto the new one:
+by replaying only its own commits,
+or by a merge where the project's rules ask for one.
 For a child already approved for the same project's batch, the approval can bind its exact head to the earlier parent's standing approval and admitted base.
 The batch tests whether the parent's own difference replays unchanged and the child's own difference fits after every preceding member (`docs/forge.md`, “Batches of your own”).
 A parent not yet carried waits; a child that fits keeps its branch, review, approval and recorded build base unchanged.
@@ -408,8 +424,22 @@ The one way a follow-up holds its origin up is `blocks_me`, which adds a `blocks
 While nobody has started it, every report from the origin wakes the first mate and names it (`docs/report-sort.md`, row 2a).
 Migration 26 detaches the redundant parent edge from every live row whose parent is also its discovered-from origin, recording each in `followup_parent_backfill`; `blocks` edges are untouched, and closed rows keep their history.
 
+A task the first mate files for what a change's story leaves open,
+or an existing task that already holds it,
+is linked to that change the same way (`found_on` on `create_task`,
+`spawn_crewmate` and `update_task`,
+`TaskGraph.linkFound`).
+The report the app records from the story asks the first mate for it by the change's key.
+The link only lists the task: neither one ever waits on the other for it, which `src/core/tasks/foundLink.bounded.test.ts` checks for every pair of states.
+Its `linked` line saves whether the task was `filed` for the finding or already existed:
+a task filed for it reads `found on` the change and carries no New mark,
+and one that already existed keeps its own origin;
+the timeline of both says which change left it open.
+A merge step that later names such a task takes the link over as the host's, so its brief still reads the merged work.
+
 A detached follow-up must stay findable, so its origin is shown wherever the parent used to place it: `found on SCR-1` in the context-block index (`indexGraphNote`), `discovered_from` and `follow_ups` on a by-key `tasks` read, and rows under the settle card's strip, labelled "Filed while working on this", one per open follow-up with its key, title and one word (must close first, starts once this merges, “after this merges, waits for your Start”, working, queued, backlog) chosen from the links, status and start policy, never the title (`followupNotice`) - the one moment those follow-ups bear on the decision to land.
 A follow-up waiting for this merge reads its start policy first: on request it reads “after this merges, waits for your Start”, since the merge frees it for the captain's Start and never starts it; when ready it reads starts once this merges.
+The rows follow the links while the card is up: a card that went up with none gains them when a task is linked, and loses them as those tasks close (`settleCardFacts`).
 Each row's hover sentence adds a crew filing's standing with the first mate,
 as its Backlog wait reads it (`crewFilingStateOf`):
 the first mate's verdict,

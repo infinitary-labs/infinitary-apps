@@ -1,8 +1,8 @@
 import { resolve as resolvePath } from "node:path";
+import { formatDurationShort } from "@shared/durationWords";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
 import { englishOf, type SaidPart, said, saidPart } from "@shared/i18n/said";
-import { formatDurationShort } from "@shared/quotaSignals";
 import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
@@ -27,7 +27,7 @@ import { TaskService } from "../tasks/taskService";
 import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
 import { CheckWatcher } from "./checkWatch";
 import type { CrewCore } from "./crewCore";
-import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { IDLE_CLIENT_LOOK_MS } from "./crewSessions";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
@@ -258,18 +258,7 @@ export class CrewWatch {
    * (`leftoverBranches.ts`); only one that could not be deleted is named.
    */
   async reconcileFleetHygiene(): Promise<void> {
-    const kept: TaskRecord[] = [];
-    for (const record of this.core.options.tasks.withPresentWorkspace()) {
-      if (record.kind !== "work" || !record.worktreeDir || record.workspaceState !== "present") {
-        continue;
-      }
-      if (record.status !== "done" && record.status !== "dropped") continue;
-      if (
-        (await this.core.settling.closing.retireWorkspace(record.id, { noteKept: false })) ===
-        "kept"
-      )
-        kept.push(record);
-    }
+    const kept = await this.core.settling.closing.retireLeftCopies();
     const orphansKept = await this.retireOrphanWorktrees();
     const branchesKept = await retireLeftoverBranches(this.core);
     const parts: string[] = [];
@@ -515,6 +504,7 @@ export class CrewWatch {
         this.core.settling.kept.reconcileMergeAuthorizations(now),
       ),
       ticker.register("local-lands", WATCHDOG_TICK_MS, () => this.readLocalLands()),
+      ticker.register("run-card-days", WATCHDOG_TICK_MS, () => this.core.cards.redrawOnNewDay()),
       ticker.register("inbox-sweep", WATCHDOG_TICK_MS, (now) => this.sweepInbox(now)),
       ticker.register("firstmate-inbox", WATCHDOG_TICK_MS, () => this.core.hooks().pokeInbox?.()),
       ticker.register("watchdog-riders", WATCHDOG_TICK_MS, (now) =>
@@ -553,7 +543,7 @@ export class CrewWatch {
       // A started task in the backlog does not carry on (INF-2062).
       if (record.backlogSince != null) continue;
       // Nor does one held after the app stopped under its turn twice.
-      if (this.core.options.inbox.stuck(recipient)?.crashes !== undefined) continue;
+      if (this.core.options.inbox.holds.stuck(recipient)?.crashes !== undefined) continue;
       const cut = this.core.options.inbox.allFor(recipient).some(
         (row) =>
           row.cuts > 0 ||
@@ -621,12 +611,7 @@ export class CrewWatch {
     }
   }
 
-  /** Its lane's rows are served in the words its conversation names the app's tools in. */
-  sweepTaskLane(taskId: string, now: number): Promise<void> {
-    return inTaskWords(this.core.tasks.get(taskId), () => this.sweepLaneInWords(taskId, now));
-  }
-
-  private async sweepLaneInWords(taskId: string, now: number): Promise<void> {
+  async sweepTaskLane(taskId: string, now: number): Promise<void> {
     if (this.core.options.inbox.isServiceRecipient(taskId)) return;
     // A steer's copies a quit cut off cross again before its lane is read, once its computer is back.
     this.core.steer.resumeOwed(taskId);
@@ -1246,6 +1231,7 @@ export class CrewWatch {
       laneHeld: (taskId) => this.core.facts.laneHeld(taskId),
       rests: (taskId) => this.core.facts.laneRest(taskId)?.rest.rests === true,
       bypassesSupervision: (taskId) => this.core.bypassesSupervision(taskId),
+      builderWait: (review) => this.core.reviews.builderWait(review),
       steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
     });
   }

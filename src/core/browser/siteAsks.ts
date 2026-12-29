@@ -16,7 +16,7 @@ import {
   siteOf,
 } from "./browserRecord";
 import { originKey, type PageRequest, reachPair } from "./destinations";
-import { answerTarget, probeLoopback } from "./pageAnswers";
+import { answerProbeOf, answerTarget } from "./pageAnswers";
 import { refusalWords } from "./pageNotices";
 
 /** How many of a browser's refused calls to its own computer wait to have their port tried. */
@@ -168,7 +168,7 @@ export class SiteAsks {
     browser: Browser,
     queue: NonNullable<Browser["reachQueue"]>,
   ): Promise<void> {
-    const probe = this.core.options.probe ?? probeLoopback;
+    const probe = answerProbeOf(this.core.options, taskId);
     for (let call = queue[0]; call; call = queue[0]) {
       const reading = await probe(call.host, call.port).catch(() => "unknown" as const);
       if (browser.reachQueue !== queue || this.core.browsers.get(taskId) !== browser) return;

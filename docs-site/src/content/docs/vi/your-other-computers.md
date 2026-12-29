@@ -127,10 +127,14 @@ Sau đó nhấn **Lấy chứng chỉ**.
 Chứng chỉ của Tailscale đưa tên máy tính đó vào nhật ký chứng chỉ công khai, mà ai cũng đọc được.
 Khi Tailscale tích hợp đang bật, liên kết thứ hai dùng tên riêng của nó, bắt đầu bằng `infinitary-`.
 
+Trên điện thoại, hoặc trong bất kỳ cửa sổ trình duyệt nào hẹp hơn 960 pixel, bạn thấy các màn hình của Infinitary trên iPhone: **Trang chủ**, **Tác vụ**, **Hoạt động** và **Bảng**, với Cài đặt ở trên cùng.
+Vuốt một thẻ để xem thẻ tiếp theo.
+
 Trình duyệt không có đọc chính tả, phím hiện thẻ phía trên ứng dụng khác hay bản cập nhật riêng.
 
 Trình duyệt có thể thông báo cho bạn về thẻ mới và câu trả lời cho phản hồi của bạn, ngay cả khi trang của nó đã đóng.
 Trong trình duyệt đó, mở Cài đặt → **Thiết bị**, nhấn **Bật thông báo** và cho phép khi trình duyệt hỏi.
+Trên điện thoại, nút đó nằm trong Cài đặt → **Điện thoại này** → **Thông báo**.
 Hàng của mỗi trình duyệt cho biết thông báo của nó có đang bật không và lần gần nhất một thông báo hiển thị.
 Không có gì được gửi khi bạn đang dùng một máy tính hoặc trang hiển thị thuyền phó của bạn.
 Trên iPhone hoặc iPad, trước tiên thêm trang vào Màn hình chính từ menu **Chia sẻ** của Safari, rồi ghép nối trang ở đó bằng một liên kết mới từ **Điều khiển từ trình duyệt web**.
@@ -301,6 +305,7 @@ Khi máy tính kia trở lại, nó ngừng làm tác vụ đó và lưu công v
 
 Một thủy thủ có thể sao chép một tệp từ một máy tính khác của bạn vào tác vụ của mình, để đọc.
 Thủy thủ chỉ đọc: không có gì được ghi lên máy tính khác.
+Một thủy thủ chạy dưới tên một người dùng khác trên máy tính nơi thuyền phó của bạn sống chỉ sao chép tệp từ máy tính đó, và nhờ thuyền phó của bạn lấy tệp trên máy tính khác.
 Mỗi bản sao thêm một dòng vào Hoạt động của tác vụ, nêu tên tệp và máy tính mà tệp đến từ đó.
 
 ## Chuyển thuyền phó của bạn {#move-your-first-mate}

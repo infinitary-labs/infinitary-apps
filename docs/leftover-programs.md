@@ -4,12 +4,27 @@ A crewmate sometimes starts something that outlives the command that started it:
 The system or one of its services adopts such a program,
 or on Linux the app's keeper does (`docs/helper/leftover-parent.md`),
 so ending the crewmate's session and its shell commands at the close does not end it.
-When a task closes, the app handles disk-paused writers, runs the stops its crewmate registered, then ends the programs that still hold the task's working copy or temporary folder and writes one line on the task's timeline (the captain's approved plan on INF-3447, direction A).
+When a task closes,
+the app handles disk-paused writers,
+runs the stops its crewmate registered,
+then ends the programs that still hold the task's working copy or temporary folder,
+except a machine other work may share ("A shared machine"),
+and writes one line on the task's timeline (the captain's approved plan on INF-3447,
+direction A).
 
 
 On a Mac, close checks the birth of each recorded disk-paused writer, sends an end request, then checks its birth again and continues it so it can exit.
 A writer that cannot be verified or survives is reported with the other leftovers.
 The active pause record is removed only after the process is gone; any unsent notice stays queued.
+
+A stop registered by a task whose commands run in a container carries that mark (`inside`).
+The close runs those stops in the container first,
+and then the app destroys it,
+which ends every program in it (`docs/worker-environments.md`,
+"Its life");
+a task that leaves a computer while still open does the same there (`LeftoverPrograms.leave`).
+Such a stop never runs on the computer: with its container gone it counts as failed.
+The task's other stops, such as those another task handed it, run on the computer as at any close.
 
 ## Registering a stop
 
@@ -23,18 +38,67 @@ A stop deletes what the task created, such as a machine or a simulator it made, 
 
 Every record close goes through `TaskClosing.closeAndPurge`, which begins the sweep as the record closes, after the crewmate's session and shell commands have ended (`LeftoverPrograms`, `src/core/tasks/leftoverPrograms.ts`): a finished, discarded, cancelled or failed task, a stronger-model retry's earlier attempt, and a task dropped before it started alike.
 The working copy's retirement and the temporary folder's removal (`TaskTempFiles`) wait for the sweep, so nothing that holds a folder is moved away under it.
+Neither holds the close's answer (`docs/task-record.md`, "After the close answers").
 
 1. Each registered stop runs once, newest first, in its own process group with the host's environment, for at most a minute; the file is emptied first, so a close asked again runs none, and a stop that failed or did not finish is kept (see "What a close leaves").
+   The task's own git key already opens nothing then,
+   and the key every other child carries only fetches,
+   so before the stops run the close marks each one with the branches the task created through the computer's git endpoint (`git`,
+   `stampGitBranches`),
+   which the endpoint then forgets.
+   Each run of a marked stop,
+   a hand-over's or a cleanup look's `rerun` included,
+   carries a key that may only delete those branches and closes when the stop ends (`docs/forge.md`,
+   "Crew git through the app");
+   a push the endpoint refused under it fails the stop even when its command exits cleanly,
+   as one ending in `|| true` does.
+   A stop handed on from another task keeps that task's branches.
+   A task's branches stay on the computer whose endpoint they were pushed through: a stop that runs on another computer gets a key for none of them there.
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
 2. The app lists the programs that hold a file open under the working copy or the temporary folder, or work in one of them: through `lsof` on a Mac, `/proc` on Linux, and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
    Only the names under those folders are kept from what the system lists.
    A reading cut short at its time limit counts as unreadable, never as a list with no holders.
-3. A holder is left alone when it is the app, one of its ancestors or anything the app started (a live task's shell commands among them), when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`), or when it was already running before the task started.
+3. A holder is left alone when it is the app,
+   one of its ancestors or anything the app started (a live task's shell commands among them),
+   when it runs in a heavy-run group another live task declared (`docs/heavy-runs.md`),
+   when it was already running before the task started,
+   or when it is a virtual machine or container runtime other work may share ("A shared machine").
 4. Each other holder gets an end request, then a kill after five seconds; its birth is read before each signal, so a number the system gave a new program is never signalled.
    While the process table cannot be read, its birth is unconfirmed, so it gets no signal and counts as surviving (`endHolder`).
 5. One timeline line names each stop and program and how it went; its data carries the typed report (`leftoversReportSchema`, `src/shared/leftoverPrograms.ts`) under `leftoverPrograms`.
    A stop that failed or did not finish, or a program that survived, makes the line news, and `leftoversKept` reads them back for later work.
    New reports also retain their computer (`leftoversComputerId`, null for this computer) and whether they left an unresolved outcome (`leftoversUnresolved`), so memory pressure can seek those reports without reading the closed history.
+
+## A shared machine
+
+A close or a move never ends a virtual machine or container runtime that other work may share,
+such as Docker Desktop's or Colima's:
+ending it stops every container in it,
+whichever task or person runs them.
+Such a machine holds a task's folder from the moment a container or guest mounts it, however it was started, so holding the folder says nothing about whose machine it is.
+`src/core/placed/sharedRuntimes.ts` decides, from two facts the system lists:
+
+- **What it is.**
+  The program's name is one of the virtual machine programs and container runtimes that file lists.
+- **Where it writes.**
+  It is the task's own,
+  and ended as any holder is,
+  only when it has a file or disk open for writing under the working copy or temporary folder and none anywhere else,
+  as a machine whose disk the crewmate kept in its temporary folder does.
+  Any other counts as shared: one whose disk or log is elsewhere, and one whose files do not tell.
+  The program that serves a machine's mounted folders (`virtiofsd`) writes only what a guest writes there, so it always counts as shared.
+
+On Windows, which does not list open files, such a program is the task's own only when its program file is under the task's folders.
+The choice errs toward leaving a machine running, since a machine left behind costs memory and a shared one ended costs other work.
+So a machine a task started whose disk is elsewhere,
+such as one in `tart`'s or Lima's own folder,
+ends at the close through its registered stop,
+never through this sweep;
+the program that started it is still ended when it holds the folders itself and is none of the listed ones,
+as `tart run` is.
+The close writes no line for a machine it leaves alone, as for any other holder it leaves alone.
+A cleanup look's `end` still ends a program an earlier close recorded, on the captain's pick.
+A reset of the app ends every holder of the data folder, a shared machine included (`docs/reset.md`).
 
 ## What a close leaves
 
@@ -146,6 +210,7 @@ and it is refused for a job whose remove did not fail.
 
 A task closed as carried on by a successor (`carriedOnClose`), or as the earlier attempt of a stronger-model retry, hands its stops and keeps to that task, after the successor's own, and runs none of them: what it registered belongs to the work that goes on (`openSuccessor`).
 A handed keep keeps its kept folder, and the successor's own close decides it.
+A stop registered inside a container is not handed on: it runs there as that container goes with this close.
 Its working copy and temporary folder still go, so the programs holding them are ended as at any other close, here and on a computer that runs work (the captain's answer on the review of INF-3447's piece 1).
 A successor that is already closed would never run them, so they run at this close instead; one that closes later, even before it started, runs them at its own close.
 The line says how many stops and kept jobs went to which task.
@@ -162,8 +227,18 @@ A close there of a task still open that ran a stop, ended a program or left a jo
 The report's kept jobs are recorded at the home under that computer, once per kept folder.
 The placed spec's `keeps` grants the command's `keep` there: the home sends true to a computer that lists the change, and false to one that runs as another user on the home's own computer, whose crewmate hears that refusal; a computer the home sent nothing refuses a keep too.
 Every close order the home sends goes through that one sender: the close of a closed task, the close before a task's working copy there is retired after it moved off that computer (`PlacedCopies.retireMoved`), and the close of a leftover a computer holds for a task the home no longer records there (`PlacedCopies.retireLeftover`).
-The same holders are left alone there: the computer's own run and what it started, a group another task still open there declared, and a program running before the task started.
-A leftover close after the task's record was purged carries no start time, so there every program holding the task's folders is ended.
+The same holders are left alone there: the computer's own run and what it started, a group another task still open there declared, a program running before the task started, and a shared machine.
+A leftover close after the task's record was purged carries no start time, so there every program holding the task's folders is ended, a shared machine excepted.
+It also says `keeps: "keep"`,
+as for any task the home has no record of,
+so its kept jobs keep running there,
+listed under that computer for good:
+as the record of kept jobs says,
+retention's purge of a task removes none of them.
+The home takes that close's answer once per close order while it runs,
+its feed lines and kept jobs alike,
+though the leftover rule asks the close again at every contact while the task's folder there stays,
+so a job the person removed or forgot is not listed again.
 A computer without the change gets neither, and its tasks keep today's close.
 
 ## A first mate's move
@@ -173,7 +248,7 @@ A first mate that moves to another computer (`docs/devices.md`,
 in its kept folder at its path,
 and each task's stops and keeps with the computer that registered them.
 
-- The record of kept jobs, `kept/jobs.json`, crosses with the record (`crossesInMove`, `src/core/homeMove/record.ts`); a standby's copy never holds it (`MOVE_ONLY_ROOTS`).
+- The record of kept jobs, `kept/jobs.json`, crosses with the record (`crossesInMove`, `src/core/homeMove/record.ts`), and a copy holds it too (below, "A takeover").
   No kept folder crosses, and no task's `stops.json`.
 - At the stop,
   the old home waits for the closes' sweeps already begun,
@@ -208,11 +283,80 @@ A first mate that joins the work service a move left beside it (`docs/devices.md
 "Work a move left beside the first mate") hands that work over the same way,
 so the service's jobs keep running in their folders and are this computer's from then on.
 
-A takeover from a kept copy (`docs/devices.md`,
-"Taking over") is not a move:
-the copy holds no record of kept jobs,
-so Kept running starts with none there,
-and it holds each task's stops as the old home kept them.
+## A takeover
+
+A computer that takes over from its kept copy (`docs/devices.md`,
+"Taking over") follows the rule a move does:
+each kept job stays listed under the computer it runs on,
+and each task's stops and keeps stay with the computer that registered them,
+since a stop's command was written for that computer.
+The takeover makes this of the files it lays out from the copy,
+before they arrive (`takeOverKept`, `src/core/standby/takeOverKept.ts`):
+
+- The copy holds the record of kept jobs.
+  Each job the old home ran itself goes under the old home's way back,
+  the entry it returns as (`devices/returning.json`, `docs/devices.md`,
+  "An old home that returns"),
+  which carries the old home's own name;
+  the arrive's hand-over names this computer's own jobs as its own,
+  and a job on any other computer stays listed there.
+- Each task's `stops.json` goes,
+  and the task's folder keeps what it registered on the old home in `stops-left-with.json` (`src/core/tasks/stopsLeftWith.ts`):
+  each stop's label,
+  never its command,
+  and each keep.
+  Nothing on the new home runs them.
+- The task's close on the new home names each of those stops as not run there,
+  and records each keep as a job on the old home,
+  kept until the task's close,
+  which then decides it as it decides a job the task left on a computer it moved off (above,
+  "A job the captain asked to keep").
+
+An old home that returns steps down (`docs/devices.md`,
+"An old home that returns") and takes each task's stops and keeps from its set-aside record into its own work, as after a move (`takeStopsLeftHere`).
+The new home closes each such task folder as one a task left there (`PlacedCopies.retireLeftover`),
+so the stops run there,
+and that close order's answer takes what the task's folder on the new home keeps for that computer off it (`PlacedCloses.closeThere`).
+Its kept folders answer Kept running's orders,
+since no first mate lives in its data folder then.
+A task the new home has no record of,
+such as one the old home started after its copy's last change,
+gets a close order that keeps its kept jobs running:
+no close on the new home could ever decide them,
+so they stay listed under the old home for good,
+and Activity names the stops that ran there and the jobs it keeps (`feedUnrecordedTaskStops`, `feedUnrecordedTaskJobs`).
+
+The rule holds in every order of takeover, close and return:
+a stop or kept job the old home registered runs its command only on the old home,
+and a kept job there goes only by a close that discards its task.
+`src/core/tasks/takeoverCommandsStay.bounded.test.ts` runs every case of way back or none,
+the task open, merged, discarded or never recorded on the new home,
+and the old home returning before the close, after it or never.
+
+A copy carries the record of kept jobs only to a computer whose version lists `standby-kept-jobs` (`src/shared/contract-changes/standby-kept-jobs.md`),
+and a copy hands it to another copy only when that one lists it too:
+a computer from before would take the old home's jobs for its own on a takeover,
+and run their Check and Remove there.
+A computer that takes up the change later gets the record at its next hello.
+A takeover that brings in a newer copy holding no record of kept jobs,
+as from a computer from before or one updated after the old home was lost,
+takes the record from its own copy instead,
+when both name the same way back.
+
+An old home that never returns stays listed under its name, out of reach:
+Check reads that it cannot reach that computer,
+a Remove that cannot reach it keeps the job listed,
+and Forget takes it off.
+Its stops never run,
+and the task's close says so.
+
+A copy from an old home that kept no way back,
+from a version before the way back,
+gives its jobs no computer to be listed under:
+they leave the list,
+and Activity names them once at the new home's first start (`kept/left-out.json`, `devicesTakeOverKeptLeftOut`).
+The task's close still names its stops and keeps as not run,
+and records none of them.
 
 ## A page's saved start
 
@@ -220,6 +364,11 @@ A program the host started from a page's saved start (`docs/task-browser.md`, "S
 
 ## What it leaves alone
 
-The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, and tasks closed before this shipped.
+The programs of open tasks and their heavy-run bookings (`docs/heavy-runs.md`),
+programs that hold no closed task's folder and were never registered,
+programs already running before the task started,
+tasks closed before this shipped,
+and a virtual machine or container runtime other work may share ("A shared machine").
 It never sweeps by age and never reaches other programs on the computer.
-A program holding the task's working copy or temporary folder is ended at close whoever started it, including a terminal or editor a person opened there after the task started (the captain's answer on the review of INF-3447's piece 1).
+Any other program holding the task's working copy or temporary folder is ended at close whoever started it,
+including a terminal or editor a person opened there after the task started (the captain's answer on the review of INF-3447's piece 1).

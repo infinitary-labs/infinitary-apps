@@ -975,9 +975,10 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     return tools.find((tool) => tool.name === "spawn_crewmate")?.parameters as Schema;
   };
 
-  it("serves twenty-three top-level parameters, the two groups one level deep", () => {
+  it("serves twenty-four top-level parameters, the two groups one level deep", () => {
     const properties = spawnSchema().properties ?? {};
-    expect(Object.keys(properties)).toHaveLength(23);
+    expect(Object.keys(properties)).toHaveLength(24);
+    expect(properties.found_on?.type).toBe("string");
     expect(properties.short_title?.type).toBe("string");
     expect(properties.direction?.type).toBe("string");
     expect(properties.leave_merging_to_project?.type).toBe("boolean");
@@ -1034,7 +1035,7 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     );
     expect(constraints).toContain("Steer the pull request's owning crewmate to its merge card");
     expect(constraints).toContain("or start one without this kind");
-    expect(constraints).toContain("check_change skipRules");
+    expect(constraints).toContain("infinitary-change-axi check skipRules");
   });
 
   const flat = {

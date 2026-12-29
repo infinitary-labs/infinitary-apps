@@ -50,6 +50,7 @@ import { findInstalledBrowser, hideAppArguments, ownBrowserArguments } from "./c
 import { endingWithFrame } from "./endingWithFrame";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { inputThroughFrames } from "./offscreenInput";
+import { OpeningWindows } from "./openingWindows";
 import { systemClipboard } from "./pageClipboard";
 import { givePagePrompt } from "./pagePrompt";
 import {
@@ -615,11 +616,16 @@ async function openTaskPage(input: HostBrowserOpen): Promise<HostBrowserPage> {
   });
   // Every connection off this Mac's loopback goes through the browser's own
   // guard, which connects only to a public address it checked; loopback,
-  // which the browser never resolves through a name server, goes direct.
+  // which the browser never resolves through a name server, goes direct,
+  // unless the browser asks for that to go through its guard as well.
   answerSignIns();
   const { port } = input.proxy;
   guardSignIns.set(port, { username: input.proxy.username, password: input.proxy.password });
-  await ses.setProxy({ mode: "fixed_servers", proxyRules: `${input.proxy.host}:${port}` });
+  await ses.setProxy({
+    mode: "fixed_servers",
+    proxyRules: `${input.proxy.host}:${port}`,
+    ...(input.guardsLoopback ? { proxyBypassRules: "<-loopback>" } : {}),
+  });
   await signInToGuard(ses, input.proxy);
   ses.setSpellCheckerEnabled(false);
 
@@ -662,10 +668,11 @@ async function drivePage(
   end?: () => void,
   joined?: (contents: WebContents) => void,
   grants: AskGrants = new AskGrants(),
+  opening: OpeningWindows = new OpeningWindows(),
 ): Promise<HostBrowserPage> {
   taskWindows.add(win);
   const contents = win.webContents;
-  // From here, since a window's opener may use a device through it before its guard is in.
+  // From here, so no camera or microphone call let run from now on is missed.
   const endUnfollowed = unfollowedCaptures(contents, grants);
   pageRefusals.set(contents, open.onRefused);
   // A page another page opened is let use what its browser was.
@@ -749,8 +756,8 @@ async function drivePage(
   });
   contents.on("select-client-certificate", (event, url, _list, callback) => {
     event.preventDefault();
-    // No certificate: Electron's typing asks for one, its behavior takes none.
-    (callback as (certificate?: Electron.Certificate) => void)();
+    // Electron goes on with no certificate only when given null, which its typing leaves out.
+    (callback as (certificate: Electron.Certificate | null) => void)(null);
     open.onRefused({ kind: "client-certificate", url: url.toString() });
   });
   // A page another page opens joins the browser when the core lets it: a
@@ -777,7 +784,17 @@ async function drivePage(
     }
     // A page of a browser in the kept profile is that browser's too.
     joined?.(child.webContents);
-    void drivePage(child, popup.events, open, popup.viewport, undefined, joined, grants).then(
+    opening.opened(child);
+    void drivePage(
+      child,
+      popup.events,
+      open,
+      popup.viewport,
+      undefined,
+      joined,
+      grants,
+      opening,
+    ).then(
       (page) => popup.opened(page),
       () => {
         if (!child.isDestroyed()) child.destroy();
@@ -805,6 +822,7 @@ async function drivePage(
     alive: () => !contents.isDestroyed(),
     url: () => (contents.isDestroyed() ? "" : contents.getURL()),
     clipboard: systemClipboard,
+    windowsReady: () => opening.allReady(),
   };
   const send = pageSend(shared);
   // The size it lays out at now: its own, until the core resizes it.
@@ -819,7 +837,7 @@ async function drivePage(
     if (method === "Page.javascriptDialogOpening" && params.type !== "beforeunload") dialogHeard();
     protocolMessage(shared, state, method, params, sessionId || undefined);
   });
-  await prepareProtocolPage(shared, state);
+  await prepareProtocolPage(shared, state, () => opening.guarded(win));
   await givePagePrompt(shared.sendTo);
 
   let lastStatus: number | undefined;
@@ -970,14 +988,12 @@ async function drivePage(
 }
 
 /**
- * What Return control ends beyond the guard's own tracks. This engine runs
- * the opener's script in a window it opens before the host reaches that
- * window, so a frame the script makes there has the browser's own functions,
- * whose copies of a track no guard sees and which outlive the window. So once
- * a page of the browser has opened a window, each page of a site that was let
- * use a camera or microphone since the last return is loaded again, which
- * ends every track of its documents. Read as the return begins, it answers
- * that load, or nothing.
+ * What Return control does beyond ending the guard's own tracks. A track's
+ * copy can outlive the window it was made in, and only a load ends every
+ * track of a document whether or not a guard keeps it. So once a page of the
+ * browser has opened a window, each page of a site that was let use a camera
+ * or microphone since the last return is loaded again. Read as the return
+ * begins, it answers that load, or nothing.
  */
 function unfollowedCaptures(
   contents: WebContents,

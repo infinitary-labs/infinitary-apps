@@ -270,8 +270,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     browserNeedsUpdateThere: z.literal(true).optional(),
     /**
-     * The first mate there is too old to answer Settings, Community's lists
-     * (the `community-lists` contract change), so they say to update
+     * The first mate there is too old to answer Settings, Community's Find
+     * (the `community-find` contract change), so it says to update
      * Infinitary there (docs/personal-panels.md, "In Community").
      */
     communityNeedsUpdateThere: z.literal(true).optional(),

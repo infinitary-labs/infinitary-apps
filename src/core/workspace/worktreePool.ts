@@ -6,6 +6,8 @@ import { basename, dirname, join, resolve } from "node:path";
 import { git } from "./git";
 import { linkOutOf } from "./linkOut";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
+import { repositoryAt } from "./taskClone";
+import { taskCloneAt } from "./taskCloneFile";
 
 /**
  * The warm worktree pool (scout fm3000-warm-worktree-pool-s1, captain's
@@ -436,7 +438,10 @@ export async function detachedOnBranch(
   branch: string,
 ): Promise<boolean> {
   try {
-    if ((await ownCheckout(dir)) !== (await commonDir(repoDir))) return false;
+    const own = taskCloneAt(dir)
+      ? await commonDir(await repositoryAt(dir))
+      : await ownCheckout(dir);
+    if (own !== (await commonDir(repoDir))) return false;
     if ((await git(dir, ["rev-parse", "--abbrev-ref", "HEAD"])) !== "HEAD") return false;
     const head = await git(dir, ["rev-parse", "HEAD"]);
     const tip = await git(repoDir, [

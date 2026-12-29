@@ -1,4 +1,8 @@
-import { type Card, cardAnswersSchema, cardQuestionsSchema, isPlayableBody, splitSettleFacts, takesTaskFacts } from "../../../src/shared/cards";
+import type { Card } from "../../../src/shared/cards";
+import { answersWith, type CardAnswer, cardAnswersSchema, cardQuestionsSchema } from "../../../src/shared/cardAnswers";
+import { splitSettleFacts } from "../../../src/shared/settleFacts";
+import { isPlayableBody } from "../../../src/shared/cardBodyShape";
+import { takesTaskFacts } from "../../../src/shared/cardStanding";
 import { decodedPiece, readCardLibraryPieces } from "../../../src/shared/cardLibraryRead";
 import { cardDataName, cardDataNames, cardLibraryName, demoSources, isReadableLogSource, logSources, parseCardLibraryFileName, playableSoundKind, soundSources, viewablePictures } from "../../../src/shared/cardPictures";
 import { ACTION_VALUE_MAX_BYTES, frameMessageSchema, frameRequestSchema, type FrameAnswers, type FrameMessage } from "../../../src/shared/plugins/bridge";
@@ -10,11 +14,15 @@ import { taskKeysIn } from "../../../src/shared/taskKeys";
 import { cardBodyHtml, cardBodyMarkup, cardStylesheet, expandedStamp } from "../../../src/renderer/src/cards/prototypeSrcdoc";
 import { type CardNote, cardNoteSchema, cardNotesSchema } from "../../../src/shared/cardNotes";
 import { noteTarget, pickedNote } from "../../../src/shared/cardNoteTargets";
+import type { CardSection } from "../../../src/shared/cardSectionName";
+import { drawnSection, matchInSection, sectionTop } from "../../../src/shared/cardSectionView";
+import type { SectionWordsShown } from "../../../src/shared/liveVoice";
+import { FrameFind } from "../../../src/renderer/src/plugins/frames/frameFind";
 import { cardNoteParts, type NavigationPart } from "../../../src/shared/cardParts";
 import { setCurrentLanguage } from "../../../src/shared/i18n/current";
 import { wordSaidBody } from "../../../src/shared/i18n/said";
 import { appBodyOf } from "../../../src/shared/welcome";
-import { frameReads } from "../../../src/shared/reads";
+import { frameReads } from "../../../src/shared/plugins/frameReads";
 import { type FrameReadDeclaration, type FrameReadRefusal, FrameSubscriptions } from "../../../src/renderer/src/plugins/frames/frameSubscriptions";
 import { cardLinkInputSchema, type CardLinkInput } from "../../../src/shared/cardLinkInput";
 import { FRAME_VOTE_AUTHOR_SCRIPT, FRAME_VOTE_AUTHOR_SHA256, frameVoteMessageSchema } from "../../../src/shared/plugins/frameVoteScript";
@@ -36,6 +44,7 @@ declare global {
       mount(input: Input): Promise<void>; collect(): Promise<FrameAnswers>; theme(value: FrameTheme, colorTheme?: PhoneColorTheme): void; ping(seq: number): void;
       annotate(state: Annotation): void; annotateSelection(): void; reveal(note: unknown): Promise<Revealed>;
       question(ask: QuestionAsk): Promise<Questioned>; questionKey(key: string, shift: boolean): void;
+      section(ask: SectionAsk): Promise<SectionShown>; unlight(): void;
       expanded(index: number, state: string): void; textScale(value: number): void; pressMoved(): void;
       fill(answers: unknown): boolean;
       reads(value: CardReads): void; push(channel: string, payload: unknown): void; resync(): void;
@@ -123,6 +132,16 @@ async function libraryTexts(names: readonly string[]): Promise<Map<string, strin
 }
 /** Counts the mounts, so one that waited for a library never draws over a newer one. */
 let mounts = 0;
+/**
+ * A section a call's voice asked for (docs/live-voice/sections.md), named as the saved body names it: a phrase to light
+ * in it, and how much of the body the card's scroller shows at once.
+ */
+type SectionAsk = { section: CardSection; words?: string; sight: number };
+/**
+ * Where the card's scroller goes for it, how tall the body stands with its folds open, and what became of the phrase; `missing` when the body draws no
+ * such section, and `overtaken` when a newer ask or `unlight` came first.
+ */
+type SectionShown = { top: number; height: number; words?: SectionWordsShown } | "missing" | "overtaken";
 /** The phone's own stamp, which the bridge's reveal asks for, as the Mac's revision navigation writes its offer. */
 const OFFER = "phone";
 const native = (message: unknown) => window.webkit.messageHandlers.cardHost.postMessage(message);
@@ -177,6 +196,28 @@ const reveals = new Map<number, (revealed: Revealed) => void>();
 const questionings = new Map<number, (questioned: Questioned) => void>();
 const questioned = (message: { end?: boolean; top?: number; height?: number }): Questioned =>
   message.end === true ? "end" : message.top === undefined || message.height === undefined ? "none" : { top: message.top, height: message.height };
+/** How long one answer of the body about a section is waited for, and its frame's growing round an opened fold. */
+const SECTION_ANSWER_MS = 1_000;
+const find = new FrameFind({ post: (message) => frame?.contentWindow?.postMessage(message, "*") }, () => documentID, SECTION_ANSWER_MS);
+/** Counts the section asks and the lights put out, so an ask another overtook lights nothing. */
+let sectionAsks = 0;
+let sectionLit = false;
+/** The body as the home saved it, before the phone words it: the voice's sections are named from this one. */
+let savedBody = "";
+/** The same engine draws this page and the body, so what this page has, the body has: an old Android's web view has none. */
+const lightsWords = () => typeof CSS !== "undefined" && "highlights" in CSS;
+/** Resolves once the frame has grown to hold the body down to `bottom`, or has had as long as one answer to. */
+function grownTo(bottom: number): Promise<void> {
+  const body = frame;
+  const grown = () => !body || body.clientHeight + 1 >= bottom;
+  if (!body || grown()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => { clearTimeout(giveUp); watch.disconnect(); resolve(); };
+    const watch = new ResizeObserver(() => { if (grown()) done(); });
+    const giveUp = setTimeout(done, SECTION_ANSWER_MS);
+    watch.observe(body);
+  });
+}
 /** The captain's own press in the body, as a picture's viewer asks: only then does a link, draft or key leave it. */
 const pressed = () => document.hasFocus() && navigator.userActivation.isActive;
 let next = 0;
@@ -191,6 +232,22 @@ const reads = phoneReads((channel, args) => native({ type: "ask", channel, args 
 /** Whether the body's document reuses its last value (`ready`'s `reuseReads`), as the desktop's controller reads it. */
 let reuseReads = false;
 const subscriptions = new FrameSubscriptions(reads.executor, (message) => frame?.contentWindow?.postMessage(message, "*"), () => reuseReads);
+/**
+ * The documents this mount's frame showed before its current one, so a message an old document queued before its reload
+ * never takes the frame back; bounded, as the Mac's frame controller bounds its own.
+ */
+const retired = new Set<string>();
+/**
+ * The answers the body last reported, with each another screen has changed since, which a document the body's own code
+ * reloaded starts from instead of the mount's.
+ */
+let heard: CardAnswer[] | undefined;
+function reborn(gone: string) {
+  retired.add(gone);
+  const oldest = retired.size > 32 ? retired.values().next().value : undefined;
+  if (oldest !== undefined) retired.delete(oldest);
+  subscriptions.drop();
+}
 /** What the body may read now: the mount's declaration, then each the card's changes hand it. */
 let declaration: FrameReadDeclaration = declared({});
 function declared(value: CardReads): FrameReadDeclaration {
@@ -207,12 +264,15 @@ window.addEventListener("message", (event: MessageEvent) => {
   const message = parsed.data;
   if (previewRevision !== undefined) { previewHeard(message); return; }
   if (message.type === "ready") {
-    if (documentID || !message.document) return;
+    if (!message.document || message.document === documentID || retired.has(message.document)) return;
+    // The body's own code can reload its frame, as a Restart button does: the new document is the one that answers from
+    // here on, as the Mac's frame controller takes it, so the old one's reads end and the captain's picks so far fill it.
+    if (documentID) reborn(documentID);
     documentID = message.document;
     reuseReads = message.reuseReads === true;
     // INF-1338: the body can answer a ping from here on, so the native watchdog starts counting its own answers.
     void native({ type: "ready" }).catch(() => {});
-    send({ type: "form", fill: cardAnswersSchema.parse(input.fill ?? []), readOnly: input.readOnly });
+    send({ type: "form", fill: heard ?? cardAnswersSchema.parse(input.fill ?? []), readOnly: input.readOnly });
     // INF-3881: a part such as the map opens live in a cover of its own (`inf.expand`); inside the cover the same call
     // only tells the phone where the part now stands.
     // A card that may still be answered plays its sound clips in the strip under its body, so the bridge draws their
@@ -237,6 +297,8 @@ window.addEventListener("message", (event: MessageEvent) => {
       const questions = cardQuestionsSchema.safeParse(raw);
       const answers = { ...reading, ...(questions.success ? { questions: questions.data } : { questionsGap: "invalid" as const }) };
       void native({ type: "answers", reading: answers }).catch(() => {});
+      const kept = cardAnswersSchema.safeParse(reading.answers);
+      if (kept.success) heard = kept.data;
       if (message.seq !== undefined) {
         const collection = collections.get(message.seq);
         if (collection) { clearTimeout(collection.timer); collections.delete(message.seq); collection.resolve(answers); }
@@ -357,6 +419,9 @@ window.addEventListener("message", (event: MessageEvent) => {
       done(questioned(message));
       break;
     }
+    case "find-text": find.heardText(message); break;
+    case "found": find.heardMark(message); break;
+    case "section-found": find.heardSection(message); break;
     case "revealed": {
       const done = reveals.get(message.seq);
       if (!done) break;
@@ -397,6 +462,7 @@ async function draw(given: Input, mount: number): Promise<void> {
   // The Mac's `useWordedBody` (PrototypeBody.tsx): a body the app wrote itself, in the phone's language, or each
   // saved fact worded in it, the change marks moved with the words (docs/i18n.md, "Saved facts").
   setCurrentLanguage(given.language ?? "en");
+  savedBody = given.body;
   const app = appBodyOf(given.body);
   const worded = app === undefined ? wordSaidBody(given.body) : { body: app, at: () => 0 };
   const value = worded.body === given.body ? given : { ...given, body: worded.body, ...(given.marks ? { marks: given.marks.map(worded.at) } : {}) };
@@ -406,6 +472,7 @@ async function draw(given: Input, mount: number): Promise<void> {
   if (!value.votes) voteInput = undefined;
   scale = textScale(value.textScale);
   subscriptions.drop();
+  heard = undefined;
   declaration = declared(value);
   // The Mac's split: a settle card's fact strip stands beside its choices, and the body shows the rest.
   const split = value.card && takesTaskFacts(value.card) ? splitSettleFacts(value.body) : undefined;
@@ -509,6 +576,37 @@ window.phoneCard = {
         wrap: true, restart: false, keyboard: ask.keyboard === true });
     });
   },
+  // A call's voice asks for one section of the card (docs/live-voice/sections.md): the desktop window's own steps, up to
+  // where the card scrolls to, which native code's scroller does.
+  async section(ask) {
+    window.phoneCard.unlight();
+    const asked = sectionAsks;
+    const overtaken = () => asked !== sectionAsks;
+    const section = documentID && !input.expanded ? drawnSection(savedBody, ask.section) : undefined;
+    if (!section) return "missing";
+    const words = ask.words?.trim();
+    const read = words ? await find.read() : undefined;
+    if (overtaken()) return "overtaken";
+    const box = await find.section(section, read?.seq ?? 0);
+    if (overtaken()) return "overtaken";
+    if (!box) return "missing";
+    const match = words && read && box.words ? matchInSection(read.text, words, box.words) : undefined;
+    const lights = lightsWords();
+    sectionLit = match !== undefined && lights;
+    const phrase = match && read && lights ? await find.mark(read.seq, [[match.start, match.end]], 0, true) : undefined;
+    if (overtaken()) return "overtaken";
+    const reach = phrase ?? { top: box.top, height: Math.min(box.height, 1) };
+    await grownTo(reach.top + reach.height);
+    if (overtaken()) return "overtaken";
+    return { top: sectionTop(box, phrase, ask.sight), height: frame?.clientHeight ?? 0,
+      ...(words ? { words: phrase ? "lit" : match && !lights ? "unlit" : "missing" } : {}) };
+  },
+  // The captain's own scroll or the voice's next one: the phrase a section was shown with goes out.
+  unlight() {
+    sectionAsks += 1;
+    if (sectionLit) void find.mark(0, [], -1, false);
+    sectionLit = false;
+  },
   // A number key or Enter the web view heard but did not deliver to the body: its bridge presses it on the focused question.
   questionKey(key, shift) {
     if (!documentID || !frame || !/^([1-9]|Enter)$/.test(key)) return;
@@ -520,6 +618,8 @@ window.phoneCard = {
     const answers = cardAnswersSchema.safeParse(value);
     if (!answers.success || input.readOnly || input.expanded) return false;
     if (!documentID) { input = { ...input, fill: answers.data }; return false; }
+    // Only the changed answers come, and a reload before the body reads them back keeps the rest.
+    heard = answersWith(heard ?? cardAnswersSchema.parse(input.fill ?? []), answers.data);
     send({ type: "fill", answers: answers.data });
     return true;
   },

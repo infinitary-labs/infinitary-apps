@@ -127,10 +127,14 @@ Luego presiona **Obtener el certificado**.
 El certificado de Tailscale pone el nombre de esa computadora en registros públicos de certificados, que cualquiera puede leer.
 Mientras Tailscale integrado está activado, el segundo enlace usa su propio nombre, que empieza por `infinitary-`.
 
+En un teléfono, o en cualquier ventana de navegador de menos de 960 píxeles de ancho, ves las pantallas de Infinitary en el iPhone: **Inicio**, **Tareas**, **Actividad** y **Paneles**, con Configuración arriba.
+Desliza una tarjeta para ver la siguiente.
+
 Un navegador no tiene dictado, tecla que muestre tarjetas sobre otras apps ni actualizaciones propias.
 
 Un navegador puede avisarte de tarjetas nuevas y de respuestas a tus mensajes, incluso con su página cerrada.
 En ese navegador, abre Configuración → **Dispositivos**, presiona **Activar notificaciones** y permítelas cuando el navegador pregunte.
+En un teléfono, ese botón está en Configuración → **Este teléfono** → **Notificaciones**.
 La fila de cada navegador dice si sus notificaciones están activadas y cuándo se mostró la última.
 No se envía nada mientras estás en una computadora o página que muestra a tu primer oficial.
 En un iPhone o iPad, primero agrega la página a tu pantalla de inicio desde el menú **Compartir** de Safari y luego vincúlala ahí con un enlace nuevo de **Controlar desde un navegador web**.
@@ -301,6 +305,7 @@ Cuando la otra computadora vuelve, deja de trabajar en la tarea y guarda su trab
 
 Un tripulante puede copiar un archivo de otra de tus computadoras a su tarea, para leerlo.
 Solo lee: no se escribe nada en otra computadora.
+Un tripulante que trabaja como otro usuario en la computadora donde vive tu primer oficial solo copia archivos de esa computadora, y le pide a tu primer oficial los de cualquier otra.
 Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y la computadora de la que vino.
 
 ## Mudar a tu primer oficial {#move-your-first-mate}

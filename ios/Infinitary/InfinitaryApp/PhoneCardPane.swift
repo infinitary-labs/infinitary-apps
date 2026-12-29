@@ -209,7 +209,9 @@ struct PhoneCardPane: View {
         // INF-5445 piece 2: every body, the ones loaded beside the shown card included, reads its answers into the card's
         // draft and takes another screen's picks while it is open.
         if !card.isPast {
-            host.onReading = { session.cardDrafts.read(card.id, answers: $0["answers"]) }
+            host.onReading = {
+                session.cardDrafts.read(card.id, answers: $0["answers"], pageSet: Set($0["pageSet"].list.compactMap(\.text)))
+            }
             host.detachDraft = session.cardDrafts.attach(card.id) { [weak host] in host?.fill($0) ?? false }
         }
         return host

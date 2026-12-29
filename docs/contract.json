@@ -188191,6 +188191,9 @@
                   "projects": {
                     "type": "boolean"
                   },
+                  "batches": {
+                    "type": "boolean"
+                  },
                   "tag": {
                     "type": "string"
                   },
@@ -188276,6 +188279,28 @@
               "required": [
                 "key",
                 "name"
+              ]
+            }
+          },
+          "batches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string"
+                },
+                "part": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "project",
+                "part",
+                "text"
               ]
             }
           },
@@ -188550,6 +188575,16 @@
                     "type": "integer",
                     "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "runIds": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
                   },
                   "jobId": {
                     "type": "integer",
@@ -235590,6 +235625,40 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "leftWith": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "stops": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        }
+                      },
+                      "keeps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "stops",
+                      "keeps"
+                    ]
+                  }
                 }
               },
               "required": [

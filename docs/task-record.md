@@ -591,6 +591,14 @@ The crewmate's `report` takes `result`, a JSON object, checked with the JSON Sch
 A result that does not fit, or a missing one where a schema stands, is refused as tool text naming the first failing field, such as `result.files[0] must be string`, so the crewmate reports again; a report that declares `waiting_on_captain` or `needs_firstmate` is taken without one.
 A task with no schema keeps whatever object its report carried.
 A checked result is stored on the report's event (`data.result`) and nowhere else: the report event is the one record of a report and the result it carried.
+A turn counts one report:
+when its crewmate calls `report` more than once,
+the turn's report holds every call's words in the order sent,
+each after a blank line,
+so a correction never drops the full report before it,
+while its summary,
+declarations and result are the newest call's (`ReportIntake.recordExplicitReport`);
+the receipt of each later call says so.
 `reportEntryOf` (`src/core/tasks/reportEntry.ts`) reads a report event as a typed, versioned entry - its words, summary, result and what it declared - and leaves out, never guesses, a field an older writer stored in another shape.
 A report's `needs_firstmate`, `waiting_on_captain` reason and `check_back` `waiting_for` reach the first mate and the task's wait up to 4,000 characters (`DELIVERED_ASK_LIMIT`).
 A longer one is delivered as its first 4,000 characters followed by a mark naming how many it shows, its whole length and the read that returns the rest; the crewmate's receipt says the same, and the report's event keeps the whole words in `data.whole`.

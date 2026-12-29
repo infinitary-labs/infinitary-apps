@@ -8,6 +8,7 @@ import type { ClaudeCallUsage } from "./claudeCallUsage";
 import { resolveClaudeExecutable } from "./claudeCli";
 import type { ClaudeClientExit } from "./claudeClientProcess";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
+import type { ClaudeInsideTools } from "./claudeInsideTools";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { withoutProxyAddresses } from "./claudeNetwork";
 import { clientRunsOnce } from "./claudeOrganizationHooks";
@@ -82,6 +83,8 @@ export function clientStartOptions(start: {
   onTranscript: ((path: string) => void) | undefined;
   /** What puts a resumed client's shell back in its folder (`shellFolderRestore`). */
   shellFolder: HookCallback | undefined;
+  /** The tools that work where the working copy is, when that is inside an environment. */
+  inside: ClaudeInsideTools | undefined;
   note: (line: string) => void;
 }): Options {
   const { spec, env, permission, approval, costReports, project, access } = start;
@@ -108,6 +111,7 @@ export function clientStartOptions(start: {
       toolGate: start.toolGate,
       ...(start.onTranscript ? { onTranscript: start.onTranscript } : {}),
       ...(start.shellFolder ? { shellFolder: start.shellFolder } : {}),
+      ...(start.inside ? { inside: start.inside } : {}),
       // Every crewmate call passes the action gate (docs/action-gate.md, "Claude").
       ...(role === "crew"
         ? {

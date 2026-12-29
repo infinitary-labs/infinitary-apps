@@ -35,17 +35,20 @@ import { ClaudeClientExit } from "./claudeClientProcess";
 import { clientStartOptions, subscribeCostReports } from "./claudeClientStart";
 import { moveShellCommands } from "./claudeCommandMove";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
+import { refusePolicyEscape } from "./claudeCrewShell";
 import {
   type ClaudeNormalizeResult,
   type ClaudeTurnFailure,
   createNormalizerState,
 } from "./claudeEvents";
 import { ClaudeFoldProgress } from "./claudeFoldProgress";
+import { type ClaudeInsideTools, claudeOwnPlaces, insideToolsOf } from "./claudeInsideTools";
 import { LocalClaudeConversationGone } from "./claudeLocalSetup";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
 import { withClaudeNetwork } from "./claudeNetwork";
 import { ClaudeOpeningResources } from "./claudeOpeningResources";
+import { stagedSkillPlugins } from "./claudeProjectResources";
 import {
   type BoundClaudeSessionDeps,
   CLAUDE_CONTROL_PROFILE,
@@ -213,6 +216,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private readonly model: ClaudeServedModel;
   private readonly mode: ClaudeSessionMode;
   private readonly opening: ClaudeOpeningResources;
+  /** Kept across attachments, with what each agent read and where its shell is. */
+  private readonly inside: ClaudeInsideTools | undefined;
+  private stagedPlugins: readonly string[] = [];
   private disposeLimit: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
@@ -243,6 +249,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       note: (line) => this.note(line),
     });
     this.opening = new ClaudeOpeningResources(spec, config.env, (line) => this.note(line));
+    this.inside = insideToolsOf(spec, deps, () => ({
+      plugins: this.stagedPlugins,
+      own: claudeOwnPlaces(this.record.clientTranscript(this.id), spec.scratch),
+    }));
     this.instructions = spec.instructions.served;
     // Coding care is fixed at open; only the seat changes effort per turn.
     this.wantedEffort = spec.thinking.quick ? "off" : spec.thinking.level;
@@ -570,11 +580,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * the turn by itself is never asked: its own move keeps the command's time
    * limit, and this one leaves it 30 minutes, even of 3 days (measured on
    * 2.1.358), so a steer waits at most those two minutes for it.
+   * A command the app runs inside an environment becomes a job of its own at
+   * the same two minutes (`ClaudeInsideTools`).
    */
   async backgroundCommands(): Promise<boolean> {
     const connection = this.connection;
     if (this.life !== "open" || !connection || connection.closing) return false;
-    if (connection.freesTurn) return false;
+    if (connection.freesTurn || this.inside) return false;
     if (this.turn.kind !== "running" || this.safeStop.stopping) return false;
     return moveShellCommands(connection.query, this.safeStop.running, (line) => this.note(line));
   }
@@ -870,7 +882,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       if (this.model.wanted === undefined && recorded)
         this.model.want(this.record.swappedFrom(this.id));
       const project = await this.opening.read(() => this.id);
-      const folder = recorded ? this.shellFolder() : undefined;
+      this.stagedPlugins = stagedSkillPlugins(project);
+      // The client's own shell runs no command of an inside session.
+      const folder = recorded && !this.inside ? this.shellFolder() : undefined;
       const policy = await sessionPolicy(
         this.deps,
         configDir,
@@ -893,6 +907,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         throw new ConversationGoneError(caught.message);
       });
       this.stillServing(mine);
+      if (local?.ownRules) refusePolicyEscape(this.spec.shell, local.ownRules);
       if (local) env = { ...env, ...local.env };
       const access =
         local?.access ??
@@ -933,6 +948,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         toolGate: this.safeStop.toolGate,
         onTranscript: local ? (path) => this.record.keptAt(keptId, path, cwd) : undefined,
         shellFolder: folder ? shellFolderRestore(folder) : undefined,
+        inside: this.inside,
         note: (line) => this.note(line),
       });
       flags = await handedSettings(options.settings);

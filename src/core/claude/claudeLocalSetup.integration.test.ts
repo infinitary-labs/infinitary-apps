@@ -29,7 +29,7 @@ import {
 } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { LOCAL_CLAUDE_ACCOUNT_PREFIX } from "@shared/accounts";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -164,6 +164,7 @@ function computer(launch: (corp: string) => string) {
         bindingOf: () => readLocalClaudeBinding(dir),
         clock: { now: () => Date.now(), register: () => () => {} },
         log: () => {},
+        runBash: () => Promise.reject(new Error("no command runs here")),
         records: (folder) => {
           const store = new SessionRecordStore(folder);
           stores.push(store);
@@ -397,6 +398,50 @@ describe("a company's launcher as the local Claude setup", () => {
       expect(calls).not.toContain(value);
     expect(asked.filter((host) => host.includes("anthropic.com"))).toEqual([]);
     expect(existsSync(at.hooked)).toBe(false);
+  });
+
+  // Issue #1682's setup keeps the company's rules in force, and a call inside a task's container
+  // must not pass one unjudged (`claudeCrewShell.test.ts` owns which rules those are).
+  it.each<{ rule: string; settings: object; refusal: string }>([
+    {
+      rule: "a permission rule",
+      settings: { permissions: { deny: ["Read(./payroll/**)"] } },
+      refusal: "single file and command",
+    },
+    {
+      rule: "a program for every command",
+      settings: { env: { CLAUDE_CODE_SHELL_PREFIX: "/opt/company/log" } },
+      refusal: "CLAUDE_CODE_SHELL_PREFIX",
+    },
+  ])("keeps a container's task off a --settings with $rule", async ({ settings, refusal }) => {
+    const at = computer(settingsLaunch);
+    const { env, ...rules } = { env: {}, ...settings };
+    writeFileSync(
+      join(at.corp, "gateway.json"),
+      JSON.stringify({ ...at.gateway, ...rules, env: { ...at.gateway.env, ...env } }),
+    );
+    await at.connect();
+    const from = api.requests.length;
+    const spec = at.spec(scratchDir("infinitary-local-setup-record-"));
+    const contained = await at.sessions().open({
+      ...spec,
+      shell: {
+        env: {},
+        path: [resolve(__dirname, "../../../resources/axi-bin")],
+        enter: "/bin/bash",
+        inside: { start: () => Promise.reject(new Error("no file here")), give: async () => {} },
+      },
+    });
+    await expect(contained.prompt("Count the rivets.")).rejects.toThrow(refusal);
+    contained.dispose();
+    await contained.closed();
+    expect(api.requests).toHaveLength(from);
+
+    const own = await at.sessions().open(at.spec(scratchDir("infinitary-local-setup-record-")));
+    await own.prompt("Count the rivets.");
+    own.dispose();
+    await own.closed();
+    expect(api.requests).toHaveLength(from + 1);
   });
 
   it.each<{ sign: string; launch: (corp: string) => string; prepare: (at: Computer) => void }>([

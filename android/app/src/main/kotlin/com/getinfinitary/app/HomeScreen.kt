@@ -1383,7 +1383,9 @@ internal fun CardPage(
                             override fun drawn(height: Int) { bodyDrawn(height); drewBody = true }
                             override fun answers(reading: JsonElement) {
                                 bodyRead(reading)
-                                if (!card.isPast) reading["answers"]?.let { drafts.read(card.id, it) }
+                                if (!card.isPast) reading["answers"]?.let { answers ->
+                                    drafts.read(card.id, answers, reading["pageSet"].list.mapNotNull { it.text }.toSet())
+                                }
                             }
                             override fun draft(text: String) { drafts.type(card.id, text) }
                             override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }

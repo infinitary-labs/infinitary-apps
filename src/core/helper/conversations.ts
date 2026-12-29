@@ -527,6 +527,7 @@ export async function startConversations(options: {
         bindingOf: claudeFolders.bindingOf,
         loginFolders: claudeFolders.all,
         clock: ticker,
+        runBash: (input) => jobs.run(input),
         env: () => hostEnv(PLACED_CLAUDE_ENV),
         onServed: (accountId) => {
           const loaded = options.signedIn?.();

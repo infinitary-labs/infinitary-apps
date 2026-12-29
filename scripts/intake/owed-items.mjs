@@ -61,6 +61,19 @@ const NEWS_LOOKBACK = 48 * HOUR;
 const labelsOf = (item) => (item.labels ?? []).map((label) => (typeof label === "string" ? label : label.name));
 const at = (iso) => Date.parse(iso);
 
+/** The account GitHub names as having closed an item, as a comment's author is named, or null. */
+const closerOf = (item) => (item.closed_by?.login ? { user: item.closed_by } : null);
+
+/**
+ * Whether the closer's write access decides something: a person other than the item's own author
+ * who cannot write. Only an account that can triage closes another's issue, and the author's own
+ * association already says whether they can write.
+ */
+const closerToRead = (item) => {
+  const closer = closerOf(item);
+  return closer !== null && !isAutomation(closer) && !(loginOf(closer) === loginOf(item) && !mayWrite(item));
+};
+
 /** The logins whose write access decides something and that have no saved permission yet. */
 export function loginsToRead({ open = [], closed = [], comments = [], permissions = {} }) {
   const logins = new Set();
@@ -68,12 +81,46 @@ export function loginsToRead({ open = [], closed = [], comments = [], permission
     const login = loginOf(thing);
     if (login && mayWrite(thing) && !(login in permissions)) logins.add(login);
   }
+  for (const item of closed) {
+    const login = loginOf(closerOf(item) ?? {});
+    if (closerToRead(item) && !(login in permissions)) logins.add(login);
+  }
   return [...logins].sort();
 }
 
 const issueOf = (comment) => Number(String(comment.issue_url ?? comment.issue ?? "").match(/(\d+)$/)?.[1]);
 
 const writerIn = (permissions) => (thing) => mayWrite(thing) && WRITES.has(permissions[loginOf(thing)]);
+
+/**
+ * Whether an outside account closed the item: its author or another that cannot write. GitHub's
+ * workflow, any other automation and an account that can write close it for the crew, and so does
+ * an unnamed closer, which leaves the item listed rather than hidden.
+ */
+const closedFromOutside = (item, permissions) => {
+  const closer = closerOf(item);
+  if (closer === null || isAutomation(closer)) return false;
+  return !closerToRead(item) || !WRITES.has(permissions[loginOf(closer)]);
+};
+
+/**
+ * When the live tasks holding each item let a newer outside act through, by number (`inFlight`,
+ * `holds` in in-flight.mjs): `until`, the newest marking among those that are not waiting tasks,
+ * past which a crew reply releases the item, Infinity when one has no marking time; `waiting`,
+ * whether a waiting task holds it, which lets any outside act newer than the crew's last reply
+ * through. A bare number holds its item whatever happens on it.
+ */
+function holdsOf(inFlight) {
+  const holds = new Map();
+  for (const entry of inFlight) {
+    const { number, markedAt = null, waiting = false } = typeof entry === "number" ? { number: entry } : entry;
+    const hold = holds.get(Number(number)) ?? { until: -Infinity, waiting: false };
+    if (waiting) hold.waiting = true;
+    else hold.until = Math.max(hold.until, markedAt ?? Infinity);
+    holds.set(Number(number), hold);
+  }
+  return holds;
+}
 
 /** Why the list leaves an item out whatever its comments say, by its name in `skipped`; null when they decide. */
 function neverListed(item, canWrite, base) {
@@ -109,6 +156,7 @@ const repliedByLabel = (item) => labelsOf(item).some((name) => REPLIED_LABELS.in
  * since, and, while GitHub hands over, an unlabeled one only once it left GitHub's list
  * (`onGitHubsList`); one labeled `pr-welcome`, which GitHub never takes, at once. `quiet` numbers
  * the items a round owed nothing and nothing moved since (`quietItems`), which no batch holds.
+ * `inFlight` names the items live tasks hold, each a number or a hold as `holdsOf` reads it.
  *
  * `turns` is GitHub's newest index of whose turn each item is, or null: a pull request whose check
  * fails waits on its author through any reply the index read, and an edit or reopening that answered
@@ -147,7 +195,7 @@ export function owedItems({
     const first = pushTimes.get(push.head_sha);
     if (first === undefined || at(push.created_at) < first) pushTimes.set(push.head_sha, at(push.created_at));
   }
-  const flying = new Set(inFlight.map(Number));
+  const flying = holdsOf(inFlight);
   const resting = new Set(quiet);
   const rested = [];
   // The label follows a listing pull request's opening by some minutes; its base says so at once.
@@ -167,11 +215,6 @@ export function owedItems({
     const labels = labelsOf(item);
     const never = neverListed(item, canWrite, baseOf.get(item.number));
     if (never) return skipped[never]++;
-    if (flying.has(item.number)) return skipped.inFlight++;
-    if (!isClosed && resting.has(item.number)) {
-      rested.push(item.number);
-      return skipped.quiet++;
-    }
     const seen = byItem.get(item.number) ?? [];
     const handedOver = HANDOFF_LABELS.some((name) => labels.includes(name));
     const replied = repliedByLabel(item);
@@ -184,13 +227,30 @@ export function owedItems({
     const turn = isClosed ? undefined : turnNow.get(item.number);
     const sameVersion = !item.pull_request || turn?.head === head;
     const readAll = outside.every((time) => time <= at(turns?.readAt));
-    if (turn?.turn === "author" && CHECK_FAILS.has(turn.why) && sameVersion && readAll) return skipped.waitingOnAuthor++;
-    if (turn?.why === WHY.answered && turn.actAt && (sinceMs === null || at(turn.actAt) >= sinceMs)) outside.push(at(turn.actAt));
+    const answeredAt = turn?.why === WHY.answered && turn.actAt && (sinceMs === null || at(turn.actAt) >= sinceMs) ? at(turn.actAt) : null;
     const newestCrew = crew.length ? Math.max(...crew) : null;
+    const lastOutside = Math.max(...outside, answeredAt ?? -Infinity);
+    // So a reply waiting to go out or on the maintainer's card is never drafted twice ("What a round lists").
+    const hold = flying.get(item.number);
+    if (hold) {
+      // Comments come from the round's window, so a waiting task's item needs no crew reply in it.
+      const replied = hold.until === -Infinity || (newestCrew !== null && newestCrew > hold.until);
+      const actedSince = lastOutside > (newestCrew ?? -Infinity);
+      if (!replied || (hold.waiting && !actedSince)) return skipped.inFlight++;
+    }
+    if (!isClosed && resting.has(item.number)) {
+      rested.push(item.number);
+      return skipped.quiet++;
+    }
+    if (turn?.turn === "author" && CHECK_FAILS.has(turn.why) && sameVersion && readAll) return skipped.waitingOnAuthor++;
+    if (answeredAt !== null) outside.push(answeredAt);
     const newestOutside = outside.length ? Math.max(...outside) : null;
     const created = at(item.created_at);
     if (isClosed) {
-      const after = Math.max(newestCrew ?? -Infinity, at(item.closed_at));
+      // An outside account that closed it said its last word with the close; one the crew closed may
+      // still be answering the crew's last reply, whose close a workflow run can bring minutes later.
+      const closedAt = at(item.closed_at);
+      const after = closedFromOutside(item, permissions) ? Math.max(newestCrew ?? -Infinity, closedAt) : (newestCrew ?? closedAt);
       if (newestOutside !== null && newestOutside > after) follow.push({ number: item.number, key: newestOutside, act: newestOutside });
       else skipped.unchanged++;
       return;
@@ -619,6 +679,8 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
   want("closed-1", `${base}/issues?state=closed&sort=updated&direction=desc&per_page=${pageSize}`, [
     ...ITEM_FIELDS,
     "closed_at",
+    "closed_by.login",
+    "closed_by.type",
   ]);
   const dayBefore = utc(Math.floor((now - 24 * HOUR) / HOUR) * HOUR);
   let commentsFrom = since === null ? undefined : utc(since);
@@ -734,9 +796,10 @@ const acceptedOwed = ({ open, pages }) => {
 };
 
 /**
- * What the task record is asked for: news since the previous round, waiting tasks once an open issue
- * was handed over, on the day's first round which accepted items no live task names, and what
- * earlier rounds owed nothing once an open item could be one they named.
+ * What the task record is asked for: news since the previous round, when each item in flight was
+ * marked, waiting tasks once an open issue was handed over or an item is in flight, on the day's
+ * first round which accepted items no live task names, and what earlier rounds owed nothing once an
+ * open item could be one they named.
  */
 const recordScope = (since, saved, now) => {
   const waitingTasks = saved.open.some((item) => labelsOf(item).some((name) => HANDOFF_LABELS.includes(name)));
@@ -744,6 +807,7 @@ const recordScope = (since, saved, now) => {
     ...(since === null ? { accepted: acceptedOwed(saved) } : {}),
     newsSince: since === null ? utc(Math.floor((now - NEWS_LOOKBACK) / HOUR) * HOUR) : utc(since),
     waitingTasks,
+    markings: true,
     rounds: waitingTasks || saved.open.some((item) => item.pull_request && labelsOf(item).includes(ACCEPTED_LABEL)),
   };
 };
@@ -840,7 +904,7 @@ async function main() {
     const resting = quietItems({ ...saved, quiet: flight.quiet, news: local.news });
     const { moved, untold } = await movedByMain(resting, process.cwd());
     const quiet = resting.map((item) => item.number).filter((number) => !moved.has(number));
-    const result = splitDigests(owedItems({ ...saved, turns: fresh, since: windowOf(since), inFlight: flight.items, quiet, local, batchSize }), index ? { run, artifact, items: index } : null, batchSize);
+    const result = splitDigests(owedItems({ ...saved, turns: fresh, since: windowOf(since), inFlight: flight.holds, quiet, local, batchSize }), index ? { run, artifact, items: index } : null, batchSize);
     // Only of what the batches left out for this alone: a live task may still hold the reply a review waits for.
     const reviews = reviewsOwed(resting.filter((item) => result.rested.includes(item.number)), flight.reviews, { now, firstToday: since === null });
     if (values.json) {

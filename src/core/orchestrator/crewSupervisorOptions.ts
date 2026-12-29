@@ -954,6 +954,8 @@ export type CrewSupervisorOptions = {
   stackDisposition?: import("../batches/batches").Batches["stackDisposition"];
   /** A change's place in its project's batch line (`Batches.standing`); absent, none is read. */
   batchStanding?: import("../batches/batches").Batches["standing"];
+  /** What the Batches panel shows, for the crew's and first mate's `tasks` query (`readBatches`). */
+  readBatches?: import("../tasks/taskQuery").TaskQueryReach["batches"];
   /**
    * Extra work on the shared 60s tick. Credential-health is the fourth
    * rider (quiet watchdog, R1 gates, inbox ladder, then this): proactive

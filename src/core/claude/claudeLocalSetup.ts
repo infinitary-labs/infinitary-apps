@@ -1,4 +1,4 @@
-import type { Query } from "@anthropic-ai/claude-agent-sdk";
+import type { Query, Settings } from "@anthropic-ai/claude-agent-sdk";
 import * as m from "@shared/i18n/messages.generated";
 import { hostEnv, loginPathCapture } from "../hostEnv";
 import {
@@ -16,6 +16,7 @@ import {
   IdleClaudeQueryStopped,
   withIdleClaudeQuery,
 } from "./claudeIdleQuery";
+import { type ClaudeModePolicy, claudeModePolicy } from "./claudePermissionMode";
 import { handedSettings } from "./claudeSettingsFile";
 
 /**
@@ -51,6 +52,8 @@ export type LocalClaudeSetup = {
    * (`Query.applyFlagSettings`) or they would replace the command's.
    */
   ownSettings: boolean;
+  /** What those settings say about a task's calls, which one in a container would escape (`refusePolicyEscape`). */
+  ownRules?: Pick<ClaudeModePolicy, "shellPrefix" | "judgesCalls">;
   /** Laid over the client's environment: the gateway headers the login shell exports. */
   env: NodeJS.ProcessEnv;
 };
@@ -171,6 +174,7 @@ function setupFrom(file: unknown, command: unknown, base: NodeJS.ProcessEnv): Lo
         ? { ...handed, env: { ...handed.env }, overridden: true }
         : handed,
     ownSettings,
+    ...(ownSettings ? { ownRules: claudeModePolicy(command as Settings) } : {}),
     env:
       headers?.trim() && !base.ANTHROPIC_CUSTOM_HEADERS
         ? { ANTHROPIC_CUSTOM_HEADERS: headers }

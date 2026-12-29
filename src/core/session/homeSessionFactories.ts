@@ -77,6 +77,7 @@ export function startHomeSessionFactories({
         bindingOf: (accountId) => (vault.get(accountId) ? vault.binding(accountId) : undefined),
         loginFolders,
         clock,
+        runBash: (input) => jobs.run(input),
         onRateLimit: recordClaudeRateLimit,
         onLimitRefused: homeQuota.limitRefused,
         onServed: (accountId) => vault.noteAccepted(accountId),

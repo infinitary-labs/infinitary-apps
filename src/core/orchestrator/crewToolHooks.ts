@@ -56,7 +56,7 @@ import {
   queryTasksAsync,
   type TaskQueryInput,
   type TaskQueryReach,
-  type TaskQueryRow,
+  type TaskQueryResult,
 } from "../tasks/taskQuery";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
@@ -1159,7 +1159,7 @@ export class CrewToolHooks {
    * the same query the Firstmate and supervision read, so a crewmate can
    * search the backlog before filing a follow-up.
    */
-  private queryTasks(input: TaskQueryInput): Promise<{ rows: TaskQueryRow[]; total: number }> {
+  private queryTasks(input: TaskQueryInput): Promise<TaskQueryResult> {
     return queryTasksAsync(
       this.core.options.tasks,
       input,
@@ -1204,6 +1204,7 @@ export class CrewToolHooks {
       select: this.core.options.taskSelection,
       ...(this.core.options.windowUsage ? { windowUsage: this.core.options.windowUsage } : {}),
       matches: this.core.options.taskMatches,
+      ...(this.core.options.readBatches ? { batches: this.core.options.readBatches } : {}),
       timeline: this.core.options.taskTimeline,
       time: this.core.options.taskTime,
       ahead: this.core.options.taskAhead,

@@ -950,6 +950,7 @@ Its hello lists the `card-drafts` change; a computer whose welcome does not list
 - A change goes once the captain pauses for `PhoneContract.draftQuietMs` (the Mac's `DRAFT_QUIET_MS`), one request per card at a time with the newest change waiting behind it, so words typed into the field never go key by key.
   Words longer than a reply may hold wait until they fit.
 - Another screen's picks reach a body on screen at once through the bridge's `fill` message, which `CardWebHost` sends through the card page's `fill`; a body not yet born starts with them and the answers it already had.
+  A setting a preview's page set itself is never the phone's change, by the Mac's own rule (`pageSet` there); Android does the same.
   Every body reads its answers into the draft, a body loaded beside the shown card included, so one closed and drawn again, or retried after it stopped, starts from the draft.
   Another screen's words wait while the card's field holds the keyboard, and show once it lets go only if the captain typed nothing there since they arrived.
   Another screen's change to a question being typed in the body waits there until its field lets go, by the bridge's own rule (`docs/card-authoring.md`, "Unsent picks follow you"); while it waits, the body's reading still shows the words typed before it arrived, and the phone counts that first reading as no change of its own, so however long the captain pauses there those words never go back over the waiting change.
@@ -1919,7 +1920,7 @@ A refused or unconfirmed press says so on the line and is never repeated on its 
 
 ### Changes show at the tap
 
-Every change the captain makes on the phone shows at once and settles on the computer's own evidence (INF-2553, the captain's direction B).
+The changes below show at once and settle on the computer's own evidence (INF-2553, the captain's direction B); every other change waits for the computer's answer.
 The session (`ReadOnlySession`) keeps the computer's last snapshots untouched and a ledger of pending intents (`PhoneIntents.swift`), and every screen reads the snapshots with the intents drawn over them in the order they were sent.
 A close or a choice takes the card off Home and the next card is up; putting a card aside moves it to its task row, and bringing cards back puts them on Home with the first one up.
 A reply joins the card's thread marked Sending… where its time will be, and the draft and photos clear.
@@ -1957,6 +1958,7 @@ A reply, message or steer the computer refused or never took stops counting towa
 Nothing is queued or sent again.
 The computer sends a choice's or close's cards to every view before it answers, so a view settles without waiting out the stack's coalescing.
 The intent table (`src/shared/intents.ts`) names each kind's prediction and evidence for every view, and its fixture (`InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneIntents.json`) is replayed by the phone's tests and the shared ones, so a view that takes the table predicts and settles a tap as the phone does.
+The desktop window and the browser page take it through a press ledger of their own (`primitives/predicted-changes.md`).
 A native draft, last turn, task and transcript are never written to the phone’s saved connection file.
 
 A new card or an answered reply raises an in-app notice while the app is open; the Mac’s Notifications switch covers only computers, so the notice does not read it.

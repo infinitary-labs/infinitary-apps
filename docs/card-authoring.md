@@ -1503,6 +1503,11 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   A preview's staged setting, live or at a birth (after a restart too), goes through the `apply` the preview staged it with, and a press sends only what the preview stages back, so it sends what the preview shows.
   While the captain types in one of the preview's own text fields, a live setting waits like a typed question, and any words typed there after it arrived drop it, even where the preview stages them only later.
   A preview that staged a setting with no `apply`, or whose `apply` refuses or fails on it, keeps what it shows and sends (`src/shared/plugins/frameFormScript.ts`).
+  A setting the page set itself - as it opened, from a draft, or later with the captain having done nothing in it - never goes to the draft.
+  Each reading names those settings (`pageSet`), so a page that opens with an older draft, or before its draft is read, sends nothing over another window's newer one (INF-21585).
+  A key the window hands the page, such as the card cursor's or a movement command's, is the captain's act there as much as a press inside it.
+  A page cannot tell an opening setting it stages late, after the captain has pressed or scrolled in it, from a move of theirs, so that one goes.
+  A page whose form has not started, such as one prepared off screen, takes every change as it starts, so it shows the newest draft once it comes forward.
   Another window's words wait the same way while this window's field holds focus in a focused window, and whatever waits goes when the card leaves the window.
 - A window whose home lacks the `card-drafts` change keeps its picks and words to itself, as before.
 - A window or phone whose hello does not list `review-model-menu` gets every draft without its model pick,
@@ -2020,6 +2025,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
      The merge's link says whether it filed the task or set one that already existed to start (`TaskGraph.mergesThatFiled`, INF-5647), so an existing task keeps its own line even when the merge linked it in the millisecond it was filed.
      A message whose only effect on a task was a merge or other settle, an interruption, or a sweep across several tasks it did not file or start is never quoted.
   5. The walk names, and never quotes, the task a crewmate found a follow-up on (`file_followup`, the `discovered-from` link a crewmate writes, `foundOn` in `src/core/tasks/taskOrigin.ts`, INF-10811): a follow-up records a defect or risk found outside that task's work, so the message that started that work never asked for it, as a message's own work leaves a crewmate's follow-ups out (`docs/task-capture.md`, "How a message ends").
+     A task the first mate filed for what a change's story left open (`found_on`) reads the same way; one that already existed when it was named keeps its own line.
      With no origin saved on the follow-up itself and no message aimed at it alone, its cards read "From" the task it was found on, even when the first mate started it on that task's report.
      A program a crewmate started is part of its own work, which waits on it, so the program and its parts still read the message that started the crewmate's task; so does a takeover branched from the task it continues, through the work it took over.
 - **What the app saves.**

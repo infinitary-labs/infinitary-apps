@@ -315,7 +315,8 @@ export const readCatalog = {
       // A left-out change's task mostly moves nothing the panel says of it.
       sameValue: (current, next) => JSON.stringify(current) === JSON.stringify(next),
     },
-    // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
+    // Agents read the same answer with `tasks` and `batches` (src/core/batches/agentRead.ts).
+    // i18n-exempt: read by whoever writes a panel, never shown in the app
     description:
       "Each project on batched pull requests: the approved changes in line, the open batch with its checks, the changes left out and the batches that ended in the last day.",
   }),

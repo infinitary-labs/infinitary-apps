@@ -2,6 +2,7 @@ import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-
 import type { FmEvent } from "@shared/events";
 import { servedTextBlocks } from "@shared/servedFrame";
 import type { AccountBinding } from "../accounts/accountBackend";
+import type { JobManager } from "../jobs/jobManager";
 import type { SessionClock } from "../session/bounds";
 import type { ControlProfile, SessionImage } from "../session/session";
 import { bareToolName } from "../storage/sessionReader";
@@ -159,6 +160,11 @@ export type ClaudeSessionDeps = {
   resolveWorkSettings?: ResolveClaudeSettings;
   /** How the local command signs in, read as each of its clients starts; tests script one. */
   localSetup?: ReadLocalClaudeSetup;
+  /**
+   * Runs the commands of a session whose working copy is inside an
+   * environment (`ClaudeInsideTools`). Absent, no such session opens.
+   */
+  runBash?: JobManager["run"];
 };
 
 /** A local session keeps the very same command across attachments. */

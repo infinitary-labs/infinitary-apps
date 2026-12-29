@@ -1,4 +1,4 @@
-import type { Quiet, Reviews } from "./in-flight.mjs";
+import type { Hold, Quiet, Reviews } from "./in-flight.mjs";
 import type { LabOff } from "./reproduce/lab.mjs";
 import type { Week } from "./reproduce/week.mjs";
 import type { TurnIndex } from "../turn-labels.mjs";
@@ -9,6 +9,8 @@ export type SavedItem = {
   created_at: string;
   updated_at?: string;
   closed_at?: string;
+  /** Who closed it, as GitHub's list of closed items names them. */
+  closed_by?: { login?: string; type?: string } | null;
   comments?: number;
   user?: { login?: string; type?: string };
   author_association?: string;
@@ -69,7 +71,7 @@ export type OwedItems = {
   owedSince: Record<number, string>;
 };
 export function loginsToRead(saved: Saved): string[];
-export function owedItems(input: Omit<Saved, "turns"> & { turns?: TurnIndex | null; since?: string | null; inFlight?: number[]; quiet?: number[]; local?: LocalSide | null; batchSize?: number }): OwedItems;
+export function owedItems(input: Omit<Saved, "turns"> & { turns?: TurnIndex | null; since?: string | null; inFlight?: (number | Hold)[]; quiet?: number[]; local?: LocalSide | null; batchSize?: number }): OwedItems;
 export function quietItems(input: Pick<Saved, "open" | "pulls"> & { quiet?: Quiet[]; news?: { number: number; at: string }[] }): (Quiet & { head: string })[];
 export function movedByMain(items: { number: number; head: string; since: number }[], cwd: string): Promise<{ moved: Set<number>; untold: Set<number> }>;
 export function reviewsOwed(items: Pick<Quiet, "number" | "review">[], reviews: Reviews, when: { now: number; firstToday: boolean }): number[];

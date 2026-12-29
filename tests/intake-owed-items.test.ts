@@ -500,6 +500,18 @@ describe("owed-items.mjs, what a round lists", () => {
         '      "item:1553"',
       ].join("\n"),
     );
+    // A held item needs when its marker came and whether its task waits ("What a round lists").
+    const marked = join(dir, "marked-1.jsonl");
+    expect(inFlight()).toBe(
+      [
+        `infinitary-task-axi tasks --status live --side-effect true --text "When the work ends" --limit 100 > ${join(dir, "tasks-waiting-1")}`,
+        `infinitary-task-axi sql --query "SELECT key, at, text FROM v_task_events_v1 WHERE kind = 'note' AND text LIKE 'Markers added to this task: %' AND key IN ('INF-13649')" --out ${marked} > ${join(dir, "tasks-marked-1")}`,
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(join(dir, "tasks-waiting-1"), "matching: 0\ntasks: 0 matching tasks\n");
+    writeFileSync(join(dir, "tasks-marked-1"), `written: 0\nfile: ${marked}\n`);
+    writeFileSync(marked, "");
     expect(inFlight()).toBe("In flight: 2 items from 1 live tasks; news on 0.\n");
     saveEmpty(dir, ["closed-1", "comments-1", "pulls-1"]);
     saveNoPushes(dir);
@@ -1333,6 +1345,9 @@ describe("items a round owed nothing, against where main is now", () => {
       join(dir, "tasks-items-1"),
       'shown: 1\ntotal: 1\ntasks[1]:\n  - key: INF-4\n    status: open\n    title: Outside intake drafts to send\n    matching_markers[1]{marker}:\n      "item:2874"\n',
     );
+    writeFileSync(join(dir, "tasks-waiting-1"), "matching: 0\ntasks: 0 matching tasks\n");
+    writeFileSync(join(dir, "tasks-marked-1"), "written: 0\n");
+    writeFileSync(join(dir, "marked-1.jsonl"), "");
     writeFileSync(join(dir, "tasks-unheld-1"), "columns[1]: item\nrow_count: 0\nrows[0]:\n");
     saveNoPushes(dir);
     saveNoIndexes(dir);

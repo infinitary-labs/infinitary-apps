@@ -44,23 +44,36 @@ export class ShellGroups {
 
   /** A shell started leading `group` for `owner`, born at `started` when known; the answer marks its end. */
   add(group: number, owner: string, started?: string): () => void {
+    const shell: ShellGroup = { owner, shellEnded: false, ...(started ? { started } : {}) };
+    this.keep(group, shell);
+    return () => {
+      shell.shellEnded = true;
+    };
+  }
+
+  /**
+   * A closed task's group goes on with the stop the task that carries its
+   * work on took (`sweepLeftovers`): `shell.owner`, that task, keeps it from
+   * now on, as if its own command had registered the stop.
+   */
+  handOn(group: number, shell: ShellGroup): void {
+    this.keep(group, { ...shell });
+  }
+
+  private keep(group: number, shell: ShellGroup): void {
     // The system gives a number to a new group only once the old one is empty;
     // on Windows the app makes no job under a number whose old job still holds a program.
     const before = this.groups.get(group);
     if (before) this.owners.get(before.owner)?.delete(group);
-    const shell: ShellGroup = { owner, shellEnded: false, ...(started ? { started } : {}) };
     this.groups.set(group, shell);
-    const owned = this.owners.get(owner) ?? new Set<number>();
+    const owned = this.owners.get(shell.owner) ?? new Set<number>();
     owned.add(group);
-    this.owners.set(owner, owned);
+    this.owners.set(shell.owner, owned);
     if (!this.checking) {
       this.checking = setInterval(() => this.forgetGone(), this.checkMs);
       this.checking.unref();
     }
     this.say(group);
-    return () => {
-      shell.shellEnded = true;
-    };
   }
 
   /** Hears every group there is, each new one, and each one forgotten (null). */

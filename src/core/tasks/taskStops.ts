@@ -193,18 +193,27 @@ export function stampGitBranches(
 
 /**
  * Moves every stop and keep to the task that carries the work on, after its
- * own, and answers how many of each moved. The successor's close runs or
- * keeps them; a keep's kept folder stays where it is.
+ * own, and answers how many of each moved and the id each moved stop has
+ * there (`ids`, by its id here). The successor's close runs or keeps them; a
+ * keep's kept folder stays where it is.
  */
 export function handOverStops(
   fromFolder: string,
   toFolder: string,
-): { stops: number; keeps: number } {
+): { stops: number; keeps: number; ids: ReadonlyMap<string, string> } {
   const from = readStops(fromFolder);
-  if (from.stops.length === 0 && (from.keeps ?? []).length === 0) return { stops: 0, keeps: 0 };
-  writeStops(toFolder, joinedStops(readStops(toFolder), from));
+  if (from.stops.length === 0 && (from.keeps ?? []).length === 0)
+    return { stops: 0, keeps: 0, ids: new Map() };
+  const target = readStops(toFolder);
+  const joined = joinedStops(target, from);
+  writeStops(toFolder, joined);
   rmSync(stopsFile(fromFolder), { force: true });
-  return { stops: from.stops.length, keeps: (from.keeps ?? []).length };
+  const moved = joined.stops.slice(target.stops.length);
+  return {
+    stops: from.stops.length,
+    keeps: (from.keeps ?? []).length,
+    ids: new Map(from.stops.map((stop, index) => [stop.id, moved[index]?.id ?? stop.id])),
+  };
 }
 
 /**

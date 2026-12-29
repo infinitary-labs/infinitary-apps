@@ -85,13 +85,14 @@ describe("task stops", () => {
     const to = join(root, "successor");
     taskStopsCommand(from, () => 0).add(TART_STOP);
     taskStopsCommand(to, () => 0).add(SIM_STOP);
-    expect(handOverStops(from, to)).toEqual({ stops: 1, keeps: 0 });
+    // The first task's s1 is the successor's s2 from now on.
+    expect(handOverStops(from, to)).toEqual({ stops: 1, keeps: 0, ids: new Map([["s1", "s2"]]) });
     expect(readStops(from).stops).toEqual([]);
     expect(readStops(to).stops.map((stop) => [stop.id, stop.label])).toEqual([
       ["s1", SIM_STOP.label],
       ["s2", TART_STOP.label],
     ]);
-    expect(handOverStops(from, to)).toEqual({ stops: 0, keeps: 0 });
+    expect(handOverStops(from, to)).toEqual({ stops: 0, keeps: 0, ids: new Map() });
   });
 });
 
@@ -203,7 +204,7 @@ describe("task keeps", () => {
     taskStopsCommand(from, () => 0).add(TART_STOP);
     const folder = taskStopsCommand(from, () => 0).keep(BACKUP).kept?.folder;
     taskStopsCommand(to, () => 0).add(SIM_STOP);
-    expect(handOverStops(from, to)).toEqual({ stops: 1, keeps: 1 });
+    expect(handOverStops(from, to)).toEqual({ stops: 1, keeps: 1, ids: new Map([["s1", "s2"]]) });
     const moved = readStops(to);
     expect(moved.stops.map((stop) => stop.id)).toEqual(["s1", "s2"]);
     expect(moved.keeps?.map((keep) => [keep.id, keep.label, keep.folder])).toEqual([

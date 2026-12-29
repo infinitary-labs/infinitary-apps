@@ -60,7 +60,7 @@ Neither holds the close's answer (`docs/task-record.md`, "After the close answer
    A stop handed on from another task keeps that task's branches.
    A task's branches stay on the computer whose endpoint they were pushed through: a stop that runs on another computer gets a key for none of them there.
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
-2. Every program still in a process group one of the task's shell commands led ends, wherever it works now, as at a let-go (see "When a waiting crewmate's client lets go"), except a machine other work may share ("A shared machine").
+2. Every program still in a process group one of the task's shell commands led ends, wherever it works now, as at a let-go (see "When a waiting crewmate's client lets go"), except a machine other work may share ("A shared machine") and what runs in a group that goes on with a handed stop ("A task carried on by another").
    The home keeps a closed task's groups until its sweep takes them (`ShellGroups.take`), since the sweep begins after the record closes.
 3. The app lists the programs that hold a file open under the working copy or the temporary folder,
    or work in one of them:
@@ -238,6 +238,11 @@ hands its stops to that task,
 after the successor's own,
 and runs none of them:
 what it registered belongs to the work that goes on (`keepsDecision`).
+A process group whose command registered a handed stop goes on with it (`ShellGroups.handOn`):
+the close leaves what runs in it,
+and the group is the successor's from then on, marked with the stop's id there,
+so the successor's own let-go keeps it while that stop stays registered
+and its close runs the stop, then ends what is left in it.
 
 The successor's own close decides its keeps (`keepsDecision`, the one rule the home's sweep, each close order and each later decision read), and until then each job runs on, its kept folder in place:
 

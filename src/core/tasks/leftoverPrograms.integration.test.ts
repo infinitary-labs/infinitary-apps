@@ -1599,6 +1599,143 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     }
   }, 20_000);
 
+  /**
+   * The review of this change on #2154: a task carried on by another hands
+   * it its registered stops, so the group whose command registered one goes
+   * on with it, under the stop's new id there, and the successor's own wait
+   * keeps it, here and on a computer that runs work.
+   */
+  it("hands the group of a handed stop to the task that carries the work on, and ends the rest", async () => {
+    const root = scratchDir("infinitary-let-go-handed-");
+    const left: number[] = [];
+    /** A command of `owner`'s that leaves one program running in its group, which it returns. */
+    const command = async (groups: ShellGroups, owner: string) => {
+      const shell = commandShell(root);
+      expect(await claimShellGroup(groups, owner, pidOf(shell))).toBe(true);
+      await once(shell, "exit");
+      const pid = await leftBy(pidOf(shell));
+      left.push(pid);
+      return pid;
+    };
+    /** `first`'s stop of the program `pid`, after `next`'s own stop, so it is s1 there and s2 at `next`. */
+    const stops = (groups: ShellGroups, first: string, next: string, pid: number) => {
+      taskStopsCommand(next, Date.now).add({ label: "the next task's own", command: "true" });
+      taskStopsCommand(first, Date.now).add({ label: "the preview", command: `kill ${pid}` });
+      return keepStoppedGroup(groups, "task-first", pid, "s1");
+    };
+    try {
+      // At the home.
+      const crewmatesDir = join(root, "crewmates");
+      const records = new Map<string, TaskRecord>([
+        [
+          "task-first",
+          {
+            id: "task-first",
+            key: "INF-1",
+            status: "done",
+            closedReason: "superseded",
+            startedAt: Date.now() - 60_000,
+            worktreeDir: "",
+            workspaceState: "removed",
+            deviceId: null,
+          } as unknown as TaskRecord,
+        ],
+        [
+          "task-next",
+          {
+            id: "task-next",
+            key: "INF-2",
+            status: "running",
+            startedAt: Date.now() - 60_000,
+            worktreeDir: "",
+            workspaceState: "removed",
+            deviceId: null,
+          } as unknown as TaskRecord,
+        ],
+      ]);
+      const notes: (Record<string, unknown> | undefined)[] = [];
+      const groups = new ShellGroups();
+      const sweeps = new LeftoverPrograms({
+        crewmatesDir,
+        graceMs: 2000,
+        shellGroups: groups,
+        tasks: {
+          get: (id) => records.get(id),
+          note: (_id, _text, options) => notes.push(options.data),
+          graph: {
+            carrierOf: (id) => records.get(id === "task-first" ? "task-next" : id),
+            escalatedTo: () => [],
+          },
+        },
+      });
+      const preview = await command(groups, "task-first");
+      const other = await command(groups, "task-first");
+      const here = {
+        first: join(crewmatesDir, "task-first"),
+        next: join(crewmatesDir, "task-next"),
+      };
+      expect(await stops(groups, here.first, here.next, preview)).toBe(true);
+
+      await sweeps.begin("task-first");
+
+      expect(leftoversOf(notes[0])).toMatchObject({
+        programs: [{ pid: other, name: "sleep", outcome: "ended", started: expect.any(String) }],
+        handed: 1,
+        handedTo: "INF-2",
+      });
+      expect(await alive({ preview, other })).toEqual({ preview });
+      await sweeps.letGo("task-next");
+      expect(await alive({ preview })).toEqual({ preview });
+      // The successor ran the stop itself and dropped it under its own id.
+      groups.dropStop("task-next", "s2");
+      await sweeps.letGo("task-next");
+      expect(letGoReportSchema.parse(notes.at(-1)?.[LET_GO_DATA_KEY]).programs).toEqual([
+        { pid: preview, name: "sleep", outcome: "ended", started: expect.any(String) },
+      ]);
+
+      // On a computer that runs work, where the successor's close runs the stop.
+      const placed = new PlacedTasks(join(root, "work"), join(root, "worktrees"));
+      const first = placed.ensure("task-first");
+      const next = placed.ensure("task-next");
+      placed.writeState("task-first", { ...placed.state("task-first"), closed: true });
+      const kept = new ShellGroups();
+      const previewThere = await command(kept, "task-first");
+      const otherThere = await command(kept, "task-first");
+      expect(await stops(kept, first.root, next.root, previewThere)).toBe(true);
+      const close = placedLeftovers(placed, { graceMs: 2000 }, kept);
+
+      const report = await close("task-first", {
+        carriedTo: { task: "task-next", key: "INF-2" },
+        startedAt: Date.now() - 60_000,
+      });
+
+      expect(report).toMatchObject({
+        programs: [
+          { pid: otherThere, name: "sleep", outcome: "ended", started: expect.any(String) },
+        ],
+        handed: 1,
+        handedTo: "INF-2",
+      });
+      expect(await alive({ previewThere, otherThere })).toEqual({ previewThere });
+      expect((await placedLetGo(placed, kept, { graceMs: 2000 })("task-next")).programs).toEqual(
+        [],
+      );
+      expect(await alive({ previewThere })).toEqual({ previewThere });
+      placed.writeState("task-next", { ...placed.state("task-next"), closed: true });
+      expect(
+        (await close("task-next", { startedAt: Date.now() - 60_000 })).stops.map(
+          ({ label, outcome }) => [label, outcome],
+        ),
+      ).toEqual([
+        ["the preview", "ran"],
+        ["the next task's own", "ran"],
+      ]);
+      expect(await alive({ previewThere })).toEqual({});
+    } finally {
+      for (const pid of left) killIfRunning(pid);
+    }
+  }, 30_000);
+
   it("ends at its close though it holds none of the task's folders, here and on a computer that runs work", async () => {
     const crewmate = fakeCrewmate();
     let sweeps: LeftoverPrograms | undefined;

@@ -476,6 +476,7 @@
   "devicesWindowsNoZip": "No Windows copy of Infinitary {version} is published, so nothing changed there.",
   "devicesWindowsZipUnreachable": "The downloads of Infinitary {version} could not be reached, so nothing changed there.",
   "devicesWorkCopyGone": "{device} no longer had the copy of Infinitary its work started from, so its work now starts from the Infinitary installed there.",
+  "devicesWorkDisk": "Work disk",
   "devicesWorkJoinHeldMessage": "Infinitary started joining this computer's work into your first mate and could not put everything back after it stopped part way. Infinitary tries again each time it opens.",
   "devicesWorkJoinHeldNext": "Close any other program using files in Infinitary's folder, then open Infinitary again.",
   "devicesWorkJoinHeldTitle": "Infinitary could not open your saved work yet",

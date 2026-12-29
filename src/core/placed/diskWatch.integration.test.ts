@@ -124,7 +124,7 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
   const before = await statfs(root, { bigint: true });
   const discovery = await realMounts([root, work]);
   // The panel needs the probe’s label to survive grouping, even when scratch lives off startup.
-  const diskName = (await discovery([root]))?.get(root)?.diskName;
+  const { diskName, fileSystem } = (await discovery([root]))?.get(root) ?? {};
   const actual = await new DiskVolumeReader(discovery).read([
     { path: root, location: { kind: "app-data" } },
     { path: work, location: { kind: "work-area" } },
@@ -137,6 +137,7 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
       {
         device: (await stat(work, { bigint: true })).dev,
         diskName,
+        ...(fileSystem ? { fileSystem } : {}),
         location: { kind: "app-data" },
         mountIdentity: expect.any(String),
         volumeIdentity: identity,

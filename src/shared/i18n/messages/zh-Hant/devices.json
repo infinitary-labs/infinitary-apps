@@ -470,6 +470,7 @@
   "devicesWindowsNoZip": "Infinitary {version} 沒有發佈 Windows 副本，所以那裡沒有任何變化。",
   "devicesWindowsZipUnreachable": "無法連上 Infinitary {version} 的下載，所以那裡沒有任何變化。",
   "devicesWorkCopyGone": "{device} 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。",
+  "devicesWorkDisk": "工作磁碟",
   "devicesWorkJoinHeldMessage": "Infinitary 開始把這台電腦的工作併入你的大副，但中途停止後未能把一切恢復原狀。Infinitary 每次開啟時都會再試一次。",
   "devicesWorkJoinHeldNext": "關閉其他正在使用 Infinitary 資料夾中檔案的程式，然後重新開啟 Infinitary。",
   "devicesWorkJoinHeldTitle": "Infinitary 暫時無法開啟你儲存的工作",

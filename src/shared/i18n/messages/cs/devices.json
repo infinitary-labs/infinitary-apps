@@ -488,6 +488,7 @@
   "devicesWindowsNoZip": "Verze Infinitary {version} pro Windows není zveřejněná, takže se tam nic nezměnilo.",
   "devicesWindowsZipUnreachable": "Soubory ke stažení verze Infinitary {version} nebyly dostupné, takže se tam nic nezměnilo.",
   "devicesWorkCopyGone": "Počítač {device} už neměl kopii Infinitary, ze které se jeho práce spouštěla, takže se teď spouští z Infinitary, která je na něm nainstalovaná.",
+  "devicesWorkDisk": "Pracovní disk",
   "devicesWorkJoinHeldMessage": "Aplikace Infinitary začala převádět práci tohoto počítače k vašemu prvnímu důstojníkovi, a když se převod v půlce zastavil, nepodařilo se jí vše vrátit zpět. Aplikace Infinitary to zkusí znovu při každém otevření.",
   "devicesWorkJoinHeldNext": "Zavřete všechny ostatní programy, které používají soubory ve složce aplikace Infinitary, a pak aplikaci Infinitary otevřete znovu.",
   "devicesWorkJoinHeldTitle": "Aplikace Infinitary zatím nemohla otevřít vaši uloženou práci",

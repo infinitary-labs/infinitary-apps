@@ -75,6 +75,11 @@ const volume = z
         z.object({ kind: z.literal("named"), name: diskNameSchema }),
       ])
       .optional(),
+    /**
+     * A disk to list whose mount gives it no name. Beside `panelDisk`, not a kind of it: an
+     * older home refuses a whole reading over a kind it does not know.
+     */
+    unnamedDisk: z.literal(true).optional(),
     volumeIdentity: z
       .string()
       .regex(/^[a-f0-9]{64}$/)

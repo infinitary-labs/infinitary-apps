@@ -6,6 +6,8 @@ import { READ_VOLUME, READ_VOLUMES } from "./diskVolumeProbe";
 
 export type VolumeSpace = {
   diskName?: DiskResources["volumes"][number]["panelDisk"];
+  /** Linux's `major:minor`, shared by every mount of one file system but the startup disk's. */
+  fileSystem?: string | undefined;
   device: bigint;
   mountIdentity: string;
   volumeIdentity: string;

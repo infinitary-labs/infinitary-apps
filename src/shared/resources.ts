@@ -224,6 +224,8 @@ export const computerResourceReadingSchema = z.discriminatedUnion("status", [
       .array(
         z.object({
           startup: z.literal(true).optional(),
+          /** Like `startup`, tells a viewer to word the name in its own language. */
+          unnamed: z.literal(true).optional(),
           name: diskNameSchema,
           freeBytes: bytes,
           totalBytes: bytes.positive(),
@@ -378,8 +380,8 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
     ageMs: reading.ageMs,
     ...(reading.disks
       ? {
-          disks: reading.disks.map(({ startup, name, freeBytes, totalBytes }) => ({
-            name: startup ? m.devicesStartupDisk() : name,
+          disks: reading.disks.map(({ startup, unnamed, name, freeBytes, totalBytes }) => ({
+            name: startup ? m.devicesStartupDisk() : unnamed ? m.devicesWorkDisk() : name,
             freeBytes,
             totalBytes,
           })),

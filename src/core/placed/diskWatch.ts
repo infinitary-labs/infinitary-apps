@@ -100,19 +100,8 @@ export class DiskWatch {
       }
     }
     const mounted = incomplete ? new Map(this.mountedByDevice) : new Map<bigint, string>();
-    // The first folder on a volume may be app data even when a working copy shares it.
-    const work = new Set(
-      space.placed?.flatMap(({ location, mountIdentity }) =>
-        location.kind === "task-root" && location.root === "working-copy" ? [mountIdentity] : [],
-      ),
-    );
+    const marks = panelMarks(fresh, space.placed ?? []);
     const reading = fresh.map((space) => {
-      const label = space.diskName;
-      const panelDisk =
-        label?.kind === "startup" ||
-        (label && work.has(space.mountIdentity) && diskNameSchema.safeParse(label.name).success)
-          ? label
-          : undefined;
       const { device, freeBytes, totalBytes, location, mountIdentity, volumeIdentity } = space;
       if (this.mountedByDevice.get(device) !== mountIdentity) this.diagnosis.forget(device);
       mounted.set(device, mountIdentity);
@@ -145,7 +134,7 @@ export class DiskWatch {
         location,
         volumeIdentity,
         needsBaseline,
-        ...(panelDisk ? { panelDisk } : {}),
+        ...marks.get(mountIdentity),
         present: true,
         episode,
       };
@@ -194,6 +183,41 @@ export class DiskWatch {
       }),
     };
   }
+}
+
+type PanelMark = Pick<DiskResources["volumes"][number], "panelDisk" | "unnamedDisk">;
+
+/** Which volumes panels list, by mount: each file system once. */
+function panelMarks(
+  volumes: readonly VolumeSpace[],
+  placed: NonNullable<VolumeRead["placed"]>,
+): Map<string, PanelMark> {
+  // A volume's own location is only its first folder's, which may be app data beside a copy.
+  const work = new Set<string>();
+  const data = new Set<string>();
+  for (const { location, mountIdentity } of placed) {
+    if (location.kind === "task-root" && location.root === "working-copy") work.add(mountIdentity);
+    if (location.kind === "app-data" || location.kind === "helper-data") data.add(mountIdentity);
+  }
+  const marks = new Map<string, PanelMark>();
+  const listed = new Set<string>();
+  // Named disks first, so a file system also mounted elsewhere keeps its name.
+  const namedFirst = volumes.toSorted((a, b) => Number(!a.diskName) - Number(!b.diskName));
+  for (const { diskName: label, fileSystem, mountIdentity } of namedFirst) {
+    let mark: PanelMark | undefined;
+    if (!label) {
+      if (work.has(mountIdentity) || data.has(mountIdentity)) mark = { unnamedDisk: true };
+    } else if (
+      label.kind === "startup" ||
+      (work.has(mountIdentity) && diskNameSchema.safeParse(label.name).success)
+    )
+      mark = { panelDisk: label };
+    const key = label?.kind === "startup" ? label.kind : fileSystem;
+    if (!mark || (key && listed.has(key))) continue;
+    if (key) listed.add(key);
+    marks.set(mountIdentity, mark);
+  }
+  return marks;
 }
 
 export function diskPaths(

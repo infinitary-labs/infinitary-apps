@@ -1135,8 +1135,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     var stampOf = Object.getOwnPropertyDescriptor(Event.prototype, "timeStamp").get;
     var wallClock = Date.now;
     var clock = performance.now.bind(performance);
-    // With the wall-clock time of the event, which a busy frame says late.
-    function tell(word, event) { apply(say, presses.port1, [[word, wallClock() - (clock() - apply(stampOf, event, []))]]); }
+    var queue = window.queueMicrotask;
+    var scripted = false;
+    // With the wall-clock time of the event, which a busy frame says late, and whether a script brought it about.
+    function tell(word, event, byScript) { apply(say, presses.port1, [[word, wallClock() - (clock() - apply(stampOf, event, [])), byScript === true]]); }
     presses.port1.onmessage = function (event) { tell("said", event); };
     window.addEventListener("pointerdown", function (event) { if (event.isTrusted) tell("press", event); }, true);
     window.addEventListener("keydown", function (event) { if (!event.isTrusted) return; if (apply(keyOf, event, []) !== "Tab") tell("key", event); else {
@@ -1144,8 +1146,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       later(function () { if (event.defaultPrevented) tell("kept", event); });
     } }, true);
     window.addEventListener("focusin", function (event) { if (event.isTrusted) tell("kept", event); }, true);
+    // A microtask runs between two listeners only when no script is running, so one still waiting at the second listener
+    // means a script moved this focus and the captain did not.
+    window.addEventListener("focus", function () { scripted = true; apply(queue, window, [function () { scripted = false; }]); }, true);
     ["focus", "blur"].forEach(function (type) {
-      window.addEventListener(type, function (event) { if (event.isTrusted && apply(targetOf, event, []) === window) tell(type, event); }, true);
+      window.addEventListener(type, function (event) { if (event.isTrusted && apply(targetOf, event, []) === window) tell(type, event, scripted); }, true);
     });
     parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
   })();
@@ -1156,4 +1161,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-UsfAvELyUJjoAAJ7vlZsXPU3NQMtg9Sq+VrGSCarFrE=";
+export const FRAME_BRIDGE_SHA256 = "sha256-lT2pMuKzem3xCrhCh9mkraw5kNGUH1gc3lFkY2cVSBI=";

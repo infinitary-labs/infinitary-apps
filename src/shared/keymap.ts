@@ -1010,6 +1010,18 @@ export function withAllCatalogKeys(
   };
 }
 
+/** The keys a command keeps once it gives up every one a recorded key clashes with. */
+export function keysAfterClashes(
+  bindings: Bindings,
+  id: AnyCommandId,
+  clashes: readonly KeyClash[],
+): KeyBinding[] {
+  const taken = clashes.filter((clash) => clash.id === id && clash.kind === "same");
+  return keysOf(bindings, id).filter(
+    (kept) => !taken.some((clash) => bindingsClash(kept, clash.binding) === "same"),
+  );
+}
+
 /**
  * The person chose to move a key here (`replace` it or `add` it beside the
  * command's other keys): each command it clashes with gives that key up and
@@ -1025,15 +1037,10 @@ export function withKeyMoved(
   system: KeySystem = "mac",
 ): SavedKeymap {
   let next = saved;
-  for (const clash of clashesWith(bindings, id, binding, panels)) {
+  const clashes = clashesWith(bindings, id, binding, panels);
+  for (const clash of clashes) {
     if (clash.kind !== "same") continue;
-    next = withKeys(
-      next,
-      clash.id,
-      keysOf(bindings, clash.id).filter((kept) => bindingsClash(kept, clash.binding) !== "same"),
-      panels,
-      system,
-    );
+    next = withKeys(next, clash.id, keysAfterClashes(bindings, clash.id, clashes), panels, system);
   }
   const keys =
     mode === "replace"

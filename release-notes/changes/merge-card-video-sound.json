@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-video-sound",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Videos with sound play their sound on merge cards",
+      "body": "A video with a sound track in a merge card's Before and After pictures, or in its live validation proof, played silently. It now plays with its sound.",
+      "noPicture": "The card looks the same; only the sound of a played video changed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

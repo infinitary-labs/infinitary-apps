@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { open } from "node:fs/promises";
+import { open, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { parseCardMediaFileName } from "@shared/cardPictures";
 import { cardSizeRefusal } from "@shared/cardSize";
 import {
   type ChangePresentation,
@@ -11,6 +12,8 @@ import {
 import { appTool } from "../axi/appToolWords";
 import { presentationCardBody } from "../forge";
 import type { RecordSectionLookup } from "../forge/recordSections";
+import { DEMO_SOUND_ATTRIBUTE } from "../pi/cardImages";
+import { readDemoVideo } from "../videoFormat";
 import type { PresentationLedger } from "./changePresentations";
 import { readAsset } from "./storyRetainedMedia";
 import { withKeptEvidence } from "./storyValidation";
@@ -18,6 +21,30 @@ import { withKeptEvidence } from "./storyValidation";
 /** How a crewmate makes a story's merge card small enough to open (`cardSizeRefusal`). */
 export const STORY_SHRINK =
   "Make the story's largest parts smaller - its words, its own What changed part or its map views - then prepare the story again and show the merge card from the new revision.";
+
+/** A figure's start tag, whose quoted values may hold a `>`. */
+const FIGURE_TAG = /<figure\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+const DEMO_FILE = / data-inf-demo="app-frame:\/\/media\/([^"]+)"/;
+
+/**
+ * Marks each recording that keeps a sound track, or the viewer plays it
+ * muted. Read from the kept file as the card is drawn, so a saved story
+ * needs no field that an older Infinitary would refuse.
+ */
+async function markSoundingRecordings(body: string, dir: string): Promise<string> {
+  const sounding = new Set<string>();
+  for (const [tag] of body.matchAll(FIGURE_TAG)) {
+    const name = DEMO_FILE.exec(tag)?.[1];
+    if (!name || parseCardMediaFileName(name)?.kind !== "mp4") continue;
+    const read = readDemoVideo(await readFile(join(dir, name)));
+    if (read.ok && read.video.sound) sounding.add(name);
+  }
+  return body.replace(FIGURE_TAG, (tag) =>
+    sounding.has(DEMO_FILE.exec(tag)?.[1] ?? "") && !tag.includes(DEMO_SOUND_ATTRIBUTE)
+      ? `${tag.slice(0, -1)} ${DEMO_SOUND_ATTRIBUTE}="true">`
+      : tag,
+  );
+}
 
 /** The merge card of a published story, on copies of its media that are the card's own. */
 export async function storyMergeCard(
@@ -81,10 +108,13 @@ export async function storyMergeCard(
         ...(picture.demo ? { demo: { ...picture.demo, id: copiedId(picture.demo.id) } } : {}),
       })),
     };
-    const body = presentationCardBody(
-      cardStory,
-      cardStory.views.some((view) => view.map !== undefined) ? await host.mapPart?.() : undefined,
-      host.records,
+    const body = await markSoundingRecordings(
+      presentationCardBody(
+        cardStory,
+        cardStory.views.some((view) => view.map !== undefined) ? await host.mapPart?.() : undefined,
+        host.records,
+      ),
+      host.mediaDir(taskId),
     );
     // Measured as the window will receive it (INF-3887): a merge card too
     // large to open goes back to its crewmate, never to the captain.

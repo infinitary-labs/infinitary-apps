@@ -9,11 +9,11 @@ import { presentationBodyLimit } from "../../src/core/forge/presentation";
 import { fileAnswer } from "./githubStubFiles";
 import { stubIssues, tooLong } from "./githubStubIssues";
 import { appLimits } from "./githubStubLimits";
+import { reviewAnswer } from "./githubStubReviews";
 import { stubRuns } from "./githubStubRuns";
 import { STUB_LOGIN, STUB_NAME, STUB_USER_ID, stubSignIns } from "./githubStubSignIn";
 import {
   type GitHubStub,
-  newestReviewsOf,
   STUB_REVIEW_REFUSAL,
   type StubAccount,
   type StubAsyncMerge,
@@ -357,43 +357,7 @@ export async function startGitHubStub(
             const pull =
               [...opened.values()].find((entry) => entry.number === number) ??
               (anyPull?.number === number ? anyPull : undefined);
-            const newestReviews = newestReviewsOf(review);
-            send(200, {
-              data: {
-                repository: {
-                  pullRequest: {
-                    headRefOid: pull ? headOfPull(pull) : null,
-                    reviewDecision: review?.decision ?? null,
-                    viewerCanMergeAsAdmin: review?.adminMayMerge === true,
-                    reviewRequests: {
-                      nodes: (review?.requested ?? []).map((who) => ({
-                        asCodeOwner: who.codeOwner === true,
-                        requestedReviewer: who.team
-                          ? { __typename: "Team", slug: who.team, organization: { login: "octo" } }
-                          : { __typename: "User", login: who.login },
-                      })),
-                    },
-                    latestOpinionatedReviews: {
-                      pageInfo: { hasNextPage: false },
-                      nodes: !review?.approvals ? newestReviews.nodes : [
-                        ...(review?.changesBy ?? []).map((login) => ({
-                          state: "CHANGES_REQUESTED",
-                          author: { login },
-                        })),
-                        ...(review?.approvals ?? []).map(({ login, oid }) => ({
-                          state: "APPROVED",
-                          author: { login },
-                          ...(asked.query?.includes("commit { oid }")
-                            ? { commit: oid ? { oid } : null }
-                            : {}),
-                        })),
-                      ],
-                    },
-                    counted: newestReviews,
-                  },
-                },
-              },
-            });
+            send(200, reviewAnswer(review, pull ? headOfPull(pull) : undefined, asked.query));
             return;
           }
           // GitHub's own reading of its merge queue, which its REST pull request does not carry.

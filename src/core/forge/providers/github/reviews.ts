@@ -149,14 +149,23 @@ export async function readReview(
   place: string,
   number: number,
   head: string,
+  displayOnly: boolean,
 ): Promise<ReviewReading> {
   try {
     const answer = await ask();
     const review = reviewOfAnswer(answer, place, number, head);
+    if (displayOnly) {
+      return {
+        review: {
+          state: "none",
+          ...(review.approvalCommits ? { approvalCommits: review.approvalCommits } : {}),
+        },
+      };
+    }
     const approvals = approvalsOfAnswer(answer, review.waitsOn);
     return { review, ...(approvals ? { approvals } : {}) };
   } catch (caught) {
-    if (isSignInForgeFailure(caught)) throw caught;
-    return { review: { state: "unknown" } };
+    if (!displayOnly && isSignInForgeFailure(caught)) throw caught;
+    return { review: { state: displayOnly ? "none" : "unknown" } };
   }
 }

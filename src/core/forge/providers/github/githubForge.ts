@@ -758,12 +758,12 @@ export class GitHubForge implements Forge {
   }
 
   /** The pull request's review fact and who approved it (`./reviews.ts`). */
-  private review(number: number, head: string): Promise<ReviewReading> {
+  private review(number: number, head: string, displayOnly: boolean): Promise<ReviewReading> {
     const variables = { owner: this.owner(), name: this.location.name as string, number };
     const url = githubGraphqlUrl(this.base);
     const body = { query: REVIEW_QUERY, variables };
     const ask = () => this.request("POST", "", body, API_VERSION, undefined, url);
-    return readReview(ask, this.place, number, head);
+    return readReview(ask, this.place, number, head, displayOnly);
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -855,7 +855,7 @@ export class GitHubForge implements Forge {
     // A draft's review is read too, with who marking it ready would ask
     // (docs/forge.md, "A project whose merges need a review").
     const displayOnly =
-      readiness === "clean" && options?.approvalCommits && !options.approvals && !options.recipients;
+      readiness === "clean" && options?.approvalCommits === true && !options.approvals && !options.recipients;
     const answered =
       open &&
       (options?.recipients ||
@@ -864,25 +864,14 @@ export class GitHubForge implements Forge {
         readiness === "blocked" ||
         readiness === "behind" ||
         readiness === "draft")
-        ? await this.review(number, pull.head.sha).catch((caught: unknown) => {
-            if (!displayOnly) throw caught;
-            return undefined;
-          })
+        ? await this.review(number, pull.head.sha, displayOnly)
         : undefined;
     const read = answered?.review;
     const asks =
       read && readiness === "draft"
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
-    const review: ForgePull["review"] =
-      read && displayOnly
-        ? {
-            state: "none",
-            ...(read.approvalCommits ? { approvalCommits: read.approvalCommits } : {}),
-          }
-        : read && asks
-          ? { ...read, asks }
-          : read;
+    const review = read && asks ? { ...read, asks } : read;
     return {
       number: pull.number,
       ...(options?.recipients ? { requestedReviewers: read?.waitsOn } : {}),

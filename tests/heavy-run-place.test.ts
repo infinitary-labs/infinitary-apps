@@ -178,17 +178,37 @@ it.each([
   const command = join(axiBin, LOAD_COMMAND);
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+  const gitEnv = { ...env };
+  delete gitEnv.GIT_AUTHOR_NAME;
+  delete gitEnv.GIT_AUTHOR_EMAIL;
+  delete gitEnv.GIT_COMMITTER_NAME;
+  delete gitEnv.GIT_COMMITTER_EMAIL;
   const [queued, admitted, latest] = scenario.git
-    ? execFileSync("git", ["log", "-3", "--format=%H"], { cwd: repoRoot, env, encoding: "utf8" })
-        .trim()
-        .split("\n")
-        .reverse()
+    ? (() => {
+        git("init", "--quiet");
+        return ["Add the parser", "Fix empty input", "Handle whitespace"].map((message) => {
+          execFileSync(
+            "git",
+            [
+              "-c",
+              "user.name=Fixture developer",
+              "-c",
+              "user.email=fixture@example.test",
+              "-c",
+              "commit.gpgsign=false",
+              "commit",
+              "--allow-empty",
+              "--quiet",
+              "-m",
+              message,
+            ],
+            { cwd, env: gitEnv },
+          );
+          return git("rev-parse", "HEAD");
+        });
+      })()
     : [];
-  if (scenario.git) {
-    git("clone", "--shared", "--no-checkout", "--quiet", repoRoot, ".");
-    if (!queued || !admitted || !latest) throw new Error("Expected three commits in the fixture.");
-    git("update-ref", "--no-deref", "HEAD", queued);
-  }
+  if (queued) git("update-ref", "--no-deref", "HEAD", queued);
   const run = start(
     command,
     [

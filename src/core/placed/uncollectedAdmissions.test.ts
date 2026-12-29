@@ -50,13 +50,14 @@ afterEach(() => {
 function setup(folder = scratchDir("uncollected-line-")) {
   const clock = { now: 0 };
   const table: { rows: ProcessReading[] | null } = { rows: recorded };
-  const open = () => {
+  const open = (changed?: () => void) => {
     const line = new LoadLine({
       stateFile: join(folder, "holds.json"),
       now: () => clock.now,
       wallClock: () => Date.parse("2026-12-04T17:20:00-08:00") + clock.now,
       processes: async () => table.rows,
       groupExists: () => true,
+      ...(changed ? { changed } : {}),
     });
     lines.push(line);
     return line;
@@ -101,6 +102,29 @@ describe("an admission no claim collected", () => {
       event: "admit",
       basis: "installed",
       running: 0,
+    });
+  });
+
+  // Gap 3 review: a commit saved for a lapsed admission must not label its next start.
+  it("reads the commit again after its admission lapses during the save", async () => {
+    const oldHead = "8783ba13a6fc145b7b023a251e9e814826511e47";
+    const newHead = "96c639ed2070d9488d68382db34e63b58afc18e7";
+    const f = setup();
+    let expired = false;
+    const line = f.open(() => {
+      if (expired || line.snapshot().runs[0]?.commit !== oldHead) return;
+      expired = true;
+      f.clock.now = UNCOLLECTED_MS;
+      line.observe(busy, recorded);
+    });
+    line.observe(busy, recorded);
+    const task = line.forTask("uncollected");
+    expect(await task.claim(uncollected, { readCommit: async () => oldHead })).toMatchObject({
+      state: "waiting",
+    });
+    expect(await task.claim(uncollected, { readCommit: async () => newHead })).toMatchObject({
+      state: "running",
+      commit: newHead,
     });
   });
 

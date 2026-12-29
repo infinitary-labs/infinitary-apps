@@ -1352,7 +1352,7 @@ export class LoadLine {
     this.commit(
       this.held.map((held): Held => {
         if (!lapsed.includes(held)) return held;
-        const { admitted: _admitted, ...waiting } = held;
+        const { admitted: _admitted, commit: _commit, ...waiting } = held;
         return { ...waiting, state: "waiting" };
       }),
     );

@@ -987,6 +987,7 @@ export class AxiChannel {
         return { text: "That is not a load operation.", refused: "invalid" };
       const run = await load.claim(message.input as LoadClaim, {
         readCommit: async () => {
+          if (!isAbsolute(cwd)) return undefined;
           const head = await git(cwd, ["rev-parse", "--verify", "HEAD"], {
             timeoutMs: 1_000,
             ...(signal ? { signal } : {}),

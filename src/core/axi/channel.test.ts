@@ -647,6 +647,47 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect({ started: spawned.length, ended }).toEqual({ started: 2, ended: 1 });
   });
 
+  // Gap 3 review: a claim must not use the app's own checkout when the request has no absolute folder.
+  it.each([undefined, "", "."])("omits the load commit for command directory %j", async (cwd) => {
+    const channel = await openChannel();
+    const commits: (string | undefined)[] = [];
+    const granted = channel.grant("load-task", {
+      load: {
+        claim: async (_input, hold) => {
+          commits.push(await hold?.readCommit?.());
+          return { state: "waiting", ahead: 0, reason: "unavailable" };
+        },
+        read: () => ({ runs: [] }),
+        groups: () => [],
+        cancel: async () => {
+          throw new Error("No run started.");
+        },
+        peak: async () => {
+          throw new Error("No run started.");
+        },
+        receipt: async () => {
+          throw new Error("No run started.");
+        },
+      },
+    });
+    const key = readFileSync(granted.env.INFINITARY_AXI_KEY as string, "utf8")
+      .trim()
+      .split(": ")[1];
+    const address = granted.env.INFINITARY_AXI_ADDRESS;
+    if (!key || !address) throw new Error("The fixture did not open a task channel.");
+    const form = new URLSearchParams({ tool: "infinitary-load-axi" });
+    for (const arg of ["claim", "--pid", "4242", "--processors", "2", "--memory-mib", "512"])
+      form.append("arg", arg);
+    if (cwd !== undefined) form.set("cwd", cwd);
+    const response = await fetch(`http://${address}/run`, {
+      method: "POST",
+      headers: { "x-infinitary-axi-key": key },
+      body: form,
+    });
+    expect(await response.text()).toMatch(/^0\nstate: waiting/m);
+    expect(commits).toEqual([undefined]);
+  });
+
   // INF-8835: a command process per ask cost waiting runs about four processors.
   // The wrapper's claims, receipts and peak requests are answered by the app itself; its other
   // commands still run in the command process.

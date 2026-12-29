@@ -529,6 +529,8 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
 - The message box takes focus when its recording ends, not only when its words arrive, so an Enter pressed in between reaches the box and never a card's button that held focus.
 - Submit shows while the words come back even with nothing typed, and dims once the send waits.
   An empty box says "sends once transcribed · Esc keeps it here" as its hint, or "sends once transcribed" where it is narrow; a box with a draft says it in the foot row.
+- While the first mate can be interrupted, Interrupt stands just before Submit over the empty box's end, as it does before Call, and the hint stays centered.
+  Where the hint would then run under Interrupt, it reads "transcribing", before Enter and after it; after Enter the dimmed Submit is what shows that the send waits (`queuedSendHint`).
 - One message goes, once: the draft with the words at the caret, after any file still being prepared.
   Pictures, files and long pastes added while it waits go with it.
   It points at the card, task and project filter that were shown when it was sent off, so paging to another card meanwhile does not change what it is about.
@@ -766,7 +768,8 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   `tests/browser/return-hint-narrow.test.tsx` (at the narrowest box,
   every language's return hint names Emacs's Ctrl+X m,
   and its waiting send's hint reads,
-  whole on its one line),
+  whole on its one line,
+  and Interrupt stands before Submit and clear of the hint while words come back),
   `tests/e2e/card-threads.spec.ts` (a reply past the limit sends nothing;
   the reply field keeps its empty height on the first character and grows one line at a time;
   a reply typed over two lines with Shift+Enter keeps them in the thread;

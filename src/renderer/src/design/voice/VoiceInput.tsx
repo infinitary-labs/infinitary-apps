@@ -685,16 +685,17 @@ export function VoiceInput({
   const showSend = !disabled && (sendable || transcribing);
   // The Call button stands where Submit does, while there is nothing to send.
   const startCall = !callAnywhere && !foot && !disabled && !showSend ? call?.onCall : null;
+  // Call, or Submit, stands in the text row itself, after the field.
+  const endButton = Boolean(startCall) || (!foot && showSend);
   const rightToLeft = currentDirection() === "rtl";
   const column = SEND_SIZE + ROW_GAP;
   // The text keeps the clear width at every height, so no line re-wraps when
   // the controls move down to the foot row. Empty beside Add files (the send
   // control's size), the field clears the same width at its end, so the
-  // placeholder centers on the input; the Call button, or Submit while
-  // transcribing, fills that column itself.
+  // placeholder centers on the input; a button there fills that column itself.
   const endPad = foot
     ? FIELD_PAD + column * (interrupt ? 2 : 1)
-    : files && !disabled && !oneLine && text === "" && !startCall && !showSend
+    : files && !disabled && !oneLine && text === "" && !endButton
       ? FIELD_PAD + column
       : FIELD_PAD;
   // Over the empty field's end, the button moves nothing as it comes and goes.
@@ -900,7 +901,7 @@ export function VoiceInput({
             setFocus(false);
             onFocusChange?.(false);
           }}
-          placeholder={queued && !foot ? queuedSendHint() : keybindHint}
+          placeholder={queued && !foot ? queuedSendHint(interruptOver) : keybindHint}
           hintInset={hintInset}
           data-voice-input-field=""
           style={{
@@ -923,7 +924,7 @@ export function VoiceInput({
                 ? {
                     position: "absolute",
                     insetBlock: 0,
-                    insetInlineEnd: startCall ? column : 0,
+                    insetInlineEnd: endButton ? column : 0,
                     display: "flex",
                     alignItems: "center",
                   }

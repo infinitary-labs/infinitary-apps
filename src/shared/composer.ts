@@ -196,10 +196,16 @@ const KEY_MARK = "\u0000";
 /**
  * What an empty field says while its message waits for dictated words to
  * send, fullest first (`fittingHint`): the foot row's `queued` hint as one
- * line, then the form a narrow field has room for.
+ * line, then the form a narrow field has room for. Beside Interrupt, which
+ * stands over the field's end, the narrowest field holds neither in most
+ * languages, so the last form there is the one the box had before Enter.
  */
-export function queuedSendHint(): readonly string[] {
-  return [m.composerHintQueued({ key: ESCAPE_KEY }), m.composerHintQueuedShort()];
+export function queuedSendHint(besideInterrupt: boolean): readonly string[] {
+  return [
+    m.composerHintQueued({ key: ESCAPE_KEY }),
+    m.composerHintQueuedShort(),
+    ...(besideInterrupt ? [m.shellPromptTranscribingShort()] : []),
+  ];
 }
 
 export function composerHint(hint: ComposerHint, system: KeySystem = "mac"): ComposerHintPart[] {

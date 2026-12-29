@@ -233,9 +233,10 @@ export function githubIntegration(
   // A server running another product than the kind's public host (Bitbucket
   // Data Center) speaks its own REST API.
   const dialect = apiDialectAt(kind, host) ?? kind;
-  const api = KIND_API[dialect];
+  // Azure DevOps's actions come with the crew's reach to it; its row only shows the sign-in.
+  const api = dialect === "azure" ? null : KIND_API[dialect];
   // Allow for this task covers adds and changes in one repository or project; removals and the project itself ask apart.
-  const scope = api ? forgeScope(dialect) : undefined;
+  const scope = api && dialect !== "azure" ? forgeScope(dialect) : undefined;
   const actions =
     api && scope
       ? ACTIONS.map((action) => ({

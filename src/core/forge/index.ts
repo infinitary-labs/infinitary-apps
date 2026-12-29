@@ -10,6 +10,8 @@ import { changeRequestHost, serverFactsAt } from "@shared/forgeKinds";
 import type { RepoView } from "@shared/repos";
 import { type ApiDialect, GITHUB_RERUN } from "./api";
 import type { Forge, ForgeLocation } from "./forge";
+import { azureApiBaseFor } from "./providers/azure/client";
+import { createAzureServer } from "./providers/azure/signIn";
 import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { createBitbucketServer } from "./providers/bitbucket/signIn";
@@ -222,6 +224,7 @@ export function forgeSignInServers(options: {
       apiBaseFor: (host) => bitbucketApiBaseFor(host, options),
       dataCenterBaseFor: (host) => bitbucketDataCenterBaseFor(host, options),
     }),
+    createAzureServer({ apiBaseFor: (host) => azureApiBaseFor(host, options) }),
   ];
 }
 

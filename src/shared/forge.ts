@@ -22,6 +22,7 @@
  * network, a sign-in or the SSH config itself.
  */
 
+import { azureAddressOf, isAzureHost } from "./azureRepos.ts";
 import {
   CHANGE_REQUEST_HOSTS,
   changeHostOf,
@@ -30,7 +31,7 @@ import {
   serverFactsAt,
 } from "./forgeKinds.ts";
 
-export type ForgeKind = "github" | "gitlab" | "bitbucket" | "git" | "none";
+export type ForgeKind = "github" | "gitlab" | "bitbucket" | "azure" | "git" | "none";
 
 export type ForgeOrigin = {
   kind: ForgeKind;
@@ -114,6 +115,7 @@ export function isPublicForgeHost(host: string): boolean {
 
 export function kindByName(host: string): ForgeKind | undefined {
   if (Object.hasOwn(PUBLIC_HOSTS, host)) return PUBLIC_HOSTS[host];
+  if (isAzureHost(host)) return "azure";
   return isGitHubEnterpriseCloud(host) ? "github" : undefined;
 }
 
@@ -193,6 +195,14 @@ export function forgeOf(
   const located = locate(raw);
   if (!located) return { kind: "git", host: null };
   let host = located.host.toLowerCase().replace(/^www\./, "");
+  const azure = azureAddressOf(host, locatedSegments(located.path), located.ssh);
+  if (azure) {
+    // An organization is one host here, whichever of its names the address uses.
+    if (!azure.host) return { kind: "azure", host: null };
+    return azure.project && azure.name
+      ? { kind: "azure", host: azure.host, owner: azure.project, name: azure.name }
+      : { kind: "azure", host: azure.host };
+  }
   let kind = kindOfHost(host, known);
   // Only a forge is taken from the alias: an alias naming a plain host keeps
   // the name the person wrote, which is the one git and their sign-ins use.
@@ -211,6 +221,18 @@ export function forgeOf(
   if (segments.length < 2) return { kind, host };
   const name = segments.at(-1) as string;
   return { kind, host, owner: segments.slice(0, -1).join("/"), name };
+}
+
+function decodePath(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+function locatedSegments(path: string): string[] {
+  return path.split("/").filter(Boolean);
 }
 
 /** Every spelling of a change's page path, as a pattern's alternatives. */
@@ -368,6 +390,12 @@ export function isRepository(
 ): boolean {
   const parsed = forgeOf(origin);
   if (parsed.host !== host.toLowerCase() || !("owner" in parsed)) return false;
+  // The endpoint names an Azure Repos repository by its path: `<project>/_git/<name>`, `%20` for a space.
+  const azure =
+    parsed.kind === "azure"
+      ? azureAddressOf(parsed.host ?? "", repository.split("/").map(decodePath), false)
+      : undefined;
+  if (azure) return azure.project === parsed.owner && azure.name === parsed.name;
   const named = repository
     .replace(/\/+$/, "")
     .replace(/\.git$/, "")

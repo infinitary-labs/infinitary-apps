@@ -1,0 +1,102 @@
+import type { ForgeProject } from "@shared/forges";
+import { ForgeError } from "../../forge";
+import { AzureClient, type AzureOptions } from "./client";
+
+type Named = { name?: unknown };
+type Repository = {
+  name?: unknown;
+  isDisabled?: unknown;
+  webUrl?: unknown;
+  project?: { name?: unknown; visibility?: unknown; lastUpdateTime?: unknown };
+};
+
+/** Calls one listing makes: the organization's projects, a hundred at a time, then each project's repositories. */
+const MAX_CALLS = 30;
+const PROJECTS_PER_PAGE = 100;
+
+/**
+ * The repositories of an organization's projects the token can read, as
+ * `project/repository`, and an exact lookup of one (`docs/forge.md`,
+ * "Azure DevOps sign-in and projects"). Azure DevOps lists repositories
+ * one project at a time, so the listing reads the projects first and stops
+ * at a call budget, saying it is not complete.
+ */
+export class AzureProjects {
+  readonly nestedNamespace = false;
+  private readonly client: AzureClient;
+  constructor(
+    host: string,
+    private readonly organization: string,
+    options: AzureOptions,
+  ) {
+    this.client = new AzureClient(host, options);
+  }
+
+  async listProjects(): Promise<ForgeProject[]> {
+    return (await this.listProjectsPaged()).projects;
+  }
+
+  async listProjectsPaged(): Promise<{ projects: ForgeProject[]; complete: boolean }> {
+    let calls = 0;
+    const projectNames: string[] = [];
+    let more = true;
+    while (more && calls < MAX_CALLS) {
+      calls++;
+      const page = await this.client.get<{ value?: Named[] } | null>(
+        `/_apis/projects?$top=${PROJECTS_PER_PAGE}&$skip=${projectNames.length}`,
+      );
+      if (!page || !Array.isArray(page.value))
+        throw new ForgeError("transient", "Azure DevOps's project list could not be read.");
+      for (const entry of page.value)
+        if (typeof entry.name === "string") projectNames.push(entry.name);
+      more = page.value.length === PROJECTS_PER_PAGE;
+    }
+    const projects: ForgeProject[] = [];
+    let read = 0;
+    for (const name of projectNames) {
+      if (calls >= MAX_CALLS) break;
+      calls++;
+      read++;
+      const page = await this.client.get<{ value?: Repository[] } | null>(
+        `/${encodeURIComponent(name)}/_apis/git/repositories`,
+      );
+      if (!page || !Array.isArray(page.value))
+        throw new ForgeError("transient", "Azure DevOps's repository list could not be read.");
+      for (const repository of page.value) {
+        const view = this.projectView(repository, name);
+        if (view) projects.push(view);
+      }
+    }
+    return { projects, complete: !more && read === projectNames.length };
+  }
+
+  async findProject(fullName: string): Promise<ForgeProject | null> {
+    const [project, name, ...rest] = fullName.split("/");
+    if (!project || !name || rest.length > 0) return null;
+    try {
+      return this.projectView(
+        await this.client.get<Repository>(
+          `/${encodeURIComponent(project)}/_apis/git/repositories/${encodeURIComponent(name)}`,
+        ),
+        project,
+      );
+    } catch (caught) {
+      if (caught instanceof ForgeError && caught.failure === "not-found") return null;
+      throw caught;
+    }
+  }
+
+  private projectView(repository: Repository, project: string): ForgeProject | null {
+    if (typeof repository.name !== "string" || repository.isDisabled === true) return null;
+    const where = `${encodeURIComponent(project)}/_git/${encodeURIComponent(repository.name)}`;
+    const base = `https://dev.azure.com/${encodeURIComponent(this.organization)}`;
+    return {
+      fullName: `${project}/${repository.name}`,
+      // The app's git sign-in names its own user, so the address carries none.
+      cloneUrl: `${base}/${where}`,
+      url: `${base}/${where}`,
+      updatedAt: null,
+      private: repository.project?.visibility !== "public",
+    };
+  }
+}

@@ -632,6 +632,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/forge/providers/bitbucket/projects.ts": {
     MAX_PAGES: physical("listing says some were not read; a pasted link or workspace/name is looked up"),
   },
+  "src/core/forge/providers/azure/projects.ts": {
+    MAX_CALLS: physical("listing says some were not read; a pasted link or project/repository is looked up"),
+  },
   "src/core/forge/providers/github/githubForge.ts": {
     MAX_CHECK_PAGES: physical("one pending item stands for the rest; never reads green, no way past"),
     MAX_PULL_FILE_PAGES: physical("GitHub lists no more; who the click asks reads unknown, never no one"),

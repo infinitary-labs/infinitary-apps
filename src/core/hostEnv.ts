@@ -1,4 +1,5 @@
 import { delimiter, win32 } from "node:path";
+import { azureRouteSpellings } from "../shared/azureRepos";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { isPublicForgeHost } from "../shared/forge";
 import { addressRefusal, signedOutRefusal } from "../shared/gitRefusals";
@@ -349,7 +350,10 @@ function routedAddresses(host: string): string[] {
   const names = isPublicForgeHost(host) ? [host, `www.${host}`] : [host];
   const logins = (gitRoute?.logins?.(host) ?? []).map(encodeURIComponent);
   return [
-    ...names.flatMap((name) => [`https://${name}/`, `http://${name}/`]),
+    ...new Set([
+      ...names.flatMap((name) => [`https://${name}/`, `http://${name}/`]),
+      ...azureRouteSpellings(host),
+    ]),
     ...logins.map((login) => `https://${login}@${host}/`),
   ];
 }

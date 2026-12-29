@@ -397,10 +397,15 @@ export const GITLAB: ForgeServerView = { kind: "gitlab", name: "GitLab", browser
 /** Bitbucket Cloud, which signs in with an API token the person makes on their Atlassian account. */
 export const BITBUCKET: ForgeServerView = { kind: "bitbucket", name: "Bitbucket" };
 
+/** Azure DevOps, which signs in with a personal access token for one organization. */
+// i18n-exempt: a product name
+export const AZURE: ForgeServerView = { kind: "azure", name: "Azure DevOps" };
+
 export const SERVER_VIEWS: Readonly<Record<SignInKind, ForgeServerView>> = {
   github: GITHUB_ENTERPRISE,
   gitlab: GITLAB,
   bitbucket: BITBUCKET,
+  azure: AZURE,
 };
 
 /** A useful sample address for each kind's existing key form. */
@@ -439,6 +444,7 @@ export function forgeKeyPlace(kind: string, host: string): string {
  */
 export function forgeKeyScopesText(kind: string, host: string | null = null): string | null {
   if (host && serverFactsAt(kind, host)) return m.settingsForgeKeyDataCenterScopes();
+  if (kind === "azure") return m.settingsForgeKeyAzureScopes();
   const scopes = signInHost(kind)?.keyScopes;
   if (!scopes?.length) return null;
   const name = SERVER_VIEWS[kind as SignInKind]?.name ?? kind;

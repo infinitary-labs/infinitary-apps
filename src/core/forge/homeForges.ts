@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { azureOrganizationOf } from "@shared/azureRepos";
 import type { FmEvent } from "@shared/events";
 import { forgeOf, GITHUB_COM, kindOfHost } from "@shared/forge";
 import { accountWaitTarget, hostOfSignInKey } from "@shared/forgeAccounts";
@@ -39,6 +40,8 @@ import {
   remoteProjectsText,
 } from "./index";
 import { type ProjectAsk, ProjectBlocks } from "./projectBlocks";
+import { azureApiBaseFor } from "./providers/azure/client";
+import { AzureProjects } from "./providers/azure/projects";
 import { BitbucketForge } from "./providers/bitbucket/bitbucketForge";
 import { readBitbucketOpenChanges } from "./providers/bitbucket/changes";
 import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
@@ -369,7 +372,18 @@ export function startHomeForges(options: {
     const forgeHost = hostOfSignInKey(target);
     const kind = kindOfHost(forgeHost, forgeSignIns.knownHosts());
     const signIn = target === forgeHost ? (forgeSignIns.keyOn(forgeHost) ?? forgeHost) : target;
-    return forgeBindings[kind]?.({ kind, host: forgeHost, dir: "", signIn });
+    const location = { kind, host: forgeHost, dir: "", signIn };
+    // Azure Repos has no forge of its own yet: a project there sends its branch up as on any Git host.
+    if (kind === "azure") {
+      const organization = azureOrganizationOf(forgeHost);
+      return organization
+        ? new AzureProjects(forgeHost, organization, {
+            ...through(location, forgeHost),
+            apiBaseUrl: azureApiBaseFor(forgeHost, forgeEndpoints),
+          })
+        : undefined;
+    }
+    return forgeBindings[kind]?.(location);
   };
   const projectsListed = async (target: string): Promise<ForgeProjectListing> => {
     const forgeHost = hostOfSignInKey(target);

@@ -56,6 +56,7 @@ export const integrationKindSchema = z.enum([
   "gitlab",
   "github-enterprise",
   "bitbucket",
+  "azure-repos",
   "google",
   "discord",
   "cloud-sandboxes",
@@ -71,6 +72,8 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   gitlab: "GitLab",
   "github-enterprise": "GitHub Enterprise",
   bitbucket: "Bitbucket",
+  // i18n-exempt: a product name
+  "azure-repos": "Azure DevOps",
   google: "Google",
   discord: DISCORD_NAME,
   // i18n-exempt: names the kind to the first mate and the crew; Settings shows each row's provider

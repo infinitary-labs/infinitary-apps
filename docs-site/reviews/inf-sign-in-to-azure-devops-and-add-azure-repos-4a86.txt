@@ -1,0 +1,11 @@
+reviewed ar/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed de/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed es/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed fr/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed ja/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed ko/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed pt-br/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed ru/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed vi/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed zh-hans/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8
+reviewed zh-hant/integrations.md #github-gitlab-github-enterprise-and-bitbucket read=dda2021984a194e8 lines=521cf101,d7372ad8

@@ -1,0 +1,2 @@
+Adds the sign-in and host kind `azure` and the server integration kind `azure-repos` to every request and push that names a code host kind, for an Azure DevOps organization's sign-in and its Azure Repos projects.
+A side without the change does not list or use the kind: a home that lists it never sends an Azure DevOps sign-in to a computer that runs work without it, and that computer's rows never name it.

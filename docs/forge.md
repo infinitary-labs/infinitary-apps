@@ -805,6 +805,40 @@ An HTTPS authentication refusal on bitbucket.org waits for its sign-in through `
 
 Integrations lists one Bitbucket row with its sign-in's health and account, and its read and write actions (`docs/integrations.md`, "Bitbucket").
 
+## Azure DevOps sign-in and projects
+
+Azure Repos signs in with a personal access token the person makes on their organization, so the sign-in is per organization, never per account.
+Its kind is `azure` (`src/shared/azureRepos.ts`):
+`dev.azure.com/<org>` and `<org>.visualstudio.com` are one host,
+`<org>.visualstudio.com`,
+so either spelling of a clone address,
+with or without `<org>@` before the host and with or without `DefaultCollection`,
+reaches the same sign-in (`forgeOf`).
+A bare `dev.azure.com` names no organization, so the key form asks for one.
+SSH addresses (`ssh.dev.azure.com`, `vs-ssh.visualstudio.com`) are recognised and never routed: SSH keeps the person's own setup.
+Azure has no binding yet, so `PlainGitForge` serves its projects and a task delivers by pushing its branch; change requests on Azure Repos are a later part.
+
+The Azure DevOps chip in Settings -> Integrations opens the key form;
+the key page is `https://dev.azure.com/<org>/_usersSettings/tokens` and the form names the scopes the token needs:
+Code (Read & write) and Project and Team (Read) (`forgeKeyScopesText`).
+`createAzureServer` (`providers/azure/signIn.ts`) supplies the git user `infinitary` and `GET https://dev.azure.com/<org>/_apis/connectionData?api-version=7.1` with the token as the Basic password.
+A 401, or the 203 page Azure answers a refused token with, is a refusal; an organization that answers with no signed-in user is not Azure DevOps's.
+`INFINITARY_AZURE_DEVOPS_API_URL` replaces `https://dev.azure.com` in an unpackaged development or test run only.
+`AzureClient` sends the key only to that API, refuses redirects and types each failure the way the other kinds do.
+
+`AzureProjects` (`providers/azure/projects.ts`) reads `/_apis/projects` page by page,
+then each project's `/_apis/git/repositories`,
+under one budget of 30 calls;
+a listing cut at the budget says so,
+as for Bitbucket.
+A project is `<project>/<repository>`, and its clone address is `https://dev.azure.com/<org>/<project>/_git/<repository>` with each name percent-encoded.
+A pasted Azure Repos link is looked up exactly (`findProject`).
+
+The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`, and `routedSpellings` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host.
+A project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
+An HTTPS refusal from `dev.azure.com` or the organization's host waits for that organization's sign-in through `forgeAuthRequired`, and a refusal from another organization's address does not.
+Azure's token is 52 letters and digits with no prefix, so `src/shared/keyFormats.ts` holds no pattern for it; the health log and the sign-ins list never carry the key, which the journey checks.
+
 ## Bitbucket pull requests
 
 A Bitbucket project's direct-pr task delivers the way a GitHub or GitLab one does: the crewmate pushes its branch and calls `open_change`, the checks gate and `check_change` read the build statuses on its version, the check watch follows them, and the captain's merge, or a kept merge approval, merges the pull request with a squash where the main branch allows one, otherwise a rebase merge, then a merge commit.

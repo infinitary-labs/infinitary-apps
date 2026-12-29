@@ -135,7 +135,8 @@ type Route =
   | { kind: "lfs-locks"; repository: string }
   | { kind: "link"; id: string };
 
-const SEGMENT = /^[A-Za-z0-9._~-]+$/;
+/** A path segment git sends; `%20` is the one encoding allowed, for a space in an Azure DevOps project's name. */
+const SEGMENT = /^(?:[A-Za-z0-9._~-]|%20)+$/;
 
 /** The path's shape, or undefined for a path that is not git's or Git LFS's. */
 export function routeOf(method: string, rest: string, search: string): Route | undefined {
@@ -477,9 +478,10 @@ export class GitEndpoint {
       !host ||
       !match ||
       !this.options.hosts().includes(host) ||
-      // An encoded path could name another route once the host decodes it;
-      // a query is encoded by right (`git lfs locks --path`).
-      (request.url ?? "").split("?")[0]?.includes("%")
+      // An encoded path could name another route once the host decodes it,
+      // but for a space, which names no route; a query is encoded by right
+      // (`git lfs locks --path`).
+      /%(?!20)/.test((request.url ?? "").split("?")[0] ?? "")
     ) {
       request.resume();
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English

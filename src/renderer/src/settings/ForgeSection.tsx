@@ -287,8 +287,8 @@ export function useForgeHostSignIn() {
   };
 }
 
-/** The order every computer's chips come in, by the kind they sign in to: GitHub's, then GitLab, then Bitbucket. */
-const FORGE_CHIP_ORDER: readonly string[] = ["github", "gitlab", "bitbucket"];
+/** The order every computer's chips come in, by the kind they sign in to: GitHub's, then GitLab, then Bitbucket, then Azure DevOps. */
+const FORGE_CHIP_ORDER: readonly string[] = ["github", "gitlab", "bitbucket", "azure"];
 
 export function forgeChipRank(kind: string | undefined): number {
   const at = FORGE_CHIP_ORDER.indexOf(kind ?? "");

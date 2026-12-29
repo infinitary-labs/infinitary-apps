@@ -2243,6 +2243,16 @@
       "why": "asks the action gate before each tool call"
     },
     {
+      "from": "claude",
+      "to": "jobs",
+      "why": "runs a Claude crewmate's commands inside its environment"
+    },
+    {
+      "from": "claude",
+      "to": "worker environments",
+      "why": "reads and writes files where a crewmate's working copy is"
+    },
+    {
       "from": "codex",
       "to": "claude",
       "why": "compares client versions"

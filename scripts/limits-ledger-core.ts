@@ -420,6 +420,22 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest call's verdict drops; if the client still asks about that call, the gate decides it again",
     ),
   },
+  // The client saves a longer tool answer as a file on the computer and serves its name instead,
+  // which a crewmate whose commands run inside an environment cannot search there.
+  "src/core/claude/claudeInsideTools.ts": {
+    ANSWER_MAX: outside(
+      "the page ends at a whole line and says which offset the next one starts at",
+    ),
+    PAGE_MAX: outside(
+      "the page ends at a whole line and says which offset the next one starts at; allow_large asks for a page twice as long",
+    ),
+    IMAGE_BYTES_MAX: physical(
+      "the refusal names the picture's size and says to make a smaller copy with a command and read that",
+    ),
+    KEPT_CALLS_MAX: physical(
+      "the oldest call's kept fact drops: a hook after it then reads the app's own answer, and a call not yet run counts as the main conversation's, whose file marks refuse an unread change",
+    ),
+  },
   "src/core/decisions/actionReview.ts": {
     ACTION_REVIEW_LIMITS: physical(
       "each fact is cut to fit one decision question, the transcript from its oldest end; the reviewer reads what is left",

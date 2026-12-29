@@ -7,6 +7,7 @@ import {
   type TaskCostView,
 } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
+import { isCustomDecisionProvider } from "@shared/customDecisionApi";
 import type { FmEvent } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
 import { modelNames } from "@shared/modelDisplayName";
@@ -174,6 +175,7 @@ export function usageReads(
     RecordReader,
     "available" | "usageSummary" | "usageTasks" | "usageTaskCosts" | "wrappedStep"
   >,
+  customDecisionName?: (provider: string) => string | undefined,
 ): Omit<CoreServices["usage"], "reporting" | "connection"> {
   const names = (): UsageNames => {
     const view = slots.view();
@@ -185,7 +187,8 @@ export function usageReads(
       // Never the raw provider id.
       provider: (provider) =>
         providers.get(provider) ??
-        (isCustomApiProvider(provider)
+        customDecisionName?.(provider) ??
+        (isCustomApiProvider(provider) || isCustomDecisionProvider(provider)
           ? // The words General's model picker uses for a custom API.
             m.settingsGeneralCustomApi()
           : providerLabel(provider)),

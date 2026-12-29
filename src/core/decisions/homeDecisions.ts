@@ -111,7 +111,12 @@ export async function startHomeDecisions(options: {
     const options = { row, key: () => key, ...(endpoint ? { endpoint } : {}) };
     return row.id === "gemini" ? new GeminiDecisionModel(options) : new JevDecisionModel(options);
   };
+  const customDecisions = await CustomDecisionConnections.open(
+    join(paths.userData, "decisions"),
+    options.secrets,
+  );
   const keys = decisionKeys({
+    customHeaderRefs: () => customDecisions.namedHeaders(),
     secrets: options.secrets,
     files: new DecisionKeyStore(paths.userData),
     settings,
@@ -145,7 +150,6 @@ export async function startHomeDecisions(options: {
         ],
       ),
     );
-  const customDecisions = await CustomDecisionConnections.open(join(paths.userData, "decisions"));
   const decisions = new DecisionModels({
     customConnections: () => customDecisions.view(),
     mergeUseOff: options.mergeUseOff,

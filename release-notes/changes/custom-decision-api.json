@@ -11,7 +11,7 @@
         "light": "custom-decision-api-light.webp",
         "alt": "The Decisions consent dialog for Support triage with its destination and input and output prices"
       },
-      "docsSite": ["subscriptions-and-quota"],
+      "docsSite": ["subscriptions-and-quota", "what-leaves-your-computer"],
       "provenance": { "origin": "change" }
     }
   ]

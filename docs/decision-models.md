@@ -288,10 +288,11 @@ An older home sends no `uses`, so the Uses list is not drawn.
 The board's header line grows one token: `· decisions auto` or `· decisions Jev` or `· decisions Gemini Decision 1` (or the selected provider decision model, or the pinned model's name).
 A pick that cannot answer reads `· decisions auto` while the walk answers for it, and `· decisions unanswered` while nothing does.
 
-Five IPC channels, all `surface: "core"`, and the split between them is the point - the ROW travels on the first pair and carries no secret, the KEY has its own write-only call, and no call returns one:
+Six IPC channels, all `surface: "core"`, separate the settings view from write-only credentials. No call returns a credential:
 
 - `inf:settings:decisions` / `inf:settings:decisions:set`
 - `inf:decisions:key:set` / `inf:decisions:key:remove`
+- `inf:decisions:custom`, to add, approve, or disconnect a custom decision connection
 - `inf:decisions:use:set`, one use's switch, with the approval the consent dialog just gave
 
 They hang off the frozen `window.infinitary.models` namespace; the top-level key set is unchanged.

@@ -889,6 +889,14 @@ const actionLines = {
     "subscriptions",
     "custom connection saved",
   ),
+  "custom-decision-connection": guidance(
+    "intelligence",
+    "hands",
+    "Add, approve, or disconnect a custom decision API in Settings → Intelligence → Decisions.",
+    ["inf:decisions:custom"],
+    "subscriptions",
+    "custom decision connection changed",
+  ),
   "decision-key": guidance(
     "intelligence",
     "hands",

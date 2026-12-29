@@ -1695,7 +1695,12 @@ async function buildServices(
     localOrchestrator,
     observe,
     crewLive,
-    usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
+    usage: {
+      ...usageReads(usageStore, slots, recordReader, (provider) =>
+        customDecisions.nameOf(provider),
+      ),
+      ...usageRoutes.reads,
+    },
     costLimit: {
       view: () => appCostLimitView(),
       set: async (limit) => {

@@ -1694,7 +1694,7 @@
     {
       "from": "decisions",
       "to": "secrets",
-      "why": "digests a decision's facts in canonical form and keeps each decision model's key, typed or handed over"
+      "why": "digests decision facts and file approvals, keeps native model keys, and brokers custom decision headers"
     },
     {
       "from": "devices",

@@ -744,8 +744,9 @@ when the run joined the line,
 when it was admitted if known,
 optional verified payload identity,
 optional caller identity,
-whether it was already over (`over`) and whether its group was shown to be its task's (`owned`,
-"Whose group it is") in its own `load/holds.json`,
+whether it was already over (`over`), whether its group was shown to be its task's (`owned`,
+"Whose group it is"), and whether a new waiting claim still needs a fresh-reading processor check (`checkProcessors`)
+in its own `load/holds.json`,
 under the home or work data folder.
 Beside it, `load/restart-places.json` keeps each place a restart ended: its task id, hold id, declaration, join time, the passing window it had used and when it goes.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.

@@ -413,6 +413,35 @@ describe("a task that runs on a computer that runs work", () => {
   // Upstream issue #1852: a crewmate's report command went on as a
   // background job and reached the home after its turn had ended there. The
   // task showed running for hours, and no interrupt ended it.
+  it("ends the turn a late report opens at once on another computer, counting the report once (#1852)", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+      { text: "Read your follow-up." },
+    ]);
+    await at.start("t-late-now");
+    const home = at.home();
+    await expect.poll(() => home.tasks.get("t-late-now")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => home.tasks.get("t-late-now")?.activity).toBe("idle");
+    await home.placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-late-now",
+      callId: "report-now",
+      text: "The check finished too.",
+    });
+
+    await expect.poll(() => home.tasks.get("t-late-now")?.outcome).toBe("The check finished too.");
+    expect(home.tasks.get("t-late-now")?.activity).toBe("idle");
+    const reports = home.tasks
+      .timeline("t-late-now")
+      .filter((event) => event.kind === "report" && event.text === "The check finished too.");
+    expect(reports).toHaveLength(1);
+    // The next message goes as its own turn, with no interrupt needed.
+    await home.supervisor.steer.steerCrewmate("t-late-now", "Now check the header.");
+    await expect.poll(() => home.tasks.get("t-late-now")?.outcome).toBe("Read your follow-up.");
+    expect(home.tasks.get("t-late-now")?.activity).toBe("idle");
+  });
+
   it("ends the turn a late report opened when it is interrupted, and sends the words waiting on it", async () => {
     const at = await world();
     model([

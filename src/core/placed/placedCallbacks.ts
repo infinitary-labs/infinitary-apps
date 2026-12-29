@@ -270,11 +270,24 @@ export async function answerCall(
   // Every other tool's request, answered by the callback its declaration names.
   if (!isToolChannel(channel)) throw new Error(`${channel} is not a request ${HERE.this} answers.`);
   const callback = slotOf(callbacks, channel) ?? missing();
-  // Before the call: the crew opens its turn before it checks the report, so
-  // a refused one needs following too.
-  if (channel === "inf:work:report") session.followLateReport();
-  const answer = await callback(...argumentsOf(channel, request));
-  return answersInWords(channel) ? { text: answer } : answer;
+  // A report between turns opens one (`recordReportFromSession`), which main
+  // ends at once for most backends and leaves open for Claude's with client
+  // background work. Follow only a turn left open, and only once the call
+  // has decided: following first makes the session stream, which stops the
+  // immediate end and leaves the turn open until an interrupt or the quiet
+  // check (docs/inbox.md, "A report that comes after its turn").
+  const leftOpen = () => {
+    if (channel === "inf:work:report" && reach.host()?.reportLeftOpen?.(placed.task) === true)
+      session.followLateReport();
+  };
+  try {
+    const answer = await callback(...argumentsOf(channel, request));
+    leftOpen();
+    return answersInWords(channel) ? { text: answer } : answer;
+  } catch (caught) {
+    leftOpen();
+    throw caught;
+  }
 }
 
 /** A report a turn gave before this Mac restarted, given to the turn this Mac follows now. */

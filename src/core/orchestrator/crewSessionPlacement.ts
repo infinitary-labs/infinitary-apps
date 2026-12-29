@@ -164,6 +164,11 @@ export class CrewSessionPlacement {
     if (task) task.explicitHeard = heard;
   }
 
+  /** The turn a late report opened is still open after it was taken (`PlacedHost.reportLeftOpen`). */
+  reportLeftOpen(taskId: string): boolean {
+    return this.core.tasks.get(taskId)?.turn.busy === true;
+  }
+
   /**
    * The tool names this task's crewmate binds now. Read at a reopen, so a
    * computer that restarted on a newer contract is given a version-gated

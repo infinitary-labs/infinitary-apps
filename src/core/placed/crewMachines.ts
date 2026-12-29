@@ -172,6 +172,13 @@ export type PlacedHost = {
    */
   reportReplayed?(taskId: string, heard: number | undefined): void;
   /**
+   * The turn a late report opened is still open after the report was taken
+   * (`CrewTurns.recordReportFromSession`): one its client's background work
+   * keeps open. The home's stand-in for that computer's session follows only
+   * such a turn; one the record ended at once stays ended.
+   */
+  reportLeftOpen?(taskId: string): boolean;
+  /**
    * The model a conversation that opens on `machine` again - after that
    * computer restarted, or a turn ended that an open found running there -
    * asks for, when the one it had left every level (docs/routing.md, "A

@@ -218,6 +218,9 @@ type LoadWait = {
   certificate?: string;
 };
 
+/** A frame inside a frame from another site: two frames deep from the page. */
+const NESTED_FRAME = 2;
+
 /**
  * Make a page Chrome has attached and holds before its first document
  * runs: hear its requests and prepare it as every engine does. The engine
@@ -245,9 +248,10 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   };
   // The page is laid out at one device pixel per point, and Chrome on a 2x
   // screen then sends a pointer event aimed at a frame nested inside another
-  // site's frame to the outer frame (issue 2623). So the host finds the frame
-  // under every pointer event and sends it on that frame's own session.
-  const routed = inputThroughFrames(reach, () => state.frames);
+  // site's frame to the outer frame (issue 2623). So an event over such a
+  // frame goes on its own session. Every other event stays on the page's, the
+  // only session Chrome reports the start of a `draggable` drag through.
+  const routed = inputThroughFrames(reach, () => state.frames, NESTED_FRAME);
   const shared: ProtocolPage = {
     sendTo: routed,
     events,

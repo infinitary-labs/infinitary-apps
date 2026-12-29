@@ -728,6 +728,20 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     },
   );
 
+  // The review of the issue 2623 fix: a site's own drag and drop in a frame
+  // from another site works on a 1x screen as it does without the fix.
+  it("drops a draggable button in a frame from another site on a 1x screen", async () => {
+    const { open } = await opening();
+    const page = await engine(undefined, undefined, undefined, undefined, 1).open(open);
+    await page.load(`http://${PUBLIC_NAME}:${site.port}/drags-top`);
+    await until(() => textOf(page, "Drop here"));
+    const source = await targetNamed(page, "Drag me", "button");
+    const destination = await targetNamed(page, "Drop here", "button");
+    expect(await page.drag(source, destination)).toBe(true);
+    expect(await until(() => textOf(page, "Dropped here"))).toBe("Dropped here");
+    page.close();
+  });
+
   it("never reloads the answer to a form that was sent", async () => {
     const { open } = await opening();
     const page = await engine().open(open);

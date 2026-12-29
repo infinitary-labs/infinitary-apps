@@ -5,10 +5,11 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
 import { gitStops } from "../../../tests/helpers/gitStops";
@@ -745,6 +746,61 @@ describe("the working copies a computer that runs work keeps", () => {
     expect(
       (await copies.status("t-unpushed", "0123456789abcdef0123456789abcdef01234567")).unpushed,
     ).toBeUndefined();
+  });
+
+  // Formal verification, the computer's side of issue #3132's checked design
+  // (tests/proofs/unpushed-hold/UnpushedHold.lean): a comparison git there could not make never
+  // reads as one that found nothing. changeMerge.unpushed.bounded.test.ts replays the home's side.
+  it("replies as the checked design does, wherever its checkout is and whether or not git can compare it", async () => {
+    const { origin } = await project();
+    const { copies } = computer();
+    const { dir } = await copies.prepare("t-compared", { origin });
+    const started = await git(dir, ["rev-parse", "HEAD"]);
+    writeFileSync(join(dir, "footer.html"), "<footer></footer>\n");
+    const pushed = await commitAll(dir, "feat: add the footer");
+    // Written again on its start, so the copy still reads whole once it loses the pushed commit.
+    await git(dir, ["reset", "--quiet", "--hard", started]);
+    writeFileSync(join(dir, "menu.html"), "<menu></menu>\n");
+    const newer = await commitAll(dir, "fix: move Edit command into the menu");
+    const objects = resolve(dir, await git(dir, ["rev-parse", "--git-path", "objects"]));
+    const object = join(objects, pushed.slice(0, 2), pushed.slice(2));
+
+    const named = new Map(
+      Object.entries({ started, pushed, newer }).map(([name, id]) => [id, name]),
+    );
+    const replied = async (task: string) => {
+      const { checkedOut, unpushed, compared } = await copies.status(task, pushed);
+      return {
+        ...(checkedOut ? { checkedOut: named.get(checkedOut.head) } : {}),
+        ...(unpushed ? { unpushed: unpushed.commits.map((id) => named.get(id)) } : {}),
+        ...(compared ? { compared } : {}),
+      };
+    };
+    const real: Record<string, unknown> = { "no copy": await replied("t-never-made") };
+    for (const [where, head] of Object.entries({
+      "newer commit": newer,
+      "older commit": started,
+      "pushed version": pushed,
+    })) {
+      await git(dir, ["reset", "--quiet", "--hard", head]);
+      real[where] = await replied("t-compared");
+      if (head === pushed) continue;
+      renameSync(object, `${object}-lost`);
+      real[`${where}, git cannot compare`] = await replied("t-compared");
+      renameSync(`${object}-lost`, object);
+    }
+    const design = readFileSync(
+      join(__dirname, "../../../tests/proofs/unpushed-hold/cases.jsonl"),
+      "utf8",
+    )
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line))
+      .filter(({ peer, reply }) => peer === "current" && typeof reply === "object")
+      // No real copy stands so: without the pushed commit, a checkout of it cannot be read at all.
+      .filter(({ copy }) => copy !== "pushed version, git cannot compare")
+      .map(({ copy, reply }) => [copy, reply]);
+    expect(real).toEqual(Object.fromEntries(design));
   });
 
   // DOP-121: a reviewer checks out the version it reads, so its checkout

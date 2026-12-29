@@ -1,0 +1,69 @@
+{"hold":null,"peer":"current","copy":"newer commit","reply":"out of reach","merges":true,"after":null}
+{"hold":null,"peer":"current","copy":"newer commit","reply":"refused","merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-unpushed","copy":"newer commit","reply":{"checkedOut":"newer"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-unpushed","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-unpushed","copy":"pushed version","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-unpushed","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-unpushed","copy":"older commit","reply":{"checkedOut":"started"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-unpushed","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-unpushed","copy":"no copy","reply":{},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-compared","copy":"newer commit","reply":{"checkedOut":"newer","unpushed":["newer"]},"merges":false,"after":"pushed"}
+{"hold":null,"peer":"before working-copy-compared","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-compared","copy":"pushed version","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-compared","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-compared","copy":"older commit","reply":{"checkedOut":"started"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-compared","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":true,"after":null}
+{"hold":null,"peer":"before working-copy-compared","copy":"no copy","reply":{},"merges":true,"after":null}
+{"hold":null,"peer":"current","copy":"newer commit","reply":{"checkedOut":"newer","unpushed":["newer"],"compared":true},"merges":false,"after":"pushed"}
+{"hold":null,"peer":"current","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":true,"after":null}
+{"hold":null,"peer":"current","copy":"pushed version","reply":{"checkedOut":"pushed","compared":true},"merges":true,"after":null}
+{"hold":null,"peer":"current","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":null,"peer":"current","copy":"older commit","reply":{"checkedOut":"started","compared":true},"merges":true,"after":null}
+{"hold":null,"peer":"current","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":true,"after":null}
+{"hold":null,"peer":"current","copy":"no copy","reply":{},"merges":true,"after":null}
+{"hold":"pushed","peer":"current","copy":"newer commit","reply":"out of reach","merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"current","copy":"newer commit","reply":"refused","merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-unpushed","copy":"newer commit","reply":{"checkedOut":"newer"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-unpushed","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-unpushed","copy":"pushed version","reply":{"checkedOut":"pushed"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-unpushed","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-unpushed","copy":"older commit","reply":{"checkedOut":"started"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-unpushed","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-unpushed","copy":"no copy","reply":{},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-compared","copy":"newer commit","reply":{"checkedOut":"newer","unpushed":["newer"]},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-compared","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-compared","copy":"pushed version","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":"pushed","peer":"before working-copy-compared","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":"pushed","peer":"before working-copy-compared","copy":"older commit","reply":{"checkedOut":"started"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-compared","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"before working-copy-compared","copy":"no copy","reply":{},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"current","copy":"newer commit","reply":{"checkedOut":"newer","unpushed":["newer"],"compared":true},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"current","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"current","copy":"pushed version","reply":{"checkedOut":"pushed","compared":true},"merges":true,"after":null}
+{"hold":"pushed","peer":"current","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":"pushed","peer":"current","copy":"older commit","reply":{"checkedOut":"started","compared":true},"merges":true,"after":null}
+{"hold":"pushed","peer":"current","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":false,"after":"pushed"}
+{"hold":"pushed","peer":"current","copy":"no copy","reply":{},"merges":false,"after":"pushed"}
+{"hold":"earlier","peer":"current","copy":"newer commit","reply":"out of reach","merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"current","copy":"newer commit","reply":"refused","merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-unpushed","copy":"newer commit","reply":{"checkedOut":"newer"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-unpushed","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-unpushed","copy":"pushed version","reply":{"checkedOut":"pushed"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-unpushed","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-unpushed","copy":"older commit","reply":{"checkedOut":"started"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-unpushed","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-unpushed","copy":"no copy","reply":{},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-compared","copy":"newer commit","reply":{"checkedOut":"newer","unpushed":["newer"]},"merges":false,"after":"pushed"}
+{"hold":"earlier","peer":"before working-copy-compared","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-compared","copy":"pushed version","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":"earlier","peer":"before working-copy-compared","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":"earlier","peer":"before working-copy-compared","copy":"older commit","reply":{"checkedOut":"started"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-compared","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"before working-copy-compared","copy":"no copy","reply":{},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"current","copy":"newer commit","reply":{"checkedOut":"newer","unpushed":["newer"],"compared":true},"merges":false,"after":"pushed"}
+{"hold":"earlier","peer":"current","copy":"newer commit, git cannot compare","reply":{"checkedOut":"newer"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"current","copy":"pushed version","reply":{"checkedOut":"pushed","compared":true},"merges":true,"after":null}
+{"hold":"earlier","peer":"current","copy":"pushed version, git cannot compare","reply":{"checkedOut":"pushed"},"merges":true,"after":null}
+{"hold":"earlier","peer":"current","copy":"older commit","reply":{"checkedOut":"started","compared":true},"merges":true,"after":null}
+{"hold":"earlier","peer":"current","copy":"older commit, git cannot compare","reply":{"checkedOut":"started"},"merges":true,"after":"earlier"}
+{"hold":"earlier","peer":"current","copy":"no copy","reply":{},"merges":true,"after":"earlier"}

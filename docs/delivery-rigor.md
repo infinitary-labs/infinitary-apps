@@ -1038,6 +1038,7 @@ A failed batch still needs a repair.
   A working copy on another computer reads them there and answers them with its checkout (`inf:working-copy:status` with `pushed`, `working-copy-unpushed.md`, INF-8206).
   A computer without that change, out of reach or whose git cannot compare the two answers nothing, so the record keeps the reading it last had, as it does when git here cannot.
   An answer with no commits ends that reading only when that computer says it compared them (`working-copy-compared.md`) or has the pushed version checked out.
+  The design of that exchange and of the hold is written and proved in Lean (`tests/proofs/unpushed-hold/UnpushedHold.lean`, which says how to check it), and its cases replay on the real code.
   A task records none whose checks follow another change it selected (`checkTarget`), which its own commits never push to.
   The merge step reads the working copy again right before it sends (`ChangeMerge.unpushedPast`), for a pull request and a batch alike: a click that waited for the crewmate's turn, a kept approval and an autonomy merge reach it long after the card was read, so commits left unpushed meanwhile stop the merge, under an approval as a moved version does: a kept approval waits for the push and its repair declaration, and the wait's notes to the first mate and the crewmate name the push.
   It saves what the copy answers, nothing left unpushed included.

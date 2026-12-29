@@ -1,56 +1,71 @@
 /**
- * Formal verification, bounded: a merge and the commits its task never
- * pushed (docs/delivery-rigor.md, "The unpushed commits are a typed
- * reading"; issue #3132). The rule: a merge goes out, or a change goes in
- * line for a batch, only while the task's working copy names no commit past
- * that version: asked now or, while it is lost or its computer cannot say,
- * as it last answered. A task with no copy to ask names none.
+ * Formal verification: a merge and the commits its task never pushed
+ * (docs/delivery-rigor.md, "The unpushed commits are a typed reading"; issue
+ * #3132). The rule: a merge goes out, or a change goes in line for a batch,
+ * only while the task's working copy names no commit past that version: asked
+ * now or, while it is lost or its computer cannot say, as it last answered. A
+ * task with no copy to ask names none.
  *
- * Every case drives the real merge over a fresh record: tried once with its
- * check passed, or first while the check still runs. The host and the
- * copy's answers are stand-ins (mergeCard.unpushed.test.ts and
- * placedWorkingCopies.test.ts read real ones).
+ * A copy on another computer replays every case of the checked design
+ * (tests/proofs/unpushed-hold/UnpushedHold.lean) through the home's own reader
+ * of that computer's reply and the real merge, over a fresh record. A copy here
+ * is bounded: tried once with its check passed, or first while it still runs.
+ * The host and the replies are stand-ins: workingCopies.test.ts holds a real
+ * computer's replies to the same cases, and mergeCard.unpushed.test.ts and
+ * placedWorkingCopies.test.ts read real copies.
  */
 
-import type { Unpushed } from "@shared/workCopies";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { workingCopyOrders } from "@shared/workCopyOrders";
 import { describe, expect, it } from "vitest";
+import { copiesThere, THERE } from "../../../tests/helpers/copiesThere";
 import { BRANCH, HEAD, home, STORY, TASK } from "../../../tests/helpers/ownBatchChangeHome";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import type { ForgeChange, ForgePull } from "../forge";
+import type { WorkingCopies } from "../helper/workingCopies";
 import type { TaskDelivery } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { ChangeDeliveryOptions } from "./changeContext";
 
-const NEWER = "9c41f7d2a6b8e0c3d5f1a7b9e2c4d6f8a0b1c3e5";
-const EARLIER = "1d7e3b5a9c0f2e4d6b8a1c3e5f7092b4d6e8f0a1";
-const ahead: Unpushed = { head: NEWER, commits: [NEWER] };
-
-/** What the copy answers as a merge asks, by the computer it is on. */
-const ANSWERS = {
-  "on another computer": ["ahead", "nothing ahead", "cannot say"],
-  here: ["not in its place", "no copy"],
+/** The commits the design's cases name. */
+const COMMITS = {
+  pushed: HEAD,
+  newer: "9c41f7d2a6b8e0c3d5f1a7b9e2c4d6f8a0b1c3e5",
+  earlier: "1d7e3b5a9c0f2e4d6b8a1c3e5f7092b4d6e8f0a1",
+  started: "6b2f9d4e8a1c7350b9e6d2f4a8c1073b5e9d6f2a",
 } as const;
-type Place = keyof typeof ANSWERS;
-type Answer = (typeof ANSWERS)[Place][number];
+type Named = keyof typeof COMMITS;
 
-/** The last reading the record holds, by the pushed version it was taken against. */
-const READINGS = {
-  none: undefined,
-  "of this version": HEAD,
-  "of an earlier version": EARLIER,
+/** One merge in the design: the version its last reading was taken against, how that computer stands, and what follows. */
+type Case = {
+  hold: Named | null;
+  peer: string;
+  copy: string;
+  reply:
+    | "out of reach"
+    | "refused"
+    | { checkedOut?: Named; unpushed?: readonly Named[]; compared?: true };
+  merges: boolean;
+  after: Named | null;
+};
+const CASES: Case[] = readFileSync(
+  join(__dirname, "../../../tests/proofs/unpushed-hold/cases.jsonl"),
+  "utf8",
+)
+  .trim()
+  .split("\n")
+  .map((line) => JSON.parse(line));
+
+const HOLDS = {
+  none: null,
+  "of this version": "pushed",
+  "of an earlier version": "earlier",
 } as const;
-
 const SENDERS = ["an approved pull request", "a pull request", "a batch"] as const;
-
-/** Whether each try is held, from the last reading and the copy's answers alone. */
-function held(pushed: string | undefined, answers: readonly Answer[]): boolean[] {
-  let known = pushed === HEAD;
-  return answers.map((answer) => {
-    if (answer === "ahead") known = true;
-    if (answer === "nothing ahead") known = false;
-    return known && answer !== "no copy";
-  });
-}
+type Copies = Pick<ChangeDeliveryOptions, "workspace" | "unpushed">;
 
 /** A host whose pull request is open at `HEAD` and may merge once its checks pass. */
 class OpenPull extends FakeForge {
@@ -76,80 +91,166 @@ class OpenPull extends FakeForge {
   }
 }
 
-/** A merge at `HEAD` tried once for each answer, the checks passed at the last: what went, and each try's words. */
+/** A merge at `HEAD` tried once after each of `each`, its checks passed at the last: what went, whether each try was held, and the version of the reading left. */
 async function tries(
   sender: (typeof SENDERS)[number],
-  place: Place,
-  pushed: string | undefined,
-  answers: readonly Answer[],
+  hold: Named | null,
+  { deviceId, copies, each }: { deviceId?: string; copies: Copies; each: (() => void)[] },
 ) {
-  let answer: Answer = answers[0] as Answer;
   const worktreeDir = "/nowhere/infinitary-copy";
-  const copies: Pick<ChangeDeliveryOptions, "workspace" | "unpushed"> = {
-    unpushed: async () =>
-      answer === "ahead" ? ahead : answer === "nothing ahead" ? undefined : null,
-    workspace: {
-      lostCopy: () => Promise.resolve(answer === "not in its place"),
-      reviewChangeReading: async () => {
-        throw new Error("No review change is read here.");
-      },
-    },
+  const reading: Partial<TaskDelivery> = {
+    headSha: HEAD,
+    ...(hold
+      ? { unpushed: { pushed: COMMITS[hold], head: COMMITS.newer, commits: [COMMITS.newer] } }
+      : {}),
   };
-  const reading: Partial<TaskDelivery> = pushed
-    ? { headSha: HEAD, unpushed: { pushed, ...ahead } }
-    : { headSha: HEAD };
   const seed = (tasks: TaskService) => {
     tasks.delivery.recordChangeEvidence(TASK, reading);
-    if (place === "on another computer") tasks.placement.setDevice(TASK, "device-attic");
+    if (deviceId) tasks.placement.setDevice(TASK, deviceId);
   };
   const run = async (forge: FakeForge, merge: () => Promise<{ text: string }>) => {
-    const said: string[] = [];
-    for (const [index, next] of answers.entries()) {
-      answer = next;
-      forge.states = index === answers.length - 1 ? ["success"] : ["pending"];
-      said.push((await merge()).text);
+    const held: boolean[] = [];
+    for (const [index, next] of each.entries()) {
+      next();
+      forge.states = index === each.length - 1 ? ["success"] : ["pending"];
+      held.push((await merge()).text.includes(`1 commit past ${HEAD}`));
     }
-    return said;
+    return held;
   };
+  const left = (tasks: TaskService) => tasks.get(TASK)?.delivery?.unpushed?.pushed;
   if (sender === "a batch") {
     const at = home({ copies, worktreeDir });
     await at.confirmed();
     seed(at.tasks);
-    const said = await run(at.forge, () => at.service.merges.merge(TASK, at.guard()));
+    const held = await run(at.forge, () => at.service.merges.merge(TASK, at.guard()));
+    const after = left(at.tasks);
     await at.pass();
-    return { went: at.open()?.members.map((change) => change.head) ?? [], said };
+    return { went: at.open()?.members.map((change) => change.head) ?? [], held, after };
   }
   const forge = new OpenPull();
   const at = setup({ forge, copies });
   await insertDirectPrTask(at.tasks, at.repos, { worktreeDir });
   seed(at.tasks);
   const guard = { head: HEAD, prNumber: 23, unattended: true, beforeDispatch: () => undefined };
-  const said = await run(forge, () =>
+  const held = await run(forge, () =>
     at.service.merges.merge(TASK, sender === "a pull request" ? undefined : guard),
   );
   const went = forge.calls
     .filter((call) => call.startsWith("putIn"))
     .map((call) => call.split(" ").at(-1));
-  return { went, said };
+  return { went, held, after: left(at.tasks) };
 }
 
-describe("a merge while its task's working copy may hold commits never pushed", () => {
+describe("a merge while its task's copy on another computer may hold commits never pushed", () => {
+  /** The home's reader over a computer that stands as the design's case says. */
+  function there() {
+    let now: Case | undefined;
+    const status = async () => {
+      if (!now || now.reply === "out of reach" || now.reply === "refused")
+        throw new Error("The working copy cannot be read.");
+      const { checkedOut, unpushed, compared } = now.reply;
+      const tip = checkedOut && COMMITS[checkedOut];
+      return workingCopyOrders["inf:working-copy:status"].response.parse({
+        present: !!tip,
+        dirty: false,
+        unlandedCommits: 0,
+        ...(tip ? { checkedOut: { branch: BRANCH, head: tip } } : {}),
+        ...(tip && unpushed
+          ? { unpushed: { head: tip, commits: unpushed.map((name) => COMMITS[name]) } }
+          : {}),
+        ...(compared ? { compared } : {}),
+      });
+    };
+    const dataDir = scratchDir("infinitary-there-");
+    const readBy = (without: readonly string[]) =>
+      copiesThere({
+        dataDir,
+        copies: { worktreesDir: join(dataDir, "worktrees"), status } as unknown as WorkingCopies,
+        records: () => ({ deviceId: THERE }),
+        inReach: () => now?.reply !== "out of reach",
+        changes: CONTRACT_CHANGES.names.filter((name) => !without.includes(name)),
+      });
+    const readers = new Map([
+      ["current", readBy([])],
+      ["before working-copy-compared", readBy(["working-copy-compared"])],
+      ["before working-copy-unpushed", readBy(["working-copy-compared", "working-copy-unpushed"])],
+    ]);
+    const unpushed: Copies["unpushed"] = async (taskId, pushed) => {
+      const reader = readers.get(now?.peer ?? "");
+      if (!reader) throw new Error(`No computer stands ${now?.peer}.`);
+      return reader.unpushedThere(taskId, pushed);
+    };
+    const stands = (one: Case) => () => {
+      now = one;
+    };
+    return { unpushed, stands };
+  }
+
   for (const sender of SENDERS)
-    for (const place of Object.keys(ANSWERS) as Place[])
-      for (const [which, pushed] of Object.entries(READINGS))
-        it(`sends ${sender} only while no commit past it is known, its copy ${place} and its last reading ${which}, in every bounded case`, async () => {
-          const orders: Answer[][] = ANSWERS[place].flatMap((first) => [
-            [first],
-            ...ANSWERS[place].map((then) => [first, then]),
-          ]);
-          const wrong: string[] = [];
-          for (const answers of orders) {
-            const { went, said } = await tries(sender, place, pushed, answers);
-            const want = held(pushed, answers);
-            const holds = said.map((text) => text.includes(`1 commit past ${HEAD}`));
-            if (went.join() !== (want.at(-1) ? "" : HEAD) || holds.join() !== want.join())
-              wrong.push(`${answers.join(", then ")}: ${went} ${said}`);
-          }
-          expect(wrong).toEqual([]);
-        });
+    for (const [which, hold] of Object.entries(HOLDS))
+      it(`sends ${sender} as the checked design does in every case, its last reading ${which}`, async () => {
+        const { unpushed, stands } = there();
+        const from = (version: Named | null) => CASES.filter((one) => one.hold === version);
+        const away = (version: Named | null) =>
+          from(version).filter((one) => one.reply === "out of reach");
+        const orders = from(hold).flatMap((one) => [
+          [one],
+          // It goes out of reach before the next try, once a first try sent nothing.
+          ...(one.peer === "current" ? away(one.after).map((then) => [one, then]) : []),
+        ]);
+        expect(orders.length).toBeGreaterThan(CASES.length / 3);
+        const wrong: string[] = [];
+        for (const order of orders) {
+          const last = order.at(-1) as Case;
+          const { went, held, after } = await tries(sender, hold, {
+            deviceId: THERE,
+            copies: { unpushed, workspace: undefined },
+            each: order.map(stands),
+          });
+          if (
+            went.join() !== (last.merges ? HEAD : "") ||
+            held.join() !== order.map((one) => !one.merges).join() ||
+            after !== (last.after ? COMMITS[last.after] : undefined)
+          )
+            wrong.push(
+              `${order.map((one) => `${one.peer}, ${one.copy}, ${JSON.stringify(one.reply)}`).join(", then ")}: went ${went}, held ${held}, left ${after}`,
+            );
+        }
+        expect(wrong).toEqual([]);
+      });
+});
+
+describe("a merge while its task's copy here may hold commits never pushed", () => {
+  const ANSWERS = ["not in its place", "no copy"] as const;
+  type Answer = (typeof ANSWERS)[number];
+
+  for (const sender of SENDERS)
+    for (const [which, hold] of Object.entries(HOLDS))
+      it(`sends ${sender} only while no commit past it is known, its last reading ${which}, in every bounded case`, async () => {
+        let answer: Answer = "no copy";
+        const copies: Copies = {
+          unpushed: undefined,
+          workspace: {
+            lostCopy: () => Promise.resolve(answer === "not in its place"),
+            reviewChangeReading: async () => {
+              throw new Error("No review change is read here.");
+            },
+          },
+        };
+        const orders: Answer[][] = ANSWERS.flatMap((first) => [
+          [first],
+          ...ANSWERS.map((then) => [first, then]),
+        ]);
+        const wrong: string[] = [];
+        for (const answers of orders) {
+          const each = answers.map((next) => () => {
+            answer = next;
+          });
+          const { went, held } = await tries(sender, hold, { copies, each });
+          const want = answers.map((next) => hold === "pushed" && next === "not in its place");
+          if (went.join() !== (want.at(-1) ? "" : HEAD) || held.join() !== want.join())
+            wrong.push(`${answers.join(", then ")}: went ${went}, held ${held}`);
+        }
+        expect(wrong).toEqual([]);
+      });
 });

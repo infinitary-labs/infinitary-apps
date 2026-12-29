@@ -1473,6 +1473,20 @@ No joining time is invented.
 Joining still confirms the link's computer address, not a name obtained before authenticating that computer.
 The details sheet names the connected view's ability to answer cards, send messages and control tasks, or explains read-only access when the Mac requires an update.
 
+### Hiding the first mate's figure
+
+The phone's Settings → Appearance holds First mate on Home, this device's own switch (`PhoneHomeFigure`, owned by `PhoneAppearance`), never sent to the computer.
+Off,
+the scene draws no figure,
+does not advance its motion and gives it no accessibility element or cues;
+the crew,
+their summaries and the working line above the message box stay (`docs/crew-orbits.md`,
+"Hiding the first mate's figure").
+A device with no saved choice takes the computer's once:
+it lists `home-figure`,
+reads `inf:settings:home-figure:get` at each reach and the preferences push after,
+and saves the first answer as its own.
+
 ## Panels
 
 The captain's panels show on the phone on a fourth tab, Panels (INF-3830's plan, the captain's answers entry=tab, computer=stay and layout=column).

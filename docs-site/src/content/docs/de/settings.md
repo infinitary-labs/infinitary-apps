@@ -116,6 +116,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
 - **Erster Offizier in der Übersicht** zeichnet deinen ersten Offizier in die Mitte der Übersicht und ist standardmäßig eingeschaltet.
   Schalte es aus, dann bleiben der Crew-Ring und das Arbeitszeichen, und die Mitte ist leer.
   Es gilt nur für diesen Computer, und auch die Befehlssuche und dein erster Offizier können es ändern.
+  iPhone, iPad und Android haben denselben Schalter und behalten ihre eigene Wahl, ausgehend von der dieses Computers.
 - **Crew-Animation gruppieren** setzt die Crew in der Crew-Animation **Nach Computer**, so ist es voreingestellt, **Nach Projekt**, jedes Projekt mit seiner Crew zusammen, egal welcher Computer sie ausführt, oder mit **Keine Gruppen** jedes Crewmitglied um deinen ersten Offizier.
   Es gilt nur auf diesem Computer, deine anderen Computer und Telefone behalten ihre eigene Wahl.
   Es erscheint, sobald du zwei oder mehr Projekte oder einen zweiten Computer hast, der Arbeit ausführt, und auch die Befehlssuche und dein erster Offizier können es ändern.

@@ -9,3 +9,14 @@ reviewed ru/settings.md #appearance read=583f99a83bc4b29c lines=337d0c1f,7029882
 reviewed vi/settings.md #appearance read=583f99a83bc4b29c lines=337d0c1f,70298828,0a8e79bd
 reviewed zh-hans/settings.md #appearance read=583f99a83bc4b29c lines=337d0c1f,70298828,0a8e79bd
 reviewed zh-hant/settings.md #appearance read=583f99a83bc4b29c lines=337d0c1f,70298828,0a8e79bd
+reviewed ar/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed de/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed es/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed fr/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed ja/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed ko/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed pt-br/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed ru/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed vi/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed zh-hans/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328
+reviewed zh-hant/settings.md #appearance read=854834d190833a82 lines=337d0c1f,70298828,0a8e79bd,857db328

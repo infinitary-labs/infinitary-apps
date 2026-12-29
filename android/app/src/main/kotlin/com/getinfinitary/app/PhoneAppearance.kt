@@ -73,7 +73,7 @@ class PhoneAppearance(private val saved: PhoneSaved) {
 
     private val _homeFigure = MutableStateFlow(PhoneHomeFigure.saved(saved))
     /**
-     * First mate on Home (docs/android.md, "Hiding the first mate's figure"), kept on this phone alone; null until this
+     * First mate on Home (docs/android/home-figure.md), kept on this phone alone; null until this
      * phone chooses or first hears the computer's own choice.
      */
     val homeFigure: StateFlow<Boolean?> = _homeFigure.asStateFlow()

@@ -116,6 +116,7 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
 - **Primer oficial en Inicio** dibuja a tu primer oficial en el centro de Inicio y viene activado.
   Desactívalo para conservar el anillo de la tripulación y la marca de trabajo con el centro vacío.
   Solo se aplica en esta computadora, y la búsqueda de comandos y tu primer oficial también pueden cambiarlo.
+  Tu iPhone, iPad y teléfono Android tienen el mismo interruptor y conservan su propia elección, partiendo de la de esta computadora.
 - **Agrupar la animación de la tripulación** sienta a la tripulación en su animación **Por computadora**, la opción predeterminada, **Por proyecto**, los tripulantes de cada proyecto juntos sea cual sea la computadora que los ejecuta, o **Sin agrupar**, todos los tripulantes alrededor de tu primer oficial.
   Se ajusta solo en esta computadora, así que tus otras computadoras y teléfonos conservan su propia elección.
   Aparece cuando tienes dos proyectos o más o una segunda computadora que ejecuta trabajo, y también puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.

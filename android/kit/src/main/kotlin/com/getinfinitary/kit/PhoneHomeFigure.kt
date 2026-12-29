@@ -2,7 +2,7 @@ package com.getinfinitary.kit
 
 /**
  * #1196: whether Home draws the first mate's figure on this phone, under Settings, Appearance, kept in the app's
- * preferences and never sent to the computer (docs/android.md, "Hiding the first mate's figure"), as the iPhone's
+ * preferences and never sent to the computer (docs/android/home-figure.md), as the iPhone's
  * `PhoneHomeFigure`. Nothing saved means this phone has not chosen yet, so it starts from the computer's own choice,
  * once.
  */

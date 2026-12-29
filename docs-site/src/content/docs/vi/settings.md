@@ -114,6 +114,7 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
 - **Thuyền phó trên Trang chủ** vẽ thuyền phó ở giữa Trang chủ, mặc định bật.
   Tắt đi thì vòng thủy thủ đoàn và dấu đang làm việc vẫn còn, phần giữa để trống.
   Cài đặt chỉ áp dụng trên máy tính này; tìm lệnh và thuyền phó cũng đổi được.
+  iPhone, iPad và điện thoại Android có công tắc tương tự và giữ lựa chọn riêng, bắt đầu từ lựa chọn của máy tính này.
 - **Nhóm hình động thủy thủ đoàn** xếp thủy thủ đoàn trong hoạt ảnh **Theo máy tính**, mặc định, **Theo dự án**, thủy thủ đoàn của mỗi dự án ngồi cùng nhau dù máy tính nào đang chạy họ, hoặc **Không nhóm**, mọi thành viên ngồi quanh thuyền phó.
   Nó chỉ áp dụng trên máy tính này, nên các máy tính và điện thoại khác của bạn giữ lựa chọn riêng.
   Nó hiện khi bạn có từ hai dự án trở lên hoặc một máy tính thứ hai chạy công việc, và tìm kiếm lệnh cùng thuyền phó cũng có thể đổi nó.

@@ -8,10 +8,10 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 
 /**
- * Whether the computer's Home draws the first mate's figure (`home-figure`, docs/android.md, "Hiding the first mate's
- * figure") for [PhoneSession], which builds one and is its only caller. A phone that has not chosen starts from the
- * first answer it hears, once (`PhoneHomeFigure.seed`); this phone's choice is never sent to the computer. Used on the
- * session's one thread.
+ * Whether the computer's Home draws the first mate's figure (`home-figure`, docs/android/home-figure.md) for
+ * [PhoneSession], which builds one and is its only caller. A phone that has not chosen starts from the first answer it
+ * hears, once (`PhoneHomeFigure.seed`); this phone's choice is never sent to the computer. Used on the session's one
+ * thread.
  */
 internal class PhoneSessionHomeFigure(
     private val scope: CoroutineScope,

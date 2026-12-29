@@ -1111,18 +1111,10 @@ export class TaskClosing {
       for (const { id, open } of asking) keepLostQuestions(tasks, id, open);
       return result;
     });
-    // What each closed task left running stops once its crewmate has and
-    // its client has exited: until then a program a command left under the
-    // Linux keeper is still this app's descendant, which the sweep skips.
-    // Begun as the record closes, so its working copy's retirement and its
+    // What each closed task left running stops once its crewmate has: begun
+    // as the record closes, so its working copy's retirement and its
     // temporary folder's removal wait for it (docs/leftover-programs.md).
-    // The stop lets the client go, so its exit is read only after the stop.
-    for (const id of taskIds) {
-      const exited = Promise.resolve(stopping)
-        .catch(() => undefined)
-        .then(() => this.host.clientGone?.(id));
-      this.host.leftovers?.begin(id, exited);
-    }
+    for (const id of taskIds) this.host.leftovers?.begin(id, stopping);
     return closed;
   }
 }

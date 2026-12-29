@@ -19,11 +19,9 @@ const SHELL_GROUP_CHECK_MS = 5_000;
 
 /**
  * The process groups crewmate shells started in, each kept after its shell
- * ends until its task closes (`forgetClosed`, `forget`, `take`) or the group is gone: a
- * program the shell left running, with `&` or nohup, is still in its group. A
- * program that starts a group of its own, as setsid and tmux do, is not. A
- * close that hands a group's stop to the task carrying the work on gives
- * that task the group too (`handOn`).
+ * ends until its task closes (`forgetClosed`, `forget`) or the group is gone:
+ * a program the shell left running, with `&` or nohup, is still in its group.
+ * A program that starts a group of its own, as setsid and tmux do, is not.
  *
  * It is kept apart from `ProcessRoots.addGroup`, whose groups end with the run
  * that declared them and decide whose processor, memory and leftover programs
@@ -46,36 +44,23 @@ export class ShellGroups {
 
   /** A shell started leading `group` for `owner`, born at `started` when known; the answer marks its end. */
   add(group: number, owner: string, started?: string): () => void {
-    const shell: ShellGroup = { owner, shellEnded: false, ...(started ? { started } : {}) };
-    this.keep(group, shell);
-    return () => {
-      shell.shellEnded = true;
-    };
-  }
-
-  /**
-   * A closed task's group goes on with the stop the task that carries its
-   * work on took (`sweepLeftovers`): `shell.owner`, that task, keeps it from
-   * now on, as if its own command had registered the stop.
-   */
-  handOn(group: number, shell: ShellGroup): void {
-    this.keep(group, { ...shell });
-  }
-
-  private keep(group: number, shell: ShellGroup): void {
     // The system gives a number to a new group only once the old one is empty;
     // on Windows the app makes no job under a number whose old job still holds a program.
     const before = this.groups.get(group);
     if (before) this.owners.get(before.owner)?.delete(group);
+    const shell: ShellGroup = { owner, shellEnded: false, ...(started ? { started } : {}) };
     this.groups.set(group, shell);
-    const owned = this.owners.get(shell.owner) ?? new Set<number>();
+    const owned = this.owners.get(owner) ?? new Set<number>();
     owned.add(group);
-    this.owners.set(shell.owner, owned);
+    this.owners.set(owner, owned);
     if (!this.checking) {
       this.checking = setInterval(() => this.forgetGone(), this.checkMs);
       this.checking.unref();
     }
     this.say(group);
+    return () => {
+      shell.shellEnded = true;
+    };
   }
 
   /** Hears every group there is, each new one, and each one forgotten (null). */
@@ -98,7 +83,7 @@ export class ShellGroups {
   /** A command in `group` registered stop `id`; a group the system numbered anew starts without one (`add`). */
   markStop(group: number, id: string): void {
     const shell = this.groups.get(group);
-    // Replaced, never pushed to: `of` and `take` hand out shallow copies.
+    // Replaced, never pushed to: `of` hands out shallow copies.
     if (shell) shell.stops = [...(shell.stops ?? []), id];
   }
 
@@ -111,25 +96,6 @@ export class ShellGroups {
       if (stops.length > 0) shell.stops = stops;
       else delete shell.stops;
     }
-  }
-
-  /**
-   * The owner's groups, closed or not, which it forgets: its close's sweep
-   * ends what is still running in them, or hands a group whose stop it
-   * handed on to the task that carries the work on (`handOn`,
-   * docs/leftover-programs.md).
-   */
-  take(owner: string): Map<number, ShellGroup> {
-    const taken = new Map<number, ShellGroup>();
-    const owned = this.owners.get(owner) ?? [];
-    this.owners.delete(owner);
-    for (const group of owned) {
-      const shell = this.groups.get(group);
-      if (shell) taken.set(group, { ...shell });
-      this.groups.delete(group);
-      this.say(group);
-    }
-    return taken;
   }
 
   /**
@@ -157,21 +123,25 @@ export class ShellGroups {
 
   /** The owner's task closed; opened again, it does not get these groups back. */
   forget(owner: string): void {
-    this.take(owner);
+    const owned = this.owners.get(owner) ?? [];
+    this.owners.delete(owner);
+    for (const group of owned) {
+      this.groups.delete(group);
+      this.say(group);
+    }
   }
 }
 
 /**
- * The home's shell groups, each the crew's while its task is open. A closed
- * task's are kept until its close's sweep takes them (`take`), which begins
- * after the record closes; a removed task's are forgotten at once.
+ * The home's shell groups, each the crew's while its task is open and
+ * forgotten once it closes or is removed.
  */
 export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): ShellGroups {
   const groups = new ShellGroups((owner) => {
     const record = tasks.get(owner);
     return record !== undefined && !TaskService.isClosed(record);
   });
-  tasks.onChange(({ removed }) => groups.forgetClosed(removed));
+  tasks.onChange(({ taskIds, removed }) => groups.forgetClosed([...taskIds, ...removed]));
   return groups;
 }
 

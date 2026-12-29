@@ -628,14 +628,10 @@ export async function startConversations(options: {
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
     ...(environments ? { environments } : {}),
-    leftovers: placedLeftovers(
-      tasks,
-      {
-        pauses: diskPausesAt(options.dataDir),
-        ...(environments ? { environments } : {}),
-      },
-      options.shellGroups,
-    ),
+    leftovers: placedLeftovers(tasks, {
+      pauses: diskPausesAt(options.dataDir),
+      ...(environments ? { environments } : {}),
+    }),
     ...(options.shellGroups
       ? {
           letGo: placedLetGo(tasks, options.shellGroups, environments ? { environments } : {}),

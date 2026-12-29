@@ -14,6 +14,7 @@ import {
   writeAnthropicError,
   writeAnthropicEvent,
   writeAnthropicText,
+  writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -569,6 +570,8 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
       ]),
     );
 
+    /** The prompt on which the gateway's model starts a subagent on the `haiku` alias. */
+    const ASK_A_HELPER = "Ask a helper to say aye.";
     let gateway: StubApi;
 
     beforeAll(async () => {
@@ -588,6 +591,23 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
             usage: { input_tokens: 42, output_tokens: 0 },
           },
         });
+        const said = JSON.stringify(request.body.messages);
+        const helper = request.body.tools?.find((tool) => tool.name === "Agent");
+        if (helper && said.includes(ASK_A_HELPER) && !said.includes("tool_result")) {
+          writeAnthropicToolUse(res, 0, {
+            id: `toolu_gateway_${request.n}`,
+            name: helper.name,
+            args: {
+              description: "Say aye",
+              prompt: "Say aye.",
+              subagent_type: "general-purpose",
+              model: "haiku",
+              run_in_background: false,
+            },
+          });
+          finishAnthropicStream(res, "tool_use", 7);
+          return;
+        }
         writeAnthropicText(res, 0, "Aye from the gateway.");
         finishAnthropicStream(res, "end_turn", 7);
       });
@@ -612,7 +632,7 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
     }
 
     /** Runs one turn on `spec`: the models its requests named, and what the session told of its own. */
-    async function turn(factory: SessionFactory, spec: SessionSpec) {
+    async function turn(factory: SessionFactory, spec: SessionSpec, prompt = "Say aye.") {
       const from = gateway.requests.length;
       const session = await factory.open({
         ...spec,
@@ -620,7 +640,7 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
       });
       const events: SessionEvent[] = [];
       session.subscribe((event) => events.push(event));
-      await session.prompt("Say aye.");
+      await session.prompt(prompt);
       const writing = session.writingModel?.();
       session.dispose();
       await session.closed();
@@ -646,6 +666,22 @@ describe("a Claude crewmate on the gateway in the person's Claude settings", () 
       );
       expect(usage).toMatchObject([
         { input: 42, output: 7, effort: "high", models: [{ model: ASKED }] },
+      ]);
+    });
+
+    // The client books a subagent started on an alias under the gateway's name.
+    it("leaves the usage of a crewmate's subagent on another model on its Anthropic id", async () => {
+      const { factory, spec } = boxedCrewmate(mappedAccess);
+      const { sent, events } = await turn(factory, spec, ASK_A_HELPER);
+      expect(sent, "the subagent asked for the gateway's Haiku").toContainEqual(
+        expect.stringMatching(/^gateway-team\/claude-haiku-/),
+      );
+      const parts = events.flatMap((event) =>
+        event.type === "turn_end" ? (event.usage?.models ?? []) : [],
+      );
+      expect(parts).toMatchObject([
+        { model: ASKED, input: 84, output: 14 },
+        { model: expect.stringMatching(/^claude-haiku-[\d-]+$/), input: 42, output: 7 },
       ]);
     });
 

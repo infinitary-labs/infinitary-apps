@@ -528,7 +528,7 @@ describe("the person's Claude Code access as a client starts", () => {
     }
   });
 
-  // Issue 3322's plan: every user of a computer can read a command line, so the names go in the file.
+  // Every user of a computer can read a command line, so the names go in the private file.
   it("carries the gateway's model names in the settings file, off the command line", async () => {
     const dir = scratchDir("infinitary-claude-access-names-");
     const [configDir, recordDir, temporary] = ["account", "record", "temporary"].map((name) => {
@@ -759,6 +759,39 @@ describe("the settings file of each client the app starts", () => {
     harness().end();
     await session.closed();
     await vi.waitFor(() => expect(readdirSync(temporary)).toEqual([]));
+  });
+
+  // Issue 3322: a client's usage can name the gateway's model.
+  it.each(SESSIONS)("keeps a $kind's usage on the Anthropic id", async ({ spec }) => {
+    const { configDir, recordDir } = folders();
+    const { factory } = scriptedClaudeQuery({
+      onInput: (_message, emit) => {
+        emit({
+          type: "result",
+          subtype: "success",
+          is_error: false,
+          result: "Aye.",
+          modelUsage: { "team/haiku": { inputTokens: 42, outputTokens: 7 } },
+        });
+        emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+      },
+    });
+    const session = await scriptedClaudeFactory({
+      configDir,
+      query: factory,
+      accessSettings: async () => ({
+        ...SETTINGS,
+        modelOverrides: { "claude-haiku-5-5": "team/haiku" },
+      }),
+    }).open(spec(recordDir));
+    const models: unknown[] = [];
+    session.subscribe((event) => {
+      if (event.type === "turn_end") models.push(...(event.usage?.models ?? []));
+    });
+    await session.prompt("Say aye.");
+    session.dispose();
+    await session.closed();
+    expect(models).toMatchObject([{ model: "claude-haiku-5-5", input: 42, output: 7 }]);
   });
 
   it.each(SESSIONS)("goes when the $kind's client does not start", async ({ spec }) => {

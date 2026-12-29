@@ -1,5 +1,5 @@
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
-import { modelLine } from "@shared/modelListing";
+import { compareVersions as compareModelVersions, modelLine } from "@shared/modelListing";
 import type { ClaudeAccessSettings } from "./claudeAccess";
 import { compareVersions } from "./claudeCli";
 import { type IdleClaudeQueryFactory, withIdleClaudeQuery } from "./claudeIdleQuery";
@@ -58,13 +58,18 @@ const CONTEXT_VARIANT = /\[[^\]]*\]$/;
  */
 const DATED_SNAPSHOT = /-\d{8}$/;
 
+/** A family and its version, as Anthropic names a model, rather than a gateway's own name. */
+const ANTHROPIC_ID = /^claude-[a-z]+-\d+(?:-\d+)*$/;
+
 /**
  * The Anthropic id behind a model name the client reports. With the person's
  * `modelOverrides` (`claudeAccess.ts`), clients 2.1.234 and 2.1.358 name the
- * gateway's model in what an alias resolves to, and pass on whatever name the
- * gateway's reply carries, while a session's start and a result's usage name
- * the Anthropic id. Several ids may share one gateway name, or be another
- * id's: the model `asked` for is then the one meant.
+ * gateway's model in what an alias resolves to, in the usage of a subagent
+ * started on an alias, and in whatever name the gateway's reply carries; a
+ * model asked for by its id keeps that id at the session's start and in
+ * usage. Several ids may share one gateway name, or be another id's: the
+ * model `asked` for is then the one meant, else the newest, since the
+ * client's aliases name the newest model of a family.
  */
 export function anthropicModelId(
   name: string,
@@ -81,7 +86,10 @@ export function anthropicModelId(
     if (own) return own;
     if (canonicalClaudeModelId({ value: name }) === wanted) return name;
   }
-  return ids[0] ?? name;
+  const bare = canonicalClaudeModelId({ value: name });
+  const meant = ids.length > 0 && ANTHROPIC_ID.test(bare) ? [name, ...ids] : ids;
+  const version = (id: string) => modelLine(canonicalClaudeModelId({ value: id })).version;
+  return meant.sort((a, b) => compareModelVersions(version(b), version(a)))[0] ?? name;
 }
 
 /**

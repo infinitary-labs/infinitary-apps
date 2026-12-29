@@ -940,6 +940,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // last client said about its turn - a pushed reading, an error, a tool
     // in flight - classifies this one's.
     this.normalizer = createNormalizerState();
+    this.normalizer.modelId = (name) => this.model.anthropic(name);
     this.model.clientStarted(access?.modelOverrides);
     this.calls = calls;
     if (this.spec.builtins === "coding")

@@ -113,7 +113,12 @@ export class ClaudeServedModel {
    * a date), name the same model.
    */
   canonical(raw: string): string {
-    return canonicalClaudeModelId({ value: anthropicModelId(raw, this.overrides, this.asked) });
+    return canonicalClaudeModelId({ value: this.anthropic(raw) });
+  }
+
+  /** The Anthropic id behind a name the client gives, its variant and snapshot marks kept. */
+  anthropic(raw: string): string {
+    return anthropicModelId(raw, this.overrides, this.asked);
   }
 
   /** A model the client reported, as Infinitary names it: the spec's model keeps the id the spec gave it. */

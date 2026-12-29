@@ -977,10 +977,12 @@ which the app asks for without the date its full id carries.
 The client's own rule for an organization that limits models is that only the organization's `modelOverrides` then apply.
 On both versions the gateway's name comes back in what an alias in the model list resolves to and,
 when the gateway puts it in its replies,
-in the messages;
-a session's start and a result's usage name the Anthropic id.
+in the messages.
+A result's usage names it too for a subagent started on an alias;
+a model asked for by its id keeps that id there and at the session's start.
 The app reads those names back to the Anthropic id (`anthropicModelId`, `src/core/claude/claudeModelCatalog.ts`), so the model list, a reply's model and effort, and usage stay on it.
-`claudeAccess.integration.test.ts` holds what a crewmate and a question send, and what the crewmate and the model list report, on the client the product would run.
+Where several ids share one gateway name, or one id is mapped to another, the name stands for the model the session asked for, else the newest of them.
+`claudeAccess.integration.test.ts` holds what a crewmate and a question send, and what the crewmate, its subagent and the model list report, on the client the product would run.
 
 When either tier sets a token command,
 or a fixed key as above,

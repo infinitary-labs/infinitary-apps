@@ -688,6 +688,31 @@ describe("a turn's usage, model by model", () => {
     ]);
   });
 
+  // Measured on 2.1.234 and 2.1.358 for issue 3322: a subagent on an alias is booked under a gateway's name.
+  it.each(["modelUsage", "model_usage_since_last_result"])(
+    "adds up the names of one model in %s",
+    (field) => {
+      const state = createNormalizerState();
+      state.modelId = (name) => name.replace(/^team\//, "claude-");
+      const usage = usageOf(
+        fmEventsFromClaudeMessage(
+          successResult({
+            modelUsage: {},
+            [field]: {
+              "claude-haiku-5-5": { inputTokens: 40, outputTokens: 4, costUSD: 0.25 },
+              "team/haiku-5-5": { inputTokens: 2, outputTokens: 3, costUSD: 0.5 },
+            },
+          }),
+          "t",
+          state,
+        ),
+      );
+      expect(usage?.models).toEqual([
+        { model: "claude-haiku-5-5", input: 42, output: 7, cost: 0.75, costSource: "claude" },
+      ]);
+    },
+  );
+
   it("retains unnamed cumulative baselines when an entire report or a field is missing", () => {
     const state = createNormalizerState();
     const report = (fields: Record<string, unknown>) =>

@@ -51,6 +51,8 @@ export type ClaudeNormalizerState = {
   >;
   /** The model the session asks for, set by the session before each message. */
   model?: string;
+  /** The Anthropic id behind a model name in a result's usage, which may be a gateway's own. */
+  modelId?: (name: string) => string;
   /** The turn's own assistant message stopped on a model refusal since the last result. */
   turnRefusal?: ModelRefusal;
 };
@@ -423,13 +425,13 @@ function turnUsage(
   message: Record<string, unknown>,
   state: ClaudeNormalizerState,
 ): FmUsage | undefined {
-  const stated = readModels(message.model_usage_since_last_result);
+  const stated = readModels(message.model_usage_since_last_result, state.modelId);
   const parts: TurnPart[] = [];
   for (const [model, spent] of stated ?? []) {
     const part = spentPart(model, (field) => spent[field]);
     if (part) parts.push(part);
   }
-  for (const [model, next] of readTotals(message)) {
+  for (const [model, next] of readTotals(message, state.modelId)) {
     const last = state.totals.get(model) ?? {};
     const fields = [...TOKEN_FIELDS.map(([from]) => from), "costUsd"] as const;
     const restarted = fields.some(
@@ -500,13 +502,25 @@ function readCounters(row: Record<string, unknown>, cost: number | undefined): C
 
 /**
  * A map of model name to counters (`modelUsage`, or the calls since the
- * previous result), or nothing when the result does not carry one.
+ * previous result), or nothing when the result does not carry one. Names
+ * that are one model's add up: a subagent on an alias is counted apart from
+ * the same model asked for by its id.
  */
-function readModels(field: unknown): Map<string, ClaudeTurnTotals> | undefined {
+function readModels(
+  field: unknown,
+  modelId: (name: string) => string = (name) => name,
+): Map<string, ClaudeTurnTotals> | undefined {
   if (!isRecord(field)) return undefined;
   const models = new Map<string, ClaudeTurnTotals>();
-  for (const [model, row] of Object.entries(field)) {
-    if (model && isRecord(row)) models.set(model, readCounters(row, num(row.costUSD)));
+  for (const [name, row] of Object.entries(field)) {
+    if (!name || !isRecord(row)) continue;
+    const model = modelId(name);
+    const sum = { ...models.get(model) };
+    for (const [counter, value] of Object.entries(readCounters(row, num(row.costUSD)))) {
+      const key = counter as keyof ClaudeTurnTotals;
+      sum[key] = (sum[key] ?? 0) + value;
+    }
+    models.set(model, sum);
   }
   return models;
 }
@@ -516,8 +530,11 @@ function readModels(field: unknown): Map<string, ClaudeTurnTotals> | undefined {
  * every model call the turn made, including subagents and compaction, not
  * just the main loop - else the main loop's usage under no name.
  */
-function readTotals(message: Record<string, unknown>): Map<string, ClaudeTurnTotals> {
-  const named = readModels(message.modelUsage);
+function readTotals(
+  message: Record<string, unknown>,
+  modelId: ClaudeNormalizerState["modelId"],
+): Map<string, ClaudeTurnTotals> {
+  const named = readModels(message.modelUsage, modelId);
   if (named && Object.keys(message.modelUsage as object).length > 0) return named;
   const totals = new Map<string, ClaudeTurnTotals>();
   if (isRecord(message.usage)) {

@@ -98,12 +98,17 @@ describe("the Anthropic id behind a gateway's model name", () => {
     "claude-opus-5-5": "team/opus",
     "claude-haiku-4-5-20251001": "team/haiku",
     "claude-opus-4-8": "claude-opus-5-6",
+    "claude-sonnet-5-6": "claude-sonnet-5-5",
   };
 
   it.each([
     { name: "team/claude-sonnet-5", asked: undefined, id: "claude-sonnet-5" },
     { name: "team/claude-sonnet-5[1m]", asked: undefined, id: "claude-sonnet-5" },
     { name: "claude-fable-5-2", asked: undefined, id: "claude-fable-5-2" },
+    { name: "team/opus", asked: undefined, id: "claude-opus-5-5" },
+    { name: "claude-opus-5-6", asked: undefined, id: "claude-opus-5-6" },
+    { name: "claude-sonnet-5-5", asked: undefined, id: "claude-sonnet-5-6" },
+    { name: "claude-sonnet-5-5", asked: "claude-sonnet-5-5", id: "claude-sonnet-5-5" },
     { name: "team/opus", asked: "claude-opus-5-5", id: "claude-opus-5-5" },
     { name: "team/opus", asked: "claude-opus-5", id: "claude-opus-5" },
     { name: "team/haiku", asked: "claude-haiku-4-5", id: "claude-haiku-4-5-20251001" },

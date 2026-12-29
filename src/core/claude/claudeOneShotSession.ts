@@ -7,6 +7,7 @@ import { readClaudeWorkSettings } from "./claudeAccess";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
 import type { ClaudeNormalizeResult, ClaudeTurnFailure } from "./claudeEvents";
+import { anthropicModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
 import { claudeRequestedMode } from "./claudePermissionMode";
 import {
@@ -61,6 +62,8 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     private readonly access?: ClientClaudeAccess,
   ) {
     super(spec.owner);
+    this.normalizer.modelId = (name) =>
+      anthropicModelId(name, access?.modelOverrides, spec.model?.id);
   }
 
   resume(): undefined {

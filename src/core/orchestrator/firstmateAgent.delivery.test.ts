@@ -21,12 +21,15 @@ import {
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
 import { jpegImage, pngImage } from "../../../tests/helpers/images";
+import { storyFixture } from "../../../tests/helpers/savedStory";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { attachmentPath } from "../attachments";
 import { inSeatCommands } from "../axi/appToolWords";
+import { presentationCardBody } from "../forge/presentation";
 import { IntegrationSettingsStore, IntegrationsService } from "../integrations";
 import { initOverflowDir, type MessageFile, withPastedFiles } from "../overflow";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { seedTask } from "../tasks/seedTask";
 import { ANSWER_NOTICE_TITLE, ANSWER_ONLY_REFUSAL } from "./answerDelivery";
 import { ANSWER_MISSING_OPENING } from "./captainWakes";
 import { emoteMark } from "./emoteMarks";
@@ -570,6 +573,52 @@ describe("FirstmateAgent answer delivery", () => {
     expect(new InboxStore(f.db).allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
     expect(noticeOf(f)).toBeUndefined();
     expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBe(card.id);
+  });
+
+  // The maintainers' review of that fix: bringing forward a card that waits
+  // off the stack for its merge moves nothing, so the captain still has no
+  // answer, and the message keeps its one retry, where the first mate can
+  // say what the card waits for.
+  it("keeps the retry for a message whose card brought forward stays off the stack, waiting for its merge", async () => {
+    const f = setup({ silent: true });
+    seedTask(f.tasks, {
+      id: "t915",
+      title: "Fix the upload retry",
+      status: "idle",
+      shape: { autonomy_ask: true, rigor_ask: "quick", kind: "fix" },
+    });
+    const story = { ...storyFixture(), taskId: "t915" };
+    f.tasks.delivery.updateChangePresentation("t915", () => ({ revisions: [story], receipts: [] }));
+    const card = f.supervisor.cards.emitCrewmateCard(
+      "t915",
+      {
+        title: story.title,
+        body: presentationCardBody(story),
+        actions: [],
+        risk: { declared: story.risk },
+      },
+      "crew",
+    );
+    f.supervisor.cards.closeOut({ kind: "crewmate", taskId: "t915" }, "idle");
+    const waiting = { place: "waiting", wait: { for: "merge" } };
+    expect(f.supervisor.cards.place(card)).toEqual(waiting);
+    bindShowCard(f.agent, f.supervisor, f.tasks);
+    vi.advanceTimersByTime(1_000);
+    await f.agent.converse("bring up the card for PR 915");
+    const moved = await toolsOf(f.specs)
+      .get("app_change")
+      ?.execute("c1", {
+        action: "show-card",
+        value: { cardId: card },
+        evidence: "bring up the card for PR 915",
+      });
+    expect(JSON.parse(moved?.content[0]?.text ?? "{}").action).toBe("show-card");
+    expect(f.supervisor.cards.place(card)).toEqual(waiting);
+    await finish(f, "Brought it up.");
+
+    expect(states(f)).toEqual(["retrying"]);
+    expect(retries(f)).toHaveLength(1);
+    expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBeNull();
   });
 
   it("sends the message again on Ask again as a fresh linked turn with the same hint, and Leave it runs nothing", async () => {

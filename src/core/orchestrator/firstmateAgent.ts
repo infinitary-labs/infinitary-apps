@@ -5,6 +5,7 @@ export type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAge
 import { createHash, randomUUID } from "node:crypto";
 import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
+import { shownToCaptain } from "@shared/cardPlace";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { isFeedbackRequest } from "@shared/feedback";
 import type { LastTurnReply } from "@shared/lastTurn";
@@ -211,18 +212,22 @@ export class FirstmateAgent {
   /**
    * A change the first mate made through the catalog: a direction kept tucks,
    * the rest tick. A card it brought forward is also the message's answer,
-   * the one the captain asked to see, so the message ends answered on it.
+   * the one the captain asked to see, so the message ends answered on it,
+   * but only a card they can see after the move: one on the stack or ended,
+   * or a closed card, which has no place and opens read-only. One that waits
+   * off the stack for a merge or its author's answer came nowhere, so the
+   * message keeps its one retry, where the first mate can say what it waits
+   * for.
    */
   appActionRecorded(id: string, action?: ActionName, value?: Record<string, unknown>): void {
     this.asks.attach(id, "app_change");
     this.noteDelivery({ outcome: "action", kind: "record", tool: "app_change", ref: id });
-    if (action === "show-card" && typeof value?.cardId === "string")
-      this.noteDelivery({
-        outcome: "action",
-        kind: "shown",
-        tool: "app_change",
-        ref: value.cardId,
-      });
+    const cardId = action === "show-card" ? value?.cardId : undefined;
+    if (typeof cardId === "string") {
+      const place = this.options.supervisor.cards.place(cardId);
+      if (place === undefined || shownToCaptain(place))
+        this.noteDelivery({ outcome: "action", kind: "shown", tool: "app_change", ref: cardId });
+    }
     this.replyEmote(action === "direction" && value?.op !== "retire" ? "tuck" : "tick");
   }
 

@@ -596,7 +596,8 @@ export function createCatalogDispatch({
       } else if (name === "show-card") {
         // The captain's own click on the Cards row is not news; Firstmate's
         // pointing is, as one feed line and never a card. The card's id rides
-        // the trail so the first mate's message counts that card as its answer.
+        // the trail so the first mate's message can count that card, once it
+        // came forward, as its answer.
         if (actor.kind === "firstmate") {
           const card = result as PastCard;
           trail(name, { title: card.title, cardId: card.id }, actor);

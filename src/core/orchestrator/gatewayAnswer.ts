@@ -146,13 +146,16 @@ export function receiptOf(response: ForgeApiResponse | null, status: number): Fo
     parsed = null;
   }
   const kept: Record<string, unknown> = {};
+  // For each list, how many of its ids the receipt keeps (the first ones, in order) of how many it had.
+  const ids: Record<string, { kept: number; of: number }> = {};
   if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed))
     for (const [key, item] of Object.entries(parsed)) {
       if (item === null || ["string", "number", "boolean"].includes(typeof item)) {
         // A long text is the words around the write, not its receipt.
         if (typeof item !== "string" || item.length <= 200) kept[key] = item;
-      } else if (Array.isArray(item))
+      } else if (Array.isArray(item)) {
         // A long list keeps its first ids only, so the receipt fits the read limit.
+        ids[key] = { kept: Math.min(item.length, RECEIPT_IDS), of: item.length };
         kept[key] = item
           .slice(0, RECEIPT_IDS)
           .map((entry) =>
@@ -160,13 +163,15 @@ export function receiptOf(response: ForgeApiResponse | null, status: number): Fo
               ? { id: (entry as { id: unknown }).id }
               : null,
           );
+      }
     }
   // i18n-exempt: a note in the gateway answer served to the crewmate
   const receipt =
-    "The write was accepted. Its answer passed the read limit, so only its ids are kept.";
-  let text = JSON.stringify({ ...kept, receipt });
-  // Many keys could still pass the limit the receipt exists to fit.
-  if (Buffer.byteLength(text) > API_RESPONSE_MAX_BYTES / 2) text = JSON.stringify({ receipt });
+    "The write was accepted. Its answer passed the read limit, so only its short facts and the first ids of each list are kept; `ids` names how many of each list are kept, and a list absent from it has none.";
+  let text = JSON.stringify({ ...kept, receipt, ids });
+  // Many keys could still pass the limit the receipt exists to fit; then it keeps no id and says so.
+  if (Buffer.byteLength(text) > API_RESPONSE_MAX_BYTES / 2)
+    text = JSON.stringify({ receipt, ids: {} });
   return {
     requestId: null,
     rateLimit: null,

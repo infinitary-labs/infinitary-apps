@@ -105,9 +105,10 @@ describe("comments on a GitLab merge request", () => {
     const maintainer = { id: WRITER, username: "maintainer" };
     // A lone-surrogate cut would land at an odd offset here.
     const hugeBody = `a${"😀".repeat(449_999)}`;
+    const extraText = "e".repeat(150_000);
     const huge = (id: number) => ({
       id: `big${id}`,
-      notes: [{ id, body: hugeBody, author: maintainer }],
+      notes: [{ id, body: hugeBody, extra: extraText, author: maintainer }],
     });
     h.discussions.push(huge(801), huge(802), huge(803), huge(804), huge(805), {
       id: "small",
@@ -130,9 +131,11 @@ describe("comments on a GitLab merge request", () => {
       [807, ...Array.from({ length: 20 }, (_, index) => 1000 + index)],
     ]);
     const base = "/projects/group%2Fapp/merge_requests/4";
-    const words = JSON.parse(
-      (await h.read.run({ path: `${base}/notes/801`, fields: ["body"] })).text,
-    );
+    const readText = (await h.read.run({ path: `${base}/notes/801`, fields: ["body", "extra"] }))
+      .text;
+    expect(Buffer.byteLength(readText)).toBeLessThanOrEqual(256 * 1024);
+    const words = JSON.parse(readText);
+    expect(words.body.extra).toBe(extraText);
     expect(words.body.body.isWellFormed()).toBe(true);
     expect(hugeBody.startsWith(words.body.body)).toBe(true);
     expect(words.body.body.length).toBeGreaterThan(1000);
@@ -150,6 +153,7 @@ describe("comments on a GitLab merge request", () => {
       (await h.write.run({ method: "PUT", path: `${base}/discussions/small?resolved=true` })).text,
     );
     expect(crowdedReceipt.body.notes).toHaveLength(100);
+    expect(crowdedReceipt.body.ids).toEqual({ notes: { kept: 100, of: 151 } });
     h.answers.resolvePadding = 26 * 1024 * 1024;
     const resolved = JSON.parse(
       (await h.write.run({ method: "PUT", path: `${base}/discussions/big801?resolved=true` })).text,
@@ -160,5 +164,21 @@ describe("comments on a GitLab merge request", () => {
       body: { receipt: expect.any(String) },
     });
     expect(h.discussions[0]?.resolved).toBe(true);
+  });
+
+  // The captain chose bounded recovery: a reading the host cannot carry to its
+  // end still wakes for the notes it read, and then says it was incomplete.
+  it("wakes for the notes of an unfinished reading and then reports it incomplete", async () => {
+    const h = setup();
+    const maintainer = { id: WRITER, username: "maintainer" };
+    for (let index = 0; index < 1001; index++)
+      h.discussions.push({
+        id: `t${index}`,
+        notes: [{ id: 2000 + index, body: "x", author: maintainer }],
+      });
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/run past 50 pages/);
+    const wakes = h.wakes("invite");
+    expect(wakes).toHaveLength(1);
+    expect(wakes[0]?.comments).toHaveLength(1000);
   });
 });

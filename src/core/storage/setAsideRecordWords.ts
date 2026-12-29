@@ -1,5 +1,5 @@
 import { scrubbedWake } from "./inboxStore";
-import { type ScrubRule, scrubText, scrubValue } from "./outsideDataScrub";
+import { rowScrub, type ScrubRule } from "./outsideDataScrub";
 import { type RunTexts, scrubbedRun } from "./scheduleStore";
 import { FIRSTMATE_CLAUDE_SESSION } from "./settingsStore";
 import { type SqliteStatement, sqliteThread } from "./sqliteThread";
@@ -7,9 +7,10 @@ import { type SqliteStatement, sqliteThread } from "./sqliteThread";
 /**
  * The words from outside in a first mate's database that a move or join set
  * aside (docs/task-retention.md, "Words from outside"): its rules' runs and
- * its messages, by the rewrite the live record's own stores use. No store
- * opens that database again and its format may be an older one, so it is
- * read as it is, never migrated, on the database thread.
+ * its messages, by the rewrite the live record's own stores use, and what
+ * its panels saved. No store opens that database again and its format may be
+ * an older one, so it is read as it is, never migrated, on the database
+ * thread.
  */
 
 /** The first mate's database, by its name in a data folder. */
@@ -26,15 +27,21 @@ const RUN_TEXTS = ["prompt", "events", "found"] as const;
  * Claude session the first mate was in, which it had no copy of yet when
  * its first turn was still running. Every message still there is read, one
  * a turn was handed too: that turn ended with the first mate, and nothing
- * marks it waiting again here. The caller has seen the database there:
- * opening one that is gone would make an empty one.
+ * marks it waiting again here. A panel's saved entry that `entryDue` answers
+ * for goes whole and is not counted, as the live app counts none. A person can
+ * remove the folder at any moment (`SetAsideFolders.remove`), so a database
+ * that is gone is an error and is never made again: an empty one would list
+ * the removed copy once more. `entryDue` is absent where no panel read such
+ * words, as in a database from before panels had a store.
  */
 export async function rewriteSetAsideRecord(
   path: string,
   rule: ScrubRule,
+  entryDue?: (slice: string, updatedAt: number) => boolean,
 ): Promise<{ replaced: number; claudeSession?: string }> {
+  const scrub = rowScrub(rule);
   const thread = sqliteThread();
-  const db = await thread.open(path, SETUP);
+  const db = await thread.open(path, SETUP, { mustExist: true });
   try {
     const statements: SqliteStatement[] = [];
     let replaced = 0;
@@ -52,9 +59,7 @@ export async function rewriteSetAsideRecord(
           .join(" OR ")}`,
       )) as (Partial<RunTexts> & Pick<RunTexts, "fired_at" | "prompt"> & { id: number })[];
       for (const row of rows) {
-        const run = scrubbedRun({ events: null, found: null, ...row }, (text, at) =>
-          scrubText(text, rule, at),
-        );
+        const run = scrubbedRun({ events: null, found: null, ...row }, scrub);
         if (run.replaced === 0) continue;
         replaced += run.replaced;
         statements.push([
@@ -72,7 +77,7 @@ export async function rewriteSetAsideRecord(
       "SELECT id, payload, origin, created_at FROM inbox WHERE instr(payload, '[[') > 0",
     )) as { id: number; payload: string; origin: string | null; created_at: number }[];
     for (const row of messages) {
-      const message = scrubbedWake(row, (payload) => scrubValue(payload, rule, row.created_at));
+      const message = scrubbedWake(row, scrub);
       if (!message) continue;
       replaced += message.replaced;
       statements.push([
@@ -82,6 +87,22 @@ export async function rewriteSetAsideRecord(
         message.hash,
         row.id,
       ]);
+    }
+
+    if (entryDue) {
+      const entries = (await thread.all(
+        db,
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT extension_id, key, updated_at FROM plugin_kv",
+      )) as { extension_id: string; key: string; updated_at: number }[];
+      for (const { extension_id, key, updated_at } of entries)
+        if (entryDue(extension_id, updated_at))
+          statements.push([
+            // i18n-exempt: SQL, never shown to a person
+            "DELETE FROM plugin_kv WHERE extension_id = ? AND key = ?",
+            extension_id,
+            key,
+          ]);
     }
 
     if (statements.length > 0) await thread.write(db, statements);

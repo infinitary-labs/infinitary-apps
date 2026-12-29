@@ -31,6 +31,12 @@ struct PhoneFrame: Sendable {
 
     var frame: [String: Any] { object }
 
+    var pushChannel: String? { object["t"] as? String == "push" ? object["channel"] as? String ?? "" : nil }
+    /// The card whose thread this push brings.
+    var threadCard: String? {
+        pushChannel == "inf:cards:thread" ? (object["payload"] as? [String: Any])?["cardId"] as? String : nil
+    }
+
     /// Parses `text` and decodes the payload its channel names; `reads` maps each read the session is waiting for to
     /// its channel, as the session's own `pending` held it when the frame arrived.
     /// `home` is the Mac's name, for the lines in its own words (`PhoneWords.line`).
@@ -108,15 +114,19 @@ struct PhoneFrame: Sendable {
 }
 
 /// INF-2832 (`frame-parts`): a frame longer than one piece comes as a `parts` message naming its length in UTF-8
-/// bytes, then whole text messages, each a piece of the frame's text, that add up to it, with nothing between them.
+/// bytes, then whole text messages, each a piece of the frame's text, that add up to it. Only a call's frame comes between
+/// them (`call-between-parts`): whole, and starting with a line feed, which no part does.
 /// The session hears each part as it arrives, so an answer still arriving is never taken for one that is stuck.
 struct PhoneParts {
     private var owed = 0
     private var have = 0
     private var gathered: [String] = []
 
-    /// One message as it arrived: the pieces of the frame it is or completes, for `PhoneFrame.decode` to join, or nil while
-    /// a frame's parts are still arriving.
+    /// Whether `text` is a frame of a call, which the computer sends ahead of everything else it has for this phone.
+    static func isCall(_ text: String) -> Bool { text.utf8.first == UInt8(ascii: "\n") }
+
+    /// One message as it arrived: the pieces of the frame it is or completes, for `PhoneFrame.decode` to join, a call's
+    /// between another's parts included, or nil while a frame's parts are still arriving.
     /// Throws on a `parts` message naming no length or too long a one, and on parts that run past the length named.
     mutating func read(_ text: String) throws -> [String]? {
         guard owed > 0 else {
@@ -124,6 +134,7 @@ struct PhoneParts {
             owed = bytes
             return nil
         }
+        if Self.isCall(text) { return [text] }
         gathered.append(text)
         have += text.utf8.count
         guard have >= owed else { return nil }

@@ -1,3 +1,4 @@
+import { BODY_PART_START } from "@shared/cardNotes";
 import { isInsideOpenFence } from "@shared/enterKeys";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { formatNumber, formatTime } from "@shared/i18n/format";
@@ -7,6 +8,7 @@ import type { FrameAnnotationTarget, FramePicture } from "@shared/plugins/bridge
 import type { FrameTheme } from "@shared/plugins/frameDocument";
 import type { FrameVoteMessage } from "@shared/plugins/frameVoteScript";
 import { cardCarriesScripts } from "@shared/share/cardScripts";
+import { typedName } from "@shared/share/names";
 import {
   fromBase64url,
   type ShareKeys,
@@ -27,7 +29,6 @@ import {
 } from "@shared/share/sharedCard";
 import { CardFrame } from "./cardFrame";
 import { linkVerdict } from "./links";
-import { typedName } from "./names";
 import { noteEnter, noteFieldHeight } from "./noteBox";
 import { type NoteThread, noteThreads, type OpenNote, openNote } from "./notes";
 import { pressHold } from "./pressHold";
@@ -43,6 +44,7 @@ import {
   readCard,
   report,
 } from "./service";
+import { dropStrayTaps } from "./strayTap";
 import { askTurnstile } from "./turnstile";
 import { keepViewerName, keptViewerKey, viewerKey, viewerName } from "./viewer";
 import {
@@ -358,6 +360,7 @@ class SharedPage {
 
   async start(): Promise<void> {
     document.title = this.card.title;
+    dropStrayTaps(window);
     this.drawShell();
     if (!(await this.openFrame())) return;
     this.connect();
@@ -882,9 +885,12 @@ class SharedPage {
         html: this.card.html,
         document: new DOMParser().parseFromString(this.card.html, "text/html"),
       };
-    return (
-      this.parsed.document.querySelector(`[data-inf-target="${start}"]`)?.textContent ?? undefined
-    );
+    const { document } = this.parsed;
+    const part =
+      start === BODY_PART_START
+        ? document.body
+        : document.querySelector(`[data-inf-target="${start}"],[data-inf-words="${start}"]`);
+    return part?.textContent ?? undefined;
   }
 
   private drawNotes(): void {

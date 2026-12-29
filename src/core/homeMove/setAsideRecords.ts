@@ -4,6 +4,7 @@ import { kindAt } from "../files/noFollow";
 import { ClaudeFiles, sessionIdsIn, textFilesUnder } from "../integrations";
 import { PASTED_TEXT_TAG } from "../overflow";
 import { appPathsFor, crewmateSessionsDir, firstmateConversationDirs } from "../paths";
+import { PANEL_READS_FILE } from "../personal/panelOutsideData";
 import { MOVED_AWAY_DIR } from "./record";
 import { foldersIn } from "./setAsideTasks";
 
@@ -49,6 +50,18 @@ export async function recordFiles(dir: string): Promise<string[]> {
       );
   }
   return files;
+}
+
+/** Where a set-aside record says which panels read words from outside; absent when none did. */
+export async function recordPanelReads(dir: string): Promise<string | undefined> {
+  const file = join(appPathsFor(dir).integrationsDir, PANEL_READS_FILE);
+  return (await kindAt(file)) === "file" ? file : undefined;
+}
+
+/** Where a set-aside record holds the files its panels kept; absent when none did. */
+export async function recordPanelFiles(dir: string): Promise<string | undefined> {
+  const folder = appPathsFor(dir).panelFilesDir;
+  return (await kindAt(folder)) === "folder" ? folder : undefined;
 }
 
 /** The Claude sessions a set-aside record holds copies of. */

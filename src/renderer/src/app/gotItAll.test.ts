@@ -1,9 +1,11 @@
 import { heldAnswerDone, noteDoneOf } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
+import { LOST_ANSWER } from "@shared/lostAnswer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stackOf } from "./stack";
 import { useShellStore } from "./store";
-import { card, picture, resetShell, throughDoor } from "./storeTestKit";
+import { card, picture, resetShell, settle, throughDoor } from "./storeTestKit";
 
 /**
  * Issue #3258, "Clear many waiting note cards at once": its maintainers
@@ -242,6 +244,45 @@ describe("Got it on every merge note (issue #3258)", () => {
     await pressed;
     expect(stack()).toEqual(["decide", "read", "changed"]);
     expect(stack()[shell().cardIndex]).toBe("decide");
+    expect(shell().pressNotice).toBeNull();
+    shell().forgetCards();
+  });
+
+  // primitives/predicted-changes.md: a press that was not made says so in a
+  // line above the message box when its card is not on the stage.
+  it.each([
+    {
+      how: "refused",
+      error: new Error("This card changed. Look at it again."),
+      says: "This card changed. Look at it again.",
+    },
+    {
+      how: "lost",
+      error: Object.assign(new Error("The connection went."), { name: LOST_ANSWER }),
+      says: m.phoneJoinUnconfirmed(),
+    },
+  ])("says why above the message box when a put-aside note is $how", async ({ error, says }) => {
+    const cards = [
+      card({ id: "decide", status: "ready" }),
+      card({ id: "aside", status: "ready", noteDone: GOT_IT, minimized: true }),
+    ];
+    let fail: (error: Error) => void = () => {};
+    noteDone.mockImplementation(() => new Promise((_resolve, reject) => (fail = reject)));
+    vi.stubGlobal("window", {
+      infinitary: throughDoor({ cards: { noteDone, list: async () => cards } }),
+    });
+    shell().applyCards(cards);
+    const pressed = shell().pressEveryGotIt();
+    expect(shell().cards.map(({ id }) => id)).toEqual(["decide"]);
+
+    fail(error);
+    await pressed;
+    await settle();
+    expect(shell().cards.map(({ id, minimized }) => [id, minimized])).toEqual([
+      ["decide", undefined],
+      ["aside", true],
+    ]);
+    expect(shell().pressNotice).toEqual({ card: "aside", words: says });
     shell().forgetCards();
   });
 });

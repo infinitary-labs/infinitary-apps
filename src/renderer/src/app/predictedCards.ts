@@ -145,6 +145,20 @@ export async function sendPress<T>(
   }
 }
 
+/**
+ * Why a press on a card was not made. A row put aside draws no words and
+ * bringing it back takes them down, so a card off the stage says them in the
+ * line above the message box too.
+ */
+export function saidOnCard(s: ShellState, cardId: string, words: string): Partial<ShellState> {
+  const offStage =
+    s.cards.some((card) => card.id === cardId) && !stackOf(s).some((entry) => entry.id === cardId);
+  return {
+    cardActionErrors: { ...s.cardActionErrors, [cardId]: words },
+    ...(offStage ? { pressNotice: { card: cardId, words } } : {}),
+  };
+}
+
 const cardPressIds = (presses: readonly Press[]): string =>
   presses.flatMap(({ id, intent }) => (intent.kind === "reply" ? [] : [id])).join();
 
@@ -304,7 +318,7 @@ export function predictionSlice(
       if (intent.kind === "reply")
         set((s) => ({ replyErrors: { ...s.replyErrors, [intent.card]: words } }));
       else if (intent.kind === "bringBack") set({ pressNotice: { card: intent.card, words } });
-      else set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [intent.card]: words } }));
+      else set((s) => saidOnCard(s, intent.card, words));
     }
     if (intent.kind === "reply" || intent.kind === "bringBack") return;
     if (!stackOf(get()).some((entry) => entry.id === intent.card)) return;

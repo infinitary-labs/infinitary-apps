@@ -68,13 +68,21 @@ const volume = z
   .object({
     id: z.number().int().positive(),
     location: location.optional(),
-    /** Only for a current startup or working-copy volume, never retained warning evidence. */
+    /**
+     * Only for a startup volume, or one holding app data or a working copy, read this round:
+     * never retained warning evidence.
+     */
     panelDisk: z
       .discriminatedUnion("kind", [
         z.object({ kind: z.literal("startup") }),
         z.object({ kind: z.literal("named"), name: diskNameSchema }),
       ])
       .optional(),
+    /**
+     * A disk to list whose mount gives it no name. Beside `panelDisk`, not a kind of it: an
+     * older home refuses a whole reading over a kind it does not know.
+     */
+    unnamedDisk: z.literal(true).optional(),
     volumeIdentity: z
       .string()
       .regex(/^[a-f0-9]{64}$/)

@@ -352,6 +352,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | web search (Settings > Intelligence list) | wyszukiwanie w sieci | Exa Free keeps its own name. |
 | Website sign-ins | Logowania na stronach | |
 | where the project lives | gdzie znajduje się projekt | "tam, gdzie znajduje się projekt". |
+| Work disk | Dysk roboczy | A disk the app has no name for, holding its data or a task's working copy. |
 | workflow run (GitHub Actions) | przebieg workflow | Masculine; "Przebieg workflow kończy się błędem"; the workflow itself stays "workflow". |
 | working (a task's state or lane) | w toku | "Pracuje" for a crewmate at work. |
 | working copy | kopia robocza | Replaces worktree. |

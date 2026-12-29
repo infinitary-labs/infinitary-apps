@@ -100,19 +100,8 @@ export class DiskWatch {
       }
     }
     const mounted = incomplete ? new Map(this.mountedByDevice) : new Map<bigint, string>();
-    // The first folder on a volume may be app data even when a working copy shares it.
-    const work = new Set(
-      space.placed?.flatMap(({ location, mountIdentity }) =>
-        location.kind === "task-root" && location.root === "working-copy" ? [mountIdentity] : [],
-      ),
-    );
+    const marks = panelMarks(space.volumes, space.placed ?? []);
     const reading = fresh.map((space) => {
-      const label = space.diskName;
-      const panelDisk =
-        label?.kind === "startup" ||
-        (label && work.has(space.mountIdentity) && diskNameSchema.safeParse(label.name).success)
-          ? label
-          : undefined;
       const { device, freeBytes, totalBytes, location, mountIdentity, volumeIdentity } = space;
       if (this.mountedByDevice.get(device) !== mountIdentity) this.diagnosis.forget(device);
       mounted.set(device, mountIdentity);
@@ -145,7 +134,7 @@ export class DiskWatch {
         location,
         volumeIdentity,
         needsBaseline,
-        ...(panelDisk ? { panelDisk } : {}),
+        ...marks.get(mountIdentity),
         present: true,
         episode,
       };
@@ -165,6 +154,39 @@ export class DiskWatch {
         needsBaseline: false,
         present: false,
         episode,
+      });
+    }
+    // A file system mounted twice shares one device number, so its writers cannot be told apart
+    // and no mount of it is read above. Panels still get its free space, once.
+    for (const {
+      device,
+      mountIdentity,
+      freeBytes,
+      totalBytes,
+      location,
+      volumeIdentity,
+    } of space.volumes) {
+      const mark = marks.get(mountIdentity);
+      // Undelivered evidence is already in the reading under this volume's id.
+      const retained = this.qualifying.get(mountIdentity);
+      if (!mark || !conflicting.has(device) || (retained && !retained.delivered)) continue;
+      let volume = this.volumes.get(mountIdentity);
+      if (!volume) {
+        volume = { id: ++this.nextId, rates: new DiskRates() };
+        this.volumes.set(mountIdentity, volume);
+      }
+      reading.push({
+        device,
+        id: volume.id,
+        state: "unknown" as const,
+        freeBytes,
+        totalBytes,
+        location,
+        volumeIdentity,
+        needsBaseline: false,
+        ...mark,
+        present: false,
+        episode: undefined,
       });
     }
     this.mountedByDevice = mounted;
@@ -194,6 +216,43 @@ export class DiskWatch {
       }),
     };
   }
+}
+
+type PanelMark = Pick<DiskResources["volumes"][number], "panelDisk" | "unnamedDisk">;
+
+/** Which volumes panels list, by mount: each file system once. */
+function panelMarks(
+  volumes: readonly VolumeSpace[],
+  placed: NonNullable<VolumeRead["placed"]>,
+): Map<string, PanelMark> {
+  // A volume's own location is only its first folder's, which may be beside a working copy.
+  const held = new Set<string>();
+  for (const { location, mountIdentity } of placed) {
+    const copy = location.kind === "task-root" && location.root === "working-copy";
+    if (copy || location.kind === "app-data" || location.kind === "helper-data")
+      held.add(mountIdentity);
+  }
+  const marks = new Map<string, PanelMark>();
+  const listed = new Set<string | bigint>();
+  // Named disks first, so a file system also mounted elsewhere keeps its name.
+  const namedFirst = volumes.toSorted((a, b) => Number(!a.diskName) - Number(!b.diskName));
+  for (const { diskName: label, device, fileSystem, mountIdentity } of namedFirst) {
+    let mark: PanelMark | undefined;
+    if (label?.kind === "startup") mark = { panelDisk: label };
+    else if (held.has(mountIdentity)) {
+      if (!label) mark = { unnamedDisk: true };
+      else if (diskNameSchema.safeParse(label.name).success) mark = { panelDisk: label };
+    }
+    // Mounts of one file system can share either key. Btrfs gives each subvolume its own device
+    // number. Windows and a Mac have no `fileSystem`.
+    const keys = [label?.kind === "startup" ? label.kind : fileSystem, device].filter(
+      (key) => key !== undefined,
+    );
+    if (!mark || keys.some((key) => listed.has(key))) continue;
+    for (const key of keys) listed.add(key);
+    marks.set(mountIdentity, mark);
+  }
+  return marks;
 }
 
 export function diskPaths(

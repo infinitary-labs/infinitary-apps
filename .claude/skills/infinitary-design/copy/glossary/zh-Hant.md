@@ -343,6 +343,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | watch (on a crewmate's change while its checks run) | 關注 | 「結束關注」. |
 | web search (Settings > Intelligence list) | 網頁搜尋 | Exa Free keeps its own name. |
 | where the project lives | 專案所在處 | Used for the host in general; a named host follows 在, as in 在 GitHub 合併. |
+| Work disk | 工作磁碟 | A disk the app has no name for, holding its data or a task's working copy. |
 | workflow run (GitHub Actions) | 工作流程執行 | 「工作流程執行失敗」; the workflow itself is 工作流程. |
 | working copy | 工作副本 | Not 工作樹 (worktree). |
 | workspace (the personal workspace) | 工作區 | Taiwan's software word; 工作空間 is avoided. |

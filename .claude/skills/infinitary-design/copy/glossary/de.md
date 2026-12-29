@@ -330,6 +330,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | watch (on a crewmate's change while its checks run) | Beobachtung, beobachten | "Die Beobachtung endet". |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |
 | where the project lives | wo das Projekt liegt | "dort, wo das Projekt liegt". |
+| Work disk | Arbeitsvolume | A disk the app has no name for, holding its data or a task's working copy. |
 | workflow run (GitHub Actions) | Workflow-Lauf | Masculine; "Ein Workflow-Lauf schlägt fehl"; the workflow itself stays "Workflow". |
 | working copy | Arbeitskopie | Replaces worktree. |
 | workspace (the personal one) | Arbeitsbereich | Kept apart from "Arbeitskopie". |

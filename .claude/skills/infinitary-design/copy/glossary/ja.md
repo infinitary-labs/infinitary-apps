@@ -332,6 +332,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Where changes go | 変更の届け先 | Row title in Settings → Projects; pairs with 届け方 for Delivery. |
 | where the project lives | プロジェクトの保管先 | Plain phrase for the remote; never リモート or オリジン. |
 | window | ウインドウ | Apple's Japanese spelling. |
+| Work disk | 作業ディスク | A disk the app has no name for, holding its data or a task's working copy. |
 | workflow run (GitHub Actions) | ワークフローの実行 | 「ワークフローの実行が失敗」; the workflow itself is ワークフロー. |
 | working copy | 作業コピー | The isolated copy the app makes. |
 | workspace (the personal workspace) | ワークスペース | Plain loanword, standard in Japanese software. |

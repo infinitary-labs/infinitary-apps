@@ -12,7 +12,7 @@ export type PanelComputerResourceReading =
       ageMs: number;
       /** Bytes of installed memory counted as used. Absent means unknown, never zero. */
       memoryUsedBytes?: number;
-      /** The localized startup disk name and working-copy disk names with their byte counts. A missing list or disk means unknown, never zero. */
+      /** Disks and their byte counts. The startup disk and a disk with no name read in the app's language, and several may share a name. A missing list or disk means unknown, never zero. */
       disks?: { name: string; freeBytes: number; totalBytes: number }[];
       observation: {
         status: "sampled";

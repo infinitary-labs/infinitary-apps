@@ -376,6 +376,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | web search (Settings > Intelligence list) | vyhledávání na webu | Exa Free keeps its own name. |
 | welcome screen | uvítací obrazovka | |
 | where the project lives | kde projekt sídlí | |
+| Work disk | Pracovní disk | A disk the app has no name for, holding its data or a task's working copy. |
 | workflow run (GitHub Actions) | běh workflow | Masculine; "Běh workflow selže"; the workflow itself stays "workflow". |
 | working (a task or a crewmate) | probíhá, Pracuje | |
 | working copy | pracovní kopie | The isolated copy the app makes. |

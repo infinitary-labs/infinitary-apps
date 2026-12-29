@@ -393,8 +393,8 @@ A fresh reading may carry `memoryUsedBytes`, installed memory the home counts as
 The `computers.resources` panel read, the `inf:computers:resources` request and its push share these live observations (`docs/helper.md`, "Shared live readings").
 The request is read-only and open to paired views but not work connections, and a panel must declare the read to subscribe.
 The push goes to a view as a `live` frame, outside the numbering, and to a phone not at all (`computer-readings-live`, `docs/connection.md`, "Live pushes").
-A fresh reading can include `disks` with a name, free bytes and total bytes per observed startup or working-copy disk; a missing list or disk is unknown.
-The published startup entry also carries `startup: true` and a name in the home’s language.
+A fresh reading can include `disks` with a name, free bytes and total bytes for the startup disk and each disk holding the app’s data or a working copy; a missing list or disk is unknown.
+The published startup entry also carries `startup: true`, and a disk with no name `unnamed: true`, each with a name in the home’s language.
 Viewers use the marker to translate that name locally, leaving other disk names unchanged.
 A sampled observation may carry `graphics.busyFraction`, the share of the graphics chip in use, which only a Mac with an Apple chip reads; absent is unknown (`graphics-use.md`).
 The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure, Mac pressure, known disks and graphics use, never the raw memory counts.

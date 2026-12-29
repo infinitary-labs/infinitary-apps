@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "unnamed-work-disk",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Your panels see the disk your work is on",
+      "body": "A panel that shows disk space now gets your work disk even when that disk has no name, such as a second drive on Windows. It reads Work disk, and it is the disk with the app’s data or a task’s working copy. On Linux, a folder that shares the startup disk now counts as the startup disk.",
+      "noPicture": "The fix changes the disk readings that custom panels and cards receive, not a built-in view.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

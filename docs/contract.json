@@ -20216,6 +20216,10 @@
                                           }
                                         ]
                                       },
+                                      "unnamedDisk": {
+                                        "type": "boolean",
+                                        "const": true
+                                      },
                                       "volumeIdentity": {
                                         "type": "string",
                                         "pattern": "^[a-f0-9]{64}$"
@@ -20583,6 +20587,10 @@
                             "type": "object",
                             "properties": {
                               "startup": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "unnamed": {
                                 "type": "boolean",
                                 "const": true
                               },
@@ -114253,6 +114261,10 @@
                                               }
                                             ]
                                           },
+                                          "unnamedDisk": {
+                                            "type": "boolean",
+                                            "const": true
+                                          },
                                           "volumeIdentity": {
                                             "type": "string",
                                             "pattern": "^[a-f0-9]{64}$"
@@ -114620,6 +114632,10 @@
                                 "type": "object",
                                 "properties": {
                                   "startup": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "unnamed": {
                                     "type": "boolean",
                                     "const": true
                                   },
@@ -224821,6 +224837,10 @@
                                           }
                                         ]
                                       },
+                                      "unnamedDisk": {
+                                        "type": "boolean",
+                                        "const": true
+                                      },
                                       "volumeIdentity": {
                                         "type": "string",
                                         "pattern": "^[a-f0-9]{64}$"
@@ -225188,6 +225208,10 @@
                             "type": "object",
                             "properties": {
                               "startup": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "unnamed": {
                                 "type": "boolean",
                                 "const": true
                               },
@@ -250661,6 +250685,10 @@
                               }
                             ]
                           },
+                          "unnamedDisk": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "volumeIdentity": {
                             "type": "string",
                             "pattern": "^[a-f0-9]{64}$"
@@ -251566,6 +251594,10 @@
                                 ]
                               }
                             ]
+                          },
+                          "unnamedDisk": {
+                            "type": "boolean",
+                            "const": true
                           },
                           "volumeIdentity": {
                             "type": "string",

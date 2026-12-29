@@ -482,6 +482,7 @@
   "devicesWindowsNoZip": "Nenhuma cópia do Infinitary {version} para Windows foi publicada, então nada mudou lá.",
   "devicesWindowsZipUnreachable": "Não foi possível acessar os downloads do Infinitary {version}, então nada mudou lá.",
   "devicesWorkCopyGone": "{device} não tinha mais a cópia do Infinitary da qual o trabalho dele começava, então agora o trabalho começa pelo Infinitary instalado lá.",
+  "devicesWorkDisk": "Disco de trabalho",
   "devicesWorkJoinHeldMessage": "O Infinitary começou a passar o trabalho deste computador para o seu imediato e não conseguiu desfazer tudo depois de parar no meio do caminho. O Infinitary tenta de novo sempre que é aberto.",
   "devicesWorkJoinHeldNext": "Feche qualquer outro programa que use arquivos da pasta do Infinitary e abra o Infinitary de novo.",
   "devicesWorkJoinHeldTitle": "O Infinitary ainda não conseguiu abrir seu trabalho salvo",

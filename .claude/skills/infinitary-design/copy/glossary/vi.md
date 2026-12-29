@@ -352,6 +352,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | where the project lives | nơi lưu trữ dự án | |
 | widget (Home Screen) | tiện ích | iOS's own word; Home Screen is "Màn hình chính". |
 | window wash | lớp phủ cửa sổ | The theme color laid over the blurred background. |
+| Work disk | Ổ đĩa làm việc | A disk the app has no name for, holding its data or a task's working copy. |
 | workflow run (GitHub Actions) | lần chạy workflow | "Một lần chạy workflow thất bại"; "workflow" stays in English. |
 | working copy | bản sao làm việc | |
 | workspace (the personal one) | không gian làm việc | |

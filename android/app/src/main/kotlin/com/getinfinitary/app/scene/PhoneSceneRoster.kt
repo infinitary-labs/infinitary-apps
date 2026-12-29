@@ -409,8 +409,9 @@ class PhoneSceneRoster(
 
         fun words(task: SceneTask, computer: Computer): String {
             if (unknown(task, computer) || task.workPosture?.state == "unknown") return PhoneMessages.`phoneSceneActivityUnknown`()
-            // The maintainers outrank the checks, as the Mac's `workPostureLabel` reads them.
+            // The maintainers and draft contribution outrank the checks, as the Mac's `workPostureLabel` reads them.
             if (task.workPosture?.maintainers == true) return PhoneMessages.`taskPostureMaintainers`()
+            if (task.workPosture?.contributionDraft == true) return PhoneMessages.`taskPostureContributionDraft`()
             if (task.workPosture?.reason == "checks") {
                 return if (task.workPosture.batch != null) PhoneMessages.`phoneSceneWaitingBatchCheck`() else PhoneMessages.`phoneSceneWaitingChecks`()
             }

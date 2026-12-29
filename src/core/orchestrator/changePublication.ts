@@ -1172,10 +1172,21 @@ export class ChangePublication extends ChangeRequestPublication {
             reviewDraft: { number: opened.number, draft: opened.draft === true },
           });
       };
-      // Save the person's draft request before opening so a lost answer still
-      // keeps prerequisite readiness from marking it ready.
-      if (input.draft)
-        this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: true });
+      // Save the person's draft request right before opening the task's own
+      // branch so a lost answer keeps prerequisite readiness off it, while a
+      // refused preflight leaves state untouched and a brand-new ready opening
+      // clears any stale flag.
+      const recordAskedDraft = () => {
+        if (!own) return;
+        if (input.draft && !input.recovery?.squash)
+          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: true });
+        else if (!existing && !input.draft)
+          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: undefined });
+      };
+      const beforePublish = (head: string) => {
+        if (validationHead) beginPublication(head);
+        recordAskedDraft();
+      };
       let change: ForgeChange;
       let described = "";
       noteStep(usesStory ? OPEN_STEPS.publishing : OPEN_STEPS.opening);
@@ -1192,9 +1203,9 @@ export class ChangePublication extends ChangeRequestPublication {
           input.recovery,
           input.around,
           {
+            beforePublish,
             ...(validationHead
               ? {
-                  beforePublish: beginPublication,
                   attests: this.context.attestsAt(taskId),
                   ...(prerequisite && !existing ? { draft: hasChangeRequests(forge.kind) } : {}),
                 }
@@ -1231,6 +1242,7 @@ export class ChangePublication extends ChangeRequestPublication {
         ({ change, said: described } = await this.redescribe(forge, branch, existing, input));
       } else {
         beginPublication(validationHead ?? "");
+        recordAskedDraft();
         change = await forge.openChange({
           branch,
           title: input.title,

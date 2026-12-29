@@ -133,7 +133,9 @@ test("a contribution asked for as a draft opens upstream as a draft and stays on
     await prompt.press("Enter");
     await expect(shownCard(page, CONTRIBUTION_TITLE)).toBeVisible({ timeout: 60_000 });
     await expect(
-      cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.draft, { exact: true }),
+      cardBody(page, CONTRIBUTION_TITLE).getByText(m.taskPostureContributionDraft(), {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.waiting, { exact: true }),

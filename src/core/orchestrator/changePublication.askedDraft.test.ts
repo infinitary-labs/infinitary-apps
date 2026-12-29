@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import {
+  approvePrerequisitePublication,
+  noSurfaceProof,
+} from "../../../tests/helpers/liveValidation";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { storyFixture } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -120,11 +123,31 @@ describe("an upstream contribution asked for as a draft", () => {
     expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBe(true);
   });
 
+  it("leaves askedDraft unset on a refused preflight and clears stale askedDraft on a brand-new ready opening", async () => {
+    const { forge, tasks, service } = await contribution(null);
+    // Missing story revision refuses in preflight before beforePublish runs.
+    const refused = await service.publication.open("ab12cd34", {
+      title: "fix: missing story",
+      presentation: 99,
+      draft: true,
+    });
+    expect(refused).not.toContain("Opened");
+    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBeUndefined();
+    // A stale askedDraft from an earlier closed draft is cleared when a new PR opens without draft.
+    seedDelivery(tasks, "ab12cd34", { askedDraft: true });
+    const opened = await service.publication.open("ab12cd34", {
+      title: "fix: open ready",
+      body: "The story.",
+    });
+    expect(opened).toContain("Opened pull request #42");
+    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBeUndefined();
+    expect(forge.drafts).toEqual([false]);
+  });
+
   it("stays a draft once a prerequisite publication's proof and review would mark it ready", async () => {
     const { forge, tasks, service } = await contribution(null);
     const task = tasks.get("ab12cd34");
-    if (!task?.branch || !task.repoId) throw new Error("The seeded task has no branch or project.");
-    const { branch, repoId } = task;
+    if (!task?.branch) throw new Error("The seeded task has no branch.");
     await git(task.repoDir, [
       "-c",
       "user.name=Test",
@@ -135,88 +158,11 @@ describe("an upstream contribution asked for as a draft", () => {
       "-m",
       "fix: keep the prompt open",
     ]);
-    await git(task.repoDir, ["branch", branch]);
-    const head = await git(task.repoDir, ["rev-parse", branch]);
+    await git(task.repoDir, ["branch", task.branch]);
+    const head = await git(task.repoDir, ["rev-parse", task.branch]);
     forge.opened = { ...forge.opened, headSha: head };
     seedDelivery(tasks, task.id, { reviewVerdict: "pass", reviewSha: head });
-    const scenario = {
-      id: "draft",
-      source: "Validate the contribution through its draft pull request.",
-      importance: "required" as const,
-      action: "Publish the prerequisite draft",
-      expected: "The draft pull request opens upstream.",
-      adverse: "A lost response is not sent twice.",
-      environment: "Disposable project",
-      signal: "The host confirms the draft.",
-      boundary: "Actual forge publication",
-    };
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "plan",
-        previousRevision: 0,
-        reason: "This scenario needs an approved draft.",
-        scenarios: [scenario],
-      },
-      { head },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "request",
-        request: {
-          kind: "effect",
-          id: "draft-once",
-          head,
-          scenario: scenario.id,
-          action: scenario.action,
-          destination: "Disposable project",
-          audience: "Project collaborators",
-          visibility: "others",
-          persistent: true,
-          purpose: "Obtain the draft for validation",
-          lastingEffects: "One draft and its history",
-          cleanup: "Close the draft; history remains",
-          access: "Disposable account",
-          preChange: false,
-          prerequisitePublication: true,
-          publication: { repoId, branch },
-        },
-      },
-      { head },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "review",
-        head,
-        revision: 0,
-        code: "clear",
-        coverage: "complete",
-        coverageReason: "The requested publication is the necessary boundary.",
-        effects: ["draft-once"],
-        omitted: [],
-        verdict: "inconclusive",
-        reason: "Code cleared; the draft is still unpublished.",
-      },
-      {
-        head,
-        reviewer: "reviewer",
-        assignment: { head, revision: 0, scenarioRevision: 1, effects: ["draft-once"] },
-      },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      { kind: "decision", request: "draft-once", card: "approve-draft", action: "approve" },
-      { head, decision: { offer: "shown" } },
-    );
-    tasks.delivery.decideLiveValidation(task.id, {
-      card: "approve-draft",
-      offer: "shown",
-      action: "approve",
-      label: "Approve the draft",
-      head,
-    });
+    approvePrerequisitePublication(tasks, task.id, head);
     const input = { title: "fix: keep the prompt open", body: "The story.", draft: true as const };
     expect(await service.publication.open(task.id, input)).toContain(DRAFT_OPEN_WORDS.kept);
     const published = tasks.get(task.id)?.delivery?.liveValidation?.permissions ?? [];
@@ -239,8 +185,7 @@ describe("an upstream contribution asked for as a draft", () => {
   it("still marks an unasked prerequisite contribution draft ready after proof and review", async () => {
     const { forge, tasks, service } = await contribution(null);
     const task = tasks.get("ab12cd34");
-    if (!task?.branch || !task.repoId) throw new Error("The seeded task has no branch or project.");
-    const { branch, repoId } = task;
+    if (!task?.branch) throw new Error("The seeded task has no branch.");
     await git(task.repoDir, [
       "-c",
       "user.name=Test",
@@ -251,88 +196,11 @@ describe("an upstream contribution asked for as a draft", () => {
       "-m",
       "fix: keep the prompt open",
     ]);
-    await git(task.repoDir, ["branch", branch]);
-    const head = await git(task.repoDir, ["rev-parse", branch]);
+    await git(task.repoDir, ["branch", task.branch]);
+    const head = await git(task.repoDir, ["rev-parse", task.branch]);
     forge.opened = { ...forge.opened, headSha: head };
     seedDelivery(tasks, task.id, { reviewVerdict: "pass", reviewSha: head });
-    const scenario = {
-      id: "draft",
-      source: "Validate the contribution through its prerequisite draft.",
-      importance: "required" as const,
-      action: "Publish the prerequisite draft",
-      expected: "The prerequisite draft opens and graduates after proof.",
-      adverse: "An unasked prerequisite draft stays stuck in draft.",
-      environment: "Disposable project",
-      signal: "The host marks the prerequisite draft ready.",
-      boundary: "Actual forge publication",
-    };
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "plan",
-        previousRevision: 0,
-        reason: "This scenario needs an approved prerequisite draft.",
-        scenarios: [scenario],
-      },
-      { head },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "request",
-        request: {
-          kind: "effect",
-          id: "draft-once",
-          head,
-          scenario: scenario.id,
-          action: scenario.action,
-          destination: "Disposable project",
-          audience: "Project collaborators",
-          visibility: "others",
-          persistent: true,
-          purpose: "Obtain the draft for validation",
-          lastingEffects: "One draft and its history",
-          cleanup: "Close the draft; history remains",
-          access: "Disposable account",
-          preChange: false,
-          prerequisitePublication: true,
-          publication: { repoId, branch },
-        },
-      },
-      { head },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      {
-        kind: "review",
-        head,
-        revision: 0,
-        code: "clear",
-        coverage: "complete",
-        coverageReason: "The requested publication is the necessary boundary.",
-        effects: ["draft-once"],
-        omitted: [],
-        verdict: "inconclusive",
-        reason: "Code cleared; the draft is still unpublished.",
-      },
-      {
-        head,
-        reviewer: "reviewer",
-        assignment: { head, revision: 0, scenarioRevision: 1, effects: ["draft-once"] },
-      },
-    );
-    tasks.delivery.recordLiveValidation(
-      task.id,
-      { kind: "decision", request: "draft-once", card: "approve-draft", action: "approve" },
-      { head, decision: { offer: "shown" } },
-    );
-    tasks.delivery.decideLiveValidation(task.id, {
-      card: "approve-draft",
-      offer: "shown",
-      action: "approve",
-      label: "Approve the draft",
-      head,
-    });
+    approvePrerequisitePublication(tasks, task.id, head);
     await service.publication.open(task.id, {
       title: "fix: keep the prompt open",
       body: "The story.",

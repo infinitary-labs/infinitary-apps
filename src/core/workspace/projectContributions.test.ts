@@ -12,7 +12,7 @@ import {
   waitingForMaintainers,
 } from "@shared/contributions";
 import type { FmEvent } from "@shared/events";
-import { englishOf } from "@shared/i18n/said";
+import { englishOf, said, saidMark } from "@shared/i18n/said";
 import { PULL_REQUEST_COMMENTS_WAKE } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
 import { MERGE_WORDS } from "@shared/vocabulary";
@@ -1128,7 +1128,9 @@ describe("approved once-per-project contribution consent", () => {
     expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(false);
     const drafted = tasks.get(task.id);
     if (!drafted) throw new Error("The contribution record was lost");
-    expect(contributionStatusLine(drafted)).toContain(CONTRIBUTION_WORDS.draft);
+    expect(contributionStatusLine(drafted)).toContain(
+      saidMark(said("taskPostureContributionDraft"), "strong"),
+    );
     pull = { ...pull, readiness: "clean", updatedAt: "2026-11-10T20:02:45Z" };
     await delivery.checks.readWatched(task.id);
     expect(tasks.get(task.id)?.delivery?.contributionState?.draft).toBeUndefined();

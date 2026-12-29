@@ -1237,7 +1237,7 @@ describe("a Bitbucket Cloud contribution from a fork", () => {
     });
   });
 
-  // The ask: a contribution opens as a draft and leaves it once the person authorizes that.
+  // Fork contributions open as drafts when asked, and markReady graduates an unasked prerequisite draft.
   it("opens the fork's pull request as a draft and marks it ready", async () => {
     const fromFork = (draft: boolean) => {
       const request = pullRequest({ draft });

@@ -115,6 +115,7 @@ public struct PhoneTaskFacts: Sendable {
             return advice.model.map { PhoneMessages.taskPostureAdvice(model: $0) } ?? PhoneMessages.taskPostureAdviceStarting()
         }
         if posture.maintainers == true { return PhoneMessages.taskPostureMaintainers() }
+        if posture.contributionDraft == true { return PhoneMessages.taskPostureContributionDraft() }
         if posture.putOff == "event", let source = posture.outside { return PhoneMessages.taskPosturePutOffEvent(source: source) }
         if posture.putOff == "date" { return PhoneMessages.taskPosturePutOffDate() }
         if posture.putOff == "word" { return PhoneMessages.taskPosturePutOffWord() }

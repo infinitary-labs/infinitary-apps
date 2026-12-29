@@ -391,14 +391,15 @@ export function contributionStatusLine(record: TaskRecord): string {
       ? "merged"
       : (record.delivery?.contributionState?.state ?? "open");
   const draft = state === "open" && record.delivery?.contributionState?.draft === true;
-  const words =
-    state === "merged"
-      ? CONTRIBUTION_WORDS.merged
-      : state === "closed"
-        ? CONTRIBUTION_WORDS.closed
-        : draft
-          ? CONTRIBUTION_WORDS.draft
-          : CONTRIBUTION_WORDS.waiting;
+  const heading = draft
+    ? saidMark(said("taskPostureContributionDraft"), "strong")
+    : `<strong>${
+        state === "merged"
+          ? CONTRIBUTION_WORDS.merged
+          : state === "closed"
+            ? CONTRIBUTION_WORDS.closed
+            : CONTRIBUTION_WORDS.waiting
+      }</strong>`;
   const url = record.delivery?.prUrl;
   const change = record.delivery?.prNumber;
   const link =
@@ -409,7 +410,7 @@ export function contributionStatusLine(record: TaskRecord): string {
   const credit = uncredited
     ? `<br>${saidMark(said("cardContributionUncredited", { count: uncredited }))}`
     : "";
-  return `${MERGE_LINE_OPEN}<strong>${words}</strong>${link}${credit}</p>`;
+  return `${MERGE_LINE_OPEN}${heading}${link}${credit}</p>`;
 }
 
 export function withMergeLine(body: string, line: string): string {

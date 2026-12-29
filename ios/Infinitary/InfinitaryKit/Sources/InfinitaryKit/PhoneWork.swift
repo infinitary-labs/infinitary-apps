@@ -158,6 +158,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public struct Hold: Decodable, Sendable { public let `class`: String? }
         /// The watched contribution is open with another project's maintainers (the Mac's `maintainers`).
         public let maintainers: Bool?
+        /// The watched contribution is open as a draft until the person marks it ready on the host (the Mac's `contributionDraft`).
+        public let contributionDraft: Bool?
         /// The kind of the captain's own put-off it rests on: `date`, `event` or `word`.
         public let putOff: String?
         /// Who outside the captain and crew holds its next move, in their own words.

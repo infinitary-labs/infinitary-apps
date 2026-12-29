@@ -171,7 +171,7 @@ describe("approved fork contribution route on GitLab", () => {
     expect(await forge.changeFor(branch)).toMatchObject({ number: request.iid });
   });
 
-  // The ask: a contribution opens as a draft and leaves it once the person authorizes that.
+  // Fork contributions open as drafts when asked, and markReady graduates an unasked prerequisite draft.
   it("opens the fork's merge request as a draft and marks it ready", async () => {
     const { forge, response, calls } = fixture(true);
     const branch = "contribute/fix";

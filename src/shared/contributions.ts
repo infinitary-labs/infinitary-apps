@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { forgeOf } from "./forge";
 import { changeRequestHost } from "./forgeKinds";
-import * as m from "./i18n/messages.generated";
 
 /** Host identities, never credentials, for a project's contribution route. */
 export const contributionProjectSchema = z.strictObject({
@@ -119,9 +118,6 @@ export const CONTRIBUTION_WORDS = {
   upstream: "Original project",
   fork: "My fork",
   description: "Choose whether changes contribute to the original project or stay in your fork.",
-  get draft() {
-    return m.taskPostureContributionDraft();
-  },
   waiting: "Waiting for the maintainers",
   merged: "The maintainers merged this contribution",
   closed: "The maintainers closed this contribution without merging",

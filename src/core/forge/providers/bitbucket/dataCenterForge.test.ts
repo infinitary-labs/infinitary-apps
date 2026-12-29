@@ -432,7 +432,7 @@ describe("Bitbucket Data Center pull requests", () => {
     expect(calls.filter(({ method }) => method === "PUT")).toEqual([]);
   });
 
-  // The ask: a contribution opens as a draft and leaves it once the person authorizes that.
+  // Fork contributions open as drafts when asked, and markReady graduates an unasked prerequisite draft.
   it("opens a fork's pull request as a draft and marks it ready", async () => {
     const forkRepository = { id: 43, slug: "app", project: { key: "~jo", type: "PERSONAL" } };
     const fromFork = (draft: boolean) => {

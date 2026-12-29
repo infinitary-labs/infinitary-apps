@@ -357,6 +357,8 @@ data class PhoneTask(
         val hold: Hold?,
         /** The watched contribution is open with another project's maintainers (the Mac's `maintainers`). */
         val maintainers: Boolean?,
+        /** The watched contribution is open as a draft until the person marks it ready on the host (the Mac's `contributionDraft`). */
+        val contributionDraft: Boolean? = null,
         /** The kind of the captain's own put-off it rests on: `date`, `event` or `word`. */
         val putOff: String?,
         /** Who outside the captain and crew holds its next move, in their own words. */
@@ -380,7 +382,7 @@ data class PhoneTask(
                 val f = PhoneFields.of(value)
                 return WorkPosture(
                     f.string("state"), f.string("reason"), f.stringOr("batch"), f.stringOr("atProvider"), f.boolOr("crashHeld"),
-                    f.objOr("hold") { Hold(PhoneFields.of(it).stringOr("class")) }, f.boolOr("maintainers"), f.stringOr("putOff"),
+                    f.objOr("hold") { Hold(PhoneFields.of(it).stringOr("class")) }, f.boolOr("maintainers"), f.boolOr("contributionDraft"), f.stringOr("putOff"),
                     f.stringOr("outside"), f.objOr("review") { val r = PhoneFields.of(it); Review(r.string("state"), r.stringOr("who")) },
                     f.objOr("critique") { Critique(PhoneFields.of(it).stringOr("model")) },
                     f.objOr("advice") { Critique(PhoneFields.of(it).stringOr("model")) },

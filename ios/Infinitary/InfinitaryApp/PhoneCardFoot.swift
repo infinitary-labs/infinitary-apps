@@ -552,18 +552,33 @@ extension PhoneCardPane {
             onSent()
         }
     }
+    /// The word the kind shows and, on a card a reply can turn, the word it turns to: a reply makes any kind Answering,
+    /// and its answer turns it back.
+    private var kindWords: (shown: String, other: String?) {
+        if card.isPast { return (PhoneMessages.cardPastMark(), nil) }
+        if card.value["ended"] != .null { return (PhoneMessages.uiCardKindEnded(), nil) }
+        let own = card.author == "host" ? PhoneMessages.uiCardKindAttention()
+            : card.actions.isEmpty ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision()
+        let answering = PhoneMessages.uiCardKindAnswering()
+        return card.authorOwesAnswer ? (answering, own) : (own, answering)
+    }
+    private var kindFont: Font { .custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2) }
     var kind: some View {
         let ended = !card.isPast && card.value["ended"] != .null
         let answering = !card.isPast && !ended && card.authorOwesAnswer
         let attention = !card.isPast && !answering && card.author == "host"
-        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded()
-            : answering ? PhoneMessages.uiCardKindAnswering() : attention ? PhoneMessages.uiCardKindAttention()
-            : card.actions.isEmpty ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
-            .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
+        return Text(kindWords.shown)
+            .font(kindFont)
             .foregroundStyle(attention ? PhoneTheme.danger : answering || card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
             .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
             .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
             .lineLimit(1).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("card-kind")
+    }
+    /// The room the bar keeps after the kind while the wider of its two words is the other one, so what follows stays put
+    /// as a reply or its answer turns the kind.
+    var kindRoom: some View {
+        PhoneKindRoom { Text(kindWords.shown); Text(kindWords.other ?? kindWords.shown) }
+            .font(kindFont).lineLimit(1).hidden().accessibilityHidden(true)
     }
     var ending: String {
         let end = card.endingForWords
@@ -626,4 +641,15 @@ private struct ConfirmQuestion: View {
             }
         }.onAppear { cancelling = true }
     }
+}
+
+/// As wide as its last word is wider than its first, and narrower where its row runs short.
+private struct PhoneKindRoom: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let wider = max(0, (widths.last ?? 0) - (widths.first ?? 0))
+        return CGSize(width: min(wider, max(0, proposal.width ?? wider)), height: 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {}
 }

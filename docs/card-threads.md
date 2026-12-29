@@ -121,6 +121,10 @@ the turn is the author's (`authorOwesAnswer`,
 the card's kind chip reads Answering,
 in the head and in the list,
 while its buttons stay and the stack still counts it.
+The chip keeps the room of the wider word before, during and after,
+so the task's key beside it stays put;
+on the phones, where a narrow bar has less room,
+the key's whole words come first.
 Every reply stamps `Card.sentBackAt`, retaining the shown version until close-out; the stamp survives reload and restart, and a later arrival does not dismiss the card.
 The optional fourth `inf:cards:reply` argument an older view sends, whether the card was leaving, is read no more.
 Every write in between lands on the record and paints the thread; the card does not redraw.

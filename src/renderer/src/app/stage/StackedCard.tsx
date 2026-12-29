@@ -1153,7 +1153,8 @@ export function StackedCard({
           choicesIn,
         )}
       <ResponseCard
-        kind={card.ended ? "ended" : authorsTurn ? "answering" : chrome}
+        kind={card.ended ? "ended" : chrome}
+        answering={card.ended ? undefined : authorsTurn}
         bodyRef={bodyRef}
         title={shownTitle}
         titleWords={<KeyedText text={shownTitle} />}

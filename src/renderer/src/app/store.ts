@@ -870,8 +870,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   clearPendingDeviceArrival: () => set({ pendingDeviceArrival: null }),
   clearPendingDeviceForgeSignIn: () => set({ pendingDeviceForgeSignIn: null }),
   applyEvent: (event) => {
-    // The shared show-card door (inf:cards:show-past): Firstmate's pointing
-    // and the shell's own gestures open the same held past-card entry.
+    // inf:cards:show on a closed card it does not put up again, or
+    // inf:cards:show-past: Firstmate's pointing and the shell's own gestures
+    // open the same held past-card entry.
     if (event.type === "past_card_shown") get().openPastCard(event.cardId);
     if (event.type === "open_card_shown") get().focusCard(event.cardId);
     // The first mate's show-task and show-settings point as a panel's

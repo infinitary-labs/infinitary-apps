@@ -1183,8 +1183,14 @@ export async function startPhoneHome(
                 : "inf:cards:close",
               [card.id],
             );
+          const survey = seedTask(core.services.tasks, {
+            id: `native-readiness-${randomBytes(8).toString("hex")}`,
+            title: "Survey the harbour entrance",
+            status: "idle",
+          });
           core.services.supervisor.cards.hostCards.raiseHostCard({
             id: "card-phone-readiness",
+            taskId: survey.id,
             title: "Keep the harbour entrance clear",
             meta: "Harbour survey",
             body: "<p>The harbour survey is ready for your choice.</p>",

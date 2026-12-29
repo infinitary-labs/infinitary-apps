@@ -26,10 +26,14 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,11 +49,15 @@ import com.getinfinitary.kit.text
 /** The bar's one line: Android's touch row, the height of the minus, as the iPhone's bar keeps its 44 points. */
 internal val CARD_BAR = 48.dp
 
+/** The space on each side of the Quick answer mark's words. */
+private val QUICK_PADDING = 6.dp
+
 /**
  * INF-6136 on Android, the iPhone's `bar`: the one line of a card that stays in place on an upright phone, holding the
  * kind of card, its review and quick marks, its task's key and where the task runs, which shortens first, then a shared
  * card's count and the card menu (`CardShareControls`), Report on a card a model wrote and the minus, all centred on one
- * line. The title, body, thread, reply and choices scroll beneath it. `links` and `counts` are the computer's, given
+ * line. The key stays put as a reply turns the kind to Answering and its answer turns it back, where the bar has the room
+ * beside the whole key (#1244). The title, body, thread, reply and choices scroll beneath it. `links` and `counts` are the computer's, given
  * here only where the bar is drawn without one.
  */
 @Composable
@@ -67,25 +75,36 @@ internal fun CardBar(
     // The computer sends a live card's task by its id; the key comes from the board, and only that key's own change
     // redraws the bar, never another task's move.
     val key by session.taskBoard.collectPart(taskId) { board -> taskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.key } }
+    val keyWords = key ?: card.value["taskKey"].text
+    val finding = PhoneCardWords.reviewFinding.takeIf { card.reviewTaskId != null }
+    // INF-4344: the app's Quick answer mark on a crewmate's card from a task sorted as a quick answer.
+    val quick = PhoneMessages.`cardQuickAnswer`().takeIf { card.value["quick"].flag }
+    val measurer = rememberTextMeasurer()
+    val wide = { words: String, style: TextStyle -> measurer.measure(words, style, maxLines = 1).size.width }
+    val besideKind = with(LocalDensity.current) {
+        listOfNotNull(
+            finding?.let { wide(it, PhoneFonts.caption) }, quick?.let { wide(it, PhoneFonts.caption) + (QUICK_PADDING * 2).roundToPx() },
+            keyWords?.let { wide(it, PhoneFonts.mono) },
+        ).sumOf { it + PhoneTheme.space2.roundToPx() }
+    }
     Row(
         Modifier.fillMaxWidth().heightIn(min = CARD_BAR).padding(start = PhoneTheme.space4, end = PhoneTheme.space2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
-            CardKind(card)
-            if (card.reviewTaskId != null) {
-                Text(PhoneCardWords.reviewFinding, style = PhoneFonts.caption, color = palette.warning, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CardKind(card, besideKind, wide)
+            if (finding != null) {
+                Text(finding, style = PhoneFonts.caption, color = palette.warning, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // INF-4344: the app's Quick answer mark on a crewmate's card from a task sorted as a quick answer.
-            if (card.value["quick"].flag) {
+            if (quick != null) {
                 Text(
-                    PhoneMessages.`cardQuickAnswer`(), style = PhoneFonts.caption, color = palette.secondary, maxLines = 1,
-                    modifier = Modifier.border(1.dp, palette.line, CircleShape).padding(horizontal = 6.dp, vertical = 2.dp).testTag("card-quick"),
+                    quick, style = PhoneFonts.caption, color = palette.secondary, maxLines = 1,
+                    modifier = Modifier.border(1.dp, palette.line, CircleShape).padding(horizontal = QUICK_PADDING, vertical = 2.dp).testTag("card-quick"),
                 )
             }
             // The key of a task on the board opens its record, as the iPhone's does; a key the board does not hold reads as words.
             val openTask = LocalCardOpeners.current?.task
-            (key ?: card.value["taskKey"].text)?.let {
+            keyWords?.let {
                 val opens = key != null && taskId != null && openTask != null
                 val hint = PhoneMessages.`phoneCardsTaskKeyHint`()
                 Text(it, style = PhoneFonts.mono, color = palette.secondary, maxLines = 1, modifier = Modifier
@@ -135,22 +154,29 @@ internal fun CardTheirsChip(theirs: PhoneTheirs, modifier: Modifier = Modifier) 
 
 /**
  * The kind of card in the Mac's chip: Past, Ended, Answering while its author owes the captain's reply an answer,
- * Attention in the danger color, Note or Decision, as the iPhone's `kind`.
+ * Attention in the danger color, Note or Decision, as the iPhone's `kind`. A reply turns a live card's word to Answering
+ * and its answer turns it back, so the chip takes the room of the `wide`r of the two from the start, less what `beside`,
+ * the width in pixels of the words after it, needs to stay whole.
  */
 @Composable
-private fun CardKind(card: PhoneCard) {
+private fun CardKind(card: PhoneCard, beside: Int, wide: (String, TextStyle) -> Int) {
     val palette = LocalPalette.current
     val ended = !card.isPast && !card.value["ended"].isNull
     val answering = !card.isPast && !ended && card.authorOwesAnswer
     val attention = !card.isPast && !answering && card.author == "host"
-    val words = when {
-        card.isPast -> PhoneMessages.`cardPastMark`()
-        ended -> PhoneMessages.`uiCardKindEnded`()
-        answering -> PhoneMessages.`uiCardKindAnswering`()
-        attention -> PhoneMessages.`uiCardKindAttention`()
+    val own = when {
+        card.author == "host" -> PhoneMessages.`uiCardKindAttention`()
         card.actions.isEmpty() -> PhoneMessages.`uiCardKindNote`()
         else -> PhoneMessages.`uiCardKindDecision`()
     }
+    val answeringWords = PhoneMessages.`uiCardKindAnswering`()
+    val words = when {
+        card.isPast -> PhoneMessages.`cardPastMark`()
+        ended -> PhoneMessages.`uiCardKindEnded`()
+        answering -> answeringWords
+        else -> own
+    }
+    val widest = if (card.isPast || ended) 0 else maxOf(wide(own, PhoneFonts.caption), wide(answeringWords, PhoneFonts.caption))
     val color = when {
         attention -> palette.danger
         answering || card.actions.isEmpty() || card.isPast -> palette.secondary
@@ -158,7 +184,12 @@ private fun CardKind(card: PhoneCard) {
     }
     Text(
         words, style = PhoneFonts.caption, color = color, maxLines = 1,
-        modifier = Modifier.background(palette.background, RoundedCornerShape(PhoneTheme.controlRadius))
+        modifier = Modifier.layout { chip, room ->
+            val placed = chip.measure(room)
+            val kept = minOf(widest + (PhoneTheme.space2 * 2).roundToPx(), room.maxWidth - beside)
+            layout(maxOf(placed.width, kept), placed.height) { placed.placeRelative(0, 0) }
+        }
+            .background(palette.background, RoundedCornerShape(PhoneTheme.controlRadius))
             .padding(horizontal = PhoneTheme.space2, vertical = 4.dp).testTag("card-kind"),
     )
 }

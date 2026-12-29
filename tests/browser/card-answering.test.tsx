@@ -12,8 +12,9 @@ import { openSize, openWindow } from "./window";
  * A card the captain replied under is its author's turn until the author
  * answers (#1244: "When a thread reply sends the author back to work, the
  * card should stop counting as waiting on the captain"). It keeps its place,
- * its buttons and its count in the stack, reads Answering, and the
- * conversation's Cards view lists it as answered.
+ * its buttons and its count in the stack, reads Answering with the words
+ * after that chip where they were (standing direction: "avoid layout shift
+ * where possible"), and the conversation's Cards view lists it as answered.
  */
 
 const REPLIED = "Which launch window should we take?";
@@ -21,7 +22,9 @@ const WAITING = "Which plan do we print?";
 const WORDS = "Can the second one start a day later?";
 
 /** The shown card's kind, the first chip in its head. */
-const kind = () => inShown("[data-card-head-line] > span:not([aria-hidden])").textContent;
+const kind = () => inShown("[data-card-head-line] > [data-card-kind]").textContent;
+/** Where the words after the kind start, in px from the window's left. */
+const besideKind = () => inShown("[data-card-meta]").getBoundingClientRect().left;
 const pager = () =>
   document.querySelector("[data-card-pager]")?.getAttribute("data-pager-count") ?? null;
 const listed = (section: "waiting" | "answered") =>
@@ -61,6 +64,14 @@ test("a replied card stays in the stack as Answering and lists under Answered un
   await stageAtRest();
   expect(kind()).toBe(m.uiCardKindDecision());
   expect(pager()).toBe("2");
+  const atRest = besideKind();
+
+  push({ awaiting: "answer", sentBackAt: Date.now() });
+  await expect.poll(kind).toBe(m.uiCardKindAnswering());
+  expect(besideKind(), "a reply moves nothing beside the kind").toBe(atRest);
+  push({});
+  await expect.poll(kind).toBe(m.uiCardKindDecision());
+  expect(besideKind(), "nor does its answer").toBe(atRest);
 
   push({ awaiting: "answer", sentBackAt: Date.now() });
   await expect.poll(kind).toBe(m.uiCardKindAnswering());

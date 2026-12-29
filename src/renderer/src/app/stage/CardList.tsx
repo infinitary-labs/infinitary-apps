@@ -5,12 +5,18 @@ import { endedAsideCornerOf } from "@shared/endedCard";
 import { FACT_GAP } from "@shared/factGap";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useCardTask } from "../../cards/cardTask";
 import { HEAD_PROJECTS_SHOWN } from "../../cards/TaskKey";
 import { taskKeyIndex } from "../../cards/taskLinks";
-import { CARD_MAX_HEIGHT, cardKindChip } from "../../design/cards/ResponseCard";
-import { Badge, type BadgeTone } from "../../design/core/Badge";
+import { CARD_MAX_HEIGHT, CardKindChip } from "../../design/cards/ResponseCard";
 import { IconButton } from "../../design/core/IconButton";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
@@ -365,7 +371,7 @@ export function CardList({
 }
 
 type RowFacts = {
-  chip: { label: string; tone: BadgeTone };
+  chip: ComponentProps<typeof CardKindChip>;
   key: string;
   /** A first mate card's projects' keys, read before its key (#311). */
   projects?: readonly string[];
@@ -382,9 +388,9 @@ function useCardRow(card: Card): RowFacts {
   const task = useCardTask(card);
   const firstmate = firstmateOwnCard(card);
   return {
-    chip: cardKindChip(
-      card.ended ? "ended" : authorOwesAnswer(card) ? "answering" : cardPresentation(card),
-    ),
+    chip: card.ended
+      ? { kind: "ended" }
+      : { kind: cardPresentation(card), answering: authorOwesAnswer(card) },
     key: firstmate ? m.crewmateFirstmate() : (task?.key ?? ""),
     ...(firstmate && card.projects
       ? { projects: card.projects.map((project) => project.key) }
@@ -451,11 +457,12 @@ const CHIP_WIDTH = 104;
  * columns are as wide as the widest chip and key of the rows drawn, measured
  * in whatever font and script draws them, so a long language's chip never
  * reaches its key, a first mate row's projects and First mate stay whole and
- * every title starts in line. A folded card put aside draws no row,
- * so it widens nothing. With the 12 px gap after it, the first track is a
- * row's 16 px start; the last, after its gap, is its 12 px end. A subgrid
- * row takes no padding of its own: Chromium adds it to the fixed edge
- * tracks' items, which then overlap their neighbours.
+ * every title starts in line. Each chip counts at the wider of its two words
+ * (`CardKindChip`), so a reply or its answer moves no row. A folded card put
+ * aside draws no row, so it widens nothing. With the 12 px gap after it, the
+ * first track is a row's 16 px start; the last, after its gap, is its 12 px
+ * end. A subgrid row takes no padding of its own: Chromium adds it to the
+ * fixed edge tracks' items, which then overlap their neighbours.
  */
 const LIST_COLUMNS = [
   "calc(var(--space-4) - var(--space-3))",
@@ -638,13 +645,7 @@ function ListRow({
           }}
         />
       )}
-      <span style={{ display: "inline-flex" }}>
-        {!held && (
-          <Badge tone={card.chip.tone} dot>
-            {card.chip.label}
-          </Badge>
-        )}
-      </span>
+      <span style={{ display: "inline-flex" }}>{!held && <CardKindChip {...card.chip} />}</span>
       <span
         data-list-row-key=""
         style={{
@@ -762,9 +763,7 @@ function AsideRow({
     >
       {working ? <WorkingDot id={workingId} /> : <span style={DOT_CELL} />}
       <span style={{ display: "inline-flex" }}>
-        <Badge tone={row.chip.tone} dot>
-          {row.chip.label}
-        </Badge>
+        <CardKindChip {...row.chip} />
       </span>
       <span
         data-list-row-key=""

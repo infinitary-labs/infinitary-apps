@@ -766,3 +766,10 @@ html[data-panel-dragging] iframe {
     animation-fill-mode: forwards;
   }
 }
+
+/* The word a card's kind chip may turn to, drawn unseen for its width alone. As
+   generated content it is no part of the card's text, so nothing that reads the
+   head finds a second kind there. */
+[data-kind-room]::before {
+  content: attr(data-kind-room);
+}

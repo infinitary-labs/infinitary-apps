@@ -90,7 +90,7 @@ describe("ResponseCard chrome", () => {
       </ResponseCard>,
     );
     const head = quick.match(
-      /Decision<\/span><span data-card-quick="" style="[^"]*"><span style="([^"]*)">([^<]*)<\/span><\/span>/,
+      /Decision<\/span><\/span><span data-card-quick="" style="[^"]*"><span style="([^"]*)">([^<]*)<\/span><\/span>/,
     );
     expect(head?.[2]).toBe(m.cardQuickAnswer());
     // The outline chip, not a control: no button and no Tab stop.

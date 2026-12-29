@@ -333,9 +333,9 @@ export function RecordCard({
     else if (fresh.awayCardId) await bringForwardHeld(fresh.awayCardId);
   };
   // A Cards row link: an open card is focused where it is; a closed one is
-  // brought forward through the shared show-card door as the read-only past
-  // card. Only a card the task's own record lists, so a frame cannot ask for
-  // any other. Only the task's card away for its critique or advice writes: it
+  // shown as history through inf:cards:show-past, since inf:cards:show would
+  // put a put-off step's card up again. Only a card the task's own record
+  // lists, so a frame cannot ask for any other. Only the task's card away for its critique or advice writes: it
   // comes forward through inf:cards:show, which releases its hold and ends the
   // send-away in the record.
   const openCard = async (id: string, value: unknown) => {

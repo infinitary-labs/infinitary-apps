@@ -97,15 +97,28 @@ Its actions travel without their `effect`.
 It holds the closing press of the card's newest lifecycle alone; the notes every press sent, on any lifecycle, are `CardStore.choiceNotes` (`docs/card-threads.md`, "Pointing at a card").
 It is a pure read: it records no observation, takes no turn and never reopens the card.
 
-Bringing one forward is `inf:cards:show` (FI3-579 piece 4), the single door behind the `show-card` catalog action: it brings an open card back to the stack, a crewmate's new card still waiting for its close-out and a crewmate's held edit of a card already up included (`docs/card-threads.md`, "When a card reaches the stage"), refuses an unknown card in words, and for a closed card broadcasts `past_card_shown` and returns the same read (`inf:cards:show-past` is the closed-card half alone).
-It stores nothing, emits no card and runs no effect.
+Bringing one forward is `inf:cards:show` (FI3-579 piece 4),
+the single door behind the `show-card` catalog action:
+it brings an open card back to the stack,
+a crewmate's new card still waiting for its close-out and a crewmate's held edit of a card already up included (`docs/card-threads.md`,
+"When a card reaches the stage"),
+refuses an unknown card in words,
+and for a closed card broadcasts `past_card_shown` and returns the same read.
+One closed card goes up again instead:
+the card of a step the captain put off with Not now,
+once no work holds the step (`CardRequiredActions.presentPutOffStep`;
+`docs/required-actions.md`,
+"A step's way back").
+The home saves that step as ready and puts its card back on the stack with its choices, broadcasting `open_card_shown`.
+On every other closed card `inf:cards:show` stores nothing, and on none does it run an effect.
+`inf:cards:show-past` is the history half alone: it shows any closed card read-only, a put-off step's included, and only reads.
 The first mate's call leaves one feed line and operation record; the captain's own gesture leaves none.
 What's new brings a closed release note forward the same way, broadcasting `past_card_shown` from `inf:release-notes:show` (`docs/release-notes.md` "Reading a note again").
 
 The record's Cards row (FI3-579 piece 1) lists a task's cards through `TaskDetail.cards`: `CardStore.forTask` reads the rows filed under the task plus the card ids its timeline names (`card_raised` / `card_resolved` refs, which reach a first mate decision's card that carries no task id), newest first.
 A closed card reads as the version last seen, with how it ended as its past card's line says it: the home serves the fact (`endingSaid`, from `pastCardEndingSaid`) beside its English, its chosen label the fact the card's body saved it from, and the window and the phone word that fact in their own language; an open one reads "On the stage".
 A purged card is absent.
-The row's link goes through the one door above for a closed card (`window.infinitary.cards.showPast`) and `focusCard` for an open one.
+The row's link goes through `inf:cards:show-past` for a closed card (`window.infinitary.cards.showPast`), so opening history never puts a step's card up again, and `focusCard` for an open one.
 The shared minus puts a card aside or reads a note without writing a closing feed line.
 `CrewSupervisor.close` emits neither a `You closed` task line nor a plain `captain dismissed` line; the saved card remains accessible through its record.
 

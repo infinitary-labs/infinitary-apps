@@ -112,8 +112,11 @@ describe("CardList kind chip", () => {
         onBringBack={() => {}}
       />,
     );
-    const [, first = "", second = ""] = html.split("data-list-row-id=");
-    expect(first.startsWith('"c-replied"')).toBe(true);
+    // Words alone: an attribute holds the other word, for its width.
+    const [, first = "", second = ""] = html
+      .split("data-list-row-id=")
+      .map((row) => row.replace(/<[^>]*>/g, " "));
+    expect(first).toContain("Pick the release window");
     expect(first).toContain(m.uiCardKindAnswering());
     expect(first).not.toContain(m.uiCardKindDecision());
     expect(second).toContain(m.uiCardKindDecision());

@@ -18,7 +18,7 @@ import { PHONE_PLATE, usePhoneCard } from "./phoneCard";
  * `record` is a task's record; `ended` is a card its author, or its task's
  * close, ended while the captain had it up, which stays until they close it.
  */
-export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "answering" | "ended";
+export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "ended";
 
 /**
  * The design skill's adherence lint (`_adherence.oxlintrc.json`) lists these
@@ -27,6 +27,12 @@ export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "a
  */
 export type ResponseCardProps = {
   kind?: ResponseCardKind;
+  /**
+   * Whether the captain replied last and the card's author owes the answer,
+   * so its chip reads Answering in its kind's place. Absent on a card no reply
+   * can turn, such as an ended or a past one.
+   */
+  answering?: boolean | undefined;
   /**
    * Whether the head draws the kind's chip; false for a view that is no card
    * of any kind, such as the conversation (docs/composer.md "The conversation").
@@ -243,13 +249,6 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
     },
     tone: "neutral",
   },
-  /** The captain replied last: its author has the turn, and its choices stay open. */
-  answering: {
-    get label() {
-      return m.uiCardKindAnswering();
-    },
-    tone: "neutral",
-  },
   /** Its author or its task's close ended it; nothing on it waits. */
   ended: {
     get label() {
@@ -259,10 +258,42 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
   },
 };
 
-/** The chip a card's head draws for its kind; the card list's rows draw the same one. */
-export function cardKindChip(kind: ResponseCardKind): { label: string; tone: BadgeTone } {
-  const k = cardKinds[kind] || cardKinds.note;
-  return { label: k.label, tone: k.tone };
+const ANSWERING: { readonly label: string; tone: BadgeTone } = {
+  get label() {
+    return m.uiCardKindAnswering();
+  },
+  tone: "neutral",
+};
+
+const CHIP_CELL: React.CSSProperties = { gridArea: "1 / 1" };
+
+/**
+ * The chip a card's head and its row in the card list draw for its kind. A
+ * reply turns it to Answering and the author's answer turns it back while the
+ * captain may be reading or about to press what follows it, so a card that can
+ * turn (`answering` given) keeps the room of the wider word in either state.
+ */
+export function CardKindChip({
+  kind,
+  answering,
+}: Pick<ResponseCardProps, "answering"> & { kind: ResponseCardKind }) {
+  const own = cardKinds[kind] || cardKinds.note;
+  const [shown, other] = answering ? [ANSWERING, own] : [own, ANSWERING];
+  return (
+    <span
+      data-card-kind=""
+      style={{ display: "inline-grid", justifyItems: "start", flexShrink: 0 }}
+    >
+      <Badge tone={shown.tone} dot style={CHIP_CELL}>
+        {shown.label}
+      </Badge>
+      {answering !== undefined && (
+        <Badge dot style={{ ...CHIP_CELL, visibility: "hidden" }}>
+          <span data-kind-room={other.label} />
+        </Badge>
+      )}
+    </span>
+  );
 }
 
 /**
@@ -322,6 +353,7 @@ const beforeChip: React.CSSProperties = { marginInlineEnd: `calc(${HEAD_GAP}px -
 
 export function ResponseCard({
   kind = "note",
+  answering,
   kindChip = true,
   chrome,
   recordTaskId,
@@ -363,7 +395,6 @@ export function ResponseCard({
   bodyRef,
 }: ResponseCardProps) {
   const meta = typeof metadata === "object" ? metadata.author : metadata;
-  const k = cardKinds[kind] || cardKinds.note;
   // While the find field is open it stands where the meta line, the task's
   // key and the model chip were, so nothing under the head moves.
   const findField = useCardFindField();
@@ -385,11 +416,7 @@ export function ResponseCard({
       <span style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>{pointAt}</span>
     )
   );
-  const kindMark = kindChip && (
-    <Badge tone={k.tone} dot style={{ flexShrink: 0 }}>
-      {k.label}
-    </Badge>
-  );
+  const kindMark = kindChip && <CardKindChip kind={kind} answering={answering} />;
   const headMarks = (
     <>
       {reviewFinding && (

@@ -12,8 +12,10 @@ import { openWindow } from "./window";
 
 /**
  * A replied card's Answering chip (#1244) in a language whose word is longer
- * than the English column: in the card list, waiting and put aside, every
- * chip keeps the row's gap before its key, and every key and title lines up.
+ * than the English column. In the card list, waiting and put aside, every chip
+ * keeps the row's gap before its key, every key and title lines up, and none
+ * moves as a reply turns a chip to Answering or its answer turns it back
+ * (standing direction: "avoid layout shift where possible").
  */
 const LANGUAGE = "es";
 const WAITING = ["Pick the release window", "Ship the rate limit fix today?"];
@@ -32,27 +34,23 @@ const rows = () => [
 /** Where a row draws its chip, its key and its title, in px from the window's left. */
 function placed(row: HTMLElement) {
   const key = row.querySelector<HTMLElement>("[data-list-row-key]");
-  const chip = key?.previousElementSibling?.firstElementChild;
+  const chip = row.querySelector("[data-card-kind]")?.firstElementChild;
   const title = key?.nextElementSibling;
   if (!key || !chip || !title) throw new Error("A list row drew no chip, key or title");
   return {
     words: chip.textContent ?? "",
     gap: key.getBoundingClientRect().left - chip.getBoundingClientRect().right,
-    key: Math.round(key.getBoundingClientRect().left),
-    title: Math.round(title.getBoundingClientRect().left),
+    key: key.getBoundingClientRect().left,
+    title: title.getBoundingClientRect().left,
   };
 }
 
-test("a long language's Answering chip keeps the list's gap before its key, and every row lines up", async () => {
+test("a long language's Answering chip keeps the list's gap, and no row moves as it comes and goes", async () => {
   const seeded = subscribed(await seededHome({ waiting: WAITING, aside: ASIDE }));
   const prefs = seeded["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
+  const cards = seeded["inf:cards:list"] as Card[];
   const home = {
     ...seeded,
-    "inf:cards:list": (seeded["inf:cards:list"] as Card[]).map((card) =>
-      REPLIED.includes(card.id)
-        ? { ...card, awaiting: "answer" as const, sentBackAt: Date.now() }
-        : card,
-    ),
     "inf:shell:preferences": {
       ...prefs,
       appearance: { ...prefs.appearance, language: LANGUAGE, cardView: "list" as const },
@@ -69,11 +67,33 @@ test("a long language's Answering chip keeps the list's gap before its key, and 
   await expect.poll(() => rows().length).toBe(WAITING.length + ASIDE.length);
   await document.fonts.ready;
 
-  const drawn = rows().map(placed);
   const answering = inLanguage(LANGUAGE, () => m.uiCardKindAnswering());
-  expect(drawn.filter((row) => row.words === answering)).toHaveLength(REPLIED.length);
-  for (const row of drawn)
+  /** Every row, once `count` of them read Answering. */
+  const drawnWith = async (count: number) => {
+    await expect
+      .poll(() => rows().filter((row) => placed(row).words === answering).length)
+      .toBe(count);
+    return rows().map(placed);
+  };
+  const columns = (drawn: ReturnType<typeof placed>[]) =>
+    drawn.map(({ key, title }) => ({ key, title }));
+
+  const before = await drawnWith(0);
+  bridge.push(
+    "inf:cards",
+    cards.map((card) =>
+      REPLIED.includes(card.id)
+        ? { ...card, awaiting: "answer" as const, sentBackAt: Date.now() }
+        : card,
+    ),
+  );
+  const during = await drawnWith(REPLIED.length);
+  for (const row of during)
     expect(row.gap, `${row.words} keeps clear of its key`).toBeGreaterThanOrEqual(GAP - 0.5);
-  expect(new Set(drawn.map((row) => row.key)).size, "every key starts in line").toBe(1);
-  expect(new Set(drawn.map((row) => row.title)).size, "every title starts in line").toBe(1);
+  expect(new Set(during.map((row) => row.key)).size, "every key starts in line").toBe(1);
+  expect(new Set(during.map((row) => row.title)).size, "every title starts in line").toBe(1);
+  expect(columns(during), "a reply moves no key or title").toEqual(columns(before));
+
+  bridge.push("inf:cards", cards);
+  expect(columns(await drawnWith(0)), "nor does its answer").toEqual(columns(before));
 });

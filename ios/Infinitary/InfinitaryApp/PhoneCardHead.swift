@@ -6,7 +6,8 @@ import SwiftUI
 
 extension PhoneCardPane {
     /// INF-6136, the captain: the one row that stays in place, on one centre line: the kind of card, its marks, its task's
-    /// key and computer, which shortens first, then the size control and the minus.
+    /// key and computer, which shortens first, then the size control and the minus. The key stays put as a reply turns the
+    /// kind to Answering and its answer turns it back, where the bar has the room beside the whole key (#1244).
     var bar: some View {
         // The captain's full-screen cards: while the pager's pill has stepped aside, the head says the count, always whole.
         // The place gives it the room, and so do a kind or key that would not fit whole beside it; all come back with the pill.
@@ -17,7 +18,10 @@ extension PhoneCardPane {
             ViewThatFits(in: .horizontal) {
                 kind.fixedSize()
                 if count == nil { kind } else { Color.clear.frame(width: 0, height: 0) }
-            }.layoutPriority(2)
+            }
+            // The kept room is an item of its own, so the key and the marks can take it back; this gap is its second one.
+            .padding(.trailing, -PhoneTheme.space2).layoutPriority(2)
+            kindRoom.layoutPriority(-0.5)
             if card.reviewTaskId != nil {
                 Text(PhoneCardWords.reviewFinding).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning).lineLimit(1)
             }

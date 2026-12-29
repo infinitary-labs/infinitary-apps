@@ -205,6 +205,7 @@
     // apart from tests/fixtures/personal, which the desktop journeys copy whole.
     "tests/fixtures/phone-panels/**/*",
     "tests/fixtures/personal-skills/**/*",
+    "tests/fixtures/personal-offers/**/*",
     "tests/fixtures/frame-realm/**/*",
     "tests/fixtures/personal-lint/**/*",
     // The panel-cards fixtures are panel folders the host compiles at e2e

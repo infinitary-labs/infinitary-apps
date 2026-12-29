@@ -23,6 +23,7 @@ import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
+import { getWorkDisplay } from "../helper/workDisplay";
 import type { HostChildSpawner } from "../host";
 import {
   INBOX_COMMAND,
@@ -78,6 +79,7 @@ import {
   AXI_KEY_ENV,
   AXI_VERSION_ENV,
   CREW_SHELL_PROGRAM,
+  NO_PAGE_DIR,
   ownTaskCommand,
 } from "./names";
 import { ownPlaceCommands } from "./ownPlace";
@@ -239,6 +241,11 @@ export type AxiChannelOptions = {
   windowsBash?: () => string | undefined;
   /** Platform override for tests; defaults to `hostPlatform()`. */
   platform?: NodeJS.Platform;
+  /**
+   * Whether this process draws on a display of its own that nobody sees
+   * (`getWorkDisplay`, src/core/helper/workDisplay.ts); absent reads it.
+   */
+  ownDisplay?: () => boolean;
 };
 
 export { SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV } from "../hostEnv";
@@ -489,9 +496,11 @@ export class AxiChannel {
     } else {
       grant.tools = tools;
     }
-    const bash =
-      (this.options.platform ?? hostPlatform()) === "win32"
-        ? (this.options.windowsBash ?? windowsBash)()
+    const platform = this.options.platform ?? hostPlatform();
+    const bash = platform === "win32" ? (this.options.windowsBash ?? windowsBash)() : undefined;
+    const noPage =
+      platform === "linux" && (this.options.ownDisplay ?? (() => getWorkDisplay() !== undefined))()
+        ? join(this.options.binDir, NO_PAGE_DIR)
         : undefined;
     return {
       env: {
@@ -501,8 +510,9 @@ export class AxiChannel {
         ...(bash ? { [AXI_BASH_ENV]: bash } : {}),
         // A new task shell is not nested inside the program that started the app.
         ...(tools.load ? { INFINITARY_LOAD_HOLD: "" } : {}),
+        ...(noPage ? { BROWSER: join(noPage, "xdg-open") } : {}),
       },
-      path: [this.options.binDir],
+      path: noPage ? [this.options.binDir, noPage] : [this.options.binDir],
     };
   }
 

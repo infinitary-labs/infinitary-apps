@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "program-parts-setting",
+      "reason": "A home's settings file may name how many parts one program keeps open at once, with no control in the app and the computer's processors by default. Nothing a person sees or does changes without that file."
+    }
+  ]
+}

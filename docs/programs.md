@@ -155,6 +155,10 @@ Log and phase lines fold like any other line, so a long or looping script keeps 
 ## Bounds
 
 Parts open at once follow this Mac's processors (`PROGRAM_PARTS_CAP`, a physical limit); a call past it waits until one of the program's open parts closes.
+A home names another number in `settings.json` in its data folder, a file the person writes and the app reads once as it starts.
+`{ "programParts": 32 }` takes a whole number of at least 1 and holds for each program (`readProgramParts`, `src/core/program/programParts.ts`).
+Parts that mostly wait for a model's reply leave the processors idle, so a home may name more than its processors, and one short of memory may name fewer.
+The app has no control for it; a file it cannot use keeps the processors' number and says why in the app's log.
 The total is the captain's consent: before the program starts, the crewmate proposes `bound`, its upper bound on the script's `task()` calls, and when that number is large it asks the captain on its own card first - how large is the crewmate's judgment, never the host's.
 A call past the bound is held and nothing is filed: the `program-bound` soft hold (`src/shared/holds.ts`, `docs/delivery-rigor.md` "The holds").
 The program's timeline says it is held, and the crewmate that started it hears it once per bound value (the `program-bound` wake, `to: "crewmate"`), to ask the captain on a card, while its task is active and out of the backlog; otherwise, or for one filed before this rule, the first mate hears it instead.

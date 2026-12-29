@@ -682,7 +682,12 @@ Persistence:
   A Pi record reopens with an answer for a tool call the process ended in the middle of (a quit, restart or crash before the tool returned): the answer says its outcome is unknown, so the model checks before repeating it, and turns a provider refused since are written again after it (`src/core/pi/unansweredCalls.ts`, INF-3089).
   A retired `supervision/sessions/` directory stays readable until the Settings purge removes it with those.
   `task_execution.session_file` is the backend's resume token, not always a path (`src/core/observe/transcriptSource.ts`).
-- `userData/settings.json` (a file the person writes and the app only reads, for the first mate's effort; `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each, 0700 with one 0600 file per site; `docs/task-browser.md`, "Signed-in sites").
+- `userData/settings.json` (a file the person writes and the app only reads;
+  `docs/orchestrator-contract.md`,
+  `docs/programs.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each,
+  0700 with one 0600 file per site;
+  `docs/task-browser.md`,
+  "Signed-in sites").
 - **Retention (decision D-13,
   amended by D2 on 2026-09-08)**:
   a person's voice audio,

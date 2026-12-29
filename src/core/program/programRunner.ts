@@ -142,7 +142,7 @@ export type ProgramHost = {
   finish(program: TaskRecord, end: ProgramEnd): Promise<void>;
   /** A call reached the program's bound and is held; its starter, else the first mate, hears it once per bound. */
   bounded(program: TaskRecord, calls: number): void;
-  /** Parts one program keeps open at once, when not this computer's processors (`PROGRAM_PARTS_CAP`). */
+  /** Parts one program keeps open at once, when the home names a number (`readProgramParts`), else `PROGRAM_PARTS_CAP`. */
   partsAtOnce?: number;
 };
 

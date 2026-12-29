@@ -96,6 +96,27 @@ describe("a program the crew runs", () => {
     expect(h.tasks.graph.children(h.program.id)).toEqual([]);
   });
 
+  // #3154: the number the home's settings file names reaches the runner.
+  it("opens no more parts at once than the home names", async () => {
+    const h = await running(
+      `
+      const both = [task("Cap the meter."), task("Cap the gauge.")];
+      await log("asked for both");
+      return (await Promise.all(both)).length;
+      `,
+      { programPartsAtOnce: 1 },
+    );
+    // The line is written after both calls reached the runner, in the order the script made them.
+    await vi.waitFor(
+      () =>
+        expect(h.tasks.timeline(h.program.id).map((event) => event.text)).toContain(
+          "asked for both",
+        ),
+      PROGRAM_WAIT,
+    );
+    expect(h.tasks.graph.programPartCounts(h.program.id)).toEqual({ parts: 1, open: 1 });
+  });
+
   it("stops at once on a drop while a part is underway, closing the part first and then the program", async () => {
     const h = await running(`return await task("Cap the meter.");`);
     const part = await vi.waitFor(() => {

@@ -10,6 +10,7 @@ import { TaskService } from "../tasks/taskService";
 import { TIMELINE_CAP } from "../tasks/timelineCompaction";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import {
+  PROGRAM_PARTS_CAP,
   type ProgramEnd,
   type ProgramHost,
   type ProgramPartAsk,
@@ -313,6 +314,28 @@ describe("the program runner", () => {
     });
     // Each part's call number is the count of parts filed before it.
     expect(h.filed.map((part) => part.call)).toEqual([0, 1, 2, 3]);
+  });
+
+  // #3154: the home's settings file may name more parts than the computer has processors.
+  it("opens as many parts at once as its host names, past this computer's processors", async () => {
+    const parts = PROGRAM_PARTS_CAP + 2;
+    const h = harness(
+      `
+      const read = Array.from({ length: ${parts + 1} }, (_, i) => task("Read meter " + i + "."));
+      return (await Promise.all(read)).length;
+      `,
+      parts + 1,
+      parts,
+    );
+    h.start();
+    await vi.waitFor(() => expect(h.filed).toHaveLength(parts), WAIT);
+    expect(h.tasks.graph.programPartCounts(h.program.id)).toEqual({ parts, open: parts });
+
+    // The one call past the named number waits for a part to close.
+    h.answer(0, "Read.");
+    await vi.waitFor(() => expect(h.filed).toHaveLength(parts + 1), WAIT);
+    for (let call = 1; call <= parts; call++) h.answer(call, "Read.");
+    expect(await h.end).toEqual({ value: parts + 1 });
   });
 
   it("refuses a label no earlier call used, and answers a dropped part with null", async () => {

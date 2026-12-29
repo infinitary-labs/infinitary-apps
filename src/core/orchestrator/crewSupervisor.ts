@@ -914,6 +914,7 @@ export class CrewSupervisor {
       ask: (program, prompt, schema) => this.crewPrograms.programAsk(program, prompt, schema),
       finish: (program, end) => this.crewPrograms.finishProgram(program, end),
       bounded: (program, calls) => this.crewPrograms.programBounded(program, calls),
+      ...(options.programPartsAtOnce ? { partsAtOnce: options.programPartsAtOnce } : {}),
     });
     const serveability = serveabilityOf(options);
     this.holdRules = new HoldRules({

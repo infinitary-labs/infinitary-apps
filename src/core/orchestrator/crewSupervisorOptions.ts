@@ -399,6 +399,11 @@ export type CrewSupervisorOptions = {
    */
   programProcess?: import("../host").HostChildSpawner;
   /**
+   * Parts one program keeps open at once, from the home's settings file
+   * (`readProgramParts`); absent, this computer's processors.
+   */
+  programPartsAtOnce?: number;
+  /**
    * One JSON answer from the person's own cheapest chat model
    * (`ProgramQuestions.answerJson`), for a program's ask(); never a decision
    * model. Absent, ask() answers null.

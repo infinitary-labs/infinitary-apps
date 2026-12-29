@@ -42,6 +42,7 @@ import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { captainWords } from "../policy/actionGateService";
 import { taskPolicy } from "../policy/computerPolicies";
+import { readProgramParts } from "../program/programParts";
 import type { ProgramQuestions } from "../program/programQuestions";
 import { timeZoneFact } from "../prompts/timeZone";
 import type { HomeQuota } from "../quota/homeQuota";
@@ -342,6 +343,7 @@ export function startHomeCrew({
     },
     watchGate,
   );
+  const programPartsAtOnce = readProgramParts(paths.userData);
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     captainTimeZone: (at) => timeZoneFact(at),
@@ -418,6 +420,7 @@ export function startHomeCrew({
     },
     // A program's script runs in a process of its own; its ask() is one typed read.
     ...(host.programProcess ? { programProcess: host.programProcess } : {}),
+    ...(programPartsAtOnce ? { programPartsAtOnce } : {}),
     answerJson: (caller, instruction, text, signal) =>
       programQuestions.answerJson(caller, instruction, text, signal),
     crewSpeed: (model) => slots.speed(model),

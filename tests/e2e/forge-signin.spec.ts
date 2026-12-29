@@ -8,6 +8,7 @@ import { FORGE_CLI_WORDS, FORGE_SECTION_WORDS } from "../../src/shared/forges";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { CHECK_WORDS, MERGE_WORDS } from "../../src/shared/vocabulary";
 import { API_WRITE_GUARD_MARKER, mergeWriteCases } from "./apiWriteCases";
+import { heardShellJob } from "./browserScript";
 import {
   type ArrangeOptions,
   arrangeSignin,
@@ -566,6 +567,7 @@ test("the first change goes in and its continuation starts from the landed proje
   const title = `meterlab ${CONTINUE_CHANGE_PROMPT_MARKER}`;
   await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
   await expect(shownCard(page, CONTINUE_CHANGE_CARD_TITLE)).toBeVisible({ timeout: 45_000 });
+  expect(heardShellJob(mockProvider?.requestBodies() ?? [], title, "To ")).toBe(true);
   const origin = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
     (row) => row.title === title,
   );

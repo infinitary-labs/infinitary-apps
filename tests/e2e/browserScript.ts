@@ -4,7 +4,7 @@ import { REF_PATTERN } from "../../src/core/browser/outline";
 import { renderWake } from "../../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../../src/core/pi/bashWords";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
-import { type ProviderMessage, providerMessages, sinceLastAsked } from "./providerRequest";
+import { isTaskRequest, type ProviderMessage, providerMessages, sinceLastAsked } from "./providerRequest";
 
 /**
  * A scripted crewmate's browser commands and how it reads their answers
@@ -212,6 +212,22 @@ export function jobEnd(
     from = to + "\n\n".length;
   }
   return undefined;
+}
+
+/** Reads a shell result from its job's wake, never from a foreground tool reply. */
+export function heardShellJob(requests: readonly string[], title: string, output: string): boolean {
+  return requests.some((body) => {
+    if (!isTaskRequest(body, title)) return false;
+    const pending = new Set<string>();
+    for (const message of providerMessages(body)) {
+      const id = message.role === "tool" ? receiptJob(message.text) : undefined;
+      if (id) pending.add(id);
+      if (message.role !== "user") continue;
+      for (const job of pending)
+        if (jobEnd(message.text, job)?.printed?.includes(output)) return true;
+    }
+    return false;
+  });
 }
 
 /**

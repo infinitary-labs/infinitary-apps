@@ -34,6 +34,7 @@ import {
   resolveBindings,
   type SavedKeymap,
   SCOPE_WORDS,
+  sendKeyOf,
   sharedPlace,
   unknownCommands,
   withAllCatalogKeys,
@@ -42,6 +43,7 @@ import {
   withKeys,
   withPrefix,
   withPreset,
+  withSendKey,
 } from "./keymap";
 
 const press = (key: string, held: Partial<KeyPress> = {}): KeyPress => ({
@@ -910,5 +912,33 @@ describe("refusals in the window's language", () => {
       expect(words, language).not.toBe(english);
       expect(words, language).toContain("⌘Q");
     }
+  });
+});
+
+// Intent: the chosen send key holds after a restart, Reset brings Enter back,
+// and a build without the setting still reads the person's other keys.
+describe("the saved send key", () => {
+  it("is Enter until a person chooses another", () => {
+    expect(sendKeyOf(presetKeymap("vim"))).toBe("enter");
+  });
+
+  it("reads back after a save, kept where a build without it looks past it", () => {
+    const stored = {
+      version: 2,
+      preset: "vim",
+      keys: {},
+      kept: { "send-key": { "message.send": [{ key: "Enter", alt: true }] } },
+    };
+    const saved = withSendKey(presetKeymap("vim"), "alt-enter");
+    expect(saved).toEqual(stored);
+    expect(readSavedKeymap(stored)).toEqual({ saved: stored, unreadable: false });
+    expect(sendKeyOf(saved)).toBe("alt-enter");
+    expect(sendKeyOf(withSendKey(saved, "ctrl-enter"))).toBe("ctrl-enter");
+  });
+
+  it("stays through a change of preset and goes back to Enter on Reset all keys", () => {
+    const chosen = withPreset(withSendKey(presetKeymap("vim"), "ctrl-enter"), "emacs");
+    expect(sendKeyOf(chosen)).toBe("ctrl-enter");
+    expect(sendKeyOf(withAllCatalogKeys(chosen))).toBe("enter");
   });
 });

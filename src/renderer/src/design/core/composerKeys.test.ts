@@ -72,6 +72,36 @@ describe("enterAction (key model A)", () => {
   });
 });
 
+// Intent: the user asked to customize the send and newline shortcuts so Enter
+// can be a new line; the approved choice is Enter, Ctrl+Enter or Alt+Enter.
+describe("enterAction with a chosen send key", () => {
+  const ctrlSends: EnterKeys = { ...plain, send: "ctrl-enter" };
+  const altSends: EnterKeys = { ...plain, send: "alt-enter" };
+
+  it("adds a line on every Enter but Cmd or Ctrl once Ctrl+Enter is chosen", () => {
+    expect(enterAction(ctrlSends)).toBe("newline");
+    expect(enterAction({ ...ctrlSends, shift: true })).toBe("newline");
+    expect(enterAction({ ...ctrlSends, alt: true })).toBe("newline");
+    expect(enterAction({ ...ctrlSends, ctrl: true })).toBe("send");
+    expect(enterAction({ ...ctrlSends, meta: true, inFence: true })).toBe("send");
+  });
+
+  it("sends on Alt+Enter, in a code block too, once Alt+Enter is chosen", () => {
+    expect(enterAction(altSends)).toBe("newline");
+    expect(enterAction({ ...altSends, shift: true })).toBe("newline");
+    expect(enterAction({ ...altSends, alt: true })).toBe("send");
+    expect(enterAction({ ...altSends, alt: true, inFence: true })).toBe("send");
+    expect(enterAction({ ...altSends, alt: true, shift: true })).toBe("newline");
+    expect(enterAction({ ...altSends, ctrl: true })).toBe("send");
+  });
+
+  it("sends nothing for a held, composing or recording send key", () => {
+    expect(enterAction({ ...altSends, alt: true, repeat: true })).toBe("ignore");
+    expect(enterAction({ ...altSends, alt: true, composing: true })).toBe("ignore");
+    expect(enterAction({ ...ctrlSends, ctrl: true, recording: true })).toBe("ignore");
+  });
+});
+
 describe("isInsideOpenFence", () => {
   const at = (text: string) => ({ text: text.replace("|", ""), caret: text.indexOf("|") });
   const inside = (marked: string) => {

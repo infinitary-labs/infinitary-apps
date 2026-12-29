@@ -82,7 +82,9 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
       : { state: "idle", reason: "inactive", atProvider: "stuck" };
   // A contribution with the other project's maintainers moves only while a
   // check still runs on its version, or the crew has guidance to act on.
-  // While it is still a draft, the next step is the person's, not theirs.
+  // When the app leaves a draft to the person (an asked draft, or one returned
+  // to draft after the app marked that version ready), the next step is theirs;
+  // an unasked prerequisite draft stays with the maintainers until ready.
   const maintainers = facts.checksWatched && waitingForMaintainers(record.delivery);
   const contributionDraft = facts.checksWatched && contributionDraftOpen(record.delivery);
   if (maintainers && checksRunning(record))

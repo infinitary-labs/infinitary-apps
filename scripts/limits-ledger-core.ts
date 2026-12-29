@@ -770,9 +770,6 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/jobs/jobManager.ts": {
     SYNC_CAP_MS: record("Pi gives back the turn after 15 seconds; the job's exit carries its result"),
-    CAPTAIN_GUIDANCE_GRACE_MS: record(
-      "a waiting Pi shell can finish within one second of captain guidance before it moves to the background",
-    ),
     OUTPUT_CAP: physical("tail kept; the rest spills to a file the output names"),
   },
   "src/core/knowledge/access.ts": {

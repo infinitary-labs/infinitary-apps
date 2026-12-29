@@ -1,17 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { decode } from "@toon-format/toon";
 import { expect, it } from "vitest";
-import { BIN_DIR, channelFixture } from "../../../tests/helpers/axiChannelFixture";
+import { BIN_DIR, channelFixture, shell } from "../../../tests/helpers/axiChannelFixture";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import { taskFeedback } from "../feedback/feedbackCommand";
 import { crewmateJobEndWake, type JobExit, JobManager } from "../jobs/jobManager";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir } from "../overflow";
 import { forkChildProcess } from "../sql/forkChildProcess";
-import { AxiChannel } from "./channel";
+import { readStops, taskStopsCommand } from "../tasks/taskStops";
+import { AxiChannel, SHELL_CAP_ENV } from "./channel";
 
 const fixture = channelFixture(bundleAxiProcess);
 
@@ -95,3 +98,68 @@ it("refuses repeats of a pending Pi job without losing its structured reply", as
     jobs.disposeAll();
   }
 });
+
+// Outside issues #1764 and #2737: a kept answer is output, not a BUSY failure.
+it.each(["feedback", "stops"] as const)(
+  "prints an earlier %s answer without running the new command",
+  async (tool) => {
+    const disk = deferred<void>();
+    const taskDir = scratchDir("axi-kept-answer-");
+    const channel = await fixture.openChannel(undefined, () => disk.promise);
+    const lookups: string[] = [];
+    const granted = channel.grant("task-a", {
+      stops: taskStopsCommand(taskDir, Date.now),
+      feedback: taskFeedback(
+        {
+          repository: "infinitary-labs/infinitary-apps",
+          diagnostics: () => ({ unknownTask: "unassigned" }),
+          held: async () => [],
+          signedIn: () => false,
+          searchIssues: async (_taskId, query) => {
+            lookups.push(query);
+            return [
+              {
+                number: 2737,
+                title: "Raise the shell wait to 30 seconds",
+                state: "open",
+                comments: 1,
+                reactions: 0,
+              },
+            ];
+          },
+          keep: () => {
+            throw new Error("A search cannot keep a write");
+          },
+        },
+        "task-a",
+      ),
+    });
+    const command = `infinitary-${tool}-axi`;
+    const args =
+      tool === "feedback"
+        ? ["similar", "shell wait"]
+        : ["add", "--label", "Stop the preview", "kill 12345"];
+    try {
+      const first = await shell(granted, args, { [SHELL_CAP_ENV]: "1500" }, command);
+      expect(first.exitCode).toBe(0);
+      expect(decode(first.stdout)).toMatchObject({ running: args[0] });
+      disk.resolve();
+      const next =
+        tool === "feedback"
+          ? ["similar", "git hook"]
+          : ["add", "--label", "Stop another preview", "kill 54321"];
+      const earlier = await shell(granted, next, {}, command);
+      expect(earlier.exitCode).toBe(0);
+      expect(earlier.stdout).toContain(`Your earlier ${args[0]} finished`);
+      if (tool === "feedback") {
+        expect(earlier.stdout).toContain("Raise the shell wait to 30 seconds");
+        expect(lookups).toEqual(["repo:infinitary-labs/infinitary-apps is:issue shell wait"]);
+      } else {
+        expect(earlier.stdout).toContain("added: s1");
+        expect(readStops(taskDir).stops.map(({ label }) => label)).toEqual(["Stop the preview"]);
+      }
+    } finally {
+      disk.resolve();
+    }
+  },
+);

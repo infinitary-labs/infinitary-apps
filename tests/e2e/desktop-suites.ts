@@ -323,6 +323,7 @@ export const DESKTOP_SUITES = [
   "secrets-window-uses.spec.ts",
   "secrets-window.spec.ts",
   "secrets.spec.ts",
+  "send-key.spec.ts",
   "sent-rows.spec.ts",
   "served-starters.spec.ts",
   "set-aside-copies.spec.ts",

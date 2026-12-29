@@ -630,6 +630,21 @@ describe("Enter while the words come back", () => {
       expect(send).not.toHaveBeenCalled();
     });
 
+    it("keeps the message when the card leaves before the reply's words are in", async () => {
+      await dictate();
+      state().submit();
+      focusReply();
+      await dictate();
+      state().submit();
+      const { voiceField } = state();
+      if (voiceField) state().dropVoiceField(voiceField);
+      await wordsLand(0, "the failing check");
+      await wordsLand(1, "keep the queue");
+
+      expect(state().inputText).toBe("Look at the failing check keep the queue ");
+      expect(send).not.toHaveBeenCalled();
+    });
+
     it("says under the message box that its words could not be transcribed, not under the reply", async () => {
       await dictate();
       state().submit();

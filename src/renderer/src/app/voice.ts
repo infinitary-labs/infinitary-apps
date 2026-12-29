@@ -326,8 +326,11 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     },
     dropVoiceField: (field) => {
       if (get().voiceField !== field) return;
-      // One still open talks on in the main message, so a send waiting there stops, as for a newer recording.
-      set((s) => ({ voiceField: null, queuedSend: s.recording ? null : s.queuedSend }));
+      // Its recording's words now go into the main message, and nobody pressed Enter for them there.
+      set((s) => ({
+        voiceField: null,
+        queuedSend: s.recording || s.transcribing ? null : s.queuedSend,
+      }));
     },
   };
 }

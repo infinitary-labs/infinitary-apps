@@ -571,6 +571,7 @@ Microphone lines and voice errors draw under the field that records (`VoiceNotic
 A line about words the main message waited for draws under the main message, whatever field a newer recording writes into (`voiceNoticeField`).
 Enter in a field that records sends nothing, and Esc there abandons the recording and keeps the draft, before the field's own Escape.
 A field that leaves the page before its words come back hands the recording, its words and its lines to the main message, so nothing said is lost.
+A message waiting to be sent then stays in the box, since nobody pressed Enter for those words there.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).

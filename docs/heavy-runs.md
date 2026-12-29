@@ -1238,8 +1238,11 @@ When admitted,
 the reservation reserves its CPU and memory in memory immediately and returns a `HostAdmission` handle:
 `attach(pid)` binds the spawned POSIX process group (`pgid === pid`) or Windows job (`windowsJobs.lead`) into a persisted `Held` in `holds.json` and `ProcessRoots`,
 waiting for the save to land:
-it rejects if a POSIX process does not lead its own process group,
-marks an unreadable process table's start unknown until the first readable table fills it in,
+it rejects whenever the program may still run uncounted (non-leader POSIX group,
+Windows job attachment failure,
+unreadable table with no POSIX group,
+or pre-attach cancellation unless `exited()` was called),
+marks an unreadable process table's start with `startedUnknownBefore` so the first readable table fills it in only for a leader born no later than attach time (allowing whole-second stamp rounding) and never adopts or signals a reused process number,
 and keeps a running hold counted in memory across a failed save until recovery,
 `exited()` marks the direct child's exit and triggers immediate re-observation for surviving descendants,
 `cancelled()` reports whether the unattached reservation was cancelled before launch,

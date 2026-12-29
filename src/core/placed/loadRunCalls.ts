@@ -36,12 +36,30 @@ export const heldSchema = z.object({
   /** It holds room for a task's open container (`holdRoom`), so its group runs no command. */
   container: z.literal(true).optional(),
   /**
-   * Attached while the process table could not be read; the first readable table listing its
-   * group leader fills in `started` and clears this mark.
+   * Wall-clock ms when `attach(pid)` ran against an unreadable process table; the first readable
+   * table listing a leader of that group born no later than this (within 1 s stamp rounding) fills
+   * in `started` and clears this mark. A leader born later is a reused number and is never adopted.
    */
-  startedUnknown: z.literal(true).optional(),
+  startedUnknownBefore: z.number().int().nonnegative().optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
+
+/** Whole-second rounding slack for `ps` birth stamps (`processResources.ts`). */
+const UNKNOWN_START_PRECISION_MS = 1_000;
+
+/**
+ * Whether a process table's leader row matches `held`: by exact `started` stamp when known, or by
+ * group leadership born no later than `startedUnknownBefore` (allowing 1 s stamp rounding) when
+ * attached while the process table was unreadable. A leader born later is a reused number.
+ */
+export function matchesHeldLeader(held: Held, leader: ProcessReading): boolean {
+  if (held.startedUnknownBefore === undefined) return leader.started === held.started;
+  return (
+    leader.group === held.pid &&
+    leader.bornMs !== undefined &&
+    leader.bornMs <= held.startedUnknownBefore + UNKNOWN_START_PRECISION_MS
+  );
+}
 
 /**
  * Whether a hold's group was shown to be its task's: as it joined, or, for one an app before
@@ -238,8 +256,7 @@ export class LoadRunCalls {
     // The leader's birth is the group's identity: a reused number is another program's.
     // A group of exited processes alone has already ended (`noneLiving`, #1139).
     const sameLeader = (row: ProcessReading | undefined) =>
-      row !== undefined &&
-      (held.startedUnknown ? row.group === held.pid : row.started === held.started);
+      row !== undefined && matchesHeldLeader(held, row);
     const same =
       !(members.length && members.every((row) => row.exited === true)) &&
       (leader ? sameLeader(leader) : members.length > 0 || this.host.groupLives(held));

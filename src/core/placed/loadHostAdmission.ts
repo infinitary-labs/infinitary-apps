@@ -13,7 +13,7 @@ import {
   lineLevel,
   round,
 } from "./loadOrder";
-import { CANCELLED_WHY, type Held, type LoadCancel } from "./loadRunCalls";
+import { CANCELLED_WHY, type Held, type LoadCancel, matchesHeldLeader } from "./loadRunCalls";
 import { messageOf } from "./loadStopped";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { pressureBlocksAdmission } from "./resourceCapacity";
@@ -253,14 +253,15 @@ export class LoadHostAdmission {
     byPid: ReadonlyMap<number, ProcessReading>,
     predates: (held: Held) => boolean,
   ): Held[] | undefined {
-    if (!list.some((held) => held.startedUnknown && !predates(held))) return undefined;
+    if (!list.some((held) => held.startedUnknownBefore !== undefined && !predates(held)))
+      return undefined;
     let changed = false;
     const next = list.map((held): Held => {
-      if (!held.startedUnknown || predates(held)) return held;
+      if (held.startedUnknownBefore === undefined || predates(held)) return held;
       const leader = byPid.get(held.pid);
-      if (!leader || leader.group !== held.pid) return held;
+      if (!leader || !matchesHeldLeader(held, leader)) return held;
       changed = true;
-      const { startedUnknown: _unknown, ...rest } = held;
+      const { startedUnknownBefore: _unknown, ...rest } = held;
       return {
         ...rest,
         started: leader.started,
@@ -312,21 +313,18 @@ export class LoadHostAdmission {
     if (disk.held(taskId) !== undefined)
       return { admit: true, status: "would-wait", reason: "disk", ahead };
     if (ahead > 0) {
-      const front = order.find((entry) => disk.held(entry.taskId) === undefined);
-      const canPass =
-        front === undefined ||
-        (this.host.frontPassing(front.id) &&
+      const front = order.slice(0, ahead).find((entry) => disk.held(entry.taskId) === undefined);
+      if (front !== undefined) {
+        const canPass =
+          this.host.frontPassing(front.id) &&
           running > 0 &&
           demand.cpu <= remaining.cpu &&
           demand.memoryBytes <= remaining.memoryBytes &&
           level.rank === (levels.get(front.taskId) ?? NORMAL_LEVEL).rank &&
-          myHolding <= (holdings.get(front.taskId) ?? 0));
-      if (canPass) {
-        if (running === 0) return { admit: true, status: "ready" };
-        if (demand.cpu <= remaining.cpu && demand.memoryBytes <= remaining.memoryBytes)
-          return { admit: true, status: "ready" };
+          myHolding <= (holdings.get(front.taskId) ?? 0);
+        if (canPass) return { admit: true, status: "ready" };
+        return { admit: true, status: "would-wait", reason: "line", ahead };
       }
-      return { admit: true, status: "would-wait", reason: "line", ahead };
     }
     if (running === 0) return { admit: true, status: "ready" };
     if (demand.cpu <= remaining.cpu && demand.memoryBytes <= remaining.memoryBytes)
@@ -523,7 +521,7 @@ export class LoadHostAdmission {
   async awaitAttach(taskId: string, hold: string): Promise<void> {
     const res = this.reservations.get(hold);
     if (!res || res.taskId !== taskId || !res.attaching) return;
-    await res.attaching;
+    await res.attaching.catch(() => {});
   }
 
   /** Settles every waiting reservation as unavailable when the line disposes. */
@@ -603,7 +601,15 @@ export class LoadHostAdmission {
   }
 
   private attach(res: HostReservation, pid: number): Promise<void> {
-    if (res.attached || res.released) return Promise.resolve();
+    if (res.attached) return res.attaching ?? Promise.resolve();
+    if (res.released) {
+      if (res.childExited) return Promise.resolve();
+      return Promise.reject(
+        new Error(
+          `Host reservation ${res.id} was cancelled or released before attach(${pid}); stop the process.`,
+        ),
+      );
+    }
     res.attached = true;
     const work = this.runAttach(res, pid).finally(() => {
       if (res.attaching === work) res.attaching = undefined;
@@ -625,20 +631,33 @@ export class LoadHostAdmission {
     }
     const jobs = this.host.jobs();
     let started: string | undefined;
-    let startedUnknown = false;
+    let startedUnknownBefore: number | undefined;
     let exitedWithDescendants: number | undefined;
     if (jobs) {
       // On Windows, attach to a job synchronously before any await so descendants inherit it.
       started = jobs.lead(pid);
+      let knownEnded = res.childExited;
       if (!started) {
         const rows = await this.host.rowsFor(pid);
         const row = rows?.find((r) => r.pid === pid);
         if (row && !row.exited) started = jobs.lead(pid, row.started);
+        else if (rows !== null) knownEnded = true;
       }
       if (!started) {
-        this.dropReservation(res, GROUP_ENDED_WHY, "released");
+        knownEnded = knownEnded || res.childExited;
+        this.dropReservation(
+          res,
+          knownEnded
+            ? GROUP_ENDED_WHY
+            : // i18n-exempt: a journal line for reading later, never shown in the window
+              "attached process could not join a Windows job",
+          knownEnded ? "released" : "left",
+        );
         this.host.reconsiderSafe();
-        return;
+        if (knownEnded) return;
+        throw new Error(
+          `Process ${pid} could not be attached to a Windows job and may still be running; stop the process.`,
+        );
       }
     } else {
       const rows = await this.host.rowsFor(pid);
@@ -664,7 +683,7 @@ export class LoadHostAdmission {
           throw new Error(
             `Process ${pid} does not lead its own process group (group ${row.group}); spawn it detached before attaching.`,
           );
-        } else if (!row && living.length > 0) {
+        } else if (living.length > 0) {
           started = `exited:${this.host.wallNow()}`;
           exitedWithDescendants = living.length;
         } else {
@@ -674,12 +693,23 @@ export class LoadHostAdmission {
         }
       } else {
         if (!(this.host.options.groupExists ?? loadGroupExists)(pid)) {
-          this.dropReservation(res, GROUP_ENDED_WHY, "released");
+          const knownEnded = res.childExited;
+          this.dropReservation(
+            res,
+            knownEnded
+              ? GROUP_ENDED_WHY
+              : // i18n-exempt: a journal line for reading later, never shown in the window
+                "attached process has no readable process group",
+            knownEnded ? "released" : "left",
+          );
           this.host.reconsiderSafe();
-          return;
+          if (knownEnded) return;
+          throw new Error(
+            `Process ${pid} has no process group ${pid} while the process table is unreadable and may still be running; stop the process.`,
+          );
         }
         started = UNKNOWN_HOST_START;
-        startedUnknown = true;
+        startedUnknownBefore = this.host.wallNow();
       }
     }
     if (this.host.stopped()) {
@@ -701,7 +731,7 @@ export class LoadHostAdmission {
       joined: res.joined,
       admitted: res.admitted ?? this.host.wallNow(),
       owned: true,
-      ...(startedUnknown ? { startedUnknown: true as const } : {}),
+      ...(startedUnknownBefore === undefined ? {} : { startedUnknownBefore }),
       ...(res.childExited || exitedWithDescendants !== undefined ? { over: true as const } : {}),
     };
     this.reservations.delete(res.id);
@@ -761,10 +791,7 @@ export class LoadHostAdmission {
         const living = rows.filter((row) => row.group === current.pid && !row.exited);
         const leader = rows.find((row) => row.pid === current.pid);
         const sameLeader =
-          !leader ||
-          leader.group !== current.pid ||
-          current.startedUnknown === true ||
-          leader.started === current.started;
+          !leader || leader.group !== current.pid || matchesHeldLeader(current, leader);
         if (living.length === 0 || !sameLeader) {
           this.host.commit(this.host.held().filter((h) => h.id !== id));
           this.host.admit();
@@ -774,7 +801,7 @@ export class LoadHostAdmission {
         }
         this.host.setExited(id, living.length);
         const resolvedStart =
-          current.startedUnknown && leader && leader.group === current.pid
+          current.startedUnknownBefore !== undefined && leader && matchesHeldLeader(current, leader)
             ? leader.started
             : undefined;
         if (!current.over || resolvedStart !== undefined)
@@ -782,7 +809,7 @@ export class LoadHostAdmission {
             this.host.held().map((h) => {
               if (h.id !== id) return h;
               if (resolvedStart !== undefined) {
-                const { startedUnknown: _unknown, ...rest } = h;
+                const { startedUnknownBefore: _unknown, ...rest } = h;
                 return {
                   ...rest,
                   started: resolvedStart,

@@ -68,6 +68,26 @@ const CHIPS: Cookie = {
   sourcePort: 59414,
   partitionKey: { topLevelSite: "http://localhost", hasCrossSiteAncestor: true },
 };
+/**
+ * The same name set as `club=frame; Path=/` by the site's own page in an
+ * `<iframe credentialless>` under it: Chrome 159 keeps it in a partition it
+ * cannot name, with no `partitionKey` and `partitionKeyOpaque` false.
+ */
+const FRAME_CLUB: Cookie = {
+  name: "club",
+  value: "frame",
+  domain: "localhost",
+  path: "/",
+  expires: -1,
+  size: 9,
+  httpOnly: false,
+  secure: false,
+  session: true,
+  priority: "Medium",
+  sourceScheme: "NonSecure",
+  sourcePort: 59414,
+  partitionKeyOpaque: false,
+};
 /** One a site keeps for a day, `persist=1; Path=/; Max-Age=86400`, which Chrome keeps on disk. */
 const PERSIST: Cookie = {
   name: "persist",
@@ -396,6 +416,35 @@ describe("the kept profile's Chrome with no browser open", () => {
       "persist",
       "prio",
     ]);
+  });
+
+  // The maintainers' review of the outside pull request for #2653: written
+  // back, a credentialless frame's cookie took the place of the site's own.
+  it("leaves out a cookie in a partition Chrome cannot name, so the site keeps its own", async () => {
+    const engine = kept();
+    await closedWith(engine, [CLUB, FRAME_CLUB]);
+    await pass(MINUTE);
+    await engine.open(browserOpen());
+    const next = started[1] as Chrome;
+    expect(next.written).toEqual([CLUB_BACK]);
+    expect(next.jar.map((cookie) => [cookie.name, cookie.value])).toEqual([["club", "member"]]);
+  });
+
+  // The same review: a Chrome gone during the restore failed every write.
+  it("keeps the cookies for the start after when Chrome goes away while taking them back", async () => {
+    const engine = kept();
+    await closedWith(engine, [CLUB, PRIO]);
+    await pass(MINUTE);
+    holdsWrites = true;
+    const opening = engine.open(browserOpen());
+    await vi.waitFor(() => expect(started[1]?.asked).toContain("Storage.setCookies"));
+    holdsWrites = false;
+    const next = started[1] as Chrome;
+    (next.process() as { kill: () => void }).kill();
+    await expect(opening).rejects.toThrow();
+    await engine.open(browserOpen());
+    expect(started).toHaveLength(3);
+    expect(started[2]?.written).toEqual([CLUB_BACK, PRIO_BACK]);
   });
 
   it("opens with the rest when the next Chrome refuses one cookie, and opens again after", async () => {

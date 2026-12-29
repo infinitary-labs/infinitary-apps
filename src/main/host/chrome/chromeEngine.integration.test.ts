@@ -782,6 +782,31 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     },
   );
 
+  // The maintainers' review of the outside pull request for #2653: written
+  // back, a credentialless frame's cookie took the place of the site's own.
+  it.skipIf(displaylessLinux)(
+    "carries a site's own session cookie past the kept profile's stop, never a credentialless frame's of the same name",
+    { timeout: 30_000 },
+    async () => {
+      const dir = scratchDir("chrome-engine-");
+      const kept = engine(dir, { kept: true, keptIdleMs: 1_000 });
+      const { open } = await opening();
+      const one = await kept.open(open);
+      await one.load(`http://localhost:${site.port}/credentialless`);
+      await until(() => seen.some((each) => each.path === "/credentialless-frame") || undefined);
+      const first = chromeProcess(dir);
+      one.close();
+      await until(() => (first !== undefined && !running(first)) || undefined);
+      const two = await kept.open(open);
+      seen.length = 0;
+      await two.load(`http://localhost:${site.port}/echo`);
+      expect(await until(() => (echoes().length === 1 ? echoes() : undefined))).toEqual([
+        ["localhost", "club=member"],
+      ]);
+      two.close();
+    },
+  );
+
   it("keeps the kept profile's Chrome and an untouched page running past its wait after another browser in it closed", async () => {
     const dir = scratchDir("chrome-engine-");
     const kept = engine(dir, { kept: true, keptIdleMs: 1_000 });

@@ -1491,7 +1491,8 @@ On Linux the app reads the default keyring before Chromium starts, with no promp
 A store named at launch with `--password-store`, and KDE, where Chromium keeps its key in KWallet, are left as they are.
 Cookies saved while the keyring was unlocked cannot be read in a run that starts with it locked, so a site visited then finds no sign-in and may replace it; a later run with the keyring unlocked reads what that run saved and re-encrypts it with the keyring's key.
 Each installed engine keeps its profile under the app’s data, `task-browser-chrome-kept` or `task-browser-edge-kept`, opened in its own default context ("Installed browser engines").
-Its Chrome stops a minute after its last browser closed and carries the cookies a site set only for the browser's session to its next start in the app's memory alone,
+Its Chrome stops a minute after its last browser closed;
+on a Mac it carries the cookies a site set only for the browser's session to its next start in the app's memory alone,
 never in a file,
 another browser or another computer;
 Remove takes a carried cookie too,
@@ -1829,8 +1830,13 @@ It uses its installed browser identity and does not suppress its automation indi
   priority and the scheme and port that set it included,
   before its first page opens,
   as the built-in engine's kept partition keeps them while the app runs.
+  This keeps those sign-ins on a Mac; on Linux, Chrome already drops the cookies as its last page closes, so it has none to read, and nobody has tried Windows.
+  It leaves out a cookie Chrome names with `partitionKeyOpaque`, one a credentialless frame set in a partition Chrome cannot name again, which would come back in the site's own place.
   The carried cookies stay in the app's memory alone: nothing copies them to a file, a log, another browser or another computer, and they go when the app quits, as they would with Chrome.
-  A read that fails leaves Chrome running for another minute; a cookie Chrome refuses on its way back is skipped, and the page opens anyway.
+  A read that fails leaves Chrome running for another minute;
+  a cookie Chrome refuses on its way back is skipped,
+  and the page opens anyway;
+  a Chrome that exits while they are written back leaves them carried for the start after.
   Under the managed key it still runs until the app quits or Remove all, since the organization's policy may clear the profile's data whenever Chrome closes (`ClearBrowsingDataOnExitList`).
 - Each browser outside the kept profile is a separate empty context of its engine,
   in memory only,
@@ -2218,7 +2224,8 @@ Chrome stops once its wait passes and stays stopped with its profile unlocked,
 and the next browser starts a new one.
 `chromeEngine.integration.test.ts` also holds the kept profile's Chrome stopping once no browser was open in it for its wait,
 and its next start bringing back a site's cookies for the session,
-a partitioned one under its own page only;
+a partitioned one under its own page only,
+and never a credentialless frame's of the same name;
 a Chrome with a page open running on past the wait after another browser in it closed;
 and a cookie Remove took while it was stopped never coming back.
 `chromeEngine.keptIdle.test.ts` holds the same against a stand-in Chrome where real Chrome cannot show it:
@@ -2228,6 +2235,8 @@ a cookie Chrome refuses skipped and the browser opening anyway,
 a read that fails keeping Chrome running for another wait,
 an open during the read keeping it,
 the next Chrome starting only after the last exited,
+a cookie in a partition Chrome cannot name left out,
+a Chrome gone while the cookies are written back leaving them for the start after,
 and Remove during the next start's restore, a cookie still to write never written, and Remove all.
 `chromeEngine.integration.test.ts` also holds a page's move to another app in each of the eleven ways a page makes one - a link, a script's move, a form, a refresh tag, a timed move, a frame a script adds, the server's redirect of the page and of a frame, a frame written in the page, a new window and a link to a new tab - refused, told to the core, and leaving the page where it was and taking input; the blank page and back running once until new input and never in a loop, never when no app claims the address but on Linux, where Chrome asks anyway, and never from a form's answer, which is sent once.
 `chromeReach.integration.test.ts`,

@@ -365,6 +365,20 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     response.end("<!doctype html><title>Frame</title>");
     return;
   }
+  // A site's session cookie, and one of the same name its own page sets in a
+  // credentialless frame under it, which Chrome keeps in a partition it cannot name.
+  if (path === "/credentialless") {
+    response.writeHead(200, { "content-type": "text/html", "set-cookie": "club=member; Path=/" });
+    response.end(
+      `<!doctype html><title>Site</title><iframe credentialless src="/credentialless-frame"></iframe>`,
+    );
+    return;
+  }
+  if (path === "/credentialless-frame") {
+    response.writeHead(200, { "content-type": "text/html", "set-cookie": "club=frame; Path=/" });
+    response.end("<!doctype html><title>Frame</title>");
+    return;
+  }
   // A page on localhost whose frame on 127.0.0.1 is asked for under it, cookies and all.
   if (path === "/framed-echo") {
     response.writeHead(200, { "content-type": "text/html" });

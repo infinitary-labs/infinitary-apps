@@ -834,7 +834,7 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       const first = chromeProcess(dir);
       one.close();
       await until(() => (first !== undefined && !running(first)) || undefined);
-      await kept.forget?.((cookies) => cookies.filter((cookie) => cookie.name === "club"), []);
+      await kept.forget?.((cookies) => cookies.filter((cookie) => cookie.name === "club"), [], []);
       const two = await kept.open(open);
       expect(await two.cookies.all()).toEqual([]);
       two.close();

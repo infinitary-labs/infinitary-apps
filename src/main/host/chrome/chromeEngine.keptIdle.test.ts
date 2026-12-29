@@ -515,7 +515,7 @@ describe("Remove with cookies carried", () => {
     const engine = kept();
     await closedWith(engine, [CLUB, PRIO]);
     await pass(MINUTE);
-    await engine.forget?.(club, []);
+    await engine.forget?.(club, [], []);
     await engine.open(browserOpen());
     const next = started.at(-1) as Chrome;
     expect(next.written).toEqual([PRIO_BACK]);
@@ -540,6 +540,7 @@ describe("Remove with cookies carried", () => {
       expect(next.asked.filter((method) => method === "Storage.setCookies")).toHaveLength(1);
       const removing = engine.forget?.(
         (held) => held.filter((cookie) => cookie.name === removed),
+        [],
         [],
       );
       await pass(LOOK_MS);

@@ -1631,7 +1631,9 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       const all = await cookies.all();
       await cookies.remove(pick(all));
       // A cookie kept apart names the site whose page it was set in, which the core may not know of.
-      const partitions = all.flatMap(({ partitionKey }) => partitionKey?.topLevelSite ?? []);
+      const partitions = [...views, ...all].flatMap(
+        ({ partitionKey }) => partitionKey?.topLevelSite ?? [],
+      );
       if (origins.length > 0) await clearOrigins(state, origins, [...shownIn, ...partitions]);
     } finally {
       opening -= 1;

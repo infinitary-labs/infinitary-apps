@@ -11,7 +11,7 @@ import {
 } from "@shared/events";
 import { isMessageTooBig } from "@shared/plainProblem";
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
-import type { SessionEvent, ThinkingLevel } from "../session/session";
+import type { SessionEvent } from "../session/session";
 import { bedrockCode } from "./bedrock";
 import { customRefusalReason, customReplyRefusal } from "./customApiStream";
 import { openRouterFacts } from "./openRouterRefusal";
@@ -401,12 +401,8 @@ export const REQUEST_END_ENTRY = "fm-request-end";
 export type ObservedRequest = {
   /** Its place among the session's requests, from 0. */
   seq: number;
-  messagesEffort?: {
-    provider: string;
-    model: string;
-    level: ThinkingLevel;
-    startedAt: number;
-  };
+  /** The send time for custom Messages, kept in memory for effort carryover. */
+  startedAt?: number;
   /** The cache lifetime for the retention it sent, as `cacheLifetimeMs` reads it. */
   lifetimeMs: number | "off" | undefined;
   /** Set on a call a summary made, as opposed to a turn or a cache warm. */

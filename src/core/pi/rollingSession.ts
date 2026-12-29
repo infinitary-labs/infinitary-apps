@@ -768,22 +768,25 @@ export class PiRollingSession implements ModelSession {
 
   keepWarmThinkingLevel(now: number): ThinkingLevel | undefined {
     if (!this.options.perTurn || !this.usesCustomMessages()) return undefined;
-    const model = this.session.model;
     const last = sentRequests.get(this.session)?.at(-1);
-    const effort = last?.messagesEffort;
-    if (!last || !effort || last.seq <= this.effortSelectedAfter || last.lifetimeMs === "off")
+    if (
+      last?.startedAt === undefined ||
+      last.seq <= this.effortSelectedAfter ||
+      last.summary ||
+      last.lifetimeMs === "off"
+    )
       return undefined;
-    if (!model || effort.model !== model.id || effort.provider !== model.provider) return undefined;
     const stop = (last.message as AssistantMessage | undefined)?.stopReason;
     if (stop !== "stop" && stop !== "toolUse") return undefined;
+    const level = this.session.thinkingLevel;
+    if (level === "off" || level === "minimal") return undefined;
     const expiresAt =
-      effort.startedAt + Math.min(last.lifetimeMs ?? WARM_EFFORT_LIMIT_MS, WARM_EFFORT_LIMIT_MS);
+      last.startedAt + Math.min(last.lifetimeMs ?? WARM_EFFORT_LIMIT_MS, WARM_EFFORT_LIMIT_MS);
     // Borrowed effort does not renew the original window, even on a cache hit.
     const until = Math.min(this.warmEffortUntil ?? expiresAt, expiresAt);
-    if (now < effort.startedAt || now >= until) return undefined;
-    this.session.setThinkingLevel(effort.level);
+    if (now < last.startedAt || now >= until) return undefined;
     this.warmEffortUntil = until;
-    return effort.level;
+    return level;
   }
 
   reasoning(): Reasoning | undefined {

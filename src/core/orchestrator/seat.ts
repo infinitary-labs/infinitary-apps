@@ -436,8 +436,8 @@ export function seatUnservedToolTokens(
  * firstmate home - never a project - whose whole surface is the app's own
  * typed tools (no built-in at all: no bash, no direct file reads), on the
  * byte-stable Firstmate prompt with the captain's text served after it, at
- * the operational thinking level that each captain turn raises for that
- * turn only (WI-13). Its record is the binding backend's own: Pi's rolling
+ * the operational thinking level by default (`firstmateLane.ts` selects
+ * the level for each turn). Its record is the binding backend's own: Pi's rolling
  * file under `firstmate/sessions`, or the app's copy of the Claude client's
  * transcript under `firstmate/claude` (the one reader tells them apart by a
  * file's first line, never its path). Its turns are steered, never

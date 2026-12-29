@@ -100,6 +100,8 @@ export function observeRequests(
       lifetimeMs: retentionLifetimeMs(model, sentRetention(model, options)),
       ...(summary ? { summary: true } : {}),
     };
+    const sentAt = Date.now();
+    if (isCustomMessagesModel(model)) request.startedAt = sentAt;
     // The clamp Pi's adapters apply to every request's output allowance (`buildBaseOptions`), on
     // the transcript Pi's runtime hands them, its instructions included.
     const asked = options?.maxTokens ?? model.maxTokens;
@@ -107,25 +109,6 @@ export function observeRequests(
     if (asked > 0 && clampMaxTokensToContext(model, normalizeContext(context), asked) < asked)
       request.trimmed = true;
     const signals: RefusalSignals = { codes: [] };
-    const sentAt = Date.now();
-    const level = options?.reasoning;
-    if (
-      isCustomMessagesModel(model) &&
-      !summary &&
-      request.lifetimeMs !== "off" &&
-      (level === "low" ||
-        level === "medium" ||
-        level === "high" ||
-        level === "xhigh" ||
-        level === "max")
-    ) {
-      request.messagesEffort = {
-        provider: model.provider,
-        model: model.id,
-        level,
-        startedAt: sentAt,
-      };
-    }
     requests.push(request);
     // Only the newest requests are read: the turn that just ended, or the calls of the summary running.
     if (requests.length > KEPT_REQUESTS) requests.shift();

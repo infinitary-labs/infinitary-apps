@@ -139,7 +139,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   // The five-minute short Anthropic Messages cache window, also the cap on borrowed effort (#3136).
   "src/core/pi/rollingSession.ts": {
     WARM_EFFORT_LIMIT_MS: outside(
-      "an eligible background turn returns to low when the window ends; another reply to the person can start a new window",
+      "a background turn that starts after the window ends uses low; a reply to the person can start a new window",
     ),
   },
   // INF-10079's approved plan, part 2: a Codex crewmate's web search answers "up to ten sources".

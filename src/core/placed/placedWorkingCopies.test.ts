@@ -5,10 +5,11 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import type { ChangePresentationDraft } from "@shared/changePresentation";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
@@ -35,6 +36,7 @@ import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { pathsOf } from "../folderMove/due";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import { PlacedTasks } from "../helper/placedTasks";
+import { WorkingCopies } from "../helper/workingCopies";
 import { recordUnpushed, unpushedCommits } from "../orchestrator/checkedOutHead";
 import { crewmateCardPicturesDir } from "../paths";
 import { seedTask } from "../tasks/seedTask";
@@ -766,6 +768,58 @@ describe("a task that runs on a computer that runs work", () => {
     expect(await unpushedCommits(record, pushed, reads)).toBeNull();
     await recordUnpushed(home.tasks, "t-away", reads);
     expect(home.tasks.get("t-away")?.delivery?.unpushed).toEqual(saved);
+  });
+
+  // Issue #3132's review: a failed comparison there read as nothing ahead, which ended the saved
+  // reading, so a merge went out without commits the home knew were never pushed.
+  it("ends the saved unpushed reading only once the computer there says that nothing is ahead", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.from("")));
+    const home = at.home();
+    const reads = { machines: home.placed, workspace: undefined };
+    const { repo } = await adoptHere(home.repos, project.home);
+    model([{ text: "Started on the units fix." }]);
+    const id = "t-compare";
+    await at.start(id, "Keep the units with the meter.", repo.id);
+    await expect.poll(() => home.tasks.get(id)?.activity).toBe("idle");
+    const work = at.folders(id).work;
+    const started = await git(work, ["rev-parse", "HEAD"]);
+    writeFileSync(join(work, "units.ts"), "export const unit = 'mWh';\n");
+    const pushed = await commit(work, "fix: keep the units");
+    writeFileSync(join(work, "scale.ts"), "export const scale = 1000;\n");
+    const head = await commit(work, "fix: scale the units");
+    seedDelivery(home.tasks, id, { headSha: pushed });
+    const saved = { pushed, head, commits: [head] };
+    const read = async () => {
+      await recordUnpushed(home.tasks, id, reads);
+      return home.tasks.get(id)?.delivery?.unpushed;
+    };
+    expect(await read()).toEqual(saved);
+
+    // A damaged clone there: the pushed commit cannot be read.
+    const objects = resolve(work, await git(work, ["rev-parse", "--git-path", "objects"]));
+    const object = join(objects, pushed.slice(0, 2), pushed.slice(2));
+    renameSync(object, `${object}-lost`);
+    expect(await read()).toEqual(saved);
+    renameSync(`${object}-lost`, object);
+
+    await git(work, ["reset", "--quiet", "--hard", started]);
+    expect(await read()).toBeUndefined();
+
+    // An older computer never says that it compared the two, so there only the pushed version
+    // checked out says that nothing is ahead.
+    seedDelivery(home.tasks, id, { unpushed: saved });
+    const status = WorkingCopies.prototype.status;
+    vi.spyOn(WorkingCopies.prototype, "status").mockImplementation(async function (
+      this: WorkingCopies,
+      ...asked
+    ) {
+      const { compared: _, ...answer } = await status.apply(this, asked);
+      return answer;
+    });
+    expect(await read()).toEqual(saved);
+    await git(work, ["reset", "--quiet", "--hard", pushed]);
+    expect(await read()).toBeUndefined();
   });
 
   // R3: prepared contribution routing survives the actual move/pack owners in both directions.

@@ -390,6 +390,12 @@ export const workingCopyOrders = {
        * a computer on an older contract.
        */
       unpushed: unpushedSchema.optional(),
+      /**
+       * Git there read its checkout against `pushed`, so an absent `unpushed`
+       * says that nothing is ahead. Absent when it could not, when `pushed`
+       * was not asked, and from an older computer (`working-copy-compared.md`).
+       */
+      compared: z.literal(true).optional(),
     }),
   },
   /**

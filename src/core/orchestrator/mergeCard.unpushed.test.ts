@@ -440,16 +440,14 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
     const { forge, project, worktree, A, tryKept, waitsOn } = await heldByUnpushed();
     const pushed = join(project.dir, ".git", "objects", A.slice(0, 2), A.slice(2));
     renameSync(pushed, `${pushed}-lost`);
-    forge.states = ["pending"];
     await tryKept();
-    await vi.waitFor(() => expect(waitsOn()).toBe("checks"));
+    expect(forge.merges).toEqual([]);
 
     renameSync(`${pushed}-lost`, pushed);
     renameSync(worktree, `${worktree}-away`);
-    forge.states = ["success"];
     await tryKept();
     expect(forge.merges).toEqual([]);
-    await vi.waitFor(() => expect(waitsOn()).toBe("repair"));
+    expect(waitsOn()).toBe("repair");
     await removeOnceGitEnds(project.dir);
   });
 

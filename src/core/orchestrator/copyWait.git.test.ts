@@ -364,13 +364,15 @@ describe("the version of a task whose copy is not in its place", { timeout: 30_0
     await supervisor.disposeAll();
   });
 
-  // A damaged repository: git cannot say what lies past the version the task started on.
-  it("holds the whole of its work at a close while git cannot compare the two", async () => {
-    const { supervisor, tasks, taskId, copy, read } = await committed();
+  // A damaged repository: git cannot say what lies past the version the task started on and pushed.
+  it("keeps its last reading, and holds the whole of its work at a close, while git cannot compare", async () => {
+    const { supervisor, tasks, taskId, copy, own, read } = await committed();
+    expect(await read["the commits never pushed"]()).toBe(own);
     const started = await git(copy.cwd, ["rev-parse", "HEAD^"]);
     const objects = join(tasks.get(taskId)?.repoDir ?? "", ".git", "objects");
     renameSync(join(objects, started.slice(0, 2), started.slice(2)), join(objects, "lost"));
 
+    expect(await read["the commits never pushed"]()).toBe(own);
     expect(await read["the work a close holds"]()).toBe(5);
     await supervisor.disposeAll();
   });

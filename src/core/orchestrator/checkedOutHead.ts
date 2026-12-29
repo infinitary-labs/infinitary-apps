@@ -56,17 +56,18 @@ export const UNPUSHED_COMMITS_KEPT = UNPUSHED_LIMIT;
  * The commits a task's working copy holds past `pushed`, by default the
  * version where the project lives (INF-7438), read with git where the
  * working copy lives: on this computer, or asked of the computer it runs
- * on (INF-8206). Undefined when nothing is ahead. Null when the computer
- * there cannot say, as one on an older contract, out of reach or failing the
- * read cannot: the caller keeps what it last read, since a home reading
- * before its paired connection is back would otherwise end a merge card's
- * `tip` hold. Null for a lost copy here too (`copyIsLost`).
- * What was not read answers `unread`, undefined by default, which a caller
- * that must tell it from nothing ahead gives a value of its own: no folder or
- * checkout here, a pushed version git cannot compare with the copy, and any
- * copy while the task's checks follow another change it selected
- * (`checkTarget`), since `headSha` is then that change's version, which the
- * task's own commits never push to, so a hold would never clear.
+ * on (INF-8206). Undefined when nothing is ahead. Null when nothing can say:
+ * the computer there, as one on an older contract, out of reach or failing
+ * the read cannot; a lost copy here (`copyIsLost`); or git here, failing to
+ * read the checkout or to compare it with the pushed version. The caller
+ * then keeps what it last read, since a home reading before its paired
+ * connection is back would otherwise end a merge card's `tip` hold.
+ * Where there is nothing to ask it answers `unread`, undefined by default,
+ * which a caller that must tell it from nothing ahead gives a value of its
+ * own: this computer has no folder for the copy, or the task's checks follow
+ * another change it selected (`checkTarget`), since `headSha` is then that
+ * change's version, which the task's own commits never push to, so a hold
+ * would never clear.
  */
 export async function unpushedCommits<Unread extends string | null | undefined = undefined>(
   record: TaskRecord,
@@ -86,17 +87,16 @@ export async function unpushedCommits<Unread extends string | null | undefined =
   const head = await git(dir, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]).catch(
     () => "",
   );
-  if (!head) return unread;
+  if (!head) return null;
   const ahead = await unpushedPast(dir, pushed, head);
-  if (ahead === null) return unread;
   return ahead && { pushed, ...ahead };
 }
 
 /**
  * Saves a task's unpushed commits as the check watch reads them after each
- * turn (`TaskDelivery.unpushed`). A read the computer there cannot answer
- * saves nothing, so the reading a merge card's `tip` hold stands on outlasts
- * a paired computer out of reach for a moment (INF-8206).
+ * turn (`TaskDelivery.unpushed`). A read nothing can answer saves nothing, so
+ * the reading a merge card's `tip` hold stands on outlasts a paired computer
+ * out of reach for a moment (INF-8206), a lost copy and a git read that fails.
  */
 export async function recordUnpushed(
   tasks: Pick<TaskService, "get" | "delivery">,

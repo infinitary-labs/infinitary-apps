@@ -62,7 +62,8 @@ type PullRead = { tasks: Pick<TaskService, "changeFor" | "changesFor">; batch: n
  * The holds on closing and discarding it read this; its close still saves
  * the whole copy. Any other task's reading stands as read, and so does one
  * while nothing can say what lies past its version: a computer on an older
- * contract or out of reach, no folder here, or a lost copy (`copyIsLost`).
+ * contract or out of reach, no folder here, a lost copy (`copyIsLost`) or a
+ * git read that fails.
  */
 export async function ownWork(
   record: TaskRecord,

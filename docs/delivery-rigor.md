@@ -1035,10 +1035,13 @@ A failed batch still needs a repair.
   A click that lands on a card behind its change merges nothing, names the newer version and shows the card as it now stands; a click on a card that changed while the captain read it says so.
   The unpushed commits are a typed reading (`TaskDelivery.unpushed`, `unpushedCommits`): after each crewmate turn the check watch reads, in the task's working copy, how many commits its checked-out tip holds past the version just read where the project lives (INF-7438).
   While that reading stands at the offered version, the card's line and the refused click say the crewmate must push those commits and show the card again, since a merge would leave them out, and the author's wake says the same; the reading after a push clears it.
-  A working copy on another computer reads them there and answers them with its checkout (`inf:working-copy:status` with `pushed`, `working-copy-unpushed.md`, INF-8206); a computer without that change, out of reach or failing the read answers nothing, so the record keeps the reading it last had, and a task records none whose checks follow another change it selected (`checkTarget`), which its own commits never push to.
+  A working copy on another computer reads them there and answers them with its checkout (`inf:working-copy:status` with `pushed`, `working-copy-unpushed.md`, INF-8206).
+  A computer without that change, out of reach or whose git cannot compare the two answers nothing, so the record keeps the reading it last had, as it does when git here cannot.
+  An answer with no commits ends that reading only when that computer says it compared them (`working-copy-compared.md`) or has the pushed version checked out.
+  A task records none whose checks follow another change it selected (`checkTarget`), which its own commits never push to.
   The merge step reads the working copy again right before it sends (`ChangeMerge.unpushedPast`), for a pull request and a batch alike: a click that waited for the crewmate's turn, a kept approval and an autonomy merge reach it long after the card was read, so commits left unpushed meanwhile stop the merge, under an approval as a moved version does: a kept approval waits for the push and its repair declaration, and the wait's notes to the first mate and the crewmate name the push.
   It saves what the copy answers, nothing left unpushed included.
-  Where the copy cannot be read then, one here that is not in its place (`copyIsLost`) or one on a computer out of reach,
+  Where the copy cannot be read then, one here that is not in its place (`copyIsLost`), one on a computer out of reach or one whose git cannot compare it with that version,
   its last answer for that version decides, and with none nothing holds the merge.
   A merge sent with no approval, on the captain's words or under autonomy, reads them against the version the pull request is at and is refused the same way.
   A newer story revision at the same version does not hold Merge: the click merges that version, as above.

@@ -880,7 +880,7 @@ export class WorkingCopies {
     const checkedOut = await checkoutOf(workspace.cwd);
     const former = checkedOut?.branch ? await renamedFrom(workspace.cwd, checkedOut.branch) : [];
     const unpushed =
-      pushed && checkedOut ? await unpushedPast(workspace.cwd, pushed, checkedOut.head) : undefined;
+      pushed && checkedOut ? await unpushedPast(workspace.cwd, pushed, checkedOut.head) : null;
     return {
       present: true,
       ...held,
@@ -891,6 +891,7 @@ export class WorkingCopies {
         ? { checkedOut: { ...checkedOut, ...(former.length ? { renamedFrom: former } : {}) } }
         : {}),
       ...(unpushed ? { unpushed } : {}),
+      ...(unpushed === null ? {} : { compared: true as const }),
     };
   }
 

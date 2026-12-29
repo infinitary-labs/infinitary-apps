@@ -229044,6 +229044,10 @@
                 "head",
                 "commits"
               ]
+            },
+            "compared": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [

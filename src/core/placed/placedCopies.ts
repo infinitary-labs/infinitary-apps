@@ -764,7 +764,9 @@ export class PlacedCopies {
   /**
    * The commits the task's working copy there holds past `pushed`
    * (`working-copy-unpushed.md`): undefined when none are, and null when
-   * that computer is out of reach or cannot say.
+   * that computer is out of reach or cannot say. An answer that names none
+   * says so only when git there compared the two (`working-copy-compared.md`)
+   * or `pushed` is what it has checked out.
    */
   async unpushedThere(taskId: string, pushed: string): Promise<Unpushed | undefined | null> {
     const deviceId = this.options.tasks.get(taskId)?.deviceId;
@@ -775,7 +777,8 @@ export class PlacedCopies {
     )
       return null;
     const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId, pushed }]);
-    return status.present ? status.unpushed : null;
+    if (status.unpushed) return status.unpushed;
+    return status.compared || status.checkedOut?.head === pushed ? undefined : null;
   }
 
   /**

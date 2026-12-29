@@ -224,8 +224,7 @@ export function heardShellJob(requests: readonly string[], title: string, output
       if (id) pending.add(id);
       if (message.role !== "user") continue;
       for (const wake of servedWakes(message.text)) {
-        for (const job of pending)
-          if (jobEnd(wake, job)?.printed?.includes(output)) return true;
+        for (const job of pending) if (jobEnd(wake, job)?.printed?.includes(output)) return true;
       }
     }
     return false;

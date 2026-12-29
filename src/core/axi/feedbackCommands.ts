@@ -51,6 +51,7 @@ const HELP = [
 ];
 
 function output(command: string, reply: FeedbackReply): string {
+  // i18n-exempt: the command and its arguments keep their shell spelling
   return renderReply(
     { name: FEEDBACK_COMMAND, reader: "diagnostics", runs: `${FEEDBACK_COMMAND} diagnostics` },
     command,

@@ -252,7 +252,6 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/quota/allowanceReader.integration.test.ts` | a real shell and Node run stand-in allowance reader scripts from the home folder, one stopped at a 1 s time limit with its process group | 15 s (Mac whole file 2.4 s) |
 | `src/core/quota/customAllowanceReader.integration.test.ts` | a real shell and Node run a custom connection's token command and stand-in allowance reader scripts, against a stand-in gateway on a local port | 20 s (Mac whole file 2.6 s) |
 | `src/core/quota/allowanceReader.property.test.ts` | a real shell runs each seeded case's custom connection token command, saved against a stand-in gateway on a local port | 5 s default; 30 s on the custom connection's seeded sequences (Linux fastest 5.8 s for 150) and 10 s on the Claude Code access account's (1.5 s) |
-| `src/core/pi/bashBackground.integration.test.ts` | real Pi SDK with a local provider and held Bash process | 5 s default |
 | `src/core/pi/customApiKeptChecks.test.ts` | a real shell runs the token command of the seeded Saves, against a stand-in gateway on a local port | 5 s default (Mac slowest case 0.19 s) |
 | `src/core/policy/readPolicy.plist.integration.test.ts` | the Mac's own `plutil` converts throwaway configuration profile files, binary and XML | 5 s default |
 | `src/core/policy/readPolicy.registry.integration.test.ts` | Windows' own `reg.exe` adds, reads and deletes a throwaway policy key under the account's own hive, one of whose rights PowerShell denies, and with a `reg.exe` that refuses every query Windows PowerShell reads it in Full and Constrained Language Mode; it runs only on Windows, in the Windows check's tests job (`.github/workflows/windows.yml`), which a batch runs whenever it touches the reader | 5 s default |
@@ -362,7 +361,6 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/placed/placedCallbacks.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority, and a forked program process for a program started from the computer | 10 s |
 | `src/core/placed/placedReach.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 10 s |
 | `src/core/placed/placedReach.approval.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority: a computer without the crew's approval held until the approval returns to Full access or it updates | 10 s |
-| `src/core/placed/placedPiBackground.test.ts` | work-host connection, real Pi shell and a job exit back to the home | 15 s |
 | `src/core/placed/placedJobs.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 10 s |
 | `src/core/placed/placedWorkingCopies.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 25 s (Linux check fastest slowest case 4.9 s) |
 | `src/core/placed/placedWorkingCopies.moves.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 25 s, as `placedWorkingCopies.test.ts` |

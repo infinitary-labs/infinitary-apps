@@ -44,40 +44,35 @@ async function readPage(
   size: number,
   page: number,
   budget: { calls: number },
-): Promise<{ discussions: DiscussionRow[]; next: number | null }> {
+  out: DiscussionRow[],
+): Promise<number | null> {
   if (++budget.calls > RECOVERY_CALLS)
     // i18n-exempt: a log line for the watcher
     throw new ReadBound("merge request discussions took too many reads");
   try {
     const answer = await list(`${mergeRequestPath}/discussions?per_page=${size}&page=${page}`);
-    return {
-      discussions: Array.isArray(answer.body) ? (answer.body as DiscussionRow[]) : [],
-      next: answer.next,
-    };
+    if (Array.isArray(answer.body)) out.push(...(answer.body as DiscussionRow[]));
+    return answer.next;
   } catch (caught) {
     if (!(caught instanceof OversizedRead)) throw caught;
     const narrower = NARROWER.find((candidate) => candidate < size);
     // Alone and still too large: the discussion is skipped, and the next one asked for.
-    if (narrower === undefined) return { discussions: [], next: page + 1 };
+    if (narrower === undefined) return page + 1;
     const each = size / narrower;
-    const discussions: DiscussionRow[] = [];
-    let next: number | null = page + 1;
     for (let part = 0; part < each; part++) {
+      // Discussions read before a bound ends the reading stay in `out`.
       const sub = await readPage(
         list,
         mergeRequestPath,
         narrower,
         (page - 1) * each + part + 1,
         budget,
+        out,
       );
-      discussions.push(...sub.discussions);
       // GitLab names no next page after the last: this one's range ended there.
-      if (sub.next === null) {
-        next = null;
-        break;
-      }
+      if (sub === null) return null;
     }
-    return { discussions, next };
+    return page + 1;
   }
 }
 
@@ -135,27 +130,27 @@ export async function readGitLabMergeRequestComments(
   const budget = { calls: 0 };
   let incomplete: string | undefined;
   let page: number | null = 1;
+  const collect = (discussions: DiscussionRow[]) => {
+    for (const discussion of discussions) {
+      const notes = Array.isArray(discussion.notes) ? discussion.notes : [];
+      for (const note of notes)
+        rows.push({
+          note: { id: note.id, system: note.system, author: note.author, position: note.position },
+          discussion: typeof discussion.id === "string" ? discussion.id : undefined,
+          first: notes[0]?.id,
+          story: isStoryBody(note.body),
+        });
+    }
+  };
   try {
     for (let read = 0; page !== null; read++) {
-      // i18n-exempt: a log line for the watcher
       if (read === PAGES) throw new ReadBound(`merge request discussions run past ${PAGES} pages`);
-      const answer = await readPage(list, mergeRequestPath, PAGE, page, budget);
-      for (const discussion of answer.discussions) {
-        const notes = Array.isArray(discussion.notes) ? discussion.notes : [];
-        for (const note of notes)
-          rows.push({
-            note: {
-              id: note.id,
-              system: note.system,
-              author: note.author,
-              position: note.position,
-            },
-            discussion: typeof discussion.id === "string" ? discussion.id : undefined,
-            first: notes[0]?.id,
-            story: isStoryBody(note.body),
-          });
+      const out: DiscussionRow[] = [];
+      try {
+        page = await readPage(list, mergeRequestPath, PAGE, page, budget, out);
+      } finally {
+        collect(out);
       }
-      page = answer.next;
     }
   } catch (caught) {
     // The notes already read still wake; the ones past the bound are read on a later pass.

@@ -1,6 +1,6 @@
 import { cutText } from "@shared/textCut";
 import { keepFields } from "../forge/answerFields";
-import type { ForgeApi, ForgeApiResponse } from "../forge/api";
+import { API_RESPONSE_MAX_BYTES, type ForgeApi, type ForgeApiResponse } from "../forge/api";
 
 /**
  * What the gateway serves a task of a host's answer (`docs/forge.md`, "The
@@ -109,19 +109,28 @@ export function rendered(
   return { text, body: cleaned };
 }
 
-/** The answer with every string cut to `at` characters; `seen` hears each string's own length. */
-function cutStrings(value: unknown, at: number, seen: (length: number) => void): unknown {
+/** The answer with every `body` text, a note's words, cut to `at` characters; `seen` hears each one's own length. */
+function cutStrings(
+  value: unknown,
+  at: number,
+  seen: (length: number) => void,
+  key?: string,
+): unknown {
   if (typeof value === "string") {
+    if (key !== "body") return value;
     seen(value.length);
     return cutText(value, at);
   }
-  if (Array.isArray(value)) return value.map((item) => cutStrings(item, at, seen));
+  if (Array.isArray(value)) return value.map((item) => cutStrings(item, at, seen, key));
   if (value !== null && typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, cutStrings(item, at, seen)]),
+      Object.entries(value).map(([name, item]) => [name, cutStrings(item, at, seen, name)]),
     );
   return value;
 }
+
+/** The ids a receipt keeps of one list. */
+const RECEIPT_IDS = 100;
 
 /**
  * What a write answered, as a receipt, when its success passed the read
@@ -143,12 +152,21 @@ export function receiptOf(response: ForgeApiResponse | null, status: number): Fo
         // A long text is the words around the write, not its receipt.
         if (typeof item !== "string" || item.length <= 200) kept[key] = item;
       } else if (Array.isArray(item))
-        kept[key] = item.map((entry) =>
-          entry !== null && typeof entry === "object" && "id" in entry
-            ? { id: (entry as { id: unknown }).id }
-            : null,
-        );
+        // A long list keeps its first ids only, so the receipt fits the read limit.
+        kept[key] = item
+          .slice(0, RECEIPT_IDS)
+          .map((entry) =>
+            entry !== null && typeof entry === "object" && "id" in entry
+              ? { id: (entry as { id: unknown }).id }
+              : null,
+          );
     }
+  // i18n-exempt: a note in the gateway answer served to the crewmate
+  const receipt =
+    "The write was accepted. Its answer passed the read limit, so only its ids are kept.";
+  let text = JSON.stringify({ ...kept, receipt });
+  // Many keys could still pass the limit the receipt exists to fit.
+  if (Buffer.byteLength(text) > API_RESPONSE_MAX_BYTES / 2) text = JSON.stringify({ receipt });
   return {
     requestId: null,
     rateLimit: null,
@@ -156,12 +174,7 @@ export function receiptOf(response: ForgeApiResponse | null, status: number): Fo
     link: null,
     ...response,
     status,
-    body: JSON.stringify({
-      ...kept,
-      // i18n-exempt: a note in the gateway answer served to the crewmate
-      receipt:
-        "The write was accepted. Its answer passed the read limit, so only its ids are kept.",
-    }),
+    body: text,
   };
 }
 

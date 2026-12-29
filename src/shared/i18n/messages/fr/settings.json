@@ -100,6 +100,8 @@
   "settingsAppearanceCrewLabelsOff": "Désactivé",
   "settingsAppearanceCrewLabelsShort": "Titre court",
   "settingsAppearanceCrewNotGrouped": "Animation de l’équipage sans groupes",
+  "settingsAppearanceHomeFigure": "Second sur l’Accueil",
+  "settingsAppearanceHomeFigureDescription": "Dessine le second au milieu de l’Accueil. Réglé sur cet ordinateur uniquement.",
   "settingsAppearanceKeepMaximized": "Garder les cartes agrandies",
   "settingsAppearanceKeepMaximizedDescription": "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.",
   "settingsAppearanceOwnLook": "Réglé sur {place} seulement. {computer} garde le sien.",

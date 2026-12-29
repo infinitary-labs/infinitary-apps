@@ -541,6 +541,7 @@ export class JoinedHome {
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
       rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
+      rmSync(join(this.dir, HOME_FIGURE_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }

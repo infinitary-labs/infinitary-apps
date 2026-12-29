@@ -102,6 +102,8 @@
   "settingsAppearanceCrewLabelsOff": "Wyłączone",
   "settingsAppearanceCrewLabelsShort": "Krótki tytuł",
   "settingsAppearanceCrewNotGrouped": "Animacja załogi bez grupowania",
+  "settingsAppearanceHomeFigure": "Pierwszy oficer na stronie Główna",
+  "settingsAppearanceHomeFigureDescription": "Rysuje pierwszego oficera na środku strony Główna. Ustawione tylko na tym komputerze.",
   "settingsAppearanceKeepMaximized": "Utrzymuj karty zmaksymalizowane",
   "settingsAppearanceKeepMaximizedDescription": "Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.",
   "settingsAppearanceOwnLook": "Ustawione tylko dla jednego komputera: {place}. Komputer {computer} zachowuje własny wygląd.",

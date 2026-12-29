@@ -136,7 +136,7 @@ export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
   return { ...reading, items: reading.items.filter((check) => !left(check)) };
 }
 
-/** A reading another one overtook. It says nothing about the host, so it never slows the host's reads. */
+/** A reading another one overtook: the newer facts stand, and a fresh read sees them. */
 class SupersededReading extends Error {}
 
 function readsAgain(caught: unknown): boolean {
@@ -595,6 +595,7 @@ export class ChangeChecks {
       now.headSha !== before?.headSha &&
       now.headSha !== read.headSha
     )
+      // i18n-exempt: a failed reading's problem, served to the crewmate and the first mate
       throw new SupersededReading("A newer commit superseded this check reading.");
   }
 

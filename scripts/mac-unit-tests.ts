@@ -39,6 +39,7 @@ export const MAC_UNIT_FILES = [
   "src/core/tasks/restingTaskFiles.integration.test.ts",
   // lsof's own fields for whether a stand-in virtual machine writes outside a task's folders.
   "src/core/tasks/leftoverPrograms.integration.test.ts",
+  "src/core/tasks/commandLeftovers.integration.test.ts",
   "src/core/workspace/sharedFiles.integration.test.ts",
   "src/core/workspace/sharedFiles.bounded.test.ts",
   "src/core/standby/keeperClones.integration.test.ts",

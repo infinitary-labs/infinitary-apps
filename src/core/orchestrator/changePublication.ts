@@ -284,9 +284,7 @@ export class ChangePublication {
         const destination = saved?.destination;
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
         const restarts =
-          saved && !fork
-            ? this.willRestartChecks(located, branch, saved)
-            : undefined;
+          saved && !fork ? this.willRestartChecks(located, branch, saved) : undefined;
         return {
           revision,
           ...(fallback ? { fallback } : {}),

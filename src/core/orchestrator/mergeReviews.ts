@@ -894,11 +894,7 @@ export class MergeReviews {
     // carried this review's approval to it (docs/forge.md, "A requested merge").
     const task = this.options.tasks.get(taskId);
     const contributor = isContributorReview(review, task ?? {});
-    if (
-      contributor &&
-      guard &&
-      guard.head !== this.context.carriedReview(taskId, review).headSha
-    )
+    if (contributor && guard && guard.head !== this.context.carriedReview(taskId, review).headSha)
       return {
         ok: false,
         stop: "moved",

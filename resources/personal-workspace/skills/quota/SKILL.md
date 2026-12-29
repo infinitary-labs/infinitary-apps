@@ -72,7 +72,9 @@ own money.
 - **Say why a reading failed.** A row that is stale or not `ok` may carry
   `reason`, the app's code for it. With no `detail`, word the codes you know in
   plain language (`rate_limited`: the provider asked the app to wait;
-  `http_500`: the provider answered with an error; `credential_unavailable`:
+  `http_` followed by any status number, such as `http_503`: the provider
+  answered with an error; `network`: the provider could not be reached;
+  `timeout`: the provider took too long to answer; `credential_unavailable`:
   the sign-in could not be read) and say only that it was not read for any
   other. Never show the code itself, and never read one as signed out.
 - **Never render an internal account id.** The provider's name and

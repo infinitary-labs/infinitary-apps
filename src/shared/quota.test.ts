@@ -104,6 +104,8 @@ describe("panelQuotaSnapshot", () => {
     // A carried-forward reading keeps its last `ok` and says why it is old.
     { status: "ok", stale: true, reason: "http_500", told: true },
     { status: "ok", stale: false, reason: "renewal_succeeded", told: false },
+    // A later failure can carry the success marker onto a stale row (core/quota/catalog.ts).
+    { status: "ok", stale: true, reason: "renewal_succeeded", told: false },
   ] as const)(
     "tells a panel $reason on a $status row (stale $stale): $told",
     ({ status, stale, reason, told }) => {

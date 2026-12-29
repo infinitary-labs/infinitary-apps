@@ -31,7 +31,10 @@ function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
     stale: row.stale,
     ...(row.measuredAt === undefined ? {} : { measuredAt: row.measuredAt }),
     // A fresh `ok` row's reason records a renewal that worked, which is no failure.
-    ...(row.reason !== undefined && (row.stale || row.status !== "ok")
+    // A later failure with no reason of its own carries that marker onto a stale row.
+    ...(row.reason !== undefined &&
+    row.reason !== "renewal_succeeded" &&
+    (row.stale || row.status !== "ok")
       ? { reason: row.reason }
       : {}),
     ...(row.detail === undefined ? {} : { detail: row.detail }),

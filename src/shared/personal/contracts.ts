@@ -142,9 +142,10 @@ export type PanelQuotaProvider = {
   measuredAt?: number;
   /**
    * Why a `stale` row or one not `ok` has no fresh reading, as the app's own
-   * code, such as `rate_limited`, `http_500` or `credential_unavailable`.
-   * Codes get added, so word the ones you know and treat any other as
-   * unexplained. Absent when the app recorded none, and from an older app.
+   * code, such as `rate_limited`, `network`, `timeout`, `credential_unavailable`,
+   * or `http_` followed by any status number. Codes get added, so word the ones
+   * you know and treat any other as unexplained. Absent when the app recorded
+   * none, and from an older app.
    */
   reason?: string;
   /** What the sensor said about a read with no window; render it verbatim. */

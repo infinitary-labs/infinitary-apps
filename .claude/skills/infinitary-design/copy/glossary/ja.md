@@ -142,8 +142,8 @@ A number placeholder sits directly against its counter with no space (「{count}
 | MCP service (one turned on in a Google Cloud project) | MCP サービス | 「Gmail の MCP サービス」; on and off are オン and オフ. |
 | median (Usage, Cost per task) | 中央値 | The middle task of a week's finished tasks; never "average". |
 | merge | マージ | GitHub Japanese docs; 「マージ済み」 for the merged state. |
-| merge request (GitLab's pull request) | マージリクエスト | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merge queue (the host's own) | マージキュー | |
+| merge request (GitLab's pull request) | マージリクエスト | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own | 自動でマージ | Merge setting. |
 | message box | メッセージ欄 | 欄 is the standard word for a field. |
 | middle half (Usage, Cost per task) | 中間の半分 | The band between the quarter and three-quarter marks of a week's tasks. |

@@ -141,9 +141,9 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | MCP service (one turned on in a Google Cloud project) | خدمة MCP | Plural "خدمات MCP"; "خدمة MCP الخاصة بـ Gmail", off is "معطّلة", turn on is "فعّل". |
 | median (Usage, Cost per task) | الوسيط | The middle task of a week's finished tasks; never "average". |
 | merge | دمج | "تعذّر الدمج" for "Cannot merge", "دُمج" for "Merged". |
-| merge request (GitLab's pull request) | طلب دمج | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merge card | بطاقة الدمج | |
 | merge queue (the host's own) | قائمة انتظار الدمج | |
+| merge request (GitLab's pull request) | طلب دمج | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own | يدمج تلقائيًا | |
 | message box | مربع الرسالة | |
 | middle half (Usage, Cost per task) | النصف الأوسط | The band between the quarter and three-quarter marks of a week's tasks. |

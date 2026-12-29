@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3e6642ea58927cab"
+    "b096ffbb793e9037"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -76,7 +76,8 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Ative-o para poder escolher solicitações de pull em lote para um projeto em Ajustes → **Projetos**.
   O painel **Lotes** dele pode começar, pausar, retomar e parar os lotes de um projeto.
   Veja [Projetos](/pt-br/projects/#how-changes-reach-your-project).
-- **Pull request comments**: um tripulante responde aos comentários na solicitação de pull dele até ela ser mesclada.
+- **Pull request comments**: um tripulante responde aos comentários na solicitação de pull dele, ou no merge request dele do GitLab, até ela ser mesclada.
+  No GitLab, ele responde dentro da discussão e a resolve depois que a correção é enviada.
   Ele faz sozinho as correções claras e traz as que não estão claras para você, como uma escolha.
 - **Outside work items**: quando um trabalho responde a uma issue, um ticket ou um pedido guardado fora do Infinitary, uma tarefa própria responde a esse item e o fecha quando o trabalho é lançado.
   Cada resposta ou fechamento espera o seu clique, a menos que você tenha permitido.

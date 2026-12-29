@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3e6642ea58927cab"
+    "b096ffbb793e9037"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -76,7 +76,8 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
   開啟它之後，就能在設定 → **專案** 裡為某個專案選擇批次 pull request。
   它的 **批次** 面板可以開始、暫停、繼續和停止專案的批次。
   請看 [專案](/zh-hant/projects/#how-changes-reach-your-project)。
-- **pull request 留言**：船員會回答它的 pull request 上的留言，直到合併為止。
+- **pull request 留言**：船員會回答它的 pull request（GitLab 上是 merge request）上的留言，直到合併為止。
+  在 GitLab 上，它會在討論中回覆，並在修正推送後把該討論標為已解決。
   明確的修正它會自己做，不明確的則會當成選擇交給你。
 - **外部工作項目**：當工作回應保存在 Infinitary 之外的議題、工單或請求時，會有一個專門的任務在工作發布後回覆該項目並將它關閉。
   除非你已允許，每次回覆或關閉都會等你點擊。

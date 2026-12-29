@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3e6642ea58927cab"
+    "b096ffbb793e9037"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -76,7 +76,8 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
   켜면 설정 → **프로젝트**에서 프로젝트에 일괄 끌어오기 요청을 고를 수 있어요.
   그 **일괄 끌어오기 요청** 패널로 프로젝트의 일괄 끌어오기 요청을 시작, 일시 정지, 재개, 중지할 수 있어요.
   [프로젝트](/ko/projects/#how-changes-reach-your-project)를 보세요.
-- **Pull request comments**: 선원이 병합될 때까지 자기 끌어오기 요청의 댓글에 답해요.
+- **Pull request comments**: 선원이 병합될 때까지 자기 끌어오기 요청(GitLab에서는 머지 리퀘스트)의 댓글에 답해요.
+  GitLab에서는 토론 안에서 답하고, 수정을 푸시하면 그 토론을 해결해요.
   분명한 수정은 스스로 하고, 분명하지 않은 것은 선택지로 선장님께 가져와요.
 - **Outside work items**: Infinitary 밖에 있는 이슈, 티켓, 요청에 답하는 일이 있으면, 그 일만 맡은 작업이 일이 출시된 뒤 그 항목에 답하고 닫아요.
   답장과 닫기는 선장님이 허용하지 않았다면 선장님의 클릭을 기다려요.

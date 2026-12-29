@@ -30,7 +30,7 @@ describe("Command Code's model list", () => {
   it("reads the list with the account's Studio key and keeps the account's own list on failure", async () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     const reader = commandCodeListReader({
-      resolveAuth: async () => ({ apiKey: "sk-studio" }),
+      resolveAuth: async () => ({ apiKey: "sk-studio", usingOAuth: false }),
       http: async (url, init) => {
         calls.push({ url, headers: init.headers as Record<string, string> });
         return { status: 200, json: BODY };
@@ -53,7 +53,7 @@ describe("Command Code's model list", () => {
 
   it("reports a rejected Studio key as signed out, never as an empty list", async () => {
     const reader = commandCodeListReader({
-      resolveAuth: async () => ({ apiKey: "sk-wrong" }),
+      resolveAuth: async () => ({ apiKey: "sk-wrong", usingOAuth: false }),
       http: async () => ({ status: 401, json: { error: { code: "authentication_error" } } }),
     });
     expect(await reader({ accountId: "acct_1", providerId: "command-code" } as never)).toEqual({

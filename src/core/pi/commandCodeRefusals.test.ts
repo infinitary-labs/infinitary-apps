@@ -126,9 +126,11 @@ describe.each(STYLES)("a Command Code refusal of a $style request", ({ style, mo
     expect(turn.api).toBe(style);
     expect(turn.requests).toBe(1);
     expect(turn.failures).toHaveLength(1);
-    expect(turn.failures[0].cutOff).toEqual(refusal.cutOff);
+    const failure = turn.failures[0];
+    if (!failure) throw new Error("Missing the refusal failure");
+    expect(failure.cutOff).toEqual(refusal.cutOff);
     if (refusal.code === "session_id_required")
-      expect(turn.failures[0].error).toContain("CommandCode-Session-Id");
+      expect(failure.error).toContain("CommandCode-Session-Id");
   });
 
   it("answers 401 UNAUTHORIZED as a sign-in failure, not a plan refusal", async () => {
@@ -138,8 +140,10 @@ describe.each(STYLES)("a Command Code refusal of a $style request", ({ style, mo
     });
     expect(turn.api).toBe(style);
     expect(turn.failures).toHaveLength(1);
-    expect(turn.failures[0].cutOff).toBe("none");
-    expect(isAuthFailureMessage(turn.failures[0].error)).toBe(true);
+    const failure = turn.failures[0];
+    if (!failure) throw new Error("Missing the sign-in failure");
+    expect(failure.cutOff).toBe("none");
+    expect(isAuthFailureMessage(failure.error)).toBe(true);
   });
 });
 
@@ -147,5 +151,7 @@ it("leaves an ordinary 429 rate limit as an ordinary failure", async () => {
   const turn = await refusedTurn("minimax/minimax-m4", 429, {
     error: { type: "rate_limit_error", code: "rate_limit_error", message: "Rate limit exceeded" },
   });
-  expect(turn.failures[0].cutOff).toBe("none");
+  const failure = turn.failures[0];
+  if (!failure) throw new Error("Missing the rate-limit failure");
+  expect(failure.cutOff).toBe("none");
 });

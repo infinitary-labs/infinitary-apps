@@ -983,17 +983,8 @@
           "en-XA home/card-action-feedback-accounts"
         ],
         "issues": [
-          "b text: OpenRouter",
           "data-gate-title vertical overflow",
           "fm-connect-chip-note text: install Claude Code first",
-          "span text: Amazon Bedrock",
-          "span text: Antigravity",
-          "span text: Claude",
-          "span text: Codex",
-          "span text: Copilot",
-          "span text: Grok",
-          "span text: Kimi Code",
-          "span text: OpenCode Go",
           "span text: Personal",
           "span vertical overflow"
         ]
@@ -2089,16 +2080,7 @@
         "issues": [
           "fm-connect-chip-note text: API key",
           "fm-custom-mono text: https://llm.example.test/v1",
-          "fm-custom-mono text: qwen3-coder-480b",
-          "span text: Amazon Bedrock",
-          "span text: Antigravity",
-          "span text: Claude",
-          "span text: Codex",
-          "span text: Copilot",
-          "span text: Grok",
-          "span text: Kimi Code",
-          "span text: OpenCode Go",
-          "span text: OpenRouter"
+          "fm-custom-mono text: qwen3-coder-480b"
         ]
       },
       {

@@ -49,7 +49,7 @@ async function standInUsage(): Promise<StandIn> {
   const stand: StandIn = { server: createServer(), url: "", seen: [] };
   stand.server.on("request", (request: IncomingMessage, response) => {
     const bearer = (request.headers.authorization ?? "").replace(/^Bearer /, "");
-    const path = (request.url ?? "").split("?")[0];
+    const path = (request.url ?? "").split("?")[0] ?? "";
     if (path.startsWith("/v1/")) stand.seen.push(bearer);
     const reply = (status: number, body: unknown) => {
       response.writeHead(status, { "content-type": "application/json" });

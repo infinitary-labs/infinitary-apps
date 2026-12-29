@@ -1,11 +1,15 @@
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { textDirection } from "@shared/i18n/languages";
+import { PROVIDER_CATALOG } from "@shared/providers";
 import { expect } from "vitest";
 import { type ScreenGroups, screenLedger } from "../../scripts/languageDebt";
 import ledger from "../../scripts/languageSites.json?raw";
 import { pageLoadClock } from "./loadClock";
 
 const { screens }: { screens: ScreenGroups } = JSON.parse(ledger);
+
+// A provider's own name is a product name, shown untranslated in every language.
+const PRODUCT_NAMES = new Set(PROVIDER_CATALOG.map((provider) => provider.name));
 
 export const languages = ["en-XA", "ar-XB", "pl"] as const;
 
@@ -74,7 +78,7 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
     if (!checkWords) continue;
     const inspect = (value: string, kind: string) => {
       const text = value.trim();
-      if (!text || authored.has(text)) return;
+      if (!text || authored.has(text) || PRODUCT_NAMES.has(text)) return;
       // A catalog blank can itself hold a message. Only unbracketed runs count.
       let depth = 0;
       let raw = "";

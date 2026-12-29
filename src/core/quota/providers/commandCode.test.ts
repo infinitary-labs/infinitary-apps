@@ -75,21 +75,24 @@ const DOCUMENTED = () =>
 describe("fetchCommandCodeQuota", () => {
   it("reads Command Code's own billing answer, with the studio key and the organization", async () => {
     const { http, calls } = DOCUMENTED();
-    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio" }, NOW);
+    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW);
     expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
       "/v1/whoami",
       "/v1/billing/credits",
       "/v1/billing/subscriptions",
     ]);
-    expect(new URL(calls[0].url).searchParams.get("limits")).toBe("1");
-    expect(new URL(calls[1].url).searchParams.get("orgId")).toBe("org_1");
-    expect(new URL(calls[2].url).searchParams.get("orgId")).toBe("org_1");
+    const [whoami, credits, subscriptions] = calls;
+    if (!whoami || !credits || !subscriptions)
+      throw new Error("Missing a Command Code billing call");
+    expect(new URL(whoami.url).searchParams.get("limits")).toBe("1");
+    expect(new URL(credits.url).searchParams.get("orgId")).toBe("org_1");
+    expect(new URL(subscriptions.url).searchParams.get("orgId")).toBe("org_1");
     for (const call of calls)
       expect(call.init.headers).toMatchObject({
         Accept: "application/json",
         Authorization: "Bearer sk-studio",
       });
-    expect(calls[0].url).toBe(`${COMMAND_CODE_API_BASE}/v1/whoami?limits=1`);
+    expect(whoami.url).toBe(`${COMMAND_CODE_API_BASE}/v1/whoami?limits=1`);
     expect(outcome).toMatchObject({
       status: "ok",
       plan: "GOAT",
@@ -135,7 +138,7 @@ describe("fetchCommandCodeQuota", () => {
       },
       "/v1/billing/subscriptions": { json: { success: true, data: null } },
     });
-    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio" }, NOW);
+    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW);
     expect(outcome.windows.map((window) => window.id)).toEqual(["five_hour", "weekly"]);
     expect(outcome).toMatchObject({
       status: "ok",
@@ -162,7 +165,7 @@ describe("fetchCommandCodeQuota", () => {
         json: { success: true, data: { ...SUBSCRIPTION.data, planId: "individual_pro" } },
       },
     });
-    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio" }, NOW);
+    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW);
     expect(outcome.windows.map((window) => [window.id, window.percentRemaining])).toEqual([
       ["five_hour", 50],
       ["weekly", 0],
@@ -186,7 +189,7 @@ describe("fetchCommandCodeQuota", () => {
         },
       },
     });
-    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-go" }, NOW)).toEqual({
+    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-go", usingOAuth: false }, NOW)).toEqual({
       status: "unavailable",
       windows: [],
       reason: "no_entitlement",
@@ -196,7 +199,7 @@ describe("fetchCommandCodeQuota", () => {
 
   it("asks to sign in again only on a 401", async () => {
     const { http } = stubHttp({ "/v1/whoami": { status: 401 } });
-    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-wrong" }, NOW)).toMatchObject({
+    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-wrong", usingOAuth: false }, NOW)).toMatchObject({
       status: "auth_required",
       reason: "vendor_rejected",
     });
@@ -208,7 +211,7 @@ describe("fetchCommandCodeQuota", () => {
       "/v1/billing/credits": { json: { unexpected: true } },
       "/v1/billing/subscriptions": { json: { data: null } },
     });
-    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-studio" }, NOW)).toEqual({
+    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW)).toEqual({
       status: "unavailable",
       windows: [],
       reason: "schema_unrecognized",
@@ -217,7 +220,7 @@ describe("fetchCommandCodeQuota", () => {
 
   it("does not call the API without a stored key", async () => {
     const { http, calls } = DOCUMENTED();
-    expect(await fetchCommandCodeQuota(http, {}, NOW)).toEqual({
+    expect(await fetchCommandCodeQuota(http, { usingOAuth: false }, NOW)).toEqual({
       status: "unavailable",
       windows: [],
       reason: "credential_unavailable",

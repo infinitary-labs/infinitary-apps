@@ -130,6 +130,7 @@ describe("the allowlist", () => {
           "kimi_coding",
           "github_copilot",
           "opencode_go",
+          "command_code",
           "google_antigravity",
           "openrouter",
           "amazon_bedrock",

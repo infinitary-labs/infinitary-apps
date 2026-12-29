@@ -467,6 +467,7 @@ describe("buildModelsCatalog across accounts", () => {
       { provider: "kimi-coding", id: "k3", name: "Kimi K3" },
       { provider: "github-copilot", id: "claude-opus-5.5", name: "Claude Opus 5.5" },
       { provider: "opencode-go", id: "kimi-k3", name: "Kimi K3" },
+      { provider: "command-code", id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" },
       { provider: "google-antigravity", id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
     ];
     const catalog = buildModelsCatalog(served, [], "2026-10-15T12:00:00Z");

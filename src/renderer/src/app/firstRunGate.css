@@ -65,6 +65,7 @@
   max-width: 62ch;
   font-size: var(--text-base);
   color: var(--fg-2);
+  overflow-wrap: anywhere;
 }
 
 /* Where the first mate lives (INF-6207): three equal cards in one row,

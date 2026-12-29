@@ -66,7 +66,12 @@ import {
   type WatchedReading,
 } from "./checkWatch";
 import { manualHoldWords, neverFinishWords, stillReadWords } from "./deliveryWakes";
-import { atPublishedHead, keepOutsideDraft, observeHandoff } from "./draftHandoff";
+import {
+  atPublishedHead,
+  keepOutsideDraft,
+  observeHandoff,
+  provesOutsideDraft,
+} from "./draftHandoff";
 import type { DraftReadiness } from "./draftReadiness";
 import type { MainBranchReading } from "./mainCheckWake";
 import { closingApprovalOn } from "./mergeAuthorization";
@@ -323,7 +328,8 @@ export class ChangeChecks {
         (!(handoff?.draft && handoff.head === change.headSha && handoff.number === change.number) ||
           (refresh && !handoff.attempt)) &&
         !!origin &&
-        atPublishedHead(this.context, record, change, origin);
+        // A draft opened outside the app has no publication to match until its full read.
+        (refresh || atPublishedHead(this.context, record, change, origin));
       // A reading where no check started reads the pull request too on the
       // same paced reads as the draft: a conflict there is why none will
       // start (#1757), so the watch wakes for it rather than waiting out its
@@ -339,11 +345,14 @@ export class ChangeChecks {
           !this.checksPending(record, { change, forge, ...project }, checks))
           ? await inTurn(this.context.readPull(taskId, forge, change.number).catch(() => undefined))
           : undefined;
+      const outside =
+        refresh && reviewed && (await inTurn(provesOutsideDraft(this.context, record, reviewed)));
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
       return shared((): WatchedReading => {
         // The reading's record writes run as one step, after every read came back.
         const observationId = (this.options.step ?? unstepped)("evidence-record", () => {
+          if (reviewed && outside) keepOutsideDraft(this.context, record, reviewed);
           if (reviewed) this.observeReview(taskId, reviewed);
           const observed = this.observeChecks(taskId, change.headSha, checks, false);
           // The watch's own reading leaves the watch as it is (`watchAfter`),
@@ -564,10 +573,10 @@ export class ChangeChecks {
     const now = this.options.tasks.get(record.id)?.delivery;
     if (
       now?.checkTarget?.id !== before?.checkTarget?.id ||
-      // open_change made another of the branch's requests current meanwhile (#354).
-      (before?.prNumber !== undefined &&
-        now?.prNumber !== undefined &&
-        now.prNumber !== before.prNumber &&
+      // open_change made another of the branch's requests current meanwhile (#354), its first
+      // one included.
+      (now?.prNumber !== undefined &&
+        now.prNumber !== before?.prNumber &&
         now.prNumber !== read?.number)
     )
       throw new Error("A newer pull request selection superseded this check reading.");
@@ -776,9 +785,11 @@ export class ChangeChecks {
         change.number !== undefined && forge.pull
           ? await this.context.readPull(record.id, forge, change.number)
           : undefined;
-      if (mergeability) await keepOutsideDraft(this.context, taskId, mergeability);
+      const outside =
+        mergeability && (await provesOutsideDraft(this.context, record, mergeability));
       this.assertCheckTarget(record, change);
       if (mergeability) {
+        if (outside) keepOutsideDraft(this.context, record, mergeability);
         this.observeContribution(record, forge, mergeability);
         this.observeReview(taskId, mergeability);
       }

@@ -2306,9 +2306,11 @@ The task matches its publication to the open request, repository, source branch 
 A draft opened on the task's own branch outside the app, such as with the host's own command line, has no publication to match.
 A check reading takes it as the task's own only while the task's working copy has that branch checked out at the draft's exact commit,
 on whichever computer it runs (`keepOutsideDraft`);
-a newer commit is matched again at the next reading.
+that match is kept for that request and commit, so a later reading or press does not look at the working copy again,
+and a newer commit needs a match of its own.
+An explicit check looks for it each time, and the check watch on its slow reads and the read after a crew turn, never on a fast poll.
 Without that, its card would offer a merge the host refuses, since it is a draft.
-A branch name alone never shows whose draft it is, so any other checkout, or one that cannot be read, offers no send.
+A branch name alone never shows whose draft it is, so until that first match, any other checkout, or one that cannot be read, offers no send.
 Validation drafts, selected requests, upstream contributions and branch-only changes do not qualify.
 While draft checks pend, the slow watch reads and the read after a crew turn refresh the named reviewers; fast polls do not.
 Each observed return to draft gets a new offer.

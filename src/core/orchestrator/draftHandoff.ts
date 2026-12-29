@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { sameRequestLink } from "@shared/forge";
 import { changeRequestHost, serverFactsAt } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
@@ -149,33 +150,52 @@ function ownBranchOrigin(
   return repo.origin;
 }
 
-/**
- * Keep a draft opened on the task's branch outside the app, such as with the host's own program,
- * as the task's publication (docs/forge.md, "Sending an existing draft without approving its
- * merge"). The branch's name alone never shows whose draft it is: the task's working copy must
- * have that branch checked out at the draft's exact commit.
- */
-export async function keepOutsideDraft(
+/** The origin of a draft on the task's own branch that no publication by the app explains. */
+function outsideDraftOrigin(
   context: ChangeContext,
-  taskId: string,
+  record: TaskRecord,
   pull: ForgePull,
-): Promise<void> {
-  if (pull.readiness !== "draft") return;
-  const unproven = () => {
-    const record = context.options.tasks.get(taskId);
-    const origin = record && ownBranchOrigin(context, record, pull);
-    return record && origin && !atPublishedHead(context, record, pull, origin)
-      ? { record, origin }
-      : undefined;
-  };
-  const before = unproven();
-  if (!before || (await context.ownCheckout(before.record))?.head !== pull.headSha) return;
-  // The task may have selected or published another request while its working copy was read.
-  const now = unproven();
-  if (!now || !pull.branch || !pull.url) return;
-  context.options.tasks.delivery.recordChangeEvidence(taskId, {
+): string | undefined {
+  if (pull.readiness !== "draft") return undefined;
+  const origin = ownBranchOrigin(context, record, pull);
+  return origin && !atPublishedHead(context, record, pull, origin) ? origin : undefined;
+}
+
+/**
+ * Whether a draft opened outside the app, such as with the host's own program, is the task's own
+ * (docs/forge.md, "Sending an existing draft without approving its merge"). The branch's name
+ * alone never shows whose draft it is: the task's working copy must have that branch checked out
+ * at the draft's exact commit.
+ */
+export async function provesOutsideDraft(
+  context: ChangeContext,
+  record: TaskRecord,
+  pull: ForgePull,
+): Promise<boolean> {
+  return (
+    outsideDraftOrigin(context, record, pull) !== undefined &&
+    (await context.ownCheckout(record))?.head === pull.headSha
+  );
+}
+
+/**
+ * Keep a proved outside draft as the task's publication. `read` is the task as the reading began:
+ * the caller first checks that no newer selection superseded it, and a publication kept since,
+ * such as a newer commit of the same request, stands.
+ */
+export function keepOutsideDraft(context: ChangeContext, read: TaskRecord, pull: ForgePull): void {
+  const now = context.options.tasks.get(read.id);
+  const origin = now && outsideDraftOrigin(context, now, pull);
+  if (
+    !origin ||
+    !pull.branch ||
+    !pull.url ||
+    !isDeepStrictEqual(now.delivery?.ownPublishedPull, read.delivery?.ownPublishedPull)
+  )
+    return;
+  context.options.tasks.delivery.recordChangeEvidence(read.id, {
     ownPublishedPull: {
-      origin: now.origin,
+      origin,
       branch: pull.branch,
       number: pull.number,
       head: pull.headSha,

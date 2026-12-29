@@ -592,13 +592,14 @@ test("a draft opened outside the app on the task's branch sends for review from 
   const github = await startGitHubStub();
   github.headOf(project.head);
   const draft = { number: 100, title: "fix: the meter reads on time", draft: true };
-  const { app, page } = await launchApp({
+  const launched = await launchApp({
     withMockProvider: true,
     scenarios: [outsideDraft(() => github.serveNext(draft))],
     userDataDir,
     env: { ...github.env, ...SHORT_TICK },
   });
   try {
+    const { page } = launched;
     const title = `meterlab ${OUTSIDE_DRAFT_PROMPT_MARKER}`;
     await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
     const card = shownCard(page, OUTSIDE_DRAFT_CARD_TITLE);
@@ -620,7 +621,7 @@ test("a draft opened outside the app on the task's branch sends for review from 
     expect(delivery()?.mergeAuthorization).toBeUndefined();
     expect(github.merges()).toEqual([]);
   } finally {
-    await app.close();
+    await launched.close();
     await github.close();
   }
 });

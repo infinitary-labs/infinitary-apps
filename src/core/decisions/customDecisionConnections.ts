@@ -322,7 +322,7 @@ export class CustomDecisionConnections {
         if (!keys) return undefined;
         const call = randomUUID();
         const stands = () => !signal.aborted && this.saved.includes(connection);
-        let result: Awaited<ReturnType<typeof send>>;
+        let result: Awaited<ReturnType<typeof send>> | undefined;
         this.pending.set(call, {
           facts: {
             broker: CUSTOM_DECISION_BROKER,

@@ -892,7 +892,8 @@ const actionLines = {
   "custom-decision-connection": guidance(
     "intelligence",
     "hands",
-    m.settingsDecisionsAddCustomApi(),
+    // i18n-exempt: served to the first mate, which reads English
+    "Add, approve, or disconnect a custom decision API in Settings → Intelligence → Decisions.",
     ["inf:decisions:custom"],
     "subscriptions",
   ),

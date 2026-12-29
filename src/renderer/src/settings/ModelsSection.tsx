@@ -115,8 +115,8 @@ export function ModelsSection({
   onResetSlots: () => void;
   /** The row, never a key. */
   onSetDecisions: (decisions: DecisionsSettings, asks?: boolean) => unknown;
-  /** Write-only: the key goes down, the row's new state comes back. */
   onCustomDecision?: (action: CustomDecisionAction) => Promise<boolean>;
+  /** Write-only: the key goes down, the row's new state comes back. */
   onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
   onRemoveDecisionKey: (id: DecisionModelId) => void;
   /** One use switched, after the consent dialog when it asks first. */

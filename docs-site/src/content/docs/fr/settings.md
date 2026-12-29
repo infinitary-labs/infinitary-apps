@@ -113,6 +113,9 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 - **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
 - **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, **Clé de tâche**, **Titre court** (par défaut), quelques mots qui nomment sa tâche, ou **Désactivé**.
   Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
+- **Second sur l’Accueil** dessine votre second au milieu de l’Accueil ; il est activé par défaut.
+  Désactivez-le pour garder l’anneau de l’équipage et la marque de travail, avec un centre vide.
+  Il est réglé sur cet ordinateur uniquement, et la recherche de commandes comme votre second peuvent aussi le changer.
 - **Grouper l’animation de l’équipage** place l’équipage dans l’animation **Par ordinateur**, le réglage par défaut, **Par projet**, les équipiers de chaque projet ensemble quel que soit l’ordinateur qui les exécute, ou **Sans groupes**, tous les équipiers autour de votre second.
   Il ne vaut que pour cet ordinateur, et vos autres ordinateurs et téléphones gardent leur propre choix.
   Il apparaît dès que vous avez au moins deux projets ou un deuxième ordinateur qui exécute du travail, et la recherche de commandes et votre second peuvent aussi le changer.

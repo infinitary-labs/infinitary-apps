@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "home-figure-switch",
+      "kind": "feature",
+      "title": "Hide the first mate's figure on Home",
+      "body": "Settings → Appearance has a new switch, First mate on Home, on by default. Turn it off and Home draws no figure in the middle: the crew ring, its labels and summaries, and the working mark above the message box stay. Each computer keeps its own choice, and command search and your first mate can set it too.",
+      "area": "settings",
+      "noPicture": "The switch removes a figure from Home, and no picture of it has been taken yet.",
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

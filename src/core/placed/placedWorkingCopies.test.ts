@@ -786,6 +786,8 @@ describe("a task that runs on a computer that runs work", () => {
     const started = await git(work, ["rev-parse", "HEAD"]);
     writeFileSync(join(work, "units.ts"), "export const unit = 'mWh';\n");
     const pushed = await commit(work, "fix: keep the units");
+    // The work written again on its start, so no branch there holds the pushed commit.
+    await git(work, ["reset", "--quiet", "--hard", started]);
     writeFileSync(join(work, "scale.ts"), "export const scale = 1000;\n");
     const head = await commit(work, "fix: scale the units");
     seedDelivery(home.tasks, id, { headSha: pushed });
@@ -796,10 +798,12 @@ describe("a task that runs on a computer that runs work", () => {
     };
     expect(await read()).toEqual(saved);
 
-    // A damaged clone there: the pushed commit cannot be read.
+    // That clone loses the pushed commit: it still answers for its own work, and git there cannot
+    // compare the two.
     const objects = resolve(work, await git(work, ["rev-parse", "--git-path", "objects"]));
     const object = join(objects, pushed.slice(0, 2), pushed.slice(2));
     renameSync(object, `${object}-lost`);
+    expect((await home.placed.checkedOut(id))?.head).toBe(head);
     expect(await read()).toEqual(saved);
     renameSync(`${object}-lost`, object);
 

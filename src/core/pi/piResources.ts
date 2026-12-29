@@ -111,7 +111,7 @@ const CLAUDE_SEAT_COMMANDS_RULE = `Call ${SEAT_COMMAND_TOOL_NAME} as ${CLAUDE_SE
  * registered by a later command keeps nothing.
  */
 // i18n-exempt: served to a crewmate model, never shown to a person
-const CLAUDE_LEFT_RUNNING_RULE = `A program your bash leaves running with & or nohup ends once you have waited about a minute with no background command of yours running, unless the same command registered its stop with \`${STOPS_COMMAND} add\`; at task close it ends either way.`;
+const CLAUDE_LEFT_RUNNING_RULE = `A program your bash leaves running with & or nohup ends once you have waited about a minute with no background command of yours running, unless the same command registered its stop with \`${STOPS_COMMAND} add\`.`;
 
 /** The backends a crewmate runs on; each placement renders its own note. */
 export type CrewmateBackend = "pi" | "claude" | "antigravity";

@@ -138,6 +138,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | MCP service (one turned on in a Google Cloud project) | dịch vụ MCP | "dịch vụ MCP cho Gmail"; off is "tắt", turn on is "bật". |
 | median (Usage, Cost per task) | trung vị | The middle task of a week's finished tasks; never "trung bình" (average). |
 | merge | gộp | "Gộp pull request", "Gộp nhánh", "Không thể gộp". |
+| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merge queue (the host's own) | hàng chờ gộp | |
 | Merges on its own | Tự động gộp | |
 | message box | ô tin nhắn | |

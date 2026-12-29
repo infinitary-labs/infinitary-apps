@@ -132,6 +132,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | MCP service (one turned on in a Google Cloud project) | MCP 服务 | “Gmail 的 MCP 服务”; on and off are 开启 and 关闭. |
 | median (Usage, Cost per task) | 中位数 | The middle task of a week's finished tasks; never "average". |
 | merge | 合并 | |
+| merge request (GitLab's pull request) | 合并请求 | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merge queue (the host's own) | 合并队列 | |
 | merged locally | 本地合并 | |
 | Merges on its own / Asks first | 自动合并 / 先询问 | Used instead of autonomy. |

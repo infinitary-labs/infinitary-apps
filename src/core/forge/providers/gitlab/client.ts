@@ -105,8 +105,11 @@ export class GitLabClient {
    * A JSON list plus GitLab's `X-Total`, for a page of jobs.
    * `total` is null when the header is absent.
    */
-  async list<T>(path: string): Promise<{ body: T; total: number | null; next: number | null }> {
-    const answer = await this.exchange("GET", path, undefined, API_RESPONSE_MAX_BYTES);
+  async list<T>(
+    path: string,
+    maxBytes = API_RESPONSE_MAX_BYTES,
+  ): Promise<{ body: T; total: number | null; next: number | null }> {
+    const answer = await this.exchange("GET", path, undefined, maxBytes);
     return { body: answer.body as T, total: answer.total, next: answer.next };
   }
 

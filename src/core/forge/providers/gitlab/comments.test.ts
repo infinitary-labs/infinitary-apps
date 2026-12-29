@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ForgeError } from "../../forge";
-import { readGitLabCommitFiles, readGitLabMergeRequestComments } from "./comments";
+import { readGitLabMergeRequestComments } from "./comments";
 
 // The task's intent (the captain's "i get the feeling that gh is fully
 // integrated but that glab is not", filed as: read a merge request's review
@@ -96,7 +96,7 @@ const discussions = [
         type: null,
         body: "Pipeline 88 failed.",
         system: false,
-        author: user(77, "ci-runner", { bot: true }),
+        author: user(77, "ci-runner"),
         created_at: "2026-12-01T11:10:00.000Z",
         updated_at: "2026-12-01T11:10:00.000Z",
       },
@@ -135,7 +135,7 @@ describe("GitLab merge request comments for the comment wake", () => {
   it("names who wrote each note and where, leaving out GitLab's own events and no words", async () => {
     const { get, roleOf, asked } = reader();
     const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
-    expect(asked).toEqual([`${MR}/discussions?per_page=100&page=1`]);
+    expect(asked).toEqual([`${MR}/discussions?per_page=20&page=1`]);
     expect(read).toEqual([
       {
         id: 9001,
@@ -167,7 +167,7 @@ describe("GitLab merge request comments for the comment wake", () => {
         id: 9005,
         kind: "comment",
         author: "ci-runner",
-        relation: "bot",
+        relation: "cannot-write",
         discussion: "1d2e3f",
       },
       {
@@ -183,21 +183,20 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(JSON.stringify(read)).not.toContain("drops the caption");
   });
 
-  it("leaves out notes already read and notes unchanged since the cursor, and asks nobody's role when none is new", async () => {
+  it("leaves out notes already read, and asks nobody's role when none is new", async () => {
     const { get, roleOf, lookups } = reader();
     const seen = new Set([9001, 9002, 9003, 9005, 9006]);
-    expect(
-      await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf, undefined, seen),
-    ).toEqual([]);
-    const since = await readGitLabMergeRequestComments(
+    expect(await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf, seen)).toEqual([]);
+    expect(lookups).toEqual([]);
+    const some = await readGitLabMergeRequestComments(
       get,
       MR,
       async () => ME,
       roleOf,
-      "2026-12-01T10:45:00.000Z",
+      new Set([9001, 9002]),
     );
-    expect(since.map((comment) => comment.id)).toEqual([9003, 9005, 9006]);
-    expect(lookups).toEqual([REPORTER]);
+    expect(some.map((comment) => comment.id)).toEqual([9003, 9005, 9006]);
+    expect(lookups).toEqual([REPORTER, 77]);
   });
 
   it("counts a person whose membership cannot be read as one who cannot write", async () => {
@@ -238,7 +237,7 @@ describe("GitLab merge request comments for the comment wake", () => {
     ).rejects.toMatchObject({ failure: "transient" });
   });
 
-  it("never takes a name for a bot, and tells the app's own story notes from notes that quote them", async () => {
+  it("takes no name for a bot, and tells the app's own story notes from notes that quote them", async () => {
     const note = (id: number, body: string, author = user(REPORTER, "ci-bot-9")) => ({
       id: `n${id}`,
       individual_note: true,
@@ -268,26 +267,5 @@ describe("GitLab merge request comments for the comment wake", () => {
       { id: 3, relation: "you", story: undefined },
       { id: 4, relation: "can-write", story: undefined },
     ]);
-  });
-
-  it("lists the files a commit changes across pages, new and old paths", async () => {
-    const pages = [
-      [{ new_path: "src/a.ts", old_path: "src/a.ts" }],
-      [{ new_path: "src/b.ts", old_path: "src/old.ts" }],
-    ];
-    const asked: string[] = [];
-    const files = await readGitLabCommitFiles(
-      async (path) => {
-        asked.push(path);
-        const page = Number(new URL(`https://x${path}`).searchParams.get("page"));
-        return { body: pages[page - 1], next: page < pages.length ? page + 1 : null };
-      },
-      "/projects/field-team%2Ffield-notes",
-      "abc123",
-    );
-    expect(files.sort()).toEqual(["src/a.ts", "src/b.ts", "src/old.ts"]);
-    expect(asked[0]).toBe(
-      "/projects/field-team%2Ffield-notes/repository/commits/abc123/diff?per_page=100&page=1",
-    );
   });
 });

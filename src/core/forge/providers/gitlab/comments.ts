@@ -144,7 +144,9 @@ export async function readGitLabMergeRequestComments(
   };
   try {
     for (let read = 0; page !== null; read++) {
-      if (read === PAGES) throw new ReadBound(`merge request discussions run past ${PAGES} pages`);
+      if (read === PAGES)
+        // i18n-exempt: a log line for the watcher
+        throw new ReadBound(`merge request discussions run past ${PAGES} pages`);
       const out: DiscussionRow[] = [];
       try {
         page = await readPage(list, mergeRequestPath, PAGE, page, budget, out);

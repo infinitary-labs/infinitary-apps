@@ -75,7 +75,11 @@ const DOCUMENTED = () =>
 describe("fetchCommandCodeQuota", () => {
   it("reads Command Code's own billing answer, with the studio key and the organization", async () => {
     const { http, calls } = DOCUMENTED();
-    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW);
+    const outcome = await fetchCommandCodeQuota(
+      http,
+      { apiKey: "sk-studio", usingOAuth: false },
+      NOW,
+    );
     expect(calls.map((call) => new URL(call.url).pathname)).toEqual([
       "/v1/whoami",
       "/v1/billing/credits",
@@ -138,7 +142,11 @@ describe("fetchCommandCodeQuota", () => {
       },
       "/v1/billing/subscriptions": { json: { success: true, data: null } },
     });
-    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW);
+    const outcome = await fetchCommandCodeQuota(
+      http,
+      { apiKey: "sk-studio", usingOAuth: false },
+      NOW,
+    );
     expect(outcome.windows.map((window) => window.id)).toEqual(["five_hour", "weekly"]);
     expect(outcome).toMatchObject({
       status: "ok",
@@ -165,7 +173,11 @@ describe("fetchCommandCodeQuota", () => {
         json: { success: true, data: { ...SUBSCRIPTION.data, planId: "individual_pro" } },
       },
     });
-    const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW);
+    const outcome = await fetchCommandCodeQuota(
+      http,
+      { apiKey: "sk-studio", usingOAuth: false },
+      NOW,
+    );
     expect(outcome.windows.map((window) => [window.id, window.percentRemaining])).toEqual([
       ["five_hour", 50],
       ["weekly", 0],
@@ -199,7 +211,9 @@ describe("fetchCommandCodeQuota", () => {
 
   it("asks to sign in again only on a 401", async () => {
     const { http } = stubHttp({ "/v1/whoami": { status: 401 } });
-    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-wrong", usingOAuth: false }, NOW)).toMatchObject({
+    expect(
+      await fetchCommandCodeQuota(http, { apiKey: "sk-wrong", usingOAuth: false }, NOW),
+    ).toMatchObject({
       status: "auth_required",
       reason: "vendor_rejected",
     });
@@ -211,7 +225,9 @@ describe("fetchCommandCodeQuota", () => {
       "/v1/billing/credits": { json: { unexpected: true } },
       "/v1/billing/subscriptions": { json: { data: null } },
     });
-    expect(await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW)).toEqual({
+    expect(
+      await fetchCommandCodeQuota(http, { apiKey: "sk-studio", usingOAuth: false }, NOW),
+    ).toEqual({
       status: "unavailable",
       windows: [],
       reason: "schema_unrecognized",

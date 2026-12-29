@@ -61,11 +61,27 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     Its `rolling` (5-hour), `weekly` and `monthly` meters are the session, weekly and monthly windows; `percent` is the share used, and a meter whose `status` is `rate-limited` is spent whatever its percent says.
     Only a 401 is `auth_required`; OpenCode's 403 `EntitlementError` (a valid key with no Go plan) is `no_entitlement` with a disclosed line, any other refusal is a failed read, and a shape it does not know is `schema_unrecognized`.
     OpenCode names no typed cut-off, so none is recorded; `INFINITARY_OPENCODE_GO_USAGE_URL` is its dev/e2e override, and `tests/e2e/launch.ts` points it at a port nothing listens on.
-  - **Command Code** is METERED: `providers/commandCode.ts` reads the billing surface Command Code's CLI `/usage` command and its usage panel show on `api.commandcode.ai` (`GET /v1/whoami?limits=1`, `/v1/billing/credits`, `/v1/billing/subscriptions`), with the account's stored Studio key as the bearer and nothing else.
-    Its `windowLimits.fiveHour` and `windowLimits.weekly` are the session and weekly windows, and a running subscription under an active or trialing plan gives the monthly window from the plan's included monthly credits (`individual-go` 10, `individual-goat` 70, `individual-pro` 30/80, `individual-max` 150, `individual-ultra` 300, `teams-pro` 40, `individual-provider` 15).
+  - **Command Code** is METERED:
+    `providers/commandCode.ts` reads the billing surface Command Code's CLI `/usage` command and its usage panel show on `api.commandcode.ai` (`GET /v1/whoami?limits=1`,
+    `/v1/billing/credits`,
+    `/v1/billing/subscriptions`),
+    with the account's stored Studio key as the bearer and nothing else.
+    Its `windowLimits.fiveHour` and `windowLimits.weekly` are the session and weekly windows,
+    and a running subscription under an active or trialing plan gives the monthly window from the plan's included monthly credits (`individual-go` 10,
+    `individual-goat` 70,
+    `individual-pro` 30/80,
+    `individual-max` 150,
+    `individual-ultra` 300,
+    `teams-pro` 40,
+    `individual-provider` 15).
     The credit line shows `monthlyCredits + purchasedCredits + freeCredits` left as a dollar balance (`$1 = 1 credit`).
-    Command Code's 403 `upgrade_required` (a valid key on the Go plan, which has no Provider API access) is `no_entitlement` with a disclosed line; only a 401 is `auth_required`, and a shape it does not know is `schema_unrecognized`.
-    A 429 `usage_exceeded` refusal (credits, 5-hour or weekly limit, or an organization spend limit) is a typed `no_headroom` cut-off and `upgrade_required` a typed `refused` cut-off (`src/shared/authFailure.ts`).
+    Command Code's 403 `upgrade_required` (a valid key on the Go plan,
+    which has no Provider API access) is `no_entitlement` with a disclosed line;
+    only a 401 is `auth_required`,
+    and a shape it does not know is `schema_unrecognized`.
+    A 429 `usage_exceeded` refusal (credits,
+    5-hour or weekly limit,
+    or an organization spend limit) is a typed `no_headroom` cut-off and `upgrade_required` a typed `refused` cut-off (`src/shared/authFailure.ts`).
     `INFINITARY_COMMAND_CODE_USAGE_URL` is its dev/e2e override, and `tests/e2e/launch.ts` points it at a port nothing listens on.
   - **Copilot** is METERED: `providers/copilot.ts` reads GitHub's `copilot_internal/user` (on `api.github.com`, or `api.<domain>` for GitHub Enterprise), an UNDOCUMENTED endpoint VS Code's Copilot reads, with the bearer and an Accept header only.
     Pi's request auth for Copilot is a short-lived Copilot token that GitHub's API does not take, so the meter reads with the GitHub sign-in Pi minted it from, through Pi's own `readStoredCredential` (`src/core/pi/copilotMeter.ts`, from `AccountVault.resolveForQuota`); nothing renews it and nothing writes the store.

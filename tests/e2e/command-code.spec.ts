@@ -21,6 +21,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { levelLane, modelPill, openModelsBoard } from "./modelsBoard";
 import { heroShot, regionShot } from "./pictures";
+import { claudeStarter } from "./starters";
 import { pressKey, typeInto } from "./windowKeys";
 
 /**
@@ -263,6 +264,7 @@ test.describe("Command Code", () => {
     const turnText = "Hello Command Code";
     const seen: (string | string[] | undefined)[] = [];
     const modelLists: (string | string[] | undefined)[] = [];
+    const starter = claudeStarter("low");
     const server = createServer((request, response) => {
       let body = "";
       request.on("data", (chunk) => {
@@ -273,9 +275,7 @@ test.describe("Command Code", () => {
         if (request.method === "GET" && path.includes("/provider/v1/models")) {
           modelLists.push(request.headers.authorization);
           response.writeHead(200, { "content-type": "application/json" });
-          response.end(
-            JSON.stringify({ data: [{ id: "claude-haiku-5-5", name: "Claude Haiku 5.5" }] }),
-          );
+          response.end(JSON.stringify({ data: [starter] }));
           return;
         }
         if (request.method !== "POST") {

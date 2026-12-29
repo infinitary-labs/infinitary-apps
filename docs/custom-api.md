@@ -39,46 +39,57 @@ This is a transport lifetime, not the account Pause policy.
 - Public mode accepts publicly routed HTTP/HTTPS; private mode accepts private IPv4, unique-local IPv6 and shared-address VPN HTTP/HTTPS.
   A DNS change into another class is refused.
   Local mode permits hostnames as well as the exact `127.0.0.1` and `[::1]` literal forms; every request must resolve only to loopback addresses, and a later DNS change outside loopback fails closed.
-  The name remains the HTTP Host and TLS identity, so a local server can route by its own name without a Host override. - Nobody chooses the mode: `readCustomApiDestination` reads it when a draft is prepared, from every DNS answer of the address's name, or from the literal address (`classifyCustomApiAddresses`).
+  The name remains the HTTP Host and TLS identity, so a local server can route by its own name without a Host override.
+- Nobody chooses the mode: `readCustomApiDestination` reads it when a draft is prepared, from every DNS answer of the address's name, or from the literal address (`classifyCustomApiAddresses`).
   All answers must fall in one class; answers in two classes, a forbidden range or no answer at all are refused as `destination`, and a name that does not resolve as `network`.
   The class read is stored with the connection and held on every request as an explicit choice was.
   A same-address edit keeps the class the connection was saved with, including one chosen explicitly before FI3-1312, and a changed address reads its own.
-  A name that later resolves into another class fails closed, as before. - A refused name says what DNS answered (`answers` on `inf:accounts:custom:address`, each with its kind: this Mac, the organization's network, the public internet or reserved), and the form names them in its sentence.
-  A proxy app's stand-in answers (198.18.0.0/15 in fake-IP mode) or a DNS filter are the usual cause of a reserved answer for a public name. - The person may make an exception for that one address (INF-3100's follow-up, captain's choice): a checkbox under the address, off by default, offered only for a name whose every answer stays clear of this computer, the unspecified address, link-local, multicast and the known metadata services, directly, IPv4-mapped or through NAT64.
+  A name that later resolves into another class fails closed, as before.
+- A refused name says what DNS answered (`answers` on `inf:accounts:custom:address`, each with its kind: this Mac, the organization's network, the public internet or reserved), and the form names them in its sentence.
+  A proxy app's stand-in answers (198.18.0.0/15 in fake-IP mode) or a DNS filter are the usual cause of a reserved answer for a public name.
+- The person may make an exception for that one address (INF-3100's follow-up, captain's choice): a checkbox under the address, off by default, offered only for a name whose every answer stays clear of this computer, the unspecified address, link-local, multicast and the known metadata services, directly, IPv4-mapped or through NAT64.
   Save then sends `addressException`, the canonical address shown, and the owner refuses an exception for any other address or for a literal address.
   An excepted connection is held as the public class, and every request checks its answers against that same never-excepted list instead of a class.
   The connection's block shows **Address exception**, the line under the address reads "Exception made for this address", and Edit keeps the checkbox ticked for that address; unticking it on a same-address edit holds the connection to its class again.
-  A computer that runs work without this change ignores the field and keeps refusing the address. - The full base path/port are preserved; no `/v1` is invented.
+  A computer that runs work without this change ignores the field and keeps refusing the address.
+- The full base path/port are preserved; no `/v1` is invented.
   Operation URLs return a suggestion for confirmation.
   Credentials, queries, fragments, backslashes, dot segments, repeated inner path separators and encoded/non-ASCII paths are refused conservatively.
-  This first boundary deliberately does not support encoded or non-ASCII base paths; a future relaxation requires unambiguous normalization and tests, not bypassing approval. - Every request validates **all** DNS answers (including mapped IPv4) before connecting, hands native lookup only those checked IPs and uses a fresh connection.
+  This first boundary deliberately does not support encoded or non-ASCII base paths; a future relaxation requires unambiguous normalization and tests, not bypassing approval.
+- Every request validates **all** DNS answers (including mapped IPv4) before connecting, hands native lookup only those checked IPs and uses a fresh connection.
   One checked IP keeps an explicit address family; several go to Node's own multi-address connect, which tries the next checked IP when one refuses or does not answer within Node's attempt timeout.
   So `localhost` reaches a server listening on `127.0.0.1` alone even when its first answer is `::1`, and the other way round.
   The request is written only on the connection that answered, so nothing reaches an address that refused.
   The original host remains the HTTP Host and TLS verification identity.
-  No DNS retry, redirect, proxy, alternate endpoint or ambient credential is used: another checked IP of the same answer is not an alternate endpoint. - Link-local, unspecified, multicast, reserved/documentation/transition ranges and known metadata-service addresses are refused.
-  This cannot identify every internal service or protect against a malicious approved server. - HTTPS explicitly uses Node's bundled normal roots with hostname/chain/expiry checks.
+  No DNS retry, redirect, proxy, alternate endpoint or ambient credential is used: another checked IP of the same answer is not an alternate endpoint.
+- Link-local, unspecified, multicast, reserved/documentation/transition ranges and known metadata-service addresses are refused.
+  This cannot identify every internal service or protect against a malicious approved server.
+- HTTPS explicitly uses Node's bundled normal roots with hostname/chain/expiry checks.
   Ambient extra roots and global-agent modifications do not grant approval.
   Private HTTPS may append explicitly reviewed, locally supplied public CAs to this transport only ("Organization certificates" below).
   Private keys, remote downloads and client certificates are refused.
-  There is no certificate bypass. - The only request operations are `models` and `model/info` (GET), `chat/completions`, `responses` and `messages` (POST).
+  There is no certificate bypass.
+- The only request operations are `models` and `model/info` (GET), `chat/completions`, `responses` and `messages` (POST).
   Callers cannot supply request headers or an alternate URL; the only extra headers are the connection's own, captured at construction ("Extra request headers" below).
   A no-key connection sends no Authorization header of its own, in any mode.
   A bearer key is printable ASCII, at most 8 KiB, without outer whitespace; shell/environment-looking values stay literal.
-  No auth file, environment lookup or other account is read. - A generation request may carry 1 MiB plus six bytes per token of its model's documented context (FI3-563), plus the encoded pictures it sends, so a large-context model is never cut off at a fixed size first.
+  No auth file, environment lookup or other account is read.
+- A generation request may carry 1 MiB plus six bytes per token of its model's documented context (FI3-563), plus the encoded pictures it sends, so a large-context model is never cut off at a fixed size first.
   That bound is a connection size limit, not a token estimate: a tool call's arguments travel as JSON text inside JSON, which at most doubles them, and the 1 MiB covers the model name and fixed fields.
   A larger request is refused as the context overflow before anything is sent, so a rolling session can shorten the chat and retry.
   Whether the request fits the model's context window is left to the server and to compaction, not decided before anything is sent.
   Listing is bounded by 15 seconds and a 1 MiB reply, and each connection-check request by 60 seconds, including DNS and streaming, and a 1 MiB reply.
   A real turn's request (FI3-490) runs as long as the server keeps sending.
   It is cut off after five minutes without a reply byte (`stalled`; Pi's own HTTP idle default, which also covers the wait for headers), after one hour in all (`timeout`) or past a 64 MiB reply (`oversized`).
-  Crewmates have no other time bound on a request; the first mate's own five-minute request bound (`docs/firstmate-runaway-hardening.md`) still applies on top. - A reply, in a check and in a real turn, ends at its end event even when the server keeps the connection open (`guardFrames`): Chat's `data: [DONE]`, or its finish reason once the usage Pi asks for has arrived, in the chunk or its choice; Messages' `message_stop`.
+  Crewmates have no other time bound on a request; the first mate's own five-minute request bound (`docs/firstmate-runaway-hardening.md`) still applies on top.
+- A reply, in a check and in a real turn, ends at its end event even when the server keeps the connection open (`guardFrames`): Chat's `data: [DONE]`, or its finish reason once the usage Pi asks for has arrived, in the chunk or its choice; Messages' `message_stop`.
   The reader then lets go of the connection, so a gateway that holds it open no longer keeps a check waiting for its bound or a turn for its five silent minutes.
   The reply ends there only when nothing but blank lines follows the end event in what has arrived; a Chat server asked for no usage ends at `[DONE]` or the connection's close, and a Responses reply ends at the connection's close.
   A slow/abandoned reader applies backpressure and is cut off by the same limits.
   Caller abort and terminal close apply before DNS completes and during streaming.
   Stream cancellation destroys the native request.
-  Fixed keys have no automatic retries; token commands have the one 401 renewal described below. - Redirects, 401 key rejection, 403 access refusal, 404 path/model and 429 rate limit are translated before their bodies are read, and a 429's only header read is Retry-After: whole seconds or a date to come, kept as `retryAfterMs` on the error and on the checked model (`customRetryAfterMs`).
+  Fixed keys have no automatic retries; token commands have the one 401 renewal described below.
+- Redirects, 401 key rejection, 403 access refusal, 404 path/model and 429 rate limit are translated before their bodies are read, and a 429's only header read is Retry-After: whole seconds or a date to come, kept as `retryAfterMs` on the error and on the checked model (`customRetryAfterMs`).
   A generation request's other server failure is read only far enough to tell whether it is a context overflow, at most 16 KiB, and the text is then discarded.
   An overflow becomes the context refusal a rolling session already compacts and retries on, and any other wording stays a server failure.
   A 4xx among them is a refusal, and it also keeps the server's own reason, read from a JSON error's message or a plain-text body: one line, without control or direction marks, cut to `CUSTOM_API_REASON_MAX` characters, and dropped whole when it or the reason it was cut from carries the key, a token or a secret header value, raw or JSON-escaped (the transport's echo guard).
@@ -93,107 +104,106 @@ This is a transport lifetime, not the account Pause policy.
 
 ## Setup, models and selection
 
-1.
-The form asks for a name, the full base address, **Connect with** (an optional masked key or a token command), the protocol, optional **Extra request headers** and the models.
-There is no network question and no no-key checkbox.
-A live line under the address reads "Sends to (canonical address) · (network)" (`inf:accounts:custom:address`, DNS only, nothing sent to the server).
-Before the first answer its place is held blank and one line tall, so a one-line answer does not move the plain HTTP approval under it; after that, a changed address keeps the earlier answer's words until its own answer comes.
-An answer that comes while a pointer press in the form is held is drawn on its release (`useHeldUnderPress`), so a refusal's sentence and its exception never move the pressed control, such as **+ Add by hand**, away before the release lands.
-On Edit at the same address the key field reads "Saved key kept · type to replace", beside **Remove saved key**; an empty key there keeps the saved one.
-Each model row has its check status, ID, context and output tokens, Reasoning profile, Cache retention and a remove button.
-A folded **Name and price** part under it takes an optional display name,
-an optional **Provider name**,
-four prices in US dollars per million tokens (input,
-output,
-cache read,
-cache write) and a **Free** switch that sets all four to zero (INF-6581's plan,
-piece 1);
-it opens on its own when the line already states one.
-The provider name is the provider the usage report gives the model's calls,
-`provider` in Claude Code's format and `gen_ai.provider.name` in the standard one (`docs/usage-report.md`),
-such as the company that hosts it;
-left blank,
-the report names `anthropic` for an Anthropic Messages connection and `openai` for either OpenAI protocol (`reportedProviderName`),
-whose placeholder the field shows.
-Like the name and prices, it is never part of the model's check, so changing it saves without checking again.
-**Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
-A listed model already added shows a check mark, and pressing it again removes its line.
-Above the listed models, **Filter models** narrows the list to the IDs that hold the typed words anywhere, ignoring case, beside a count of how many it shows ("12 of 41"); **Add N shown** adds a line for every shown chat model not yet added, each with the limits the server states, and reads **All shown are added**, disabled, when none is left, putting the keyboard on the filter.
-Escape in the filter while it holds words empties it and keeps the form open; the next Escape closes the form, as the app's other searches do.
-Unknown/zero limits block checks and use rather than inventing limits. 2.
-Save, with the address shown above it, is the approval to send the key, headers and content there: the form passes the displayed canonical address as `approvedDestination`, and the owner refuses any other.
-There is no Review step and no general approval checkbox.
-Plain HTTP keeps one checkbox under the address, remembered for that address; organization certificates appear when Save fails on an untrusted certificate in the organization class, with their own approval; Responses storage keeps one checkbox.
-An approval holds for the address it was given for: a changed address asks again, and the form's one-press /v1 correction keeps it.
-Key input stays in the form until the dialog closes. 3.
-Save runs four stages and stops at the first problem (`inf:accounts:custom:connect`, then `check` per model, then `save`).
-It checks the form, sending nothing; it reaches the server, reading the network, preparing a draft and reading the model list; it tests the models several at once ("Checking several models at once" below), with progress on each line and a count of finished models beside Save, such as "Checking 14 of 40"; and it saves checked and returns to the list, where first setup then asks which model the first mate answers with.
-Save tests only the models whose check no longer counts (INF-8364's plan, part 1).
-On an edit at the same address, or a retry after a failed Save, the owner keeps the credential revision while the key, the no-key choice, the token command and every secret header value stay as they were, keeps the storage revision while the storage choice does, and carries each saved check from the saved connection or the failed Save's draft whose model line still sends what it checked.
-`customModelProofMatches` then decides each model: an added model is the only one tested, a removed one costs nothing, a changed size, reasoning, cache or pictures setting tests that line alone, and names, prices and compaction test nothing.
-A changed key, token command, secret header value, address, protocol, visible header, certificate or storage choice tests every model.
-Reasoning a check discovered stays on its line when Save retries from that check's draft, as it does on the saved connection.
-A Save that changes nothing on a connection whose every check counts tests every model again, so Save is how a check is retried; until that Save's draft tests a model, a later Save from it, such as after Fetch from server, still builds on the checks it set aside.
-Once that draft has tested a model, a later Save builds on the draft, so a model whose check failed or never ran there is tested again rather than counted on its old check; as Save starts, each line shows Checked only where the prepared draft holds a check that counts.
-A line under Save says how many models Save will test and how many keep their checks.
-A failure keeps the form open and saves nothing, with a plain sentence beside the field at fault: the address (unreachable, redirected, refused, untrusted certificate, or nothing at the path, with a one-press `/v1` when the path has no version), the key (refused, needed, access refused), a model's line (sizes unknown, no tool call, too slow, not offered) or above Save (rate limit, server error, or a refusal with the server's own reason and no advice to try again).
-The line under it asks to fix the marked field only when a field is marked, the marked row when only a model's line is, and otherwise says only that nothing was saved.
-The owner returns each failure as a closed category (`customApiFailureSchema`, and `category` on a checked model), never text the form parses; `customApiFailures.ts` places it and words it, and no raw state word reaches the screen.
-A 404 is the model's when the model list answered, and the address's when it did not.
-A server with no model list still saves: its models' checks tell.
-After a failure that left model lines marked failed, and no field, one press of **Remove the failing models** removes those lines, so the next Save tests nothing the failed Save already checked.
-After a failure, a quiet **Save paused without checking** saves that attempt's draft unchecked, except on a same-address edit, which only a checked replacement may apply. 4.
-Listing (`GET {base}/models`) runs only on Fetch from server or Save, which are approvals to send to the address.
-It is bounded and keeps each listed ID with the context and output limits the server states (FI3-412, captain: "most expose all model info via /v1/models including limits and names").
-The limit fields read are `context_length`, `context_window`, `max_context_length`, `max_model_len` and `max_input_tokens` for context, and `max_completion_tokens` and `max_output_tokens` for output.
-They are read on the entry itself or under its `top_provider`, `metadata` or `model_info` object (LiteLLM).
-When none of them states a size, the entry's nested `limit` object (OpenCode's list) gives it: `context`, or `input` when no `context` is stated, and `output`.
-A `{ data: [...] }` reply and a bare list are both accepted.
-A limit that is not a positive whole number is unknown, and so is an output limit that is not below the stated context.
-A bare `max_tokens` is not read; beside `max_input_tokens` (Anthropic's list) it is the output limit.
-When the list answered and states no size for any model, as LiteLLM's `/v1/models` does, the owner asks the same approved address once for `GET {base}/model/info`, LiteLLM's model info, with the list's bounds, key and headers (outside issue #352).
-Each `data[]` entry whose `model_name` is a listed ID gives that model the sizes its `model_info` object states, read by the same fields and rules as a list entry's own; the first entry of a name that states a size wins.
-Only those sizes are read: `litellm_params` and every other field stay unread, and a name the list does not hold adds nothing.
-A missing, refused or unreadable answer leaves the list as it was and never fails Fetch or Save; it neither renews a token command's token nor marks it failing.
-A model typed without limits takes the listed ones; a typed number always stands.
-When a line has neither size, the server was asked (the draft read its list on Fetch from server or Save, or Save marked the line's sizes unknown) and stated none for it (the list, with its model info, holds no size for the line's ID), and its picked profile's catalog entry states a context window and an output limit, with the output below the context, the line offers that profile's sizes, naming the profile and both numbers (`CustomProfileSizes`).
-That holds on every form, the connection file's Approve and the first mate's computer's Use included, since a size the file states is never blank.
-One press of **Use these sizes** fills both fields as typed numbers the person can change, and moves focus to the context field; nothing fills without the press, and a line with either size typed, or whose ID the list sizes, gets no offer, even typed by hand after Fetch from server or with its listed sizes cleared.
-The catalog states the model's own limits, and a gateway in front of it may cap requests lower, so the offer says the server's own limits may be lower, and Save's check is still what proves the line.
-The profile list carries those sizes as `sizes` (`customCapabilityProfiles`); an entry stating only one, or an output that is not below the context, carries none.
-An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, by itself or by **Add N shown**, since every first mate and crew turn calls tools and its check could never pass.
-Typing its ID by hand still adds it, and Save's check decides.
-An entry's reasoning levels are read from five fields only: `reasoning.supported_efforts` (OpenRouter), `capabilities.reasoning.effort` (OpenCode and models.dev), each `capabilities.effort.<level>` whose `supported` is `true` (the Anthropic Models API), `capabilities.supports.reasoning_effort` (GitHub Copilot) and a flat `reasoning_levels`.
-Only minimal, low, medium, high, xhigh and max count, kept in that order once each; none, off and any other name mean no level, and so does a list naming only them.
-Listed levels are a suggestion Save checks, never an offered level: only **Find when checking** uses them ("Checked reasoning and cache settings").
-Listing never imports endpoints, headers, executable configuration, prices or any other capability claim.
-It never checks or activates a model, and saving still needs at least one model.
-Startup and Settings never wait for discovery. 5.
-Discovery, when selected, compares the first reply with up to four short probes before the offered-level check.
-A reply cut short without visible reasoning cannot establish the baseline.
-Each probe has 8 seconds and probing as a whole 32 seconds, so a stalled probe cannot consume the levels' time.
-A model's check uses fixed synthetic instructions and the in-memory `firstmate_echo` tool only: two text requests per offered reasoning level (once with no level when none is offered) followed by an optional tool-picture request, each request first sent with at most 128 output tokens (or the smaller documented output cap).
-Each level's two requests get their own 60 seconds (`CUSTOM_CHECK_STEP_MS`), and so does the picture request, so a gateway that takes 6 seconds a request saves a five-level profile's 11 requests.
-The whole check never runs past one step per level it may test, at least one, plus one for the picture (`customCheckBoundMs`): two minutes with no level, six with five.
-For **Find when checking** the levels counted are the listed ones or Low, Medium and High, whichever are more; its first reply and probes come out of that total, a found way's or listed levels' checks run inside it less one step, and that step is kept for the fallback's second request.
-A check that runs out of time at a level names it as a typed fact (`timedOutAt`: the level, which of the checked levels it was and how many there are), and the row says the model took too long at that reasoning level, such as High, level 3 of 5.
-A bounded check runs a set profile offering none to all five of Low to Max, and Find on Chat and Messages with none to six listed levels, against a gateway silent from each request on, one that never ends its reply from each request on, one taking just under or just over a minute or three quarters of a minute a request, and one taking just under half a minute a request, alone and silent from each request on, on a fake clock (`customApiCheckBound.test.ts`).
-The two text requests must finish valid text/tool/result replay.
-A reply that stops at that allowance having only reasoned (thinking blocks or counted reasoning tokens, with no words or tool call) is asked once more, that request alone, with room to reason: 2,048 output tokens or the smaller documented output cap, inside the same level's 60 seconds; a model that thinks by default spends its first 128 tokens thinking.
-A reply that reasoned to a request whose body carried no reasoning field (no level and no explicit off, `sendsReasoning`), the first try and the retry alike, marks that model **Reasons on its own**, saved beside the check and bound to its fingerprint like the picture result.
-The last sends a tiny synthetic picture of two digits through a tool result; only an exact answer marks that model **Reads pictures**.
-It replays the model's own first reply from the first level that passed, its signed thinking included, so a gateway that requires signed thinking before a tool call reads the picture too; the picture request itself names no level.
-A refused, incorrect or timed-out picture answer keeps the successful text check, so Save still succeeds.
-Cancellation still prevents activation.
-The picture result is saved beside the check, bound to its fingerprint; older picture-less checks remain text-only until the next Save, with no startup request.
-No project files, real tools or first mate prompts are sent.
-Cancellation aborts and prevents late proof/activation. 6.
-Checked save is **unselected**.
-The Settings list shows one block per connection: name, address, an **Unencrypted** tag for HTTP, a **Token command** tag when selected, status and any token-renewal failure instructions, then Edit, Pause and Disconnect, and one line per model with its status, a **Reads pictures** tag when proved, a **Reasons on its own** tag when its check saw it reason with nothing sent, and a first mate choice; a locked control says why.
-Crew use is set only on the Models board, which shows whenever any model can be placed, a custom API's alone included.
-Paused/unchecked/unplaced custom models never enter fallback/background pools.
-Crew-only placement does not open first setup.
-The existing first mate selector/readiness refresh through the typed `inf:models:changed` push (protocol 1.41), which also refreshes the custom list.
+1. The form asks for a name, the full base address, **Connect with** (an optional masked key or a token command), the protocol, optional **Extra request headers** and the models.
+   There is no network question and no no-key checkbox.
+   A live line under the address reads "Sends to (canonical address) · (network)" (`inf:accounts:custom:address`, DNS only, nothing sent to the server).
+   Before the first answer its place is held blank and one line tall, so a one-line answer does not move the plain HTTP approval under it; after that, a changed address keeps the earlier answer's words until its own answer comes.
+   An answer that comes while a pointer press in the form is held is drawn on its release (`useHeldUnderPress`), so a refusal's sentence and its exception never move the pressed control, such as **+ Add by hand**, away before the release lands.
+   On Edit at the same address the key field reads "Saved key kept · type to replace", beside **Remove saved key**; an empty key there keeps the saved one.
+   Each model row has its check status, ID, context and output tokens, Reasoning profile, Cache retention and a remove button.
+   A folded **Name and price** part under it takes an optional display name,
+   an optional **Provider name**,
+   four prices in US dollars per million tokens (input,
+   output,
+   cache read,
+   cache write) and a **Free** switch that sets all four to zero (INF-6581's plan,
+   piece 1);
+   it opens on its own when the line already states one.
+   The provider name is the provider the usage report gives the model's calls,
+   `provider` in Claude Code's format and `gen_ai.provider.name` in the standard one (`docs/usage-report.md`),
+   such as the company that hosts it;
+   left blank,
+   the report names `anthropic` for an Anthropic Messages connection and `openai` for either OpenAI protocol (`reportedProviderName`),
+   whose placeholder the field shows.
+   Like the name and prices, it is never part of the model's check, so changing it saves without checking again.
+   **Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
+   A listed model already added shows a check mark, and pressing it again removes its line.
+   Above the listed models, **Filter models** narrows the list to the IDs that hold the typed words anywhere, ignoring case, beside a count of how many it shows ("12 of 41"); **Add N shown** adds a line for every shown chat model not yet added, each with the limits the server states, and reads **All shown are added**, disabled, when none is left, putting the keyboard on the filter.
+   Escape in the filter while it holds words empties it and keeps the form open; the next Escape closes the form, as the app's other searches do.
+   Unknown/zero limits block checks and use rather than inventing limits.
+2. Save, with the address shown above it, is the approval to send the key, headers and content there: the form passes the displayed canonical address as `approvedDestination`, and the owner refuses any other.
+   There is no Review step and no general approval checkbox.
+   Plain HTTP keeps one checkbox under the address, remembered for that address; organization certificates appear when Save fails on an untrusted certificate in the organization class, with their own approval; Responses storage keeps one checkbox.
+   An approval holds for the address it was given for: a changed address asks again, and the form's one-press /v1 correction keeps it.
+   Key input stays in the form until the dialog closes.
+3. Save runs four stages and stops at the first problem (`inf:accounts:custom:connect`, then `check` per model, then `save`).
+   It checks the form, sending nothing; it reaches the server, reading the network, preparing a draft and reading the model list; it tests the models several at once ("Checking several models at once" below), with progress on each line and a count of finished models beside Save, such as "Checking 14 of 40"; and it saves checked and returns to the list, where first setup then asks which model the first mate answers with.
+   Save tests only the models whose check no longer counts (INF-8364's plan, part 1).
+   On an edit at the same address, or a retry after a failed Save, the owner keeps the credential revision while the key, the no-key choice, the token command and every secret header value stay as they were, keeps the storage revision while the storage choice does, and carries each saved check from the saved connection or the failed Save's draft whose model line still sends what it checked.
+   `customModelProofMatches` then decides each model: an added model is the only one tested, a removed one costs nothing, a changed size, reasoning, cache or pictures setting tests that line alone, and names, prices and compaction test nothing.
+   A changed key, token command, secret header value, address, protocol, visible header, certificate or storage choice tests every model.
+   Reasoning a check discovered stays on its line when Save retries from that check's draft, as it does on the saved connection.
+   A Save that changes nothing on a connection whose every check counts tests every model again, so Save is how a check is retried; until that Save's draft tests a model, a later Save from it, such as after Fetch from server, still builds on the checks it set aside.
+   Once that draft has tested a model, a later Save builds on the draft, so a model whose check failed or never ran there is tested again rather than counted on its old check; as Save starts, each line shows Checked only where the prepared draft holds a check that counts.
+   A line under Save says how many models Save will test and how many keep their checks.
+   A failure keeps the form open and saves nothing, with a plain sentence beside the field at fault: the address (unreachable, redirected, refused, untrusted certificate, or nothing at the path, with a one-press `/v1` when the path has no version), the key (refused, needed, access refused), a model's line (sizes unknown, no tool call, too slow, not offered) or above Save (rate limit, server error, or a refusal with the server's own reason and no advice to try again).
+   The line under it asks to fix the marked field only when a field is marked, the marked row when only a model's line is, and otherwise says only that nothing was saved.
+   The owner returns each failure as a closed category (`customApiFailureSchema`, and `category` on a checked model), never text the form parses; `customApiFailures.ts` places it and words it, and no raw state word reaches the screen.
+   A 404 is the model's when the model list answered, and the address's when it did not.
+   A server with no model list still saves: its models' checks tell.
+   After a failure that left model lines marked failed, and no field, one press of **Remove the failing models** removes those lines, so the next Save tests nothing the failed Save already checked.
+   After a failure, a quiet **Save paused without checking** saves that attempt's draft unchecked, except on a same-address edit, which only a checked replacement may apply.
+4. Listing (`GET {base}/models`) runs only on Fetch from server or Save, which are approvals to send to the address.
+   It is bounded and keeps each listed ID with the context and output limits the server states (FI3-412, captain: "most expose all model info via /v1/models including limits and names").
+   The limit fields read are `context_length`, `context_window`, `max_context_length`, `max_model_len` and `max_input_tokens` for context, and `max_completion_tokens` and `max_output_tokens` for output.
+   They are read on the entry itself or under its `top_provider`, `metadata` or `model_info` object (LiteLLM).
+   When none of them states a size, the entry's nested `limit` object (OpenCode's list) gives it: `context`, or `input` when no `context` is stated, and `output`.
+   A `{ data: [...] }` reply and a bare list are both accepted.
+   A limit that is not a positive whole number is unknown, and so is an output limit that is not below the stated context.
+   A bare `max_tokens` is not read; beside `max_input_tokens` (Anthropic's list) it is the output limit.
+   When the list answered and states no size for any model, as LiteLLM's `/v1/models` does, the owner asks the same approved address once for `GET {base}/model/info`, LiteLLM's model info, with the list's bounds, key and headers (outside issue #352).
+   Each `data[]` entry whose `model_name` is a listed ID gives that model the sizes its `model_info` object states, read by the same fields and rules as a list entry's own; the first entry of a name that states a size wins.
+   Only those sizes are read: `litellm_params` and every other field stay unread, and a name the list does not hold adds nothing.
+   A missing, refused or unreadable answer leaves the list as it was and never fails Fetch or Save; it neither renews a token command's token nor marks it failing.
+   A model typed without limits takes the listed ones; a typed number always stands.
+   When a line has neither size, the server was asked (the draft read its list on Fetch from server or Save, or Save marked the line's sizes unknown) and stated none for it (the list, with its model info, holds no size for the line's ID), and its picked profile's catalog entry states a context window and an output limit, with the output below the context, the line offers that profile's sizes, naming the profile and both numbers (`CustomProfileSizes`).
+   That holds on every form, the connection file's Approve and the first mate's computer's Use included, since a size the file states is never blank.
+   One press of **Use these sizes** fills both fields as typed numbers the person can change, and moves focus to the context field; nothing fills without the press, and a line with either size typed, or whose ID the list sizes, gets no offer, even typed by hand after Fetch from server or with its listed sizes cleared.
+   The catalog states the model's own limits, and a gateway in front of it may cap requests lower, so the offer says the server's own limits may be lower, and Save's check is still what proves the line.
+   The profile list carries those sizes as `sizes` (`customCapabilityProfiles`); an entry stating only one, or an output that is not below the context, carries none.
+   An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, by itself or by **Add N shown**, since every first mate and crew turn calls tools and its check could never pass.
+   Typing its ID by hand still adds it, and Save's check decides.
+   An entry's reasoning levels are read from five fields only: `reasoning.supported_efforts` (OpenRouter), `capabilities.reasoning.effort` (OpenCode and models.dev), each `capabilities.effort.<level>` whose `supported` is `true` (the Anthropic Models API), `capabilities.supports.reasoning_effort` (GitHub Copilot) and a flat `reasoning_levels`.
+   Only minimal, low, medium, high, xhigh and max count, kept in that order once each; none, off and any other name mean no level, and so does a list naming only them.
+   Listed levels are a suggestion Save checks, never an offered level: only **Find when checking** uses them ("Checked reasoning and cache settings").
+   Listing never imports endpoints, headers, executable configuration, prices or any other capability claim.
+   It never checks or activates a model, and saving still needs at least one model.
+   Startup and Settings never wait for discovery.
+5. Discovery, when selected, compares the first reply with up to four short probes before the offered-level check.
+   A reply cut short without visible reasoning cannot establish the baseline.
+   Each probe has 8 seconds and probing as a whole 32 seconds, so a stalled probe cannot consume the levels' time.
+   A model's check uses fixed synthetic instructions and the in-memory `firstmate_echo` tool only: two text requests per offered reasoning level (once with no level when none is offered) followed by an optional tool-picture request, each request first sent with at most 128 output tokens (or the smaller documented output cap).
+   Each level's two requests get their own 60 seconds (`CUSTOM_CHECK_STEP_MS`), and so does the picture request, so a gateway that takes 6 seconds a request saves a five-level profile's 11 requests.
+   The whole check never runs past one step per level it may test, at least one, plus one for the picture (`customCheckBoundMs`): two minutes with no level, six with five.
+   For **Find when checking** the levels counted are the listed ones or Low, Medium and High, whichever are more; its first reply and probes come out of that total, a found way's or listed levels' checks run inside it less one step, and that step is kept for the fallback's second request.
+   A check that runs out of time at a level names it as a typed fact (`timedOutAt`: the level, which of the checked levels it was and how many there are), and the row says the model took too long at that reasoning level, such as High, level 3 of 5.
+   A bounded check runs a set profile offering none to all five of Low to Max, and Find on Chat and Messages with none to six listed levels, against a gateway silent from each request on, one that never ends its reply from each request on, one taking just under or just over a minute or three quarters of a minute a request, and one taking just under half a minute a request, alone and silent from each request on, on a fake clock (`customApiCheckBound.test.ts`).
+   The two text requests must finish valid text/tool/result replay.
+   A reply that stops at that allowance having only reasoned (thinking blocks or counted reasoning tokens, with no words or tool call) is asked once more, that request alone, with room to reason: 2,048 output tokens or the smaller documented output cap, inside the same level's 60 seconds; a model that thinks by default spends its first 128 tokens thinking.
+   A reply that reasoned to a request whose body carried no reasoning field (no level and no explicit off, `sendsReasoning`), the first try and the retry alike, marks that model **Reasons on its own**, saved beside the check and bound to its fingerprint like the picture result.
+   The last sends a tiny synthetic picture of two digits through a tool result; only an exact answer marks that model **Reads pictures**.
+   It replays the model's own first reply from the first level that passed, its signed thinking included, so a gateway that requires signed thinking before a tool call reads the picture too; the picture request itself names no level.
+   A refused, incorrect or timed-out picture answer keeps the successful text check, so Save still succeeds.
+   Cancellation still prevents activation.
+   The picture result is saved beside the check, bound to its fingerprint; older picture-less checks remain text-only until the next Save, with no startup request.
+   No project files, real tools or first mate prompts are sent.
+   Cancellation aborts and prevents late proof/activation.
+6. Checked save is **unselected**.
+   The Settings list shows one block per connection: name, address, an **Unencrypted** tag for HTTP, a **Token command** tag when selected, status and any token-renewal failure instructions, then Edit, Pause and Disconnect, and one line per model with its status, a **Reads pictures** tag when proved, a **Reasons on its own** tag when its check saw it reason with nothing sent, and a first mate choice; a locked control says why.
+   Crew use is set only on the Models board, which shows whenever any model can be placed, a custom API's alone included.
+   Paused/unchecked/unplaced custom models never enter fallback/background pools.
+   Crew-only placement does not open first setup.
+   The existing first mate selector/readiness refresh through the typed `inf:models:changed` push (protocol 1.41), which also refreshes the custom list.
 
 HTTP's checkbox names exposure of the key, prompts, project code and replies, and reply tampering that can direct work on this Mac.
 Public mode additionally warns about the public internet; private mode warns that a company name can resolve to someone else's private server on shared Wi-Fi.
@@ -224,7 +234,10 @@ An address on this computer gets one check at a time (`customChecksAtOnce`): a s
 The owner keeps the models whose check is in flight per draft, so a draft takes several checks at once, refuses a second check of a model already checking, and refuses Save while any check runs.
 Each check keeps its own time: 60 seconds for each reasoning level it tests and 60 for the picture request, within its own whole bound ("Setup, models and selection").
 
-- Save still goes past a model's own failure and stops every check at an address or key failure, and the gate's fresh check stops at its first failure: once a stopping failure is final no check starts, the checks in flight finish and report, and Save shows the first stopping failure. - A refusal for rate limits (429) drops the rest of the run to one check at a time, waits as its Retry-After says once the checks in flight end, at most 60 seconds and 60 when it names none or cannot be read, then tries that model once more; a second refusal is that model's result. - A model whose check ran past its time limit while another check was in flight is tried once more alone, after the other models, before it is reported too slow. - A line still waiting for its second try when a stopping failure ends the run goes back to how it was before Save.
+- Save still goes past a model's own failure and stops every check at an address or key failure, and the gate's fresh check stops at its first failure: once a stopping failure is final no check starts, the checks in flight finish and report, and Save shows the first stopping failure.
+- A refusal for rate limits (429) drops the rest of the run to one check at a time, waits as its Retry-After says once the checks in flight end, at most 60 seconds and 60 when it names none or cannot be read, then tries that model once more; a second refusal is that model's result.
+- A model whose check ran past its time limit while another check was in flight is tried once more alone, after the other models, before it is reported too slow.
+- A line still waiting for its second try when a stopping failure ends the run goes back to how it was before Save.
 
 The pool's rules are checked by a fixed-seed property test over generated runs of outcomes and finishing orders (`src/shared/customCheckPool.test.ts`), and the owner's by `customApiParallelChecks.test.ts`.
 A computer that runs work takes several checks of one draft at once only once it lists `custom-checks-at-once`; the home sends an older computer's checks one at a time (`DeviceSignIns.custom`).
@@ -378,7 +391,14 @@ The check, model menu and actual request share `customPiModel`; no parallel redu
 Pi resolves supported levels, then the first mate applies its existing visible levels, duplicate suppression and downward/Quick policy.
 Cache retention is opt-in and independent of Responses storage consent; no-cache requests carry no retention key, though the server may cache automatically.
 A requested session cache key never becomes server-saved conversation continuation or an affinity header.
-The routing headers sent are host-specific: a connection whose address is `opencode.ai` or one of its subdomains sends `x-opencode-session`, and one whose address is `commandcode.ai` or one of its subdomains sends `CommandCode-Session-Id`, on every check and chat request, carrying the conversation's ID (the check's own fingerprint during Save), because OpenCode and Command Code refuse generation requests without them (Command Code answers 400 `session_id_required`); a header of that name the person added is sent instead and kept first, and the model list never carries either header.
+The routing headers sent are host-specific:
+a connection whose address is `opencode.ai` or one of its subdomains sends `x-opencode-session`,
+and one whose address is `commandcode.ai` or one of its subdomains sends `CommandCode-Session-Id`,
+on every check and chat request,
+carrying the conversation's ID (the check's own fingerprint during Save),
+because OpenCode and Command Code refuse generation requests without them (Command Code answers 400 `session_id_required`);
+a header of that name the person added is sent instead and kept first,
+and the model list never carries either header.
 
 ## Organization certificates
 
@@ -386,12 +406,17 @@ A private HTTPS connection may trust its organization's own CA certificates, for
 The form's **Organization certificates** field appears when Save fails on an untrusted certificate in the organization class, and stays while a file is chosen or a saved connection keeps its certificates.
 
 - The form reads the chosen file's bytes (`customCertificateText` in `src/shared/customCertificateFile.ts`): PEM text as it is, UTF-16 text by its byte order mark, and a binary DER certificate, Windows' default `.cer` export, as one PEM block.
-  A file or the text made from it over 64 KiB is refused in the form. - The core reviews the text locally and sends nothing (`reviewCustomApiCertificateFile` in `customApiCertificates.ts`).
-  Outside certificate blocks it ignores blank lines, OpenSSL's `Bag Attributes` with its indented lines, `subject=` and `issuer=` lines, and `#` comment lines; any other line, or any other `BEGIN` block, refuses the file. - In the file, a server's own certificate (not a CA), a CA that has expired or is not valid yet, and a second copy of a certificate are left out.
-  The review names each by subject and reason (`skipped`), beside the CAs shown for approval. - A file is refused whole only for a closed reason, `certificateRefusal` (`customCertificateRefusalSchema`): unreadable, a private key, a PKCS #7 bundle (text, or binary by its signedData identifier), only server certificates, only expired or not yet valid CAs, more than 8 CAs, a duplicate (saved material only), or over 64 KiB.
+  A file or the text made from it over 64 KiB is refused in the form.
+- The core reviews the text locally and sends nothing (`reviewCustomApiCertificateFile` in `customApiCertificates.ts`).
+  Outside certificate blocks it ignores blank lines, OpenSSL's `Bag Attributes` with its indented lines, `subject=` and `issuer=` lines, and `#` comment lines; any other line, or any other `BEGIN` block, refuses the file.
+- In the file, a server's own certificate (not a CA), a CA that has expired or is not valid yet, and a second copy of a certificate are left out.
+  The review names each by subject and reason (`skipped`), beside the CAs shown for approval.
+- A file is refused whole only for a closed reason, `certificateRefusal` (`customCertificateRefusalSchema`): unreadable, a private key, a PKCS #7 bundle (text, or binary by its signedData identifier), only server certificates, only expired or not yet valid CAs, more than 8 CAs, a duplicate (saved material only), or over 64 KiB.
   The review answers the reason as data with category `certificate-policy`, never a thrown sentence, and `customApiFailures.ts` words each one in the person's language under the field.
-  A computer on an older version still throws its one sentence; the form shows its own "could not be read" sentence instead. - The review returns the kept CAs alone as PEM (`pem`), and Save sends that with the fingerprints the person approved, never the chosen file.
-  Saved material must hold only valid CAs, in the approved order: `approvedCustomApiCertificates` refuses anything else, and a CA that later expires refuses the connection's requests until a new file is approved. - Trust stays per connection, private mode only and appended to Node's normal roots, with hostname, chain and expiry checks on and no bypass.
+  A computer on an older version still throws its one sentence; the form shows its own "could not be read" sentence instead.
+- The review returns the kept CAs alone as PEM (`pem`), and Save sends that with the fingerprints the person approved, never the chosen file.
+  Saved material must hold only valid CAs, in the approved order: `approvedCustomApiCertificates` refuses anything else, and a CA that later expires refuses the connection's requests until a new file is approved.
+- Trust stays per connection, private mode only and appended to Node's normal roots, with hostname, chain and expiry checks on and no bypass.
   The integration test reads files `tests/fixtures/custom-api-certificates/make-certs.sh` writes in the shapes exports take, and checks across every file of up to four certificates that only reviewed, approved, valid CAs are trusted, on a private connection only.
 
 ## Extra request headers
@@ -403,11 +428,17 @@ The connection sends them on every request it makes - the model list, all check 
 - `assertCustomHeaders` in `customApiPolicy.ts` owns the rule.
   A name is a plain header token of at most 128 characters, used once in any case.
   A value is one line of printable ASCII of at most 8 KiB, with no outer whitespace, and is literal: no environment lookup or command.
-  There are at most 20 headers. - Names the transport sets or that change how a request travels or is read are refused: `Host`, `Content-Length`, `Content-Type`, `Content-Encoding`, `Accept`, `Accept-Encoding`, `Connection`, `Keep-Alive`, `Transfer-Encoding`, `TE`, `Trailer`, `Upgrade`, `Expect` and any `Proxy-` name.
-  `Authorization` belongs to the key, so a header may set it only on a connection that sends no key. - Headers may stand in for the key: like any connection, one with headers may use no key, and its `Authorization` header then carries the credential. - Values typed in the form are stored beside the key in the account's private `custom-auth.json`; one given from Secrets is only named there.
+  There are at most 20 headers.
+- Names the transport sets or that change how a request travels or is read are refused: `Host`, `Content-Length`, `Content-Type`, `Content-Encoding`, `Accept`, `Accept-Encoding`, `Connection`, `Keep-Alive`, `Transfer-Encoding`, `TE`, `Trailer`, `Upgrade`, `Expect` and any `Proxy-` name.
+  `Authorization` belongs to the key, so a header may set it only on a connection that sends no key.
+- Headers may stand in for the key: like any connection, one with headers may use no key, and its `Authorization` header then carries the credential.
+- Values typed in the form are stored beside the key in the account's private `custom-auth.json`; one given from Secrets is only named there.
   A view returns every header's name and visibility, and only a visible header's value; a secret value never returns to the window.
-  A same-address edit that leaves a secret value empty keeps the value saved under that name; a changed address never inherits one. - A secret value joins the key in the transport's echo check, so a reply or model list that repeats it is refused.
-  A visible value is not checked, so a short value such as a team name cannot block ordinary replies. - The line above Save names the headers it sends beside the address, so Save approves them too. - The proof binds each header's name, visibility and visible value, and a secret value through the opaque credential revision, never a hash of it.
+  A same-address edit that leaves a secret value empty keeps the value saved under that name; a changed address never inherits one.
+- A secret value joins the key in the transport's echo check, so a reply or model list that repeats it is refused.
+  A visible value is not checked, so a short value such as a team name cannot block ordinary replies.
+- The line above Save names the headers it sends beside the address, so Save approves them too.
+- The proof binds each header's name, visibility and visible value, and a secret value through the opaque credential revision, never a hash of it.
   A connection without headers keeps the fingerprint it had before headers existed.
   Any header change is a new draft, so the models are checked again before use.
 
@@ -606,7 +637,9 @@ A model keeps three of Pi's own request settings, saved on the model as `request
 
 - `compat.maxTokensField`, `max_tokens` or `max_completion_tokens`, on `openai-completions` only, with or without reasoning.
   It names the body field that carries the output limit; on Responses and Messages the key is listed as not used, since those protocols have their own field.
-  Any other value refuses the connection. - `samplingParams`, fields merged into every request body, on `openai-completions` and `openai-responses`. - `samplingParamsByThinkingLevel`, fields merged for the reasoning level the request sends, on the same two protocols.
+  Any other value refuses the connection.
+- `samplingParams`, fields merged into every request body, on `openai-completions` and `openai-responses`.
+- `samplingParamsByThinkingLevel`, fields merged for the reasoning level the request sends, on the same two protocols.
   Pi merges them after `samplingParams`, last of all.
 
 A LiteLLM proxy in front of Vertex AI that refuses `reasoning_effort` for a Gemini model takes the level in `thinking_config`: the entry sets `compat.supportsReasoningEffort` to `false` and gives each level its own `{ "thinking_config": { "thinking_level": "high" } }` block.
@@ -622,7 +655,10 @@ It is not refused in a saved connection, so one saved with it before still loads
 
 The account owner (`CustomApiAccountOwner.applyDefinition`) compares each good reading with what was approved:
 
-- A new name, price or compaction applies at once, with no request to the server. - New limits, pictures, reasoning, compat or cache retention check that model again with the saved key, and only that model. - A new address, protocol or headers pause the connection, shown as **Approve again**, until it is approved again or the file agrees again. - A connection that leaves the file is paused, never deleted; choosing no file releases every pause the file made.
+- A new name, price or compaction applies at once, with no request to the server.
+- New limits, pictures, reasoning, compat or cache retention check that model again with the saved key, and only that model.
+- A new address, protocol or headers pause the connection, shown as **Approve again**, until it is approved again or the file agrees again.
+- A connection that leaves the file is paused, never deleted; choosing no file releases every pause the file made.
 
 A paused connection keeps its key and its checks and offers no model to the crew or first mate.
 Approving at a new address saves a separate connection, as an edit does ("Lifecycle" below).
@@ -663,13 +699,17 @@ Its row there says **From this computer** (the first mate's computer, by name on
 
 - Rename preserves identity and use choices.
   Pause preserves credentials and lets admitted work finish, but subsequent requests wait for Resume.
-  Valid proof is required to resume. - Same-address replacement checks a candidate without changing the working revision.
+  Valid proof is required to resume.
+- Same-address replacement checks a candidate without changing the working revision.
   Apply is refused while any matching turn **or guarded background request/paused wait** is active.
-  Successful apply at idle preserves Pause and use choices; failure/cancel or a paused candidate cannot replace it. - Changed canonical host, port or base path creates a separate connection with fresh key/approval/check/use choices.
-  The original stays. - Disconnect warns, blocks new requests, closes matching transports/waits, stops matching first mate/crew work and owned background jobs, and removes only that account's files/slot-pin metadata.
+  Successful apply at idle preserves Pause and use choices; failure/cancel or a paused candidate cannot replace it.
+- Changed canonical host, port or base path creates a separate connection with fresh key/approval/check/use choices.
+  The original stays.
+- Disconnect warns, blocks new requests, closes matching transports/waits, stops matching first mate/crew work and owned background jobs, and removes only that account's files/slot-pin metadata.
   Late runtime callbacks cannot recreate them.
   History and siblings remain; the unavailable first mate choice is not silently moved.
-  A pinned custom decision model also abstains rather than migrating to another account. - Local deletion cannot revoke the server key, retract content or erase logs.
+  A pinned custom decision model also abstains rather than migrating to another account.
+- Local deletion cannot revoke the server key, retract content or erase logs.
 
 ## Verification and transport trust
 

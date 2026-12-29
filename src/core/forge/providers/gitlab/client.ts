@@ -519,6 +519,7 @@ export class GitLabClient {
     const tooLarge = () => {
       const limit =
         maxBytes >= 1024 * 1024 ? `${maxBytes / 1024 / 1024} MiB` : `${maxBytes / 1024} KiB`;
+      // i18n-exempt: an error message the host logs or serves to the crewmate
       return new OversizedRead(
         what
           ? `${what} exceeds the ${limit} read limit.`

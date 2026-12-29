@@ -33,7 +33,7 @@
   "settleApprovalDraftUnknown": "votre clic l’envoie en revue, puis fusionne une fois approuvée",
   "settleApprovalLabel": "Approbation",
   "settleApprovalNoOne": "requise, personne n’est encore sollicité",
-  "settleApprovalOlderCommits": "les approbations ne couvrent que des commits antérieurs",
+  "settleApprovalOlderCommits": "pour les commits antérieurs uniquement",
   "settleApprovalSignInMaySkip": "{state} ; votre connexion peut fusionner sans elle",
   "settleApprovalUnread": "requise ; impossible pour l’instant de lire qui a approuvé",
   "settleApprovalWaitsOn": "attend {who}",

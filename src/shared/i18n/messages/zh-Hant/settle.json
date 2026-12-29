@@ -27,7 +27,7 @@
   "settleApprovalDraftUnknown": "你的點擊會將它送交審查，核准後合併",
   "settleApprovalLabel": "核准",
   "settleApprovalNoOne": "必要，尚未請人審查",
-  "settleApprovalOlderCommits": "核准僅適用於較早的提交",
+  "settleApprovalOlderCommits": "僅適用於較早的提交",
   "settleApprovalSignInMaySkip": "{state}；你的登入帳號可以不經此核准直接合併",
   "settleApprovalUnread": "必要；尚未讀取到誰已核准",
   "settleApprovalWaitsOn": "等待 {who}",

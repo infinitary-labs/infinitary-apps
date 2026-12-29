@@ -27,7 +27,7 @@
   "settleApprovalDraftUnknown": "你的点击会将它送去审查，批准后合并",
   "settleApprovalLabel": "批准",
   "settleApprovalNoOne": "必需，尚未请人审查",
-  "settleApprovalOlderCommits": "批准仅适用于较早的提交",
+  "settleApprovalOlderCommits": "仅适用于较早的提交",
   "settleApprovalSignInMaySkip": "{state}；你的登录账号可以不经此审批直接合并",
   "settleApprovalUnread": "必需；尚未读取到谁已批准",
   "settleApprovalWaitsOn": "等待 {who}",

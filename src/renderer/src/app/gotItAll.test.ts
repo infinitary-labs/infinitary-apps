@@ -2,7 +2,7 @@ import { heldAnswerDone, noteDoneOf } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "./store";
-import { card, DECIDE, picture, resetShell } from "./storeTestKit";
+import { card, picture, resetShell } from "./storeTestKit";
 
 /**
  * Issue #3258, "Clear many waiting note cards at once": its maintainers
@@ -11,9 +11,8 @@ import { card, DECIDE, picture, resetShell } from "./storeTestKit";
  * press".
  *
  * The rule: Got it on every merge note presses a card if and only if it is a
- * live note the core marked for it, with no choices, its author owes no
- * answer, it is on the stage or put aside within the project focus, and
- * nothing in this window waits unsent or on its way for it. Checked on every
+ * note the core marked for it, it is on the stage or put aside within the
+ * project focus, and nothing in this window waits unsent or on its way for it. Checked on every
  * combination of the values below, through the store's own press. Which notes
  * the core marks is `readsTogether.bounded.test.ts`'s.
  */
@@ -43,24 +42,6 @@ const BUTTONS: CardCase[] = [
   { name: "Done, closing its task", presses: false, is: { noteDone: noteDoneOf("INF-1", true) } },
   { name: "Done, its task held open", presses: false, is: { noteDone: heldAnswerDone() } },
   { name: "no button", presses: false, is: {} },
-];
-const CHOICES: CardCase[] = [
-  { name: "no choices", presses: true, is: {} },
-  { name: "choices", presses: false, is: { actions: DECIDE } },
-];
-const ENDINGS: CardCase[] = [
-  { name: "live", presses: true, is: {} },
-  {
-    name: "ended",
-    presses: false,
-    is: { ended: { by: "crewmate", at: 1, line: "Its author closed it" } },
-  },
-];
-const ANSWERS: CardCase[] = [
-  { name: "no answer owed", presses: true, is: {} },
-  { name: "an answer owed", presses: false, is: { awaiting: "answer" } },
-  { name: "replied to and still shown", presses: false, is: { awaiting: "answer", sentBackAt: 1 } },
-  { name: "closing out", presses: false, is: { awaiting: "close-out", sentBackAt: 1 } },
 ];
 const PLACES: CardCase[] = [
   { name: "on the stage", presses: true, is: {} },
@@ -157,25 +138,19 @@ describe("Got it on every merge note (issue #3258)", () => {
       const cards: Card[] = [];
       const expected = new Map<string, boolean>();
       for (const button of BUTTONS)
-        for (const choice of CHOICES)
-          for (const ending of ENDINGS)
-            for (const answer of ANSWERS)
-              for (const place of PLACES) {
-                const parts = [button, choice, ending, answer, place];
-                const id = parts.map((part) => part.name).join(", ");
-                cards.push(
-                  card({
-                    id,
-                    status: "ready",
-                    ...button.is,
-                    ...choice.is,
-                    ...ending.is,
-                    ...answer.is,
-                    ...place.is,
-                  }),
-                );
-                expected.set(id, held.presses && parts.every((part) => part.presses));
-              }
+        for (const place of PLACES) {
+          const parts = [button, place];
+          const id = parts.map((part) => part.name).join(", ");
+          cards.push(
+            card({
+              id,
+              status: "ready",
+              ...button.is,
+              ...place.is,
+            }),
+          );
+          expected.set(id, held.presses && parts.every((part) => part.presses));
+        }
       resetShell();
       noteDone.mockClear();
       shell().applyCards(cards);
@@ -200,7 +175,7 @@ describe("Got it on every merge note (issue #3258)", () => {
       }
     }
     expect(wrong).toEqual([]);
-    expect(tried).toBe(13 * 5 * 2 * 2 * 4 * 4);
+    expect(tried).toBe(13 * 5 * 4);
   });
 
   it("sends each note its own press, once, naming the version shown and what pressed it", async () => {

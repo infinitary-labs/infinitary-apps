@@ -100,7 +100,7 @@ export async function seedRestingTasks(core: Core) {
   };
 }
 
-/** One control request of the Tasks list parts, this one and the notes Got it on every note takes, or undefined. */
+/** One control request of the Tasks list parts, this one and the notes Got it on every merge note takes, or undefined. */
 export async function tasksListCommand(
   core: Core,
   until: (met: () => boolean) => Promise<void>,

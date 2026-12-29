@@ -5,7 +5,8 @@
  * about work that already merged" and "leaves out threads, unsent words and
  * anything that still needs a press": a card carries the mark if and only if
  * it is a note about work that already merged, with nothing in its thread, no
- * step or question for the person, and no answer owed by its author.
+ * step or question for the person, and no answer owed by its author. A saved
+ * answer, whose Done closes its open task, never carries it.
  *
  * Every combination of the values below is put on a real CrewSupervisor over
  * a real database, and read from the snapshot every window and phone gets.
@@ -31,20 +32,26 @@ fakeCrewTimersEachTest();
 const RAISED_AT = Date.UTC(2027, 0, 5, 9, 30);
 const HOUR = 3_600_000;
 
-/** What became of the work, and whether a story note or any other note on it then tells of a merge. */
+/**
+ * What became of the work, and whether a story note, any other note or a
+ * task's answer on it is then a merge note. An answer waits for its Done until
+ * its task closes; closed by its merge, the task leaves an ordinary note.
+ */
 const WORK = [
-  { name: "not merged", story: false, other: false },
+  { name: "not merged", story: false, other: false, answer: false },
   {
     name: "merged after the note, kept open",
     mergedAt: RAISED_AT + HOUR,
     story: true,
     other: false,
+    answer: false,
   },
   {
     name: "merged before the note, kept open",
     mergedAt: RAISED_AT - HOUR,
     story: false,
     other: false,
+    answer: false,
   },
   {
     name: "closed by its merge",
@@ -52,26 +59,39 @@ const WORK = [
     closes: "merged",
     story: true,
     other: true,
+    answer: true,
   },
-  { name: "finished without a merge", closes: "finished", story: false, other: false },
-  { name: "dropped", closes: "discarded", story: false, other: false },
+  {
+    name: "finished without a merge",
+    closes: "finished",
+    story: false,
+    other: false,
+    answer: false,
+  },
+  { name: "dropped", closes: "discarded", story: false, other: false, answer: false },
 ] as const;
-const CARDS: { name: string; tells: "story" | "other" | "never"; is: Partial<Card> }[] = [
-  { name: "a story note", tells: "story", is: { risk: { declared: METER_RISK } } },
-  { name: "a crewmate's note", tells: "other", is: {} },
-  { name: "the first mate's note", tells: "other", is: { author: "firstmate" } },
-  {
-    name: "a decision",
-    tells: "never",
-    is: { actions: [{ id: "keep", label: "Keep it", default: true }] },
-  },
-  {
-    name: "a story note with a step",
-    tells: "never",
-    is: { risk: { declared: METER_RISK }, requiredActions: [METER_ACTION] },
-  },
-  { name: "a note that asks", tells: "never", is: { asking: true } },
-];
+const CARDS: { name: string; tells: "story" | "other" | "answer" | "never"; is: Partial<Card> }[] =
+  [
+    { name: "a story note", tells: "story", is: { risk: { declared: METER_RISK } } },
+    { name: "a crewmate's note", tells: "other", is: {} },
+    { name: "the first mate's note", tells: "other", is: { author: "firstmate" } },
+    {
+      name: "a decision",
+      tells: "never",
+      is: { actions: [{ id: "keep", label: "Keep it", default: true }] },
+    },
+    {
+      name: "a story note with a step",
+      tells: "never",
+      is: { risk: { declared: METER_RISK }, requiredActions: [METER_ACTION] },
+    },
+    { name: "a note that asks", tells: "never", is: { asking: true } },
+    {
+      name: "an answer with a story",
+      tells: "answer",
+      is: { risk: { declared: METER_RISK }, answering: true },
+    },
+  ];
 const THREADS: { name: string; lines: CardMessageWho[] }[] = [
   { name: "no thread", lines: [] },
   { name: "the person's line", lines: ["captain"] },
@@ -89,23 +109,32 @@ it("marks exactly the notes about merged work that need nothing else, in every c
   vi.setSystemTime(RAISED_AT);
   const { supervisor, tasks, cardStore } = setup(fakeCrewmate());
   const expected = new Map<string, boolean>();
-  WORK.forEach((work, index) => {
-    const taskId = `work-${index}`;
-    seedTask(tasks, { id: taskId, title: work.name, status: "idle" });
-    if ("mergedAt" in work) seedDelivery(tasks, taskId, { ci: "merged", ciAt: work.mergedAt });
-    if ("closes" in work)
-      tasks.close(taskId, {
-        status: work.closes === "discarded" ? "dropped" : "done",
-        reason: work.closes,
-        actor: "host",
-      });
+  const names = new Map<string, string>();
+  for (const work of WORK)
     for (const card of CARDS)
       for (const thread of THREADS)
         for (const wait of WAITS) {
-          const id = [work.name, card.name, thread.name, wait.name].join(", ");
+          // Only the newest card of a task that is to answer can be its saved answer, so each card has its own task.
+          const taskId = `work-${expected.size}`;
+          const id = `card-${taskId}-note`;
+          names.set(id, [work.name, card.name, thread.name, wait.name].join(", "));
+          seedTask(tasks, {
+            id: taskId,
+            title: work.name,
+            status: "idle",
+            ...(card.is.answering ? { shape: { kind: "research", deliverable: "answer" } } : {}),
+          });
+          if ("mergedAt" in work)
+            seedDelivery(tasks, taskId, { ci: "merged", ciAt: work.mergedAt });
+          if ("closes" in work)
+            tasks.close(taskId, {
+              status: work.closes === "discarded" ? "dropped" : "done",
+              reason: work.closes,
+              actor: "host",
+            });
           supervisor.cards.put({
             id,
-            title: id,
+            title: "The upload survives a restart",
             body: "<p>The upload survives a restart.</p>",
             author: "crewmate",
             meta: "crewmate",
@@ -127,15 +156,21 @@ it("marks exactly the notes about merged work that need nothing else, in every c
               wait.name === "nothing owed",
           );
         }
-  });
   const shown = supervisor.cards.snapshot();
   const wrong = shown
     .filter((card) => (card.noteDone?.together === true) !== expected.get(card.id))
-    .map((card) => card.id);
+    .map((card) => names.get(card.id));
   expect(wrong).toEqual([]);
-  expect(shown.length).toBe(6 * 6 * 4 * 4);
+  expect(shown.length).toBe(6 * 7 * 4 * 4);
+  // While its task is open, a saved answer's own button closes that task.
+  const closing = shown
+    .filter((card) => card.noteDone?.closesTask)
+    .map((card) => names.get(card.id));
+  expect(closing).toContain(
+    "merged after the note, kept open, an answer with a story, no thread, nothing owed",
+  );
   // The story note of either merge, and each other note of the work its merge closed.
-  expect([...expected.values()].filter(Boolean).length).toBe(4);
+  expect([...expected.values()].filter(Boolean).length).toBe(5);
 });
 
 // The issue's own case: work merges on its own and leaves its note. The mark reaches every window as the merge lands.

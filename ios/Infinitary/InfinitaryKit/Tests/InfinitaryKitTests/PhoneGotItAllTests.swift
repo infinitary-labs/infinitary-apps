@@ -5,9 +5,8 @@ import Testing
 /// Issue #3258, "Clear many waiting note cards at once": its maintainers welcome one press that "takes only notes
 /// about work that already merged" and "leaves out threads, unsent words and anything that still needs a press".
 ///
-/// The rule: Got it on every merge note presses a card if and only if it is a live note the computer marked for it, with no
-/// choices, its author owes no answer, it is within the project focus, shown or put aside, and nothing on this phone waits unsent or on its
-/// way for it. Checked on every combination of the values below, through the session's own press, as the Mac's
+/// The rule: Got it on every merge note presses a card if and only if it is a note the computer marked for it, it
+/// is within the project focus, shown or put aside, and nothing on this phone waits unsent or on its way for it. Checked on every combination of the values below, through the session's own press, as the Mac's
 /// `gotItAll.test.ts` and Android's `PhoneGotItAllTest` check it.
 @MainActor @Suite struct PhoneGotItAllTests {
     /// A first mate's computer holding `cards` on the project filter's board, which keeps each Got it that reaches it
@@ -67,20 +66,6 @@ import Testing
         Case(name: "Done, closing its task", presses: false, fields: button("Done", "cardAnswerDone", closes: true)),
         Case(name: "Done, its task held open", presses: false, fields: button("Done", "cardAnswerDone", closes: false)),
         Case(name: "no button", presses: false, fields: [:]),
-    ]
-    private static let choices = [
-        Case(name: "no choices", presses: true, fields: ["actions": [Any]()]),
-        Case(name: "choices", presses: false, fields: ["actions": [["id": "yes", "label": "Yes", "default": true] as [String: Any]]]),
-    ]
-    private static let endings = [
-        Case(name: "live", presses: true, fields: [:]),
-        Case(name: "ended", presses: false, fields: ["ended": ["by": "crewmate", "at": 1, "line": "Its author closed it"] as [String: Any]]),
-    ]
-    private static let answers = [
-        Case(name: "no answer owed", presses: true, fields: [:]),
-        Case(name: "an answer owed", presses: false, fields: ["awaiting": "answer"]),
-        Case(name: "replied to and still shown", presses: false, fields: ["awaiting": "answer", "sentBackAt": 1]),
-        Case(name: "closing out", presses: false, fields: ["awaiting": "close-out", "sentBackAt": 1]),
     ]
     /// The board's `t-1` is in the focused project and its `t-5` in another.
     private static let places = [
@@ -147,15 +132,15 @@ import Testing
 
     @Test func thePressTakesExactlyTheMarkedNotesThatNeedNothingButAGotItInEveryCombination() async throws {
         var cards: [[String: Any]] = [], takes: [String: Bool] = [:]
-        for button in Self.buttons { for choice in Self.choices { for ending in Self.endings { for answer in Self.answers { for place in Self.places {
-            let parts = [button, choice, ending, answer, place]
+        for button in Self.buttons { for place in Self.places {
+            let parts = [button, place]
             let id = parts.map(\.name).joined(separator: ", ")
-            cards.append(Self.card(id, button.fields, choice.fields, ending.fields, answer.fields, place.fields))
+            cards.append(Self.card(id, button.fields, place.fields))
             takes[id] = parts.allSatisfy(\.presses)
-        } } } } }
-        // 5 buttons, 2 choices, 2 endings, 4 answers and 5 places.
+        } }
+        // 5 buttons and 5 places.
         let takeable = takes.values.filter { $0 }.count
-        #expect(takes.count == 400)
+        #expect(takes.count == 25)
         #expect(takeable == 3)
 
         let board = try board()

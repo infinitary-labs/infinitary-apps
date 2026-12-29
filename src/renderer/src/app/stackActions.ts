@@ -16,7 +16,7 @@ import { changesOff } from "../devices/viewWords";
 import { leaveCard, leaveSaying } from "./cardActions";
 import { readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
-import { gotItAloneAnswers, type UnsentState, unsentInCard } from "./gotItAll";
+import { type UnsentState, unsentInCard } from "./gotItAll";
 import { pressTogether, sendPress } from "./predictedCards";
 import { pressesSoFar } from "./presses";
 import { focusHoldsBack, heldProjectFocus } from "./projectFocus";
@@ -503,14 +503,16 @@ function asideCards(s: AsideState, held: boolean): Card[] {
 
 /**
  * The notes Got it on every merge note presses now (issue #3258): on the stage or
- * put aside, within the project focus, with nothing unsent in this window.
+ * put aside, within the project focus, with nothing unsent in this window. The
+ * core marks which notes may go together (`NoteDone.together`); one older than
+ * the mark sends none, so its notes are left alone.
  */
 export function notesToGotIt(
   s: AsideState & UnsentState & Pick<ShellState, "heldBackCardIds" | "records">,
 ): Card[] {
   const waiting = stackOf(s).filter((entry): entry is Card => !isHeldEntry(entry));
   return [...waiting, ...cardsPutAside(s)].filter(
-    (card) => gotItAloneAnswers(card) && !unsentInCard(s, card.id),
+    (card) => card.noteDone?.together === true && !unsentInCard(s, card.id),
   );
 }
 

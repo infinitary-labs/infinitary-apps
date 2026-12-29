@@ -793,6 +793,7 @@ export class CrewStarts {
         taskId,
         spec.attachments ?? [],
         spec.messageFiles ?? [],
+        session.modelRef() ?? routedModel,
       );
       // The brief names each source's work, and one can have closed since this start began.
       await sourcesPutAway(this.core, taskId);
@@ -827,7 +828,9 @@ export class CrewStarts {
           const rowId = this.core.options.inbox.enqueue(
             taskId,
             pictures.riding.length > 0
-              ? withAttachmentsKept(briefText(minted), pictures.riding)
+              ? withAttachmentsKept(briefText(minted), pictures.riding, 0, 0, {
+                  frames: pictures.frames,
+                })
               : briefText(minted),
           );
           this.core.options.inbox.markDelivered([rowId]);

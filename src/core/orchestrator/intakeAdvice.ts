@@ -15,7 +15,7 @@ import type { RouteResult } from "../routing/router";
 import { expectTaskProject, forgetTaskProject } from "../routing/taskProjects";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { TaskIntakeHost } from "./intake";
 import { refuseUnservedName } from "./intakeReviews";
@@ -124,7 +124,7 @@ export class IntakeAdvice {
     const leveled = input.level ? switchedShape(asked, { level: input.level }) : asked;
     const route = {
       ...reviewAvoids(this.options.router, { shape: asked, parentId: reviewer.id }),
-      images: briefCarriesPictures(tasks, taskId, asked),
+      ...(await briefPictureNeeds(tasks, taskId, asked)),
     };
     const pick = input.named
       ? undefined

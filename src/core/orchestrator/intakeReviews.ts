@@ -15,7 +15,7 @@ import { expectTaskProject, forgetTaskProject } from "../routing/taskProjects";
 import type { TaskRecord } from "../storage/taskRecords";
 import { effectsAwaitingClearance } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { TaskIntakeHost } from "./intake";
 import { renderReviewBrief, type SpawnConstraint, type SpawnIntent } from "./intentBrief";
@@ -201,8 +201,8 @@ export class IntakeReviews {
     // review to another computer just to get a different provider.
     // The builder's pictures ride the review's brief (its basis), so it
     // routes only to a model that reads them.
-    const images = briefCarriesPictures(this.options.tasks, taskId, asked);
-    const route = { ...reviewAvoids(this.options.router, { shape: asked }), images };
+    const needs = await briefPictureNeeds(this.options.tasks, taskId, asked);
+    const route = { ...reviewAvoids(this.options.router, { shape: asked }), ...needs };
     // With no model named, the decision model reads the standing directions
     // and answers usual or a model one calls for (INF-5021).
     const pick = input.named
@@ -396,8 +396,8 @@ export class IntakeReviews {
     });
     const leveled = input.level ? switchedShape(asked, { level: input.level }) : asked;
     // Independent: prefer another provider than the planner's, on its own computer (R9).
-    const images = briefCarriesPictures(this.options.tasks, taskId, asked);
-    const route = { ...reviewAvoids(this.options.router, { shape: asked }), images };
+    const needs = await briefPictureNeeds(this.options.tasks, taskId, asked);
+    const route = { ...reviewAvoids(this.options.router, { shape: asked }), ...needs };
     // The reviewer question reads the press's words and the standing directions first.
     const pick = input.named
       ? undefined

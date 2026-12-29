@@ -685,7 +685,7 @@ export class CrewWatch {
         await this.core.steer.steerIntoTurn(
           task,
           task.session,
-          laneTurnText(this.core.sessions.withStandingNow(taskId, steered)),
+          laneTurnText(this.core.sessions.withStandingNow(taskId, pictures.rows)),
           ids,
           pictures.images,
         );

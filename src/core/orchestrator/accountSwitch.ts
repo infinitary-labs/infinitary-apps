@@ -6,7 +6,7 @@ import type { ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { moveHoldsLane } from "./computerMoveEligibility";
-import { briefCarriesPictures } from "./crewBrief";
+import { briefPictureNeeds } from "./crewBrief";
 import type { MoveAsk, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -155,14 +155,14 @@ export async function switchTaskAccount(
     if (lacksModel && options.router) {
       const router = options.router;
       const pool = there ? await deps.servedThere(machine, taskId) : undefined;
-      const images = briefCarriesPictures(options.tasks, taskId, record.shape ?? undefined);
+      const needs = await briefPictureNeeds(options.tasks, taskId, record.shape ?? undefined);
       const { override_model_id: _named, ...shape } = host.queuedShape(record);
       const avoids = reviewAvoids(router, { shape, parentId: record.parentId });
       const rerouted = await router.inOrder(async () => {
         const prepared = await router.prepare({
           ...(pool ? { pool } : {}),
           ...avoids,
-          images,
+          ...needs,
         });
         const preview = router.preview(record.prompt, shape, { ...prepared, taskId });
         const choice = preview.result.choice;

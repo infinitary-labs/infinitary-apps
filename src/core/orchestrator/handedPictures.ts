@@ -89,6 +89,20 @@ export function briefedFilesLine(count: number): string {
     : `This message carries ${count} attached files. Your brief names each by its path in your hand-over folder.`;
 }
 
+/** Why a retried brief's video frames do not ride it: its model reads text only, or a frame's copy is gone. */
+export type FramesOut = "text-only" | "gone";
+
+/** The line under a retried brief whose words still name the frames it no longer carries. Served to a model, so English. */
+export function framesOutLine(why: FramesOut): string {
+  // i18n-exempt: served to a model, never shown to a person
+  const reason =
+    why === "gone"
+      ? "their saved copies are gone"
+      : "your model is not known to read pictures, and frames are pictures";
+  // i18n-exempt: served to a model, never shown to a person
+  return `The video frames your brief names do not ride this turn: ${reason}. The video itself is where your brief says.`;
+}
+
 /**
  * The lines under a steer's words naming the pictures that did not ride
  * with it. Served to a model, so English.

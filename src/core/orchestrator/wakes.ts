@@ -49,6 +49,8 @@ import type { InterruptedRun } from "./firstmateInterrupt";
 import {
   briefedFilesLine,
   briefedPicturesLine,
+  type FramesOut,
+  framesOutLine,
   type HandedFile,
   type HandedPicture,
   handedFilesLines,
@@ -172,6 +174,10 @@ type CarrierFacts =
       kind: "attachments-kept";
       guidance: string | WakeFacts;
       attachments: AttachmentRef[];
+      /** How many of `attachments`, the last ones, are frames of a video the brief names: an extra a turn can go without (`withoutFrames`). */
+      frames?: number;
+      /** Set by `withoutFrames` on the served row alone, never saved: why its frames do not ride. */
+      framesOut?: FramesOut;
       /** The message's pictures past those that ride, delivered into the task's hand-over folder. */
       handed?: HandedPicture[];
       /** How many past those that ride are not in the task's hand-over folder: still crossing, or failed (`withHandedNamed`). */
@@ -405,7 +411,7 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
     }${
       // A steer whose every picture's copy was gone keeps only the line saying so.
       facts.attachments.length ? `\n\n[attached: ${attachmentWords(facts.attachments)}]` : "\n"
-    }${facts.handed?.length ? `\n${handedPicturesLines(facts.handed)}` : ""}${
+    }${facts.framesOut ? `\n${framesOutLine(facts.framesOut)}` : ""}${facts.handed?.length ? `\n${handedPicturesLines(facts.handed)}` : ""}${
       facts.pending ? `\n${pendingPicturesLine(facts.pending, Boolean(facts.handed?.length))}` : ""
     }${facts.briefed ? `\n${briefedPicturesLine(facts.briefed)}` : ""}${
       facts.handedFiles?.length || facts.missingFiles?.length
@@ -577,11 +583,13 @@ export function withAttachmentsKept(
     referencedFiles?: readonly ReferencedFile[];
     taskMachine?: string;
     crossing?: Crossing;
+    frames?: number;
   },
 ): TypedWake {
   const more = {
     ...(pending ? { pending } : {}),
     ...(briefed ? { briefed } : {}),
+    ...(fileCounts?.frames ? { frames: fileCounts.frames } : {}),
     ...(fileCounts?.crossing ? { crossing: fileCounts.crossing } : {}),
     ...(fileCounts?.pendingFiles ? { pendingFiles: fileCounts.pendingFiles } : {}),
     ...(fileCounts?.briefedFiles ? { briefedFiles: fileCounts.briefedFiles } : {}),
@@ -915,6 +923,25 @@ export function rowAttachments(rows: readonly InboxRow[]): AttachmentRef[] {
       return ridingAndMore(facts.carried?.pictures ?? []).riding;
     return [];
   });
+}
+
+/** The frames of a video a brief's row carries among its pictures (`frames`). */
+export function rowFrames(row: InboxRow): AttachmentRef[] {
+  const { facts } = row;
+  return facts?.kind === "attachments-kept" && facts.frames
+    ? facts.attachments.slice(-facts.frames)
+    : [];
+}
+
+/** A brief's row as a turn serves it without its video frames, its words saying why. */
+export function withoutFrames(row: InboxRow, why: FramesOut): InboxRow {
+  const { facts } = row;
+  if (facts?.kind !== "attachments-kept" || !facts.frames) return row;
+  const { frames, ...kept } = facts;
+  return {
+    ...row,
+    facts: { ...kept, attachments: facts.attachments.slice(0, -frames), framesOut: why },
+  };
 }
 
 /**

@@ -36,9 +36,23 @@ Unstarted tasks with their own or inherited Automatic request stay at home; exis
 ## Pictures
 
 A crewmate's first turn carries the captain's pictures its brief draws on (`docs/task-capture.md`, "Pictures stay with the task"): the task's own, those of the work its brief carries forward, and those of the message that started it.
-Routing reads the same sources (`briefCarriesPictures` in `src/core/orchestrator/crewBrief.ts`) and sets the turn's `needs.images` when any of those pictures still has its saved copy.
-A video among those sources' files counts as a picture, since its frames ride the brief as pictures (`docs/task-capture.md`, "Videos ride as frames").
-Routing decides that from the message's record alone, a kept copy or a larger video on the first mate's computer, so a video deleted since still asks for a model that reads pictures.
+Routing reads the same sources (`briefPictureNeeds` in `src/core/orchestrator/crewBrief.ts`) and sets the turn's `needs.images` when any of those pictures still has its saved copy.
+A brief with no such picture but a video that can be framed (`docs/task-capture.md`,
+"Videos ride as frames") sets `frames` instead,
+a preference and never a need,
+so a video never stops,
+holds,
+lowers or redirects a start or a move.
+`framesCanRide` answers that: the first mate's computer still holds the video at the size its message recorded and has an FFmpeg.
+`Router.evaluate` then routes twice,
+once as if there were no video and once for models known to read pictures,
+and takes the second answer only when it serves the task as well:
+at the same level,
+on a named,
+pinned or preferred model whenever the first was,
+never on a provider a review avoids that the first kept clear of,
+and never on an account nearer its limit or billed by the credit when the first was not.
+Otherwise the first answer stands, the routing record says the frames do not ride, and the brief says why.
 Every start routes with it: a queued or spawned task's dispatch, Automatic's comparison of computers, and a review or repair assessment, whose basis is the builder whose pictures ride its brief.
 A candidate whose def takes text only is then skipped with its reason on the routing record (`src/core/routing/capability.ts`), so the task starts on a model that reads pictures instead of failing when its first prompt refuses them.
 When that skip drops the task below the level it asked for, or finds nothing there, and every model placed at that level reads text only, whatever its allowance, the route says so (`RouteResult.picturesUnread`, set by the engine beside `emptyBucket`, also a line in the routing reasons).

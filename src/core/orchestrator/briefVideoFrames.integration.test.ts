@@ -1,20 +1,67 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  chmodSync,
+  existsSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import type { AttachmentRef } from "@shared/attachments";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { demoEncoder } from "../../../tests/e2e/demoEncoder";
+import {
+  catalogLessRouter,
+  type FakeCrewmate,
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  intentOf,
+  setup,
+  tick,
+} from "../../../tests/helpers/crewHarness";
+import { pngImage } from "../../../tests/helpers/images";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { attachmentPath, initAttachmentsDir, keepFiles, keepImages } from "../attachments";
-import { hostEnv } from "../hostEnv";
-import { hostPlatform } from "../platform";
+import { configureSettingsPath, resetLoginPathForTests } from "../hostEnv";
+import type { ModelCapability } from "../routing/capability";
+import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import { programOnSearchPathLater } from "../userBin";
-import { briefCarriesPictures, CrewBrief } from "./crewBrief";
+import type { TaskService } from "../tasks/taskService";
+import { briefVideoFrames } from "./briefVideoFrames";
+import { briefPictureNeeds, CrewBrief } from "./crewBrief";
 
-// The goal this covers: a video the captain attaches reaches a crewmate's
-// model, which on Codex cannot take video (the backend refuses video_read),
-// as frames it can see.
-const ffmpeg = await programOnSearchPathLater("ffmpeg", hostEnv(), hostPlatform());
+// The goal this covers (public issue #2256): a video the captain attaches
+// reaches a crewmate's model, which on Codex cannot take video (the backend
+// refuses video_read), as frames it can see, and never stops, holds or fails
+// a start that works without them.
+//
+// The FFmpeg is the pinned build the demo recorder fetches on first use; it
+// publishes none for Windows, and a sh script stands in for one elsewhere, so
+// Windows runs none of these.
+const windows = process.platform === "win32";
+const ffmpeg = windows ? "" : await demoEncoder();
+
+/**
+ * The search path a person has: `program` on it as their `ffmpeg`, or no
+ * FFmpeg at all. Given as a settings file's, since the host otherwise adds the
+ * folders installers use, where the computer running this may keep its own.
+ */
+function searchPath(program?: string): void {
+  const bin = scratchDir("infinitary-video-bin-");
+  if (program) symlinkSync(program, join(bin, "ffmpeg"));
+  vi.stubEnv("PATH", bin);
+  configureSettingsPath([bin]);
+}
+
+beforeEach(() => searchPath(ffmpeg));
+afterEach(() => {
+  vi.unstubAllEnvs();
+  resetLoginPathForTests();
+});
 
 /**
  * A QuickTime movie, the container a Mac's screen recording comes in: red
@@ -23,7 +70,7 @@ const ffmpeg = await programOnSearchPathLater("ffmpeg", hostEnv(), hostPlatform(
  */
 function redThenBlueMovie(dir: string, redSeconds = 2, blueSeconds = 2): string {
   const path = join(dir, `screen-${redSeconds}-${blueSeconds}.mov`);
-  execFileSync(ffmpeg as string, [
+  execFileSync(ffmpeg, [
     "-v",
     "error",
     "-f",
@@ -52,7 +99,7 @@ function captainPicture(
 ): { mimeType: string; data: string; name: string } {
   const name = `captain-${colour}.png`;
   const path = join(dir, name);
-  execFileSync(ffmpeg as string, [
+  execFileSync(ffmpeg, [
     "-v",
     "error",
     "-f",
@@ -77,7 +124,7 @@ function tileColours(sheetJpeg: Buffer, dir: string): string[] {
   const file = join(dir, `${randomUUID()}.jpg`);
   writeFileSync(file, sheetJpeg);
   const width = 320 * 2 + 8;
-  const rgb = execFileSync(ffmpeg as string, [
+  const rgb = execFileSync(ffmpeg, [
     "-v",
     "error",
     "-i",
@@ -129,6 +176,9 @@ function referencedMovie(
   return kept;
 }
 
+/** The model the goal names, which reads pictures. */
+const ASTRA = { provider: "openai-codex", id: "gpt-6.3-astra" };
+
 function briefFor(dir: string) {
   return new CrewBrief(
     {
@@ -137,6 +187,9 @@ function briefFor(dir: string) {
         graph: { discoveredOrigins: () => [], replacedPredecessors: () => [] },
         capture: { pictures: () => [], messageFiles: () => [] },
       } as unknown as ConstructorParameters<typeof CrewBrief>[0]["tasks"],
+      router: {
+        takesFrames: (ref: PiModelRef) => ref.id === ASTRA.id,
+      } as unknown as ConstructorParameters<typeof CrewBrief>[0]["router"],
       machines: {
         sourceFile: true,
         takesHandover: () => true,
@@ -156,13 +209,13 @@ function briefFor(dir: string) {
   );
 }
 
-describe.skipIf(!ffmpeg)("a video attached to a crewmate's brief", () => {
+describe.skipIf(windows)("a video attached to a crewmate's brief", () => {
   it("rides as a sheet of frames in time order, named with when each was taken, beside the video's own path", async () => {
     const dir = scratchDir("infinitary-brief-video-");
     initAttachmentsDir(join(dir, "attachments"));
     const kept = keptMovie(redThenBlueMovie(dir));
 
-    const result = await briefFor(dir).briefPictures("t1", [], [kept]);
+    const result = await briefFor(dir).briefPictures("t1", [], [kept], ASTRA);
 
     expect(result.section).toContain("Attached file screen.mov (");
     expect(result.section).toContain("handover/screen.mov (copy in your hand-over folder).");
@@ -192,7 +245,7 @@ describe.skipIf(!ffmpeg)("a video attached to a crewmate's brief", () => {
     // at 0.3, ... 4.22 s at 4.3, inside the video's last half second.
     const kept = keptMovie(redThenBlueMovie(dir, 2.5, 2));
 
-    const result = await briefFor(dir).briefPictures("t1", [], [kept]);
+    const result = await briefFor(dir).briefPictures("t1", [], [kept], ASTRA);
 
     expect(result.section).toContain(
       "Frames of screen.mov (4.5 s long): 2 pictures ride with this brief, 4 frames to a picture, read left to right then top to bottom, taken at 0.3, 0.9, 1.5, 2, 2.6, 3.1, 3.7, 4.3 seconds.",
@@ -215,8 +268,8 @@ describe.skipIf(!ffmpeg)("a video attached to a crewmate's brief", () => {
       ["green", "yellow", "purple", "orange"].map((colour) => captainPicture(dir, colour)),
     );
 
-    const full = await briefFor(dir).briefPictures("t1", pictures, [kept]);
-    const oneLeft = await briefFor(dir).briefPictures("t1", pictures.slice(0, 3), [kept]);
+    const full = await briefFor(dir).briefPictures("t1", pictures, [kept], ASTRA);
+    const oneLeft = await briefFor(dir).briefPictures("t1", pictures.slice(0, 3), [kept], ASTRA);
 
     expect(full.images?.map((image) => image.mimeType)).toEqual(Array(4).fill("image/png"));
     expect(full.section).toContain(
@@ -243,7 +296,7 @@ describe.skipIf(!ffmpeg)("a video attached to a crewmate's brief", () => {
     const changed = referencedMovie(changedMovie, "changed.mov");
     appendFileSync(changedMovie, Buffer.alloc(16));
 
-    const result = await briefFor(dir).briefPictures("t1", [], [here, far, changed]);
+    const result = await briefFor(dir).briefPictures("t1", [], [here, far, changed], ASTRA);
 
     expect(result.section).toContain(
       "Frames of big.mov (4.0 s long): 1 picture rides with this brief, 4 frames to a picture, read left to right then top to bottom, taken at 0.5, 1.5, 2.5, 3.5 seconds. They sample the video; the video itself, every moment at full size, stays on the first mate's computer, as its own line here says.",
@@ -262,31 +315,315 @@ describe.skipIf(!ffmpeg)("a video attached to a crewmate's brief", () => {
     ]);
   });
 
-  it("asks routing for a model that takes pictures when only a video is attached", () => {
+  it("asks routing for a picture reader as an extra, only while a video and an FFmpeg are there to frame it", async () => {
     const dir = scratchDir("infinitary-brief-video-route-");
+    initAttachmentsDir(join(dir, "attachments"));
     const movie = redThenBlueMovie(dir);
     const tasks = {
       get: () => undefined,
       graph: { discoveredOrigins: () => [], replacedPredecessors: () => [] },
       capture: { pictures: () => [], messageFiles: () => [] },
-    } as unknown as Parameters<typeof briefCarriesPictures>[0];
-    const file = {
-      kind: "file" as const,
-      name: "screen.mov",
-      path: movie,
-      bytes: 1,
-      sha256: "0".repeat(64),
-    };
-
-    expect(briefCarriesPictures(tasks, "t1", undefined, [], [])).toBe(false);
-    expect(briefCarriesPictures(tasks, "t1", undefined, [], [file])).toBe(true);
-    initAttachmentsDir(join(dir, "attachments"));
+    } as unknown as TaskService;
+    const needs = (
+      files: Parameters<typeof briefPictureNeeds>[4],
+      pictures: AttachmentRef[] = [],
+    ) => briefPictureNeeds(tasks, "t1", undefined, pictures, files);
+    const kept = keptMovie(movie);
     const here = referencedMovie(movie, "big.mov");
     const far = referencedMovie(movie, "far.mov", {
       computer: "studio-pc",
       computerId: "device-studio",
     });
-    expect(briefCarriesPictures(tasks, "t1", undefined, [], [far])).toBe(false);
-    expect(briefCarriesPictures(tasks, "t1", undefined, [], [here])).toBe(true);
+    const notes = keptMovie(movie, "notes.pdf");
+    const pictures = keepImages(randomUUID(), [captainPicture(dir, "green")]);
+
+    expect(await needs([])).toEqual({});
+    expect(await needs([notes, far])).toEqual({});
+    expect(await needs([kept])).toEqual({ frames: true });
+    expect(await needs([here])).toEqual({ frames: true });
+    // The captain's own picture stays a need, a video beside it or not.
+    expect(await needs([kept], pictures)).toEqual({ images: true });
+    searchPath();
+    expect(await needs([kept])).toEqual({});
+    searchPath(ffmpeg);
+    rmSync(kept.path);
+    appendFileSync(movie, Buffer.alloc(16));
+    expect(await needs([kept, here])).toEqual({});
+  });
+});
+
+/** A program standing in for the person's FFmpeg, as a sh script. */
+function program(dir: string, name: string, script: string): string {
+  const path = join(dir, name);
+  writeFileSync(path, script);
+  chmodSync(path, 0o755);
+  return path;
+}
+
+describe.skipIf(windows)("a video whose frames cannot be made", () => {
+  // The maintainers' ask: one limit for a message's videos together, and the
+  // line says it took too long. The stand-in never answers, so the limit alone
+  // ends the wait; it is run out by hand once the first video's run is under way.
+  it("waits once for all of a message's videos, then says each took too long", async () => {
+    const dir = scratchDir("infinitary-brief-video-slow-");
+    const log = join(dir, "runs");
+    searchPath(program(dir, "slow", `#!/bin/sh\necho run >> "${log}"\nexec /bin/sleep 60\n`));
+    const limit = new AbortController();
+    const videos = ["first.mp4", "second.mp4"].map((name) => ({ name, path: join(dir, name) }));
+
+    const making = briefVideoFrames(videos, 4, () => true, limit.signal);
+    await vi.waitFor(() => expect(existsSync(log)).toBe(true), { timeout: 10_000 });
+    limit.abort();
+
+    expect(await making).toEqual({
+      riding: [],
+      images: [],
+      lines: ["first.mp4", "second.mp4"].map(
+        (name) =>
+          `No frames of ${name} ride with this brief: making them took too long, so your start went on without them. The video itself is in your hand-over folder.`,
+      ),
+    });
+    expect(readFileSync(log, "utf8")).toBe("run\n");
+  });
+
+  it.each([
+    {
+      failure: "a program that cannot be run",
+      prepare: (dir: string) => searchPath(program(dir, "broken", "#!/no/such/interpreter\n")),
+      why: "making them failed on the first mate's computer",
+    },
+    {
+      failure: "a run Node refuses before it starts, as it does a .cmd on Windows",
+      name: "screen\0.mov",
+      why: "making them failed on the first mate's computer",
+    },
+    {
+      failure: "sheets that cannot be saved",
+      prepare: (dir: string) => initAttachmentsDir(join(dir, "screen-2-2.mov", "attachments")),
+      why: "making them failed on the first mate's computer",
+    },
+    {
+      failure: "a file that is no video",
+      prepare: (dir: string) => writeFileSync(join(dir, "screen-2-2.mov"), "not a video"),
+      why: "FFmpeg could not read it as a video",
+    },
+  ])("says so on $failure, and the start goes on", async ({ prepare, name, why }) => {
+    const dir = scratchDir("infinitary-brief-video-failed-");
+    initAttachmentsDir(join(dir, "attachments"));
+    const movie = redThenBlueMovie(dir);
+    prepare?.(dir);
+    const path = name ? join(dir, name) : movie;
+
+    expect(await briefVideoFrames([{ name: "screen.mov", path }], 4, () => true)).toEqual({
+      riding: [],
+      images: [],
+      lines: [
+        `No frames of screen.mov ride with this brief: ${why}. The video itself is in your hand-over folder.`,
+      ],
+    });
+  });
+});
+
+// Two models OpenRouter serves, each def as its catalog lists it.
+const TEXT_ONLY = { provider: "openrouter", id: "deepseek/deepseek-v4-pro" };
+const READS_PICTURES = { provider: "openrouter", id: "google/gemini-3.5-flash" };
+const DEFS = new Map<string, ModelCapability>([
+  [TEXT_ONLY.id, { reasoning: true, input: ["text"], contextWindow: 1_048_576 }],
+  [READS_PICTURES.id, { reasoning: true, input: ["text", "image"], contextWindow: 1_048_576 }],
+]);
+const TEXT_ONLY_LINE =
+  "No frames of screen.mov ride with this brief: your model is not known to read pictures, and frames are pictures. The video itself is in your hand-over folder.";
+
+/** An outage as Codex words it, which the crew retries. */
+const OUTAGE = "Codex error: An error occurred while processing your request. Please try again.";
+
+type Extras = Parameters<typeof catalogLessRouter>[2];
+
+/** A crew over these models, each session running the model it was opened for. */
+function crewOver(models: PiModelRef[], options: Extras = {}) {
+  const crew: FakeCrewmate[] = [];
+  /** What the open conversation runs on, for a case that moves it. */
+  const running: { model?: PiModelRef } = {};
+  const world = setup(fakeCrewmate(), {
+    realRouter: (db) =>
+      catalogLessRouter(db, models, { capabilityFor: (ref) => DEFS.get(ref.id), ...options }),
+    open: async (spec) => {
+      running.model = spec.model;
+      const crewmate = fakeCrewmate();
+      crewmate.modelRef = () => running.model;
+      crew.push(crewmate);
+      return crewmate;
+    },
+  });
+  return { ...world, crew, running };
+}
+
+/** Starts a task from a message carrying a video, with any other pictures it names. */
+async function startWithVideo(
+  { supervisor, crew }: ReturnType<typeof crewOver>,
+  input: Partial<Parameters<typeof supervisor.intake.commission>[0]> = {},
+) {
+  const { taskId } = await supervisor.intake.commission({
+    title: "Find the jump",
+    intent: intentOf("find where the ball jumps in this recording"),
+    messageFiles: [keptMovie(redThenBlueMovie(scratchDir("infinitary-video-sent-")))],
+    ...input,
+  });
+  await vi.waitFor(() => expect(crew[0]?.promptCalls).toHaveLength(1), { timeout: 10_000 });
+  return { taskId, crewmate: crew[0] as FakeCrewmate };
+}
+
+describe.skipIf(windows)("a start whose message carries only a video", () => {
+  it("prefers a model that reads pictures at its level, whose first turn carries the frames", async () => {
+    const world = crewOver([TEXT_ONLY, READS_PICTURES]);
+
+    const { crewmate } = await startWithVideo(world);
+
+    expect(world.running.model).toEqual(READS_PICTURES);
+    expect(crewmate.promptImageCalls[0]?.map((image) => image.mimeType)).toEqual(["image/jpeg"]);
+    expect(crewmate.promptCalls[0]).toContain("Frames of screen.mov (4.0 s long): 1 picture rides");
+  });
+
+  it("starts as it does without the video when the computer has no FFmpeg, saying so", async () => {
+    searchPath();
+    const usual = crewOver([TEXT_ONLY, READS_PICTURES]);
+    const reader = crewOver([READS_PICTURES]);
+
+    const first = await startWithVideo(usual);
+    const second = await startWithVideo(reader);
+
+    expect(usual.running.model).toEqual(TEXT_ONLY);
+    expect(first.crewmate.promptImageCalls).toEqual([undefined]);
+    expect(second.crewmate.promptImageCalls).toEqual([undefined]);
+    expect(second.crewmate.promptCalls[0]).toContain(
+      "No frames of screen.mov ride with this brief: the first mate's computer has no FFmpeg to read the video. The video itself is in your hand-over folder.",
+    );
+  });
+
+  it.each([
+    { ask: "every model reads text only", models: [TEXT_ONLY] },
+    {
+      ask: "an on demand ask, whose level holds only a model that reads text",
+      models: [TEXT_ONLY, READS_PICTURES],
+      slotsFor: (model: PiModelRef) =>
+        model.id === TEXT_ONLY.id ? (["premium"] as const) : (["high"] as const),
+      shape: { premium_ask: true },
+    },
+    {
+      ask: "a named model that reads text only",
+      models: [READS_PICTURES, TEXT_ONLY],
+      shape: { override_model_id: `${TEXT_ONLY.provider}/${TEXT_ONLY.id}` },
+    },
+  ])(
+    "starts with the file and one line saying why no frames ride: $ask",
+    async ({ models, slotsFor, shape }) => {
+      const world = crewOver(models, slotsFor ? { slotsFor } : {});
+
+      const { taskId, crewmate } = await startWithVideo(world, shape ? { shape } : {});
+
+      expect(world.running.model).toEqual(TEXT_ONLY);
+      expect(world.tasks.get(taskId)).toMatchObject({ status: "active", gate: null });
+      expect(crewmate.promptImageCalls).toEqual([undefined]);
+      const brief = crewmate.promptCalls[0] ?? "";
+      expect(brief.split(TEXT_ONLY_LINE)).toHaveLength(2);
+      expect(brief).toMatch(
+        /Attached file screen\.mov \(\d+ KB\): .*screen\.mov \(copy in your hand-over folder\)\./,
+      );
+    },
+  );
+});
+
+// The maintainers' ask: moves read the same needs, so they follow the same rule.
+it.skipIf(windows)(
+  "moves a task with a video to the text-only model at its level, never a lower one for its frames",
+  async () => {
+    const sol = { provider: "openai-codex", id: "gpt-6.1-sol" };
+    const world = crewOver([sol, TEXT_ONLY, READS_PICTURES], {
+      capabilityFor: (ref) =>
+        ref.id === sol.id
+          ? { reasoning: true, input: ["text", "image"], contextWindow: 500_000 }
+          : DEFS.get(ref.id),
+      slotsFor: (model) =>
+        model.id === READS_PICTURES.id ? (["medium"] as const) : (["high"] as const),
+    });
+    const words = "find where the ball jumps in this recording";
+    const files = [keptMovie(redThenBlueMovie(scratchDir("infinitary-video-moved-")))];
+    const { taskId } = await startWithVideo(world, {
+      messageFiles: files,
+      shape: { intelligence: "high" },
+    });
+    // The captain's message attaches to the task once its spawn returns.
+    world.tasks.capture.openAsk({ id: "jump", text: words, messageFiles: files });
+    world.tasks.capture.attachAsk("jump", taskId, "tool:create_task");
+    expect(world.running.model).toEqual(sol);
+
+    const plan = await world.supervisor.moves.planMove(taskId);
+
+    expect(plan).toMatchObject({ choice: TEXT_ONLY });
+    expect("preview" in plan && plan.preview.reasons).toContain(
+      "frames of the attached video do not ride: no model that reads pictures serves this as well",
+    );
+  },
+);
+
+describe.skipIf(windows)("a first turn sent again after its provider failed", () => {
+  fakeCrewTimersEachTest();
+
+  /**
+   * The provider fails the first turn before the conversation reads it, and
+   * the lane's sweep sends it again past the retry's longest backoff.
+   */
+  async function sendAgain(
+    { supervisor }: ReturnType<typeof crewOver>,
+    { taskId, crewmate }: Awaited<ReturnType<typeof startWithVideo>>,
+  ) {
+    crewmate.emit({ type: "turn_failed", taskId, error: OUTAGE });
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    await tick();
+    await vi.advanceTimersByTimeAsync(16 * 60_000);
+    await supervisor.watch.sweepInbox(Date.now());
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
+  }
+
+  it("carries its frames again", async () => {
+    const world = crewOver([READS_PICTURES]);
+    const started = await startWithVideo(world);
+
+    await sendAgain(world, started);
+
+    expect(started.crewmate.promptImageCalls[1]).toHaveLength(1);
+    expect(started.crewmate.promptCalls[1]).not.toContain("do not ride this turn");
+  });
+
+  it("goes without them, saying so, on a model that reads text only", async () => {
+    const world = crewOver([READS_PICTURES, TEXT_ONLY]);
+    const started = await startWithVideo(world);
+
+    world.running.model = TEXT_ONLY;
+    await sendAgain(world, started);
+
+    expect(started.crewmate.promptImageCalls[1] ?? []).toEqual([]);
+    expect(started.crewmate.promptCalls[1]).toContain(
+      "The video frames your brief names do not ride this turn: your model is not known to read pictures, and frames are pictures. The video itself is where your brief says.",
+    );
+  });
+
+  it("keeps the captain's own picture when a frame's copy is gone", async () => {
+    const world = crewOver([READS_PICTURES]);
+    const started = await startWithVideo(world, {
+      attachments: keepImages(randomUUID(), [{ ...pngImage, name: "ball.png" }]),
+    });
+    const row = world.inbox.inFlight(started.taskId)[0]?.facts;
+    if (row?.kind !== "attachments-kept") throw new Error("the brief kept no pictures");
+    expect(row).toMatchObject({ frames: 1 });
+
+    rmSync(attachmentPath(row.attachments[1] as AttachmentRef));
+    await sendAgain(world, started);
+
+    expect(started.crewmate.promptImageCalls[1]).toEqual([pngImage]);
+    expect(started.crewmate.promptCalls[1]).toContain(
+      "The video frames your brief names do not ride this turn: their saved copies are gone.",
+    );
   });
 });

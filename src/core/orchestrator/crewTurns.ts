@@ -69,6 +69,7 @@ import {
   keptReportNote,
   laneTurnText,
   PROVIDER_FAILED_RETRY_LINE,
+  rowFrames,
   type TypedWake,
 } from "./wakes";
 
@@ -243,7 +244,11 @@ export class CrewTurns {
     // turn its provider failed, and says so (`HeldWords`).
     const held = options.rows ? this.held.of(task.id, task.session?.sessionId) : new Set<number>();
     const laneOf = (rows: readonly InboxRow[]) => {
-      const fresh = rows.filter((row) => !held.has(row.id));
+      const pictures = this.core.facts.rowPictures(
+        task.id,
+        rows.filter((row) => !held.has(row.id)),
+      );
+      const fresh = pictures.rows;
       const parts = [
         options.lead,
         fresh.length < rows.length ? PROVIDER_FAILED_RETRY_LINE : undefined,
@@ -251,12 +256,13 @@ export class CrewTurns {
       ];
       return {
         text: parts.filter((part) => part !== undefined).join("\n\n"),
-        images: this.core.facts.rowPictures(task.id, fresh).images,
+        images: pictures.images,
       };
     };
     let laneText = text;
     let laneImages = images;
-    if (options.rows?.some((row) => held.has(row.id)))
+    // Whether a video's frames ride depends on the model this conversation opened on.
+    if (options.rows?.some((row) => held.has(row.id) || rowFrames(row).length > 0))
       ({ text: laneText, images: laneImages } = laneOf(options.rows));
     const foldsHeard = this.core.facts.foldsHeard(task.id);
     // Every Persistent turn says the time now, so it is never a held fact.

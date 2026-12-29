@@ -23,6 +23,8 @@ import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { MessageFile } from "../overflow";
 import { crewmateSourceCardsDir } from "../paths";
 import { startDirectionCrewWords } from "../prompts/startDirection";
+import type { PictureNeeds } from "../routing/router";
+import type { PiModelRef } from "../routing/routingEngine";
 import { type CrewServing, crewServing } from "../runbooks/runbooks";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { currentReceipt } from "../storage/changeProjection";
@@ -31,7 +33,6 @@ import { alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import { isVideoName } from "../videoFrames";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
 import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
@@ -39,8 +40,8 @@ import { decisionCardsBriefLine } from "./automaticChoice";
 import {
   briefVideoFrames,
   framedInPlace,
+  framesCanRide,
   framesElsewhereLines,
-  videoStaysHere,
 } from "./briefVideoFrames";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
@@ -145,22 +146,21 @@ function briefPictureRefs(
 }
 
 /**
- * Whether a fresh crewmate's first turn would carry the captain's pictures
- * (`CrewBrief.briefPictures`), from the same sources. Routing reads it as
- * the turn's need, so a model whose def takes text only is skipped with its
- * reason instead of taking the task and refusing them at its first prompt
- * (docs/routing.md, "Pictures"). A picture whose copy is gone rides no turn,
- * so it asks for nothing. A video's frames ride as pictures, and it is read
- * from its message's record alone: a file read here would hold the main
- * thread (docs/freeze-recorder.md).
+ * What a fresh crewmate's first turn asks of its model, from the sources
+ * `CrewBrief.briefPictures` reads (docs/routing.md, "Pictures"). The captain's
+ * pictures are a need: a model whose def takes text only is skipped with its
+ * reason instead of taking the task and refusing them at its first prompt. A
+ * picture whose copy is gone rides no turn, so it asks for nothing. A video's
+ * frames are an extra (`RouteOptions.frames`), asked for only while they can
+ * ride (`framesCanRide`). Every start, move and review routes on this answer.
  */
-export function briefCarriesPictures(
+export async function briefPictureNeeds(
   tasks: TaskService,
   taskId: string,
   shape: { basis?: string } | undefined,
   extra: readonly AttachmentRef[] = [],
   extraFiles: readonly MessageFile[] = [],
-): boolean {
+): Promise<PictureNeeds> {
   const sources = briefSources(tasks, taskId, shape?.basis);
   const pictures = briefPictureRefs(tasks, sources, extra).some((ref) => {
     try {
@@ -169,14 +169,9 @@ export function briefCarriesPictures(
       return false;
     }
   });
-  return (
-    pictures ||
-    [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles].some((file) =>
-      file.kind === "reference"
-        ? videoStaysHere(file)
-        : file.kind === "file" && isVideoName(file.name),
-    )
-  );
+  if (pictures) return { images: true };
+  const files = [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles];
+  return (await framesCanRide(files)) ? { frames: true } : {};
 }
 
 /** What a brief reads of the supervisor beyond its options. */
@@ -224,13 +219,17 @@ export class CrewBrief {
    * escalated from, the attempt it replaces - then `extra`, each picture
    * once. As many as one message may carry ride the first turn; every
    * copy is delivered to the task’s hand-over folder and named by its path there; a
-   * copy that is gone is counted, never sent as words alone.
+   * copy that is gone is counted, never sent as words alone. `model` is the
+   * one the crewmate opened on: a video's frames ride only where it reads
+   * pictures. `frames` counts the riding pictures, the last ones, that are a
+   * video's frames.
    */
   async briefPictures(
     taskId: string,
     extra: readonly AttachmentRef[],
     extraFiles: readonly MessageFile[],
-  ): Promise<{ section: string; riding: AttachmentRef[]; images?: TurnImage[] }> {
+    model?: PiModelRef,
+  ): Promise<{ section: string; riding: AttachmentRef[]; frames: number; images?: TurnImage[] }> {
     const tasks = this.options.tasks;
     const basis = tasks.get(taskId)?.shape?.basis;
     const sources = briefSources(tasks, taskId, basis);
@@ -287,6 +286,7 @@ export class CrewBrief {
     const videos = await briefVideoFrames(
       [...binaryFiles.filter((file) => handedNames.has(file.name)), ...inPlace.flat()],
       TURN_IMAGES_MAX - riding.length,
+      () => model !== undefined && this.options.router?.takesFrames(model) === true,
     );
     riding.push(...videos.riding);
     images.push(...videos.images);
@@ -310,6 +310,7 @@ export class CrewBrief {
         .filter(Boolean)
         .join("\n"),
       riding,
+      frames: videos.riding.length,
       ...(images.length > 0 ? { images } : {}),
     };
   }

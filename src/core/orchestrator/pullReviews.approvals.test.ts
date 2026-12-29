@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { type Route, stub } from "../../../tests/helpers/githubForgeStub";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { type ForgePull, ForgeError } from "../forge";
-import { readReview } from "../forge/providers/github/reviews";
+import type { ForgePull } from "../forge";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -64,7 +64,44 @@ describe("GitHub approvals on the merge card (#3334)", () => {
   it.each(scopes)(
     "keeps the warning only for the saved approval scope: $scope",
     async ({ next, warns }) => {
-      for (const reply of ["transport failure", "GraphQL errors", "no approvals"] as const) {
+      const offered = { ...clean, ...next };
+      const pullPath = `/repos/octo/meter/pulls/${offered.number}`;
+      const answers = {
+        "HTTP failure": { status: 502, json: { message: "Bad Gateway" } },
+        "GraphQL errors": {
+          json: { data: null, errors: [{ message: "API rate limit exceeded" }] },
+        },
+        "no approvals": {
+          json: {
+            data: {
+              repository: {
+                pullRequest: {
+                  headRefOid: offered.headSha,
+                  reviewDecision: null,
+                  latestOpinionatedReviews: { pageInfo: { hasNextPage: false }, nodes: [] },
+                },
+              },
+            },
+          },
+        },
+      } satisfies Record<string, ReturnType<Route>>;
+      let read: ReturnType<Route>;
+      const { forge } = await stub({
+        [`GET ${pullPath}`]: () => ({
+          json: {
+            number: offered.number,
+            html_url: `https://github.com/octo/meter/pull/${offered.number}`,
+            state: "open",
+            head: { sha: offered.headSha },
+            base: { ref: "main" },
+            mergeable: true,
+            mergeable_state: "clean",
+          },
+        }),
+        "POST /graphql": () => read,
+      });
+      for (const [reply, answer] of Object.entries(answers)) {
+        read = answer;
         const db = openInMemoryDatabase();
         try {
           const tasks = new TaskService({ db, strict: true });
@@ -78,31 +115,9 @@ describe("GitHub approvals on the merge card (#3334)", () => {
             false,
           );
           expect(offeredStaleApprovals(tasks.get(taskId)?.delivery)).toBe(true);
-          const offered = { ...clean, ...next };
           seedDelivery(tasks, taskId, { prNumber: offered.number, headSha: offered.headSha });
-          const review = await readReview(
-            async () => {
-              if (reply === "transport failure") throw new ForgeError("transient", "Bad Gateway");
-              if (reply === "GraphQL errors")
-                return { data: null, errors: [{ message: "API rate limit exceeded" }] };
-              return {
-                data: {
-                  repository: {
-                    pullRequest: {
-                      headRefOid: offered.headSha,
-                      reviewDecision: null,
-                      latestOpinionatedReviews: { pageInfo: { hasNextPage: false }, nodes: [] },
-                    },
-                  },
-                },
-              };
-            },
-            "GitHub",
-            offered.number,
-            offered.headSha,
-            true,
-          );
-          observePullReview(tasks, taskId, { ...offered, review }, 2, false);
+          const pull = await forge.pull(offered.number, { approvalCommits: true });
+          observePullReview(tasks, taskId, pull, 2, false);
           expect(offeredStaleApprovals(tasks.get(taskId)?.delivery), reply).toBe(
             warns && reply !== "no approvals",
           );

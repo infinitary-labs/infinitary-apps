@@ -2373,7 +2373,8 @@ whatever the host requires").
 Every reading of the task's own pull request keeps the fact on its delivery (`delivery.pullReview`, `observePullReview`, `src/core/orchestrator/pullReviews.ts`), keyed by number and version: the check watch's read, `check_change`, the quiet comments read and every merge read.
 A pull request the task opened as a draft remains its own for later review reads after its task branch is renamed; selecting another request does not transfer ownership.
 A clean reading drops the review hold; otherwise, a reading with no review fact keeps the last one.
-A clean reading that does not ask for approval commits, or cannot read them because the request fails, keeps the last ones for the same pull request at the same head. A new head or a successful read with no verifiable approval commits clears them.
+A clean reading that does not ask for approval commits, or cannot read them because the request fails, keeps the last ones for the same pull request at the same head.
+A new head or a successful read with no verifiable approval commits clears them.
 GitHub checks for the merge card also read approvals on clean pull requests.
 The card warns when all reported approvals cover earlier commits and the full list is known for the offered version.
 The warning does not block merges or change the button.

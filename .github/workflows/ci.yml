@@ -482,7 +482,9 @@ jobs:
       # The swept batch's test checkout holds no origin/main (batch-checks.yml,
       # fetch-depth 1), so a test that reads it passes here and fails there
       # (INF-15728). The change's base is found and the tests are chosen from
-      # its commit, so nothing after this needs the ref.
+      # its commit, and a second try on a stale generated file reads where the
+      # branch left main from the base step's own ref (scripts/stale-version.ts),
+      # so nothing after this needs the ref.
       - name: Hide main's ref from the tests
         if: ${{ steps.base.outputs.reused == '' && steps.base.outputs.batch == '' }}
         run: git update-ref -d refs/remotes/origin/main
@@ -565,6 +567,8 @@ jobs:
         if: ${{ steps.paths.outputs.browser == 'true' }}
       - name: Browser tests
         if: ${{ steps.paths.outputs.browser == 'true' }}
+        # One more try when a version's stale generated file failed it.
+        shell: node scripts/stale-version.ts bash -e {0}
         run: pnpm test --project browser --shard="$GROUP/$GROUPS"
         env:
           GROUP: ${{ matrix.group }}
@@ -634,7 +638,9 @@ jobs:
       # The swept batch's test checkout holds no origin/main (batch-checks.yml,
       # fetch-depth 1), so a test that reads it passes here and fails there
       # (INF-15728). The change's base is found and the tests are chosen from
-      # its commit, so nothing after this needs the ref.
+      # its commit, and a second try on a stale generated file reads where the
+      # branch left main from the base step's own ref (scripts/stale-version.ts),
+      # so nothing after this needs the ref.
       - name: Hide main's ref from the tests
         if: ${{ steps.count.outputs.run == 'true' }}
         run: git update-ref -d refs/remotes/origin/main
@@ -697,7 +703,9 @@ jobs:
       # The swept batch's test checkout holds no origin/main (batch-checks.yml,
       # fetch-depth 1), so a test that reads it passes here and fails there
       # (INF-15728). The change's base is found and the tests are chosen from
-      # its commit, so nothing after this needs the ref.
+      # its commit, and a second try on a stale generated file reads where the
+      # branch left main from the base step's own ref (scripts/stale-version.ts),
+      # so nothing after this needs the ref.
       - name: Hide main's ref from the tests
         if: ${{ steps.base.outputs.batch == '' }}
         run: git update-ref -d refs/remotes/origin/main

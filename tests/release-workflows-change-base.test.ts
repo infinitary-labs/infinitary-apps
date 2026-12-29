@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { batchBase } from "../scripts/affected-phone.ts";
+import { LEFT_MAIN_REF } from "../scripts/stale-version.ts";
 import { startGitHttpHost } from "./helpers/gitHttpHost";
 import { pathWithOwnPython } from "./helpers/ownPython";
 import { ciJobs, loadCi, loadYamlFile, root } from "./helpers/releaseWorkflows";
@@ -1559,9 +1560,11 @@ print(json.dumps([fetch(last_page)[-1], fetch(last_page[:-1])]))
       expect(readable(left, page)).toBe("as main had it");
       expect(readable("origin/main", "docs/newer.md")).toBe("as main has it now");
 
-      // The other jobs of the branch check read the change's base alone.
+      // The other jobs read the change's base and, for a failed test step's generators (INF-16989's follow-up), where
+      // the branch left main, by the ref that outlives main's.
       await changeBase(api, "push", "20", github);
       expect(readable(batch, page)).toBe("as the batch has it");
+      expect(readable(LEFT_MAIN_REF, page)).toBe("as main had it");
     });
 
     // A pull request's commits may come from a fork, which could carry another branch's version,

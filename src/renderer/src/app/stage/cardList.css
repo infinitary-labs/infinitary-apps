@@ -49,3 +49,18 @@
 [data-card-list]:has([data-task-priority]) [data-list-row-mark] {
   width: 16px;
 }
+
+/*
+ * In the narrowest window the count button leaves the title a few pixels in
+ * the longest languages, so the title goes whole; its room stays, which
+ * keeps the buttons at the head's end.
+ */
+[data-card-list-head] {
+  container-type: inline-size;
+}
+
+@container (max-width: 360px) {
+  [data-card-list-title]:has(+ [data-card-list-got-it-all]) {
+    visibility: hidden;
+  }
+}

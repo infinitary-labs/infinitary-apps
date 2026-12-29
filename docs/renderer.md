@@ -488,7 +488,7 @@ In one view after the initial read, a changed view in the core's look takes the 
 Side by side, the change keeps the choice for a narrower window and leaves the columns in place, except that asking for the list in two columns replaces the conversation when the list fits.
 An unchanged view leaves an open card alone, and the card overlay always keeps the stack.
 The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards",
-Got it on N notes while a note waits for one,
+Got it on N merge notes while one waits for it,
 and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
 then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
 scrolling past four rows when open.
@@ -519,16 +519,23 @@ Opening a row and Esc back to the list are Depth: the list and the presentation 
 The switch and its keys slide instead ("The center views").
 When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
 
-### Got it on every note
+### Got it on every merge note
 
-The list's head and the `cards.got-it-all` command press Got it on every waiting note that needs nothing else, in one press (issue #3258).
-`notesToGotIt` (`stackActions.ts`) reads the notes at the press: those on the stack and those put aside, within the project focus, so the count in the button's words is what the press takes.
-`gotItAll.ts` holds the rule for one note.
-It is live, its only button is Got it, and its author owes no answer; a decision, a held view, an ended card and a saved answer another card keeps open all stay.
-So does a note this window holds something unsent for: a typed reply, a comment, a paste, a file or a picture, an answer picked in its body, a reply on its way or a press on its way.
+The list's head and the `cards.got-it-all` command press Got it on every waiting note about merged work that needs nothing else, in one press (issue #3258).
+The core decides which notes those are and marks their button, `noteDone.together` (`CardStageView.readsTogether`), so the Mac, the iPhone, the iPad and Android read one rule.
+A marked note tells of work that already merged: its task closed by that merge, or it is the story note of a merge that kept its task open (`StoryNoteReads.aboutMergedWork`).
+Nothing is in its thread, whoever wrote there, its author owes no answer, and it lists no step or question for the captain; a saved answer is never marked.
+Every other note keeps its own Got it, and so does every note from a core older than the mark.
+`readsTogether.bounded.test.ts` runs that rule over every combination on a real `CrewSupervisor`.
+
+`notesToGotIt` (`stackActions.ts`) reads the marked notes again at the press:
+those on the stack and those put aside,
+within the project focus,
+so the count in the button's words is what the press takes.
+`gotItAll.ts` leaves out a note this window holds something unsent for: a typed reply, a comment, a paste, a file or a picture, an answer picked in its body, a reply on its way or a press on its way.
 Each note goes through `pressNote`, the press its own Got it makes, so the computer records each one alone and a refusal brings only that note back.
 The press asks nothing first: it closes no task, sends no words and approves nothing, and each note stays in the conversation.
-`gotItAll.test.ts` runs the rule over every combination of these facts.
+`gotItAll.test.ts` runs the window's part over every combination of these facts.
 
 ## Long lists
 

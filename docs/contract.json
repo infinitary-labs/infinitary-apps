@@ -42843,6 +42843,10 @@
                 "closesTask": {
                   "type": "boolean"
                 },
+                "together": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "said": {
                   "type": "object",
                   "properties": {
@@ -45003,6 +45007,10 @@
                   },
                   "closesTask": {
                     "type": "boolean"
+                  },
+                  "together": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "said": {
                     "type": "object",
@@ -52294,6 +52302,10 @@
                     },
                     "closesTask": {
                       "type": "boolean"
+                    },
+                    "together": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "said": {
                       "type": "object",
@@ -210056,6 +210068,10 @@
                 },
                 "closesTask": {
                   "type": "boolean"
+                },
+                "together": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "said": {
                   "type": "object",

@@ -180,7 +180,14 @@ export class CardStageView {
       ...shown,
       corner:
         kind === "decision" && !appDeclineOf(shown) ? cardCornerOf("note") : cardCornerOf(kind),
-      ...(kind === "note" ? { noteDone } : {}),
+      ...(kind === "note"
+        ? {
+            noteDone: {
+              ...noteDone,
+              ...(!answer && this.readsTogether(shown) ? { together: true as const } : {}),
+            },
+          }
+        : {}),
       // A phone from before every note had its button still draws Done here.
       ...(answer
         ? {
@@ -192,6 +199,22 @@ export class CardStageView {
           }
         : {}),
     };
+  }
+
+  /**
+   * Whether the press for every note about merged work may take this one
+   * (issue #3258): its author owes nothing on it, it lists no step or
+   * question for the captain, and nobody wrote in its thread.
+   */
+  private readsTogether(note: Card): boolean {
+    return (
+      note.awaiting === undefined &&
+      note.sentBackAt === undefined &&
+      note.asking === undefined &&
+      !note.requiredActions?.length &&
+      this.host.aboutMergedWork?.(note) === true &&
+      this.host.cardStore.threadStat(note.id) === undefined
+    );
   }
 
   /** Saved note eligibility survives reading it, a restart and the author leaving. */

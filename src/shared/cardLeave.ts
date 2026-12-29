@@ -107,6 +107,12 @@ export const noteDoneSchema = z.object({
   label: z.string(),
   restWords: z.string(),
   closesTask: z.boolean(),
+  /**
+   * On a note about work that already merged, with nothing in its thread and
+   * no step of the person's: the press for every such note may take it
+   * (issue #3258). `CardStageView` is its one writer.
+   */
+  together: z.literal(true).optional(),
   /** Absent from a core before the button was worded from the catalog, an ended card's Close included. */
   said: z.object({ label: saidSchema, restWords: saidSchema }).optional(),
 });

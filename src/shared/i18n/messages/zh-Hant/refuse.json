@@ -26,7 +26,7 @@
   "refuseNoCardThreadIsReadAboveIts": "沒有卡片討論串停在最新訊息之前",
   "refuseNoCardsAreOpen": "沒有開啟的卡片",
   "refuseNoMessageToRevert": "沒有可撤回的訊息：已超過一分鐘或已經撤回",
-  "refuseNoNoteIsWaiting": "沒有只等「知道了」的筆記",
+  "refuseNoNoteIsWaiting": "沒有只等「知道了」的合併筆記",
   "refuseNoOtherCardIsNew": "沒有其他新卡片",
   "refuseNoPageToPointAt": "沒有可指向的頁面",
   "refuseNoPictureIsOpen": "請先開啟卡片中的圖片或檔案",

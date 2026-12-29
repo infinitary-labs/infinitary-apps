@@ -19,12 +19,12 @@
   "uiCardFindPrevious": "Předchozí shoda",
   "uiCardGotItAll": {
     "plural": "count",
-    "one": "Rozumím u {count} oznámení",
-    "few": "Rozumím u {count} oznámení",
-    "many": "Rozumím u {count} oznámení",
-    "other": "Rozumím u {count} oznámení"
+    "one": "Rozumím u {count} sloučení",
+    "few": "Rozumím u {count} sloučení",
+    "many": "Rozumím u {count} sloučení",
+    "other": "Rozumím u {count} sloučení"
   },
-  "uiCardGotItAllRest": "Zavře tato oznámení včetně těch daných stranou. Rozhodnutí, uložené odpovědi a oznámení s neodeslaným textem zůstanou.",
+  "uiCardGotItAllRest": "Zavře tato oznámení o sloučené práci včetně těch daných stranou. Všechny ostatní karty zůstanou, stejně jako oznámení s vláknem nebo neodeslaným textem.",
   "uiCardKindAttention": "Pozor",
   "uiCardKindDecision": "Rozhodnutí",
   "uiCardKindEnded": "Ukončeno",

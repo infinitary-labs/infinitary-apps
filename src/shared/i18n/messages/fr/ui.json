@@ -19,11 +19,11 @@
   "uiCardFindPrevious": "Résultat précédent",
   "uiCardGotItAll": {
     "plural": "count",
-    "one": "Compris pour {count} note",
-    "many": "Compris pour {count} de notes",
-    "other": "Compris pour {count} notes"
+    "one": "Compris pour {count} fusion",
+    "many": "Compris pour {count} de fusions",
+    "other": "Compris pour {count} fusions"
   },
-  "uiCardGotItAllRest": "Ferme ces notes, y compris celles mises de côté. Les décisions, les réponses enregistrées et les notes avec du texte non envoyé restent.",
+  "uiCardGotItAllRest": "Ferme ces notes sur du travail fusionné, y compris celles mises de côté. Toutes les autres cartes restent, tout comme les notes avec un fil ou du texte non envoyé.",
   "uiCardKindAttention": "Attention",
   "uiCardKindDecision": "Décision",
   "uiCardKindEnded": "Terminée",

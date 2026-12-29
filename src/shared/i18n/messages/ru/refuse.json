@@ -29,7 +29,7 @@
   "refuseNoCardThreadIsReadAboveIts": "Ни одна переписка карточки не прокручена выше последнего сообщения",
   "refuseNoCardsAreOpen": "Открытых карточек нет",
   "refuseNoMessageToRevert": "Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали",
-  "refuseNoNoteIsWaiting": "Нет заметок, которым нужно только «Понятно»",
+  "refuseNoNoteIsWaiting": "Нет заметок о слиянии, которым нужно только «Понятно»",
   "refuseNoOtherCardIsNew": "Других новых карточек нет",
   "refuseNoPageToPointAt": "Не показана страница, на которую можно указать",
   "refuseNoPictureIsOpen": "Сначала откройте изображение или файл в карточке",

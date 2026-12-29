@@ -487,6 +487,7 @@ export class CrewSupervisor {
       },
       critiqueHold: (card, closeOut) => secondReadHolds(options.tasks, card, closeOut, this.now()),
       mergedLine: (card) => this.storyNotes.mergedLineOf(card),
+      aboutMergedWork: (card) => this.storyNotes.aboutMergedWork(card),
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
       choiceUnheard: (card) => {

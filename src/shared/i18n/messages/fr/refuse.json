@@ -28,7 +28,7 @@
   "refuseNoCardThreadIsReadAboveIts": "Aucun fil de carte n’est lu au-dessus de son dernier message",
   "refuseNoCardsAreOpen": "Aucune carte ouverte",
   "refuseNoMessageToRevert": "Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé",
-  "refuseNoNoteIsWaiting": "Aucune note n’attend seulement un Compris",
+  "refuseNoNoteIsWaiting": "Aucune note de fusion n’attend seulement un Compris",
   "refuseNoOtherCardIsNew": "Aucune autre carte n’est nouvelle",
   "refuseNoPageToPointAt": "Aucune page n’est affichée à désigner",
   "refuseNoPictureIsOpen": "Ouvre d’abord une image ou un fichier d’une carte",

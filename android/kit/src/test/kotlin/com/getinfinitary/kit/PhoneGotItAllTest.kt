@@ -13,11 +13,11 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Issue #3258, "Clear many waiting note cards at once": the request and its comments ask that one press never answer a
- * decision, never finish a saved answer, and never drop a reply on its way or words not sent yet.
+ * Issue #3258, "Clear many waiting note cards at once": its maintainers welcome one press that "takes only notes about
+ * work that already merged" and "leaves out threads, unsent words and anything that still needs a press".
  *
- * The rule: Got it on every note presses a card if and only if it is a live note whose one button is Got it, its author
- * owes no answer, it is within the project focus, shown or put aside, and nothing on this phone waits unsent or on its
+ * The rule: Got it on every merge note presses a card if and only if it is a live note the computer marked for it, with no
+ * choices, its author owes no answer, it is within the project focus, shown or put aside, and nothing on this phone waits unsent or on its
  * way for it. Checked on every combination of the values below, through the session's own press, as the Mac's
  * `gotItAll.test.ts` and the iPhone's `PhoneGotItAllTests` check it.
  */
@@ -28,18 +28,19 @@ class PhoneGotItAllTest {
 
     @Before fun words() = EnglishWords.use()
 
-    /** A note's button as `noteDoneOf` and `heldAnswerDone` (src/shared/cardLeave.ts) send it. */
-    private fun button(label: String, word: String, closes: Boolean): Map<String, Any?> = mapOf("noteDone" to mapOf(
-        "label" to label, "restWords" to "", "closesTask" to closes,
-        "said" to mapOf("label" to mapOf("m" to word), "restWords" to mapOf("m" to "${word}Rest")),
-    ))
-    private val gotIt = button("Got it", "cardGotIt", closes = false)
+    /** A note's button as the computer sends it (`NoteDone`, src/shared/cardLeave.ts). */
+    private fun button(label: String, word: String, closes: Boolean, together: Boolean = false): Map<String, Any?> = mapOf("noteDone" to buildMap {
+        put("label", label); put("restWords", ""); put("closesTask", closes)
+        put("said", mapOf("label" to mapOf("m" to word), "restWords" to mapOf("m" to "${word}Rest")))
+        if (together) put("together", true)
+    })
+    private val gotIt = button("Got it", "cardGotIt", closes = false, together = true)
 
     private val buttons = listOf(
-        Case("Got it", true, gotIt),
+        Case("Got it on a merge note", true, gotIt),
+        Case("Got it on any other note", false, button("Got it", "cardGotIt", closes = false)),
         Case("Done, closing its task", false, button("Done", "cardAnswerDone", closes = true)),
         Case("Done, its task held open", false, button("Done", "cardAnswerDone", closes = false)),
-        Case("a button an older computer worded", false, mapOf("noteDone" to mapOf("label" to "Got it", "restWords" to "", "closesTask" to false))),
         Case("no button", false),
     )
     private val choices = listOf(
@@ -120,7 +121,7 @@ class PhoneGotItAllTest {
 
     private fun presses(computer: StandInComputer) = computer.invokes.filter { it["channel"].text == PhoneCardRequest.`noteDone`.raw }
 
-    @Test fun thePressTakesExactlyTheNotesThatNeedNothingButAGotItInEveryCombination() {
+    @Test fun thePressTakesExactlyTheMarkedNotesThatNeedNothingButAGotItInEveryCombination() {
         val cards = mutableListOf<Map<String, Any?>>()
         val takes = mutableMapOf<String, Boolean>()
         for (button in buttons) for (choice in choices) for (ending in endings) for (answer in answers) for (place in places) {

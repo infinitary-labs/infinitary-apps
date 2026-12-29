@@ -47,8 +47,8 @@ Nhấn vào một hàng, hoặc di chuyển tới nó bằng ↑ và ↓ rồi n
 Khi bạn trả lời hoặc đặt thẻ sang một bên, danh sách trở lại với thẻ tiếp theo được chọn; Esc hoặc **Danh sách** trong bộ chuyển quay về mà không trả lời.
 Khi con trỏ chuột nằm trên một hàng, hàng đó có **Đặt sang một bên**, và một ghi chú còn có dấu kiểm riêng của nó, để bạn xử lý mà không cần mở ra.
 Dấu trừ ở góc trên bên phải thanh tiêu đề của danh sách đặt mọi thẻ sang một bên cùng lúc, như ⌥⇧⌘M (Ctrl+Alt+Shift+M trên Linux và Windows), để dọn trống phần giữa cửa sổ.
-Bên cạnh đó, **Đã hiểu 12 ghi chú** đóng mọi ghi chú chỉ cần **Đã hiểu**, kể cả ghi chú đã đặt sang một bên; quyết định, câu trả lời đã lưu và ghi chú có nội dung chưa gửi vẫn ở lại.
-**Nhấn Đã hiểu trên mọi ghi chú** trong tìm kiếm lệnh cũng làm như vậy.
+Bên cạnh đó, **Đã hiểu 12 ghi chú gộp** đóng mọi ghi chú về công việc đã gộp chỉ cần **Đã hiểu**, kể cả ghi chú đã đặt sang một bên; mọi thẻ khác vẫn ở lại, cũng như ghi chú có chuỗi trao đổi hoặc nội dung chưa gửi.
+**Nhấn Đã hiểu trên mọi ghi chú gộp** trong tìm kiếm lệnh cũng làm như vậy.
 Các thẻ bạn đã đặt sang một bên được gấp lại ở cuối danh sách.
 Nhấn **Xếp chồng** để quay lại xem từng thẻ một; ứng dụng ghi nhớ lựa chọn của bạn.
 

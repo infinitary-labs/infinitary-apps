@@ -27,7 +27,7 @@
   "refuseNoCardThreadIsReadAboveIts": "No card thread is read above its latest message",
   "refuseNoCardsAreOpen": "No cards are open",
   "refuseNoMessageToRevert": "No message to revert: it is past a minute old or already reverted",
-  "refuseNoNoteIsWaiting": "No note is waiting for just a Got it",
+  "refuseNoNoteIsWaiting": "No merge note is waiting for just a Got it",
   "refuseNoOtherCardIsNew": "No other card is new",
   "refuseNoPageToPointAt": "No page is shown to point at",
   "refuseNoPictureIsOpen": "Open a picture or a file in a card first",

@@ -6,8 +6,10 @@ import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import type { RiskDeclaration } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
+import { seedDelivery } from "../helpers/taskDelivery";
 import { seedRepo } from "./githubStub";
 import { launchApp } from "./launch";
 import { readSavedData } from "./savedData";
@@ -16,8 +18,9 @@ import { commandSearch, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
  * Issue #3258, "Clear many waiting note cards at once": one press takes Got
- * it on every waiting note, the ones put aside included, and leaves what
- * still needs the person: a decision, a saved answer's Done and a note with
+ * it on every note about work that already merged, the ones put aside
+ * included, and leaves every other card: a decision, a saved answer's Done, a
+ * note about work that did not merge, and merged notes with a thread or
  * unsent words. Signal: the saved cards and task states, read back after the
  * press and after a restart. Hidden Electron with the mock provider; no
  * sign-in or real data.
@@ -31,18 +34,34 @@ const MERGED = [
   "The export speedup is merged",
   "The sign-in wording is merged",
 ] as const;
-const ASIDE = ["The nightly backup ran", "The docs links are checked"] as const;
+/** The first one's merge kept its task open, so its story note tells of the merge. */
+const ASIDE = ["The avatar cache fix is merged", "The first-run tour is merged"] as const;
+const KEPT_OPEN = ASIDE[0];
 const DECISION = "Which payment methods should the first release take?";
 const ANSWER = "Search answers in 90 ms on the largest project";
+const OTHER = "The nightly backup ran";
+const TALKED = "The invoice footer is merged";
 const DRAFTED = "The settings page is merged";
 const WORDS = "Does this cover the narrow window too?";
+const STAY = [ANSWER, DRAFTED, DECISION, OTHER, TALKED].toSorted();
+const CLOSED: readonly string[] = [...MERGED, ASIDE[1], TALKED, DRAFTED];
+
+const RISK: RiskDeclaration = {
+  blast: { level: "low", why: "The avatar cache alone" },
+  behavior: { level: "low", why: "Shows a new picture at once" },
+  undo: { level: "low", why: "A revert restores the old cache" },
+  evidence: { level: "medium", why: "The cache test" },
+  sensitivity: { level: "low", why: "No sign-in or personal data" },
+  novelty: { level: "low", why: "Edits the existing cache" },
+  deps: { level: "low", why: "Nothing added" },
+};
 
 function seed(userDataDir: string): void {
   const { repoDir } = seedRepo(userDataDir);
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
   const cards = new CardStore(db);
-  const all = [DECISION, ...MERGED, DRAFTED, ANSWER, ...ASIDE];
+  const all = [DECISION, ...MERGED, DRAFTED, OTHER, TALKED, ANSWER, ...ASIDE];
   all.forEach((title, index) => {
     const taskId = `work-${index}`;
     const worktreeDir = join(userDataDir, taskId);
@@ -72,6 +91,7 @@ function seed(userDataDir: string): void {
       priority: 20,
       status: "ready",
       ...(title === ANSWER ? { answering: true } : {}),
+      ...(title === KEPT_OPEN ? { risk: { declared: RISK } } : {}),
       ...((ASIDE as readonly string[]).includes(title) ? { minimized: true } : {}),
       actions:
         title === DECISION
@@ -82,6 +102,16 @@ function seed(userDataDir: string): void {
           : [],
       createdAt: Date.now() - (all.length - index) * 60_000,
     });
+    if (title === KEPT_OPEN || CLOSED.includes(title))
+      seedDelivery(tasks, taskId, { ci: "merged", ciAt: Date.now() });
+    if (CLOSED.includes(title))
+      tasks.close(taskId, { status: "done", reason: "merged", actor: "host" });
+    if (title === TALKED)
+      cards.appendMessage({
+        cardId: `card-${taskId}-report`,
+        who: "crewmate",
+        text: "Old invoices keep their footer.",
+      });
   });
   db.close();
 }
@@ -97,7 +127,7 @@ const openTitles = (page: Page) =>
   );
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("one press takes Got it on every waiting note and leaves what still needs an answer", async ({}) => {
+test("one press takes Got it on every merge note and leaves every other card", async ({}) => {
   const userDataDir = scratchDir("infinitary-got-it-all-");
   seed(userDataDir);
   const first = await launchApp({ userDataDir, withMockProvider: true });
@@ -105,7 +135,7 @@ test("one press takes Got it on every waiting note and leaves what still needs a
     const { page } = first;
     await expect(shownCard(page, DECISION)).toBeVisible();
     await openList(page);
-    await expect(rows(page)).toHaveCount(MERGED.length + 3);
+    await expect(rows(page)).toHaveCount(MERGED.length + STAY.length);
 
     await test.step("a note with unsent words leaves the count", async () => {
       await expect(gotItAll(page)).toHaveText(
@@ -127,8 +157,8 @@ test("one press takes Got it on every waiting note and leaves what still needs a
 
     await test.step("one press closes the counted notes, the ones put aside included", async () => {
       await gotItAll(page).click();
-      await expect.poll(() => openTitles(page)).toEqual([ANSWER, DRAFTED, DECISION].toSorted());
-      await expect(rows(page)).toHaveCount(3);
+      await expect.poll(() => openTitles(page)).toEqual(STAY);
+      await expect(rows(page)).toHaveCount(STAY.length);
       await expect(list(page).locator("[data-card-list-aside]")).toHaveCount(0);
       // Nothing is left for the button to do, so it goes.
       await expect(gotItAll(page)).toHaveCount(0);
@@ -137,7 +167,7 @@ test("one press takes Got it on every waiting note and leaves what still needs a
     await first.close();
   }
 
-  await test.step("the notes stay on their tasks' records as Got it, and no task closed", async () => {
+  await test.step("the notes stay on their tasks' records as Got it, and the press closed no task", async () => {
     const kept = readSavedData(userDataDir, (db) => {
       const cards = new CardStore(db);
       const tasks = new TaskStore(db);
@@ -148,16 +178,18 @@ test("one press takes Got it on every waiting note and leaves what still needs a
       });
     });
     expect(kept).toEqual([
-      ...[...MERGED, ...ASIDE].map((title) => ({ title, status: "active", read: [title] })),
+      ...[...MERGED, ...ASIDE].map((title) => ({
+        title,
+        status: title === KEPT_OPEN ? "active" : "done",
+        read: [title],
+      })),
       { title: ANSWER, status: "active", read: [] },
     ]);
   });
 
   const second = await launchApp({ userDataDir, withMockProvider: true });
   try {
-    await expect
-      .poll(() => openTitles(second.page))
-      .toEqual([ANSWER, DRAFTED, DECISION].toSorted());
+    await expect.poll(() => openTitles(second.page)).toEqual(STAY);
   } finally {
     await second.close();
   }
@@ -175,9 +207,9 @@ test("with every card put aside, the same action runs from command search", asyn
     await expect(page.locator("[data-card-layer]")).toHaveCount(0);
 
     await runFromSearch(app, page, "cards.got-it-all");
-    await expect.poll(() => openTitles(page)).toEqual([ANSWER, DECISION].toSorted());
+    await expect.poll(() => openTitles(page)).toEqual([ANSWER, DECISION, OTHER, TALKED].toSorted());
 
-    // With no note left the command says why it cannot run.
+    // With no merge note left the command says why it cannot run.
     await pressWindowKey(app, "k", ["meta"]);
     const search = commandSearch(page);
     await expect(search.field).toBeFocused();

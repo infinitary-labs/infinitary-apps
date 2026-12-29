@@ -104,7 +104,7 @@ struct PhoneTasks: View {
 
     /// One stable lazy item per header, task or card, including when a task moves between groups.
     private enum ListItem: Identifiable {
-        /// Got it on every note, on a row of its own while no card or task waits under Waiting on you.
+        /// Got it on every merge note, on a row of its own while no card or task waits under Waiting on you.
         case gotItAll
         case header(PhoneTaskList.Part)
         case task(PhoneTaskList.Row, PhoneTaskList.Part)
@@ -136,7 +136,7 @@ struct PhoneTasks: View {
     var body: some View {
         let reading = reading()
         let list = reading.list
-        // The count is every note's, so a search, which narrows the rows, hides the button rather than disagree with it.
+        // The count is every merge note's, so a search, which narrows the rows, hides the button rather than disagree with it.
         let gotIt = shown && !searching ? session.notesToGotIt.count : 0
         return ScrollView {
             VStack(alignment: .leading, spacing: PhoneTheme.space3) {
@@ -387,7 +387,7 @@ struct PhoneTasks: View {
         }
     }
 
-    /// Issue #3258: Got it on every note that needs nothing else, with how many (`ReadOnlySession.notesToGotIt`), as the
+    /// Issue #3258: Got it on every merge note that needs nothing else, with how many (`ReadOnlySession.notesToGotIt`), as the
     /// Mac's list head offers it. Each note closes as its own Got it would.
     private func gotItAll(_ count: Int) -> some View {
         Button {

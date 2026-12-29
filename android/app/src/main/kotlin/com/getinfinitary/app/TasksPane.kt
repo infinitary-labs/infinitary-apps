@@ -172,7 +172,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
             else -> PhoneAskList(read, whole, query, list.tag, focus.focus, asksOpen)
         }.also { lastAsks[0] = it }
     }
-    // The count is every note's, so a search, which narrows the rows, hides the button rather than disagree with it.
+    // The count is every merge note's, so a search, which narrows the rows, hides the button rather than disagree with it.
     val intents by session.intents.collectAsState()
     val words by session.drafts.words.collectAsState()
     val notes by session.drafts.notes.collectAsState()
@@ -442,7 +442,7 @@ private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, gotIt: Int, pre
 }
 
 /**
- * Issue #3258: Got it on every note that needs nothing else, with how many (`PhoneSession.notesToGotIt`), as the Mac's
+ * Issue #3258: Got it on every merge note that needs nothing else, with how many (`PhoneSession.notesToGotIt`), as the Mac's
  * list head offers it. Each note closes as its own Got it would.
  */
 @Composable

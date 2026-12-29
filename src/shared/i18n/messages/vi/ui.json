@@ -19,9 +19,9 @@
   "uiCardFindPrevious": "Kết quả trước",
   "uiCardGotItAll": {
     "plural": "count",
-    "other": "Đã hiểu {count} ghi chú"
+    "other": "Đã hiểu {count} ghi chú gộp"
   },
-  "uiCardGotItAllRest": "Đóng các ghi chú này, kể cả ghi chú đã đặt sang một bên. Quyết định, câu trả lời đã lưu và ghi chú có nội dung chưa gửi vẫn ở lại.",
+  "uiCardGotItAllRest": "Đóng các ghi chú này về công việc đã gộp, kể cả ghi chú đã đặt sang một bên. Mọi thẻ khác vẫn ở lại, cũng như ghi chú có chuỗi trao đổi hoặc nội dung chưa gửi.",
   "uiCardKindAttention": "Cần chú ý",
   "uiCardKindDecision": "Quyết định",
   "uiCardKindEnded": "Đã kết thúc",

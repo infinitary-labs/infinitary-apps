@@ -19,10 +19,10 @@
   "uiCardFindPrevious": "Previous match",
   "uiCardGotItAll": {
     "plural": "count",
-    "one": "Got it on {count} note",
-    "other": "Got it on {count} notes"
+    "one": "Got it on {count} merge note",
+    "other": "Got it on {count} merge notes"
   },
-  "uiCardGotItAllRest": "Closes these notes, put-aside ones included. Decisions, saved answers and notes with unsent words stay.",
+  "uiCardGotItAllRest": "Closes these notes about merged work, put-aside ones included. Every other card stays, and so do notes with a thread or unsent words.",
   "uiCardKindAttention": "Attention",
   "uiCardKindDecision": "Decision",
   "uiCardKindEnded": "Ended",

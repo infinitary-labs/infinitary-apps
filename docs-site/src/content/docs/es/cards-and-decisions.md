@@ -47,8 +47,8 @@ Pulsa una fila, o ve a ella con ↑ y ↓ y pulsa Enter, para abrir su tarjeta.
 Cuando respondes o apartas la tarjeta, vuelve la lista con la siguiente tarjeta seleccionada; Esc o **Lista** en el selector vuelve sin responder.
 Bajo el puntero, una fila ofrece **Apartar**, y una nota ofrece además su propia marca, para resolverla sin abrirla.
 El signo menos en la esquina superior derecha de la barra de título de la lista aparta todas las tarjetas a la vez, como hace ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows), para despejar el centro de la ventana.
-Al lado, **Entendido en 12 notas** cierra todas las notas que solo necesitan un **Entendido**, incluidas las apartadas; se quedan las decisiones, las respuestas guardadas y las notas con texto sin enviar.
-**Presionar Entendido en todas las notas**, en la búsqueda de comandos, hace lo mismo.
+Al lado, **Entendido en 12 fusiones** cierra todas las notas sobre trabajo fusionado que solo necesitan un **Entendido**, incluidas las apartadas; se quedan todas las demás tarjetas y las notas con un hilo o con texto sin enviar.
+**Presionar Entendido en todas las notas de fusión**, en la búsqueda de comandos, hace lo mismo.
 Las tarjetas que apartas quedan plegadas al pie de la lista.
 Pulsa **Pila** para volver a ver una tarjeta cada vez; la app recuerda tu elección.
 

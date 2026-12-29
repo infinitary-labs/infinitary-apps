@@ -47,8 +47,8 @@ Pressione uma linha, ou vá até ela com ↑ e ↓ e pressione Enter, para abrir
 Depois que você responde ou deixa o cartão de lado, a lista volta com o próximo cartão selecionado; Esc ou **Lista** no seletor volta sem responder.
 Sob o ponteiro, uma linha oferece **Deixar de lado**, e uma nota oferece também a própria marca, para você resolvê-la sem abrir.
 O sinal de menos no canto superior direito da barra de título da lista deixa todos os cartões de lado de uma vez, como faz ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows), para liberar o meio da janela.
-Ao lado, **Entendi em 12 notas** fecha todas as notas que só precisam de um **Entendi**, inclusive as deixadas de lado; decisões, respostas salvas e notas com texto não enviado ficam.
-**Pressionar Entendi em todas as notas**, na busca de comandos, faz o mesmo.
+Ao lado, **Entendi em 12 mesclagens** fecha todas as notas sobre trabalho mesclado que só precisam de um **Entendi**, inclusive as deixadas de lado; todos os outros cartões ficam, assim como as notas com uma conversa ou com texto não enviado.
+**Pressionar Entendi em todas as notas de mesclagem**, na busca de comandos, faz o mesmo.
 Os cartões deixados de lado ficam recolhidos no fim da lista.
 Pressione **Pilha** para voltar a ver um cartão por vez; o app lembra a sua escolha.
 

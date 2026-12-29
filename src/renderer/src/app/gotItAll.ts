@@ -7,12 +7,11 @@ import type { ShellState } from "./store";
 type NoteFacts = Pick<Card, "actions" | "awaiting" | "ended" | "noteDone" | "sentBackAt">;
 
 /**
- * Whether Got it on every note may press this card's button (issue #3258): a
- * live note whose one button is Got it, with its author owing no answer. The
- * button's saved words tell Got it from Done, since a saved answer another
- * card keeps open also closes no task (`heldAnswerDone`), and so does an
- * ended card's Close. A button that carries no such words, from a core older
- * than them, is left alone.
+ * Whether Got it on every merge note may press this card's button (issue
+ * #3258): a live note the core marked as about merged work with nothing in
+ * its thread (`NoteDone.together`). A core older than the mark sends none, so
+ * its notes are left alone. The rest is asked again here because an action of
+ * this window's own changes a card before the core's next push does.
  */
 export function gotItAloneAnswers(card: NoteFacts): boolean {
   return (
@@ -20,8 +19,7 @@ export function gotItAloneAnswers(card: NoteFacts): boolean {
     card.ended === undefined &&
     card.awaiting === undefined &&
     card.sentBackAt === undefined &&
-    card.noteDone?.closesTask === false &&
-    card.noteDone.said?.label.m === "cardGotIt"
+    card.noteDone?.together === true
   );
 }
 

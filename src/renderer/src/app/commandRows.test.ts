@@ -186,10 +186,10 @@ describe("command search's list", () => {
         keys: undefined,
         refusal: null,
       },
-      // Issue #3258: searching for cards finds the way to close every note at once.
+      // Issue #3258: searching for cards finds the way to close every merge note at once.
       {
         id: "cards.got-it-all",
-        label: "Got it on every note",
+        label: "Got it on every merge note",
         keys: undefined,
         refusal: null,
       },

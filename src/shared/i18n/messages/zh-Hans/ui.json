@@ -19,9 +19,9 @@
   "uiCardFindPrevious": "上一个匹配",
   "uiCardGotItAll": {
     "plural": "count",
-    "other": "知道了 {count} 张便笺"
+    "other": "知道了 {count} 张合并便笺"
   },
-  "uiCardGotItAllRest": "关闭这些便笺，包括放到一边的。决定、已保存的回答和有未发送文字的便笺会留下。",
+  "uiCardGotItAllRest": "关闭这些关于已合并工作的便笺，包括放到一边的。其他卡片都会留下，有讨论或未发送文字的便笺也会留下。",
   "uiCardKindAttention": "注意",
   "uiCardKindDecision": "决定",
   "uiCardKindEnded": "已结束",

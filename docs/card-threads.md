@@ -28,7 +28,13 @@ While the captain's kept merge approval stands on the task, the captain's reply,
 A reply resolves nothing, except a line its author signs off ("Signing off" below) or marks as settling its decision ("Settled by your reply" below).
 The buttons stay pinned; explicit choices, task endings and author withdrawals retire cards, while minus puts them away.
 
-The captain’s minimize corner is presentation only (INF-1879): a decision or a note stays open, and a note is read only by its own Done or Got it (INF-2794).
+The captain’s minimize corner is presentation only (INF-1879): a decision or a note stays open, and a note is read only by its own Done or Got it (INF-2794), or by Got it on every merge note.
+That press takes only notes about work that already merged,
+with nothing in their thread,
+nothing unsent and nothing asked of the captain,
+and reads each one as its own Got it would (issue #3258;
+`docs/renderer.md`,
+"Got it on every merge note").
 A minimized decision or pending note sends no close steer, and consent waits rather than becoming a refusal.
 Reading an ordinary completed note still notifies its live crewmate author through the existing durable turn path; that acknowledgement never completes its task.
 A crewmate that already declared its work finished is not given that turn, since nothing is left for it, unless words rode the press, which it hears with the read in one turn: once no card of its own is up, the idle ladder wakes the first mate for its close at once (`IdleLadder.finishedRead`, INF-2718; after an update, INF-2662's turn ran in a fresh conversation that raised the closed note again).

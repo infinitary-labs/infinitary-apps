@@ -47,7 +47,7 @@ export type CardListProps = {
   onOpen: (index: number) => void;
   onPutAside: (entry: StackEntry) => void;
   onPutAllAside: () => void;
-  /** How many notes Got it on every note would press now (`notesToGotIt`). */
+  /** How many notes Got it on every merge note would press now (`notesToGotIt`). */
   gotItCount: number;
   onGotItAll: (input?: CardPressInput) => void;
   onDone: (card: Card) => void;

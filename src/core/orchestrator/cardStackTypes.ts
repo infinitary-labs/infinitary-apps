@@ -114,6 +114,11 @@ export type CardServiceHost = {
    */
   mergedLine?(card: Card): string | undefined;
   /**
+   * Whether a note is about work that already merged (issue #3258,
+   * `StoryNoteReads.aboutMergedWork`). Absent, none is.
+   */
+  aboutMergedWork?(card: Card): boolean;
+  /**
    * Another of the task's pull requests the record keeps that has not
    * merged, besides the one its completion offer merges (INF-2525).
    */

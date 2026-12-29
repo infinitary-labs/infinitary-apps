@@ -19,9 +19,9 @@
   "uiCardFindPrevious": "前の一致",
   "uiCardGotItAll": {
     "plural": "count",
-    "other": "お知らせ{count}件を了解"
+    "other": "マージ{count}件を了解"
   },
-  "uiCardGotItAllRest": "脇に置いたものも含めて、これらのお知らせを閉じます。判断、保存された回答、未送信の文字があるお知らせは残ります。",
+  "uiCardGotItAllRest": "脇に置いたものも含めて、マージ済みの作業についてのこれらのお知らせを閉じます。ほかのカードと、スレッドや未送信の文字があるお知らせは残ります。",
   "uiCardKindAttention": "要確認",
   "uiCardKindDecision": "判断",
   "uiCardKindEnded": "終了",

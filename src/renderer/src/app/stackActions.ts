@@ -263,7 +263,7 @@ export type StackSlice = {
    * hides - in one move. Cards the project focus holds back stay as they are.
    */
   putEveryCardAside: () => void;
-  /** Got it on every note in `notesToGotIt`, each through its own press (issue #3258). */
+  /** Got it on every merge note in `notesToGotIt`, each through its own press (issue #3258). */
   pressEveryGotIt: (input?: CardPressInput) => Promise<void>;
   /** Brings back every card put aside that the project focus lets through (INF-4002). */
   bringBackEveryCard: () => void;
@@ -502,7 +502,7 @@ function asideCards(s: AsideState, held: boolean): Card[] {
 }
 
 /**
- * The notes Got it on every note presses now (issue #3258): on the stage or
+ * The notes Got it on every merge note presses now (issue #3258): on the stage or
  * put aside, within the project focus, with nothing unsent in this window.
  */
 export function notesToGotIt(

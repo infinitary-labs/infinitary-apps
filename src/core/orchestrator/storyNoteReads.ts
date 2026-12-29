@@ -146,6 +146,19 @@ export class StoryNoteReads {
   }
 
   /**
+   * Whether a note is about work that already merged (issue #3258): its task
+   * closed by that merge, or it is the story note of a merge that kept its
+   * task open. Any other note of an open task may tell of what comes next.
+   */
+  aboutMergedWork(card: Card): boolean {
+    const record = card.taskId ? this.host.options.tasks.get(card.taskId) : undefined;
+    if (!record || card.actions.length > 0) return false;
+    const closedByMerge = TaskService.isClosed(record) && mergingClose(record.closedReason);
+    if (!closedByMerge && !isStoryNote(card)) return false;
+    return storyNoteMergeReceipt(record, card) !== undefined;
+  }
+
+  /**
    * The close that merged, or undefined while the task is open and after a
    * close that merged nothing: a merge that kept its task open still says so
    * after such a close.

@@ -15,14 +15,15 @@ import kotlin.math.ceil
 
 /**
  * The `tasks-got-it` part (scripts/android-test-plan.ts), what the iPhone's `testGotItOnEveryNote` checks: issue #3258,
- * one press on Tasks takes Got it on every note that needs nothing else, and leaves what still needs the person.
+ * one press on Tasks takes Got it on every note about merged work that needs nothing else, and leaves every other card.
  *
- * Data: four crewmates' notes, one of them put aside, beside a decision, a saved answer and a note with words not sent
- * yet (tests/helpers/phoneGotItAll.ts).
+ * Data: four crewmates' notes about merged work, one of them put aside, beside a merged note with words not sent yet, one
+ * with a line in its thread, a note about work that did not merge, a decision and a saved answer
+ * (tests/helpers/phoneGotItAll.ts).
  * Completion: the search button and, under it, the Waiting on you header's count of the four notes sit below the last
  * card's notice; the computer refuses one of the four at the tap, whose note comes back with the button for it, below the
- * two-line notice that says why; a second tap takes the button away; the computer then holds the decision, the answer and
- * the note with words, and no task closed.
+ * two-line notice that says why; a second tap takes the button away; the computer then holds the other five, and the
+ * press closed no task.
  */
 @RunWith(AndroidJUnit4::class)
 class TasksGotItJourney : Journey() {

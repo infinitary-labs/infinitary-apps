@@ -1715,14 +1715,14 @@ a wait the Mac saved with its fact (`said`) is worded in it with when the wait b
 and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
-While a note waits for just a Got it,
-the Waiting on you header ends with Got it on N notes (`PhoneGotItAll`,
+While a note about merged work waits for just a Got it,
+the Waiting on you header ends with Got it on N merge notes (`PhoneGotItAll`,
 issue #3258),
 or the button has a row of its own above the groups when that group has no rows.
 It counts and presses every such note,
 those put aside and those whose task sits under Working included,
 by the rule in `docs/renderer.md`,
-"Got it on every note".
+"Got it on every merge note".
 Each press is its own intent,
 as a note's own Got it is,
 and a note with words,

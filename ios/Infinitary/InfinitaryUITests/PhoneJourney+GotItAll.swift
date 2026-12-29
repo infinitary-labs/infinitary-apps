@@ -2,14 +2,15 @@ import XCTest
 
 /// The tasks-got-it part (scripts/phone-test-plan.ts): its test and the steps only it takes.
 extension PhoneJourney {
-    /// Issue #3258, "Clear many waiting note cards at once on iPhone": one press on Tasks takes Got it on every note that
-    /// needs nothing else, and leaves what still needs the person.
-    /// Data: four crewmates' notes, one of them put aside, beside a decision, a saved answer and a note with words not
-    /// sent yet (tests/helpers/phoneGotItAll.ts).
+    /// Issue #3258, "Clear many waiting note cards at once on iPhone": one press on Tasks takes Got it on every note about
+    /// merged work that needs nothing else, and leaves every other card.
+    /// Data: four crewmates' notes about merged work, one of them put aside, beside a merged note with words not sent yet,
+    /// one with a line in its thread, a note about work that did not merge, a decision and a saved answer
+    /// (tests/helpers/phoneGotItAll.ts).
     /// Completion: with a comment being written on one of the four, the Waiting on you header, below the last card's
     /// notice, counts the other three, and one tap closes those; swiping the notice away opens nothing; the comment is still open on Home; once it is cancelled
-    /// the header counts that note too and one tap takes the button away; the computer then holds the decision, the answer
-    /// and the note with words, and no task closed.
+    /// the header counts that note too and one tap takes the button away; the computer then holds the other five,
+    /// and the press closed no task.
     func testGotItOnEveryNote() async throws {
         try await launchJoined()
         let fixture = try await home("got-it-all-fixture")

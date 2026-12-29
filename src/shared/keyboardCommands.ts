@@ -568,7 +568,7 @@ export const KEYBOARD_COMMANDS = {
     risk: "close",
     keys: [],
   },
-  // Issue #3258: Got it on every waiting note that needs nothing else, chosen by name.
+  // Issue #3258: Got it on every waiting merge note that needs nothing else, chosen by name.
   "cards.got-it-all": {
     get label() {
       return m.commandCardsGotItAll();

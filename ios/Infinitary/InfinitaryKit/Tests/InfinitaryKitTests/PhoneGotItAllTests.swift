@@ -2,11 +2,11 @@ import Foundation
 import Testing
 @testable import InfinitaryKit
 
-/// Issue #3258, "Clear many waiting note cards at once": the request and its comments ask that one press never answer a
-/// decision, never finish a saved answer, and never drop a reply on its way or words not sent yet.
+/// Issue #3258, "Clear many waiting note cards at once": its maintainers welcome one press that "takes only notes
+/// about work that already merged" and "leaves out threads, unsent words and anything that still needs a press".
 ///
-/// The rule: Got it on every note presses a card if and only if it is a live note whose one button is Got it, its author
-/// owes no answer, it is within the project focus, shown or put aside, and nothing on this phone waits unsent or on its
+/// The rule: Got it on every merge note presses a card if and only if it is a live note the computer marked for it, with no
+/// choices, its author owes no answer, it is within the project focus, shown or put aside, and nothing on this phone waits unsent or on its
 /// way for it. Checked on every combination of the values below, through the session's own press, as the Mac's
 /// `gotItAll.test.ts` and Android's `PhoneGotItAllTest` check it.
 @MainActor @Suite struct PhoneGotItAllTests {
@@ -52,19 +52,20 @@ import Testing
     private struct Case { let name: String, presses: Bool, fields: [String: Any] }
     private struct Held { let name: String, presses: Bool, hold: @MainActor (ReadOnlySession, String) -> Void }
 
-    /// A note's button as `noteDoneOf` and `heldAnswerDone` (src/shared/cardLeave.ts) send it.
-    private static func button(_ label: String, _ word: String, closes: Bool) -> [String: Any] {
-        ["noteDone": ["label": label, "restWords": "", "closesTask": closes,
-                      "said": ["label": ["m": word], "restWords": ["m": "\(word)Rest"]]] as [String: Any]]
+    /// A note's button as the computer sends it (`NoteDone`, src/shared/cardLeave.ts).
+    private static func button(_ label: String, _ word: String, closes: Bool, together: Bool = false) -> [String: Any] {
+        var done: [String: Any] = ["label": label, "restWords": "", "closesTask": closes,
+                                   "said": ["label": ["m": word], "restWords": ["m": "\(word)Rest"]]]
+        if together { done["together"] = true }
+        return ["noteDone": done]
     }
-    private static let gotIt = button("Got it", "cardGotIt", closes: false)
+    private static let gotIt = button("Got it", "cardGotIt", closes: false, together: true)
 
     private static let buttons = [
-        Case(name: "Got it", presses: true, fields: gotIt),
+        Case(name: "Got it on a merge note", presses: true, fields: gotIt),
+        Case(name: "Got it on any other note", presses: false, fields: button("Got it", "cardGotIt", closes: false)),
         Case(name: "Done, closing its task", presses: false, fields: button("Done", "cardAnswerDone", closes: true)),
         Case(name: "Done, its task held open", presses: false, fields: button("Done", "cardAnswerDone", closes: false)),
-        Case(name: "a button an older computer worded", presses: false,
-             fields: ["noteDone": ["label": "Got it", "restWords": "", "closesTask": false] as [String: Any]]),
         Case(name: "no button", presses: false, fields: [:]),
     ]
     private static let choices = [
@@ -144,7 +145,7 @@ import Testing
         }
     }
 
-    @Test func thePressTakesExactlyTheNotesThatNeedNothingButAGotItInEveryCombination() async throws {
+    @Test func thePressTakesExactlyTheMarkedNotesThatNeedNothingButAGotItInEveryCombination() async throws {
         var cards: [[String: Any]] = [], takes: [String: Bool] = [:]
         for button in Self.buttons { for choice in Self.choices { for ending in Self.endings { for answer in Self.answers { for place in Self.places {
             let parts = [button, choice, ending, answer, place]

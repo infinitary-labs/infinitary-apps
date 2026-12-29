@@ -231,6 +231,7 @@ export class CardService {
       thread: (id) => this.thread(id),
       saveAside: (id, minimized) => this.saveAside(id, minimized),
       saveCard: (card) => this.saveCard(card),
+      scheduleBroadcast: () => this.scheduleBroadcast(),
     });
     this.runs = new RunCards({
       cards: () => this.cards.values(),

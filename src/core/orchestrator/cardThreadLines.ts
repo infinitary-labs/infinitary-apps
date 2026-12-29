@@ -22,6 +22,7 @@ export type CardThreadLinesOps = {
   /** Put a card aside, or bring it back. */
   saveAside(cardId: string, minimized: boolean): void;
   saveCard(card: Card): void;
+  scheduleBroadcast(): void;
 };
 
 /**
@@ -129,6 +130,9 @@ export class CardThreadLines {
     if (answered && facts.contributor && card)
       this.stage.hold(card, { writer: authorKey(facts.contributor) });
     this.host.broadcastThread?.(this.ops.thread(cardId));
+    // A line that sets no hold pushes no card by itself, and a thread's first
+    // one takes `NoteDone.together` off its note's button.
+    if (this.host.cardStore.threadStat(cardId)?.count === 1) this.ops.scheduleBroadcast();
     // An author's answer is a row on the card's task too (FI3-1189's rule
     // 1); the captain's reply already is one, through its steer or its ask.
     if ((who === "crewmate" || who === "firstmate") && about) {

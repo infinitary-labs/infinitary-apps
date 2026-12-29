@@ -19,10 +19,10 @@
   "uiCardFindPrevious": "Vorheriger Treffer",
   "uiCardGotItAll": {
     "plural": "count",
-    "one": "{count} Notiz verstanden",
-    "other": "{count} Notizen verstanden"
+    "one": "Verstanden: {count} zusammengeführt",
+    "other": "Verstanden: {count} zusammengeführt"
   },
-  "uiCardGotItAllRest": "Schließt diese Notizen, auch die beiseitegelegten. Entscheidungen, gespeicherte Antworten und Notizen mit ungesendetem Text bleiben.",
+  "uiCardGotItAllRest": "Schließt diese Notizen zu zusammengeführter Arbeit, auch die beiseitegelegten. Jede andere Karte bleibt, ebenso Notizen mit einem Verlauf oder ungesendetem Text.",
   "uiCardKindAttention": "Achtung",
   "uiCardKindDecision": "Entscheidung",
   "uiCardKindEnded": "Beendet",

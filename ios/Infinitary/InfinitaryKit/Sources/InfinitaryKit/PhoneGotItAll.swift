@@ -1,17 +1,13 @@
-/// Got it on every note (issue #3258), the Mac's `gotItAll.ts` and `notesToGotIt`: one press for the notes that need nothing
-/// but a Got it.
+/// Got it on every merge note (issue #3258), the Mac's `gotItAll.ts` and `notesToGotIt`: one press for the notes about
+/// merged work that need nothing but a Got it.
 public enum PhoneGotItAll {
-    /// The catalog's name for Got it, which the computer saves beside a note's button.
-    static let gotIt = "cardGotIt"
-
-    /// Whether the press may take this card: a live note whose one button is Got it, its author owing no answer. The
-    /// button's saved words tell Got it from Done, since a saved answer another card keeps open also closes no task. A
-    /// button that carries no such words, from a computer older than them, is left alone.
+    /// Whether the press may take this card: a live note the computer marked as about merged work with nothing in its
+    /// thread (`NoteDone.together`, src/shared/cardLeave.ts). A computer older than the mark sends none, so its notes are
+    /// left alone.
     public static func takes(_ card: PhoneCard) -> Bool {
-        let done = card.value["noteDone"]
-        return card.actions.isEmpty && !card.isPast && card.value["ended"] == .null
+        card.actions.isEmpty && !card.isPast && card.value["ended"] == .null
             && card.awaiting == nil && card.sentBackAt == nil
-            && done["closesTask"] == .bool(false) && done["said"]["label"]["m"].text == gotIt
+            && card.value["noteDone"]["together"] == .bool(true)
     }
 }
 

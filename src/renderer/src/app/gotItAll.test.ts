@@ -1,20 +1,21 @@
-import { ANSWER_DONE, heldAnswerDone, noteDoneFrom, noteDoneOf } from "@shared/cardLeave";
+import { heldAnswerDone, noteDoneOf } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
-import { said } from "@shared/i18n/said";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "./store";
 import { card, DECIDE, picture, resetShell } from "./storeTestKit";
 
 /**
- * Issue #3258, "Clear many waiting note cards at once": the request and its
- * comments ask that one press never answer a decision, never finish a saved
- * answer, and never drop a reply on its way or words not sent yet.
+ * Issue #3258, "Clear many waiting note cards at once": its maintainers
+ * welcome one press that "takes only notes about work that already merged"
+ * and "leaves out threads, unsent words and anything that still needs a
+ * press".
  *
- * The rule: Got it on every note presses a card if and only if it is a live
- * note whose one button is Got it, its author owes no answer, it is on the
- * stage or put aside within the project focus, and nothing in this window
- * waits unsent or on its way for it. Checked on every combination of the
- * values below, through the store's own press.
+ * The rule: Got it on every merge note presses a card if and only if it is a
+ * live note the core marked for it, with no choices, its author owes no
+ * answer, it is on the stage or put aside within the project focus, and
+ * nothing in this window waits unsent or on its way for it. Checked on every
+ * combination of the values below, through the store's own press. Which notes
+ * the core marks is `readsTogether.bounded.test.ts`'s.
  */
 
 const focus = vi.hoisted(() => ({ on: null as string | null }));
@@ -33,22 +34,14 @@ type CardCase = Case & { is: Partial<Card> };
 type Shell = ReturnType<typeof useShellStore.getState>;
 type HeldCase = Case & { holds: (id: string) => Partial<Shell> };
 
-const GOT_IT = noteDoneOf(undefined, false);
-const { said: _words, ...WORDLESS } = GOT_IT;
+const PLAIN = noteDoneOf(undefined, false);
+const GOT_IT = { ...PLAIN, together: true as const };
 
 const BUTTONS: CardCase[] = [
-  { name: "Got it", presses: true, is: { noteDone: GOT_IT } },
-  { name: "Got it on a task's note", presses: true, is: { noteDone: noteDoneOf("INF-1", false) } },
+  { name: "Got it on a merge note", presses: true, is: { noteDone: GOT_IT } },
+  { name: "Got it on any other note", presses: false, is: { noteDone: PLAIN } },
   { name: "Done, closing its task", presses: false, is: { noteDone: noteDoneOf("INF-1", true) } },
   { name: "Done, its task held open", presses: false, is: { noteDone: heldAnswerDone() } },
-  {
-    name: "Done, worded with a rest",
-    presses: false,
-    is: {
-      noteDone: noteDoneFrom({ label: ANSWER_DONE, restWords: said("cardGotItRest") }, false),
-    },
-  },
-  { name: "a button an older core worded", presses: false, is: { noteDone: WORDLESS } },
   { name: "no button", presses: false, is: {} },
 ];
 const CHOICES: CardCase[] = [
@@ -143,7 +136,7 @@ const noteDone = vi.fn(async (_id: string, _submission?: unknown, _words?: unkno
 }));
 const shell = () => useShellStore.getState();
 
-describe("Got it on every note (issue #3258)", () => {
+describe("Got it on every merge note (issue #3258)", () => {
   beforeEach(() => {
     noteDone.mockClear();
     vi.stubGlobal("window", { infinitary: { cards: { noteDone, list: async () => [] } } });
@@ -155,7 +148,7 @@ describe("Got it on every note (issue #3258)", () => {
     resetShell();
   });
 
-  it("presses exactly the notes that need nothing but a Got it, in every combination", async () => {
+  it("presses exactly the marked notes that need nothing but a Got it, in every combination", async () => {
     focus.on = "repo-mine";
     const wrong: string[] = [];
     let tried = 0;
@@ -207,7 +200,7 @@ describe("Got it on every note (issue #3258)", () => {
       }
     }
     expect(wrong).toEqual([]);
-    expect(tried).toBe(13 * 7 * 2 * 2 * 4 * 4);
+    expect(tried).toBe(13 * 5 * 2 * 2 * 4 * 4);
   });
 
   it("sends each note its own press, once, naming the version shown and what pressed it", async () => {

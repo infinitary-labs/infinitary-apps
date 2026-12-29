@@ -214,7 +214,7 @@ describe("the command catalog", () => {
       "cards.minimize",
       "cards.minimize-all",
       "cards.done",
-      // Issue #3258: Got it on every waiting note, from the window.
+      // Issue #3258: Got it on every waiting merge note, from the window.
       "cards.got-it-all",
       "cards.decline",
       "cards.maximize",

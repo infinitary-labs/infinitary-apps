@@ -751,16 +751,17 @@ describe("why a window command cannot run now", () => {
     );
   });
 
-  // Issue #3258: one press for every note that only waits to be read.
-  it("runs Got it on every note while one waits, put aside or not, and otherwise says why", () => {
-    const note = card("note", { noteDone: noteDoneOf(undefined, false) });
+  // Issue #3258: one press for every note about merged work that only waits to be read.
+  it("runs Got it on every merge note while one waits, put aside or not, and otherwise says why", () => {
+    const other = card("other", { noteDone: noteDoneOf(undefined, false) });
+    const note = card("note", { noteDone: { ...noteDoneOf(undefined, false), together: true } });
     const run = (over: Partial<RefusalState>) =>
       commandRefusal("cards.got-it-all", { ...HOME, ...over }, CLEAR);
     expect(run({ cards: [note] })).toBeNull();
     expect(run({ cards: [{ ...note, minimized: true }] })).toBeNull();
-    expect(run({ cards: [] })).toBe("No note is waiting for just a Got it");
+    expect(run({ cards: [other] })).toBe("No merge note is waiting for just a Got it");
     expect(run({ cards: [note], replyDrafts: { note: "Which release is this in?" } })).toBe(
-      "No note is waiting for just a Got it",
+      "No merge note is waiting for just a Got it",
     );
     expect(run({ cards: [note], view: "settings" })).toBe("Settings is open");
   });

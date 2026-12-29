@@ -13,7 +13,7 @@ extension ReadOnlySession {
         try await settled(begin(kind, restore), channel, args)
     }
 
-    /// Got it on every note of `notesToGotIt`, judged at the press rather than from the count drawn before it. They all
+    /// Got it on every merge note of `notesToGotIt`, judged at the press rather than from the count drawn before it. They all
     /// leave at the tap, and each settles alone: one the computer refuses comes back with its words.
     public func pressEveryGotIt() async {
         let presses = notesToGotIt.map { card in

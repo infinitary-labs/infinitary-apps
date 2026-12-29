@@ -1346,12 +1346,12 @@ class PhoneSession(
     suspend fun change(kind: PhoneIntent.Kind, channel: PhoneRequest, args: List<JsonElement>, restore: (() -> Unit)? = null): JsonElement =
         tapChanges.shown(kind, channel.raw, args, restore, taps = false)
 
-    /** The notes Got it on every note takes now under `focus` ([PhoneGotItAll]); none while the phone cannot make changes. */
+    /** The notes Got it on every merge note takes now under `focus` ([PhoneGotItAll]); none while the phone cannot make changes. */
     fun notesToGotIt(focus: String?): List<PhoneCard> =
         if (canChange) PhoneGotItAll.notes(cards.value, focus, taskBoard.value, intents.value, drafts::unsent) else emptyList()
 
     /**
-     * Got it on every note, judged at the press rather than from the count drawn before it. Each settles alone: one the
+     * Got it on every merge note, judged at the press rather than from the count drawn before it. Each settles alone: one the
      * computer refuses comes back, and the change notice says why.
      */
     fun pressEveryGotIt(focus: String?): List<PhoneCard> = notesToGotIt(focus).onEach { card ->

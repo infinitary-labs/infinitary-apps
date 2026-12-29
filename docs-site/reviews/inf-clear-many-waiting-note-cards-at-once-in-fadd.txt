@@ -20,3 +20,14 @@ reviewed zh-hant/cards-and-decisions.md #the-list read=2343cf6429bf88c6 lines=59
 reviewed zh-hant/iphone-and-ipad.md #what-it-shows read=168d252819ad6a56 lines=7c417d21
 reviewed ar/cards-and-decisions.md #the-list read=2343cf6429bf88c6 lines=598420f2,47f5a2f5
 reviewed ar/iphone-and-ipad.md #what-it-shows read=168d252819ad6a56 lines=7c417d21
+reviewed ar/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed de/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed es/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed fr/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed ja/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed ko/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed pt-br/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed ru/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed vi/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed zh-hans/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21
+reviewed zh-hant/iphone-and-ipad.md #what-it-shows read=890f3c5ad2065863 lines=7c417d21

@@ -379,7 +379,10 @@ test("the merge card warns when GitHub approvals cover only earlier commits (#33
     // The review of #3455 requires a failed refresh to keep the warning for this commit.
     await launched.close();
     github.setReview(change.number, { ...approved, readFails: true });
-    github.setChecks([{ name: "linux-checks", status: "completed", conclusion: "skipped" }]);
+    github.setChecks([
+      { name: "linux-checks", status: "completed", conclusion: "success" },
+      { name: "windows-checks", status: "completed", conclusion: "skipped" },
+    ]);
     const db = openDatabase(userDataDir);
     try {
       const tasks = new TaskService({ db, strict: true });
@@ -390,7 +393,7 @@ test("the merge card warns when GitHub approvals cover only earlier commits (#33
     launched = await launch();
     await resizeWindow(launched.app, launched.page, { width: 1280, height: 800 });
     const refreshed = factsStrip(cardBody(launched.page, title));
-    await expect(refreshed.checks).toContainText(m.taskChecksSkipped());
+    await expect(refreshed.rest("checks")).toContainText(m.taskChecksSkippedCount({ count: 1 }));
     await regionShot(refreshed.strip, test.info().outputPath("approval-after-failed-read.png"));
     await expect(refreshed.cell("approval")).toHaveText(m.settleApprovalOlderCommits());
     await expect(launched.page.getByRole("button", { name: MERGE, exact: true })).toBeEnabled();

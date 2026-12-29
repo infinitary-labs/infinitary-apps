@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "window-place",
+      "kind": "fix",
+      "area": "other",
+      "title": "The app reopens at the size and place you left it",
+      "body": "The app's window now opens where you left it, at the same size, and maximized if you left it maximized, after you quit, restart your computer or update the app. If the screen it was on is no longer connected, it opens on a screen that is, shrinking only as much as that screen needs. On Linux with Wayland, which lets no app choose where its window goes, it keeps its size and maximized state.",
+      "noPicture": "Nothing inside the window looks different; only where the window opens and its size change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

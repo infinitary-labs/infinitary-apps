@@ -297,6 +297,8 @@ const isolatedUnit = [
   "src/renderer/src/app/cardDrafts.test.ts",
   "src/renderer/src/app/commandRefusals.test.ts",
   "src/renderer/src/app/composer.test.ts",
+  // Its projectFocus mock must reach the store, which other files load unmocked.
+  "src/renderer/src/app/gotItAll.test.ts",
   "src/renderer/src/app/savedCardAnswers.test.ts",
   "src/renderer/src/app/stack.test.ts",
   "src/renderer/src/app/stackActions.test.ts",

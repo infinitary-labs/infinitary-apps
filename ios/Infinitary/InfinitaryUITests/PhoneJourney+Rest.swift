@@ -211,9 +211,57 @@ extension PhoneJourney {
         _ = try await home("scene-stage-finished")
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == 'Program, 0 running parts'"), object: mark, timeout: 10), .completed, app.debugDescription)
         picture("native-scene-between-program-stages")
+        if app.otherElements["crew-preview"].exists { closeCrewSummary() }
+        try await verifyHomeFigure(crewmate: remote, in: scene)
         try await verifyCrewGrouping(away: computerID)
         _ = try await home("scene-cleanup")
         XCTAssertTrue(remote.waitForAbsence(timeout: 10), "A departed task must leave the scene and its touch targets")
+    }
+
+    /// #1196: the phone's own switch hides the first mate's figure. The crew stay, a crewmate still opens its task, the
+    /// working line still shows during a turn, and the choice survives a relaunch.
+    private func verifyHomeFigure(crewmate: XCUIElement, in scene: XCUIElement) async throws {
+        let character = app.otherElements["phone-character"]
+        tapOnPhone(try openHomeFigureSwitch())
+        closeCrewGrouping()
+        XCTAssertTrue(character.waitForAbsence(timeout: 10), app.debugDescription)
+        picture("native-scene-figure-hidden")
+
+        revealCrew(crewmate, in: scene)
+        tapOnPhone(crewmate)
+        XCTAssertTrue(app.otherElements["crew-preview"].waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["open-crew-task"])
+        XCTAssertTrue(app.staticTexts["task-record-title"].waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["close-record"])
+
+        let turn = try await home("character-fixture")
+        let input = app.textFields["message-box"]
+        focusForPhoneTyping(input, in: app); input.typeText(try XCTUnwrap(turn["text"] as? String))
+        tapOnPhone(app.buttons["send-message"])
+        XCTAssertTrue(app.staticTexts["Working…"].waitForPresence(timeout: 20), app.debugDescription)
+        picture("native-scene-figure-hidden-working")
+        _ = try await home("character-finished")
+
+        app.terminate()
+        try await launchPhoneApp(app)
+        reach("Live", timeout: 20)
+        XCTAssertTrue(scene.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(character.exists, "The phone's choice must persist across relaunch\n\(app.debugDescription)")
+        tapOnPhone(try openHomeFigureSwitch())
+        closeCrewGrouping()
+        XCTAssertTrue(character.waitForPresence(timeout: 10), app.debugDescription)
+    }
+
+    private func openHomeFigureSwitch() throws -> XCUIElement {
+        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        showThisPhoneSide()
+        XCTAssertTrue(app.buttons["phone-settings-appearance"].waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["phone-settings-appearance"])
+        let toggle = app.switches["phone-home-figure"]
+        XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
+        if !toggle.isHittable { app.swipeUp() }
+        waitForSteadyTarget(toggle)
+        return toggle
     }
 
     /// INF-6955's approved plan, made per device by INF-14053's: the phone's own Appearance picks Group crew animation,

@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.app.CrewSummary
 import com.getinfinitary.app.LocalCrewGrouping
+import com.getinfinitary.app.LocalHomeFigure
 import com.getinfinitary.app.LocalDark
 import com.getinfinitary.app.LocalPalette
 import com.getinfinitary.app.PhoneFonts
@@ -85,6 +86,7 @@ import com.getinfinitary.app.PhoneTheme
 import com.getinfinitary.app.ownDirection
 import com.getinfinitary.app.ownDirectionFromLeading
 import com.getinfinitary.kit.PhoneCrewGrouping
+import com.getinfinitary.kit.PhoneHomeFigure
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
@@ -123,6 +125,10 @@ fun CrewStage(
     val heardGrouping by session.crewGrouping.collectAsState()
     val groupsCrew by session.homeGroupsCrew.collectAsState()
     val grouping = PhoneCrewGrouping.drawn(LocalCrewGrouping.current, heardGrouping, groupsCrew)
+    val heardFigure by session.homeFigure.collectAsState()
+    val figure = PhoneHomeFigure.drawn(LocalHomeFigure.current, heardFigure)
+    // A hidden figure takes no cues, so showing it again replays nothing.
+    val cued by rememberUpdatedState(figure)
     val cache = remember(host) { PhoneSceneRoster.Cache() }
     val read = remember(board) { SceneBoard.of(board) }
     val roster = cache.read(
@@ -182,7 +188,7 @@ fun CrewStage(
     }
     DisposableEffect(host) {
         val character = host.painter.character
-        CharacterReactions.shown(character, true)
+        CharacterReactions.shown(character, cued)
         CharacterReactions.crew(host.painter.crew, true)
         onDispose {
             CharacterReactions.shown(character, false)
@@ -207,10 +213,15 @@ fun CrewStage(
         onDispose {
             if (holding) {
                 host.renderer.setRunning(true)
-                CharacterReactions.shown(host.painter.character, true)
+                CharacterReactions.shown(host.painter.character, cued)
                 CharacterReactions.crew(host.painter.crew, true)
             }
         }
+    }
+    LaunchedEffect(host, figure, holding) {
+        val character = host.painter.character
+        if (!holding) CharacterReactions.shown(character, figure)
+        if (!figure) character.discardReactions()
     }
     LaunchedEffect(host) { session.sceneSignals.collect { CharacterReactions.signal(it.sceneSignal()) } }
     LaunchedEffect(host) { session.emotes.collect { CharacterReactions.reacted(it) } }
@@ -221,6 +232,7 @@ fun CrewStage(
     val input = CrewScenePainter.Input(
         roster = roster,
         state = CharacterState.of(call.on, busy),
+        figure = figure,
         offsetX = viewport.offset.width + with(density) { corner.x.toDp().value } - point.x,
         offsetY = viewport.offset.height + with(density) { corner.y.toDp().value } - point.y,
         scale = viewport.scale,
@@ -336,17 +348,19 @@ fun CrewStage(
         // reads its place on the stage and accessibility its state; it draws nothing and takes no touch. It comes before
         // the crewmates' squares: Android's accessibility leaves out a node that a later one covers whole, and this
         // square would hide every crewmate passing in front of the first mate.
-        val side = CrewScenePainter.FIRSTMATE * viewport.scale
-        Box(
-            Modifier.offset((viewport.home.x - point.x - side / 2).dp, (viewport.home.y - point.y - side / 2).dp)
-                .size(side.dp).testTag("phone-character")
-                .semantics {
-                    contentDescription = PhoneMessages.`phoneCharacterFirstMate`()
-                    // Until the computer says what the first mate is doing, the phone does not guess. The state's own
-                    // name, as the iPhone's accessibility value gives it, not a catalog word.
-                    stateDescription = if (observed) input.state.name.lowercase() else PhoneMessages.`phoneSceneActivityUnknown`()
-                },
-        )
+        if (figure) {
+            val side = CrewScenePainter.FIRSTMATE * viewport.scale
+            Box(
+                Modifier.offset((viewport.home.x - point.x - side / 2).dp, (viewport.home.y - point.y - side / 2).dp)
+                    .size(side.dp).testTag("phone-character")
+                    .semantics {
+                        contentDescription = PhoneMessages.`phoneCharacterFirstMate`()
+                        // Until the computer says what the first mate is doing, the phone does not guess. The state's own
+                        // name, as the iPhone's accessibility value gives it, not a catalog word.
+                        stateDescription = if (observed) input.state.name.lowercase() else PhoneMessages.`phoneSceneActivityUnknown`()
+                    },
+            )
+        }
         // Each crewmate and program as accessibility reads it: its 44-point square where the last frame drew it, inside
         // the stage. These take no touch; the stage's own tap answers it.
         Box(Modifier.matchParentSize().clipToBounds()) {

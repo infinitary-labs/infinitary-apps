@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.getinfinitary.kit.PhoneLook as LookChoice
 import com.getinfinitary.kit.PhoneCrewGrouping
+import com.getinfinitary.kit.PhoneHomeFigure
 import com.getinfinitary.kit.PhoneOwnTheme
 import com.getinfinitary.kit.PhoneOwnThemes
 import com.getinfinitary.kit.PhoneSaved
@@ -19,6 +20,9 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** This phone's own Group crew animation (`PhoneAppearance.crewGrouping`) for the crew stage; null while it has none. */
 val LocalCrewGrouping = staticCompositionLocalOf<String?> { null }
+
+/** This phone's own First mate on Home (`PhoneAppearance.homeFigure`) for the crew stage; null while it has none. */
+val LocalHomeFigure = staticCompositionLocalOf<Boolean?> { null }
 
 /** The app's own preferences file, where the phone keeps what it never sends to the computer. */
 class PreferencesSaved(context: Context) : PhoneSaved {
@@ -65,6 +69,23 @@ class PhoneAppearance(private val saved: PhoneSaved) {
     /** A computer's own crew grouping was heard: a phone that has not chosen starts from it, once, and keeps it. */
     fun heardCrewGrouping(grouping: String?) {
         if (_crewGrouping.value == null) PhoneCrewGrouping.seed(grouping, saved)?.let { _crewGrouping.value = it }
+    }
+
+    private val _homeFigure = MutableStateFlow(PhoneHomeFigure.saved(saved))
+    /**
+     * First mate on Home (docs/android.md, "Hiding the first mate's figure"), kept on this phone alone; null until this
+     * phone chooses or first hears the computer's own choice.
+     */
+    val homeFigure: StateFlow<Boolean?> = _homeFigure.asStateFlow()
+
+    fun homeFigure(drawn: Boolean) {
+        _homeFigure.value = drawn
+        PhoneHomeFigure.save(drawn, saved)
+    }
+
+    /** A computer's own choice was heard: a phone that has not chosen starts from it, once, and keeps it. */
+    fun heardHomeFigure(drawn: Boolean?) {
+        if (_homeFigure.value == null) PhoneHomeFigure.seed(drawn, saved)?.let { _homeFigure.value = it }
     }
 
     fun choose(look: LookChoice) {

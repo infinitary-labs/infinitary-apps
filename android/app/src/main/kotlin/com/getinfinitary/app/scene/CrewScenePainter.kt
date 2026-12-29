@@ -12,6 +12,8 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
     data class Input(
         val roster: PhoneSceneRoster,
         val state: CharacterState,
+        /** Whether the first mate's figure is drawn in the middle (`PhoneHomeFigure`). */
+        val figure: Boolean = true,
         val fold: CharacterFold = CharacterFold(),
         /** Where the scene's origin sits, in points from the surface's top left, and its zoom. */
         val offsetX: Double,
@@ -50,13 +52,14 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val input = input ?: return false
         val roster = input.roster
         val clock = if (still) 0.0 else now
-        val pose = if (still) CharacterPose.still(input.state, input.fold.folding, 0.0)
+        // Hidden, the figure's motion does not advance, and none of the crew effects it sets off plays.
+        val pose = if (!input.figure) null else if (still) CharacterPose.still(input.state, input.fold.folding, 0.0)
             else character.advance(clock, input.state, input.fold, cache.stormHome.asList())
         // A warp takes the home crew along, as the first mate's 280-point drawing plays it.
         val coreR = FIRSTMATE * 0.27
         val raw = crew.frame(
-            roster, clock, still, CharacterWarp.frame(pose, coreR), CharacterSupernova.frame(pose, coreR),
-            CharacterMeteors.frame(pose, coreR, cache.stormHome.asList()),
+            roster, clock, still, pose?.let { CharacterWarp.frame(it, coreR) }, pose?.let { CharacterSupernova.frame(it, coreR) },
+            pose?.let { CharacterMeteors.frame(it, coreR, cache.stormHome.asList()) },
         )
         val (frame, lightMoving) = lit(raw, input.lit, input.litComputer, lightElapsed, if (still) 0.0 else PhoneTheme.surfaceMillis / 1000.0)
         val palette = input.palette
@@ -69,9 +72,11 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val meteors = crew.meteors
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, false, pen) }
         PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.bracketed)
-        val firstmate = pen.copy()
-        firstmate.translateBy(roster.homeX - FIRSTMATE / 2, roster.height / 2 - FIRSTMATE / 2)
-        CharacterPainter.draw(pose, firstmate, PenSize(FIRSTMATE, FIRSTMATE), cache, palette, "scene")
+        if (pose != null) {
+            val firstmate = pen.copy()
+            firstmate.translateBy(roster.homeX - FIRSTMATE / 2, roster.height / 2 - FIRSTMATE / 2)
+            CharacterPainter.draw(pose, firstmate, PenSize(FIRSTMATE, FIRSTMATE), cache, palette, "scene")
+        }
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, true, pen) }
         PhoneCrewPainter.drawMarks(frame, input.selection, input.bracketed, pen, palette)
         return lightMoving

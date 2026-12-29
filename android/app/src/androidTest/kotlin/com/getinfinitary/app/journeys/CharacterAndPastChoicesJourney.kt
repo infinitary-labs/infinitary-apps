@@ -8,6 +8,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import com.getinfinitary.kit.PhoneMessages
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -220,6 +221,7 @@ class CharacterAndPastChoicesJourney : TalkJourney() {
             requireSoon("The program's mark reads ${stateOf(programTag)}") { stateOf(programTag) == "Program, 0 running parts" }
             picture("native-scene-between-program-stages")
         }
+        homeFigure(remote)
         crewGrouping()
         if (pressable) runCatching {
             openingView()
@@ -446,6 +448,53 @@ class CharacterAndPastChoicesJourney : TalkJourney() {
         picture(name)
         back()
         requireThat(waitForGone(By.res("task-record-title")), "$name: the record stayed open")
+    }
+
+    /**
+     * #1196: the phone's own switch hides the first mate's figure. The crew stay, a crewmate still opens its task, the
+     * working line still shows during a turn, and the choice survives a relaunch.
+     */
+    private fun homeFigure(crewmate: String) {
+        val mate = By.res("phone-character")
+        pressHomeFigure()
+        fact("Hidden, Home draws no first mate") {
+            requireThat(waitForGone(mate), "The first mate is still drawn")
+            picture("native-scene-figure-hidden")
+        }
+        fact("With the first mate hidden, a crewmate still opens its task") {
+            panTo(By.res("crew-task-$crewmate"), "the other computer's crewmate").tapWhenStill()
+            tap(By.res("open-crew-task"))
+            requireVisible(By.res("task-record-title"), "the record Open task shows")
+            back()
+        }
+        backToScene()
+        val turn = home("character-fixture")
+        type(By.res("message-input"), turn.getString("text"))
+        requireSoon("Send never lit") { device.findObject(By.res("send-button"))?.isEnabled == true }
+        tap(By.res("send-button"))
+        fact("With the first mate hidden, a turn still shows the working line") {
+            requireVisible(By.text(PhoneMessages.`phoneComposerWorking`()), "the working line", 20_000)
+            picture("native-scene-figure-hidden-working")
+        }
+        home("character-finished")
+        relaunch()
+        fact("The hidden first mate stays hidden after a relaunch") {
+            requireVisible(By.res("crew-scene"), "the crew scene")
+            requireThat(waitForGone(mate), "The relaunch drew the first mate again")
+        }
+        pressHomeFigure()
+        fact("Turned on again, Home draws the first mate") { requireVisible(mate, "the first mate") }
+    }
+
+    private fun pressHomeFigure() {
+        tap(By.res("settings-button"))
+        showThisPhoneSide()
+        tapSettingsRow("settings-appearance")
+        requireVisible(By.res("phone-theme"), "the Appearance page")
+        reveal(By.res("phone-home-figure"), "First mate on Home", { device.findObject(By.res("settings-sheet")) }).tapWhenStill()
+        back(); back()
+        if (exists(By.res("settings-sheet"))) back()
+        if (exists(By.res("settings-sheet"))) back()
     }
 
     /**

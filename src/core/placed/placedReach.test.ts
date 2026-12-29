@@ -442,6 +442,81 @@ describe("a task that runs on a computer that runs work", () => {
     expect(home.tasks.get("t-late-now")?.activity).toBe("idle");
   });
 
+  it("ends the turn a late report opens at once on another computer for a Claude crewmate with no background task (#1852)", async () => {
+    const claude = await scriptedClaudeWorld();
+    stops.push(scriptedClaudeCleanup);
+    const at = await world(undefined, { claude });
+    const home = at.home();
+    const taskId = "t-late-claude";
+    try {
+      claude.answer({ text: "Merge request open." });
+      await at.start(taskId);
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("Merge request open.");
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      await home.placed.answer(at.deviceId, "inf:work:report", {
+        task: taskId,
+        callId: "report-claude-now",
+        text: "The check finished too.",
+      });
+
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("The check finished too.");
+      expect(home.tasks.get(taskId)?.activity).toBe("idle");
+      const reports = home.tasks
+        .timeline(taskId)
+        .filter((event) => event.kind === "report" && event.text === "The check finished too.");
+      expect(reports).toHaveLength(1);
+      // The next message goes as its own turn, with no interrupt needed.
+      const asked = claude.served().length;
+      claude.answer({ text: "Read your follow-up." });
+      await home.supervisor.steer.steerCrewmate(taskId, "Now check the header.");
+      await expect.poll(() => claude.served().length).toBeGreaterThan(asked);
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("Read your follow-up.");
+      expect(home.tasks.get(taskId)?.activity).toBe("idle");
+    } finally {
+      claude.endClient();
+    }
+  });
+
+  it("keeps the turn a late report opens on another computer open while a Claude crewmate's client runs background work (#1852)", async () => {
+    const claude = await scriptedClaudeWorld();
+    stops.push(scriptedClaudeCleanup);
+    const at = await world(undefined, { claude });
+    const home = at.home();
+    const taskId = "t-late-claude-bg";
+    const posture = () => {
+      const record = home.tasks.get(taskId);
+      if (!record) throw new Error(`No task ${taskId}.`);
+      return home.supervisor.postures.workPosture(record);
+    };
+    try {
+      claude.answer({ text: "Merge request open." });
+      await at.start(taskId);
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("Merge request open.");
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      claude.listBackgroundTasks([{ id: "bybac1mss", description: "Run the long suite" }]);
+      await expect.poll(posture).toEqual({ state: "active", reason: "job" });
+
+      await home.placed.answer(at.deviceId, "inf:work:report", {
+        task: taskId,
+        callId: "report-claude-bg",
+        text: "The check finished too.",
+      });
+      // The turn stays open while the client runs its background task.
+      expect(home.tasks.get(taskId)?.activity).toBe("running");
+      // The client begins the turn it knows of by itself, and its end ends it here.
+      claude.answer({ text: "The suite passed." });
+      claude.continueTurn();
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      expect(home.tasks.get(taskId)?.outcome).toBe("The check finished too.");
+      const reports = home.tasks
+        .timeline(taskId)
+        .filter((event) => event.kind === "report" && event.text === "The check finished too.");
+      expect(reports).toHaveLength(1);
+    } finally {
+      claude.endClient();
+    }
+  });
+
   it("ends the turn a late report opened when it is interrupted, and sends the words waiting on it", async () => {
     const at = await world();
     model([

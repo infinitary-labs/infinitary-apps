@@ -131,6 +131,14 @@ describe("a report that comes with no turn running", () => {
         resume: { backend: "claude", sessionId: "s1" },
       }),
     );
+    // Its client runs a background task, so the client begins the turn that
+    // takes the report; with none the report's turn ends at once.
+    crewmate.emit({
+      type: "background_work_changed",
+      count: 1,
+      tasks: [{ id: "b7xk2", description: "pnpm test src/core/orchestrator" }],
+    });
+    await settle();
     await onReport(REPORT, undefined, {});
     await settle();
     expect(tasks.get(taskId)?.activity).toBe("running");

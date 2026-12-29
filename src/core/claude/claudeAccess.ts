@@ -77,6 +77,13 @@ export type ClaudeAccessRead = {
   gateway?: ClaudeAccessSource;
 };
 
+/** Raised when Claude's settings on this computer cannot be read, so no session starts on a guess. */
+export function claudeSettingsUnread(): Error {
+  return new Error(
+    "Infinitary could not confirm this computer’s Claude settings. Claude work did not start.",
+  );
+}
+
 /** The settings reader's shape; production is the client library's own. */
 export type ResolveClaudeSettings = (options: ResolveSettingsOptions) => Promise<ResolvedSettings>;
 
@@ -128,7 +135,7 @@ async function readServerManagedCache(
 }
 
 /** How Claude Code reads a setting that turns something on. */
-const BEDROCK_ON = /^(?:1|true|yes|on)$/i;
+export const SETTING_ON = /^(?:1|true|yes|on)$/i;
 
 /**
  * The Amazon Bedrock setup Claude Code's settings name (`readClaudeBedrockSetup`):
@@ -193,13 +200,11 @@ export async function readClaudeWorkSettings(
     ...(serverManagedSettings ? { serverManagedSettings } : {}),
   }).catch(() => undefined);
   if (!settings || !Array.isArray(settings.sources) || settings.effective.policyHelper)
-    throw new Error(
-      "Infinitary could not confirm this computer’s Claude settings. Claude work did not start.",
-    );
+    throw claudeSettingsUnread();
   for (const source of settings.sources) {
     if (source.source !== "managed") continue;
     const enabled = source.settings?.env?.CLAUDE_CODE_USE_BEDROCK;
-    if (BEDROCK_ON.test(String(enabled).trim()))
+    if (SETTING_ON.test(String(enabled).trim()))
       throw new Error(
         "This computer’s Claude settings send work to Amazon Bedrock. Connect Amazon Bedrock in Infinitary to use it here.",
       );
@@ -223,9 +228,9 @@ export async function sessionPolicy(
   return bypassRefused ? { ...read, bypassOff: true } : read;
 }
 
-type TierKeys = { command?: string; address?: string; headers?: string };
+export type TierKeys = { command?: string; address?: string; headers?: string };
 
-function tierKeys(settings: unknown): TierKeys {
+export function tierKeys(settings: unknown): TierKeys {
   if (!settings || typeof settings !== "object") return {};
   const record = settings as Record<string, unknown>;
   const command = typeof record.apiKeyHelper === "string" ? record.apiKeyHelper.trim() : "";
@@ -241,6 +246,18 @@ function tierKeys(settings: unknown): TierKeys {
     ...(command ? { command } : {}),
     ...(address ? { address } : {}),
     ...(headers.trim() ? { headers } : {}),
+  };
+}
+
+/** One tier's keys as the flag settings a session is handed. */
+export function accessSettingsOf(keys: TierKeys): ClaudeAccessSettings {
+  const env = {
+    ...(keys.address ? { ANTHROPIC_BASE_URL: keys.address } : {}),
+    ...(keys.headers ? { ANTHROPIC_CUSTOM_HEADERS: keys.headers } : {}),
+  };
+  return {
+    ...(keys.command ? { apiKeyHelper: keys.command } : {}),
+    ...(Object.keys(env).length > 0 ? { env } : {}),
   };
 }
 
@@ -272,14 +289,7 @@ export async function readClaudeAccess(
     }
     if (tier.source === "user") own = { ...own, ...tierKeys(tier.settings) };
   }
-  const env = {
-    ...(own.address ? { ANTHROPIC_BASE_URL: own.address } : {}),
-    ...(own.headers ? { ANTHROPIC_CUSTOM_HEADERS: own.headers } : {}),
-  };
-  const settings: ClaudeAccessSettings = {
-    ...(own.command ? { apiKeyHelper: own.command } : {}),
-    ...(Object.keys(env).length > 0 ? { env } : {}),
-  };
+  const settings = accessSettingsOf(own);
   const command = organization.command ?? own.command;
   const source: ClaudeAccessSource | undefined = organization.command
     ? "organization"
@@ -396,7 +406,7 @@ function bedrockKeys(settings: unknown) {
     return typeof value === "string" && value.trim() ? value.trim() : undefined;
   };
   const on = (name: string) =>
-    env[name] === undefined ? undefined : BEDROCK_ON.test(String(env[name]).trim());
+    env[name] === undefined ? undefined : SETTING_ON.test(String(env[name]).trim());
   return {
     enabled: on("CLAUDE_CODE_USE_BEDROCK"),
     address: text("ANTHROPIC_BEDROCK_BASE_URL"),

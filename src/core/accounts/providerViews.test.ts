@@ -28,6 +28,7 @@ describe("buildProviderViews", () => {
         name: "Claude",
         tier: "subscription",
         authTypes: ["oauth"],
+        localClaude: true,
         connected: true,
         activeAuthType: "oauth",
         billedPerToken: false,

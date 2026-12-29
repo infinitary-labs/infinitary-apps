@@ -14,6 +14,7 @@ const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
 const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** A home that carries a work computer's sign-in with another account there (`computer-sign-in-another.md`). */
 const COMPUTER_SIGN_IN_ANOTHER = contractChange("computer-sign-in-another");
+const LOCAL_CLAUDE = contractChange("local-claude-setup");
 /** An address the captain typed in a task's browser (`browser-typed-address.md`). */
 const TYPED_ADDRESS = contractChange("browser-typed-address");
 /** What a computer can do, chosen as it is added (`device-add-abilities.md`). */
@@ -118,6 +119,13 @@ export function refusedForOlderHome(
     !listsChange(homeChanges, MODEL_CHECK_ON_COMPUTERS)
   )
     throw new Error(m.viewModelCheckUpdateThere({ mac: homeName() }));
+  // Dropping the local choice would silently start a browser sign-in.
+  if (
+    channel === "inf:accounts:add" &&
+    (rawArgs[2] as { localClaude?: unknown } | undefined)?.localClaude === true &&
+    !listsChange(homeChanges, LOCAL_CLAUDE)
+  )
+    throw new Error(m.accountsClaudeLocalUpdate());
   // An older home drops `another` for a work computer's account, which would use the sign-in already there.
   if (
     channel === "inf:accounts:sign-in" &&

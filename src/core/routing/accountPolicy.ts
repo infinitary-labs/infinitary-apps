@@ -1,3 +1,4 @@
+import { isLocalClaudeAccount } from "@shared/accounts";
 import { usedOn } from "@shared/accountUseOn";
 import { type AccountMode, accountModeForProvider } from "@shared/providers";
 import {
@@ -126,6 +127,30 @@ export function leftOut(
   project?: string | null,
 ): boolean {
   return !usedOn(candidate.useOn, project ?? null);
+}
+
+/**
+ * Work already assigned to a Claude account must never move into or out of
+ * the person's local setup on its own. The id survives a disconnect.
+ * A new choice or an explicit move has no previous account to protect.
+ */
+export function canSubstituteAccount(
+  from: string | null | undefined,
+  to: string | undefined,
+): boolean {
+  if (!from || from === to) return true;
+  return !isLocalClaudeAccount(from) && (!to || !isLocalClaudeAccount(to));
+}
+
+/** Dropping the old binding would allow an implicit choice across the local sign-in boundary. */
+export function needsClaudeBinding(
+  from: string | undefined,
+  accounts: readonly { id: string }[],
+): boolean {
+  return (
+    (from !== undefined && isLocalClaudeAccount(from)) ||
+    accounts.some(({ id }) => isLocalClaudeAccount(id))
+  );
 }
 
 /** Headroom within this many points counts as a tie for tiebreak purposes. */

@@ -28,7 +28,16 @@ Mỗi tài khoản có một nhãn tên, để bạn phân biệt tài khoản c
 Khi đăng nhập không cho biết tên tài khoản, một ô nhập tên sẽ mở để bạn gõ tên.
 Để đổi tên sau này, mở menu của tài khoản và chọn **Đổi tên**.
 
-Tài khoản Claude thì khác.
+Nếu bạn đã dùng Claude trong cửa sổ dòng lệnh, hãy chọn **Dùng thiết lập Claude cục bộ** trên máy tính chạy tác vụ.
+Infinitary dùng lệnh `claude` của máy tính đó để kiểm tra đăng nhập và khởi chạy phiên, kể cả khi tổ chức của bạn cung cấp tập lệnh riêng.
+Nếu máy có nhiều lệnh như vậy, Infinitary dùng lệnh mà cửa sổ dòng lệnh của bạn chạy.
+Tập lệnh riêng có thể đặt biến môi trường, chỉ định thư mục Claude riêng hoặc truyền `--settings` riêng trước các đối số của bạn.
+Lệnh lấy token, địa chỉ và tiêu đề yêu cầu trong `~/.claude/settings.json` cũng hoạt động, nhưng khóa API hoặc thông tin đăng nhập khác phải nằm trong tập lệnh, không phải trong tệp đó.
+Nếu chưa đăng nhập, hãy đăng nhập trên máy đó rồi thử lại.
+Infinitary chỉ hỏi về hạn mức khi lệnh xác nhận gói cá nhân Pro, Max hoặc Ultra.
+Khi bạn ngắt kết nối, phiên đăng nhập trong cửa sổ dòng lệnh vẫn còn và tác vụ không tự chuyển giữa thiết lập này và tài khoản Claude riêng.
+
+Các quy tắc sau đây của Claude áp dụng cho các tài khoản riêng được thêm bằng **Claude**.
 Mỗi tài khoản đăng nhập qua trang đăng nhập riêng của Claude Code trong trình duyệt của bạn, vào một thư mục Claude Code riêng trong thư mục chính của bạn, bên cạnh thư mục của chính Claude Code, nên bạn có thể thêm nhiều tài khoản.
 Hàng của tài khoản cho biết ai đang đăng nhập và gói của họ, và không có **Đổi tên**.
 Hàng đó cũng cho biết tài khoản dùng đăng nhập nào: một đăng nhập chỉ dành cho Infinitary, hay đăng nhập Claude mà terminal của bạn sử dụng.

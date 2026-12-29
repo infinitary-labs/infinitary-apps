@@ -72,6 +72,7 @@ export function signInActionHandlers(
         type,
         {
           enterpriseHost: options?.enterpriseHost,
+          ...(options?.localClaude ? { localClaude: true } : {}),
           ...(options?.deviceId
             ? {
                 connectedAtHome: (await services.vault.views()).some(

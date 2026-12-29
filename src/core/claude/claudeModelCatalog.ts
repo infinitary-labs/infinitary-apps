@@ -1,6 +1,6 @@
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import { modelLine } from "@shared/modelListing";
-import type { ClaudeAccessSettings } from "./claudeAccess";
+import type { ClientClaudeAccess } from "./claudeAccess";
 import { compareVersions } from "./claudeCli";
 import { type IdleClaudeQueryFactory, withIdleClaudeQuery } from "./claudeIdleQuery";
 import { CLAUDE_MODELS } from "./claudeModels";
@@ -174,6 +174,8 @@ export function claudeServedModels(
  */
 export async function readClaudeModelCatalog(
   options: {
+    /** The command the local account connected, when the account chose one. */
+    executable?: string;
     cwd?: string;
     timeoutMs?: number;
     factory?: ClaudeCatalogQueryFactory;
@@ -182,9 +184,11 @@ export async function readClaudeModelCatalog(
     /** The account's own folder; absent, the machine's default login. */
     configDir?: string;
     /** The person's own token command, address and gateway headers, as a session is handed them (`claudeAccess.ts`). */
-    settings?: ClaudeAccessSettings;
+    settings?: ClientClaudeAccess;
     /** Absent, the person's own settings file is read (`claudeIdleQuery.ts`). */
     network?: () => Promise<ClaudeNetwork>;
+    /** Laid over the client's environment (`claudeIdleQuery.ts`). */
+    env?: NodeJS.ProcessEnv;
     /** Ends the read early; the read then settles once its client has exited (`claudeIdleQuery.ts`). */
     stop?: AbortSignal;
   } = {},

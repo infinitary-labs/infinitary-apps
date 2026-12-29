@@ -1,10 +1,13 @@
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { writeLoginShellStub } from "../../src/core/loginShellStub";
 import { SUBSCRIPTIONS_WORDS } from "../../src/renderer/src/settings/subscriptionsWords";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountRegistry, seedAccountStore } from "./accountFixtures";
-import { launchApp } from "./launch";
-import { claudeOwnFolderHome, writeMockClaudeClient } from "./mockClaudeClient";
+import { type LaunchedApp, launchApp } from "./launch";
+import { claudeOwnFolderHome, signedInClaudeHome, writeMockClaudeClient } from "./mockClaudeClient";
 import { starterFor } from "./starters";
 
 /**
@@ -16,6 +19,128 @@ import { starterFor } from "./starters";
  */
 
 const CLAUDE_PERSONAL = "acct_claude_firstrun";
+
+test("a signed-out local command leaves first launch open and asks for a terminal sign-in", async () => {
+  const userDataDir = scratchDir("infinitary-e2e-");
+  const app = await launchApp({
+    userDataDir,
+    env: { INFINITARY_CLAUDE_CLI: writeMockClaudeClient(join(userDataDir, "bin")) },
+  });
+  try {
+    const { page } = app;
+    await page.getByRole("button", { name: /^This computer / }).click();
+    const gate = page.locator("[data-first-run-gate]");
+    await gate.getByRole("button", { name: "Use local Claude setup" }).click();
+    await expect(gate).toContainText(m.accountsClaudeLocalSignedOut(), { timeout: 15_000 });
+    expect(await page.evaluate(() => window.infinitary.accounts.list())).toEqual([]);
+    await expect(gate.getByRole("button", { name: "Connect Claude" })).toBeEnabled();
+  } finally {
+    await app.close();
+  }
+});
+
+test("a local Claude setup connects from the keyboard without sharing the wrapper's identity", async () => {
+  const userDataDir = scratchDir("infinitary-e2e-");
+  const client = writeMockClaudeClient(join(userDataDir, "bin"), {
+    plan: "enterprise",
+    email: "private-wrapper-identity",
+  });
+  const app = await launchApp({
+    userDataDir,
+    prepareHome: signedInClaudeHome,
+    env: { INFINITARY_CLAUDE_CLI: client },
+  });
+  try {
+    const { page } = app;
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Intelligence" }).click();
+    const local = page.getByRole("button", { name: "Use local Claude setup" });
+    await local.press("Enter");
+    const account = page.locator("[data-account-row]").filter({ hasText: "Local Claude" });
+    await expect(account).toBeVisible({ timeout: 15_000 });
+    await expect(local).toHaveCount(0);
+    await expect(account).toContainText(m.accountsClaudeLocalLimits());
+    await expect(account.getByTestId("quota-micro-meter")).toHaveCount(0);
+    const accounts = await page.evaluate(() => window.infinitary.accounts.list());
+    expect(accounts).toMatchObject([{ connected: true, localClaude: true }]);
+    expect(JSON.stringify(accounts)).not.toContain("private-wrapper-identity");
+    expect(JSON.stringify(accounts)).not.toContain(client);
+    const [added] = accounts;
+    if (!added) throw new Error("Missing local Claude account");
+    await page.evaluate((id) => window.infinitary.accounts.remove(id), added.id);
+    await expect(local).toBeVisible();
+    // A disconnect must leave the original sign-in usable.
+    await local.click();
+    await expect(account).toBeVisible();
+  } finally {
+    await app.close();
+  }
+});
+
+/** `claude` in `dir`: the stand-in `client` under a name of its own, noting each command it is given. */
+function namedClient(dir: string, name: string, client: string, log: string) {
+  mkdirSync(dir, { recursive: true });
+  const path = join(dir, "claude");
+  writeFileSync(
+    path,
+    `#!/bin/sh\necho "${name} $*" >> '${log}'\nexec '${process.execPath}' '${client}' "$@"\n`,
+  );
+  chmodSync(path, 0o755);
+}
+
+// The review of #1682: with both installed, the app connected the installer's
+// client. The journeys above name one client in INFINITARY_CLAUDE_CLI, which skips the lookup.
+test("the local setup is the command a terminal runs, with another client installed beside it", async () => {
+  const homeDir = scratchDir("infinitary-home-");
+  const userDataDir = scratchDir("infinitary-e2e-");
+  const log = join(homeDir, "claude-commands");
+  const client = writeMockClaudeClient(join(homeDir, "stand-in"), { plan: "enterprise" });
+  const company = join(homeDir, "company", "bin");
+  const installed = join(homeDir, ".local", "bin");
+  namedClient(company, "company", client, log);
+  namedClient(installed, "installed", client, log);
+  const { shell } = writeLoginShellStub(join(homeDir, "shell"), {
+    interactive: `PATH='${company}:${installed}:/usr/bin:/bin'`,
+  });
+  const launch = () =>
+    launchApp({
+      userDataDir,
+      homeDir,
+      prepareHome: signedInClaudeHome,
+      env: { INFINITARY_CLAUDE_CLI: "", PATH: "/usr/bin:/bin:/usr/sbin:/sbin", SHELL: shell },
+    });
+  // The app asks the ordinary client for its version whether or not it is connected.
+  const answered = () =>
+    readFileSync(log, "utf8")
+      .split("\n")
+      .filter((line) => line && !line.endsWith(" --version"))
+      .map((line) => line.split(" ")[0]);
+  const connected = async (app: LaunchedApp) => {
+    await expect
+      .poll(() => app.page.evaluate(() => window.infinitary.accounts.list()), { timeout: 15_000 })
+      .toMatchObject([{ connected: true, localClaude: true }]);
+    expect(new Set(answered())).toEqual(new Set(["company"]));
+  };
+  const app = await launch();
+  try {
+    const { page } = app;
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Intelligence" }).click();
+    await page.getByRole("button", { name: "Use local Claude setup" }).click();
+    await expect(
+      page.locator("[data-account-row]").filter({ hasText: "Local Claude" }),
+    ).toBeVisible({ timeout: 15_000 });
+    await connected(app);
+  } finally {
+    await app.close();
+  }
+  const reopened = await launch();
+  try {
+    await connected(reopened);
+  } finally {
+    await reopened.close();
+  }
+});
 
 function seedDisconnectedClaude(userDataDir: string) {
   seedAccountStore(userDataDir, "anthropic-claude", CLAUDE_PERSONAL, {

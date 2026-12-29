@@ -6,6 +6,7 @@ import { isProgressTool } from "@shared/events";
 import { said } from "@shared/i18n/said";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
+import { MODEL_WAIT } from "@shared/placement";
 import type { InterruptEventData } from "@shared/provenance";
 import {
   catalogEntry,
@@ -1019,6 +1020,7 @@ export class CrewSessions {
     const attachment: ResumeAccount = selecting instanceof Promise ? await selecting : selecting;
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
+    if (attachment.waitForAccount) throw new ModelWaitError(MODEL_WAIT.words, MODEL_WAIT.said);
     // Use on: a reopen it left with no allowed account waits as a start would (`bindHere` there).
     const leftOut =
       attachment.leftOut || accountLeftOut(this.core, record.id, attachment.accountId);

@@ -1,7 +1,7 @@
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
-import { claudeAccessOutcome } from "./outcome";
+import { claudeAccessOutcome, LOCAL_CLAUDE_UNMETERED } from "./outcome";
 import { mergeStaleProviders, QuotaService } from "./quotaService";
 
 const SNAPSHOT: QuotaSnapshotView = {
@@ -259,6 +259,11 @@ describe("mergeStaleProviders", () => {
       windows: [],
       detail: outcome.detail,
     });
+  });
+
+  it("drops the previous user's limits when local Claude no longer confirms a personal plan", () => {
+    const next = emptyRow("not_measured", LOCAL_CLAUDE_UNMETERED);
+    expect(mergeStaleProviders(next, SNAPSHOT)).toEqual(next);
   });
 
   it("drops a carried-forward window whose own reset has already passed", () => {

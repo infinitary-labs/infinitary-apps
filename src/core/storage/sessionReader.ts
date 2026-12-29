@@ -1145,7 +1145,8 @@ function opensAsSidecar(path: string, ino: number): boolean {
   if (known?.ino === ino) return known.sidecar;
   const first = parseLine(firstLineAt(path) ?? "");
   if (!first) return false;
-  const sidecar = first.kind === "contract" || first.kind === "served";
+  const sidecar =
+    first.kind === "contract" || first.kind === "served" || first.kind === "transcript";
   openings.set(path, { ino, sidecar });
   if (openings.size > OPENINGS_MAX) {
     const oldest = openings.keys().next().value;

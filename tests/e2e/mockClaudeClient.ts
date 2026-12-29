@@ -21,7 +21,8 @@ import { scratchDir } from "../helpers/scratchDirs";
  * Infinitary drives - `--version`, `auth login --claudeai` and `auth status
  * --json` - and, when a spec names a listing, the SDK's `initialize`
  * handshake that carries the account's model list (the runtime catalog
- * read, docs/model-lists.md) - against
+ * read, docs/model-lists.md) - and the settings question a local setup is
+ * asked before each check (docs/claude-client.md) - against
  * the machine's default store (`$HOME/.claude` when CLAUDE_CONFIG_DIR is
  * unset, matching CD-1=B production), so the app exercises its real spawn
  * path, its real environment scoping, and its real status parsing without a
@@ -276,6 +277,8 @@ import { createInterface } from "node:readline";
 
 ${initialization}
 const args = process.argv.slice(2);
+// The settings a local setup's status check names come ahead of the command.
+if (args.includes("auth") && /^--setting(s$|-sources=)/.test(args[0])) args.splice(0, args.indexOf("auth"));
 if (args[0] === "--version") {
   process.stdout.write(version + " (Claude Code)" + "\\n");
   process.exit(0);
@@ -335,6 +338,32 @@ if (turns !== null && runsTurns) {
     process.exit(1);
   });
   client.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+} else if (args.includes("--bare") && args.includes("--input-format")) {
+  // How a local setup signs in (claudeLocalSetup.ts): the settings file of
+  // the folder this client runs in, and the --settings it was started with.
+  const folder = process.env.CLAUDE_CONFIG_DIR || join(process.env.HOME, ".claude");
+  const sources = [];
+  try {
+    sources.push({ source: "userSettings", settings: JSON.parse(readFileSync(join(folder, "settings.json"), "utf8")) });
+  } catch {}
+  const flag = args.lastIndexOf("--settings");
+  if (flag >= 0) sources.push({ source: "flagSettings", settings: JSON.parse(args[flag + 1]) });
+  const lines = createInterface({ input: process.stdin });
+  lines.on("line", (line) => {
+    const message = JSON.parse(line);
+    if (message.type !== "control_request") return;
+    const response =
+      message.request.subtype === "get_settings"
+        ? { effective: {}, sources }
+        : { commands: [], agents: [], models: [], account: {} };
+    process.stdout.write(
+      JSON.stringify({
+        type: "control_response",
+        response: { subtype: "success", request_id: message.request_id, response },
+      }) + "\\n",
+    );
+  });
+  lines.on("close", () => process.exit(0));
 } else if (listing !== null && args.includes("--input-format")) {
   // The SDK's stream-json session: answer its initialize request with the
   // listing, the way the real client reports supportedModels(), and nothing

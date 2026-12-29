@@ -78,6 +78,8 @@ import type { WatchRound } from "./watchRound";
 export type ResumeAccount = {
   accountId?: string;
   changed: boolean;
+  /** Reopening unbound could move a conversation into or out of a local Claude setup. */
+  waitForAccount?: true;
   /**
    * No account binds because Use on leaves the task's project out of every
    * account that serves its model (`AccountSelector.servesProject`), so the

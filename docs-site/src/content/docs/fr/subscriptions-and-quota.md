@@ -28,7 +28,16 @@ Chaque compte a un libellé, pour distinguer un compte personnel d’un compte p
 Quand la connexion ne nomme pas le compte, un champ s’ouvre pour que vous en tapiez un.
 Pour le changer plus tard, ouvrez le menu du compte et choisissez **Renommer**.
 
-Un compte Claude est différent.
+Si vous utilisez déjà Claude dans un terminal, choisissez **Utiliser la configuration locale de Claude** sur l’ordinateur qui exécute vos tâches.
+Infinitary utilise la commande `claude` de cet ordinateur pour vérifier la connexion et ouvrir des sessions, y compris si votre organisation fournit son propre script.
+Si plusieurs sont installées, il utilise celle que votre terminal exécute.
+Un script peut définir des variables d’environnement, désigner son propre dossier Claude ou passer ses propres `--settings` avant vos arguments.
+Une commande de jeton, une adresse et des en-têtes de requête dans `~/.claude/settings.json` fonctionnent aussi, mais une clé d’API ou toute autre connexion doit se trouver dans le script, pas dans ce fichier.
+Si vous n’êtes pas connecté, connectez-vous sur cet ordinateur et réessayez.
+Infinitary ne demande les limites que si la commande confirme un abonnement personnel Pro, Max ou Ultra.
+La déconnexion laisse votre session ouverte dans le terminal et les tâches ne basculent jamais automatiquement entre cette configuration et un compte Claude distinct.
+
+Les règles suivantes concernant Claude s’appliquent aux comptes distincts ajoutés avec **Claude**.
 Chacun se connecte avec la connexion de Claude Code dans votre navigateur, dans un dossier Claude Code à lui dans votre dossier de départ, à côté de celui de Claude Code, vous pouvez donc en ajouter plusieurs.
 Sa ligne affiche la personne connectée et son forfait, et il n’a pas de **Renommer**.
 Sa ligne indique aussi quelle connexion il utilise : une connexion pour Infinitary uniquement, ou la connexion Claude de votre terminal.

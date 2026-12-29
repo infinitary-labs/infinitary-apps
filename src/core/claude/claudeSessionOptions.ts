@@ -2,7 +2,9 @@ import {
   type CanUseTool,
   type HookCallback,
   type Options,
+  type Query,
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
+  query as sdkQuery,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { AutoReviewRules } from "@shared/approvalMode";
 import { appCommandForTool } from "../axi/appToolRegistry";
@@ -30,6 +32,7 @@ import {
   claudeProjectInstructionsText,
   stagedSkillPlugins,
 } from "./claudeProjectResources";
+import type { BoundClaudeSessionDeps, MessageQueue } from "./claudeQueryCore";
 import { claudeToolNameHint, claudeToolServer } from "./claudeTaskTools";
 import {
   CLAUDE_FIRSTMATE_MCP_OUTPUT_TOKENS,
@@ -275,6 +278,12 @@ type ClaudeSessionOptionsInput = {
      * its hook before every call, and its answer to the client's prompts.
      */
     actionGate?: { hook: HookCallback; canUseTool: CanUseTool; after?: HookCallback };
+    /**
+     * Told, as each prompt is taken in, the file the client keeps this
+     * conversation in: a local command can name a configuration folder of
+     * its own (`ClaudeSessionRecord.keptAt`).
+     */
+    onTranscript?: (path: string) => void;
   };
 };
 
@@ -338,7 +347,8 @@ function toolServer(
  * of one by its own name (`claudeToolNameHint`), and, while hooks are on
  * beside a staged skill, the gate that refuses a skill declaring hooks
  * (`claudeSkillHooksGate`), and the session's own summary instructions
- * before each fold (`claudeSummaryInstructions`). The client asks the app's
+ * before each fold (`claudeSummaryInstructions`), and, on a local command,
+ * where it keeps the conversation (`onTranscript`). The client asks the app's
  * own hooks even with `disableAllHooks`: that switch turns off the hooks
  * settings, plugins and skills declare.
  */
@@ -374,6 +384,7 @@ function sessionHooks(
   actionGate?: HookCallback,
   afterGate?: HookCallback,
   summaryInstructions?: string,
+  onTranscript?: (path: string) => void,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
@@ -395,6 +406,20 @@ function sessionHooks(
       : {}),
     ...(summaryInstructions
       ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
+      : {}),
+    ...(onTranscript
+      ? {
+          UserPromptSubmit: [
+            {
+              hooks: [
+                async (input) => {
+                  onTranscript(input.transcript_path);
+                  return {};
+                },
+              ],
+            },
+          ],
+        }
       : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
@@ -613,6 +638,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.hook,
         attachment.actionGate?.after,
         spec.summaryInstructions,
+        attachment.onTranscript,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }
@@ -692,4 +718,24 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
     // own recovery from asking again.
     includePartialMessages: true,
   };
+}
+
+/**
+ * Starts a session's query. A local command that passes its own `--settings`
+ * (`LocalClaudeSetup.ownSettings`) gets the app's after it started, since the
+ * client would otherwise drop the command's; `ready` resolves once it has
+ * them, and nothing is asked of the client before then.
+ */
+export function startQuery(
+  deps: BoundClaudeSessionDeps,
+  prompt: MessageQueue,
+  options: Options,
+  ownSettings = false,
+): { query: Query; ready?: Promise<void> } {
+  const start = deps.query ?? sdkQuery;
+  const { settings, ...rest } = options;
+  if (!ownSettings || !settings || typeof settings === "string")
+    return { query: start({ prompt, options }) };
+  const query = start({ prompt, options: rest });
+  return { query, ready: query.applyFlagSettings(settings) };
 }

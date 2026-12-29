@@ -1,6 +1,15 @@
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { resolveSettings } from "@anthropic-ai/claude-agent-sdk";
+import { LOCAL_CLAUDE_ACCOUNT_PREFIX } from "@shared/accounts";
 import { CLAUDE_ACCESS_IN_USE_TEXT } from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import * as m from "@shared/i18n/messages.generated";
@@ -25,9 +34,13 @@ import {
   ClaudeAuthBackend,
   claudeLoginUnfinishedText,
   claudeLoginUnreadableText,
+  LOCAL_CLAUDE_FILE,
   parseStatus,
+  readLocalClaudeBinding,
+  readLocalClaudeStatus,
 } from "./claudeAuth";
 import type { RunClaude } from "./claudeCli";
+import { LocalClaudeSettingsUnsupported, type ReadLocalClaudeSetup } from "./claudeLocalSetup";
 import {
   type ClaudeStoreRead,
   claudeCredentialStamp,
@@ -36,7 +49,7 @@ import {
   isKeychainLocked,
   readClaudeStore,
 } from "./claudeQuota";
-import { resetStoreLeasesForTest } from "./claudeStoreLease";
+import { acquireSessionLease, resetStoreLeasesForTest } from "./claudeStoreLease";
 
 describe("ClaudeAuthBackend", () => {
   it("signs in through the client into the account's own folder, not the terminal's or the vault dir", async () => {
@@ -1339,6 +1352,277 @@ describe("parseStatus", () => {
       JSON.stringify({ loggedIn: true, subscriptionType: "some_new_tier" }),
     );
     expect(status.identity?.plan).toBe("some_new_tier");
+  });
+});
+
+describe("the local Claude Code sign-in", () => {
+  const personal = {
+    loggedIn: true,
+    authMethod: "claude.ai",
+    apiProvider: "firstParty",
+    subscriptionType: "pro",
+    email: "private",
+    orgName: "private",
+  };
+
+  const plain = async () => ({ access: {}, ownSettings: false, env: {} });
+
+  function check(status: unknown, code: number | null = 0) {
+    const answer = { code, stdout: JSON.stringify(status), stderr: "private" };
+    return readLocalClaudeStatus(
+      scratchDir("local-status-"),
+      "stand-in",
+      async () => answer,
+      plain,
+    );
+  }
+
+  it.each(["pro", "max", "ultra"])(
+    "recognizes a personal %s plan without returning identity",
+    async (subscriptionType) => {
+      expect(await check({ ...personal, subscriptionType })).toEqual({
+        state: "signed-in",
+        personalSubscription: true,
+      });
+    },
+  );
+
+  it.each([
+    { ...personal, subscriptionType: "team" },
+    { ...personal, subscriptionType: "enterprise" },
+    { ...personal, subscriptionType: "new" },
+    { ...personal, apiProvider: "thirdParty" },
+    { ...personal, apiProvider: undefined },
+    { ...personal, authMethod: "apiKey" },
+    { ...personal, authMethod: undefined },
+    { ...personal, subscriptionType: undefined },
+    { loggedIn: true },
+  ])("accepts a signed-in wrapper without assuming a personal plan (%#)", async (status) => {
+    expect(await check(status)).toEqual({ state: "signed-in", personalSubscription: false });
+  });
+
+  it("distinguishes a signed-out client from a failed or inconclusive check", async () => {
+    expect(await check({ loggedIn: false }, 1)).toEqual({ state: "signed-out" });
+    expect(await check({ loggedIn: "true" })).toEqual({ state: "unknown" });
+    expect(await check(personal, 1)).toEqual({ state: "unknown" });
+    expect(await check(personal, null)).toEqual({ state: "unknown" });
+    expect(
+      await readLocalClaudeStatus(
+        scratchDir("local-status-"),
+        "stand-in",
+        unspawnableClient,
+        plain,
+      ),
+    ).toEqual({ state: "unknown" });
+  });
+
+  // #1682 review: the check passed on a settings file that sessions never read.
+  it("asks with the settings a session is handed, and no other", async () => {
+    const dir = scratchDir("local-status-");
+    const run = vi.fn<RunClaude>(async () => ({
+      code: 0,
+      stdout: JSON.stringify(personal),
+      stderr: "",
+    }));
+    const env = { ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform" };
+    await readLocalClaudeStatus(dir, "stand-in", run, async () => ({
+      access: { apiKeyHelper: "/opt/company/token" },
+      ownSettings: false,
+      env,
+    }));
+    expect(run.mock.calls).toEqual([
+      [
+        [
+          "--settings",
+          '{"apiKeyHelper":"eval \\"$INFINITARY_CLAUDE_TOKEN_COMMAND\\""}',
+          "--setting-sources=",
+          "auth",
+          "status",
+          "--json",
+        ],
+        dir,
+        {
+          executable: "stand-in",
+          env: { ...env, INFINITARY_CLAUDE_TOKEN_COMMAND: "/opt/company/token" },
+        },
+      ],
+    ]);
+  });
+
+  it("claims no sign-in when the command's settings cannot be read", async () => {
+    const run = vi.fn<RunClaude>();
+    const status = readLocalClaudeStatus(scratchDir("local-status-"), "stand-in", run, async () => {
+      throw new Error("private");
+    });
+    expect(await status).toEqual({ state: "unknown" });
+    expect(run).not.toHaveBeenCalled();
+  });
+});
+
+describe("ClaudeAuthBackend with a local command", () => {
+  const signedOut = { code: 1, stdout: JSON.stringify({ loggedIn: false }), stderr: "" };
+
+  function setup(pasteCode = false, suffix = "00000001") {
+    const terminal = accountDir("local-command");
+    const accountId = `${LOCAL_CLAUDE_ACCOUNT_PREFIX}${suffix}`;
+    const dir = join(accountDir("local-vault"), accountId);
+    mkdirSync(dir, { mode: 0o700 });
+    const ref = { ...accountRef(dir), accountId };
+    const request = { ...ref, type: "oauth" as const, localClaude: true, bridge: bridge() };
+    const run = vi.fn<RunClaude>().mockResolvedValue({
+      code: 0,
+      stdout: JSON.stringify({ loggedIn: true, email: "private", orgName: "private" }),
+      stderr: "private",
+    });
+    const options = {
+      available: () => true,
+      configDir: () => terminal,
+      run,
+      readStore: vi.fn(fakeStore),
+      access: vi.fn(async () => ({})),
+      usageRead: vi.fn(async () => ({ planWindows: false })),
+      pasteCode,
+    };
+    return { terminal, ref, request, run, options, backend: new ClaudeAuthBackend(options) };
+  }
+
+  it.each([false, true])(
+    "uses only the local command through connect, restart, retry and removal (remote %s)",
+    async (remote) => {
+      const { backend, terminal, ref, request, run, options } = setup(remote);
+      await backend.login({ ...request, relatedAccounts: [ownFolderAccount(terminal, "2").ref] });
+      expect(await backend.status(ref)).toEqual({ connected: true, localClaude: true });
+      expect(backend.binding(ref)).toMatchObject({ via: "local-claude", unmetered: true });
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(request.bridge.prompts).toEqual([]);
+      expect(JSON.stringify(request.bridge.notices)).not.toContain("private");
+      expect(readdirSync(ref.dir)).toEqual([LOCAL_CLAUDE_FILE]);
+      const record = join(ref.dir, LOCAL_CLAUDE_FILE);
+      expect(readFileSync(record, "utf8")).toMatch(/^[0-9a-f]{64}$/);
+      expect(readdirSync(terminal)).toEqual([]);
+
+      const reopened = new ClaudeAuthBackend(options);
+      expect(reopened.binding(ref)).toEqual({ via: "local-claude", executable: "injected" });
+      run.mockResolvedValueOnce(signedOut);
+      expect(await reopened.status(ref)).toEqual({ connected: false, localClaude: true });
+      await reopened.login({ ...ref, type: "oauth", bridge: bridge(), again: true });
+      expect(await reopened.status(ref)).toEqual({ connected: true, localClaude: true });
+      const release = await acquireSessionLease(terminal);
+      try {
+        expect((await reopened.health(ref)).state).toBe("healthy");
+      } finally {
+        release();
+      }
+      expect(await reopened.renew(ref, "vendor_rejected")).toEqual({ outcome: "unsupported" });
+      expect(await reopened.logout(ref)).toEqual({ login: "kept" });
+      expect(run.mock.calls).toEqual(
+        Array(3).fill([
+          ["--setting-sources=", "auth", "status", "--json"],
+          terminal,
+          { executable: "injected", env: {} },
+        ]),
+      );
+      expect(options.readStore).not.toHaveBeenCalled();
+      expect(options.access).not.toHaveBeenCalled();
+      expect(options.usageRead).not.toHaveBeenCalled();
+    },
+  );
+
+  it("never starts the local check or saves a connection after cancellation", async () => {
+    const { backend, request, ref, run } = setup();
+    await expect(
+      backend.login({ ...request, bridge: { ...request.bridge, signal: AbortSignal.abort() } }),
+    ).rejects.toThrow("Sign in cancelled");
+    expect(run).not.toHaveBeenCalled();
+    expect(readdirSync(ref.dir)).toEqual([]);
+  });
+
+  it("leaves no record when signed out and keeps an inconclusive check distinct", async () => {
+    const { backend, ref, request, run, terminal } = setup();
+    run.mockResolvedValueOnce(signedOut);
+    await expect(backend.login(request)).rejects.toThrow(m.accountsClaudeLocalSignedOut());
+    expect(readdirSync(ref.dir)).toEqual([]);
+    run.mockRejectedValueOnce(new Error("private"));
+    await backend.login(request);
+    expect(await backend.health(ref)).toEqual({
+      state: "degraded",
+      localClaude: true,
+      reason: "unknown",
+    });
+    const release = await acquireSessionLease(terminal);
+    try {
+      expect((await backend.health(ref)).state).toBe("degraded");
+      expect(run).toHaveBeenCalledTimes(2);
+    } finally {
+      release();
+    }
+    expect((await backend.health(ref)).state).toBe("healthy");
+  });
+
+  // #1682 review: Connected must not be shown for a sign-in the sessions would not have.
+  it("refuses a sign-in split between the command and a settings file, saying so", async () => {
+    const { options, ref, request, run } = setup();
+    const localSetup = vi.fn<ReadLocalClaudeSetup>(async () => {
+      throw new LocalClaudeSettingsUnsupported();
+    });
+    const backend = new ClaudeAuthBackend({ ...options, localSetup });
+    await expect(backend.login(request)).rejects.toThrow(m.accountsClaudeLocalSettings());
+    expect(readdirSync(ref.dir)).toEqual([]);
+
+    // The file can gain a sign-in after connecting: the row says what to do.
+    localSetup.mockResolvedValueOnce({ access: {}, ownSettings: false, env: {} });
+    await backend.login(request);
+    expect((await backend.health(ref)).state).toBe("healthy");
+    expect(await backend.health(ref)).toEqual({
+      state: "degraded",
+      localClaude: true,
+      reason: "client_missing",
+      detail: m.accountsClaudeLocalSettings(),
+    });
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a second local or legacy connection without reading either login", async () => {
+    const { backend, ref, request, run, options } = setup();
+    const other = { ...accountRef(accountDir("local-other")), accountId: "acct_2" };
+    await expect(backend.login({ ...request, relatedAccounts: [other] })).rejects.toThrow(
+      m.accountsClaudeAlreadyConnected(),
+    );
+    await backend.login(request);
+    const second = setup(false, "00000002").request;
+    await expect(backend.login({ ...second, relatedAccounts: [ref] })).rejects.toThrow(
+      m.accountsClaudeAlreadyConnected(),
+    );
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(options.readStore).not.toHaveBeenCalled();
+  });
+
+  it("never falls back to another command or login if the marker is damaged or lost", async () => {
+    const { backend, ref, request, run, options } = setup();
+    await backend.login(request);
+    expect(readLocalClaudeBinding(ref.dir, () => ["different"])).toEqual({ via: "local-claude" });
+    expect(readLocalClaudeBinding(ref.dir, () => [])).toEqual({ via: "local-claude" });
+    // Another client installed ahead of it is not a change of the connected one.
+    expect(readLocalClaudeBinding(ref.dir, () => ["different", "injected"])).toEqual({
+      via: "local-claude",
+      executable: "injected",
+    });
+    writeFileSync(join(ref.dir, LOCAL_CLAUDE_FILE), "broken");
+    expect(backend.binding(ref)).toEqual({ via: "local-claude" });
+    unlinkSync(join(ref.dir, LOCAL_CLAUDE_FILE));
+    expect(backend.binding(ref)).toEqual({ via: "local-claude" });
+    expect(await backend.health(ref)).toMatchObject({
+      state: "degraded",
+      reason: "client_missing",
+      localClaude: true,
+    });
+    await expect(
+      backend.login({ ...ref, type: "oauth", bridge: bridge(), again: true }),
+    ).rejects.toThrow(m.accountsClaudeLocalChanged());
+    expect(await backend.renew(ref, "vendor_rejected")).toEqual({ outcome: "unsupported" });
+    expect(await backend.logout(ref)).toEqual({ login: "kept" });
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(options.readStore).not.toHaveBeenCalled();
   });
 });
 

@@ -1347,7 +1347,7 @@ export class FirstmateAgent {
       const localTurn = this.seat.boundLocal;
       this.serveTurn(session, input, thinkingLevel);
       for (const held of this.steers.held) this.decisions.noteSteer(held.input);
-      await this.asks.outsideActions(() => session.prompt(input.framed.text, images));
+      await this.asks.outsideActions(() => this.seat.prompt(session, input.framed.text, images));
       if (
         localTurn &&
         !this.turn.interrupted &&

@@ -20,8 +20,13 @@ import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
 import { localYesRefusalOf } from "../policy/localYes";
-import { ClientStartShortage, LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
-import type { InboxRow } from "../storage/inboxStore";
+import {
+  ClientStartShortage,
+  ConversationGoneError,
+  LOCAL_MACHINE_ID,
+  StoppedBeforeStartError,
+} from "../session/session";
+import { type InboxRow, STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import { verifyHandoverFiles } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import type { ReportDeclaration } from "../tasks/taskTurns";
@@ -38,7 +43,7 @@ import { handedFold } from "./crewFolds";
 import { CrewLane } from "./crewLane";
 import { CrewRenewals } from "./crewRenewals";
 import { isQuietTurn, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
-import { handServedFacts } from "./crewServedFacts";
+import { forgetServedFacts, handServedFacts } from "./crewServedFacts";
 import { CrewServing } from "./crewServing";
 import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
@@ -392,6 +397,20 @@ export class CrewTurns {
       // turn: its words go back unspent, as for a turn an update stopped first.
       if (caught instanceof NotOpenThere && !task.turn.pause && !task.turn.closing)
         task.turn.hold({ unstarted: true, notOpen: true });
+      // Its client no longer has its conversation, and its session stands on a new one: its words
+      // go back unspent and go again there, led by what one that could not be reopened is told.
+      if (caught instanceof ConversationGoneError && !task.turn.pause && !task.turn.closing) {
+        task.turn.hold({ unstarted: true, notOpen: true });
+        forgetServedFacts(task);
+        const earlier = this.core.options.tasks.get(task.id)?.sessionFile;
+        if (task.session && earlier)
+          this.core.sessions.carryRestart(
+            task,
+            this.core.facts.machineOf(task.id),
+            task.session,
+            earlier,
+          );
+      }
       // Its computer holds for an update no pause of this Mac's follows: its words go back
       // unspent, and go again once that save is let go (docs/helper.md, "Saving its work before
       // an update"), never a failure that closes the task and removes its working copy.

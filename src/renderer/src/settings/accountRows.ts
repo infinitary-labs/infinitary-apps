@@ -258,7 +258,7 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   // Prefer what the provider itself says about the account; fall back to the
   // quota sensor's view, and only then to the kind of credential. Never the
   // internal account id - it means nothing to the person reading it.
-  const identity = account.identity ?? row?.account;
+  const identity = account.localClaude ? undefined : (account.identity ?? row?.account);
   const plan = account.plan ?? row?.plan;
   // Claude access set up for Claude Code has no plan and no email: the row
   // says where it comes from instead, never a subscription's email an
@@ -277,7 +277,7 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
         .filter(Boolean)
         .join(" · ")
     : [
-        plan ?? kindCopy(account.kind),
+        account.localClaude ? m.accountsClaudeLocalSource() : (plan ?? kindCopy(account.kind)),
         // The row's name already says an identity it equals, such as a Claude
         // account named by its email; a renamed account still shows it here.
         identity === account.label ? undefined : identity,
@@ -324,6 +324,12 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
     retry: false,
     ...(account.access && account.allowanceReader ? { reader: true as const } : {}),
   };
+  if (account.localClaude && (kind === "disconnected" || kind === "auth")) {
+    view.stateText = m.accountsClaudeLocalSignedOut();
+    view.signIn = true;
+    view.signInLabel = m.accountsClaudeLocalCheck();
+    return view;
+  }
   if (kind === "auth") {
     view.stateText =
       account.providerId === BEDROCK_PROVIDER_ID
@@ -379,13 +385,16 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
       // behind "as of Nd ago".
       if (row.detail) view.stateText = row.detail;
     } else {
-      view.stateText = row.detail ?? emptyQuotaText(row.status);
+      view.stateText =
+        account.localClaude && kind === "not_measured"
+          ? m.accountsClaudeLocalLimits()
+          : (row.detail ?? emptyQuotaText(row.status));
       // Access with no reader names the one thing that would measure it.
       if (account.access && !account.allowanceReader && row.reason === CLAUDE_ACCESS_REASON)
         view.stateText = `${view.stateText} ${m.settingsSubscriptionsReaderLine()}`;
       // Access set up for Claude Code is never measured, so its hold would
       // never show behind the allowance line: the hold says it instead.
-      return account.access ? withHold(view, account, now) : view;
+      return account.access || account.localClaude ? withHold(view, account, now) : view;
     }
   }
   view.meters = (row?.windows ?? []).map((window) => {

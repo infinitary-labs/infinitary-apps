@@ -166,6 +166,7 @@ export function FirstRunGate() {
     provider: ProviderView;
     type: "oauth" | "api_key";
     host: string | undefined;
+    localClaude?: true;
   } | null>(null);
 
   const refresh = useCallback(() => {
@@ -191,7 +192,8 @@ export function FirstRunGate() {
   }, [shown, waits, refresh]);
 
   const [methodChoice, setMethodChoice] = useState<ProviderView | null>(null);
-  const connect = (provider: ProviderView) => {
+  const connect = (provider: ProviderView, localClaude?: true) => {
+    if (localClaude) return start(provider, "oauth", undefined, true);
     const methods = connectMethods(provider);
     if (asksFirst(provider)) {
       setMethodChoice(provider);
@@ -206,7 +208,12 @@ export function FirstRunGate() {
   const restart = useRef<{ provider: ProviderView; host: string | undefined } | null>(null);
   const [expired, setExpired] = useState<ProviderView | null>(null);
   const [enterpriseHost, setEnterpriseHost] = useState<string | undefined>(undefined);
-  const start = (provider: ProviderView, type: "oauth" | "api_key", host?: string) => {
+  const start = (
+    provider: ProviderView,
+    type: "oauth" | "api_key",
+    host?: string,
+    localClaude?: true,
+  ) => {
     setMethodChoice(null);
     setExpired(null);
     setUnanswered(null);
@@ -219,7 +226,7 @@ export function FirstRunGate() {
       window.infinitary.accounts.add(
         provider.id,
         type,
-        host ? { enterpriseHost: host } : undefined,
+        localClaude ? { localClaude } : host ? { enterpriseHost: host } : undefined,
       ),
     )
       .then(() => {
@@ -230,7 +237,7 @@ export function FirstRunGate() {
         if (cancelled.current) return;
         if (codeRanOut(lastSignInNotice(provider.id), Date.now())) setExpired(provider);
         else setError(caught instanceof Error ? caught.message : String(caught));
-        if (caught instanceof SignInNoAnswer) setUnanswered({ provider, type, host });
+        if (caught instanceof SignInNoAnswer) setUnanswered({ provider, type, host, localClaude });
       })
       .finally(() => {
         setBusyProviderId(null);
@@ -514,7 +521,9 @@ export function FirstRunGate() {
             variant="secondary"
             size="sm"
             data-gate-try-again={unanswered.provider.id}
-            onClick={() => start(unanswered.provider, unanswered.type, unanswered.host)}
+            onClick={() =>
+              start(unanswered.provider, unanswered.type, unanswered.host, unanswered.localClaude)
+            }
           >
             {m.settingsForgeTryAgain()}
           </Button>

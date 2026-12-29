@@ -312,6 +312,22 @@ computerContract("the home's own", async () => {
 });
 
 describe("the home's own computer, signing out", () => {
+  it("keeps the removed local Claude id so a restart cannot choose a personal login", async () => {
+    const home = await homeWorld("computer-port-local-claude-");
+    try {
+      const bridge = { prompt: async () => "", notify: () => {}, openExternal: async () => {} };
+      const local = await home.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, {
+        localClaude: true,
+      });
+      home.settings.setFirstmateAccount(local.id);
+      await home.computer.signIns.set({ kind: "remove", accountId: local.id });
+      expect(home.vault.get(local.id)).toBeUndefined();
+      expect(home.settings.getFirstmateAccount()).toBe(local.id);
+    } finally {
+      await home.close();
+    }
+  });
+
   // A removed flagship un-pins, so the first mate re-derives its account (homeComputer.ts, removeHere).
   it("clears the first mate's account when that account is removed, and says the models changed", async () => {
     const home = await homeWorld("infinitary-computer-port-home-out-");

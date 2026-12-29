@@ -17,6 +17,13 @@ import { CLAUDE_ACCESS_SOURCES } from "./claudeAccess";
 /** The longest label a rename takes; the rename field stops there. */
 export const ACCOUNT_LABEL_MAX = 64;
 
+/** A saved session still knows which sign-in it requires after the account is removed. */
+export const LOCAL_CLAUDE_ACCOUNT_PREFIX = "acct_localclaude_";
+
+export function isLocalClaudeAccount(accountId: string): boolean {
+  return accountId.startsWith(LOCAL_CLAUDE_ACCOUNT_PREFIX);
+}
+
 export const credentialKindSchema = z.enum(["subscription_oauth", "api_key"]);
 export type CredentialKind = z.infer<typeof credentialKindSchema>;
 
@@ -88,6 +95,8 @@ export const accountViewSchema = z.object({
    * (docs/claude-client.md). Absent for other accounts.
    */
   claudeLogin: z.enum(["own-folder", "terminal"]).optional(),
+  /** This computer runs its local Claude command for the account. */
+  localClaude: z.literal(true).optional(),
   /**
    * Which login an Antigravity account on this computer uses: its own folder
    * in the vault, signed in for Infinitary only, or the Terminal's Keychain

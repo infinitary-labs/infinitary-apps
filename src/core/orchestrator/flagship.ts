@@ -7,6 +7,7 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   type BackendId,
   backendForProvider,
+  CLAUDE_PROVIDER_ID,
   isOfferedProvider,
   isOneActiveProvider,
   PROVIDER_CATALOG,
@@ -25,6 +26,7 @@ import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealt
 import { claudeModelName } from "../claude/claudeModels";
 import type { ModelRuntime } from "../pi/types";
 import { effectiveFromProvider, heldReadingNote, limitingResetOf } from "../quota/catalog";
+import { canSubstituteAccount, needsClaudeBinding } from "../routing/accountPolicy";
 import { SessionBinder } from "../session/binding";
 import type { AccountDecisionInput } from "../storage/decisionStore";
 import {
@@ -47,7 +49,7 @@ import {
  * quietly widen it: the provider's catalog entry must list the firstmate
  * role, its backend must have a seat (`SEAT_BINDINGS`), and the vault
  * binding it produces must be one that seat stands on - `pi-runtime`
- * for Pi, an account's `own-folder` or the terminal's `default-login` for
+ * for Pi, an account's `own-folder`, `local-claude` or the terminal's `default-login` for
  * Claude (W1, 2026-09-26; docs/claude-client.md). Antigravity has no seat:
  * it runs crewmates only (docs/antigravity-client.md). A
  * single vendor cutting the seat off is a designed path, not a reason to
@@ -62,7 +64,7 @@ import {
  */
 export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
   pi: ["pi-runtime"],
-  claude: ["own-folder", "default-login"],
+  claude: ["own-folder", "default-login", "local-claude"],
 };
 
 export type FlagshipVaultView = {
@@ -191,7 +193,13 @@ export class Flagship {
     if (isCustomApiProvider(modelProvider)) {
       return persisted && this.providerOf(persisted) === modelProvider ? persisted : undefined;
     }
-    const derived = this.deriveForProvider(modelProvider);
+    const previous =
+      modelProvider === CLAUDE_PROVIDER_ID &&
+      persisted &&
+      (this.providerOf(persisted) ?? modelProvider) === modelProvider
+        ? persisted
+        : undefined;
+    const derived = this.deriveForProvider(modelProvider, previous);
     if (derived) {
       this.options.settings.setFirstmateAccount(derived);
       this.record("derived", derived, [
@@ -208,7 +216,8 @@ export class Flagship {
       if (this.providerOf(persisted) === modelProvider && this.heldByFact(persisted)) {
         return persisted;
       }
-      this.options.settings.setFirstmateAccount(null);
+      if (!previous || !needsClaudeBinding(previous, this.options.vault.list(modelProvider)))
+        this.options.settings.setFirstmateAccount(null);
     }
     // Nothing pinned can serve, but an account of the model's provider on
     // All projects is paused by a fact: the seat stands on it the same way,
@@ -217,7 +226,12 @@ export class Flagship {
       derived ??
       this.options.vault
         .list(modelProvider)
-        .find((account) => this.onAllProjects(account.id) && this.heldByFact(account.id))?.id
+        .find(
+          (account) =>
+            canSubstituteAccount(previous, account.id) &&
+            this.onAllProjects(account.id) &&
+            this.heldByFact(account.id),
+        )?.id
     );
   }
 
@@ -237,10 +251,15 @@ export class Flagship {
   }
 
   /** The best eligible account of a provider on All projects, by headroom at pin time. */
-  deriveForProvider(providerId: string): string | undefined {
+  deriveForProvider(providerId: string, previous?: string): string | undefined {
     const candidates = this.options.vault
       .list(providerId)
-      .filter((account) => this.isEligible(account.id) && this.onAllProjects(account.id));
+      .filter(
+        (account) =>
+          canSubstituteAccount(previous, account.id) &&
+          this.isEligible(account.id) &&
+          this.onAllProjects(account.id),
+      );
     if (candidates.length === 0) return undefined;
     const measured = candidates
       .map((account) => ({ account, headroom: this.headroom(account.id) }))
@@ -612,6 +631,7 @@ export class Flagship {
     const siblings = this.options.vault.list(account.providerId).filter(
       (entry) =>
         entry.id !== accountId &&
+        canSubstituteAccount(accountId, entry.id) &&
         this.isEligible(entry.id) &&
         // A spent allowance holds until a higher reading or its reset,
         // whatever the reading says meanwhile (`AccountVault.noteReading`):

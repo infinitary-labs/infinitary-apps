@@ -126,7 +126,7 @@ export type FakeSession = Omit<ModelSession, "sessionId"> & {
   /** The session it started over from, for the next `takeRenewal`, as a Claude seat's. */
   renewal: SessionRenewal | undefined;
   resolveNextPrompt: () => void;
-  rejectNextPrompt: (message: string) => void;
+  rejectNextPrompt: (reason: string | Error) => void;
   /**
    * From now on the run never reads a steer: each waits in the queue, as a
    * real session's does when it lands after the run's last look at it.
@@ -276,7 +276,8 @@ export function fakeSession(
     },
     emit,
     resolveNextPrompt: () => resolvePrompt?.(),
-    rejectNextPrompt: (message) => rejectPrompt?.(new Error(message)),
+    rejectNextPrompt: (reason) =>
+      rejectPrompt?.(reason instanceof Error ? reason : new Error(reason)),
   };
   return session;
 }

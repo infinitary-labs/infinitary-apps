@@ -365,6 +365,7 @@ export const signInOrders = {
         type: z.enum(["oauth", "api_key"]),
         accountId: z.string().min(1).max(256).optional(),
         enterpriseHost: z.string().min(1).max(253).optional(),
+        localClaude: z.literal(true).optional(),
         another: z.literal(true).optional(),
       }),
     ]),

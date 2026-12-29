@@ -15,12 +15,14 @@ import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResource
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { removePastRefusals } from "../removePastRefusals";
 import { LATE_TURN_MS } from "../session/lateTurnCut";
-import type {
-  ModelSession,
-  SessionEvent,
-  SessionFactories,
-  SessionRenewal,
-  SessionResume,
+import {
+  ConversationGoneError,
+  type ModelSession,
+  type SessionEvent,
+  type SessionFactories,
+  type SessionImage,
+  type SessionRenewal,
+  type SessionResume,
 } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
@@ -287,6 +289,19 @@ export class FirstmateSeat {
     }
     this.host.contextChanged();
     if (session) this.opening.after(session);
+  }
+
+  /**
+   * One turn's prompt. A session whose conversation is gone stands on a new,
+   * empty one: it is let go of, since only the next open serves the whole
+   * context. The session's own promise goes back, so no other turn closes later for it.
+   */
+  prompt(session: ModelSession, text: string, images?: SessionImage[]): Promise<void> {
+    const turn = session.prompt(text, images);
+    turn.catch((caught: unknown) => {
+      if (caught instanceof ConversationGoneError) this.detach();
+    });
+    return turn;
   }
 
   /**
@@ -1038,7 +1053,8 @@ export class FirstmateSeat {
     const label = flagship.labelOf(accountId);
     // A removed account has no siblings of its own: the model's provider does.
     const provider = this.options.settings.getFirstmateModel()?.provider;
-    const derived = !label && provider ? flagship.deriveForProvider(provider) : undefined;
+    const derived =
+      !label && provider ? flagship.deriveForProvider(provider, accountId) : undefined;
     const sibling =
       flagship.sibling(accountId) ??
       (derived ? { id: derived, label: flagship.labelOf(derived) ?? derived } : undefined);

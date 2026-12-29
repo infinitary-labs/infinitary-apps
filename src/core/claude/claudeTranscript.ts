@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { access, readdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { FILE_TIME_SLACK_MS, SIDECAR_SUFFIX, sessionFilesIn } from "../storage/sessionReader";
 
 /**
@@ -47,6 +47,14 @@ export function encodeClaudeProjectDir(cwd: string): string {
   return cwd.replace(/[^A-Za-z0-9-]/g, "-");
 }
 
+/** The configuration folder a client's transcript file lies in, or nothing when it is laid out otherwise. */
+export function claudeFolderOf(transcript: string, sessionId: string): string | undefined {
+  const projects = dirname(dirname(transcript));
+  return basename(transcript) === `${sessionId}.jsonl` && basename(projects) === "projects"
+    ? dirname(projects)
+    : undefined;
+}
+
 /** A rolling session's lookup: fast known paths, with no project walk on the main thread. */
 export class ClaudeTranscriptLookup {
   private readonly located = new Map<string, string>();
@@ -56,6 +64,15 @@ export class ClaudeTranscriptLookup {
     readonly configDir: string,
     private readonly cwd: string,
   ) {}
+
+  /** The same working copy's lookup in another folder, where the client named this session's file. */
+  static at(path: string, sessionId: string, cwd: string): ClaudeTranscriptLookup | undefined {
+    const folder = claudeFolderOf(path, sessionId);
+    if (folder === undefined) return undefined;
+    const lookup = new ClaudeTranscriptLookup(folder, cwd);
+    lookup.located.set(sessionId, path);
+    return lookup;
+  }
 
   /** Where the client writes a new session's transcript in this folder. */
   expectedPath(sessionId: string): string {

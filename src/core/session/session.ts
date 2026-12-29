@@ -757,8 +757,8 @@ export const SAFE_STOP_BLOCKED_TEXT =
  * reached the conversation, so its owner sends its input again.
  */
 export class StoppedBeforeStartError extends Error {
-  constructor() {
-    super("Infinitary stopped this turn to update before it started.");
+  constructor(message = "Infinitary stopped this turn to update before it started.") {
+    super(message);
     this.name = "StoppedBeforeStartError";
   }
 }
@@ -777,6 +777,18 @@ export class ClientStartShortage extends Error {
   ) {
     super(message);
     this.name = "ClientStartShortage";
+  }
+}
+
+/**
+ * The backend no longer has the conversation a prompt was for, and the
+ * session now stands on a new, empty one: the prompt reached neither, so its
+ * owner sends it again there, with what a conversation that starts over is told.
+ */
+export class ConversationGoneError extends StoppedBeforeStartError {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConversationGoneError";
   }
 }
 

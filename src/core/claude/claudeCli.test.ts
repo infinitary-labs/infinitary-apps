@@ -12,7 +12,7 @@ import { delimiter, dirname, join } from "node:path";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { configureSettingsPath, resetLoginPathForTests } from "../hostEnv";
+import { captureLoginPath, configureSettingsPath, resetLoginPathForTests } from "../hostEnv";
 import { writeLoginShellStub } from "../loginShellStub";
 import {
   checkClaudeClient,
@@ -20,6 +20,7 @@ import {
   claudeClientIssueText,
   claudeEnvFor,
   compareVersions,
+  localClaudeExecutables,
   parseClaudeVersion,
   pasteCodeLink,
   primeClaudeExecutable,
@@ -246,6 +247,36 @@ describe("resolveClaudeExecutable: Claude Code installed with WinGet while the a
  * "A settings file"; INF-1228's approved plan, piece 4: "With it, the app finds
  * programs where the file says and asks no login shell").
  */
+describe("localClaudeExecutables: the command a terminal would run (#1682)", () => {
+  afterEach(resetLoginPathForTests);
+
+  it("puts the login shell's own order first, and leaves the ordinary choice alone", async () => {
+    const home = tree();
+    const native = client(join(home, ".local", "bin", "claude"));
+    const launcher = client(join(home, "corp", "bin", "claude"));
+    const fromApp = client(join(home, "app", "bin", "claude"));
+    const { shell } = writeLoginShellStub(join(home, "shell"), {
+      interactive: `PATH='${join(home, "corp", "bin")}:${join(home, ".local", "bin")}:/usr/bin:/bin'`,
+    });
+    const env = { HOME: home, SHELL: shell, PATH: join(home, "app", "bin") };
+    const homes = [join(home, ".local", "bin")];
+    expect(localClaudeExecutables(env, { homes })).toEqual([fromApp, native]);
+    await captureLoginPath(env);
+    expect(localClaudeExecutables(env, { homes })).toEqual([launcher, native, fromApp]);
+    expect(resolveClaudeExecutable(env, { homes })).toBe(native);
+  });
+
+  it("means the named override alone, with no other client behind it", () => {
+    const home = tree();
+    client(join(home, ".local", "bin", "claude"));
+    const homes = [join(home, ".local", "bin")];
+    const named = client(join(home, "override", "claude"));
+    const env = (path: string) => ({ ...hermetic(home), INFINITARY_CLAUDE_CLI: path });
+    expect(localClaudeExecutables(env(named), { homes })).toEqual([named]);
+    expect(localClaudeExecutables(env(join(home, "gone")), { homes })).toEqual([]);
+  });
+});
+
 describe("primeClaudeExecutable: the login shell, its last rung", () => {
   afterEach(() => resetLoginPathForTests());
 
@@ -306,6 +337,17 @@ describe("the client version and the SDK's floor", () => {
 });
 
 describe("checkClaudeClient", () => {
+  it("checks only the connected command even when another client is installed", async () => {
+    const home = tree();
+    const executable = client(join(home, "stand-in"));
+    const homes = [join(home, "bin")];
+    client(join(home, "bin", "claude"));
+    const check = () => checkClaudeClient(hermetic(home), { executable, homes, floor: "2.1.1" });
+    expect(await check()).toMatchObject({ state: "ready", executable });
+    unlinkSync(executable);
+    expect(await check()).toEqual({ state: "missing" });
+  });
+
   it("is missing with nothing installed, and says what to do", async () => {
     const home = tree();
     const check = await checkClaudeClient(hermetic(home), { homes: [join(home, ".local", "bin")] });

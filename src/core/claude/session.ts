@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { access } from "node:fs/promises";
+import { isLocalClaudeAccount } from "@shared/accounts";
+import * as m from "@shared/i18n/messages.generated";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import type { SessionClock } from "../session/bounds";
@@ -15,12 +18,15 @@ import { accessForClient, assertClaudeWorkSettings } from "./claudeAccess";
 import { claudeEnvFor } from "./claudeCli";
 import { ClaudeCostReports } from "./claudeCostReports";
 import { withCrewShell } from "./claudeCrewShell";
+import { LocalClaudeConversationGone } from "./claudeLocalSetup";
 import { withClaudeNetwork } from "./claudeNetwork";
 import { ClaudeOneShotSession } from "./claudeOneShotSession";
 import {
+  type BoundClaudeSessionDeps,
   CLAUDE_CONTROL_PROFILE,
   type ClaudeSessionDeps,
   configDirFor,
+  localSetupFor,
   noteTo,
   refuseMissingClient,
 } from "./claudeQueryCore";
@@ -182,6 +188,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     });
 
   const openRolling = async (
+    client: BoundClaudeSessionDeps,
     spec: SessionSpec,
     record: Extract<SessionSpec["shape"], { turns: "rolling" }>["record"],
     accountId: string,
@@ -193,18 +200,32 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     // resume, so the session starts fresh under a new id rather than failing
     // every attach on a stale one when neither the client nor the app kept it.
     const requested = record.resume?.backend === "claude" ? record.resume.sessionId : undefined;
-    const transcripts = new ClaudeTranscriptLookup(configDirFor(deps, accountId), spec.cwd);
     const store = records(record.dir);
+    // The folder a local command of its own kept the conversation in, where
+    // that command alone reads it: an account's client never looks there.
+    const stamped =
+      requested === undefined ? undefined : await keptByCommand(store, requested, spec.cwd);
+    // Out of reach, its conversation is restored nowhere: any other folder,
+    // the terminal's own among them, is not that command's.
+    const away = stamped === "away";
+    const kept = away ? undefined : stamped;
+    const local = client.localExecutable !== undefined;
+    const transcripts =
+      (local ? kept : undefined) ??
+      new ClaudeTranscriptLookup(configDirFor(client, accountId), spec.cwd);
     const recorded =
       requested !== undefined &&
+      !(local && away) &&
       (await carryTranscript(
         transcripts,
-        deps.loginFolders?.() ?? [],
+        [...(client.loginFolders?.() ?? []), ...(kept ? [kept.configDir] : [])],
         spec.cwd,
         requested,
-        spec.builtins === "coding" ? store.transcriptPath(requested) : undefined,
-      ));
+        spec.builtins === "coding" && !away ? store.transcriptPath(requested) : undefined,
+      )) &&
+      (await commandReopens(client, { accountId, cwd: spec.cwd, env, resume: requested }));
     if (requested !== undefined && !recorded) {
+      // The app's own words, so a local command's silenced log does not hold them back.
       noteTo(deps)(`the client has no transcript for session ${requested}; starting fresh`);
     }
     // The session id is the app's, minted before the client starts, so the
@@ -221,7 +242,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
         stamp: record.stamp,
         clock,
       },
-      deps,
+      client,
       () => untrack(session),
       transcripts,
     );
@@ -267,22 +288,100 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       };
       // The machine's own client (F14): a session whose client is gone or too
       // old fails its open with the client's sentence, as any attach does.
-      await refuseMissingClient(deps, env);
-      const configDir = configDirFor(deps, binding.accountId);
-      await assertClaudeWorkSettings(deps.resolveWorkSettings, configDir);
+      const client = sessionClient(deps, binding.accountId);
+      await refuseMissingClient(client, env);
+      const configDir = configDirFor(client, binding.accountId);
+      await assertClaudeWorkSettings(client.resolveWorkSettings, configDir);
       if (spec.shape.turns === "rolling" && clock) {
-        return openRolling(spec, spec.shape.record, binding.accountId, clock, env);
+        return openRolling(client, spec, spec.shape.record, binding.accountId, clock, env);
       }
       // Held for the session's life: the client refreshes its own login
       // inside the run, and the refresh token behind it is single use.
       const release = await acquireSessionLease(configDir);
-      const access = await accessForClient(
-        await deps.accessSettings?.().catch(() => undefined),
-        claudeEnvFor(env, configDir),
-      );
-      const network = await deps.network?.().catch(() => undefined);
-      const clientEnv = network ? withClaudeNetwork(env, network) : env;
-      return new ClaudeOneShotSession(spec, binding.accountId, clientEnv, deps, release, access);
+      try {
+        const { accountId } = binding;
+        const local = await localSetupFor(client, { accountId, cwd: spec.cwd, env });
+        const access =
+          local?.access ??
+          (await accessForClient(
+            await client.accessSettings?.().catch(() => undefined),
+            claudeEnvFor(env, configDir),
+          ));
+        const network = await client.network?.().catch(() => undefined);
+        const own = { ...env, ...local?.env };
+        const clientEnv = network ? withClaudeNetwork(own, network) : own;
+        return new ClaudeOneShotSession(
+          spec,
+          accountId,
+          clientEnv,
+          client,
+          release,
+          access,
+          local?.ownSettings,
+        );
+      } catch (caught) {
+        release();
+        throw caught;
+      }
     },
+  };
+}
+
+/** The folder a local command said it kept a session in (`ClaudeSessionRecord.keptAt`); "away" when it cannot be reached. */
+async function keptByCommand(
+  store: SessionRecordStore,
+  sessionId: string,
+  cwd: string,
+): Promise<ClaudeTranscriptLookup | "away" | undefined> {
+  const stamped = store.sidecar(sessionId).findLast((record) => record.kind === "transcript");
+  if (stamped?.kind !== "transcript") return undefined;
+  const kept = ClaudeTranscriptLookup.at(stamped.path, sessionId, cwd);
+  const there =
+    kept !== undefined &&
+    (await access(kept.configDir).then(
+      () => true,
+      () => false,
+    ));
+  return there ? kept : "away";
+}
+
+/**
+ * Whether the client can resume a conversation whose transcript is where the
+ * app expects it. Only a local command is asked: it can run in a folder of
+ * its own, and resuming there would fail every prompt.
+ */
+async function commandReopens(
+  client: BoundClaudeSessionDeps,
+  request: Parameters<typeof localSetupFor>[1],
+): Promise<boolean> {
+  try {
+    await localSetupFor(client, request);
+    return true;
+  } catch (caught) {
+    if (caught instanceof LocalClaudeConversationGone) return false;
+    throw caught;
+  }
+}
+
+/**
+ * Keep a wrapper's routing, reporting and diagnostics private across every
+ * attachment. Its access settings are read from the command itself as each
+ * client starts (`localSetupFor`), never from this computer's ordinary ones.
+ */
+function sessionClient(deps: ClaudeSessionDeps, accountId: string): BoundClaudeSessionDeps {
+  const binding = deps.bindingOf?.(accountId);
+  if (binding?.via !== "local-claude") {
+    if (isLocalClaudeAccount(accountId)) throw new Error(m.accountsClaudeLocalChanged());
+    return deps;
+  }
+  if (!binding.executable) throw new Error(m.accountsClaudeLocalChanged());
+  return {
+    ...deps,
+    localExecutable: binding.executable,
+    configDirOf: undefined,
+    accessSettings: undefined,
+    costReportingAllowed: undefined,
+    companyReporting: undefined,
+    log: () => {},
   };
 }

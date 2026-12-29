@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { afterEach, describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   acquireSessionLease,
   resetStoreLeasesForTest,
@@ -28,6 +29,58 @@ afterEach(() => resetStoreLeasesForTest());
 
 describe("the Claude read", () => {
   const claude = { accountId: "acct-claude", providerId: "anthropic-claude" };
+
+  it("asks the local command for its list and version without falling back or recording diagnostics", async () => {
+    const dir = scratchDir("local-claude-models-");
+    const client = join(dir, "stand-in");
+    let executable: string | undefined = client;
+    const calls: (string | undefined)[] = [];
+    const reader = claudeListReader({
+      configDir: () => dir,
+      bindingOf: () => ({ via: "local-claude", executable }),
+      read: async (_dir, _stop, command) => {
+        calls.push(command);
+        if (calls.length > 1) throw new Error("private diagnostic");
+        return [{ value: "claude-opus-4-8", resolvedModel: "claude-opus-4-8" }];
+      },
+      clientVersion: async (command) => {
+        calls.push(command);
+        return "2.1.293";
+      },
+    });
+    expect((await reader(claude)).status).toBe("ok");
+    expect(await reader(claude)).toEqual({ status: "failed", reason: "error" });
+    executable = undefined;
+    expect(await reader(claude)).toEqual({ status: "failed", reason: "no_client" });
+    expect(calls).toEqual([client, client, client]);
+  });
+
+  // #1682 review: the list was read without the sign-in the sessions use.
+  it("asks the local command with the access settings its sessions get", async () => {
+    const dir = scratchDir("local-claude-models-");
+    const said = join(dir, "arguments");
+    const executable = join(dir, "stand-in");
+    writeFileSync(
+      executable,
+      `#!/bin/sh\nprintf '%s\\n' "$ANTHROPIC_CUSTOM_HEADERS" "$INFINITARY_CLAUDE_TOKEN_COMMAND" "$@" > '${said}'\nexit 1\n`,
+    );
+    chmodSync(executable, 0o755);
+    const reader = claudeListReader({
+      configDir: () => dir,
+      bindingOf: () => ({ via: "local-claude", executable }),
+      localSetup: async () => ({
+        access: { apiKeyHelper: "/opt/company/token" },
+        ownSettings: false,
+        env: { ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform" },
+      }),
+      clientVersion: async () => undefined,
+    });
+    expect(await reader(claude)).toEqual({ status: "failed", reason: "error" });
+    const [headers, command, ...args] = readFileSync(said, "utf8").trimEnd().split("\n");
+    expect(headers).toBe("X-Team-Id: platform");
+    expect(command).toBe("/opt/company/token");
+    expect(args.join("\n")).not.toContain("/opt/company/token");
+  });
 
   // INF-16348's approved plan, part 2: a check names the Claude Code version
   // whose list it read.

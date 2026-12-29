@@ -8,7 +8,7 @@ import type {
 } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { atUtilityQos } from "../utilityQos";
-import { accessForClient, type ClaudeAccessSettings, carriedAccess } from "./claudeAccess";
+import { accessForClient, type ClientClaudeAccess, carriedAccess } from "./claudeAccess";
 import { claudeEnvFor, resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
 import {
@@ -39,6 +39,8 @@ export type IdleClaudeQueryFactory<Q extends Pick<Query, "close">> = (params: {
 }) => Q;
 
 export type IdleClaudeQueryOptions<Q extends Pick<Query, "close">> = {
+  /** The client that answered the local sign-in check, when one preceded this read. */
+  executable?: string;
   cwd?: string;
   timeoutMs: number;
   /** What the time limit's failure says. */
@@ -49,15 +51,20 @@ export type IdleClaudeQueryOptions<Q extends Pick<Query, "close">> = {
   /** The account's own folder; absent, the machine's default login. */
   configDir?: string;
   /** The person's own token command, address and gateway headers, as a session is handed them (`claudeAccess.ts`). */
-  settings?: ClaudeAccessSettings;
+  settings?: ClientClaudeAccess;
   /** The person's proxy and certificate authority; absent, read from their settings file (`claudeNetwork.ts`). */
   network?: () => Promise<ClaudeNetwork>;
+  /** The environment the child's is derived from; absent, the host's (`hostEnv`). */
+  baseEnv?: NodeJS.ProcessEnv;
   /**
    * Laid over the child's environment after the credential boundary, as
-   * `RunClaude`'s `env` is. Only tests set it, to box a client into scratch
+   * `RunClaude`'s `env` is: a local setup's gateway headers from the login
+   * shell (`claudeLocalSetup.ts`), and tests that box a client into scratch
    * folders.
    */
   env?: NodeJS.ProcessEnv;
+  /** What this one read asks of the client differently (`claudeLocalSetup.ts`). */
+  client?: Pick<Options, "settingSources" | "persistSession" | "resume" | "extraArgs">;
   /**
    * Hands this run's error and debug output to the caller as it arrives.
    * The client then writes its debug lines to stderr (`--debug-to-stderr`)
@@ -98,7 +105,7 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
   options: IdleClaudeQueryOptions<Q>,
   ask: (query: Q) => Promise<T>,
 ): Promise<T> {
-  const executable = resolveClaudeExecutable();
+  const executable = options.executable ?? resolveClaudeExecutable();
   if (!options.factory && !executable) {
     throw new ClaudeClientMissing();
   }
@@ -115,7 +122,7 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
   // The account's own login, or the machine's default, and nothing
   // ambient - the same boundary a crewmate session runs under (claudeCli.ts).
   const env = {
-    ...withClaudeNetwork(claudeEnvFor(undefined, options.configDir), network),
+    ...withClaudeNetwork(claudeEnvFor(options.baseEnv, options.configDir), network),
     ...options.env,
   };
   const access = carriedAccess(await accessForClient(options.settings, env));
@@ -158,7 +165,10 @@ async function askIdleClient<Q extends Pick<Query, "close">, T>(
       // Only the app's own tool servers, here none: the person's
       // connectors, plugins and project `.mcp.json` never mount.
       strictMcpConfig: true,
-      ...(options.output ? { extraArgs: { "debug-to-stderr": null } } : {}),
+      ...options.client,
+      ...(options.output
+        ? { extraArgs: { ...options.client?.extraArgs, "debug-to-stderr": null } }
+        : {}),
       ...(options.utilityQos || output || exits
         ? {
             spawnClaudeCodeProcess: (spawned) => {

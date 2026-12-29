@@ -441,6 +441,16 @@ describe("the one session reader (W1 S11)", () => {
     expect(sessionFilesIn(join(path, "..", "missing"))).toEqual([]);
   });
 
+  // Source: the review of the local Claude setup (#1682), which asked that a
+  // conversation kept in the command's own folder be found again.
+  it("takes a sidecar that opens on where a local command keeps the conversation for no session", () => {
+    const path = claudeSession(
+      [claude({ type: "user", uuid: "u1", message: { content: "hi" } })],
+      [{ kind: "transcript", at: 0, path: `/home/pat/.corp/projects/-work/${SESSION}.jsonl` }],
+    );
+    expect(sessionFilesIn(join(path, ".."))).toEqual([path]);
+  });
+
   it("lists the calls a session's own conversation made, in either dialect", () => {
     const pi = jsonl([
       { type: "session", id: "pi-1", timestamp: "2026-09-26T10:00:00.000Z" },

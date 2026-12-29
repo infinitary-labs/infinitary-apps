@@ -500,12 +500,10 @@ export class SignInHost {
           await vault.signIn(accountId, bridge, start.another === true);
         } else
           accountId = (
-            await vault.add(
-              start.providerId,
-              start.type,
-              bridge,
-              start.enterpriseHost ? { enterpriseHost: start.enterpriseHost } : {},
-            )
+            await vault.add(start.providerId, start.type, bridge, {
+              enterpriseHost: start.enterpriseHost,
+              localClaude: start.localClaude,
+            })
           ).id;
         return { kind: "ended", outcome: "signed-in", accountId };
       },

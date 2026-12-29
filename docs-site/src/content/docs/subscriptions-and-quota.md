@@ -28,7 +28,16 @@ Each account has a label, so you can tell a personal account from a work one.
 When the sign-in does not name the account, a name box opens so you can type one.
 To change it later, open the account's menu and choose **Rename**.
 
-A Claude account is different.
+If you already use Claude in a terminal, choose **Use local Claude setup** on the computer that runs your work.
+Infinitary uses that computer’s `claude` command, including a wrapper supplied by your organization, for sign-in checks and sessions.
+When several are installed, it uses the one your terminal runs.
+A wrapper can set environment variables, name its own Claude folder, or pass its own `--settings` before your arguments.
+A token command, an address and request headers in `~/.claude/settings.json` work too, but an API key or any other sign-in belongs in the wrapper, not in that file.
+If you’re signed out, sign in there and try again.
+Infinitary asks the command for limits only when it confirms a personal Pro, Max or Ultra plan.
+Disconnecting leaves your terminal signed in, and work never switches automatically between this setup and a separate Claude account.
+
+The following rules for Claude apply to separate accounts added with **Claude**.
 Each one signs in through Claude Code's own sign-in in your browser, into a Claude Code folder of its own in your home folder, beside Claude Code's own, so you can add more than one.
 Its row shows who is signed in and their plan, and it has no **Rename**.
 Its row also says which login it uses: one signed in for Infinitary only, or the Claude sign-in your terminal uses.

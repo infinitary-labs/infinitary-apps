@@ -49,6 +49,7 @@ import {
 } from "../quota/fetchQuota";
 import type { ProviderOutcome } from "../quota/outcome";
 import { claudeAccessOutcome } from "../quota/outcome";
+import { localClaudeUnmetered, readClientAllowance } from "../quota/providers/claudeClient";
 import {
   type PushedQuotaStore,
   pushedCredits,
@@ -321,6 +322,11 @@ export function ownAllowance(
   // The last run of each account's reader, served until the Claude ask
   // interval passes, and the one run in flight: one at a time per account.
   const readerReads = new Map<string, ReaderRead>();
+  const forget = (accountId: string) => {
+    sensedLeft.delete(accountId);
+    sensedRoom.delete(accountId);
+    readerReads.delete(accountId);
+  };
   const refusedAt = new Map<string, number>();
   const readerRuns = new Map<string, Promise<ReaderRead>>();
   let readerStarted = 0;
@@ -409,7 +415,7 @@ export function ownAllowance(
   };
   const creditsWatch = new CreditsWatch((accountId) => vault.keepsGoingOnCredits(accountId));
 
-  // A Claude account's usage credential is the login in its own config
+  // A managed Claude account's usage credential is the login in its own config
   // folder. A remote or unattended Mac read must reach the installed client
   // before any request to read that folder’s Keychain item.
   // Every other sensed account resolves through its Pi runtime. Infinitary
@@ -427,8 +433,30 @@ export function ownAllowance(
       );
       return undefined;
     }
-    const dir = claudeFolderOf(vault, accountId, claude.configDir);
-    if (dir === undefined) return vault.resolveForQuota(accountId);
+    const account = claudeAccountOf(vault, accountId, claude.configDir);
+    if (!account) return vault.resolveForQuota(accountId);
+    const { binding, dir } = account;
+    if (binding.via === "local-claude") {
+      // Only the selected command can confirm a personal plan or read its allowance.
+      const { executable } = binding;
+      if (!executable) {
+        forget(accountId);
+        unread.set(accountId, localClaudeUnmetered);
+        return undefined;
+      }
+      unread.delete(accountId);
+      return {
+        usingOAuth: true,
+        clientUsage: async (at) => {
+          const read = await readClientAllowance(dir, at, undefined, {
+            executable,
+            unmetered: binding.unmetered,
+          });
+          if (read.status === "not_measured") forget(accountId);
+          return read;
+        },
+      };
+    }
     // Access set up for Claude Code serves no subscription allowance, and
     // its sign-in is not the store's: the store is not read.
     const access = await claude.access();
@@ -623,23 +651,21 @@ export function ownAllowance(
     },
     sensedLeft: (accountId) => sensedLeft.get(accountId),
     sensedRoom: (accountId) => sensedRoom.get(accountId),
-    forget: (accountId) => {
-      sensedLeft.delete(accountId);
-      sensedRoom.delete(accountId);
-      readerReads.delete(accountId);
-    },
+    forget,
     checkReader: (command) => runReader(command),
     refusedForLimit: () => [...refusedAt].map(([accountId, at]) => ({ accountId, at })),
     limitRefused: async (accountId, latest, refusal) => {
       const at = now();
       refusedAt.set(accountId, at);
+      const account = claudeAccountOf(vault, accountId, () => "");
+      if (account?.binding.via === "local-claude") return;
       const command = vault.allowanceReader(accountId);
       if (!command) return;
       const provider = vault.get(accountId)?.providerId;
       // A custom connection's refusal is its own hub's; a Claude account's
       // counts only while it is on Claude Code access, whose hub sets it.
       if (!provider || !isCustomApiProvider(provider)) {
-        if (claudeFolderOf(vault, accountId, () => "") === undefined) return;
+        if (!account) return;
         if (!(await claude.access())) return;
       }
       const read = await readerRead(accountId, command, true);
@@ -741,8 +767,8 @@ function recordOwnCutOff(
 
 /**
  * The Claude Code config folder a Claude account's login lives in, or
- * nothing for another provider: its own folder, or `terminal` for an
- * account connected before accounts had folders. Locations only, never a
+ * nothing for another provider: its own folder, or `terminal` for a local
+ * setup or an account connected before accounts had folders. Locations only, never a
  * credential, and not the vault's account folder, which is bookkeeping.
  */
 export function claudeFolderOf(
@@ -750,11 +776,15 @@ export function claudeFolderOf(
   accountId: string,
   terminal: () => string,
 ): string | undefined {
+  return claudeAccountOf(vault, accountId, terminal)?.dir;
+}
+
+function claudeAccountOf(vault: AccountVault, accountId: string, terminal: () => string) {
   const account = vault.list().find((row) => row.id === accountId);
   if (!account || quotaEntryForPiProvider(account.providerId)?.quotaId !== "claude")
     return undefined;
   const binding = vault.binding(accountId);
-  return binding.via === "own-folder" ? binding.configDir : terminal();
+  return { binding, dir: binding.via === "own-folder" ? binding.configDir : terminal() };
 }
 
 /**

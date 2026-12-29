@@ -1,12 +1,18 @@
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { FmEvent } from "@shared/events";
 import { servedTextBlocks } from "@shared/servedFrame";
+import type { AccountBinding } from "../accounts/accountBackend";
 import type { SessionClock } from "../session/bounds";
 import type { ControlProfile, SessionImage } from "../session/session";
 import { bareToolName } from "../storage/sessionReader";
 import type { SessionRecordStore } from "../storage/sessionRecordStore";
 import type { ClaudeAccessSettings, ResolveClaudeSettings } from "./claudeAccess";
-import { type ClaudeClientCheck, checkClaudeClient, claudeClientIssueText } from "./claudeCli";
+import {
+  type CheckClaudeClientOptions,
+  type ClaudeClientCheck,
+  checkClaudeClient,
+  claudeClientIssueText,
+} from "./claudeCli";
 import type { ClaudeClientExit } from "./claudeClientProcess";
 import type { ClaudeCostReports } from "./claudeCostReports";
 import {
@@ -16,6 +22,11 @@ import {
   createNormalizerState,
   fmEventsFromClaudeMessage,
 } from "./claudeEvents";
+import {
+  type LocalClaudeSetup,
+  type ReadLocalClaudeSetup,
+  readLocalClaudeSetup,
+} from "./claudeLocalSetup";
 import type { ClaudeNetwork } from "./claudeNetwork";
 import type { ClaudeCompanyReporting } from "./claudeReporting";
 import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeToolResults";
@@ -71,6 +82,8 @@ export type ClaudeSessionDeps = {
    * runs in `configDir`.
    */
   configDirOf?: (accountId: string) => string;
+  /** Resolved on the computer running the session. A local binding owns its command and sign-in. */
+  bindingOf?: (accountId: string) => AccountBinding | undefined;
   /**
    * Every Claude login folder on this computer - each account's own and the
    * Terminal's - where a resumed conversation's transcript may have been
@@ -124,7 +137,10 @@ export type ClaudeSessionDeps = {
   /** The environment the client is found in and run from; production reads the host's. */
   env?: () => NodeJS.ProcessEnv;
   /** Is the client there and new enough; production spawns `claude --version` once per binary. */
-  checkClient?: (env: NodeJS.ProcessEnv) => Promise<ClaudeClientCheck>;
+  checkClient?: (
+    env: NodeJS.ProcessEnv,
+    options?: CheckClaudeClientOptions,
+  ) => Promise<ClaudeClientCheck>;
   /** The SDK's query; tests script one. */
   query?: ClaudeQueryFactory;
   /**
@@ -141,7 +157,26 @@ export type ClaudeSessionDeps = {
    */
   network?: () => Promise<ClaudeNetwork>;
   resolveWorkSettings?: ResolveClaudeSettings;
+  /** How the local command signs in, read as each of its clients starts; tests script one. */
+  localSetup?: ReadLocalClaudeSetup;
 };
+
+/** A local session keeps the very same command across attachments. */
+export type BoundClaudeSessionDeps = ClaudeSessionDeps & { localExecutable?: string };
+
+/** The local command's setup for a client about to start, or nothing for an ordinary account. */
+export async function localSetupFor(
+  deps: BoundClaudeSessionDeps,
+  request: { accountId: string; cwd: string; env: NodeJS.ProcessEnv; resume?: string },
+): Promise<LocalClaudeSetup | undefined> {
+  if (deps.localExecutable === undefined) return undefined;
+  const { accountId, ...asked } = request;
+  return (deps.localSetup ?? readLocalClaudeSetup)({
+    ...asked,
+    executable: deps.localExecutable,
+    configDir: configDirFor(deps, accountId),
+  });
+}
 
 export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {
   return deps.configDirOf?.(accountId) ?? deps.configDir;
@@ -157,10 +192,12 @@ export function noteTo(deps: ClaudeSessionDeps): (line: string) => void {
  * Answers its version, where it says one.
  */
 export async function refuseMissingClient(
-  deps: ClaudeSessionDeps,
+  deps: BoundClaudeSessionDeps,
   env: NodeJS.ProcessEnv,
 ): Promise<string | undefined> {
-  const check = await (deps.checkClient ?? checkClaudeClient)(env);
+  const check = await (deps.checkClient ?? checkClaudeClient)(env, {
+    executable: deps.localExecutable,
+  });
   const issue = claudeClientIssueText(check);
   if (issue) throw new Error(issue);
   return check.state === "ready" ? check.version : undefined;

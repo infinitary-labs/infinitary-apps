@@ -91,7 +91,15 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ## Keeping the Claude reading current
 
-- Health, allowance, identity and login ownership use `readClaudeStore`: one `present`, `absent` or `unreadable` result carrying the access token, advisory expiry and current identity from Claude Code's config.
+- With **Use local Claude setup**, `readClientAllowance` asks that command for `auth status --json` under the same exclusive lease as the usage read.
+  Both get the access a session starts with (`docs/claude-client.md`, "Using the local Claude setup").
+  Only a successful answer with `loggedIn: true`, `authMethod: "claude.ai"`, `apiProvider: "firstParty"` and a Pro, Max or Ultra plan permits a usage read through that command.
+  Otherwise the meter skips usage and drops any previous subscription's windows.
+  While a session or model list holds the store, the previous sign-in check can keep the meter off.
+  It cannot authorize a usage read.
+  The local check keeps no identity and reads no credential file or Keychain item itself.
+- For other Claude accounts, health, allowance, identity and login ownership use `readClaudeStore`:
+  one `present`, `absent` or `unreadable` result carrying the access token, advisory expiry and current identity from Claude Code's config.
   A token command set up for Claude Code comes first: while one is set, health is that access, the allowance is not measured unless the person set an allowance reader ("An allowance reader"), and the store is not read for it (`docs/claude-client.md`, "Access a company set up").
   File credentials and the account config are cached by modification date; a Keychain value is cached only when the item reports its modification date, and is invalidated by a changed item or config.
   Access expiry alone does not discard a cached value, and concurrent equivalent reads share their work.

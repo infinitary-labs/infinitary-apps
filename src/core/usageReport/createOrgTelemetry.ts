@@ -22,6 +22,7 @@ export function createOrgTelemetry(
   const { managedSettings, ...owner } = options;
   let telemetry: OrgTelemetry | undefined;
   const company = companyUsageDestinations({
+    dataDir: options.dataDir,
     ...(managedSettings ? { managedSettings } : {}),
     // The ledger's usage is the home's to send (one record).
     ...(options.computer === "work" ? { managedOnly: true as const } : {}),

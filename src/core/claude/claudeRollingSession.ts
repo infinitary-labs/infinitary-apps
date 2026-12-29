@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
+import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import { FULL_ACCESS } from "@shared/approvalMode";
 import { isProviderRefusal } from "@shared/plainProblem";
 import type { Reasoning } from "@shared/reasoning";
@@ -12,6 +12,7 @@ import { personalResourcesChanged } from "../session/personalResources";
 import {
   ClientStartShortage,
   type ContractStamp,
+  ConversationGoneError,
   type ModelSession,
   type SafeStopOptions,
   type SafeStopOutcome,
@@ -40,16 +41,18 @@ import {
   createNormalizerState,
 } from "./claudeEvents";
 import { ClaudeFoldProgress } from "./claudeFoldProgress";
+import { LocalClaudeConversationGone } from "./claudeLocalSetup";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
 import { withClaudeNetwork } from "./claudeNetwork";
 import { ClaudeOpeningResources } from "./claudeOpeningResources";
 import {
+  type BoundClaudeSessionDeps,
   CLAUDE_CONTROL_PROFILE,
   CLAUDE_MODEL_PROVIDER,
   ClaudeQueryCore,
-  type ClaudeSessionDeps,
   configDirFor,
+  localSetupFor,
   MessageQueue,
   noteTo,
   refuseMissingClient,
@@ -58,7 +61,7 @@ import {
 import { ClaudeSafeStop } from "./claudeSafeStop";
 import { ClaudeServedModel } from "./claudeServedModel";
 import { ClaudeSessionMode } from "./claudeSessionMode";
-import { CLAUDE_STEER_PRIORITY, claudeFreesTurn } from "./claudeSessionOptions";
+import { CLAUDE_STEER_PRIORITY, claudeFreesTurn, startQuery } from "./claudeSessionOptions";
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
 import { type HandedSettings, handedSettings } from "./claudeSettingsFile";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
@@ -109,6 +112,8 @@ type Connection = {
   done: Promise<void>;
   /** Hands this client's lease on the account's store back, and removes its settings file. */
   release: () => void;
+  /** Settles once a client that takes its settings after it started has them (`startQuery`). */
+  ready?: Promise<void>;
   costReports?: ClaudeCostSubscription;
   /** Watches the clients this attachment spawned, and whether the system refused to start one. */
   exit: ClaudeClientExit;
@@ -214,7 +219,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     private id: string,
     private readonly spec: SessionSpec,
     private readonly config: RollingConfig,
-    private readonly deps: ClaudeSessionDeps,
+    private readonly deps: BoundClaudeSessionDeps,
     private readonly unregister: () => void,
     transcripts: ClaudeTranscriptLookup,
   ) {
@@ -344,6 +349,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     let connection: Connection;
     try {
       connection = await this.attach(mine);
+      if (connection.ready) await connection.ready;
       await this.applyEffort(connection);
     } catch (caught) {
       if (this.turn === mine) this.settle(caught);
@@ -516,6 +522,15 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   }
 
   private renewFor(changed: SessionRenewal["changed"], parts?: SessionRenewal["parts"]): void {
+    const from = this.startOver();
+    this.renewal = { from, changed, ...(parts ? { parts } : {}) };
+    this.note(
+      `the ${changed.join(" and ")} changed since session ${from} started; starting ${this.id}`,
+    );
+  }
+
+  /** Move to a new id the client has never seen, and answer the one left. */
+  private startOver(): string {
     const from = this.id;
     this.record.mirror(from);
     // The old id's entries are never read again; its copy on disk stays.
@@ -525,10 +540,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.tookPrompt = false;
     this.reopen = true;
     this.served = undefined;
-    this.renewal = { from, changed, ...(parts ? { parts } : {}) };
-    this.note(
-      `the ${changed.join(" and ")} changed since session ${from} started; starting ${this.id}`,
-    );
+    return from;
   }
 
   /**
@@ -836,17 +848,22 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const input = new MessageQueue();
     const exit = new ClaudeClientExit();
     let query: Query;
+    let ready: Promise<void> | undefined;
     let costReports: ClaudeCostSubscription | undefined;
     const fileEventsGeneration = fseventsdGeneration();
     const calls = this.callUsage();
     try {
       this.stillServing(mine);
       const configDir = configDirFor(this.deps, this.config.accountId);
-      await this.followFolder(configDir);
+      const byLocalCommand = this.deps.localExecutable !== undefined;
+      // A local command's conversation stays in the folder the command names.
+      if (!byLocalCommand) await this.followFolder(configDir);
       this.stillServing(mine);
       // A session the client has recorded resumes; one it has not (no turn
-      // yet) starts under the same id.
-      const recorded = this.record.clientTranscript(this.id) !== null;
+      // yet) starts under the same id. A local command that took a prompt
+      // refuses that id a second time wherever it keeps the conversation.
+      const recorded =
+        this.record.clientTranscript(this.id) !== null || (byLocalCommand && this.tookPrompt);
       // A resume that names no model would get back the model the client
       // swapped in (it restores its transcript's last one): ask for the one
       // it swapped out instead.
@@ -862,10 +879,27 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       );
       const approval = this.spec.approval?.() ?? FULL_ACCESS;
       const permission = this.mode.ask(policy);
-      const access = await accessForClient(
-        await this.deps.accessSettings?.().catch(() => undefined),
-        claudeEnvFor(env, configDir),
-      );
+      const { cwd } = this.spec;
+      const local = await localSetupFor(this.deps, {
+        accountId: this.config.accountId,
+        cwd,
+        env,
+        ...(recorded ? { resume: this.sessionId } : {}),
+      }).catch(async (caught: unknown) => {
+        if (!(caught instanceof LocalClaudeConversationGone)) throw caught;
+        // Asked for that id again, the command would refuse every later prompt.
+        this.startOver();
+        await this.stampContract();
+        throw new ConversationGoneError(caught.message);
+      });
+      this.stillServing(mine);
+      if (local) env = { ...env, ...local.env };
+      const access =
+        local?.access ??
+        (await accessForClient(
+          await this.deps.accessSettings?.().catch(() => undefined),
+          claudeEnvFor(env, configDir),
+        ));
       const network = await this.deps.network?.().catch(() => undefined);
       if (network) env = withClaudeNetwork(env, network);
       costReports = await subscribeCostReports({
@@ -878,10 +912,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         note: (line) => this.note(line),
       });
       this.stillServing(mine);
+      const keptId = this.id;
       const options = clientStartOptions({
         spec: this.spec,
         env,
         configDir,
+        executable: this.deps.localExecutable,
         clientVersion,
         exit,
         access,
@@ -895,13 +931,14 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         transcriptPath: () => this.recordPath(),
         project,
         toolGate: this.safeStop.toolGate,
+        onTranscript: local ? (path) => this.record.keptAt(keptId, path, cwd) : undefined,
         shellFolder: folder ? shellFolderRestore(folder) : undefined,
         note: (line) => this.note(line),
       });
       flags = await handedSettings(options.settings);
       options.settings = flags.settings;
       this.stillServing(mine);
-      query = (this.deps.query ?? sdkQuery)({ prompt: input, options });
+      ({ query, ready } = startQuery(this.deps, input, options, local?.ownSettings));
     } catch (caught) {
       costReports?.close();
       release();
@@ -933,6 +970,16 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     };
     this.connection = connection;
     connection.done = this.pumpQuery(query, exit);
+    if (ready) {
+      connection.ready = ready.catch(async (caught: unknown) => {
+        // A client without the app's settings answers nothing: the next prompt starts another.
+        this.close(connection, true);
+        await connection.done;
+        throw caught;
+      });
+      // The prompt this client started for can be given up on before it settles.
+      connection.ready.catch(() => {});
+    }
     return connection;
   }
 

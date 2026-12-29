@@ -483,6 +483,30 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     });
   });
 
+  it("connects the work computer's local Claude setup without a browser, code or logout", async () => {
+    const world = await joined({ claudeLogin: "live" });
+    const { signInId } = await world.signIns.start(
+      world.deviceId,
+      "anthropic-claude",
+      "local-claude",
+    );
+    expect(await world.ended(signInId)).toMatchObject({ outcome: "signed-in" });
+    const account = await vi.waitFor(() => {
+      const found = world.group()?.signIns?.accounts[0];
+      if (!found) throw new Error("not yet");
+      return found;
+    });
+    expect(account).toMatchObject({ connected: true, localClaude: true });
+    expect(account.identity).toBeUndefined();
+    expect(account.organization).toBeUndefined();
+    expect(account.plan).toBeUndefined();
+    expect(world.claude.browser).toEqual([]);
+    expect(world.claude.pasted).toEqual([]);
+    await world.signIns.signOut(world.deviceId, account.id);
+    expect(world.claude.logouts).toEqual([]);
+    expect(world.claude.signedIn.has(world.claudeDir)).toBe(true);
+  });
+
   it("signs the computer out of the Claude account's own folder there when the home signs it out of Claude", async () => {
     const world = await joined({ claudeLogin: "absent" });
     await signInToClaude(world);

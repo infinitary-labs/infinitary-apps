@@ -34,7 +34,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { SDKUserMessage } from "../../../tests/helpers/scriptedClaudeQuery";
 import { inSeatCommands } from "../axi/appToolWords";
 import { parseCodexUsage } from "../quota/providers/codex";
-import type { SessionSpec } from "../session/session";
+import { ConversationGoneError, type SessionSpec } from "../session/session";
 import { DELIVERY_COMPLETE } from "./contextDelivery";
 import { formatFlagshipError } from "./firstmateSeat";
 import { idleStallWays } from "./holds";
@@ -824,6 +824,31 @@ describe("the seat seam: the factory comes from the binding (W1 S4)", () => {
       expect(opened).toHaveLength(2);
     },
   );
+
+  // Issue 1682, "Use local Claude setup": a command can lose the seat's conversation while its
+  // client is idle. The session is on a new, empty one by then, and only an open serves the whole
+  // context: the failure card's Try again opens the seat itself, so the case is the next message.
+  it("opens the seat again for the next message once its conversation is gone", async () => {
+    const opened: SessionSpec[] = [];
+    const sessions = [fakeSession(CLAUDE_SEAT_MODEL), fakeSession(CLAUDE_SEAT_MODEL)];
+    const [first, fresh] = sessions as [FakeSession, FakeSession];
+    const f = setup({
+      flagship: claudeFlagship(),
+      availableModels: () => [CLAUDE_SEAT_MODEL],
+      claudeSeat: async (spec) => {
+        opened.push(spec);
+        return sessions[opened.length - 1]!;
+      },
+    });
+    await f.agent.converse("count the fenders");
+    first.rejectNextPrompt(new ConversationGoneError(m.accountsClaudeLocalConversationGone()));
+    await tick();
+    await f.agent.converse("count the lines too");
+    await tick();
+    expect(opened).toHaveLength(2);
+    expect(first.prompts).toHaveLength(1);
+    expect(fresh.prompts.join("\n")).toContain("count the lines too");
+  });
 
   it("INF-447: a refused fresh conversation stops automatic renewal instead of looping", async () => {
     const opened: SessionSpec[] = [];

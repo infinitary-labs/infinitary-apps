@@ -95,6 +95,7 @@ function ConnectedAccount({
  */
 function ProviderChip({
   providerId,
+  localClaude,
   name,
   reason,
   busy,
@@ -102,6 +103,7 @@ function ProviderChip({
   children,
 }: {
   providerId: string;
+  localClaude?: true;
   name: string;
   /** Why the chip cannot be pressed; absent while it can. */
   reason: string | undefined;
@@ -114,7 +116,8 @@ function ProviderChip({
     <button
       type="button"
       className="fm-connect-chip"
-      data-connect-provider={providerId}
+      data-connect-provider={localClaude ? undefined : providerId}
+      data-connect-local-claude={localClaude}
       aria-label={name}
       title={reason === undefined ? name : undefined}
       aria-description={reason !== undefined && reason !== name ? reason : undefined}
@@ -156,7 +159,7 @@ export type ProviderChipsProps = {
   busyProviderId: string | null;
   /** Stops provider sign-in starts only; custom connection management stays available. */
   signInOff?: string;
-  onConnect: (provider: ProviderView) => void;
+  onConnect: (provider: ProviderView, localClaude?: true) => void;
   /**
    * `foot`: the Intelligence tab's row, where accounts are listed above and
    * a connected provider's chip offers another account. `stage`: the
@@ -353,6 +356,29 @@ export function ProviderChips({
         )}
       </ProviderChip>
     );
+    if (
+      provider.id === CLAUDE_PROVIDER_ID &&
+      provider.localClaude &&
+      !reason &&
+      !accounts.some((row) => row.localClaude || row.claudeLogin === "terminal")
+    ) {
+      return (
+        <Fragment key={provider.id}>
+          {chipElement}
+          <ProviderChip
+            providerId={provider.id}
+            localClaude
+            name={m.accountsClaudeLocalConnect()}
+            reason={signInOff}
+            busy={busy}
+            onConnect={() => onConnect(provider, true)}
+          >
+            {plusIcon}
+            <span>{m.accountsClaudeLocalConnect()}</span>
+          </ProviderChip>
+        </Fragment>
+      );
+    }
     if (setupClient)
       return (
         <Fragment key={provider.id}>

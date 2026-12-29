@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { LOCAL_CLAUDE_ACCOUNT_PREFIX } from "@shared/accounts";
 import type { CutOff } from "@shared/authFailure";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -25,11 +26,17 @@ import {
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import { CREW_SHELL_PROGRAM } from "../axi/names";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
-import type { SessionEvent } from "../session/session";
+import { questionSessionSpec } from "../session/questionSession";
+import { ConversationGoneError, type SessionEvent } from "../session/session";
 import { bindTools, type CrewmateToolDelegate } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import {
+  LocalClaudeConversationGone,
+  type LocalClaudeSetup,
+  type ReadLocalClaudeSetup,
+} from "./claudeLocalSetup";
 import { CLAUDE_MODELS } from "./claudeModels";
-import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
+import { CLAUDE_MODEL_PROVIDER, type ClaudeQueryFactory } from "./claudeQueryCore";
 import { DISPOSE_LIMIT_MS } from "./claudeRollingSession";
 import {
   CLAUDE_ROLLING_ENV,
@@ -57,6 +64,252 @@ beforeEach(() => {
 });
 
 afterEach(scriptedRecordsFlushed);
+
+describe("local Claude Code sessions", () => {
+  const binding = { backend: "claude" as const, accountId: `${LOCAL_CLAUDE_ACCOUNT_PREFIX}1` };
+  const plain: LocalClaudeSetup = { access: {}, ownSettings: false, env: {} };
+  const answersEach = {
+    onInput: answering(() => [result({ cost: 0, input: 1, output: 1 })]),
+  };
+
+  /** A computer whose local command is a scripted client, signing in as `localSetup` says. */
+  function localSessions(
+    home: string,
+    query: ClaudeQueryFactory,
+    localSetup: ReadLocalClaudeSetup,
+    log: (line: string) => void = () => {},
+  ) {
+    return scriptedClaudeFactory({
+      configDir: join(home, ".claude"),
+      bindingOf: () => ({ via: "local-claude", executable: join(home, "stand-in") }),
+      resolveWorkSettings: async () => ({ effective: {}, provenance: {}, sources: [] }),
+      localSetup,
+      log,
+      query,
+    });
+  }
+
+  it("keeps one command across attachments and questions, with that command's access settings alone", async () => {
+    const home = scratchDir("local-claude-");
+    const executable = join(home, "stand-in");
+    const accessSettings = vi.fn(async () => ({}));
+    const access = { apiKeyHelper: "/opt/company/token" };
+    const localSetup = vi.fn<ReadLocalClaudeSetup>(async () => ({
+      access,
+      ownSettings: false,
+      env: { ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform" },
+    }));
+    const costReportingAllowed = vi.fn(async () => true);
+    const checked: (string | undefined)[] = [];
+    const { factory, attachments } = scriptedQuery(answersEach);
+    const sessions = scriptedClaudeFactory({
+      env: () => ({ HOME: home, USERPROFILE: home }),
+      configDir: join(home, ".claude"),
+      configDirOf: () => join(home, "other-account"),
+      bindingOf: () => ({ via: "local-claude", executable }),
+      checkClient: async (_env, options) => {
+        checked.push(options?.executable);
+        return { state: "ready", executable };
+      },
+      accessSettings,
+      localSetup,
+      costReportingAllowed,
+      resolveWorkSettings: async () => ({ effective: {}, provenance: {}, sources: [] }),
+      query: factory,
+    });
+    const crew = await sessions.open(codingSpec({ binding, cwd: home }));
+    await crew.prompt("first");
+    await crew.detach();
+    await crew.prompt("next");
+    crew.dispose();
+    const question = await sessions.open(
+      questionSessionSpec({
+        binding,
+        homeDir: home,
+        model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
+        instruction: "Answer briefly.",
+      }),
+    );
+    await question.prompt("answer");
+    question.dispose();
+    expect(checked).toEqual(Array(4).fill(executable));
+    expect(accessSettings).not.toHaveBeenCalled();
+    expect(costReportingAllowed).not.toHaveBeenCalled();
+    expect(attachments).toHaveLength(3);
+    for (const [request] of localSetup.mock.calls)
+      expect(request).toMatchObject({ executable, configDir: join(home, ".claude"), cwd: home });
+    for (const { options } of attachments) {
+      expect(options.pathToClaudeCodeExecutable).toBe(executable);
+      expect(options.settings).toMatchObject({
+        apiKeyHelper: 'eval "$INFINITARY_CLAUDE_TOKEN_COMMAND"',
+      });
+      expect(options.env?.INFINITARY_CLAUDE_TOKEN_COMMAND).toBe(access.apiKeyHelper);
+      expect(options.env?.ANTHROPIC_CUSTOM_HEADERS).toBe("X-Team-Id: platform");
+      expect(options.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+      expect(options.settingSources).toEqual([]);
+      expect(options.strictMcpConfig).toBe(true);
+    }
+  });
+
+  // #1682 review, fault 3: the client keeps only the last `--settings` it is given.
+  it("hands a command that passes its own settings the app's after it started, before the prompt", async () => {
+    const home = scratchDir("local-claude-");
+    const { factory, attachments } = scriptedQuery(answersEach);
+    const heldAt: number[] = [];
+    let refuse = true;
+    const query: ClaudeQueryFactory = (params) => {
+      const started = factory(params);
+      const apply = started.applyFlagSettings.bind(started);
+      started.applyFlagSettings = async (settings) => {
+        heldAt.push(attachments.at(-1)?.inputs.length ?? -1);
+        if (refuse) throw new Error("the client refused the settings");
+        await apply(settings);
+      };
+      return started;
+    };
+    const sessions = localSessions(home, query, async () => ({ ...plain, ownSettings: true }));
+    const crew = await sessions.open(codingSpec({ binding, cwd: home }));
+    await expect(crew.prompt("first")).rejects.toThrow("the client refused the settings");
+    expect(attachments[0]?.closed()).toBe(true);
+    expect(attachments[0]?.inputs).toEqual([]);
+    refuse = false;
+    await crew.prompt("again");
+    crew.dispose();
+    const question = await sessions.open(
+      questionSessionSpec({
+        binding,
+        homeDir: home,
+        model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
+        instruction: "Answer briefly.",
+      }),
+    );
+    await question.prompt("answer");
+    question.dispose();
+    expect(heldAt).toEqual([0, 0, 0]);
+    expect(attachments).toHaveLength(3);
+    for (const { options } of attachments) expect(options.settings).toBeUndefined();
+    for (const { flagSettings, inputs } of attachments.slice(1)) {
+      expect(flagSettings).toEqual([expect.objectContaining({ autoCompactEnabled: true })]);
+      expect(inputs).toHaveLength(1);
+    }
+  });
+
+  // #1682 review, fault 2: the second message failed with "Session ID is already in use".
+  it("resumes a conversation the command keeps in a folder of its own, also after a restart", async () => {
+    const home = scratchDir("local-claude-");
+    const recordDir = scratchDir("local-claude-record-");
+    const { factory, attachments } = scriptedQuery(answersEach);
+    const localSetup = vi.fn<ReadLocalClaudeSetup>(async () => plain);
+    const spec = { binding, cwd: home, recordDir };
+    const crew = await localSessions(home, factory, localSetup).open(codingSpec(spec));
+    const id = crew.sessionId;
+    await crew.prompt("first");
+    const project = join(home, "company", "projects", encodeClaudeProjectDir(home));
+    const transcript = join(project, `${id}.jsonl`);
+    mkdirSync(project, { recursive: true });
+    writeFileSync(transcript, `${JSON.stringify({ type: "user", sessionId: id })}\n`);
+    // The client can exit before it said where it keeps the conversation.
+    await crew.detach();
+    await crew.prompt("second");
+    const tell = attachments[1]?.options.hooks?.UserPromptSubmit?.[0]?.hooks[0];
+    if (!tell) throw new Error("The client is not asked where it keeps the conversation");
+    await tell(
+      {
+        hook_event_name: "UserPromptSubmit",
+        session_id: id,
+        transcript_path: transcript,
+        cwd: home,
+        prompt: "second",
+      },
+      undefined,
+      { signal: new AbortController().signal },
+    );
+    crew.dispose();
+    await scriptedRecordsFlushed();
+
+    const resume = { backend: "claude" as const, sessionId: id };
+    const reopened = await localSessions(home, factory, localSetup).open(
+      codingSpec({ ...spec, resume }),
+    );
+    expect(reopened.sessionId).toBe(id);
+    await reopened.prompt("after the restart");
+    reopened.dispose();
+    expect(attachments.map(({ options }) => options.resume)).toEqual([undefined, id, id]);
+    expect(attachments[0]?.options.sessionId).toBe(id);
+    expect(localSetup.mock.calls.map(([request]) => request.resume)).toEqual([
+      undefined,
+      id,
+      id,
+      id,
+    ]);
+  });
+
+  it("says it starts a new conversation when the command cannot reopen the earlier one", async () => {
+    const home = scratchDir("local-claude-");
+    const lost = "0b0f6a52-7f0e-4a55-9d3c-6b5a4f1e2d10";
+    const project = join(home, ".claude", "projects", encodeClaudeProjectDir(home));
+    mkdirSync(project, { recursive: true });
+    writeFileSync(join(project, `${lost}.jsonl`), `${JSON.stringify({ type: "user" })}\n`);
+    const { factory, harness } = scriptedQuery(answersEach);
+    const logs: string[] = [];
+    const sessions = localSessions(
+      home,
+      factory,
+      async ({ resume }) => {
+        if (resume) throw new LocalClaudeConversationGone();
+        return plain;
+      },
+      (line) => logs.push(line),
+    );
+    const crew = await sessions.open(
+      codingSpec({ binding, cwd: home, resume: { backend: "claude", sessionId: lost } }),
+    );
+    expect(crew.sessionId).not.toBe(lost);
+    expect(logs).toEqual([expect.stringContaining(`no transcript for session ${lost}`)]);
+    await crew.prompt("go on");
+    expect(harness().options.resume).toBeUndefined();
+    expect(harness().options.sessionId).toBe(crew.sessionId);
+    crew.dispose();
+  });
+
+  // #1682 second review, fault 2: every retry asked for the same lost conversation.
+  it("moves to a new conversation when the command lost the one an idle client let go of", async () => {
+    const home = scratchDir("local-claude-");
+    const { factory, attachments } = scriptedQuery(answersEach);
+    const sessions = localSessions(home, factory, async ({ resume }) => {
+      if (resume) throw new LocalClaudeConversationGone();
+      return plain;
+    });
+    const crew = await sessions.open(codingSpec({ binding, cwd: home }));
+    const lost = crew.sessionId;
+    await crew.prompt("first");
+    await crew.detach();
+    await expect(crew.prompt("second")).rejects.toThrow(ConversationGoneError);
+    expect(crew.sessionId).not.toBe(lost);
+    await crew.prompt("second");
+    crew.dispose();
+    expect(attachments.map(({ options }) => [options.sessionId, options.resume])).toEqual([
+      [lost, undefined],
+      [crew.sessionId, undefined],
+    ]);
+  });
+
+  it("refuses a changed command or a removed local account before probing another client", async () => {
+    const home = scratchDir("local-claude-");
+    const checkClient = vi.fn(async () => ({ state: "missing" as const }));
+    let removed = false;
+    const sessions = scriptedClaudeFactory({
+      configDir: home,
+      bindingOf: () => (removed ? undefined : { via: "local-claude" }),
+      checkClient,
+    });
+    const spec = codingSpec({ binding, cwd: home });
+    await expect(sessions.open(spec)).rejects.toThrow();
+    removed = true;
+    await expect(sessions.open(spec)).rejects.toThrow();
+    expect(checkClient).not.toHaveBeenCalled();
+  });
+});
 
 describe("the Claude crewmate's coding session", () => {
   it("runs each account's session in that account's own folder, not the Terminal's", async () => {

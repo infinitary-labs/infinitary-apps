@@ -60,6 +60,8 @@ export function clientStartOptions(start: {
   spec: SessionSpec;
   env: NodeJS.ProcessEnv;
   configDir: string;
+  /** The local command the account connected; absent, the client found here. */
+  executable: string | undefined;
   clientVersion: string | undefined;
   exit: ClaudeClientExit;
   access: Awaited<ReturnType<typeof accessForClient>>;
@@ -76,6 +78,8 @@ export function clientStartOptions(start: {
   transcriptPath: () => string;
   project: ClaudeProjectResources | undefined;
   toolGate: HookCallback;
+  /** Told where a local command keeps this conversation (`ClaudeSessionRecord.keptAt`). */
+  onTranscript: ((path: string) => void) | undefined;
   /** What puts a resumed client's shell back in its folder (`shellFolderRestore`). */
   shellFolder: HookCallback | undefined;
   note: (line: string) => void;
@@ -89,7 +93,7 @@ export function clientStartOptions(start: {
     spec: role === "crew" && policy.sandboxesCommands ? sandboxedCrewSpec(spec) : spec,
     env,
     configDir: start.configDir,
-    executable: resolveClaudeExecutable(env),
+    executable: start.executable ?? resolveClaudeExecutable(env),
     ...(start.clientVersion ? { clientVersion: start.clientVersion } : {}),
     stderr: (data) => start.note(shown(costReports?.redact(data) ?? data).trimEnd()),
     exit: start.exit,
@@ -102,6 +106,7 @@ export function clientStartOptions(start: {
       session: start.recorded ? { resume: start.sessionId() } : { sessionId: start.sessionId() },
       ...(project ? { project } : {}),
       toolGate: start.toolGate,
+      ...(start.onTranscript ? { onTranscript: start.onTranscript } : {}),
       ...(start.shellFolder ? { shellFolder: start.shellFolder } : {}),
       // Every crewmate call passes the action gate (docs/action-gate.md, "Claude").
       ...(role === "crew"

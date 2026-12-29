@@ -71,6 +71,9 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       name: entry.name,
       tier: entry.tier,
       authTypes,
+      ...(entry.backend === "claude" && authTypes.includes("oauth")
+        ? { localClaude: true as const }
+        : {}),
       ...(unavailable ? { unavailable } : {}),
       connected,
       ...(connected ? { activeAuthType: "oauth" as const } : {}),

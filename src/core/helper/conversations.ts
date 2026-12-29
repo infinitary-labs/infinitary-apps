@@ -29,6 +29,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
+import { canSubstituteAccount, needsClaudeBinding } from "../routing/accountPolicy";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
 import type { SessionBinding, SessionFactories } from "../session/session";
@@ -116,7 +117,13 @@ export async function bindHere(
       ? CLAUDE_PROVIDER_ID
       : (binding.provider ??
         (binding.accountId ? vault?.get(binding.accountId)?.providerId : undefined));
+  const pinned = provider ? vault?.pinnedAccount(provider) : undefined;
+  const from =
+    binding.backend === "claude" && binding.accountId && binding.accountId !== CLAUDE_LOGIN_HERE
+      ? binding.accountId
+      : pinned;
   const serves = (accountId: string) => {
+    if (!canSubstituteAccount(from, accountId)) return false;
     const account = vault?.get(accountId);
     if (account?.enabled !== true || account.providerId !== provider) return false;
     // A Claude account's client is this computer's own, read when it opens.
@@ -131,7 +138,6 @@ export async function bindHere(
   // its pin, else the first that serves - so its turn meets that account's
   // own cut-off; the login with no account is only for a computer with no
   // Claude account of its own, never one whose accounts Use on left out.
-  const pinned = provider ? vault?.pinnedAccount(provider) : undefined;
   const picked = async () => {
     const id =
       vault && provider
@@ -146,8 +152,12 @@ export async function bindHere(
     (provider ? vault?.list(provider).find((account) => serving(account.id))?.id : undefined);
   if (!own && provider && vault?.list(provider).some((account) => serves(account.id)))
     throw new UseOnLeftOut();
-  if (binding.backend === "claude")
+  if (binding.backend === "claude") {
+    // Even if the named account was removed, never reopen on the terminal login.
+    if (!own && needsClaudeBinding(from, vault?.list(CLAUDE_PROVIDER_ID) ?? []))
+      throw new Error(noSignInHere(provider));
     return { backend: "claude", accountId: own ?? CLAUDE_LOGIN_HERE };
+  }
   if (!vault || !own) throw new Error(noSignInHere(binding.provider));
   return { backend: "pi", accountId: own, runtime: await vault.runtimeFor(own) };
 }
@@ -503,6 +513,7 @@ export async function startConversations(options: {
       claude: createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
         configDirOf: claudeFolders.folderOf,
+        bindingOf: claudeFolders.bindingOf,
         loginFolders: claudeFolders.all,
         clock: ticker,
         env: () => hostEnv(PLACED_CLAUDE_ENV),

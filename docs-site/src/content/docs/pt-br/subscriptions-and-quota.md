@@ -28,7 +28,16 @@ Cada conta tem um rótulo, para você distinguir uma conta pessoal de uma de tra
 Quando o login não diz o nome da conta, abre-se uma caixa para você digitar um.
 Para mudá-lo depois, abra o menu da conta e escolha **Renomear**.
 
-Uma conta do Claude é diferente.
+Se você já usa o Claude em um terminal, escolha **Usar a configuração local do Claude** no computador que executa suas tarefas.
+O Infinitary usa o comando `claude` desse computador para verificar o acesso e iniciar sessões, mesmo quando sua organização fornece um script próprio.
+Se houver vários instalados, ele usa o que o seu terminal executa.
+Um script próprio pode definir variáveis de ambiente, indicar sua própria pasta do Claude ou passar seu próprio `--settings` antes dos seus argumentos.
+Um comando de token, um endereço e cabeçalhos de solicitação em `~/.claude/settings.json` também funcionam, mas uma chave de API ou qualquer outro login deve ficar no script, não nesse arquivo.
+Se não estiver conectado, entre na conta nesse computador e tente novamente.
+O Infinitary só consulta os limites quando o comando confirma um plano pessoal Pro, Max ou Ultra.
+Ao desconectar a conta, você continua conectado no terminal e as tarefas nunca mudam automaticamente entre essa configuração e uma conta separada do Claude.
+
+As regras a seguir para o Claude valem para contas separadas adicionadas com **Claude**.
 Cada uma entra pelo próprio login do Claude Code no seu navegador, em uma pasta do Claude Code só dela na sua pasta pessoal, ao lado da pasta do Claude Code, então você pode adicionar mais de uma.
 A linha dela mostra quem está com login feito e o plano, e ela não tem **Renomear**.
 A linha também diz qual login ela usa: um só para o Infinitary ou o login do Claude do seu terminal.

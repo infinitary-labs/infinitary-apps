@@ -28,7 +28,16 @@ Cada cuenta tiene una etiqueta, para que puedas distinguir una cuenta personal d
 Cuando el inicio de sesión no nombra la cuenta, se abre un cuadro de nombre para que escribas uno.
 Para cambiarlo más adelante, abre el menú de la cuenta y elige **Cambiar nombre**.
 
-Una cuenta de Claude es distinta.
+Si ya usas Claude en una terminal, elige **Usar la configuración local de Claude** en el equipo que ejecuta tus tareas.
+Infinitary usa el comando `claude` de ese equipo para comprobar el inicio de sesión y abrir sesiones, incluso si tu organización proporciona su propio script.
+Si hay varios instalados, usa el que ejecuta tu terminal.
+Un script propio puede definir variables de entorno, indicar su propia carpeta de Claude o pasar su propio `--settings` antes de tus argumentos.
+Un comando de token, una dirección y encabezados de solicitud en `~/.claude/settings.json` también funcionan, pero una clave de API o cualquier otro inicio de sesión debe ir en el script, no en ese archivo.
+Si no has iniciado sesión, hazlo allí y vuelve a intentarlo.
+Infinitary solo consulta los límites cuando el comando confirma un plan personal Pro, Max o Ultra.
+Al desconectar la cuenta, la sesión de la terminal sigue abierta y las tareas nunca pasan automáticamente de esta configuración a una cuenta de Claude independiente ni a la inversa.
+
+Las siguientes reglas de Claude se aplican a las cuentas independientes que añades con **Claude**.
 Cada una inicia sesión con el propio inicio de sesión de Claude Code en tu navegador, en una carpeta de Claude Code propia dentro de tu carpeta de inicio, junto a la de Claude Code, así que puedes añadir más de una.
 Su fila muestra quién tiene la sesión iniciada y con qué plan, y no tiene **Cambiar nombre**.
 Su fila también dice qué inicio de sesión usa: uno solo para Infinitary o el inicio de sesión de Claude de tu terminal.

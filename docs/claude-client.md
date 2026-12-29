@@ -109,11 +109,64 @@ When that sign-in ends with no reason, as the client's bare "Login failed: " whe
 When the client itself died in Node.js before signing in, its error stream ends in Node's footer ("Node.js v24.14.1") after a stack trace, whose last lines are no reason.
 Then the person is told Claude Code on this computer, or there, stopped with an error before it could sign in, with the stack's error line, such as "Error: Cannot find module ...".
 It also tells them to reinstall or update Claude Code there (`accountsClaudeLoginCrashed`, `accountsClaudeLoginCrashedThere`, #1701).
-Neither sends the person to /login in the Terminal's Claude Code: that signs in `~/.claude`, and every sign-in here goes into the account's own folder.
+Neither sends the person to /login in the terminal, since **Claude** signs in to the account's own folder.
+
+### Using the local Claude setup
+
+**Use local Claude setup** connects the `claude` a terminal on the computer running work runs, including a company's wrapper.
+`localClaudeExecutables` (`src/core/claude/claudeCli.ts`) reads the login shell's search path in its own order, then the app's, then the installers' known homes.
+A wrapper ahead of `~/.local/bin` is the one connected.
+Every other Claude account keeps the order of `resolveClaudeExecutable`, the known homes first.
+`INFINITARY_CLAUDE_CLI` names the command in place of both searches.
+The choice appears beside **Claude** on first launch and in Settings → Intelligence when the client is available and no account already uses the terminal login.
+On another computer the home sends only the choice, and checks that the computer understands it before starting a sign-in.
+
+The command must accept Claude Code's arguments, including the version check, `auth status --json` and the session protocol.
+It runs directly, so shell aliases and functions do not work.
+The usual child environment still removes inherited credentials and routing overrides.
+Infinitary leaves the terminal config folder unset, and the command gets none of another account's access settings.
+The normal project and tool restrictions still apply.
+
+A session is started with no settings source, so what `~/.claude/settings.json` adds to the sign-in reaches it only when Infinitary hands it over.
+Before each sign-in check, model list, usage read and session client, `readLocalClaudeSetup` (`src/core/claude/claudeLocalSetup.ts`) asks the command which settings it loads.
+The read is one idle client in `--bare` mode with the person's settings on: it runs none of their hooks, reads no saved login and keeps no conversation.
+What it hands over reaches the client as every session's access does (`carriedAccess`, "Access a company set up").
+An address or headers also go in the private settings file, since a wrapper can export others and the settings file wins in a terminal.
+A client that has them from its start asks Anthropic nothing about a personal login beside them.
+The check runs `auth status --json` with the same access and `--setting-sources=`, so it cannot pass on a sign-in the session would not have.
+
+| Where the sign-in is | What works |
+| --- | --- |
+| Environment variables the wrapper sets | Everything. |
+| A configuration folder the wrapper names (`CLAUDE_CONFIG_DIR`) | Everything. The client says where it keeps each conversation, the session record keeps that path (`ClaudeSessionRecord.keptAt`), and the next client and the next launch resume from it. While that folder is out of reach the conversation is copied nowhere else, and a new one starts. |
+| `--settings` the wrapper passes before `"$@"` | Everything. The client keeps only the last `--settings` it is given, so the app's own reach it after it has started (`startQuery`). A file with hooks or enabled plugins would run them at that start, whatever **Hooks** is set to, so the app's own file replaces it, holding only its token command, address and headers. |
+| `--settings` the wrapper passes after `"$@"` | Sessions. `auth status` refuses the argument there, so the access stays unverified. With hooks or enabled plugins in the file, nothing: the app's own cannot replace it, and connecting is refused with `accountsClaudeLocalSettings`. |
+| A token command, address or headers in `~/.claude/settings.json` | Everything, also beside a personal login in that folder. |
+| An API key, a token or a cloud provider in that file, a wrapper's `--settings` without the access keys that file has, or one with both hooks and such a key, token or cloud provider, a permission rule or a sandbox setting | Nothing. Connecting is refused with `accountsClaudeLocalSettings`, which asks for the whole sign-in in the command. |
+
+A conversation the command cannot resume is never started a second time under its id, which the client refuses.
+At open the session starts in a new conversation and the crewmate is told so.
+In an open session the prompt fails with `accountsClaudeLocalConversationGone` and the session moves to a new conversation (`ConversationGoneError`).
+A crewmate's words are kept and go again there, and it is told so; the first mate opens a new one on trying again.
+
+The account keeps a digest of the selected executable path so a missing or moved command cannot silently select another client.
+An update at the same path still works.
+The local account id distinguishes this choice even after removal, so a saved task cannot resume automatically under a separate Claude account.
+Automatic moves between accounts described below apply only to separate accounts.
+The command can change its own login at the same path.
+Infinitary does not compare that identity with a separate account's login, so it cannot tell when the two share one subscription.
+
+An explicit sign-out asks the person to sign in on the computer running Claude and check again.
+An inconclusive status leaves access unverified, without sending a model turn to test it.
+The command owns sign-in and renewal.
+Infinitary neither opens the credential store for this connection nor runs the client's login or logout commands.
+Disconnect removes the connection and keeps the terminal signed in.
+Only a confirmed personal plan gets a client allowance read (`docs/quota.md`, “Keeping the Claude reading current”).
 
 ### Each Claude account's own folder
 
-Each Claude account on this computer keeps its own Claude Code folder in the person's home folder, beside Claude Code's own: `~/.claude-infinitary-<account>` (`ownFolderFor`), never inside Infinitary's data.
+Each separate account added with **Claude** keeps its own Claude Code folder in the person's home folder,
+beside Claude Code's own: `~/.claude-infinitary-<account>` (`ownFolderFor`), never inside Infinitary's data.
 Connect makes the folder (mode 0700), runs Claude Code's own browser sign-in with `CLAUDE_CONFIG_DIR` naming it, and only once that login is in, records the folder in the account's `claude-folder.json`.
 The client keeps that folder's login under its own Keychain item, `Claude Code-credentials-` and the first eight hex digits of the folder path's SHA-256 (`keychainServiceFor`), and its `.claude.json`, which names who is signed in, inside the folder.
 The app never copies the Terminal's login into a folder, and never writes one itself.

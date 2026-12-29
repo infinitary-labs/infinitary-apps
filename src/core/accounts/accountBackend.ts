@@ -1,7 +1,14 @@
-import type { MachineLoginOutcome } from "@shared/accounts";
-import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import { randomBytes } from "node:crypto";
+import {
+  isLocalClaudeAccount,
+  LOCAL_CLAUDE_ACCOUNT_PREFIX,
+  type MachineLoginOutcome,
+} from "@shared/accounts";
+import { CLAUDE_ACCESS_ACCOUNT_LABEL, type ClaudeAccessSource } from "@shared/claudeAccess";
+import { isClientIssueReason } from "@shared/claudeClient";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
-import type { BackendId, ProviderUnavailable } from "@shared/providers";
+import * as m from "@shared/i18n/messages.generated";
+import { type BackendId, CLAUDE_PROVIDER_ID, type ProviderUnavailable } from "@shared/providers";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credentialHealth";
 
@@ -40,6 +47,8 @@ export type AccountBinding =
   | { via: "pi-runtime"; authPath: string; modelsPath: string }
   | { via: "own-folder"; configDir: string }
   | { via: "default-login" }
+  /** The command must still match the one connected on this computer. */
+  | { via: "local-claude"; executable?: string; unmetered?: true }
   | { via: "antigravity-login" }
   | { via: "antigravity-folder"; geminiDir: string };
 
@@ -61,6 +70,7 @@ export type AccountStatus = {
   sentThrough?: string;
   /** Which login a Claude subscription uses (CredentialHealth). */
   claudeLogin?: "own-folder" | "terminal";
+  localClaude?: true;
   /** Which login an Antigravity account uses (CredentialHealth). */
   antigravityLogin?: "own-folder" | "terminal";
   /**
@@ -99,6 +109,8 @@ export type AccountLoginRequest = AccountRef & {
    * before (INF-838). Other providers ignore it.
    */
   enterpriseHost?: string;
+  /** Connect the installed command without starting its browser sign-in. */
+  localClaude?: boolean;
   /**
    * The account already exists and signs in again (`AccountVault.signIn`):
    * the login its store holds is the one the provider refused or that went
@@ -183,6 +195,7 @@ export interface AccountBackend {
 /** `status()` is this projection so existing connected-badge callers keep working. */
 export function statusFromHealth(health: CredentialHealth): AccountStatus {
   const login = {
+    ...(health.localClaude ? { localClaude: true as const } : {}),
     ...(health.claudeLogin ? { claudeLogin: health.claudeLogin } : {}),
     ...(health.antigravityLogin ? { antigravityLogin: health.antigravityLogin } : {}),
   };
@@ -210,16 +223,43 @@ export function statusFromHealth(health: CredentialHealth): AccountStatus {
   };
 }
 
-/** Optional `AccountView` fields projected from a live `AccountStatus`. */
-export function accountViewStatusFields(status: AccountStatus) {
+/** An account's `AccountView` fields from its live `AccountStatus`, absent before the first read. */
+export function accountViewStatusFields(accountId: string, status: AccountStatus | undefined) {
+  if (!status) return isLocalClaudeAccount(accountId) ? { localClaude: true as const } : {};
   return {
     ...(status.identity?.label ? { identity: status.identity.label } : {}),
     ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
     ...(status.identity?.organization ? { organization: status.identity.organization } : {}),
+    ...(status.localClaude ? { localClaude: true as const } : {}),
     ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
     ...(status.antigravityLogin ? { antigravityLogin: status.antigravityLogin } : {}),
     ...(status.access ? { access: status.access } : {}),
     ...(status.gateway ? { gateway: status.gateway } : {}),
     ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
+    ...(status.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
+    ...(status.localClaude && status.reason === "unknown"
+      ? { detail: m.accountsClaudeLocalUnverified() }
+      : {}),
   };
+}
+
+/** The id of an account about to sign in, whose prefix alone marks one that uses the local Claude command. */
+export function newAccountId(
+  providerId: string,
+  type: "oauth" | "api_key",
+  options: { enterpriseHost?: string; localClaude?: true },
+): string {
+  if (
+    options.localClaude &&
+    (providerId !== CLAUDE_PROVIDER_ID || type !== "oauth" || options.enterpriseHost)
+  )
+    throw new Error("This provider is not available to connect.");
+  const prefix = options.localClaude ? LOCAL_CLAUDE_ACCOUNT_PREFIX : "acct_";
+  return `${prefix}${randomBytes(4).toString("hex")}`;
+}
+
+/** What a new account is called after its sign-in; one on access set up for Claude Code is named for the access. */
+export function signInLabel(health: CredentialHealth): string | undefined {
+  if (health.localClaude) return m.accountsClaudeLocalLabel();
+  return health.access ? CLAUDE_ACCESS_ACCOUNT_LABEL : health.identity?.label;
 }

@@ -1060,7 +1060,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       add: ((
         providerId: string,
         type: "oauth" | "api_key",
-        options?: { enterpriseHost?: string; deviceId?: string },
+        options?: { localClaude?: true; enterpriseHost?: string; deviceId?: string },
       ) =>
         readableRequest("inf:accounts:add", () =>
           options

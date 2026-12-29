@@ -60,7 +60,7 @@ Neither holds the close's answer (`docs/task-record.md`, "After the close answer
    A stop handed on from another task keeps that task's branches.
    A task's branches stay on the computer whose endpoint they were pushed through: a stop that runs on another computer gets a key for none of them there.
    The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
-2. Every program still in a process group one of the task's shell commands led ends, wherever it works now, as at a let-go (see "When a waiting crewmate's client lets go").
+2. Every program still in a process group one of the task's shell commands led ends, wherever it works now, as at a let-go (see "When a waiting crewmate's client lets go"), except a machine other work may share ("A shared machine").
    The home keeps a closed task's groups until its sweep takes them (`ShellGroups.take`), since the sweep begins after the record closes.
 3. The app lists the programs that hold a file open under the working copy or the temporary folder,
    or work in one of them:
@@ -82,11 +82,12 @@ Neither holds the close's answer (`docs/task-record.md`, "After the close answer
 
 ## A shared machine
 
-A close or a move never ends a virtual machine or container runtime that other work may share,
+A close, a move or a let-go never ends a virtual machine or container runtime that other work may share,
 such as Docker Desktop's or Colima's:
 ending it stops every container in it,
 whichever task or person runs them.
 Such a machine holds a task's folder from the moment a container or guest mounts it, however it was started, so holding the folder says nothing about whose machine it is.
+A machine a crewmate's command started can also stay in that command's process group, as `podman machine start` leaves its machine on a Mac, so the same rule holds for every program in a command's group (`endShellLeftovers`).
 `src/core/placed/sharedRuntimes.ts` decides, from two facts the system lists:
 
 - **What it is.**
@@ -107,7 +108,7 @@ ends at the close through its registered stop,
 never through this sweep;
 the program that started it is still ended when it holds the folders itself and is none of the listed ones,
 as `tart run` is.
-The close writes no line for a machine it leaves alone, as for any other holder it leaves alone.
+The close writes no line for a machine it leaves alone, as for any other holder it leaves alone, and a let-go's line does not name it among the programs still holding the folders.
 A cleanup look's `end` still ends a program an earlier close recorded, on the captain's pick.
 A reset of the app ends every holder of the data folder, a shared machine included (`docs/reset.md`).
 
@@ -275,10 +276,11 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
    An emptied group never refills, so while any group is kept the app checks each one every 5 seconds with signal 0 to the group, and forgets one that is gone (`ShellGroups`).
    A Mac and Linux give a number out again only after cycling through the others, so a new group under it almost never comes first; on Windows the job's own birth tells the two apart.
    A program outside the task could be signalled only if, within those 5 seconds, a kept group emptied, a new group took its number and that group's own leader ended.
-   The app, what it still runs, and a heavy-run group another live task declared are left alone.
+   The app, what it still runs, a heavy-run group another live task declared, and a machine other work may share ("A shared machine") are left alone.
    It ends wherever the program works now, inside the task's folders or not.
 2. The app lists the other programs still holding the task's working copy or temporary folder,
    with the close's guards,
+   a machine other work may share left out,
    and ends none of them:
    the task is still open,
    so one may be a person's terminal or editor,

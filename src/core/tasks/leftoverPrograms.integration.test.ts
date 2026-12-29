@@ -15,7 +15,12 @@ import {
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { englishOf, type Said } from "@shared/i18n/said";
-import { LEFTOVERS_DATA_KEY, LET_GO_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
+import {
+  LEFTOVERS_DATA_KEY,
+  LET_GO_DATA_KEY,
+  leftoversOf,
+  letGoReportSchema,
+} from "@shared/leftoverPrograms";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTaskKeeper } from "../../../scripts/build-load-supervisor";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
@@ -46,6 +51,7 @@ import {
   leftBehindHere,
   letGoShellsOf,
   placedLeftovers,
+  placedLetGo,
   sweepLeftovers,
   sweepLetGo,
 } from "./leftoverPrograms";
@@ -572,6 +578,9 @@ const endedPids = (programs: readonly { pid: number; outcome: string }[] = []): 
 const MACHINE =
   process.platform === "darwin" ? "com.apple.Virtualization.VirtualMachine" : "qemu-system-x86_64";
 
+/** A machine's life as the stand-ins live it: named as the machine, its disk open for writing, the folder's file read, then ready. */
+const MACHINE_PROGRAM = `const fs = require("node:fs"); process.title = process.argv[1]; fs.openSync(process.argv[2], "a+"); fs.openSync(process.argv[3], "r"); fs.writeFileSync(process.argv[4], ""); setTimeout(() => {}, 300_000);`;
+
 /**
  * Stand-in machines around one task, holding files as a real one does: its
  * disk open for writing, and a file of the task's folder a container mounts.
@@ -611,6 +620,44 @@ class MachineWorld {
     return { startedAt, stay: { older, shared }, end: { own, ordinary } };
   }
 
+  /**
+   * Starts a machine other work may share, the task's own machine and an
+   * ordinary program reading the folder from one command that leads a process
+   * group of its own, as Claude's client starts each command's shell, and as
+   * `podman machine start` leaves its machine in that group on a Mac. The
+   * command waits two seconds, in which the app claims its group for
+   * `taskId`, then ends while the three run on in it.
+   */
+  async fromCommand(groups: ShellGroups, taskId: string) {
+    const mounted = join(this.folder, "mounted.txt");
+    const start = (name: string, diskFolder: string) =>
+      `"$1" -e "$2" "$3" "${join(diskFolder, `${name}.img`)}" "${mounted}" "${join(this.outside, `${name}.ready`)}" </dev/null >/dev/null 2>&1 & echo $! > "${join(this.outside, `${name}.pid`)}"`;
+    const script = [
+      start("shared", this.outside),
+      start("own", this.folder),
+      `sleep 307 3<"${mounted}" </dev/null >/dev/null 2>&1 & echo $! > "${join(this.outside, "ordinary.pid")}"`,
+      "sleep 2",
+    ].join("\n");
+    const command = spawn(
+      "/bin/sh",
+      ["-c", script, "sh", join(this.outside, MACHINE), MACHINE_PROGRAM, MACHINE],
+      { cwd: this.outside, detached: true, stdio: "ignore" },
+    );
+    const exited = once(command, "exit");
+    expect(await claimShellGroup(groups, taskId, pidOf(command))).toBe(true);
+    await exited;
+    const [shared, own, ordinary] = ["shared", "own", "ordinary"].map((name) =>
+      Number(readFileSync(join(this.outside, `${name}.pid`), "utf8").trim()),
+    ) as [number, number, number];
+    this.pids.push(shared, own, ordinary);
+    await vi.waitFor(() => {
+      expect(existsSync(join(this.outside, "shared.ready"))).toBe(true);
+      expect(existsSync(join(this.outside, "own.ready"))).toBe(true);
+    }, WAIT);
+    expect(await leftIn(pidOf(command))).toEqual(expect.arrayContaining([shared, own, ordinary]));
+    return { stay: { shared }, end: { own, ordinary } };
+  }
+
   end(): void {
     killAll(this.pids);
   }
@@ -618,7 +665,6 @@ class MachineWorld {
   private async machine(name: string, diskFolder: string): Promise<number> {
     const ready = join(this.outside, `${name}.ready`);
     const pidFile = join(this.outside, `${name}.pid`);
-    const script = `const fs = require("node:fs"); process.title = process.argv[1]; fs.openSync(process.argv[2], "a+"); fs.openSync(process.argv[3], "r"); fs.writeFileSync(process.argv[4], ""); setTimeout(() => {}, 300_000);`;
     const start = `(exec "$1" -e "$2" "$3" "$4" "$5" "$6" </dev/null >/dev/null 2>&1 & echo $! > "$7")`;
     await exec(
       "/bin/sh",
@@ -627,7 +673,7 @@ class MachineWorld {
         start,
         "sh",
         join(this.outside, MACHINE),
-        script,
+        MACHINE_PROGRAM,
         MACHINE,
         join(diskFolder, `${name}.img`),
         join(this.folder, "mounted.txt"),
@@ -1388,6 +1434,86 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       for (const pid of left) killIfRunning(pid);
     }
   });
+
+  /**
+   * The review of this change on #2154: a machine other work may share stays
+   * running at the let-go, as at a close ("A shared machine"), when the
+   * command that started it left it in its group, as `podman machine start`
+   * does on a Mac, and the let-go's line does not name it.
+   */
+  it("leaves a shared machine a command left in its group running at the let-go, unnamed, here and on a computer that runs work", async () => {
+    const { supervisor, tasks, groups, taskId, temp } = await waitingClaudeTask(
+      "try the image under podman",
+    );
+    const here = new MachineWorld(temp, scratchDir("infinitary-let-go-machine-"));
+    const root = scratchDir("infinitary-let-go-machine-placed-");
+    const placed = new PlacedTasks(join(root, "work"), join(root, "worktrees"));
+    const there = new MachineWorld(placed.ensure("task-open").temp, root);
+    try {
+      const { stay, end } = await here.fromCommand(groups, taskId);
+
+      supervisor.sessions.letGoIdleClients(Date.now() + IDLE_CLIENT_MS);
+      const line = await letGoLineOf(tasks, taskId);
+
+      const report = letGoReportSchema.parse(line.data?.[LET_GO_DATA_KEY]);
+      expect(endedPids(report.programs)).toEqual(Object.values(end).sort());
+      expect(report.stillRunning).toEqual([]);
+      expect(await alive(stay)).toEqual(stay);
+      expect(await alive(end)).toEqual({});
+
+      const kept = new ShellGroups();
+      const work = await there.fromCommand(kept, "task-open");
+      const reportThere = await placedLetGo(placed, kept, { graceMs: 2000 })("task-open");
+
+      expect(endedPids(reportThere.programs)).toEqual(Object.values(work.end).sort());
+      expect(reportThere.stillRunning).toEqual([]);
+      expect(await alive(work.stay)).toEqual(work.stay);
+      expect(await alive(work.end)).toEqual({});
+    } finally {
+      here.end();
+      there.end();
+    }
+  }, 40_000);
+
+  /** The review of this change on #2154, at the close. */
+  it("leaves a shared machine a command left in its group running at the close, here and on a computer that runs work", async () => {
+    const { supervisor, tasks, groups, sweeps, taskId, temp } = await waitingClaudeTask(
+      "try the image under podman",
+    );
+    const here = new MachineWorld(temp, scratchDir("infinitary-close-machine-"));
+    const root = scratchDir("infinitary-close-machine-placed-");
+    const placed = new PlacedTasks(join(root, "work"), join(root, "worktrees"));
+    const there = new MachineWorld(placed.ensure("task-closed").temp, root);
+    try {
+      const { stay, end } = await here.fromCommand(groups, taskId);
+
+      expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe("Discarded.");
+      await sweeps.settled(taskId);
+
+      const close = tasks
+        .timeline(taskId)
+        .find((event) => event.data && LEFTOVERS_DATA_KEY in event.data);
+      expect(endedPids(leftoversOf(close?.data)?.programs)).toEqual(Object.values(end).sort());
+      expect(await alive(stay)).toEqual(stay);
+      expect(await alive(end)).toEqual({});
+
+      placed.writeState("task-closed", { ...placed.state("task-closed"), closed: true });
+      const kept = new ShellGroups();
+      const work = await there.fromCommand(kept, "task-closed");
+      const report = await placedLeftovers(
+        placed,
+        { graceMs: 2000 },
+        kept,
+      )("task-closed", { startedAt: Date.now() - 60_000 });
+
+      expect(endedPids(report.programs)).toEqual(Object.values(work.end).sort());
+      expect(await alive(work.stay)).toEqual(work.stay);
+      expect(await alive(work.end)).toEqual({});
+    } finally {
+      here.end();
+      there.end();
+    }
+  }, 40_000);
 
   it("ends at its close though it holds none of the task's folders, here and on a computer that runs work", async () => {
     const crewmate = fakeCrewmate();

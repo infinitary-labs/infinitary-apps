@@ -274,7 +274,10 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
   const unfinished = [...ran, ...removes];
   const graced = input.graceMs !== undefined ? { graceMs: input.graceMs } : {};
   const leftInGroups = input.shells
-    ? await endShellLeftovers(input.shells, { ...graced, ...shellGuardsOf(input.holders) })
+    ? await endShellLeftovers(input.shells, input.folders, {
+        ...graced,
+        ...shellGuardsOf(input.holders),
+      })
     : [];
   const pausedBirths = new Map(paused.map(({ pid, started }) => [pid, started]));
   const ended = [
@@ -344,10 +347,11 @@ export type LetGoSweep = {
  * ends every program still in the process groups `shells` names, then names
  * each other program still holding the task's folders without ending it,
  * since its task is still open and a person's terminal or editor may be one
- * of them.
+ * of them. A virtual machine or container runtime other work may share is
+ * neither ended nor named.
  */
 export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
-  const programs = await endShellLeftovers(input.shells, {
+  const programs = await endShellLeftovers(input.shells, input.folders, {
     ...(input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
     ...shellGuardsOf(input.holders),
   });
@@ -367,7 +371,11 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
   const reported = new Map(programs.map(({ pid, started }) => [pid, started]));
   return {
     programs,
-    stillRunning: reading.holders.filter(({ pid, started }) => reported.get(pid) !== started),
+    // A machine other work may share holds every folder its containers mount,
+    // so naming it would say nothing of this task's programs.
+    stillRunning: reading.holders.filter(
+      ({ pid, started, shared }) => !shared && reported.get(pid) !== started,
+    ),
     holders: "checked",
   };
 }

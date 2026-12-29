@@ -189,41 +189,59 @@ describe("a merge while its task's copy on another computer may hold commits nev
     return { unpushed, stands };
   }
 
+  /** The tries made from one last reading, in groups small enough for a test's time limit on a busy computer. */
+  function groups(hold: Named | null): Record<string, { orders: Case[][]; count: number }> {
+    const from = (version: Named | null) => CASES.filter((one) => one.hold === version);
+    const once = (peer: string) => from(hold).flatMap((one) => (one.peer === peer ? [[one]] : []));
+    const away = (one: Case) => one.reply === "out of reach";
+    const replies = (one: Case) => !away(one) && REPLIES.includes(one.copy);
+    const current = (version: Named | null) =>
+      from(version).filter((one) => one.peer === "current" && one.reply !== "refused");
+    // A first try sends nothing while the check runs, so the next starts from the reading it left.
+    const twice = (first: (one: Case) => boolean, second: (one: Case) => boolean) =>
+      current(hold).flatMap((one) =>
+        first(one) ? current(one.after).flatMap((then) => (second(then) ? [[one, then]] : [])) : [],
+      );
+    return {
+      "asked once of a current computer": { orders: once("current"), count: 9 },
+      "asked once before working-copy-compared": {
+        orders: once("before working-copy-compared"),
+        count: 7,
+      },
+      "asked once before working-copy-unpushed": {
+        orders: once("before working-copy-unpushed"),
+        count: 7,
+      },
+      "each reply after each": { orders: twice(replies, replies), count: REPLIES.length ** 2 },
+      "out of reach after each": { orders: twice(() => true, away), count: 8 },
+    };
+  }
+
   for (const sender of SENDERS)
     for (const [which, hold] of Object.entries(HOLDS))
-      it(`sends ${sender} as the checked design does in every case, its last reading ${which}`, async () => {
-        const { unpushed, stands } = there();
-        const from = (version: Named | null) => CASES.filter((one) => one.hold === version);
-        const current = (version: Named | null) =>
-          from(version).filter((one) => one.peer === "current" && one.reply !== "refused");
-        const away = (one: Case) => one.reply === "out of reach";
-        const replies = (one: Case) => !away(one) && REPLIES.includes(one.copy);
-        const orders = from(hold).map((one) => [one]);
-        // A first try sends nothing while the check runs, so the next starts from the reading it left.
-        for (const one of current(hold))
-          for (const then of current(one.after))
-            if (away(then) || (replies(one) && replies(then))) orders.push([one, then]);
-        // Each merge once, each of the 8 that then goes out of reach, and each reply after each.
-        expect(orders).toHaveLength(CASES.length / 3 + 8 + REPLIES.length ** 2);
-        const wrong: string[] = [];
-        for (const order of orders) {
-          const last = order.at(-1) as Case;
-          const { went, held, after } = await tries(sender, hold, {
-            deviceId: THERE,
-            copies: { unpushed, workspace: undefined },
-            each: order.map(stands),
-          });
-          if (
-            went.join() !== (last.merges ? HEAD : "") ||
-            held.join() !== order.map((one) => !one.merges).join() ||
-            after !== (last.after ? COMMITS[last.after] : undefined)
-          )
-            wrong.push(
-              `${order.map((one) => `${one.peer}, ${one.copy}, ${JSON.stringify(one.reply)}`).join(", then ")}: went ${went}, held ${held}, left ${after}`,
-            );
-        }
-        expect(wrong).toEqual([]);
-      });
+      for (const [group, { orders, count }] of Object.entries(groups(hold)))
+        it(`sends ${sender} as the checked design does, its last reading ${which}, ${group}`, async () => {
+          expect(orders).toHaveLength(count);
+          const { unpushed, stands } = there();
+          const wrong: string[] = [];
+          for (const order of orders) {
+            const last = order.at(-1) as Case;
+            const { went, held, after } = await tries(sender, hold, {
+              deviceId: THERE,
+              copies: { unpushed, workspace: undefined },
+              each: order.map(stands),
+            });
+            if (
+              went.join() !== (last.merges ? HEAD : "") ||
+              held.join() !== order.map((one) => !one.merges).join() ||
+              after !== (last.after ? COMMITS[last.after] : undefined)
+            )
+              wrong.push(
+                `${order.map((one) => `${one.peer}, ${one.copy}, ${JSON.stringify(one.reply)}`).join(", then ")}: went ${went}, held ${held}, left ${after}`,
+              );
+          }
+          expect(wrong).toEqual([]);
+        });
 });
 
 describe("a merge while its task's copy here may hold commits never pushed", () => {

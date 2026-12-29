@@ -1,5 +1,11 @@
-import { type ContributionRoute, contributesUpstream } from "./contributions";
-import { type ChangeRequestKind, changeRequestHost } from "./forgeKinds";
+import { type ChangePresentationRecord, storyLedgers, storyNumberOf } from "./changePresentation";
+import {
+  type ContributionRoute,
+  contributesUpstream,
+  contributionNameMatches,
+} from "./contributions";
+import { forgeOf } from "./forge";
+import type { ChangeRequestKind } from "./forgeKinds";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -257,20 +263,38 @@ export function isForkReview(review: MergeReview): boolean {
 
 /**
  * A pull request from someone else's copy of the project. A task contributing
- * through the person's fork opens its own pull request from that fork, so a
- * review of it on the task's own branch, from the fork its route names, is the
- * task's own change, read by the host's repository id where it gives one.
+ * through the person's fork opens its own pull requests from that fork: one its
+ * own story went to, from the fork its route names onto the project it
+ * contributes to, is the task's own change. Any other from a fork is a
+ * contributor's, one from the same fork branch included.
  */
 export function isContributorReview(
   review: MergeReview,
-  task: { branch?: string | null; delivery?: { contribution?: ContributionRoute } | null },
+  task: {
+    branch?: string | null;
+    delivery?: {
+      contribution?: ContributionRoute;
+      presentation?: ChangePresentationRecord;
+      presentations?: ChangePresentationRecord[];
+    } | null;
+  },
 ): boolean {
   if (!isForkReview(review)) return false;
   const route = task.delivery?.contribution;
   const fork = contributesUpstream(route) ? route?.fork : null;
-  if (!fork || review.branch !== task.branch) return true;
-  if (review.headRepoId !== undefined) return review.headRepoId !== fork.id;
-  return changeRequestHost(review.kind)?.foldsNames
-    ? review.headRepo?.toLowerCase() !== fork.fullName.toLowerCase()
-    : review.headRepo !== fork.fullName;
+  if (!route || !fork || review.branch !== task.branch) return true;
+  const fromFork =
+    review.headRepoId !== undefined
+      ? review.headRepoId === fork.id
+      : contributionNameMatches(fork, review.headRepo, review.kind);
+  const ontoUpstream =
+    review.host === forgeOf(route.upstream.origin).host &&
+    contributionNameMatches(route.upstream, `${review.owner}/${review.name}`, review.kind);
+  const ownStory = storyLedgers(task.delivery).some(
+    (ledger) =>
+      (ledger.branch ?? task.branch) === task.branch &&
+      ledger.forkNumber === undefined &&
+      storyNumberOf(ledger) === review.number,
+  );
+  return !(fromFork && ontoUpstream && ownStory);
 }

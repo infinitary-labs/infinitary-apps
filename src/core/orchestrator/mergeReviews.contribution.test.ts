@@ -1,10 +1,19 @@
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
 import { describe, expect, it } from "vitest";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { HEAD, onGitHub, openPull } from "../../../tests/helpers/mergeReviewsHarness";
 import type { FakeForge } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { type ForgeApi, type ForgeChange, parseApiRequest } from "../forge";
+import {
+  CONTRIBUTION_DELIVERY_WORDS,
+  type ForgeApi,
+  type ForgeChange,
+  NO_MISTAKES_ATTESTATION_PREFIX,
+  parseApiRequest,
+} from "../forge";
 import { stageChangePresentation } from "../pi/changePresentation";
+import { taskPullRequestsOf } from "../storage/changeProjection";
+import { TaskStore } from "../storage/taskRecords";
 
 /** The pull request the forge stand-in holds now, read past the narrowing of an earlier write. */
 const currentChange = (forge: FakeForge): ForgeChange | null => forge.change;
@@ -18,7 +27,8 @@ describe("a contribution's own pull request named by its number", () => {
   const PUSHED = "9d3e5b7a1c2f4e6d8b0a9c7e5f3d1b2a4c6e8f01";
   const CONTRIBUTOR_WORDS = "This change comes from a contributor's fork.";
 
-  async function contributing() {
+  /** A task contributing to x/y from the fork me/y, whose story opened pull request #23. */
+  async function opened() {
     const at = await onGitHub();
     seedDelivery(at.tasks, at.task.id, {
       contribution: {
@@ -28,28 +38,6 @@ describe("a contribution's own pull request named by its number", () => {
       },
     });
     at.host.pull = openPull({ headRepo: FORK.fullName, headRepoId: FORK.id });
-    return at;
-  }
-
-  it("keeps it as the task's own change, while another fork's same-named branch is a contributor's", async () => {
-    const at = await contributing();
-    const own = await at.service.checkTool.checkForCrew(at.task.id, { pull: 23 });
-    expect(own).toContain("Merge review mr");
-    expect(own).not.toContain(CONTRIBUTOR_WORDS);
-    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toBeUndefined();
-    expect(at.tasks.get(at.task.id)?.delivery?.prNumber).toBe(23);
-
-    at.host.pull = openPull({ headRepo: "someone/y", headRepoId: 5150 });
-    const theirs = await at.service.checkTool.checkForCrew(at.task.id, { pull: 24 });
-    expect(theirs).toContain(CONTRIBUTOR_WORDS);
-    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toMatchObject({
-      number: 24,
-      headRepo: "someone/y",
-    });
-  });
-
-  it("publishes the story into its description after a push, from the selection saved before", async () => {
-    const at = await contributing();
     const writes: string[] = [];
     Object.assign(at.forge, {
       api: {
@@ -80,6 +68,16 @@ describe("a contribution's own pull request named by its number", () => {
         upload: async () => {
           throw new Error("The text-only story has no media to upload.");
         },
+      },
+    });
+    let pushed = HEAD;
+    const openChange = at.forge.openChange.bind(at.forge);
+    Object.assign(at.forge, {
+      branchHead: async () => pushed,
+      // Like the host, the opened pull request keeps the title and description it was opened with.
+      openChange: async (input: Parameters<FakeForge["openChange"]>[0]) => {
+        at.forge.change = { ...(await openChange(input)), title: input.title, body: input.body };
+        return at.forge.change;
       },
     });
     const publish = async (head: string, whatChanged: string) => {
@@ -117,41 +115,110 @@ describe("a contribution's own pull request named by its number", () => {
       });
     };
     at.forge.change = null;
-    at.forge.opened = { ...at.forge.opened, number: 23, headSha: HEAD };
+    at.forge.opened = {
+      ...at.forge.opened,
+      number: 23,
+      url: "https://github.com/x/y/pull/23",
+      headSha: HEAD,
+    };
     at.readHead.mockResolvedValue(HEAD);
-    let pushed = HEAD;
-    const openChange = at.forge.openChange.bind(at.forge);
-    Object.assign(at.forge, {
-      branchHead: async () => pushed,
-      // Like the host, the opened pull request keeps the title and description it was opened with.
-      openChange: async (input: Parameters<FakeForge["openChange"]>[0]) => {
-        at.forge.change = { ...(await openChange(input)), title: input.title, body: input.body };
-        return at.forge.change;
-      },
-    });
     await publish(HEAD, "The example names the current command.");
-    expect(at.forge.calls.filter((call) => call.startsWith("openChange"))).toHaveLength(1);
-    const review = await at.prepare();
-    // The selection a task saved when its own pull request was read as a contributor's.
-    seedDelivery(at.tasks, at.task.id, { checkTarget: review });
+    const push = () => {
+      at.host.pull = { ...at.host.pull, headSha: PUSHED };
+      const open = currentChange(at.forge);
+      if (!open) throw new Error("The contribution's pull request did not open");
+      at.forge.change = { ...open, headSha: PUSHED };
+      at.readHead.mockResolvedValue(PUSHED);
+      pushed = PUSHED;
+    };
+    return { ...at, writes, publish, push };
+  }
 
-    at.host.pull = { ...at.host.pull, headSha: PUSHED };
-    const opened = currentChange(at.forge);
-    if (!opened) throw new Error("The contribution's pull request did not open");
-    at.forge.change = { ...opened, headSha: PUSHED };
-    at.readHead.mockResolvedValue(PUSHED);
-    pushed = PUSHED;
+  it("keeps it as the task's own change, while another request from the fork's branch or another fork's is a contributor's", async () => {
+    const at = await opened();
+    const own = await at.service.checkTool.checkForCrew(at.task.id, { pull: 23 });
+    expect(own).toContain(CONTRIBUTION_DELIVERY_WORDS);
+    expect(own).not.toContain(CONTRIBUTOR_WORDS);
+    expect(own).not.toContain("Your merge card merges it");
+    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toBeUndefined();
+    expect(at.tasks.get(at.task.id)?.delivery?.prNumber).toBe(23);
+
+    at.host.pull = openPull({ headRepo: FORK.fullName, headRepoId: FORK.id, base: "release" });
+    expect(await at.service.checkTool.checkForCrew(at.task.id, { pull: 24 })).toContain(
+      CONTRIBUTOR_WORDS,
+    );
+    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toMatchObject({
+      number: 24,
+      base: "release",
+    });
+    at.host.pull = openPull({ headRepo: "someone/y", headRepoId: 5150 });
+    expect(await at.service.checkTool.checkForCrew(at.task.id, { pull: 25 })).toContain(
+      CONTRIBUTOR_WORDS,
+    );
+    expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toMatchObject({
+      number: 25,
+      headRepo: "someone/y",
+    });
+    expect(at.tasks.changeFor(at.task.id)?.handle?.number).toBe(23);
+    expect(at.tasks.changesFor(at.task.id).map((change) => change.handle?.number)).toEqual([
+      23, 24, 25,
+    ]);
+  });
+
+  it("publishes the story and its review record into the description after a push, from what an earlier app saved", async () => {
+    const at = await opened();
+    const changesOf23 = () =>
+      at.tasks.changesFor(at.task.id).filter((change) => change.handle?.number === 23);
+    // The selection an earlier app saved when it read the task's own pull
+    // request as a contributor's, as it read every fork's; a push is read there.
+    seedDelivery(at.tasks, at.task.id, { checkTarget: await at.prepare() });
+    at.push();
+    at.forge.atHead[PUSHED] = [{ name: "linux-checks", state: "pending" }];
+    await at.service.checkTool.checkForCrew(at.task.id);
+    expect((await at.service.mergeCard.walk(at.task.id)).stop?.missing).toContain(
+      CONTRIBUTION_DELIVERY_WORDS,
+    );
+    // Its record also kept a second change for that pull request: the earlier
+    // app's reading is this one's for a task with no contribution route.
+    const saved = at.tasks.get(at.task.id);
+    if (!saved?.delivery) throw new Error("The task has no delivery");
+    new TaskStore(at.db).changes.project({
+      ...saved,
+      delivery: { ...saved.delivery, contribution: undefined },
+    });
+    expect(changesOf23()[1]?.versions.map((version) => version.head)).toContain(PUSHED);
+
+    at.forge.atHead[PUSHED] = [{ name: "linux-checks", state: "success" }];
     expect(await at.service.checkTool.checkForCrew(at.task.id, { pull: 23 })).not.toContain(
       CONTRIBUTOR_WORDS,
     );
     expect(at.tasks.get(at.task.id)?.delivery?.checkTarget).toBeUndefined();
     expect(at.tasks.get(at.task.id)?.delivery?.prNumber).toBe(23);
+    const [change, ...more] = changesOf23();
+    expect(more).toEqual([]);
+    expect(change?.versions.map((version) => version.head)).toEqual([HEAD, PUSHED]);
+    expect(taskPullRequestsOf(at.tasks.changesFor(at.task.id), undefined)).toEqual([
+      { number: 23, url: "https://github.com/x/y/pull/23", ci: "green" },
+    ]);
 
-    const republished = await publish(PUSHED, "The example names the pushed command.");
+    // A passed review and accepted proof at the pushed version, on a project whose checks read the record.
+    at.forge.checksReadRecord = async () => true;
+    seedDelivery(at.tasks, at.task.id, {
+      reviewVerdict: "pass",
+      reviewSha: PUSHED,
+      liveValidation: noSurfaceProof(PUSHED),
+    });
+    const republished = await at.publish(PUSHED, "The example names the pushed command.");
     expect(republished).not.toContain("source or version changed");
     expect(at.forge.calls).toContain("updateChangeBody #23");
-    expect(at.forge.change?.body).toContain("The example names the pushed command");
+    const body = currentChange(at.forge)?.body ?? "";
+    expect(body).toContain("The example names the pushed command");
+    const [, record, ...others] = body.split(NO_MISTAKES_ATTESTATION_PREFIX);
+    expect(others).toEqual([]);
+    expect(JSON.parse(record?.slice(0, record.indexOf(" -->")) ?? "null")).toMatchObject({
+      head_sha: PUSHED,
+    });
     expect(at.forge.calls.filter((call) => call.startsWith("openChange"))).toHaveLength(1);
-    expect(writes.filter((write) => !write.startsWith("GET"))).toEqual([]);
+    expect(at.writes.filter((write) => !write.startsWith("GET"))).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "projects",
       "title": "A contribution's story updates its own pull request after a later push",
-      "body": "When a task contributing through your fork looked up its own pull request by number, it was treated as someone else's contribution, and after the next push its story was refused with a message that the contributor's source or version changed. The task's own pull request now stays its own, so each push's story and review record go into that pull request's description.",
+      "body": "When a task contributing through your fork looked up its own pull request by number, it was treated as someone else's contribution, and after the next push its story was refused with a message that the contributor's source or version changed. The task's own pull request now stays its own, so each push's story goes into that pull request's description, with the review record where the project's checks ask for it once that version is reviewed.",
       "noPicture": "This changes where an existing contribution publishes its story, not how any view looks.",
       "provenance": { "origin": "change" }
     }

@@ -10,7 +10,6 @@ export const contributionProjectSchema = z.strictObject({
 });
 export type ContributionProject = z.infer<typeof contributionProjectSchema>;
 
-/** GitHub and Bitbucket project paths are case-insensitive; GitLab keeps the host's path spelling. */
 export function contributionOriginMatches(
   project: Pick<ContributionProject, "fullName" | "origin">,
   origin: string | null | undefined,
@@ -18,9 +17,17 @@ export function contributionOriginMatches(
 ): boolean {
   const where = forgeOf(origin);
   if (where.host !== forgeOf(project.origin).host) return false;
-  const name = `${where.owner}/${where.name}`;
+  return contributionNameMatches(project, `${where.owner}/${where.name}`, kind);
+}
+
+/** GitHub and Bitbucket project paths are case-insensitive; GitLab keeps the host's path spelling. */
+export function contributionNameMatches(
+  project: Pick<ContributionProject, "fullName">,
+  name: string | undefined,
+  kind: string | undefined,
+): boolean {
   return changeRequestHost(kind)?.foldsNames
-    ? name.toLowerCase() === project.fullName.toLowerCase()
+    ? name?.toLowerCase() === project.fullName.toLowerCase()
     : name === project.fullName;
 }
 /** Reuse the person's Git transport for another repository on the same host. */

@@ -45,6 +45,7 @@ A batched change's story confirmed on its pushed branch makes a version the same
 A review, a reading of the working copy or an unbound prepared story makes no version; they attach once its head is observed.
 A version once recorded stays, dated when the host first saw it; a reading of the checks replaces the last whole, a review replaces the last whole, and the consent's click, carried approval and override each follow their own newest fact.
 A fact the task no longer names is kept, never erased, so the record accumulates what the delivery facts forget.
+A change kept for the task's own pull request while the task named it as another's, as an earlier app named a contribution's own pull request from the person's fork, joins the own change: its versions join the own change's in the order the host first saw each head, at a shared head the reading read last wins, and its row goes ([the forge seam](../docs/forge.md), "Contributing through an owned fork").
 The receipt closes it with the task's closed reason once the change is merged, discarded or closed, and the task's close reaches only the current change.
 Every change takes a merged receipt from its own merge on the record, never from the task's close.
 A merge that keeps the task open stays when the branch names its next pull request: the merged one keeps its handle and receipt as a change of its own, the own change follows the next one with every version the branch pushed, and leads the changes on its branch (INF-15132).

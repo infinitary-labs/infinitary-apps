@@ -5,6 +5,7 @@ import type {
   ChangeHandle,
   ChangeReceipt,
   ChangeRecord,
+  ChangeReview,
   ChangeStory,
   ChangeVersion,
 } from "@shared/change";
@@ -151,6 +152,57 @@ function keptStory(stored: ChangeStory | null, fresh: ChangeStory | null): Chang
     ...merged,
     revisions: [...revisions.values()].sort((a, b) => a.revision - b.revision),
   };
+}
+
+/** Of two facts read at one head, the one read last; the first where neither is dated. */
+function newer<T extends { at?: number }>(first: T | null, second: T | null): T | null {
+  if (!first || !second) return first ?? second;
+  return (second.at ?? Number.NEGATIVE_INFINITY) > (first.at ?? Number.NEGATIVE_INFINITY)
+    ? second
+    : first;
+}
+
+/** One head's facts that two rows of the same pull request kept, as one version. */
+function joined(own: VersionRow, other: VersionRow): VersionRow {
+  const ownChecks = parsed<ChangeChecks>(own.checks_json);
+  const otherChecks = parsed<ChangeChecks>(other.checks_json);
+  const [earlier, later] =
+    newer(ownChecks, otherChecks) === ownChecks
+      ? [otherChecks, ownChecks]
+      : [ownChecks, otherChecks];
+  return {
+    ...own,
+    at: earliest(own.at, other.at),
+    checks_json: json(keptChecks(earlier, later)),
+    review_json: json(
+      newer(parsed<ChangeReview>(own.review_json), parsed<ChangeReview>(other.review_json)),
+    ),
+    story_json: json(
+      keptStory(parsed<ChangeStory>(other.story_json), parsed<ChangeStory>(own.story_json)),
+    ),
+    consent_json: json(
+      kept(parsed<ChangeConsent>(other.consent_json), parsed<ChangeConsent>(own.consent_json)),
+    ),
+  };
+}
+
+/** Two rows' versions in the order the host first saw each head, the own row's first where undated. */
+function inOrderSeen(own: VersionRow[], other: VersionRow[]): VersionRow[] {
+  const order: VersionRow[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < own.length || j < other.length) {
+    const mine = own[i];
+    const theirs = other[j];
+    if (mine && (!theirs || mine.at === null || theirs.at === null || mine.at <= theirs.at)) {
+      order.push(mine);
+      i += 1;
+    } else if (theirs) {
+      order.push(theirs);
+      j += 1;
+    }
+  }
+  return order;
 }
 
 function version(row: VersionRow): ChangeVersion {
@@ -337,7 +389,8 @@ export class ChangeStore {
       (recorded) => projectChange(task, repo, recorded, importing),
       events.filter((event) => event.own && (!event.repoId || event.repoId === task.repoId)),
     );
-    for (const number of otherChangeNumbers(task)) {
+    const others = otherChangeNumbers(task);
+    for (const number of others) {
       // A request number is assigned by its forge repository, not by the managed project.
       const elsewhere = otherChangeRepoId(task, number);
       const where = elsewhere ? this.repo(elsewhere) : repo;
@@ -366,6 +419,67 @@ export class ChangeStore {
             (!event.repoId || event.repoId === fresh.repoId),
         ),
       );
+    }
+    this.joinOwnRequest(task.id, others);
+  }
+
+  /**
+   * A row the task wrote for its own pull request while it named it as another's change, as
+   * earlier apps did for a contribution's own pull request from the person's fork: one change per
+   * pull request, so its versions join the own change's, in the order the host first saw each
+   * head, and the row goes. A merged earlier pull request the own change kept (`keepEarlier`) is
+   * a change of its own and stays.
+   */
+  private joinOwnRequest(taskId: string, others: readonly number[]): void {
+    const own = this.rowForTask(taskId);
+    if (!own || own.handle_number === null || others.includes(own.handle_number)) return;
+    const rows = (
+      prepared(
+        this.db,
+        `SELECT * FROM changes WHERE task_id = ? AND id IS NOT ? AND repo_id = ?
+           AND head_branch = ? AND handle_number = ? ORDER BY rowid`,
+      ).all(taskId, own.id, own.repo_id, own.head_branch, own.handle_number) as ChangeRow[]
+    ).filter(
+      (row) =>
+        parsed<ChangeReceipt>(row.receipt_json)?.outcome !== "merged" &&
+        (row.handle_url === own.handle_url || sameRequestLink(row.handle_url, own.handle_url)),
+    );
+    for (const row of rows) {
+      const mine = this.versionsOf(own.id);
+      const theirs = this.versionsOf(row.id);
+      const heads = new Set(mine.map((entry) => entry.head));
+      const versions = inOrderSeen(
+        mine.map((entry) => {
+          const same = theirs.find((other) => other.head === entry.head);
+          return same ? joined(entry, same) : entry;
+        }),
+        theirs.filter((other) => !heads.has(other.head)),
+      );
+      prepared(this.db, "DELETE FROM change_versions WHERE change_id IN (?, ?)").run(
+        own.id,
+        row.id,
+      );
+      for (const [index, entry] of versions.entries())
+        prepared(
+          this.db,
+          `INSERT INTO change_versions (change_id, seq, head, at, checks_json, review_json, story_json, consent_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).run(
+          own.id,
+          index + 1,
+          entry.head,
+          entry.at,
+          entry.checks_json,
+          entry.review_json,
+          entry.story_json,
+          entry.consent_json,
+        );
+      prepared(
+        this.db,
+        `UPDATE changes SET receipt_json = COALESCE(receipt_json, ?),
+           override_json = COALESCE(override_json, ?) WHERE id = ?`,
+      ).run(row.receipt_json, row.override_json, own.id);
+      prepared(this.db, "DELETE FROM changes WHERE id = ?").run(row.id);
     }
   }
 

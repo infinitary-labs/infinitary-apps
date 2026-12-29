@@ -9,7 +9,11 @@ import type {
   ChangeStory,
   ChangeVersion,
 } from "@shared/change";
-import type { ChangePresentationRecord } from "@shared/changePresentation";
+import {
+  type ChangePresentationRecord,
+  storyLedgers,
+  storyNumberOf,
+} from "@shared/changePresentation";
 import { type ForgeKind, forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
 import { isContributorReview, type MergeReview } from "@shared/mergeReview";
@@ -27,6 +31,8 @@ import type { MergeAuthorization, TaskDelivery, TaskRecord } from "./taskRecords
  */
 
 export type ChangeRepo = { kind: RepoKind; forge: ForgeKind };
+
+export { storyLedgers, storyNumberOf };
 
 /** A change the record keeps, less what the store assigns: its id and its clock. */
 export type ProjectedChange = Omit<ChangeRecord, "id" | "createdAt" | "updatedAt" | "versions"> & {
@@ -78,31 +84,11 @@ export function currentChange(
     : { number: delivery?.prNumber, branch: ownBranch };
 }
 
-/** Every story ledger the slot keeps: the current change's, then each other change's. */
-export function storyLedgers(
-  delivery: Pick<TaskDelivery, "presentation" | "presentations"> | null | undefined,
-): ChangePresentationRecord[] {
-  return [
-    ...(delivery?.presentation ? [delivery.presentation] : []),
-    ...(delivery?.presentations ?? []),
-  ];
-}
-
 /**
  * Which of a branch's requests a story is for (#354): the host keeps one open for each base the
  * branch goes onto, so a request is named by its number, or by its base until it has one.
  */
 export type StoryRequest = { number?: number; base?: string };
-
-/** The number of the request a story went to, once the host gave it one. */
-export function storyNumberOf(ledger: ChangePresentationRecord): number | undefined {
-  return (
-    ledger.forkNumber ??
-    ledger.published?.number ??
-    ledger.publication?.number ??
-    ledger.reconciled?.number
-  );
-}
 
 /**
  * The story ledgers of the changes on `branch` (INF-2490): each change keeps

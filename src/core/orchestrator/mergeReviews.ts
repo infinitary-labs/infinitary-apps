@@ -15,6 +15,7 @@ import { resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
 import {
+  CONTRIBUTION_DELIVERY_WORDS,
   type Forge,
   ForgeBaseMoved,
   type ForgeChange,
@@ -190,13 +191,17 @@ export class MergeReviews {
     this.context.select(record, review, pull.url ?? null);
     const checks = await this.checks.run(taskId, "crewmate");
     const where = forge.place ?? "where the project lives";
+    const named = `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`;
+    const contributor = isContributorReview(review, record);
+    if (!contributor && taskContributesUpstream(record, located.repo))
+      return [checks.text, named, CONTRIBUTION_DELIVERY_WORDS].join("\n");
     return [
       checks.text,
-      `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
+      named,
       selectedChangeWords(),
       ...(recorded ? [authorRecordWords(authorRecord, pull.headSha)] : []),
       ...(story ? [authorStoryWords(story.missing)] : []),
-      ...(isContributorReview(review, record)
+      ...(contributor
         ? [
             `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
             "Offer this contributor change with asks_first on its merge effect: the captain's click authorizes merging this version. A later push needs a new review and a new click.",

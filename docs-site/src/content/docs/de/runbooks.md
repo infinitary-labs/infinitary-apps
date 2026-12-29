@@ -61,7 +61,7 @@ Sieben sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**,
   Siehe [Projekte](/de/projects/#how-changes-reach-your-project).
 - **Pull-Request-Kommentare**: Ein Crewmitglied beantwortet Kommentare zu seinem Pull Request oder seinem GitLab-Merge-Request, bis er zusammengeführt ist.
   Auf GitLab antwortet es in der Diskussion und löst sie, sobald die Korrektur gepusht ist.
-  Wenn eine Lesung nicht jede Diskussion erreicht, sagt es dir das einmal.
+  Wenn eine Lesung nicht jede Diskussion erreicht, sagt es dir das einmal, und warum.
   Eindeutige Korrekturen macht es selbst, unklare bringt es dir als Entscheidung.
 - **Externe Arbeitselemente**: Wenn Arbeit ein Issue, Ticket oder eine Anfrage beantwortet, die außerhalb von Infinitary liegt, antwortet eine eigene Aufgabe auf dieses Element und schließt es, sobald die Arbeit ausgeliefert ist.
   Jede Antwort und jedes Schließen wartet auf deinen Klick, sofern du es nicht erlaubt hast.

@@ -61,7 +61,7 @@ Seven start off until you turn them on: **Batched pull requests**, **Pull reques
   See [Projects](/projects/#how-changes-reach-your-project).
 - **Pull request comments**: a crewmate answers comments on its pull request, or on its GitLab merge request, until it merges.
   On GitLab it replies in the discussion and resolves it once the fix is pushed.
-  When a reading cannot reach every discussion, it tells you once.
+  When a reading cannot reach every discussion, it tells you once, and why.
   It makes clear fixes by itself, and brings unclear ones to you as a choice.
 - **Outside work items**: when work answers an issue, ticket or request kept outside Infinitary, a task of its own replies to that item and closes it once the work ships.
   Each reply or close waits for your click unless you allowed it.

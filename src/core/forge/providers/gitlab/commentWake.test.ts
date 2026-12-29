@@ -96,10 +96,10 @@ describe("comments on a GitLab merge request", () => {
     expect(h.wakes("invite").map((wake) => wake.comments.map((c) => c.id))).toEqual([[701, 702]]);
   });
 
-  // The captain chose bounded recovery for large discussions: a page over the
-  // read bound is read again in narrower pages, one note's words come cut by
-  // whole characters, and a resolve too large to read is a receipt. Notes are
-  // 900,000 characters, under GitLab's one-million limit.
+  // A page over the read bound is read again in narrower pages, so one large
+  // note does not hide the others. One note's words come cut by whole characters,
+  // and a resolve too large to read is a receipt. Notes are 900,000 characters,
+  // under GitLab's one-million limit.
   it("wakes for notes on a page over the read bound, serves a huge note's words cut and a resolve as a receipt, and leaves other routes as they were", async () => {
     const h = setup();
     const maintainer = { id: WRITER, username: "maintainer" };
@@ -227,8 +227,8 @@ describe("comments on a GitLab merge request", () => {
     expect(h.discussions[0]?.resolved).toBe(true);
   });
 
-  // The captain chose bounded recovery: a reading the host cannot carry to its
-  // end still wakes for the notes it read, and then says it was incomplete.
+  // A list past the page bound still wakes for the notes it read, then says
+  // it was incomplete, so it is never taken for a complete reading.
   it("wakes for the notes of an unfinished reading and then reports it incomplete", async () => {
     const h = setup();
     const maintainer = { id: WRITER, username: "maintainer" };
@@ -241,7 +241,7 @@ describe("comments on a GitLab merge request", () => {
     const wakes = h.wakes("invite");
     expect(wakes).toHaveLength(1);
     expect(wakes[0]?.comments).toHaveLength(1000);
-    expect(wakes[0]?.unread).toBe(true);
+    expect(wakes[0]?.unread).toBe("merge request discussions run past 50 pages");
     // The same bound on the next pass does not tell the person again.
     await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/run past 50 pages/);
     expect(h.wakes("invite")).toHaveLength(1);

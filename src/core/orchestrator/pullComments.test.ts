@@ -320,7 +320,7 @@ describe("comments on a pull request", () => {
       {
         kind: "pull-comments",
         change: "#12",
-        unread: true,
+        unread: "merge request discussions run past 50 pages",
         comments: [
           {
             id: 2101,
@@ -335,6 +335,13 @@ describe("comments on a pull request", () => {
     ]);
     await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/50 pages/);
     expect(h.wakes()).toHaveLength(1);
+    h.state.comments = Object.assign([], {
+      leftOut: true as const,
+      incomplete: "a merge request discussion is too large to read alone",
+    });
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/too large/);
+    expect(h.wakes()[1]?.unread).toBe("a merge request discussion is too large to read alone");
+    expect(h.wakes()[1]?.comments).toEqual([]);
 
     const waiting = fixture();
     (waiting.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
@@ -385,14 +392,14 @@ describe("comments on a pull request", () => {
     await expect(
       h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge }),
     ).rejects.toThrow(/too large/);
-    expect(h.wakes("first")[0]).toMatchObject({ unread: true });
+    expect(h.wakes("first")[0]?.unread).toBe("a merge request discussion is too large to read alone");
     expect(h.wakes("first")[0]?.comments).toHaveLength(1);
     expect(h.wakes("second")).toEqual([
       {
         kind: "pull-comments",
         change: "#40",
         comments: [],
-        unread: true,
+        unread: "a merge request discussion is too large to read alone",
         batch: { commit: "c2", changes: 2 },
       },
     ]);

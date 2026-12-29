@@ -31,3 +31,14 @@ reviewed ru/runbooks.md #the-built-in-runbooks read=a51fc8e4a4d87373 lines=06629
 reviewed vi/runbooks.md #the-built-in-runbooks read=a51fc8e4a4d87373 lines=06629c98,d231b715,a7f8126c,600d19f8
 reviewed zh-hans/runbooks.md #the-built-in-runbooks read=a51fc8e4a4d87373 lines=06629c98,d231b715,a7f8126c,600d19f8
 reviewed zh-hant/runbooks.md #the-built-in-runbooks read=a51fc8e4a4d87373 lines=06629c98,d231b715,a7f8126c,600d19f8
+reviewed ar/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed de/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed es/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed fr/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed ja/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed ko/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed pt-br/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed ru/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed vi/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed zh-hans/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8
+reviewed zh-hant/runbooks.md #the-built-in-runbooks read=8ba7c6bab21c5af6 lines=06629c98,d231b715,0ce444ce,600d19f8

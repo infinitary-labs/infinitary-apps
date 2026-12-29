@@ -303,8 +303,8 @@ describe("GitLab merge request comments for the comment wake", () => {
     ]);
   });
 
-  // The captain chose bounded recovery: a page over the read bound is read
-  // again in narrower pages, so one large note does not hide the others.
+  // A page over the read bound is read again in narrower pages, so one large
+  // note does not hide the others.
   it("reads a page over the byte bound again in narrower pages, and leaves out only a discussion too large alone", async () => {
     const all = Array.from({ length: 12 }, (_, index) => ({
       id: `d${index}`,
@@ -344,8 +344,8 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(asked.some((path) => path.includes("per_page=1&"))).toBe(true);
   });
 
-  // The captain chose bounded recovery with a call bound: a reading that
-  // runs out of reads keeps the notes it read, and is never taken for complete.
+  // A reading that runs out of reads keeps the notes it read, and is never
+  // taken for complete, so a list past the call bound is not taken for an empty one.
   it("keeps the notes already read when its reads run out, and says the reading is incomplete with notes found or not", async () => {
     const first = Array.from({ length: 3 }, (_, index) => ({
       id: `d${index}`,

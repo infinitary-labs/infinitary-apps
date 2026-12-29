@@ -48,8 +48,8 @@ export type CommentCursor = {
   updatedAt?: string;
   seen: number[];
   /**
-   * The crewmate was already told this merge request left discussions unread.
-   * A later pass does not say it again while the bound still holds.
+   * Reasons already told for this merge request. A later pass says a reason
+   * again only when it is a different one.
    */
-  unreadTold?: true;
+  unreadTold?: string[];
 };

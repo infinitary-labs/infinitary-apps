@@ -57,11 +57,11 @@ export class PullComments {
       () => new Set(this.options.tasks.get(taskId)?.delivery?.sentComments),
     );
     if (!read) return;
-    const notice = read.leftOut === true && cursor?.unreadTold !== true;
-    if (read.fresh.length > 0 || notice)
-      this.wake(taskId, numberLabel(forge, number), number, read.fresh.map(factOf), undefined, notice);
+    const reason = unreadReason(read, cursor?.unreadTold);
+    if (read.fresh.length > 0 || reason)
+      this.wake(taskId, numberLabel(forge, number), number, read.fresh.map(factOf), undefined, reason);
     this.options.tasks.delivery.recordChangeEvidence(taskId, {
-      commentCursor: toldCursor(read.cursor, notice || cursor?.unreadTold === true),
+      commentCursor: toldCursor(read.cursor, reason, cursor?.unreadTold),
     });
     reportIncomplete(read);
   }
@@ -129,19 +129,19 @@ export class PullComments {
     for (const member of members) {
       const comments = given.get(member.taskId);
       const kept = this.options.tasks.get(member.taskId)?.delivery?.commentCursor;
-      const told = kept?.number === number && kept.unreadTold === true;
-      const notice = read.leftOut === true && !told;
-      if (comments || notice)
+      const told = kept?.number === number ? kept.unreadTold : undefined;
+      const reason = unreadReason(read, told);
+      if (comments || reason)
         this.wake(
           member.taskId,
           change,
           number,
           comments ?? [],
           { commit: member.commit, changes: open.members.length },
-          notice,
+          reason,
         );
       this.options.tasks.delivery.recordChangeEvidence(member.taskId, {
-        commentCursor: toldCursor(read.cursor, notice || told),
+        commentCursor: toldCursor(read.cursor, reason, told),
       });
     }
     reportIncomplete(read);
@@ -208,26 +208,40 @@ export class PullComments {
     number: number,
     comments: PullCommentFact[],
     batch: { commit: string; changes: number } | undefined,
-    unread: boolean,
+    unread: string | undefined,
   ): void {
     const ids = comments.map((comment) => comment.id).join(",");
-    const once = `pull-comments:${number}:${createHash("sha256").update(ids).digest("hex").slice(0, 16)}`;
+    const once = `pull-comments:${number}:${createHash("sha256").update(`${unread ?? ""}:${ids}`).digest("hex").slice(0, 16)}`;
     this.options.steer?.(taskId, {
       facts: {
         kind: "pull-comments",
         change,
         comments,
         ...(batch ? { batch } : {}),
-        ...(unread ? { unread: true as const } : {}),
+        ...(unread ? { unread } : {}),
       },
       once,
     });
   }
 }
 
-/** Keeps the once-per-merge-request notice on the cursor after it has been said. */
-function toldCursor(cursor: CommentCursor, told: boolean): CommentCursor {
-  return told ? { ...cursor, unreadTold: true } : cursor;
+/** A bound's reason, unless this merge request was already told that same reason. */
+function unreadReason(
+  read: { leftOut?: true; incomplete?: string },
+  told: readonly string[] | undefined,
+): string | undefined {
+  if (read.leftOut !== true || read.incomplete === undefined) return undefined;
+  return told?.includes(read.incomplete) ? undefined : read.incomplete;
+}
+
+/** Keeps each reason already told, so a later pass says only a new one. */
+function toldCursor(
+  cursor: CommentCursor,
+  reason: string | undefined,
+  told: readonly string[] | undefined,
+): CommentCursor {
+  if (!reason && !told?.length) return cursor;
+  return { ...cursor, unreadTold: reason ? [...(told ?? []), reason] : [...(told ?? [])] };
 }
 
 /**

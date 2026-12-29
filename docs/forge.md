@@ -4318,7 +4318,7 @@ While an enabled runbook asks for the `pull-request-comments` wake (`docs/runboo
   so it is never taken for complete (`ForgePullComments.incomplete`).
   That bound,
   and a discussion too large to read alone,
-  sets `leftOut` and the wake names `unread` once per merge request,
+  sets `leftOut` and the wake names that reason as `unread` once per merge request and reason,
   on the task's own reading and on a batch's,
   so the crewmate tells the person some comments were not read;
   an author lookup the next reading retries does not,

@@ -259,11 +259,11 @@ const CASES: WordsCases<CrewmateForgeWakeKind> = {
           kind: "pull-comments",
           change: "#12",
           comments: [],
-          unread: true,
+          unread: "merge request discussions run past 50 pages",
         },
       },
       words:
-        "A reading of #12 did not reach every discussion. Some discussions were not read. Tell the person once that some comments were not read, and do not treat the reading as complete.",
+        "A reading of #12 did not reach every discussion. Some discussions were not read (merge request discussions run past 50 pages). Tell the person once, naming that reason, that some comments were not read, and do not treat the reading as complete.",
     },
   ],
   "merge-continued": [

@@ -61,7 +61,7 @@ Sete começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Veja [Projetos](/pt-br/projects/#how-changes-reach-your-project).
 - **Pull request comments**: um tripulante responde aos comentários na solicitação de pull dele, ou no merge request dele do GitLab, até ela ser mesclada.
   No GitLab, ele responde dentro da discussão e a resolve depois que a correção é enviada.
-  Quando uma leitura não alcança todas as discussões, ele avisa você uma vez.
+  Quando uma leitura não alcança todas as discussões, ele avisa você uma vez, e por quê.
   Ele faz sozinho as correções claras e traz as que não estão claras para você, como uma escolha.
 - **Outside work items**: quando um trabalho responde a uma issue, um ticket ou um pedido guardado fora do Infinitary, uma tarefa própria responde a esse item e o fecha quando o trabalho é lançado.
   Cada resposta ou fechamento espera o seu clique, a menos que você tenha permitido.

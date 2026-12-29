@@ -254,10 +254,10 @@ export type DeliveryFacts =
       comments: import("@shared/pullComments").PullCommentFact[];
       batch?: { commit: string; changes: number };
       /**
-       * A page, call or size bound left discussions unread. Said once per
-       * merge request, never for an author lookup the next reading retries.
+       * Why a page, call or size bound left discussions unread. Said once per
+       * merge request and reason, never for an author lookup the next reading retries.
        */
-      unread?: true;
+      unread?: string;
     }
   | WriteAnswered
   | {
@@ -1551,7 +1551,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
       ? `, the batch pull request that carries your change as commit ${facts.batch.commit} among ${facts.batch.changes} changes`
       : "";
     const unread = facts.unread
-      ? " Some discussions were not read. Tell the person once that some comments were not read, and do not treat the reading as complete."
+      ? ` Some discussions were not read (${facts.unread}). Tell the person once, naming that reason, that some comments were not read, and do not treat the reading as complete.`
       : "";
     if (facts.comments.length === 0)
       return `A reading of ${facts.change}${where} did not reach every discussion.${unread}`;

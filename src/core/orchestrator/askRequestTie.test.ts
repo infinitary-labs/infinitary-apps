@@ -2,10 +2,12 @@ import type { Card } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { SettingsStore } from "../storage/settingsStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { AnswerDeliveryCheck } from "./answerDeliveryCheck";
 import { askEndingOf } from "./askEnding";
+import { CommandWaits, commandStore } from "./commandWaits";
 
 /**
  * A request the first mate asks a crewmate for a captain's message ties
@@ -22,6 +24,15 @@ function fixture() {
   const now = () => clock.t;
   const tasks = new TaskService({ db, strict: true, now });
   const inbox = new InboxStore(db);
+  const commands = commandStore(new SettingsStore(db), inbox);
+  const waits = new CommandWaits<null>({
+    now,
+    disposed: () => false,
+    heldTurn: () => null,
+    asksOf: () => [],
+    store: () => commands,
+    drain: () => {},
+  });
   const up: Card[] = [];
   const later = () => {
     clock.t += 1_000;
@@ -36,6 +47,9 @@ function fixture() {
       seenCards: () => [],
     },
     (id) => inbox.requestOpen(id),
+    undefined,
+    undefined,
+    (askId) => waits.openFor(askId),
   );
   const check = new AnswerDeliveryCheck({
     tasks,
@@ -125,6 +139,38 @@ function fixture() {
     up.push(card);
     return card;
   };
+  /**
+   * A command run for a message outlives its turn: its line is saved as
+   * `CommandWaits` saves it when the turn stops waiting, and its answer later
+   * goes on the first mate's lane in the same write that forgets the line.
+   */
+  const commandLeaves = (askId: string) => {
+    const left = {
+      id: `cmd-${clock.t}`,
+      key: `key-${clock.t}`,
+      command: "app_change project-batch-control",
+      given: '{"action":"project-batch-control","value":{"control":"start-now"}}',
+      asks: [askId],
+      startedAt: clock.t,
+    };
+    commands.save([...commands.saved(), left]);
+    return () => {
+      later();
+      commands.queue(
+        {
+          kind: "command-answered",
+          key: left.key,
+          command: left.command,
+          given: left.given,
+          asks: left.asks,
+          outcome: "answered",
+          seconds: (clock.t - left.startedAt) / 1_000,
+          answer: "Started the next batch.",
+        },
+        () => commands.save(commands.saved().filter((each) => each.id !== left.id)),
+      );
+    };
+  };
   /** The first mate brings a card forward with `app_change` show-card, as `FirstmateAgent.appActionRecorded` records it. */
   const bringForward = (id: string, read: readonly string[]) =>
     check.note({ outcome: "action", kind: "shown", tool: "app_change", ref: id }, read);
@@ -156,6 +202,7 @@ function fixture() {
     wakeTurn,
     showCard,
     crewCard,
+    commandLeaves,
     bringForward,
     retries,
     delivery,
@@ -324,8 +371,9 @@ describe("a request asked for a captain's message", () => {
 // The maintainers' review of the fix that counts a card brought forward as the
 // message's answer: "bring up the card for PR 915 and ask whether its tests
 // ran" brings the card forward and asks its crewmate, which only ties the task
-// to the message. The card answers only the first half.
-describe("a card brought forward for a message that also asked a crewmate", () => {
+// to the message. The card answers only the first half, as it does beside a
+// command that outlives its turn.
+describe("a card brought forward for a message that also waits on an answer", () => {
   it("keeps the one retry when the turn reading the crewmate's answer leaves it in closing words", () => {
     const f = fixture();
     f.longTask("t915", "Fix the upload retry");
@@ -339,6 +387,23 @@ describe("a card brought forward for a message that also asked a crewmate", () =
     expect(f.retries()).toEqual([]);
 
     f.crewmateAnswers("t915", request);
+    f.wakeTurn();
+    expect(f.retries()).toEqual(["m1"]);
+  });
+
+  it("keeps the one retry when the turn reading a command's late answer leaves it in closing words", () => {
+    const f = fixture();
+    f.longTask("t915", "Fix the upload retry");
+    const card = f.crewCard("card-t915-merge", "t915", "Merge the upload retry fix?");
+    let answers = () => {};
+    f.captainTurn("m1", "bring up the card for PR 915 and start the next batch", () => {
+      f.bringForward(card.id, ["m1"]);
+      answers = f.commandLeaves("m1");
+    });
+    expect(f.state("m1")).toEqual({ kind: "working" });
+    expect(f.retries()).toEqual([]);
+
+    answers();
     f.wakeTurn();
     expect(f.retries()).toEqual(["m1"]);
   });

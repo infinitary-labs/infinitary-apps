@@ -380,8 +380,11 @@ struct PhoneTasks: View {
                 .accessibilityValue(open ? PhoneMessages.phoneTasksGroupExpanded() : PhoneMessages.phoneTasksGroupCollapsed())
         } else {
             HStack(spacing: PhoneTheme.space3) {
-                title.foregroundStyle(PhoneTheme.muted).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                // The spacer takes the free width, not the title: a title that did would hold half the row, and the button's
+                // words would wrap beside empty space.
+                title.foregroundStyle(PhoneTheme.muted).frame(minHeight: 44)
                     .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group-\(part.id)")
+                Spacer(minLength: 0)
                 if gotIt > 0 { gotItAll(gotIt) }
             }
         }

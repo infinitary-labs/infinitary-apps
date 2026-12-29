@@ -30,6 +30,10 @@ extension PhoneJourney {
         gotItAll(button, reads: others)
         waitForSteadyTarget(button)
         XCTAssertGreaterThanOrEqual(button.frame.minY, notice.frame.maxY, "The button sits below the notice\n\(app.debugDescription)")
+        // The frame is as tall for two lines as for one, so the free room beside the words tells whether they had to wrap.
+        let words = button.frame
+        XCTAssertLessThan(words.minX - app.staticTexts["group-waiting"].frame.maxX, words.width,
+                          "The button's words wrap beside room for them\n\(app.debugDescription)")
         try await appearances("tasks-got-it", showing: button)
         tapOnPhone(button)
         XCTAssertTrue(button.waitForAbsence(timeout: 10), "The note being commented on is not the button's\n\(app.debugDescription)")

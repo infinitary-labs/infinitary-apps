@@ -433,10 +433,11 @@ private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, gotIt: Int, pre
         }
     } else {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3)) {
-            Box(Modifier.weight(1f).heightIn(min = 44.dp).semantics { heading() }.testTag("group-${part.id}"), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.heightIn(min = 44.dp).semantics { heading() }.testTag("group-${part.id}"), contentAlignment = Alignment.CenterStart) {
                 Text(title, style = PhoneFonts.micro, color = palette.muted)
             }
-            if (gotIt > 0) GotItAll(gotIt, pressGotIt)
+            // The button gets what the heading leaves, so large text wraps the button's words and never pushes the heading out.
+            if (gotIt > 0) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { GotItAll(gotIt, pressGotIt) }
         }
     }
 }

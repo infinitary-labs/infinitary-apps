@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
 import { sameRequestLink } from "@shared/forge";
 import { changeRequestHost, serverFactsAt } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
@@ -179,21 +178,14 @@ export async function provesOutsideDraft(
 }
 
 /**
- * Keep a proved outside draft as the task's publication. `read` is the task as the reading began:
- * the caller first checks that no newer selection superseded it, and a publication kept since,
- * such as a newer commit of the same request, stands.
+ * Keep a proved outside draft as the task's publication. The caller first checks that no newer
+ * selection or commit superseded its reading.
  */
-export function keepOutsideDraft(context: ChangeContext, read: TaskRecord, pull: ForgePull): void {
-  const now = context.options.tasks.get(read.id);
+export function keepOutsideDraft(context: ChangeContext, taskId: string, pull: ForgePull): void {
+  const now = context.options.tasks.get(taskId);
   const origin = now && outsideDraftOrigin(context, now, pull);
-  if (
-    !origin ||
-    !pull.branch ||
-    !pull.url ||
-    !isDeepStrictEqual(now.delivery?.ownPublishedPull, read.delivery?.ownPublishedPull)
-  )
-    return;
-  context.options.tasks.delivery.recordChangeEvidence(read.id, {
+  if (!origin || !pull.branch || !pull.url) return;
+  context.options.tasks.delivery.recordChangeEvidence(taskId, {
     ownPublishedPull: {
       origin,
       branch: pull.branch,

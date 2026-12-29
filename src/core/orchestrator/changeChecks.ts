@@ -136,6 +136,13 @@ export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
   return { ...reading, items: reading.items.filter((check) => !left(check)) };
 }
 
+/** A reading another one overtook. It says nothing about the host, so it never slows the host's reads. */
+class SupersededReading extends Error {}
+
+function readsAgain(caught: unknown): boolean {
+  return caught instanceof SupersededReading || isTransientForgeFailure(caught);
+}
+
 export class ChangeChecks {
   private readonly options: ChangeDeliveryOptions;
   /**
@@ -352,7 +359,7 @@ export class ChangeChecks {
       return shared((): WatchedReading => {
         // The reading's record writes run as one step, after every read came back.
         const observationId = (this.options.step ?? unstepped)("evidence-record", () => {
-          if (reviewed && outside) keepOutsideDraft(this.context, record, reviewed);
+          if (reviewed && outside) keepOutsideDraft(this.context, taskId, reviewed);
           if (reviewed) this.observeReview(taskId, reviewed);
           const observed = this.observeChecks(taskId, change.headSha, checks, false);
           // The watch's own reading leaves the watch as it is (`watchAfter`),
@@ -437,7 +444,7 @@ export class ChangeChecks {
         kind: "failed",
         // Only the host's word that the branch is not there says anything about
         // it (`pushedBranch`): any other failed read of it is read again.
-        transient: readingBranch || isTransientForgeFailure(caught) || retryAt !== undefined,
+        transient: readingBranch || readsAgain(caught) || retryAt !== undefined,
         problem: caught instanceof Error ? caught.message : String(caught),
         ...(retryAt !== undefined ? { retryAt } : {}),
         ...branchOnly,
@@ -580,6 +587,15 @@ export class ChangeChecks {
         now.prNumber !== read?.number)
     )
       throw new Error("A newer pull request selection superseded this check reading.");
+    // Another reading recorded a different commit meanwhile: this one's review, checks and head
+    // would replace the newer facts, so none of it is recorded.
+    if (
+      read &&
+      now?.headSha !== undefined &&
+      now.headSha !== before?.headSha &&
+      now.headSha !== read.headSha
+    )
+      throw new SupersededReading("A newer commit superseded this check reading.");
   }
 
   private async checkChange(
@@ -789,7 +805,7 @@ export class ChangeChecks {
         mergeability && (await provesOutsideDraft(this.context, record, mergeability));
       this.assertCheckTarget(record, change);
       if (mergeability) {
-        if (outside) keepOutsideDraft(this.context, record, mergeability);
+        if (outside) keepOutsideDraft(this.context, taskId, mergeability);
         this.observeContribution(record, forge, mergeability);
         this.observeReview(taskId, mergeability);
       }
@@ -895,7 +911,7 @@ export class ChangeChecks {
         text: `Could not check CI for task ${record.id}: ${message}`,
         recorded: false,
         problem: message,
-        transient: isTransientForgeFailure(caught),
+        transient: readsAgain(caught),
         ...(isSignInForgeFailure(caught)
           ? { signIn: this.context.signInFact(forge, located.repo?.id ?? record.repoId) }
           : {}),

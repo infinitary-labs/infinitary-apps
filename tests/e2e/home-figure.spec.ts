@@ -2,9 +2,10 @@ import { expect, type Page, test } from "@playwright/test";
 import { crewPlaneCounts, pointAtCrewmate } from "./crew";
 import { crewRoster } from "./crewRoster";
 import { type LaunchedApp, launchApp } from "./launch";
-import { FM_SEAT_HOLD_MARKER } from "./mockProvider";
+import { mockProviderOverrideModelsJson } from "./mockModels";
 import { promptInput } from "./prompt";
 import { hideRecord, recordCard } from "./rails";
+import { HELD_TURN_PROMPT_MARKER, heldFirstmateTurn } from "./scenarios/heldFirstmateTurn";
 import { settingRow } from "./settings";
 import { runFromSearch } from "./windowKeys";
 
@@ -16,7 +17,14 @@ const crewOnStage = async (page: Page) =>
 // ring, opening a task from it and the working mark.
 test("hiding the first mate's figure keeps the crew and the working mark, and stays hidden after a restart", async () => {
   const fixture = await crewRoster(2);
-  let app: LaunchedApp = await launchApp({ ...fixture, withMockProvider: true });
+  const launch = {
+    ...fixture,
+    withMockProvider: true,
+    // The roster's account is OpenRouter, so its turns go to the stand-in.
+    modelsJson: (port: number) => mockProviderOverrideModelsJson(port, "openrouter"),
+    scenarios: [heldFirstmateTurn],
+  };
+  let app: LaunchedApp = await launchApp(launch);
   try {
     const { page } = app;
     await expect(figure(page)).toBeVisible();
@@ -34,12 +42,12 @@ test("hiding the first mate's figure keeps the crew and the working mark, and st
     await page.screenshot({ path: test.info().outputPath("home-figure-hidden.png") });
 
     const input = promptInput(page);
-    await input.fill(`how is everyone doing? ${FM_SEAT_HOLD_MARKER}`);
+    await input.fill(`how is everyone doing? ${HELD_TURN_PROMPT_MARKER}`);
     await input.press("Enter");
-    await expect.poll(() => app.mockProvider?.heldFirstmate(), { timeout: 45_000 }).toBe(1);
+    await expect.poll(() => app.mockProvider?.heldThreadAnswers(), { timeout: 45_000 }).toBe(1);
     await expect(page.locator("[data-last-turn-mark][data-working]")).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("home-figure-working.png") });
-    app.mockProvider?.releaseHeldFirstmate();
+    app.mockProvider?.releaseThreadAnswer();
     await expect(page.locator("[data-last-turn-mark][data-working]")).toHaveCount(0, {
       timeout: 45_000,
     });
@@ -50,7 +58,7 @@ test("hiding the first mate's figure keeps the crew and the working mark, and st
     await hideRecord(page).click();
 
     await app.close();
-    app = await launchApp({ ...fixture, withMockProvider: true });
+    app = await launchApp(launch);
     await expect.poll(() => crewOnStage(app.page)).toBe(2);
     await expect(figure(app.page)).toHaveCount(0);
 

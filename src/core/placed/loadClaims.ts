@@ -45,6 +45,7 @@ const MIB = 1024 ** 2;
  * the channel's one-minute bound and the launcher's two-minute transport bound.
  */
 export const CLAIM_HOLD_MS = 30_000;
+export const LOAD_COMMIT_READ_MS = 1_000;
 
 /**
  * `caller` is the wrapper's own caller where the system cannot say who
@@ -83,8 +84,36 @@ export type LoadLarge = { cpu?: number; memoryBytes?: number };
 export type ClaimHold = {
   signal?: AbortSignal;
   permitted?: () => boolean;
-  readCommit?: () => Promise<string | undefined>;
+  readCommit?: (signal: AbortSignal) => Promise<string | undefined>;
 };
+/** Waiting for Git to exit after asking it to stop would still hold up the admitted wrapper. */
+function readStartCommit(
+  read: NonNullable<ClaimHold["readCommit"]>,
+  claimSignal?: AbortSignal,
+): Promise<string | undefined> {
+  const limit = AbortSignal.timeout(LOAD_COMMIT_READ_MS);
+  const signal = claimSignal ? AbortSignal.any([claimSignal, limit]) : limit;
+  return new Promise((resolve) => {
+    const finish = (commit?: string) => {
+      signal.removeEventListener("abort", stopped);
+      resolve(commit);
+    };
+    const stopped = () => {
+      if (limit.aborted)
+        console.warn("[load-line] Git did not return a start commit within its deadline");
+      finish();
+    };
+    if (signal.aborted) {
+      stopped();
+      return;
+    }
+    signal.addEventListener("abort", stopped, { once: true });
+    void Promise.resolve()
+      .then(() => (signal.aborted ? undefined : read(signal)))
+      .then(finish, () => finish());
+  });
+}
+
 /** A held claim told the line changed, with the snapshot every claim told in that round reads. */
 export type LoadListener = (read: () => LoadSnapshot) => void;
 
@@ -129,6 +158,8 @@ export type LoadClaimHost = {
   landed: () => Promise<void>;
   /** Whether the holds on the disk have this run as running. */
   savedRunning: (id: string) => boolean;
+  /** Records metadata without adding a durable admission the claim must wait for. */
+  recordStartCommit: (id: string, commit: string) => void;
   /** Takes out a hold that could not be saved, as though it never joined. */
   forget: (id: string) => void;
   /** How many waiting runs in line start ahead of `run`. */
@@ -410,6 +441,7 @@ export class LoadClaims {
     // and a start is told only once the disk has this run as running.
     let held: Held | undefined;
     let readCommit = hold?.readCommit;
+    let startCommit: string | undefined;
     for (;;) {
       try {
         await this.host.landed();
@@ -424,26 +456,17 @@ export class LoadClaims {
       this.refuseLeaving(taskId, row.pid, row.started);
       if (!this.host.savedRunning(held.id)) continue;
       if (readCommit && !held.container && !this.host.granted.has(held.id) && !held.commit) {
-        const id = held.id;
-        const commit = await readCommit();
+        const admission = held;
+        const commit = await readStartCommit(readCommit, hold?.signal);
         readCommit = undefined;
         this.host.check();
         if (hold?.signal?.aborted || hold?.permitted?.() === false)
           throw new Error("This task no longer has a load command.");
         held = own();
-        if (
-          commit &&
-          held?.id === id &&
-          held.state === "running" &&
-          !this.host.granted.has(id) &&
-          !held.commit
-        ) {
-          this.refuseLeaving(taskId, row.pid, row.started);
-          this.host.commit(
-            this.host.held().map((run) => (run.id === id ? { ...run, commit } : run)),
-          );
-        }
-        continue;
+        // A lapsed or replaced admission cannot inherit a lookup begun for the old hold.
+        if (held !== admission) continue;
+        this.refuseLeaving(taskId, row.pid, row.started);
+        startCommit = commit;
       }
       break;
     }
@@ -454,9 +477,14 @@ export class LoadClaims {
       );
     const answer = this.host.runOf(held.id);
     if (answer.state === "running") {
+      const alreadyGranted = this.host.granted.has(held.id);
       this.host.granted.add(held.id);
       this.host.startTold.set(held.id, this.host.wallNow());
       this.host.admittedAt.delete(held.id);
+      if (startCommit && !alreadyGranted && !held.commit) {
+        this.host.recordStartCommit(held.id, startCommit);
+        return { answer: { ...answer, commit: startCommit }, verified: true };
+      }
     }
     return { answer, verified: true };
   }

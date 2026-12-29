@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { LoadClaimAnswer } from "./loadClaims";
 import { LoadLine } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
@@ -159,6 +161,62 @@ it("goes on, and tells a claim nothing, while the disk holds a save; the main th
   await f.line.written();
   expect(disk.blocking).toEqual([]);
 });
+
+// Review of PR #3454: the admission must land, but its optional commit need not.
+it.each([
+  { outcome: "finish", result: "finishes" },
+  { outcome: "refuse", result: "fails" },
+] as const)(
+  "starts while the commit write is held, even if it later $result",
+  async ({ outcome }) => {
+    const f = setup();
+    f.pass();
+    const commit = "96c639ed2070d9488d68382db34e63b58afc18e7";
+    const writingCommit = deferred<void>();
+    const finishCommit = deferred<Outcome>();
+    let told: LoadClaimAnswer | undefined;
+    let toldAgain: LoadClaimAnswer | undefined;
+    let repeat: Promise<void> | undefined;
+    const claim = f.line
+      .forTask("A")
+      .claim(
+        { pid: pids.A, demand },
+        {
+          readCommit: async () => {
+            disk.hold = () => {
+              writingCommit.resolve();
+              return finishCommit.promise;
+            };
+            return commit;
+          },
+        },
+      )
+      .then((run) => {
+        told = run;
+      });
+    try {
+      await writingCommit.promise;
+      await quiet();
+      expect(f.saved()).toMatchObject([{ taskId: "A", state: "running" }]);
+      expect(f.saved()[0]).not.toHaveProperty("commit");
+      expect(told).toMatchObject({ state: "running", commit });
+      repeat = f.claim("A").then((run) => {
+        toldAgain = run;
+      });
+      await quiet();
+      expect(toldAgain).toMatchObject({ state: "running", commit });
+    } finally {
+      disk.hold = undefined;
+      finishCommit.resolve(outcome);
+      await claim.catch(() => {});
+      await repeat?.catch(() => {});
+      await f.line.written();
+    }
+    expect(f.line.snapshot().runs).toMatchObject([{ taskId: "A", state: "running", commit }]);
+    if (outcome === "finish") expect(f.saved()).toMatchObject([{ commit }]);
+    else expect(f.saved()[0]).not.toHaveProperty("commit");
+  },
+);
 
 const EVENTS = ["claim A", "claim B", "pass", "A ends", "finish", "refuse"] as const;
 type Event = (typeof EVENTS)[number];

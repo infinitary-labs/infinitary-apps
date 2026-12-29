@@ -23,7 +23,8 @@ A cloud sandbox takes none of the computer's processors, so it has no place in t
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
 A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
 A running entry includes `commit` when Git can read `HEAD` in the command’s folder as the wrapper collects admission.
-Later changes to `HEAD` do not change the entry, and a run without a readable commit starts without the field.
+If Git has not answered after one second, the run starts without the field and a late answer does not change the entry.
+Later changes to `HEAD` also leave the entry as it was.
 The commit identifies the checkout at start; it does not pin the files or account for uncommitted edits.
 A large download is started with `run --download`, which gives way on the network and, alone, takes no place in the line ([paced-downloads.md](paced-downloads.md)).
 `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
@@ -896,8 +897,9 @@ under the home or work data folder.
 Beside it, `load/restart-places.json` keeps each place a restart ended: its task id, hold id, declaration, join time, the passing window it had used and when it goes.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.
 It is additive: a hold saved without one takes the time the line first reads it after an update, saved once, and older code ignores the field.
-Only that join-time save is best-effort: when it fails, the restored holds still show and the time is saved with the line's next change, while a failure to save any change to the holds themselves still stops the line as before.
-It writes before answering admission and refuses admissions when its saved state cannot be read or written.
+That join-time save is best-effort: when it fails, the restored holds still show and the time is saved with the line's next change.
+The line writes the running reservation before answering admission and refuses admissions when it cannot read or write the required holds.
+The optional starting commit rides a separate best-effort save, so a slow or failed commit write does not hold up a start whose running reservation is already on disk.
 After the line opens,
 the holds,
 the restart places and the ended runs ("A run that ended") are written off the main thread,

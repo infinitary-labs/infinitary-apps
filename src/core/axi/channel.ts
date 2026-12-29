@@ -37,6 +37,7 @@ import { JOB_ID } from "../jobs/jobManager";
 import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
 import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
+import { LOAD_COMMIT_READ_MS } from "../placed/loadClaims";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
 import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
@@ -986,11 +987,11 @@ export class AxiChannel {
       if (message.op !== "load.claim")
         return { text: "That is not a load operation.", refused: "invalid" };
       const run = await load.claim(message.input as LoadClaim, {
-        readCommit: async () => {
+        readCommit: async (signal) => {
           if (!isAbsolute(cwd)) return undefined;
           const head = await git(cwd, ["rev-parse", "--verify", "HEAD"], {
-            timeoutMs: 1_000,
-            ...(signal ? { signal } : {}),
+            limitMs: LOAD_COMMIT_READ_MS,
+            signal,
           }).catch(() => undefined);
           return loadCommitSchema.safeParse(head).data;
         },

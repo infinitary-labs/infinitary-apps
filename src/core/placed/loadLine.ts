@@ -507,6 +507,7 @@ export class LoadLine {
       aheadOf: (run) => this.aheadOf(run),
       landed: () => this.saves.landed(),
       savedRunning: (id) => this.saves.savedRunning(id),
+      recordStartCommit: (id, commit) => this.recordStartCommit(id, commit),
       forget: (id) => this.forget(id),
       listeners: this.listeners,
       left: this.left,
@@ -1524,6 +1525,16 @@ export class LoadLine {
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
     this.held = next;
     for (const held of next) if (!this.roots.has(held.id)) this.track(held);
+    this.changed();
+  }
+
+  private recordStartCommit(id: string, commit: string): void {
+    this.held = this.held.map((held) => (held.id === id ? { ...held, commit } : held));
+    this.saves.holds(this.held, "optional");
+    this.changed();
+  }
+
+  private changed(): void {
     try {
       this.options.changed?.();
     } catch (error) {

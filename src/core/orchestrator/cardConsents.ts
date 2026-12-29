@@ -1,5 +1,5 @@
-import { mergeEffectOf, type Card } from "@shared/cards";
 import { actionNeedsPrivateDecision } from "@shared/cardLinks";
+import { type Card, mergeEffectOf } from "@shared/cards";
 import {
   checkYesCovers,
   validationPermissionSchema,

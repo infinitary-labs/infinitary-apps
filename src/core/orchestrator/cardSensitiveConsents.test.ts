@@ -1,5 +1,5 @@
-import { cardSchema } from "@shared/cards";
 import { cardShareable } from "@shared/cardLinks";
+import { cardSchema } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { cardOfferConsents } from "./cardConsents";
 

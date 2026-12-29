@@ -567,7 +567,9 @@ When the latest reported count and the estimated incoming message leave less tha
 Usage reported before the latest summary or context edit does not count.
 The character estimate is not a provider tokenizer and can undercount text the server has not yet measured.
 If that estimate puts a first message past the available room, there are no earlier turns to summarize, so the turn fails as a context limit without sending a request.
-The refusal is worded as a context overflow Pi recognizes, so a rolling session compacts and retries the refused turn once instead of failing it, and the refused attempt never reaches the captain as a failed turn.
+The connection reports the trimmed reply allowance as a context overflow Pi recognizes,
+so a rolling session compacts and retries the refused turn once instead of failing it,
+and the refused attempt never reaches the captain as a failed turn.
 Only a request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.
 Pictures stay in every request until Pi's normal compaction removes their messages; a new read does not change earlier picture or text content.
 Pi sends them through its own Chat, Responses and Messages builders, and writes its capability omission note only for a text-only model.

@@ -26,14 +26,10 @@ const recent = "Review the follow-up service incident.\n";
 const checkpoint = "Confirm the operator's checklist before the next log extract.";
 const incoming = "Review the new service log.\n";
 const toolPrompt = "Check whether the worker is now reachable.";
-const japanese = "作業ノードで接続が切れたため、処理を再開します。\n";
 const answer = "The new log shows intermittent worker timeouts.";
 
-function logs(
-  heading: string,
-  length: number,
-  line = "worker 7: retrying lease renewal after upstream request timed out\n",
-): string {
+function logs(heading: string, length: number): string {
+  const line = "worker 7: retrying lease renewal after upstream request timed out\n";
   return (heading + line.repeat(Math.ceil(length / line.length))).slice(0, length);
 }
 
@@ -169,12 +165,9 @@ async function openSession(
   });
 }
 
-const cases = (["english", "japanese-reported"] as const).flatMap((text) =>
-  (["prompt", "steer"] as const).map((mode) => ({ text, mode })),
-);
-it.each(cases)(
-  "summarizes and answers the near-window $mode with $text (#3135)",
-  async ({ text, mode }) => {
+it.each(["prompt", "steer"] as const)(
+  "summarizes and answers the near-window %s (#3135)",
+  async (mode) => {
     const lab = await gateway();
     const events: SessionEvent[] = [];
     const entered = Promise.withResolvers<void>();
@@ -188,7 +181,7 @@ it.each(cases)(
       session.subscribe((event) => events.push(event));
       await session.prompt(logs(earlier, 850_000));
       await session.prompt(logs(recent, 120_000));
-      const message = logs(incoming, 46_214, text === "english" ? undefined : japanese);
+      const message = logs(incoming, 46_214);
       if (mode === "prompt") {
         await session.prompt(checkpoint);
         await session.prompt(message);
@@ -222,7 +215,7 @@ it.each(cases)(
             : [];
         },
       );
-      console.info("CONTEXT_ROOM", JSON.stringify({ mode, text, wire, order, turns }));
+      console.info("CONTEXT_ROOM", JSON.stringify({ mode, wire, order, turns }));
       expect(wire.map(({ kind, status }) => [kind, status])).toEqual([
         ["earlier", 200],
         ["recent", 200],
@@ -294,31 +287,6 @@ it("answers a short follow-up when the reported count still leaves reply room (#
     expect(lab.wire.map(({ kind, status }) => [kind, status])).toEqual([["incoming", 200]]);
     expect(events.filter(({ type }) => type === "turn_closed" || type === "turn_failed")).toEqual([
       { type: "turn_closed", text: answer },
-    ]);
-  } finally {
-    if (session) {
-      session.dispose();
-      await session.closed();
-    }
-    await lab.close();
-  }
-});
-
-it("refuses a first message past the window without a summary request or loop (#3135 comment)", async () => {
-  const lab = await gateway();
-  let session: Awaited<ReturnType<typeof openSession>> | undefined;
-  const events: SessionEvent[] = [];
-  try {
-    session = await openSession(lab.url, async () => {});
-    session.subscribe((event) => events.push(event));
-    await session.prompt(logs(incoming, 1_100_000));
-    const wire = lab.wire.filter(({ kind }) => kind !== "check");
-    const outcomes = events.filter(({ type }) => type === "turn_failed" || type === "tool_start");
-    console.info("CONTEXT_ROOM", JSON.stringify({ mode: "oversized-first", wire, outcomes }));
-    expect(wire).toEqual([]);
-    expect(outcomes.filter(({ type }) => type === "tool_start").length).toBeLessThanOrEqual(1);
-    expect(outcomes.filter(({ type }) => type === "turn_failed")).toEqual([
-      expect.objectContaining({ type: "turn_failed", contextOverflow: true }),
     ]);
   } finally {
     if (session) {

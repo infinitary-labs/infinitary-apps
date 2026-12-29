@@ -68,18 +68,20 @@ describe('the check watch\'s side of a reading (docs/forge.md, "The check watch"
   });
 
   // Outside issue #3334: the base can move without changing the head or starting a run.
-  it.each(["clean", "conflict"] as const)(
+  it.each(["clean", "conflict", "computing", "pull read failure"] as const)(
     "wakes once per conflicted head after the watch ends, through a %s refresh",
     async (interveningReadiness) => {
       const taskId = "ab12cd34";
       const first = "3e8fdfad466147f516ac0043382a74004dc2bf29";
       const next = "96c639ed2070d9488d68382db34e63b58afc18e7";
       let now = 1_000_000;
-      let readiness: ForgePull["readiness"] = "clean";
+      let readiness: ForgePull["readiness"] | "pull read failure" = "clean";
       class PullForge extends FakeForge {
         async pull(number: number): Promise<ForgePull> {
           const headSha = this.change?.headSha ?? first;
           this.calls.push(`pull ${number}`);
+          if (readiness === "pull read failure")
+            throw new ForgeError("transient", "GitHub answered 502 while reading the pull request");
           return { number, state: "open", merged: false, headSha, base: "main", readiness };
         }
       }
@@ -93,7 +95,6 @@ describe('the check watch\'s side of a reading (docs/forge.md, "The check watch"
       await service.checkTool.checkForCrew(taskId);
 
       const inbox = new InboxStore(db, { now: () => now });
-      const wakes: TypedWake[] = [];
       const watcher = () =>
         new CheckWatcher({
           tasks,
@@ -102,7 +103,6 @@ describe('the check watch\'s side of a reading (docs/forge.md, "The check watch"
           steer: async (id, wake) => {
             if (!wake.once) throw new Error("Expected a wake with an inbox receipt");
             inbox.enqueueSteerOnce(id, { ...wake, once: wake.once });
-            wakes.push(wake);
           },
         });
       const running = watcher();
@@ -113,32 +113,40 @@ describe('the check watch\'s side of a reading (docs/forge.md, "The check watch"
       forge.states = ["success"];
       await tick(running);
       expect(tasks.get(taskId)?.delivery?.ciWatch).toBeUndefined();
-      expect(wakes.map(({ facts }) => facts)).toMatchObject([
-        { kind: "checks-settled", outcome: "finished", head: first },
-      ]);
-      const conflictHeads = () =>
-        wakes.flatMap(({ facts }) =>
-          facts?.kind === "checks-settled" && facts.outcome === "conflict" ? [facts.head] : [],
-        );
+      const finished = { kind: "checks-settled", outcome: "finished", head: first };
+      const firstConflict = { kind: "checks-settled", outcome: "conflict", head: first };
+      const wakeFacts = () => inbox.allFor(taskId).map(({ facts }) => facts);
+      expect(wakeFacts()).toMatchObject([finished]);
       forge.calls.length = 0;
       readiness = "conflict";
       await tick(running);
-      expect(conflictHeads()).toEqual([first]);
+      expect(wakeFacts()).toMatchObject([finished, firstConflict]);
       expect(forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 23"]);
       expect(forge.calls.filter((call) => call.startsWith("checks "))).toEqual([`checks ${first}`]);
 
       const restarted = watcher();
       readiness = interveningReadiness;
+      await tick(restarted);
+      expect(wakeFacts()).toMatchObject([finished, firstConflict]);
+      readiness = "conflict";
       forge.states = ["success", "success"];
       await tick(restarted);
-      expect(conflictHeads()).toEqual([first]);
-      readiness = "conflict";
-      await tick(restarted);
-      expect(conflictHeads()).toEqual([first]);
+      expect(wakeFacts()).toMatchObject([finished, firstConflict]);
 
       forge.change = { ...pull, headSha: next };
       await tick(restarted);
-      expect(conflictHeads()).toEqual([first, next]);
+      const nextConflict = { kind: "checks-settled", outcome: "conflict", head: next };
+      expect(wakeFacts()).toMatchObject([finished, firstConflict, nextConflict]);
+
+      readiness = "clean";
+      forge.states = ["success", "success", "success"];
+      await tick(restarted);
+      expect(wakeFacts()).toMatchObject([
+        finished,
+        firstConflict,
+        nextConflict,
+        { kind: "checks-settled", outcome: "observed", head: next },
+      ]);
     },
   );
 

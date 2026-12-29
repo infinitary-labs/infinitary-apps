@@ -1296,13 +1296,18 @@ export class ChangeChecks {
     forwarded: boolean,
   ): string {
     const previous = this.options.tasks.get(taskId)?.delivery?.ciObservation;
-    const signature = createHash("sha256")
-      .update(JSON.stringify({ head, checks, ...(conflict ? { conflict } : {}) }))
+    const checksSignature = createHash("sha256")
+      .update(JSON.stringify({ head, checks }))
       .digest("hex");
+    const conflictSignature = `${checksSignature}:conflict`;
+    const signature = conflict ? conflictSignature : checksSignature;
+    // Losing the conflict reading alone is not news about the checks.
+    const alreadyForwarded =
+      !conflict && previous?.signature === conflictSignature && previous.forwarded;
     let observation =
       previous?.signature === signature
         ? previous
-        : { id: randomUUID(), signature, forwarded: false };
+        : { id: randomUUID(), signature, forwarded: alreadyForwarded };
     if (forwarded && !observation.forwarded) observation = { ...observation, forwarded: true };
     if (observation !== previous)
       this.options.tasks.delivery.recordChangeEvidence(taskId, { ciObservation: observation });

@@ -39,6 +39,7 @@ import {
 } from "../preferences";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookViewSchema } from "../runbooks";
+import { settingsShowSchema } from "../settingsShow";
 import {
   phoneDiagnosticSchema,
   sharingAskAnswerSchema,
@@ -46,7 +47,6 @@ import {
   sharingPreviewSchema,
   sharingViewSchema,
 } from "../sharing";
-import { settingsShowSchema } from "../showActions";
 import {
   firstmateSummaryPointSchema,
   firstmateSummaryPointViewSchema,

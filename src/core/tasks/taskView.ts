@@ -1,8 +1,9 @@
-import { type Card, isReadyDecision, mergeHeldOn } from "@shared/cards";
+import { isReadyDecision, mergeHeldOn } from "@shared/cardStanding";
+import type { Card } from "@shared/cards";
 import type { Slot } from "@shared/modelSlots";
-import { waitsOnCaptain } from "@shared/nowPanel";
 import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import { waitsOnCaptain } from "@shared/stepWaits";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
 import type {
@@ -598,7 +599,7 @@ export function waitChainIn(
   });
 }
 
-export function reviewBuilderOf(record: TaskRecord): string | null {
+export function reviewBuilderOf(record: Pick<TaskRecord, "shape" | "parentId">): string | null {
   return record.shape?.kind === "review" && record.shape.kind_source === "host:review"
     ? record.parentId
     : null;

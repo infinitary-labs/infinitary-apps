@@ -72,7 +72,6 @@ import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
 import { focusWithRing } from "../../design/focus";
-import { changesOff } from "../../devices/viewWords";
 import { isCardOverlayPage } from "../../overlay/overlayPage";
 import { usePhoneLayout } from "../../phone/phoneLayout";
 import { useStageCovered } from "../../phone/phoneStore";
@@ -108,7 +107,7 @@ import {
   stackOf,
   unreadAround,
 } from "../stack";
-import { cardsPutAside, notesToGotIt } from "../stackActions";
+import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
@@ -128,6 +127,7 @@ import {
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
+import { useGotItAll } from "./useGotItAll";
 import {
   CARD_COLUMN,
   CONVERSATION_COLUMN,
@@ -239,8 +239,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const conversationKeys = useCommandKeys("firstmate.reply");
   const finding = useCardFind((s) => s.open);
   const putEveryCardAside = useShellStore((s) => s.putEveryCardAside);
-  const pressEveryGotIt = useShellStore((s) => s.pressEveryGotIt);
-  const gotItCount = useShellStore((s) => (changesOff(s.thisMac) ? 0 : notesToGotIt(s).length));
+  const gotItAll = useGotItAll();
   const cards = useShellStore((s) => s.cards);
   const replyNotes = useShellStore((s) => s.replyNotes);
   const entrancesReady = useShellStore((s) => s.cardsSnapshotLoaded);
@@ -1521,8 +1520,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               else closeCard(entry.id, entry);
             }}
             onPutAllAside={putEveryCardAside}
-            gotItCount={gotItCount}
-            onGotItAll={(input) => void pressEveryGotIt(input)}
+            {...gotItAll}
             onDone={(row) => void pressNote(row.id, row)}
             onBringBack={(row) => void focusCard(row.id)}
           />
@@ -1614,8 +1612,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                   else closeCard(entry.id, entry);
                 }}
                 onPutAllAside={putEveryCardAside}
-                gotItCount={gotItCount}
-                onGotItAll={(input) => void pressEveryGotIt(input)}
+                {...gotItAll}
                 onDone={(row) => void pressNote(row.id, row)}
                 onBringBack={(row) => void focusCard(row.id)}
               />

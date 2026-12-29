@@ -245,7 +245,7 @@ within about 5 seconds,
 even one that ignores its stop,
 and the same conversation goes on from its saved id (`docs/firstmate-runaway-hardening.md`,
 "The person's stop").
-No surface offers it yet: there is no `inf:firstmate:abort`.
+A window asks with `inf:firstmate:interrupt`, which names the turn it showed (`docs/composer.md`, "Interrupting your first mate"); no agent can call it.
 Crewmate task abort exists (`inf:task:abort` → supervisor cancel; the first mate also has `interrupt_crewmate`).
 The captain chose the interrupt on 2026-12-27, which replaces their 2026-08-14 choice that a live first mate turn could be redirected and not stopped.
 Nothing the app does by itself ends a turn that ignores its limit (their answer the same day).
@@ -292,7 +292,7 @@ or a git older than 2.38, which cannot say what a merge commit was writing.
 The refusal then says the folder was not put back and where copies of the replaced ignored files are.
 Any other failure that leaves no unmerged paths, such as a project filter that fails on the change's files, is refused with git's own reason and never as a conflict.
 A merge commit is signed when the project's own `commit.gpgsign` asks for it,
-which every other git command the app runs leaves off (`MergeSigner` in `src/core/workspace/signedMerge.ts`).
+which every other git command the app runs leaves off, a new project's first commit aside (`MergeSigner` in `src/core/workspace/signedMerge.ts`; `docs/fleet.md`, "A new project's first commit").
 It is signed before the folder or the branch changes,
 with the person's own signing program asking in its own window for at most 60 seconds,
 while Activity says so and later merges into the project wait.
@@ -595,6 +595,13 @@ as a quit between a clone and its index leaves it,
 is read against its commit through a scratch index,
 may lack files the clone had not reached,
 and gets its index and those files before its switch (`finishIndex`);
+so does a copy already on the task's branch with no index,
+as a quit inside `git worktree add -b` leaves it,
+since git points HEAD at the new branch before its checkout writes the files and index,
+when its commit is held by a ref besides that branch;
+`finishIndex` first clears that checkout's `index.lock` and its `locked` mark,
+which would keep `git worktree prune` from forgetting a copy discarded after a failed finish,
+and any other such copy is refused as having edits;
 the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch,
 even on reuse.
 `tests/helpers/stopPoints.ts` enumerates each operation's restart boundaries, including the hand-over journal's writes, the files in a reply or steer and the purge's session boundaries; `gitStops.ts` pauses a start or clone before a Git write without unwinding into error cleanup.
@@ -912,6 +919,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   It escapes once the bundle is complete, after Vite's own last pass, which prints every chunk again in UTF-8 for any target but `esnext`, as every Electron target is, and it escapes the worker scripts and the scripts imported by `?url` that the bundle holds as files.
   The build then reads every script in its folder and fails, naming each file and letter, when one still holds a letter past ASCII, such as a file copied as it is from a public folder (`tests/ascii-source.test.ts`).
   The escape reaches only what the build writes, so a package it leaves outside keeps its letters.
+  The panel frame library under `out/frame-lib/` escapes and refuses the same way, its word catalog's chunk aside (`docs/ui-plugins.md`, "The frame realm").
   The Claude agent SDK, one file already, is bundled for this alone: its `sdk.mjs` holds letters past ASCII.
   The main build minifies each chunk once the bundle is complete, keeping function and class names (`scripts/minify-main.ts`): every process that loads the main code holds its whole source, so a smaller source is less memory in each, while stack traces and the freeze watchdog's call paths still name functions as the source does.
   Code another thread or window runs is written as string text, which minifying leaves as written; a function's own source taken with `toString()` would carry a call to the name-keeping helper without the helper, so the main code sends none.
@@ -1069,7 +1077,8 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   uncertainty stays eligible (LRU rotation),
   pins win while healthy except that a nearly spent one gives way for crew work (`docs/quota.md`,
   "Which account serves"),
-  the flagship goes last;
+  the flagship goes last unless it has more than 15% left while every other account is nearly spent (crew work only,
+  the same section);
   every decision lands in `account_decisions` with reasons.
   A `burnGapMultiple` tiebreak seam waits for the sensor to expose it.
 - **Injection**: the crewmate's account; the supervisor's `bind` (a `SessionBinder`, `src/core/session/binding.ts`) resolves it to the account's `ModelRuntime` on Pi, or the account itself on Claude.
@@ -1319,7 +1328,20 @@ The app's own sign-in to the host a project lives on - GitHub, for now - is a SI
 - **GitHub CLI's sign-in.**
   A GitHub host may instead sign in through the person's own GitHub CLI, for an organization that blocks third-party OAuth apps: the file then names the way (`cli`) and the program's path, never a token, and `ForgeSignIns.token` and the git helper ask the program at the moment a sign-in is needed (`docs/forge.md`, "GitHub CLI's sign-in").
   Everything above `token` stays as it is.
-- **Health, through the five rules** (§16.4) on the supervisor's tick: `GET /user` 200 is `ok`; a 401 is `needs_reauth` only on proof - no refresh token, a refused renewal, or a 401 that survived a real renewal (GitHub's OAuth App sign-ins are eight-hour sign-ins with a refresh token by default since 2026-08-14; the app renews them, `docs/forge.md`) - and raises the one host card `card-forge-<host>`, which takes itself down when GitHub answers again; a 403 on a spent allowance, a 5xx or no network is `unavailable`, retried, never a sign-out; an unreadable store is `unknown`.
+- **Health,
+  through the five rules** (§16.4) on the supervisor's tick:
+  `GET /user` 200 is `ok`;
+  a 401 is `needs_reauth` only on proof - no refresh token,
+  a refused renewal,
+  or a 401 that survived a real renewal (GitHub's OAuth App sign-ins are eight-hour sign-ins with a refresh token by default since 2026-08-14;
+  the app renews them,
+  `docs/forge.md`) - and raises the one host card `card-forge-<host>`,
+  which takes itself down when GitHub answers again;
+  a 403 for reaching the rate limit,
+  a 5xx or no network is `unavailable`,
+  retried,
+  never a sign-out;
+  an unreadable store is `unknown`.
   A forge request refused with 401 asks for a health read at once rather than trusting one refusal.
 - **Git never prompts, and holds no sign-in.**
   Every child the core starts carries `GIT_TERMINAL_PROMPT=0` and reaches a host the app signs in to only through the app's git endpoint on loopback, which adds the sign-in in the app's own process (rev-18; `docs/forge.md`, "Crew git through the app"); `GIT_CONFIG_PARAMETERS` empties the credential helpers for each host git answers with the app's sign-in alone (on the home, github.com, gitlab.com, bitbucket.org and each host on the person's own server with a sign-in; on a computer that runs work, github.com and each host it holds a sign-in for), so neither the keychain helper nor another program's sign-in ever answers for them under the app, while every other host keeps the person's own helpers.

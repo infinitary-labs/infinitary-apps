@@ -36,6 +36,7 @@ import {
   requestLinkAtRepo,
 } from "../forge";
 import { awaitingWorkflows } from "../forge/awaitedWorkflows";
+import { callsByBatchLine } from "../forge/callOwners";
 import type { MergeWait } from "../storage/taskRecordTypes";
 import { gitFailure } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -869,7 +870,9 @@ export class Batches {
   pass(repoId: string): Promise<void> {
     const phases = passPhases(repoId, () => this.options.now());
     return this.turns.pass(repoId, () =>
-      this.step(repoId, phases).catch((caught: unknown) => this.turnFailed(repoId, caught)),
+      callsByBatchLine(() => this.step(repoId, phases)).catch((caught: unknown) =>
+        this.turnFailed(repoId, caught),
+      ),
     );
   }
 
@@ -917,7 +920,7 @@ export class Batches {
     run: () => Promise<T>,
     taskId?: string,
   ): Promise<T> {
-    return this.turns.take(repoId, kind, run, taskId);
+    return this.turns.take(repoId, kind, () => callsByBatchLine(run), taskId);
   }
 
   private async step(repoId: string, phases: ReturnType<typeof passPhases>): Promise<void> {

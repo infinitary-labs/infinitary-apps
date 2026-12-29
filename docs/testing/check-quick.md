@@ -41,6 +41,8 @@ as it records them in `scripts/phone-card-modules.generated.json`,
 with the catalog,
 the card runtime,
 the fonts and the frame styles.
+It also refuses a host that would carry a file that is not card code,
+naming how the host reaches it (`docs/testing/phone-card-code.md`).
 A file its bundler reads and then drops whole, which that record leaves out, does not run it.
 A generator that starts reading a new folder needs that folder added, or the branch check is the first to see it fail.
 

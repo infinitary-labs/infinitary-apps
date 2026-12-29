@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import type { CutOff } from "@shared/authFailure";
 import { reportSummary } from "@shared/feed";
 import type { AccountRecord } from "../../src/core/pi/accountVault";
+import { InboxStore } from "../../src/core/storage/inboxStore";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import * as m from "../../src/shared/i18n/messages.generated";
 import {
@@ -263,6 +264,8 @@ async function reportedOnFirst(limit: Limit, secondUseOn?: string[]) {
     ) as { data: string } | undefined;
     return row && (JSON.parse(row.data) as { error: string; cutOff?: CutOff });
   };
+  /** The words still waiting for the crewmate, as saved. */
+  const waiting = () => readSavedData(userDataDir, (db) => new InboxStore(db).allFor(taskId));
   /** The cut-off standing on the first account, as saved. */
   const held = () =>
     (
@@ -270,7 +273,7 @@ async function reportedOnFirst(limit: Limit, secondUseOn?: string[]) {
         accounts: AccountRecord[];
       }
     ).accounts.find((account) => account.id === FIRST.id)?.cutOff;
-  return { page, app, key, resetsAt, accountOf, timeline, failure, held };
+  return { page, app, key, resetsAt, accountOf, timeline, failure, waiting, held };
 }
 
 type Work = Awaited<ReturnType<typeof reportedOnFirst>>;
@@ -343,4 +346,11 @@ test("a Codex rate limit stays an ordinary retry on the same account", async () 
   expect(work.failure()?.cutOff).toBeUndefined();
   expect(work.held()).toBeUndefined();
   await staysOnFirst(work);
+  // The word is kept for another try in minutes, not for the allowance's reset.
+  const [word, ...others] = work.waiting();
+  expect(others).toEqual([]);
+  expect(JSON.stringify(word)).toContain(STEER);
+  expect(word).toMatchObject({ failures: 1, escalatedAt: null });
+  expect(word?.nextAttemptAt).toBeGreaterThan(Date.now());
+  expect(word?.nextAttemptAt).toBeLessThan(work.resetsAt);
 });

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "post-checks-conflict-wake",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates hear about pull request conflicts after checks finish",
+      "body": "If newer work on the base branch causes a conflict after checks finish, the next scheduled refresh wakes the crewmate once for that commit, even when no new checks run.",
+      "noPicture": "The change wakes the crewmate; it does not add or change a view.",
+      "noDocsSite": "The docs site does not describe when a pull request conflict wakes a crewmate.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

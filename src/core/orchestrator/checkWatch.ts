@@ -642,6 +642,20 @@ export class CheckWatcher {
       );
       return;
     }
+    const observation = after.delivery?.ciObservation;
+    const conflict = conflictFacts(read);
+    if (conflict) {
+      if (observation && observation.id === conflict.observationId && !observation.forwarded)
+        this.notifyObservation(
+          taskId,
+          {
+            facts: { kind: "checks-settled", ...conflict.facts },
+            once: conflictOnce(conflict.facts.head),
+          },
+          observation.id,
+        );
+      return;
+    }
     const checks = after.delivery?.checks;
     const onPull = after.delivery?.prNumber !== undefined;
     let arms = false;
@@ -669,9 +683,7 @@ export class CheckWatcher {
             ciToldRunning: toldRunningAt(checks, told),
           });
       } else {
-        // A conflicting pull request would end the watch at its first read,
-        // and the next refresh would arm it again.
-        arms = !read.conflict;
+        arms = true;
       }
     }
     if (arms && read.kind === "pending") {
@@ -684,7 +696,6 @@ export class CheckWatcher {
       // Its armed watch owns the next failure/finish notice, not a second initial wake.
       return;
     }
-    const observation = after.delivery?.ciObservation;
     if (
       (read.kind === "finished" || read.kind === "pending" || read.kind === "failed") &&
       observation &&
@@ -887,24 +898,9 @@ export class CheckWatcher {
       waiting,
       held,
     });
-    // A conflict ends the watch at once, finished or not (#544, #1757): the
-    // checks it lacks will not start until the branch is brought up to date.
-    if (
-      (read.kind === "pending" && read.conflict) ||
-      (read.kind === "finished" && read.readiness === "conflict")
-    )
-      return this.end(
-        taskId,
-        current,
-        {
-          outcome: "conflict",
-          change: read.change,
-          head: read.head,
-          checks:
-            read.kind === "finished" ? read.checks : [...read.pending, ...(read.failing ?? [])],
-        },
-        read.observationId,
-      );
+    // The missing checks will not start while the pull request conflicts (#1757).
+    const conflict = conflictFacts(read);
+    if (conflict) return this.end(taskId, current, conflict.facts, conflict.observationId);
     // A rate limit says nothing of the checks, so it is waited out, past the
     // bound too, before anything is told or recorded as told.
     if (read.kind === "failed" && read.retryAt !== undefined && waitsOutRefusal(current.since, now))
@@ -1060,12 +1056,11 @@ export class CheckWatcher {
   }
 
   /**
-   * The watch is over: one steer on the crewmate's lane, named by the watch
-   * so the inbox queues it once, then the watch clears. The wait's end
-   * opens a new idle episode, as a timed wait's does.
+   * The watch is over: the inbox queues one steer, then the watch clears.
+   * The wait's end opens a new idle episode, as a timed wait's does.
    */
   private end(taskId: string, watch: CiWatch, facts: SettledFacts, observationId?: string): void {
-    const once = checkWatchOnce(watch);
+    const once = facts.outcome === "conflict" ? conflictOnce(watch.head) : checkWatchOnce(watch);
     if (!this.host.inbox.woken(taskId, once)) this.host.tasks.turns.endIdle(taskId);
     this.notifyObservation(
       taskId,
@@ -1082,6 +1077,31 @@ export class CheckWatcher {
   private watchOf(taskId: string): CiWatch | undefined {
     return this.host.tasks.get(taskId)?.delivery?.ciWatch;
   }
+}
+
+/**
+ * The standing watch and quiet refresh share a receipt even when checks or
+ * merge readiness change again at the same head.
+ */
+function conflictOnce(head: string): string {
+  return `check-conflict:${head}`;
+}
+
+function conflictFacts(read: WatchedReading) {
+  if (
+    (read.kind === "pending" && read.conflict) ||
+    (read.kind === "finished" && read.readiness === "conflict")
+  )
+    return {
+      observationId: read.observationId,
+      facts: {
+        outcome: "conflict" as const,
+        change: read.change,
+        head: read.head,
+        checks: read.kind === "finished" ? read.checks : [...read.pending, ...(read.failing ?? [])],
+      },
+    };
+  return undefined;
 }
 
 /**

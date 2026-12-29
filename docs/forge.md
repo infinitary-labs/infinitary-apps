@@ -1964,6 +1964,8 @@ or where only a run not created yet is waited for,
 arms no watch,
 and the check watch reads the pull request beside such readings as well as beside finished checks,
 so a conflict ends a standing watch at once with a `conflict` wake ("The check watch").
+After the watch clears, the existing five-minute refresh also wakes for a conflict at the checked commit, even when the checks have not changed.
+Both paths share one conflict wake per commit and use the pull request reading they already make.
 A pull request also waits for a test run GitHub has not created yet ("A test run not created yet").
 No observed checks or workflow runs yields an empty list.
 A later run of the same workflow and event at the version decides each check of the same name an earlier run left, whatever that earlier check read (`withoutSupersededRuns`), as a rerun's newest attempt decides inside one run.
@@ -5428,7 +5430,9 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   so the next read that answers decides (`waitsOutRefusal`,
   INF-18500);
   the quiet refresh and the merge read wait the same.
-  Each wake is named by the watch and the event (`check-watch:<head>:<since>:failure` or `:end`), and the inbox records the name with the row it queues (`InboxStore.enqueueSteerOnce`), so a restart between the wake and the clear never sends it again.
+  Failure and end wakes are named by the watch and the event (`check-watch:<head>:<since>:failure` or `:end`).
+  A conflict wake is named by the head (`check-conflict:<head>`) in both the watch and quiet refresh, since a change in checks or readiness can produce a new observation at the same head.
+  The inbox records each name with the row it queues (`InboxStore.enqueueSteerOnce`), so a restart between the wake and the clear never sends it again.
   A wake recorded before the early wake existed, named `check-watch:<head>:<since>`, still counts as the end wake.
   The watch relays failure states without deciding readiness; the fact reader retains any explicit allowed-to-fail metadata.
   The early wake spends no repair round and does not change how a pull request goes green.

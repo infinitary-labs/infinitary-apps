@@ -62,6 +62,8 @@ export type QuestionTurnsOptions = {
     taskId: string,
     piProviderId: string,
   ) => string | undefined | Promise<string | undefined>;
+  /** Whether the person has any account of the provider, on or off (`AccountVault.list`). */
+  managed: (piProviderId: string) => boolean;
   /** The flagship account answers only as a last resort. */
   flagshipAccountId: () => string | null;
   runtimeFor: (accountId: string) => Promise<ModelRuntime>;
@@ -130,6 +132,10 @@ export class QuestionTurns {
     json?: boolean;
     /** A question set answered one line per question, whose length is its own too. */
     set?: boolean;
+    /** A choice reasoned before its option, whose length is its own too. */
+    reasoned?: boolean;
+    /** The question's own prompt cache lifetime (`DecisionQuestion.promptCache`). */
+    promptCache?: "5m";
     /** A model the person named, tried before the walk. */
     named?: { provider: string; id: string };
   }): Promise<QuestionTurn> {
@@ -172,6 +178,8 @@ export class QuestionTurns {
           instruction: input.instruction,
           ...(input.json ? { json: true } : {}),
           ...(input.set ? { set: true } : {}),
+          ...(input.reasoned ? { reasoned: true } : {}),
+          ...(input.promptCache ? { promptCache: input.promptCache } : {}),
         }),
       );
       session = await Promise.race([creating, stopped]);
@@ -274,6 +282,8 @@ export class QuestionTurns {
       const selecting = this.options.selectAccount(attribution, model.provider);
       const accountId = selecting instanceof Promise ? await selecting : selecting;
       if (!accountId) {
+        // Accounts manage this provider and none may take the question now, as
+        // when each one's Use on leaves its project out: the next model may.
         const unmanaged = this.unmanaged(model);
         if (unmanaged) return unmanaged;
         continue;
@@ -347,10 +357,13 @@ export class QuestionTurns {
   /**
    * A model no account manages: an unmanaged (custom/models.json) provider
    * rides the base runtime. A client-served provider has no such runtime -
-   * its login IS the account - so without one it cannot answer.
+   * its login IS the account - so without one it cannot answer. Neither can
+   * a provider accounts do manage (`managed`): the base runtime would ask
+   * around the account the rule kept back.
    */
   private unmanaged(model: { provider: string; id: string }): BoundCandidate | undefined {
     if (backendForProvider(model.provider) !== "pi" || !this.options.baseRuntime) return undefined;
+    if (this.options.managed(model.provider)) return undefined;
     return { model, binding: this.binder.base() };
   }
 

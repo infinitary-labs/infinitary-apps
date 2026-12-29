@@ -2,17 +2,22 @@ import { randomUUID } from "node:crypto";
 import { AxiError } from "axi-sdk-js";
 import { Type } from "typebox";
 import { pageToolAnswers } from "../session/answerPages";
+import { COMMAND_WAIT_MS, isStillRunning } from "../session/stillRunning";
 import { validateToolArgs } from "../session/toolArgs";
 import { type BoundTool, boundTool, type ToolOutput } from "../session/tools";
 import { answerAppToolOp } from "./appToolCalls";
 import {
   appToolAxi,
   type BridgeToolSpec,
+  childRule,
   type JsonSchema,
   parseAppToolParams,
+  ruleFlag,
+  type TemplateDrop,
+  verbCallTemplate,
 } from "./appToolCommands";
-import { appToolCommandSpec } from "./appToolRegistry";
-import { inSeatCommands, withSeatWords } from "./appToolWords";
+import { type AppToolVerbDef, appToolCommandSpec } from "./appToolRegistry";
+import { inSeatCommands } from "./appToolWords";
 import {
   commandHelpAnswer,
   parseAxiArguments,
@@ -21,7 +26,9 @@ import {
   unknownCommandAnswer,
 } from "./cli";
 import { NotPlainCommand, type PlainCommand, shellCommands } from "./commandLine";
+import { APP_COMMAND_TOOL_NAME } from "./names";
 import { SEAT_COMMAND_TABLE, SEAT_COMMANDS, seatCommandWords } from "./seatRegistry";
+import { APP_COMMANDS_HELP_LINE, ruleSentence } from "./servedAppCommands";
 
 /**
  * The first mate's one command tool (docs/axi-commands.md, "The first mate's
@@ -33,7 +40,7 @@ import { SEAT_COMMAND_TABLE, SEAT_COMMANDS, seatCommandWords } from "./seatRegis
  * formed has no effect.
  */
 
-export const SEAT_COMMAND_TOOL_NAME = "app_command";
+export const SEAT_COMMAND_TOOL_NAME = APP_COMMAND_TOOL_NAME;
 
 /** What one command of a line did, kept on the answer's `details.commands`. */
 export type SeatCommandStep = {
@@ -83,20 +90,10 @@ const FIELD_REFERENCE =
 /** The rule of the field at `path` of `tool`: its own description, or its line in its group's. */
 function fieldRule(tool: DescribedTool | undefined, path: string): string | undefined {
   type Described = { description?: string; properties?: Record<string, Described> };
-  let group: Described | undefined;
-  let field = tool?.parameters as Described | undefined;
-  for (const key of path.split(".")) {
-    group = field;
-    field = field?.properties?.[key];
-  }
-  const label = `${path.split(".").at(-1)}: `;
-  return (
-    field?.description ??
-    group?.description
-      ?.split("\n")
-      .find((line) => line.startsWith(label))
-      ?.slice(label.length)
-  );
+  const names = path.split(".");
+  let group = tool?.parameters as Described | undefined;
+  for (const key of names.slice(0, -1)) group = group?.properties?.[key];
+  return childRule(group, names.at(-1) ?? "");
 }
 
 /**
@@ -123,10 +120,9 @@ function wholeRules(
 type DescribedTool = Pick<BoundTool, "name" | "description" | "parameters">;
 
 /**
- * Words a tool's description carries only as a command. A first mate on
- * commands reads the close command's help at the moment it would close, and
- * without this sentence it closes a finished answer's task while its note is
- * still up, which one on typed tools, served the same wake, does not.
+ * Words a command's help adds to its tool's description. The first mate reads
+ * the close command's help at the moment it would close, and without this
+ * sentence it closes a finished answer's task while its note is still up.
  */
 // i18n-exempt: served to the first mate in English
 const COMMAND_ONLY_WORDS: Readonly<Record<string, string>> = {
@@ -166,6 +162,33 @@ export function seatToolSpec(tool: DescribedTool, held: ReadonlyMap<string, Desc
   } satisfies BridgeToolSpec;
 }
 
+/**
+ * The refusal of a line whose quote opened at `opened` never closes. Most such lines put an
+ * apostrophe inside single-quoted text, which ends that text early and leaves a later quote opening
+ * text of its own, so the refusal names that apostrophe, at `apostrophe`, when the line had one.
+ */
+function unclosedQuote(line: string, opened: number, apostrophe: number | undefined): string {
+  const around = (at: number) => {
+    const from = Math.max(0, at - 30);
+    const text = `${from > 0 ? "…" : ""}${line.slice(from, at + 30)}${at + 30 < line.length ? "…" : ""}`;
+    return text.replaceAll("\n", " ");
+  };
+  const word =
+    apostrophe === undefined
+      ? undefined
+      : `${/[A-Za-z]+$/.exec(line.slice(0, apostrophe))?.[0] ?? ""}'${/^[A-Za-z]+/.exec(line.slice(apostrophe + 1))?.[0] ?? ""}`;
+  // i18n-exempt: served to the first mate in English
+  return [
+    `This line has an unterminated quote, so nothing ran: the ${line.charAt(opened)} at character ${opened + 1} opens text that never closes, in ${around(opened)}`,
+    ...(word && apostrophe !== undefined
+      ? [
+          `Single-quoted text ends at the next ', so the apostrophe in ${word} ended it early, in ${around(apostrophe)}`,
+        ]
+      : []),
+    `Put text that holds ' in double quotes, "like ${word ?? "this one's"}", escaping any " $ \` or \\ in it with \\, or as "$(cat <<'EOF'\n...\nEOF\n)" with EOF alone on its line.`,
+  ].join("\n");
+}
+
 /** The line's commands, each checked whole; throws when any could not run, before any does. */
 function planLine(tools: ReadonlyMap<string, BoundTool>, line: string) {
   let commands: PlainCommand[];
@@ -173,6 +196,8 @@ function planLine(tools: ReadonlyMap<string, BoundTool>, line: string) {
     commands = shellCommands(line);
   } catch (error) {
     if (!(error instanceof NotPlainCommand)) throw error;
+    if (error.opened !== undefined)
+      throw new SeatCommandRefusal(unclosedQuote(line, error.opened, error.apostrophe));
     // i18n-exempt: served to the first mate in English
     throw new SeatCommandRefusal(
       `This line has ${error.message}, so nothing ran. It takes only your app commands, joined by ; or &&, with long text in single quotes or as "$(cat <<'EOF' ... EOF)".`,
@@ -241,7 +266,6 @@ function planned(tools: ReadonlyMap<string, BoundTool>, { words }: PlainCommand)
     parseAxiArguments(argv, spec.flags, spec.flagHelp, spec.parse),
     "",
     SEAT_COMMAND_TABLE.files,
-    true,
   );
   const checked = validateToolArgs(tool, params);
   if (!checked.ok)
@@ -296,8 +320,18 @@ async function runLine(
   const steps: SeatCommandStep[] = [];
   const answers: { name: string; output: ToolOutput; refusal?: unknown }[] = [];
   let failed = false;
+  let stopped = false;
+  let skipped = 0;
+  const startedAt = Date.now();
   for (const step of plan) {
-    if (step.after === "&&" && failed) continue;
+    // Later commands may need the answer not here yet, and a line of slow ones would hold the turn.
+    stopped = answers.some(({ output }) => isStillRunning(output));
+    stopped ||= Date.now() - startedAt >= COMMAND_WAIT_MS;
+    if (stopped) break;
+    if (step.after === "&&" && failed) {
+      skipped += 1;
+      continue;
+    }
     signal?.throwIfAborted();
     const name = [step.command, step.verb].filter(Boolean).join(" ");
     const base = { command: step.command, ...(step.verb ? { verb: step.verb } : {}) };
@@ -328,9 +362,17 @@ async function runLine(
               `[${name}${refusal === undefined ? "" : ", refused"}]\n${output.text}`,
           ),
           // i18n-exempt: served to the first mate in English
-          ...(answers.length < plan.length
-            ? [`${plan.length - answers.length} did not run: && waits on the one before.`]
+          ...(stopped
+            ? [
+                // i18n-exempt: served to the first mate in English
+                `Not run, since this line has taken long enough: ${plan
+                  .slice(steps.length + skipped)
+                  .map((step) => [step.command, step.verb].filter(Boolean).join(" "))
+                  .join(", ")}. Run each again once what it needs has answered.`,
+              ]
             : []),
+          // i18n-exempt: served to the first mate in English
+          ...(skipped > 0 ? [`${skipped} did not run: && waits on the one before.`] : []),
         ].join("\n\n");
   // A runtime marks a thrown answer as an error, as it did when the tool itself threw.
   if (answers.every((answer) => answer.refusal !== undefined))
@@ -357,15 +399,11 @@ export function seatCommandTool(tools: readonly BoundTool[], heard?: SeatToolHea
     description:
       "Run the app commands your instructions list: one, or several joined by ; or &&. It is no shell: it runs no other program and has no files, pipes or variables. Put text in single quotes, and text that holds them in \"$(cat <<'EOF' ... EOF)\".",
     parameters: Type.Object({ command: Type.String() }),
-    run: ({ command }, signal) =>
-      withSeatWords(
-        () => true,
-        () => runLine(held, command, signal, heard),
-      ),
+    run: ({ command }, signal) => runLine(held, command, signal, heard),
   }) as unknown as BoundTool;
 }
 
-/** What the first mate is served while its tools are commands. */
+/** What the first mate is served. */
 export type SeatServing = {
   /** The command tool, its answers paged as the client needs, and `read_more`. */
   tools: readonly BoundTool[];
@@ -374,8 +412,7 @@ export type SeatServing = {
 };
 
 /**
- * Serves `tools`, which the first mate would otherwise be served whole and
- * unpaged, as the command tool.
+ * Serves the first mate's `tools`, unpaged, as the command tool.
  */
 export function seatServing(
   tools: readonly BoundTool[],
@@ -392,26 +429,71 @@ export function seatServing(
 
 /**
  * The prompt's list of the commands over the held `tools`: each tool's own
- * name, which a saved direction or an older message may still use, the command
- * that runs it and the tool's own description, whole and as its help gives it.
- * A first mate decides whether to call from the same words a typed tool
- * shows it, so nothing here is written a second time, and only
- * `COMMAND_ONLY_WORDS` is written for commands alone; the words around the
- * list say only how a command is run.
+ * name, which a saved direction or an older message may still use, the call
+ * template of the command that runs it, from the crew's template code over the
+ * tool's spec as its help reads it (`verbCallTemplate`, `seatToolSpec`), and
+ * the tool's own description, whole and as its help gives it, and under it
+ * each field rule its verb names, its flag and then its sentence (`rulesUnder`,
+ * `ruleFlag`, `ruleSentence`).
+ * A first mate decides whether to call from the same words a typed tool shows
+ * it, so nothing here is written a second time, and only `COMMAND_ONLY_WORDS` is
+ * written for commands alone; the words around the list say only how a
+ * command is run, the template line in the crew's words.
  */
-export function seatCommandsNote(tools: readonly BoundTool[]): string {
+export function seatCommandsNote(tools: readonly BoundTool[], dropped?: TemplateDrop[]): string {
+  // Only a call that collects drops has to walk the templates again.
+  if (dropped) return writeCommandsNote(tools, dropped);
+  const written = notes.get(tools) ?? writeCommandsNote(tools);
+  notes.set(tools, written);
+  return written;
+}
+
+/**
+ * Opening a seat reads the note of its one tool list four times (its stamp
+ * before and in the spec, its prompt and its summary point), and writing it
+ * walks every verb's schema. A list is never changed once served, so its note
+ * is written once and goes with it.
+ */
+const notes = new WeakMap<readonly BoundTool[], string>();
+
+function writeCommandsNote(tools: readonly BoundTool[], dropped?: TemplateDrop[]): string {
+  const held = new Map(tools.map((tool) => [tool.name, tool]));
   const lines = SEAT_COMMAND_TABLE.commands.flatMap((def) =>
-    def.verbs.flatMap((entry) => {
-      const tool = tools.find((held) => held.name === entry.tool);
+    def.verbs.flatMap((entry: AppToolVerbDef) => {
+      const tool = held.get(entry.tool);
       if (!tool) return [];
-      return [`- ${entry.tool}: \`${def.command} ${entry.verb}\` - ${seatDescription(tool)}`];
+      const spec = seatToolSpec(tool, held);
+      const template = verbCallTemplate(
+        def.command,
+        entry.verb,
+        spec.parameters,
+        entry.shows,
+        entry.showsWhenNeeded,
+        SEAT_COMMAND_TABLE.files,
+        dropped,
+      );
+      // A rule line opens with its flag: "Required for when-ready" alone under create did not
+      // say it was blocked_by's, and queued pieces came without it.
+      const rules = (entry.rulesUnder ?? []).flatMap((rule) => {
+        const sentence = ruleSentence(spec, rule);
+        if (!sentence) return [];
+        const flag = rule.field
+          ? ruleFlag(spec.parameters, rule.field, SEAT_COMMAND_TABLE.files)
+          : undefined;
+        return [flag ? `${flag}: ${sentence}` : sentence];
+      });
+      return [
+        `- ${entry.tool}: \`${template}\` - ${seatDescription(tool)}`,
+        ...rules.map((rule) => `  ${rule}`),
+      ];
     }),
   );
   // i18n-exempt: served to the first mate in English
   return [
-    `Your tools are commands, run through ${SEAT_COMMAND_TOOL_NAME}. Each line gives a tool's name, which older words may still use, the command that runs it, and the tool's own description:`,
+    `Your tools are commands, run through ${SEAT_COMMAND_TOOL_NAME}. Each line gives a tool's name, which older words may still use, the call template of the command that runs it, and the tool's own description; a line under it gives a flag's rule a first call needs:`,
     ...lines,
     `An answer or message that gives a next call as a tool and its args means that tool's command with --input '<args>'.`,
-    "Before a verb's first call in a conversation, and again after a summary, read `<command> <verb> --help --full`: it gives the verb's flags and each one's rule. Join reads, or calls that need nothing from each other's answers, with `;` in one line.",
+    APP_COMMANDS_HELP_LINE,
+    "Join reads, or calls that need nothing from each other's answers, with `;` in one line.",
   ].join("\n");
 }

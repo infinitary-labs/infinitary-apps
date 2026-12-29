@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { join } from "node:path";
@@ -7,13 +8,15 @@ import {
   parsePairingLink,
   splitDialAddress,
 } from "@shared/devices";
+import { HOME_ARRIVE_ORDER } from "@shared/homeMove";
 import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { LOCAL_YES_DOOR_FILE } from "@shared/localYes";
 import { WORK_UPDATE_ORDER } from "@shared/workUpdate";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
+import { followCrewWatches } from "../../../tests/helpers/crewWatches";
 import { deferred } from "../../../tests/helpers/deferred";
 import { BUILDER, helperHomeFixture, join_, person } from "../../../tests/helpers/helperHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -22,16 +25,18 @@ import * as dial from "../devices/dial";
 import { claimLink } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
+import { ARRIVED_FILE, HOME_ARRIVING_DIR } from "../homeMove/arriving";
+import { HANDED_OVER_FILE, UNHEARD_FILE } from "../homeMove/handOver";
 import { JOIN_SAVE_MS, JOINING_FILE } from "../homeMove/joinHere";
 import { localYesRefusalOf, readLocalYes } from "../policy/localYes";
 import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy } from "../policy/managedPolicy";
-import { writeInstalled } from "./background";
+import { readInstalled, writeInstalled } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import type { Conversations } from "./conversations";
 import { onHomeMac } from "./homePlace";
 import { type HelperIO, homeDialAddress, joinHome } from "./join";
-import { helperStatus, startHelper } from "./run";
+import { helperStatus, type StartHelperOptions, startHelper } from "./run";
 import type { HeldSignIns } from "./signIns";
 import { afterInstall, helperWords, INSTALLED_STAYS } from "./words";
 
@@ -935,6 +940,53 @@ describe("running work for a home", () => {
     return { started, said };
   }
 
+  // INF-15013: the crew memory watch a run starts looks every five seconds
+  // until it is stopped, so a run that ends stops it.
+  it("stops the crew memory watch it started when it stops", async () => {
+    const watches = await followCrewWatches();
+    try {
+      const at = await joined();
+      const { started } = start(at.dataDir);
+      if (!started.ok) throw new Error(started.reason);
+      expect(watches.started()).toBe(1);
+      expect(watches.running()).toBe(1);
+      started.run.stop();
+      expect(await started.run.ended).toBe("stopped");
+      expect(watches.running()).toBe(0);
+    } finally {
+      // The leak check after each test runs before onTestFinished does.
+      vi.unstubAllEnvs();
+    }
+  });
+
+  // A run Task Scheduler started again held its folder for two minutes with
+  // nothing in its log to say where its start had stopped
+  // (docs/helper/a-start-that-goes-no-further.md).
+  it("has the usage reporting step in its log before that step's work, and dialing its home as the last", async () => {
+    const at = await joined();
+    const steps = () =>
+      [
+        ...readFileSync(join(at.dataDir, "work.log"), "utf8").matchAll(
+          / \[start\] (\S+) \(\d+ ms\)$/gm,
+        ),
+      ].map(([, step]) => step);
+    let atReporting: (string | undefined)[] = [];
+    const started = startHelper({
+      dataDir: at.dataDir,
+      say: () => {},
+      retryMs: [20],
+      orgTelemetry: () => {
+        atReporting = steps();
+        return {} as ReturnType<NonNullable<StartHelperOptions["orgTelemetry"]>>;
+      },
+    });
+    if (!started.ok) throw new Error(started.reason);
+    runs.push(started.run);
+    expect(atReporting.at(-1)).toBe("usage-reporting");
+    await expect.poll(() => steps().at(-1)).toBe("dialing-home");
+    expect(steps()).toContain("crew-job");
+  });
+
   it("closes the work socket under managed policy and finishes an admitted local update", async () => {
     const at = await joined();
     const dir = scratchDir("infinitary-worker-policy-");
@@ -1217,6 +1269,48 @@ describe("a home on this Mac while this Mac's network address changes", () => {
     await expect.poll(() => said.at(-1)).toBe(inReach);
   });
 
+  // Intent: outside issue #1585. A computer that runs work inside WSL 2
+  // under mirrored networking was added at the Windows PC's tailnet address,
+  // where only a port forward to its home listens. That address is on its
+  // interface list, so each start dialed loopback instead and stayed out of
+  // reach, though the home had said the computer runs elsewhere.
+  it("keeps dialing the address it was added at when its home says it runs on another computer, though this computer lists that address (#1585)", async () => {
+    // The report's tailnet address, which mirrored networking lists inside WSL 2.
+    const tailnet = "100.84.175.67";
+    const interfaces = () => network(tailnet);
+    const at = await home({ joinsFromAnotherMac: true });
+    // Nothing listens on this computer's loopback at the forward's port.
+    const forwardPort = await claimedPort();
+    const forward = `${tailnet}:${forwardPort}`;
+    // The network: only the forward answers, carrying each dial to the home,
+    // and the address the dial reached is the forward's.
+    const realDial = dial.dialHome;
+    const throughForward = vi
+      .spyOn(dial, "dialHome")
+      .mockImplementation((grant, options) =>
+        realDial(
+          { ...grant, at: grant.at === forward ? at.at : grant.at },
+          { ...options, reached: (where) => options?.reached?.(where === at.at ? forward : where) },
+        ),
+      );
+    onTestFinished(() => throughForward.mockRestore());
+
+    const dataDir = scratchDir("infinitary-helper-");
+    const outcome = await join_(await at.link(), dataDir, person().io);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    expect(outcome.grant.onHomeMac).toBe(false);
+    // As a link naming the forward's address would have kept it.
+    new JoinedHome(dataDir).dialAt(forward);
+
+    const elsewhere = { thisMac: false, host: tailnet };
+    for (const run of [1, 2]) {
+      const { said, run: started } = start(dataDir, interfaces);
+      await expect.poll(() => said).toEqual(helperWords.inReach(elsewhere, "MacBook Pro"));
+      expect(new JoinedHome(dataDir).read()?.grant.at, `run ${run}`).toBe(forward);
+      await started.stop();
+    }
+  });
+
   it("leaves a grant dialing another Mac, a name or loopback where it did", () => {
     const interfaces = () => network("192.168.65.2", "fd7a:115c::5");
     expect(homeDialAddress("192.168.65.2:47623", interfaces)).toBe("127.0.0.1:47623");
@@ -1375,5 +1469,68 @@ describe("a work service beside the first mate that joins its work", () => {
         joining ? ["held", `saved within ${JOIN_SAVE_MS} ms`, "closed"] : ["held", "closed"],
       );
     }
+  });
+});
+
+describe("a work service whose work a move handed to the first mate beside it", () => {
+  // #2066: the old home slept through the arrival, and asks for it again when it wakes.
+  it("keeps answering the move's arrive, starting the first mate again, until the old home says it moved, and only then ends with its grant and background start set aside", async () => {
+    const at = await home();
+    const homeData = scratchDir("infinitary-handed-over-home-");
+    const dataDir = join(homeData, "work");
+    mkdirSync(dataDir);
+    const joined = await join_(await at.link(), dataDir, person().io);
+    if (!joined.ok) throw new Error(joined.reason);
+    const unit = join(scratchDir("infinitary-handed-over-unit-"), "infinitary-run.service");
+    writeFileSync(unit, "[Service]\n");
+    writeInstalled(dataDir, { service: { label: "infinitary-run", file: unit }, app: null });
+    // The move arrived as the old home slept: the first mate started, and the old home never heard.
+    const move = randomUUID();
+    const folder = join(dataDir, HOME_ARRIVING_DIR, move);
+    mkdirSync(folder, { recursive: true });
+    const arrival = { addresses: [`127.0.0.1:${await claimedPort()}`], started: true };
+    writeFileSync(join(folder, HANDED_OVER_FILE), "{}\n");
+    writeFileSync(join(folder, UNHEARD_FILE), `${JSON.stringify({ homeNumber: 2 })}\n`);
+    writeFileSync(join(folder, ARRIVED_FILE), `${JSON.stringify(arrival)}\n`);
+    let starts = 0;
+    const said: string[] = [];
+    const started = startHelper({
+      dataDir,
+      say: (lines) => said.push(...lines),
+      retryMs: [20],
+      startHome: async () => {
+        starts += 1;
+        return true;
+      },
+    });
+    if (!started.ok) throw new Error(started.reason);
+    runs.push(started.run);
+    await expect.poll(() => started.run.state().contact).toBe("in-reach");
+
+    // The old home sleeps: the run stays, grant and background start in place.
+    await at.quit();
+    await expect.poll(() => started.run.state().contact).not.toBe("in-reach");
+    await at.reopen();
+    await expect.poll(() => started.run.state().contact).toBe("in-reach");
+    expect(existsSync(join(dataDir, "home.json"))).toBe(true);
+    expect(existsSync(unit)).toBe(true);
+
+    // Awake, it asks the arrive again: nothing answers at the first mate's door here, so it starts.
+    const order = [{ move, homeNumber: 2, manifestSha256: "0".repeat(64) }];
+    expect(await at.connection().ask(joined.grant.deviceId, HOME_ARRIVE_ORDER, order)).toEqual(
+      arrival,
+    );
+    expect(starts).toBe(1);
+    expect(existsSync(join(dataDir, "home.json"))).toBe(true);
+
+    await at
+      .connection()
+      .moved({ homeNumber: 2, addresses: arrival.addresses, to: joined.grant.deviceId });
+    expect(await started.run.ended).toBe("stopped");
+    expect(said).toContain(helperWords.handedOver[0]);
+    expect(existsSync(join(dataDir, "home.json"))).toBe(false);
+    expect(existsSync(join(homeData, "moved-away", move, "work", "home.json"))).toBe(true);
+    expect(existsSync(unit)).toBe(false);
+    expect(readInstalled(dataDir).service).toBeNull();
   });
 });

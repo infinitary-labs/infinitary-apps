@@ -48,8 +48,9 @@ vi.mock("../utilityQos", async (importOriginal) =>
  * and the timestamped record the host's
  * settle-facts strip renders (contract v2.0) - read through the forge seam
  * (git integration PR 1.1), so a fake forge stands where the project lives.
- * GitHub over its REST API is `githubForge.test.ts`; a plain
- * Git host against real repositories is `plainGit.test.ts`.
+ * GitHub over its REST API is `githubForge.test.ts`, its check reading
+ * `githubForge.checks.test.ts`; a plain Git host against real repositories
+ * is `plainGit.test.ts`.
  */
 describe("ChangeChecks", () => {
   it("merges a deliberately no-CI project after positive absence and crew readiness (captain F3)", async () => {
@@ -382,7 +383,7 @@ describe("ChangeChecks", () => {
     const change = tasks.changeFor("ab12cd34");
     expect(change?.base).toBe("fm/task-lower");
     expect(await service.checkTool.checkForCrew("ab12cd34", { change: "chg_other" })).toBe(
-      `check_change refused: "chg_other" is not one of this task's changes; its changes are ${change?.id}.`,
+      `infinitary-change-axi check refused: "chg_other" is not one of this task's changes; its changes are ${change?.id}.`,
     );
     expect(await service.checkTool.checkForCrew("ab12cd34", { change: change?.id })).toContain(
       "facts: ",

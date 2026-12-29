@@ -83,6 +83,7 @@ describe("the command catalog", () => {
       "cards.done",
       "cards.decline",
       "cards.maximize",
+      "cards.link-input", // INF-14427's plan: a shared card's From the link view, chosen by name.
       "cards.find-or-task", // INF-8998's plan: Vim's / alone, no key in Legacy.
       "cards.cursor", // INF-9440's plan: command search under every preset, tmux prefix [.
       "cards.select-words", // INF-9001's plan: Vim's v alone, no key in Legacy.
@@ -90,6 +91,10 @@ describe("the command catalog", () => {
       "cards.unanswered-question", // INF-3963's plan: chosen by name.
       "cards.thread-new",
       "cards.sound", // INF-4543's plan: the sound strip's Play or Pause, chosen by name.
+      // INF-17658's plan: Allow, Not now and Stop for a card's camera and microphone, chosen by name.
+      "cards.capture-allow",
+      "cards.capture-not-now",
+      "cards.capture-stop",
       "cards.show-info",
       // The plan for outside request #457: the record's Timeline tab, chosen by name.
       "cards.show-timeline",
@@ -116,10 +121,12 @@ describe("the command catalog", () => {
       "whats-new.show",
       "feedback.start", // INF-6172: /feedback in the message box, chosen by name or from the Help menu.
       "firstmate.reply",
+      "call.mute", // INF-13692: the dictation key mutes a call, so command search alone names this.
       "message.take-back", // INF-6763: taking back the newest message is chosen by name; its icon sits beside the message.
       // INF-1988: the approved Runbooks tab and folder are chosen by name.
       "settings.runbooks",
       "runbooks.open-folder",
+      "settings.community", // The approved Community tab, chosen by name.
       "settings.usage",
       "settings.automation",
       "settings.integrations",
@@ -128,7 +135,10 @@ describe("the command catalog", () => {
       "projects.move-from-firstmate", // INF-9424 part 3: migrates a kunchenguid/firstmate setup, chosen by name.
       "automation.pause-all",
       "ambient.style", // INF-5610's plan: Choose ambient music is chosen by name.
-      "crew-grouping.toggle", // INF-6955's plan: a command search entry with no default key.
+      // INF-14053's plan: one command search entry for each choice, with no default key.
+      "crew-grouping.computer",
+      "crew-grouping.project",
+      "crew-grouping.none",
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",
@@ -137,6 +147,7 @@ describe("the command catalog", () => {
       "models.check",
       "devices.try-again",
       "cards.go-to",
+      "cards.show-section", // The approved section plan: Go to a section is chosen by name.
       "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
   });
@@ -176,6 +187,8 @@ describe("the command catalog", () => {
       "cards.choice-2",
       "cards.choice-3",
       "cards.choice-4",
+      // INF-17040's plan: the shown card's review button's model menu.
+      "cards.review-model",
       "regions.next",
       "regions.previous",
       "regions.left",
@@ -201,6 +214,10 @@ describe("the command catalog", () => {
       "cards.done",
       "cards.decline",
       "cards.maximize",
+      // INF-14427's plan: the shell opens the shown card's Share panel.
+      "cards.share",
+      // INF-14427's plan: the shell opens the shown card's From the link view.
+      "cards.link-input",
       "cards.find",
       "cards.find-next",
       "cards.find-previous",
@@ -222,6 +239,10 @@ describe("the command catalog", () => {
       "cards.thread-new",
       // INF-4543's plan: the shown card's sound strip.
       "cards.sound",
+      // INF-17658's plan: a card's camera and microphone from the keyboard.
+      "cards.capture-allow",
+      "cards.capture-not-now",
+      "cards.capture-stop",
       "cards.show-info",
       // The plan for outside request #457: a Show Timeline command reaches the record's Timeline tab.
       "cards.show-timeline",
@@ -252,10 +273,13 @@ describe("the command catalog", () => {
       "whats-new.show",
       "feedback.start",
       "firstmate.reply",
+      "call.toggle",
+      "call.mute", // INF-13692: the shell mutes the call on.
       "message.take-back", // INF-6763: the shell takes back the newest message.
       // INF-1988: the shell opens the approved Runbooks tab and folder.
       "settings.runbooks",
       "runbooks.open-folder",
+      "settings.community",
       "settings.usage",
       "settings.automation",
       "settings.integrations",
@@ -265,7 +289,10 @@ describe("the command catalog", () => {
       "automation.pause-all",
       "ambient.toggle",
       "ambient.style",
-      "crew-grouping.toggle",
+      "private.toggle",
+      "crew-grouping.computer",
+      "crew-grouping.project",
+      "crew-grouping.none",
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",
@@ -274,6 +301,7 @@ describe("the command catalog", () => {
       "models.check",
       "devices.try-again",
       "cards.go-to",
+      "cards.show-section", // The approved section plan: Go to a section is chosen by name.
       "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
     expect(MAIN_COMMAND_IDS).toEqual([

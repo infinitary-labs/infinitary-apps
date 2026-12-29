@@ -1,10 +1,9 @@
 import type { AllowanceReaderOfferState } from "@shared/allowanceReader";
 import { allowanceReaderOfferLines } from "@shared/allowanceReaderOfferActions";
 import { CLAUDE_ACCESS_ALLOWANCE_TEXT, CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
-import type { CustomApiView } from "@shared/customApi";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
-import type { AccountRecord } from "../pi/accountVault";
+import type { AccountRecord, AccountVault } from "../pi/accountVault";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { customTokenConnectionsWithoutReader, quotaContextLine } from "./homeQuota";
@@ -67,7 +66,7 @@ describe("the allowance line's fact for a reader offer", () => {
         limitRefusedAt: (id) => (id === "acct_claude_hub" ? REFUSED_AT : undefined),
       }),
     ).toBe(
-      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
+      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; infinitary-app-axi state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
     );
   });
 
@@ -82,7 +81,7 @@ describe("the allowance line's fact for a reader offer", () => {
     const offers = new SettingsStore(db).allowanceReaderOffers();
     expect(offers).toEqual({ acct_claude_hub: { state: "declined", at: REFUSED_AT + 60_000 } });
     expect(quotaContextLine(SNAPSHOT, { offers, limitRefusedAt: () => undefined })).toBe(
-      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, reader offer declined; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
+      "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, reader offer declined; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; infinitary-app-axi state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
     );
   });
 
@@ -99,7 +98,7 @@ describe("the allowance line's fact for a reader offer", () => {
         customTokenConnections: [custom],
       }),
     ).toBe(
-      "fm-custom-0123456789abcdef/Company Hub not measured (account acct_custom_hub: custom connection with a token command and no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
+      "fm-custom-0123456789abcdef/Company Hub not measured (account acct_custom_hub: custom connection with a token command and no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; infinitary-app-axi state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
     );
   });
 
@@ -125,19 +124,9 @@ describe("the allowance line's fact for a reader offer", () => {
             createdAt: 0,
             ...(hasReader ? { allowanceReader: "hub-usage" } : {}),
           };
-          const customView: CustomApiView = {
+          const credentials: ReturnType<AccountVault["customCredentialFacts"]>[number] = {
             accountId: account.id,
-            label: account.label,
-            baseUrl: "https://hub.example.test/v1",
-            mode: "public",
-            protocol: "openai-completions",
-            keyPresent: kind === "custom-key",
-            noKey: false,
-            headers: [],
             enabled,
-            allowStorageDefault: false,
-            certificates: [],
-            models: [],
             ...(kind === "custom-token"
               ? { tokenCommand: { command: "printf token", refreshSeconds: 300 } }
               : {}),
@@ -145,7 +134,7 @@ describe("the allowance line's fact for a reader offer", () => {
           };
           const connections = customTokenConnectionsWithoutReader({
             list: () => [account],
-            customViews: () => (kind === "claude" ? [] : [customView]),
+            customCredentialFacts: () => (kind === "claude" ? [] : [credentials]),
           });
           const expected = enabled && kind === "custom-token" && !hasReader;
           for (const offer of offerStates) {

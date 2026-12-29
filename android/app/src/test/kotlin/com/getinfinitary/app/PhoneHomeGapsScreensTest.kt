@@ -8,6 +8,9 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -129,26 +132,27 @@ class PhoneHomeGapsScreensTest : PhoneScreenFixture() {
         assertEquals("the pill is centered over the Home column", homeMiddle.value, ((pill.left + pill.right) / 2).value, 1f)
     }
 
-    // docs/ios.md, Settings: Devices always holds This phone, saying what the phone may do on the computer and that the
-    // conversation stays there.
+    // docs/ios.md, Settings: the computer's page always says, under its computers, what this phone may do on the computer
+    // and that the conversation stays there (INF-14041).
 
     @Test fun thisPhoneSaysWhatItMayDo() {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
         compose.onNodeWithTag("settings-sheet").assertIsDisplayed()
-        picture("settings-list-devices")
-        compose.onNodeWithTag("settings-devices").performScrollTo().performClick()
+        compose.onNodeWithTag("settings-computer").performClick()
         compose.waitForIdle()
+        compose.onNodeWithTag("this-phone-capability").performScrollTo()
         picture("settings-this-phone")
-        compose.onNodeWithTag("this-phone-capability").assertTextEquals(PhoneMessages.`phoneSettingsCapabilityFull`())
-        compose.onNodeWithText(PhoneMessages.`phoneSettingsConversationStays`()).assertIsDisplayed()
+        compose.onNodeWithTag("this-phone-capability").assertTextEquals(PhoneMessages.`phoneSettingsCapabilityFull`(`computer` = mac.name))
+        compose.onNodeWithText(PhoneMessages.`phoneSettingsConversationStays`(`computer` = mac.name)).assertIsDisplayed()
     }
 
     @Test fun aPhoneThatOnlyReadsSaysWhichSideToUpdate() {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)), access = "read")
         compose.onNodeWithTag("settings-button").performClick()
-        compose.onNodeWithTag("settings-devices").performScrollTo().performClick()
+        compose.onNodeWithTag("settings-computer").performClick()
         compose.waitForIdle()
+        compose.onNodeWithTag("this-phone-capability").performScrollTo()
         picture("settings-this-phone-reads")
         // The stand-in runs this phone's own contract version, so the phone is the side to update.
         compose.onNodeWithTag("this-phone-capability")
@@ -240,6 +244,28 @@ class PhoneHomeGapsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithText(PhoneMessages.`phoneRecordPlanSkipped`(), substring = true).assertExists()
         compose.onNodeWithTag("task-record-plan-earlier").assertTextEquals(PhoneMessages.`phoneRecordShowEarlier`(`count` = "5")).performClick()
         compose.onNodeWithText("Read the harbour chart").assertExists()
+    }
+
+    // INF-17522: in Arabic the record's counts and ages were in Latin digits whatever the region. They are in the digits
+    // the phone's own region writes, as on the desktop: Egypt's Arabic ones and the Emirates' Latin ones.
+    @Test @Config(qualifiers = "+ar-rEG") fun egyptsRecordCountsAndAgesAreInArabicDigits() =
+        recordDigits("eg", plan = "٦ من ٩", earlier = "عرض الأقدم · ٥", age = "٢٥ د", cards = "٣", folded = "+٢")
+
+    @Test @Config(qualifiers = "+ar-rAE") fun theEmiratesRecordCountsAndAgesAreInLatinDigits() =
+        recordDigits("ae", plan = "6 من 9", earlier = "عرض الأقدم · 5", age = "25 د", cards = "3", folded = "+2")
+
+    private fun recordDigits(look: String, plan: String, earlier: String, age: String, cards: String, folded: String) {
+        val computer = recordComputer()
+        openRecord(computer)
+        compose.onNodeWithTag("task-record-progress").performScrollTo()
+        picture("digits-record-$look")
+        compose.onNodeWithTag("task-record-plan-count").assertTextEquals(plan)
+        compose.onNodeWithTag("task-record-plan-earlier").assertTextEquals(earlier)
+        compose.onNode(hasText(age) and hasAnyAncestor(hasTestTag("task-record-progress")), useUnmergedTree = true).assertExists()
+        compose.onNode(hasText(cards) and hasAnyAncestor(hasTestTag("record-tab-cards")), useUnmergedTree = true).assertExists()
+        tab(computer, "activity")
+        picture("digits-activity-$look")
+        compose.onNode(hasText(folded) and hasAnyAncestor(hasTestTag("record-activity-fold-9")), useUnmergedTree = true).assertExists()
     }
 
     @Test fun cardsSayTheirKindAndWhereTheyStand() {

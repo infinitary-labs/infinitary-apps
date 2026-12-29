@@ -2,7 +2,6 @@ import { Type } from "typebox";
 import { answerAppToolOp, type AppToolGrant } from "../../src/core/axi/appToolCalls.ts";
 import { appToolAxi, type AppToolConnection, type JsonSchema } from "../../src/core/axi/appToolCommands.ts";
 import { appToolCommandSpec } from "../../src/core/axi/appToolRegistry.ts";
-import { withAppToolWords } from "../../src/core/axi/appToolWords.ts";
 import { runTaskAxiCli } from "../../src/core/axi/cli.ts";
 import type { BoundTool, ToolOutput } from "../../src/core/session/tools.ts";
 import { NotPlainCommand, type PlainCommand, shellCommands } from "../../src/core/axi/commandLine.ts";
@@ -15,14 +14,14 @@ import { bridgedCommandOf } from "./commandCalls.ts";
 import { ShellFiles } from "./shellFiles.ts";
 
 /**
- * The shell stand-in (docs/account-evaluation.md, "Tools or commands"): a seat that serves only
- * typed tools has no shell, so in both arms it is served this one tool, which runs only the bridged
+ * The shell stand-in (docs/account-evaluation.md, "The app's tools as commands"): an evaluated seat
+ * has no shell of its own, so it is served this one tool, which runs only the bridged
  * task commands its grant holds, several on a line joined by `;` or `&&` as a shell runs them,
  * through the real bridge - the command's own parser
  * and help (`appToolAxi`), the launcher's answer path (`runTaskAxiCli`) and the channel's dispatch
- * to the granted tool (`answerAppToolOp`), in commands words. Only the HTTP hop between the shell
- * and the app is left out. The tools arm grants it no tool. In both arms `mkdir` and `cat` keep
- * files in the folders the seat's instructions name (`ShellFiles`), where real sessions write card
+ * to the granted tool (`answerAppToolOp`). Only the HTTP hop between the shell
+ * and the app is left out. `mkdir` and `cat` keep
+ * files in the folders the seat's messages name (`ShellFiles`), where real sessions write card
  * bodies.
  */
 
@@ -50,7 +49,7 @@ export type ReachedTool = { tool: string; params: Record<string, unknown>; outpu
 
 // i18n-exempt: served to the evaluated crew in English
 const DESCRIPTION =
-  "Run a command line in this task's shell. In this evaluation the shell runs only the task commands your instructions name, several on one line joined by ; or && as a shell runs them: it has no pipes, variables or other programs. Its only files are those you write in the folders your instructions name, with mkdir -p and cat > FILE <<'EOF' ... EOF; cat FILE prints one back. Pass other long text inline in quotes, or as \"$(cat <<'EOF' ... EOF)\".";
+  "Run a command line in this task's shell. In this evaluation the shell runs only the task commands your instructions name, several on one line joined by ; or && as a shell runs them: it has no pipes, variables or other programs. Its only files are those you write in the folders your messages name, with mkdir -p and cat > FILE <<'EOF' ... EOF; cat FILE prints one back. Pass other long text inline in quotes, or as \"$(cat <<'EOF' ... EOF)\".";
 
 /** The stand-in's input on a seat whose own client brings no shell tool to copy. */
 const PLAIN_INPUT = Type.Object({
@@ -172,13 +171,18 @@ function lineKind(all: readonly ShellCall[]): ShellCall["kind"] {
   return steps.find((step) => step.kind === "malformed" || step.kind === "refused-line")?.kind ?? "file";
 }
 
-/** One plain command of a line: what it printed, its record, and the tool it reached. */
+/**
+ * One plain command of a line: what it printed, its record, and the tool it reached. Without
+ * `files` the command is a seat's own shell's (`ownShell`): it reads the files it names from the
+ * real disk at `cwd`, as the app's command process does.
+ */
 async function runCommand(
   grant: ShellGrant,
-  files: ShellFiles,
+  files: ShellFiles | undefined,
   { words, files: given }: PlainCommand,
+  cwd = "",
 ): Promise<{ stdout: string; shell: ShellCall; reached?: ReachedTool }> {
-  const onFiles = files.run(words, given ?? {});
+  const onFiles = files?.run(words, given ?? {});
   if (onFiles)
     return {
       stdout: onFiles.stdout,
@@ -197,7 +201,9 @@ async function runCommand(
   const tools = held.map((tool) => ({
     ...tool,
     run: async (sent: unknown, signal?: AbortSignal) => {
-      const params = files.withCardBody(tool.name, sent as Record<string, unknown>);
+      const params = files
+        ? files.withCardBody(tool.name, sent as Record<string, unknown>)
+        : (sent as Record<string, unknown>);
       reached = { tool: tool.name, params };
       try {
         reached.output = await tool.run(params, signal);
@@ -223,13 +229,14 @@ async function runCommand(
     })),
     "evaluation",
     async () => connection,
+    cwd,
   );
   const verbTool = def!.verbs.find((entry) => entry.verb === named.verb)?.tool;
   const fields = held.find((tool) => tool.name === verbTool)?.parameters as
     | { properties?: Record<string, { type?: unknown }> }
     | undefined;
-  const argv = files.inline(words.slice(1), fields?.properties ?? {});
-  const { stdout, exitCode } = await withAppToolWords("commands", () => runCli(cli, argv));
+  const argv = files ? files.inline(words.slice(1), fields?.properties ?? {}) : words.slice(1);
+  const { stdout, exitCode } = await runCli(cli, argv);
   const help = argv.includes("--help") || argv.includes("-h");
   const verb = named.verb && Object.hasOwn(cli.commands, named.verb) ? named.verb : undefined;
   const kind: ShellCall["kind"] = help
@@ -254,13 +261,59 @@ async function runCommand(
 
 /**
  * One bridged task command, run as the stand-in runs it, for a seat whose own shell also runs
- * other programs (the intake list seat's, scripts/evals/intakeScripts.ts): what it printed and
- * its exit code. That seat's shell keeps its own files on disk, so the command reads none of the
- * stand-in's: its file store starts empty and names no file.
+ * other programs (the intake list seat's, scripts/evals/intakeScripts.ts): what it printed, its
+ * exit code, and whether it reached its tool, which a help view or a refused flag does not. That
+ * seat's shell keeps its own files on disk, so the command reads none of the stand-in's: its file
+ * store starts empty and names no file.
  */
-export async function runTaskCommand(grant: ShellGrant, words: string[]): Promise<{ stdout: string; exitCode: number }> {
+export async function runTaskCommand(
+  grant: ShellGrant,
+  words: string[],
+): Promise<{ stdout: string; exitCode: number; reached: boolean }> {
   const ran = await runCommand(grant, new ShellFiles(), { words });
-  return { stdout: ran.stdout, exitCode: ran.shell.exitCode };
+  return { stdout: ran.stdout, exitCode: ran.shell.exitCode, reached: ran.reached !== undefined };
+}
+
+/** The name a seat's own shell's task commands are recorded under (`ownShell`). */
+export const OWN_SHELL = "own_shell";
+
+/** One task command a seat's own shell ran: its launcher's name, its words and its folder. */
+const OWN_INPUT = Type.Object({
+  command: Type.String(),
+  argv: Type.Array(Type.String()),
+  cwd: Type.String(),
+});
+
+/**
+ * The task commands of a seat whose client brings its own shell (Antigravity's coding tools):
+ * never served to the model, it answers each command that shell's launchers send
+ * the case's own channel (`openCaseChannel`), one command a call, through the stand-in's bridge, its
+ * files read from the real disk at the command's folder. A command the grant does not hold is
+ * refused as the app's channel refuses it.
+ */
+export function ownShell(grant: ShellGrant): BoundTool {
+  return {
+    name: OWN_SHELL,
+    label: OWN_SHELL,
+    description: "One task command a seat's own shell ran",
+    parameters: OWN_INPUT,
+    run: async (raw) => {
+      const { command, argv, cwd } = raw as { command: string; argv: string[]; cwd: string };
+      const named = bridgedCommandOf([command]);
+      const def = named ? appToolCommandSpec(named.command) : undefined;
+      const held = def && grant.appTools.some((tool) => def.verbs.some((entry) => entry.tool === tool.name));
+      if (!held)
+        return {
+          text: `error: This task has no ${command} command: it runs only where its task has that tool.\ncode: NO_TOOL\n`,
+          details: { shell: { exitCode: 1, kind: "refused-line", command } satisfies ShellCall },
+        };
+      const ran = await runCommand(grant, undefined, { words: [command, ...argv] }, cwd);
+      return {
+        text: ran.stdout,
+        details: { shell: ran.shell, ...(ran.reached ? { reached: [ran.reached] } : {}) },
+      };
+    },
+  };
 }
 
 function answer(text: string, shell: ShellCall, reached: ReachedTool[]): ToolOutput {

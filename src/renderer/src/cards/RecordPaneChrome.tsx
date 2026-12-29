@@ -1,16 +1,25 @@
 import { answerDoneRest } from "@shared/cardLeave";
 import type { DropTaskReview, TaskLifecycleOp } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { type Said, wordedLine } from "@shared/i18n/said";
 import {
   computerMoveLine,
   MOVE_LABELS,
+  moveDestinationName,
   RECORD_NEXT_LABELS,
   type RecordBar,
 } from "@shared/recordBar";
-import { CLOSE_DONE_LABEL, closeDoneConfirm } from "@shared/recordCloseDone";
+import { closeDoneConfirm, closeDoneLabel } from "@shared/recordCloseDone";
 import { dropQuestionOf, dropRefusalOf } from "@shared/recordDrop";
 import type { TaskStatusReading } from "@shared/taskPresentation";
-import type { ComputerMoveView, DropEffects, MoveDestination, MoveOptions } from "@shared/tasks";
+import type {
+  ComputerMoveView,
+  DropEffects,
+  MoveAnswer,
+  MoveDestination,
+  MoveOptions,
+  TaskDetail,
+} from "@shared/tasks";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
@@ -19,8 +28,14 @@ import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
+import { useFirstMateName, useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
 import { retryFailedReads } from "../plugins/reads/resync";
-import { ModelSwitchLine, type RecordModelSwitch } from "./RecordModelSwitch";
+import {
+  EffortSwitchLine,
+  ModelSwitchLine,
+  type RecordEffortSwitch,
+  type RecordModelSwitch,
+} from "./RecordModelSwitch";
 import type { RecordPillTone } from "./recordFooter";
 import { KeyedText } from "./TaskKey";
 
@@ -242,7 +257,7 @@ export function RecordPaneChrome({
  */
 export type RecordCloseDone = {
   offered: boolean;
-  close: () => Promise<{ ok: boolean; text: string }>;
+  close: () => Promise<{ ok: boolean; text: string; said?: Said }>;
 };
 
 /**
@@ -257,7 +272,7 @@ export type RecordMove = {
   movable?: true;
   computerMove?: ComputerMoveView;
   options: () => Promise<MoveOptions>;
-  move: (to: string | null, leaveBehind?: boolean) => Promise<{ ok: boolean; text: string }>;
+  move: (to: string | null, leaveBehind?: boolean) => Promise<MoveAnswer>;
 };
 
 /**
@@ -288,8 +303,10 @@ export type RecordMove = {
 export function RecordPaneFooter({
   bar,
   effects,
+  questions,
   taskId,
   taskKey,
+  doneCloses,
   revision,
   notice,
   onRun,
@@ -297,12 +314,17 @@ export function RecordPaneFooter({
   move,
   closeDone,
   modelSwitch,
+  effortSwitch,
 }: {
   bar: RecordBar | null;
   effects: DropEffects | null;
+  /** The cards a drop takes down unanswered. */
+  questions?: TaskDetail["openQuestions"];
   /** Its task: the one key a refusal names that stays text (FI3-1271). */
   taskId: string;
   taskKey: string;
+  /** Whether Done closes the task; its hint promises a close only then. */
+  doneCloses?: boolean;
   /** Changes whenever the record does: a pending click clears on it. */
   revision: unknown;
   /** Why its last start did not happen, said between the slots at rest, beside Try again. */
@@ -313,6 +335,8 @@ export function RecordPaneFooter({
   closeDone?: RecordCloseDone;
   /** A switch to another model that waits for the turn to end, or runs. */
   modelSwitch?: RecordModelSwitch;
+  /** A change of effort that waits for the turn to end, or reopens the conversation now. */
+  effortSwitch?: RecordEffortSwitch;
 }) {
   const [confirming, setConfirming] = useState<"drop" | "close-done" | null>(null);
   const [closingDone, setClosingDone] = useState(false);
@@ -322,11 +346,13 @@ export function RecordPaneFooter({
   const [picking, setPicking] = useState<MoveDestination[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   /** What stays behind on a computer out of reach, while the picker is open for a move off it. */
-  const [leftBehind, setLeftBehind] = useState<string | null>(null);
+  const [leftBehind, setLeftBehind] = useState<MoveSentence | null>(null);
   const [moving, setMoving] = useState<"open" | "move" | "cancel" | "without" | null>(null);
   const moveKeys = useCommandKeys("task.move-computer");
   const doneKeys = useCommandKeys("cards.done");
   const closeDoneKeys = useCommandKeys("task.close-done");
+  const hereAs = useHereAs();
+  const sentence = useMoveSentence();
   const reviewKey = effects ? JSON.stringify(effects) : "";
 
   // A new reading of the record settles whatever was in flight.
@@ -396,7 +422,7 @@ export function RecordPaneFooter({
         setConfirming(null);
         if (!done.ok) {
           setClosingDone(false);
-          setError(done.text);
+          setError(wordedLine(done));
         }
       })
       .catch((caught: unknown) => {
@@ -414,10 +440,12 @@ export function RecordPaneFooter({
       .options()
       .then((options) => {
         setMoving(null);
-        if (!options.ok) setError(options.text);
+        if (!options.ok) setError(sentence(options));
         else {
           setPicking(options.destinations);
-          setLeftBehind(options.leftBehind ?? null);
+          setLeftBehind(
+            options.leftBehind ? { text: options.leftBehind, said: options.leftBehindSaid } : null,
+          );
           setChosen(null);
         }
       })
@@ -434,7 +462,7 @@ export function RecordPaneFooter({
       .move(to, leaveBehind)
       .then((done) => {
         setMoving(null);
-        if (!done.ok) setError(done.text);
+        if (!done.ok) setError(sentence(done));
         else {
           setPicking(null);
           setChosen(null);
@@ -452,7 +480,7 @@ export function RecordPaneFooter({
   const choosing = !asking && !askingDone && picking !== null;
   let confirmLine = "";
   if (askingDone) confirmLine = closeDoneConfirm(taskKey);
-  else if (asking) confirmLine = dropQuestionOf(taskKey, end, effects);
+  else if (asking) confirmLine = dropQuestionOf(taskKey, end, effects, questions);
 
   let endButton: React.ReactNode = null;
   let nextButton: React.ReactNode = null;
@@ -479,7 +507,7 @@ export function RecordPaneFooter({
         disabled={closingDone}
         onClick={confirmDone}
       >
-        {CLOSE_DONE_LABEL}
+        {closeDoneLabel()}
       </Button>
     );
   } else if (choosing) {
@@ -510,7 +538,7 @@ export function RecordPaneFooter({
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
         {picker}
         <span data-record-move-left-behind="" style={{ color: "var(--warn)" }}>
-          {leftBehind}
+          {sentence(leftBehind)}
         </span>
       </div>
     ) : (
@@ -605,13 +633,16 @@ export function RecordPaneFooter({
     if (move?.computerMove)
       between = move.computerMove.leftBehind ? (
         <>
-          {computerMoveLine(move.computerMove)}{" "}
+          {hereAs(computerMoveLine(move.computerMove))}{" "}
           <span data-record-move-left-behind="" style={{ color: "var(--warn)" }}>
-            {move.computerMove.leftBehind}
+            {sentence({
+              text: move.computerMove.leftBehind,
+              said: move.computerMove.leftBehindSaid,
+            })}
           </span>
         </>
       ) : (
-        computerMoveLine(move.computerMove)
+        hereAs(computerMoveLine(move.computerMove))
       );
     else if (notice)
       between = (
@@ -634,7 +665,7 @@ export function RecordPaneFooter({
             setConfirming("close-done");
           }}
         >
-          {CLOSE_DONE_LABEL}
+          {closeDoneLabel()}
         </Button>
       );
     if (bar.next === "show-card") {
@@ -650,7 +681,7 @@ export function RecordPaneFooter({
           pending={pending === "answer-done"}
           data-answer-done-control=""
           {...doneKeys}
-          note={answerDoneRest(taskKey)}
+          note={doneCloses ? answerDoneRest(taskKey) : undefined}
           onClick={() => run("answer-done")}
         >
           {RECORD_NEXT_LABELS["answer-done"]}
@@ -737,13 +768,31 @@ export function RecordPaneFooter({
           <KeyedText text={error} own={taskId} />
         </p>
       )}
-      {/* A switch to another model has its own line under the slots, beside
-          whatever a move to another computer says between them. */}
+      {/* A switch to another model, and a change of effort, each have their
+          own line under the slots, beside whatever a move to another computer
+          says between them. */}
       {modelSwitch && !asking && !askingDone && !choosing && (
         <ModelSwitchLine change={modelSwitch} />
       )}
+      {effortSwitch && !asking && !askingDone && !choosing && (
+        <EffortSwitchLine change={effortSwitch} />
+      )}
     </div>
   );
+}
+
+/** A sentence of a move as the first mate's computer sends it: its English, and the fact it was worded from. */
+type MoveSentence = { text: string; said?: Said | undefined };
+
+/**
+ * Words a move's sentence for this window; one without a fact, or with one
+ * this build cannot word, stays as sent. A reason that says this computer in
+ * its own words, rather than in a blank, is named once it is worded.
+ */
+function useMoveSentence(): (line: MoveSentence) => string {
+  const saidAs = useSaidAs();
+  const hereAs = useHereAs();
+  return ({ text, said }) => (said && hereAs(saidAs(said))) || text;
 }
 
 /**
@@ -766,6 +815,8 @@ function MovePicker({
   onChoose: (id: string) => void;
 }) {
   const group = useRef<HTMLDivElement>(null);
+  const firstMateName = useFirstMateName();
+  const sentence = useMoveSentence();
   const takers = destinations.filter((destination) => !destination.unavailable);
   const first = takers[0]?.id ?? destinations[0]?.id;
   // Focus goes to the chosen computer, else the first that can take the task.
@@ -795,7 +846,7 @@ function MovePicker({
     <div
       ref={group}
       role="radiogroup"
-      aria-label={`${MOVE_LABELS.to} ${taskKey}`}
+      aria-label={m.recordMoveTaskTo({ key: taskKey })}
       onKeyDown={onKeyDown}
       style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)" }}
     >
@@ -814,7 +865,14 @@ function MovePicker({
             data-record-move-to={destination.id}
             disabled={disabled}
             off={destination.unavailable !== undefined}
-            {...(destination.unavailable ? { note: destination.unavailable } : {})}
+            {...(destination.unavailable
+              ? {
+                  note: sentence({
+                    text: destination.unavailable,
+                    said: destination.unavailableSaid,
+                  }),
+                }
+              : {})}
             onClick={() => onChoose(destination.id)}
             style={
               selected
@@ -822,7 +880,7 @@ function MovePicker({
                 : undefined
             }
           >
-            {destination.name}
+            {moveDestinationName(destination.name, firstMateName)}
           </Button>
         );
       })}

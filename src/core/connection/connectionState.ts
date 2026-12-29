@@ -1,4 +1,6 @@
+import type { IncomingMessage } from "node:http";
 import type { Server as NetServer } from "node:net";
+import type { Duplex } from "node:stream";
 import type { Spelling } from "@shared/codeNames";
 import type { ContractAccess } from "@shared/contractFeatures";
 import type { DeviceRole, DeviceSystem } from "@shared/devices";
@@ -55,8 +57,11 @@ export type Client = {
   closing: boolean;
   /** What the home writes to it, paced by its answers. */
   readonly out: Outbox;
-  /** The socket under its WebSocket, whose count of bytes read is what the heartbeat hears. */
-  readonly wire: { readonly bytesRead: number };
+  /**
+   * The socket under its WebSocket, whose count of bytes read is what the heartbeat hears,
+   * and whose own address names the listener it came through.
+   */
+  readonly wire: { readonly bytesRead: number; readonly localAddress?: string };
   readonly heart: Heartbeat;
   /** For a computer that runs work: its welcome said it takes work, so the home may ask it. */
   takesWork: boolean;
@@ -69,6 +74,8 @@ export type Client = {
   nameOnly: boolean;
   /** A phone (its hello says `ios` or `android`): its welcome and `inf:home:routes` name each copy (`standby-phone`). */
   phone: boolean;
+  /** Admitted at the browser door by a paired browser's key (docs/browser-door.md): it asks as a phone does, never the secrets page. */
+  browser?: boolean;
   /** Where its socket came from, read only for the route its catch-up names (`routeOf`). */
   readonly remote: string | undefined;
   /** How its socket reached this computer, for the organization's policy (`allowListAdmits`). */
@@ -94,6 +101,9 @@ export type Client = {
   >;
 };
 
+/** What the connection is asked to listen on; `key` changes whenever either of the others does. */
+export type Listening = { key: string; addresses: string[]; identity: string };
+
 export type Run = {
   /** The listeners devices dial, while anything is paired. */
   servers: NetServer[];
@@ -103,8 +113,10 @@ export type Run = {
   /** The local door's own listener and its key, for as long as the run lasts. */
   readonly local: { readonly server: NetServer; readonly door: OpenLocalDoor } | null;
   /** Listens on these addresses for devices, in place of those it listened on. */
-  readonly listen: (listed: { key: string; addresses: string[] }) => Promise<void>;
+  readonly listen: (listed: Listening) => Promise<void>;
   readonly clients: Set<Client>;
   readonly detach: () => void;
-  readonly heartbeat: NodeJS.Timeout;
+  readonly stopHeartbeat: () => void;
+  /** Takes a browser the browser door admitted as a window (docs/browser-door.md). */
+  readonly browser: (request: IncomingMessage, socket: Duplex, head: Buffer, id: string) => void;
 };

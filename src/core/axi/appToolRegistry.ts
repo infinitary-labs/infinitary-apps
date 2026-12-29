@@ -1,10 +1,12 @@
-import { ownTaskCommand } from "./names";
+import { ownTaskCommand } from "./names.ts";
 
 /**
- * The six task commands that bridge 22 crewmate app tools onto the task
- * channel (INF-9584 part 1, `command-bridge`). The three unsafe-data-reader
- * tools (`web_read`, `integrations`, `use_integration`) are never bridged
- * because a reader has no shell.
+ * The task commands that carry the crew's app tools: six bridge 22 crewmate
+ * app tools onto the task channel (INF-9584 part 1, `command-bridge`), and
+ * `infinitary-app-axi` holds an unsafe data reader's own three (`integrations`,
+ * `use_integration`, `web_read`), which only its command tool runs, in the
+ * app's own process: a reader has no shell and no channel grant
+ * (docs/agents-reach.md, "An unsafe data reader").
  *
  * This module is the single source of truth for command names, verb-to-tool
  * mappings, and shell-command recognition (used by AxiChannel, axiProcess,
@@ -17,6 +19,19 @@ export const CHANGE_AXI_COMMAND = "infinitary-change-axi";
 export const FORGE_AXI_COMMAND = "infinitary-forge-axi";
 export const KNOWLEDGE_AXI_COMMAND = "infinitary-knowledge-axi";
 export const PANEL_AXI_COMMAND = "infinitary-panel-axi";
+/** The first mate's command for the same tools under the same names (`seatRegistry.ts`). */
+export const APP_AXI_COMMAND = "infinitary-app-axi";
+
+/**
+ * A rule under a call template: the sentence of the tool's description, or of `field`'s, that
+ * opens with these words. `whole` takes everything from there on, for a rule its sentences make
+ * only together, such as a test with its cases.
+ */
+export type AppToolRule = {
+  readonly field?: string;
+  readonly opens: string;
+  readonly whole?: true;
+};
 
 export type AppToolVerbDef = {
   readonly verb: string;
@@ -38,6 +53,18 @@ export type AppToolVerbDef = {
    * to call the verb, which a template cannot show and a help read comes too late to tell.
    */
   readonly describedWhole?: true;
+  /**
+   * The prompt's own sentences name its whole command line, each beside the moment it is for, so
+   * it has no call template there; its help is served as every verb's is.
+   */
+  readonly namedInPrompt?: true;
+  /** Its answer is prose with quoted markup, printed as written: an encoded string would escape it. */
+  readonly answersProse?: true;
+  /**
+   * Its tool's own rules that sit under its call template. Each keeps its one home in the tool;
+   * this names it, and one the tool's version lacks is left out.
+   */
+  readonly rulesUnder?: readonly AppToolRule[];
 };
 
 export type AppToolCommandDef = {
@@ -59,7 +86,7 @@ export const APP_TOOL_COMMANDS = [
         tool: "report",
         does: "report finished work",
         shows: ["summary"],
-        showsWhenNeeded: ["needs_firstmate"],
+        showsWhenNeeded: ["needs_firstmate", "check_back"],
       },
       {
         verb: "progress",
@@ -68,9 +95,45 @@ export const APP_TOOL_COMMANDS = [
         shows: ["plan"],
         describedWhole: true,
       },
-      { verb: "followup", tool: "file_followup", does: "file follow-ups" },
+      {
+        verb: "followup",
+        tool: "file_followup",
+        does: "file follow-ups",
+        shows: ["short_title"],
+        showsWhenNeeded: ["priority"],
+        rulesUnder: [
+          // Nobody weeds repeats among normal filings, so the search is told before the first call.
+          { opens: "Search " },
+          // Its opening sentence alone names no case, so a crewmate reading it would file normal.
+          { field: "priority", opens: "A follow-up is normal unless", whole: true },
+        ],
+      },
       { verb: "program", tool: "start_program", does: "start programs" },
-      { verb: "tasks", tool: "tasks", does: "query the task record", shows: ["key"] },
+      {
+        verb: "tasks",
+        tool: "tasks",
+        does: "query the task record",
+        shows: ["key"],
+        showsWhenNeeded: ["field", "text", "limit"],
+      },
+      {
+        verb: "conversation",
+        tool: "conversation",
+        does: "read the captain's conversation",
+        shows: ["since"],
+      },
+      {
+        verb: "sql",
+        tool: "sql",
+        does: "count with SQL",
+      },
+      {
+        verb: "guide",
+        tool: "guide",
+        does: "open a guide",
+        namedInPrompt: true,
+        answersProse: true,
+      },
     ],
   },
   {
@@ -80,7 +143,17 @@ export const APP_TOOL_COMMANDS = [
       "Show cards to the captain, close your own cards, reply in card threads, and revise required actions.",
     // i18n-exempt: served to the crew in English
     verbs: [
-      { verb: "emit", tool: "emit_card", does: "show cards to the captain" },
+      {
+        verb: "emit",
+        tool: "emit_card",
+        does: "show cards to the captain",
+        shows: ["id", "body_file"],
+        showsWhenNeeded: ["asking", "actions"],
+        rulesUnder: [
+          { opens: "A decision gives 2 or 3 actions" },
+          { field: "browser_handoff", opens: "A hand-off is a decision" },
+        ],
+      },
       { verb: "close", tool: "close_card", does: "close your own cards" },
       { verb: "reply", tool: "reply", does: "reply in card threads" },
       { verb: "revise-action", tool: "revise_required_action", does: "revise required actions" },
@@ -94,9 +167,23 @@ export const APP_TOOL_COMMANDS = [
     // i18n-exempt: served to the crew in English
     verbs: [
       { verb: "prepare", tool: "prepare_change", does: "prepare change stories" },
-      { verb: "open", tool: "open_change", does: "open pull or merge requests" },
-      { verb: "check", tool: "check_change", does: "check CI status" },
-      { verb: "merge-card", tool: "show_merge_card", does: "show merge cards" },
+      {
+        verb: "open",
+        tool: "open_change",
+        does: "open pull or merge requests",
+        shows: ["presentation"],
+      },
+      {
+        verb: "check",
+        tool: "check_change",
+        does: "check CI status",
+        showsWhenNeeded: ["diagnosis"],
+      },
+      {
+        verb: "merge-card",
+        tool: "show_merge_card",
+        does: "show merge cards",
+      },
     ],
   },
   {
@@ -112,9 +199,24 @@ export const APP_TOOL_COMMANDS = [
         does: "read where your project lives",
         shows: ["fields"],
       },
-      { verb: "write", tool: "github_write", does: "write where your project lives" },
-      { verb: "workflow", tool: "read_workflow", does: "inspect CI workflow runs and logs" },
-      { verb: "artifact", tool: "download_artifact", does: "download CI artifacts" },
+      {
+        verb: "write",
+        tool: "github_write",
+        does: "write where your project lives",
+        showsWhenNeeded: ["body", "allowance"],
+      },
+      {
+        verb: "workflow",
+        tool: "read_workflow",
+        does: "inspect CI workflow runs and logs",
+        showsWhenNeeded: ["jobId", "save", "limit"],
+      },
+      {
+        verb: "artifact",
+        tool: "download_artifact",
+        does: "download CI artifacts",
+        showsWhenNeeded: ["list"],
+      },
     ],
   },
   {
@@ -156,6 +258,29 @@ export const APP_TOOL_COMMANDS = [
         tool: "capture_panel",
         does: "capture live side panels in the personal workspace (home only)",
       },
+    ],
+  },
+  {
+    command: APP_AXI_COMMAND,
+    // i18n-exempt: served to the crew in English
+    description:
+      "List the captain's integrations and run their actions, and read public web pages (an unsafe data reader's own).",
+    // Each tool's description sits whole: it says when to call and what not to do after.
+    // i18n-exempt: served to the crew in English
+    verbs: [
+      {
+        verb: "integrations",
+        tool: "integrations",
+        does: "list the captain's integrations",
+        describedWhole: true,
+      },
+      {
+        verb: "use-integration",
+        tool: "use_integration",
+        does: "run an integration's action",
+        describedWhole: true,
+      },
+      { verb: "web-read", tool: "web_read", does: "read public web pages", describedWhole: true },
     ],
   },
 ] as const satisfies readonly AppToolCommandDef[];
@@ -200,8 +325,10 @@ const BY_COMMAND_VERB = new Map<string, string>(
  * command refuses as unknown.
  */
 export function appCommandDescription(def: AppToolCommandDef, verbs: readonly string[]): string {
-  const held = def.verbs.filter((entry) => verbs.includes(entry.verb));
-  if (held.length === def.verbs.length) return def.description;
+  const entries: readonly AppToolVerbDef[] = def.verbs;
+  const described = entries.filter((entry) => !entry.namedInPrompt);
+  const held = described.filter((entry) => verbs.includes(entry.verb));
+  if (held.length === described.length) return def.description;
   const clauses = held.map((entry) => entry.does);
   // i18n-exempt: served to the crew in English
   const list =
@@ -234,7 +361,7 @@ export function isBridgedAppTool(toolName: string): boolean {
 }
 
 /**
- * Recognizes a shell command line that invokes one of the six bridged app-tool
+ * Recognizes a shell command line that invokes one of the seven app-tool
  * commands, returning its normalized command name, verb (if present and known),
  * and underlying app tool name (if a known verb is present). Handles leading
  * directory paths, quotes, and Windows `.cmd` suffixes.

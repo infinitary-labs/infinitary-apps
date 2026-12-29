@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { BITBUCKET, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { describe, expect, it, vi } from "vitest";
+import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import {
   BITBUCKET_KEY,
   ENTERPRISE_KEY,
@@ -15,13 +16,22 @@ import {
   standInServers,
 } from "../../../tests/helpers/helperSignIns";
 import { ForgeSignInStore, type GitHubCli } from "../forge";
+import { SIGN_IN_SEAL_SLOT } from "../forge/signInValues";
 import { hostEnv } from "../hostEnv";
+
+const HELPER = join(__dirname, "../../../resources/git-credential-infinitary");
+
+/** Whether this computer's git sends a host's https addresses to its own git endpoint (`gitRouteParameters`). */
+function routedThrough(host: string): boolean {
+  return new RegExp(
+    `'url\\.http://127\\.0\\.0\\.1:\\d+/forge/${host.replace(/\./g, "\\.")}/\\.insteadOf=https://${host.replace(/\./g, "\\.")}/'`,
+  ).test(hostEnv().GIT_CONFIG_PARAMETERS ?? "");
+}
 
 describe("a computer that runs work signs in to its own subscriptions from its home", () => {
   it("signs in to GitHub with a code read at home, which the computer finishes and its git uses", async () => {
     const github = standInGitHub();
-    const askpass = join(__dirname, "../../../resources/git-askpass");
-    const world = await joined({ gitAskpass: askpass });
+    const world = await joined({ gitHelper: HELPER });
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges)
@@ -48,6 +58,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       .toEqual([
         {
           host: "github.com",
+          key: "github.com",
           name: "GitHub",
           login: "octo-mini",
           state: "ok",
@@ -71,11 +82,12 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       login: "octo-mini",
     });
     expect(statSync(join(forges, "github.com", "sign-in.json")).mode & 0o777).toBe(0o600);
-    expect(hostEnv()).toMatchObject({
-      GIT_ASKPASS: askpass,
-      INFINITARY_GIT_SIGNIN_DIR: forges,
-      GIT_TERMINAL_PROMPT: "0",
-    });
+    // Its git reaches GitHub through this computer's own endpoint, which
+    // adds the sign-in in its process: no child is handed it.
+    await expect.poll(() => routedThrough("github.com")).toBe(true);
+    expect(hostEnv()).toMatchObject({ GIT_TERMINAL_PROMPT: "0" });
+    expect(hostEnv().GIT_ASKPASS).toBeUndefined();
+    expect(JSON.stringify(hostEnv())).not.toContain(GITHUB_SIGN_IN);
     // Nothing the home said, pushed or saved holds it.
     expect(JSON.stringify([world.emitted, world.events, world.signIns.view()])).not.toContain(
       GITHUB_SIGN_IN,
@@ -92,6 +104,114 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     await world.signIns.signOutForge(world.deviceId, "github.com");
     await expect.poll(() => world.group()?.signIns?.forges?.signIns).toEqual([]);
     expect(existsSync(join(forges, "github.com"))).toBe(false);
+  });
+
+  // Intent: #2834, a computer that runs work signs in to and out of each
+  // GitHub.com account on its own, as the first mate's computer does
+  // (docs/forge.md, "Several accounts on one host").
+  describe("signed in to two GitHub accounts", () => {
+    /** Each code sign-in waits the second GitHub asks for, so a test makes only those it reads. */
+    const twoAccounts = async () => {
+      const github = standInGitHub();
+      const world = await joined({ gitHelper: HELPER });
+      world.signIns.read();
+      await expect.poll(() => world.group()?.signIns?.forges?.hosts).toHaveLength(1);
+      const rows = () => world.group()?.signIns?.forges?.signIns ?? [];
+      const signIn = async (as: { token: string; login: string; id: number }, key: string) => {
+        github.approve(as);
+        const { signInId } = await world.signIns.startForge(world.deviceId, key);
+        const flows = world.group()?.flows;
+        expect(await world.ended(signInId)).toEqual({ kind: "ended", outcome: "signed-in" });
+        await expect.poll(() => rows().map((row) => row.login)).toContain(as.login);
+        return { signInId, flows };
+      };
+      await signIn({ token: "standin-github-octo", login: "octo", id: 583231 }, "github.com");
+      await signIn(
+        { token: "standin-github-octo-work", login: "octo-work", id: 7310442 },
+        "github.com",
+      );
+      expect(rows().map((row) => row.login)).toEqual(["octo", "octo-work"]);
+      const further = rows()[1]?.key ?? "";
+      const kept = (key: string) => existsSync(join(world.dataDir, "forges", key));
+      expect([kept("github.com"), kept(further)]).toEqual([true, true]);
+      return { world, rows, signIn, further, kept };
+    };
+
+    it("signs the second out alone", async () => {
+      const { world, rows, further, kept } = await twoAccounts();
+      await world.signIns.signOutForge(world.deviceId, further);
+      expect(rows().map((row) => row.login)).toEqual(["octo"]);
+      expect([kept("github.com"), kept(further)]).toEqual([true, false]);
+    });
+
+    it("signs the first out alone, then the second", async () => {
+      const { world, rows, further, kept } = await twoAccounts();
+      await world.signIns.signOutForge(world.deviceId, "github.com");
+      expect(rows().map((row) => row.login)).toEqual(["octo-work"]);
+      expect([kept("github.com"), kept(further)]).toEqual([false, true]);
+      // Named by the host alone, the account that stays is not the one asked for.
+      await expect(world.signIns.signOutForge(world.deviceId, "github.com")).rejects.toThrow(
+        "has no sign-in to github.com",
+      );
+      await world.signIns.signOutForge(world.deviceId, further);
+      expect(rows()).toEqual([]);
+      expect(kept(further)).toBe(false);
+    });
+
+    it("signs the second in again by its own key, which its code names", async () => {
+      const { rows, signIn, further } = await twoAccounts();
+      const again = await signIn(
+        { token: "standin-github-octo-work-2", login: "octo-work", id: 7310442 },
+        further,
+      );
+      expect(again.flows).toMatchObject([
+        { signInId: again.signInId, providerId: "github.com", signInKey: further },
+      ]);
+      expect(rows().map((row) => row.key)).toEqual(["github.com", further]);
+    });
+  });
+
+  // Intent: a computer that runs work keeps its own sign-ins sealed under
+  // the standby lock's native custody, never as a plain token in its file
+  // (docs/forge.md, "Where a sign-in is kept").
+  it("seals its GitHub sign-in under the standby lock's custody, and its git still reaches GitHub", async () => {
+    const github = standInGitHub();
+    const custody = disposableCustody();
+    const world = await joined({
+      gitHelper: HELPER,
+      standbyLock: {
+        custody,
+        authentication: { available: async () => true, confirm: async () => true },
+      },
+    });
+    world.signIns.read();
+    await expect.poll(() => world.group()?.signIns?.forges?.hosts).toHaveLength(1);
+
+    const { signInId } = await world.signIns.startForge(world.deviceId, "github.com");
+    expect(await world.ended(signInId)).toEqual({ kind: "ended", outcome: "signed-in" });
+
+    const forges = join(world.dataDir, "forges");
+    const record = new ForgeSignInStore(forges).read("github.com");
+    expect(record).toMatchObject({
+      token: "",
+      login: "octo-mini",
+      sealed: expect.stringMatching(/^s1\./),
+    });
+    expect(custody.slots.get(SIGN_IN_SEAL_SLOT)?.length).toBe(32);
+    expect(readFileSync(join(forges, "github.com", "sign-in.json"), "utf8")).not.toContain(
+      GITHUB_SIGN_IN,
+    );
+    expect(savedText(world.dataDir).filter(({ text }) => text.includes(GITHUB_SIGN_IN))).toEqual(
+      [],
+    );
+    // The token comes from the seal: the health read sends it to GitHub.
+    await (await world.held()).forges.checkHealth();
+    expect(github.asked).toContainEqual({
+      url: "https://api.github.com/user",
+      auth: `Bearer ${GITHUB_SIGN_IN}`,
+    });
+    // The home hears the computer's view over its connection, after the read.
+    await expect.poll(() => world.group()?.signIns?.forges?.signIns[0]?.state).toBe("ok");
   });
 
   // The captain's ask (INF-3145): a separate computer's own GitHub sign-in
@@ -131,6 +251,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       .toEqual([
         {
           host: "github.com",
+          key: "github.com",
           name: "GitHub",
           login: "octo-mini",
           state: "ok",
@@ -207,8 +328,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
   // GitLab from home, not github.com alone.
   it("signs a computer in to GitHub Enterprise with a key typed at home, which it keeps and its git answers that host with", async () => {
     const servers = standInServers();
-    const askpass = join(__dirname, "../../../resources/git-askpass");
-    const world = await joined({ gitAskpass: askpass });
+    const world = await joined({ gitHelper: HELPER });
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
@@ -255,7 +375,8 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       gitUser: "x-access-token",
     });
     expect(statSync(join(forges, "github.example.com", "sign-in.json")).mode & 0o777).toBe(0o600);
-    expect(hostEnv()).toMatchObject({ GIT_ASKPASS: askpass, INFINITARY_GIT_SIGNIN_DIR: forges });
+    await expect.poll(() => routedThrough("github.example.com")).toBe(true);
+    expect(JSON.stringify(hostEnv())).not.toContain(ENTERPRISE_KEY);
     expect(hostEnv().GIT_CONFIG_PARAMETERS).toContain(
       "'credential.https://github.example.com.helper='",
     );
@@ -278,7 +399,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
 
   it("signs a computer in to GitLab on the person's own server with a browser code read at home", async () => {
     const servers = standInServers();
-    const world = await joined({ gitAskpass: join(__dirname, "../../../resources/git-askpass") });
+    const world = await joined({ gitHelper: HELPER });
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
@@ -287,7 +408,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     // host, gitlab.com included (review of INF-4287, the captain's choice:
     // only a host with a sign-in here is answered by the app alone).
     const helpers = () => hostEnv().GIT_CONFIG_PARAMETERS ?? "";
-    expect(helpers()).toContain("'credential.https://github.com.helper='");
+    await expect.poll(helpers).toContain("'credential.https://github.com.helper='");
     expect(helpers()).not.toContain("gitlab");
 
     const { signInId } = await world.signIns.forgeBrowser(world.deviceId, {
@@ -342,13 +463,14 @@ describe("a computer that runs work signs in to its own subscriptions from its h
   // INF-5192: each computer's own Bitbucket sign-in, made with an API token typed at home.
   it("signs a computer in to Bitbucket with an API token typed at home, which its git answers bitbucket.org with", async () => {
     const servers = standInServers();
-    const world = await joined({ gitAskpass: join(__dirname, "../../../resources/git-askpass") });
+    const world = await joined({ gitHelper: HELPER });
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
       .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET]);
     // Until then its git keeps the computer's own login for bitbucket.org.
     const helpers = () => hostEnv().GIT_CONFIG_PARAMETERS ?? "";
+    await expect.poll(helpers).toContain("'credential.https://github.com.helper='");
     expect(helpers()).not.toContain("bitbucket");
 
     expect(

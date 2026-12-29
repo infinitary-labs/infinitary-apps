@@ -15,6 +15,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * The computer's own Settings script (`SettingsWords.generated.js`), run somewhere that has no page, network or timer:
@@ -363,6 +365,26 @@ class PhoneSettings(
     suspend fun setRunbook(id: String, on: Boolean): Boolean = change(id) {
         answers[Reading.Books] = home.ask(PhoneRequest.`runbookSet`, listOf(JsonPrimitive(id), JsonPrimitive(on)))
         buildRunbooks()
+    }
+
+    /** Applies a project runbook's waiting change at the commit its row shows; the computer refuses one that moved since. */
+    suspend fun applyRunbook(id: String, commit: String): Boolean = change(id) {
+        answers[Reading.Books] = home.ask(PhoneRequest.`runbookApply`, listOf(JsonPrimitive(id), JsonPrimitive(commit)))
+        buildRunbooks()
+    }
+
+    /** An added runbook's Update, Turn back on or Remove. An Update that changed nothing says so in the page's words. */
+    suspend fun pressAdded(book: String, press: PhoneRunbooksPage.Press): Boolean = change(book) {
+        val id = listOf(JsonPrimitive(press.id))
+        when (press.kind) {
+            "update" -> {
+                val went = home.ask(PhoneRequest.`addedUpdate`, id).jsonObject["went"]?.jsonPrimitive?.content
+                if (went == "refused") _problem.value = press.refused
+            }
+            "turn-on" -> home.ask(PhoneRequest.`addedTurnOn`, id)
+            "remove" -> home.ask(PhoneRequest.`runbookRemove`, id)
+        }
+        readRunbooks()
     }
 
     // Reading and changing

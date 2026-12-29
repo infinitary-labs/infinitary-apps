@@ -128,14 +128,13 @@ enum class PhoneSwipeBlockReason {
     /** The card cannot take any press now. */
     Unavailable;
 
-    /** The reason pill's words; Unavailable's come from [PhoneSwipeWait], or none. */
-    val words: String?
-        get() = when (this) {
-            TakesATap -> PhoneMessages.`phoneCardsSwipeTakesATap`()
-            OnComputer -> PhoneMessages.`phoneCardsSwipeOnComputer`()
-            AnswerFirst -> PhoneMessages.`phoneCardsSwipeAnswerFirst`()
-            Unavailable -> null
-        }
+    /** The reason pill's words, naming `computer`, the one the phone shows; Unavailable's come from [PhoneSwipeWait], or none. */
+    fun words(computer: String): String? = when (this) {
+        TakesATap -> PhoneMessages.`phoneCardsSwipeTakesATap`()
+        OnComputer -> PhoneMessages.`phoneCardsSwipeOnComputer`(`computer` = computer)
+        AnswerFirst -> PhoneMessages.`phoneCardsSwipeAnswerFirst`()
+        Unavailable -> null
+    }
 }
 
 /** One row of the throw's menu: the exact footer action it presses and whether it is marked danger. */
@@ -207,12 +206,11 @@ object PhoneSwipeDecision {
             ?: others.indexOfFirst { it["id"].text == APP_DECLINE_ID }.takeIf { it >= 0 }
             ?: if (isMergeCard(card)) others.indexOfFirst { it["id"].text == MERGE_NOT_NOW_ID }.takeIf { it >= 0 } else null
 
-    /** A ready plan's Critique (#426) answers nothing, so no throw presses it and its tap flies nothing off. */
-    fun isCritique(action: JsonElement): Boolean = PhoneCard.isCritique(action)
+    /** A plan's Critique (#426) or a finding card's Advise answers nothing, so no throw presses it; its tap sends the card away like any other. */
+    fun asksSecondRead(action: JsonElement): Boolean = PhoneCard.asksSecondRead(action)
 
-    /** Which way a tapped button flies the card off the deck; null when the card stays. */
-    fun tapDirection(action: JsonElement, card: PhoneCard): PhoneSwipeTapDirection? {
-        if (isCritique(action)) return null
+    /** Which way a tapped button flies the card off the deck. */
+    fun tapDirection(action: JsonElement, card: PhoneCard): PhoneSwipeTapDirection {
         if (action["default"].flag) return PhoneSwipeTapDirection.TowardMain
         val others = footerOrder(card).filter { !it["default"].flag }
         val no = noIndex(others, card)
@@ -244,7 +242,7 @@ object PhoneSwipeDecision {
         if (card.actions.isEmpty()) {
             return when (side) {
                 PhoneSwipeSide.TowardMain -> {
-                    val label = card.value["noteDone"]["label"].text ?: return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
+                    val label = card.noteDoneLabel ?: return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
                     // The note's button takes no tap until the body draws (docs/android.md, "Home"), so neither does a throw.
                     if (!state.revealed || state.carryHolds) PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.Unavailable) else PhoneSwipeOutcome.PressNote(label)
                 }
@@ -254,7 +252,7 @@ object PhoneSwipeDecision {
         if (!state.revealed || state.carryHolds) return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.Unavailable)
         // The thread's foot leaves out Save secret and Bring into Secrets, so a throw from it never sends either.
         val hidden = if (state.showsBack) setOfNotNull(PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass) else emptySet()
-        val ordered = footerOrder(card).filter { it["id"].text !in hidden && !isCritique(it) }
+        val ordered = footerOrder(card).filter { it["id"].text !in hidden && !asksSecondRead(it) }
         return when (side) {
             PhoneSwipeSide.TowardMain -> {
                 val main = ordered.firstOrNull { it["default"].flag } ?: return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
@@ -277,17 +275,22 @@ object PhoneSwipeDecision {
     }
 }
 
-/** A card's exact version, so a held choice is dropped when its card changes or closes before it goes. */
+/**
+ * What counts as a changed card, the iPhone's `PhoneSwipeCardVersion`: a held choice, an open swipe menu, the second
+ * question before Discard or Review carefully and a card still flying off all end when this differs. It holds the card's
+ * face, never its body: the computer rewrites the body's fact strip under the same offer about once a minute, and
+ * comparing it dropped choices unsent.
+ */
 data class PhoneSwipeCardVersion(
     val cardId: String,
     val offerId: String? = null,
     val lifecycleId: String? = null,
     val currentUpdateId: String? = null,
-    val body: String = "",
+    val face: String = "",
     val actions: List<JsonElement> = emptyList(),
 ) {
     companion object {
-        fun of(card: PhoneCard) = PhoneSwipeCardVersion(card.id, card.offerId, card.lifecycleId, card.currentUpdateId, card.body, card.actions)
+        fun of(card: PhoneCard) = PhoneSwipeCardVersion(card.id, card.offerId, card.lifecycleId, card.currentUpdateId, card.faceId, card.actions)
     }
 }
 

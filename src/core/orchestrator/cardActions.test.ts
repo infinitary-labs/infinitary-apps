@@ -9,8 +9,8 @@
  */
 
 import { cardAnswerer, type HostEffect, withAnythingElse } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import {
-  ASK_ROW_WORDS,
   allowFieldOf,
   INTEGRATION_APPROVAL_WORDS,
   type IntegrationApprovalChoice,
@@ -347,6 +347,37 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
     expect(heard[0]).toContain('{"opened":"statuses"}');
   });
 
+  // The review of INF-14373 (finding sweep-runs-once-ask), from the plan's
+  // R9: under Ask first no outside change or send goes without the
+  // captain's click on it, so an allowance given on another card leaves a
+  // call kept under Ask first waiting on its own card.
+  it("leaves a waiting call kept under Ask first on its own card when an allowance on another card covers it", async () => {
+    const send = sendTaken();
+    const { h, crewmate, taskId } = await started(send);
+    const task = { id: taskId, title: "Open the proof pull request" };
+    const kept = {
+      ...integrationAsk("statuses", "/repos/octo/queue-proof-4ca5/statuses/0be4f05"),
+      once: true as const,
+    };
+    for (const ask of [integrationAsk("pulls", "/repos/octo/queue-proof-4ca5/pulls"), kept]) {
+      h.tasks.delivery.keepWriteAsk(taskId, ask);
+      h.supervisor.cards.put(integrationApprovalCard(ask, task));
+    }
+    await endTurn(crewmate, taskId, "The proof pull request waits on the captain's click.");
+
+    h.supervisor.cardActions.act("integration-ask-pulls", "task", "chrome", undefined, {
+      id: "gesture-0001",
+      offerId: h.supervisor.cards.get("integration-ask-pulls")?.offerId,
+    });
+    await tick();
+    await tick();
+
+    expect(ran(send)).toEqual(["pulls task"]);
+    expect(
+      h.supervisor.cards.get("integration-ask-statuses")?.actions.map((action) => action.id),
+    ).toEqual(["deny", "once"]);
+  });
+
   it("folds the asks that arrive while the card waits into it, and a row the captain unticks is refused while the allowed ones run", async () => {
     const send = sendTaken();
     const { h, crewmate, taskId } = await started(send);
@@ -380,7 +411,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
     ]);
     for (const ask of asks) expect(folded?.body).toContain(`data-inf-ask-row="${ask.id}"`);
     // The last revision marks the row that joined in it.
-    expect(folded?.body.split(ASK_ROW_WORDS.joined)).toHaveLength(2);
+    expect(folded?.body.split(m.secretsRowsJoined())).toHaveLength(2);
     const prompts = crewmate.promptCalls.length;
 
     expect(
@@ -749,7 +780,7 @@ describe('Yes, and make it standing on a crewmate\'s kept write (docs/forge.md, 
     expect(told).toHaveLength(1);
     expect(told[0]).toContain("sent the task's write, which where the project lives answered 201");
     expect(told[0]).toContain(`"${COVERS}"`);
-    expect(told[0]).toContain("app_change direction, op add, scope meter");
+    expect(told[0]).toContain("infinitary-app-axi change direction, op add, scope meter");
     expect(told[0]).toContain(`from ${h.card.id}`);
     // The click is the captain's words on that card, so the first mate's
     // citation of it is heard there, for the card's own words and project.

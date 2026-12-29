@@ -2,12 +2,14 @@ import type { MergeWay, MergeWays } from "@shared/batches";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
+import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PresentationDestination } from "@shared/presentationDestination";
 import type { PullReviewer } from "@shared/pullReview";
 import type { ForgeApi } from "../../api";
 import {
   checkTimes,
   type Forge,
+  ForgeBranchMissing,
   type ForgeChange,
   type ForgeCheck,
   type ForgeCheckState,
@@ -17,10 +19,12 @@ import {
   type ForgeLocation,
   type ForgePull,
   type ForgePullComment,
+  type ForgePullOptions,
   type ForgeReadiness,
   ForgeWriteError,
   isFullCommitId,
   type MergeAnswer,
+  SEND_DRAFT_OPERATION,
   type WhichChange,
   whichOf,
 } from "../../forge";
@@ -363,12 +367,9 @@ export class DataCenterForge implements Forge {
     const listed = await this.read<{ values?: RefJson[] } | null>(
       `${repositoryPath}/branches?filterText=${encodeURIComponent(branch)}&boostMatches=true&limit=25`,
     );
-    const found = listed?.values?.find((ref) => ref.id === `refs/heads/${branch}`);
-    if (!found)
-      throw new ForgeError(
-        "refused",
-        `The story's branch has not been confirmed on ${this.place}. Push the reviewed version first.`,
-      );
+    if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its branches");
+    const found = listed.values.find((ref) => ref.id === `refs/heads/${branch}`);
+    if (!found) throw new ForgeBranchMissing(this.place);
     const sha = found.latestCommit;
     if (typeof sha !== "string" || !isFullCommitId(sha))
       throw new ForgeError("refused", `${this.place} did not confirm the branch's code version.`);
@@ -615,10 +616,11 @@ export class DataCenterForge implements Forge {
         "The prerequisite pull request changed; review its current version first.",
       );
     if (!current.draft) return current;
-    const updated = await this.client.request(
+    const updated = await this.client.write(
       "PUT",
       this.pullRequestPath(request.id),
       this.update(request, { draft: false }),
+      SEND_DRAFT_OPERATION,
       beforeSend,
     );
     const ready = this.changeOf(updated.body as PullRequestJson | null, request.id);
@@ -630,7 +632,7 @@ export class DataCenterForge implements Forge {
     return ready;
   }
 
-  async pull(number: number): Promise<ForgePull> {
+  async pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
     const request = await this.pullRequest(number);
     // Only a state Data Center names is a reading: an answer with none is unreadable, never closed.
     if (!request.state || !PULL_REQUEST_STATES.has(request.state))
@@ -660,6 +662,9 @@ export class DataCenterForge implements Forge {
       ...(change.url ? { url: change.url } : {}),
       state: open ? "open" : "closed",
       merged,
+      ...(options?.recipients
+        ? { requestedReviewers: dataCenterReviewers(request.reviewers) }
+        : {}),
       ...(merged && typeof mergedSha === "string" && isFullCommitId(mergedSha)
         ? { mergedSha }
         : {}),
@@ -671,6 +676,8 @@ export class DataCenterForge implements Forge {
         ? { headRepo: `${from.project.key}/${from.slug}` }
         : {}),
       ...(typeof from?.id === "number" ? { headRepoId: from.id } : {}),
+      // Its sign-in keeps the user name as the account's number (`bitbucket/signIn.ts`).
+      ...withAuthor(pullAuthor(request.author?.user?.name, request.author?.user?.name)),
       readiness,
       ...(review ? { review } : {}),
       mergeable: null,

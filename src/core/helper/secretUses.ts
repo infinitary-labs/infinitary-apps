@@ -15,8 +15,18 @@ import {
   validSecretAsk,
 } from "../secrets/asks";
 import type { SecretBringCommand } from "../secrets/bring";
+import type { TaskPageKeys } from "../secrets/bringSource";
+import { SECRET_BRING_WORDS, SECRET_GIVE_COMMAND_WORDS } from "../secrets/commandWords";
 import { canonical } from "../secrets/custody";
 import {
+  type SecretGiveAnswer,
+  type SecretGiveCommand,
+  type SecretGiveStatus,
+  validSecretGive,
+} from "../secrets/give";
+import { prepareInside, type RunEnvironment } from "../secrets/insideRecipient";
+import {
+  copiedSlots,
   type LaunchResult,
   type PreparedRecipient,
   prepareRecipient,
@@ -56,6 +66,16 @@ export type SecretUsesThereOptions = {
   log?: (line: string) => void;
   /** Whether the home reads an end's count of removed files (`secret-run-files`); an older one refuses the field. */
   takesFilesRemoved?: () => boolean;
+  /** Whether the home reads which files run in place although changeable (`secret-first-run-in-place`); an older one refuses the field. */
+  takesCheckedAgain?: () => boolean;
+  /** Whether the home reads a failed run's typed reason (`secret-use-failure`); an older one refuses it. */
+  takesFailure?: () => boolean;
+  /** The environment this task's programs run in here, none for one in a working copy. It throws for one that is not open. */
+  environmentOf?: () => Promise<RunEnvironment | undefined>;
+  /** Whether the home names a run's environment and decides by it (`secret-runs-inside`); without that no run starts in one. */
+  takesEnvironment?: () => boolean;
+  /** Infinitary's own command folders here, which a protected run may never name (`task-command`). */
+  commandFolders?: readonly string[];
   /**
    * Where this task's receipts are kept on this computer's disk, never a
    * value (`PlacedTasks.secretReceipts`), so they outlive a restart here.
@@ -81,7 +101,7 @@ export class SecretUsesThere implements SecretsCommand {
   private readonly receiptsSeen = new Map<string, UseReceipt>();
   /** Each intent's input digest and its first answer, so asking again answers the same use. */
   private readonly intents = new Map<string, { digest: string; receipt: Promise<InjectAnswer> }>();
-  /** The recipient each use bound here, until the use ends. */
+  /** The recipient each use bound here, and the run it was asked as, until the use ends. */
   private readonly running = new Map<string, PreparedRecipient>();
 
   /**
@@ -96,6 +116,11 @@ export class SecretUsesThere implements SecretsCommand {
   /** Reads this task's ask by its id, present only while the home answers it (`secret-ask-status`). */
   askStatus?: (id: string) => Promise<SecretAskStatus | undefined>;
 
+  /** Hands a kept secret to one of the home's connections, present only while the home takes it (`secret-gives-elsewhere`). */
+  give?: SecretGiveCommand["give"];
+  giveStatus?: SecretGiveCommand["giveStatus"];
+  cancelGive?: SecretGiveCommand["cancelGive"];
+
   /**
    * Brings secrets from another tool here into the home's Secrets
    * (docs/secrets.md, "Bringing secrets from another tool"), present only
@@ -107,6 +132,7 @@ export class SecretUsesThere implements SecretsCommand {
   /** The home's brings for this task while it takes them; one follower, so a press runs once. */
   private bringsHome: SecretBringsHome | undefined;
   private bringsTakeKeys = false;
+  private bringsPages: (() => TaskPageKeys | { refused: string }) | undefined;
   private brings: SecretBringsThere | undefined;
 
   constructor(private readonly options: SecretUsesThereOptions) {
@@ -118,11 +144,17 @@ export class SecretUsesThere implements SecretsCommand {
   /**
    * The home takes brings from here, or no longer does (a conversation opened
    * again without them). `takesKeys` says whether it lists
-   * `secret-bring-uses-elsewhere`, so a bring may hand kept keys to a program here.
+   * `secret-bring-uses-elsewhere`, so a bring may hand kept keys to a program here,
+   * and `pages` answers the keys the task's own browser here hides.
    */
-  offerBrings(home: SecretBringsHome | undefined, takesKeys = false): void {
+  offerBrings(
+    home: SecretBringsHome | undefined,
+    takesKeys = false,
+    pages?: () => TaskPageKeys | { refused: string },
+  ): void {
     this.bringsHome = home;
     this.bringsTakeKeys = takesKeys;
+    this.bringsPages = pages;
     if (!home) {
       this.bring = undefined;
       this.bringStatus = undefined;
@@ -138,6 +170,7 @@ export class SecretUsesThere implements SecretsCommand {
         },
         environment: this.options.environment,
         keysRunsDir: () => (this.bringsTakeKeys ? this.options.runsDir : undefined),
+        pageKeys: () => this.bringsPages?.() ?? { refused: SECRET_BRING_WORDS.pagesNotHere },
         ...(this.options.log ? { log: this.options.log } : {}),
       });
     this.brings = brings;
@@ -185,6 +218,40 @@ export class SecretUsesThere implements SecretsCommand {
       : undefined;
   }
 
+  /** The home hands kept secrets to its connections for a task here, or does not (`secret-gives-elsewhere.md`); `takesPlaces`: to its other key fields too (`secret-give-places.md`). */
+  offerGives(home: SecretAsksHome | undefined, takesPlaces = false): void {
+    if (!home) {
+      this.give = undefined;
+      this.giveStatus = undefined;
+      this.cancelGive = undefined;
+      return;
+    }
+    const other = () => new Error("The home answered a give with something else.");
+    this.give = async (input) => {
+      const copied = structuredClone(input);
+      if (!validSecretGive(copied)) throw new Error("Invalid give request.");
+      if ("place" in copied.to && !takesPlaces)
+        return {
+          give: copied.id,
+          state: "unavailable",
+          refused: "not-offered",
+          help: SECRET_GIVE_COMMAND_WORDS.placesNotThere,
+        };
+      const answer = await home({ op: "give", ...copied });
+      if (!("give" in answer)) throw other();
+      return answer.give as SecretGiveAnswer;
+    };
+    this.giveStatus = async (id) => {
+      const answer = await home({ op: "give-status", id });
+      if (!("giveStatus" in answer)) throw other();
+      return (answer.giveStatus as SecretGiveStatus | null) ?? undefined;
+    };
+    this.cancelGive = async (id) => {
+      const answer = await home({ op: "give-cancel", id });
+      return "withdrawn" in answer && answer.withdrawn;
+    };
+  }
+
   list(): Promise<SecretReference[]> {
     return this.options.home.list();
   }
@@ -205,11 +272,17 @@ export class SecretUsesThere implements SecretsCommand {
       if (!recipient) return { problem: "unavailable" };
       if ("refused" in recipient) return { problem: recipient.refused };
       const { facts } = recipient;
-      const answer = await this.options.home.use({ op: "check", facts });
+      const answer = await this.options.home.use({
+        op: "check",
+        facts,
+        ...this.checkedAgain(recipient),
+      });
       if (!("check" in answer)) return { problem: "unavailable" };
       if ("problem" in answer.check) return { problem: answer.check.problem };
+      const copies = answer.check.inPlace ? [] : copiedSlots(facts);
       return {
         decision: answer.check.decision,
+        ...(answer.check.allowedBy ? { allowedBy: answer.check.allowedBy } : {}),
         program: facts.executable.path,
         ...(facts.interpreter ? { interpreter: facts.interpreter.path } : {}),
         files: facts.inputs.map((file) => file.path),
@@ -218,6 +291,13 @@ export class SecretUsesThere implements SecretsCommand {
         // an output folder keeps that run's files too, so it hears the same words.
         ...(!answer.check.inPlace && runsFromPrivateCopy(facts)
           ? { privateCopy: true as const }
+          : {}),
+        ...(copies.length > 0 ? { copies } : {}),
+        // The home says its card offers Allow for this task, which starts the
+        // run where it is; in place, only a script and file arguments leave their copies.
+        ...(answer.check.firstInPlace &&
+        copies.some((slot) => slot === "script" || slot === "files")
+          ? { firstInPlace: true as const }
           : {}),
       };
     } catch {
@@ -239,9 +319,10 @@ export class SecretUsesThere implements SecretsCommand {
       const first = await known.receipt;
       const receipt = this.receiptsSeen.get(first.request);
       if (!receipt) return first;
+      const told = first.allowedBy ? { allowedBy: first.allowedBy } : {};
       return first.privateCopy && !this.ended(receipt)
-        ? { ...receipt, privateCopy: true }
-        : { ...receipt };
+        ? { ...receipt, privateCopy: true, ...told }
+        : { ...receipt, ...told };
     }
     const asked = this.askHome(copied);
     this.intents.set(copied.id, { digest, receipt: asked });
@@ -288,6 +369,7 @@ export class SecretUsesThere implements SecretsCommand {
         id: input.id,
         reason: input.reason,
         facts: recipient.facts,
+        ...this.checkedAgain(recipient),
       });
     } catch (error) {
       await recipient.dispose().catch(() => undefined);
@@ -297,9 +379,10 @@ export class SecretUsesThere implements SecretsCommand {
       request: input.id,
       state: "unavailable" as const,
     };
+    const told = "allowedBy" in answer && answer.allowedBy ? { allowedBy: answer.allowedBy } : {};
     if (this.ended(receipt) || this.running.has(receipt.request)) {
       await recipient.dispose().catch(() => undefined);
-      return receipt;
+      return { ...receipt, ...told };
     }
     let bound = recipient;
     const inPlace = "inPlace" in answer && answer.inPlace === true;
@@ -308,10 +391,16 @@ export class SecretUsesThere implements SecretsCommand {
       await recipient.dispose().catch(() => undefined);
     }
     this.running.set(receipt.request, bound);
-    void this.follow(receipt.request, bound);
+    void this.follow(receipt.request, bound, inPlace ? undefined : input);
     return !inPlace && runsFromPrivateCopy(recipient.facts)
-      ? { ...receipt, privateCopy: true }
-      : receipt;
+      ? { ...receipt, privateCopy: true, ...told }
+      : { ...receipt, ...told };
+  }
+
+  private checkedAgain(recipient: PreparedRecipient): { checkedAgain?: string[] } {
+    return recipient.checkedAgain?.length && this.options.takesCheckedAgain?.()
+      ? { checkedAgain: [...recipient.checkedAgain] }
+      : {};
   }
 
   /**
@@ -324,13 +413,7 @@ export class SecretUsesThere implements SecretsCommand {
    */
   private async bindInPlace(input: Injection, sent: RecipientFacts): Promise<PreparedRecipient> {
     const runDir = join(this.options.runsDir, randomUUID());
-    const placed = await prepareRecipient(
-      { argv: input.argv, cwd: input.cwd ?? "", env: input.env },
-      runDir,
-      this.options.environment().PATH ?? "",
-      undefined,
-      true,
-    ).catch(() => undefined);
+    const placed = await this.bind(input, runDir, true).catch(() => undefined);
     if (placed && !("refused" in placed) && canonical(placed.facts) === canonical(sent))
       return placed;
     if (placed && !("refused" in placed)) await placed.dispose().catch(() => undefined);
@@ -350,7 +433,12 @@ export class SecretUsesThere implements SecretsCommand {
    * them, and tell the home how it ended; or end here with the state the use
    * reached without them.
    */
-  private async follow(request: string, recipient: PreparedRecipient): Promise<void> {
+  private async follow(
+    request: string,
+    asked: PreparedRecipient,
+    input: Injection | undefined,
+  ): Promise<void> {
+    let recipient = asked;
     try {
       const taken = await this.options.home.take(request);
       if ("state" in taken) {
@@ -358,6 +446,13 @@ export class SecretUsesThere implements SecretsCommand {
         if (taken.state === "taken") await this.end(request, { outcome: "lost" });
         else this.seen({ request, state: taken.state });
         return;
+      }
+      // The captain allowed it for its task on its card: it starts where it is,
+      // bound again to the facts the card showed (docs/secrets.md, "Allow for this task").
+      if (taken.inPlace && input) {
+        recipient = await this.bindInPlace(input, asked.facts);
+        this.running.set(request, recipient);
+        await asked.dispose().catch(() => undefined);
       }
       const values = Object.fromEntries(
         Object.entries(taken.values).map(([name, value]) => [name, Buffer.from(value, "base64")]),
@@ -376,6 +471,7 @@ export class SecretUsesThere implements SecretsCommand {
           const { filesRemoved: _filesRemoved, ...older } = ended;
           ended = older;
         }
+        if (!this.options.takesFailure?.()) ended = withoutReason(ended);
       } catch {
         ended = { outcome: "failed" };
       } finally {
@@ -388,6 +484,7 @@ export class SecretUsesThere implements SecretsCommand {
     } finally {
       this.running.delete(request);
       await recipient.dispose().catch(() => undefined);
+      if (recipient !== asked) await asked.dispose().catch(() => undefined);
       await this.status(request).catch(() => undefined);
     }
   }
@@ -396,11 +493,20 @@ export class SecretUsesThere implements SecretsCommand {
     await this.options.home.use({ op: "ended", request, result });
   }
 
-  private bind(input: UseCheckInput, runDir: string) {
+  private async bind(input: UseCheckInput, runDir: string, inPlace = false) {
+    const run = { argv: input.argv, cwd: input.cwd ?? "", env: input.env };
+    const environment = await this.options.environmentOf?.();
+    if (environment) {
+      if (!this.options.takesEnvironment?.())
+        throw new Error("The home does not take a run in an environment.");
+      return prepareInside(run, environment, runDir, inPlace);
+    }
     return prepareRecipient(
-      { argv: input.argv, cwd: input.cwd ?? "", env: input.env },
+      { ...run, commands: this.options.commandFolders ?? [] },
       runDir,
       this.options.environment().PATH ?? "",
+      undefined,
+      inPlace,
     );
   }
 
@@ -429,4 +535,15 @@ function afterRestart(receipt: UseReceipt): UseReceipt {
   if (receipt.state === "waiting") return { ...receipt, state: "invalidated" };
   if (receipt.state === "executing") return { ...receipt, state: "unknown" };
   return { ...receipt };
+}
+
+/**
+ * The same end for a home whose build lists no `secret-use-failure`: no typed
+ * reason, and a start the system refused as the failed start it read before.
+ */
+function withoutReason(ended: Ended): Ended {
+  if ("notStarted" in ended) return { outcome: "failed" };
+  if (!("failure" in ended)) return ended;
+  const { failure: _failure, ...older } = ended;
+  return older;
 }

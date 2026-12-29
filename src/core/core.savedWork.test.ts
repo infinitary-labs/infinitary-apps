@@ -1,4 +1,12 @@
-import { mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
@@ -8,8 +16,10 @@ import { type Core, startCore } from "./index";
 import { appPathsFor } from "./paths";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { openDatabase } from "./storage/db";
+import { savedWorkPage } from "./storage/savedWork";
 import { seedTask } from "./tasks/seedTask";
 import { TaskService } from "./tasks/taskService";
+import { TIMELINE_CAP } from "./tasks/timelineCompaction";
 import { git } from "./workspace/git";
 import { seedProject } from "./workspace/seedProject";
 import { awayCopyRefFor, keptRefFor, OLDER_KEPT_REF_PREFIX } from "./workspace/workspaceService";
@@ -168,12 +178,83 @@ it("makes the saved-work refs a move left behind again at launch, and never move
   );
 });
 
+// The captain's ask of Dec 25, 2026 (#1784's follow-up): an earlier version
+// folded the note naming where a long task's work was saved, so nothing could
+// start from it, though its ref was there. A launch puts the note back.
+it("finds a lost save again by its ref at launch, and only one its close made", async () => {
+  userDataDir = scratchDir("infinitary-lost-save-");
+  quotaDir = quotaFixture("infinitary-lost-save-quota-");
+  process.env.PI_OFFLINE = "1";
+  const shop = join(scratchDir("infinitary-lost-save-shop-"), "shop");
+  const saves = await projectWith(shop, ["lost", "earlier", "whole", "later"].map(keptRefFor));
+  const db = openDatabase(userDataDir);
+  let now = Date.now() - 60_000;
+  const tasks = new TaskService({ db, now: () => now });
+  seedProject(db, { id: "shop", name: "shop", path: shop });
+  const close = (service: TaskService, id: string) => {
+    service.close(id, { status: "dropped", reason: "discarded", actor: "captain" });
+    service.placement.markWorkspaceRemoved(id);
+  };
+  // "later" stays open for the first launch.
+  for (const id of ["lost", "earlier", "gone", "whole", "later"]) {
+    seedTask(tasks, { id, title: `Work ${id}`, status: "idle", repoId: "shop" });
+    // Only a folded history can have lost a line.
+    if (id !== "whole")
+      for (let line = 0; line <= TIMELINE_CAP; line += 1) tasks.noteProgress(id, `Step ${line}.`);
+    // "earlier" closed after the commit on its ref was made: not that close's save.
+    now = id === "earlier" ? Date.now() + 60_000 : Date.now() - 60_000;
+    if (id !== "later") close(tasks, id);
+  }
+  db.close();
+
+  const named = () => {
+    const read = openDatabase(userDataDir);
+    try {
+      return savedWorkPage(read, 0, 10).saves.map(({ ref, sha }) => [ref, sha]);
+    } finally {
+      read.close();
+    }
+  };
+  const saveOf = (id: string) => [keptRefFor(id), saves.get(keptRefFor(id))?.[0]];
+  expect(named()).toEqual([]);
+  const wanted = [saveOf("lost")];
+  core = await startCore(fakeHost(userDataDir).host);
+  await vi.waitFor(() => expect(named()).toEqual(wanted), { timeout: 20_000, interval: 50 });
+  await core.dispose();
+  // The next launch finds the one lost since, and names the first no second time.
+  const reopened = openDatabase(userDataDir);
+  close(new TaskService({ db: reopened, now: () => now }), "later");
+  reopened.close();
+  core = await startCore(fakeHost(userDataDir).host);
+  await vi.waitFor(() => expect(named()).toContainEqual(saveOf("later")), {
+    timeout: 20_000,
+    interval: 50,
+  });
+  await core.dispose();
+  expect(named()).toEqual([saveOf("lost"), saveOf("later")]);
+});
+
 /** The arguments of each git started so far, in order, as git's own trace names them. */
 const gitStarts = (trace: string): string[][] =>
   readFileSync(trace, "utf8")
     .split("\n")
     .filter((line) => line.includes('"event":"start"'))
     .map((line) => (JSON.parse(line) as { argv: string[] }).argv);
+
+/**
+ * The lock files git holds in `repo` while it cleans up there: its gc's, and
+ * its maintenance's around any gc that maintenance starts.
+ */
+const cleaningUp = async (repo: string): Promise<string[]> =>
+  (
+    await git(repo, [
+      "rev-parse",
+      "--path-format=absolute",
+      ...["--git-path", "gc.pid", "--git-path", "objects/maintenance.lock"],
+    ])
+  )
+    .split("\n")
+    .filter((lock) => existsSync(lock));
 
 // INF-13489: a launch fetches and fast-forwards a project's folder and commits
 // files of its own, git cleans up after each, and a cleanup deletes what no ref
@@ -197,6 +278,11 @@ it("names a moved project's old saves before any cleanup its launch would start"
     ["gc.autoPackLimit", "1"],
     // Git 2.54's default one drops old history on a schedule of its own.
     ["maintenance.strategy", "gc"],
+    // Git's own cleanup after a command the app runs here, such as the
+    // launch's fast-forward, stays inside that command: one that detaches
+    // drops its maintenance lock (git 2.53) before its gc takes `gc.pid`, so
+    // for a moment no lock says a gc is about to start (INF-14733).
+    ["gc.autoDetach", "false"],
   ] as const)
     await git(shop, ["config", name, value]);
   await git(shop, ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"]);
@@ -246,6 +332,14 @@ it("names a moved project's old saves before any cleanup its launch would start"
     },
     { timeout: 20_000, interval: 250 },
   );
+  // One pack is the cleanup's repack done, not the cleanup: it keeps its lock
+  // through the prune after, and the test's own gc refuses to start beside it
+  // (INF-14733). Nothing from here adds a pack, so a cleanup that starts later
+  // finds nothing to do and takes no lock the gc needs.
+  await vi.waitFor(async () => expect(await cleaningUp(shop)).toEqual([]), {
+    timeout: 20_000,
+    interval: 50,
+  });
   expect(await git(shop, ["log", "-1", "--format=%s", ref])).toBe("save 0");
   await git(shop, ["gc", "--quiet"]);
 });

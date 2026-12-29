@@ -20,6 +20,7 @@ import {
 import {
   RUN_RECORD_FILE,
   type RunInstance,
+  readJsonFile,
   readRunTask,
   registerRunTask,
   removeRunTask,
@@ -194,6 +195,22 @@ function registerWindowsTask(
   });
 }
 
+/**
+ * Asks Task Scheduler for the run: `never-ran` where it took the start and
+ * holds it back (./windowsHeldTask.ts), as launchd's. The waiting start is
+ * ended then, so it opens no second run beside the first mate the window
+ * runs itself next.
+ */
+async function startWindowsTask(
+  context: RunAgentContext & TaskScheduler,
+): Promise<"running" | "failed" | "never-ran"> {
+  const { schtasks, label } = context;
+  if (!(await startRunTask(schtasks, label))) return "failed";
+  if ((await schtasks.held?.read(label)) !== "held") return "running";
+  await schtasks(["/End", "/TN", label]);
+  return "never-ran";
+}
+
 /** The `--settings` file a unit's command names, as `bootUnit` quotes it, if any. */
 function unitSettings(text: string): string | undefined {
   const quoted = /"--settings" "((?:[^"\\]|\\.)*)"/.exec(text)?.[1];
@@ -207,7 +224,7 @@ function unitSettings(text: string): string | undefined {
  * leaves that folder in its settings. It keeps the settings file a unit
  * `start-at-boot` wrote names.
  */
-function ensureUnit(context: RunAgentContext): void {
+function ensureUnit(context: RunAgentContext): boolean {
   const file = unitFile(context);
   const was = existsSync(file) ? readFileSync(file, "utf8") : null;
   const settings = was === null ? undefined : unitSettings(was);
@@ -216,17 +233,42 @@ function ensureUnit(context: RunAgentContext): void {
     env: runAgentEnv(context.label, context.env),
     settings,
   });
-  if (was !== text) systemdOf(context).write(file, text);
+  if (was === text) return false;
+  systemdOf(context).write(file, text);
+  return true;
+}
+
+/**
+ * On Linux, a run its own unit started writes that unit again when it is
+ * not the one this version writes, and has systemd read it, never
+ * restarting the run. systemd starts the run again after an update's exit
+ * 75 under the unit it already holds, and a window beside a running run
+ * writes nothing, so without this a setting a newer version adds - such as
+ * `OOMPolicy=continue` (#480) - reached a run Start at login keeps only at
+ * the window's next start of its own. systemd applies a re-read unit's
+ * settings to the run already going. A unit that is not there is left
+ * unwritten. Answers whether it wrote the unit. A refused reload throws, so
+ * its starter logs it: the file is current by then, so no later start asks
+ * again, and the running service keeps the old settings until systemd next
+ * reads its files.
+ */
+export async function refreshRunAgentUnit(context: RunAgentContext): Promise<boolean> {
+  if (!("systemctl" in context) || !existsSync(unitFile(context))) return false;
+  if (!ensureUnit(context)) return false;
+  // i18n-exempt: a log line for the run's journal, never shown in the app.
+  if (!(await systemdOf(context).reload())) throw new Error("systemd did not read it again.");
+  return true;
 }
 
 /**
  * Sets the agent up and starts the run now: `running` once the service
  * manager took it, `at-login` with no login session to give it to, and
  * `failed`, `unavailable` or `unknown` when it cannot start here, or on a
- * Mac `never-ran` where launchd took it and never started it (`loadAgent`),
- * where the window runs its first mate itself instead. A Mac's file is
- * written anew where it is, so it starts the program this window is,
- * keeping the settings file and log `start-at-boot` gave it.
+ * Mac or Windows `never-ran` where launchd (`loadAgent`) or Task Scheduler
+ * (`startWindowsTask`) took it and never started it, where the window runs
+ * its first mate itself instead. A Mac's file is written anew where it is, so
+ * it starts the program this window is, keeping the settings file and log
+ * `start-at-boot` gave it.
  */
 export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> {
   if ("schtasks" in context) {
@@ -235,12 +277,13 @@ export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> 
     const kept = readRunTask(runTaskFile(context.dataDir));
     if (!(await registerWindowsTask(context, kept?.atLogin ?? false, kept?.settings)))
       return "failed";
-    return (await startRunTask(context.schtasks, context.label)) ? "running" : "failed";
+    return startWindowsTask(context);
   }
   if ("launchctl" in context) {
     const atLogin = existsSync(loginAgentFile(context));
     const file = atLogin ? loginAgentFile(context) : sessionAgentFile(context);
     writeMacAgent(context, file);
+    askAgentRunStop(context.dataDir);
     // A run that ended stays loaded: launchd reads the file again only once it is let go.
     const loaded = await launchdOf(context).load({ label: context.label, file }, (facts) =>
       writeMacStart(context.dataDir, facts),
@@ -251,7 +294,11 @@ export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> 
     return loaded;
   }
   // A run going under an earlier unit stops first, as a Mac's load lets the job go first.
-  return await systemdOf(context).load(context.label, () => ensureUnit(context));
+  // It is asked only once systemd can start one in its place.
+  return await systemdOf(context).load(context.label, () => {
+    ensureUnit(context);
+    askAgentRunStop(context.dataDir);
+  });
 }
 
 /**
@@ -316,6 +363,29 @@ export function forgetRunAgentFiles(
 }
 
 /**
+ * Tells the run the agent started that the stop its service manager is about
+ * to send is the app's own: a signal with no request makes a run end with a
+ * failure (docs/run.md, "A stop nobody asked for"), which would count and be
+ * told as another program's. Only a run marked as the agent's is asked; one
+ * started by hand reads the same file and would stop. Where the request
+ * cannot be written the service manager is still asked, and never restarts
+ * what it stops itself.
+ */
+export function askAgentRunStop(dataDir: string): void {
+  const record = readJsonFile(join(dataDir, RUN_RECORD_FILE)) as {
+    pid?: unknown;
+    startedAt?: unknown;
+    agent?: unknown;
+  } | null;
+  if (
+    record?.agent === true &&
+    typeof record.pid === "number" &&
+    typeof record.startedAt === "string"
+  )
+    requestRunStop(dataDir, new Date(), { pid: record.pid, startedAt: record.startedAt });
+}
+
+/**
  * Lets the agent go, which stops its run: for a window that runs its first
  * mate itself after all, so the agent never starts the run beside it, and,
  * with `forget`, for a window that joined a first mate on another computer,
@@ -355,6 +425,7 @@ export async function stopRunAgent(
   // caller needs stopped: a refusal is reported to it. An ordinary stop of a run leaves the job to
   // its own rules.
   const checked = options.forget || options.run === null;
+  askAgentRunStop(context.dataDir);
   if ("launchctl" in context) {
     if (options.forget) {
       rmSync(loginAgentFile(context), { force: true });
@@ -400,7 +471,8 @@ export async function restartRunAgent(
   // here; one gone on its own is started again as well.
   if (ended === "withdrawn") return "failed";
   if ("schtasks" in context) {
-    if (await startRunTask(context.schtasks, context.label)) return "restarted";
+    const started = await startWindowsTask(context);
+    if (started !== "failed") return started === "running" ? "restarted" : "failed";
     return (await startRunAgent(context)) === "running" ? "restarted" : "failed";
   }
   const started =

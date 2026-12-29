@@ -49,6 +49,11 @@ A try at a direct copy's own update, or at the version of the computer it contro
 A Chromium network error (`net::ERR_…`) or one of Node's network codes says Infinitary could not reach the download when none of it had arrived, and that the download stopped before it finished once some had.
 An HTTP error from the release server says the status it answered, a checksum mismatch says the download did not match its published checksum, and a failure of Squirrel's staging, which the driver throws as `MacUpdateNotStaged` since Squirrel's errors carry no code, says the update could not be prepared to replace this copy.
 Anything else says the update could not be installed, with the disk image as the way on.
+A download that fails at the download host goes on from GitHub's copy first (`docs/alpha.md`,
+"An update that crawls");
+when both fail,
+the words and the record are about the download host's failure,
+or about the checksum when GitHub's file did not match it.
 The words never carry the error's own text, which can hold addresses, response headers and the key of the updater's loopback server for Squirrel, so the update library's own logger stays off (`src/main/host/macUpdates.ts`).
 They show on the Version row and the update notice, and a followed version's report carries them to its home's Devices row and card (`docs/devices.md`, "Updating the app open there").
 
@@ -106,4 +111,9 @@ It never edits the contents of a signed file.
 Copying a disk-image app carries the direct receipt, so another installation's Homebrew registration or shared channel file cannot force that copy through Homebrew.
 The installed-app checker routes a Homebrew receipt to the existing cask reader and a direct receipt to the native updater.
 The native adapter checks ownership again before checking, downloading or installing, so ownership cannot silently change under existing consent.
-A missing, unreadable or unknown receipt permits neither native replacement nor a guessed Homebrew command; Settings explains that reinstalling through either supported method preserves saved work.
+A missing,
+unreadable or unknown receipt permits neither native replacement nor a guessed Homebrew command;
+Settings explains that reinstalling through either supported method preserves saved work,
+and a Mac controlling that copy's computer says the same on its row instead of up to date (docs/view.md,
+"Updating the first mate's computer").
+The copy a first mate moved onto a Mac starts from, which Infinitary places in that account's `~/Applications` itself, carries the direct receipt (docs/devices.md, "The first mate's copy on a Mac").

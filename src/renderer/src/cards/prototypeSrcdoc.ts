@@ -1,11 +1,15 @@
 import { cardBodyMarkup, escapeHtml } from "@shared/cardBodyMarkup";
 import { cardTypefaceNames } from "@shared/cardPictures";
-import { SRCDOC_FRAME_CSP } from "@shared/plugins/containment";
+import { frameCsp, SRCDOC_FONT_SOURCE, SRCDOC_FRAME_CSP } from "@shared/plugins/containment";
 import {
   buildFrameDocument,
   FRAME_TEMPLATE_MAX_BYTES,
   type FrameTheme,
 } from "@shared/plugins/frameDocument";
+import {
+  FRAME_VOTE_AUTHOR_SCRIPT,
+  FRAME_VOTE_AUTHOR_SHA256,
+} from "@shared/plugins/frameVoteScript";
 import { frameStylesheet } from "../plugins/frames/frameStylesheet";
 import { CARD_SIZES } from "./cardGeometry";
 
@@ -23,14 +27,18 @@ import { CARD_SIZES } from "./cardGeometry";
  * srcdoc under the document this builds, whose CSP pins the bridge alone -
  * so a `<script>` that arrived some other way still cannot run. A body that
  * carries its own inline script takes the mount path instead
- * (`PrototypeBody.tsx`), where the host hashes each script and serves the
- * markup unchanged but for the change bars (`src/main/frames/frameMounts.ts`).
+ * (`PrototypeBody.tsx`), where the host opens each script with the WebRTC
+ * guard, hashes it, and serves the markup otherwise unchanged but for the
+ * change bars (`src/main/frames/frameMounts.ts`).
  * So does a body that draws in a project's own font, so the font engine
  * reads a file the app did not make in a renderer process of its own; the
  * srcdoc document's policy admits only the design system's typefaces, so a
  * kept font named some way the vehicle test missed loads nothing there.
  */
 export const PROTOTYPE_FRAME_CSP = SRCDOC_FRAME_CSP;
+
+/** A shared card's srcdoc policy: the bridge and the author's vote drawing, nothing else. */
+const SHARED_CARD_FRAME_CSP = frameCsp([FRAME_VOTE_AUTHOR_SHA256], SRCDOC_FONT_SOURCE);
 
 export { cardBodyHtml, cardBodyMarkup, escapeHtml } from "@shared/cardBodyMarkup";
 
@@ -73,15 +81,20 @@ export function buildPrototypeSrcdoc(
   theme: FrameTheme,
   marks: readonly number[] = [],
   fontStyle = "",
+  votes = false,
 ): string {
   return buildFrameDocument({
-    csp: PROTOTYPE_FRAME_CSP,
+    // A shared card also runs the author's vote drawing, the app's own pinned script (docs/card-links.md).
+    csp: votes ? SHARED_CARD_FRAME_CSP : PROTOTYPE_FRAME_CSP,
+    ...(votes ? { script: FRAME_VOTE_AUTHOR_SCRIPT } : {}),
     theme,
     // The window's chosen fonts and color theme, after the tokens they set (docs/fonts.md, docs/themes.md).
     style: fontStyle ? `${cardStylesheet()}\n${fontStyle}` : cardStylesheet(),
     html: cardBodyMarkup(body, marks).html,
     // Its animations wait until the card is shown, as a scripted page's do.
     held: true,
+    // Hidden until the window's look says otherwise (docs/private-details.md).
+    private: true,
   });
 }
 
@@ -185,7 +198,8 @@ export const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
  * card's width instead. A table with a fixed layout, such as a
  * story's Before and After, needs a definite width to keep its columns even,
  * so it takes the whole room; a picture in any table cell stands as tall as
- * one on its own.
+ * one on its own. An option's box breaks out whole, sized by its picture; its
+ * heading asks for no width of its own, so long words wrap and never widen it.
  *
  * The body is positioned so the change bars, placed absolutely, stay beside
  * its text; a body with bars is wider by their gutter and moved toward the
@@ -228,13 +242,17 @@ export const CARD_MAXIMIZED_STYLE = `
   }
   ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
   ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-inline-end: 0; }
-  ${READING} :is(.inf-pictures > img:first-of-type, td img, th img) {
+  ${FLOW} > .inf-option {
+    width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
+  }
+  ${READING} .inf-option > figcaption { width: 0; min-width: 100%; }
+  ${READING} :is(.inf-pictures > img:first-of-type, .inf-option > img, td img, th img) {
     max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px;
   }
-  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > img {
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures, .inf-option)) > img {
     max-width: var(--inf-breakout); max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; ${BREAKOUT}
   }
-  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > svg[width="100%"] {
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures, .inf-option)) > svg[width="100%"] {
     width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT}
   }
   ${READING} [data-inf-bar] {
@@ -259,7 +277,7 @@ export const CARD_CHANGES_STYLE = `
     position: absolute; inset-inline-start: calc(var(--space-1) - 2px); width: 2px;
     top: anchor(top); bottom: anchor(bottom);
     position-visibility: anchors-visible;
-    border-radius: var(--radius-pill); background: var(--accent); pointer-events: none;
+    background: var(--accent); pointer-events: none;
   }
 `;
 

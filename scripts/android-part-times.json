@@ -3,6 +3,7 @@
     "words": 40531,
     "scene-pen": 39571,
     "scene-thread": 32308,
+    "web-view-frost": 44623,
     "join-read": 75192,
     "join-activity": 83057,
     "join-away": 159979,
@@ -25,7 +26,7 @@
     "talk-tasks": 111862,
     "cards-media": 203796,
     "cards-top-bar": 336400,
-    "cards-revised-scroll": 142662,
+    "cards-revised-scroll": 156608,
     "cards-merge": 239710,
     "cards-swipe": 209841,
     "cards-revise": 48550,
@@ -37,6 +38,7 @@
     "cards-diagram": 69893,
     "cards-run": 73587,
     "cards-reads": 46684,
+    "cards-copy": 45000,
     "cards-place": 69311,
     "cards-turn-place": 150000,
     "cards-files": 53120,
@@ -59,6 +61,7 @@
     "google": 148156,
     "cards-secret": 79401,
     "cards-secret-bring": 79388,
+    "cards-share": 93138,
     "secrets-approvals": 196838,
     "take-over": 107059,
     "keyboard-pinned": 69496,
@@ -68,7 +71,10 @@
     "sample": 36950,
     "move-reach": 60000,
     "push-doze": 60000,
-    "settings-pages": 116832
+    "settings-pages": 247380,
+    "call": 94553,
+    "big-home": 193320,
+    "panels-folded": 146253
   },
   "phone-low": {
     "scene-tier": 99000
@@ -96,15 +102,20 @@
     "scene-tier": 120000,
     "talk-tasks": 142998,
     "cards-secret-bring": 61117,
+    "cards-share": 132339,
     "move-reach": 69339,
     "keyboard-scrolling": 54991,
     "rest": 262724,
     "panels": 143562,
     "panels-files": 79727,
+    "panel-card-read": 106421,
     "cards-swipe": 232437,
     "keyboard-pinned": 64835,
     "keys": 110000,
     "stylus": 64000,
-    "settings-pages": 118510
+    "settings-pages": 271101,
+    "call": 86561,
+    "big-home": 193353,
+    "panels-folded": 196496
   }
 }

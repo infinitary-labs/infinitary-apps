@@ -59,19 +59,28 @@ A `pushes.json` or `push-fcm.json` that cannot be read is never written over, an
 ## When the computer sends
 
 A second `CardNotifier` (`src/core/notifications.ts`) sits beside the Mac's own on the same `inf:cards` broadcast seam (`cardNotifiers`, `src/core/phonePush.ts`), so a phone hears exactly the moments the Mac's notifications show: a new card on the stage, or a card whose author answered the captain's reply.
-A body revision, an ended card and the cards found at start are not news.
+A body revision, an ended card and the cards found at start are not news, but an ended card standing in for its task's closing note is, once (`CardEnded.note`).
+Nor is a note Infinitary writes from its own copy: the startup note and the first crewmate's note (`Card.appNote`, #656).
+Such a note asks nothing of the person, so neither notifier shows its arrival.
+The first mate's answer to a reply under it is news as under any card.
+A paired browser that allows notifications is sent the same moments, held by the same rule, to its own push service instead of the relay (`docs/browser-door.md`, "Notifications").
+The phone apps need no change for this: their alerts come from these pushes, and their in-app notice shows only inside the open app.
 
 - It follows the phone's own notification setting alone: a phone whose setting is off hands no registration ("What the phone hands its computer"), so nothing goes to it.
   The Notifications switch (Settings → General) covers only the notifications computers post, this one's and each view's (`docs/view.md`, "Notifications"), and no phone push or withdrawal reads it.
 - It holds each moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
   When the last word that someone is there ends, it sends each held moment as its own push, oldest first, in its card's words at that time; a card held as new and then answered keeps its place as its newer moment.
-  It drops a held moment whose card was seen, ended or left the stage, the same test a withdrawal uses (`withdrawable`).
+  It drops a held moment whose card was seen,
+  ended or left the stage,
+  the same test a withdrawal uses (`withdrawable`);
+  an ended card standing in for a closing note keeps its moment until it is read or closed.
   Held moments live in memory only, so a first mate that ends forgets them.
 - Someone is at a computer while that computer's window program says so (`SomeoneHere`, `src/core/someoneHere.ts`).
   Each program reads its own computer (`Attendance`, `src/main/attendance.ts`): someone is there while no away reason holds (the screen off, locked, the screen saver or another person's session; `docs/ambient-music.md`, "When nobody is at the computer"), the keyboard or mouse was touched in the last five minutes, and the program would show a card there, in a window in front or a notification it posts itself.
   A computer that cannot tell, such as one on Linux or an isolated run, says someone is there exactly while its window is in front.
 - The first mate's own program tells it directly where it runs a window.
   The window opened beside a first mate a command started (`docs/run.md`, "The window opened beside it") and a view on another Mac each ask `inf:window:someone-here` on their own connection, at each change and again at each welcome.
+  A paired browser's page says it too, while it is in front and was touched in the last five minutes (`docs/browser-door.md`, "Notifications").
   A computer that keeps several first mates says it to each one, through the shown first mate's link and through the link it keeps open to each one not shown, which also says the window is not in front, since it posts that first mate's cards as notifications of its own (`docs/view.md`, "Several first mates").
   The first mate keeps each connection's latest word and forgets it when that connection drops, so a window closed or ended never holds the phone.
   A view does not ask a first mate that does not list the request (`someone-here`, `src/shared/contract-changes/`).
@@ -99,6 +108,7 @@ A view of another Mac reads no task record, so its notifications show the card's
 `kind` says New card or Reply, and `cardId` is the card a tap opens.
 The computer seals it with AES-256-GCM under the phone's key and a random 12-byte nonce, and sends base64url of the nonce, then the ciphertext, then the 16-byte tag.
 The phone opens it in its notification part and shows the title and the body as they are; a push it cannot open keeps the relay's own words, "A card is ready".
+A card the first mate's computer wrote itself (`author: "host"`) names that computer where its words say this computer, before it is sealed, as a window on another computer names it (`cardNotifiers`' `homeName`, `docs/view.md`, "The first mate's own words").
 
 ## What the relay receives
 
@@ -126,7 +136,11 @@ Nothing is tried again and a card skipped while waiting is not sent later, since
 
 A notification for a card the captain has since seen, answered or closed is withdrawn from a phone that takes withdrawals (INF-5209's plan, piece 3), so the phone removes it while Infinitary is in the background there.
 `PhonePushes` remembers which cards it pushed to each such phone, in memory only for this run, and reads each cards broadcast beside the notifiers (`PhonePushes.observe`).
-A pushed card is withdrawn once its newest version was seen anywhere (`currentUpdateSeen`), or once it left the stage: gone, ended, or waiting on its author's answer to the captain's reply.
+A pushed card is withdrawn once its newest version was seen anywhere (`currentUpdateSeen`),
+or once it left the stage:
+gone,
+ended (one standing in for a closing note only once read or closed),
+or waiting on its author's answer to the captain's reply.
 The record does not say which window or device saw a card, so a card seen on the phone itself or in a view of another Mac is withdrawn too.
 A card seen before the relay answered its push is withdrawn once the relay takes it, against the newest cards broadcast; a push whose card was seen or left the stage while the relay had not answered is withdrawn alone once it does, even if a newer update of the card now waits unread; and only while the phone keeps the push address and key that push went to; a phone that hands the same ones again still shows it, while a new address or key forgets the pushes sent to the old ones.
 Each card push carries its own random name (`push`), never given to another push, which the phone's notification part keeps with its notification (`PhonePushSeal.userInfo`), and a withdrawal names, for each card, every push of it the relay took, whichever answer came first.
@@ -202,7 +216,12 @@ The facts are read from the board and the newest cards broadcast as each push or
 
 The glance takes only the room the push's own words leave inside Apple's 4,096 bytes (`fittedGlance`): it keeps its counts and drops rows from the end, working tasks first and then cards, and is left out only when even its counts do not fit.
 A withdrawal fits the pushes still to go first, then the glance, then the pushes that went before, so the glance never crowds out a push still to go.
-A board that cannot be read is one log line, and the push goes without a glance.
+A board that cannot be read is one log line,
+and the push goes without a glance;
+so does a push before the first board is built,
+with no log line,
+since finishing that board at once could hold the computer's main thread for seconds at the start of a long record (`TaskProtocol.builtBoard`,
+`docs/task-record.md`).
 
 On the phone, the notification part writes a card push's glance to the widget's push slot, and the app's `PhoneAppDelegate` a withdrawal's, each named for the computer whose key opened it, only while the app shows that computer, since the widget follows it, and only when its facts are newer than the slot holds of that computer, since Apple may deliver an older push after a newer one (`PhoneGlanceStore.keepPushed`); either then asks iOS to draw the widget again.
 A push opened by a record from before a key per computer names no computer and writes nothing, and a glance a phone cannot read leaves the card's words and the withdrawal as they are.
@@ -210,7 +229,7 @@ An older phone ignores the field, and an older computer sends none, so its phone
 
 ## Tests
 
-- `src/core/phonePush.test.ts`: each phone's post carries only its grant, its push address, its service (`apns` for a registration that names none) and the card sealed under its own key, which only that key opens; an Android phone's names `fcm`; a bounded check over every character width, glance, kind and card id length, and over withdrawal lists from one card to past what fits, finds each sealed text within both Apple's payload and FCM's data; a long title is cut and a reply stays a reply, and the largest notice fits Apple's payload; a 410 or a 403 forgets the registration and a refused grant handed again is not kept, and the refused card goes once more, and only once, under a newer letter's renewed registration; a 429 holds that phone back a minute and a 503 every phone; a refused or unreachable relay is one line with no card words; beside a window with the focus, a card goes at once while the first mate's own program reads nobody at this computer, waits while it reads someone, and stays quiet where that program reads nothing.
+- `src/core/phonePush.test.ts`: each phone's post carries only its grant, its push address, its service (`apns` for a registration that names none) and the card sealed under its own key, which only that key opens; an Android phone's names `fcm`; a bounded check over every character width, glance, kind and card id length, and over withdrawal lists from one card to past what fits, finds each sealed text within both Apple's payload and FCM's data; a long title is cut and a reply stays a reply, and the largest notice fits Apple's payload; a 410 or a 403 forgets the registration and a refused grant handed again is not kept, and the refused card goes once more, and only once, under a newer letter's renewed registration; a 429 holds that phone back a minute and a 503 every phone; a refused or unreachable relay is one line with no card words; beside a window with the focus, a card goes at once while the first mate's own program reads nobody at this computer, waits while it reads someone, and stays quiet where that program reads nothing; a host card's push names the first mate's computer, and a crewmate's card goes as written.
   Its withdrawals: an Android phone hears each within a minute of its card being seen while an iPhone beside it waits out Apple's spacing; a pushed card seen, answered, ended or gone is withdrawn only from the phone that set the flag, sealed for it alone and newest first, never an unseen card; withdrawals go at most three an hour; a card seen before the relay took its push is withdrawn once it does, unless the phone handed a new address or key meanwhile, and only that push when a newer update of the card waits unread; each names every push of a card the relay took, whichever answer came first; a card's newer push stays off the list, the same address and key handed again keep the list and a waiting withdrawal, and a new address or key forgets the pushes sent to the old one; a long list keeps its newest cards that fit Apple's payload, a card pushed too often names its newest pushes that fit and the rest in later withdrawals, and pushes still to go come before a card's long history; the relay's 410 and 403 forget the registration; and a 429 holds only that phone and a 503 every phone for the relay's minute, while other phones' withdrawals and card pushes go on, and an older relay's 404 is one line.
 - `src/core/notifications.test.ts`: a card that arrives is `card`, one that returns with its author's answer is `reply`; over real card bodies (a merge card the host drew from a saved story, a story note behind the app's merge line, a crewmate's question, a note that opens with a heading and a drawing, and a reply with a thread answer) each notice reads its ask line, its name and its gist, a merge card's with no heading Why and no pull request title, and a long body is cut at a whole word.
 - `src/core/phoneLetters.test.ts`: the computer opens the letters the phone sealed (`Fixtures/PhonePushLetters.json`) in the box both name, and nothing sealed under another key; it reads each box at most daily and once more on a refusal; it takes only a newer renew letter, which keeps the key and the withdrawals flag and leaves `pushes.json`'s shape, while a stop forgets the phone; after a refusal it keeps the key for a later letter and forgets it 30 days after the grant ended, or when the phone hands a registration or null; an empty box or a relay without letters is read, any other answer is tried at the next pass, and a `push-letters.json` that cannot be read reads no box.

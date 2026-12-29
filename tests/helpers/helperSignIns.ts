@@ -24,12 +24,13 @@ import { joinHome } from "../../src/core/helper/join";
 import { type HelperRun, type StartHelperOptions, startHelper } from "../../src/core/helper/run";
 import { type HeldSignIns, startSignIns } from "../../src/core/helper/signIns";
 import type { HostKeychain, HostKeychainQuery } from "../../src/core/host";
-import { configureGitSignIn } from "../../src/core/hostEnv";
+import { configureGitRoute } from "../../src/core/hostEnv";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import { WorkDevices } from "../../src/core/placed/workDevices";
 import { SaidPolicies } from "../../src/core/policy/computerPolicies";
 import type { QuotaHttp } from "../../src/core/quota/http";
 import { ModelSlots } from "../../src/core/routing/modelSlots";
+import type { StandbyLockHost } from "../../src/core/standby/lock";
 import { openInMemoryDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { claimedPort } from "./claimedPort";
@@ -192,9 +193,13 @@ export function standInProviders() {
 /**
  * GitHub's device flow and its "who is this", as the computer asks them,
  * answered here: one pending answer, then the computer's own sign-in. The
- * test may make GitHub refuse it, as GitHub does once it no longer accepts one.
+ * test may make GitHub refuse it, as GitHub does once it no longer accepts one,
+ * and approve the next code as another account, whose number GitHub then names.
  */
 export function standInGitHub(options: { hold?: boolean } = {}) {
+  // Every sign-in is the one account's until a test approves another's.
+  const accounts = new Map<string, { login: string; id: number }>();
+  let signsIn = GITHUB_SIGN_IN;
   let hold = options.hold === true;
   const asked: { url: string; auth?: string }[] = [];
   let pending = 1;
@@ -219,14 +224,22 @@ export function standInGitHub(options: { hold?: boolean } = {}) {
     if (url === "https://github.com/login/oauth/access_token")
       return hold || pending-- > 0
         ? json(200, { error: "authorization_pending" })
-        : json(200, { access_token: GITHUB_SIGN_IN, token_type: "bearer", scope: "repo,workflow" });
-    if (url === "https://api.github.com/user")
-      return refuse ? json(401, { message: "Bad credentials" }) : json(200, { login: "octo-mini" });
+        : json(200, { access_token: signsIn, token_type: "bearer", scope: "repo,workflow" });
+    if (url === "https://api.github.com/user") {
+      const account = accounts.get(auth?.replace(/^Bearer /, "") ?? "");
+      return refuse
+        ? json(401, { message: "Bad credentials" })
+        : json(200, account ?? { login: "octo-mini" });
+    }
     return json(404, {});
   });
   return {
     asked,
-    approve: () => {
+    approve: (as?: { token: string; login: string; id: number }) => {
+      if (as) {
+        accounts.set(as.token, { login: as.login, id: as.id });
+        signsIn = as.token;
+      }
       hold = false;
       pending = 0;
     },
@@ -358,6 +371,9 @@ beforeEach(() => {
   // Codex's own callback page would listen on this Mac; a pasted code is the path under test.
   vi.stubEnv("PI_OAUTH_CALLBACK_HOST", "203.0.113.1");
   vi.stubEnv("PI_OFFLINE", "1");
+  // A computer started on its own clock asks the served starter list at
+  // once; an unused port, as every journey's, keeps it off the real feed.
+  vi.stubEnv("INFINITARY_STARTERS_URL", "http://127.0.0.1:9/infinitary-starters.json");
   // GitHub at its own address, which the stand-in answers.
   vi.stubEnv("INFINITARY_GITHUB_OAUTH_URL", "");
   vi.stubEnv("INFINITARY_GITHUB_API_URL", "");
@@ -372,7 +388,7 @@ afterEach(async () => {
   await catalogRefreshesSettled();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
-  configureGitSignIn(undefined);
+  configureGitRoute(undefined);
 });
 
 /**
@@ -385,7 +401,7 @@ export async function joined(
   options: {
     /** Whether the terminal's own Claude login there is signed in. */
     claudeLogin?: "live" | "absent";
-    gitAskpass?: string;
+    gitHelper?: string;
     keychain?: HostKeychain;
     /** That computer's saved passwords, where Claude Code keeps each folder's login. */
     savedPasswords?: ReturnType<typeof standInSavedPasswords>;
@@ -401,6 +417,10 @@ export async function joined(
     onStep?: (signInId: string, step: SignInStep) => void;
     /** The Codex CLI there; none by default, so no test starts the real one. */
     codex?: ReturnType<typeof standInCodex>;
+    /** That computer's native custody, the standby lock's; none by default, so its sign-ins stay in their files. */
+    standbyLock?: StandbyLockHost;
+    /** Starts that computer's own clock (`ComputerAccountsOptions.clock`); off by default, so tests drive its readings. */
+    clock?: boolean;
   } = {},
 ) {
   const homeDir = scratchDir("infinitary-signins-home-");
@@ -523,8 +543,9 @@ export async function joined(
     retryMs: [20],
     ...(options.dial ? { dial: options.dial } : {}),
     log: (line) => logs.push(line),
-    ...(options.gitAskpass ? { gitAskpass: options.gitAskpass } : {}),
+    ...(options.gitHelper ? { gitHelper: options.gitHelper } : {}),
     ...(keychain ? { keychain } : {}),
+    ...(options.standbyLock ? { standbyLock: options.standbyLock } : {}),
     signIns: (start) => {
       held = startSignIns({
         ...start,
@@ -557,7 +578,7 @@ export async function joined(
           const accounts = await startComputerAccounts({
             ...accountsOptions,
             http: allowance.http,
-            clock: false,
+            clock: options.clock ?? false,
             claudeList: {
               read: async () => {
                 claude.listReads += 1;

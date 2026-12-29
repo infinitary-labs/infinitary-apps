@@ -1,5 +1,5 @@
 import type { Card, CardMessage } from "@shared/cards";
-import { endedLineWords } from "@shared/endedCard";
+import { endedLineOf } from "@shared/endedCard";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { describe, expect, it } from "vitest";
 import { centeredRailsWidth } from "../../cards/cardGeometry";
@@ -18,7 +18,8 @@ import { entryView, type PanelsBack, panelsBack, type ViewFacts } from "./entryV
 /** The Tasks dock expanded on the right rail, `max(300px, 20vw)` wide (design/styles.css). */
 function tasksDocked(windowWidth: number): ShellLayout {
   const right = Math.max(300, 0.2 * windowWidth);
-  return { windowWidth, left: 0, right, railsWidth: centeredRailsWidth(0, right) };
+  const railsWidth = centeredRailsWidth(0, right);
+  return { windowWidth, left: 0, right, railsWidth, panelsWidth: railsWidth };
 }
 
 /** A crewmate's card, as the host emits it: its width from the body's facts. */
@@ -80,7 +81,13 @@ describe("what the shown entry gives up for a panel asked into sight", () => {
   });
 
   it("gives up nothing where the docks do not fold", () => {
-    const noDock: ShellLayout = { windowWidth: 1200, left: 0, right: 0, railsWidth: 0 };
+    const noDock: ShellLayout = {
+      windowWidth: 1200,
+      left: 0,
+      right: 0,
+      railsWidth: 0,
+      panelsWidth: 0,
+    };
     expect(givenUp(crewCard("wide"), noDock, false)).toBeNull();
   });
 
@@ -101,7 +108,7 @@ describe("what the shown entry gives up for a panel asked into sight", () => {
         by: "crewmate",
         reason,
         at: 1_765_000_120_000,
-        line: endedLineWords("crewmate", reason),
+        ...endedLineOf("crewmate", reason),
       },
     });
     expect(givenUp(ended, tasksDocked(1200), true)).toBeNull();

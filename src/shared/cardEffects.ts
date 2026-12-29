@@ -105,7 +105,10 @@ export const signInOnSchema = z.object({
 export const forgeSignInOnSchema = z.object({
   deviceId: z.string().min(1).max(64),
   host: z.string().min(1).max(253),
+  /** The host's number for the one account the waiting work uses, which signs in beside any other there. */
+  account: z.string().min(1).max(100).optional(),
 });
+export type ForgeSignInOn = z.infer<typeof forgeSignInOnSchema>;
 
 /**
  * The exact place in Settings a host card's button opens, beside what the
@@ -115,9 +118,8 @@ export const forgeSignInOnSchema = z.object({
  * `point.openSettings` names it (a project's id in Projects, a computer's in
  * Devices, a page in Secrets, `kept:<id>` in Automation, `inbox` in
  * Integrations), and `phone` asks Devices to make a phone's link on
- * arrival. `fromHome` says the act there is only on the first mate's own
- * computer, as Settings shows it: a computer that controls the first mate
- * keeps the card up and says where to choose it. Each is optional, so a
+ * arrival. `fromHome` keeps an act on the first mate's own
+ * computer until both ends support its Settings controls in a view. Each is optional, so a
  * view from before opens the target's section as it did. An agent's card
  * carries only `section` and `item`, and only a place the shared list names
  * (`src/shared/settingsPlaces.ts`): one row Settings lands on, its control
@@ -141,13 +143,15 @@ export const settingsPlaceShape = {
  * over its task's browser - that browser's view with the captain in control (`browser`,
  * docs/task-browser.md "Asking for help"), the card's own attachment naming which browser. With
  * `savedSignIn` the browser gets the captain's saved sign-in for its site instead and goes back to
- * its crewmate ("Signed-in sites"); only the host adds that action.
+ * its crewmate ("Signed-in sites"); only the host adds that action, with `savedSite`, the kept
+ * sign-in its button offered, so the click uses that one or none.
  */
 export const openEffectSchema = z.object({
   kind: z.literal("open"),
   target: z.enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
   folder: z.literal(true).optional(), // A Choose folder button on projects (docs/fleet.md)
   savedSignIn: z.literal(true).optional(),
+  savedSite: z.string().min(1).max(260).optional(),
   signIn: z.string().min(1).max(253).optional(),
   make: deviceMakeSchema.optional(),
   remove: z.string().min(1).max(64).optional(),

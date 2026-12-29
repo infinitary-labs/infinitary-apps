@@ -636,11 +636,25 @@ describe("the deliverable axis (Task B)", () => {
    * sorts it when it starts (FI3-598). The follow-up has no intent: its
    * brief is the one rendered at filing, before any kind existed.
    */
-  async function filedFollowup(kind: "research" | "fix") {
+  async function filedFollowup(kind: "research" | "fix", channel = false) {
     const origin = fakeCrewmate();
     const followup = fakeCrewmate();
     const harness = setup(origin, {
       crewmates: [followup],
+      ...(channel
+        ? {
+            taskCommands: {
+              grant: (taskId: string) => ({
+                env: { INFINITARY_AXI_KEY: `/k/${taskId}` },
+                path: [],
+              }),
+              grantAppTools: (taskId: string) => ({
+                env: { INFINITARY_AXI_KEY: `/k/${taskId}` },
+                path: ["/app/axi-bin"],
+              }),
+            },
+          }
+        : {}),
       openChange: vi.fn(async () => "opened"),
       checkChange: vi.fn(async () => "green"),
       readWorkflow: vi.fn(async () => "workflow log"),
@@ -684,8 +698,25 @@ describe("the deliverable axis (Task B)", () => {
       shape: harness.tasks.get(filed.id)?.shape,
       brief: followup.promptCalls[0] ?? "",
       spec: harness.specs[1] as CrewmateSpec,
+      filed,
     };
   }
+
+  // INF-10193: the crewmate a follow-up starts reads its origin by a command it can run,
+  // in its shell or through its command tool.
+  it("names the origin read by its command in a follow-up's brief", async () => {
+    for (const { filed, brief } of [
+      await filedFollowup("research"),
+      await filedFollowup("research", true),
+    ]) {
+      expect(filed.prompt).toContain("card with the infinitary-task-axi tasks query");
+      expect(brief).toContain("card with the infinitary-task-axi tasks query");
+    }
+    // A change is handed its origin's findings, so the line goes.
+    const change = await filedFollowup("fix", true);
+    expect(change.brief.split("Recorded origin ").length).toBe(2);
+    expect(change.brief).not.toContain("Read the origin's report and card");
+  });
 
   it("briefs a follow-up the classifier calls an answer as one, matching the tools it gets (FI3-598)", async () => {
     const { shape, brief, spec } = await filedFollowup("research");
@@ -695,7 +726,9 @@ describe("the deliverable axis (Task B)", () => {
     expect(brief).toContain("this task's deliverable is an answer, not a change");
     expect(brief).toContain("Rigor: none - this task ships nothing");
     // An answer gets no origin section, so it keeps the line telling it to read the origin.
-    expect(brief).toContain("Read the origin's report and card with the tasks query");
+    expect(brief).toContain(
+      "Read the origin's report and card with the infinitary-task-axi tasks query",
+    );
     expect(brief).not.toContain("Recorded origin ");
     expect(spec.onOpenChange).toBeUndefined();
     expect(spec.onCheckChange).toBeUndefined();
@@ -712,7 +745,9 @@ describe("the deliverable axis (Task B)", () => {
     // A change is handed its origin's findings, so its origin reaches it
     // once: the section, without the filing's line telling it to go and read them.
     expect(brief.split("Recorded origin ").length).toBe(2);
-    expect(brief).not.toContain("Read the origin's report and card with the tasks query");
+    expect(brief).not.toContain(
+      "Read the origin's report and card with the infinitary-task-axi tasks query",
+    );
     expect(await spec.onOpenChange?.({ title: "t", body: "b" })).toBe("opened");
     expect(await spec.onCheckChange?.()).toBe("green");
   });
@@ -1041,7 +1076,9 @@ describe("the deliverable axis (Task B)", () => {
     expect(brief).toContain(`grounded in ${originKey}`);
     expect(brief).toContain("The meter test races its timer.");
     expect(brief).not.toContain("Recorded origin ");
-    expect(brief).not.toContain("Read the origin's report and card with the tasks query");
+    expect(brief).not.toContain(
+      "Read the origin's report and card with the infinitary-task-axi tasks query",
+    );
   });
 
   it("keeps the card whole in the brief when its file cannot be written", async () => {

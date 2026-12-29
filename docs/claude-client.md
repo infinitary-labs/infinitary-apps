@@ -969,9 +969,16 @@ A gateway can name the models its own way, which Claude Code handles with `model
 Where the person's own settings file names an address, its entries whose value is text are a flag setting of every client start.
 Where that file names no address, they stay out, even when the organization's tier names one: they may be another provider's names, which the direct connection would refuse.
 A command line can be read by every user of the computer, so a start with these names takes its flag settings from the file above.
-The client decides which requests they apply to: 2.1.234 and 2.1.358 map a model they know by its full id, so an id a client is too old to know goes out as it is, and so does Haiku 4.5, which the app asks for without the date its full id carries.
+The client decides which requests they apply to:
+2.1.234 and 2.1.358 map a model they know by its full id,
+so an id a client is too old to know goes out as it is,
+and so does Haiku 4.5,
+which the app asks for without the date its full id carries.
 The client's own rule for an organization that limits models is that only the organization's `modelOverrides` then apply.
-On both versions the gateway's name comes back in what an alias in the model list resolves to and, when the gateway puts it in its replies, in the messages; a session's start and a result's usage name the Anthropic id.
+On both versions the gateway's name comes back in what an alias in the model list resolves to and,
+when the gateway puts it in its replies,
+in the messages;
+a session's start and a result's usage name the Anthropic id.
 The app reads those names back to the Anthropic id (`anthropicModelId`, `src/core/claude/claudeModelCatalog.ts`), so the model list, a reply's model and effort, and usage stay on it.
 `claudeAccess.integration.test.ts` holds what a crewmate and a question send, and what the crewmate and the model list report, on the client the product would run.
 

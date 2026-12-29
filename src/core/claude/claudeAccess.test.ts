@@ -540,16 +540,17 @@ describe("the person's Claude Code access as a client starts", () => {
       env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
       modelOverrides: { "claude-sonnet-5": "team-gwmk/claude-sonnet-5" },
     };
-    const seen: { args: string; file: unknown; mode: number }[] = [];
+    const seen: { args: string; file: unknown; mode: number | undefined }[] = [];
     const look = (options: Options | undefined) => {
-      const file = options?.settings as string;
+      const path = options?.settings;
+      const named = typeof path === "string";
       seen.push({
         args: startOf({
           ...options,
           pathToClaudeCodeExecutable: "/usr/local/bin/claude",
         }).args.join("\n"),
-        file: JSON.parse(readFileSync(file, "utf8")).modelOverrides,
-        mode: statSync(file).mode & 0o777,
+        file: named ? JSON.parse(readFileSync(path, "utf8")).modelOverrides : "no file",
+        mode: named ? statSync(path).mode & 0o777 : undefined,
       });
     };
     for (const spec of [

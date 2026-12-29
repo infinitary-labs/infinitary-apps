@@ -1,5 +1,5 @@
 import { delimiter, win32 } from "node:path";
-import { azureRouteSpellings } from "../shared/azureRepos";
+import { azureOriginPrefix, azureRouteSpellings } from "../shared/azureRepos";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { isPublicForgeHost } from "../shared/forge";
 import { addressRefusal, signedOutRefusal } from "../shared/gitRefusals";
@@ -285,6 +285,8 @@ export type GitRoute = {
    * hosts once.
    */
   hosts: (resetHosts: readonly string[]) => readonly string[];
+  /** The origins of the projects on the list, each of which an Azure organization's capitals may be written in. */
+  origins?: () => readonly (string | null | undefined)[];
   /** The hosts whose own credential helpers are set aside (`ForgeSignIns.gitHosts`). */
   resetHosts: () => readonly string[];
   /** The logins of the accounts signed in on a host, which its clone addresses can carry. */
@@ -347,12 +349,17 @@ function helperCommand(path: string, refusal?: string): string {
  * not here is refused in words (`addressRefusal`).
  */
 function routedAddresses(host: string): string[] {
+  const written = (gitRoute?.origins?.() ?? []).flatMap((origin) => {
+    const found = origin ? azureOriginPrefix(origin) : undefined;
+    return found?.host === host ? [found.prefix] : [];
+  });
   const names = isPublicForgeHost(host) ? [host, `www.${host}`] : [host];
   const logins = (gitRoute?.logins?.(host) ?? []).map(encodeURIComponent);
   return [
     ...new Set([
       ...names.flatMap((name) => [`https://${name}/`, `http://${name}/`]),
       ...azureRouteSpellings(host),
+      ...written,
     ]),
     ...logins.map((login) => `https://${login}@${host}/`),
   ];

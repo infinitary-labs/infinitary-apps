@@ -8,11 +8,12 @@ import { forgeAuthRequired } from "./workspace/forgeAuth";
 // endpoint, with real git reading the route's settings.
 const ENDPOINT = "http://127.0.0.1:41999";
 
-function route(hosts: string[]): void {
+function route(hosts: string[], origins: string[] = []): void {
   configureGitRoute({
     endpoint: ENDPOINT,
     helper: "/unused/helper",
     hosts: () => hosts,
+    origins: () => origins,
     resetHosts: () => hosts,
     taskKey: () => "/unused/key",
     fetchKey: () => "/unused/key",
@@ -51,6 +52,26 @@ describe("the git route for an Azure DevOps organization", { timeout: 30_000 }, 
     expect(
       routedTo("https://contoso@contoso.visualstudio.com/DefaultCollection/Platform/_git/api"),
     ).toBe(`${at}/DefaultCollection/Platform/_git/api`);
+  });
+
+  it("routes a project's address with capitals in its organization exactly as the project was added", () => {
+    const origin = "https://dev.azure.com/Contoso/Platform/_git/api";
+    route(["contoso.visualstudio.com"]);
+    expect(routedTo(origin)).toBe(origin);
+    route(
+      ["contoso.visualstudio.com"],
+      [origin, "https://Contoso@Contoso.visualstudio.com/Web/_git/site"],
+    );
+    const at = `${ENDPOINT}/forge/contoso.visualstudio.com`;
+    expect(routedTo(origin)).toBe(`${at}/Platform/_git/api`);
+    expect(routedTo("https://Contoso@Contoso.visualstudio.com/Web/_git/site")).toBe(
+      `${at}/Web/_git/site`,
+    );
+    // A project of another organization adds no route for this one.
+    route(["contoso.visualstudio.com"], ["https://dev.azure.com/Fabrikam/Platform/_git/api"]);
+    expect(routedTo("https://dev.azure.com/Fabrikam/Platform/_git/api")).toBe(
+      "https://dev.azure.com/Fabrikam/Platform/_git/api",
+    );
   });
 
   it("leaves SSH, another organization and an organization with no sign-in to their own routes", () => {

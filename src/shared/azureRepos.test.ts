@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { azurePlace, azureRouteSpellings } from "./azureRepos";
+import { azureOriginPrefix, azurePlace, azureRouteSpellings } from "./azureRepos";
 import { forgeOf, hostOfAddress, isRepository, kindOfHost } from "./forge";
 import { AZURE, forgeKeyIntro, forgeKeyProblemText } from "./forges";
 
@@ -101,5 +101,29 @@ describe("the organization as a person reads it", () => {
     expect(forgeKeyProblemText("refused", "contoso.visualstudio.com", AZURE)).toBe(
       "dev.azure.com/contoso did not accept that key. Make a new one and try again.",
     );
+  });
+});
+
+describe("azureOriginPrefix", () => {
+  it("keeps an origin's prefix up to its organization exactly as written, with the lowercase sign-in host", () => {
+    expect(azureOriginPrefix("https://dev.azure.com/Contoso/Platform/_git/api")).toEqual({
+      host: "contoso.visualstudio.com",
+      prefix: "https://dev.azure.com/Contoso/",
+    });
+    expect(azureOriginPrefix("https://Contoso@dev.azure.com/Contoso/Platform/_git/api")).toEqual({
+      host: "contoso.visualstudio.com",
+      prefix: "https://Contoso@dev.azure.com/Contoso/",
+    });
+    expect(
+      azureOriginPrefix("https://Contoso.visualstudio.com/DefaultCollection/Web/_git/site"),
+    ).toEqual({
+      host: "contoso.visualstudio.com",
+      prefix: "https://Contoso.visualstudio.com/",
+    });
+  });
+
+  it("names nothing for SSH, another host or a GitHub address", () => {
+    expect(azureOriginPrefix("git@ssh.dev.azure.com:v3/Contoso/Platform/api")).toBeUndefined();
+    expect(azureOriginPrefix("https://github.com/Contoso/api")).toBeUndefined();
   });
 });

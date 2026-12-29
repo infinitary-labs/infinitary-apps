@@ -838,7 +838,10 @@ as for Bitbucket.
 A project is `<project>/<repository>`, and its clone address is `https://dev.azure.com/<org>/<project>/_git/<repository>` with each name percent-encoded.
 A pasted Azure Repos link is looked up exactly (`findProject`).
 
-The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`, and `routedSpellings` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host.
+The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`,
+and `routedSpellings` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host,
+and one for the prefix of each Azure project's own origin exactly as written (`azureOriginPrefix`),
+since git matches letters as they are and an organization may be written with capitals.
 A project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
 An HTTPS refusal from `dev.azure.com` or the organization's host waits for that organization's sign-in through `forgeAuthRequired`, and a refusal from another organization's address does not.
 A token made since July 2024 is 84 letters and digits with `AZDO` at the 77th to 80th,

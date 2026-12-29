@@ -101,3 +101,23 @@ export function azureRouteSpellings(host: string): string[] {
     `https://${organization}@dev.azure.com/${organization}/`,
   ];
 }
+
+/**
+ * The prefix of an Azure Repos HTTPS origin up to its organization, exactly as
+ * written, with the sign-in host it belongs to. git's `insteadOf` matches
+ * letters as they are, so an origin written `dev.azure.com/Contoso/` is routed
+ * by that spelling as well as by the lowercase ones `azureRouteSpellings` gives.
+ */
+export function azureOriginPrefix(origin: string): { host: string; prefix: string } | undefined {
+  const found =
+    /^(https:\/\/(?:[^@/\s]+@)?)(dev\.azure\.com\/([^/\s]+)\/|([^/@\s]+)\.visualstudio\.com\/)/i.exec(
+      origin,
+    );
+  if (!found) return undefined;
+  const organization = found[3] ?? found[4];
+  if (!organization) return undefined;
+  return {
+    host: `${organization.toLowerCase()}.visualstudio.com`,
+    prefix: `${found[1]}${found[2]}`,
+  };
+}

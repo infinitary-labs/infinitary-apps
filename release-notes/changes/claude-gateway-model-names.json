@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "claude-gateway-model-names",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Claude work goes through when your gateway names models its own way",
+      "body": "When your own Claude Code settings send Claude through your company's address and set modelOverrides, Infinitary now uses those model names too. Before, it sent the plain name, and an address that expects its own names refused the work.",
+      "noPicture": "Only the model name sent with a request changes; no screen looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -59,6 +59,32 @@ const CONTEXT_VARIANT = /\[[^\]]*\]$/;
 const DATED_SNAPSHOT = /-\d{8}$/;
 
 /**
+ * The Anthropic id behind a model name the client reports. With the person's
+ * `modelOverrides` (`claudeAccess.ts`), clients 2.1.234 and 2.1.358 name the
+ * gateway's model in what an alias resolves to, and pass on whatever name the
+ * gateway's reply carries, while a session's start and a result's usage name
+ * the Anthropic id. Several ids may share one gateway name, or be another
+ * id's: the model `asked` for is then the one meant.
+ */
+export function anthropicModelId(
+  name: string,
+  overrides: Readonly<Record<string, string>> = {},
+  asked?: string,
+): string {
+  const windowless = (text: string) => text.trim().replace(CONTEXT_VARIANT, "");
+  const ids = Object.keys(overrides).filter(
+    (id) => windowless(overrides[id] ?? "") === windowless(name),
+  );
+  if (asked !== undefined) {
+    const wanted = canonicalClaudeModelId({ value: asked });
+    const own = ids.find((id) => canonicalClaudeModelId({ value: id }) === wanted);
+    if (own) return own;
+    if (canonicalClaudeModelId({ value: name }) === wanted) return name;
+  }
+  return ids[0] ?? name;
+}
+
+/**
  * One catalog row as the runnable model id Infinitary would name. The client's
  * own `resolvedModel` is the authority where it is given ("sonnet" ->
  * "claude-sonnet-5"); a row that does not resolve is taken at its `value`,
@@ -196,6 +222,14 @@ export async function readClaudeModelCatalog(
       // i18n-exempt: a failed read falls back to the shipped list and is only logged.
       timeoutText: "Claude did not list its models in time.",
     },
-    (query) => query.supportedModels(),
+    async (query) =>
+      (await query.supportedModels()).map((row) =>
+        row.resolvedModel
+          ? {
+              ...row,
+              resolvedModel: anthropicModelId(row.resolvedModel, options.settings?.modelOverrides),
+            }
+          : row,
+      ),
   );
 }

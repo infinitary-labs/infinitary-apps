@@ -31,17 +31,20 @@ import { claudeConfigFile, defaultClaudeConfigDir } from "./claudeQuota";
  * organization's tier needs nothing from the app: the client reads it in
  * every session whatever `settingSources` says. Of the person's own
  * settings only the command, the address, its fixed key, the custom headers
- * a gateway asks for (`ANTHROPIC_CUSTOM_HEADERS`, such as a team id) and the
- * choice not to have the client ask Anthropic about each site before it reads
- * a page there (`skipWebFetchPreflight`) reach a session (`accessSettings`),
- * all but the last in the client's environment (`carriedAccess`). The only
- * other parts of that file read are a company's usage reporting setup, which
- * the app's receiver passes on (`claudeReporting.ts`), the Amazon Bedrock
- * address, region and profile the Bedrock sign-in starts from
- * (`readClaudeBedrockSetup`), and the proxy, certificate authority and
- * privacy choices a client's environment carries (`claudePersonEnv.ts`);
- * everything else stays out. The headers may also come from the person's
- * login shell, where the settings file's own win, as they do in the client.
+ * a gateway asks for (`ANTHROPIC_CUSTOM_HEADERS`, such as a team id), beside
+ * the person's own address the gateway's own model names (`modelOverrides`),
+ * and the choice not to have the client ask Anthropic about each site before
+ * it reads a page there (`skipWebFetchPreflight`) reach a session
+ * (`accessSettings`): the names as a flag setting in a private file, the
+ * choice as a flag setting, the rest in the client's environment
+ * (`carriedAccess`). The only other parts of that file read are a company's
+ * usage reporting setup, which the app's receiver passes on
+ * (`claudeReporting.ts`), the Amazon Bedrock address, region and profile the
+ * Bedrock sign-in starts from (`readClaudeBedrockSetup`), and the proxy,
+ * certificate authority and privacy choices a client's environment carries
+ * (`claudePersonEnv.ts`); everything else stays out. The headers may also
+ * come from the person's login shell, where the settings file's own win, as
+ * they do in the client.
  */
 
 /** The organization's access, or the person's own, as a fact the row and the store stamp read. */
@@ -64,6 +67,8 @@ export type ClaudeAccessSettings = {
     ANTHROPIC_AUTH_TOKEN?: string;
     ANTHROPIC_API_KEY?: string;
   };
+  /** The gateway's own name for each Anthropic model id; only ever set beside an address. */
+  modelOverrides?: Record<string, string>;
   /** Theirs turned on: the client reads a page without first sending Anthropic the site's name. */
   skipWebFetchPreflight?: true;
   /**
@@ -260,6 +265,7 @@ type TierKeys = {
   command?: string;
   address?: string;
   headers?: string;
+  models?: Record<string, string>;
   token?: string;
   apiKey?: string;
   skipsSiteCheck?: true;
@@ -277,6 +283,10 @@ function tierKeys(settings: unknown): TierKeys {
   const address = typeof raw === "string" ? raw.trim() : "";
   const headers =
     typeof env.ANTHROPIC_CUSTOM_HEADERS === "string" ? env.ANTHROPIC_CUSTOM_HEADERS : "";
+  const { modelOverrides } = record;
+  const models = Object.entries(
+    modelOverrides && typeof modelOverrides === "object" ? modelOverrides : {},
+  ).filter((entry): entry is [string, string] => typeof entry[1] === "string");
   const text = (name: string) => {
     const value = env[name];
     return typeof value === "string" ? value.trim() : "";
@@ -287,6 +297,7 @@ function tierKeys(settings: unknown): TierKeys {
     ...(command ? { command } : {}),
     ...(address ? { address } : {}),
     ...(headers.trim() ? { headers } : {}),
+    ...(models.length > 0 ? { models: Object.fromEntries(models) } : {}),
     ...(record.skipWebFetchPreflight === true ? { skipsSiteCheck: true } : {}),
     ...(token ? { token } : {}),
     ...(apiKey ? { apiKey } : {}),
@@ -345,6 +356,9 @@ export async function readClaudeAccess(
   const settings: ClaudeAccessSettings = {
     ...(own.command ? { apiKeyHelper: own.command } : {}),
     ...(Object.keys(env).length > 0 ? { env } : {}),
+    // Without an address of the person's own, the names may be another provider's,
+    // which the direct connection would refuse.
+    ...(own.address && own.models ? { modelOverrides: own.models } : {}),
     ...(own.skipsSiteCheck ? { skipWebFetchPreflight: true } : {}),
   };
   const source = accessSource(organization, own);
@@ -450,19 +464,20 @@ const TOKEN_COMMAND_FROM_ENV = `eval "$${CLAUDE_TOKEN_COMMAND_ENV}"`;
  * Windows that setting is the command itself: `cmd.exe` expands variables once, so those a command
  * names would stay as written if it came out of another. Where the client's
  * own configuration file would replace one of these, they are all flag
- * settings too, which puts that start's flag settings in a file
- * (`handedSettings`). The choice about the check of each site has no
- * variable, so it is always a flag setting. The client lays its
- * organization's tier over all of them, so where that tier sets any of
- * these, its own wins.
+ * settings too. The gateway's model names and the choice about the check of
+ * each site have no variable, so they are always flag settings. An address,
+ * key, headers or model names among them put that start's flag settings in a
+ * file (`handedSettings`). The client lays its organization's tier over all
+ * of them, so where that tier sets any of these, its own wins.
  */
 export function carriedAccess(access: ClientClaudeAccess = {}): {
   env: NonNullable<ClaudeAccessSettings["env"]> & { [CLAUDE_TOKEN_COMMAND_ENV]?: string };
   settings: ClaudeAccessSettings;
 } {
-  const { apiKeyHelper: command, env } = access;
+  const { apiKeyHelper: command, env, modelOverrides } = access;
   const settings: ClaudeAccessSettings = {
     ...(access.overridden && env ? { env } : {}),
+    ...(modelOverrides ? { modelOverrides } : {}),
     ...(access.skipWebFetchPreflight ? { skipWebFetchPreflight: true } : {}),
   };
   if (command === undefined) return { env: { ...env }, settings };

@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import {
@@ -111,6 +111,48 @@ describe("Claude access set up for Claude Code", () => {
     expect(accessFlagSettings(read)).toEqual({
       apiKeyHelper: "~/bin/gateway-token --profile work",
       env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
+    });
+  });
+
+  // Issue 3322: a gateway that names models its own way refuses the plain Anthropic name.
+  it("takes the gateway's model names beside an address, and only entries that are text", async () => {
+    personalSettings(OWN_GATEWAY);
+    const modelOverrides = { "claude-sonnet-5": "team/claude-sonnet-5", "claude-opus-5": 5 };
+    // The library's reader drops a whole settings file that maps a model to anything but text, so
+    // the odd entry is laid over what it read.
+    const read = await readClaudeAccess(async (options) => {
+      const resolved = await planted()(options);
+      const sources = resolved.sources.map((tier) => ({
+        ...tier,
+        settings: { ...tier.settings, modelOverrides },
+      }));
+      return { ...resolved, sources } as unknown as typeof resolved;
+    });
+    expect(accessFlagSettings(read).modelOverrides).toEqual({
+      "claude-sonnet-5": "team/claude-sonnet-5",
+    });
+  });
+
+  it.each([
+    { sets: "nothing else", own: {}, organization: undefined },
+    {
+      sets: "a token command and headers",
+      own: {
+        apiKeyHelper: "~/bin/gateway-token",
+        env: { ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: platform" },
+      },
+      organization: undefined,
+    },
+    {
+      sets: "nothing else, under an organization's address",
+      own: {},
+      organization: { env: { ANTHROPIC_BASE_URL: "https://claude.corp.example.com" } },
+    },
+  ])("leaves model names out when the person's file sets $sets", async ({ own, organization }) => {
+    personalSettings({ ...own, modelOverrides: { "claude-sonnet-5": "team/claude-sonnet-5" } });
+    expect(accessFlagSettings(await readClaudeAccess(planted(organization)))).toEqual({
+      ...own,
+      ...(organization ? { gateway: "organization" } : {}),
     });
   });
 
@@ -484,6 +526,73 @@ describe("the person's Claude Code access as a client starts", () => {
           );
         }
     }
+  });
+
+  // Issue 3322's plan: every user of a computer can read a command line, so the names go in the file.
+  it("carries the gateway's model names in the settings file, off the command line", async () => {
+    const dir = scratchDir("infinitary-claude-access-names-");
+    const [configDir, recordDir, temporary] = ["account", "record", "temporary"].map((name) => {
+      mkdirSync(join(dir, name));
+      return join(dir, name);
+    }) as [string, string, string];
+    for (const name of ["TMPDIR", "TEMP", "TMP"]) vi.stubEnv(name, temporary);
+    const access: ClaudeAccessSettings = {
+      env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
+      modelOverrides: { "claude-sonnet-5": "team-gwmk/claude-sonnet-5" },
+    };
+    const seen: { args: string; file: unknown; mode: number }[] = [];
+    const look = (options: Options | undefined) => {
+      const file = options?.settings as string;
+      seen.push({
+        args: startOf({
+          ...options,
+          pathToClaudeCodeExecutable: "/usr/local/bin/claude",
+        }).args.join("\n"),
+        file: JSON.parse(readFileSync(file, "utf8")).modelOverrides,
+        mode: statSync(file).mode & 0o777,
+      });
+    };
+    for (const spec of [
+      codingSpec({ binding, model, cwd: "/worktree", recordDir }),
+      questionSessionSpec({ binding, model, homeDir: "/home/person", instruction: "Pick one." }),
+    ]) {
+      const { factory, harness } = scriptedClaudeQuery({
+        onInput: (_message, emit) => {
+          look(harness().options);
+          emit({ type: "result", subtype: "success", is_error: false, result: "Aye." });
+          emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+        },
+      });
+      const session = await scriptedClaudeFactory({
+        configDir,
+        query: factory,
+        accessSettings: async () => access,
+      }).open(spec);
+      await session.prompt("Say aye.");
+      session.dispose();
+      await session.closed();
+    }
+    await withIdleClaudeQuery(
+      {
+        timeoutMs: 5_000,
+        timeoutText: "not in time",
+        configDir,
+        settings: access,
+        factory: ({ options }) => {
+          look(options);
+          return { close: () => {} };
+        },
+      },
+      async () => {},
+    );
+    expect(seen).toHaveLength(3);
+    for (const start of seen) {
+      expect(start.args).not.toContain("gwmk");
+      expect(start.file).toEqual(access.modelOverrides);
+      if (process.platform !== "win32") expect(start.mode).toBe(0o600);
+    }
+    await scriptedRecordsFlushed();
+    await vi.waitFor(() => expect(readdirSync(temporary)).toEqual([]));
   });
 
   /**

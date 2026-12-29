@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { checkCatalog } from "../models/catalogChecks";
 import { IdleClaudeQueryStopped } from "./claudeIdleQuery";
 import {
+  anthropicModelId,
   type ClaudeModelRow,
   canonicalClaudeModelId,
   canonicalClaudeModelIds,
@@ -82,6 +83,34 @@ describe("normalizing the client's catalog rows", () => {
     expect(
       canonicalClaudeModelIds([{ value: "  " }, { value: "sonnet", resolvedModel: " " }]),
     ).toEqual(["sonnet"]);
+  });
+});
+
+/**
+ * Issue 3322: with the person's `modelOverrides` handed on, clients 2.1.234 and 2.1.358 report the
+ * gateway's names, with their own window mark after them. A mapping may name one gateway model for
+ * several ids, or give one Anthropic model's id to another.
+ */
+describe("the Anthropic id behind a gateway's model name", () => {
+  const OVERRIDES = {
+    "claude-sonnet-5": "team/claude-sonnet-5",
+    "claude-opus-5": "team/opus",
+    "claude-opus-5-5": "team/opus",
+    "claude-haiku-4-5-20251001": "team/haiku",
+    "claude-opus-4-8": "claude-opus-5-6",
+  };
+
+  it.each([
+    { name: "team/claude-sonnet-5", asked: undefined, id: "claude-sonnet-5" },
+    { name: "team/claude-sonnet-5[1m]", asked: undefined, id: "claude-sonnet-5" },
+    { name: "claude-fable-5-2", asked: undefined, id: "claude-fable-5-2" },
+    { name: "team/opus", asked: "claude-opus-5-5", id: "claude-opus-5-5" },
+    { name: "team/opus", asked: "claude-opus-5", id: "claude-opus-5" },
+    { name: "team/haiku", asked: "claude-haiku-4-5", id: "claude-haiku-4-5-20251001" },
+    { name: "claude-opus-5-6", asked: "claude-opus-4-8", id: "claude-opus-4-8" },
+    { name: "claude-opus-5-6", asked: "claude-opus-5-6", id: "claude-opus-5-6" },
+  ])("reads $name as $id when $asked was asked for", ({ name, asked, id }) => {
+    expect(anthropicModelId(name, OVERRIDES, asked)).toBe(id);
   });
 });
 

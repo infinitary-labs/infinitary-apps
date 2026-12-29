@@ -1,6 +1,6 @@
 import type { FmUsage } from "@shared/events";
 import type { SessionEvent, SessionSpec, ThinkingLevel, WritingModel } from "../session/session";
-import { canonicalClaudeModelId } from "./claudeModelCatalog";
+import { anthropicModelId, canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
 import { claudeReasoningCapabilities } from "./reasoning";
@@ -18,6 +18,8 @@ export class ClaudeServedModel {
   private answering: string | undefined;
   /** The model that wrote the newest reply of this client's. */
   private replyModel: string | undefined;
+  /** The gateway's model names the attached client was started with. */
+  private overrides: Readonly<Record<string, string>> | undefined;
 
   /** `effort` is the level the attached client serves at, none without one. */
   constructor(
@@ -40,12 +42,13 @@ export class ClaudeServedModel {
 
   /** A session that named no model keeps the first one it learns. */
   want(id: string | undefined): void {
-    this.asked ??= id;
+    this.asked ??= id === undefined ? undefined : anthropicModelId(id, this.overrides);
   }
 
   /** A new client has written no reply yet. */
-  clientStarted(): void {
+  clientStarted(overrides?: Readonly<Record<string, string>>): void {
     this.replyModel = undefined;
+    this.overrides = overrides;
   }
 
   /** The client says `raw` writes the conversation's reply. */
@@ -105,12 +108,17 @@ export class ClaudeServedModel {
   }
 
   /**
-   * A model the client reported, as Infinitary names it: the client's own
-   * variant and snapshot marks (`[1m]`, a date) name the same model, and the
-   * spec's model keeps the id the spec gave it.
+   * The Anthropic id of a model the client or its cost reports name: a
+   * gateway's own name, and the client's variant and snapshot marks (`[1m]`,
+   * a date), name the same model.
    */
+  canonical(raw: string): string {
+    return canonicalClaudeModelId({ value: anthropicModelId(raw, this.overrides, this.asked) });
+  }
+
+  /** A model the client reported, as Infinitary names it: the spec's model keeps the id the spec gave it. */
   private named(raw: string): string {
-    const id = canonicalClaudeModelId({ value: raw });
+    const id = this.canonical(raw);
     const spec = this.spec.model?.id;
     return spec && canonicalClaudeModelId({ value: spec }) === id ? spec : id;
   }

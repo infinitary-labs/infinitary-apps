@@ -126,7 +126,16 @@ What the first mate did is recorded where the call succeeds (a typed result, nev
 - a setting or operation recorded (`create_task`, `update_task`, `schedule_prompt`, `remember`, `forget`, a `record_knowledge` write that changed the collection, `personalize`, `install_plugin`, a flag, an applied `app_change`, which `cancel_schedule` is, a `use_integration` change or send that ran);
 - a card closed (`close_card`), and a reaction (an emote mark in the turn's words, `src/core/orchestrator/emoteMarks.ts`);
 - a card the first mate brought forward (`app_change` show-card, an open card or a closed one), as `shown` with the card's id beside the change's own record:
-  the catalog's trail names the card it showed (`catalogDispatch.ts`), and `FirstmateAgent.appActionRecorded` records it;
+  the catalog's trail names the card it showed (`catalogDispatch.ts`),
+  and `FirstmateAgent.appActionRecorded` records it only when the captain can see the card after the move,
+  its place on the stack or ended (`shownToCaptain`),
+  or a closed card,
+  which has no place and comes back read-only;
+  a card that stays off the stack,
+  such as a story note waiting for its merge or a card waiting for its author's answer,
+  does not come forward,
+  so nothing is recorded and the message keeps its one retry,
+  where the first mate can say what the card waits for;
 - a reply a live call's voice was handed to speak, recorded for each spoken message it answers (`spoken`, `FirstmateAgent.spokenOnCall`, `docs/live-voice.md` "The bridge"); a reply that reaches no live session, because the call ended or its window's link dropped, records nothing.
 
 Never recorded: a refused or thrown call, a lookup (`crew_status`, `tasks`, `locate_project`, `app_state`, `supervision_log`, `knowledge`, `integrations`, a `use_integration` read), a `record_knowledge` call repeating an earlier request, and a graph refusal returned as text.
@@ -229,6 +238,10 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   A command run for the message that outlived its turn is such a wait too (`AskEndingHost.commandOpen`):
   the message reads as working while the command runs or its answer waits unread,
   and the turn that reads the `command-answered` wake reads the message.
+  Either turn saves when it read the answer with the message's delivery facts (`answerReadAt`,
+  `TaskService.capture.noteAnswerRead`),
+  so a card brought forward before then no longer answers the message;
+  one brought forward in that turn still does.
   Several messages asked of one long task each wait on their own requests and end on their own answers; the messages one steer names share its one request, and the turn that reads its answer reads every one of them.
   A crewmate that answers with `reply`'s `response` writes its answer as a line in an open card's thread, where the captain reads it: the message is then accepted on that card (`AskEnding` reads `InboxStore.answeredLine`), and the `requested-response` wake names the line and tells the first mate not to write it again; a closed card's dated clarification does neither for that response, so the message keeps its relay sentence and the one retry.
   The first mate's own clarification ends nothing unless it names the captain's newest message on that card: that line is the message's reply (`noteTyped` records `kind: reply`), so the retry the wake asks for can land.
@@ -301,6 +314,13 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   So is a reaction to a message that asks nothing, the first mate's own judgment.
   So is a card the first mate brought forward for a message whose own work never started, whoever wrote the card, which becomes its answer:
   the captain asked to see that card, and the first mate's own line on a crewmate's card is only a comment.
+  Only a card the captain can see after the move counts,
+  and only one brought forward after the newest answer the message waited on was read,
+  if any:
+  a card brought forward beside a question passed to a crewmate,
+  or beside a command that outlived its turn,
+  answers only part of the message,
+  so the turn that reads that answer still owes the rest.
   So is a reply the call's voice spoke for a spoken message whose own work never started: the captain heard it, so no output-only retry follows it and holds the next spoken message.
   Once its work has started, the card brought forward or the spoken words were only that work's start, and the message is judged by its work's ending as any other.
 - **Seen.**

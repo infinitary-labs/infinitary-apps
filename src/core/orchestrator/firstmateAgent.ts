@@ -211,13 +211,9 @@ export class FirstmateAgent {
 
   /**
    * A change the first mate made through the catalog: a direction kept tucks,
-   * the rest tick. A card it brought forward is also the message's answer,
-   * the one the captain asked to see, so the message ends answered on it,
-   * but only a card they can see after the move: one on the stack or ended,
-   * or a closed card, which has no place and opens read-only. One that waits
-   * off the stack for a merge or its author's answer came nowhere, so the
-   * message keeps its one retry, where the first mate can say what it waits
-   * for.
+   * the rest tick. A card it brought forward that the captain can see after
+   * the move (on the stack, ended, or closed, with no place) is also the
+   * message's answer; one still waiting off the stack leaves it its retry.
    */
   appActionRecorded(id: string, action?: ActionName, value?: Record<string, unknown>): void {
     this.asks.attach(id, "app_change");

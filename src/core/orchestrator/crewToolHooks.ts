@@ -399,8 +399,16 @@ export class CrewToolHooks {
         return "refused" in shown ? String(shown.text) : JSON.stringify(shown);
       },
       onUseIntegration: async (input) =>
-        (await reach.call(input.name, input.action, input.input ?? {}, undefined, input.reason))
-          .text,
+        (
+          await reach.call(
+            input.name,
+            input.action,
+            input.input ?? {},
+            undefined,
+            input.reason,
+            input.replaces,
+          )
+        ).text,
     };
   }
 
@@ -1101,6 +1109,7 @@ export class CrewToolHooks {
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnRefused = event.refused;
         task.lastTurnServerReason = event.serverReason;
+        task.lastTurnReplyRefused = event.replyRefused;
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;
         task.lastTurnUnexpected = event.unexpected;

@@ -72,6 +72,8 @@ const INPUTS = [
   "scripts/generate-phone-settings.ts", "tests/helpers/phoneSettings.ts",
   // INF-3830 piece 2: the test home's fixture panel and the controls the Panels part asks of it.
   "tests/helpers/phonePanels.ts", "tests/fixtures/phone-panels/phone-tally/", "tests/fixtures/phone-panels/phone-shy/",
+  // The panels-folded part's stand-in panels, whose headers the phone shows collapsed (INF-19387).
+  "tests/fixtures/phone-panels/phone-survey/", "tests/fixtures/phone-panels/phone-runners/",
   // The panels-files part's fixture panel, which keeps a file for the phone to show.
   "tests/fixtures/panel-files/reports/",
   // INF-4207 piece 9: the test home's computer that keeps a copy, which the take-over part asks to take over.
@@ -95,6 +97,8 @@ const INPUTS = [
   "tests/helpers/phoneLateFontCards.ts",
   // INF-6865: the cards-revised-scroll part's long card, revised in place.
   "tests/helpers/phoneRevisedCard.ts",
+  // INF-18817: the same part's approval card, which a waiting call joins while it is read.
+  "tests/helpers/phoneApprovalCard.ts",
   "tests/helpers/phoneSwipeFixture.ts",
   // INF-7472: the scene-drift part's crew and cards.
   "tests/helpers/phoneSceneDrift.ts",

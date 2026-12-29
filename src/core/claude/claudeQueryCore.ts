@@ -114,7 +114,7 @@ export type ClaudeSessionDeps = {
   /**
    * The client reported at start a mode in which a crewmate's work would
    * stop: a Claude Code policy leaves it in neither permission bypass nor
-   * auto mode on this account (`ClaudeRollingSession.notePermissionMode`).
+   * auto mode on this account (`ClaudeSessionMode.notePermissionMode`).
    */
   onBypassWithheld?: (accountId: string) => void;
   /** A turn succeeded on this account: the provider accepted its login. */

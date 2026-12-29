@@ -330,9 +330,11 @@ extension PhoneCardPane {
             if !words.isEmpty { answers.append(PhoneCardHeld.written(words)) }
             // INF-5608 piece 2: the field's photos and queued notes go in the same press to a computer that takes them.
             let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
+            var value = held.value(answers: answers)
+            if let picked = reviewPick(action) { value["reviewModel"] = picked.sent }
             let args: [PhoneJSON] = [
                 .string(card.id), action["id"], .string("chrome"),
-                .object(held.value(answers: answers)),
+                .object(value),
                 card.submission(reading: reading, fresh: snapshot.fresh),
             ]
             return PhoneSwipePreparedSend(

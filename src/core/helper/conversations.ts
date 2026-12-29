@@ -45,9 +45,10 @@ import { computerForgesDir, computerKnownHosts } from "./forges";
 import type { OwnAccounts } from "./ownAccounts";
 import { followPersonalPolicy, PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
+import type { ProjectAccounts } from "./projectAccounts";
 import { SessionHost } from "./sessionHost";
 import { PLACED_TOOL_WAIT_MS } from "./toolWait";
-import { WorkingCopies } from "./workingCopies";
+import { WorkingCopies, type WorkingCopiesOptions } from "./workingCopies";
 
 /**
  * The conversations a computer that runs work holds, composed with this
@@ -297,6 +298,10 @@ export async function startConversations(options: {
    * starts so no git runs outside it; it reads each task's branch here.
    */
   gitRoute?: Promise<import("../forge/gitEndpoint/openGitRoute").GitRouteHandle>;
+  /** The work mode's record of the account each project uses. */
+  projectAccounts?: ProjectAccounts;
+  /** What a project's host names as stopping this computer's own sign-in from it. */
+  projectBlock?: WorkingCopiesOptions["projectBlock"];
   /**
    * Those sign-ins when this computer keeps or is making any, without loading
    * them: a Claude conversation runs on this user's login either way, and
@@ -355,6 +360,8 @@ export async function startConversations(options: {
         .accounts(host)
         .some((held) => held.user === account),
     knownHosts: () => computerKnownHosts(options.dataDir),
+    ...(options.projectAccounts ? { projectAccounts: options.projectAccounts } : {}),
+    ...(options.projectBlock ? { projectBlock: options.projectBlock } : {}),
   });
   // Here a task owns the branch the home named for its working copy, and a
   // project's working branch is the one the home named with it, both kept

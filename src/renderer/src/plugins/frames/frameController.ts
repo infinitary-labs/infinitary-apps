@@ -1,6 +1,6 @@
 import { windowFrameMessage } from "@shared/browserFrames";
 import type { CardSection } from "@shared/cardSectionName";
-import type { CardAnswer, CardWidth } from "@shared/cards";
+import { type CardAnswer, type CardWidth, questionAnswers } from "@shared/cards";
 import type { MoveKey } from "@shared/keyboard";
 import {
   PERSONAL_STORE_VALUE_MAX_BYTES,
@@ -128,8 +128,11 @@ export type FrameMountSpec = DocumentSpec & {
    * action's result (a panel's `cards.emit` answers the card's id).
    */
   onAction: (actionId: string, value: unknown, frame?: DOMRect) => unknown;
-  /** The page's height, measured at a width: a reading at width 0 is never passed on. */
-  onResize?: (height: number) => void;
+  /**
+   * The page's height, measured at a width: a reading at width 0 is never passed on. Until
+   * `initialized`, a page can report the height of only the part it has read so far.
+   */
+  onResize?: (height: number, initialized: boolean) => void;
   /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
   onFactsLine?: (width: number | undefined) => void;
   /** Whether the page scrolls a list of its own, with each reading of its height. */
@@ -442,7 +445,7 @@ export class FrameController {
   /** Presses the frame said began in its window (`pressed`), counted from its birth. */
   private pressed = 0;
   /** Each `heard` waiting on the pong to its own ping, by that ping's number. */
-  private readonly hearing = new Map<number, () => void>();
+  private readonly hearing = new Map<number, (answered: boolean) => void>();
   private missed = 0;
   /** Pings this document answered in a row, until it is steady (`onSteady`). */
   private kept = 0;
@@ -827,7 +830,7 @@ export class FrameController {
       }
       case "pong":
         if (message.seq > this.answeredSeq) this.answeredSeq = message.seq;
-        for (const [seq, heard] of this.hearing) if (seq <= message.seq) heard();
+        for (const [seq, heard] of this.hearing) if (seq <= message.seq) heard(true);
         return;
       case "resize":
         if (message.document !== this.documentId) return;
@@ -839,7 +842,7 @@ export class FrameController {
         // every frame's width under its drawing (INF-4619). The page
         // reports again once it has its width.
         if (message.width !== 0) {
-          this.spec.onResize?.(message.height);
+          this.spec.onResize?.(message.height, message.initialized === true);
           this.spec.onFactsLine?.(message.line);
         }
         this.spec.onScrollsItself?.(message.scrolls === true);
@@ -944,7 +947,8 @@ export class FrameController {
       case "answers": {
         if (!this.spec.form) return;
         const { answered, of, changed, picked, defaults, steps, answers, seq } = message;
-        if (answered > of || changed > of || picked > of || answers.length !== of) return;
+        if (answered > of || changed > of || picked > of) return;
+        if (questionAnswers(answers).length !== of) return;
         if (steps !== undefined && steps > of) return;
         if (defaults !== undefined && defaults > of) return;
         const reading = {
@@ -1211,20 +1215,20 @@ export class FrameController {
    * press that began in the frame before the ping reached it (`pressed`,
    * app/presses.ts). A document not yet born has begun none; one that is
    * gone, or silent for FRAME_COLLECT_TIMEOUT_MS (a wedged frame), resolves
-   * it too.
+   * it too. Resolves with whether the frame itself answered.
    */
-  heard(): Promise<void> {
-    if (this.disposed || !this.ready) return Promise.resolve();
+  heard(): Promise<boolean> {
+    if (this.disposed || !this.ready) return Promise.resolve(false);
     this.pingSeq += 1;
     const seq = this.pingSeq;
     return new Promise((resolve) => {
-      const timer = globalThis.setTimeout(() => answered(), FRAME_COLLECT_TIMEOUT_MS);
-      const answered = () => {
+      const timer = globalThis.setTimeout(() => settle(false), FRAME_COLLECT_TIMEOUT_MS);
+      const settle = (answered: boolean) => {
         globalThis.clearTimeout(timer);
         this.hearing.delete(seq);
-        resolve();
+        resolve(answered);
       };
-      this.hearing.set(seq, answered);
+      this.hearing.set(seq, settle);
       this.port.post({ fm: V, type: "ping", seq });
     });
   }
@@ -1248,7 +1252,7 @@ export class FrameController {
     this.find.stop();
     for (const resolve of this.collecting.values()) resolve(undefined);
     this.collecting.clear();
-    for (const heard of this.hearing.values()) heard();
+    for (const heard of this.hearing.values()) heard(false);
     this.disarmWatchdog();
     this.dropSubscriptions();
     this.stopStoreNotices?.();
@@ -1473,7 +1477,7 @@ export class FrameController {
     this.disarmWatchdog();
     this.ready = false;
     this.spec.capture?.documentGone();
-    for (const heard of this.hearing.values()) heard();
+    for (const heard of this.hearing.values()) heard(false);
     this.dropSubscriptions();
     this.spec.onUnresponsive?.();
   }

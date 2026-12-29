@@ -35,6 +35,7 @@ import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
+import { POINTER_BUTTONS } from "./pointerArrival";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
@@ -332,6 +333,8 @@ export type ProtocolState = {
   frames: PageFrames;
   /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
   still?: Promise<void>;
+  /** Until when the browser may send the pointer by the page as a still drew it. */
+  strayUntil?: number;
   /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
   streamHeld?: boolean;
   /** Called at the first picture of the stream asked for after a still. */
@@ -1605,9 +1608,6 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     }
   }
 }
-
-/** The browser protocol's bit for each held mouse button, on a move. */
-const POINTER_BUTTONS: Record<string, number> = { left: 1, right: 2, middle: 4 };
 
 /**
  * A page's clipboard writes end within this many milliseconds, or their

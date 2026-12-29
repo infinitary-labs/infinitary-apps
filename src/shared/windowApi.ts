@@ -30,6 +30,7 @@ import type {
   CardLinkResult,
   CardLinksView,
   CardShareState,
+  LinkPost,
   ShareChoices,
   ShareLook,
   SharePreviewResult,
@@ -230,6 +231,7 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "./usageConnection";
+import type { UsageWrappedQuery, UsageWrappedRefusal } from "./usageWrapped";
 import type {
   MicAccess,
   RecognizerFailure,
@@ -1164,6 +1166,8 @@ export type FirstmateApi = SignInsApi & {
     getUsageConnection: () => Promise<UsageConnectionView>;
     saveUsageConnection: (input: UsageConnectionSave) => Promise<UsageConnectionSaved>;
     removeUsageConnection: () => Promise<UsageConnectionView>;
+    /** Why the home's last Wrapped read of a period failed (docs/usage.md, "Wrapped"). */
+    getUsageWrappedRefusal: (query: UsageWrappedQuery) => Promise<UsageWrappedRefusal>;
     /** The person's Crew actions pick and what the policy allows (docs/managed-policy.md). */
     getCrewActions: () => Promise<CrewActionsView>;
     setCrewActions: (pick: ApprovalMode) => Promise<CrewActionsView>;
@@ -1315,6 +1319,10 @@ export type FirstmateApi = SignInsApi & {
       choices: ShareChoices | null,
       look: ShareLook,
     ) => Promise<SharePreviewResult>;
+    /** The picture and title the card's link would show in posts and chats, drawn on the first mate's computer. */
+    post: (cardId: string, choices: ShareChoices, look: ShareLook) => Promise<LinkPost>;
+    /** Keeps the switch's state for the next link. */
+    postSwitch: (on: boolean) => Promise<{ ok: true }>;
     create: (cardId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
     update: (linkId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
     end: (linkId: string) => Promise<CardLinkEndResult>;

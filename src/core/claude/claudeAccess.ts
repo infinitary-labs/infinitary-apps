@@ -146,7 +146,7 @@ export type BedrockClaudeSetup = {
  * Why a Claude crewmate's turn stopped under a policy that turns permission
  * bypass off where the client, asked for auto mode or for ask-first mode
  * under a policy that turns auto mode off too, runs in no mode its action
- * gate can work in (`ClaudeRollingSession.notePermissionMode`): served to
+ * gate can work in (`ClaudeSessionMode.notePermissionMode`): served to
  * the first mate in the task's failure, so it names the ways that can work.
  */
 export const CLAUDE_BYPASS_WITHHELD_TEXT =

@@ -330,7 +330,6 @@ export function isCheckedFile(path: string): boolean {
  */
 export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/attachments.ts": 1,
-  "src/core/axi/axiProcess.ts": 2,
   "src/core/axi/browserCommands.ts": 97,
   "src/core/axi/captainCommands.ts": 158,
   "src/core/axi/channel.ts": 33,
@@ -339,6 +338,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/axi/fileCommands.ts": 24,
   "src/core/axi/integrationCommands.ts": 21,
   "src/core/axi/loadCommands.ts": 7,
+  "src/core/axi/runCommands.ts": 2,
   "src/core/axi/secretsCommands.ts": 15,
   "src/core/axi/stopCommands.ts": 26,
   "src/core/batches/batches.ts": 14,
@@ -370,6 +370,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/browser/window.ts": 24,
   "src/core/claude/claudeAuth.ts": 18,
   "src/core/claude/claudeCli.ts": 1,
+  // Split out of claudeRollingSession.ts with the note it held.
+  "src/core/claude/claudeClientStart.ts": 1,
   "src/core/claude/claudeCostReports.ts": 1,
   "src/core/claude/claudeEvents.ts": 2,
   "src/core/claude/claudeModelCatalog.ts": 2,
@@ -378,7 +380,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/claude/claudeProjectResources.ts": 5,
   "src/core/claude/claudeQueryCore.ts": 1,
   "src/core/claude/claudeQuota.ts": 1,
-  "src/core/claude/claudeRollingSession.ts": 8,
+  "src/core/claude/claudeRollingSession.ts": 7,
   "src/core/claude/claudeSessionRecord.ts": 5,
   "src/core/claude/session.ts": 1,
   // Split out of taskClose.ts and placedCopies.ts: the close notes both wrote.
@@ -928,7 +930,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/storage/taskRecordFields.ts": 1,
   "src/core/storage/taskRecordMigrations.ts": 50,
   "src/core/storage/taskRecordProjection.ts": 12,
-  "src/core/storage/taskRecords.ts": 57,
+  "src/core/storage/taskRecords.ts": 40,
+  "src/core/storage/taskRecordWrites.ts": 8,
   "src/core/storage/taskReferenceFields.ts": 3,
   "src/core/storage/taskReferenceStore.ts": 8,
   "src/core/storage/taskRepetitionStore.ts": 6,

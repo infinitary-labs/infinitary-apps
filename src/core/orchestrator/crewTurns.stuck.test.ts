@@ -387,7 +387,7 @@ describe("a crewmate stuck at its provider", () => {
     expect(specs.at(-1)?.resumeToken).toBeUndefined();
     expect(crewmate.promptCalls).toHaveLength(prompts + 1);
     expect(crewmate.promptCalls.at(-1)).toContain(
-      "the provider refused your earlier conversation's requests the same way several times in a row",
+      "another try in your earlier conversation would likely have been refused again, so the first mate restarted you in a new one",
     );
     expect(crewmate.promptCalls.at(-1)).toContain("carry on with the handoff");
 

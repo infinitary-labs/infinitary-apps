@@ -874,10 +874,8 @@ describe("FirstmateAgent", () => {
         "scheduled",
       );
       await tick();
-      const state = JSON.parse((await tool("app_state").run({ area: "general" })).text);
-      expect(
-        state.find((line: { action: string }) => line.action === "notifications").allowedNow,
-      ).toBe(true);
+      const state = JSON.parse((await tool("app_state").run({ action: "notifications" })).text);
+      expect(state.allowedNow).toBe(true);
       calls.length = 0;
       const outcome = await tool("app_change").run({
         action: "notifications",

@@ -283,7 +283,8 @@ export type ServedState = {
          * was actually sent, not a rebuild of the file. System prompt and
          * tools are fingerprinted by the contract instead. Null when the
          * backend's record does not hold the prompt yet (a Claude client
-         * writes its transcript on its own schedule).
+         * writes its transcript on its own schedule), or when the app cannot
+         * read its saved copy of that record.
          */
         prefix: { messageCount: number; sha256: string } | null;
       })

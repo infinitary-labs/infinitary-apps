@@ -1,5 +1,6 @@
 import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
+import type { ReplyRefused } from "@shared/customReplyRules";
 import type { KeptValidationInput } from "@shared/liveValidation";
 import type { Slot } from "@shared/modelSlots";
 import type { SpentHold } from "@shared/modelSwitch";
@@ -272,7 +273,8 @@ export type TaskRuntime = {
   relayWoken?: RelayWoken;
   /**
    * The record's event of the kept report (`TaskTurns.keptReport`) this
-   * runtime's turns already named: a later turn names it only once.
+   * runtime's turns already named, so no later turn names it again. A prompt
+   * that named it and was never read clears it (`tellAgain`).
    */
   keptReportTold?: number;
   /**
@@ -492,6 +494,8 @@ export type TaskRuntime = {
   lastTurnRefused?: { category?: string };
   /** The server's reason beside `lastTurnError`, consumed with it (`turn_failed`'s `serverReason`). */
   lastTurnServerReason?: string;
+  /** `lastTurnError` is the app's own refusal of a custom connection's reply, consumed with it (`turn_failed`'s `replyRefused`). */
+  lastTurnReplyRefused?: ReplyRefused;
   /** `lastTurnError` is a Claude Code policy that left the client in neither permission bypass nor auto mode, as the backend typed it. */
   lastTurnBypassWithheld?: true;
   /**

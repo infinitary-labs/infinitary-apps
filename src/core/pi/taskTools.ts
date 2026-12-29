@@ -18,7 +18,6 @@ import { z } from "zod";
 import { seatTool } from "../axi/appToolWords";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { CAPTAIN_WAIT_WORDS } from "../prompts/captainWait";
-import { START_DIRECTION_HOLDS } from "../prompts/startDirection";
 import { openedField } from "../session/toolArgs";
 import {
   bindTool,
@@ -674,7 +673,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       direction: Type.Optional(
         Type.String({
-          description: `Record the standing direction id (d:...) behind this edit. While the merge decision use is on, autonomy on from a direction is taken only before the task starts, from a direction heard from the captain that lets this task's kind merge on its own, such as a held batch's fix. A kind only the finished change shows, such as tests only, is the merge offer's. ${START_DIRECTION_HOLDS}`,
+          description:
+            "Record the standing direction id (d:...) behind this edit; see the delivery guide for autonomy.",
         }),
       ),
       direction_item: Type.Optional(
@@ -775,8 +775,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             from: Type.Optional(Type.String()),
           },
           {
-            description:
-              "Captain's words (this turn's; or from: a card id, their reply or click there; crewmate-tab; standing, the recorded words, to add holds; or a heard direction of the task's project or everywhere by d: id, on any turn, ending when it is revised or retired) pass soft holds you judge, until as they mean, even unrefused; empty holds takes it back.",
+            description: "Pass or withdraw soft holds on the captain’s words (delivery guide).",
           },
         ),
       ),

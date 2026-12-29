@@ -234,6 +234,13 @@ export const turnFailedSchema = z.object({
    */
   serverReason: z.string().optional(),
   /**
+   * The app itself refused a custom connection's reply, or the conversation
+   * that holds one, by the named rule (`ReplyRefused`): `error` says the same
+   * in words, and neither holds anything from the reply. Absent from every
+   * other backend, and on an older side.
+   */
+  replyRefused: z.object({ rule: z.string(), conversation: z.literal(true).optional() }).optional(),
+  /**
    * A Claude Code policy left the client in neither permission bypass nor
    * auto mode, so a crewmate's commands and edits would each wait for a yes
    * nobody can give: the turn stopped before its work (docs/claude-client.md, "A

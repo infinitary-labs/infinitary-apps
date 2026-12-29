@@ -23,9 +23,9 @@ name: contributors
 # desktop group included, and whose alpha ships it (docs/forge.md, "An
 # outside pull request in a batch").
 # A pull request of this project itself starts this file and skips every job.
-# A pull request runs the check files it carries, so the owner's approval of
-# each outside run, not this routing, keeps a contributor off the project's
-# machines.
+# A pull request runs the check files it carries, so GitHub's hold on each
+# outside run until a review passed it, not this routing, keeps a contributor
+# off the project's machines.
 
 on:
   pull_request:

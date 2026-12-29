@@ -265,6 +265,10 @@ As on any provider failure, a kept attachment is named as omitted rather than si
 The recovery makes the kept words due immediately and reports the new conversation in the feed without asking the captain to Retry.
 It makes one such attempt until a turn succeeds; a refusal in the fresh conversation follows the ordinary visible failure and backoff path rather than an automatic renewal loop.
 No failure line recommends a stronger model as a way out of the same oversized conversation.
+A first mate conversation that breaks a custom connection's text or tool rule (`replyRefused` with `conversation` on `turn_failed`,
+[custom connections](custom-api.md)) takes the same recovery (`conversationSpent`),
+since every later turn in it would be refused before anything is sent;
+the digest and the feed line name that cause instead of the limit.
 
 A crewmate's turn that fails with `contextOverflow` is no provider outage either (`CrewRenewals.recoverContext`).
 The first one lets the full conversation go, keeps its file, and opens a fresh one through the conversation restart path (`changed: "context"`), which tells the crewmate why, serves its brief, and names where the earlier transcript is kept.

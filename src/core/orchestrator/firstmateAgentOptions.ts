@@ -118,6 +118,12 @@ export type FirstmateAgentOptions = {
   localOrchestrator?: LocalOrchestratorSeat;
   availableModels: () => { provider: string; id: string }[];
   /**
+   * Whether nothing but a key set on the computer could ever have served a
+   * provider (`onlyComputerKeyServed`, modelRuntime.ts), so a pick saved on it
+   * was never the person's. Omitted means every saved pick is theirs (tests).
+   */
+  onlyComputerKeyServed?: (providerId: string) => boolean;
+  /**
    * The listed part of that pool (docs/model-lists.md): what the fallbacks
    * that fall through every slot may pick when nothing else answers, so an
    * unslotted catalog's first id - an old model nobody chose - never

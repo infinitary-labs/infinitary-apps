@@ -1,3 +1,4 @@
+import type { ForgeSignInOn } from "@shared/cardEffects";
 import type { StripPage } from "@shared/conversation";
 import type { DeviceArrival } from "@shared/deviceArrival";
 import type { ThisMac } from "@shared/devices";
@@ -190,7 +191,7 @@ type ShellCore = {
    */
   pendingPrivateSite: string | null;
   /** A computer's own sign-in where projects live that Settings -> Projects starts on arrival. */
-  pendingDeviceForgeSignIn: { deviceId: string; host: string } | null;
+  pendingDeviceForgeSignIn: ForgeSignInOn | null;
   /**
    * What this app is on its Mac (docs/view.md): the one holding Firstmate,
    * or one controlling Firstmate on another Mac, with how well it hears it.

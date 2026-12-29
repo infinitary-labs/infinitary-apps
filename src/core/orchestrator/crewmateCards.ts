@@ -74,7 +74,14 @@ import { crewmateCardId, ownCardId, ownCardShown } from "./cardEmit";
 import type { CardService } from "./cardService";
 import { checkStepsNow, stepsAnswerWords } from "./cardSteps";
 import type { CardCaller } from "./cardThreads";
-import { allowsStop, standingAction, standingRefusal, standingStrip, yesStrip } from "./cardYeses";
+import {
+  allowsStop,
+  reviewYesRefusal,
+  standingAction,
+  standingRefusal,
+  standingStrip,
+  yesStrip,
+} from "./cardYeses";
 import { type CardChecksDeps, pendingCiGate } from "./crewmateCardChecks";
 import { CrewmateCardMerges, mergeOf } from "./crewmateCardMerges";
 import type { TaskRuntime } from "./crewRuntime";
@@ -614,6 +621,7 @@ export class CrewmateCards {
       return shareStrip(share).then((drawn) =>
         this.addCrewmateCard(task, input, checkedHead, presentationChecked, drawn),
       );
+    reviewYesRefusal(input, this.options.tasks.get(task.id));
     const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
@@ -1069,8 +1077,13 @@ export class CrewmateCards {
           : !decision.choice.startsWith("merge:") && decision.choice !== "unsure")
           ? mergeAnswerWords(decision)
           : undefined;
+      // The card is itself the asking, so what the change is comes first and
+      // why it asks last, muted.
       const withReason = reason
-        ? { ...card, body: `<p>${saidMark(reason)}</p>${card.body}` }
+        ? {
+            ...card,
+            body: `${card.body}${saidMark(reason, "p", 'class="inf-muted" style="margin-top: var(--space-4)"')}`,
+          }
         : card;
       const id = this.host.cards.emitCrewmateCard(
         task.id,

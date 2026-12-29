@@ -57,6 +57,15 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   The first mate's own lane keeps its own retry.
 - A review's current assignment and the pending-requests snapshot are held the same way as the standing directions (`crewDirections.ts`): a turn sends each again only when it changed, or when its conversation never read it, started over or folded (`heldAssignment`, `heldPending`).
   A review assignment that changed after its conversation read it is sent as only what changed since that read (`heldReview`, `docs/review-handoffs.md`).
+- A prompt that comes back unread told its conversation nothing (`src/core/orchestrator/unreadPrompt.ts`).
+  A prompt can join a turn the Claude client started by itself, whose own requests read as reads of it, and that turn can end without taking it (`ModelSession.promptOrJoin`).
+  Its rows go back to the lane,
+  and before the turn ends every fact it carried is unread again (`returnServedFacts`),
+  the fold it told is told again and held on the task record again (`CrewSessions.returnFold`),
+  and the kept report it named is named again,
+  so the next turn carries them all.
+  From then on only a read naming that prompt counts, never a request that begins later.
+  A prompt refused before any model took it (`refusedUnread`), such as one too long for its computer's link, is handled the same way.
 - Before a first mate's or crewmate's Pi prompt is sent,
   its conversation and the prompt are measured against the model's context window,
   less the smaller of Pi's 16,384 and the session's compaction reserve,
@@ -137,22 +146,36 @@ The same provider refusal in a row is no outage that waiting ends: the retry wou
   The recorded failure keeps that fact (`TypedFailure.refused`), so its feed line reads the provider refusing the crewmate's request, as a refused 400's does.
   The same words without that fact, such as a prose backend's, keep the honest retry.
   A custom connection's refused request carries the server's own reason beside its words (`serverReason` on `turn_failed`, [custom connections](custom-api.md), "P1: guarded transport"), which the count and the same-account record compare with the words (`refusalWords`), and which the wakes quote.
+  The app's own refusal of a custom connection's reply by a text or tool rule (`replyRefused` on `turn_failed`,
+  [custom connections](custom-api.md),
+  "Protocol and storage profile") is compared by the rule's name,
+  so replies that break one rule in different ways count together.
+  One is enough where no later try can pass (`refusalsToStop`): the conversation itself breaks the rule, or the model was already told each time that a tool is not offered.
   A Claude Code policy under which the client runs a crewmate in neither permission bypass nor auto mode (`bypassWithheld` on `turn_failed`, [the Claude client](claude-client.md), "A policy that turns bypass off") is compared as one fixed fact (`turnRefusalWords`) and sticks the lane at its first refusal, since no retry can pass it.
 - At `STUCK_REFUSAL_LIMIT` (three, the captain's "after the third identical failure") the lane is stuck (`InboxStore.holdStuck`): its rows are kept and never attempted (`stuck_at`), so there is no fourth try and no still-failing wake.
   Its status reads "Stuck at its provider" (`workPosture.atProvider` `stuck`, the `idle` state), the task record opens with that sentence and what happens next (`recordAttentionOf`), and the outage's feed line says it is stuck.
-- The first mate is told once (`provider-stuck`), with the provider's words, how many times and since when, and only the ways that can work:
-  - a steer, which unsticks the lane so its kept rows go with the new words (`CrewSteer`, `InboxStore.unstick`);
+- The first mate is told once (`provider-stuck`), with the provider's words, how many times and since when, and only the ways that can work.
+  Where the app itself refused the reply, the wake says so and names the rule, never the provider.
+  The ways are:
+  - a steer,
+    which unsticks the lane so its kept rows go with the new words (`CrewSteer`,
+    `InboxStore.unstick`),
+    left out where the conversation itself breaks a rule,
+    since new words join that conversation;
   - `update_task unstick restart`, which lets the conversation go and opens a fresh one on the restart path the context limit uses, told why (`CrewmateRestart` `refused`), serving its brief and the kept rows (`CrewRenewals.unstick`); it also replaces a conversation the context limit filled twice (`changed: "context"`);
   - `update_task unstick move`, named only when the app has another model to move it to, which moves it in place to the app's pick with the refusing provider left out (`TaskMoves.requestMove`, "Moving a started task to another provider" in `docs/task-record.md`).
     When no other provider can take the task, the pick is another model of the same provider that the task's account has not refused (`offRefused`), and the wake says so.
-    A lane a crash holds, or one a policy stops on every model of its client alike (`bypassWithheld`), is offered another provider only.
+    A lane a crash holds,
+    one a policy stops on every model of its client alike (`bypassWithheld`),
+    or one whose conversation a custom connection's rules refuse on every model,
+    is offered another provider only.
     While a spent allowance holds the lane too, it carries the task on at its own level instead ("A lane on a withheld account" below).
     A model the first mate names itself still takes the captain's words.
 - An answer keeps the same-words count, so an answer that meets the same refusal again makes the lane stuck at once and tells the first mate again.
 - While nobody answers, the lane holds nothing deliverable, so the task counts as idle and the idle ladder's reminders and then the stall card follow.
 - A task on a computer that runs work moves among that computer's own sign-ins, so its notice names another model only when one of those serves it.
 - `RefusedModels` (`src/core/orchestrator/refusedModels.ts`) keeps which models each account refused, from the first mate's turns and the crew's alike, until that model answers a turn there.
-  A model's typed refusal of one conversation says nothing of its account, so it is not kept.
+  A model's typed refusal of one conversation, or a rule the conversation itself breaks, says nothing of the account, so it is not kept.
   It is in memory only, so after a restart a refused model can be offered once more; a move still waits for its answer.
 
 ### The first mate stuck on a refused model
@@ -164,11 +187,21 @@ A plan can leave out a model its account lists, so the first mate's own model, t
   once for each turn (`FirstmateRefusals.turnEnded`),
   since every wake that arrives between two tries starts a turn of its own.
   A failure in other words starts the count again, and a turn that goes through ends it.
-- At the third refusal in a row in the same words the lane is stuck: its rows are kept, a restart included, and no wake or passing time starts another try.
+- At the third refusal in a row in the same words,
+  or the first that no later try can pass (`refusalsToStop`),
+  the lane is stuck:
+  its rows are kept,
+  a restart included,
+  and no wake or passing time starts another try.
   A wake that arrives meanwhile joins the kept rows (`FirstmateLane.drainInbox`).
 - Its failure card says so (`firstmateRefusedCard`) and offers "Move to <model>" beside Retry:
   the app's pick among the other models of the same account that the account has neither refused nor holds (`FirstmateRefusals.raiseCard`).
   With none left it offers Open settings beside Retry.
+  Where the app itself refused what the model sent, the card names the rule in place of the provider's words,
+  and with no other model it says that Retry asks the same one once more, since the model is there to answer.
+- A conversation that itself breaks a custom connection's rule goes on once in a fresh one first,
+  as a full conversation does ([runaway hardening](firstmate-runaway-hardening.md)),
+  since nobody else can restart the first mate's.
 - Only a press changes the model.
   Move keeps the first mate on the same account, a restart included (`FirstmateSeat.moveFlagship`),
   serves the kept messages there at once and starts a count of its own,
@@ -412,7 +445,7 @@ Nothing routes on the kept copy: it wakes nobody, closes nothing and is not the 
 - **The crewmate's next turn names it, once.**
   That turn opens with `keptReportNote` (`src/core/orchestrator/wakes.ts`), after a renewed conversation's reason and before the message: the report is kept but did not count, the crewmate checks what already took effect before it repeats a step, and reports again if the report still stands.
   The honest retry's own message follows word for word.
-  A runtime names each kept report once (`keptReportTold`), so a restart names it again.
+  A runtime names each kept report once (`keptReportTold`), so a restart names it again, as does the turn after a prompt that named it and came back unread.
 - **Nothing is replayed for it.**
   The host never treats the kept report as the turn's result and never repeats an effect the failed turn may have had; the crewmate checks, then reports.
   A task the Claude client's own exit closes as failed keeps the copy on its record and is closed as before.

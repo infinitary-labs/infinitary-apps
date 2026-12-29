@@ -107,9 +107,12 @@ export type PlacedHost = {
   /**
    * These tasks' computer is in reach and caught up: their lanes go on, a
    * waiting start may start, and a move to or off it that waited goes on.
-   * The list is empty when only such a move waited.
+   * The list is empty when only such a move waited, or when every task went
+   * ahead: with `ahead`, the computer's other tasks still catch up and only
+   * these lanes go on, since the look at waiting starts and moves reads every
+   * open task and is done once, at the call that follows.
    */
-  caughtUp(taskIds: readonly string[]): void;
+  caughtUp(taskIds: readonly string[], ahead?: boolean): void;
   /**
    * The task's conversation opened here, or its reopen there at a turn's
    * end settled: what waited on its lane for that open goes now, once its

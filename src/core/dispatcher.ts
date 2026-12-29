@@ -76,7 +76,7 @@ import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { starHandlers } from "./dispatcher/starHandlers";
 import type { CoreEventSink } from "./events";
-import { SignInRequiredError, signInRefusal } from "./forge";
+import { blockedProjectError, SignInRequiredError, signInRefusal } from "./forge";
 import {
   configureWithAccount,
   setupWithAccount,
@@ -110,6 +110,7 @@ import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
 import { homeViewWindows, pickerAt, type ViewWindows } from "./viewWindows";
+import { projectRefused } from "./workspace/forgeAuth";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
@@ -533,6 +534,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
                 context: `${where.name ?? "This project"} could not be cloned. Sign in, then try again.`,
               }),
             );
+          if (projectRefused(spec.origin, caught, services.forges.knownHosts())) {
+            const block = await services.homeForges.projectBlock(spec.origin, {
+              ...(spec.forgeAccount ? { account: spec.forgeAccount } : {}),
+            });
+            if (block) throw blockedProjectError(block, where.name ?? "This project");
+          }
         }
         throw caught;
       }
@@ -1210,6 +1217,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:card-links:preview": (cardId, choices, look) =>
       services.cardLinks.preview(cardId, choices, look),
 
+    "inf:card-links:post": (cardId, choices, look) =>
+      services.cardLinks.post(cardId, choices, look),
+
+    "inf:card-links:post-switch": (on) => services.cardLinks.postSwitch(on),
+
     "inf:card-links:create": (cardId, choices, look) =>
       services.cardLinks.create(cardId, choices, look),
 
@@ -1455,6 +1467,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:usage:tasks": (query) => services.usage.tasks(query),
     "inf:usage:task-costs": (query) => services.usage.taskCosts(query),
     "inf:usage:wrapped": (query) => services.usage.wrapped(query),
+    "inf:usage:wrapped-refusal": (query) => services.usage.wrappedRefusal(query),
     "inf:usage:reporting": () => services.usage.reporting(),
 
     "inf:plugins:fetch": (call) => services.pluginFetch(call),

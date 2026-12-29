@@ -167,6 +167,17 @@ A row's Sign in does the same.
 The sign-in check, the offer check, a crewmate and the allowance read each run in a folder of the app's own whose token path under each name either is absent or links to the program's own token file of that name (`linkAgyOwnSignIn`), so a link to an account folder from before or a token the program wrote there goes first.
 That link goes when its run ends (`dropAgyOwnSignInLink`): on every system, a link on Windows being a hard link that would otherwise keep the token's bytes in the app's folder after the program signs out or replaces its file.
 Every session of a task shares its folder, and a renewal starts the next program before the last has exited, so a crewmate's link goes only when the last program running in that folder ends (`programsOnLink` in `antigravitySession.ts`).
+A run the app did not see end leaves its link,
+so each start clears the sign-in from every open task's folder before any program opens,
+following no link,
+and the next run makes its own again (`clearHomeSignIns`,
+`src/core/homeMove/ownSignIns.ts`).
+A start clears it from a copy of the first mate's record kept on that computer,
+and from a move's files there,
+the same way (`clearSignInsIn`,
+`clearArrivingSignIns`);
+no copy or move carries it (`docs/devices.md`,
+"What stays").
 Removing the account sends the program nothing and leaves its sign-in as it is.
 Pausing and resuming the account makes it active again (`pinOneActiveOnPause`), since there is no other to choose.
 Switching the program to another Google account waits until no Antigravity work runs: a running program refreshes its sign-in about hourly and can write the earlier account back (agy #1692), and the docs site says to stop that work first.

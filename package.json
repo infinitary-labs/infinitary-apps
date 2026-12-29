@@ -36,6 +36,7 @@
     "generate:self-source": "node scripts/generate-self-source.mjs",
     "extract:dispatch": "node scripts/extract-dispatch-corpus.ts",
     "extract:supervision": "node scripts/extract-supervision-turns.ts",
+    "copy:record": "node scripts/copy-record.ts",
     "export:corpus": "node scripts/export-corpus.ts",
     "derive:misses": "node scripts/derive-miss-candidates.ts",
     "derive:duplicates": "node scripts/derive-duplicate-candidates.ts",

@@ -206,6 +206,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   WinGet's folders are WinGet's `Links` folder and the package's own folder `Packages\Anthropic.ClaudeCode_<source>`, under `%LOCALAPPDATA%\Microsoft\WinGet` for the person's own install and under `%ProgramFiles%\WinGet` for one with `--scope machine`; WinGet also saves the one it uses to Windows' saved `Path`, and checking them by name finds a WinGet install even where no saved `Path` is read: when Windows will not build it, or in a run whose settings file names its folders (#2133).
   On Windows a client in any other folder that only Windows' saved `Path` names is found while Infinitary runs, since the search path the locator reads merges the saved `Path`, read again at most every two seconds (`hostEnv.ts`, `docs/windows.md`, "Programs installed while the app runs").
   `checkClaudeClient` reads `claude --version` and holds it to the SDK's co-released client version, read off the SDK's own `manifest.json`; a missing or too-old client is stamped on the account's health as `client_missing` / `client_outdated` with the one sentence the row and the chip show (`src/shared/claudeClient.ts`) - the credential is still never a sign-out, but the account serves no model and a spawn refuses.
+  The version is remembered per build of the client file,
+  and one below the floor is read again at each check,
+  since a version manager's shim (such as Volta's) keeps its own file when the client behind it is updated:
+  an update made in the terminal is seen at the next check,
+  without a restart (`claudeClientVersion`).
   `INFINITARY_CLAUDE_CLI` overrides the path (a missing override path is "no client", never a fallback); `tests/e2e/launch.ts` gives EVERY e2e run `tests/e2e/mockClaudeClient.ts` unless the spec names its own, so a developer's real client is never spawned by a test.
   A spec that asks for `claudeTurns` gets the stub's turn mode: a session that runs turns goes to the SDK's own co-released client from `node_modules`, boxed into the run's throwaway HOME with a dummy key and the mock provider's address (`docs/e2e-contracts.md` "Claude turns").
   That copy is the test harness's, never the app's.
@@ -411,7 +416,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     and each entry is held as its ids and its place in the file,
     never its words:
     the chain's hash reads each line back once,
-    so a copy of any length opens and holds little memory.
+    so a copy of any length opens.
+    Each entry's ids and place stay held, so the memory kept grows with the number of entries.
     Passes run on the copy thread (`src/core/storage/sessionCopyThread.ts`), one at a time, so no copy holds the main thread: an ask while a pass of the same copy waits to start joins it, each ask is answered by a pass that started after it, and a copy written again whole or removed since it was measured is measured again.
     The seat's turn close is the one pass the main thread waits for, at most `COPY_WAIT_MS` (`servedState`), since it reads where its prompt landed at once.
     The thread is handed the passes nobody waits for one at a time, in the order asked, so that pass runs behind one other at most, never behind every crewmate's copy asked before it.
@@ -757,7 +763,12 @@ The client starts in whatever mode it accepts without an error and says so only 
 - A crewmate under a policy that allows auto mode runs in it: the client's own reviewer decides each command and edit under the company's rules, and an action it holds for a person's yes goes to the action gate as a held call, which runs only on the captain's yes on a consent card naming it.
 - The first mate's seat and the question's one-shots call only the app's tools, so they stay in ask-first mode with the allow rule `mcp__infinitary` (`CLAUDE_TOOL_SERVER_RULE`, `claudeSessionOptions.ts`).
   A policy that also sets `allowManagedPermissionRulesOnly` ignores that rule, so they ask for auto mode instead, where the reviewer lets the app's tools run; with auto mode off too, the app's tools are refused.
-- The rolling session compares the `permissionMode` of the init message, and of each status message that reports a new mode, with the mode it asked for (`notePermissionMode`, `claudeRollingSession.ts`; `claudeModeVerdict`, `claudePermissionMode.ts`).
+- The rolling session compares the `permissionMode` of the init message,
+  and of each status message that reports a new mode,
+  with the mode it asked for (`notePermissionMode`,
+  `claudeSessionMode.ts`;
+  `claudeModeVerdict`,
+  `claudePermissionMode.ts`).
 - A session that asked for bypass and whose client runs in another mode met a policy the read before its start did not hold: the client's first fetch of its organization's settings, which happens as it starts and turns bypass off in a running client, or settings it applies and keeps no copy of, such as ones that wait for a person's consent in a run with no person to ask.
   Every later client of that session asks for the mode a policy turning bypass off allows, from its next prompt.
   A crewmate's client has no prompt answerer, since it asked for bypass, so the session moves it to auto mode at once (`setPermissionMode`, with the review rules as `autoMode` flag settings) and the turn goes on.

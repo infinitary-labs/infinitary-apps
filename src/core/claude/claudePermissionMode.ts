@@ -105,7 +105,7 @@ export type ClaudeModeRole = "crew" | "app-tools";
 /**
  * The mode a client was asked for and why, the one it last reported, once
  * it did, and whether the session moved it to auto mode itself
- * (`bypassTurnedOff`, `claudeRollingSession.ts`).
+ * (`bypassTurnedOff`, `claudeSessionMode.ts`).
  */
 export type ClaudePermissionRead = {
   requested: ClaudeRequestedMode;
@@ -191,7 +191,7 @@ export function claudeModeWorks(
 
 /**
  * What a session does with the mode its client reports, at start or when
- * the client moves (`ClaudeRollingSession.notePermissionMode`): it goes on
+ * the client moves (`ClaudeSessionMode.notePermissionMode`): it goes on
  * where that mode works. A session that asked for bypass and runs in
  * another mode met a policy its read before the start did not hold, such
  * as a server-managed one the client fetched as it started, which turned

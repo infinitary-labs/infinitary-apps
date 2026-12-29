@@ -985,6 +985,17 @@ export class TaskEventStore {
     return new Map(rows.flatMap((row) => (row.at == null ? [] : [[row.task_id, row.at] as const])));
   }
 
+  /** When the task's first start go line after `after` was written (`START_GO_LINE`), if one was. */
+  firstStartGoAfter(taskId: string, after: number): number | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT MIN(at) AS at FROM task_events ${indexedBy(this.db, "task_events_start_go")}
+       WHERE task_id = ? AND ${START_GO_LINE} AND at > ?`,
+    ).get(taskId, after) as { at: number | null } | undefined;
+    return row?.at ?? undefined;
+  }
+
   latestAtForRef(taskId: string, kind: TaskEventKind, ref: string): number | undefined {
     const row = this.db
       .prepare("SELECT MAX(at) AS at FROM task_events WHERE task_id = ? AND kind = ? AND ref = ?")

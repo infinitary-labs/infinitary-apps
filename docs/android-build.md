@@ -114,6 +114,24 @@ The shrunk `ReleaseBuildCheck` then words every saved fact of `PhoneWords.genera
 A Play build that could not find its fills table refused every such board and showed no line saved with a fact (#1955); this check fails on that build.
 It is not AGP's own R8 run of the app, which also adds the rules libraries ship and those AGP writes for the app's activities and services; the release launch check runs that.
 
+## The Android 10 call check
+
+The kit compiles against the JDK, which has calls Android gained in later versions, and Android lint's `NewApi` check reads only the app module.
+Such a call builds and passes every JVM test,
+and on an older Android it closes the app with a `NoSuchMethodError`:
+`ByteArrayOutputStream.toString(Charset)`,
+which Android has from API 33,
+closed the app on Android 10 through 12L as it read a join link.
+So `:kit:animalsnifferMain`,
+part of `:kit:check` and so of the Android check's `:kit:build`,
+reads the kit's compiled classes with no Android SDK and fails on each call API 29 lacks,
+naming its file,
+line and signature.
+It compares them with `gummy-bears-api-29`, the calls of Android 10 and those D8 rewrites for it, which follows the app's `minSdk` in `android/app/build.gradle.kts`.
+It reads neither the app module's own classes nor the libraries the kit brings.
+
+Take the older form of the call: `toString(Charsets.UTF_8.name())`, not `toString(Charsets.UTF_8)`.
+
 ## The release launch check
 
 `android-release-launch.yml` installs a release bundle on an emulator and holds that the app keeps running, since a library's own rules can keep a class R8 then strips the constructor of.

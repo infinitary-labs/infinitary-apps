@@ -304,6 +304,21 @@ export async function checkPluginTree(
       fix: "Take server.ts out and read through the manifest's reads, sql or integrations instead.",
     };
   }
+  if (manifest.offers?.length) {
+    return {
+      // i18n-exempt: a refusal served to the agent and shown in the developer-only Observe view, which stays English
+      refusal: `its manifest.json offers actions to the crew ("offers"), and only one of your own panels may, since ${
+        options.inProject
+          ? "a panel from a project's folder"
+          : options.inRunbook
+            ? "a panel inside a runbook"
+            : "a panel added from elsewhere"
+      } may not run code of its own in the app.`,
+      file: MANIFEST,
+      // i18n-exempt: a fix served to the agent and shown in the developer-only Observe view, which stays English
+      fix: 'Take "offers" out of manifest.json.',
+    };
+  }
   if (!(await isFile(join(dir, PERSONAL_ENTRY_FILES.panel)))) {
     return {
       refusal: "it has no panel.tsx, and a panel is all the app can add today.",

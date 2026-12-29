@@ -67,7 +67,12 @@ A crewmate asks for the same mode whatever Crew actions is, since the action gat
 
 `claudePermissionMode.bounded.test.ts` checks every managed tier over the four places those keys live, each absent or set to one of five values, for both roles: a session never asks for a mode its policy forbids, and asks for the one the table names.
 
-The client says which mode it runs in only in its init message, and in a status message when it moves to another; the rolling session compares that with the mode it asked for (`notePermissionMode`, `claudeRollingSession.ts`; `claudeModeVerdict`, `claudePermissionMode.ts`).
+The client says which mode it runs in only in its init message,
+and in a status message when it moves to another;
+the rolling session compares that with the mode it asked for (`notePermissionMode`,
+`claudeSessionMode.ts`;
+`claudeModeVerdict`,
+`claudePermissionMode.ts`).
 Bypass and auto mode work; ask-first mode works for a crewmate that asked for auto or ask-first mode, whose action gate answers each prompt, and for a session of the app's own tools whose allow rule counts.
 A session that asked for bypass and runs in another mode met a policy its read did not hold: a crewmate's client moves to auto mode, and every later client of the session asks for the mode a policy turning bypass off allows.
 A client that runs in a mode that does not work after the session asked for auto or ask-first mode is treated as the policy refusing the session: a crewmate's turn stops and the note goes up ("A policy that turns bypass off", `docs/claude-client.md`).

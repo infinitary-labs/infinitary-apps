@@ -49,6 +49,11 @@ GitHub documents the private address for github.com and GitHub Enterprise Cloud 
 The address is read with who the account is when the sign-in is made, and again on each health read, which also teaches it to a sign-in made by an earlier version and follows a renamed account; it is kept in the sign-in's file and never read when a session starts.
 A sign-in through GitHub CLI, a Bitbucket sign-in, and a sign-in whose host could not say who it is keep none, so their commits fall back to Infinitary.
 The address is each account's own: a project on a host with several accounts commits under the address of the account serving it ("Several accounts on one host"), and each computer that runs work uses its own sign-in for the account its task's working copy was made for (`projectCommitNames` and `accountCommitNames`, `src/core/forge/commitAs.ts`).
+Each git that reads this name as a session opens has 10 seconds of its own to answer,
+counted on the programs' thread from the git's start,
+so slow answers never add up to a stopped start and time the app's main thread is held spends none of it (`limitMs`,
+`src/core/workspace/git.ts`).
+A git that passes its 10 seconds is stopped and the open fails, saying that git took too long; no failed read falls back to another name.
 With nothing saved under Commits as, the row says Git's settings on that computer, else the account's name and private address where it has one.
 The app's own commits and a batch's scratch commits keep the Infinitary name (`APP_GIT_IDENTITY`, `src/core/workspace/git.ts`).
 
@@ -287,6 +292,7 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   It shares its id with "Sign in to GitHub again", which the host's refusal of the sign-in on file raises and which stays whether or not a task waits, until the host answers again or the sign-in is removed, so its action's id (`FORGE_SIGN_IN_WAITING_ACTION`, `sign-in-waiting`) marks it as a waiting task's; when the host then refuses the sign-in on file, the same card becomes "Sign in to GitHub again" in place.
   A card saved before that mark counts as a waiting task's only while no sign-in for the host is on file, since the host's refusal needs one.
   DNS, connection, SSH, other-host and unstructured text failures continue through the ordinary stale-ref fallback; they never trigger GitHub sign-in.
+  A project the host hides because of its organization has a hold of its own ("An organization that blocks the app" below).
 - **The crewmate's pair** (`src/core/pi/forgeTools.ts`): `open_change` offers the pushed branch, on the task's own project or another project the app manages (`repository`, a project it does not manage refused; "A change in another project" below) and onto the branch it names (`base`; the default branch otherwise); `check_change` names the task's change (`change`) and reads raw check and mergeability facts and records evidence-backed declarations without deciding readiness or repair settlement.
   A base other than the default branch is a stacked change's; the app retargets nothing when that branch merges, and the host's own behavior decides where the change then points, which each reading records (`TaskDelivery.prBase`).
   Existing diagnosis, repair and rerun fields remain readable; conflictRepair and captainGuidance retain the captain's approval boundary.
@@ -492,7 +498,68 @@ It is a third way inside the one sign-in store, so everything above `ForgeSignIn
 - **Its row** reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 2 actions"; "Sign out and remove" deletes the app's file only, and GitHub CLI stays signed in for the person's own use.
 - **The owner's earlier verdict**, "ignore any GitHub sign-in already on the Mac", stays the default: GitHub CLI is asked only for a host whose sign-in the person chose to make through it (`tests/e2e/forge-seam.spec.ts` keeps asserting that nothing else asks it).
 - **On a computer that runs work**: its own GitHub row offers the same line, and that computer asks its own GitHub CLI ("A computer's own sign-in" below).
-- **Not yet**: the row does not say which of the app's three scopes GitHub CLI's sign-in lacks; and the app cannot tell a blocked organization from a missing repository.
+- **Not yet**: the row does not say which of the app's three scopes GitHub CLI's sign-in lacks.
+
+## An organization that blocks the app
+
+A GitHub organization can limit which apps open its projects, or ask for its own single sign-on, and then a sign-in that works elsewhere is refused there.
+
+- **What GitHub answers**: a private project of an organization that has not approved the app reads 404, as one that does not exist, and git says "Repository not found".
+  Only a read of the organization names the restriction: `GET /user/memberships/orgs/{org}` answers 403 with "the `acme` organization has enabled OAuth App access restrictions".
+  Single sign-on is named by the header `X-GitHub-SSO: required; url=...` on a 403, whose address works for an hour; the header's `partial-results` form refuses nothing.
+  An organization's IP allow list answers 403 with words that open the same way, and is not read as either.
+- **One reading** (`readProjectAccess` in `src/core/forge/providers/github/projectAccess.ts`,
+  `Forge.projectAccess`):
+  `opens`,
+  `hidden`,
+  `blocked` with a `ProjectBlock` (`src/shared/projectBlocks.ts`:
+  the kind,
+  the host,
+  the organization and the page that ends it),
+  or `unknown`.
+  It reads the project, and after a 403 or 404 that names nothing, the membership.
+  A rate limit, a 401, a 5xx or a lost connection is `unknown`, never a verdict, and a page that is not the host's own is dropped.
+  The restriction is read on github.com alone, whose sign-in is an OAuth app's; single sign-on on any GitHub host.
+- **Who asks** (`ProjectBlocks`,
+  `src/core/forge/projectBlocks.ts`):
+  for Add project,
+  a start and the first mate,
+  each computer asks with the sign-in that serves the project and keeps an answer for a minute.
+  A merge and a check reading ask the project's own forge, which they hold already, and keep nothing (`failureWithBlock`).
+  A placement ask names the project's account,
+  so a computer that runs work reads the project and its organization with that account before its first clone,
+  without loading its conversations (`ProjectAccounts`,
+  `src/core/helper/projectAccounts.ts`).
+  It is asked only after a refusal, so a project that opens costs no call.
+- **Who says it**:
+  Add project's refusal,
+  `locate_project` and the setup card's answer to the first mate (`blockRefusal`),
+  a merge's and a check reading's failure (`failureWithBlock`),
+  and `plainProblem`'s line,
+  which reads the app's sentence or GitHub's own words and otherwise keeps "could not be found where it lives".
+- **Two ways on**:
+  an owner approves Infinitary on GitHub's page for its authorization,
+  where a member can ask them to,
+  or the person chooses Use GitHub CLI in Settings -> Integrations,
+  whose sign-in the restriction does not cover.
+  GitHub CLI is never asked until the person chooses it.
+  Single sign-on covers GitHub CLI's sign-in too, so there the page is the one way.
+- **A task that cannot start waits** (`OrganizationWaits`,
+  `src/core/orchestrator/organizationWaits.ts`),
+  as one that lacks a sign-in does:
+  behind `forge-org:<host>/<organization>`,
+  with `@<device>` for another computer,
+  whether Automatic placement found no computer that can open the project or a computer's own clone was refused.
+  A start on the first mate's computer whose working copy already exists goes on from that copy, as with any refused fetch.
+  The tasks of one organization on one computer share one card,
+  which names the organization,
+  links its page and,
+  for one that has not approved the app,
+  opens that computer's sign-in for the project's account in Integrations.
+  The app asks again every two minutes while a task waits, and as soon as a sign-in on that computer changes; it asks past a kept answer.
+  Only an answer that no longer names a block lets the task go: the project opens, or is plainly hidden, which the start itself then says.
+  An unknown answer keeps the hold, and so does another computer's project that turns plainly hidden, since its facts call that unknown.
+  The card comes down once no task holds its gate; a single sign-on card still up takes a newer address after half an hour.
 
 ## GitLab sign-in and projects
 
@@ -734,8 +801,27 @@ A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterpri
   Settings -> Integrations asks `inf:forges:sign-in` with that computer's `deviceId` (with `inf:devices:forge-sign-in` kept as an alias until the next major), which asks the computer `inf:sign-ins:forge` (`DeviceSignIns`, `src/core/devices/deviceSignIns.ts`).
   The computer asks GitHub for the code and sends it here as a step of the sign-in (`inf:work:sign-in`, a `device_code` notice); the captain enters it on GitHub's page here, and the computer asks GitHub until it says yes and keeps the sign-in.
   Each flow's end reaches whoever started it once (`signIn(host, { onEnd })`), so the computer says signed in, "The code expired.", "Could not reach GitHub - try again." or, for a no on GitHub's page or a Cancel, nothing.
-  `inf:forges:sign-out` with that computer's `deviceId` (and its `inf:devices:forge-sign-out` alias) deletes the sign-in there.
-  The first mate signs a computer out the same way, with `forge-sign-out` and that computer's `deviceId` (`inf:forges:sign-out`'s last element, `DeviceSignIns.signOutForge`), which refuses a host the computer holds no sign-in to and names the hosts it does.
+  `inf:forges:sign-out` with that computer's `deviceId` (and its `inf:devices:forge-sign-out` alias) deletes the sign-in there:
+  the one account its key names ("Several accounts on one host" above),
+  and the row says why when it is refused.
+  The first mate signs a computer out the same way,
+  with `forge-sign-out` and that computer's `deviceId` (`inf:forges:sign-out`'s last element,
+  `DeviceSignIns.signOutForge`),
+  which refuses a key the computer holds no sign-in under,
+  in words that name the host and the sign-ins it does hold, never a key.
+- **Several accounts there.**
+  Once the computer is signed in to a host with a code,
+  its group's foot holds that host's chip,
+  "+ GitHub",
+  which signs in whichever account the captain approves on GitHub's page,
+  beside the ones there.
+  A row's Sign in again sends that account's key,
+  and the running sign-in names a further account's key (`signInKey`),
+  so a sign-in is drawn once:
+  under the row it signs in,
+  or at the group's foot when it adds an account (`signInRow`,
+  `settings/DeviceForgeRows.tsx`).
+  The home says `forgeAccounts` for a computer that lists `forge-accounts`; without it no further account is offered and the host's name alone is sent (`computer-forge-account-sign-ins`).
 - **Or GitHub CLI's sign-in there.**
   A computer with GitHub CLI on its own search path says so with its forges (`githubCli`), and its GitHub aside in Integrations then closes with the line "Use GitHub CLI", as this Mac's does ("GitHub CLI's sign-in" below), naming that computer.
   The click asks `inf:forges:sign-in-cli` with that computer's `deviceId` (with `inf:devices:forge-sign-in-cli` as an alias), which asks the computer `inf:sign-ins:forge-cli` (`DeviceSignIns.forgeWithCli`); the computer asks its own GitHub CLI and GitHub who that is (`ForgeSignIns.signInWithCli`), keeps only the way and the program's path, and answers whether it kept it, so no token crosses or reaches a log.
@@ -759,18 +845,39 @@ A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterpri
   Its clones and pushes themselves are piece 10.
 - **Where it shows.**
   Settings -> Integrations' Where your projects live box draws each computer as its own group, headed by its name and "Its own sign-ins.
-  A task that runs on Mac mini uses only these.", after the first mate's computer's group (`settings/DeviceForgeRows.tsx`, `settings/ComputerGroup.tsx`): a row per host, "GitHub · octo" over "clones and pushes", or "GitHub" over "not signed in to GitHub" with a secondary Sign in, whose code to read shows in the aside under the row, and a signed-in row's menu holds Sign out.
+  A task that runs on Mac mini uses only these.",
+  after the first mate's computer's group (`settings/DeviceForgeRows.tsx`,
+  `settings/ComputerGroup.tsx`):
+  a row per account on a host,
+  "GitHub · octo" over "clones and pushes",
+  or "GitHub" over "not signed in to GitHub" with a secondary Sign in,
+  whose code to read shows in the aside under the row,
+  and a signed-in row's menu holds Sign out.
   The first mate's computer's group holds its own code-host sign-ins, which open, check and merge pull requests and carry the actions the crew uses from every computer.
   Settings -> Projects holds no sign-in, this computer's or another's.
   A computer older than `FORGE_SIGN_INS_SINCE` says no hosts, so it gets no row.
 - **The card, and the typed refusal** (the captain's picks on FI3-1350).
   A project that lives on GitHub, GitHub Enterprise, GitLab or Bitbucket set to run on a computer that offers that host's sign-in from here and holds none raises the host's own card for that computer (`computerForgeHost`, named by `computerForgeName`), "Sign in to GitHub on Mac mini" (`HostCardStack.addForgeSignInCard` with its `there` option, the same builder as this computer's own card, `forgeSignInCard`; its title `forgeSignInTitle` in `src/shared/forges.ts`, its body `deviceForgeSignInBody` in `src/shared/deviceSetup.ts`): "website runs on Mac mini now.
   Mac mini needs its own GitHub sign-in to clone it and push." and "Its next task waits for it.
-  This computer's GitHub sign-in is not sent there.", with one button that opens Settings -> Integrations with that computer's sign-in started under its row (`forgeSignInOn` on an effect naming `projects`, which `openedSection` routes to Integrations); the feed says "website's next task waits for Mac mini's own GitHub sign-in." once per project and computer.
+  This computer's GitHub sign-in is not sent there.",
+  with one button that opens Settings -> Integrations with that computer's sign-in started under its row (`forgeSignInOn` on an effect naming `projects`,
+  which `openedSection` routes to Integrations),
+  or at its group's foot when the project's account (`account`) is not the one signed in there;
+  the feed says "website's next task waits for Mac mini's own GitHub sign-in." once per project and computer.
   It is raised when Runs on names such a computer (`DeviceSetup.runsOnChanged`), when a task is about to start there (`TaskPlacement.placedWaitFor`, before anything is tried), and when that computer's clone is refused: the computer answers `inf:working-copy:prepare` with `{ refused: "forge-sign-in", host, name }` rather than a failure's words (`workingCopyOrder`, `src/core/helper/workingCopyOrders.ts`, from `forgeAuthRequired`), the home reads it as `ForgeAuthRequiredError` (`PlacedCopies.prepare`), and the task waits behind `forge-sign-in:<host>@<device>`, never this Mac's own card for that host.
   It is raised too when an Automatic task no computer took waits on that computer's sign-in, its read of the project refused for want of it (`signInHold`, `StartSettle.holdForSignIn`).
-  While that computer's setup card is on the stack (`docs/devices.md`, "Finishing its setup"), its own GitHub row asks for github.com instead and no second card goes up; another host's card goes up beside it, since the setup card does not ask for that host.
+  While that computer's setup card is on the stack (`docs/devices.md`,
+  "Finishing its setup"),
+  its own GitHub row asks for a first github.com sign-in instead and no second card goes up;
+  once that row is done,
+  a project's further account raises its own card;
+  another host's card goes up beside it,
+  since the setup card does not ask for that host.
   The moment the computer reports that host's sign-in, the card comes down and every task held for it starts (`TaskPlacement.resumeDeviceForgeSignInTasks`).
+  A task whose project records its account starts once that account is among the ones reported:
+  until then it keeps its hold, and the card stays for it,
+  whichever other account that computer signs in to.
+  A computer that reports an account without its number starts them all, as one from before several accounts does.
   It comes down too once no open task waits behind `forge-sign-in:<host>@<device>` and no project on that host runs on that computer (`ForgeSignInWaits`, #2089), and each time a task is held there again it goes up again.
   A computer too old to offer the sign-in from here is tried, and a refusal there holds the task the same way.
   A Bitbucket project is held the same way for that computer's own Bitbucket sign-in.
@@ -926,6 +1033,11 @@ On a GitLab project the same two tools reach GitLab's API (below); they keep the
   Raw writes that merge a pull request or branch are refused before send, including GitHub's asynchronous merge and merge-upstream calls, with a pointer to `check_change pull` and the merge card.
   A ref update, creation or deletion, branch rename, or file/commit write that moves the default branch is refused too, as is changing which branch is the default.
   The gateway reads the current default branch where the project lives when a write can touch it; an unreadable default branch never grants permission.
+  A path that names its repository by id, GitHub's `/repositories/{id}/...` or GitLab's `/projects/{id}/...` with the project ID, takes the same limits on every path that sends a write,
+  whichever project the id is:
+  the default and working branches are those of the repository the host answers for that id (`ForgeApi.repositoryById`,
+  `GithubGatewayService.guardProtected`).
+  That repository is read only for a write that names a branch, and one that cannot be read refuses the write.
   Other branches remain available, including their ref updates and deletion; git pushes remain governed by the task's brief, outside this gateway rule.
   Workflow operations, workflow-file edits on another branch, repository dispatches, other project settings, permissions, secrets, keys and hooks go through the same API.
   The crewmate must still act only within the captain's task.
@@ -1162,7 +1274,13 @@ An unsafe data reader (`docs/agents-reach.md`, "An unsafe data reader") keeps ev
 The card draws one ticked row per call: a write's method and path and the JSON body it sends, or an integration call's place, action, exact input and the reader's reason, with the tally and legend of the integrations' card (`readerApprovalCard`), and offers Only this time and Not now.
 A card of writes to one place names it in its title; one that also holds integration calls asks to allow these calls.
 The click takes every row it showed before the first is sent: an unticked row and Not now send nothing, a pick on an offer row sends and holds back no write, and Only this time sends the ticked writes once each, oldest first, through `GithubGatewayService.sendTaken`, with the same guards as any kept write.
-One `write-answered` steer names every outcome, each sent write's answer fenced under its host's label like the reader's reads; past `WRITE_ASK_CAP` rows a new call waits on the next card, counted in a fold and up once the click takes the card's asks, as an integration's asks do; and a reword keeps its row (`replaces`, above).
+One `write-answered` steer names every outcome,
+each sent write's answer fenced under its host's label like the reader's reads;
+past `APPROVAL_ROW_LIMIT` rows a new call waits on the next card,
+counted in a fold and up once the click takes the card's asks,
+as an integration's asks do;
+and a reword keeps its row (`replaces`,
+above).
 A write outside the project, a release file and a validation effect are refused, and `emit_card` refuses a card naming a reader's ask.
 A web page the reader waits to open (`WebReadAsk`, `docs/agents-reach.md`, "Web pages") joins the same card as a row showing `GET` and its whole address, and the card adds a lead about pages, its title naming pages alone, writes on one place and pages, or calls and pages; its click opens the page once through `ReaderWebService.sendTaken`, and the steer carries the page's first part fenced under `web-data`.
 A reader's offer row joins the same card but is never sent: the click runs the choice the captain picked on its row (`docs/agents-reach.md`, "A reader's offer rows"); a card holding only offer rows names its yes File as picked in place of Only this time.
@@ -1186,6 +1304,7 @@ An outside action that waits on work, such as closing a work item, is its own ta
 - **Writes** go at once only to `/projects/<the task's own URL-encoded path>/...`; one that names a project by its number, or any other project, the key's account or a group, asks like any other write, and the ask names the path to use when it is the task's own.
   Deleting a project itself is refused, as the app's GitHub sign-in cannot delete a repository (it holds no `delete_repo` scope).
   Raw merge-request merges, default-branch deletion, and file/commit writes on the default branch are refused with the same pointer to the merge card; writes on other branches still reach GitLab.
+  A write that names a project by its project ID takes the same limits, whichever project it is ("Merges and the default branch use the merge card", above).
   On every GitLab host, the task's own merge request is opened, and its saved description replaced, only through `open_change` ("Saved change stories").
 - **Reruns**: `POST .../jobs/{id}/retry`, `.../jobs/{id}/play` and `.../pipelines/{id}/retry` are reruns: an accepted one records an existing reservation and arms the check watch as on GitHub.
 - **Its answers** carry GitLab's `x-request-id`, its `RateLimit-Remaining` and `RateLimit-Reset`, `Retry-After`, and `nextPath` whenever the next page stays under the server's own `/api/v4`.
@@ -1231,6 +1350,9 @@ An outside action that waits on work, such as closing a work item, is its own ta
   The integration row's read and write actions take the same paths, and Allow for this task covers adds and changes in one repository, with removals and the repository itself asking apart, whichever of the server's APIs a path names (`forgeScope`).
 
 Evidence: `src/core/forge/api.test.ts` (the policy), `src/core/forge/apiPath.bounded.test.ts` (on every host, an accepted path stays on the API, one without its leading slash reads as one with it, and a URL's refusal names a path that passes), `src/core/forge/nextPage.bounded.test.ts` (a next page on the project's own path only when it continues the project's own listing) and `src/core/forge/providers/github/gateway.test.ts` (the tool entries over a real HTTP stand-in, including caller-selected refs/inputs, project operations, reads of other repositories, search and the account, a task with no project, GraphQL and account-write refusals, the rerun arming the watch, a private file read that keeps the file and drops GitHub's download token, and a private repository read that drops its temporary clone token), and the journeys in `tests/e2e/forge-signin.spec.ts`: the verification requests (an existing disposable ref with workflow inputs, app-owned sign-in, queued run and cancellation, account-scope refusal and missing sign-in), and a project kept on this computer reading the person's notifications and a repository listing's `/repositories/{id}` next page through the github.com sign-in, with GraphQL never sent.
+`src/core/forge/providers/github/gatewayRepositoryId.bounded.test.ts` sends each merge,
+protected-branch write and ordinary write by repository id through every path that sends one,
+on a repository that reads and one that does not.
 Bitbucket's are `src/core/forge/providers/bitbucket/gateway.test.ts` (the tool entries over a Bitbucket stand-in: reads with the token and Bitbucket's next page, a `pagelen` out of range, own-repository writes and asks elsewhere, the repository's deletion, raw merges and main branch moves, the task's own description, a pipeline start arming the watch, a release file to Downloads and a redirect).
 Bitbucket Data Center's are `src/core/forge/providers/bitbucket/dataCenterGateway.test.ts` (the tool entries over a Data Center stand-in: reads with the token and the server's next page start, a path outside `/rest/`, own-repository writes and asks elsewhere, the repository's deletion, raw merges, auto-merge, rebases, ref sync and main branch moves, the task's own description, a release file refused in words and a redirect, and the integration row's actions).
 GitLab's are `src/core/forge/providers/gitlab/api.test.ts` (its policy:
@@ -1249,6 +1371,9 @@ a job retry arming the watch,
 redirects,
 oversize,
 a missing sign-in and calls with no stop where no limit is named).
+`src/core/forge/providers/gitlab/gatewayRepositoryId.bounded.test.ts` sends each merge,
+protected-branch write and ordinary write by project ID through every path that sends one,
+on a project that reads and one that does not.
 
 ## The app's own git (phase 2)
 
@@ -1263,9 +1388,19 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   It is a compiled program, not a `#!` script, because macOS 26 keeps a 1 KB kernel buffer for each script started from inside a script-started tool, and none for a compiled one.
   Only a Mac that builds Infinitary needs those tools; a person who installs the app gets the launcher built, and a checkout on a Mac without them skips it with a note and runs the system git.
   `electron-builder.yml` ships the two trees outside the archive (`extraResources` to `Contents/Resources/git/`), names them in `mac.x64ArchFiles`, and ships `vendor/git-bin/` beside them as `git-bin/`; the launcher already holds both chips, so the universal merge takes it as it is and it needs no line in `mac.x64ArchFiles`.
-  `scripts/check-bundled-git.sh` (run by `scripts/verify-app.sh` at every release gate and by `verify.yml`'s package smoke) fails a bundle without either tree, with the wrong architecture in one, or whose launcher is not a program for both chips, and runs the tree for its own architecture through `git-bin` with an empty environment.
+  `scripts/check-bundled-git.sh` (run by `scripts/verify-app.sh` at every release gate and by `verify.yml`'s package smoke) fails a bundle without either tree,
+  with the wrong architecture in one,
+  or whose launcher is not a program for both chips,
+  and runs the tree for its own architecture through `git-bin` with an empty environment,
+  `INFINITARY_GIT_DIR` unset too.
 - **Who runs it** (`src/core/workspace/bundledGit.ts`, taken once by each composition with `adoptBundledGit`: the app's own and the work mode's, `docs/helper.md` "Running"): every host git (`git.ts`) runs the tree for `process.arch` by path, with the environment dugite's `setupEnvironment` gives it (`GIT_EXEC_PATH`, `GIT_TEMPLATE_DIR`, `GIT_CONFIG_SYSTEM`, which includes the Mac's `/etc/gitconfig`); the person's own `~/.gitconfig` still applies.
   `hostEnv` puts `git-bin/` - holding only the launcher `git`, which runs the tree named by `INFINITARY_GIT_DIR` with the same three variables, or else steps aside once for the next git on the search path - first on every child's search path, so a crewmate's shell, and the shells Claude's client runs, find the app's git first.
+  Started with no `PATH` at all and no tree it can run named,
+  as by a program that finds git on its own search path and then clears the environment,
+  the launcher runs the tree beside its own folder (`../git/darwin-<arch>`) with those three variables:
+  there is no next git to step aside for,
+  and a caller can read the refusal as an empty answer (#1865).
+  A `PATH` that is set, even one that is empty or holds no other git, keeps the step-aside rule.
   The git sign-in environment above rides every one of those runs unchanged.
 - **Hooks** (`src/core/workspace/gitHooksOff.ts`):
   a crewmate's shell runs the person's git hooks as their own git does,
@@ -1354,16 +1489,28 @@ A workflow run that finished `startup_failure` or `action_required` before any j
 Any other run that finished with no job, such as one cancelled or skipped before a job, adds nothing.
 A workflow run still queued or running counts as one pending row of its own (`summary`) beside its jobs, since its jobs may have no check run yet, until a later run of the same workflow and event at the version passed (INF-16066).
 GitHub can leave a run it created during an outage queued with no job for good, never timing it out and refusing to cancel or delete it, so without that the version would never read green; a later run that failed, or was cancelled before any job, leaves the earlier run's row holding, since it holds no check that passed in its place.
-A pull request's reading also asks the active rule sets on its base branch (`GET /rules/branches/{base}`, `readBranchCheckRules` in `providers/github/branchRules.ts`) what they wait for (#1939).
-Each check a `required_status_checks` rule names with no check run or status of that name at the version reads `expected`, as GitHub's page shows it waiting for its status, such as when Actions is off and its workflow never runs.
+A pull request's reading also asks its base branch what it waits for (#1939):
+its active rule sets (`GET /rules/branches/{base}`,
+`readBranchCheckRules` in `providers/github/branchRules.ts`) and the checks its classic protection requires,
+which the branch itself names (`GET /branches/{base}`,
+`requiredNames`;
+#544).
+Each check a `required_status_checks` rule or that protection names with no check run or status of that name at the version reads `expected`,
+as GitHub's page shows it waiting for its status,
+such as when Actions is off and its workflow never runs.
 Each tool a `code_scanning` rule waits on with no check run of its name reads `expected` too, but only while GitHub reads the pull request blocked, since a scan that passed leaves its check and its merge protection shows only in that state.
 An `expected` check is also `manual`: it holds the change, the checks cell words it as required and not reported, and nothing runs for the check watch to wait on, so `check_change` and the merge card's checks hold tell the crewmate to read once more if it may still start, else to report it, and an absence declaration never passes it.
-A branch protection rule's required checks are not among those rule sets, and a rules list GitHub refuses or cuts short reads as no rules, so a reading can miss what holds a pull request.
+A rules list GitHub refuses or cuts short reads as no rules, and a branch it refuses names no protection, so a reading can miss what holds a pull request.
 When GitHub reads the pull request blocked and nothing in the reading explains it - no failed, running or held check, no missing part, no review the host requires still holding it - `check_change` says the reading may be incomplete and asks the crewmate to say so on the merge card, and the merge card's checks hold says the same when it refuses the card.
 A pull request the host reads as conflicting with its base at the version read (`ForgePull.readiness` `conflict`; on GitHub `mergeable_state` `dirty`) never reads passed (#544, #1757).
 GitHub starts no `pull_request` workflow while a pull request conflicts, and `pull_request_target` ones still run, so the checks that passed are not its whole reading and the missing ones will not start.
 The reading records the conflict (`CheckSnapshot.conflict`): the checks cell leads with "conflicts with newer work" and reads pending, never passed; `check_change` and the first mate's `check_pr_ci` say so in a `Conflict:` line naming the base and what passes, a pushed version the host reads as mergeable with its checks passed; and the merge card's checks hold refuses every card at that version, a revision and a checks override included, in the same words, since the merge boundary refuses a conflict anyway.
-A conflicting reading where no check ran arms no watch, and the check watch reads the pull request beside a reading where no check started as well as beside finished checks, so a conflict ends a standing watch at once with a `conflict` wake ("The check watch").
+A conflicting reading where no check ran,
+or where only a run not created yet is waited for,
+arms no watch,
+and the check watch reads the pull request beside such readings as well as beside finished checks,
+so a conflict ends a standing watch at once with a `conflict` wake ("The check watch").
+A pull request also waits for a test run GitHub has not created yet ("A test run not created yet").
 No observed checks or workflow runs yields an empty list.
 A later run of the same workflow and event at the version decides each check of the same name an earlier run left, whatever that earlier check read (`withoutSupersededRuns`), as a rerun's newest attempt decides inside one run.
 The captain’s F26 choice made it so for a cancelled duplicate, and INF-4584 for a failure: a requested run that failed, such as one that named a wrong input, no longer holds the merge once a newer request of the same workflow passed at that version.
@@ -1403,6 +1550,26 @@ The delivery judgment is the delivery runbook's (`resources/runbooks/delivery`) 
 
 The merge boundary still checks the captain's authorization or standing autonomy, the exact approved change and version, GitHub's rules and mergeability, and the send-once result.
 The sign-in, consent and unknown-outcome boundaries are unchanged.
+
+### A test run not created yet
+
+GitHub creates a pull request's `pull_request` runs only once it has computed the pull request's test merge,
+while a commit status,
+another app's check or a `pull_request_target` run can pass before that.
+A reading of those alone would read passed, and an automatic merge would go out before any test ran (#544).
+So while nothing else holds a pull request's reading, and the app first read that version less than ten minutes ago (`WORKFLOWS_WAIT_MS` in `src/core/forge/awaitedWorkflows.ts`),
+the reading asks what the newest other `pull_request` version of the project ran,
+and each workflow there with no run at this version reads as a pending row named `<workflow> (not started)` (`GitHubChecks.withAwaitedRuns`).
+The row goes once the run exists, or once the ten minutes have passed, since a workflow whose paths or branches leave the version out never registers and looks the same until then.
+GitHub gives no time for a push, so the app keeps when it first read each version (`FirstReads`, `userData/forges/first-reads.json`), and a restart does not start the wait again.
+
+- A project whose newest other pull request ran no workflow waits for nothing.
+- An empty reading gets no row: it is pending by itself, and a version declared to have no checks still passes.
+- A row is marked `awaited` and never counts as a check that ran (`checksThatRan`), so it never ends a project's record that it runs none.
+- A required check that has not reported arms no watch by itself, so a young version that lacks one gets the rows too, and the watch stands until the run is there.
+- A batch's pull request waits by its batch's own record instead ("A batch's own workflows"), through the same `awaitingWorkflows`.
+
+Evidence: `src/core/forge/providers/github/checkReads.awaitedRuns.bounded.test.ts` and `src/core/forge/firstReads.test.ts`.
 
 ## A project with no checks
 
@@ -1536,6 +1703,10 @@ Its `merge` effect says what follows the merge, `after: close` or `after: contin
 `check_change` with `pull` stores a review of that number in the task's project and returns its id.
 Any open pull request there may be named, whoever opened it: naming it makes it one of the task's changes (INF-2490, [changes](../primitives/changes.md)), never one of its own pull requests, so it never holds the task's close as done (docs/task-record.md, "One close as done").
 Preparing the review grants no approval and merges nothing.
+Its gate and its click read the checks with the pull request's base branch,
+so a check that branch requires and that has not reported holds it as it holds the task's own change;
+a merge that skips the branch rules reads them without it,
+since those rules are what it skips.
 The review keeps who opened the pull request,
 by the host's permanent number and handle,
 and on github.com the author's own Infinitary Careful record from its description,
@@ -2396,7 +2567,11 @@ Evidence: `src/core/batches/combine.outside.test.ts` (real git with a pull reque
 A host can register a batch version's workflow runs at different moments: GitHub starts a pull request's `pull_request_target` runs at once, but its `pull_request` runs only once it has computed the pull request's test merge, which took 92 seconds for a batch of 27 changes.
 A reading of the fast runs alone, all passed, would otherwise read green and merge the batch before its own checks ran.
 So the project's batch record keeps the workflows its last finished batch reading ran, each by the host's id for it and the event that started it (`BatchRecord.workflows`, `workflowsRan` in `src/core/batches/workflows.ts`): a reading counts as finished when it is complete, readable and has nothing pending, and only a host whose checks name their workflows, GitHub's, keeps any.
-A later batch version whose reading lacks a run of one of them reads a pending row named `<workflow> (not started)` for it (`awaitingWorkflows`), as does a held batch's early run, until that workflow's run is on the version or `BATCH_WORKFLOWS_WAIT_MS`, ten minutes, has passed since the version's push.
+A later batch version whose reading lacks a run of one of them reads a pending row named `<workflow> (not started)` for it (`awaitingWorkflows` in `src/core/forge/awaitedWorkflows.ts`),
+as does a held batch's early run,
+until that workflow's run is on the version or `WORKFLOWS_WAIT_MS`,
+ten minutes,
+has passed since the version's push.
 After that wait the version is read without it, since a workflow whose paths or branches leave a batch out never registers, and an absent run looks the same until then.
 A version the app pushed again over a generated commit waits from that push ("A generated commit").
 
@@ -2427,6 +2602,11 @@ set by `BatchBranch.takeGenerated` and by a held batch's early run taking one (`
 `src/core/batches/trial.ts`).
 From then on, a change whose merge with the batch clashes only in files that both the batch's version so far and the change's own version mark `linguist-generated`, and that both still hold as files, goes into the batch rather than being left out (`settledTree`, `src/core/batches/stackReplay.ts`).
 Those files keep the batch's whole copy and every other file is git's merge; the batch's generated commit then writes them again from the combined sources.
+A practice version,
+or a batch's version before that commit,
+still holds the stale copy,
+so a project's checks of a change rebuilt there can write the files again before they read them,
+as this repository's do (`docs/testing/stale-generated-files.md`).
 A clashing file marked on one side alone, deleted on either side or not marked at all, and every clash in a project whose batches never took a generated commit, stays a clash as before, since there nothing would write a kept copy again and the batch could merge it stale.
 A change whose only work was those files is left out as changing nothing.
 The same reading answers every clash the combine and the line pass read: the ordinary merge, a held batch's fix carried from its held version, a change rebuilt on an open batch, the change ahead that a left-out change clashes with, the line's try against the open batch (`clashesWithBatch`), for an ordinary change and for one rebuilt on a batch, the try that takes a left-out change back in line (`BatchRebuilds.reconcileExcluded`) and a practice combine's (`versionsClash`).
@@ -2970,6 +3150,12 @@ Evidence: `src/core/batches/batches.unmerged.test.ts` (each failed try logged an
 ### A held batch
 
 A batch holds when one of its checks fails, when the project allows no merge that keeps its commits, or when the host refuses the merge (`BatchHold`, reasons `checks` and `merge-way`).
+Its `checks` name every check that did not pass,
+the failed ones first in the order they ended and then the cancelled ones,
+and a rerun must cover each of them;
+`notRun` says which were cancelled,
+and `firstFailed` names the one that failed first where the host gives every failed check's end time (`heldChecks`,
+`src/core/batches/redChecks.ts`).
 It also holds, with the reason `rules`, when its checks passed and the host still reads its pull request as blocked by a rule of the default branch, such as a required review or signed commits.
 The app sends no merge against that reading, says so once in the feed, on each change's merge card and in Settings, and wakes no repair; the hold ends by itself on the pass that reads the pull request as mergeable.
 The commits the app combines carry no signature, so under a rule that requires signed commits every batch holds, of one or of several, until that rule is lifted; choosing batched pull requests does not read that rule, so such a project is one to leave on pull requests.
@@ -3330,7 +3516,18 @@ Where no approval covers that version, the crewmate shows a new merge card.
 Each approval that covers the version sent back keeps the send-back (`MergeAuthorization.sentBack`, `recordSentBack`), and its kept merge does not rest ("A requested merge") until a repair it accepts after the send-back.
 Where a transferable approval already covered a newer version when the send-back came, as when a held batch still carried the older one, the crewmate's wake says so; once the sent-back checks pass there, the crewmate declares that newer version with `conflictRepair` from it to itself, impact none, which answers the send-back and puts it back in line with no card (`declareMergeRepair`).
 Evidence: `sendBackRest.bounded.test.ts` (every sequence of up to four repairs, send-backs and answers through the host's own record writes and declaration) and `ownBatches.test.ts` (a send-back of a version the approval already moved past).
-The app keeps every send-back of an open task's change on the project's batch record (`BatchSendBack`, `sentBack`): the version, its title, the reason, the batch's pull request, the batch's failed checks, and the checks that never ran to an end there - cancelled, skipped or unfinished, as the hold last read them (`BatchHold.notRun`).
+The app keeps every send-back of an open task's change on the project's batch record (`BatchSendBack`,
+`sentBack`):
+the version,
+its title,
+the reason,
+the batch's pull request,
+the batch's failed checks,
+and the checks that never ran to an end there - cancelled,
+skipped or unfinished,
+as the hold last read them (`BatchHold.notRun`),
+with the skipped ones named again in `skipped`.
+A check that failed in one run and was cancelled in another counts as failed and is in neither list.
 The hold reads those from the host's own facts: a manual job nobody started and a job allowed to fail that was cancelled count, while one allowed to fail that failed ran, and GitHub's row for a whole unfinished workflow run names no check.
 Where no such list was kept - the host could read the checks only in part, or the batch was held for something other than its checks, such as a refused merge - the hold and the send-back carry none, and the wake and the merge card say which checks never ran is not known, without naming why.
 Closing the task drops them.
@@ -3417,8 +3614,33 @@ Its first words are bright unless the crew has the hold, and its left-out count 
 A merging batch whose host failed a merge takes the warn color on its dot, and its details card says "Checks passed; merging since" a time, how many merges failed and the host's words for the last, though the app keeps trying (`stateFull`, `toneOf` in the panel's `words.ts`).
 Open, it shows:
 
-- the open batch: a dot for its state, its number and size, and beside them the collapsed header's own words for what is happening and how long ("checking 49m", "repairing 14m", "needs you 14m"), for a hold a sentence saying who has it ("A held batch") with the repair's key as a button and its latest report line, its checks as a bar with how many passed, failed and running ("72 passed · 2 failed · 9 running") only while a check at its version or its early run's commit runs (a new batch, a rerun of the failed jobs, the early run with a fix, or checks still finishing after the first failure; failed checks are red in the bar and its count, the bar's failed part at least 3 pixels wide), Review the fix or Open its card while the repair waits on a card of the captain's (bringing that card forward through `point.showCard`), and Open in Settings while Settings holds the captain's next step: a setting, a rule, no repair or nothing moving it.
-  It names no failed check, no fix and no member: a held batch whose checks all ended shows no bar, since a bar that cannot move shows no progress, and the details card lists each failed check by its whole name, the declared fixes, the early run with a fix and how it stands (`fixRun`) and every member;
+- the open batch:
+  a dot for its state,
+  its number and size,
+  and beside them the collapsed header's own words for what is happening and how long ("checking 49m",
+  "repairing 14m",
+  "needs you 14m"),
+  for a hold a sentence saying who has it ("A held batch") with the repair's key as a button and its latest report line,
+  its checks as a bar with how many passed,
+  failed,
+  were cancelled and run ("72 passed · 2 failed · 61 cancelled · 9 running";
+  a skipped check counts nowhere,
+  and a reading that cannot tell failed from cancelled says how many did not pass) only while a check at its version or its early run's commit runs (a new batch,
+  a rerun of the failed jobs,
+  the early run with a fix,
+  or checks still finishing after the first failure;
+  failed checks are red in the bar and its count,
+  the bar's failed part at least 3 pixels wide),
+  Review the fix or Open its card while the repair waits on a card of the captain's (bringing that card forward through `point.showCard`),
+  and Open in Settings while Settings holds the captain's next step:
+  a setting,
+  a rule,
+  no repair or nothing moving it.
+  It names no failed check,
+  no fix and no member:
+  a held batch whose checks all ended shows no bar,
+  since a bar that cannot move shows no progress,
+  and the details card names the check that failed first and folds the rest;
 - one row for the changes waiting,
   with why they wait beside it,
   and under it one counts line (`practiceSummary`) whose parts add up to the changes waiting:
@@ -3466,7 +3688,7 @@ Open, it shows:
   or once approved again (`waitCells`),
   and nothing for one that can’t join,
   whose reason says what it needs;
-- a row for each change left out,
+- a row for each change left out, the first five and then Show N more,
   ending with its next step and who has it,
   in one rule the panel and its details card share (`leftOutNext`,
   `src/shared/batchNextStep.ts`;
@@ -3495,10 +3717,54 @@ Open, it shows:
 The repair's key and a left-out row open their task, and resting on a left-out row peeks at it; a left-out row whose task waits on a card of the captain's brings that card forward instead (`point.showCard`).
 Open in Settings opens the held batch in Settings → Projects with focus on it; the details card offers Open in Settings for every hold.
 Its rows, the repair's key and its controls are one Tab stop, inside which the arrows, Home and End move; the Last day toggle is a second Tab stop, and F6 reaches the panel as any panel.
-Its header button and the command Show your batches put up its wide details card (`cards/details.tsx`), the same groups in full words - the state with its time, who has a hold, the checks counts and when they were read, each failed check, the declared fixes and the fix its checks run with before approval, every member, a table of the changes waiting (change, state, joins) under the counts line and the practice snapshot it was checked on, a table of the changes left out (change, next step, why) - and a table of the last day's batches: batch, changes, formed, ended, how long it took and times held.
-A batch's row puts up the same card on that batch: the open batch's row marks its group and makes its first change the card's roving stop, and a Last day row scrolls its batch's row in the table into view, marks it and makes it the card's roving stop (`BatchFocus` in its `words.ts`, handed as the card's data).
+Its header button and the command Show your batches put up its wide details card (`cards/details.tsx`), which says first what a person came for and folds or cuts short everything long:
+
+- the open batch:
+  its number,
+  its state and how long,
+  then one line on why it is held (`checksLead`,
+  `src/shared/checkListWords.ts`):
+  the check that failed first and how many more failed after it,
+  that the other checks still run while only one failed,
+  that no check failed and how many were cancelled,
+  or only how many failed or did not pass where the host does not say which was first.
+  It never says a cancelled check was harmless.
+  Under it stand who has the hold,
+  the repair's latest line in at most two lines,
+  the bar while checks run,
+  with how many wait in the CI's queue beneath it and the other counts on the Checks fold alone,
+  and the early run with a fix;
+- Checks,
+  a fold that counts failed,
+  cancelled,
+  passed and running checks apart and opens to the ones that did not pass (`CheckList`,
+  `src/renderer/src/design/panel/CheckList.tsx`):
+  the failed ones,
+  then the cancelled ones under "Cancelled before they finished".
+  Each name drops the words every name repeats and keeps its last part (`shortCheckNames`, `src/shared/checkNames.ts`), with the whole name on rest, for the pointer and the keyboard alike.
+  Up to five names take a row each; more are grouped by the words before their brackets, the largest group first, and a group opens to its checks (`checkKinds`);
+- Changes, a fold that counts the batch's changes and opens to them;
+- a table of the changes waiting (change, state, joins), its counts line beside the heading;
+- the changes left out, each with its next step and its reason in two lines, with Show the whole reason where it is longer;
+- the last day's batches, newest first, each a fold that counts its changes and opens to them, when it formed and ended, how long it took and times held.
+
+Waiting, left out and the last day each show five rows and then Show N more.
+Narrower than 560 pixels, as on a phone, a waiting change's row stacks its facts on lines of their own.
+Each red check shows once, as failed or as cancelled, and one that did both shows as failed (`redChecks`, `src/core/batches/redChecks.bounded.test.ts`).
+Settings → Projects, a merge card's Batch check and the Activity line name a batch's checks by the same functions; what a crewmate or the first mate is told names every check whole.
+A batch's row puts up the same card on that batch:
+the open batch's row marks its group and makes its first control the card's stop,
+and a Last day row opens its batch in the list,
+scrolls it into view,
+marks it and makes it the card's stop (`BatchFocus` in its `words.ts`,
+handed as the card's data).
 The waiting row, the header button and Show your batches open it unmarked.
-The card's tasks and its Last day rows are one Tab stop with the arrows inside, and F6 into the card lands on that stop, the marked batch when the card opened on one.
+Every fold and Show more button in the card is a Tab stop that Enter or Space presses,
+with focus kept;
+its tasks are one more stop,
+the arrows move through tasks and folds alike,
+and F6 into the card lands on the current one,
+the marked batch when the card opened on one.
 A card page born again when the captain pages back keeps its mark and its stop without moving focus again (`card.keep`).
 The panel has no link to the batch's pull request, since a panel's frame opens no links; Open in Settings reaches the button that opens it.
 
@@ -3540,6 +3806,8 @@ the browser test `tests/browser/batches-details-focus.test.tsx`,
 which presses a batch's row and reads where the card opens,
 the browser test `tests/browser/batches-details-waiting-table.test.tsx`,
 which reads each waiting change's state and when it joins under their headings at the wide card's width,
+the browser tests `tests/browser/batches-details-checks.test.tsx` and `batches-details-lists.test.tsx`,
+which draw a real held batch's 63 red checks and long lists and open them by keys,
 and the journeys `tests/e2e/batch-panel-restart.spec.ts` (the counts through an app restart,
 with their age),
 `tests/e2e/batch-start-from-fit.spec.ts` (each change's result while git holds the next try),
@@ -3811,6 +4079,7 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
 - **A conflict** (#544,
   #1757):
   a reading of finished checks also reads the pull request,
+  so does one that waits only for a run not created yet,
   and so does one where no check started,
   once in every two minutes from the watch's tenth minute and after a crew turn (`readsWhole`,
   the same pacing as a draft's read,
@@ -3978,6 +4247,12 @@ in the same repository so a fork's branch of the same name never counts;
 GitLab's pipelines of one ref and one `source`,
 child pipelines left out;
 and Bitbucket's pipelines of one target and selector.
+A run started by hand on the default branch has no newer run (`mayBeReplaced`): GitHub's dispatch, GitLab's pipelines from the page, the API, a trigger token or chat, and Bitbucket's manual pipelines.
+Every task's requests share that branch,
+and no host's run reading names what each asked for (GitHub leaves a dispatch's inputs out),
+so a newer one there may be another task's run;
+its cancel wakes the crewmate.
+A run started by hand on any other branch, such as a task's own, and a push's run on the default branch still move on.
 Who cancelled the run is not asked, so a run a person cancelled beside such a newer one moves on too, and the newer run's wake names it.
 A cancelled run with no such newer run, or whose newer run the host does not name for any reason, wakes the crewmate once as cancelled.
 Every wake about the newer run, and a quiet look while the app watches it, names the run the crewmate asked about, through any runs between them (`RunWatch.replaced`).

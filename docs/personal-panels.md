@@ -160,6 +160,7 @@ It **rewrites nothing**: it returns findings the author reads and fixes, which i
 | `off-scale-shadow` | warn | Names the nearest of the three shadow steps |
 | `two-accents` | warn | One accent per panel; names both families it found |
 | `undeclared-integration` | refuse | A literal `integrations.call`, `.on` or `.show` names a connection, action or event the manifest does not name under `integrations`, in the words the app refuses the call with (`undeclaredIntegrationMessage`) |
+| `offer` | refuse | `offers` in the manifest does not parse, or names an action `server.ts` does not export, in the words the app gives for leaving it out ("What a panel offers"); a literal `actions` is read from the source, and one built another way is left to the build |
 | `list-without-empty` | note | A list that renders nothing when empty reads as broken (`.tsx` only: a `.ts` helper renders nothing) |
 | `raw-send-field` | note | A raw `<textarea>` has no send key, and a form's submit handler never runs in a panel's frame; both point at `Input` and `TextArea` with the panel's send as `onSend` ("Fields that send") |
 
@@ -395,6 +396,29 @@ A runtime that was stopped or replaced is answered nothing, so a late write neve
 A `server.ts` runs only when its manifest says `"api": 2`.
 One written for the store that answered at once is refused before any of it runs, with the line saying what to change (`olderServerApiLine`), and its panel still draws.
 Nothing transforms saved data and nothing runs older code in the app's process: the captain's existing panels are updated by personal-workspace tasks.
+
+## What a panel offers
+
+A panel of the captain's own can let the first mate,
+a crewmate and an Automation rule run some of its background module's actions (`offers` in `manifest.json`,
+`PanelOffer` in `src/shared/personal/contracts.ts`).
+Each offer has the action's `id`, a one-line `description`, `effect` (`reads` or `changes`) and `input`, a JSON Schema whose type is `object`.
+The panel is then a connection like any other, and its actions follow the same rules, card and record (`docs/integrations.md`, "A panel's own actions").
+
+`src/shared/plugins/panelOffers.ts` is the one owner of what an offer may say, for the manifest's parser, the lint and the call.
+The input takes a closed set of JSON Schema keywords,
+and one outside it is refused,
+because the converter skips a keyword it does not know:
+the call would then be checked against less than the schema says.
+An offer naming an action `server.ts` does not export is left out and the panel's error says why, while its other offers stay; the lint refuses it before the build in the same words.
+A tree added from elsewhere, from a runbook or from a project is refused with `offers`, since it has no background code to run them.
+
+`OfferedPanels` (`src/core/personal/offeredPanels.ts`) lists what the panels offer now and runs one action through the panel's process with the call its page makes,
+checking again,
+with nothing awaited in between,
+that the panel can run and still offers it.
+While the panels are off, it reads the offers from the manifests on disk and runs no code, so the captain's rules stay in view and a caller hears why nothing ran.
+What an action answers is fenced as data.
 
 ## Files a panel shows
 

@@ -474,6 +474,13 @@ export type IntegrationBinding = {
    */
   one?: IntegrationOneConnection;
   /**
+   * Its connections are the person's own panels
+   * (docs/integrations.md, "A panel's own actions"): they come and go with
+   * the panels, so nothing adds or removes one here, and no panel reaches
+   * one, since a panel never calls another.
+   */
+  panels?: true;
+  /**
    * A kind whose identity exists even while signed out. Its id, default
    * name and saved name belong to it; another connection cannot take them
    * while it is absent. `several` marks a kind that takes several
@@ -643,6 +650,17 @@ export type IntegrationBinding = {
     input: unknown,
     taskId: string,
   ) => Promise<string | undefined>;
+  /**
+   * What a call's card says its yes covers, where the place must be asked for
+   * the name, in place of its scope's own words: the same scope, read before
+   * the ask is kept. A refusal answers the call, and no card is raised.
+   * Answering nothing, or absent, the scope's words stand.
+   */
+  scopeWords?: (
+    id: string,
+    action: string,
+    input: unknown,
+  ) => Promise<{ words: string } | { refused: IntegrationAnswer } | undefined>;
   /** Look for one event since the cursor (null: start from now). */
   look?: (
     id: string,

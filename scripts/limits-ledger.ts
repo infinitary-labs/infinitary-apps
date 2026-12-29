@@ -226,6 +226,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Settings' field takes no more and the order refuses it; a longer command goes in a script the command names",
     ),
   },
+  "src/shared/plugins/panelOffers.ts": {
+    SCHEMA_DEPTH_MAX: physical("the manifest is refused in words naming the depth; the action takes a flatter input"),
+  },
   // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
   "src/shared/projectFiles.ts": {
     FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
@@ -594,6 +597,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PANEL_CARD_DATA_MAX_BYTES: physical("refused in words naming the bound; send smaller data"),
     PANEL_CARD_KEPT_MAX_BYTES: physical("refused in words naming the bound; keep less"),
   },
+  // A collapsed panel's header is a rail or a phone wide (docs/ui-plugins.md, "A collapsed panel speaks for itself").
+  "src/shared/plugins/panelSummary.ts": {
+    PANEL_SUMMARY_PARTS_MAX: physical("refused in words naming the bound; the panel says fewer parts"),
+    PANEL_SUMMARY_TEXT_MAX: physical("refused in words naming the bound; the panel says a shorter part, or a line"),
+    PANEL_SUMMARY_LINE_MAX: physical("refused in words naming the bound; the panel says a shorter line"),
+  },
   "src/shared/releaseTracking.ts": {
     // The captain chose up to three asks, 30 or more days apart, on INF-6429.
     STAR_ASKS_MAX: {
@@ -698,6 +707,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/writeAsk.ts": {
+    APPROVAL_ROW_LIMIT: physical(
+      "the next ask starts another card, so none is dropped; a click carries at most 256 answers",
+    ),
     WRITE_ASK_CAP: physical(
       "answered asks drop first; a waiting one that drops is refused at once; ask again",
     ),

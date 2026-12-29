@@ -323,6 +323,8 @@ export type SettleServiceHost = {
   directionsHeard?: import("./mergeDirections").MergeDirections["heard"];
   /** Asks the merge question again for a direction-issued approval whose facts changed. */
   recheckMergeDecision?: import("./mergeDirections").MergeDirections["recheck"];
+  /** Asks it again for a setting-issued approval whose answer an earlier version of the question gave. */
+  askMergeAgain?: import("./mergeDirections").MergeDirections["askAgain"];
   resolveTaskRef(ref: string, param: string): TaskRecord;
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): void;
   pokeInbox(): void;

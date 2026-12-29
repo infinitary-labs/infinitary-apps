@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { LoadLine } from "../placed/loadLine";
+import { configureInsideCopies } from "../workspace/insideCopy";
 import { pathExists } from "../workspace/worktreeLink";
 import { TaskEnvironments, type TaskEnvironmentsOptions } from "./taskEnvironments";
 
@@ -24,7 +25,7 @@ export async function endEveryContainer(options: {
 }): Promise<boolean> {
   const { dataDir, log } = options;
   if (!(await pathExists(join(dataDir, ENVIRONMENTS_DIR)))) return true;
-  const environments = computerEnvironments({
+  const environments = profileEnvironments({
     ...options,
     // Nothing is run in a container here, so none of the scripts this names is read.
     resourcesDir: dataDir,
@@ -46,9 +47,16 @@ export async function endEveryContainer(options: {
 /**
  * This computer's task containers, on the home and on every computer that
  * runs work alike. `dataDir` is the app profile's own, whose hash marks each
- * container it makes, so two profiles on one computer keep apart.
+ * container it makes, so two profiles on one computer keep apart. The work of
+ * a task whose copy is inside one is then found there wherever it is read.
  */
-export function computerEnvironments(options: {
+export function computerEnvironments(options: ProfileEnvironments): TaskEnvironments {
+  const environments = profileEnvironments(options);
+  configureInsideCopies((taskId) => environments.copyInside(taskId));
+  return environments;
+}
+
+type ProfileEnvironments = {
   dataDir: string;
   /** The folder the app's `worker-environments` scripts ship in (electron-builder.yml). */
   resourcesDir: string;
@@ -58,9 +66,13 @@ export function computerEnvironments(options: {
   /** Takes a resource reading here, which the line then hears (`ResourceSampler.readAgain`). */
   sample?: () => Promise<unknown>;
   log: (line: string) => void;
+  copyInside?: boolean | undefined;
   hostOf?: TaskEnvironmentsOptions["hostOf"];
-}): TaskEnvironments {
-  const { dataDir, resourcesDir, folderOf, runsInside, load, sample, log, hostOf } = options;
+};
+
+function profileEnvironments(options: ProfileEnvironments): TaskEnvironments {
+  const { dataDir, resourcesDir, folderOf, runsInside, load, sample, log, copyInside, hostOf } =
+    options;
   return new TaskEnvironments({
     stateDir: join(dataDir, ENVIRONMENTS_DIR),
     scriptsDir: join(resourcesDir, "worker-environments"),
@@ -79,6 +91,7 @@ export function computerEnvironments(options: {
         }
       : {}),
     log,
+    ...(copyInside ? { copyInside } : {}),
     ...(hostOf ? { hostOf } : {}),
   });
 }

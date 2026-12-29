@@ -7,24 +7,46 @@ import { JOURNAL_FILE, type LoadJobs, LoadLine } from "./loadLine";
 import type { Held } from "./loadRunCalls";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
+const gib = 1024 ** 3;
+const dem = (cpu: number, memGib: number) => ({ cpu, memoryBytes: memGib * gib });
+const refused = (reason: string) => ({ admitted: false, reason });
+const waitStatus = (reason: string, ahead: number, extra?: Record<string, unknown>) => ({
+  admit: true,
+  status: "would-wait",
+  reason,
+  ahead,
+  ...extra,
+});
+const cancelResult = (id: string, state: string, signal = "none") => ({ id, state, signal });
+const unwrapAdmitted = (out: Awaited<ReturnType<LoadLine["reserveHost"]>>) => {
+  expect(out.admitted).toBe(true);
+  if (!out.admitted) throw new Error("expected reservation to admit");
+  return out.admission;
+};
 const identities =
   processesFromPs(`  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026
   119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026
 `) ?? [];
 
-const reading: Extract<ResourceObservation, { status: "sampled" }> = {
+const readingWith = (
+  idleCpus: number,
+  freeGib: number,
+  memoryPressure: "normal" | "warning" = "normal",
+): Extract<ResourceObservation, { status: "sampled" }> => ({
   epoch: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
   sequence: 1,
   status: "sampled",
   sampleMs: 2000,
-  cpu: { logicalCpus: 14, idleFraction: 0 },
+  cpu: { logicalCpus: 14, idleFraction: idleCpus / 14 },
   memory: {
-    totalBytes: 24 * 1024 ** 3,
-    freeBytes: 16 * 1024 ** 3,
-    availableBytes: 16 * 1024 ** 3,
-    memoryPressure: "normal",
+    totalBytes: 24 * gib,
+    freeBytes: freeGib * gib,
+    availableBytes: freeGib * gib,
+    memoryPressure,
   },
-};
+});
+const reading = readingWith(0, 16);
+const tightReading = readingWith(5, 10);
 
 const lines: LoadLine[] = [];
 afterEach(async () => {
@@ -41,19 +63,6 @@ function rowAt(rows: ProcessReading[], index: number): ProcessReading {
 }
 
 describe("host admission (checkDemand and reserveHost)", () => {
-  const gib = 1024 ** 3;
-  const readingWith = (idleCpus: number, freeGib: number) => ({
-    ...reading,
-    cpu: { logicalCpus: 14, idleFraction: idleCpus / 14 },
-    memory: {
-      totalBytes: 24 * gib,
-      freeBytes: freeGib * gib,
-      availableBytes: freeGib * gib,
-      memoryPressure: "normal" as const,
-    },
-  });
-  const tightReading = readingWith(5, 10);
-
   function hostFixture(extra?: Partial<ConstructorParameters<typeof LoadLine>[0]>) {
     const dir = scratchDir("host-admission-");
     const stateFile = join(dir, "holds.json");
@@ -61,6 +70,7 @@ describe("host admission (checkDemand and reserveHost)", () => {
     const clock = { now: 1_000 };
     const moving = new Set<string>();
     const overridden = new Set<string>();
+    const signals: { group: number; signal: string }[] = [];
     let schedulerOn = true;
     const line = new LoadLine({
       stateFile,
@@ -71,6 +81,12 @@ describe("host admission (checkDemand and reserveHost)", () => {
       moving: () => moving,
       overridden: (taskId) => overridden.has(taskId),
       scheduler: () => schedulerOn,
+      stopGroup: (group, signal) => {
+        signals.push({ group, signal });
+        for (let i = rows.length - 1; i >= 0; i--) {
+          if (rows[i]?.group === group) rows.splice(i, 1);
+        }
+      },
       ...extra,
     });
     lines.push(line);
@@ -81,190 +97,160 @@ describe("host admission (checkDemand and reserveHost)", () => {
       clock,
       moving,
       overridden,
+      signals,
+      line,
       setScheduler: (on: boolean) => {
         schedulerOn = on;
       },
-      line,
-      admit: async (taskId: string, cpu: number, memGib: number) => {
-        const out = await line.reserveHost(taskId, { cpu, memoryBytes: memGib * gib });
-        expect(out.admitted).toBe(true);
-        if (!out.admitted) throw new Error(`expected ${taskId} to admit`);
-        return out.admission;
+      observe: (obs = reading, procs: ProcessReading[] | null = rows) =>
+        line.observe(obs, procs, clock.now),
+      check: (taskId: string, cpu: number, memGib: number) =>
+        line.checkDemand(taskId, dem(cpu, memGib)),
+      reserve: (taskId: string, cpu: number, memGib: number, signal?: AbortSignal) =>
+        line.reserveHost(taskId, dem(cpu, memGib), signal),
+      claim: (taskId: string, pid: number, cpu: number, memGib: number) =>
+        line.forTask(taskId).claim({ pid, demand: dem(cpu, memGib) }),
+      cancel: (taskId: string, id: string) => line.forTask(taskId).cancel(id),
+      runs: () => line.snapshot().runs,
+      saved: () => JSON.parse(readFileSync(stateFile, "utf8")) as Held[],
+      runOf: (taskId: string) => line.snapshot().runs.find((r) => r.taskId === taskId),
+      admit: async (taskId: string, cpu: number, memGib: number) =>
+        unwrapAdmitted(await line.reserveHost(taskId, dem(cpu, memGib))),
+    };
+  }
+
+  function pausedProcesses(after: () => ProcessReading[]) {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    let reads = 0;
+    return {
+      release: () => release(),
+      reads: () => reads,
+      processes: async () => {
+        reads++;
+        if (reads === 1) await gate;
+        return after();
       },
     };
   }
 
   it("checkDemand reports every status purely without mutating state, holds.json, or journal", async () => {
     const f = hostFixture();
-    const small = { cpu: 2, memoryBytes: 1 * gib };
-
-    expect(f.line.checkDemand("task-a", small)).toEqual({
-      admit: true,
-      status: "readings-unavailable",
-    });
-
+    expect(f.check("task-a", 2, 1)).toEqual({ admit: true, status: "readings-unavailable" });
     f.moving.add("task-a");
-    expect(f.line.checkDemand("task-a", small)).toEqual({ admit: false, status: "moving" });
+    expect(f.check("task-a", 2, 1)).toEqual({ admit: false, status: "moving" });
     f.moving.delete("task-a");
 
     f.setScheduler(false);
-    expect(f.line.checkDemand("task-a", { cpu: 100, memoryBytes: 100 * gib })).toEqual({
-      admit: true,
-      status: "ready",
-    });
+    expect(f.check("task-a", 100, 100)).toEqual({ admit: true, status: "ready" });
     f.setScheduler(true);
 
-    f.line.observe(
-      { ...reading, memory: { ...reading.memory, memoryPressure: "warning" } },
-      f.rows,
-      f.clock.now,
-    );
-    expect(f.line.checkDemand("task-a", small)).toEqual({
+    f.observe(readingWith(0, 16, "warning"));
+    expect(f.check("task-a", 2, 1)).toEqual({
       admit: true,
       status: "pressure",
       pressure: "warning",
     });
 
     const normal = readingWith(10, 10);
-    f.line.observe(normal, f.rows, f.clock.now);
-    expect(f.line.checkDemand("task-a", small)).toEqual({ admit: true, status: "ready" });
+    f.observe(normal);
+    expect(f.check("task-a", 2, 1)).toEqual({ admit: true, status: "ready" });
 
     const maxMemoryBytes = Math.floor(24 * gib * 0.9);
-    expect(f.line.checkDemand("task-a", { cpu: 1, memoryBytes: maxMemoryBytes + 1 })).toEqual({
+    const overMax = { cpu: 1, memoryBytes: maxMemoryBytes + 1 };
+    expect(f.line.checkDemand("task-a", overMax)).toEqual({
       admit: false,
       status: "exceeds-computer",
       maxMemoryBytes,
     });
-
     f.overridden.add("task-a");
-    expect(f.line.checkDemand("task-a", { cpu: 1, memoryBytes: maxMemoryBytes + 1 })).toEqual({
-      admit: true,
-      status: "ready",
-    });
+    expect(f.line.checkDemand("task-a", overMax)).toEqual({ admit: true, status: "ready" });
     f.overridden.delete("task-a");
 
     f.clock.now += RESOURCE_MAX_AGE_MS + 1;
-    expect(f.line.checkDemand("task-a", small)).toEqual({
-      admit: true,
-      status: "readings-unavailable",
-    });
-    f.line.observe(normal, f.rows, f.clock.now);
+    expect(f.check("task-a", 2, 1)).toEqual({ admit: true, status: "readings-unavailable" });
+    f.observe(normal);
 
     expect(existsSync(f.stateFile)).toBe(false);
     expect(f.line.active).toBe(false);
-    expect(f.line.snapshot().runs).toEqual([]);
+    expect(f.runs()).toEqual([]);
     await f.line.journalLog.written();
     expect(existsSync(join(f.dir, JOURNAL_FILE))).toBe(false);
 
     f.line.dispose();
-    expect(f.line.checkDemand("task-a", small)).toEqual({ admit: false, status: "unavailable" });
+    expect(f.check("task-a", 2, 1)).toEqual({ admit: false, status: "unavailable" });
   });
 
   it("checkDemand reports would-wait for capacity, line, and disk across active host reservations", async () => {
     const f = hostFixture();
-    f.line.observe(readingWith(10, 12), f.rows, f.clock.now);
-
+    f.observe(readingWith(10, 12));
     const first = await f.admit("task-1", 6, 6);
 
-    expect(f.line.checkDemand("task-2", { cpu: 4, memoryBytes: 1 * gib })).toEqual({
-      admit: true,
-      status: "would-wait",
-      reason: "capacity",
-      ahead: 0,
-      free: { cpu: 2, memoryBytes: expect.any(Number) },
-    });
-
-    const secondPromise = f.line.reserveHost("task-2", { cpu: 4, memoryBytes: 1 * gib });
-    expect(f.line.checkDemand("task-3", { cpu: 4, memoryBytes: 1 * gib })).toEqual({
-      admit: true,
-      status: "would-wait",
-      reason: "line",
-      ahead: 1,
-    });
+    expect(f.check("task-2", 4, 1)).toEqual(
+      waitStatus("capacity", 0, { free: { cpu: 2, memoryBytes: expect.any(Number) } }),
+    );
+    const secondPromise = f.reserve("task-2", 4, 1);
+    expect(f.check("task-3", 4, 1)).toEqual(waitStatus("line", 1));
 
     f.line.observeDisk({
       volumes: [{ freeBytes: 5 * gib, work: true, tasks: ["task-1", "task-3"] }],
     });
-    expect(f.line.checkDemand("task-3", { cpu: 1, memoryBytes: 1 * gib })).toEqual({
-      admit: true,
-      status: "would-wait",
-      reason: "disk",
-      ahead: 1,
-    });
+    expect(f.check("task-3", 1, 1)).toEqual(waitStatus("disk", 1));
 
     first.release("done", "left");
-    const second = await secondPromise;
-    expect(second.admitted).toBe(true);
-    if (second.admitted) second.admission.release("done", "left");
+    unwrapAdmitted(await secondPromise).release("done", "left");
   });
 
   it("checkDemand returns unavailable when holds.json is unreadable", () => {
-    const dir = scratchDir("host-unreadable-");
-    const stateFile = join(dir, "holds.json");
+    const stateFile = join(scratchDir("host-unreadable-"), "holds.json");
     writeFileSync(stateFile, "{not json");
     const line = new LoadLine({ stateFile });
     lines.push(line);
-    expect(line.checkDemand("task-a", { cpu: 1, memoryBytes: gib })).toEqual({
-      admit: false,
-      status: "unavailable",
-    });
+    expect(line.checkDemand("task-a", dem(1, 1))).toEqual({ admit: false, status: "unavailable" });
   });
 
   it("reserveHost never persists pre-attach, queues and admits on release, and handles cancel/moving/exceeds/scheduler-off", async () => {
     const f = hostFixture();
-    f.line.observe(tightReading, f.rows, f.clock.now);
+    f.observe(tightReading);
 
     const preAborted = new AbortController();
     preAborted.abort();
-    expect(
-      await f.line.reserveHost("task-a", { cpu: 1, memoryBytes: gib }, preAborted.signal),
-    ).toEqual({ admitted: false, reason: "cancelled" });
-
+    expect(await f.reserve("task-a", 1, 1, preAborted.signal)).toEqual(refused("cancelled"));
     f.moving.add("task-moving");
-    expect(await f.line.reserveHost("task-moving", { cpu: 1, memoryBytes: gib })).toEqual({
-      admitted: false,
-      reason: "moving",
-    });
+    expect(await f.reserve("task-moving", 1, 1)).toEqual(refused("moving"));
     f.moving.delete("task-moving");
-
-    expect(await f.line.reserveHost("task-big", { cpu: 1, memoryBytes: 23 * gib })).toEqual({
-      admitted: false,
-      reason: "exceeds-computer",
-    });
+    expect(await f.reserve("task-big", 1, 23)).toEqual(refused("exceeds-computer"));
 
     const first = await f.admit("task-1", 4, 2);
     expect(existsSync(f.stateFile)).toBe(false);
     expect(f.line.active).toBe(true);
     expect(f.line.holdsRun()).toBe(true);
     expect(f.line.taskIds()).toEqual(["task-1"]);
-    expect(f.line.snapshot().runs).toMatchObject([
-      { id: first.id, taskId: "task-1", state: "running" },
-    ]);
+    expect(f.runs()).toMatchObject([{ id: first.id, taskId: "task-1", state: "running" }]);
 
     const abort2 = new AbortController();
-    const secondP = f.line.reserveHost("task-2", { cpu: 4, memoryBytes: 2 * gib }, abort2.signal);
+    const secondP = f.reserve("task-2", 4, 2, abort2.signal);
     expect(f.line.taskIds()).toEqual(["task-1", "task-2"]);
-    expect(f.line.snapshot().runs).toMatchObject([
+    expect(f.runs()).toMatchObject([
       { id: first.id, state: "running" },
       { taskId: "task-2", state: "waiting" },
     ]);
     abort2.abort();
-    expect(await secondP).toEqual({ admitted: false, reason: "cancelled" });
+    expect(await secondP).toEqual(refused("cancelled"));
     expect(f.line.taskIds()).toEqual(["task-1"]);
 
-    const thirdP = f.line.reserveHost("task-3", { cpu: 4, memoryBytes: 2 * gib });
+    const thirdP = f.reserve("task-3", 4, 2);
     f.moving.add("task-3");
     f.line.reconsider();
-    expect(await thirdP).toEqual({ admitted: false, reason: "moving" });
+    expect(await thirdP).toEqual(refused("moving"));
     f.moving.delete("task-3");
 
-    const fourthP = f.line.reserveHost("task-4", { cpu: 4, memoryBytes: 2 * gib });
+    const fourthP = f.reserve("task-4", 4, 2);
     first.release("revalidation failed", "left");
     first.release("duplicate release is a no-op", "left");
-    const fourth = await fourthP;
-    expect(fourth.admitted).toBe(true);
-    if (!fourth.admitted) return;
-    fourth.admission.release("done", "left");
+    unwrapAdmitted(await fourthP).release("done", "left");
     expect(f.line.active).toBe(false);
     expect(existsSync(f.stateFile)).toBe(false);
   });
@@ -273,57 +259,50 @@ describe("host admission (checkDemand and reserveHost)", () => {
     const f = hostFixture();
     f.setScheduler(false);
     const adm = await f.admit("task-off", 8, 8);
-
     const leader = rowAt(f.rows, 0);
     await adm.attach(leader.pid);
-    const saved = JSON.parse(readFileSync(f.stateFile, "utf8")) as Held[];
-    expect(saved).toMatchObject([
+    expect(f.saved()).toMatchObject([
       { id: adm.id, taskId: "task-off", pid: leader.pid, state: "running", owned: true },
     ]);
 
     f.rows.splice(0, 1);
     adm.exited();
-    await vi.waitFor(() => expect(f.line.snapshot().runs).toEqual([]));
+    await vi.waitFor(() => expect(f.runs()).toEqual([]));
     await f.line.written();
-    expect(JSON.parse(readFileSync(f.stateFile, "utf8"))).toEqual([]);
+    expect(f.saved()).toEqual([]);
   });
 
   it("attach persists Held, exited tracks surviving descendants until full exit, and handles fast-exit race", async () => {
     const f = hostFixture();
-    f.line.observe(tightReading, f.rows, f.clock.now);
-
+    f.observe(tightReading);
     const first = await f.admit("task-1", 4, 2);
     const leader = rowAt(f.rows, 0);
     f.rows.push({ ...rowAt(f.rows, 1), pid: 9001, parent: leader.pid, group: leader.pid });
 
     await first.attach(leader.pid);
-    expect(JSON.parse(readFileSync(f.stateFile, "utf8"))).toMatchObject([
+    expect(f.saved()).toMatchObject([
       { id: first.id, pid: leader.pid, started: leader.started, owned: true },
     ]);
 
-    const waiterP = f.line.reserveHost("task-2", { cpu: 4, memoryBytes: 2 * gib });
-    expect(f.line.snapshot().runs.find((r) => r.taskId === "task-2")?.state).toBe("waiting");
+    const waiterP = f.reserve("task-2", 4, 2);
+    expect(f.runOf("task-2")?.state).toBe("waiting");
 
     f.rows[0] = { ...leader, exited: true };
     first.exited();
-    await vi.waitFor(() => {
-      expect(f.line.snapshot().runs.find((r) => r.id === first.id)?.processesLeft).toBe(1);
-    });
-    const waiter = await waiterP;
-    expect(waiter.admitted).toBe(true);
-    if (!waiter.admitted) return;
+    await vi.waitFor(() => expect(f.runOf("task-1")?.processesLeft).toBe(1));
+    const waiter = unwrapAdmitted(await waiterP);
 
     f.rows.splice(
       f.rows.findIndex((r) => r.pid === 9001),
       1,
     );
-    f.line.observe(tightReading, f.rows, f.clock.now);
-    expect(f.line.snapshot().runs.find((r) => r.id === first.id)).toBeUndefined();
+    f.observe(tightReading);
+    expect(f.runOf("task-1")).toBeUndefined();
 
-    await waiter.admission.attach(99999);
+    await waiter.attach(99999);
     await f.line.written();
-    expect(f.line.snapshot().runs).toEqual([]);
-    expect(JSON.parse(readFileSync(f.stateFile, "utf8"))).toEqual([]);
+    expect(f.runs()).toEqual([]);
+    expect(f.saved()).toEqual([]);
   });
 
   it("attach on Windows calls jobs.lead synchronously and persists Held", async () => {
@@ -336,126 +315,82 @@ describe("host admission (checkDemand and reserveHost)", () => {
       adopt: () => true,
     };
     const f = hostFixture({ jobs });
-    f.line.observe(reading, f.rows, f.clock.now);
-
+    f.observe();
     const adm = await f.admit("task-win", 2, 1);
     const attachP = adm.attach(4160);
     expect(leadCalls).toEqual([4160]);
     await attachP;
-
-    const saved = JSON.parse(readFileSync(f.stateFile, "utf8")) as Held[];
-    expect(saved).toMatchObject([{ id: adm.id, pid: 4160, started: "win:4160000", owned: true }]);
+    expect(f.saved()).toMatchObject([
+      { id: adm.id, pid: 4160, started: "win:4160000", owned: true },
+    ]);
   });
 
   it("LoadRunCalls.cancel cancels a waiting HostReservation cleanly and uses stopLoadGroup for an attached Held", async () => {
-    const signals: { group: number; signal: string }[] = [];
-    const f = hostFixture({
-      stopGroup: (group, signal) => {
-        signals.push({ group, signal });
-        for (let i = f.rows.length - 1; i >= 0; i--) {
-          if (f.rows[i]?.group === group) f.rows.splice(i, 1);
-        }
-      },
-    });
-    f.line.observe(tightReading, f.rows, f.clock.now);
-
+    const f = hostFixture();
+    f.observe(tightReading);
     const first = await f.admit("task-1", 4, 2);
     const leader = rowAt(f.rows, 0);
     await first.attach(leader.pid);
 
-    const waitingP = f.line.reserveHost("task-2", { cpu: 4, memoryBytes: 2 * gib });
-    const waitingRun = f.line.snapshot().runs.find((r) => r.taskId === "task-2");
+    const waitingP = f.reserve("task-2", 4, 2);
+    const waitingRun = f.runOf("task-2");
     expect(waitingRun?.state).toBe("waiting");
     if (!waitingRun) return;
 
-    await expect(f.line.forTask("task-other").cancel(waitingRun.id)).rejects.toThrow("has no run");
-    expect(await f.line.forTask("task-2").cancel(waitingRun.id)).toEqual({
-      id: waitingRun.id,
-      state: "waiting",
-      signal: "none",
-    });
-    expect(await waitingP).toEqual({ admitted: false, reason: "cancelled" });
+    await expect(f.cancel("task-other", waitingRun.id)).rejects.toThrow("has no run");
+    expect(await f.cancel("task-2", waitingRun.id)).toEqual(cancelResult(waitingRun.id, "waiting"));
+    expect(await waitingP).toEqual(refused("cancelled"));
 
-    expect(await f.line.forTask("task-1").cancel(first.id)).toEqual({
-      id: first.id,
-      state: "running",
-      signal: "TERM",
-    });
-    expect(signals).toEqual([{ group: leader.pid, signal: "SIGTERM" }]);
-    expect(f.line.snapshot().runs).toEqual([]);
+    expect(await f.cancel("task-1", first.id)).toEqual(cancelResult(first.id, "running", "TERM"));
+    expect(f.signals).toEqual([{ group: leader.pid, signal: "SIGTERM" }]);
+    expect(f.runs()).toEqual([]);
   });
 
   it("LoadRunCalls.cancel waits for an in-flight attach(pid) and stops the spawned process group", async () => {
-    const signals: { group: number; signal: string }[] = [];
-    let releaseRead!: () => void;
-    const paused = new Promise<void>((resolve) => {
-      releaseRead = resolve;
-    });
-    let reads = 0;
-    const f = hostFixture({
-      processes: async () => {
-        reads++;
-        if (reads === 1) await paused;
-        return f.rows.map((r) => ({ ...r }));
-      },
-      stopGroup: (group, signal) => {
-        signals.push({ group, signal });
-        for (let i = f.rows.length - 1; i >= 0; i--) {
-          if (f.rows[i]?.group === group) f.rows.splice(i, 1);
-        }
-      },
-    });
-    f.line.observe(reading, null, f.clock.now);
+    const paused = pausedProcesses(() => f.rows.map((r) => ({ ...r })));
+    const f = hostFixture({ processes: paused.processes });
+    f.observe(reading, null);
 
     const adm = await f.admit("task-race", 2, 1);
     const leader = rowAt(f.rows, 0);
     const attachP = adm.attach(leader.pid);
-    await vi.waitFor(() => expect(reads).toBe(1));
-    const cancelP = f.line.forTask("task-race").cancel(adm.id);
-    releaseRead();
+    await vi.waitFor(() => expect(paused.reads()).toBe(1));
+    const cancelP = f.cancel("task-race", adm.id);
+    paused.release();
     await attachP;
 
     expect(await cancelP).toEqual({ id: adm.id, state: "running", signal: "TERM" });
-    expect(signals).toEqual([{ group: leader.pid, signal: "SIGTERM" }]);
-    expect(f.line.snapshot().runs).toEqual([]);
+    expect(f.signals).toEqual([{ group: leader.pid, signal: "SIGTERM" }]);
+    expect(f.runs()).toEqual([]);
   });
 
   it("LoadRunCalls.cancel cleanly cancels an admitted-but-unattached reservation before attach(pid)", async () => {
     const f = hostFixture();
-    f.line.observe(reading, f.rows, f.clock.now);
-
+    f.observe();
     const adm = await f.admit("task-preattach", 2, 1);
     expect(adm.cancelled()).toBe(false);
-    expect(f.line.snapshot().runs).toMatchObject([
-      { id: adm.id, taskId: "task-preattach", state: "running" },
-    ]);
+    expect(f.runs()).toMatchObject([{ id: adm.id, taskId: "task-preattach", state: "running" }]);
 
-    expect(await f.line.forTask("task-preattach").cancel(adm.id)).toEqual({
-      id: adm.id,
-      state: "running",
-      signal: "none",
-    });
+    expect(await f.cancel("task-preattach", adm.id)).toEqual(cancelResult(adm.id, "running"));
     expect(adm.cancelled()).toBe(true);
-    expect(f.line.snapshot().runs).toEqual([]);
+    expect(f.runs()).toEqual([]);
     expect(existsSync(f.stateFile)).toBe(false);
   });
 
   it("reserveHost settles waiting reservation as exceeds-computer when a reading arrives later, and unavailable on dispose", async () => {
     const f = hostFixture();
-    const tooBigP = f.line.reserveHost("task-big", { cpu: 1, memoryBytes: 23 * gib });
-    const smallP = f.line.reserveHost("task-small", { cpu: 1, memoryBytes: 1 * gib });
-    expect(f.line.snapshot().runs).toHaveLength(2);
+    const tooBigP = f.reserve("task-big", 1, 23);
+    const smallP = f.reserve("task-small", 1, 1);
+    expect(f.runs()).toHaveLength(2);
 
-    f.line.observe(reading, f.rows, f.clock.now);
-    expect(await tooBigP).toEqual({ admitted: false, reason: "exceeds-computer" });
-    const small = await smallP;
-    expect(small.admitted).toBe(true);
-    if (small.admitted) small.admission.release("done", "left");
+    f.observe();
+    expect(await tooBigP).toEqual(refused("exceeds-computer"));
+    unwrapAdmitted(await smallP).release("done", "left");
 
     const f2 = hostFixture();
-    const waitP = f2.line.reserveHost("task-wait", { cpu: 1, memoryBytes: gib });
+    const waitP = f2.reserve("task-wait", 1, 1);
     f2.line.dispose();
-    expect(await waitP).toEqual({ admitted: false, reason: "unavailable" });
+    expect(await waitP).toEqual(refused("unavailable"));
   });
 
   it("returning run moved ahead by rejoinBehind updates ahead and starts before later holds and reservations", async () => {
@@ -469,66 +404,40 @@ describe("host admission (checkDemand and reserveHost)", () => {
     });
     f.rows.push(pid(201), pid(202), pid(203));
     f.clock.now = 10_000;
-    f.line.observe(tightReading, f.rows, f.clock.now);
-
-    // Blocking running hold
-    const blocker = await f.line.reserveHost("task-block", { cpu: 4, memoryBytes: 2 * gib });
-    expect(blocker.admitted).toBe(true);
-    if (!blocker.admitted) return;
+    f.observe(tightReading);
+    const blocker = await f.admit("task-block", 4, 2);
 
     // Waiter A joins at 12_000, reservation R at 13_000, waiter B at 14_000.
     f.clock.now = 12_000;
-    const claimA = await f.line
-      .forTask("task-a")
-      .claim({ pid: 201, demand: { cpu: 4, memoryBytes: 2 * gib } });
-    expect(claimA).toMatchObject({ state: "waiting", ahead: 0 });
+    expect(await f.claim("task-a", 201, 4, 2)).toMatchObject({ state: "waiting", ahead: 0 });
     f.clock.now = 13_000;
-    const resP = f.line.reserveHost("task-r", { cpu: 4, memoryBytes: 2 * gib });
+    const resP = f.reserve("task-r", 4, 2);
     f.clock.now = 14_000;
-    const claimB = await f.line
-      .forTask("task-b")
-      .claim({ pid: 202, demand: { cpu: 4, memoryBytes: 2 * gib } });
-    expect(claimB).toMatchObject({ state: "waiting", ahead: 2 });
+    expect(await f.claim("task-b", 202, 4, 2)).toMatchObject({ state: "waiting", ahead: 2 });
 
     // Deliver a moved place for task-b with join time 11_000 (ahead of both A and R).
     f.clock.now = 15_000;
-    f.line.takePlaces([
-      {
-        id: "place-b",
-        taskId: "task-b",
-        demand: { cpu: 4, memoryBytes: 2 * gib },
-        waitedMs: 4_000,
-      },
+    f.line.takePlaces([{ id: "place-b", taskId: "task-b", demand: dem(4, 2), waitedMs: 4_000 }]);
+    expect([f.runOf("task-b")?.ahead, f.runOf("task-a")?.ahead, f.runOf("task-r")?.ahead]).toEqual([
+      0, 1, 2,
     ]);
-    const snap = f.line.snapshot().runs;
-    expect(snap.find((r) => r.taskId === "task-b")?.ahead).toBe(0);
-    expect(snap.find((r) => r.taskId === "task-a")?.ahead).toBe(1);
-    expect(snap.find((r) => r.taskId === "task-r")?.ahead).toBe(2);
 
     // Releasing the blocker starts task-b first while A and R stay waiting.
-    blocker.admission.release("done", "left");
-    expect(f.line.snapshot().runs.find((r) => r.taskId === "task-b")?.state).toBe("running");
-    expect(f.line.snapshot().runs.find((r) => r.taskId === "task-a")?.state).toBe("waiting");
-    expect(f.line.snapshot().runs.find((r) => r.taskId === "task-r")?.state).toBe("waiting");
+    blocker.release("done", "left");
+    expect([f.runOf("task-b")?.state, f.runOf("task-a")?.state, f.runOf("task-r")?.state]).toEqual([
+      "running",
+      "waiting",
+      "waiting",
+    ]);
 
     // Also verify a kept-place claim via LoadClaims beats an earlier-arrived reservation whose join is later.
     f.clock.now = 16_000;
-    f.line.takePlaces([
-      {
-        id: "place-c",
-        taskId: "task-c",
-        demand: { cpu: 4, memoryBytes: 2 * gib },
-        waitedMs: 5_500,
-      },
-    ]);
-    const claimC = await f.line
-      .forTask("task-c")
-      .claim({ pid: 203, demand: { cpu: 4, memoryBytes: 2 * gib } });
-    expect(claimC).toMatchObject({ state: "waiting", ahead: 0 });
-    expect(f.line.snapshot().runs.find((r) => r.taskId === "task-r")?.ahead).toBe(2);
+    f.line.takePlaces([{ id: "place-c", taskId: "task-c", demand: dem(4, 2), waitedMs: 5_500 }]);
+    expect(await f.claim("task-c", 203, 4, 2)).toMatchObject({ state: "waiting", ahead: 0 });
+    expect(f.runOf("task-r")?.ahead).toBe(2);
 
     f.line.dispose();
-    expect(await resP).toEqual({ admitted: false, reason: "unavailable" });
+    expect(await resP).toEqual(refused("unavailable"));
   });
 
   it("attach after unreadable process table saves startedUnknownBefore, fills real start, and ignores/never signals a reused PID after restart", async () => {
@@ -539,16 +448,14 @@ describe("host admission (checkDemand and reserveHost)", () => {
     const leader = rowAt(f.rows, 0);
     const attachAt = (leader.bornMs ?? Date.parse(leader.started)) + 500;
     f.clock.now = attachAt;
-    f.line.observe(reading, null, f.clock.now);
-    const outcome = await f.line.reserveHost("task-unread", { cpu: 2, memoryBytes: gib });
-    expect(outcome.admitted).toBe(true);
-    if (!outcome.admitted) return;
+    f.observe(reading, null);
+    const adm = await f.admit("task-unread", 2, 1);
 
-    await outcome.admission.attach(leader.pid);
+    await adm.attach(leader.pid);
     await f.line.written();
-    const savedBefore = JSON.parse(readFileSync(f.stateFile, "utf8")) as Held[];
+    const savedBefore = f.saved();
     expect(savedBefore).toMatchObject([
-      { id: outcome.admission.id, pid: leader.pid, startedUnknownBefore: attachAt },
+      { id: adm.id, pid: leader.pid, startedUnknownBefore: attachAt },
     ]);
 
     // After restart, a reused PID born later is neither signalled on cancel nor adopted on observe.
@@ -557,34 +464,29 @@ describe("host admission (checkDemand and reserveHost)", () => {
       started: "Tue Oct 27 11:03:46 2026",
       bornMs: attachAt + 10_000,
     };
-    const signals: number[] = [];
     const restartedFile = join(f.dir, "restarted-holds.json");
-    writeFileSync(restartedFile, JSON.stringify(savedBefore));
-    const restartedCancel = new LoadLine({
-      stateFile: restartedFile,
-      now: () => attachAt + 11_000,
-      wallClock: () => attachAt + 11_000,
-      processes: async () => [reused],
-      stopGroup: (group) => signals.push(group),
-    });
-    lines.push(restartedCancel);
-    expect(await restartedCancel.forTask("task-unread").cancel(outcome.admission.id)).toEqual({
-      id: outcome.admission.id,
-      state: "running",
-      signal: "none",
-    });
+    const openRestarted = (stopGroup?: (group: number) => void) => {
+      writeFileSync(restartedFile, JSON.stringify(savedBefore));
+      const l = new LoadLine({
+        stateFile: restartedFile,
+        now: () => attachAt + 11_000,
+        wallClock: () => attachAt + 11_000,
+        processes: async () => [reused],
+        stopGroup,
+      });
+      lines.push(l);
+      return l;
+    };
+    const signals: number[] = [];
+    const restartedCancel = openRestarted((group) => signals.push(group));
+    expect(await restartedCancel.forTask("task-unread").cancel(adm.id)).toEqual(
+      cancelResult(adm.id, "running"),
+    );
     expect(signals).toEqual([]);
     restartedCancel.dispose();
     await restartedCancel.written();
 
-    writeFileSync(restartedFile, JSON.stringify(savedBefore));
-    const restartedObserve = new LoadLine({
-      stateFile: restartedFile,
-      now: () => attachAt + 11_000,
-      wallClock: () => attachAt + 11_000,
-      processes: async () => [reused],
-    });
-    lines.push(restartedObserve);
+    const restartedObserve = openRestarted();
     restartedObserve.observe(reading, [reused], attachAt + 11_000);
     expect(restartedObserve.snapshot().runs).toEqual([]);
     restartedObserve.dispose();
@@ -593,44 +495,35 @@ describe("host admission (checkDemand and reserveHost)", () => {
     // Meanwhile the original process (born before attachAt) IS adopted on the first readable table.
     readable = true;
     f.clock.now += 100;
-    f.line.observe(reading, f.rows, f.clock.now);
+    f.observe();
     await f.line.written();
-    expect(f.line.snapshot().runs).toMatchObject([
-      { id: outcome.admission.id, taskId: "task-unread", state: "running" },
-    ]);
-    const saved = JSON.parse(readFileSync(f.stateFile, "utf8")) as Held[];
-    expect(saved).toMatchObject([
-      { id: outcome.admission.id, pid: leader.pid, started: leader.started },
-    ]);
+    expect(f.runs()).toMatchObject([{ id: adm.id, taskId: "task-unread", state: "running" }]);
+    const saved = f.saved();
+    expect(saved).toMatchObject([{ id: adm.id, pid: leader.pid, started: leader.started }]);
     expect(saved[0]?.startedUnknownBefore).toBeUndefined();
   });
 
   it("attach keeps a running program counted across a failed save (and when already failed) until recovery", async () => {
     const f = hostFixture();
-    f.line.observe(tightReading, f.rows, f.clock.now);
-    const first = await f.line.reserveHost("task-save-fail", { cpu: 2, memoryBytes: gib });
-    const second = await f.line.reserveHost("task-already-failed", { cpu: 2, memoryBytes: gib });
-    expect(first.admitted && second.admitted).toBe(true);
-    if (!first.admitted || !second.admitted) return;
+    f.observe(tightReading);
+    const first = await f.admit("task-save-fail", 2, 1);
+    const second = await f.admit("task-already-failed", 2, 1);
 
     // Block atomic save: first attach triggers failure, second attaches while already failed.
     const blockerPath = `${f.stateFile}.new`;
     mkdirSync(blockerPath);
-    await first.admission.attach(rowAt(f.rows, 0).pid);
+    await first.attach(rowAt(f.rows, 0).pid);
     expect(f.line.stoppedBy()).toBeDefined();
-    await second.admission.attach(rowAt(f.rows, 1).pid);
+    await second.attach(rowAt(f.rows, 1).pid);
 
     // Restore writability and trigger recovery; both running holds persist and count against capacity.
     rmSync(blockerPath, { recursive: true, force: true });
     f.line.reconsider();
     await f.line.written();
     expect(f.line.stoppedBy()).toBeUndefined();
-    expect(f.line.snapshot().runs.map((r) => r.taskId)).toEqual([
-      "task-save-fail",
-      "task-already-failed",
-    ]);
-    expect(JSON.parse(readFileSync(f.stateFile, "utf8"))).toHaveLength(2);
-    expect(f.line.checkDemand("task-next", { cpu: 4, memoryBytes: 2 * gib })).toMatchObject({
+    expect(f.runs().map((r) => r.taskId)).toEqual(["task-save-fail", "task-already-failed"]);
+    expect(f.saved()).toHaveLength(2);
+    expect(f.check("task-next", 4, 2)).toMatchObject({
       admit: true,
       status: "would-wait",
       reason: "capacity",
@@ -641,77 +534,57 @@ describe("host admission (checkDemand and reserveHost)", () => {
     {
       name: "POSIX non-leader process group",
       error: "does not lead its own process group",
-      run: async () => {
-        const f = hostFixture();
-        f.rows.push({ ...rowAt(f.rows, 0), pid: 500, parent: 400, group: 400 });
-        f.line.observe(reading, f.rows, f.clock.now);
-        const adm = await f.admit("t-attach", 2, 1);
-        return { f, attach: () => adm.attach(500) };
-      },
+      pid: 500,
+      nonLeader: true,
     },
     {
       name: "Windows lead fails twice for living process",
       error: "could not be attached to a Windows job",
-      run: async () => {
-        const f = hostFixture({ jobs: { lead: () => undefined, adopt: () => false } });
-        f.line.observe(reading, f.rows, f.clock.now);
-        const adm = await f.admit("t-attach", 2, 1);
-        return { f, attach: () => adm.attach(rowAt(f.rows, 0).pid) };
-      },
+      extra: { jobs: { lead: () => undefined, adopt: () => false } },
     },
     {
       name: "POSIX unreadable table with no matching group",
       error: "no process group",
-      run: async () => {
-        const f = hostFixture({ processes: async () => null, groupExists: () => false });
-        f.line.observe(reading, null, f.clock.now);
-        const adm = await f.admit("t-attach", 2, 1);
-        return { f, attach: () => adm.attach(500) };
-      },
+      pid: 500,
+      unreadable: true,
+      extra: { processes: async () => null, groupExists: () => false },
     },
     {
       name: "reservation cancelled between spawn and attach",
       error: "cancelled or released before attach",
-      run: async () => {
-        const f = hostFixture();
-        f.line.observe(reading, f.rows, f.clock.now);
-        const adm = await f.admit("t-attach", 2, 1);
-        await f.line.forTask("t-attach").cancel(adm.id);
-        return { f, attach: () => adm.attach(rowAt(f.rows, 0).pid) };
-      },
+      cancelFirst: true,
     },
-  ])("attach rejects when program may still run uncounted: $name", async ({ error, run }) => {
-    const { f, attach } = await run();
-    await expect(attach()).rejects.toThrow(error);
-    expect(f.line.snapshot().runs).toEqual([]);
-    expect(existsSync(f.stateFile)).toBe(false);
-  });
+  ])(
+    "attach rejects when program may still run uncounted: $name",
+    async ({ error, extra, pid, nonLeader, unreadable, cancelFirst }) => {
+      const f = hostFixture(extra);
+      if (nonLeader) f.rows.push({ ...rowAt(f.rows, 0), pid: 500, parent: 400, group: 400 });
+      f.observe(reading, unreadable ? null : f.rows);
+      const adm = await f.admit("t-attach", 2, 1);
+      if (cancelFirst) await f.cancel("t-attach", adm.id);
+      await expect(adm.attach(pid ?? rowAt(f.rows, 0).pid)).rejects.toThrow(error);
+      expect(f.runs()).toEqual([]);
+      expect(existsSync(f.stateFile)).toBe(false);
+    },
+  );
 
   it("attach resolves when already exited, and cancel gives its own answer when in-flight attach rejects", async () => {
     const fEnded = hostFixture({ processes: async () => null, groupExists: () => false });
-    fEnded.line.observe(reading, null, fEnded.clock.now);
+    fEnded.observe(reading, null);
     const admEnded = await fEnded.admit("t-ended", 2, 1);
     admEnded.exited();
     await expect(admEnded.attach(500)).resolves.toBeUndefined();
 
-    let release!: () => void;
-    const gate = new Promise<void>((r) => {
-      release = r;
-    });
-    let reads = 0;
-    const f = hostFixture({
-      processes: async () => {
-        reads++;
-        if (reads === 1) await gate;
-        return [{ ...rowAt(f.rows, 0), pid: 500, parent: 400, group: 400 }];
-      },
-    });
-    f.line.observe(reading, null, f.clock.now);
+    const paused = pausedProcesses(() => [
+      { ...rowAt(f.rows, 0), pid: 500, parent: 400, group: 400 },
+    ]);
+    const f = hostFixture({ processes: paused.processes });
+    f.observe(reading, null);
     const adm = await f.admit("t-race", 2, 1);
     const attachP = adm.attach(500);
-    await vi.waitFor(() => expect(reads).toBe(1));
-    const cancelP = f.line.forTask("t-race").cancel(adm.id);
-    release();
+    await vi.waitFor(() => expect(paused.reads()).toBe(1));
+    const cancelP = f.cancel("t-race", adm.id);
+    paused.release();
     await expect(attachP).rejects.toThrow("does not lead its own process group");
     await expect(cancelP).rejects.toThrow("has no run");
   });
@@ -719,7 +592,7 @@ describe("host admission (checkDemand and reserveHost)", () => {
   it("checkDemand returns ready when only disk-held runs sit ahead and a lower-priority run waits behind", async () => {
     const prio: Record<string, number> = { "task-disk": 0, "task-normal": 2, "task-low": 3 };
     const f = hostFixture({ priority: (taskId) => prio[taskId] });
-    f.line.observe(readingWith(10, 12), f.rows, f.clock.now);
+    f.observe(readingWith(10, 12));
     const blocker = await f.admit("task-run", 5, 2);
     f.line.observeDisk({
       volumes: [
@@ -727,14 +600,13 @@ describe("host admission (checkDemand and reserveHost)", () => {
         { freeBytes: 50 * gib, work: true, tasks: ["task-normal", "task-low"] },
       ],
     });
-    const diskP = f.line.reserveHost("task-disk", { cpu: 1, memoryBytes: gib });
-    const lowP = f.line.reserveHost("task-low", { cpu: 4, memoryBytes: gib });
-    expect(f.line.snapshot().runs.find((r) => r.taskId === "task-disk")?.state).toBe("waiting");
-    expect(f.line.snapshot().runs.find((r) => r.taskId === "task-low")?.state).toBe("waiting");
-    expect(f.line.checkDemand("task-normal", { cpu: 1, memoryBytes: gib })).toEqual({
-      admit: true,
-      status: "ready",
-    });
+    const diskP = f.reserve("task-disk", 1, 1);
+    const lowP = f.reserve("task-low", 4, 1);
+    expect([f.runOf("task-disk")?.state, f.runOf("task-low")?.state]).toEqual([
+      "waiting",
+      "waiting",
+    ]);
+    expect(f.check("task-normal", 1, 1)).toEqual({ admit: true, status: "ready" });
     const normal = await f.admit("task-normal", 1, 1);
     normal.release("done", "left");
     blocker.release("done", "left");
@@ -745,29 +617,21 @@ describe("host admission (checkDemand and reserveHost)", () => {
   it("notifies listeners with the host reservation marked running when a regular run and reservation start together", async () => {
     const seen: { id: string; state: string }[][] = [];
     const f = hostFixture({
-      changed: () => seen.push(f.line.snapshot().runs.map((r) => ({ id: r.id, state: r.state }))),
+      changed: () => seen.push(f.runs().map((r) => ({ id: r.id, state: r.state }))),
     });
     const leader = rowAt(f.rows, 0);
     // Start unread so both wait, then deliver a reading with room for both.
-    const claim = await f.line
-      .forTask("task-reg")
-      .claim({ pid: leader.pid, demand: { cpu: 2, memoryBytes: gib } });
+    const claim = await f.claim("task-reg", leader.pid, 2, 1);
     expect(claim.state).toBe("waiting");
-    const resP = f.line.reserveHost("task-host", { cpu: 2, memoryBytes: gib });
+    const resP = f.reserve("task-host", 2, 1);
     seen.length = 0;
 
-    f.line.observe(
-      { ...reading, cpu: { logicalCpus: 14, idleFraction: 10 / 14 } },
-      f.rows,
-      f.clock.now,
-    );
-    const res = await resP;
-    expect(res.admitted).toBe(true);
-    if (!res.admitted) return;
+    f.observe(readingWith(10, 16));
+    const adm = unwrapAdmitted(await resP);
     expect(seen.at(-1)).toEqual([
       { id: claim.id, state: "running" },
-      { id: res.admission.id, state: "running" },
+      { id: adm.id, state: "running" },
     ]);
-    res.admission.release("done", "left");
+    adm.release("done", "left");
   });
 });

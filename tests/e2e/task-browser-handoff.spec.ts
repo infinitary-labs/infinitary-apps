@@ -25,7 +25,7 @@ import {
   TASK_BROWSER_PAGE,
   VIEW_DRIVER_WORDS,
 } from "../../src/shared/taskBrowser";
-import { browserShellMessages, receiptJob } from "./browserScript";
+import { browserShellMessages, receiptJob, toolAnswers } from "./browserScript";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -739,8 +739,10 @@ test("the captain takes a task's browser while its crewmate's command runs, and 
           index > receipt &&
           messages[index]?.role === "user" &&
           message.role === "tool" &&
-          message.text.includes(
-            `Waited 10 seconds; "${TASK_BROWSER_HANDOFF_READY_WORDS}" did not appear.`,
+          toolAnswers([message]).some((answer) =>
+            answer.includes(
+              `Waited 10 seconds; "${TASK_BROWSER_HANDOFF_READY_WORDS}" did not appear.`,
+            ),
           ),
       );
       expect(output).toBeGreaterThan(receipt);

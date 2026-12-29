@@ -11,6 +11,7 @@ extension PhoneJourney {
         try await launchJoined()
         try await verifyAskedLine()
         try await verifyCardReadiness()
+        try await verifyKeyStaysPut()
         try await verifySharedSeen()
         try await verifyPagerRing()
         try await verifyEndedCard("ended-card")
@@ -85,6 +86,27 @@ extension PhoneJourney {
         XCTAssertTrue(cardHeading(choseTitle).waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(app.buttons["put-aside-card"])
         XCTAssertTrue(cardHeading(choseTitle).waitForAbsence(timeout: 10), app.debugDescription)
+    }
+
+    /// #1244 and the standing direction "avoid layout shift where possible". Data: the home's `turned-note`, as Note and
+    /// Answering differ most in width, where the card above reads Attention, as wide as Answering in the kind's font.
+    /// Completion: the kind reads Note, Answering once a reply waits and Note once it is answered, and the task's key
+    /// beside it stands where it first stood each time.
+    private func verifyKeyStaysPut() async throws {
+        let fixture = try await home("turned-note")
+        showCard(try XCTUnwrap(fixture["title"] as? String))
+        let kind = app.staticTexts["card-kind"], key = app.buttons["card-task-key"]
+        XCTAssertTrue(key.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(kind.label, "Note")
+        let atRest = key.frame.minX
+        picture("card-kind-note")
+        for (step, word) in [("turned-note-replied", "Answering"), ("turned-note-answered", "Note")] {
+            _ = try await home(step)
+            let turned = NSPredicate { _, _ in kind.label == word }
+            XCTAssertEqual(waitForPhonePredicate(turned, object: nil, timeout: 10), .completed, app.debugDescription)
+            XCTAssertEqual(key.frame.minX, atRest, accuracy: 0.5, "The kind's \(word) moves the task's key")
+            picture("card-kind-\(step)")
+        }
     }
 
     /// INF-1558 / INF-1557: only cards on the desktop stage reach the phone's stage and pager.

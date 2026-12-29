@@ -515,6 +515,41 @@ async function raiseBatchSetupCard(core: Core) {
   return { title: SETUP_CARD_WORDS.titleBatch(2), cardId: raised.cardId };
 }
 
+/**
+ * #1244: a crewmate's note on its task, whose kind a reply turns to Answering and the crewmate's answer turns back. A
+ * note, as its word is the one furthest in length from Answering, so a kind that keeps no room moves the task's key.
+ */
+async function turnNote(core: Core, step: "raised" | "replied" | "answered") {
+  const id = "phone-turned-note";
+  const title = "The harbour entrance is surveyed";
+  const cards = core.services.supervisor.cards;
+  if (step === "raised") {
+    await clearPhoneCards(core);
+    const survey = seedTask(core.services.tasks, {
+      id,
+      title: "Survey the harbour entrance",
+      status: "idle",
+    });
+    const body = "<p>Both channels are deep enough at low tide.</p>";
+    cards.emitCrewmateCard(survey.id, { id, title, body, actions: [] }, survey.title);
+    cards.closeOut({ kind: "crewmate", taskId: id }, "idle");
+  } else {
+    const card = cards.snapshot().find((open) => open.taskId === id);
+    if (!card) throw new Error("The turned note is not open");
+    if (step === "replied") cards.addMessage(card.id, "captain", "Is the north channel charted?");
+    else {
+      const asked = cards.thread(card.id).messages.findLast((line) => line.who === "captain");
+      const answer = cards.replyAs(
+        { actor: "crewmate", taskId: id },
+        { cardId: card.id, text: "Yes, on the new chart.", answersMessage: asked?.id },
+      );
+      if (answer.answered !== asked?.id) throw new Error(JSON.stringify(answer));
+    }
+  }
+  cards.flushBroadcast();
+  return { title };
+}
+
 /** The crew-card fixtures the phone home raises by their command's name. */
 export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>> = {
   "reader-card": raiseReaderCard,
@@ -537,6 +572,9 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "late-font-revision": reviseLateFontDecision,
   "compare-card": (core) => raiseCompareCard(core, clearPhoneCards),
   "new-version-card": (core) => raiseNewVersionCard(core, clearPhoneCards),
+  "turned-note": (core) => turnNote(core, "raised"),
+  "turned-note-replied": (core) => turnNote(core, "replied"),
+  "turned-note-answered": (core) => turnNote(core, "answered"),
 };
 
 /** Answers the crew-card fixtures and the batch project-setup completion read for the phone home. */

@@ -531,9 +531,6 @@ Like every sign-in card, it never quotes the failure: Pi's own text names its te
 Every consumer (turns, compaction and decision/background sessions) uses this same guarded stream; custom sessions disable automatic provider retries.
 The server decides whether a request fits.
 A reply allowance trimmed too far can be handled locally when summarizing earlier turns may recover it.
-Before sending a first mate's or crewmate's prompt,
-the rolling session compares its estimated size with the model's window less the smaller of Pi's 16,384 and the session's compaction reserve (`docs/inbox.md`,
-"The honest retry").
 When the model's instructions,
 tool schemas and output limit already fill its window,
 no history room is left:
@@ -565,13 +562,14 @@ by default the app's own limit (300,000 tokens,
 or the first mate's own point) or below the first price step of the catalog entry whose prices it takes;
 price steps written in the file are not read (`docs/firstmate-runaway-hardening.md`,
 "Conversation length").
-Before sending a prompt, the rolling Pi session checks the larger of the full character estimate and Pi's current session count plus the estimated incoming message.
-Pi's current count uses reported usage when available and does not reuse a count from before the latest summary.
+The rolling Pi session uses a character estimate to check whether the prompt fits (`docs/inbox.md`, "The honest retry").
+When the latest reported count and the estimated incoming message leave less than 16 tokens above Pi's safety margin, a prompt that otherwise fits can also prompt a summary first.
+Usage reported before the latest summary or context edit does not count.
 Custom Chat Completions and Codex also count the extra UTF-8 bytes in user text, so a character-only estimate does not miss as much room in text such as Japanese.
 Chat Completions checks that extra room before sending a steered message too.
 It does not add the extra bytes again for text already included in the server's count.
 This is not a provider tokenizer.
-A message that alone exceeds the room for input fails as a context limit without trying to summarize it.
+An oversized first message has no earlier turns to summarize and fails as a context limit without sending a request.
 The refusal is worded as a context overflow Pi recognizes, so a rolling session compacts and retries the refused turn once instead of failing it, and the refused attempt never reaches the captain as a failed turn.
 Only a request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.
 Pictures stay in every request until Pi's normal compaction removes their messages; a new read does not change earlier picture or text content.

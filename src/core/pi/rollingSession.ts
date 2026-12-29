@@ -62,7 +62,7 @@ import type { ServedPrefix } from "./servedPrefix";
 import { keepSentEffort, withReportFacts } from "./sessionReportFacts";
 import { type QueuedMessage, steeringQueue } from "./steeringQueue";
 import { SUMMARY_FAILED_TEXT, type SummaryGuard, summaryAtLimit } from "./summaryLimit";
-import { summaryCrowded } from "./summaryRoom";
+import { MIN_UNTRIMMED_REPLY_ROOM, replyRoomCrowded, summaryCrowded } from "./summaryRoom";
 import { typedWordsBlocks } from "./typedWordsBlocks";
 
 /** A rolling session's custom entry recording the contract that served it. */
@@ -542,9 +542,10 @@ export class PiRollingSession implements ModelSession {
    * compactor when they do not. A conversation that alone already passes the
    * window is never compacted: the summary request would carry all of it,
    * as large as the request it replaces. A model with no known window is
-   * not measured. A prompt that fits is still preceded by a summary when
-   * Pi's next summary would no longer have `reserve` tokens to be
-   * written in (`summaryCrowded`); that summary failing fails nothing, since
+   * not measured. A prompt that fits still tries an early summary when
+   * Pi's next summary would have less than `reserve` to be written in
+   * (`summaryCrowded`), or when current usage leaves no usable reply room.
+   * That summary failing fails nothing, since
    * the prompt fits without it, and one failing at the limit ends the
    * conversation at the next prompt instead (`SummaryGuard.early`). True when it fits; otherwise the turn's
    * failure: the context limit, also when the summary could not be written
@@ -558,10 +559,10 @@ export class PiRollingSession implements ModelSession {
   ): Promise<true | { error: string; contextOverflow?: true }> {
     const model = this.session.model;
     const window = model?.contextWindow ?? 0;
-    if (window <= 0) return true;
+    if (!model || window <= 0) return true;
     const measureBytes =
-      model?.api === "openai-codex-responses" ||
-      (model?.api === "openai-completions" && isCustomApiProvider(model.provider));
+      model.api === "openai-codex-responses" ||
+      (model.api === "openai-completions" && isCustomApiProvider(model.provider));
     const room = window - Math.min(reserve, DEFAULT_COMPACTION_SETTINGS.reserveTokens);
     const measure = async () => {
       const input = await this.nextInput(text, parts);
@@ -572,8 +573,7 @@ export class PiRollingSession implements ModelSession {
         (measureBytes
           ? input.messages.reduce((sum, message) => sum + multibyteUserRoom(message), 0)
           : 0);
-      const incoming = (prompt ? estimateTokens(prompt) : 0) + extra;
-      const conversation = total - incoming;
+      const conversation = total - (prompt ? estimateTokens(prompt) : 0) - extra;
       // Pi can return a character estimate from getContextUsage(). Only a
       // measured reply from the current prefix can trigger the second check.
       const branch = this.session.sessionManager.getBranch();
@@ -584,18 +584,18 @@ export class PiRollingSession implements ModelSession {
         ? this.session.getContextUsage()?.tokens
         : undefined;
       return {
-        total:
-          current == null
-            ? total
-            : Math.max(total, current + (prompt ? estimateMessageTokens(prompt) : 0) + extra),
+        total,
         conversation,
-        oversizedInput: extra > 0 && incoming > room,
+        replyCrowded:
+          model.maxTokens >= MIN_UNTRIMMED_REPLY_ROOM &&
+          current != null &&
+          replyRoomCrowded(window, current + (prompt ? estimateMessageTokens(prompt) : 0) + extra),
       };
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
     const first = await measure();
     if (first.total <= room) {
-      if (await summaryCrowded(this.session, reserve)) {
+      if (first.replyCrowded || (await summaryCrowded(this.session, reserve))) {
         // The prompt fits as it is, so a summary failing here fails nothing. One that failed
         // at the limit, or that the request bound cuts (`cutSummary`), would only fail again before
         // every later prompt: the next prompt ends the conversation instead (`summaryAtLimit`).
@@ -612,7 +612,7 @@ export class PiRollingSession implements ModelSession {
       }
       return true;
     }
-    if (first.conversation > window || first.oversizedInput) return pastWindow;
+    if (first.conversation > window) return pastWindow;
     const sentBefore = sentRequests.get(this.session)?.at(-1)?.seq ?? -1;
     try {
       await this.session.compact();

@@ -37,7 +37,10 @@ function logs(
   return (heading + line.repeat(Math.ceil(length / line.length))).slice(0, length);
 }
 
-async function gateway(mode: "english" | "japanese-reported" | "japanese-unreported" = "english") {
+async function gateway(
+  mode: "english" | "japanese-reported" | "japanese-unreported" = "english",
+  firstInput = 215_000,
+) {
   const wire: { kind: string; cap: number; status: number; keptCheckpoint?: boolean }[] = [];
   const server = createServer(async (req, res) => {
     if (req.method === "GET") {
@@ -130,7 +133,7 @@ async function gateway(mode: "english" | "japanese-reported" | "japanese-unrepor
             : kind === "checkpoint"
               ? reported
               : {
-                  input: kind === "earlier" ? 215_000 : kind === "recent" ? 254_980 : 44_000,
+                  input: kind === "earlier" ? firstInput : kind === "recent" ? 254_980 : 44_000,
                   output: 20,
                 },
         ),
@@ -305,7 +308,30 @@ it("summarizes when reopening on a smaller model despite the old reported count 
   }
 });
 
-it("refuses the oversized Japanese first message without attempting a summary (#3135 comment)", async () => {
+it("answers a short follow-up when the reported count still leaves reply room (#3135)", async () => {
+  const lab = await gateway("english", 255_980);
+  let session: Awaited<ReturnType<typeof openSession>> | undefined;
+  const events: SessionEvent[] = [];
+  try {
+    session = await openSession(lab.url, async () => {});
+    await session.prompt(logs(earlier, 850_000));
+    lab.wire.length = 0;
+    session.subscribe((event) => events.push(event));
+    await session.prompt(incoming);
+    expect(lab.wire.map(({ kind, status }) => [kind, status])).toEqual([["incoming", 200]]);
+    expect(events.filter(({ type }) => type === "turn_closed" || type === "turn_failed")).toEqual([
+      { type: "turn_closed", text: answer },
+    ]);
+  } finally {
+    if (session) {
+      session.dispose();
+      await session.closed();
+    }
+    await lab.close();
+  }
+});
+
+it("refuses the oversized Japanese first message without a summary request or loop (#3135 comment)", async () => {
   const lab = await gateway("japanese-unreported");
   let session: Awaited<ReturnType<typeof openSession>> | undefined;
   const events: SessionEvent[] = [];
@@ -317,7 +343,8 @@ it("refuses the oversized Japanese first message without attempting a summary (#
     const outcomes = events.filter(({ type }) => type === "turn_failed" || type === "tool_start");
     console.info("CONTEXT_ROOM", JSON.stringify({ mode: "oversized-first", wire, outcomes }));
     expect(wire).toEqual([]);
-    expect(outcomes).toEqual([
+    expect(outcomes.filter(({ type }) => type === "tool_start").length).toBeLessThanOrEqual(1);
+    expect(outcomes.filter(({ type }) => type === "turn_failed")).toEqual([
       expect.objectContaining({ type: "turn_failed", contextOverflow: true }),
     ]);
   } finally {

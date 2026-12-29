@@ -248,6 +248,32 @@ it("ends the conversation at the next message, with nothing sent, once the summa
   expect(closings(next.events)).toEqual([]);
 });
 
+it.each(["answers", "refuses"] as const)(
+  "tries a summary before the Codex reply would be cut, when the server %s the summary (#3135)",
+  async (summary) => {
+    const fm = await open(
+      (request) =>
+        request.summary && summary === "refuses"
+          ? { refused: { status: 400, message: "The summary was rejected." } }
+          : honest(request),
+      "seat",
+      "automatic",
+      SMALL,
+    );
+    // The JSON log is longer on the wire than in the transcript, so reported
+    // usage and the incoming message reach the reply floor before the text check.
+    const log =
+      '{"level":"info","worker":"lease-renewal","state":"retrying","detail":"Upstream request timed out"}\n';
+    for (let turn = 0; turn < 3; turn++) await promptOnce(fm, log.repeat(2_600));
+    const { requests, events } = await promptOnce(fm, rows(18_000));
+    expect(requests.slice(0, 2).map((request) => request.summary)).toEqual([true, false]);
+    if (summary === "answers") {
+      expect(requests[1]?.maxOutputTokens).toBe(FIRSTMATE_MAX_OUTPUT_TOKENS);
+      expect(closings(events)).toEqual(["Aye."]);
+    }
+  },
+);
+
 for (const model of [LARGE, SMALL]) {
   it(`Automatic on ${model} summarizes first once the conversation passes 255,616 tokens, as before`, async () => {
     // Both models price input higher past 272,000; Automatic's point is that step less Pi's 16,384 reserve.

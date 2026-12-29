@@ -9,6 +9,14 @@ import {
   sessionEntryToContextMessages,
 } from "@earendil-works/pi-coding-agent";
 
+export const MIN_UNTRIMMED_REPLY_ROOM = 16;
+const PI_CONTEXT_SAFETY_TOKENS = 4_096;
+
+export function replyRoomCrowded(window: number, input: number): boolean {
+  // Near the floor Pi falls back to its fixed safety margin, not the percentage margin.
+  return window - input - PI_CONTEXT_SAFETY_TOKENS < MIN_UNTRIMMED_REPLY_ROOM;
+}
+
 /**
  * Whether Pi's next summary would be left fewer than `reserve` tokens to be
  * written in (issue #984). Pi's compactor summarizes the turns its last

@@ -60,8 +60,9 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
 - Before a first mate's or crewmate's Pi prompt is sent,
   its conversation and the prompt are measured against the model's context window,
   less the smaller of Pi's 16,384 and the session's compaction reserve,
-  using the larger of the character estimate and the measured session size plus the incoming message estimate (`PiRollingSession.fitsWindow`, `src/core/pi/rollingSession.ts`).
-  A reported count from before the latest summary does not describe the new context.
+  using the character estimate (`PiRollingSession.fitsWindow`, `src/core/pi/rollingSession.ts`).
+  The current reported size plus the incoming message estimate can prompt an early summary when Pi would trim the reply below 16 tokens, but does not turn a fitting message into a refusal.
+  A reported count from before the latest summary or context edit does not describe the new context.
   A local model continues to use its own estimate (`localInputFits`).
   One that cannot fit is shortened by Pi's compactor first; one that still cannot fit, or whose conversation alone already passes the window, ends the turn as the context limit with no request built (`contextOverflow`), since a summary request would carry the whole conversation.
   When the provider fails the summary request itself,

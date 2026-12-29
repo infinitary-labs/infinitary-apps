@@ -91,7 +91,7 @@ function assertCustomGeneration(input: CustomGeneration): void {
   if (!customCacheRetentions(input.protocol, input.capabilities).includes(retention))
     throw new CustomApiError("incompatible");
   // The guarded stream uses Pi's reply trim to recover a rolling turn. The
-  // documented context limit alone is not a reason to reject an API request.
+  // documented context limit alone is not a reason to reject an API request (INF-202).
   const broken = conversationRule(input.context.messages);
   if (broken) throw new CustomReplyRefusedError(broken, true);
   const tools = getCurrentTools(input.context.messages);

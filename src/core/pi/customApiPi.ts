@@ -26,6 +26,7 @@ import type { CustomApiTransport } from "./customApiTransport";
 import { assertUnofferedToolBound } from "./customApiUnofferedTool";
 import { multibyteUserRoom } from "./multibyteInputRoom";
 import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
+import { MIN_UNTRIMMED_REPLY_ROOM } from "./summaryRoom";
 import {
   readReportedCounts,
   rememberReportedCounts,
@@ -36,7 +37,6 @@ import {
 const AVAILABILITY_KEY = "firstmate-custom-availability-only";
 const FRAME_ALLOWANCE = 16_384;
 const PI_TIMEOUT_MS = 60 * 60_000 + 5_000;
-const MIN_UNTRIMMED_REPLY_ROOM = 16;
 
 type CustomOperation = "chat/completions" | "responses" | "messages";
 function customOperation(protocol: CustomGeneration["protocol"]): CustomOperation {

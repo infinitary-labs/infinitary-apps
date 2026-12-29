@@ -5,15 +5,16 @@ import { oneRunMostProcessors } from "../scripts/heavy-run-place";
 import type { ResourceObservation } from "../src/shared/resources";
 import { computerLines, repoRoot, start } from "./helpers/heavyRunLine";
 
-// Issue #2993 and its upstream review: built-in checks must not ask more than the line permits.
+// Built-in checks never declare more processors than the line gives one run (#2993).
 vi.setConfig({ testTimeout: 40_000 });
 
 it.each([
   [2, 1.6],
   [4, 3.2],
+  [6, 4.8],
   [8, 6.4],
-  [12, 9.600000000000001],
-  [14, 11.200000000000001],
+  [12, 9.6],
+  [14, 11.2],
 ])("gives a %i-processor computer a one-run ceiling of %s", (processors, expected) => {
   expect(oneRunMostProcessors(processors)).toBe(expected);
 });

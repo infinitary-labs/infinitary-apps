@@ -212,7 +212,7 @@ export function cgroupMemoryLimitBytes(read: (path: string) => string | undefine
 }
 
 export function oneRunMostProcessors(logicalCpus = availableParallelism()): number {
-  return emptyCapacity(logicalCpus, totalmem()).cpu;
+  return Math.floor(emptyCapacity(logicalCpus, totalmem()).cpu * 100) / 100;
 }
 
 /**

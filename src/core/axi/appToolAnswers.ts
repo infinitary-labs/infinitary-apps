@@ -559,6 +559,41 @@ function looksLikeTasksKeyOverview(rawText: string): boolean {
 // 2. read_workflow (`infinitary-forge-axi workflow`)
 // ---------------------------------------------------------------------------
 
+/** The line above each run in a read of several (`WorkflowEvidenceService.readMany`), which the shape splits on. */
+export const runHeading = (runId: number): string => `=== run ${runId} ===`;
+// i18n-exempt: served to the crew in English
+export const LEFT_OUT_RUNS = "Not shown, past this answer's length; read them again: ";
+const RUN_HEADING = /(?:^|\n\n)=== run (\d+) ===\n/;
+
+/** Each run as its own read shapes it; one that could not be read keeps its words. */
+function shapeManyRuns(commandName: string, rawText: string): ShapedAppAnswer {
+  const [, ...split] = rawText.split(RUN_HEADING);
+  const cut = split.length > 0 ? (split.at(-1) as string).split(`\n\n${LEFT_OUT_RUNS}`) : [];
+  if (cut.length === 2) split[split.length - 1] = cut[0] as string;
+  const runs: Record<string, unknown>[] = [];
+  let failed: string | undefined;
+  for (let at = 0; at < split.length; at += 2) {
+    const runId = Number(split[at]);
+    const text = split[at + 1] as string;
+    const shaped = shapeReadWorkflowAnswer(commandName, { runId }, text);
+    runs.push(shaped?.data ?? { run_id: runId, result: text });
+    // i18n-exempt: matches the hint below, served to the crew in English
+    failed ??= shaped?.help.find((line) => line.includes("the failed job's"));
+  }
+  return {
+    data: { count: runs.length, ...(cut.length === 2 ? { not_shown: cut[1] } : {}), runs },
+    help: [
+      ...(rawText.length > SHELL_WHOLE_MAX_CHARACTERS
+        ? // i18n-exempt: served to the crew in English
+          ["Send a long answer to a file with `> runs.txt` and search it there"]
+        : []),
+      failed ??
+        // i18n-exempt: served to the crew in English
+        `Run \`${commandName} workflow --run-id <run_id> --job-id <id> --save\` to save a job's whole log and search it`,
+    ],
+  };
+}
+
 const JOB_LINE_PATTERN = /^(\d+)\s+(.+?)\s+—\s+(.+?)(?:\s+—\s+failed at "(.+)")?$/;
 
 function shapeReadWorkflowAnswer(
@@ -566,6 +601,7 @@ function shapeReadWorkflowAnswer(
   params: Record<string, unknown>,
   rawText: string,
 ): ShapedAppAnswer | undefined {
+  if (RUN_HEADING.test(rawText.slice(0, 64))) return shapeManyRuns(commandName, rawText);
   // Job log read: JSON `{ run, job, offset, nextOffset, totalLines, longLinesClipped, lines }`,
   // or `{ run, job, path, bytes, sha256, totalLines }` for a log saved whole.
   const parsed = tryParseJson(rawText);

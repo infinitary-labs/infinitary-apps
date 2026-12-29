@@ -15,6 +15,7 @@ const EVERY_CHANGE = [
   "tasks-side-effect",
   "task-markers",
   "check-list-card",
+  "read-many-runs",
 ];
 
 /**
@@ -311,6 +312,29 @@ describe("a crewmate tool on a computer that runs work", () => {
       await computer.onCloseCard?.({ cardId: "card-3f2a", reason: "The release shipped." }),
     ).toBe("Closed card-3f2a.");
     expect(heard).toEqual([{ cardId: "card-3f2a", reason: "The release shipped." }]);
+  });
+
+  // INF-18531's approved plan, part read-together; read-many-runs.md: an
+  // older home would answer the first run alone.
+  it("brings every run of a read of several to the home, and refuses it to an older home in words", async () => {
+    const heard: unknown[] = [];
+    const home = {
+      onReadWorkflow: async (input: unknown) => {
+        heard.push(input);
+        return "=== run 51 ===";
+      },
+    };
+    const now = crossing(home, EVERY_CHANGE);
+    expect(await now.computer.onReadWorkflow?.({ runId: [51, 52] })).toBe("=== run 51 ===");
+    expect(heard).toEqual([{ runId: 51, runIds: [51, 52] }]);
+
+    const older = crossing(home, []);
+    expect(await older.computer.onReadWorkflow?.({ runId: [51, 52] })).toBe(
+      "Refused: the computer where your first mate lives runs an older Infinitary that reads one workflow run at a time. Nothing was read; give one run id a call.",
+    );
+    expect(older.asked).toEqual([]);
+    await older.computer.onReadWorkflow?.({ runId: [53] });
+    expect(heard.at(-1)).toEqual({ runId: 53 });
   });
 
   // fenced-reader.md: an unsafe data reader held on a computer that runs work

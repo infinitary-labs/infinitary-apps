@@ -1536,7 +1536,14 @@ The home's own working copies and each computer's that runs work go by the same 
   `prepare_change` transfers its inspected media to the home through `inf:work:prepare-change`, gated by `CHANGE_PRESENTATIONS_SINCE`; the home retains the story without publishing it (`docs/forge.md`, "Saved change stories").
   A whole or selected archive is downloaded here and written into the working copy there before the tool answers, never kept in a folder here.
   A listing or a selection of its files (`list`, `files`) is asked only of a home on the same work major; the computer refuses it, sending nothing, across that boundary, since an older home would drop the fields and download the whole archive.
-  A crewmate there calls `read_workflow` as one here does (`inf:work:read-workflow`), and the home reads the run through the project's own forge: with `runId` alone the short read, whose run watch wakes the crewmate there (`docs/forge.md`, "The run watch"), and with `jobId` that job's log.
+  A crewmate there calls `read_workflow` as one here does (`inf:work:read-workflow`),
+  and the home reads the run through the project's own forge:
+  with `runId` alone the short read,
+  whose run watch wakes the crewmate there (`docs/forge.md`,
+  "The run watch"),
+  with several `runId`s each one's short read (`runIds`,
+  which a home without `read-many-runs` is not asked),
+  and with `jobId` that job's log.
 - **Discarding.**
   A discard asks that computer what the working copy holds; while it is out of reach nobody can tell, so the discard asks for confirmation.
   Dropping a closed task whose copy there was kept removes it there with what it holds (`PlacedCopies.discard`); while that computer is out of reach, or not yet updated, the drop is refused in words saying which, and the record keeps naming the copy.

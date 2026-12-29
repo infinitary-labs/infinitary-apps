@@ -404,6 +404,43 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(emptyDecoded.jobs).toBe("0 jobs");
   });
 
+  // INF-18531's approved plan, part read-together: several runs answer the fields a single read does.
+  it("shapes each run of a read of several as its own read, keeping a refusal's words and the runs left out", () => {
+    const run = (id: number, failed: boolean) =>
+      [
+        "ci",
+        `state: completed, ${failed ? "failure" : "success"}`,
+        "version: 5548f702da5f0521649c167826b69a0377791cdb",
+        "attempt: 2",
+        `link: https://github.com/o/r/actions/runs/${id}`,
+        "jobs: 1",
+        failed
+          ? `${id}1 unit-tests — completed, failure — failed at "Typecheck"`
+          : `${id}1 unit-tests — completed, success`,
+        "The run has ended; no wake will come for this reading.",
+      ].join("\n");
+    const shape = (runId: number | number[], text: string) =>
+      renderAndDecode("infinitary-forge-axi", "workflow", "read_workflow", { runId }, text).decoded;
+    const refusal = "Cannot read workflow evidence (not-found): GitHub has no such run.";
+    const together = shape(
+      [51, 52, 53, 54, 55],
+      [
+        `=== run 51 ===\n${run(51, false)}`,
+        `=== run 52 ===\n${refusal}`,
+        `=== run 53 ===\n${run(53, true)}`,
+        "Not shown, past this answer's length; read them again: 54, 55",
+      ].join("\n\n"),
+    );
+    const { help: _, ...passed } = shape(51, run(51, false));
+    const { help, ...failed } = shape(53, run(53, true));
+    expect(together).toEqual({
+      count: 3,
+      not_shown: "54, 55",
+      runs: [passed, { run_id: 52, result: refusal }, failed],
+      help: [(help as string[]).find((line) => line.includes("--run-id 53 --job-id 531"))],
+    });
+  });
+
   it("shapes read_workflow job logs: summarizes passing steps and keeps failed steps and log window", () => {
     const steps = Array.from({ length: 30 }, (_, i) => ({
       name: i === 24 ? "Run unit tests" : `Step ${i + 1}`,

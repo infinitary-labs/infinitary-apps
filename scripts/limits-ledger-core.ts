@@ -530,6 +530,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/forge/jobLogs.ts": {
     KEPT_JOB_LOGS_MAX_BYTES: physical("the log read longest ago is forgotten; its next read downloads it again"),
   },
+  "src/core/forge/providers/github/finishedRuns.ts": {
+    FINISHED_RUNS_MAX_ITEMS: physical("the run read longest ago is forgotten; its next log takes the ordinary reads"),
+  },
   "src/core/forge/providers/bitbucket/client.ts": {
     MAX_DOWNLOAD_REDIRECTS: physical("refused in words: redirected too many times; nothing further"),
   },
@@ -742,6 +745,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     UNFILED_ANSWERS_MAX: physical("each past it is left out; the message names the read for it"),
   },
   "src/core/orchestrator/workflowEvidence.ts": {
+    MANY_RUNS_MAX_CHARS: physical("the runs past it are left out; the answer names them to read again"),
     SHORT_READ_MAX_CHARS: physical("jobs past it are left out; the answer counts how many"),
   },
   "src/core/pi/settingsLines.ts": {

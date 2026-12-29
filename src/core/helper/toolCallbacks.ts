@@ -99,6 +99,9 @@ const PLACED_REPLACES_REFUSAL =
 /** A crewmate's query over the record's views, asked of the home (`agent-sql.md`). */
 const AGENT_SQL = contractChange("agent-sql");
 
+/** A read of several runs together (`read-many-runs.md`). */
+const READ_MANY_RUNS = contractChange("read-many-runs");
+
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
 
@@ -554,6 +557,22 @@ export function toolCallbacks(
                 ),
         }
       : {}),
+    onReadWorkflow: (input, signal) => {
+      const [runId, ...more] = [input.runId].flat();
+      const read = { ...input, runId: runId as number };
+      if (more.length === 0) return words("inf:work:read-workflow", [read], signal);
+      // An older home drops the other runs and would answer the first alone.
+      if (!listsChange(options.homeChanges?.() ?? null, READ_MANY_RUNS))
+        return Promise.resolve(
+          // i18n-exempt: served to the crewmate as a tool answer
+          `Refused: ${HOME.the} runs an older Infinitary that reads one workflow run at a time. Nothing was read; give one run id a call.`,
+        );
+      return words(
+        "inf:work:read-workflow",
+        [{ ...read, runIds: [runId as number, ...more] }],
+        signal,
+      );
+    },
     onGithubRead: (input, signal) => {
       // An older home drops fields it does not know and would answer whole.
       if (

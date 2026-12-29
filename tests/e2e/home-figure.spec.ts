@@ -3,6 +3,7 @@ import { crewPlaneCounts, pointAtCrewmate } from "./crew";
 import { crewRoster } from "./crewRoster";
 import { type LaunchedApp, launchApp } from "./launch";
 import { mockProviderOverrideModelsJson } from "./mockModels";
+import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { hideRecord, recordCard } from "./rails";
 import { HELD_TURN_PROMPT_MARKER, heldFirstmateTurn } from "./scenarios/heldFirstmateTurn";
@@ -63,6 +64,22 @@ test("hiding the first mate's figure keeps the crew and the working mark, and st
     await expect(figure(app.page)).toHaveCount(0);
 
     await runFromSearch(app.app, app.page, "home-figure.toggle");
+    await expect(figure(app.page)).toBeVisible();
+
+    const ask = async (on: boolean) => {
+      const words = promptInput(app.page);
+      await words.fill(
+        APP_CATALOG_PROMPT_MARKER + JSON.stringify({ action: "home-figure", value: { on } }),
+      );
+      await words.press("Enter");
+    };
+    await ask(false);
+    await expect(figure(app.page)).toHaveCount(0);
+    // The figure's label says when the first mate is idle, and it is hidden here.
+    await expect(app.page.locator("[data-last-turn-mark][data-working]")).toHaveCount(0, {
+      timeout: 45_000,
+    });
+    await ask(true);
     await expect(figure(app.page)).toBeVisible();
   } finally {
     await app.close();

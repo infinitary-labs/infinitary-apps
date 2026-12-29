@@ -1,8 +1,8 @@
 import { resolve as resolvePath } from "node:path";
+import { formatDurationShort } from "@shared/durationWords";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
 import { englishOf, type SaidPart, said, saidPart } from "@shared/i18n/said";
-import { formatDurationShort } from "@shared/quotaSignals";
 import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
@@ -258,18 +258,7 @@ export class CrewWatch {
    * (`leftoverBranches.ts`); only one that could not be deleted is named.
    */
   async reconcileFleetHygiene(): Promise<void> {
-    const kept: TaskRecord[] = [];
-    for (const record of this.core.options.tasks.withPresentWorkspace()) {
-      if (record.kind !== "work" || !record.worktreeDir || record.workspaceState !== "present") {
-        continue;
-      }
-      if (record.status !== "done" && record.status !== "dropped") continue;
-      if (
-        (await this.core.settling.closing.retireWorkspace(record.id, { noteKept: false })) ===
-        "kept"
-      )
-        kept.push(record);
-    }
+    const kept = await this.core.settling.closing.retireLeftCopies();
     const orphansKept = await this.retireOrphanWorktrees();
     const branchesKept = await retireLeftoverBranches(this.core);
     const parts: string[] = [];
@@ -515,6 +504,7 @@ export class CrewWatch {
         this.core.settling.kept.reconcileMergeAuthorizations(now),
       ),
       ticker.register("local-lands", WATCHDOG_TICK_MS, () => this.readLocalLands()),
+      ticker.register("run-card-days", WATCHDOG_TICK_MS, () => this.core.cards.redrawOnNewDay()),
       ticker.register("inbox-sweep", WATCHDOG_TICK_MS, (now) => this.sweepInbox(now)),
       ticker.register("firstmate-inbox", WATCHDOG_TICK_MS, () => this.core.hooks().pokeInbox?.()),
       ticker.register("watchdog-riders", WATCHDOG_TICK_MS, (now) =>
@@ -553,7 +543,7 @@ export class CrewWatch {
       // A started task in the backlog does not carry on (INF-2062).
       if (record.backlogSince != null) continue;
       // Nor does one held after the app stopped under its turn twice.
-      if (this.core.options.inbox.stuck(recipient)?.crashes !== undefined) continue;
+      if (this.core.options.inbox.holds.stuck(recipient)?.crashes !== undefined) continue;
       const cut = this.core.options.inbox.allFor(recipient).some(
         (row) =>
           row.cuts > 0 ||
@@ -567,7 +557,7 @@ export class CrewWatch {
           this.core.restarts.recordRestartOutcome(
             record.id,
             "pending",
-            "automatic recovery has not started a request yet",
+            saidPart("restartWhyNoRequestYet"),
           );
         }
       }
@@ -647,12 +637,12 @@ export class CrewWatch {
         this.core.updates.updateWait(taskId) ??
           (this.core.facts.outOfReach(taskId) ||
           this.core.facts.laneHold(taskId)?.kind === "out-of-reach"
-            ? "its computer is out of reach or still catching up"
+            ? saidPart("restartWhyOutOfReach")
             : this.core.updates.waitsForUpdateThere(taskId)
-              ? "its computer must be updated first"
+              ? saidPart("restartWhyComputerUpdate")
               : this.core.moves.waitsForModel(taskId)
                 ? this.core.moves.modelWaitWords(taskId)
-                : "its subscription is waiting for its sign-in or allowance"),
+                : saidPart("restartWhySignIn")),
       );
     const due = this.core.facts.deliverableRows(taskId, now, admitted);
     if (due.length === 0) return;
@@ -713,7 +703,7 @@ export class CrewWatch {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "stopped",
-        !record.sessionFile ? "its saved conversation is unavailable" : "its task is not resumable",
+        saidPart(!record.sessionFile ? "restartWhyNoConversation" : "restartWhyNotResumable"),
       );
       return;
     }
@@ -724,7 +714,7 @@ export class CrewWatch {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "stopped",
-        "it ran on a subscription Infinitary does not offer now",
+        saidPart("restartWhySubscriptionGone"),
       );
       this.orphanTaskGuidance(taskId, record, saidPart("recordNoteCrewWhySubscriptionGone"));
       return;

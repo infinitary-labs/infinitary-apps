@@ -37,6 +37,7 @@ import {
   choiceWhateverUseOn,
 } from "../computers/accountChoice";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import type { RuntimeAsk } from "../environments/runtimeFacts";
 import type { ProjectReading } from "../forge/forge";
 import type { HomeForges } from "../forge/homeForges";
 import { narrowServedThere } from "../models/piAccountLists";
@@ -51,6 +52,7 @@ import {
   leftOutComputers,
   leftOutHold,
   type PlacementCandidate,
+  type PlacementDecision,
   pickable,
   resolvePlacementRequirements,
   type SystemUnserved,
@@ -229,6 +231,8 @@ export class AutomaticPlacement {
       /** Evidence that the conversation is running, including one reconciled after restart. */
       running: (task: TaskRecord) => boolean;
       localFacts?: typeof readPlacementFacts;
+      /** What a container runtime of this computer says of itself (`TaskEnvironments.fact`). */
+      runtimeFact?: RuntimeAsk;
       /**
        * This computer's own sign-ins where projects live, with each one's
        * health, as it lists them for a home (`ForgeSignIns.view`): the same
@@ -380,6 +384,12 @@ export class AutomaticPlacement {
        * their hours, and an only computer is not asked about.
        */
       captainStart?: boolean;
+      /**
+       * The captain's word passed the task's room wait (the `room-wait`
+       * hold): with no computer that has room, it starts on the one with the
+       * most among those refused for room alone (`evaluatePlacement`).
+       */
+      anyway?: boolean;
     } = {},
   ): Promise<AutomaticChoice | AutomaticWait | undefined> {
     const needs = options.images ? { images: true } : {};
@@ -653,7 +663,9 @@ export class AutomaticPlacement {
       }
       let routed: RouteResult | undefined;
       let wait: AutomaticWait | undefined;
-      let onDefault: { computerId: string | null; name: string; oneTask?: true } | undefined;
+      let onDefault:
+        | { computerId: string | null; name: string; oneTask?: true; anyway?: true }
+        | undefined;
       let leftOut: NamedLeftOut[] = [];
       const committed = this.options.tasks.placement.commitPlacement(record.id, (pending) => {
         now = this.now();
@@ -681,8 +693,9 @@ export class AutomaticPlacement {
         const basisComputer = continued ? { computerId: continued.computerId } : undefined;
         const approvedBaseReaders = this.approvedBaseReaders(current);
         const atWork = this.atWork(record.id);
-        const evaluate = (compared: PlacementCandidate[]) =>
+        const evaluate = (compared: PlacementCandidate[], anyway = false) =>
           evaluatePlacement({
+            ...(anyway ? { anyway: true as const } : {}),
             requirements,
             candidates: compared,
             atWork,
@@ -703,6 +716,10 @@ export class AutomaticPlacement {
             ...(pick && !existing ? { pick } : {}),
           });
         let decision = evaluate(candidates);
+        // Work hours hold for a start past the room wait, so this reading with them kept
+        // names its computer, whatever the captain's first Start compares below.
+        const inHours = candidates;
+        const { roomOnly } = decision;
         // A captain's Start now starts at once: inside its computer's hours
         // when one has room, else on one outside them, and on a Mac short on
         // memory that takes one task only when neither has.
@@ -713,6 +730,11 @@ export class AutomaticPlacement {
             candidates = opened;
             decision = anyHour;
           }
+        }
+        // Asked last, so any computer the ordinary rules choose comes first.
+        if (!decision.chosen && options.anyway && roomOnly) {
+          candidates = inHours;
+          decision = evaluate(inHours, true);
         }
         const chosen = decision.chosen;
         const nameOf = (id: string | null) =>
@@ -735,14 +757,15 @@ export class AutomaticPlacement {
           const oneTaskTaken = decision.candidates.some(
             (row) => row.computerId === pick.computerId && row.oneTaskTaken,
           );
+          const shown =
+            pick.mode === "hold"
+              ? placementDirectedHoldWait(waitingFor, direction)
+              : // A direction that decided is the reason it waits for this one computer.
+                oneTaskTaken && !direction
+                ? ONE_TASK_ROOM_WAIT
+                : placementPickedWait(waitingFor, away, direction);
           wait = {
-            wait:
-              pick.mode === "hold"
-                ? placementDirectedHoldWait(waitingFor, direction)
-                : // A direction that decided is the reason it waits for this one computer.
-                  oneTaskTaken && !direction
-                  ? ONE_TASK_ROOM_WAIT
-                  : placementPickedWait(waitingFor, away, direction),
+            wait: this.startableWait(shown, roomOnly, nameOf),
             ...(leftOut.length ? { leftOut } : {}),
           };
           return undefined;
@@ -783,7 +806,7 @@ export class AutomaticPlacement {
           const useOnOnly =
             shown.kind === "model" && !held && !signIn && leftOutHold(decision.candidates);
           wait = {
-            wait: shown,
+            wait: this.startableWait(shown, roomOnly, nameOf),
             ...(useOnOnly ? { useOnOnly } : {}),
             ...(held ? { held } : {}),
             ...(signIn
@@ -805,6 +828,7 @@ export class AutomaticPlacement {
             computerId: chosen.computerId,
             name: nameOf(chosen.computerId),
             ...(decision.oneTask ? { oneTask: true as const } : {}),
+            ...(decision.anyway ? { anyway: true as const } : {}),
           };
           this.defaultStarts.set(record.id, chosen.physicalComputerId);
           return undefined;
@@ -845,6 +869,7 @@ export class AutomaticPlacement {
               }
             : {}),
           ...(decision.oneTask ? { oneTask: true as const } : {}),
+          ...(decision.anyway ? { anyway: true as const } : {}),
           demand: requirements.demand,
           model,
           acceptedFallback: options.ignoreAsk === true,
@@ -891,6 +916,7 @@ export class AutomaticPlacement {
           computerId: onDefault.computerId,
           computerName: onDefault.name,
           ...(onDefault.oneTask ? { oneTask: true as const } : {}),
+          ...(onDefault.anyway ? { anyway: true as const } : {}),
         });
         this.options.tasks.note(record.id, reason.text, {
           news: true,
@@ -939,6 +965,19 @@ export class AutomaticPlacement {
       this.picks.delete(record.id);
     }
     return result;
+  }
+
+  /** A room wait with the computer Start now would start its task on, by that computer's own name. */
+  private startableWait(
+    wait: PlacementWait,
+    roomOnly: PlacementDecision["roomOnly"],
+    nameOf: (id: string | null) => string,
+  ): PlacementWait {
+    if (wait.kind !== "room" || !roomOnly) return wait;
+    const { computerId, short } = roomOnly;
+    const computer =
+      computerId === null ? (this.options.homeName?.() ?? nameOf(null)) : nameOf(computerId);
+    return { ...wait, start_now: { computer, short } };
   }
 
   /** Every computer that takes work, by id, this one first as null, for `HoursEnd`. */
@@ -1240,6 +1279,7 @@ export class AutomaticPlacement {
             const reading = await this.options.projectReading?.(asked);
             return reading?.reads === "blocked" ? reading.block : undefined;
           },
+          ...(this.options.runtimeFact ? { runtimeFact: this.options.runtimeFact } : {}),
         }).then((facts) => ({
           facts,
           started,

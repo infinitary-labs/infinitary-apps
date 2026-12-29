@@ -102,6 +102,7 @@ the speed watch and the choice,
 for a direct Mac copy (`src/main/host/macUpdates.ts`) and for the .deb,
 .rpm,
 AppImage and Windows downloads (`downloadUpdate` in `src/core/update/updateDownload.ts`).
+The downloads of paired computers follow the same rule from the same owner (`docs/devices.md`, "Two places for a paired computer's download").
 
 - **What is trusted.**
   The download host stays the only source of feeds and checksums.
@@ -122,7 +123,7 @@ AppImage and Windows downloads (`downloadUpdate` in `src/core/update/updateDownl
   A file from the download host that does not match its checksum, a disk this computer cannot write and an update the person let go each end the download where it is.
 
 Nothing on the screen names the place, and there is no setting for it; a move starts the progress from the beginning.
-The password-free Linux updater (`packaging/linux/updater`), the downloads of paired computers and a Homebrew copy keep their own sources.
+The password-free Linux updater (`packaging/linux/updater`) and a Homebrew copy keep their own sources.
 
 ## Builds by system and chip
 

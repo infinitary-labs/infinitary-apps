@@ -61,6 +61,7 @@ import {
   WORK_SOURCE_ORDER,
   WORK_UPDATE_ORDER,
 } from "@shared/workUpdate";
+import { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -69,7 +70,7 @@ import { dialHome } from "../devices/dial";
 import { ownFirewallLook } from "../devices/firewall";
 import { HomeLink, type HomeLinkState } from "../devices/homeLink";
 import { JoinedHome } from "../devices/joinedHome";
-import { runtimeFact } from "../environments/runtimeFacts";
+import { runtimeFactAmong } from "../environments/runtimeFacts";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import { type GitRouteHandle, openGitRoute } from "../forge/gitEndpoint/openGitRoute";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
@@ -516,6 +517,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // process up while the home is out of reach.
   const alive = setInterval(() => {}, 1 << 30);
   let stopped = false;
+  // A stop can take HELPER_LET_GO_MS, so what the home asks of a container app here ends as it
+  // begins. A removal's clean-up asks later in the same stop, among questions of its own.
+  const asks = new Questions();
+  const askRuntime = runtimeFactAmong(asks);
   const privateNetwork =
     options.privateNetwork ??
     standInPrivateNetwork(readStandIns(packaged, process.env)) ??
@@ -812,8 +817,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         conversationsHeld = held;
         if (awake) held.host.onWorking((working) => awake.setWorking(working));
         taskKeyOf = (task) => held.host.taskKeyOf(task);
-        if (stopped) held.host.stopping();
-        else if (link.state().contact === "in-reach") held.host.reached();
+        if (stopped) {
+          held.host.stopping();
+          void held.containerAsks?.end();
+        } else if (link.state().contact === "in-reach") held.host.reached();
         return held;
       });
     return conversations;
@@ -833,6 +840,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const end = (how: HelperEnded, managed = false): Promise<void> => {
     if (ending) return ending;
     stopped = true;
+    const asksEnded = asks.end();
     // A stop asked for: what it cuts is a stop's cut, even past the let-go limit.
     runNote.end();
     guard?.stop();
@@ -841,6 +849,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // still waiting on the home is refused. The conversations hear the stop
     // first, so they read those refusals as the stop's, not the home's.
     conversationsHeld?.host.stopping();
+    void conversationsHeld?.containerAsks?.end();
     link.close(remoteSignal.aborted);
     policyReport?.stop();
     stopFollowingPolicy?.();
@@ -870,6 +879,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       Promise.all([
         leftSignedOut,
         lineWritten,
+        asksEnded,
         ...updates.pending(),
         conversations
           ?.then(async (held) => {
@@ -1109,6 +1119,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             nameAccount: (origin, account) => projectAccounts.name(origin, account),
             projectBlock: async (origin, account) =>
               (await signingIn()).forges.projectBlock(origin, account ? { account } : {}),
+            runtimeFact: askRuntime,
           },
         );
       }
@@ -1121,7 +1132,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       // Settings' marks on a project's Runs in (docs/worker-environments.md, "In the app").
       if (channel === CONTAINER_APPS_ORDER) {
         containerAppOrders[CONTAINER_APPS_ORDER].request.parse(args);
-        return containerAppsHere((runtime) => runtimeFact(runtime));
+        return containerAppsHere(askRuntime);
       }
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);

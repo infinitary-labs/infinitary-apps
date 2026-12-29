@@ -161,12 +161,19 @@ export function checkDigest(answer, batch) {
 }
 
 /**
- * The digest with each item's `actAt`, the newest outside act fetch-items.mjs had read when the
- * reader saw the item, never the reader's own word. A reply answers no act after it.
+ * The digest with what fetch-items.mjs had read of each item, never the reader's own word: `actAt`,
+ * the newest outside act when the reader saw it, since a reply answers no act after it, and whose
+ * an issue filed from Discord is.
  */
 export function dateDigest(digest, read) {
-  const acts = new Map(read.items.map((item) => [item.number, item.actAt]));
-  return { ...digest, items: digest.items.map((item) => ({ ...item, actAt: acts.get(item.number) ?? null })) };
+  const known = new Map(read.items.map((item) => [item.number, item]));
+  return {
+    ...digest,
+    items: digest.items.map((item) => {
+      const { actAt = null, fromDiscord, author } = known.get(item.number) ?? {};
+      return { ...item, ...(fromDiscord ? { author, authorCanWrite: false, fromDiscord } : {}), actAt };
+    }),
+  };
 }
 
 function main() {

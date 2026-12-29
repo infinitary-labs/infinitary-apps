@@ -359,7 +359,7 @@ export const REVIEW_NEW_HEAD_NEXT: Record<WakeReviewReturn, string> = {
   early:
     "The host did not return this report to that reviewer: the builder wrote it before that verdict's findings reached it, so it answers none of them. The host hands the builder those findings and returns the report it makes after reading them. Do not steer the reviewer with it; read it for its decision or blocker.",
   // i18n-exempt: served to the first mate in a report wake, stays English
-  held: "The host did not return this report to that reviewer: it names a check-back, or closes a turn while the builder's work still runs, so the builder is not done with this version. The builder's next report without a check-back hands its newest version to the reviewer. Do not steer the reviewer with it; read it for what it asks of you.",
+  held: "The host did not return this report to that reviewer: it names a check-back, closes a turn while the builder's work still runs, or left without the captain's Stop hook checking it, so the builder is not done with this version. The builder's next finished report hands its newest version to the reviewer. Do not steer the reviewer with it; read it for what it asks of you.",
   // i18n-exempt: served to the first mate in a report wake, stays English
   captain:
     "The host did not return this report to that reviewer: the next decision is the captain's, on the reviewer's question or the builder's merge card, or the captain already decided by a merge click. Do not steer the reviewer with it; read it for its decision or blocker.",

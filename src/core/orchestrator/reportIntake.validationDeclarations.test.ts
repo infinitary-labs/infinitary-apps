@@ -88,8 +88,8 @@ async function builder() {
 
 type Env = Awaited<ReturnType<typeof builder>>;
 
-/** What the report tool declares; `whole` and `captainWords` are the intake's own readings. */
-type Field = keyof Omit<ReportDeclaration, "validation" | "whole" | "captainWords">;
+/** What the report tool declares; `whole`, `captainWords` and `finishes` are the intake's own readings. */
+type Field = keyof Omit<ReportDeclaration, "validation" | "whole" | "captainWords" | "finishes">;
 
 type Case = {
   text: string;

@@ -1,5 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { HookRun } from "@shared/hooks";
 import type { LiveValidation, ValidationScenario } from "@shared/liveValidation";
 import { describe, expect, it, type Mock, vi } from "vitest";
 import {
@@ -15,9 +18,11 @@ import {
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { crewmateCardPicturesDir } from "../paths";
 import { CLOSE_CARD_TOOL, EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
 import { decideValidation, recordValidation } from "../tasks/liveValidation";
+import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { CrewmateSpec } from "./crewSession";
 import { REVIEW_HANDOFF_NEXT, REVIEW_NEW_HEAD_NEXT } from "./reportWakes";
 import { Reviews } from "./reviews";
@@ -77,6 +82,8 @@ type Event =
   | "call"
   | "ask"
   | "closing"
+  | "blocker"
+  | "ownReview"
   | "checkBack"
   | "checkBackAsk"
   | "validationCheckBack"
@@ -84,8 +91,19 @@ type Event =
   | "sameFinding";
 type Verdict = Extract<Event, "newFinding" | "sameFinding">;
 
+/** A person's Stop hook, turned on for every project. */
+const TESTS_PASS: HookRun = {
+  id: "tests-pass",
+  name: "Claude Code user settings: npm test",
+  event: "Stop",
+  matcher: "",
+  timeout: 60,
+  parts: ["npm test"],
+  files: [],
+};
+
 /** A Careful builder whose open review returned F1 at its committed head. */
-async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) {
+async function reviewedBuilder(options: { card?: boolean; ask?: boolean; hooks?: HookRun[] } = {}) {
   const repo = gitRepo();
   const builder = fakeCrewmate();
   const reviewer = fakeCrewmate();
@@ -95,6 +113,7 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     routedModel: { provider: "openai-codex", id: "gpt-5.5" },
     crewmates: [reviewer],
     hasRunningJobs: () => job.running,
+    hooks: { runsFor: () => options.hooks ?? [], copies: () => "" },
   });
   const { supervisor, tasks, repos, workspace, specs } = env;
   const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
@@ -140,6 +159,15 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     await supervisor.steer.steerCrewmate(taskId, "Say where F1 stands.");
     await vi.waitFor(() => expect(builder.promptCalls).toHaveLength(turns + 1));
   };
+  /** A validation plan on top of what the builder's record holds. */
+  const plan = (expected = SCENARIO.expected): ReportDeclaration => ({
+    validation: {
+      kind: "plan",
+      previousRevision: tasks.get(taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
+      reason: "The repair set is proved on the project's checks.",
+      scenarios: [{ ...SCENARIO, expected }],
+    },
+  });
   // A fix handoff starts the builder's turn; a later report needs a turn of its own.
   let inTurn = true;
   /** One builder report of the given kind, ending its turn. */
@@ -148,6 +176,11 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     inTurn = false;
     if (kind === "call") await specs[0]?.onReport?.(text);
     if (kind === "ask") await specs[0]?.onReport?.(text, undefined, { needsFirstmate: text });
+    if (kind === "blocker")
+      await specs[0]?.onReport?.(text, undefined, {
+        workWait: { observation: text, cheapestWay: "Read the failing test." },
+      });
+    if (kind === "ownReview") await specs[0]?.onReport?.(text, undefined, { waitsOn: [reviewId] });
     if (kind === "checkBack" || kind === "checkBackAsk")
       await specs[0]?.onReport?.(text, undefined, {
         checkBack: { minutes: 20, waitingFor: "the other repair's checks" },
@@ -155,12 +188,7 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
       });
     if (kind === "validationCheckBack")
       await specs[0]?.onReport?.(text, undefined, {
-        validation: {
-          kind: "plan",
-          previousRevision: tasks.get(taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
-          reason: "The repair set is proved on the project's checks.",
-          scenarios: [SCENARIO],
-        },
+        ...plan(),
         checkBack: { minutes: 20, waitingFor: "the batch's checks on the temporary branch" },
       });
     await reportTurn(builder, taskId, text);
@@ -189,6 +217,9 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     builder,
     rereads: () => handoffs(reviewer, REVIEW_HANDOFF_NEXT.reread),
     fixes: () => handoffs(builder, "Auto-fix findings"),
+    plan,
+    record: (text: string, declared: ReportDeclaration) =>
+      specs[0]?.onReport?.(text, undefined, declared),
     builderReports,
     reverdict,
     recordReview,
@@ -282,6 +313,93 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       await env.builderReports("call", HAND_OVER);
       expect(env.rereads()).toHaveLength(1);
       expect(env.rereads()[0]).toContain(HAND_OVER);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // Issue #2112's approved plan, "the check before done": a hand-off to
+  // review waits for the Stop hook. A blocker and a turn's closing words
+  // leave without one, so neither hands its version over.
+  it("returns no blocker or closing words while a Stop hook is on, and returns the finished report", async () => {
+    const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
+    try {
+      const before = env.ops.length;
+      await env.builderReports("closing", "The tests still fail.");
+      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(before)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.held),
+      );
+      await env.builderReports("blocker", "The tests fail and I cannot fix them.");
+      expect(env.rereads()).toHaveLength(0);
+      // The maintainer's review of #3118: no wait is kept on its own review, yet the report ran no hook.
+      await commit(env, "Fix the repair set");
+      await env.builderReports("ownReview", "The fix is committed and waits for its review.");
+      expect(env.rereads()).toHaveLength(0);
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(1);
+      expect(env.rereads()[0]).toContain(HAND_OVER);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The independent review of issue #2112's change: a record on its own runs
+  // no Stop hook, and the reviewer still has to read it (INF-11899 part F).
+  it("returns new proof at the version already read while a Stop hook is on, and a new version only with a checked report", async () => {
+    const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
+    try {
+      await env.record("The plan names the batch's checks.", env.plan());
+      await env.builderReports("closing", "The plan is recorded.");
+      expect(env.rereads()).toHaveLength(1);
+      await reportTurn(env.reviewer, env.reviewId, "Read the plan.");
+
+      await commit(env, "Fix the repair set");
+      await env.builderReports("closing", "The fix is committed.");
+      await env.supervisor.steer.steerCrewmate(env.taskId, "Record the plan again.");
+      await tick();
+      await env.record("The plan names every check.", env.plan("Every check passes."));
+      await reportTurn(env.builder, env.taskId, "The plan is recorded again.");
+      await tick();
+      expect(env.rereads()).toHaveLength(1);
+
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(2);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The same review: a passing live proof ran its Stop hooks as it was sent,
+  // whatever wait it named beside it, so its new version goes to the reviewer.
+  it("returns a new version with the passing live proof sent beside a wait while a Stop hook is on", async () => {
+    const env = await reviewedBuilder({ hooks: [TESTS_PASS] });
+    try {
+      await env.record("The plan names the batch's checks.", env.plan());
+      const head = await commit(env, "Fix the repair set");
+      const text = "14 checks passed on the temporary branch.";
+      const pictures = crewmateCardPicturesDir(env.paths, env.taskId);
+      mkdirSync(pictures, { recursive: true });
+      const file = `${env.taskId}-checks.txt`;
+      writeFileSync(join(pictures, file), text);
+      const digest = createHash("sha256").update(text).digest("hex");
+      const seen = { result: "pass" as const, live: true, actual: text, evidence: ["checks"] };
+      const gaps = { standIns: [], unproven: [], attempted: [] };
+      await env.record("The repair set passes; the release waits on its window.", {
+        validation: {
+          ...{ kind: "run", id: "temporary-branch", head, scenarioRevision: 1 },
+          ...{ completion: "complete", verdict: "go", reason: text },
+          observations: [{ scenario: SCENARIO.id, ...seen, ...gaps }],
+          evidence: [
+            { id: "checks", description: "The checks", digest, bytes: text.length, file, text },
+          ],
+        },
+        workWait: { observation: "The release window opens later.", cheapestWay: "Wait for it." },
+      });
+      await reportTurn(env.builder, env.taskId, "The proof is recorded.");
+      await tick();
+      expect(env.rereads()).toHaveLength(1);
+      expect(env.rereads()[0]).toContain(`at ${head}`);
     } finally {
       env.repo.dispose();
     }

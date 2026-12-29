@@ -1436,6 +1436,23 @@ export class Reviews {
     return this.options.inbox.woken(review.id, once) ? "spent" : "due";
   }
 
+  /**
+   * Whether `head` is the version the change's open review last read while
+   * its validation record moved on since: work already reviewed, with proof
+   * the reviewer has not read.
+   */
+  hasUnreadProof(builder: TaskRecord, head: string | undefined): boolean {
+    const review = this.openReviewOf(builder.id);
+    if (!review || head === undefined) return false;
+    const read = this.lastRead(review, builder);
+    const validation = builder.delivery?.liveValidation;
+    return (
+      head === read.head &&
+      (validationRevision(validation) !== read.revision ||
+        validationStateRevision(validation) !== read.stateRevision)
+    );
+  }
+
   private captainDecides(review: TaskRecord, builder: TaskRecord): boolean {
     const delivery = builder.delivery;
     const verdict = delivery?.liveValidation?.reviews.findLast(
@@ -1470,12 +1487,15 @@ export class Reviews {
    * that never heard it). `spent` says an answer against this verdict
    * already went and nothing changed since; `again` says this version
    * already went to the reviewer since its verdict. `heard` is the verdict
-   * the builder knew when it wrote the report (`verdictHeard`).
+   * the builder knew when it wrote the report (`verdictHeard`). `proofOnly`
+   * is a report no Stop hook checked: only proof the reviewer has not read,
+   * at a version it already read, goes back with it.
    */
   async returnToReview(
     reported: TaskRecord,
     excerpt: string,
     heard: number | undefined,
+    proofOnly = false,
   ): Promise<ReviewReturn> {
     if (!this.openReviewOf(reported.id) || !reported.delivery?.reviewedAt) return "none";
     if (reported.status === "active" && reported.backlogSince != null) return "backlog";
@@ -1497,6 +1517,7 @@ export class Reviews {
       routineRepairReviewDeferred(builder, facts.headSha)
     )
       return "none";
+    if (proofOnly && !this.hasUnreadProof(builder, facts.headSha)) return "none";
     const validation = builder.delivery?.liveValidation;
     const revision = validationRevision(validation);
     const state = validationStateRevision(validation);

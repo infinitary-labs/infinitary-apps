@@ -1,4 +1,5 @@
 /** What the home asks a computer that runs work to open, how a conversation there opens again, and what it confirmed it opened against what the home asked. */
+
 import type { CrewApproval } from "@shared/approvalMode";
 import type { HookRun } from "@shared/hooks";
 import { offeringKey } from "@shared/modelSlots";
@@ -11,6 +12,7 @@ import {
   type ContractChangeName,
   contractChange,
 } from "../connection/contractChanges";
+import { finishRuns } from "../hooks/finishHooks";
 import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
 import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
 import { compactionNow } from "../session/compaction";
@@ -94,6 +96,9 @@ export const PERSONAL_HOOKS = contractChange("personal-hooks");
 /** A computer that runs an organization's hooks as the home sends them, refusals included (`organization-hooks.md`). */
 export const ORGANIZATION_HOOKS = contractChange("organization-hooks");
 
+/** A computer that runs the hooks before a crewmate finishes (`stop-hooks.md`). */
+export const STOP_HOOKS = contractChange("stop-hooks");
+
 /** The task's hooks a computer is sent now: the organization's, and the person's while Hooks is on. */
 export function hooksNow(spec: Pick<SessionSpec, "hooks">): HookRun[] | undefined {
   const runs = spec.hooks?.runs();
@@ -104,8 +109,9 @@ export function hooksNow(spec: Pick<SessionSpec, "hooks">): HookRun[] | undefine
  * The refusal for a computer without `personal-hooks.md` while the task has
  * a hook to run, or without `organization-hooks.md` while one is the
  * organization's: it would run the crewmate's calls with no hook, or run a
- * hook the policy wrote wrong instead of stopping its calls, so no message
- * is sent there until it updates. It holds only while such a hook is
+ * hook the policy wrote wrong instead of stopping its calls, or, without
+ * `stop-hooks.md`, let a crewmate finish with no check, so no message is
+ * sent there until it updates. It holds only while such a hook is
  * there, read again each time.
  */
 export function hooksRefusal(
@@ -132,6 +138,15 @@ export function hooksRefusal(
       deviceId,
       PERSONAL_HOOKS,
       personal,
+    );
+  const stop = () => finishRuns(hooksNow(spec) ?? []).length > 0 && !lists(STOP_HOOKS);
+  if (stop())
+    return new ComputerBehindError(
+      // i18n-exempt: served to the first mate, which words it for the captain.
+      "This computer must be updated before a crewmate can work on it while a Stop hook is on, which checks a crewmate's work before it finishes.",
+      deviceId,
+      STOP_HOOKS,
+      stop,
     );
   return undefined;
 }

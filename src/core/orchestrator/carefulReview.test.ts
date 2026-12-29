@@ -53,7 +53,7 @@ const waitingStatus = (head: string) =>
   `waiting for its Careful review: committed at ${head.slice(0, 7)}, no review open and no pass covering it`;
 // The same line while its newest report says its work still runs (INF-11989).
 const heldStatus = (head: string) =>
-  `not ready for its Careful review yet: committed at ${head.slice(0, 7)}, no review open and no pass covering it, but its newest report named a check-back or closed a turn while its work still ran, so its builder is not done with that version; start no review now: its next report without a check-back wakes you to start it`;
+  `not ready for its Careful review yet: committed at ${head.slice(0, 7)}, no review open and no pass covering it, but its newest report named a check-back, closed a turn while its work still ran or left without the captain's Stop hook checking it, so its builder is not done with that version; start no review now: its next finished report wakes you to start it`;
 
 /** A plain report call, one naming a check-back (with needs_firstmate), or a turn's closing words. */
 type Report = "call" | "checkBack" | "checkBackAsk" | "closing";
@@ -487,7 +487,7 @@ describe("Careful work committed with no review open", () => {
     await b.reports("checkBack", "The meter suite still runs; I look again in 20 minutes.");
     expect(b.lastSort()?.rule).not.toBe("careful-unreviewed");
     expect(b.review()).toBe(
-      `not ready for its Careful review yet: committed at ${HEAD.slice(0, 7)}, no pass covering it, and its review ${key} could not start (${SPENT}), but its newest report named a check-back or closed a turn while its work still ran, so its builder is not done with that version; start no review now: its next report without a check-back wakes you to start it, and then start ${key}, whose start was refused, rather than filing another review`,
+      `not ready for its Careful review yet: committed at ${HEAD.slice(0, 7)}, no pass covering it, and its review ${key} could not start (${SPENT}), but its newest report named a check-back, closed a turn while its work still ran or left without the captain's Stop hook checking it, so its builder is not done with that version; start no review now: its next finished report wakes you to start it, and then start ${key}, whose start was refused, rather than filing another review`,
     );
   });
 });

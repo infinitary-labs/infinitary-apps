@@ -111,7 +111,7 @@ Cada lista contiene como máximo 64 reglas, y todas las listas juntas como máxi
 
 ## Ejecutar los hooks de tu organización {#run-your-organizations-hooks}
 
-Un hook es un comando que revisa cada acción que realiza un tripulante, antes o después de que se ejecute, y puede detenerla.
+Un hook es un comando que revisa cada acción que realiza un tripulante, antes o después de que se ejecute, y puede detenerla, o que revisa el trabajo de un tripulante antes de que termine, y puede retenerlo.
 `hooks` establece los hooks de tu organización, con la misma forma que el ajuste `hooks` propio de Claude Code, así que puedes copiar los hooks que tu organización ya le da a Claude Code.
 Se ejecutan antes que los hooks propios de cada persona, en cada acción que cubren, con cada modelo que usa la tripulación, tenga la persona **Hooks** activado o no.
 `allowManagedHooksOnly` en `true` conserva solo los hooks de tu organización: los hooks propios de cada persona y los de sus proyectos dejan de ejecutarse, y **Hooks** en Configuración muestra **Desactivado** y no se puede cambiar hasta que la clave desaparezca.
@@ -138,9 +138,11 @@ Se ejecutan antes que los hooks propios de cada persona, en cada acción que cub
 
 Cada evento contiene grupos de hooks, y el `matcher` de cada grupo nombra las acciones que cubre con cada modelo, como `Bash` para los comandos de shell o `Edit|Write` para las ediciones y los archivos nuevos.
 Todo tripulante llama a las herramientas propias de Infinitary, como sus informes y tarjetas, mediante comandos de shell como `infinitary-task-axi report`, así que un hook de `Bash` también ve esas llamadas; un guardián que rechaza los comandos que no conoce debe dejarlas pasar, o la tripulación no podrá informar.
-Infinitary ejecuta hooks `command` en `PreToolUse`, antes de una acción, y en `PostToolUse`, después de ella; Configuración muestra un hook de cualquier otro evento o tipo como no ejecutado.
+Infinitary ejecuta hooks `command` en `PreToolUse`, antes de una acción, en `PostToolUse`, después de ella, y en `Stop`, antes de que un tripulante termine; Configuración muestra un hook de cualquier otro evento o tipo como no ejecutado.
 Un hook responde como en Claude Code: antes de una acción, el código de salida 2 o `deny` la detiene, y `ask` la retiene hasta el sí de la persona; después de una acción, el código de salida 2 o `block` hace fallar su resultado.
 Un hook que no puede iniciarse, o que se ejecuta más allá de su `timeout` en segundos (60 si se omite), detiene la acción, o hace fallar su resultado después de ella.
+En `Stop`, el código de salida 2 o `block` retiene un informe final, una entrega a revisión o una tarjeta de resultado y da al tripulante las palabras del hook; lo mismo hace un hook que no puede iniciarse o que se ejecuta más allá de su `timeout`.
+El aviso de un bloqueo, una pregunta y una nota de avance nunca lo ejecutan, así que una comprobación que sigue fallando nunca deja atrapado a un tripulante.
 
 Instala cada programa que ejecuta un hook en una ruta absoluta, en una carpeta en la que solo los administradores puedan escribir, ya que quien puede cambiar el programa decide lo que hace el hook.
 Un hook que Infinitary no puede ejecutar tal como está escrito detiene cada acción que cubre, para que un error nunca deje pasar una acción: un programa o script nombrado sin su ruta absoluta, un archivo de la carpeta del proyecto, un `matcher` que no es una expresión regular, o un `timeout` que no está entre 1 y 600 segundos.

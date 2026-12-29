@@ -297,6 +297,7 @@ export class CrewToolHooks {
                   this.core.options.policyOf?.(task.id),
                 ) ?? [],
               context: { copies: this.core.options.hooks.copies(), owner: task.id },
+              session: () => task.session,
             },
           }
         : {}),

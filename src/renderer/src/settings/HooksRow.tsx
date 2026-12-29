@@ -1,5 +1,6 @@
 import {
   type ApprovedHook,
+  eventReadsMatcher,
   type FoundHook,
   HOOK_TIMEOUT_DEFAULT_SECONDS,
   HOOK_TIMEOUT_MAX_SECONDS,
@@ -16,7 +17,7 @@ import { followPolicyChanges } from "../app/followPolicy";
 import { Badge, type BadgeTone, Button, Input, Switch } from "../design";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import {
-  hookCallsWords,
+  hookCoversWords,
   hookNotRunWords,
   hookSourceWords,
   hookStateWords,
@@ -29,7 +30,8 @@ import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 
 /**
  * Settings → General's Hooks (docs/hooks.md): the person's own Claude Code
- * hooks, run before and after each crewmate call on every model. Off by
+ * hooks, run before and after each crewmate call and before a crewmate
+ * finishes, on every model. Off by
  * default; turned on, it lists every hook found with exactly what would run
  * - when, which calls, the command, each file it names with its
  * fingerprint, its time limit and where it was found - and none runs until
@@ -195,15 +197,16 @@ function OrganizationHooks({ rows }: { rows: readonly OrganizationHookRow[] }) {
             >
               {row.notRun === "event"
                 ? hookWhenWords(row.event)
-                : m.settingsHooksWhenCalls({
-                    when: hookWhenWords(row.event),
-                    calls: hookCallsWords(row.problem === "matcher" ? "" : row.matcher),
-                  })}
+                : hookCoversWords(row.event, row.problem === "matcher" ? "" : row.matcher)}
             </div>
             {row.notRun ? (
               <Badge tone="neutral">{m.settingsHooksStateNotRun()}</Badge>
             ) : row.problem ? (
-              <Badge tone="warn">{m.settingsHooksOrganizationStops()}</Badge>
+              <Badge tone="warn">
+                {row.event === "Stop"
+                  ? m.settingsHooksOrganizationStopsFinish()
+                  : m.settingsHooksOrganizationStops()}
+              </Badge>
             ) : (
               <Badge tone="ok" dot>
                 {m.settingsHooksOrganizationRuns()}
@@ -211,8 +214,14 @@ function OrganizationHooks({ rows }: { rows: readonly OrganizationHookRow[] }) {
             )}
           </div>
           {row.notRun ? <div style={QUIET}>{hookNotRunWords(row.notRun)}</div> : null}
-          {row.problem ? <div style={QUIET}>{organizationProblemWords(row.problem)}</div> : null}
-          {row.if !== undefined && !row.notRun ? (
+          {row.problem ? (
+            <div style={QUIET}>
+              {row.event === "Stop"
+                ? m.settingsHooksProblemFinish()
+                : organizationProblemWords(row.problem)}
+            </div>
+          ) : null}
+          {row.if !== undefined && !row.notRun && eventReadsMatcher(row.event) ? (
             <div style={QUIET} data-hook-if="">
               {m.settingsHooksIfIgnored({ rule: row.if })}
             </div>
@@ -350,10 +359,7 @@ function HookEntry({
           <div style={{ fontSize: "var(--text-base)", color: "var(--fg-1)" }}>
             {hook.notRun === "event"
               ? hookWhenWords(hook.event)
-              : m.settingsHooksWhenCalls({
-                  when: hookWhenWords(hook.event),
-                  calls: hookCallsWords(hook.matcher),
-                })}
+              : hookCoversWords(hook.event, hook.matcher)}
           </div>
           <div style={QUIET}>
             {hook.origin
@@ -455,7 +461,7 @@ function WriteHook({ saving, change }: { saving: boolean; change: (asked: HooksC
       kind: "write",
       hook: {
         event,
-        matcher: matcher.trim(),
+        matcher: eventReadsMatcher(event) ? matcher.trim() : "",
         command: command.trim(),
         ...(seconds !== undefined ? { timeout: seconds } : {}),
       },
@@ -487,18 +493,23 @@ function WriteHook({ saving, change }: { saving: boolean; change: (asked: HooksC
         >
           <option value="PreToolUse">{m.settingsHooksBefore()}</option>
           <option value="PostToolUse">{m.settingsHooksAfter()}</option>
+          <option value="Stop">{m.settingsHooksFinish()}</option>
         </select>
       </label>
-      <label style={QUIET} htmlFor={`${ids}-matcher`}>
-        {m.settingsHooksWriteMatcher()}
-        <Input
-          id={`${ids}-matcher`}
-          mono
-          value={matcher}
-          onChange={(each) => setMatcher(each.target.value)}
-          onSend={add}
-        />
-      </label>
+      {eventReadsMatcher(event) ? (
+        <label style={QUIET} htmlFor={`${ids}-matcher`}>
+          {m.settingsHooksWriteMatcher()}
+          <Input
+            id={`${ids}-matcher`}
+            mono
+            value={matcher}
+            onChange={(each) => setMatcher(each.target.value)}
+            onSend={add}
+          />
+        </label>
+      ) : (
+        <div style={QUIET}>{m.settingsHooksWriteFinish()}</div>
+      )}
       <label style={QUIET} htmlFor={`${ids}-command`}>
         {m.settingsHooksWriteCommand()}
         <Input

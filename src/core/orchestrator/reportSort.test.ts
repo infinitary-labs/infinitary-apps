@@ -625,6 +625,15 @@ describe("sortReport", () => {
     ).toMatchObject({ rule: "captain-card", wake: false });
   });
 
+  // Issue #2112's approved plan, "the check before done": a version no Stop
+  // hook checked is not handed to a review, and its first mate still hears it.
+  it("Careful work a Stop hook did not check asks for no review, and still wakes the first mate", () => {
+    const carefulUnreviewed = { head: "9c2e4b1a7d3f5e6c8b0a1d2e3f4a5b6c7d8e9f01" };
+    const unchecked = sortReport(facts({ carefulUnreviewed, closingText: true, unchecked: true }));
+    expect(unchecked.rule).not.toBe("careful-unreviewed");
+    expect(unchecked.wake).toBe(true);
+  });
+
   // INF-799 piece 2, the captain's Approve and build on "Plan task-graph
   // programs": each part's checked result resolves the script's await, so a
   // part answering its program is the program's to read, never a wake; it is

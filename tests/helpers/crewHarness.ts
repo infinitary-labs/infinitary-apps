@@ -308,6 +308,8 @@ type RecordUsageInput = {
 };
 
 export type SetupExtras = {
+  /** The hooks each task runs (docs/hooks.md); absent, none. */
+  hooks?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["hooks"];
   /** The integrations a task reaches (docs/integrations.md); absent, none. */
   integrations?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["integrations"];
   realRouter?: (
@@ -773,6 +775,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     jobEnds: crewJobEnds(db, extras.now, () => supervisor),
     ...crewSessions(paths, open, specs, extras.alsoServes),
     ...(extras.bind ? { bind: extras.bind } : {}),
+    ...(extras.hooks ? { hooks: extras.hooks } : {}),
     workspace: realWorkspace ?? workspace,
     repos,
     tasks,

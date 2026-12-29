@@ -56,9 +56,10 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S unter Linux und Windows) schaltet den Schalter ein oder aus.
   Bilder bleiben, wie sie gezeichnet sind, und nichts, was dein erster Offizier und deine Crew lesen, ändert sich.
   Mitteilungen und die Abfragen von Touch ID, Passwort oder Windows Hello schreiben an ihrer Stelle [verborgene E-Mail-Adresse] und Ähnliches.
-- **Hooks** führt deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf Claude-, Pi- und Antigravity-Modellen gleichermaßen.
+- **Hooks** führt deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus und bevor ein Crewmitglied fertig ist, auf Claude-, Pi- und Antigravity-Modellen gleichermaßen.
   Anfangs ist es aus; eingeschaltet listet es jeden Hook aus deinen Claude-Code-Benutzereinstellungen, den `.claude`-Einstellungen deiner Projekte und denen, die du dort hinzufügst, mit seinem genauen Befehl und den Dateien, die er ausführt.
   Keiner läuft, bevor du sein **Einschalten** drückst, und ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten.
+  Ein Hook, der läuft, bevor ein Crewmitglied fertig ist, kann dessen Abschlussbericht, Übergabe zur Prüfung oder Ergebniskarte zurückhalten, bis der Hook besteht; ein Hindernis oder eine Frage wartet nie darauf.
   Ändern sich später Befehl oder Dateien eines Hooks, zeigt er **Geändert**, und die Version, die du eingeschaltet hast, läuft weiter, bis du **Wieder einschalten** drückst.
   Jede Datei, die ein Befehl ausführt, hat eine Schaltfläche **Lesen**, die ihren Text zeigt, und die Zeile sagt, dass Hooks auf dem Computer laufen, der das Crewmitglied ausführt, in seiner Arbeitskopie.
   Auf einem Computer, den deine Organisation verwaltet, stehen ihre Hooks zuerst unter **Von deiner Organisation festgelegt**, jeweils mit der Stelle, an der sie festgelegt wurden; sie laufen auf jedem Modell vor deinen, ob Hooks eingeschaltet ist oder nicht, und du kannst sie nicht ändern.

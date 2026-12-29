@@ -111,7 +111,7 @@ Jede Liste enthält höchstens 64 Regeln und alle Listen zusammen höchstens 16.
 
 ## Die Hooks deiner Organisation ausführen {#run-your-organizations-hooks}
 
-Ein Hook ist ein Befehl, der jede Aktion eines Crewmitglieds prüft, bevor oder nachdem sie ausgeführt wird, und sie stoppen kann.
+Ein Hook ist ein Befehl, der jede Aktion eines Crewmitglieds prüft, bevor oder nachdem sie ausgeführt wird, und sie stoppen kann, oder der die Arbeit eines Crewmitglieds prüft, bevor es fertig ist, und sie zurückhalten kann.
 `hooks` legt die Hooks deiner Organisation fest, in derselben Form wie die Einstellung `hooks` von Claude Code, sodass du die Hooks übernehmen kannst, die deine Organisation Claude Code schon gibt.
 Sie laufen vor den eigenen Hooks jeder Person, bei jeder Aktion, die sie abdecken, auf jedem Modell, das die Crew nutzt, ob die Person **Hooks** eingeschaltet hat oder nicht.
 `allowManagedHooksOnly` auf `true` behält nur die Hooks deiner Organisation: Die eigenen Hooks jeder Person und die Hooks ihrer Projekte laufen nicht mehr, und **Hooks** in den Einstellungen zeigt **Aus** und lässt sich nicht ändern, bis der Schlüssel wegfällt.
@@ -138,9 +138,11 @@ Sie laufen vor den eigenen Hooks jeder Person, bei jeder Aktion, die sie abdecke
 
 Jedes Ereignis enthält Gruppen von Hooks, und der `matcher` jeder Gruppe nennt die Aktionen, die sie auf jedem Modell abdeckt, etwa `Bash` für Shell-Befehle oder `Edit|Write` für Bearbeitungen und neue Dateien.
 Jedes Crewmitglied ruft die eigenen Werkzeuge von Infinitary, etwa seine Berichte und Karten, als Shell-Befehle wie `infinitary-task-axi report` auf, daher sieht ein `Bash`-Hook auch diese Aufrufe; ein Wächter, der unbekannte Befehle ablehnt, muss sie durchlassen, sonst kann die Crew nicht berichten.
-Infinitary führt `command`-Hooks bei `PreToolUse` aus, vor einer Aktion, und bei `PostToolUse`, danach; einen Hook eines anderen Ereignisses oder Typs listen die Einstellungen als nicht ausgeführt.
+Infinitary führt `command`-Hooks bei `PreToolUse` aus, vor einer Aktion, bei `PostToolUse`, danach, und bei `Stop`, bevor ein Crewmitglied fertig ist; einen Hook eines anderen Ereignisses oder Typs listen die Einstellungen als nicht ausgeführt.
 Ein Hook antwortet wie in Claude Code: Vor einer Aktion stoppt sie der Exit-Code 2 oder `deny`, und `ask` hält sie für das Ja der Person an; nach einer Aktion lässt der Exit-Code 2 oder `block` ihr Ergebnis fehlschlagen.
 Ein Hook, der nicht starten kann oder länger als sein `timeout` in Sekunden läuft (60, wenn er fehlt), stoppt die Aktion oder lässt ihr Ergebnis danach fehlschlagen.
+Bei `Stop` hält der Exit-Code 2 oder `block` einen Abschlussbericht, eine Übergabe zur Prüfung oder eine Ergebniskarte zurück und gibt dem Crewmitglied die Worte des Hooks; das tut auch ein Hook, der nicht starten kann oder länger als sein `timeout` läuft.
+Die Meldung eines Hindernisses, eine Frage und eine Fortschrittsnotiz führen ihn nie aus, sodass eine Prüfung, die immer wieder fehlschlägt, kein Crewmitglied festhält.
 
 Installiere jedes Programm, das ein Hook ausführt, unter einem absoluten Pfad in einem Ordner, den nur Administratoren beschreiben können, denn wer das Programm ändern kann, bestimmt, was der Hook tut.
 Ein Hook, den Infinitary nicht so ausführen kann, wie er geschrieben ist, stoppt jede Aktion, die er abdeckt, sodass ein Fehler nie eine Aktion durchlässt: ein Programm oder Skript ohne seinen absoluten Pfad, eine Datei aus dem Ordner des Projekts, ein `matcher`, der kein regulärer Ausdruck ist, oder ein `timeout`, der nicht zwischen 1 und 600 Sekunden liegt.

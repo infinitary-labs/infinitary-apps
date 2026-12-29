@@ -125,7 +125,7 @@ export function carefulReviewStatus(
   const { lead, none, refused } = owedWords(owed);
   // i18n-exempt: crew status served to the first mate, stays English
   if (held)
-    return `not ready for its Careful review yet: ${lead}, ${unstarted ? `${refused}its review ${unstarted.key} could not start (${unstarted.reason})` : none}, but its newest report named a check-back or closed a turn while its work still ran, so its builder is not done with that version; start no review now: its next report without a check-back wakes you to start it${unstarted ? `, and then start ${unstarted.key}, whose start was refused, rather than filing another review` : ""}`;
+    return `not ready for its Careful review yet: ${lead}, ${unstarted ? `${refused}its review ${unstarted.key} could not start (${unstarted.reason})` : none}, but its newest report named a check-back, closed a turn while its work still ran or left without the captain's Stop hook checking it, so its builder is not done with that version; start no review now: its next finished report wakes you to start it${unstarted ? `, and then start ${unstarted.key}, whose start was refused, rather than filing another review` : ""}`;
   // i18n-exempt: crew status served to the first mate, stays English
   return unstarted
     ? `waiting for its Careful review: ${lead}, ${refused}${unstartedReviewWords(unstarted)}`

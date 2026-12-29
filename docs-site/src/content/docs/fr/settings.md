@@ -56,9 +56,10 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S sous Linux et Windows) active ou désactive l’interrupteur.
   Les images restent telles qu’elles sont dessinées, et rien de ce que lisent ton second et ton équipage ne change.
   Les notifications et les demandes de Touch ID, de mot de passe ou de Windows Hello disent [adresse e-mail masquée] et autres à leur place.
-- **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction.
+- **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, et avant qu’un équipier termine, sur les modèles Claude, Pi et Antigravity sans distinction.
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
+  Un hook qui s’exécute avant qu’un équipier termine peut retenir son rapport final, sa remise à la revue ou sa carte de résultat jusqu’à ce que le hook réussisse ; un blocage ou une question ne l’attend jamais.
   Si la commande ou les fichiers d’un hook changent ensuite, il affiche **Modifié**, et la version que vous avez activée continue de s’exécuter jusqu’à ce que vous appuyiez sur **Réactiver**.
   Chaque fichier qu’une commande exécute a un bouton **Lire** qui affiche son texte, et la ligne indique que les hooks s’exécutent sur l’ordinateur qui exécute l’équipier, dans sa copie de travail.
   Sur un ordinateur que gère votre organisation, ses hooks apparaissent d’abord sous **Définis par votre organisation**, avec l’endroit où chacun a été défini ; ils s’exécutent avant les vôtres sur tous les modèles, que Hooks soit activé ou non, et vous ne pouvez pas les modifier.

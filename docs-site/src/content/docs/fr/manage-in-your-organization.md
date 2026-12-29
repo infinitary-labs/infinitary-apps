@@ -111,7 +111,7 @@ Chaque liste contient au plus 64 règles, et toutes les listes ensemble au plus 
 
 ## Exécuter les hooks de votre organisation {#run-your-organizations-hooks}
 
-Un hook est une commande qui vérifie chaque action d’un équipier, avant ou après son exécution, et peut l’arrêter.
+Un hook est une commande qui vérifie chaque action d’un équipier, avant ou après son exécution, et peut l’arrêter, ou qui vérifie le travail d’un équipier avant qu’il termine, et peut le retenir.
 `hooks` fixe les hooks de votre organisation, sous la même forme que le réglage `hooks` de Claude Code, pour que vous puissiez reprendre les hooks que votre organisation donne déjà à Claude Code.
 Ils s’exécutent avant les hooks propres à chaque personne, à chaque action qu’ils couvrent, sur chaque modèle qu’utilise l’équipage, que la personne ait activé **Hooks** ou non.
 `allowManagedHooksOnly` à `true` ne garde que les hooks de votre organisation : les hooks propres à chaque personne et ceux de ses projets cessent de s’exécuter, et **Hooks** dans Réglages affiche **Désactivé** et ne peut pas être modifié tant que la clé reste en place.
@@ -138,9 +138,11 @@ Ils s’exécutent avant les hooks propres à chaque personne, à chaque action 
 
 Chaque événement contient des groupes de hooks, et le `matcher` de chaque groupe nomme les actions qu’il couvre sur chaque modèle, comme `Bash` pour les commandes shell ou `Edit|Write` pour les modifications et les nouveaux fichiers.
 Tout équipier appelle les outils propres d’Infinitary, comme ses rapports et ses cartes, sous forme de commandes shell comme `infinitary-task-axi report`, donc un hook `Bash` voit aussi ces appels ; un garde qui refuse les commandes qu’il ne connaît pas doit les laisser passer, sinon l’équipage ne peut plus faire son rapport.
-Infinitary exécute les hooks `command` à `PreToolUse`, avant une action, et à `PostToolUse`, après elle ; Réglages indique qu’un hook de tout autre événement ou type ne s’exécute pas.
+Infinitary exécute les hooks `command` à `PreToolUse`, avant une action, à `PostToolUse`, après elle, et à `Stop`, avant qu’un équipier termine ; Réglages indique qu’un hook de tout autre événement ou type ne s’exécute pas.
 Un hook répond comme dans Claude Code : avant une action, le code de sortie 2 ou `deny` l’arrête, et `ask` la retient jusqu’à l’accord de la personne ; après une action, le code de sortie 2 ou `block` fait échouer son résultat.
 Un hook qui ne peut pas démarrer, ou qui dépasse son `timeout` en secondes (60 s’il est absent), arrête l’action, ou fait échouer son résultat après elle.
+À `Stop`, le code de sortie 2 ou `block` retient un rapport final, une remise à la revue ou une carte de résultat et donne à l’équipier les mots du hook ; un hook qui ne peut pas démarrer ou qui dépasse son `timeout` fait de même.
+Le signalement d’un blocage, une question et une note d’avancement ne l’exécutent jamais, si bien qu’une vérification qui échoue sans cesse ne piège jamais un équipier.
 
 Installez chaque programme qu’exécute un hook à un chemin absolu, dans un dossier où seuls les administrateurs peuvent écrire, car quiconque peut modifier le programme décide de ce que fait le hook.
 Un hook qu’Infinitary ne peut pas exécuter tel qu’il est écrit arrête chaque action qu’il couvre, pour qu’une erreur ne laisse jamais passer une action : un programme ou un script nommé sans son chemin absolu, un fichier du dossier du projet, un `matcher` qui n’est pas une expression régulière, ou un `timeout` qui n’est pas entre 1 et 600 secondes.

@@ -108,6 +108,8 @@ The ledger records a non-premium script choice as R11; the existing closed set o
 A part's report that carries the answer its program waits for sorts as row 2b, `program-part` (`docs/report-sort.md`): no wake, and the host closes the part done, answered, its working copy retired with its work saved on its kept ref.
 A part that hands its turn to the captain or to the first mate sorts as any other report.
 A part's report that names a `check_back` is progress, not its answer, even beside a result: it names the part's own next look at work not done yet, whether a job of its own runs or only time must pass, so the program reads nothing and the part stays open (INF-2037); a part with a result shape may send it without a result.
+While a Stop hook is on, a part's blocker or its turn's closing words, which no hook checked, are not its answer either, even beside a result ([hooks](hooks.md), "Before a crewmate finishes").
+The part stays open, after a restart too, and the first mate is woken with the report.
 A part dropped by anyone answers `null`.
 
 ## Parts that combine

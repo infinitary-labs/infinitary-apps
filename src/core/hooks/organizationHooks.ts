@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  eventReadsMatcher,
   HOOK_EVENTS,
   HOOK_TIMEOUT_DEFAULT_SECONDS,
   HOOK_TIMEOUT_MAX_SECONDS,
@@ -20,7 +21,7 @@ import { matcherReads } from "./hookWire";
 /**
  * An administrator's hooks (docs/hooks.md, "An organization's hooks"): the
  * `hooks` key of the managed policy, in Claude Code's shape. Infinitary runs
- * each `command` hook at `PreToolUse` and `PostToolUse` as written - the
+ * each `command` hook at the events in `HOOK_EVENTS` as written - the
  * administrator installed what it runs, so no copy is kept - ahead of the
  * person's hooks, whether or not Hooks is on. One it cannot run as written
  * stops every call it covers instead of being left out, so a policy written
@@ -63,12 +64,15 @@ function timeoutOf(raw: number | undefined): { timeout: number; bad: boolean } {
   return { timeout: Math.ceil(raw), bad: false };
 }
 
-function problemOf({ matcher, hook }: Flat, bad: boolean): OrganizationHookProblem | undefined {
+function problemOf(
+  { event, matcher, hook }: Flat,
+  bad: boolean,
+): OrganizationHookProblem | undefined {
   const command = hook.command?.trim() ?? "";
   if (!command) return "no-command";
   const word = organizationCommandProblem(command);
   if (word) return word;
-  if (!matcherReads(matcher)) return "matcher";
+  if (eventReadsMatcher(event) && !matcherReads(matcher)) return "matcher";
   if (bad) return "timeout";
   if (hook.args && hook.args.length > 0) return "args";
   return undefined;
@@ -96,7 +100,7 @@ function nameOf(command: string): string {
 }
 
 /**
- * The organization's hooks that run at the gate, from what a task's policy
+ * The organization's hooks Infinitary runs, from what a task's policy
  * comes to: each `command` hook at an event Infinitary runs. A matcher that
  * is not a regular expression covers every call, so its refusal stops them.
  */

@@ -29,6 +29,7 @@ test("Hooks lists exactly what would run, runs nothing until Turn on, and shows 
     prepareHome: userHooksHome((guard) => ({
       PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: `${guard} --strict` }] }],
       Stop: [{ hooks: [{ type: "command", command: "say done" }] }],
+      SessionStart: [{ hooks: [{ type: "command", command: "say hello" }] }],
     })),
   });
   const home = app.homeDir;
@@ -66,9 +67,17 @@ test("Hooks lists exactly what would run, runs nothing until Turn on, and shows 
       await expect(guard).toContainText(m.settingsHooksTimeLimit({ seconds: "60" }));
       await expect(guard).toContainText(m.settingsHooksSourceUser());
       await expect(
-        row.locator('[data-hook-state="not-run"]').filter({ hasText: "say done" }),
+        row.locator('[data-hook-state="not-run"]').filter({ hasText: "say hello" }),
       ).toContainText(m.settingsHooksNotRunEvent());
-      expect(view.rows.map((each) => each.state)).toEqual(["off", "off"]);
+      // Issue #2112's approved plan: a Stop hook waits for the same Turn on, and says when it runs.
+      const finish = row.locator('[data-hook-state="off"]').filter({ hasText: "say done" });
+      await expect(finish).toContainText(
+        m.settingsHooksWhenFinish({ when: m.settingsHooksFinish() }),
+      );
+      await expect(
+        finish.getByRole("button", { name: m.settingsHooksTurnOn(), exact: true }),
+      ).toBeVisible();
+      expect(view.rows.map((each) => each.state)).toEqual(["off", "off", "off"]);
     });
 
     await test.step("Turn on from the keyboard turns it on", async () => {

@@ -22,6 +22,7 @@ import {
   fakeCrewTimersEachTest,
   intentOf,
   reboot,
+  reportTurn,
   type SetupExtras,
   setup,
   tick,
@@ -1098,6 +1099,36 @@ describe("programs (INF-799 piece 2)", () => {
     await turn("The checks passed.", { result: { done: true } });
     await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
     expect(h.tasks.latestResult(h.program.id)?.value).toEqual({ done: true });
+  });
+
+  // The maintainer's review of #3118: a part whose Stop hook keeps refusing closed as done on its blocker.
+  it("keeps a part open on closing words or a blocker while a Stop hook is on, and closes it on its finished report", async () => {
+    const hook = {
+      ...{ id: "tests-pass", name: "npm test", event: "Stop" as const, matcher: "" },
+      ...{ timeout: 60, parts: ["npm test"], files: [] },
+    };
+    const h = await programHarness(`return await task("Cap the meter.");`, 1, {
+      extras: { hooks: { runsFor: () => [hook], copies: () => "" } },
+    });
+    const part = await h.part(0);
+    const crewmate = h.sessions[0] as FakeCrewmate;
+    const asked = async () => {
+      const prompts = crewmate.promptCalls.length;
+      await h.supervisor.steer.steerCrewmate(part.id, "Say where the meter stands.");
+      await vi.waitFor(() => expect(crewmate.promptCalls.length).toBeGreaterThan(prompts));
+    };
+    await reportTurn(crewmate, part.id, "The tests still fail.");
+    await asked();
+    await h.specs[0]?.onReport?.("The tests fail and I cannot fix them.", undefined, {
+      workWait: { observation: "npm test fails.", cheapestWay: "Read the failing test." },
+    });
+    await reportTurn(crewmate, part.id, "Blocked.");
+    expect(h.tasks.get(part.id)?.status).toBe("active");
+    const sorts = h.sorts.filter((sort) => sort.taskId === part.id);
+    expect(sorts.map((sort) => sort.verdict)).toEqual(["captain", "captain"]);
+    await asked();
+    await h.report(0, "The meter is capped and its tests pass.");
+    await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
   });
 
   async function unstartedPart() {

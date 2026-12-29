@@ -111,7 +111,7 @@ Each list holds at most 64 rules, and all the lists together at most 16,000 char
 
 ## Run your organization's hooks
 
-A hook is a command that checks each action a crewmate takes, before or after it runs, and can stop it.
+A hook is a command that checks each action a crewmate takes, before or after it runs, and can stop it, or checks a crewmate's work before it finishes, and can hold it back.
 `hooks` sets your organization's hooks, in the same shape as Claude Code's own `hooks` setting, so you can copy over the hooks your organization already gives Claude Code.
 They run before each person's own hooks, at every action they cover, on every model the crew uses, whether or not the person turned **Hooks** on.
 `allowManagedHooksOnly` set to `true` keeps only your organization's hooks: each person's own hooks and their projects' hooks stop running, and **Hooks** in Settings reads **Off** and cannot be changed until the key goes.
@@ -138,9 +138,11 @@ They run before each person's own hooks, at every action they cover, on every mo
 
 Each event holds groups of hooks, and each group's `matcher` names the actions it covers on every model, such as `Bash` for shell commands or `Edit|Write` for edits and new files.
 Every crewmate calls Infinitary's own tools, such as its reports and cards, as shell commands like `infinitary-task-axi report`, so a `Bash` hook sees those calls too; a guard that refuses commands it does not know must let them through, or the crew cannot report.
-Infinitary runs `command` hooks at `PreToolUse`, before an action, and at `PostToolUse`, after it; Settings lists a hook of any other event or type as not run.
+Infinitary runs `command` hooks at `PreToolUse`, before an action, at `PostToolUse`, after it, and at `Stop`, before a crewmate finishes; Settings lists a hook of any other event or type as not run.
 A hook answers as it does in Claude Code: before an action, exit code 2 or `deny` stops it, and `ask` holds it for the person's yes; after an action, exit code 2 or `block` fails its result.
 A hook that cannot start, or runs past its `timeout` in seconds (60 when left out), stops the action, or fails its result after it.
+At `Stop`, exit code 2 or `block` holds back a finished report, a hand-off to review or an outcome card and gives the crewmate the hook's words; so does a hook that cannot start or runs past its `timeout`.
+A report of a blocker, a question and a progress note never run it, so a check that keeps failing never traps a crewmate.
 
 Install each program a hook runs at an absolute path, in a folder only administrators can write, since whoever can change the program decides what the hook does.
 A hook Infinitary cannot run as written stops every action it covers, so a mistake never lets an action through: a program or script named without its absolute path, a file from the project's folder, a `matcher` that is not a regular expression, or a `timeout` that is not between 1 and 600 seconds.

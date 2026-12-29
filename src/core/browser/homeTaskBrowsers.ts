@@ -210,7 +210,7 @@ export async function openTaskChannel(options: {
         version: host.app.version,
         keysDir: options.paths.taskChannelDir,
         // A command that reached the app keeps Pi's shell waiting for its answer.
-        answering: (shell) => options.jobs.answering(shell),
+        answering: (shell, held) => options.jobs.answering(shell, held),
         ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
         ...(options.onDisk ? { onDisk: options.onDisk } : {}),
       }).catch((error: unknown) => {

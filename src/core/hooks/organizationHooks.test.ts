@@ -19,6 +19,7 @@ import {
 } from "@shared/managedPolicy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
+import { checkBeforeFinish } from "./finishHooks";
 import { HomeHooks } from "./homeHooks";
 import { afterCall, afterWords, beforeCall, type CrewHooks } from "./hookStep";
 import { organizationRuns } from "./organizationHooks";
@@ -239,10 +240,62 @@ describe("an organization's hooks at the gate", () => {
   it("leaves out a hook at an event or of a type Infinitary does not run", () => {
     expect(
       organizationRuns({
-        Stop: [{ hooks: [{ type: "command", command: "/opt/company/done.sh" }] }],
+        SessionStart: [{ hooks: [{ type: "command", command: "/opt/company/hello.sh" }] }],
         PreToolUse: [{ matcher: "Bash", hooks: [{ type: "prompt" }] }],
       }),
     ).toEqual([]);
+  });
+});
+
+/**
+ * Issue #2112's approved plan, "the check before done": "cover organization
+ * hooks too", with Hooks off as for their other events.
+ */
+describe("an organization's Stop hook", () => {
+  const leaves = (hooks: HomeHooks, policy: ManagedPolicy) => {
+    let sent = 0;
+    const at = checkBeforeFinish(
+      {
+        onReport: async (_text) => {
+          sent += 1;
+          return "sent";
+        },
+      },
+      { hooks: crewHooks(hooks, policy), cwd: work, backend: "claude" },
+    );
+    return { sent: () => sent, report: () => at.onReport?.("Done.") };
+  };
+
+  it("holds a finished report with Hooks off, and leaves the person's hook unrun", async () => {
+    const org = script(installed, "org-tests.sh", `echo "2 tests fail" >&2; exit 2`);
+    const personal = script(join(home, ".claude", "hooks"), "mine.sh", "exit 0");
+    let policy = policyOf([]);
+    const hooks = store(
+      { Stop: [{ hooks: [{ type: "command", command: personal }] }] },
+      () => policy,
+    );
+    await turnOnPersonal(hooks);
+    policy = policyOf([
+      source("/policy.json", { hooks: { Stop: [{ hooks: [{ type: "command", command: org }] }] } }),
+    ]);
+    const task = leaves(hooks, policy);
+    await expect(task.report()).rejects.toThrow(/organization set.*2 tests fail/s);
+    expect(task.sent()).toBe(0);
+    expect(ran()).toEqual(["org-tests.sh"]);
+  });
+
+  it("holds the report when the policy names no absolute path", async () => {
+    const policy = policyOf([
+      source("/policy.json", {
+        hooks: { Stop: [{ hooks: [{ type: "command", command: "./done.sh" }] }] },
+      }),
+    ]);
+    const task = leaves(
+      store({}, () => policy),
+      policy,
+    );
+    await expect(task.report()).rejects.toThrow(/Nothing was sent/);
+    expect(task.sent()).toBe(0);
   });
 });
 
@@ -279,7 +332,9 @@ describe("the Hooks list", () => {
       source("/policy.json", { hooks: pre(guard) }),
       { ...source("/policy.d/security.json", { hooks: pre(guard) }), kind: "drop-in" },
       source("/policy.d/other.json", {
-        hooks: { Stop: [{ hooks: [{ type: "command", command: "/opt/company/done.sh" }] }] },
+        hooks: {
+          SessionStart: [{ hooks: [{ type: "command", command: "/opt/company/hello.sh" }] }],
+        },
       }),
     ]);
     const { organization, managedOnly } = await store({}, () => policy).view();
@@ -295,7 +350,7 @@ describe("the Hooks list", () => {
           { kind: "drop-in", location: "/policy.d/security.json" },
         ],
       }),
-      expect.objectContaining({ event: "Stop", notRun: "event" }),
+      expect.objectContaining({ event: "SessionStart", notRun: "event" }),
     ]);
     expect(organization.some((row) => "problem" in row)).toBe(false);
   });

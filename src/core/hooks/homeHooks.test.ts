@@ -12,6 +12,7 @@ import { join } from "node:path";
 import type { SavedHooks } from "@shared/hooks";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
+import { checkBeforeFinish } from "./finishHooks";
 import { HomeHooks, HooksRefused } from "./homeHooks";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
 
@@ -103,7 +104,7 @@ describe("a person's hook", () => {
     const guard = script("guard.sh", BULK_DELETE_GUARD);
     const hooks = store({
       PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: `${guard} --strict` }] }],
-      Stop: [{ hooks: [{ type: "command", command: "say done" }] }],
+      SessionStart: [{ hooks: [{ type: "command", command: "say hello" }] }],
       PostToolUse: [{ matcher: "Edit", hooks: [{ type: "prompt", prompt: "check it" }] }],
     });
     await hooks.change({ kind: "enabled", enabled: true });
@@ -118,11 +119,45 @@ describe("a person's hook", () => {
       files: [{ path: guard, exec: true }],
     });
     expect(pre?.hook.files[0]?.sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(rows.find((row) => row.hook.event === "Stop")?.hook.notRun).toBe("event");
+    expect(rows.find((row) => row.hook.event === "SessionStart")?.hook.notRun).toBe("event");
     expect(rows.find((row) => row.hook.event === "PostToolUse")?.hook.notRun).toBe("type");
     // Listed, never turned on: the call goes on to the gate.
     const ran = await beforeCall(crewHooks(hooks), "pi", work, "bash", { command: "rm -rf build" });
     expect(ran.stop).toBeUndefined();
+  });
+
+  // Issue #2112's approved plan, "the check before done": Claude Code's
+  // Stop hooks come from the same sources and wait for the same Turn on.
+  // Claude Code reads no matcher at Stop, so one written there changes nothing.
+  it("runs a Stop hook only once it is turned on, whatever matcher it is written with", async () => {
+    const hooks = store({
+      Stop: [{ matcher: "(", hooks: [{ type: "command", command: "say done" }] }],
+    });
+    await hooks.change({ kind: "enabled", enabled: true });
+    const [row] = (await hooks.view()).rows;
+    expect(row).toMatchObject({ state: "off", hook: { event: "Stop", command: "say done" } });
+    expect(row?.hook.notRun).toBeUndefined();
+    expect(hooks.runsFor(null)).toEqual([]);
+    await turnOnFirst(hooks);
+    expect(hooks.runsFor(null).map((hook) => hook.event)).toEqual(["Stop"]);
+  });
+
+  // The same plan: "send stop_hook_active on a repeat, as Claude Code does".
+  // A script written for Claude Code reads it to refuse once and let the retry go.
+  it("tells a Stop hook when the step before was refused, and starts over once one leaves", async () => {
+    const once = script(
+      "once.sh",
+      `case "$(cat)" in *'"stop_hook_active":true'*) exit 0 ;; esac; echo "run the tests" >&2; exit 2`,
+    );
+    const hooks = store({ Stop: [{ hooks: [{ type: "command", command: once }] }] });
+    await turnOnFirst(hooks);
+    const report = checkBeforeFinish(
+      { onReport: async () => "sent" },
+      { hooks: crewHooks(hooks), cwd: work, backend: "pi" },
+    ).onReport;
+    await expect(report?.("Done.")).rejects.toThrow("run the tests");
+    await expect(report?.("Done.")).resolves.toBe("sent");
+    await expect(report?.("Done.")).rejects.toThrow("run the tests");
   });
 
   // Only what was shown runs: a command cut to fit, or a file too large to

@@ -431,7 +431,7 @@ export async function startConversations(options: {
           heldTasks: () => tasks.list().filter((task) => !tasks.state(task).closed),
           workingCopy: (task) => tasks.folders(task).work,
           // A command that reached this computer keeps its shell waiting for its answer.
-          answering: (shell) => jobs.answering(shell),
+          answering: (shell, held) => jobs.answering(shell, held),
           ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
           tell,
           ask: options.ask,

@@ -7,7 +7,7 @@ import type { WorkInvokeChannel } from "@shared/ipc";
 import { type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { organizationRuns } from "../hooks/organizationHooks";
-import type { SessionSpec } from "../session/session";
+import type { ModelSession, SessionSpec } from "../session/session";
 
 /** A home that decides crewmate calls through its action gate (`action-gate.md`). */
 const ACTION_GATE = contractChange("action-gate");
@@ -53,7 +53,7 @@ export function homeActionGate(
  */
 export function homeCrewHooks(
   homeChanges: readonly string[] | null | undefined,
-  held: { hooks?: HookRun[] | undefined; task: string },
+  held: { hooks?: HookRun[] | undefined; task: string; session?: ModelSession | null },
   personalRoot: string | undefined,
   ownPolicy: () => EffectivePolicy = () => NO_POLICY,
 ): Pick<SessionSpec, "hooks"> {
@@ -68,5 +68,11 @@ export function homeCrewHooks(
     if (own.allowManagedHooksOnly) return organization;
     return [...organization, ...sent.filter((hook) => !hook.organization)];
   };
-  return { hooks: { runs, context: { copies, owner: held.task } } };
+  return {
+    hooks: {
+      runs,
+      context: { copies, owner: held.task },
+      session: () => held.session ?? undefined,
+    },
+  };
 }

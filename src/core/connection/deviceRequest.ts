@@ -46,6 +46,7 @@ import type { RequestOutcomes } from "./requestOutcomes";
 import { draftsFor } from "./reviewModelDraftCompatibility";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import { readRequest } from "./stagedText";
+import { stopHooksFor } from "./stopHooksCompatibility";
 import { withoutUnreadActions } from "./taskAllow";
 import {
   carriesTerminalStep,
@@ -289,7 +290,11 @@ export async function answerRequest(
                               channel,
                               secretConsumersFor(
                                 channel,
-                                keptFilesSavedFor(channel, answered, client.changes),
+                                stopHooksFor(
+                                  channel,
+                                  keptFilesSavedFor(channel, answered, client.changes),
+                                  client.changes,
+                                ),
                                 client.changes,
                               ),
                               client.changes,

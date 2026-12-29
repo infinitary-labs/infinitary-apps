@@ -251,13 +251,19 @@ export function posixBash(
     .find(runs);
 }
 
+/**
+ * `held` counts the answers it waits for however long they take
+ * (`answering`), and `heldUntil` is when the last of them came.
+ */
+type LimitedShell = { answering: boolean; job: RunningJob; held: number; heldUntil: number };
+
 export class JobManager {
   private readonly jobs = new Map<string, RunningJob>();
   /**
    * Shells still inside their limit, by the id each tells its commands
    * (`SHELL_ID_ENV`), and whether a task command in it reached the app.
    */
-  private readonly limited = new Map<string, { answering: boolean; job: RunningJob }>();
+  private readonly limited = new Map<string, LimitedShell>();
   private readonly now: () => number;
   /** The rows that outlive the process; absent with neither (tests). */
   private readonly rows: JobRowStore | undefined;
@@ -273,11 +279,21 @@ export class JobManager {
    * it within the shell's limit (docs/axi-commands.md, "A shell's limit").
    * That answer still comes back through the shell, which a loaded Mac can
    * hold up past the limit, so the shell waits for it (`run`). The id of a
-   * shell no longer inside its limit changes nothing.
+   * shell no longer inside its limit changes nothing. `held` is an answer
+   * the shell waits for past its limit: a finishing step's Stop hook, whose
+   * words must reach the turn that took the step.
    */
-  answering(shell: string): void {
+  answering(shell: string, held?: Promise<unknown>): void {
     const limited = this.limited.get(shell);
-    if (limited) limited.answering = true;
+    if (!limited) return;
+    limited.answering = true;
+    if (!held) return;
+    limited.held += 1;
+    const ended = () => {
+      limited.held -= 1;
+      limited.heldUntil = Date.now();
+    };
+    held.then(ended, ended);
   }
 
   /**
@@ -315,6 +331,11 @@ export class JobManager {
       /** Where the whole output is, when it was longer than what the exit tells. */
       file?: string;
     }) => void;
+    /**
+     * The turn that ran it was stopped: a command still waiting on a held
+     * answer ends, so a stop never waits for a hook. Any other command goes on.
+     */
+    turnStopped?: AbortSignal;
   }): Promise<BashOutcome> {
     const id = randomUUID().slice(0, 8);
     // The shell's own id, which a task command passes on (`answering`).
@@ -521,13 +542,25 @@ export class JobManager {
         becomeJob();
       } else {
         const cap = input.capMs ?? SYNC_CAP_MS;
-        const limited = { answering: false, job };
+        const limited: LimitedShell = { answering: false, job, held: 0, heldUntil: 0 };
         this.limited.set(shellId, limited);
+        input.turnStopped?.addEventListener(
+          "abort",
+          () => {
+            if (limited.held > 0 && !exited) void this.endInLimit(job);
+          },
+          { once: true },
+        );
+        const overLimit = () => {
+          const wait = limited.held > 0 ? cap : limited.heldUntil + cap - Date.now();
+          if (wait > 0) timer = setTimeout(overLimit, wait);
+          else becomeJob();
+        };
         // A task command that reached the app has its answer on the way
         // back: the shell waits for it, for at most one limit more, so a
         // shell that goes on after that command still becomes a job.
         timer = setTimeout(() => {
-          if (limited.answering) timer = setTimeout(becomeJob, cap);
+          if (limited.answering) timer = setTimeout(overLimit, cap);
           else becomeJob();
         }, cap);
         if (input.signal?.aborted) abandon();

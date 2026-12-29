@@ -432,9 +432,13 @@ export type SessionSpec = {
   /**
    * The person's turned-on hooks for this task (docs/hooks.md), which every
    * runtime runs at its gate before and after each call; absent while Hooks
-   * is off. A runtime fills the session's own id and record.
+   * is off. A runtime fills the session's own id and record. The session's
+   * opener runs the ones before a crewmate finishes (`checkBeforeFinish`),
+   * which read the open session through `session`.
    */
-  hooks?: Omit<import("../hooks/hookStep").CrewHooks, "sessionId" | "transcriptPath">;
+  hooks?: Omit<import("../hooks/hookStep").CrewHooks, "sessionId" | "transcriptPath"> & {
+    session?: () => Pick<ModelSession, "sessionId" | "recordPath"> | undefined;
+  };
   /**
    * Told each file one of the runtime's own write or edit tools is about to
    * write inside the working copy, relative to it, once the gate lets the

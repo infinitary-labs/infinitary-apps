@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  eventReadsMatcher,
   type FoundHook,
   HOOK_COMMAND_MAX,
   HOOK_EVENTS,
@@ -130,7 +131,7 @@ export function readHooksKey(
                   ? "large-file"
                   : read.unkept
                     ? "working-copy-file"
-                    : !matcherReads(matcher)
+                    : eventReadsMatcher(event) && !matcherReads(matcher)
                       ? "matcher"
                       : limit.notRun;
         const shown = {

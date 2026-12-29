@@ -56,9 +56,10 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S en Linux y Windows) activa o desactiva el interruptor.
   Las imágenes se quedan como están, y nada de lo que leen tu primer oficial y tu tripulación cambia.
   Las notificaciones y las peticiones de Touch ID, contraseña o Windows Hello dicen [correo oculto] y similares en su lugar.
-- **Hooks** ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, igual con modelos de Claude, Pi y Antigravity.
+- **Hooks** ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, y antes de que un tripulante termine, igual con modelos de Claude, Pi y Antigravity.
   Al principio está desactivado; activado, muestra cada hook de tu configuración de usuario de Claude Code, de la configuración `.claude` de tus proyectos y los que agregas allí, con su comando exacto y los archivos que ejecuta.
   Ninguno se ejecuta hasta que presionas su **Activar**, y un hook puede detener una llamada o dar su resultado por fallido.
+  Un hook que se ejecuta antes de que un tripulante termine puede retener su informe final, su entrega a revisión o su tarjeta de resultado hasta que el hook pase; un bloqueo o una pregunta nunca lo espera.
   Si el comando o los archivos de un hook cambian después, muestra **Cambiado**, y la versión que activaste se sigue ejecutando hasta que presionas **Volver a activar**.
   Cada archivo que ejecuta un comando tiene un botón **Leer** que muestra su texto, y la fila indica que los hooks se ejecutan en la computadora que ejecuta al tripulante, en su copia de trabajo.
   En una computadora que gestiona tu organización, sus hooks aparecen primero en **Establecidos por tu organización**, con dónde se estableció cada uno; se ejecutan antes que los tuyos en cualquier modelo, esté Hooks activado o no, y no puedes cambiarlos.

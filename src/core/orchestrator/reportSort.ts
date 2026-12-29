@@ -434,6 +434,12 @@ export type ReportSortFacts = Witnesses & {
   /** This report itself declares a wait on the captain (`waiting_on_captain`). */
   declaresWait?: boolean;
   /**
+   * A Stop hook is on and did not run on this report, a blocker or a turn's
+   * closing text: it hands no version to a review and answers no program
+   * (`ReportSorting.unchecked`, docs/hooks.md).
+   */
+  unchecked?: boolean;
+  /**
    * Whether every way this crewmate's work continues is visible to the
    * host (`ControlProfile.backgroundWork === "host"`). False for a
    * client-side backend and for a task whose transport is gone.
@@ -642,7 +648,7 @@ function sortRows(facts: ReportSortFacts): ReportSortResult {
       reason: "it waits on work nobody has started; only the first mate or the captain starts it.",
     };
   }
-  if (facts.programPart) {
+  if (facts.programPart && !facts.unchecked) {
     return {
       rule: "program-part",
       verdict: "routine",
@@ -770,13 +776,15 @@ export function stillMoving(witnesses: Witnesses): boolean {
  * The report says its builder's work still runs: it names a check-back, or
  * it is a turn's closing text while a witness moves. Such a report hands no
  * version to its open review (`ReportSorting.answers`) and starts no
- * Careful review (row 0e); the next report without either does. A
+ * Careful review (row 0e); the next report without either does. One no
+ * Stop hook checked while one is on (`unchecked`) reads the same way. A
  * check-back counts on its own because its timer becomes the moving
  * witness only when the turn ends, after a mid-turn relay has read it.
  */
 export function workStillRuns(
-  facts: Witnesses & { checkBack?: boolean; closingText?: boolean },
+  facts: Witnesses & { checkBack?: boolean; closingText?: boolean; unchecked?: boolean },
 ): boolean {
+  if (facts.unchecked) return true;
   return facts.checkBack === true || (facts.closingText === true && stillMoving(facts));
 }
 

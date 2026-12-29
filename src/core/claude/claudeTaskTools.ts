@@ -22,7 +22,7 @@ import {
   type BoundTool,
   bindTools,
   type CrewmateTool,
-  type CrewmateToolDelegate,
+  type ServedToolDelegate,
   toolContent,
 } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
@@ -258,7 +258,7 @@ export function claudeToolNameHint(
 }
 
 export function claudeCrewmateTools(
-  delegate: CrewmateToolDelegate,
+  delegate: ServedToolDelegate,
   tools: readonly CrewmateTool[] = CREWMATE_TOOLS,
 ) {
   return claudeToolsOf(bindTools(tools, delegate));

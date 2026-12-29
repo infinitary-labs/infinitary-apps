@@ -195,6 +195,27 @@ export function hookInput(input: {
   };
 }
 
+/** What a hook reads on its standard input before a crewmate finishes. */
+export function stopInput(input: {
+  cwd: string;
+  sessionId: string;
+  transcriptPath?: string;
+  /** The step before this one was refused by a hook too, so a script can tell a repeat. */
+  repeat: boolean;
+  /** The report's text, when the step is a report. */
+  report?: string;
+}): Json {
+  return {
+    session_id: input.sessionId,
+    ...(input.transcriptPath ? { transcript_path: input.transcriptPath } : {}),
+    cwd: input.cwd,
+    // i18n-exempt: Claude Code's own event name
+    hook_event_name: "Stop",
+    stop_hook_active: input.repeat,
+    ...(input.report !== undefined ? { last_assistant_message: input.report } : {}),
+  };
+}
+
 /** How one hook ended: its exit code and what it printed, or why it did not finish. */
 export type HookEnd =
   | { ran: true; code: number; stdout: string; stderr: string }
@@ -215,6 +236,14 @@ export type PostAnswer =
   | { kind: "none" }
   | { kind: "context"; words: string }
   | { kind: "block" | "failed"; words: string; context?: string }
+  | { kind: "note"; words: string };
+
+/** A hook's answer before a crewmate finishes. */
+export type StopAnswer =
+  | { kind: "none" }
+  /** It refused the step, or did not finish: the report or card does not go up. */
+  | { kind: "refuse"; words: string }
+  /** A non-zero exit other than 2: the step goes on, and its words are read. */
   | { kind: "note"; words: string };
 
 function parsed(stdout: string): Json | undefined {
@@ -275,4 +304,14 @@ export function postAnswer(end: HookEnd): PostAnswer {
       ...(context ? { context } : {}),
     };
   return context ? { kind: "context", words: context } : { kind: "none" };
+}
+
+/** A hook's answer before a crewmate finishes, as Claude Code reads a Stop hook's. */
+export function stopAnswer(end: HookEnd): StopAnswer {
+  if (!end.ran) return { kind: "refuse", words: unfinished(end) };
+  if (end.code === 2) return { kind: "refuse", words: said({ stdout: "", stderr: end.stderr }) };
+  if (end.code !== 0) return { kind: "note", words: said(end) };
+  const out = parsed(end.stdout);
+  if (out?.decision === "block") return { kind: "refuse", words: str(out.reason) ?? NO_REASON };
+  return { kind: "none" };
 }

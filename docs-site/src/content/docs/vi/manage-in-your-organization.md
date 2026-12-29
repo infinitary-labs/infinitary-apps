@@ -111,7 +111,7 @@ Mỗi danh sách chứa tối đa 64 quy tắc, và tất cả danh sách cộng
 
 ## Chạy hook của tổ chức bạn {#run-your-organizations-hooks}
 
-Hook là một lệnh kiểm tra từng thao tác một thủy thủ thực hiện, trước hoặc sau khi thao tác chạy, và có thể dừng thao tác đó.
+Hook là một lệnh kiểm tra từng thao tác một thủy thủ thực hiện, trước hoặc sau khi thao tác chạy, và có thể dừng thao tác đó, hoặc kiểm tra công việc của thủy thủ trước khi thủy thủ hoàn tất, và có thể giữ công việc lại.
 `hooks` đặt hook của tổ chức bạn, theo cùng dạng với cài đặt `hooks` của chính Claude Code, nên bạn có thể chép sang các hook mà tổ chức bạn đã đặt cho Claude Code.
 Chúng chạy trước hook riêng của mỗi người, ở mọi thao tác chúng bao quát, trên mọi mô hình thủy thủ đoàn dùng, dù người đó có bật **Hook** hay không.
 `allowManagedHooksOnly` đặt thành `true` chỉ giữ hook của tổ chức bạn: hook riêng của mỗi người và hook trong dự án của họ ngừng chạy, và **Hook** trong Cài đặt hiện **Tắt** và không thể thay đổi cho tới khi khóa này bị gỡ.
@@ -138,9 +138,11 @@ Chúng chạy trước hook riêng của mỗi người, ở mọi thao tác ch�
 
 Mỗi sự kiện chứa các nhóm hook, và `matcher` của mỗi nhóm nêu các thao tác nhóm đó bao quát trên mọi mô hình, chẳng hạn `Bash` cho lệnh shell hoặc `Edit|Write` cho chỉnh sửa và tệp mới.
 Mọi thủy thủ đều gọi các công cụ riêng của Infinitary, chẳng hạn báo cáo và thẻ, dưới dạng lệnh shell như `infinitary-task-axi report`, nên một hook `Bash` cũng thấy các lệnh gọi đó; một trình chặn từ chối lệnh lạ phải cho chúng đi qua, nếu không thủy thủ đoàn không thể báo cáo.
-Infinitary chạy hook `command` ở `PreToolUse`, trước một thao tác, và ở `PostToolUse`, sau thao tác đó; Cài đặt liệt kê hook của bất kỳ sự kiện hay loại nào khác là không chạy.
+Infinitary chạy hook `command` ở `PreToolUse`, trước một thao tác, ở `PostToolUse`, sau thao tác đó, và ở `Stop`, trước khi thủy thủ hoàn tất; Cài đặt liệt kê hook của bất kỳ sự kiện hay loại nào khác là không chạy.
 Hook trả lời giống như trong Claude Code: trước một thao tác, mã thoát 2 hoặc `deny` dừng thao tác, và `ask` giữ thao tác chờ người đó đồng ý; sau một thao tác, mã thoát 2 hoặc `block` làm kết quả của nó thất bại.
 Hook không khởi động được, hoặc chạy quá `timeout` của nó tính bằng giây (60 khi bỏ trống), sẽ dừng thao tác, hoặc làm kết quả thất bại khi đã chạy xong.
+Ở `Stop`, mã thoát 2 hoặc `block` giữ lại báo cáo hoàn tất, lần bàn giao để đánh giá hoặc thẻ kết quả và đưa lời của hook cho thủy thủ; hook không khởi động được hoặc chạy quá `timeout` của nó cũng vậy.
+Báo cáo vướng mắc, câu hỏi và ghi chú tiến độ không bao giờ chạy hook này, nên một lần kiểm tra cứ thất bại mãi không bao giờ làm thủy thủ mắc kẹt.
 
 Cài mỗi chương trình mà hook chạy ở một đường dẫn tuyệt đối, trong một thư mục chỉ quản trị viên mới ghi được, vì ai đổi được chương trình thì người đó quyết định hook làm gì.
 Hook mà Infinitary không chạy được đúng như đã viết sẽ dừng mọi thao tác nó bao quát, để một lỗi không bao giờ cho thao tác lọt qua: một chương trình hoặc script ghi thiếu đường dẫn tuyệt đối, một tệp trong thư mục của dự án, một `matcher` không phải biểu thức chính quy, hoặc một `timeout` không nằm trong khoảng 1 đến 600 giây.

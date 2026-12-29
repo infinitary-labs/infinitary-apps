@@ -32,6 +32,7 @@ import { cutText } from "@shared/textCut";
 import type { WebReadAsk } from "@shared/writeAsk";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { appTool } from "../axi/appToolWords";
+import { reportFinishes } from "../hooks/finishHooks";
 import { crewmateCardPicturesDir } from "../paths";
 import {
   verifyKeptValidationEvidence,
@@ -558,7 +559,7 @@ export class ReportIntake {
     // INF-11899 part F: a run no read could judge past inconclusive says so
     // at once, with what passes, instead of waiting on a reader.
     const held = input.kind === "run" ? proofReadHold(recorded) : undefined;
-    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
+    return `${this.recordExplicitReport(task, text, summary, { ...declaration, ...ranHooks(declared) }, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
   }
 
   /**
@@ -899,6 +900,7 @@ export class ReportIntake {
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),
       ...(result ? { result } : {}),
       ...(checkBack ? { checkBack } : {}),
+      ...ranHooks(declared),
     };
     const withWhole = () => (Object.keys(whole).length ? { whole } : {});
     if (declared?.finished) return { finished: true, ...needs, ...withWhole() };
@@ -1238,6 +1240,10 @@ export function wholeAsksReceipt(
 function declaresBesideValidation(declaration: Omit<ReportDeclaration, "validation">): boolean {
   return Object.values(declaration).some((value) => value !== undefined);
 }
+
+/** Whether the Stop hooks ran on a report, read before anything it says is dropped. */
+const ranHooks = (declared: ReportDeclaration | undefined): Pick<ReportDeclaration, "finishes"> =>
+  reportFinishes(declared) ? { finishes: true } : {};
 
 /** What a second report call in one turn is told it adds to (`recordExplicitReport`). */
 // i18n-exempt: a receipt served to the crewmate's model, never shown to a person

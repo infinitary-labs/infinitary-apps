@@ -260,8 +260,10 @@ if [ "$load_operation" = receipt ]; then
   rm -f "$output"
   trap - TERM INT HUP
 else
+  # A finishing command waits out the Stop hooks it runs first; the app bounds its other verbs.
+  case $tool in infinitary-task-axi | infinitary-card-axi | infinitary-change-axi) wait_limit=0 ;; *) wait_limit=120 ;; esac
   starting=1
-  answer=$("$curl" -q --silent --show-error --noproxy '*' --max-time 120 \
+  answer=$("$curl" -q --silent --show-error --noproxy '*' --max-time "$wait_limit" \
     -H @"$key" \
     --data-urlencode "tool=$tool" \
     --data-urlencode "bin=$0" \

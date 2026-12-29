@@ -111,7 +111,7 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 
 ## 執行你的組織的 Hook {#run-your-organizations-hooks}
 
-Hook 是一條指令，會在船員的每項操作執行之前或之後檢查這項操作，並且可以停止它。
+Hook 是一條指令，會在船員的每項操作執行之前或之後檢查這項操作，並且可以停止它；它也可以在船員完成之前檢查其工作，並把它攔下。
 `hooks` 設定你的組織的 Hook，格式和 Claude Code 自己的 `hooks` 設定相同，所以你可以直接沿用你的組織已經給 Claude Code 的 Hook。
 它們會先於每個人自己的 Hook 執行，在它們涵蓋的每項操作上執行，也在船員使用的每個模型上執行，無論這個人是否開啟了 **Hook**。
 把 `allowManagedHooksOnly` 設為 `true` 就只保留你的組織的 Hook：每個人自己的 Hook 和其專案中的 Hook 都不再執行，設定中的 **Hook** 顯示 **關閉**，在這個鍵被刪除之前無法變更。
@@ -138,9 +138,11 @@ Hook 是一條指令，會在船員的每項操作執行之前或之後檢查這
 
 每個事件包含若干 Hook 群組，每個群組的 `matcher` 指出它在每個模型上涵蓋的操作，例如 `Bash` 代表 shell 指令，`Edit|Write` 代表編輯和新檔案。
 每位船員都會以 shell 指令（例如 `infinitary-task-axi report`）呼叫 Infinitary 自己的工具，像是回報和卡片，所以 `Bash` Hook 也會看到這些呼叫；拒絕陌生指令的防護必須放行它們，否則船員無法回報。
-Infinitary 在操作之前的 `PreToolUse` 和操作之後的 `PostToolUse` 執行 `command` Hook；其他事件或類型的 Hook，設定會列為不執行。
+Infinitary 在操作之前的 `PreToolUse`、操作之後的 `PostToolUse` 和船員完成之前的 `Stop` 執行 `command` Hook；其他事件或類型的 Hook，設定會列為不執行。
 Hook 的回答方式和 Claude Code 中相同：在操作之前，結束代碼 2 或 `deny` 會停止操作，`ask` 會讓它等待這個人的許可；在操作之後，結束代碼 2 或 `block` 會把它的結果判為失敗。
 無法啟動的 Hook，或執行時間超過其 `timeout` 秒數（省略時為 60）的 Hook，會停止這項操作，或在操作之後把它的結果判為失敗。
+在 `Stop`，結束代碼 2 或 `block` 會攔下完成報告、移交審查或結果卡片，並把 Hook 的話交給船員；無法啟動或執行時間超過其 `timeout` 的 Hook 也是如此。
+回報阻礙、提問和進度說明從不執行它，所以一直失敗的檢查絕不會困住船員。
 
 請把 Hook 執行的每個程式安裝在絕對路徑下、只有管理員可以寫入的資料夾中，因為誰能變更這個程式，誰就能決定 Hook 做什麼。
 Infinitary 無法依所寫內容執行的 Hook 會停止它涵蓋的每項操作，因此出錯時絕不會放過任何操作：沒有寫出絕對路徑的程式或指令碼、來自專案資料夾的檔案、不是規則運算式的 `matcher`，或不在 1 到 600 秒之間的 `timeout`。

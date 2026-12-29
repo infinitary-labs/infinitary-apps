@@ -20,7 +20,7 @@ import {
   browserOrders,
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
-import { AxiChannel, type TaskShell } from "../axi/channel";
+import { AxiChannel, type AxiChannelOptions, type TaskShell } from "../axi/channel";
 import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
@@ -98,7 +98,7 @@ export type ComputerBrowsersOptions = {
   /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
   stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
-  answering?: (shell: string) => void;
+  answering?: AxiChannelOptions["answering"];
   /** Where a crewmate's shell that names itself is kept (`AxiChannelOptions.shellGroups`). */
   shellGroups?: Pick<import("../placed/shellGroups").ShellGroups, "add">;
   /** Where a task's pictures go: its evidence folder here. */

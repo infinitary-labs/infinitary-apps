@@ -2,16 +2,24 @@ import { z } from "zod";
 
 /**
  * A person's own hooks for crew work (docs/hooks.md): commands written for
- * Claude Code's hooks that Infinitary runs itself at the action gate, before
- * and after each crewmate call on every model. Off until the person turns
+ * Claude Code's hooks that Infinitary runs itself, before and after each
+ * crewmate call and before a crewmate finishes, on every model. Off until the person turns
  * Hooks on in Settings, General, and only a kept copy of what they approved
  * there runs.
  */
 
-/** The moments a hook runs at: before a call, which it may stop, and after one, whose result it may fail. */
-export const HOOK_EVENTS = ["PreToolUse", "PostToolUse"] as const;
+/**
+ * The moments a hook runs at: before a call, which it may stop; after one,
+ * whose result it may fail; and before a crewmate finishes, whose report or
+ * card it may refuse (docs/hooks.md, "Before a crewmate finishes").
+ */
+// i18n-exempt: Claude Code's own event names
+export const HOOK_EVENTS = ["PreToolUse", "PostToolUse", "Stop"] as const;
 export const hookEventSchema = z.enum(HOOK_EVENTS);
 export type HookEvent = z.infer<typeof hookEventSchema>;
+
+/** Whether a moment reads a hook's matcher: finishing names no tool, so its matcher is ignored, as in Claude Code. */
+export const eventReadsMatcher = (event: string): boolean => event !== "Stop";
 
 /**
  * Where a hook was found: the person's Claude Code user settings, a
@@ -131,8 +139,8 @@ export const hookRunSchema = z.object({
   organization: z.literal(true).optional(),
   /**
    * Why an organization's hook cannot run as written: it stops every call
-   * it covers before a call, and fails every result after one, with these
-   * words, as a hook that cannot start does.
+   * it covers before a call, fails every result after one and refuses every
+   * finish, with these words, as a hook that cannot start does.
    */
   refuse: z.string().max(512).optional(),
   event: hookEventSchema,

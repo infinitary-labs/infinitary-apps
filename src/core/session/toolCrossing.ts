@@ -206,8 +206,9 @@ type NotCarried = {
   /**
    * The home reads the captain's words itself, from the card `captainWordsFrom`
    * names, and keeps an ask's whole words itself when it cuts them (`deliveredAsk`).
+   * It reads from the rest whether the report finishes work (`reportFinishes`).
    */
-  "inf:work:report": "captainWords" | "whole";
+  "inf:work:report": "captainWords" | "whole" | "finishes";
   /** A release file never leaves its computer: the forwarder refuses it (`PLACED_RELEASE_FILE_REFUSAL`). */
   "inf:work:github-write": "file";
 };

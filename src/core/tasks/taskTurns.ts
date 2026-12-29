@@ -125,6 +125,13 @@ export type ReportDeclaration = {
    * wait; a task owner is named in `waitsOn`.
    */
   stop?: { why: string; until: string; owner?: CrewStopOwner };
+  /**
+   * Set by the host when it records the report, never declared: the report
+   * finished work as it was made (`reportFinishes`), so its Stop hooks ran.
+   * Read from the report as sent: its validation record is kept apart and a
+   * wait on its own review is dropped from here on.
+   */
+  finishes?: true;
 };
 
 /**
@@ -516,6 +523,7 @@ export class TaskTurns {
           ...(input.beganAt !== undefined ? { beganAt: input.beganAt } : {}),
           ...(wait ? { waitingOnCaptain: wait } : {}),
           ...(finished ? { finished: true } : {}),
+          ...(input.declared?.finishes ? { finishes: true } : {}),
           ...(input.declared?.needsFirstmate
             ? { needsFirstmate: input.declared.needsFirstmate }
             : {}),

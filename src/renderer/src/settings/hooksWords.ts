@@ -1,4 +1,10 @@
-import type { FoundHook, HookNotRun, HookState, OrganizationHookProblem } from "@shared/hooks";
+import {
+  eventReadsMatcher,
+  type FoundHook,
+  type HookNotRun,
+  type HookState,
+  type OrganizationHookProblem,
+} from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 
 /** Settings → General's Hooks words (`HooksRow.tsx`, docs/hooks.md). */
@@ -7,6 +13,7 @@ import * as m from "@shared/i18n/messages.generated";
 export function hookWhenWords(event: string): string {
   if (event === "PreToolUse") return m.settingsHooksBefore();
   if (event === "PostToolUse") return m.settingsHooksAfter();
+  if (event === "Stop") return m.settingsHooksFinish();
   return event;
 }
 
@@ -48,6 +55,14 @@ export function hookCallsWords(matcher: string): string {
     if (!words.includes(word)) words.push(word);
   }
   return words.join(", ");
+}
+
+/** When a hook runs and what it covers: finishing reads no matcher, so it names no calls. */
+export function hookCoversWords(event: string, matcher: string): string {
+  const when = hookWhenWords(event);
+  return eventReadsMatcher(event)
+    ? m.settingsHooksWhenCalls({ when, calls: hookCallsWords(matcher) })
+    : m.settingsHooksWhenFinish({ when });
 }
 
 /** Where a hook was found, as a person reads it. */

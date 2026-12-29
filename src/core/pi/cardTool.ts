@@ -58,7 +58,6 @@ import {
   boundTool,
   CardRefusedError,
   type CrewmateTool,
-  type CrewmateToolDelegate,
   callWithSignal,
   cardRefusalOf,
   crewmateTool,
@@ -66,6 +65,7 @@ import {
   type EmittedAction,
   labeledActions,
   OutcomeUnknownError,
+  type ServedToolDelegate,
   stringEnum,
   type ToolOutput,
 } from "../session/tools";
@@ -418,12 +418,13 @@ export type EmittedCard = {
 };
 
 /**
- * The first mate's own card shown with a thread line (INF-5202): its id and
- * the words saying what that line did to the captain's question.
+ * A card shown with words its receipt adds: what a thread line on the first
+ * mate's own card did to the captain's question (INF-5202), or what a Stop
+ * hook said of a crewmate's.
  */
 export type ShownWithLine = { shown: string; line: string };
 
-type CardWriteResult = string | CardMutation | NotedMutation | ShownWithLine | undefined;
+export type CardWriteResult = string | CardMutation | NotedMutation | ShownWithLine | undefined;
 
 export type OnCardEmitted = (card: EmittedCard) => CardWriteResult | Promise<CardWriteResult>;
 
@@ -1596,8 +1597,8 @@ function relatedOf(refs: string[] | undefined): string[] {
 }
 
 function crewmateEmitCard(
-  delegate: CrewmateToolDelegate,
-  onCard: NonNullable<CrewmateToolDelegate["onCard"]>,
+  delegate: ServedToolDelegate,
+  onCard: NonNullable<ServedToolDelegate["onCard"]>,
   browserButton: boolean,
   schema: CardFieldsSchema,
 ): (params: EmitCardParams & { title: string }, signal?: AbortSignal) => Promise<ToolOutput> {

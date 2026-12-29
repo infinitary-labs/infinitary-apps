@@ -68,6 +68,7 @@ export type ReportEntry = {
     recoveryWays?: ReturnType<typeof recoveryWay>[];
     waitingOnCaptain?: { reason: string; cardId?: string };
     finished?: true;
+    finishes?: true;
     needsFirstmate?: string;
     checkBack?: { until: number; waitingFor: string };
   };
@@ -106,6 +107,7 @@ export function reportEntryOf(event: TaskEvent): ReportEntry {
         }
       : {}),
     ...(data.finished === true ? { finished: true as const } : {}),
+    ...(data.finishes === true ? { finishes: true as const } : {}),
     ...(typeof data.needsFirstmate === "string" ? { needsFirstmate: data.needsFirstmate } : {}),
     ...(checkBack && typeof checkBack.until === "number" && typeof checkBack.waitingFor === "string"
       ? { checkBack: { until: checkBack.until, waitingFor: checkBack.waitingFor } }

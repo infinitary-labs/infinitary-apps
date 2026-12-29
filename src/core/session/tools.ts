@@ -782,6 +782,16 @@ export type ToolOutput = {
 export type ToolRun = (params: unknown, signal?: AbortSignal) => Promise<ToolOutput>;
 
 /**
+ * The callbacks a crewmate's tools are bound to: the host's own, whose card
+ * answer may also carry what a Stop hook said (`checkBeforeFinish`).
+ */
+export type ServedToolDelegate = Omit<CrewmateToolDelegate, "onCard"> & {
+  onCard?: (
+    ...call: Parameters<NonNullable<CrewmateToolDelegate["onCard"]>>
+  ) => Awaitable<import("../pi/cardTool").CardWriteResult>;
+};
+
+/**
  * One tool bound to what it runs on: the unit both runtimes serve. The name
  * and parameters stay typed where a tool is declared, so a call scripted
  * against the live set (`ToolCallOf`) is checked by the compiler.
@@ -795,6 +805,12 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   /** Host-only field constraints must leave fields added by tool wrappers intact. */
   validationFields?: TObject["properties"];
   run: ToolRun;
+  /**
+   * True while a call may run a Stop hook before it leaves
+   * (`waitForFinishHooks`): its command then keeps its shell until the
+   * answer comes instead of leaving it for the task's next command.
+   */
+  waits?: () => boolean;
   /**
    * Words a schema refusal adds, by top-level parameter, when the check
    * refuses that parameter: what its value is for and what to send instead,
@@ -926,7 +942,7 @@ export type CrewmateTool<N extends string = string, T extends TObject = TObject>
    * The tool bound to one crewmate's callbacks, or undefined when the
    * callbacks it needs are absent - then neither runtime serves it.
    */
-  bind: (delegate: CrewmateToolDelegate) => BoundTool<N, T> | undefined;
+  bind: (delegate: ServedToolDelegate) => BoundTool<N, T> | undefined;
 };
 
 /**
@@ -948,7 +964,7 @@ export function crewmateTool<const N extends string, T extends TObject>(spec: {
   description: string;
   parameters: T;
   bind: (
-    delegate: CrewmateToolDelegate,
+    delegate: ServedToolDelegate,
   ) => ((params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>) | undefined;
 }): CrewmateTool<N, T> {
   return {
@@ -965,7 +981,7 @@ export function crewmateTool<const N extends string, T extends TObject>(spec: {
 
 export function bindTools(
   tools: readonly CrewmateTool[],
-  delegate: CrewmateToolDelegate,
+  delegate: ServedToolDelegate,
 ): BoundTool[] {
   return tools.flatMap((tool) => tool.bind(delegate) ?? []);
 }
@@ -973,7 +989,7 @@ export function bindTools(
 /** An entry whose callbacks the caller always supplies. */
 export function bindTool<N extends string, T extends TObject>(
   tool: CrewmateTool<N, T>,
-  delegate: CrewmateToolDelegate,
+  delegate: ServedToolDelegate,
 ): BoundTool<N, T> {
   const bound = tool.bind(delegate);
   if (!bound) throw new Error(`${tool.name}: the delegate lacks the callback it runs on`);

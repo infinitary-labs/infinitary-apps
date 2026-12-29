@@ -9,6 +9,7 @@ import { heldCommandTool, READER_RECORD_REFUSALS } from "../axi/crewCommandTool"
 import { splitAppCommands } from "../axi/servedAppCommands";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { containedOpen } from "../environments/containedOpen";
+import { checkBeforeFinish, waitForFinishHooks } from "../hooks/finishHooks";
 import { withTaskGitKey } from "../hostEnv";
 import { crewmateBuild, crewmateContractStamp, crewmateResume } from "../orchestrator/crewSession";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
@@ -31,7 +32,7 @@ import {
   type SessionSpec,
 } from "../session/session";
 import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
-import { bindTools } from "../session/tools";
+import { bindTools, type CrewmateToolDelegate } from "../session/tools";
 import { sameNames } from "../session/workRecovery";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
@@ -257,8 +258,26 @@ export class SessionHostOpen {
         log: (line) => this.host.log(line),
         ...{ taskId: held.task, binding, cwd: folders.work, taskFolder: folders.root },
       });
+      const crewHooks = homeCrewHooks(
+        this.options.homeChanges?.(),
+        held,
+        this.options.personal?.root(),
+        ownPolicy,
+      );
+      const gate = homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
+        this.host.home.call(held, channel, fields, signal),
+      );
+      // The hooks before a crewmate finishes run here, before the home is asked, so a
+      // long check never spends the request's own time limit.
+      const checked = (callbacks: CrewmateToolDelegate) =>
+        checkBeforeFinish(callbacks, {
+          ...crewHooks,
+          cwd: folders.work,
+          backend: binding.backend,
+          ...(gate.actionGate ? { ask: gate.actionGate } : {}),
+        });
       // An answer too long to read whole is saved here, beside its shell.
-      const bound = serveAnswerFiles(
+      const served = serveAnswerFiles(
         held.openReads.serve(
           bindTools(
             (
@@ -270,18 +289,19 @@ export class SessionHostOpen {
                   tool.name === CREW_GUIDE_TOOL_NAME,
               )
             ).filter((tool) => spec.tools.includes(tool.name)),
-            {
+            checked({
               ...toolCallbacks(this.host.home.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
               ...hosted.callbacks,
               ...(spec.fenced ? { fenced: true as const } : {}),
               // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
               guides: true,
-            },
+            }),
           ),
         ),
         folders.temp,
       );
+      const bound = waitForFinishHooks(served, crewHooks.hooks);
       const split = splitAppCommands(bound);
       const appHome = listsChange(this.options.homeChanges?.(), TASK_COMMAND_FACTS)
         ? (command: string) => this.host.home.taskCommandFacts(held, command)
@@ -394,15 +414,8 @@ export class SessionHostOpen {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
-        ...homeCrewHooks(
-          this.options.homeChanges?.(),
-          held,
-          this.options.personal?.root(),
-          ownPolicy,
-        ),
-        ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
-          this.host.home.call(held, channel, fields, signal),
-        ),
+        ...crewHooks,
+        ...gate,
       };
       held.skippedProjectFiles = undefined;
       let session: ModelSession;

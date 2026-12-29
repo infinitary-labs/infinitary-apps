@@ -11,6 +11,7 @@ import {
   hooksRefusal,
   ORGANIZATION_HOOKS,
   PERSONAL_HOOKS,
+  STOP_HOOKS,
 } from "./placedSpecs";
 
 /**
@@ -131,6 +132,21 @@ describe("a computer and an organization's hooks", () => {
     runs = [PERSON];
     expect(personalOnly?.stillRequired?.()).toBe(false);
     expect(hooksRefusal(spec, "work-mac", (change) => change === PERSONAL_HOOKS)).toBe(undefined);
+  });
+
+  // Issue #2112's approved plan: the check runs on the computer that runs the
+  // crewmate, so one that would never run it is given no such task.
+  it("is refused while a Stop hook is on and it does not run them, until none is", () => {
+    const both = (change: string) => change === PERSONAL_HOOKS || change === ORGANIZATION_HOOKS;
+    let runs: HookRun[] = [PERSON, { ...PERSON, id: "user-stop", event: "Stop", matcher: "" }];
+    const spec = { hooks: { runs: () => runs, context: { copies: undefined, owner: "t" } } };
+    const behind = hooksRefusal(spec, "work-mac", both);
+    expect(behind?.change).toBe(STOP_HOOKS);
+    expect(behind?.stillRequired?.()).toBe(true);
+    expect(hooksRefusal(spec, "work-mac", () => true)).toBe(undefined);
+    runs = [PERSON];
+    expect(behind?.stillRequired?.()).toBe(false);
+    expect(hooksRefusal(spec, "work-mac", both)).toBe(undefined);
   });
 
   it("runs the home's organization hooks and its own ahead of the person's, each once", () => {

@@ -17,6 +17,8 @@ import {
   appToolCommandSpec,
   appToolTable,
   type BridgedAppToolName,
+  CARD_AXI_COMMAND,
+  CHANGE_AXI_COMMAND,
   CREW_COMMAND_TABLE,
   TASK_AXI_COMMAND,
 } from "./appToolRegistry";
@@ -68,8 +70,13 @@ const SANDBOXED =
 // i18n-exempt: served to a crewmate's model in English
 export const CREW_COMMAND_LINE = `${SANDBOXED}, which cannot reach Infinitary: run each line of the app's commands your instructions list through ${CREW_COMMAND_TOOL}, never your shell; it takes the same lines.`;
 
-/** The launcher's own bound on one request (`--max-time 120`). */
+/** The launcher's own bound on one request (`wait_limit`), which a command that may run a Stop hook has none of. */
 const REQUEST_MS = 120_000;
+const UNBOUNDED: ReadonlySet<string> = new Set([
+  TASK_AXI_COMMAND,
+  CARD_AXI_COMMAND,
+  CHANGE_AXI_COMMAND,
+]);
 
 /** The typed tool behind `infinitary-task-axi program`, a start or a change to a program. */
 const START_PROGRAM: BridgedAppToolName = "start_program";
@@ -275,7 +282,10 @@ async function send(
             "content-type": "application/x-www-form-urlencoded",
             "content-length": Buffer.byteLength(body),
           },
-          signal: AbortSignal.any([AbortSignal.timeout(REQUEST_MS), ...(signal ? [signal] : [])]),
+          signal: AbortSignal.any([
+            ...(UNBOUNDED.has(tool) ? [] : [AbortSignal.timeout(REQUEST_MS)]),
+            ...(signal ? [signal] : []),
+          ]),
         },
         (response) => {
           const chunks: Buffer[] = [];

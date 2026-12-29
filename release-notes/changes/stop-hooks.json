@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "stop-hooks",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Your Claude Code Stop hooks now check a crewmate's work before it says it is done",
+      "body": "Hooks in Settings, General now runs your Stop hooks, such as a script that runs your tests, before a crewmate reports finished, hands its work to review or shows you the outcome, on every model. If the hook says no, nothing is sent: the crewmate reads the hook's words, fixes the work and tries again. A blocker or a question always reaches you, so a check that keeps failing never leaves a crewmate stuck. As with your other hooks, none runs until you turn it on, and your organization's Stop hooks run first.",
+      "picture": {
+        "dark": "stop-hooks-dark.webp",
+        "light": "stop-hooks-light.webp",
+        "alt": "Settings, General: the Hooks row turned on, listing a hook that runs before a crewmate finishes, on every model, with its exact command, its time limit and its On state"
+      },
+      "docsSite": ["settings", "manage-in-your-organization"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

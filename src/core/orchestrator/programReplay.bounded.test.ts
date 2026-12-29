@@ -25,7 +25,8 @@ fakeCrewTimersEachTest();
 type Harness = ReturnType<typeof setup>;
 
 const ANSWERS = ["a result it was asked for", "no result it was asked for", "plain words"] as const;
-const DECLARED = ["request", "wait", "checkBack", "finished"] as const;
+// The last two matter only to a Stop hook, so only its cases take them.
+const DECLARED = ["request", "wait", "checkBack", "finished", "workWait", "finishes"] as const;
 type Declared = (typeof DECLARED)[number];
 const EVERY_DECLARED = Array.from({ length: 2 ** DECLARED.length }, (_, set) =>
   DECLARED.filter((_kind, at) => set & (1 << at)),
@@ -39,6 +40,16 @@ type Hold = {
 
 const withdrawn = (h: Harness, id: string) =>
   void h.supervisor.cards.close(`${id}-ask`, { kind: "crewmate", taskId: id });
+
+/** Whether the person's Stop hook is on, which ran only on a report that `finishes`. */
+let stopHook = false;
+const STOP_HOOK = {
+  ...{ id: "tests-pass", name: "npm test", event: "Stop" as const, matcher: "" },
+  ...{ timeout: 60, parts: ["npm test"], files: [] },
+};
+
+const HOOK = "a Stop hook on for its report";
+const BLOCKER = { observation: "npm test fails.", cheapestWay: "Read the failing test." };
 
 /** What holds a part, each put in place and taken away as the app does. */
 const HOLDS: Record<string, Hold> = {
@@ -58,6 +69,14 @@ const HOLDS: Record<string, Hold> = {
     goes: (h, id) => {
       h.supervisor.cards.putOffs.raiseForTask(id);
       withdrawn(h, id);
+    },
+  },
+  [HOOK]: {
+    put: () => {
+      stopHook = true;
+    },
+    goes: () => {
+      stopHook = false;
     },
   },
   "a stop": {
@@ -159,7 +178,9 @@ const EVERY_ANSWER_AND_HOLD = ANSWERS.flatMap((answer) =>
 it.each(EVERY_ANSWER_AND_HOLD)(
   "closes only a settled part: %s, held by %s",
   async (answer, hold) => {
-    const h = setup(fakeCrewmate());
+    const h = setup(fakeCrewmate(), {
+      hooks: { runsFor: () => (stopHook ? [STOP_HOOK] : []), copies: () => "" },
+    });
     seedTask(h.tasks, {
       id: "program",
       title: "Cap the meter",
@@ -171,8 +192,9 @@ it.each(EVERY_ANSWER_AND_HOLD)(
       .spyOn(h.supervisor["crewPrograms"], "closeProgramPart")
       .mockImplementation(async () => {});
     const sorting = h.supervisor["turns"]["sorting"];
+    const sets = hold === HOOK ? 64 : 16;
     let part = 0;
-    for (const declares of EVERY_DECLARED)
+    for (const declares of EVERY_DECLARED.slice(0, sets))
       for (const [after, { moves, early, come }] of Object.entries(AFTER))
         for (const sorted of SORTED) {
           const { put, goes } = HOLDS[hold] as Hold;
@@ -198,6 +220,8 @@ it.each(EVERY_ANSWER_AND_HOLD)(
             ...(has("wait") ? { wait: { reason: "pick the limit" } } : {}),
             ...(has("checkBack") ? { checkBack: { minutes: 10, waitingFor: "its checks" } } : {}),
             ...(has("finished") ? { finished: true as const } : {}),
+            ...(has("workWait") ? { workWait: BLOCKER } : {}),
+            ...(has("finishes") ? { finishes: true as const } : {}),
           };
           const text = "Found one renderer.";
           if (early) {
@@ -214,7 +238,7 @@ it.each(EVERY_ANSWER_AND_HOLD)(
             !has("request") &&
             !has("checkBack") &&
             !has("finished") &&
-            hold === "nothing";
+            (hold === "nothing" || (hold === HOOK && has("finishes")));
           if (sorted !== "never sorted") {
             closes.mockClear();
             await sorting.sortReport(
@@ -233,6 +257,6 @@ it.each(EVERY_ANSWER_AND_HOLD)(
           await h.supervisor["turns"].replayProgramPart(id);
           expect(closes.mock.calls, `reopened: ${name}`).toEqual(settled && !moves ? [[id]] : []);
         }
-    expect(part).toBe(16 * 8 * (HOLDS[hold]?.goes ? 3 : 2));
+    expect(part).toBe(sets * 8 * (HOLDS[hold]?.goes ? 3 : 2));
   },
 );

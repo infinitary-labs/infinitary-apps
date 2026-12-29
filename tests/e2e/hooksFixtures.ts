@@ -33,3 +33,8 @@ export function userHooksHome(
     writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ hooks: hooks(script) }));
   };
 }
+
+/** A home whose one hook is a Stop hook running `body`. */
+export function stopHookHome(body: string): (home: string) => void {
+  return userHooksHome((command) => ({ Stop: [{ hooks: [{ type: "command", command }] }] }), body);
+}

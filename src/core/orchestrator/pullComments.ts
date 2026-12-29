@@ -57,9 +57,12 @@ export class PullComments {
       () => new Set(this.options.tasks.get(taskId)?.delivery?.sentComments),
     );
     if (!read) return;
-    if (read.fresh.length > 0)
-      this.wake(taskId, numberLabel(forge, number), number, read.fresh.map(factOf));
-    this.options.tasks.delivery.recordChangeEvidence(taskId, { commentCursor: read.cursor });
+    const notice = read.leftOut === true && cursor?.unreadTold !== true;
+    if (read.fresh.length > 0 || notice)
+      this.wake(taskId, numberLabel(forge, number), number, read.fresh.map(factOf), undefined, notice);
+    this.options.tasks.delivery.recordChangeEvidence(taskId, {
+      commentCursor: toldCursor(read.cursor, notice || cursor?.unreadTold === true),
+    });
     reportIncomplete(read);
   }
 
@@ -125,13 +128,20 @@ export class PullComments {
     const change = numberLabel(forge, number);
     for (const member of members) {
       const comments = given.get(member.taskId);
-      if (comments)
-        this.wake(member.taskId, change, number, comments, {
-          commit: member.commit,
-          changes: open.members.length,
-        });
+      const kept = this.options.tasks.get(member.taskId)?.delivery?.commentCursor;
+      const told = kept?.number === number && kept.unreadTold === true;
+      const notice = read.leftOut === true && !told;
+      if (comments || notice)
+        this.wake(
+          member.taskId,
+          change,
+          number,
+          comments ?? [],
+          { commit: member.commit, changes: open.members.length },
+          notice,
+        );
       this.options.tasks.delivery.recordChangeEvidence(member.taskId, {
-        commentCursor: read.cursor,
+        commentCursor: toldCursor(read.cursor, notice || told),
       });
     }
     reportIncomplete(read);
@@ -151,7 +161,13 @@ export class PullComments {
     cursor: CommentCursor | undefined,
     sent: () => ReadonlySet<number>,
   ): Promise<
-    { fresh: ForgePullComment[]; cursor: CommentCursor; incomplete?: string } | undefined
+    | {
+        fresh: ForgePullComment[];
+        cursor: CommentCursor;
+        incomplete?: string;
+        leftOut?: true;
+      }
+    | undefined
   > {
     if (!forge.pullComments) return undefined;
     if (
@@ -176,6 +192,7 @@ export class PullComments {
     return {
       fresh,
       ...(comments.incomplete !== undefined ? { incomplete: comments.incomplete } : {}),
+      ...(comments.leftOut ? { leftOut: true as const } : {}),
       cursor: {
         number: pull.number,
         ...(pull.updatedAt !== undefined ? { updatedAt: pull.updatedAt } : {}),
@@ -190,21 +207,33 @@ export class PullComments {
     change: string,
     number: number,
     comments: PullCommentFact[],
-    batch?: { commit: string; changes: number },
+    batch: { commit: string; changes: number } | undefined,
+    unread: boolean,
   ): void {
     const ids = comments.map((comment) => comment.id).join(",");
     const once = `pull-comments:${number}:${createHash("sha256").update(ids).digest("hex").slice(0, 16)}`;
     this.options.steer?.(taskId, {
-      facts: { kind: "pull-comments", change, comments, ...(batch ? { batch } : {}) },
+      facts: {
+        kind: "pull-comments",
+        change,
+        comments,
+        ...(batch ? { batch } : {}),
+        ...(unread ? { unread: true as const } : {}),
+      },
       once,
     });
   }
 }
 
+/** Keeps the once-per-merge-request notice on the cursor after it has been said. */
+function toldCursor(cursor: CommentCursor, told: boolean): CommentCursor {
+  return told ? { ...cursor, unreadTold: true } : cursor;
+}
+
 /**
  * A reading the host could not carry to its end: the comments it read have woken
  * and are kept, and the failure then reaches the caller's log, so a pass is never
- * recorded as a complete one.
+ * recorded as a complete one. A bound also names `unread` on that wake, once.
  */
 function reportIncomplete(read: { incomplete?: string }): void {
   if (read.incomplete !== undefined) throw new ForgeError("transient", read.incomplete);

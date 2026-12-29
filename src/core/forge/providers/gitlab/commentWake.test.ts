@@ -241,5 +241,9 @@ describe("comments on a GitLab merge request", () => {
     const wakes = h.wakes("invite");
     expect(wakes).toHaveLength(1);
     expect(wakes[0]?.comments).toHaveLength(1000);
+    expect(wakes[0]?.unread).toBe(true);
+    // The same bound on the next pass does not tell the person again.
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/run past 50 pages/);
+    expect(h.wakes("invite")).toHaveLength(1);
   });
 });

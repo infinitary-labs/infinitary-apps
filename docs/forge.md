@@ -4316,6 +4316,13 @@ While an enabled runbook asks for the `pull-request-comments` wake (`docs/runboo
   and the reading then ends in a transient failure naming the bound,
   with notes found or not,
   so it is never taken for complete (`ForgePullComments.incomplete`).
+  That bound,
+  and a discussion too large to read alone,
+  sets `leftOut` and the wake names `unread` once per merge request,
+  on the task's own reading and on a batch's,
+  so the crewmate tells the person some comments were not read;
+  an author lookup the next reading retries does not,
+  and a later pass does not say it again (`CommentCursor.unreadTold`).
   Every note is a comment:
   a note with a `position` is a line comment on its file and line,
   a later note of a discussion names the note that opened it as `replyTo`,

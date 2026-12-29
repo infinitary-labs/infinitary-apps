@@ -223,6 +223,7 @@ describe("GitLab merge request comments for the comment wake", () => {
       const first = await readGitLabMergeRequestComments(get, MR, async () => ME, failing);
       expect(first.map((comment) => comment.id)).toEqual([9002, 9003, 9005, 9006]);
       expect(first.incomplete).toMatch(/access could not be read/);
+      expect(first.leftOut).toBeUndefined();
       const next = await readGitLabMergeRequestComments(
         get,
         MR,
@@ -261,6 +262,7 @@ describe("GitLab merge request comments for the comment wake", () => {
     const unfinished = await readGitLabMergeRequestComments(endless, MR, async () => ME, roleOf);
     expect(unfinished).toHaveLength(0);
     expect(unfinished.incomplete).toMatch(/run past 50 pages/);
+    expect(unfinished.leftOut).toBe(true);
   });
 
   it("takes no name for a bot, and tells the app's own story notes from notes that quote them", async () => {
@@ -337,6 +339,7 @@ describe("GitLab merge request comments for the comment wake", () => {
     ]);
     // A discussion left out makes the reading incomplete, while the others still come.
     expect(read.incomplete).toMatch(/too large to read alone/);
+    expect(read.leftOut).toBe(true);
     expect(asked[0]).toContain("per_page=20&page=1");
     expect(asked.some((path) => path.includes("per_page=1&"))).toBe(true);
   });

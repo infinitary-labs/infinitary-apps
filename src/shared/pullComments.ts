@@ -47,4 +47,9 @@ export type CommentCursor = {
   number: number;
   updatedAt?: string;
   seen: number[];
+  /**
+   * The crewmate was already told this merge request left discussions unread.
+   * A later pass does not say it again while the bound still holds.
+   */
+  unreadTold?: true;
 };

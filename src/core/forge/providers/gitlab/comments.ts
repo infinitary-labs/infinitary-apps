@@ -133,6 +133,8 @@ export async function readGitLabMergeRequestComments(
   }[] = [];
   const budget = { calls: 0, skipped: false };
   let incomplete: string | undefined;
+  // A bound the next reading cannot get past, unlike an author lookup it retries.
+  let leftOut = false;
   let page: number | null = 1;
   const collect = (discussions: DiscussionRow[]) => {
     for (const discussion of discussions) {
@@ -162,17 +164,24 @@ export async function readGitLabMergeRequestComments(
     // The notes already read still wake. A later poll starts over from the first page, so the ones past the bound are never reached while it stays this long.
     if (!(caught instanceof ReadBound)) throw caught;
     incomplete = caught.message;
+    leftOut = true;
   }
   // A discussion too large alone was left out, so the reading is not complete either.
   // i18n-exempt: a log line for the watcher
-  if (budget.skipped) incomplete ??= "a merge request discussion is too large to read alone";
+  if (budget.skipped) {
+    incomplete ??= "a merge request discussion is too large to read alone";
+    leftOut = true;
+  }
   const fresh = rows
     .filter(({ note }) => Number.isSafeInteger(note.id) && note.system !== true)
     .filter(({ note }) => !seen?.has(note.id as number))
     .sort((a, b) => (a.note.id ?? 0) - (b.note.id ?? 0));
   // A list not read to its end is never taken for complete, with notes found or not.
-  const tag = (comments: ForgePullComments): ForgePullComments =>
-    incomplete === undefined ? comments : Object.assign(comments, { incomplete });
+  const tag = (comments: ForgePullComments): ForgePullComments => {
+    if (incomplete !== undefined) Object.assign(comments, { incomplete });
+    if (leftOut) Object.assign(comments, { leftOut: true as const });
+    return comments;
+  };
   if (fresh.length === 0) return tag([]);
   const me = await viewer();
   const { roles, unread } = await writeRoles(

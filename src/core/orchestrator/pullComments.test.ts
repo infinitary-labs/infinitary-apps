@@ -306,4 +306,100 @@ describe("comments on a pull request", () => {
     await h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge });
     expect(h.reads).toHaveBeenCalledTimes(1);
   });
+
+  // The maintainer on PR #3503: the person has to learn that some discussions were not read.
+  it("tells the crewmate once when a bound leaves discussions unread, and not for an author lookup", async () => {
+    const h = fixture();
+    (h.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    h.state.comments = Object.assign([TEAMMATE], {
+      leftOut: true as const,
+      incomplete: "merge request discussions run past 50 pages",
+    });
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/50 pages/);
+    expect(h.wakes()).toEqual([
+      {
+        kind: "pull-comments",
+        change: "#12",
+        unread: true,
+        comments: [
+          {
+            id: 2101,
+            kind: "line",
+            author: "maria-dev",
+            relation: "can-write",
+            path: "src/invite.ts",
+            line: 42,
+          },
+        ],
+      },
+    ]);
+    await expect(h.delivery().comments.readTask("invite")).rejects.toThrow(/50 pages/);
+    expect(h.wakes()).toHaveLength(1);
+
+    const waiting = fixture();
+    (waiting.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    waiting.state.comments = Object.assign([], {
+      incomplete: "a note author's project access could not be read",
+    });
+    await expect(waiting.delivery().comments.readTask("invite")).rejects.toThrow(/could not be read/);
+    expect(waiting.wakes()).toEqual([]);
+  });
+
+  it("tells each told change of a batch once when discussions were left unread", async () => {
+    const h = fixture();
+    (h.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    for (const id of ["first", "second"]) {
+      seedTask(h.tasks, {
+        id,
+        title: `Change ${id}`,
+        status: "idle",
+        repoId: "project",
+        branch: `inf/${id}`,
+      });
+      seedDelivery(h.tasks, id, { servedWakes: [PULL_REQUEST_COMMENTS_WAKE] });
+    }
+    h.state.files = { c1: ["src/invite.ts"], c2: ["docs/invites.md"] };
+    h.state.pull = { ...h.state.pull, number: 40 };
+    h.state.comments = Object.assign([TEAMMATE], {
+      leftOut: true as const,
+      incomplete: "a merge request discussion is too large to read alone",
+    });
+    const member = (taskId: string, commit: string) => ({
+      taskId,
+      branch: `inf/${taskId}`,
+      head: commit,
+      title: taskId,
+      body: "",
+      at: 1,
+      commit,
+    });
+    const open = {
+      branch: "infinitary-batch/ab12",
+      head: "c2",
+      base: "b0",
+      number: 40,
+      members: [member("first", "c1"), member("second", "c2")],
+      since: 1,
+    };
+    const repo = { id: "project" } as never;
+    await expect(
+      h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge }),
+    ).rejects.toThrow(/too large/);
+    expect(h.wakes("first")[0]).toMatchObject({ unread: true });
+    expect(h.wakes("first")[0]?.comments).toHaveLength(1);
+    expect(h.wakes("second")).toEqual([
+      {
+        kind: "pull-comments",
+        change: "#40",
+        comments: [],
+        unread: true,
+        batch: { commit: "c2", changes: 2 },
+      },
+    ]);
+    await expect(
+      h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge }),
+    ).rejects.toThrow(/too large/);
+    expect(h.wakes("first")).toHaveLength(1);
+    expect(h.wakes("second")).toHaveLength(1);
+  });
 });

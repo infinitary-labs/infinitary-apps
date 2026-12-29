@@ -229,11 +229,12 @@ export type ForgePullComment = import("@shared/pullComments").PullCommentFact & 
  * A reading's comments. `incomplete` says why some were left out: the list was not
  * read to its end (a host's page or call bound, or a discussion too large to read), or
  * it was, and a comment whose author's access could not be read yet waits for a later
- * reading. The comments it holds are real, so the watcher wakes for these and then
+ * reading. `leftOut` is only the first of those: a bound, not an author lookup the next
+ * reading retries. The comments it holds are real, so the watcher wakes for these and then
  * reports it. A later poll starts over rather than resuming, so what was left out stays
  * out while the cause stands.
  */
-export type ForgePullComments = ForgePullComment[] & { incomplete?: string };
+export type ForgePullComments = ForgePullComment[] & { incomplete?: string; leftOut?: true };
 
 /** One of the app's own comments on a pull request, with its words: an id to rewrite or delete it by. */
 export type ForgeComment = { id: number; body: string };

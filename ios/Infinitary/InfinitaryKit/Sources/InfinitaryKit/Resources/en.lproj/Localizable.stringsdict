@@ -1155,6 +1155,54 @@
       <string>%2$ld more steps not started · your first mate keeps running on %1$@</string>
     </dict>
   </dict>
+  <key>devicesMoveStepAboutFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>about %1$ld file</string>
+      <key>other</key>
+      <string>about %1$ld files</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld file</string>
+      <key>other</key>
+      <string>%1$ld files</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepProjectCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld project</string>
+      <key>other</key>
+      <string>%1$ld projects</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3075,6 +3123,22 @@
       <string>Each time new events arrive. Infinitary looks every %1$ld minutes.</string>
     </dict>
   </dict>
+  <key>settingsDecisionsAnswerTagsFit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld tag fits</string>
+      <key>other</key>
+      <string>%1$ld tags fit</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3313,6 +3377,22 @@
       <string>%1$ld action</string>
       <key>other</key>
       <string>%1$ld actions</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsHomeLine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>The first mate’s computer. Your first mate and your crew on every computer reach %2$@ through this sign-in.</string>
+      <key>other</key>
+      <string>The first mate’s computer. Your first mate and your crew on every computer reach %2$@ through these sign-ins.</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -3937,6 +4017,22 @@
       <string>first in line · %2$ld processor and %1$@ GB free</string>
       <key>other</key>
       <string>first in line · %2$ld processors and %1$@ GB free</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Program ended on %1$@ · %2$ld process left</string>
+      <key>other</key>
+      <string>Program ended on %1$@ · %2$ld processes left</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

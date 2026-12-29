@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,8 +31,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.app.scene.sceneFrost
+import com.getinfinitary.kit.PhoneMessages
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -40,7 +46,8 @@ import dev.chrisbanes.haze.blur.hazeBlur
  * The phone's button, the Mac's row: a rounded rectangle at the control radius drawn 37 dp tall inside a 48 dp touch
  * area, its own width; the default filled with the accent, a danger choice in a red outline, the rest in a hairline.
  * A muted button, the default while a required question waits, keeps only a faint hairline and muted words, as the
- * iPhone's muted choice does; it still takes its press.
+ * iPhone's muted choice does; it still takes its press. On a past card the choice that was made is `chosen`: an accent
+ * edge at full contrast, though it takes no press, as on the Mac.
  */
 @Composable
 fun PhoneButton(
@@ -50,13 +57,16 @@ fun PhoneButton(
     muted: Boolean = false,
     enabled: Boolean = true,
     tag: String? = null,
+    chosen: Boolean = false,
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
+    val chosenWords = if (chosen) PhoneMessages.`phoneCardsChosen`() else null
     Box(
         Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .then(if (chosenWords != null) Modifier.semantics { stateDescription = chosenWords } else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -65,10 +75,10 @@ fun PhoneButton(
             primary -> Modifier.background(palette.accent, shape)
             danger -> Modifier.border(1.dp, palette.danger, shape)
             else -> Modifier.border(1.dp, palette.lineStrong, shape)
-        }
+        }.then(if (chosen) Modifier.border(1.5.dp, palette.accent, shape) else Modifier)
         // A label wider than the row wraps inside a taller button, as the iPhone's choice does, instead of being cut.
         Box(
-            face.heightIn(min = 37.dp).alpha(if (enabled) 1f else 0.45f).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
+            face.heightIn(min = 37.dp).alpha(if (enabled || chosen) 1f else 0.45f).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
             contentAlignment = Alignment.Center,
         ) {
             Text(label, style = PhoneFonts.callout, color = when {
@@ -96,22 +106,35 @@ fun PhoneField(
     /** A password: drawn as dots, and the keyboard learns nothing from it. */
     secret: Boolean = false,
     onDone: (() -> Unit)? = null,
+    actions: KeyboardActions = KeyboardActions.Default,
+    /** What a screen reader names the field by, where its placeholder alone does not say it. */
+    label: String? = null,
+    /** The room at the field's start that a control drawn over it takes, such as a card field's Add photos. */
+    leading: Dp = 0.dp,
+    /** The room at the field's end that controls drawn over it take, such as a reply's send, so the words stop before them. */
+    trailing: Dp = 0.dp,
+    /** The placeholder keeps one line, cut with an ellipsis where the field is narrower, as the message box's does. */
+    hintOnOneLine: Boolean = false,
 ) {
     val palette = LocalPalette.current
     BasicTextField(
         value = value, onValueChange = onValue, enabled = enabled, singleLine = singleLine,
         keyboardOptions = if (secret) keyboard.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false) else keyboard,
-        keyboardActions = if (onDone != null) KeyboardActions(onAny = { onDone() }) else KeyboardActions.Default,
+        keyboardActions = if (onDone != null) KeyboardActions(onAny = { onDone() }) else actions,
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         textStyle = PhoneFonts.callout.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().background(palette.panel, shape).border(1.dp, palette.line, shape)
-                    .padding(horizontal = PhoneTheme.space3, vertical = 13.dp),
+                    .padding(start = maxOf(PhoneTheme.space3, leading), end = maxOf(PhoneTheme.space3, trailing), top = 13.dp, bottom = 13.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (value.isEmpty()) Text(placeholder, style = PhoneFonts.callout, color = palette.muted)
+                if (value.isEmpty()) Text(
+                    placeholder, style = PhoneFonts.callout, color = palette.muted,
+                    maxLines = if (hintOnOneLine) 1 else Int.MAX_VALUE, overflow = if (hintOnOneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
+                )
                 inner()
             }
         },

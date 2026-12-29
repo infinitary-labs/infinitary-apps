@@ -11,6 +11,7 @@ import {
 import { CONNECTION_PORT } from "@shared/connection";
 import type { PresetId } from "@shared/keyPresets";
 import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
+import { markActiveToday } from "../helpers/activeMark";
 import { budgetTimer } from "../helpers/budgets";
 import { claimedPort } from "../helpers/claimedPort";
 import { standInDnsSd } from "../helpers/dnsSdStandIn";
@@ -23,6 +24,7 @@ import { readInMain, rememberApp } from "./mainProcess";
 import { type MockClaudeTurns, writeMockClaudeClient } from "./mockClaudeClient";
 import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, type Scenario, startMockProvider } from "./mockProvider";
+import { startOwnScreen } from "./ownScreen";
 import { virtualMacSwitches } from "./virtualMac";
 import { writeVoiceHelperStandIn } from "./voiceHelperStandIn";
 import { pickKeyPreset, untilWindowCommands } from "./windowKeys";
@@ -217,6 +219,13 @@ export type LaunchOptions = {
   useAppVoiceHelper?: boolean;
   /** Keep the fake device but use the app permission handlers instead of Chromium auto-grant. */
   useAppMediaPermissions?: boolean;
+  /**
+   * Open the app on a virtual screen of its own on the disposable Linux CI
+   * desktop, where the parallel lanes' apps otherwise share one screen and its
+   * one clipboard (`startOwnScreen`); a journey there that reads the system
+   * clipboard back asks for it. Elsewhere the app opens as it always does.
+   */
+  ownScreen?: boolean;
   /**
    * Expose `chrome.gpuBenchmarking` (`slidePointer`, `restOnTaskKey`): a pointer
    * Chromium routes between the window and its frames the way a real mouse
@@ -598,6 +607,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   // userData after the first app has quit. scratchDir removes them when this
   // Playwright worker exits, inside the run's private TMPDIR either way.
   const userDataDir = options.userDataDir ?? scratchDir("infinitary-e2e-");
+  // An emulated installed build reads the real release feed, as a Linux copy
+  // on any computer since its host composition reads Linux: a fresh folder
+  // would count every packaged launch as one more Linux copy marking a new
+  // month (docs/sharing.md, "The update check's active mark").
+  if (options.packaged) markActiveToday(userDataDir);
   const homeDir = options.homeDir ?? scratchDir("infinitary-home-");
   options.prepareHome?.(homeDir);
 
@@ -621,6 +635,12 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   // A spec may name its own loopback port in `env`, which wins below.
   const loopbackPort =
     options.env?.INFINITARY_CONNECTION_LOOPBACK_PORT ?? String(await connectionPort(userDataDir));
+  const screen = options.ownScreen
+    ? await startOwnScreen().catch(async (error: unknown) => {
+        if (ownsMockProvider) await mockProvider?.close();
+        throw error;
+      })
+    : undefined;
   const preparedAt = performance.now();
   // Named before the app starts, so an app whose worker is killed mid-launch
   // stops with it too.
@@ -714,12 +734,14 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.env?.INFINITARY_CODEX_CLI === undefined
         ? { INFINITARY_CODEX_CLI: join(userDataDir, "no-codex-cli") }
         : {}),
+      ...screen?.env,
       ...options.env,
     },
   });
   const app = await opening.catch(async (error: unknown) => {
     diagnostics.snapshot();
     diagnostics.stop();
+    await screen?.stop();
     if (ownsMockProvider) await mockProvider?.close();
     throw error;
   });
@@ -749,6 +771,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     await closeApp(app);
     diagnostics.snapshot();
     diagnostics.stop();
+    await screen?.stop();
     if (ownsMockProvider) await mockProvider?.close();
     throw error;
   }
@@ -771,6 +794,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         const closed = await closeApp(app);
         diagnostics.snapshot();
         diagnostics.stop();
+        // Once the app has gone: an app whose screen ends first ends with an X error.
+        await screen?.stop();
         if (ownsMockProvider) {
           await mockProvider?.close();
         }

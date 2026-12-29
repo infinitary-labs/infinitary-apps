@@ -582,6 +582,23 @@ object PhoneDecision {
     /** The exact bytes the home's verifier checks, one binding per line in its order. */
     fun message(home: String, device: String, generation: Int, request: String, digest: String, nonce: String, expires: Long): String =
         listOf(format, "home:${home}", "device:${device}", "generation:${generation}", "request:${request}", "digest:${digest}", "nonce:${nonce}", "expires:${expires}", allow).joinToString("\n")
+
+    /** A shared Secrets card's row box: its answer name is this prefix and the use's request, ticked when it holds `rowValue`. */
+    const val rowField = "inf-secret-allow-"
+    const val rowValue = "allow"
+    /** The first line of one signature over a shared card's ticked rows. */
+    const val rowsFormat = "infinitary-secrets-decision/2"
+    /** What the computer lists beside `rowsFormat` when it reads the same list signed as Allow for this task. */
+    const val taskFormat = "infinitary-secrets-decision/2:allow-task"
+    /** The last line of a list signed as Allow for this task: each use runs and its task holds the allowance. */
+    const val allowTask = "decision:allow-task"
+
+    /** One use a rows signature covers, in the card's order. */
+    data class Use(val request: String, val digest: String, val nonce: String, val expires: Long)
+
+    /** The exact bytes the home's verifier checks for several uses: the head's lines, their count, then each use's lines in order, then `allow`, or `allowTask` with `task`. */
+    fun rowsMessage(home: String, device: String, generation: Int, uses: List<Use>, task: Boolean = false): String =
+        (listOf(rowsFormat, "home:${home}", "device:${device}", "generation:${generation}", "uses:${uses.size}") + uses.flatMap { listOf("request:${it.request}", "digest:${it.digest}", "nonce:${it.nonce}", "expires:${it.expires}") } + (if (task) allowTask else allow)).joinToString("\n")
 }
 
 object PhoneGoogleWords {
@@ -590,6 +607,8 @@ object PhoneGoogleWords {
     const val clientFileBytes = 16384
     /** Seconds between the computer's follow-up checks after a check that finds Google refusing (`GOOGLE_FOLLOW_UP_WAITS_MS`). */
     val followUpWaits: List<Double> = listOf(5.0, 15.0, 30.0, 60.0, 120.0)
+    /** Milliseconds a sign-in waits for the browser before the computer ends it (`SIGN_IN_WAIT_MS`). */
+    const val signInWaitMs = 900000L
     const val kind = "google"
     const val name = "Google"
     data class Item(val name: String?, val text: String)

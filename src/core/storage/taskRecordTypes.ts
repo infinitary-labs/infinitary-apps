@@ -572,7 +572,13 @@ export type TaskDelivery = {
    * (`check_change` rebuild, docs/forge.md "A rebuild on a new branch").
    * The move deletes neither branch; this names where the old work stays.
    */
-  formerBranches?: { branch: string; head?: string; at: number }[];
+  formerBranches?: {
+    branch: string;
+    head?: string;
+    at: number;
+    /** The last commit brought to this repository can differ from what was pushed. */
+    homeCopy?: { repoId: string | null; sha: string };
+  }[];
   /** The PR head the last CI read saw, or the assigned commit on an independent review task. */
   headSha?: string;
   /**
@@ -585,6 +591,16 @@ export type TaskDelivery = {
    * click while this stands, since the merge would leave these out.
    */
   unpushed?: { pushed: string; head: string; commits: string[] };
+  /**
+   * The commit a local-only task's working copy has checked out, read by
+   * the host after the crewmate's turn (#483): a local change has no
+   * version where the project lives, so this is the version a land would
+   * take. `at` is when it was read, so a reading taken before a merge card
+   * offered its version says nothing about that card. Absent until read,
+   * and on a change that goes where the project lives; a read the
+   * working copy cannot answer keeps the last reading.
+   */
+  localTip?: { head: string; at: number };
   /**
    * The lines the whole offered change adds and deletes (INF-820), read by
    * the host from git at `head` against its starting commit `base`; the fact
@@ -1006,6 +1022,12 @@ export type TaskRecord = {
    * while it is not pinned, and on rows written before the column.
    */
   pinnedAt?: number | null;
+  /**
+   * The task's name in at most three words, as its title's author wrote it
+   * (`SHORT_TITLE_MAX`). Null when none was written, and on rows written
+   * before the column; a reader then uses `taskShortTitle`.
+   */
+  shortTitle?: string | null;
 };
 
 /**

@@ -1443,6 +1443,66 @@
       <string>Ещё %2$ld шага не начаты · ваш старпом продолжает работать на компьютере %1$@</string>
     </dict>
   </dict>
+  <key>devicesMoveStepAboutFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>примерно %1$ld файл</string>
+      <key>few</key>
+      <string>примерно %1$ld файла</string>
+      <key>many</key>
+      <string>примерно %1$ld файлов</string>
+      <key>other</key>
+      <string>примерно %1$ld файла</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld файл</string>
+      <key>few</key>
+      <string>%1$ld файла</string>
+      <key>many</key>
+      <string>%1$ld файлов</string>
+      <key>other</key>
+      <string>%1$ld файла</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepProjectCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld проект</string>
+      <key>few</key>
+      <string>%1$ld проекта</string>
+      <key>many</key>
+      <string>%1$ld проектов</string>
+      <key>other</key>
+      <string>%1$ld проекта</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3843,6 +3903,26 @@
       <string>Каждый раз, когда приходят новые события. Infinitary проверяет их раз в %1$ld минуты.</string>
     </dict>
   </dict>
+  <key>settingsDecisionsAnswerTagsFit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>подходит %1$ld метка</string>
+      <key>few</key>
+      <string>подходят %1$ld метки</string>
+      <key>many</key>
+      <string>подходят %1$ld меток</string>
+      <key>other</key>
+      <string>подходят %1$ld метки</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4141,6 +4221,26 @@
       <string>%1$ld действий</string>
       <key>other</key>
       <string>%1$ld действия</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsHomeLine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$@ через этот вход.</string>
+      <key>few</key>
+      <string>Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$@ через эти входы.</string>
+      <key>many</key>
+      <string>Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$@ через эти входы.</string>
+      <key>other</key>
+      <string>Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$@ через эти входы.</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -4921,6 +5021,26 @@
       <string>первый в очереди · свободно: %2$ld процессоров и %1$@ ГБ</string>
       <key>other</key>
       <string>первый в очереди · свободно: %2$ld процессора и %1$@ ГБ</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Программа завершилась на компьютере %1$@ · остался %2$ld процесс</string>
+      <key>few</key>
+      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процесса</string>
+      <key>many</key>
+      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процессов</string>
+      <key>other</key>
+      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процесса</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

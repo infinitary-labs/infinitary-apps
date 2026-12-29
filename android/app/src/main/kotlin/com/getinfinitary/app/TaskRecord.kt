@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,8 +45,12 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +64,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -91,6 +98,7 @@ import com.getinfinitary.kit.PhoneTask
 import com.getinfinitary.kit.PhoneTaskFacts
 import com.getinfinitary.kit.PhoneTaskList
 import com.getinfinitary.kit.TaskEnding
+import com.getinfinitary.kit.sending
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
@@ -103,10 +111,11 @@ import kotlinx.serialization.json.JsonPrimitive
  * tabs. Info holds what needs attention, the relations, goal and what it does now; Crewmate holds the transcript, the
  * working line with Stop, and the steer box; the other tabs end with the record bar: Drop task, and Start, Continue, Try
  * again, Start again, Show the card or Done as the Mac offers. The open record reads itself again each second while
- * the computer is in reach. Ctrl+C stops a working crewmate, Ctrl+Enter sends a steer.
+ * the computer is in reach. Ctrl+C stops a working crewmate, Ctrl+Enter sends a steer. `shows` hears the task the record
+ * shows, a related key's included, and null once it leaves the screen, for Home's message to name.
  */
 @Composable
-fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: () -> Unit) {
+fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: () -> Unit, shows: (String?) -> Unit) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
     val liveCards by session.cards.collectAsState()
@@ -118,6 +127,10 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     val notice by session.changeNotice.collectAsState()
     var opened by rememberSaveable { mutableStateOf(id) }
     LaunchedEffect(id) { opened = id }
+    DisposableEffect(opened) {
+        shows(opened)
+        onDispose { shows(null) }
+    }
     val listed = board?.tasks?.firstOrNull { it.id == opened }
     var detail by remember(opened) { mutableStateOf<PhoneTask?>(null) }
     var crew by remember(opened) { mutableStateOf<PhoneCrew?>(null) }
@@ -158,6 +171,11 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
 
     val tabs = task?.let { PhoneRecord.tabs(it, files = PhoneTaskFiles.list(it.cards.orEmpty()).count) }.orEmpty()
     val shown = if (tabs.any { it.id == tab }) tab else "info"
+    // The transcript as the computer last read it, with the person's steers it does not carry yet at its end. The read
+    // names `crew` itself, never this, since the computer's revision speaks of the lines it wrote.
+    val transcript = crew?.let { PhoneIntentFold.crew(it, intents) }
+    val scroll = rememberScrollState()
+    FollowTheEnd(scroll, shown, transcript, live)
     LaunchedEffect(opened, reach, shown) {
         if (reach != PhoneReach.InReach) return@LaunchedEffect
         // Only the open record polls; the board follows pushes.
@@ -195,6 +213,22 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
         }
     }
 
+    // A Cards row, or a Files group's link, shows its card on Home as the iPhone's record does: one put aside comes back
+    // first, and a closed one is read again before the show, so Home finds it among the past cards and stands it alone.
+    // Home still turns when that read fails, as on the iPhone.
+    fun showCard(id: String) {
+        val row = task?.cards?.firstOrNull { it.id == id } ?: return
+        if (row.state != "open") {
+            scope.launch {
+                attempt { session.readPast(id) }
+                session.show(id)
+            }
+            return
+        }
+        if (liveCards.firstOrNull { it.id == id }?.minimized == true) scope.launch { attempt { session.bringBack(id) } }
+        session.show(id)
+    }
+
     val crewState = task?.let { PhoneRecord.crewState(it, live) }
     val stopping = task?.activity == "stopping" || busy == "crew-stop"
     fun stop() {
@@ -226,7 +260,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             return@Column
         }
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4)
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = PhoneTheme.space4)
                 .widthIn(max = 720.dp),
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
         ) {
@@ -235,12 +269,9 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             changesOff?.let { Text(it, style = PhoneFonts.callout, color = palette.secondary) }
             readProblem?.let { Text(it, style = PhoneFonts.callout, color = palette.warning) }
             when (shown) {
-                "crewmate" -> CrewContent(session, crew, live)
-                "cards" -> CardsContent(session, task)
-                "files" -> TaskFilesContent(session, task, thumbnails) { id ->
-                    if (liveCards.firstOrNull { it.id == id }?.minimized == true) scope.launch { attempt { session.bringBack(id) } }
-                    session.show(id)
-                }
+                "crewmate" -> CrewContent(session, transcript, live)
+                "cards" -> CardsContent(session, task, ::showCard)
+                "files" -> TaskFilesContent(session, task, thumbnails, ::showCard)
                 "activity" -> ActivityContent(task, now)
                 "timeline" -> task.timeRead?.let { TimelineContent(it) }
                 else -> InfoContent(session, task, now) { key ->
@@ -267,7 +298,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                     CrewStatus(state, live, now, stopping = stopping, canChange = session.canChange, stop = ::stop)
                     if (state == PhoneRecord.CrewState.closed) {
                         Text(PhoneRecordWords.crewClosed, style = PhoneFonts.callout, color = palette.muted, modifier = Modifier.testTag("crew-closed"))
-                    } else SteerBox(session, session.canChange, task, crew, state == PhoneRecord.CrewState.working, busy != null, { steerFocused = it }) { kind, args, restore ->
+                    } else SteerBox(session, session.canChange, task, transcript, state == PhoneRecord.CrewState.working, busy != null, { steerFocused = it }) { kind, args, restore ->
                         change(kind, args, "steer-task", PhoneRequest.`steer`, restore)
                     }
                 } else if (bar != null && showsBar) {
@@ -531,19 +562,17 @@ private fun Keys(keys: List<String>, open: (String) -> Unit) {
 }
 
 @Composable
-private fun CardsContent(session: PhoneSession, task: PhoneTask) {
+private fun CardsContent(session: PhoneSession, task: PhoneTask, show: (String) -> Unit) {
     val palette = LocalPalette.current
-    val scope = rememberCoroutineScope()
     val cards by session.cards.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         for (row in task.cards.orEmpty()) {
             val live = cards.firstOrNull { it.id == row.id }
+            // An open card the phone's stack does not hold yet has nothing to show; a closed one is read when pressed.
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(PhoneTheme.controlRadius)).background(palette.raised)
-                    .clickable(enabled = live != null, role = Role.Button) {
-                        if (live?.minimized == true) scope.launch { attempt { session.bringBack(row.id) } }
-                        session.show(row.id)
-                    }.padding(PhoneTheme.space3).testTag("record-card-${row.id}"),
+                    .clickable(enabled = live != null || row.state != "open", role = Role.Button) { show(row.id) }
+                    .padding(PhoneTheme.space3).testTag("record-card-${row.id}"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(PhoneIcons.card, contentDescription = null, tint = if (live != null) palette.accent else palette.muted, modifier = Modifier.size(16.dp))
@@ -579,6 +608,9 @@ private fun CrewContent(session: PhoneSession, crew: PhoneCrew?, live: PhoneCrew
                 if (line.kind == "sent" && line.from != "captain") {
                     Text(if (line.from == "firstmate") PhoneRecordWords.crewFirstmate else PhoneRecordWords.crewApp, style = PhoneFonts.caption, color = palette.muted)
                 }
+                if (line.sending) {
+                    Text(PhoneMessages.`phoneCommonSendingEllipsis`(), style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.testTag("crew-sending"))
+                }
                 line.name?.let { Text("$it · ${line.target.orEmpty()}", style = PhoneFonts.mono, color = palette.muted) }
                 if (line.kind == "brief" || line.kind == "report") {
                     var open by remember(line.id) { mutableStateOf(false) }
@@ -597,6 +629,38 @@ private fun CrewContent(session: PhoneSession, crew: PhoneCrew?, live: PhoneCrew
             }
         }
         live?.text?.takeIf { it.isNotEmpty() }?.let { Text(it, style = PhoneFonts.callout, color = palette.secondary, modifier = Modifier.testTag("crew-live")) }
+    }
+}
+
+/**
+ * The Crewmate tab follows its end while the person reads there and stays where they scrolled otherwise, as the Mac's
+ * and the iPhone's do (docs/ios.md): it opens at its end and the other tabs at their top, and while it follows, a new
+ * line, a steer shown at the tap among them, or a view the keyboard shortens brings the end back into sight.
+ */
+@Composable
+private fun FollowTheEnd(scroll: ScrollState, shown: String, crew: PhoneCrew?, live: PhoneCrewLive?) {
+    val crewmate = shown == "crewmate"
+    val reading by rememberUpdatedState(crewmate)
+    var following by remember { mutableStateOf(true) }
+    val slack = with(LocalDensity.current) { PhoneTheme.space2.roundToPx() }
+    LaunchedEffect(scroll) {
+        // A scroll at rest on the Crewmate tab decides it: the person's own, or one of the scrolls below, which end at the end.
+        snapshotFlow { scroll.isScrollInProgress }.collect { moving ->
+            if (!moving && reading) following = scroll.value >= scroll.maxValue - slack
+        }
+    }
+    // A content's end is measured in the frame it composes in, so each scroll reads it a frame later.
+    LaunchedEffect(shown) {
+        following = true
+        withFrameNanos {}
+        scroll.scrollTo(if (crewmate) scroll.maxValue else 0)
+    }
+    val last = crew?.lines?.lastOrNull()
+    val newest = listOf(crew?.lines?.size, last?.id, last?.sending, live?.text?.length)
+    LaunchedEffect(newest, scroll.viewportSize) {
+        if (!crewmate || !following) return@LaunchedEffect
+        withFrameNanos {}
+        scroll.scrollTo(scroll.maxValue)
     }
 }
 
@@ -624,7 +688,10 @@ private fun CrewStatus(state: PhoneRecord.CrewState, live: PhoneCrewLive?, now: 
     }
 }
 
-/** The Crewmate tab's box: words, and photos from the system Photo Picker, sent beside them as the Mac's box sends them. */
+/**
+ * The Crewmate tab's box: words, and photos from the system Photo Picker, sent beside them as the Mac's box sends them.
+ * Both stay across the activity being made again for a turn on its side, a new appearance or a new language.
+ */
 @Composable
 private fun SteerBox(
     session: PhoneSession,
@@ -642,7 +709,9 @@ private fun SteerBox(
     val scope = rememberCoroutineScope()
     val sets by session.homeTakesPictureSets.collectAsState()
     var draft by rememberSaveable(task.id) { mutableStateOf("") }
-    val photos = remember(task.id) { mutableStateListOf<PhonePhoto>() }
+    // A photo can pass the size Android lets an activity's saved state hold, so the photos are retained in memory, not
+    // saved beside the words, and go with the process.
+    val photos = retain(task.id) { mutableStateListOf<PhonePhoto>() }
     var loading by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(

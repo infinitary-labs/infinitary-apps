@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { appToolAxi, type BridgeToolSpec, type JsonSchema } from "../src/core/axi/appToolCommands";
 import {
   APP_TOOL_COMMANDS,
+  type AppToolVerbDef,
   appCommandForTool,
   CARD_AXI_COMMAND,
   CHANGE_AXI_COMMAND,
@@ -168,11 +169,13 @@ type Home = "prompt" | { command: string; verb: string; flag?: string };
 
 type DecodedVerbHelp = {
   description?: string;
-  flags?: Record<string, { description?: string }>;
+  required?: { flag: string; description?: string }[];
+  optional?: { flag: string; description?: string }[];
 };
 
 const verbHelpCache = new Map<string, DecodedVerbHelp>();
 
+/** A verb's whole help (`--help --full`), the home that carries every word of its tool's text. */
 async function loadVerbHelp(command: string, verb: string): Promise<DecodedVerbHelp> {
   const key = `${command}:${verb}`;
   const cached = verbHelpCache.get(key);
@@ -192,7 +195,7 @@ async function loadVerbHelp(command: string, verb: string): Promise<DecodedVerbH
       appToolAxi(command, specs, "0.0.0-test", async () => {
         throw new Error("command help must not connect to the task channel");
       }),
-      [verb, "--help"],
+      [verb, "--help", "--full"],
       {
         write: (chunk) => {
           stdout += chunk;
@@ -201,7 +204,7 @@ async function loadVerbHelp(command: string, verb: string): Promise<DecodedVerbH
     );
     const exitCode = Number(process.exitCode ?? 0);
     if (exitCode !== 0) {
-      throw new Error(`${command} ${verb} --help exited with code ${exitCode}`);
+      throw new Error(`${command} ${verb} --help --full exited with code ${exitCode}`);
     }
   } finally {
     process.exitCode = savedExitCode;
@@ -271,7 +274,12 @@ async function textOf(
 ): Promise<string> {
   if (home === "prompt") return promptFor(runtime, kind);
   const decoded = await loadVerbHelp(home.command, home.verb);
-  if (home.flag) return decoded.flags?.[home.flag]?.description ?? "";
+  if (home.flag)
+    return (
+      [...(decoded.required ?? []), ...(decoded.optional ?? [])].find(
+        (row) => row.flag === home.flag,
+      )?.description ?? ""
+    );
   return decoded.description ?? "";
 }
 
@@ -422,7 +430,14 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
     }
     const lineTokens = Math.ceil(block.length / 4);
     expect(lineTokens).toBeGreaterThan(0);
-    expect(lineTokens).toBeLessThan(600);
+    // A verb marked described-whole carries its tool's description under its template, which
+    // INF-13348's approved plan adds to the prompt (progress, 504 characters); the templates and
+    // command lines keep their own 600.
+    const described = APP_TOOL_COMMANDS.flatMap((def) =>
+      (def.verbs as readonly AppToolVerbDef[]).filter((verb) => verb.describedWhole),
+    ).map((verb) => CREWMATE_TOOLS.find((tool) => tool.name === verb.tool)?.description ?? "");
+    const describedTokens = Math.ceil(described.join("\n    ").length / 4);
+    expect(lineTokens).toBeLessThan(600 + describedTokens);
 
     const rows = RUNTIMES.flatMap((runtime) =>
       KINDS.map((kind) => {

@@ -8,6 +8,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -164,11 +165,15 @@ abstract class Journey {
     /** The card whose title is on the stage, reached through the pager's chevrons the way a person pages. */
     protected fun showCard(title: String) {
         repeat(MOST_CARDS) {
-            if (runCatching { card()?.text }.getOrNull() == title) return
+            val shown = runCatching { card()?.text }.getOrNull()
+            if (shown == title) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
-            val chevrons = pager.children.filter { it.isClickable }
-            chevrons.lastOrNull()?.click()
-            device.waitForIdle()
+            val position = runCatching { pager.children.firstNotNullOfOrNull { it.text } }.getOrNull()
+            pager.children.lastOrNull { it.isClickable }?.click() ?: return@repeat
+            // The row pages with an animation that waitForIdle does not wait for, so a title read straight after the press
+            // can still be the card paged from, and the next press would then page past the card asked for.
+            position?.let { waitForGone(By.res("card-pager").hasChild(By.text(it)), PAGE_MS) }
+            shown?.let { waitForGone(By.res("card-title").text(it), PAGE_MS) }
         }
         assertEquals("The card never came to the stage\n${dump()}", title, card()?.text)
     }
@@ -213,6 +218,26 @@ abstract class Journey {
         return target
     }
 
+    /**
+     * Taps a control the app may draw again between its find and the tap, such as the message area's newest round, which
+     * the conversation page read at each reach replaces with the page's own round. UiAutomator throws
+     * StaleObjectException before it sends any touch to a node gone by the tap, so finding it again taps once; a control
+     * still gone each time fails once the wait is spent.
+     */
+    protected fun tapRedrawn(selector: BySelector, timeout: Long = WAIT_MS) {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (true) {
+            val target = waitFor(selector, maxOf(0L, deadline - SystemClock.uptimeMillis()))
+                ?: fail("Nothing to tap: $selector\n${dump()}").let { error("unreachable") }
+            try {
+                target.click()
+                return
+            } catch (gone: StaleObjectException) {
+                if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$selector left the window each time it was found\n${dump()}", gone)
+            }
+        }
+    }
+
     protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =
         waitFor(selector, timeout) ?: run { fail("Never showed: $why\n${dump()}"); error("unreachable") }
 
@@ -246,6 +271,7 @@ abstract class Journey {
         const val OUT_OF_REACH_MS = 35_000L
         const val LAUNCH_MS = 20_000L
         private const val MOST_CARDS = 12
+        private const val PAGE_MS = 5_000L
         private const val CONTROL_BUDGET_MS = 60_000
         private const val DUMP_LIMIT = 8_000
     }

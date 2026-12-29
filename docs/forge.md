@@ -4811,7 +4811,10 @@ A repair of a Careful change the captain approved for merge needs this record at
 Every live attestation prefix outside the region, in project text or a person's words, is made inert the way no-mistakes does, so the check reads only the app's.
 
 `stageChangePresentation` reuses the card media reader and retains exact validated files in the task's card-media folder, outside its working copy and temporary folder.
-A recording keeps its inspected local poster and must be a playable H.264 MP4 below 10,000,000 bytes, silent unless it needs to be heard (`docs/card-authoring.md`, "Demo recordings"); it is never silently replaced by a still or GIF.
+A recording keeps its inspected local poster and must be a playable H.264 MP4 below 10,000,000 bytes,
+silent unless it needs to be heard (`docs/card-authoring.md`,
+"Demo recordings");
+it is never silently replaced by a still or GIF.
 The saved story keeps no mark for a sound track: each merge card, as it is drawn, reads its recordings' kept files and marks those that keep one, so the viewer does not mute them.
 The existing image, total-size, duration and resolution limits still apply, and no conversion happens silently.
 `TaskService` owns the revisions, attachment states, branch/local completion binding and last complete hosted publication in `TaskDelivery.presentation`.

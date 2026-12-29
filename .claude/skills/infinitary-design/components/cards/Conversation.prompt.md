@@ -30,7 +30,7 @@ Oldest at the top, the newest at the foot, the body scrolled to the foot on open
   A card tile keeps its key as text, since the tile is one control.
   A key's summary sits outside the conversation's column, level with the key, and a click or Enter opens the task's record in front of the conversation; Esc or Hide returns to the same place.
 - **A card tile.**
-  Before each act on a card: a button with a 1 px `--line-1` border, `--radius-m`, `--bg-2` fill (`--bg-3` and `--line-2` on hover), padding `--space-2` by `--space-3`, the card's kind chip, its title cut with an ellipsis, and its task's key in mono `--fg-3`.
+  Before each act on a card: a button with a 1 px `--line-1` border, `--radius-m`, `--bg-2` fill (`--bg-3` and `--line-2` on hover), padding `--space-2` by `--space-3`, the card's kind chip while the card still waits on the captain and a neutral Past chip once it is over, in both views, its title cut with an ellipsis, and its task's key in mono `--fg-3`.
   A press of a card's button follows as the captain's bubble, "Chose “Approve and build”"; a line typed under it follows as their bubble, then the author's first answer: the first mate beside its mark, a crewmate after a mono "Crewmate" label.
 - Rounds are `--space-5` apart; the parts of a round `--space-2`.
 

@@ -350,11 +350,23 @@ object PhoneConversation {
         if (card.actions.isEmpty()) "note" else if (card.author == "host") "attention" else "decision"
 
     /**
-     * Cards waiting on the captain, newest first: every live card the computer shows, those put aside included; a card
-     * its author ended, or one still waiting on its author's first close-out, waits on nothing of theirs (`onStage`).
+     * Whether a card waits on the captain: one its author ended, or one still waiting on its author's first close-out,
+     * waits on nothing of theirs (`onStage`).
+     */
+    private fun waits(card: PhoneCard): Boolean = (card.awaiting == null || card.sentBackAt != null) && card.value["ended"].isNull
+
+    /**
+     * What a round's card reads as on its tile: its kind while it is among the live cards and waits on the captain, else
+     * `past`, as the Mac's tile does.
+     */
+    fun tile(card: PhoneConversationRound.Card, live: List<PhoneCard>): String =
+        if (live.any { it.id == card.id && waits(it) }) card.presentation else "past"
+
+    /**
+     * Cards waiting on the captain, newest first: every live card the computer shows, those put aside included.
      * The project focus leaves out the cards it holds off Home (`PhoneProjectFocus.holdsBack`).
      */
     fun waiting(cards: List<PhoneCard>, focus: String? = null, board: PhoneBoard? = null): List<PhoneCard> =
-        cards.filter { (it.awaiting == null || it.sentBackAt != null) && it.value["ended"].isNull && !PhoneProjectFocus.holdsBack(it, focus, board) }
+        cards.filter { waits(it) && !PhoneProjectFocus.holdsBack(it, focus, board) }
             .sortedByDescending { it.value["createdAt"].numeric ?: 0.0 }
 }

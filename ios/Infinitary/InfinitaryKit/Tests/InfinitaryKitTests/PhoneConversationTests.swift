@@ -128,4 +128,23 @@ struct PhoneConversationTests {
         #expect(answered.map(\.card.title) == ["Usage this week", "A panel that charts your backlog"])
         #expect(answered.map(\.round.you) == ["Got it", "Approve and build"])
     }
+
+    /// Issue #869: a card's row reads as waiting only while its card does. In the recording two cards were pressed and
+    /// two were only written under; then the author of one of those ends it, as the computer sends an ended card.
+    @Test func aCardThatIsOverReadsAsPast() throws {
+        func tiles(_ live: [PhoneCard]) -> [String] {
+            reading.whole.rounds.compactMap(\.card).map { "\($0.title): \(PhoneConversation.tile($0, live: live))" }
+        }
+        #expect(tiles(reading.cards) == [
+            "Usage this week: past", "Your reminders: note", "Which chart reads best?: decision", "A panel that charts your backlog: past",
+        ])
+        let ended = try reading.cards.map { card in
+            guard card.title == "Which chart reads best?", case .object(var fields) = card.value else { return card }
+            fields["ended"] = .object(["at": .number(1_795_453_700_000), "line": .string("Its crewmate ended this card.")])
+            return try JSONDecoder().decode(PhoneCard.self, from: JSONEncoder().encode(PhoneJSON.object(fields)))
+        }
+        #expect(tiles(ended) == [
+            "Usage this week: past", "Your reminders: note", "Which chart reads best?: past", "A panel that charts your backlog: past",
+        ])
+    }
 }

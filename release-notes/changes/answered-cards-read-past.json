@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "answered-cards-read-past",
+      "kind": "fix",
+      "area": "cards",
+      "title": "An answered card no longer looks like it still needs you in the conversation",
+      "body": "In the conversation, a card you have answered, or one that has ended, now reads Past in grey. Before, it kept its red Attention or blue Decision label. A card that still waits on you keeps its label. The iPhone, iPad and Android apps show the same.",
+      "picture": {
+        "dark": "answered-cards-read-past-dark.webp",
+        "light": "answered-cards-read-past-light.webp",
+        "alt": "The conversation's Cards view: two cards waiting on you keep their Decision and Attention labels, and the two under Answered read Past in grey."
+      },
+      "noDocsSite": "The page on the conversation says which cards it lists and how to open them, not what a card's label reads.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

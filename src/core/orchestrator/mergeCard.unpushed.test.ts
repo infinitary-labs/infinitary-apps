@@ -163,6 +163,50 @@ async function shownAtA({ chosen = false } = {}) {
   };
 }
 
+/** The captain's approval at A, held by a commit in the chosen folder's copy that was never pushed. */
+async function heldByUnpushed() {
+  const at = await shownAtA({ chosen: true });
+  const { crewmate, h, taskId, worktree, git, A, shown } = at;
+  h.supervisor.cardActions.replyFromView(
+    shown.id,
+    "Also make the night reading true.",
+    undefined,
+    null,
+  );
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
+  const clicked = h.supervisor.cardActions.act(shown.id, "merge");
+  await tick();
+  writeFileSync(join(worktree, "night.ts"), "export const night = 1;\n");
+  git("add", "night.ts");
+  git("commit", "--quiet", "-m", "fix: night reading");
+  const B = git("rev-parse", "HEAD");
+  await endTurn(crewmate, taskId, "Made the night reading true.");
+  await Promise.resolve(clicked);
+  await vi.waitFor(() =>
+    expect(h.tasks.get(taskId)?.delivery).toMatchObject({
+      unpushed: { pushed: A, head: B },
+      mergeAuthorization: { status: "standing", waiting: { on: "repair", head: A } },
+    }),
+  );
+  // The turn's end tries the merge too, and one task settles once at a time.
+  const quiet = () =>
+    vi.waitFor(() => expect(h.supervisor.settling.locks.holder(taskId)).toBeUndefined());
+  await quiet();
+  const merge = vi.spyOn(at.service().merges, "merge");
+  /** One more try of the kept merge, from its first read to its last write. */
+  const tryKept = async () => {
+    merge.mockClear();
+    await h.supervisor.settling.kept.runMergeAuthorization(taskId);
+    expect(merge).toHaveBeenCalled();
+    await quiet();
+  };
+  return {
+    ...at,
+    tryKept,
+    waitsOn: () => h.tasks.get(taskId)?.delivery?.mergeAuthorization?.waiting?.on,
+  };
+}
+
 describe("a merge card while its task branch holds unpushed commits (INF-7438)", () => {
   it("refuses Merge while the newer commits are unpushed, tells the crewmate to push, and calls their review a newer pass", async () => {
     const { forge, crewmate, reviewer, h, project, taskId, branch, git, A, shown, worktree } =
@@ -362,45 +406,50 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
   // Issue #3132: a copy in a chosen folder can be away, such as on a drive that is not
   // connected. Nothing can read it then, and what it was last read to hold still holds.
   it("keeps the merge waiting once the folder that holds the unpushed commits is away", async () => {
-    const { forge, crewmate, h, project, taskId, worktree, git, A, shown } = await shownAtA({
-      chosen: true,
-    });
-    h.supervisor.cardActions.replyFromView(
-      shown.id,
-      "Also make the night reading true.",
-      undefined,
-      null,
-    );
-    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
-    const clicked = h.supervisor.cardActions.act(shown.id, "merge");
-    await tick();
-    writeFileSync(join(worktree, "night.ts"), "export const night = 1;\n");
-    git("add", "night.ts");
-    git("commit", "--quiet", "-m", "fix: night reading");
-    const B = git("rev-parse", "HEAD");
-    await endTurn(crewmate, taskId, "Made the night reading true.");
-    await Promise.resolve(clicked);
-    await vi.waitFor(() =>
-      expect(h.tasks.get(taskId)?.delivery).toMatchObject({
-        unpushed: { pushed: A, head: B },
-        mergeAuthorization: { status: "standing", waiting: { on: "repair", head: A } },
-      }),
-    );
-
+    const { forge, project, worktree, git, A, tryKept, waitsOn } = await heldByUnpushed();
     const away = `${worktree}-away`;
     renameSync(worktree, away);
-    await h.supervisor.settling.kept.runMergeAuthorization(taskId);
+    await tryKept();
     expect(forge.merges).toEqual([]);
-    expect(h.tasks.get(taskId)?.delivery?.mergeAuthorization).toMatchObject({
-      status: "standing",
-      waiting: { on: "repair", head: A },
-    });
+    expect(waitsOn()).toBe("repair");
 
     // Back, and with nothing left unpushed, it merges.
     renameSync(away, worktree);
     git("reset", "--quiet", "--hard", A);
-    await h.supervisor.settling.kept.runMergeAuthorization(taskId);
+    await tryKept();
     expect(forge.merges).toEqual([A]);
+    await removeOnceGitEnds(project.dir);
+  });
+
+  it("merges with the folder away once the copy had nothing left unpushed when it was last read", async () => {
+    const { forge, project, worktree, git, A, tryKept, waitsOn } = await heldByUnpushed();
+    git("reset", "--quiet", "--hard", A);
+    forge.states = ["pending"];
+    await tryKept();
+    await vi.waitFor(() => expect(waitsOn()).toBe("checks"));
+
+    renameSync(worktree, `${worktree}-away`);
+    forge.states = ["success"];
+    await tryKept();
+    expect(forge.merges).toEqual([A]);
+    await removeOnceGitEnds(project.dir);
+  });
+
+  // A damaged repository: the pushed commit cannot be read, so git cannot say what lies past it.
+  it("keeps the last reading while git cannot compare the copy with the pushed version", async () => {
+    const { forge, project, worktree, A, tryKept, waitsOn } = await heldByUnpushed();
+    const pushed = join(project.dir, ".git", "objects", A.slice(0, 2), A.slice(2));
+    renameSync(pushed, `${pushed}-lost`);
+    forge.states = ["pending"];
+    await tryKept();
+    await vi.waitFor(() => expect(waitsOn()).toBe("checks"));
+
+    renameSync(`${pushed}-lost`, pushed);
+    renameSync(worktree, `${worktree}-away`);
+    forge.states = ["success"];
+    await tryKept();
+    expect(forge.merges).toEqual([]);
+    await vi.waitFor(() => expect(waitsOn()).toBe("repair"));
     await removeOnceGitEnds(project.dir);
   });
 

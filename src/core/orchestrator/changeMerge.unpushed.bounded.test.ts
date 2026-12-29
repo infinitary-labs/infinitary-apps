@@ -3,10 +3,12 @@
  * pushed (docs/delivery-rigor.md, "The unpushed commits are a typed
  * reading"; issue #3132). The rule: a merge goes out, or a change goes in
  * line for a batch, only while the task's working copy names no commit past
- * that version: asked now or, where it cannot be asked, as last read.
+ * that version: asked now or, while it is lost or its computer cannot say,
+ * as it last answered. A task with no copy to ask names none.
  *
- * Every case drives the real merge over a fresh record; the host and the
- * working copy's answers are stand-ins (mergeCard.unpushed.test.ts and
+ * Every case drives the real merge over a fresh record: tried once with its
+ * check passed, or first while the check still runs. The host and the
+ * copy's answers are stand-ins (mergeCard.unpushed.test.ts and
  * placedWorkingCopies.test.ts read real ones).
  */
 
@@ -23,13 +25,13 @@ const NEWER = "9c41f7d2a6b8e0c3d5f1a7b9e2c4d6f8a0b1c3e5";
 const EARLIER = "1d7e3b5a9c0f2e4d6b8a1c3e5f7092b4d6e8f0a1";
 const ahead: Unpushed = { head: NEWER, commits: [NEWER] };
 
-/** What the task's copy answers as the merge asks, null where nothing can. */
-const COPIES = {
-  "here, not in its place": { place: "here", answer: null },
-  "on another computer that cannot say": { place: "there", answer: null },
-  "on another computer, ahead": { place: "there", answer: ahead },
-  "on another computer, with nothing ahead": { place: "there", answer: undefined },
+/** What the copy answers as a merge asks, by the computer it is on. */
+const ANSWERS = {
+  "on another computer": ["ahead", "nothing ahead", "cannot say"],
+  here: ["not in its place", "no copy"],
 } as const;
+type Place = keyof typeof ANSWERS;
+type Answer = (typeof ANSWERS)[Place][number];
 
 /** The last reading the record holds, by the pushed version it was taken against. */
 const READINGS = {
@@ -40,9 +42,17 @@ const READINGS = {
 
 const SENDERS = ["an approved pull request", "a pull request", "a batch"] as const;
 
-type Copy = (typeof COPIES)[keyof typeof COPIES];
+/** Whether each try is held, from the last reading and the copy's answers alone. */
+function held(pushed: string | undefined, answers: readonly Answer[]): boolean[] {
+  let known = pushed === HEAD;
+  return answers.map((answer) => {
+    if (answer === "ahead") known = true;
+    if (answer === "nothing ahead") known = false;
+    return known && answer !== "no copy";
+  });
+}
 
-/** A host whose pull request is open at `HEAD`, its checks green, and may merge. */
+/** A host whose pull request is open at `HEAD` and may merge once its checks pass. */
 class OpenPull extends FakeForge {
   override change: ForgeChange = {
     number: 23,
@@ -66,12 +76,20 @@ class OpenPull extends FakeForge {
   }
 }
 
-/** One merge asked for at `HEAD`; whether it went out or in line. */
-async function merges(sender: (typeof SENDERS)[number], copy: Copy, pushed: string | undefined) {
+/** A merge at `HEAD` tried once for each answer, the checks passed at the last: what went, and each try's words. */
+async function tries(
+  sender: (typeof SENDERS)[number],
+  place: Place,
+  pushed: string | undefined,
+  answers: readonly Answer[],
+) {
+  let answer: Answer = answers[0] as Answer;
+  const worktreeDir = "/nowhere/infinitary-copy";
   const copies: Pick<ChangeDeliveryOptions, "workspace" | "unpushed"> = {
-    unpushed: async () => copy.answer,
+    unpushed: async () =>
+      answer === "ahead" ? ahead : answer === "nothing ahead" ? undefined : null,
     workspace: {
-      lostCopy: () => (copy.place === "here" ? Promise.resolve(true) : undefined),
+      lostCopy: () => Promise.resolve(answer === "not in its place"),
       reviewChangeReading: async () => {
         throw new Error("No review change is read here.");
       },
@@ -80,48 +98,58 @@ async function merges(sender: (typeof SENDERS)[number], copy: Copy, pushed: stri
   const reading: Partial<TaskDelivery> = pushed
     ? { headSha: HEAD, unpushed: { pushed, ...ahead } }
     : { headSha: HEAD };
-  const place = (tasks: TaskService) => {
+  const seed = (tasks: TaskService) => {
     tasks.delivery.recordChangeEvidence(TASK, reading);
-    if (copy.place === "there") tasks.placement.setDevice(TASK, "device-attic");
+    if (place === "on another computer") tasks.placement.setDevice(TASK, "device-attic");
+  };
+  const run = async (forge: FakeForge, merge: () => Promise<{ text: string }>) => {
+    const said: string[] = [];
+    for (const [index, next] of answers.entries()) {
+      answer = next;
+      forge.states = index === answers.length - 1 ? ["success"] : ["pending"];
+      said.push((await merge()).text);
+    }
+    return said;
   };
   if (sender === "a batch") {
-    const at = home({ copies });
+    const at = home({ copies, worktreeDir });
     await at.confirmed();
-    place(at.tasks);
-    const outcome = await at.service.merges.merge(TASK, at.guard());
+    seed(at.tasks);
+    const said = await run(at.forge, () => at.service.merges.merge(TASK, at.guard()));
     await at.pass();
-    return { went: at.open()?.members.map((change) => change.head) ?? [], outcome };
+    return { went: at.open()?.members.map((change) => change.head) ?? [], said };
   }
   const forge = new OpenPull();
   const at = setup({ forge, copies });
-  await insertDirectPrTask(at.tasks, at.repos);
-  place(at.tasks);
-  const outcome = await at.service.merges.merge(
-    TASK,
-    sender === "a pull request"
-      ? undefined
-      : { head: HEAD, prNumber: 23, unattended: true, beforeDispatch: () => undefined },
+  await insertDirectPrTask(at.tasks, at.repos, { worktreeDir });
+  seed(at.tasks);
+  const guard = { head: HEAD, prNumber: 23, unattended: true, beforeDispatch: () => undefined };
+  const said = await run(forge, () =>
+    at.service.merges.merge(TASK, sender === "a pull request" ? undefined : guard),
   );
-  return {
-    went: forge.calls
-      .filter((call) => call.startsWith("putIn"))
-      .map((call) => call.split(" ").at(-1)),
-    outcome,
-  };
+  const went = forge.calls
+    .filter((call) => call.startsWith("putIn"))
+    .map((call) => call.split(" ").at(-1));
+  return { went, said };
 }
 
 describe("a merge while its task's working copy may hold commits never pushed", () => {
   for (const sender of SENDERS)
-    it(`sends ${sender} only while no commit past it is known, in every bounded case`, async () => {
-      const wrong: string[] = [];
-      for (const [where, copy] of Object.entries(COPIES))
-        for (const [which, pushed] of Object.entries(READINGS)) {
-          const { went, outcome } = await merges(sender, copy, pushed);
-          const held = copy.answer === null ? pushed === HEAD : copy.answer !== undefined;
-          const says = outcome.text.includes(`1 commit past ${HEAD}`);
-          if (went.join() !== (held ? "" : HEAD) || says !== held)
-            wrong.push(`${where}, last reading ${which}: ${JSON.stringify({ went, outcome })}`);
-        }
-      expect(wrong).toEqual([]);
-    });
+    for (const place of Object.keys(ANSWERS) as Place[])
+      for (const [which, pushed] of Object.entries(READINGS))
+        it(`sends ${sender} only while no commit past it is known, its copy ${place} and its last reading ${which}, in every bounded case`, async () => {
+          const orders: Answer[][] = ANSWERS[place].flatMap((first) => [
+            [first],
+            ...ANSWERS[place].map((then) => [first, then]),
+          ]);
+          const wrong: string[] = [];
+          for (const answers of orders) {
+            const { went, said } = await tries(sender, place, pushed, answers);
+            const want = held(pushed, answers);
+            const holds = said.map((text) => text.includes(`1 commit past ${HEAD}`));
+            if (went.join() !== (want.at(-1) ? "" : HEAD) || holds.join() !== want.join())
+              wrong.push(`${answers.join(", then ")}: ${went} ${said}`);
+          }
+          expect(wrong).toEqual([]);
+        });
 });

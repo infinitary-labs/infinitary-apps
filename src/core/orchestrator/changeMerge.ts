@@ -690,12 +690,16 @@ export class ChangeMerge {
   ): Promise<MergeAttempt | undefined> {
     const { tasks, unpushed: there, workspace } = this.options;
     const record = tasks.get(taskId);
-    const read = record
-      ? await unpushedCommits(record, head, { machines: { unpushed: there }, workspace })
-      : undefined;
-    // Kept, so this hold outlasts a copy that cannot be read (null) at the next look.
-    if (read) tasks.delivery.recordChangeEvidence(taskId, { unpushed: read });
-    const unpushed = read === null ? record?.delivery?.unpushed : read;
+    if (!record) return undefined;
+    const reads = { machines: { unpushed: there }, workspace };
+    const read = await unpushedCommits(record, head, reads, "unread");
+    if (read === "unread") return undefined;
+    const last = tasks.get(taskId)?.delivery?.unpushed;
+    // Saved for the next look at a copy that cannot be read (null): commits found, so they still
+    // hold it, and nothing ahead, so an earlier reading no longer does.
+    if (read !== null && (read || last))
+      tasks.delivery.recordChangeEvidence(taskId, { unpushed: read });
+    const unpushed = read === null ? last : read;
     if (unpushed?.pushed !== head) return undefined;
     const count = unpushed.commits.length;
     const commits =

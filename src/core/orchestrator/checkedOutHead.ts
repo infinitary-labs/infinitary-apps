@@ -56,26 +56,25 @@ export const UNPUSHED_COMMITS_KEPT = UNPUSHED_LIMIT;
  * The commits a task's working copy holds past `pushed`, by default the
  * version where the project lives (INF-7438), read with git where the
  * working copy lives: on this computer, or asked of the computer it runs
- * on (INF-8206). Undefined when nothing is ahead or the pushed version is
- * not in the working copy. Null when the computer there cannot say, as one
- * on an older contract, out of reach or failing the read cannot: the caller
- * keeps what it last read, since a home reading before its paired
- * connection is back would otherwise end a merge card's `tip` hold. Null
- * for a lost copy here too (`copyIsLost`).
- * Undefined too while the task's checks follow another change it selected
- * (`checkTarget`): `headSha` is then that change's version, which the
+ * on (INF-8206). Undefined when nothing is ahead. Null when the computer
+ * there cannot say, as one on an older contract, out of reach or failing the
+ * read cannot: the caller keeps what it last read, since a home reading
+ * before its paired connection is back would otherwise end a merge card's
+ * `tip` hold. Null for a lost copy here too (`copyIsLost`).
+ * What was not read answers `unread`, undefined by default, which a caller
+ * that must tell it from nothing ahead gives a value of its own: no folder or
+ * checkout here, a pushed version git cannot compare with the copy, and any
+ * copy while the task's checks follow another change it selected
+ * (`checkTarget`), since `headSha` is then that change's version, which the
  * task's own commits never push to, so a hold would never clear.
- * A copy this computer has no folder or checkout for answers `unread`,
- * undefined by default; a caller that must tell it from a copy with
- * nothing ahead passes null.
  */
-export async function unpushedCommits(
+export async function unpushedCommits<Unread extends string | null | undefined = undefined>(
   record: TaskRecord,
   pushed = record.delivery?.headSha,
   { machines, workspace }: CopyReads,
-  unread: null | undefined = undefined,
-): Promise<NonNullable<TaskRecord["delivery"]>["unpushed"] | null> {
-  if (record.delivery?.checkTarget || !pushed) return undefined;
+  unread?: Unread,
+): Promise<NonNullable<TaskRecord["delivery"]>["unpushed"] | null | Unread> {
+  if (record.delivery?.checkTarget || !pushed) return unread;
   if (record.deviceId) {
     const asked = machines?.unpushed?.(record.id, pushed);
     const there = asked ? await asked.catch(() => null) : null;
@@ -89,7 +88,8 @@ export async function unpushedCommits(
   );
   if (!head) return unread;
   const ahead = await unpushedPast(dir, pushed, head);
-  return ahead ? { pushed, ...ahead } : undefined;
+  if (ahead === null) return unread;
+  return ahead && { pushed, ...ahead };
 }
 
 /**

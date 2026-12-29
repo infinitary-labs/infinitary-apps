@@ -1037,11 +1037,9 @@ A failed batch still needs a repair.
   While that reading stands at the offered version, the card's line and the refused click say the crewmate must push those commits and show the card again, since a merge would leave them out, and the author's wake says the same; the reading after a push clears it.
   A working copy on another computer reads them there and answers them with its checkout (`inf:working-copy:status` with `pushed`, `working-copy-unpushed.md`, INF-8206); a computer without that change, out of reach or failing the read answers nothing, so the record keeps the reading it last had, and a task records none whose checks follow another change it selected (`checkTarget`), which its own commits never push to.
   The merge step reads the working copy again right before it sends (`ChangeMerge.unpushedPast`), for a pull request and a batch alike: a click that waited for the crewmate's turn, a kept approval and an autonomy merge reach it long after the card was read, so commits left unpushed meanwhile stop the merge, under an approval as a moved version does: a kept approval waits for the push and its repair declaration, and the wait's notes to the first mate and the crewmate name the push.
-  Where it cannot read the copy then - one here that is not in its place (`copyIsLost`),
-  or one on a computer out of reach - the last reading of that version keeps the merge waiting while it names commits never pushed,
-  the merge step's own included,
-  which it saves;
-  with no such reading nothing holds it.
+  It saves what the copy answers, nothing left unpushed included.
+  Where the copy cannot be read then, one here that is not in its place (`copyIsLost`) or one on a computer out of reach,
+  its last answer for that version decides, and with none nothing holds the merge.
   A merge sent with no approval, on the captain's words or under autonomy, reads them against the version the pull request is at and is refused the same way.
   A newer story revision at the same version does not hold Merge: the click merges that version, as above.
   A local-only change is never pushed, so its version is its working copy's committed tip (`TaskDelivery.localTip`, #483): the check watch reads it where the working copy lives, never where a project lives, after the crewmate's turn ends and on every tick while its merge card waits under a captain's reply or is held, once a merge card offered the change.

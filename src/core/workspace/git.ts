@@ -651,21 +651,22 @@ export async function checkoutOf(
 
 /**
  * The commits `head` holds past `pushed` in a working copy (INF-7438): the
- * newest `UNPUSHED_LIMIT` of them. Undefined when nothing is ahead, and
- * when `pushed` is not in that working copy, since then nothing says the
- * tip is ahead of it.
+ * newest `UNPUSHED_LIMIT` of them. Undefined when nothing is ahead. Null
+ * when git cannot compare the two, as where `pushed` is not in that working
+ * copy, since then nothing says whether the tip is ahead of it.
  */
 export async function unpushedPast(
   cwd: string,
   pushed: string,
   head: string,
-): Promise<Unpushed | undefined> {
+): Promise<Unpushed | undefined | null> {
   if (head === pushed) return undefined;
   const listed = await git(cwd, [
     "rev-list",
     `--max-count=${UNPUSHED_LIMIT}`,
     `${pushed}..${head}`,
-  ]).catch(() => "");
+  ]).catch(() => null);
+  if (listed === null) return null;
   const commits = listed.split("\n").filter(Boolean);
   return commits.length > 0 ? { head, commits } : undefined;
 }

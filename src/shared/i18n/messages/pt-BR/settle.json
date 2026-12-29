@@ -33,7 +33,7 @@
   "settleApprovalDraftUnknown": "seu clique envia para revisão e mescla quando for aprovada",
   "settleApprovalLabel": "Aprovação",
   "settleApprovalNoOne": "obrigatória, ninguém foi chamado ainda",
-  "settleApprovalOlderCommits": "apenas para commits anteriores",
+  "settleApprovalOlderCommits": "Novos commits desde a aprovação",
   "settleApprovalSignInMaySkip": "{state}; sua conta conectada pode mesclar sem ela",
   "settleApprovalUnread": "obrigatória; ainda não foi possível ler quem aprovou",
   "settleApprovalWaitsOn": "aguarda {who}",

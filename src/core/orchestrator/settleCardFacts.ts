@@ -747,12 +747,7 @@ export class SettleFacts {
         stale ? [saidPart("settleApprovalOlderCommits")] : undefined,
       );
     } else if (stale) {
-      state(
-        "approval",
-        "warn",
-        saidMark(said("settleApprovalLabel")),
-        saidMark(said("settleApprovalOlderCommits")),
-      );
+      state("approval", "warn", undefined, saidMark(said("settleApprovalOlderCommits")));
     }
     // The captain's standing override (docs/delivery-rigor.md, "The
     // holds"): what his words passed, with his words and how long on rest.

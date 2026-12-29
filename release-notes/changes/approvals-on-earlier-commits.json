@@ -9,7 +9,7 @@
       "picture": {
         "dark": "approvals-on-earlier-commits-dark.webp",
         "light": "approvals-on-earlier-commits-light.webp",
-        "alt": "Merge card with an Approval warning that approvals cover earlier commits only."
+        "alt": "Merge card showing the New commits since approval warning."
       },
       "provenance": { "origin": "change" }
     }

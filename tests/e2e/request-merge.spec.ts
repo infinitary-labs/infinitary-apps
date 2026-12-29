@@ -361,7 +361,8 @@ test("the merge card warns when GitHub approvals cover only earlier commits (#33
     const button = page.getByRole("button", { name: MERGE, exact: true });
     await expect(button).toBeVisible();
     const strip = factsStrip(cardBody(page, title));
-    await expect(strip.approval).toHaveText(m.settleApprovalOlderCommits());
+    // The warning is complete on its own; the full item must not repeat the Approval label.
+    await expect(strip.cell("approval")).toHaveText(m.settleApprovalOlderCommits());
     await regionShot(strip.strip, test.info().outputPath("approval-after.png"));
     await heroShot(app, page, {
       region: shownCard(page, title),

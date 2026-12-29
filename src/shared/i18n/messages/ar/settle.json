@@ -42,7 +42,7 @@
   "settleApprovalDraftUnknown": "نقرتك ترسله للمراجعة، ثم تدمج بعد الموافقة",
   "settleApprovalLabel": "الموافقة",
   "settleApprovalNoOne": "مطلوبة، ولم يُطلب من أحد بعد",
-  "settleApprovalOlderCommits": "للإيداعات الأقدم فقط",
+  "settleApprovalOlderCommits": "إيداعات جديدة منذ الموافقة",
   "settleApprovalSignInMaySkip": "{state}؛ يمكن لتسجيل دخولك الدمج من دونها",
   "settleApprovalUnread": "مطلوبة؛ تعذّرت حتى الآن قراءة من وافق",
   "settleApprovalWaitsOn": "بانتظار {who}",

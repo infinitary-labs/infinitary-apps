@@ -45,6 +45,7 @@ function typingReply(cardId: string): boolean {
 
 const localOf = (state: ShellState, cardId: string): DraftLocal => ({
   answers: state.cardAnswers[cardId]?.answers ?? null,
+  pageSet: state.cardAnswers[cardId]?.pageSet,
   words: state.replyDrafts[cardId] ?? null,
   notes: state.replyNotes[cardId] ?? null,
   reviewModel: homeTakesReviewModels(state.thisMac)

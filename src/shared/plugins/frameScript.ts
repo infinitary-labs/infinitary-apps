@@ -98,8 +98,9 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  *   `inf-expanded` event (docs/card-authoring.md, "A part full screen").
  * - `inf.stage(name, value, apply?)` - a JSON snapshot staged under a name
  *   beside the body's own form (inline decisions, contract 4.22). It joins
- *   the form's answers, the card's unsent draft included, and is submitted
- *   only with them. `apply(value)` sets the preview's own controls to a
+ *   the form's answers and is submitted only with them; the card's unsent
+ *   draft takes it once the captain moves it, never as the page staged it
+ *   by itself. `apply(value)` sets the preview's own controls to a
  *   snapshot, as the captain would; the bridge calls it for another
  *   window's setting and one restored at the body's birth, and sends only
  *   what the preview stages back, so a preview that gave none, or whose
@@ -266,7 +267,7 @@ ${FRAME_SCROLL_BAR_SCRIPT}
   var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, opened: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null };
+  var form = { on: false, locked: false, fill: null, late: [], filling: false, applying: false, acted: false, settings: new Map(), staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, opened: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null };
   var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
@@ -553,8 +554,11 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
       else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startForm);
       else startForm();
     } else if (data.type === "fill") {
-      // Another window's change to the draft: applied to the body on screen.
-      if (form.on && !form.locked && Array.isArray(data.answers)) fillForm(data.answers, true);
+      // Another window's change to the draft: applied to the body on screen,
+      // and to one whose form has not started, such as a held page, as it starts.
+      if (form.locked || !Array.isArray(data.answers)) return;
+      if (form.on) fillForm(data.answers, true);
+      else form.late = form.late.concat(data.answers);
     } else if (data.type === "tasks") {
       var known = {};
       var any = false;
@@ -600,6 +604,8 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
       var back = expandable()[data.index];
       var detail;
       try { detail = back && JSON.parse(data.state); } catch (e) { return; }
+      // What the captain moved in the part's full-screen copy is theirs here too.
+      form.acted = true;
       if (back) back.dispatchEvent(new CustomEvent("inf-expanded", { detail: detail }));
     } else if (data.type === "focus") {
       returnFocus();
@@ -1161,4 +1167,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-lT2pMuKzem3xCrhCh9mkraw5kNGUH1gc3lFkY2cVSBI=";
+export const FRAME_BRIDGE_SHA256 = "sha256-99wOKRVc86pXTFTruxWc41xdSZtOhR7QFYcLrdoBpMU=";

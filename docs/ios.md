@@ -950,6 +950,7 @@ Its hello lists the `card-drafts` change; a computer whose welcome does not list
 - A change goes once the captain pauses for `PhoneContract.draftQuietMs` (the Mac's `DRAFT_QUIET_MS`), one request per card at a time with the newest change waiting behind it, so words typed into the field never go key by key.
   Words longer than a reply may hold wait until they fit.
 - Another screen's picks reach a body on screen at once through the bridge's `fill` message, which `CardWebHost` sends through the card page's `fill`; a body not yet born starts with them and the answers it already had.
+  A setting a preview's page set itself is never the phone's change, by the Mac's own rule (`pageSet` there); Android does the same.
   Every body reads its answers into the draft, a body loaded beside the shown card included, so one closed and drawn again, or retried after it stopped, starts from the draft.
   Another screen's words wait while the card's field holds the keyboard, and show once it lets go only if the captain typed nothing there since they arrived.
   Another screen's change to a question being typed in the body waits there until its field lets go, by the bridge's own rule (`docs/card-authoring.md`, "Unsent picks follow you"); while it waits, the body's reading still shows the words typed before it arrived, and the phone counts that first reading as no change of its own, so however long the captain pauses there those words never go back over the waiting change.

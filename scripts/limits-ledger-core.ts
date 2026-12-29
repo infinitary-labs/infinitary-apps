@@ -822,9 +822,6 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     MIN_UNTRIMMED_REPLY_ROOM: outside(
       "uses the pinned Pi Responses writer's 16-token floor to try a summary before a near-full reply; Chat and Messages also raise a context refusal when the trim leaves less and earlier conversation can be summarized. First requests, unmeasured picture requests and explicitly smaller allowances still pass the trim guard",
     ),
-    PI_CONTEXT_SAFETY_TOKENS: outside(
-      "matches the pinned Pi request clamp's fixed margin when the percentage margin would leave almost no output",
-    ),
   },
   "src/core/pi/ollamaProfile.ts": {
     OLLAMA_MIN_CONTEXT: physical("refused in words; choose a model with a larger context window"),

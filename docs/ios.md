@@ -1117,7 +1117,17 @@ On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets 
 Each row has its name, one current-state line and a chevron, with no icon save the computer's glyph on its own row, and opens its page inside the same sheet on iPhone and iPad alike.
 The computer's row says its reach and, while the phone keeps other computers, how many (`phoneSettingsMoreComputers`); Notifications says On or Off, and Secrets approvals On, Off, Confirm on the computer or Set up approvals again.
 The computer's page holds, under its computers, what this phone can do there and that the conversation stays on the computer, then Infinitary on the computer with its update, then Tailscale in this app.
-Appearance holds Theme, Text size, Language, Swipe to decide, Group crew animation and, on a device that folds, Split at the fold, each this device's own; Integrations holds Google on the computer it controls (below); Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
+Appearance holds Theme,
+Text size,
+Language,
+Swipe to decide,
+Group crew animation,
+First mate on Home and,
+on a device that folds,
+Split at the fold,
+each this device's own;
+Integrations holds Google on the computer it controls (below);
+Secrets approvals holds the existing Approves secret uses switch while the computer offers it.
 Projects,
 Intelligence,
 Runbooks,

@@ -517,7 +517,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       "Edit tasks; only unstarted open work can change project.",
       "Only captain-requested start_again replaces dropped work, keeping saved work/waits and returning a new key.",
       "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, including a required action another task already does; settle_task for started work.",
-      "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits.",
+      "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits, never a wait for a computer with room; only override holds room-wait, on the captain's words to start it anyway, passes that.",
       "Explicit captain requests alone authorize delivery/autonomy/rigor/decision_cards edits; don't re-ask. Project resets overrides, omission keeps them. Policy edits never start/restart work.",
       "Local Careful = Default; keep request. No silent PR close or fallback without access. Ask only unclear task/scope/consent; refusals name blockers.",
     ].join(" "),

@@ -103,6 +103,15 @@
           "thread reply"
         ],
         "unknown": "title"
+      },
+      {
+        "members": [
+          "slow",
+          "stopped",
+          "unopened",
+          "failed"
+        ],
+        "unknown": null
       }
     ],
     "refusals": "The home checks more than these shapes can say, such as sizes in bytes and rules across fields. Its refusal comes back as the result's error."
@@ -1530,10 +1539,123 @@
         "properties": {
           "busy": {
             "type": "boolean"
+          },
+          "turn": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "offered": {
+                    "type": "boolean"
+                  },
+                  "quietMinutes": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "stopping": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "offered"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "busy"
+        ]
+      }
+    },
+    "inf:firstmate:interrupt": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "turnId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "turnId"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "interrupted",
+              "over"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      }
+    },
+    "inf:firstmate:try-again": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "askId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "askId"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "trying",
+              "gone"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
         ]
       }
     },
@@ -3246,6 +3368,7 @@
               "dismiss-question",
               "start-task",
               "start-again",
+              "start-anyway",
               "stop-task",
               "continue-task",
               "drop-task",
@@ -5126,6 +5249,15 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "firstFailed": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -5648,6 +5780,15 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "notRun": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "firstFailed": {
+                          "type": "string"
                         },
                         "passed": {
                           "type": "boolean",
@@ -6330,6 +6471,15 @@
                                   "type": "string"
                                 }
                               },
+                              "notRun": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "firstFailed": {
+                                "type": "string"
+                              },
                               "passed": {
                                 "type": "boolean",
                                 "const": true
@@ -6489,6 +6639,12 @@
                         }
                       },
                       "notRun": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "skipped": {
                         "type": "array",
                         "items": {
                           "type": "string"
@@ -8671,6 +8827,15 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "skipped": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "firstFailed": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -9193,6 +9358,15 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "notRun": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "firstFailed": {
+                            "type": "string"
                           },
                           "passed": {
                             "type": "boolean",
@@ -9875,6 +10049,15 @@
                                     "type": "string"
                                   }
                                 },
+                                "notRun": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "firstFailed": {
+                                  "type": "string"
+                                },
                                 "passed": {
                                   "type": "boolean",
                                   "const": true
@@ -10034,6 +10217,12 @@
                           }
                         },
                         "notRun": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "skipped": {
                           "type": "array",
                           "items": {
                             "type": "string"
@@ -11342,6 +11531,17 @@
           "createdInitialCommit": {
             "type": "boolean"
           },
+          "firstCommitNotSigned": {
+            "type": "object",
+            "properties": {
+              "unanswered": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "unanswered"
+            ]
+          },
           "accountAccessFailed": {
             "type": "array",
             "items": {
@@ -12611,6 +12811,15 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "skipped": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "firstFailed": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -13133,6 +13342,15 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "notRun": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "firstFailed": {
+                        "type": "string"
                       },
                       "passed": {
                         "type": "boolean",
@@ -13815,6 +14033,15 @@
                                 "type": "string"
                               }
                             },
+                            "notRun": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "firstFailed": {
+                              "type": "string"
+                            },
                             "passed": {
                               "type": "boolean",
                               "const": true
@@ -13974,6 +14201,12 @@
                       }
                     },
                     "notRun": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "skipped": {
                       "type": "array",
                       "items": {
                         "type": "string"
@@ -16024,6 +16257,15 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "skipped": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "firstFailed": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -16546,6 +16788,15 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "notRun": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "firstFailed": {
+                        "type": "string"
                       },
                       "passed": {
                         "type": "boolean",
@@ -17228,6 +17479,15 @@
                                 "type": "string"
                               }
                             },
+                            "notRun": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "firstFailed": {
+                              "type": "string"
+                            },
                             "passed": {
                               "type": "boolean",
                               "const": true
@@ -17387,6 +17647,12 @@
                       }
                     },
                     "notRun": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "skipped": {
                       "type": "array",
                       "items": {
                         "type": "string"
@@ -19133,6 +19399,15 @@
                                     "type": "string"
                                   }
                                 },
+                                "cancelled": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "firstFailed": {
+                                  "type": "string"
+                                },
                                 "detail": {
                                   "anyOf": [
                                     {
@@ -19250,6 +19525,11 @@
                                   "maximum": 9007199254740991
                                 },
                                 "failed": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "cancelled": {
                                   "type": "integer",
                                   "minimum": 0,
                                   "maximum": 9007199254740991
@@ -32583,6 +32863,15 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "skipped": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "firstFailed": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -33105,6 +33394,15 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "notRun": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "firstFailed": {
+                        "type": "string"
                       },
                       "passed": {
                         "type": "boolean",
@@ -33787,6 +34085,15 @@
                                 "type": "string"
                               }
                             },
+                            "notRun": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "firstFailed": {
+                              "type": "string"
+                            },
                             "passed": {
                               "type": "boolean",
                               "const": true
@@ -33946,6 +34253,12 @@
                       }
                     },
                     "notRun": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "skipped": {
                       "type": "array",
                       "items": {
                         "type": "string"
@@ -43360,6 +43673,7 @@
                               "decline-move-back",
                               "decline-offer",
                               "retry-firstmate",
+                              "interrupt-firstmate",
                               "try-again",
                               "keep-going-on-credits",
                               "use-saved-reset",
@@ -45520,6 +45834,7 @@
                                 "decline-move-back",
                                 "decline-offer",
                                 "retry-firstmate",
+                                "interrupt-firstmate",
                                 "try-again",
                                 "keep-going-on-credits",
                                 "use-saved-reset",
@@ -52810,6 +53125,7 @@
                                   "decline-move-back",
                                   "decline-offer",
                                   "retry-firstmate",
+                                  "interrupt-firstmate",
                                   "try-again",
                                   "keep-going-on-credits",
                                   "use-saved-reset",
@@ -59816,6 +60132,13 @@
                 },
                 "showDecision": {
                   "type": "boolean"
+                },
+                "preview": {
+                  "type": "string",
+                  "enum": [
+                    "kept",
+                    "unsure"
+                  ]
                 }
               },
               "required": [
@@ -59938,6 +60261,13 @@
               },
               "showDecision": {
                 "type": "boolean"
+              },
+              "preview": {
+                "type": "string",
+                "enum": [
+                  "kept",
+                  "unsure"
+                ]
               }
             },
             "required": [
@@ -60040,6 +60370,10 @@
                 "maxLength": 35
               },
               "seen": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "post": {
                 "type": "string",
                 "maxLength": 64
               }
@@ -60277,6 +60611,13 @@
                       },
                       "showDecision": {
                         "type": "boolean"
+                      },
+                      "preview": {
+                        "type": "string",
+                        "enum": [
+                          "kept",
+                          "unsure"
+                        ]
                       }
                     },
                     "required": [
@@ -60342,6 +60683,184 @@
               "refusal"
             ]
           }
+        ]
+      }
+    },
+    "inf:card-links:post": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "object",
+            "properties": {
+              "show": {
+                "maxItems": 512,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "hide": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "leaveOut": {
+                "maxItems": 256,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30
+              }
+            },
+            "required": [
+              "show",
+              "hide",
+              "leaveOut",
+              "days"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "style": {
+                "type": "string",
+                "maxLength": 4194304
+              },
+              "language": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 35
+              },
+              "seen": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "post": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "style",
+              "language"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "offered": {
+                "type": "boolean",
+                "const": false
+              }
+            },
+            "required": [
+              "offered"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "offered": {
+                "type": "boolean",
+                "const": true
+              },
+              "on": {
+                "type": "boolean"
+              },
+              "sealed": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "scripts",
+                  "failed"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "picture": {
+                "type": "string",
+                "maxLength": 409600
+              }
+            },
+            "required": [
+              "offered",
+              "on",
+              "title",
+              "description",
+              "picture"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:card-links:post-switch": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
         ]
       }
     },
@@ -60419,6 +60938,10 @@
               "seen": {
                 "type": "string",
                 "maxLength": 64
+              },
+              "post": {
+                "type": "string",
+                "maxLength": 64
               }
             },
             "required": [
@@ -60482,6 +61005,13 @@
                   },
                   "showDecision": {
                     "type": "boolean"
+                  },
+                  "preview": {
+                    "type": "string",
+                    "enum": [
+                      "kept",
+                      "unsure"
+                    ]
                   }
                 },
                 "required": [
@@ -60609,6 +61139,10 @@
               "seen": {
                 "type": "string",
                 "maxLength": 64
+              },
+              "post": {
+                "type": "string",
+                "maxLength": 64
               }
             },
             "required": [
@@ -60672,6 +61206,13 @@
                   },
                   "showDecision": {
                     "type": "boolean"
+                  },
+                  "preview": {
+                    "type": "string",
+                    "enum": [
+                      "kept",
+                      "unsure"
+                    ]
                   }
                 },
                 "required": [
@@ -60855,6 +61396,13 @@
                   },
                   "showDecision": {
                     "type": "boolean"
+                  },
+                  "preview": {
+                    "type": "string",
+                    "enum": [
+                      "kept",
+                      "unsure"
+                    ]
                   }
                 },
                 "required": [
@@ -71146,6 +71694,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -71709,6 +72258,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -71917,6 +72467,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -72053,6 +72604,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -72616,6 +73168,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -72824,6 +73377,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -72901,6 +73455,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -73464,6 +74019,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -73672,6 +74228,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -73753,6 +74310,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -74316,6 +74874,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -74524,6 +75083,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -74992,6 +75552,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -75555,6 +76116,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -75763,6 +76325,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -75828,6 +76391,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -76391,6 +76955,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -76599,6 +77164,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -76680,6 +77246,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -77243,6 +77810,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -77451,6 +78019,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -77494,6 +78063,7 @@
               "google",
               "discord",
               "mcp",
+              "panel",
               "inbox",
               "stand-in"
             ]
@@ -77561,6 +78131,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -78124,6 +78695,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -78332,6 +78904,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -78375,6 +78948,7 @@
               "google",
               "discord",
               "mcp",
+              "panel",
               "inbox",
               "stand-in"
             ]
@@ -78426,6 +79000,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -78989,6 +79564,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -79197,6 +79773,7 @@
                       "google",
                       "discord",
                       "mcp",
+                      "panel",
                       "inbox",
                       "stand-in"
                     ]
@@ -79340,6 +79917,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -79903,6 +80481,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -80111,6 +80690,7 @@
                       "google",
                       "discord",
                       "mcp",
+                      "panel",
                       "inbox",
                       "stand-in"
                     ]
@@ -80258,6 +80838,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -80821,6 +81402,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -81029,6 +81611,7 @@
                       "google",
                       "discord",
                       "mcp",
+                      "panel",
                       "inbox",
                       "stand-in"
                     ]
@@ -81100,6 +81683,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -81663,6 +82247,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -81871,6 +82456,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -81945,6 +82531,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -82508,6 +83095,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -82716,6 +83304,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -82759,6 +83348,7 @@
               "google",
               "discord",
               "mcp",
+              "panel",
               "inbox",
               "stand-in"
             ]
@@ -82841,6 +83431,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -83404,6 +83995,7 @@
                         "google",
                         "discord",
                         "mcp",
+                        "panel",
                         "inbox",
                         "stand-in"
                       ]
@@ -83612,6 +84204,7 @@
                       "google",
                       "discord",
                       "mcp",
+                      "panel",
                       "inbox",
                       "stand-in"
                     ]
@@ -83742,6 +84335,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -84305,6 +84899,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -84513,6 +85108,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -84571,6 +85167,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -85134,6 +85731,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -85342,6 +85940,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -98924,7 +99523,8 @@
                   "busy",
                   "failed",
                   "provider-closed",
-                  "listener-gone"
+                  "listener-gone",
+                  "limited"
                 ]
               }
             },
@@ -99116,7 +99716,8 @@
                     "type": "string",
                     "enum": [
                       "lit",
-                      "missing"
+                      "missing",
+                      "unlit"
                     ]
                   }
                 },
@@ -104612,6 +105213,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -105083,6 +105716,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -107368,6 +108022,38 @@
                   }
                 ]
               },
+              "start-anyway": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "ok"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "ok",
+                      "text"
+                    ]
+                  }
+                ]
+              },
               "stop-task": {
                 "oneOf": [
                   {
@@ -107839,6 +108525,27 @@
                 },
                 "required": [
                   "m"
+                ]
+              },
+              "startNow": {
+                "type": "object",
+                "properties": {
+                  "computer": {
+                    "type": "string"
+                  },
+                  "short": {
+                    "type": "string",
+                    "enum": [
+                      "critical",
+                      "warning",
+                      "memory",
+                      "processor"
+                    ]
+                  }
+                },
+                "required": [
+                  "computer",
+                  "short"
                 ]
               }
             },
@@ -110031,6 +110738,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -110502,6 +111241,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -112667,6 +113427,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -113138,6 +113930,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -113663,6 +114476,10 @@
                 }
               },
               "oneTask": {
+                "type": "boolean",
+                "const": true
+              },
+              "anyway": {
                 "type": "boolean",
                 "const": true
               },
@@ -117659,6 +118476,11 @@
                   "returned": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "hold": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
                   },
                   "own": {
                     "type": "boolean",
@@ -126324,6 +127146,38 @@
                     }
                   ]
                 },
+                "start-anyway": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "text"
+                      ]
+                    }
+                  ]
+                },
                 "stop-task": {
                   "oneOf": [
                     {
@@ -126795,6 +127649,27 @@
                   },
                   "required": [
                     "m"
+                  ]
+                },
+                "startNow": {
+                  "type": "object",
+                  "properties": {
+                    "computer": {
+                      "type": "string"
+                    },
+                    "short": {
+                      "type": "string",
+                      "enum": [
+                        "critical",
+                        "warning",
+                        "memory",
+                        "processor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "computer",
+                    "short"
                   ]
                 }
               },
@@ -129009,6 +129884,38 @@
                     }
                   ]
                 },
+                "start-anyway": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "text"
+                      ]
+                    }
+                  ]
+                },
                 "stop-task": {
                   "oneOf": [
                     {
@@ -129480,6 +130387,27 @@
                   },
                   "required": [
                     "m"
+                  ]
+                },
+                "startNow": {
+                  "type": "object",
+                  "properties": {
+                    "computer": {
+                      "type": "string"
+                    },
+                    "short": {
+                      "type": "string",
+                      "enum": [
+                        "critical",
+                        "warning",
+                        "memory",
+                        "processor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "computer",
+                    "short"
                   ]
                 }
               },
@@ -131696,6 +132624,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -132167,6 +133127,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -178711,6 +179692,59 @@
         ]
       }
     },
+    "inf:usage:wrapped-refusal": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "string",
+                "enum": [
+                  "year",
+                  "30d",
+                  "all"
+                ]
+              }
+            },
+            "required": [
+              "period"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "slow",
+                  "stopped",
+                  "unopened",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      }
+    },
     "inf:usage:reporting": {
       "effect": "read",
       "reach": "views",
@@ -184067,6 +185101,7 @@
                                     "decline-move-back",
                                     "decline-offer",
                                     "retry-firstmate",
+                                    "interrupt-firstmate",
                                     "try-again",
                                     "keep-going-on-credits",
                                     "use-saved-reset",
@@ -201504,6 +202539,11 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "hold": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
                           "own": {
                             "type": "boolean",
                             "const": true
@@ -208516,6 +209556,49 @@
         ]
       }
     },
+    "inf:firstmate:turn": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "turn": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "offered": {
+                    "type": "boolean"
+                  },
+                  "quietMinutes": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "stopping": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "offered"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "turn"
+        ]
+      }
+    },
     "inf:cards": {
       "payload": {
         "type": "array",
@@ -209451,6 +210534,7 @@
                               "decline-move-back",
                               "decline-offer",
                               "retry-firstmate",
+                              "interrupt-firstmate",
                               "try-again",
                               "keep-going-on-credits",
                               "use-saved-reset",
@@ -214346,6 +215430,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -214817,6 +215933,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -217053,6 +218190,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -217524,6 +218693,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -222298,6 +223488,13 @@
                 },
                 "showDecision": {
                   "type": "boolean"
+                },
+                "preview": {
+                  "type": "string",
+                  "enum": [
+                    "kept",
+                    "unsure"
+                  ]
                 }
               },
               "required": [
@@ -222810,6 +224007,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -223373,6 +224571,7 @@
                     "google",
                     "discord",
                     "mcp",
+                    "panel",
                     "inbox",
                     "stand-in"
                   ]
@@ -223581,6 +224780,7 @@
                   "google",
                   "discord",
                   "mcp",
+                  "panel",
                   "inbox",
                   "stand-in"
                 ]
@@ -229681,7 +230881,8 @@
                   "busy",
                   "failed",
                   "provider-closed",
-                  "listener-gone"
+                  "listener-gone",
+                  "limited"
                 ]
               }
             },
@@ -230545,6 +231746,11 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 4096
+                },
+                "account": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
                 }
               },
               "required": [
@@ -230611,6 +231817,37 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255
+            },
+            "projectBlock": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "not-approved",
+                    "sso"
+                  ]
+                },
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "organization": {
+                  "type": "string",
+                  "pattern": "^[\\w.-]{1,100}$"
+                },
+                "page": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "kind",
+                "host",
+                "organization",
+                "page"
+              ]
             },
             "projectUnanswered": {
               "type": "boolean",
@@ -235255,6 +236492,37 @@
                   "required": [
                     "runtime",
                     "state"
+                  ]
+                },
+                "block": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "not-approved",
+                        "sso"
+                      ]
+                    },
+                    "host": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "organization": {
+                      "type": "string",
+                      "pattern": "^[\\w.-]{1,100}$"
+                    },
+                    "page": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "host",
+                    "organization",
+                    "page"
                   ]
                 }
               },
@@ -244085,6 +245353,11 @@
                           "returned": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "hold": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
                           },
                           "own": {
                             "type": "boolean",

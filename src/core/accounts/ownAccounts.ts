@@ -7,6 +7,7 @@ import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import { CODEX_PROVIDER_ID } from "@shared/providers";
 import {
   KEYCHAIN_VALUE_FAILURE_THERE,
   learnsCredits,
@@ -50,6 +51,7 @@ import {
 import type { ProviderOutcome } from "../quota/outcome";
 import { claudeAccessOutcome } from "../quota/outcome";
 import { localClaudeUnmetered, readClientAllowance } from "../quota/providers/claudeClient";
+import { codexLoginHash } from "../quota/providers/codex";
 import {
   type PushedQuotaStore,
   pushedCredits,
@@ -434,7 +436,15 @@ export function ownAllowance(
       return undefined;
     }
     const account = claudeAccountOf(vault, accountId, claude.configDir);
-    if (!account) return vault.resolveForQuota(accountId);
+    if (!account) {
+      const auth = await vault.resolveForQuota(accountId);
+      const login =
+        auth?.apiKey && vault.get(accountId)?.providerId === CODEX_PROVIDER_ID
+          ? codexLoginHash(auth.apiKey)
+          : undefined;
+      if (login) vault.noteCredentialRead(accountId, { login });
+      return auth;
+    }
     const { binding, dir } = account;
     if (binding.via === "local-claude") {
       // Only the selected command can confirm a personal plan or read its allowance.

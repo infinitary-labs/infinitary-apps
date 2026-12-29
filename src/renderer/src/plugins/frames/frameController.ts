@@ -1,11 +1,12 @@
 import { windowFrameMessage } from "@shared/browserFrames";
+import { type CardAnswer, questionAnswers } from "@shared/cardAnswers";
 import type { CardSection } from "@shared/cardSectionName";
-import { type CardAnswer, type CardWidth, questionAnswers } from "@shared/cards";
+import type { CardWidth } from "@shared/cardWidth";
 import type { MoveKey } from "@shared/keyboard";
 import {
   PERSONAL_STORE_VALUE_MAX_BYTES,
   personalStoreRequestSchema,
-} from "@shared/personal/manifest";
+} from "@shared/personal/storeRequest";
 import type { FrameAnnotationTarget } from "@shared/plugins/bridge";
 import {
   ACTION_VALUE_MAX_BYTES,
@@ -30,7 +31,7 @@ import {
 } from "@shared/plugins/bridge";
 import type { CaptureAsk, CapturePermissions } from "@shared/plugins/capture";
 import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
-import type { ReadGrant } from "@shared/reads";
+import type { ReadGrant } from "@shared/plugins/frameReads";
 import type { FrameBirthSpec } from "./frameBirth";
 import {
   captureAnswer,

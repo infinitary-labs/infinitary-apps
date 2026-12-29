@@ -1,6 +1,6 @@
 import type { BatchRecord } from "@shared/batches";
 import type { ChangeRecord, ChangeVersion } from "@shared/change";
-import { isForkReview } from "@shared/mergeReview";
+import { isContributorReview } from "@shared/mergeReview";
 import { changeGoesInto, taskWorkBranch } from "@shared/workingBranch";
 import { endedBuiltOnVersions, recordedVersions } from "../batches/branchVersions";
 import { LEFT_OUT_WORDS, landedUnder } from "../batches/combine";
@@ -87,13 +87,13 @@ export async function followBase(
  */
 export function reviewPartQuestion(
   tasks: TaskService,
-  record: Pick<TaskRecord, "repoDir" | "delivery">,
+  record: Pick<TaskRecord, "repoDir" | "branch" | "delivery">,
   part: { taskId: string; from: string },
   head = record.delivery?.checkTarget?.headSha,
 ): { dir: string; head: string; versions: string[] } | undefined {
   const review = record.delivery?.checkTarget;
   const dir = record.repoDir;
-  if (!review || !isForkReview(review) || !dir || !head) return undefined;
+  if (!review || !isContributorReview(review, record) || !dir || !head) return undefined;
   const versions = [
     part.from,
     ...(tasks.changeFor(part.taskId)?.versions ?? []).map((version) => version.head),
@@ -110,7 +110,7 @@ export function reviewPartQuestion(
  */
 export async function reviewHoldsNoPart(
   tasks: TaskService,
-  record: Pick<TaskRecord, "repoDir" | "delivery">,
+  record: Pick<TaskRecord, "repoDir" | "branch" | "delivery">,
   part: { taskId: string; from: string },
   head?: string,
 ): Promise<boolean> {

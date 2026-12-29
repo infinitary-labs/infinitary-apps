@@ -234,6 +234,9 @@ Card bindings explicitly advertise support for contribution notes; the home stil
 The host refuses both direct and reviewed merges on that contribution.
 The existing change watcher keeps reading the upstream request, records its open, merged or closed state, and steers the crewmate when the host reports new activity; while a runbook asks for the comment wake and the crewmate's conversation holds that guidance, only a change of state steers it, and new comments reach it as that wake ("Comments on a pull request").
 The crewmate reads maintainer comments through the existing host reads and pushes requested fixes to the same fork branch.
+The contribution's own pull request stays the task's own change although its head lives in the fork: a review of it named by number with `check_change` pull, on the task's branch from the fork its route names (by the host's repository id where the host gives one), selects the task's own change, so each later push's story and review record go into that pull request's description, never into a contributor comment (`isContributorReview`, `src/shared/mergeReview.ts`).
+A pull request from any other fork stays a contributor review, even on a branch with the task's branch name.
+Evidence: `mergeReviews.test.ts` ("a contribution's own pull request named by its number") and the `fork-contribution.spec.ts` journey's later push.
 Its waiting state says Waiting for the maintainers, and its story note's existing status line follows the confirmed external outcome.
 Before a contribution opens or answers its pull request, `open_change` reads the branch's own commits, those past where its range starts, and tests each one's author and committer address with `creditable`, the batch credit's own test (`forge/contributionCredit.ts`).
 The address is read as written, since `.mailmap` changes nothing where the project lives.
@@ -2039,6 +2042,7 @@ The branch-rule bypass route remains limited to same-project requests.
 
 A review on another branch becomes the task’s current change, its explicit check target (`delivery.checkTarget`), so status, `check_change` and the check watch follow that pull request’s branch and number rather than the task’s own branch (INF-1246).
 Opening the task’s own change, selecting its own pull request or naming its own change id returns status to its own branch.
+A contribution's own pull request from the person's fork is the task's own pull request here, never a contributor review ("Contributing through an owned fork").
 The task's single pull request fields then name its own pull request at its own head, keeping none of the other pull request's number, head or checks; opening it names none until the opened pull request is noted.
 Every change id a reading reports is the id of the change it read, so passing it back selects that same change; a change whose review the capped list no longer keeps is read again by its number, never swapped for the current one.
 `open_change` with `branch` opens or updates the pull request of an existing pushed branch the captain asked for, without moving its head, and that pull request becomes the current change (INF-2184), its review marked as one the task opened (`MergeReview.opened`), as is the review of one opened in another project; in a project that merges in batches of the person's own it does so only for the selected pull request's branch or a stacked change's, and refuses any other branch ("Batches of your own").

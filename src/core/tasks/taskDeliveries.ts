@@ -16,7 +16,7 @@ import {
   validationConsentWords,
   yesesAfterChecks,
 } from "@shared/liveValidation";
-import { isForkReview } from "@shared/mergeReview";
+import { isContributorReview } from "@shared/mergeReview";
 import { samePresentationDestination } from "@shared/presentationDestination";
 import {
   type CaptainAction,
@@ -135,7 +135,7 @@ function storyPlace(
   return {
     target,
     forkNumber:
-      selected && isForkReview(selected) && target === selected.branch
+      selected && isContributorReview(selected, record) && target === selected.branch
         ? selected.number
         : undefined,
   };

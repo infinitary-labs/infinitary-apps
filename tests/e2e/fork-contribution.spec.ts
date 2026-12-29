@@ -11,8 +11,11 @@ import { promptInput } from "./prompt";
 import {
   CONTRIBUTION_TASK,
   CONTRIBUTION_TITLE,
+  contributionAfterPush,
   forkContribution,
   READ_CONTRIBUTION_STATUS,
+  REPUBLISH_TASK,
+  REPUBLISHED_CHANGE,
 } from "./scenarios/forkContribution";
 import { showCard, shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
@@ -79,6 +82,49 @@ test("a contribution asks once for its fork, publishes text upstream and waits w
     await expect(
       cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.merged, { exact: true }),
     ).toBeVisible({ timeout: 60_000 });
+    expect(world.forge.base.merges()).toEqual([]);
+  } finally {
+    await world.close();
+  }
+});
+
+// A contribution named by its number after it opened was read as someone
+// else's, and the next push's story was refused: "The contributor's source or
+// version changed". It is the task's own pull request from the person's fork.
+test("a contribution named by its number takes its story after a later push into the same pull request", async () => {
+  const world = await startContributionWorld(false, [contributionAfterPush]);
+  try {
+    const { page } = world.app;
+    const consent = CONTRIBUTION_WORDS.consentTitle(world.repo.name);
+    await showCard(page, consent);
+    await shownCard(page, consent)
+      .getByRole("button", { name: CONTRIBUTION_WORDS.makeFork, exact: true })
+      .click();
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(() => window.infinitary.repos.list())).find(
+            (repo) => repo.id === world.repo.id,
+          )?.contribution?.fork?.id,
+      )
+      .toBe(world.forge.fork.id);
+    const prompt = promptInput(page);
+    await prompt.fill(`${SPAWN_PROMPT_MARKER} ${REPUBLISH_TASK}`);
+    await prompt.press("Enter");
+    const description = (number: number) =>
+      world.forge.writes.find(
+        (call) =>
+          call.method === "PATCH" &&
+          call.path === `/repos/examples/project/pulls/${number}` &&
+          String(call.body.body).includes(REPUBLISHED_CHANGE),
+      );
+    await expect.poll(() => world.forge.openedNumber(), { timeout: 60_000 }).toBeDefined();
+    const number = world.forge.openedNumber() as number;
+    await expect.poll(() => description(number), { timeout: 60_000 }).toBeDefined();
+    expect(
+      world.forge.writes.filter((call) => call.path === "/repos/examples/project/pulls"),
+    ).toHaveLength(1);
+    expect(world.forge.writes.filter((call) => call.path.includes("/comments"))).toEqual([]);
     expect(world.forge.base.merges()).toEqual([]);
   } finally {
     await world.close();

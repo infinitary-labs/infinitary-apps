@@ -1,7 +1,7 @@
 import { type Card, type MergeEffect, mergeEffectOf } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { type SaidPart, saidPart } from "@shared/i18n/said";
-import { isForkReview, type MergeReview } from "@shared/mergeReview";
+import { isContributorReview, type MergeReview } from "@shared/mergeReview";
 import { currentChange } from "../storage/changeProjection";
 import type { MergeReceipt } from "../storage/decisionStore";
 import type { CompletionOffer, MergeAuthorization } from "../storage/taskRecords";
@@ -55,7 +55,7 @@ export class CrewmateCardMerges {
     const target = merge.review
       ? this.mergeReviewOf(taskId, merge.review)
       : record.delivery?.checkTarget;
-    if (target && (target.skips || isForkReview(target))) return false;
+    if (target && (target.skips || isContributorReview(target, record))) return false;
     const mode = merge.review ? "merge-pr" : this.host.mergeModeFor(taskId);
     return (
       this.host.settling.settle.mergeRefusal(record, mode, "app", merge.asksFirst, {

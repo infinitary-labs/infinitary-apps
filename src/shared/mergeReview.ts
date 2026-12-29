@@ -1,4 +1,5 @@
-import type { ChangeRequestKind } from "./forgeKinds";
+import { type ContributionRoute, contributesUpstream } from "./contributions";
+import { type ChangeRequestKind, changeRequestHost } from "./forgeKinds";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -252,4 +253,24 @@ export function isForkReview(review: MergeReview): boolean {
     !!review.headRepo &&
     review.headRepo.toLowerCase() !== `${review.owner}/${review.name}`.toLowerCase()
   );
+}
+
+/**
+ * A pull request from someone else's copy of the project. A task contributing
+ * through the person's fork opens its own pull request from that fork, so a
+ * review of it on the task's own branch, from the fork its route names, is the
+ * task's own change, read by the host's repository id where it gives one.
+ */
+export function isContributorReview(
+  review: MergeReview,
+  task: { branch?: string | null; delivery?: { contribution?: ContributionRoute } | null },
+): boolean {
+  if (!isForkReview(review)) return false;
+  const route = task.delivery?.contribution;
+  const fork = contributesUpstream(route) ? route?.fork : null;
+  if (!fork || review.branch !== task.branch) return true;
+  if (review.headRepoId !== undefined) return review.headRepoId !== fork.id;
+  return changeRequestHost(review.kind)?.foldsNames
+    ? review.headRepo?.toLowerCase() !== fork.fullName.toLowerCase()
+    : review.headRepo !== fork.fullName;
 }

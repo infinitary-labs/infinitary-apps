@@ -2,17 +2,11 @@ import type { StagedChangePresentation } from "@shared/changePresentation";
 import { hasChangeRequests } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
 import { acceptedValidation } from "@shared/liveValidation";
+import { isContributorReview } from "@shared/mergeReview";
 import { localPresentation } from "@shared/presentationDestination";
 import { deliveryForRecord } from "@shared/repos";
 import { appTool } from "../axi/appToolWords";
-import {
-  type Forge,
-  type ForgeChange,
-  ForgeError,
-  isForkReview,
-  isSignInForgeFailure,
-  whichIs,
-} from "../forge";
+import { type Forge, type ForgeChange, ForgeError, isSignInForgeFailure, whichIs } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import { carefulRepairValidation, routineRepairReviewDeferred } from "./carefulRepair";
 import { type ChangeContext, changeWords, crewSignInText, numberLabel } from "./changeContext";
@@ -157,8 +151,9 @@ export class MergeCardSteps {
       stop: { step, missing, by },
     });
     const { options } = this.context;
-    const selected = options.tasks.get(taskId)?.delivery?.checkTarget;
-    if (selected && isForkReview(selected))
+    const task = options.tasks.get(taskId);
+    const selected = task?.delivery?.checkTarget;
+    if (task && selected && isContributorReview(selected, task))
       return stop(
         "story",
         `A selected contributor review uses ${appTool("prepare_change")}, then ${appTool("open_change")} with presentation, then ${appTool("emit_card")} with presentation and asks_first on its merge effect. Do not use ${appTool("show_merge_card")} for this review.`,

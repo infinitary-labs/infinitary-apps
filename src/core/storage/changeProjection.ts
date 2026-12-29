@@ -12,7 +12,7 @@ import type {
 import type { ChangePresentationRecord } from "@shared/changePresentation";
 import { type ForgeKind, forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
-import { isForkReview, type MergeReview } from "@shared/mergeReview";
+import { isContributorReview, type MergeReview } from "@shared/mergeReview";
 import type { RepoKind } from "@shared/repos";
 import type { TaskPullRequest } from "@shared/tasks";
 import type { MergeAuthorization, TaskDelivery, TaskRecord } from "./taskRecords";
@@ -205,7 +205,8 @@ function reviewsOf(delivery: TaskDelivery): MergeReview[] {
 function referencedNumbers(delivery: TaskDelivery, branch: string): Set<number> {
   const numbers = new Set<number>();
   for (const review of reviewsOf(delivery))
-    if (review.branch !== branch || isForkReview(review)) numbers.add(review.number);
+    if (review.branch !== branch || isContributorReview(review, { branch, delivery }))
+      numbers.add(review.number);
   return numbers;
 }
 
@@ -252,7 +253,7 @@ function ownFacts(delivery: TaskDelivery, branch: string): TaskDelivery {
     delete own.prBase;
     const number =
       (delivery.mergeReviews ?? []).find(
-        (review) => review.branch === branch && !isForkReview(review),
+        (review) => review.branch === branch && !isContributorReview(review, { branch, delivery }),
       )?.number ?? own.completionOffers?.find((offer) => offer.prNumber !== undefined)?.prNumber;
     if (number !== undefined) own.prNumber = number;
   }
@@ -580,7 +581,7 @@ function ownPlace(record: TaskRecord) {
     own: true,
     current:
       currentChange(record.delivery, record.branch).branch === record.branch &&
-      !(record.delivery?.checkTarget && isForkReview(record.delivery.checkTarget)),
+      !(record.delivery?.checkTarget && isContributorReview(record.delivery.checkTarget, record)),
   };
 }
 
@@ -855,7 +856,7 @@ export function projectOtherChange(
       record.branch,
       branch,
       record.delivery.mergeReviews?.some(
-        (review) => review.number === number && isForkReview(review),
+        (review) => review.number === number && isContributorReview(review, record),
       )
         ? number
         : undefined,

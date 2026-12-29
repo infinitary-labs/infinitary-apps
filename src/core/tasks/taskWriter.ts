@@ -1,4 +1,4 @@
-import { isForkReview } from "@shared/mergeReview";
+import { isContributorReview } from "@shared/mergeReview";
 import { deliveryForRecord } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { TaskTime } from "@shared/taskTime";
@@ -653,7 +653,8 @@ export class TaskWriter {
           storyLedgers(delivery),
           record.branch,
           current.branch,
-          delivery.checkTarget && isForkReview(delivery.checkTarget)
+          delivery.checkTarget &&
+            isContributorReview(delivery.checkTarget, { branch: record.branch, delivery })
             ? delivery.checkTarget.number
             : undefined,
           current.number,

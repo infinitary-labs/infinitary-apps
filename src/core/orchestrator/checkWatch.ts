@@ -1,4 +1,4 @@
-import { isForkReview } from "@shared/mergeReview";
+import { isContributorReview } from "@shared/mergeReview";
 import { allowanceResetOf, BATCH_CHECK, type ForgeReadiness, isRedCheckState } from "../forge";
 import { besideRound, forRound } from "../forge/hostCalls";
 import { REQUEST_QUIET_MS, underSignal } from "../session/requestLimit";
@@ -720,7 +720,7 @@ export class CheckWatcher {
     const target = record?.delivery?.checkTarget;
     const batch = record?.delivery?.queueStatus;
     const outside =
-      target?.batch === true && isForkReview(target)
+      record && target?.batch === true && isContributorReview(target, record)
         ? batch?.head === head && batch?.leftOut
           ? "left-out"
           : "failed"

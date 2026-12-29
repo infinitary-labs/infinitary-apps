@@ -435,12 +435,12 @@ export function keepsStarterBesideGrant(
 }
 
 /**
- * Whether a window starts no command because this computer only keeps others' first mates (issue
- * #2179). Leaving the first one it joined removes `home.json` while the list still names none of its
- * own, so a command would find nothing to run and end, leaving the window beside nothing. Never while
- * a command holds the folder: the window needs its starter to open beside that one as its owner.
- * Never with a policy source here: a policy may close computer windows, and the command then runs a
- * first mate on this computer.
+ * Whether a window starts no command, and waits for no next one, because this computer only keeps
+ * others' first mates (issue #2179). A command here finds nothing to run and ends, leaving a window
+ * opened for it beside nothing, as after leaving the first one joined, which removes `home.json`.
+ * Never while a command holds the folder: the window needs its starter to open beside that one as
+ * its owner. Never with a policy source here: a policy may close computer windows, and the command
+ * then runs a first mate on this computer.
  */
 export async function keepsOnlyOthers(
   holding: { running: boolean },

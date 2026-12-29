@@ -163,7 +163,7 @@ A computer that hosts its own first mate keeps no `home.json`, so an older versi
 The list follows what an older version did since it was saved: a `home.json` it does not name is a join, shown at once, and a top entry with no `home.json` is a leave, after which its own first mate starts.
 A `home.json` holding the grant the list says was left is a leave cut short, which the next start finishes.
 While it hosts none of its own and no command holds its folder,
-its window starts none unless the computer holds a managed policy source,
+its window starts none, and waits for none, unless the computer holds a managed policy source,
 which may close computer windows (`docs/run.md`,
 "The window starts it").
 

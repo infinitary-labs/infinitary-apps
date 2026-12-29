@@ -1046,7 +1046,17 @@ test("a computer that left the first mate it joined first opens as a view of the
     await choosing.close();
     opened.pop();
 
-    const reopened = await open(again);
+    // Also with a start entry left in place and a command killed before it noted its end: the
+    // window waits for no next one.
+    const entry = join(homeDir, "start-entry");
+    writeFileSync(entry, "a stand-in start entry\n");
+    const { pid } = spawnSync(process.execPath, ["-e", ""]);
+    const killed = { pid, startedAt: new Date().toISOString() };
+    // e2e-fixture: mutation -- the record a killed command leaves: its marker, and no stop.
+    writeFileSync(join(userDataDir, RUN_MARKER), JSON.stringify(killed));
+    const left = { ...again, env: { ...again.env, INFINITARY_RUN_START_ENTRY: entry } };
+
+    const reopened = await open(left);
     await appearance(reopened.page);
     await expect(byProject(reopened.page)).toBeChecked();
     await expect(theme(reopened.page, m.settingsAppearanceThemeLight())).toBeChecked();

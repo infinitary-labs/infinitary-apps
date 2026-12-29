@@ -664,6 +664,7 @@ While the first mate is out of reach the window reads the command's own records 
   The command's welcome takes the notice down; a window that stood under it starts its pages over and reads everything from the command that came back.
 - **Opened between two starts.**
   A window opened while no command runs, where the entry in place is still expected to start one again after how the last one ended, opens as the window beside the command to come, straight under the waiting notice, and starts no first mate of its own (`betweenStops`).
+  A computer that only keeps others' first mates awaits no command, whatever entry is in place and however the last one ended (`keepsOnlyOthers`).
   Where the rule would offer Start it here at once - no entry in place, an end it does not start again, an entry that already had its time since the recorded stop, or an end the person already answered with Start it here - the app opens as this computer's own first mate, as it always did.
 - **A door that no longer takes the window's key** starts the app again, which reads the door anew.
 - The app never starts itself again on its own - for that door, a command back on a replaced program or a moved folder - while Restart it or Start it here can still act; it does once that settled, and Start it here's own start again carries it.

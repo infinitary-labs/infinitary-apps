@@ -490,7 +490,7 @@ export async function startApp(
     console.warn(`[data folder] not kept private (${why})${detail ? `: ${detail}` : ""}`);
   }
   // It joins too when it opens between two commands, where a start entry
-  // will start the next: it waits for that one, under its notice, and
+  // will start the next for a first mate here: it waits for that one, under its notice, and
   // starts no first mate of its own unless the person chose Start it here
   // (docs/run.md, "When the command stops").
   // The start entry's own restart wait; a development run may stand in a shorter one.
@@ -547,6 +547,13 @@ export async function startApp(
   // beside nothing yet and asks whoever holds the lock to answer (`lockHolderKind`), starting again
   // once a run is known to hold it.
   const unknownHolder = holding.running && !holding.known;
+  // One reading for both: a window that starts no command because this computer only keeps others'
+  // first mates waits for no next one either.
+  const onlyOthers =
+    !windowless &&
+    (await keepsOnlyOthers(holding, joinedHere.folder(), {
+      standIns: readStandIns(app.isPackaged, process.env),
+    }));
   const starter =
     windowless ||
     move ||
@@ -554,9 +561,7 @@ export async function startApp(
     ownStartEntry(dataDir) === "mac-daemon" ||
     dataFolderRefusal(dataDir, privacy) ||
     joinedHere.read() ||
-    (await keepsOnlyOthers(holding, joinedHere.folder(), {
-      standIns: readStandIns(app.isPackaged, process.env),
-    })) ||
+    onlyOthers ||
     !keepsStarterBesideGrant(holding, grantFollowed(work.place.dataDir, joinedHere))
       ? null
       : commandStarter(starterOptions);
@@ -592,7 +597,7 @@ export async function startApp(
       besideRun = true;
       commandStart = starter.start();
     }
-  } else if (!besideRun && !windowless && !startsHere)
+  } else if (!besideRun && !windowless && !startsHere && !onlyOthers)
     besideRun = betweenStops(readRunStatus(dataDir), ownStartEntry(dataDir), {
       now: Date.now(),
       waitMs: entryWaitMs(restartWaitMs),

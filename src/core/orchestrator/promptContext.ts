@@ -277,7 +277,9 @@ export function directionsFor(
   const foldsHeard = core.facts.foldsHeard(taskId);
   if (!servesDirections(task?.directions, conversation, whole, foldsHeard)) return undefined;
   const rules = ruleDigests(rows.map((row) => [row.id, directionLine(row)]));
-  const held = foldsHeard ? certainRules(task?.directions, conversation) : undefined;
+  // A program that shortens its history without saying so may have dropped any of them.
+  const silent = task?.session?.controlProfile.foldsUnreported === true;
+  const held = foldsHeard && !silent ? certainRules(task?.directions, conversation) : undefined;
   if (!held) return { block: whole, whole, rules };
   const changed = rows.filter((row) => held[row.id] !== rules[row.id]);
   const withdrawn = Object.keys(held).filter((id) => !(id in rules));

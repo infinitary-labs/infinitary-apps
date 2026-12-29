@@ -523,6 +523,7 @@ export function renderDirectionChanges(
     AUTHORITY_RULE,
     ...untilRule(changed),
     ...changed.map(directionLine),
+    // i18n-exempt: served to the crew, which stays English
     ...(withdrawn.length ? [`Withdrawn: ${withdrawn.map((id) => `d:${id}`).join(", ")}`] : []),
   ].join("\n");
 }

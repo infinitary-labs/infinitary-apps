@@ -29,6 +29,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { renderDirections } from "../knowledge/directions";
 import { KnowledgeService } from "../knowledge/knowledgeService";
@@ -167,8 +168,7 @@ describe("a crewmate's turn, as CrewTurns runs it", () => {
  * says it did.
  */
 describe("a crewmate's standing directions, as its turns carry them", () => {
-  async function directedTask() {
-    const crewmate = fakeCrewmate();
+  async function directedTask(crewmate = fakeCrewmate()) {
     let held: KnowledgeService | undefined;
     const h = setup(crewmate, {
       knowledge: (registry) => {
@@ -306,6 +306,40 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     expect(next).toContain("Withdrawn: d:short-lived");
     expect(next).not.toContain(KEPT);
     expect(next).not.toContain(RETIRED);
+  });
+
+  // The maintainer's review of the pull request for issue 2178: a withdrawal in a prompt that
+  // comes back unread must be said again.
+  it("says a withdrawal again when the prompt carrying it comes back unread", async () => {
+    const { crewmate, knowledge, read, steer, h, taskId } = await directedTask();
+    await read();
+    knowledge.directions.change({ op: "retire", id: "review-once", reason: "captain retired it" });
+    // The prompt joins a turn the client started itself, whose request fires, and comes back unread.
+    const joined: string[] = [];
+    crewmate.promptOrJoin = async (text: string) => {
+      joined.push(text);
+      if (joined.length > 1) return undefined;
+      crewmate.emit({ type: "request_started" });
+      return "unread";
+    };
+    await h.supervisor.steer.steerCrewmate(taskId, "Count the long presses too.");
+    await tick();
+    crewmate.promptOrJoin = undefined;
+    expect(joined[0]).toContain("Withdrawn: d:review-once");
+    expect(await steer("Carry on with the meter.")).toContain("Withdrawn: d:review-once");
+  });
+
+  // The same review: Antigravity shortens its history near the model's context limit and reports
+  // nothing, so a change keeps restoring the whole set there.
+  it("sends the whole set on a change to a program that does not report its summaries", async () => {
+    const { knowledge, current, read, steer } = await directedTask(
+      fakeCrewmate({ controlProfile: ANTIGRAVITY_CONTROL_PROFILE }),
+    );
+    await read();
+    knowledge.directions.change({ op: "retire", id: "review-once", reason: "captain retired it" });
+    const changed = await steer("Carry on with the meter.");
+    expect(changed).toContain(current());
+    expect(changed).toContain(KEPT);
   });
 
   it("sends the whole set when the conversation folds while the turn is being prepared", async () => {

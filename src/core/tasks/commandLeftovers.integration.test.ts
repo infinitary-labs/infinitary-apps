@@ -83,7 +83,8 @@ async function waitingClaudeTask(title: string) {
  * The ask on the defect where a finished command left 40 programs running
  * (`commandShell`): "make sure a finished run can never leave processes
  * behind again". What a task's commands leave in their own process groups
- * ends when its run ends, wherever the program works now.
+ * ends once its waiting crewmate's client lets go, wherever the program
+ * works now.
  */
 describe.skipIf(process.platform === "win32")("what a task's commands left running", () => {
   /** A command of the task's, named to the app as the crew shell names it, and another shell's, in `cwd`. */

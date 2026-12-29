@@ -986,8 +986,8 @@ function groupAlive(group: number): boolean {
   }
 }
 
-// The sweeps end every program still in a group a task's commands led
-// (docs/leftover-programs.md). Once a group empties the system may give its
+// A waiting crewmate's let-go ends every program still in a group a task's
+// commands led (docs/leftover-programs.md). Once a group empties the system may give its
 // number to anyone's new group, so a kept group that is gone is forgotten, as
 // a Pi crewmate's command groups are kept here.
 describe.skipIf(process.platform === "win32")("a command's kept process group", () => {

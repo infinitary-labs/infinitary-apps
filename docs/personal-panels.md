@@ -115,7 +115,10 @@ A row that is stale or not `ok` carries the sensor's `reason` code,
 the app's own vocabulary and never provider text,
 so a panel can say why there is no fresh reading;
 a fresh `ok` row carries none, and the success marker `renewal_succeeded` is never handed over.
-Each account's internal id, the identity the provider reports (an email or an organization), credits and saved resets stay on the reading Settings draws, and a field later added to the reading reaches no panel until the panel contract names it.
+Each account's internal id,
+the identity the provider reports (an email or an organization),
+credits and saved resets stay on the reading Settings draws,
+and a field later added to the reading reaches no panel until the panel contract names it.
 A panel's `accountLabel` is the reading's `panelAccountLabel`, which the home lays on every reading it keeps (`stampPanelAccountLabels`, `src/core/quota/panelAccountLabels.ts`): the label the captain gave the account, or for a Claude account, whose label is the sign-in email its client reports, its place among the Claude accounts in the order Settings lists them ("Account 2"), paused ones counted.
 A row the home named nothing gives a panel no account name, and `v_quota_windows_v1` and `v_usage_v1` name accounts by the same field (`docs/ui-plugins.md`, "The record, through SQL (plugin data surface, Phase B)").
 A line in `v_feed_v1` or `v_task_events_v1` names a Claude account the same way: the home also lays on each reading it keeps the name of every Claude sign-in email it knows (`panelSignInNames`, `src/core/quota/panelAccountLabels.ts`), this computer's accounts by their places and then the accounts of computers that run work and those no longer listed, and the views write each such email in a line as that name.

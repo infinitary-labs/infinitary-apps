@@ -237,46 +237,42 @@ const REJECTED: CodexAnswer = { refused: { status: 400, message: "The summary wa
 it.each([
   {
     between: "a summary",
-    summaryPoint: 400_000 as const,
+    filled: 465_000,
     summary: { text: SUMMARY, stop: "complete" } as CodexAnswer,
     summaries: 1,
     written: 1,
   },
   {
     between: "a rejected summary",
-    summaryPoint: 400_000 as const,
+    filled: 465_000,
     summary: REJECTED,
     summaries: 1,
     written: 0,
   },
   {
     between: "no summary",
-    summaryPoint: 500_000 as const,
+    filled: 340_000,
     summary: REJECTED,
     summaries: 0,
     written: 0,
   },
 ])(
   "keeps a crewmate's turn whose reply was cut for lack of room holding a tool call, once it goes on to finish with $between",
-  async ({ summaryPoint, summary, summaries, written }) => {
+  async ({ filled, summary, summaries, written }) => {
     const REPORT = "Write the full deploy report.";
     const FULL = "The full deploy report: every check passed.";
     let cuts = 0;
-    const crewmate = await open(
-      (request) => {
-        if (request.summary) return summary;
-        if (!request.raw.includes(REPORT)) return { text: "Aye.", stop: "complete" };
-        if (cuts++ > 0) return { text: FULL, stop: "complete" };
-        return {
-          call: { name: "read", arguments: { path: "deploy.log" } },
-          stop: "length",
-          output: request.maxOutputTokens ?? 0,
-        };
-      },
-      "crewmate",
-      { summaryPoint },
-    );
-    await grow(crewmate.session, 340_000);
+    const crewmate = await open((request) => {
+      if (request.summary) return summary;
+      if (!request.raw.includes(REPORT)) return { text: "Aye.", stop: "complete" };
+      if (cuts++ > 0) return { text: FULL, stop: "complete" };
+      return {
+        call: { name: "read", arguments: { path: "deploy.log" } },
+        stop: "length",
+        output: request.maxOutputTokens ?? 0,
+      };
+    }, "crewmate");
+    await grow(crewmate.session, filled);
     const { events, requests } = await promptOnce(crewmate, REPORT);
     const trimmed = requests[0]?.maxOutputTokens ?? 0;
     expect(trimmed).toBeLessThan(CATALOG?.maxTokens ?? 0);
@@ -321,23 +317,19 @@ it("keeps a seat's turn whose reply was cut for lack of room holding a tool call
 // Issue #3323: a real limit after a cut tool call is still the context limit, reported once.
 it("ends a crewmate's turn as one context limit when the summary after its cut tool call is refused as too large", async () => {
   const REPORT = "Write the full deploy report.";
-  const crewmate = await open(
-    (request) => {
-      if (request.summary)
-        return {
-          refused: { status: 400, message: "Your input exceeds the context window of this model." },
-        };
-      if (!request.raw.includes(REPORT)) return { text: "Aye.", stop: "complete" };
+  const crewmate = await open((request) => {
+    if (request.summary)
       return {
-        call: { name: "read", arguments: { path: "deploy.log" } },
-        stop: "length",
-        output: request.maxOutputTokens ?? 0,
+        refused: { status: 400, message: "Your input exceeds the context window of this model." },
       };
-    },
-    "crewmate",
-    { summaryPoint: 400_000 },
-  );
-  await grow(crewmate.session, 340_000);
+    if (!request.raw.includes(REPORT)) return { text: "Aye.", stop: "complete" };
+    return {
+      call: { name: "read", arguments: { path: "deploy.log" } },
+      stop: "length",
+      output: request.maxOutputTokens ?? 0,
+    };
+  }, "crewmate");
+  await grow(crewmate.session, 465_000);
   const { events, requests } = await promptOnce(crewmate, REPORT);
   // The next reply never reaches the service.
   expect(requests.map((request) => request.summary)).toEqual([false, true]);

@@ -1,6 +1,7 @@
 import type { Query, Settings } from "@anthropic-ai/claude-agent-sdk";
 import * as m from "@shared/i18n/messages.generated";
 import { hostEnv, loginPathCapture } from "../hostEnv";
+import type { TaskShell } from "../session/session";
 import {
   accessSettingsOf,
   type ClientClaudeAccess,
@@ -11,12 +12,13 @@ import {
   tierKeys,
 } from "./claudeAccess";
 import { CLAUDE_AUTH_STATUS_ARGS, type RunClaude, STATUS_TIMEOUT_MS } from "./claudeCli";
+import { refusePolicyEscape } from "./claudeCrewShell";
 import {
   type IdleClaudeQueryFactory,
   IdleClaudeQueryStopped,
   withIdleClaudeQuery,
 } from "./claudeIdleQuery";
-import { type ClaudeModePolicy, claudeModePolicy } from "./claudePermissionMode";
+import { claudeModePolicy } from "./claudePermissionMode";
 import { handedSettings } from "./claudeSettingsFile";
 
 /**
@@ -52,8 +54,6 @@ export type LocalClaudeSetup = {
    * (`Query.applyFlagSettings`) or they would replace the command's.
    */
   ownSettings: boolean;
-  /** What those settings say about a task's calls, which one in a container would escape (`refusePolicyEscape`). */
-  ownRules?: Pick<ClaudeModePolicy, "shellPrefix" | "judgesCalls">;
   /** Laid over the client's environment: the gateway headers the login shell exports. */
   env: NodeJS.ProcessEnv;
 };
@@ -145,11 +145,33 @@ async function loadedSettings(
     // The command's own words can hold a token or a company address: they stay out of the error.
     throw claudeSettingsUnread();
   });
+  const sources = sourcesOf(answer);
+  const tier = (name: string) => sources.find((each) => each?.source === name)?.settings;
+  return { file: tier("userSettings"), command: tier("flagSettings") };
+}
+
+function sourcesOf(answer: unknown): ({ source?: unknown; settings?: Settings } | null)[] {
   const sources = (answer as { sources?: unknown } | undefined)?.sources;
   if (!Array.isArray(sources)) throw claudeSettingsUnread();
-  const tier = (name: string): unknown =>
-    sources.find((each: { source?: unknown } | null) => each?.source === name)?.settings;
-  return { file: tier("userSettings"), command: tier("flagSettings") };
+  return sources;
+}
+
+/**
+ * `refusePolicyEscape` for a session's client the command started, asked of
+ * that client: the command can bring rules in its own `--settings` or
+ * `--managed-settings`, or in an organization's policy kept in a folder of
+ * its own, which the app's read of this computer's policy never sees, and
+ * the idle read above holds no login, without which the client leaves the
+ * organization's out. Each source is judged alone, since the app's own
+ * `disableAllHooks` stops no managed hook.
+ */
+export async function refuseLocalPolicyEscape(
+  shell: TaskShell | undefined,
+  query: SettingsQuery,
+): Promise<void> {
+  if (!shell?.enter) return;
+  for (const each of sourcesOf(await query.getSettings?.()))
+    refusePolicyEscape(shell, claudeModePolicy(each?.settings));
 }
 
 function setupFrom(file: unknown, command: unknown, base: NodeJS.ProcessEnv): LocalClaudeSetup {
@@ -174,7 +196,6 @@ function setupFrom(file: unknown, command: unknown, base: NodeJS.ProcessEnv): Lo
         ? { ...handed, env: { ...handed.env }, overridden: true }
         : handed,
     ownSettings,
-    ...(ownSettings ? { ownRules: claudeModePolicy(command as Settings) } : {}),
     env:
       headers?.trim() && !base.ANTHROPIC_CUSTOM_HEADERS
         ? { ANTHROPIC_CUSTOM_HEADERS: headers }

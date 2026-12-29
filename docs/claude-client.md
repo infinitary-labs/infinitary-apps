@@ -199,9 +199,11 @@ The check runs `auth status --json` with the same access and `--setting-sources=
 | A token command, address or headers in `~/.claude/settings.json` | Everything, also beside a personal login in that folder. |
 | An API key, a token or a cloud provider in that file, a wrapper's `--settings` without the access keys that file has, or one with both hooks and such a key, token or cloud provider, a permission rule or a sandbox setting | Nothing. Connecting is refused with `accountsClaudeLocalSettings`, which asks for the whole sign-in in the command. |
 
-A task whose commands run in a container does not open while the `--settings` that stays in force has a rule its calls would escape,
-as under a managed policy ("A working copy inside its environment";
-`refusePolicyEscape`).
+A task whose commands run in a container takes no prompt under a rule its calls would escape,
+wherever the command brings it from: its `--settings`,
+its `--managed-settings`,
+or an organization's policy in its own folder ("A working copy inside its environment").
+The session's own client says what it loaded before it gets the prompt (`refuseLocalPolicyEscape`).
 
 A conversation the command cannot resume is never started a second time under its id, which the client refuses.
 At open the session starts in a new conversation and the crewmate is told so.

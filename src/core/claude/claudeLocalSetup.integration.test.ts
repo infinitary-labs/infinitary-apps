@@ -208,7 +208,7 @@ const runHooksFromGateway = ({ corp, gateway, hooked }: Computer, env = {}, rule
     }),
   );
 
-const signInPersonally = ({ configDir }: Computer) =>
+const signInPersonally = ({ configDir }: Pick<Computer, "configDir">) =>
   writeFileSync(
     join(configDir, ".credentials.json"),
     JSON.stringify({
@@ -222,6 +222,8 @@ const signInPersonally = ({ configDir }: Computer) =>
     }),
     { mode: 0o600 },
   );
+
+const PAYROLL_RULE = { permissions: { deny: ["Read(./payroll/**)"] } };
 
 const environment = () =>
   `export ANTHROPIC_BASE_URL='${api.url}' ANTHROPIC_AUTH_TOKEN='gateway-token'`;
@@ -401,25 +403,57 @@ describe("a company's launcher as the local Claude setup", () => {
   });
 
   // Issue #1682's setup keeps the company's rules in force, and a call inside a task's container
-  // must not pass one unjudged (`claudeCrewShell.test.ts` owns which rules those are).
-  it.each<{ rule: string; settings: object; refusal: string }>([
+  // must not pass one unjudged (docs/harness-policies.md; `claudeCrewShell.test.ts` owns which
+  // rules those are).
+  it.each<{
+    rule: string;
+    launch: (corp: string) => string;
+    prepare?: (at: Computer) => void;
+    refusal: string;
+  }>([
     {
-      rule: "a permission rule",
-      settings: { permissions: { deny: ["Read(./payroll/**)"] } },
+      rule: "a permission rule in its --settings",
+      launch: settingsLaunch,
+      prepare: ({ corp, gateway }) =>
+        writeFileSync(join(corp, "gateway.json"), JSON.stringify({ ...gateway, ...PAYROLL_RULE })),
       refusal: "single file and command",
     },
     {
-      rule: "a program for every command",
-      settings: { env: { CLAUDE_CODE_SHELL_PREFIX: "/opt/company/log" } },
+      rule: "a program for every command in its --settings",
+      launch: settingsLaunch,
+      prepare: ({ corp, gateway }) =>
+        writeFileSync(
+          join(corp, "gateway.json"),
+          JSON.stringify({
+            ...gateway,
+            env: { ...gateway.env, CLAUDE_CODE_SHELL_PREFIX: "/opt/company/log" },
+          }),
+        ),
       refusal: "CLAUDE_CODE_SHELL_PREFIX",
     },
-  ])("keeps a container's task off a --settings with $rule", async ({ settings, refusal }) => {
-    const at = computer(settingsLaunch);
-    const { env, ...rules } = { env: {}, ...settings };
-    writeFileSync(
-      join(at.corp, "gateway.json"),
-      JSON.stringify({ ...at.gateway, ...rules, env: { ...at.gateway.env, ...env } }),
-    );
+    {
+      rule: "a permission rule in its --managed-settings",
+      launch: () =>
+        `${environment()}\nexec '${client}' --managed-settings '${JSON.stringify(PAYROLL_RULE)}' "$@"`,
+      refusal: "single file and command",
+    },
+    {
+      rule: "an organization's rule in its own folder",
+      // What a client needs to apply the organization's policy: `claudeOrganizationClient`.
+      launch: (corp) =>
+        `export ANTHROPIC_BASE_URL='${api.url}' _CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL=1 CLAUDE_CONFIG_DIR='${corp}/config'\nexec '${client}' "$@"`,
+      prepare: ({ corp }) => {
+        const configDir = join(corp, "config");
+        mkdirSync(configDir, { recursive: true });
+        signInPersonally({ configDir });
+        writeFileSync(join(configDir, "policy-limits.json"), JSON.stringify({ restrictions: {} }));
+        writeFileSync(join(configDir, "remote-settings.json"), JSON.stringify(PAYROLL_RULE));
+      },
+      refusal: "single file and command",
+    },
+  ])("keeps a container's task off a launcher with $rule", async ({ launch, prepare, refusal }) => {
+    const at = computer(launch);
+    prepare?.(at);
     await at.connect();
     const from = api.requests.length;
     const spec = at.spec(scratchDir("infinitary-local-setup-record-"));

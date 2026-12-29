@@ -35,7 +35,6 @@ import { ClaudeClientExit } from "./claudeClientProcess";
 import { clientStartOptions, subscribeCostReports } from "./claudeClientStart";
 import { moveShellCommands } from "./claudeCommandMove";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
-import { refusePolicyEscape } from "./claudeCrewShell";
 import {
   type ClaudeNormalizeResult,
   type ClaudeTurnFailure,
@@ -43,7 +42,7 @@ import {
 } from "./claudeEvents";
 import { ClaudeFoldProgress } from "./claudeFoldProgress";
 import { type ClaudeInsideTools, claudeOwnPlaces, insideToolsOf } from "./claudeInsideTools";
-import { LocalClaudeConversationGone } from "./claudeLocalSetup";
+import { LocalClaudeConversationGone, refuseLocalPolicyEscape } from "./claudeLocalSetup";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
 import { withClaudeNetwork } from "./claudeNetwork";
@@ -115,7 +114,7 @@ type Connection = {
   done: Promise<void>;
   /** Hands this client's lease on the account's store back, and removes its settings file. */
   release: () => void;
-  /** Settles once a client that takes its settings after it started has them (`startQuery`). */
+  /** Settles once a client that takes its settings after it started has them (`startQuery`), and a local command's may run a container's task (`refuseLocalPolicyEscape`). */
   ready?: Promise<void>;
   costReports?: ClaudeCostSubscription;
   /** Watches the clients this attachment spawned, and whether the system refused to start one. */
@@ -907,7 +906,6 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         throw new ConversationGoneError(caught.message);
       });
       this.stillServing(mine);
-      if (local?.ownRules) refusePolicyEscape(this.spec.shell, local.ownRules);
       if (local) env = { ...env, ...local.env };
       const access =
         local?.access ??
@@ -954,7 +952,14 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       flags = await handedSettings(options.settings);
       options.settings = flags.settings;
       this.stillServing(mine);
-      ({ query, ready } = startQuery(this.deps, input, options, local?.ownSettings));
+      const started = startQuery(this.deps, input, options, local?.ownSettings);
+      query = started.query;
+      ready =
+        local && this.spec.shell?.enter
+          ? Promise.resolve(started.ready).then(() =>
+              refuseLocalPolicyEscape(this.spec.shell, started.query),
+            )
+          : started.ready;
     } catch (caught) {
       costReports?.close();
       release();

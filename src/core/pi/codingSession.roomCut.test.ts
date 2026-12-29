@@ -35,6 +35,7 @@ import { firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { type ManualClock, manualClock } from "../../../tests/helpers/manualClock";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seatSpec } from "../../../tests/helpers/seatSession";
+import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import {
   FIRSTMATE_MAX_OUTPUT_TOKENS,
   FIRSTMATE_REQUEST_TIMEOUT_MS,
@@ -167,6 +168,17 @@ const failures = (events: readonly SessionEvent[]) =>
 const closings = (events: readonly SessionEvent[]) =>
   events.flatMap((event) => (event.type === "turn_closed" && event.text ? [event.text] : []));
 
+/**
+ * Filled short of 483,616 tokens, past which Pi would try its own summary before the message
+ * too. One message of `PAST_CLAMP` then passes 487,712, where Pi's clamp trims the reply, and
+ * still fits the window's measure, which counts the text without the request's JSON.
+ */
+async function nearlyFill(seat: Parameters<typeof promptOnce>[0]): Promise<void> {
+  for (let turn = 0; turn < 100 && filledTokens(service) < 482_000; turn++)
+    await promptOnce(seat, rows(fillingUpdate(service, 470_000)));
+}
+const PAST_CLAMP = rows(6_500);
+
 it("ends a nearly full seat's turn as the context limit when its reply is cut for lack of room", async () => {
   // The service fails every summary with an outage, short of the limit, so the summary the seat's
   // size check makes before a message fails without ending the conversation and the conversation
@@ -180,12 +192,8 @@ it("ends a nearly full seat's turn as the context limit when its reply is cut fo
       return { text: CUT_WORDS, stop: "length", output: asked };
     return { text: "Aye.", stop: "complete" };
   }, "seat");
-  // Filled short of 483,616 tokens, past which Pi would try its own summary before the message
-  // too. One message then passes 487,712, where Pi's clamp trims the reply, and still fits the
-  // window's measure, which counts the text without the request's JSON.
-  for (let turn = 0; turn < 100 && filledTokens(service) < 482_000; turn++)
-    await promptOnce(seat, rows(fillingUpdate(service, 470_000)));
-  const { events, requests } = await promptOnce(seat, rows(6_500));
+  await nearlyFill(seat);
+  const { events, requests } = await promptOnce(seat, PAST_CLAMP);
   // The size check's summary failed and the message went anyway; Pi's clamp trimmed the reply,
   // which the service cut, and Pi's own summary after it failed too.
   expect(requests.map((request) => request.summary)).toEqual([true, false, true]);
@@ -220,6 +228,127 @@ it("drops a crewmate's reply cut for lack of room when Pi's summary makes room a
   expect(failures(events)).toEqual([]);
   expect(events).toContainEqual({ type: "context_compacted", turn: "goes-on", retry: true });
   expect(closings(events)).toEqual([FULL]);
+});
+
+// Issue #3323: Pi answers the calls of a cut reply and goes on in the same prompt, so no summary
+// after it retries. The reporter's turns went on with a summary in between, and once without one.
+// One the service rejects, short of the limit, stops the turn no more than one it writes.
+const REJECTED: CodexAnswer = { refused: { status: 400, message: "The summary was rejected." } };
+it.each([
+  {
+    between: "a summary",
+    summaryPoint: 400_000 as const,
+    summary: { text: SUMMARY, stop: "complete" } as CodexAnswer,
+    summaries: 1,
+    written: 1,
+  },
+  {
+    between: "a rejected summary",
+    summaryPoint: 400_000 as const,
+    summary: REJECTED,
+    summaries: 1,
+    written: 0,
+  },
+  {
+    between: "no summary",
+    summaryPoint: 500_000 as const,
+    summary: REJECTED,
+    summaries: 0,
+    written: 0,
+  },
+])(
+  "keeps a crewmate's turn whose reply was cut for lack of room holding a tool call, once it goes on to finish with $between",
+  async ({ summaryPoint, summary, summaries, written }) => {
+    const REPORT = "Write the full deploy report.";
+    const FULL = "The full deploy report: every check passed.";
+    let cuts = 0;
+    const crewmate = await open(
+      (request) => {
+        if (request.summary) return summary;
+        if (!request.raw.includes(REPORT)) return { text: "Aye.", stop: "complete" };
+        if (cuts++ > 0) return { text: FULL, stop: "complete" };
+        return {
+          call: { name: "read", arguments: { path: "deploy.log" } },
+          stop: "length",
+          output: request.maxOutputTokens ?? 0,
+        };
+      },
+      "crewmate",
+      { summaryPoint },
+    );
+    await grow(crewmate.session, 340_000);
+    const { events, requests } = await promptOnce(crewmate, REPORT);
+    const trimmed = requests[0]?.maxOutputTokens ?? 0;
+    expect(trimmed).toBeLessThan(CATALOG?.maxTokens ?? 0);
+    expect(requests.map((request) => request.summary)).toEqual([
+      false,
+      ...Array<boolean>(summaries).fill(true),
+      false,
+    ]);
+    expect(events.filter((event) => event.type === "context_compacted")).toHaveLength(written);
+    expect(closings(events)).toEqual([FULL]);
+    expect(failures(events)).toEqual([]);
+    // The cut reply's tokens are still counted, once.
+    expect(
+      events.filter((event) => event.type === "turn_end" && event.usage?.output === trimmed),
+    ).toHaveLength(1);
+  },
+);
+
+it("keeps a seat's turn whose reply was cut for lack of room holding a tool call, once it goes on to finish past a rejected summary", async () => {
+  let cuts = 0;
+  const seat = await open((request) => {
+    const asked = request.maxOutputTokens ?? 0;
+    if (request.summary) return REJECTED;
+    if (asked < FIRSTMATE_MAX_OUTPUT_TOKENS && cuts++ === 0)
+      return {
+        call: { name: SEAT_COMMAND_TOOL_NAME, arguments: {} },
+        stop: "length",
+        output: asked,
+      };
+    return { text: "Aye.", stop: "complete" };
+  }, "seat");
+  await nearlyFill(seat);
+  expect(cuts).toBe(0);
+  const { events, requests } = await promptOnce(seat, PAST_CLAMP);
+  // The size check's summary, the cut reply, Pi's summary before the next reply, that reply, and
+  // Pi's summary once the turn is over: every summary was rejected.
+  expect(requests.map((request) => request.summary)).toEqual([true, false, true, false, true]);
+  expect(closings(events)).toEqual(["Aye."]);
+  expect(failures(events)).toEqual([]);
+});
+
+// Issue #3323: a real limit after a cut tool call is still the context limit, reported once.
+it("ends a crewmate's turn as one context limit when the summary after its cut tool call is refused as too large", async () => {
+  const REPORT = "Write the full deploy report.";
+  const crewmate = await open(
+    (request) => {
+      if (request.summary)
+        return {
+          refused: { status: 400, message: "Your input exceeds the context window of this model." },
+        };
+      if (!request.raw.includes(REPORT)) return { text: "Aye.", stop: "complete" };
+      return {
+        call: { name: "read", arguments: { path: "deploy.log" } },
+        stop: "length",
+        output: request.maxOutputTokens ?? 0,
+      };
+    },
+    "crewmate",
+    { summaryPoint: 400_000 },
+  );
+  await grow(crewmate.session, 340_000);
+  const { events, requests } = await promptOnce(crewmate, REPORT);
+  // The next reply never reaches the service.
+  expect(requests.map((request) => request.summary)).toEqual([false, true]);
+  expect(failures(events)).toEqual([
+    expect.objectContaining({
+      type: "turn_failed",
+      contextOverflow: true,
+      error: SUMMARY_FAILED_TEXT,
+    }),
+  ]);
+  expect(closings(events)).toEqual([]);
 });
 
 it("ends a crewmate's turn as the context limit when its summary is cut for lack of room", async () => {

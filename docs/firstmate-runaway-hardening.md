@@ -289,6 +289,13 @@ Pi's check before a prompt's first request leaves the new prompt out of its coun
 A large new message or tool result can still exceed a model's window, so both backends retain their own overflow compaction and retry first.
 Near a full window Pi's output clamp can leave a request almost no room to answer, as little as one token, and the service then stops the reply for length (issue #984).
 A Pi reply that stops for length on a request the clamp trimmed below what it asked (`ObservedRequest.trimmed`, `requestObserver.ts`) is that same overflow: the session delivers it as the context limit with none of its cut words (`cutShortTurn`, `failedTurns.ts`), holds it while Pi summarizes and retries once, and drops it, keeping its usage, when that summary ends ready to retry.
+When the cut reply held a tool call,
+Pi answers the call and the turn goes on without a retry,
+so the failure waits for the turn's next reply,
+which replaces it whether a summary on the way was written, failed or was cancelled;
+it is delivered if the prompt settles first.
+A summary on the way that fails at the limit still ends the conversation,
+since the next request is refused as the context limit.
 A reply that stops for length with the request's whole allowance is held the same way and otherwise ends as a failed turn naming that allowance (`outputCapErrorMessage`), as a Claude session's does, with none of its cut words; one that called a tool keeps its turn going, since Pi fails those calls back to the model; a custom connection keeps a full-length reply and raises its own limit (`readCustomApiWithPi`), and a local model keeps its own path.
 A Pi summary request is sent with the model's own output allowance, never the seat's per-reply cap, and with a provider timeout of its own, `SUMMARY_TIMEOUT_MS` (ten minutes), in place of a reply's (`guardSummaries`, `summaryLimit.ts`); a custom connection's rolling session first tries it at a smaller budget and once more at that allowance (`docs/custom-api.md`, "Protocol and storage profile"); the first mate's watched request bound still holds a summary, as a fold is model work on its clock.
 A summary that cannot be written at the limit - refused as too large,

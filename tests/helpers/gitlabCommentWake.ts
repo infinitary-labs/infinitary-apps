@@ -65,6 +65,8 @@ export function setup(tasks_ = ["invite", "docs"]) {
     });
   }
   const discussions: Discussion[] = [];
+  /** Bytes of padding a resolve's answer carries, as GitLab answers one with the whole discussion. */
+  const answers = { resolvePadding: 0 };
   let nextNote = 900;
   const json = (value: unknown, status = 200) => Response.json(value, { status });
   const fetcher = vi.fn<typeof fetch>(async (input, init) => {
@@ -120,7 +122,11 @@ export function setup(tasks_ = ["invite", "docs"]) {
       const thread = discussions.find((d) => d.id === resolve[1]);
       if (!thread) return json({ message: "404" }, 404);
       thread.resolved = url.searchParams.get("resolved") === "true";
-      return json(thread);
+      return json({ ...thread, padding: "p".repeat(answers.resolvePadding) });
+    }
+    if (resolve && method === "GET") {
+      const thread = discussions.find((d) => d.id === resolve[1]);
+      return thread ? json(thread) : json({ message: "404" }, 404);
     }
     return json({ message: "404" }, 404);
   });
@@ -152,5 +158,5 @@ export function setup(tasks_ = ["invite", "docs"]) {
   });
   const read = bindTool(GITHUB_READ_TOOL, { onGithubRead: (i) => gateway.read("invite", i) });
   const write = bindTool(GITHUB_WRITE_TOOL, { onGithubWrite: (i) => gateway.write("invite", i) });
-  return { tasks, dir, discussions, delivery, wakes, forge, read, write };
+  return { tasks, dir, discussions, answers, delivery, wakes, forge, read, write };
 }

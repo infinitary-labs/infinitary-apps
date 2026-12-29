@@ -29,6 +29,9 @@ const NARROWER = [5, 1];
 /** Calls one reading may make once pages shrink, so a long review of huge notes ends. */
 const RECOVERY_CALLS = 400;
 
+/** A reading's page or call bound ended; what it had read stands (`readGitLabMergeRequestComments`). */
+class ReadBound extends Error {}
+
 /**
  * One page of discussions. A page over its byte bound is read again as the
  * same discussions in narrower pages, so one large note keeps the unrelated
@@ -43,7 +46,7 @@ async function readPage(
   budget: { calls: number },
 ): Promise<{ discussions: DiscussionRow[]; next: number | null }> {
   if (++budget.calls > RECOVERY_CALLS)
-    throw new ForgeError("transient", "merge request discussions took too many reads");
+    throw new ReadBound("merge request discussions took too many reads");
   try {
     const answer = await list(`${mergeRequestPath}/discussions?per_page=${size}&page=${page}`);
     return {
@@ -121,36 +124,58 @@ export async function readGitLabMergeRequestComments(
   roleOf: (userId: number) => Promise<number | undefined>,
   seen?: ReadonlySet<number>,
 ): Promise<ForgePullComment[]> {
-  const rows: { note: NoteRow; discussion: string | undefined; first: number | undefined }[] = [];
+  // Compact facts only: a note's words are dropped as each page arrives, since many large pages can follow.
+  const rows: {
+    note: NoteRow;
+    discussion: string | undefined;
+    first: number | undefined;
+    story: boolean;
+  }[] = [];
   const budget = { calls: 0 };
+  let incomplete: string | undefined;
   let page: number | null = 1;
-  for (let read = 0; page !== null; read++) {
-    if (read === PAGES)
-      throw new ForgeError("transient", `merge request discussions run past ${PAGES} pages`);
-    const answer = await readPage(list, mergeRequestPath, PAGE, page, budget);
-    for (const discussion of answer.discussions) {
-      const notes = Array.isArray(discussion.notes) ? discussion.notes : [];
-      for (const note of notes)
-        rows.push({
-          note,
-          discussion: typeof discussion.id === "string" ? discussion.id : undefined,
-          first: notes[0]?.id,
-        });
+  try {
+    for (let read = 0; page !== null; read++) {
+      if (read === PAGES) throw new ReadBound(`merge request discussions run past ${PAGES} pages`);
+      const answer = await readPage(list, mergeRequestPath, PAGE, page, budget);
+      for (const discussion of answer.discussions) {
+        const notes = Array.isArray(discussion.notes) ? discussion.notes : [];
+        for (const note of notes)
+          rows.push({
+            note: {
+              id: note.id,
+              system: note.system,
+              author: note.author,
+              position: note.position,
+            },
+            discussion: typeof discussion.id === "string" ? discussion.id : undefined,
+            first: notes[0]?.id,
+            story: isStoryBody(note.body),
+          });
+      }
+      page = answer.next;
     }
-    page = answer.next;
+  } catch (caught) {
+    // The notes already read still wake; the ones past the bound are read on a later pass.
+    if (!(caught instanceof ReadBound)) throw caught;
+    incomplete = caught.message;
   }
   const fresh = rows
     .filter(({ note }) => Number.isSafeInteger(note.id) && note.system !== true)
     .filter(({ note }) => !seen?.has(note.id as number))
     .sort((a, b) => (a.note.id ?? 0) - (b.note.id ?? 0));
-  if (fresh.length === 0) return [];
+  if (fresh.length === 0) {
+    // Nothing new and the list not read to its end: never taken for complete.
+    if (incomplete) throw new ForgeError("transient", incomplete);
+    return [];
+  }
   const me = await viewer();
   const roles = await writeRoles(
     roleOf,
     fresh.map(({ note }) => note.author),
     me,
   );
-  return fresh.map(({ note, discussion, first }) => {
+  return fresh.map(({ note, discussion, first, story }) => {
     const position = note.position;
     // A note on a line only the old side has is on the old file, which a rename gives another name.
     const oldSide = position?.new_line == null && position?.old_line != null;
@@ -167,15 +192,14 @@ export async function readGitLabMergeRequestComments(
       ...(typeof line === "number" ? { line } : {}),
       ...(first !== undefined && first !== note.id ? { replyTo: first } : {}),
       ...(discussion ? { discussion } : {}),
-      ...(isStory(note, me) ? { story: true as const } : {}),
+      ...(story && me !== undefined && note.author?.id === me ? { story: true as const } : {}),
     };
   });
 }
 
-/** The app's own story note or a batch's continuation note, written under the signed-in account. */
-function isStory(note: NoteRow, viewer: number | undefined): boolean {
-  if (viewer === undefined || note.author?.id !== viewer) return false;
-  const body = note.body ?? "";
+/** A body that opens as the app's own story note or a batch's continuation note; only the signed-in account's counts. */
+function isStoryBody(text: string | undefined): boolean {
+  const body = text ?? "";
   return body.includes(STORY_MARKER) || body.trimStart().startsWith(BATCH_STORIES_MARKER);
 }
 

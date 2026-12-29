@@ -92,6 +92,7 @@ import {
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
+import { type WakeBody, withAttachmentsKept } from "./wakes";
 import {
   basisFacts,
   branchFromSource,
@@ -172,6 +173,15 @@ export async function briefPictureNeeds(
   if (pictures) return { images: true };
   const files = [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles];
   return (await framesCanRide(files)) ? { frames: true } : {};
+}
+
+/** A brief as its lane row holds it: with the pictures `CrewBrief.briefPictures` rides, or its words alone. */
+export function briefRow(
+  brief: string,
+  pictures: { riding: readonly AttachmentRef[]; frames: number },
+): WakeBody {
+  if (pictures.riding.length === 0) return brief;
+  return withAttachmentsKept(brief, pictures.riding, 0, 0, { frames: pictures.frames });
 }
 
 /** What a brief reads of the supervisor beyond its options. */

@@ -28,7 +28,7 @@ import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/fo
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
 import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
-import type { CrewBrief } from "./crewBrief";
+import { briefRow, type CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { CrewTurn } from "./crewTurn";
@@ -55,7 +55,6 @@ import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHom
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { StartsBehind } from "./startsBehind";
-import { withAttachmentsKept } from "./wakes";
 import { branchFromSource, deliverableOf, mergeFromSources, restartWork } from "./workShape";
 
 export { StartFailure, startFailureReason };
@@ -827,11 +826,7 @@ export class CrewStarts {
           minted = this.core.briefs.withAudience(taskId, ready, crewAnswer);
           const rowId = this.core.options.inbox.enqueue(
             taskId,
-            pictures.riding.length > 0
-              ? withAttachmentsKept(briefText(minted), pictures.riding, 0, 0, {
-                  frames: pictures.frames,
-                })
-              : briefText(minted),
+            briefRow(briefText(minted), pictures),
           );
           this.core.options.inbox.markDelivered([rowId]);
           return rowId;

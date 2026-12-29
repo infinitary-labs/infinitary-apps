@@ -436,6 +436,7 @@ export class ChangeStore {
     const rows = (
       prepared(
         this.db,
+        // i18n-exempt: SQL, never shown to a person
         `SELECT * FROM changes WHERE task_id = ? AND id IS NOT ? AND repo_id = ?
            AND head_branch = ? AND handle_number = ? ORDER BY rowid`,
       ).all(taskId, own.id, own.repo_id, own.head_branch, own.handle_number) as ChangeRow[]
@@ -455,6 +456,7 @@ export class ChangeStore {
         }),
         theirs.filter((other) => !heads.has(other.head)),
       );
+      // i18n-exempt: SQL, never shown to a person
       prepared(this.db, "DELETE FROM change_versions WHERE change_id IN (?, ?)").run(
         own.id,
         row.id,
@@ -462,6 +464,7 @@ export class ChangeStore {
       for (const [index, entry] of versions.entries())
         prepared(
           this.db,
+          // i18n-exempt: SQL, never shown to a person
           `INSERT INTO change_versions (change_id, seq, head, at, checks_json, review_json, story_json, consent_json)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         ).run(
@@ -476,9 +479,11 @@ export class ChangeStore {
         );
       prepared(
         this.db,
+        // i18n-exempt: SQL, never shown to a person
         `UPDATE changes SET receipt_json = COALESCE(receipt_json, ?),
            override_json = COALESCE(override_json, ?) WHERE id = ?`,
       ).run(row.receipt_json, row.override_json, own.id);
+      // i18n-exempt: SQL, never shown to a person
       prepared(this.db, "DELETE FROM changes WHERE id = ?").run(row.id);
     }
   }

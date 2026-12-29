@@ -1955,6 +1955,7 @@ The work lays the copy out as a move's files, cloned where the disk can and copi
 It takes itself off `devices/standbys.json`, writes which takeover this is in `devices/take-over.json`, and arrives as a move's destination does (`IncomingHomeMove.takeOver`), with the next home number: one more than the highest the home or this computer heard.
 Each project is cloned again from its first remote, origin where it has one, or begun empty when it has none, and each remote then pushes where it did on the old home, as after a move (`placeMovedPushes`), so a project set to push to a fork still does.
 The first mate and its schedules then resume from the copy; sign-ins and Secrets are added again, as after a move ("What stays").
+Each kept job the old home ran itself is listed under its way back, and each task's stops registered there stay its own, so none runs on this computer (`docs/leftover-programs.md`, "A takeover").
 A failure leaves the copy and says why.
 
 ### Every device follows
@@ -1984,6 +1985,7 @@ At start, and while any copy is out of its reach, the home dials each such copy 
 It looks again after a second, then five, fifteen and sixty seconds, staying at a minute, and at once when a copy's reach changes; nothing promotes by itself.
 A home there with a higher number took over while this one was away: this home lists the newest task feed lines it saved after that copy's time, which never reached it, beside its record (`never-sent.json`), sets its record aside as after a move, and opens as a Mac of the new home with the way back as its grant, running work and keeping a copy from then on: its Runs your first mate is off and its Can run your first mate and Can control on.
 Controlling in Settings shows what never reached the new home, with each task and time.
+Its work takes each task's stops and keeps from the record it set aside, and the new home runs those stops there (`docs/leftover-programs.md`, "A takeover").
 A home that took over dials as the Mac it was before, whose grant it set aside on arriving, since another copy lists that Mac and not its way back.
 
 ### Two homes with one number

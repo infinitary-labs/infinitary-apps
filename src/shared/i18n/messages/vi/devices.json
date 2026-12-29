@@ -447,6 +447,7 @@
   "devicesSourceTooOldNext": "Hãy cài đặt bản phát hành Infinitary mới nhất ở đó, sau đó chọn Khớp lại.",
   "devicesSourceWentBack": "{device} đã quay lại bản sao đã chạy trước đó, vì bản dựng từ mã của máy tính này không kịp liên lạc với máy tính này.",
   "devicesStartupDisk": "Ổ đĩa khởi động",
+  "devicesTakeOverKeptLeftOut": "Vẫn đang chạy không còn liệt kê các công việc nền giữ trên {from}: máy đó không giữ đường quay lại, nên thuyền phó không thể với tới chúng ở đó. Chúng có thể vẫn chạy trên {from}: {jobs}",
   "devicesTakesNoWork": "{device} không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.",
   "devicesTerminalControlOnly": "Máy này có thể điều khiển thuyền phó của bạn từ Infinitary mở trên {here}, và không nhận công việc.",
   "devicesTerminalInstalledSaid": "Phản hồi:",

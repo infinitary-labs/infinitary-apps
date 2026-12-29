@@ -459,6 +459,7 @@
   "devicesSourceTooOldNext": "Installez la dernière version d’Infinitary là-bas, puis choisissez à nouveau Aligner.",
   "devicesSourceWentBack": "{device} est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.",
   "devicesStartupDisk": "Disque de démarrage",
+  "devicesTakeOverKeptLeftOut": "Toujours en marche ne liste plus les travaux conservés sur {from} : il n’a gardé aucun chemin de retour, votre second ne peut donc pas les atteindre là-bas. Ils tournent peut-être encore sur {from} : {jobs}",
   "devicesTakesNoWork": "{device} ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.",
   "devicesTerminalControlOnly": "Il peut contrôler votre second depuis Infinitary ouvert sur {here}, et ne prend aucun travail.",
   "devicesTerminalInstalledSaid": "Il a répondu :",

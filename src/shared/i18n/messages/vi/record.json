@@ -717,6 +717,7 @@
   "recordNoteTaskLeftBacklogYou": "Bạn đã bắt đầu lại tác vụ này từ Kho chờ. Thủy thủ của nó tiếp tục trong cùng cuộc trò chuyện.",
   "recordNoteTaskLeftoverFoldersUnread": "không thể kiểm tra các thư mục của nó để tìm chương trình",
   "recordNoteTaskLeftoverJobKept": "công việc nền “{label}” vẫn tiếp tục chạy",
+  "recordNoteTaskLeftoverJobLeftWith": "công việc nền “{label}” vẫn ở trên {computer}, máy mà thuyền phó đã tiếp quản",
   "recordNoteTaskLeftoverJobNotRemoved": "không thể gỡ bỏ công việc nền “{label}”",
   "recordNoteTaskLeftoverJobNotRemovedExit": "không thể gỡ bỏ công việc nền “{label}” (mã thoát {code})",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "công việc nền “{label}” không được gỡ bỏ kịp thời",
@@ -731,6 +732,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name} ({pid}) vẫn đang chạy",
   "recordNoteTaskLeftoverStopFailed": "lệnh dừng “{label}” không thành công",
   "recordNoteTaskLeftoverStopFailedExit": "lệnh dừng “{label}” không thành công (mã thoát {code})",
+  "recordNoteTaskLeftoverStopLeftWith": "lệnh dừng “{label}” chưa chạy: lệnh này được đăng ký trên {computer} trước khi thuyền phó tiếp quản, và sẽ chạy ở đó nếu {computer} quay lại",
   "recordNoteTaskLeftoverStopRan": "lệnh dừng “{label}” đã chạy",
   "recordNoteTaskLeftoverStopTimedOut": "lệnh dừng “{label}” không hoàn tất kịp thời",
   "recordNoteTaskLeftoverStopsHanded": {

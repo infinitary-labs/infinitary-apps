@@ -780,6 +780,7 @@
   "recordNoteTaskLeftBacklogYou": "Zadanie ponownie uruchomione przez ciebie z backlogu. Jego członek załogi kontynuuje w tej samej rozmowie.",
   "recordNoteTaskLeftoverFoldersUnread": "nie udało się sprawdzić, czy w jego folderach działają programy",
   "recordNoteTaskLeftoverJobKept": "proces „{label}” nadal działa",
+  "recordNoteTaskLeftoverJobLeftWith": "proces „{label}” zostaje na komputerze {computer}, od którego twój pierwszy oficer przejął pracę",
   "recordNoteTaskLeftoverJobNotRemoved": "nie udało się usunąć procesu „{label}”",
   "recordNoteTaskLeftoverJobNotRemovedExit": "nie udało się usunąć procesu „{label}” (kod wyjścia {code})",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "procesu „{label}” nie usunięto na czas",
@@ -797,6 +798,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "program {name} ({pid}) nadal działa",
   "recordNoteTaskLeftoverStopFailed": "polecenie zatrzymania „{label}” zakończyło się niepowodzeniem",
   "recordNoteTaskLeftoverStopFailedExit": "polecenie zatrzymania „{label}” zakończyło się niepowodzeniem (kod wyjścia {code})",
+  "recordNoteTaskLeftoverStopLeftWith": "polecenie zatrzymania „{label}” nie zostało wykonane: zarejestrowano je na komputerze {computer}, zanim twój pierwszy oficer przejął od niego pracę, i wykona się tam, jeśli komputer {computer} wróci",
   "recordNoteTaskLeftoverStopRan": "wykonano polecenie zatrzymania „{label}”",
   "recordNoteTaskLeftoverStopTimedOut": "polecenie zatrzymania „{label}” nie zakończyło się na czas",
   "recordNoteTaskLeftoverStopsHanded": {

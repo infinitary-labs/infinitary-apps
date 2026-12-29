@@ -738,6 +738,7 @@
   "recordNoteTaskLeftBacklogYou": "You started this task again from the backlog. Its crewmate carries on in the same conversation.",
   "recordNoteTaskLeftoverFoldersUnread": "its folders could not be checked for programs",
   "recordNoteTaskLeftoverJobKept": "job \"{label}\" keeps running",
+  "recordNoteTaskLeftoverJobLeftWith": "job \"{label}\" stays on {computer}, which your first mate took over from",
   "recordNoteTaskLeftoverJobNotRemoved": "job \"{label}\" could not be removed",
   "recordNoteTaskLeftoverJobNotRemovedExit": "job \"{label}\" could not be removed (exit {code})",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "job \"{label}\" was not removed in time",
@@ -753,6 +754,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name} ({pid}) is still running",
   "recordNoteTaskLeftoverStopFailed": "stop \"{label}\" failed",
   "recordNoteTaskLeftoverStopFailedExit": "stop \"{label}\" failed (exit {code})",
+  "recordNoteTaskLeftoverStopLeftWith": "stop \"{label}\" did not run: it was registered on {computer} before your first mate took over from it, and runs there if {computer} comes back",
   "recordNoteTaskLeftoverStopRan": "stop \"{label}\" ran",
   "recordNoteTaskLeftoverStopTimedOut": "stop \"{label}\" did not finish in time",
   "recordNoteTaskLeftoverStopsHanded": {

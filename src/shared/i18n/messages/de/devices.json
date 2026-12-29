@@ -453,6 +453,7 @@
   "devicesSourceTooOldNext": "Installiere dort das neueste Infinitary-Release und wähle dann erneut Angleichen.",
   "devicesSourceWentBack": "{device} ist zur vorherigen Kopie zurückgekehrt, weil sein Build des Codes dieses Computers diesen Computer nicht rechtzeitig erreicht hat.",
   "devicesStartupDisk": "Startvolume",
+  "devicesTakeOverKeptLeftOut": "Läuft weiter listet die auf {from} behaltenen Jobs nicht mehr: {from} hat keinen Rückweg behalten, also kann dein erster Offizier sie dort nicht erreichen. Auf {from} laufen sie vielleicht weiter: {jobs}",
   "devicesTakesNoWork": "{device} übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.",
   "devicesTerminalControlOnly": "Er kann deinen ersten Offizier über das auf {here} geöffnete Infinitary steuern und übernimmt keine Arbeit.",
   "devicesTerminalInstalledSaid": "Die Meldung:",

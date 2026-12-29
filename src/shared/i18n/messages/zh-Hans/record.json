@@ -717,6 +717,7 @@
   "recordNoteTaskLeftBacklogYou": "你从待办列表中重新开始了这个任务。它的船员在同一个对话中继续。",
   "recordNoteTaskLeftoverFoldersUnread": "无法检查是否有程序占用它的文件夹",
   "recordNoteTaskLeftoverJobKept": "作业“{label}”继续运行",
+  "recordNoteTaskLeftoverJobLeftWith": "作业“{label}”留在 {computer} 上，你的大副是从这台电脑接手的",
   "recordNoteTaskLeftoverJobNotRemoved": "无法移除作业“{label}”",
   "recordNoteTaskLeftoverJobNotRemovedExit": "无法移除作业“{label}”（退出码 {code}）",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "作业“{label}”未能及时移除",
@@ -731,6 +732,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name}（{pid}）仍在运行",
   "recordNoteTaskLeftoverStopFailed": "停止步骤“{label}”失败",
   "recordNoteTaskLeftoverStopFailedExit": "停止步骤“{label}”失败（退出码 {code}）",
+  "recordNoteTaskLeftoverStopLeftWith": "停止步骤“{label}”未运行：它是在你的大副从 {computer} 接手之前在那里登记的，{computer} 回来后会在那里运行",
   "recordNoteTaskLeftoverStopRan": "停止步骤“{label}”已运行",
   "recordNoteTaskLeftoverStopTimedOut": "停止步骤“{label}”未能及时完成",
   "recordNoteTaskLeftoverStopsHanded": {

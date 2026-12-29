@@ -759,6 +759,7 @@
   "recordNoteTaskLeftBacklogYou": "Vous avez redémarré cette tâche depuis la réserve. Son équipier poursuit dans la même conversation.",
   "recordNoteTaskLeftoverFoldersUnread": "ses dossiers n’ont pas pu être examinés pour y chercher des programmes",
   "recordNoteTaskLeftoverJobKept": "le travail en arrière-plan « {label} » continue de tourner",
+  "recordNoteTaskLeftoverJobLeftWith": "le travail en arrière-plan « {label} » reste sur {computer}, dont votre second a pris le relais",
   "recordNoteTaskLeftoverJobNotRemoved": "le travail en arrière-plan « {label} » n’a pas pu être retiré",
   "recordNoteTaskLeftoverJobNotRemovedExit": "le travail en arrière-plan « {label} » n’a pas pu être retiré (code de sortie {code})",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "le travail en arrière-plan « {label} » n’a pas été retiré à temps",
@@ -775,6 +776,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name} ({pid}) tourne toujours",
   "recordNoteTaskLeftoverStopFailed": "la commande d’arrêt « {label} » a échoué",
   "recordNoteTaskLeftoverStopFailedExit": "la commande d’arrêt « {label} » a échoué (code de sortie {code})",
+  "recordNoteTaskLeftoverStopLeftWith": "la commande d’arrêt « {label} » ne s’est pas exécutée : elle a été enregistrée sur {computer} avant que votre second ne prenne le relais, et s’y exécute si {computer} revient",
   "recordNoteTaskLeftoverStopRan": "la commande d’arrêt « {label} » s’est exécutée",
   "recordNoteTaskLeftoverStopTimedOut": "la commande d’arrêt « {label} » ne s’est pas terminée à temps",
   "recordNoteTaskLeftoverStopsHanded": {

@@ -759,6 +759,7 @@
   "recordNoteTaskLeftBacklogYou": "Volviste a iniciar esta tarea desde Pendientes. Su tripulante continúa en la misma conversación.",
   "recordNoteTaskLeftoverFoldersUnread": "no se pudo comprobar si sus carpetas tenían programas",
   "recordNoteTaskLeftoverJobKept": "el trabajo «{label}» sigue en marcha",
+  "recordNoteTaskLeftoverJobLeftWith": "el trabajo «{label}» sigue en {computer}, del que tu primer oficial tomó el relevo",
   "recordNoteTaskLeftoverJobNotRemoved": "no se pudo eliminar el trabajo «{label}»",
   "recordNoteTaskLeftoverJobNotRemovedExit": "no se pudo eliminar el trabajo «{label}» (código de salida {code})",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "el trabajo «{label}» no se eliminó a tiempo",
@@ -775,6 +776,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name} ({pid}) sigue en ejecución",
   "recordNoteTaskLeftoverStopFailed": "falló la detención «{label}»",
   "recordNoteTaskLeftoverStopFailedExit": "falló la detención «{label}» (código de salida {code})",
+  "recordNoteTaskLeftoverStopLeftWith": "la detención «{label}» no se ejecutó: se registró en {computer} antes de que tu primer oficial tomara el relevo, y se ejecuta allí si {computer} vuelve",
   "recordNoteTaskLeftoverStopRan": "se ejecutó la detención «{label}»",
   "recordNoteTaskLeftoverStopTimedOut": "la detención «{label}» no terminó a tiempo",
   "recordNoteTaskLeftoverStopsHanded": {

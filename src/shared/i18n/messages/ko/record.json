@@ -717,6 +717,7 @@
   "recordNoteTaskLeftBacklogYou": "선장님이 이 작업을 백로그에서 다시 시작했어요. 선원이 같은 대화에서 이어서 진행해요.",
   "recordNoteTaskLeftoverFoldersUnread": "폴더를 쓰는 프로그램을 확인하지 못함",
   "recordNoteTaskLeftoverJobKept": "백그라운드 작업 \"{label}\" 계속 실행 중",
+  "recordNoteTaskLeftoverJobLeftWith": "백그라운드 작업 \"{label}\"은(는) 일등항해사가 이어받은 {computer}에 남아 있어요",
   "recordNoteTaskLeftoverJobNotRemoved": "백그라운드 작업 \"{label}\" 제거하지 못함",
   "recordNoteTaskLeftoverJobNotRemovedExit": "백그라운드 작업 \"{label}\" 제거하지 못함 (종료 코드 {code})",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "백그라운드 작업 \"{label}\" 제때 제거되지 않음",
@@ -731,6 +732,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name} ({pid}) 아직 실행 중",
   "recordNoteTaskLeftoverStopFailed": "중지 명령 \"{label}\" 실패",
   "recordNoteTaskLeftoverStopFailedExit": "중지 명령 \"{label}\" 실패 (종료 코드 {code})",
+  "recordNoteTaskLeftoverStopLeftWith": "중지 명령 \"{label}\" 실행 안 됨: 일등항해사가 이어받기 전에 {computer}에 등록된 것이며, {computer}이(가) 돌아오면 거기서 실행돼요",
   "recordNoteTaskLeftoverStopRan": "중지 명령 \"{label}\" 실행됨",
   "recordNoteTaskLeftoverStopTimedOut": "중지 명령 \"{label}\" 제때 끝나지 않음",
   "recordNoteTaskLeftoverStopsHanded": {

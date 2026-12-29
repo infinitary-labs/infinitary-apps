@@ -717,6 +717,7 @@
   "recordNoteTaskLeftBacklogYou": "あなたがこのタスクをバックログから再開しました。担当の乗組員が同じ会話で続けます。",
   "recordNoteTaskLeftoverFoldersUnread": "タスクのフォルダを使っているプログラムを確認できませんでした",
   "recordNoteTaskLeftoverJobKept": "ジョブ「{label}」は実行を続けます",
+  "recordNoteTaskLeftoverJobLeftWith": "ジョブ「{label}」は、一等航海士の引き継ぎ元である {computer} に残ります",
   "recordNoteTaskLeftoverJobNotRemoved": "ジョブ「{label}」を削除できませんでした",
   "recordNoteTaskLeftoverJobNotRemovedExit": "ジョブ「{label}」を削除できませんでした（終了コード {code}）",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "ジョブ「{label}」は時間内に削除されませんでした",
@@ -731,6 +732,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name}（{pid}）はまだ実行中です",
   "recordNoteTaskLeftoverStopFailed": "停止処理「{label}」が失敗しました",
   "recordNoteTaskLeftoverStopFailedExit": "停止処理「{label}」が失敗しました（終了コード {code}）",
+  "recordNoteTaskLeftoverStopLeftWith": "停止処理「{label}」は実行されていません: 一等航海士が引き継ぐ前に {computer} で登録されたもので、{computer} が戻ればそこで実行されます",
   "recordNoteTaskLeftoverStopRan": "停止処理「{label}」を実行しました",
   "recordNoteTaskLeftoverStopTimedOut": "停止処理「{label}」は時間内に終わりませんでした",
   "recordNoteTaskLeftoverStopsHanded": {

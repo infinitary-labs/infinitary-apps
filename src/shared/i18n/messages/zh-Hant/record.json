@@ -717,6 +717,7 @@
   "recordNoteTaskLeftBacklogYou": "你從待辦清單重新開始了這項任務。它的船員會在同一段對話中繼續。",
   "recordNoteTaskLeftoverFoldersUnread": "無法檢查是否有程式在使用它的資料夾",
   "recordNoteTaskLeftoverJobKept": "背景工作「{label}」持續執行",
+  "recordNoteTaskLeftoverJobLeftWith": "背景工作「{label}」留在 {computer} 上，你的大副是從這台電腦接手的",
   "recordNoteTaskLeftoverJobNotRemoved": "無法移除背景工作「{label}」",
   "recordNoteTaskLeftoverJobNotRemovedExit": "無法移除背景工作「{label}」（結束代碼 {code}）",
   "recordNoteTaskLeftoverJobRemoveTimedOut": "背景工作「{label}」未能及時移除",
@@ -731,6 +732,7 @@
   "recordNoteTaskLeftoverProgramSurvived": "{name}（{pid}）仍在執行",
   "recordNoteTaskLeftoverStopFailed": "停止指令「{label}」失敗",
   "recordNoteTaskLeftoverStopFailedExit": "停止指令「{label}」失敗（結束代碼 {code}）",
+  "recordNoteTaskLeftoverStopLeftWith": "停止指令「{label}」未執行：它是在你的大副從 {computer} 接手之前在那裡登記的，{computer} 回來後會在那裡執行",
   "recordNoteTaskLeftoverStopRan": "停止指令「{label}」已執行",
   "recordNoteTaskLeftoverStopTimedOut": "停止指令「{label}」未能及時完成",
   "recordNoteTaskLeftoverStopsHanded": {

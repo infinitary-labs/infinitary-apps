@@ -1336,7 +1336,14 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The home then asks that open again once the turn ends here - its end taken, or an answer of not working with every event in - and never on an event mid-turn (`PlacedSessions.reopenIfOwed`); one that fails stays owed for the next end, so a conversation that starts over for the moved instructions reaches the supervisor as any reopen's does: the record names it, the timeline says why, and the next turn hears the brief and where the earlier transcript is ("That computer restarts", below).
   The home asks with the roster when the computer is back in reach, after twenty quiet minutes (`QUIET_CARD_MS`) and right after a stop, and keeps the answer beside the event count it was given at (`PlacedSessions.confirm`).
   The twenty-minute pass asks first and alerts after: its "may be stuck" note and the first mate's quiet wake wait for the computer's answer, and go unless that answer ended the turn here; an answer that the turn still works, one that ends nothing yet because the home is still behind its events, and no answer at all each raise them.
-  When the home has exactly that many events and the answer is not working, it ends what its session still follows as begun there: a carried-on turn ends as `continuation_ended` with `unheard`, and a prompt turn it saw start ends as `interrupted` with its rows going again.
+  When the home has exactly that many events and the answer is not working,
+  it ends what its session still follows as begun there:
+  a carried-on turn ends as `continuation_ended` with `unheard`,
+  or without it when the home opened that turn for a Claude crewmate's late report,
+  whose end it had already taken (`followLateReport`,
+  `docs/inbox.md`,
+  "A report that comes after its turn"),
+  and a prompt turn it saw start ends as `interrupted` with its rows going again.
   An answer behind the events the home already has is dropped, and one ahead of them waits for them; a prompt not yet seen starting there is never ended this way, unless that answer found the place an earlier conversation's ("A place of one conversation") and was asked after the prompt's answer came, since its turn's events were let go and never arrive.
   A report replayed after the home restarts also restores a followed boundary in `PlacedSession`, even when the saved model-message checkpoint passed its prompt's start and the computer has already quit.
   The `joined-crew-prompt` contract change lets a numbered Claude prompt join a client continuation and includes the order, unread disposition and any typed failure in its numbered end, independently of the model-message checkpoint and ordinary steers.

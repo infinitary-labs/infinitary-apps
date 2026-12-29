@@ -673,7 +673,8 @@ export type ModelSession = {
    * computer's events: it holds the turn its owner opened for a report that
    * came with nothing running as working there, so that computer's answer
    * that nothing works ends it (`continuation_ended`). Absent on a session
-   * here, whose own client ends or never begins that turn.
+   * here: when its client never ends that turn, the quiet check reads the
+   * session itself and ends it (`CrewTurns.confirmTurn`).
    */
   followLateReport?(): void;
   /**

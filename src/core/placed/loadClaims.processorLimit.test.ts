@@ -93,6 +93,50 @@ it("honors an override recorded while an oversized claim waits for a reading", a
   expect(await claim()).toMatchObject({ id: waiting.id, state: "running" });
 });
 
+// Review INF-235: task containers keep their previous admission behavior above the limit.
+it("does not refuse an oversized task container with a fresh reading", async () => {
+  const line = makeLine();
+  line.observe({ ...reading, cpu: { logicalCpus: 2, idleFraction: 0.12 } }, rows);
+  expect(
+    await line.forTask("first").claim({ pid: 118, demand: demand(2), container: true }),
+  ).toMatchObject({ state: "running", container: true, demand: demand(2) });
+});
+
+it("keeps an oversized task container in line until a fresh reading", async () => {
+  const line = makeLine();
+  const claim = () => line.forTask("first").claim({ pid: 118, demand: demand(2), container: true });
+  const waiting = await claim();
+  expect(waiting).toMatchObject({ state: "waiting", reason: "unavailable", container: true });
+  line.observe({ ...reading, cpu: { logicalCpus: 2, idleFraction: 0.12 } }, rows);
+  expect(await claim()).toMatchObject({ id: waiting.id, state: "running", container: true });
+});
+
+it("does not refuse a restored task container with a pending processor check", async () => {
+  const folder = scratchDir("restored-container-processor-claim-");
+  const leader = rows[0];
+  if (!leader) throw new Error("Recorded process identity missing");
+  writeFileSync(
+    join(folder, "holds.json"),
+    JSON.stringify([
+      {
+        id: "3f6c1d2e-8a4b-4c5d-9e7f-1a2b3c4d5e6f",
+        taskId: "first",
+        demand: demand(2),
+        pid: leader.pid,
+        started: leader.started,
+        state: "waiting",
+        checkProcessors: true,
+        container: true,
+      },
+    ]),
+  );
+  const line = makeLine(folder);
+  line.observe({ ...reading, cpu: { logicalCpus: 2, idleFraction: 0.12 } }, rows);
+  expect(
+    await line.forTask("first").claim({ pid: 118, demand: demand(2), container: true }),
+  ).toMatchObject({ state: "running", container: true, demand: demand(2) });
+});
+
 it("accepts a new claim exactly at the processor limit", async () => {
   const line = makeLine();
   line.observe({ ...reading, cpu: { logicalCpus: 10, idleFraction: 0.9 } }, rows);

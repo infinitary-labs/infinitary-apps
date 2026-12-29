@@ -268,9 +268,10 @@ Where task programs run under the crew's memory ceiling, in groups of their own 
 A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.
 A new claim above 80 percent of the computer's logical processors is refused with the most it may declare,
-unless a recorded override passes its task,
+unless a recorded override passes its task or the claim is for a task's container,
 so it cannot block the line while another run is active.
-A new claim without a fresh capacity reading keeps its place until one arrives, when the line refuses it if its processor declaration exceeds the limit, or admits it normally if it fits.
+An oversized container keeps the previous admission rules, and can still hold up a run behind it.
+A new claim without a fresh capacity reading keeps its place until one arrives, when the line applies the same processor rule before admitting it.
 A run already waiting before this rule keeps its place and is not checked against the new processor limit.
 Further requests need 80 percent of whole-computer observed idle processors, minus the full processor declarations of admitted starts not yet covered by a qualifying aggregate interval.
 There is no admitted-group CPU add-back or persistent maximum-of-declared-and-measured charge after coverage.

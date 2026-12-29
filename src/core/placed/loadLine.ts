@@ -1050,6 +1050,7 @@ export class LoadLine {
         if (
           held.state !== "waiting" ||
           !held.checkProcessors ||
+          held.container ||
           held.demand.cpu <= empty.cpu ||
           overridden(held.taskId)
         )

@@ -303,7 +303,13 @@ export class LoadClaims {
       .held()
       .find((held) => held.pid === row.pid && held.started === row.started);
     const empty = this.host.scheduled() ? this.host.empty() : undefined;
-    if (!existing && empty && demand.cpu > empty.cpu && !this.host.options.overridden?.(taskId))
+    if (
+      !existing &&
+      !input.container &&
+      empty &&
+      demand.cpu > empty.cpu &&
+      !this.host.options.overridden?.(taskId)
+    )
       throw new Error(processorRefusal(demand.cpu, empty.cpu));
     let joined: string | undefined;
     // Before `lead`, which would put another's program in a job a cancel ends. A hold already in

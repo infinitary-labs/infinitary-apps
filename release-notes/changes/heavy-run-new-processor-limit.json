@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "Oversized new heavy runs no longer hold up the line",
-      "body": "When the resource scheduler is on, a new run asking for more than 80 percent of a computer's processors is refused with a usable limit. Runs already waiting keep their places.",
+      "body": "When the resource scheduler is on, a new run asking for more than 80 percent of a computer's processors is refused with a usable limit. Task containers and runs already waiting keep their existing admission behavior.",
       "noPicture": "This changes the command's refusal and background admission, not a screen or control.",
       "noDocsSite": "The docs site does not describe the heavy-run line's admission rules.",
       "provenance": { "origin": "change" }

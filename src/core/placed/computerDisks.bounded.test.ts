@@ -144,18 +144,21 @@ it("does not turn arbitrary mount folders or other drive letters into names", ()
     expect(diskNameForMount(platform, drive, mount), mount).toStrictEqual(expected);
 });
 
-// The approved rule for issue 1877: each file system is listed once, a disk with no name that
-// holds app data, helper data or a working copy reads "Work disk", and no path reaches a panel.
+// The approved rule for issue 1877. A file system is listed once. A disk with the app's data,
+// its helper data or a working copy is listed. An unnamed one reads "Work disk". A path never goes to a panel.
 const kinds = [
-  { fs: "startup", diskName: { kind: "startup" }, fileSystem: undefined },
-  // A btrfs /home subvolume: a second mount of the startup disk.
-  { fs: "startup", diskName: { kind: "startup" }, fileSystem: undefined },
-  { fs: "8:1", diskName: { kind: "named", name: "Storage" }, fileSystem: "8:1" },
-  { fs: "8:1", diskName: undefined, fileSystem: "8:1" },
-  { fs: "8:2", diskName: undefined, fileSystem: "8:2" },
-  { fs: "8:2", diskName: undefined, fileSystem: "8:2" },
-  // Windows and a Mac give no file system number: each such volume is its own disk.
-  { fs: "D", diskName: undefined, fileSystem: undefined },
+  { fs: "startup", device: 1n, diskName: { kind: "startup" }, fileSystem: undefined },
+  // A btrfs /home subvolume: the startup disk again, under a device number of its own.
+  { fs: "startup", device: 2n, diskName: { kind: "startup" }, fileSystem: undefined },
+  // An ordinary file system mounted twice has one device number.
+  { fs: "8:1", device: 3n, diskName: { kind: "named", name: "Storage" }, fileSystem: "8:1" },
+  { fs: "8:1", device: 3n, diskName: undefined, fileSystem: "8:1" },
+  // Btrfs subvolumes of one file system.
+  { fs: "8:2", device: 4n, diskName: undefined, fileSystem: "8:2" },
+  { fs: "8:2", device: 5n, diskName: undefined, fileSystem: "8:2" },
+  // Windows and a Mac have only the device number to go by.
+  { fs: "D", device: 6n, diskName: undefined, fileSystem: undefined },
+  { fs: "D", device: 6n, diskName: undefined, fileSystem: undefined },
 ] as const;
 const holdings = [undefined, "app-data", "helper-data", "working-copy"] as const;
 type Mounted = { kind: number; holds: (typeof holdings)[number] };
@@ -174,14 +177,14 @@ function mixes(length: number, mix: Mounted[] = []): Mounted[][] {
 
 it("lists each file system once, under no path, for every mix of up to three volumes", () => {
   const cases = new Map(mixes(3).map((mix) => [JSON.stringify(mix), mix]));
-  // 1 empty, 7 x 4 singles, 42 x 16 pairs and 210 x 64 triples.
-  expect(cases.size).toBe(1 + 28 + 672 + 13_440);
+  // 1 empty, 8 x 4 singles, 56 x 16 pairs and 336 x 64 triples.
+  expect(cases.size).toBe(1 + 32 + 896 + 21_504);
   for (const [key, mix] of cases) {
     const volumes = mix.map(({ kind }, index): VolumeSpace => {
-      const { diskName, fileSystem } = kinds[kind] ?? kinds[0];
+      const { device, diskName, fileSystem } = kinds[kind] ?? kinds[0];
       return {
         ...system,
-        device: BigInt(index + 1),
+        device,
         mountIdentity: String(index).repeat(64),
         diskName,
         fileSystem,
@@ -202,13 +205,16 @@ it("lists each file system once, under no path, for every mix of up to three vol
           ]
         : [],
     );
-    const { volumes: observed } = new DiskWatch({ roots: [], tasks: () => [] }).observe(
+    const { volumes: observed, incomplete } = new DiskWatch({ roots: [], tasks: () => [] }).observe(
       { incomplete: false, volumes, placed },
       [],
       0,
       1,
       { processes: [], owners: new Map() },
     );
+    // A doubly mounted device still marks the reading incomplete for disk warnings.
+    const devices = volumes.map(({ device }) => device);
+    expect(incomplete, key).toBe(new Set(devices).size < devices.length);
     const listed = observed.flatMap(({ freeBytes, panelDisk, unnamedDisk }) =>
       panelDisk || unnamedDisk
         ? [
@@ -224,7 +230,7 @@ it("lists each file system once, under no path, for every mix of up to three vol
     for (const { kind, holds } of mix) {
       const { fs, diskName } = kinds[kind] ?? kinds[0];
       if (diskName?.kind === "startup") expected.set(fs, "startup");
-      else if (diskName && holds === "working-copy") expected.set(fs, diskName.name);
+      else if (diskName && holds) expected.set(fs, diskName.name);
       else if (!diskName && holds && !expected.has(fs)) expected.set(fs, "unnamed");
     }
     expect(listed.map(({ fs, name }) => `${fs} ${name}`).sort(), key).toStrictEqual(
@@ -281,8 +287,8 @@ it("words an unnamed disk in each viewer's language, never as a new panelDisk ki
   }
 });
 
-// Real /proc/self/mountinfo lines: an Omarchy btrfs install with its own /boot partition, WSL 2
-// (checkpoint-restore/criu issue 2076) and tmpfs mounts stacked in a private namespace.
+// Real /proc/self/mountinfo lines from an Omarchy btrfs install and its own /boot partition.
+// The rest come from WSL 2 (checkpoint-restore/criu issue 2076) and tmpfs mounts stacked privately.
 it("tells which file system holds a path from Linux's mount list", () => {
   const fileSystemFor = new Function(`return ${DISK_FILE_SYSTEM_FOR_PATH}`)();
   const btrfs = [

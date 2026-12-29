@@ -4,11 +4,13 @@ A computer's fresh reading lists the disks its work is on (`docs/helper.md`, "Sh
 This page owns which volumes `disks` holds (`panelMarks`, `src/core/placed/diskWatch.ts`).
 
 - The startup disk.
-- A named disk holding an open task's working copy.
-- A disk with no name holding the app's data, its helper data or an open task's working copy, as “Work disk”.
+- A disk holding the app's data, its helper data or an open task's working copy.
+  It reads under its name, or as “Work disk” where it has none.
 
 Each file system appears once.
 A named disk comes first where one file system is also mounted elsewhere.
+Where mounts share a `stat` device number, disk warnings cannot tell their writers apart, so the reading is incomplete.
+Panels still get the free space: the entry reads `unknown`, and its growth list is empty.
 
 On Linux, the thread that reads a volume also reads `/proc/self/mountinfo` (`DISK_FILE_SYSTEM_FOR_PATH`, `src/core/placed/diskVolumeProbe.ts`).
 A mount with the `major:minor` of `/`, such as a btrfs `/home` subvolume, is the startup disk, and two mounts that share one `major:minor` are one file system.

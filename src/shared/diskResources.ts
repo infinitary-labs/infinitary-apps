@@ -68,7 +68,10 @@ const volume = z
   .object({
     id: z.number().int().positive(),
     location: location.optional(),
-    /** Only for a current startup or working-copy volume, never retained warning evidence. */
+    /**
+     * Only for a startup volume, or one holding app data or a working copy, read this round:
+     * never retained warning evidence.
+     */
     panelDisk: z
       .discriminatedUnion("kind", [
         z.object({ kind: z.literal("startup") }),

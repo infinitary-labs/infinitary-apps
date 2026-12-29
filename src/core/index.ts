@@ -6,9 +6,10 @@ import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
+import { asMade, onceOnDisk } from "./dispatcher/onceOnDisk";
 import { CoreEventBus } from "./events";
 import { unstepped } from "./freeze/passSteps";
-import { repairHandedOver } from "./homeMove/handOverRepair";
+import { bringKeptAside, repairHandedOver } from "./homeMove/handOverRepair";
 import {
   JoinHeldError,
   type JoinWorkOptions,
@@ -323,11 +324,20 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // (docs/freeze-recorder.md, "Work outside the pass"): its synchronous start
   // here, and a queued request's handler as `handler:` in `catalogDispatch`.
   const step = services.step ?? unstepped;
-  const dispatch = ((channel, rawArgs, actor, viewer) =>
+  const stepped = ((channel, rawArgs, actor, viewer) =>
     step(`message:${channel}`, () => answer(channel, rawArgs, actor, viewer), {
       tally: true,
     })) as CoreDispatch;
-  services.firstmate.bindAppDispatch(dispatch);
+  const dispatch = onceOnDisk(stepped, services.onDisk);
+  // The first mate's tool waits for the disk around what it asks for here (`session/onceOnDisk.ts`),
+  // and a wait inside it would have a change that is made read as failed.
+  services.firstmate.bindAppDispatch(stepped);
+  // A card's press starts these and moves on, so its own wait can end before they save: each
+  // hears its change as made once the disk holds it, or once every window is told it may not.
+  const pressed = ((channel, rawArgs, actor, viewer) =>
+    asMade(dispatch(channel, rawArgs, actor, viewer), () =>
+      events.emit("inf:save:unconfirmed", {}),
+    )) as CoreDispatch;
   const stopAppPanels = watchAppPanels({
     subscribe: (sink) => events.subscribe(sink),
     keptJobs: (listener) => services.keptRunning.onChange(listener),
@@ -339,9 +349,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   if (host.presence.commandLogin)
     recordStartAtLogin(services.paths.userData, host.presence.commandLogin.get());
   else if (!ownWindow) recordStartAtLogin(services.paths.userData, host.presence.getStartAtLogin());
-  services.projectSetups.bindDispatch(dispatch);
-  services.projectChanges.bindDispatch(dispatch);
-  services.settingPress.bindDispatch(dispatch, () => standbys !== undefined && !remoteOff());
+  services.projectSetups.bindDispatch(pressed);
+  services.projectChanges.bindDispatch(pressed);
+  services.settingPress.bindDispatch(pressed, () => standbys !== undefined && !remoteOff());
   // Each project's address is read against git in the background, so a
   // folder or a git that does not answer never keeps the door shut: a run
   // opens its door only once this returns (INF-4622).
@@ -367,6 +377,14 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       log(`could not delete the copy left here, tried again at the next start: ${String(error)}`),
     );
   }
+  // The kept working files an earlier version's hand-over set aside come back
+  // to the folder Settings lists, and the hourly pass ends those due.
+  if (!paused)
+    void bringKeptAside(
+      host.app.userDataDir,
+      (taskId) => services.savedOutsideData.readAgain(taskId),
+      (line) => console.warn(`[devices] ${line}`),
+    ).catch(() => {});
   // Saved work whose ref is gone from its project's folder is named again,
   // in the background (docs/task-record.md, "Saved work named again").
   const savedWork = new AbortController();
@@ -480,7 +498,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.deviceSignIns.dispose();
       services.automaticPlacement.dispose();
       services.loadLine.dispose();
-      const lineJournal = services.loadLine.journalLog.written();
+      const lineWritten = services.loadLine.written();
       services.stopCrewWatch();
       services.computerLoads.dispose();
       services.computerResourceFeed.dispose();
@@ -509,7 +527,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         logFolded,
         startReads,
         panels,
-        lineJournal,
+        lineWritten,
         freezeStopped,
       ])
         .then(() => services.placed.answersWritten())

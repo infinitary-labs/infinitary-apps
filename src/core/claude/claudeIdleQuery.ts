@@ -8,7 +8,7 @@ import type {
 } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { atUtilityQos } from "../utilityQos";
-import type { ClaudeAccessSettings } from "./claudeAccess";
+import { accessForClient, type ClaudeAccessSettings, carriedAccess } from "./claudeAccess";
 import { claudeEnvFor, resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
 import {
@@ -17,6 +17,7 @@ import {
   withClaudeNetwork,
   withoutProxyAddresses,
 } from "./claudeNetwork";
+import { handedSettings } from "./claudeSettingsFile";
 
 /**
  * One idle session of the installed Claude client: opened over an input
@@ -111,16 +112,36 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
     ((await import("@anthropic-ai/claude-agent-sdk"))
       .query as unknown as IdleClaudeQueryFactory<Q>);
   const network = await (options.network ?? readClaudeNetwork)();
-  // Stopped before its client spawned: start none while a sign-in waits.
-  if (options.stop?.aborted) throw new IdleClaudeQueryStopped();
-  const input = idleInput();
+  // The account's own login, or the machine's default, and nothing
+  // ambient - the same boundary a crewmate session runs under (claudeCli.ts).
   const env = {
-    // The account's own login, or the machine's default, and nothing
-    // ambient - the same boundary a crewmate session runs under (claudeCli.ts).
     ...withClaudeNetwork(claudeEnvFor(undefined, options.configDir), network),
     ...options.env,
   };
-  const shown = withoutProxyAddresses(env);
+  const access = carriedAccess(await accessForClient(options.settings, env));
+  const flags = await handedSettings(access.settings);
+  try {
+    // Stopped before its client spawned: start none while a sign-in waits.
+    if (options.stop?.aborted) throw new IdleClaudeQueryStopped();
+    return await askIdleClient(options, ask, factory, {
+      env: { ...env, ...access.env, ...options.env },
+      ...(Object.keys(access.settings).length > 0 ? { settings: flags.settings } : {}),
+      ...(executable ? { pathToClaudeCodeExecutable: executable } : {}),
+    });
+  } finally {
+    await flags.remove();
+  }
+}
+
+/** The session itself, on a client started with `start`: closed on every path. */
+async function askIdleClient<Q extends Pick<Query, "close">, T>(
+  options: IdleClaudeQueryOptions<Q>,
+  ask: (query: Q) => Promise<T>,
+  factory: IdleClaudeQueryFactory<Q>,
+  start: Pick<Options, "env" | "settings" | "pathToClaudeCodeExecutable">,
+): Promise<T> {
+  const input = idleInput();
+  const shown = withoutProxyAddresses(start.env ?? {});
   const write = options.output;
   const output = write ? stderrReader((text) => write(shown(text))) : undefined;
   const exits = options.stop
@@ -129,18 +150,14 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
   const query = factory({
     prompt: input,
     options: {
+      ...start,
       cwd: options.cwd ?? process.cwd(),
-      env,
       // The user's own machine-wide Claude configuration is theirs: the
       // client answers as a crewmate run would see it.
       settingSources: [],
-      ...(options.settings && Object.keys(options.settings).length > 0
-        ? { settings: options.settings }
-        : {}),
       // Only the app's own tool servers, here none: the person's
       // connectors, plugins and project `.mcp.json` never mount.
       strictMcpConfig: true,
-      ...(executable ? { pathToClaudeCodeExecutable: executable } : {}),
       ...(options.output ? { extraArgs: { "debug-to-stderr": null } } : {}),
       ...(options.utilityQos || output || exits
         ? {

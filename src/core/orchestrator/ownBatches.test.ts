@@ -107,6 +107,49 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.members()).toEqual([PARSER.id, EXPORT.id]);
   });
 
+  // The second review of INF-19882: only an approval kept to the version its question was asked at
+  // waited here, so one the project's setting gave could ride a batch past a ban still being read.
+  it("waits for a direction still being read before it carries a merge the project's setting approved", async () => {
+    let reading: "checking" | undefined = "checking";
+    const at = home(undefined, { mergeDecision: () => reading });
+    at.approve(PARSER, approvalOf(PARSER, { issuer: "autonomy" }));
+    await at.pass();
+    expect(at.members()).toBeUndefined();
+    reading = undefined;
+    await at.pass();
+    expect(at.members()).toEqual([PARSER.id]);
+  });
+
+  // INF-20976's report: an update that changed the merge question held such a merge on what its
+  // answer never weighed, and the next pass dropped the change from the line.
+  it("keeps a merge a setting approved in line while it is asked again after an update, and drops one whose answer holds it", async () => {
+    let outdated = true;
+    const at = home(undefined, {
+      mergeDecision: () => ({
+        row: 0,
+        head: PARSER.head,
+        version: "merge15+reading11+words2",
+        stateSha: "",
+        contextSha: "",
+        choice: "ask:d:d-meter-kinds",
+        stoppedBy: "d-meter-kinds",
+      }),
+      mergeOutdated: () => outdated,
+    });
+    at.approve(PARSER, approvalOf(PARSER, { issuer: "autonomy" }));
+    at.approve(EXPORT, approvalOf(EXPORT));
+    const line = () => at.record().line.map((entry) => entry.taskId);
+    await at.pass();
+    expect(at.heard.ran).toEqual([PARSER.id]);
+    expect(line()).toEqual([PARSER.id]);
+    // What it waits for holds up no other approved change.
+    expect(at.members()).toEqual([EXPORT.id]);
+    outdated = false;
+    await at.pass();
+    expect(line()).toEqual([]);
+    expect(at.members()).toEqual([EXPORT.id]);
+  });
+
   // An outside pull request a review task approved on its saved-story card, put in line.
   function outsideApproved(at: ReturnType<typeof home>) {
     const head = "5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a";
@@ -801,6 +844,72 @@ describe("the batches of a person's own, wired to the task record", () => {
     ]);
     expect(at.forge.batchHead).toBe(held);
     expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
+  });
+
+  // Intent: a bug being fixed: a fix declared after its story was confirmed started no run and
+  // nobody heard why (docs/forge.md, "A held batch"). The app reads the story its ledger keeps,
+  // tells a start that failed to the fix's crewmate once, and tries it again.
+  it("starts the early run of a fix confirmed before its declaration, telling its crewmate once of a start that failed", async () => {
+    let refusals = 0;
+    const at = home((forge) => {
+      const plain = standInGit(forge);
+      return {
+        ...plain,
+        push: async (input) => {
+          if (refusals > 0) {
+            refusals -= 1;
+            throw new Error("remote: the push did not come back");
+          }
+          forge.batchHead = input.head;
+        },
+        // As git reads it (combine.held.test.ts): the fix's branch builds on the held version.
+        combine: (input: CombineInput) =>
+          plain.combine({
+            ...input,
+            changes: input.changes.map((change) =>
+              input.fixTasks?.has(change.taskId)
+                ? { ...change, heldBase: input.held?.at(-1) as string }
+                : change,
+            ),
+          }),
+      };
+    });
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    const held = at.forge.batchHead;
+    insertTask(at.tasks, { id: LEGEND.id, repoId: REPO, branch: branchOf(LEGEND) });
+    at.confirmedStories.set(LEGEND.id, {
+      taskId: LEGEND.id,
+      branch: branchOf(LEGEND),
+      head: LEGEND.head,
+      title: LEGEND.title,
+      body: "",
+    });
+    const steered = at.heard.steered.length;
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    refusals = 2;
+
+    expect(await at.batches().declareFix(REPO, LEGEND.id, LEGEND.head)).toBeUndefined();
+    await at.pass();
+    await at.pass();
+    warned.mockRestore();
+
+    const facts = {
+      kind: "batch-trial-not-started",
+      head: LEGEND.head,
+      held,
+      reason: BATCH_WORDS.trialFailedToStart("remote: the push did not come back"),
+      retry: true,
+      change: "#31",
+      url: expect.any(String),
+    };
+    expect(refusals).toBe(0);
+    expect(at.heard.steered.slice(steered)).toEqual([{ taskId: LEGEND.id, wake: { facts } }]);
+    expect(at.record().open).toMatchObject({ head: held, hold: { head: held } });
+    expect(at.forge.batchHead).not.toBe(held);
   });
 
   // When a joined fix cannot be carried on a later combine (e.g. behind a moved

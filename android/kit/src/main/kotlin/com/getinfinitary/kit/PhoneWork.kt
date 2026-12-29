@@ -142,7 +142,7 @@ data class PhoneTask(
     val moves: Map<String, PhoneMove>? = null,
     val outcomeSummary: String? = null,
     val waitingCardId: String? = null,
-    /** Its plan card away for its critique (the Mac's `awayCardId`): off the stack, though opening the task brings it forward now. */
+    /** Its plan card away for its critique, or its review's finding card away for its advice (the Mac's `awayCardId`): off the stack, though opening the task brings it forward now. */
     val awayCardId: String? = null,
     val answerNoteId: String? = null,
     val answerSince: Double? = null,
@@ -172,6 +172,8 @@ data class PhoneTask(
     val startNotice: StartNotice? = null,
     val waitingCardMerges: Boolean? = null,
     val blockedSince: Map<String, Double>? = null,
+    /** Where its lone wait on other work stops (`taskViewSchema.waitChain`), which Your asks names (`PhoneTaskFacts.waitChainWords`). */
+    val waitChain: WaitChain? = null,
     val model: String? = null,
     val delivery: Delivery? = null,
     val activityLog: List<ActivityRow>? = null,
@@ -228,6 +230,8 @@ data class PhoneTask(
     val policies: Policies? = null,
     val rigor: String? = null,
     val dropEffects: DropEffects? = null,
+    /** The cards still asking that a drop takes down unanswered (`taskDetailSchema.openQuestions`); absent when there are none, and from an older Mac. */
+    val openQuestions: List<OpenQuestion>? = null,
     val closing: Closing? = null,
     val hold: Hold? = null,
     val filing: Filing? = null,
@@ -250,9 +254,14 @@ data class PhoneTask(
      * shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
      */
     val time: JsonElement? = null,
+    /**
+     * The same clock with the wait before a start split by what held it (`taskDetailSchema.splitTime`); absent from a
+     * computer on an older app, whose `time` the tab draws instead.
+     */
+    val splitTime: JsonElement? = null,
 ) {
-    /** `time` as the Timeline tab draws it, or null when there is none the phone can read. */
-    val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(time)
+    /** The clock the Timeline tab draws, or null when there is none the phone can read. */
+    val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(splitTime) ?: PhoneTaskTime.read(time)
 
     data class QueueWait(val line: String, val since: Double?) {
         companion object {
@@ -303,6 +312,8 @@ data class PhoneTask(
         val review: Review?,
         /** A plan's critique runs while its card waits off the stack for it (the Mac's `critique`), with its model once known. */
         val critique: Critique? = null,
+        /** Advice on its review's findings runs while the finding card waits off the stack for it (the Mac's `advice`). */
+        val advice: Critique? = null,
     ) {
         data class Hold(val `class`: String?)
         data class Review(val state: String, val who: String?)
@@ -316,6 +327,7 @@ data class PhoneTask(
                     f.objOr("hold") { Hold(PhoneFields.of(it).stringOr("class")) }, f.boolOr("maintainers"), f.stringOr("putOff"),
                     f.stringOr("outside"), f.objOr("review") { val r = PhoneFields.of(it); Review(r.string("state"), r.stringOr("who")) },
                     f.objOr("critique") { Critique(PhoneFields.of(it).stringOr("model")) },
+                    f.objOr("advice") { Critique(PhoneFields.of(it).stringOr("model")) },
                 )
             }
         }
@@ -345,6 +357,8 @@ data class PhoneTask(
     data class Wait(val id: String, val kind: String, val label: String, val since: Double?, val next: Next?) {
         data class Next(val kind: String, val at: Double)
     }
+
+    data class WaitChain(val on: String, val end: String?, val until: Double?, val update: Boolean?)
 
     data class Repo(
         val name: String,
@@ -408,6 +422,8 @@ data class PhoneTask(
         }
     }
 
+    /** A card still asking, by its id and title. */
+    data class OpenQuestion(val id: String, val title: String)
     data class Closing(val at: Double, val note: String?) {
         companion object {
             /**
@@ -421,7 +437,6 @@ data class PhoneTask(
             }
         }
     }
-
     data class Hold(val title: String, val text: String)
     data class Filing(val why: String, val originKey: String, val verdict: String?)
     data class CrewFiling(val state: String)
@@ -692,6 +707,10 @@ data class PhoneTask(
                 startNotice = f.objOr("startNotice") { StartNotice.read(it, home) },
                 waitingCardMerges = f.boolOr("waitingCardMerges"),
                 blockedSince = f.mapOr("blockedSince", PhoneFields::readDouble),
+                waitChain = f.objOr("waitChain") {
+                    val c = PhoneFields.of(it)
+                    WaitChain(c.string("on"), c.stringOr("end"), c.doubleOr("until"), c.boolOr("update"))
+                },
                 model = f.stringOr("model"),
                 delivery = f.objOr("delivery", Delivery::read),
                 activityLog = f.listOr("activityLog") { ActivityRow.read(it, home) },
@@ -729,6 +748,7 @@ data class PhoneTask(
                 },
                 rigor = f.stringOr("rigor"),
                 dropEffects = f.objOr("dropEffects", DropEffects::read),
+                openQuestions = f.listOr("openQuestions") { val q = PhoneFields.of(it); OpenQuestion(q.string("id"), q.string("title")) },
                 closing = f.objOr("closing", Closing::read),
                 hold = f.objOr("hold") { val h = PhoneFields.of(it); Hold(h.string("title"), h.string("text")) },
                 filing = f.objOr("filing") { val g = PhoneFields.of(it); Filing(g.string("why"), g.string("originKey"), g.stringOr("verdict")) },
@@ -739,6 +759,7 @@ data class PhoneTask(
                 parts = f.listOr("parts") { read(it, home) },
                 partsUnderFinished = f.listOr("partsUnderFinished") { read(it, home) },
                 time = f.raw("time"),
+                splitTime = f.raw("splitTime"),
             )
         }
     }
@@ -748,7 +769,7 @@ data class PhoneTask(
 sealed interface PhoneRowOpening {
     /** This card, on Home. */
     data class card(val id: String) : PhoneRowOpening
-    /** The card of a required step put off, or a plan card away for its critique, which the Mac's `show-card` move puts up again. */
+    /** The card of a required step put off, or a card away for its critique or advice, which the Mac's `show-card` move puts up again. */
     data object showCard : PhoneRowOpening
     data object record : PhoneRowOpening
 }
@@ -982,7 +1003,7 @@ data class PhoneBoard(
             if (waiting == null && task.status == "open" && canChange && (step == "ready" || step == "deferred")) {
                 return PhoneRowOpening.showCard
             }
-            // A plan card away for its critique comes forward through the same move, as the Mac's row brings it.
+            // A card away for its critique or advice comes forward through the same move, as the Mac's row brings it.
             if (waiting == null && canChange && task.awayCardId != null) return PhoneRowOpening.showCard
             fun created(card: PhoneCard): Double = card.value["createdAt"].numeric ?: 0.0
             var newest: PhoneCard? = null

@@ -33,6 +33,13 @@ Nothing else from your project goes with them.
 Turn **Image generation** off in Settings → **Intelligence** and nothing goes.
 See [Image generation](/subscriptions-and-quota/#image-generation).
 
+## Videos your crew makes
+
+When a crewmate makes a video, its prompt and the starting picture it names, if any, leave to xAI through your Grok subscription, and the video comes back.
+Nothing else from your project goes with them.
+Turn **Video generation** off in Settings → **Intelligence** and nothing goes.
+See [Video generation](/subscriptions-and-quota/#video-generation).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.
@@ -47,6 +54,9 @@ The computers and phones you add talk to the computer where your first mate live
 Settings → **Devices** says how they find it.
 **Over the internet** reads "Never. Infinitary does not open this computer to the internet."
 
+When you turn on notifications in a browser you paired, your computer sends each new card's title and first words to that browser's own push service, run by Google, Mozilla, Microsoft or Apple.
+They are end-to-end encrypted, so only that browser can read them: the service can tell one arrived, but never what it says.
+
 A sign-in you type for another computer goes to that computer once.
 The computer where your first mate lives keeps no copy.
 See [Your other computers](/your-other-computers/).
@@ -56,6 +66,7 @@ See [Your other computers](/your-other-computers/).
 When you press **Create link** or **Update link** in a card's Share panel, that card leaves for our share service, sealed on your computer with a key that is part of the link, so we cannot read it.
 It carries only what the panel showed you: what you hid stays hidden, and the thread, the task and attached files stay on your computer.
 Votes and notes on the page are sealed the same way, and your computer reads them back to show them on the card.
+The picture and title the panel shows under **Preview in posts and chats** are the exception: anyone who sees the link sees them, and our share service can read them while it answers a request for the link.
 **End link** deletes it all.
 See [Share a card as a link](/share-a-card/).
 
@@ -130,13 +141,15 @@ That check sends no content of yours and no ID.
 The first check each day, and the first each month, also says that it is the first, so Infinitary Labs can count how many computers use Infinitary.
 This happens whatever the **Diagnostics** switch says, and a copy installed with Homebrew does not send it.
 It downloads a new version only when you choose to update.
+If that download is slow or breaks off, Infinitary may get the same file from GitHub, which then sees the internet address the request comes from, as any website does.
 You can also press **Check for updates** yourself.
 See [Update and remove Infinitary](/update-and-remove/).
 
 ## Shared panels and runbooks
 
 Infinitary reads the public list of panels and runbooks people share, one file on GitHub, once a day, and again when you open **Community** in Settings or ask to add one.
-The request is the same from every computer: it carries no account, no ID and no count, and nothing about you or your work.
+The request names the version of the list it already has, so an unchanged list is not sent again.
+It carries no account, no ID and no count, and nothing about you, your work or what you search for.
 GitHub sees the internet address it comes from, as any website does.
 When you open one in the list or ask to add it, its files come from its author's public repository on GitHub.
 

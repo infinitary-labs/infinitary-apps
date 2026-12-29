@@ -1,3 +1,4 @@
+import { type CoreInvokeChannel, parseInvokeRequest } from "@shared/ipc";
 import type { CallLive } from "@shared/liveVoice";
 import type { TaskBrowserFrame, TaskBrowserSize, TaskBrowserWatch } from "@shared/taskBrowser";
 import {
@@ -31,6 +32,8 @@ export type BrowserViewer = {
   readonly changes?: readonly string[];
   /** A phone, by its kept pairing record, for a viewer on a connection. */
   readonly phone?: boolean;
+  /** A paired browser's id, for a viewer on that browser's connection (docs/browser-door.md). */
+  readonly browser?: string | undefined;
 };
 
 /** The browsers a viewer watches: this computer's and those of tasks on other computers. */
@@ -118,6 +121,19 @@ export class BrowserViews {
       before();
     };
     return { watching: true };
+  }
+
+  /** A viewer's watch or unwatch, or undefined for any other request. */
+  answer(
+    channel: CoreInvokeChannel,
+    rawArgs: unknown,
+    viewer: BrowserViewer,
+  ): { watching: boolean } | { ok: true } | undefined {
+    if (channel === "inf:browser:watch")
+      return this.watch(viewer, ...parseInvokeRequest("inf:browser:watch", rawArgs));
+    if (channel !== "inf:browser:unwatch") return undefined;
+    this.unwatch(viewer, ...parseInvokeRequest("inf:browser:unwatch", rawArgs));
+    return { ok: true };
   }
 
   unwatch(viewer: BrowserViewer, taskId: string): void {

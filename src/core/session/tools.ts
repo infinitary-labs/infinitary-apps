@@ -1,4 +1,5 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
+import type { AllowsMark } from "@shared/captainAllowances";
 import type { CardFile } from "@shared/cardFiles";
 import type { CardEffect, CardMutation, CardPicture, LiveAttachment } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
@@ -13,6 +14,7 @@ import type { RequiredAction, RequiredActionRevisionInput } from "@shared/requir
 import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment, RiskDeclaration } from "@shared/risk";
+import type { VideoGenerationChoice } from "@shared/videoGeneration";
 import type {
   SearchService,
   ServiceSearchOutcome,
@@ -52,6 +54,7 @@ import type { FilingPriority } from "../tasks/filingPriority";
 import type { TaskQueryInput, TaskQueryProject, TaskQueryRow } from "../tasks/taskQuery";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWindowSummary } from "../tasks/taskWindow";
+import type { GenerateVideoInput } from "../video/videoService";
 import type { WebReadInput } from "../web/publicPage";
 import type { PersistentAsk, PersistentSelection } from "./session";
 
@@ -96,9 +99,10 @@ export type EmittedAction = {
   declines?: true;
   /** The care the captain's click sets on the task; the host's own, never declared. */
   care?: Rigor;
-  confirmDiscard?: true;
   /** Critique on a ready plan card; the host's own, never declared. */
   critique?: true;
+  /** Advise on a reviewer's own Review finding card; the host's own, never declared. */
+  advise?: true;
   /** A put-off choice ("Not until…"): the host keeps the card and raises it again then. */
   until?: PutOffUntil;
 };
@@ -182,9 +186,9 @@ export type EmittedCardInput = {
    * The ordinary action whose click the app keeps as the captain's yes, and
    * what that yes covers (`allows`, INF-3170 piece 2); `gate` names the
    * action key of a call the action gate stopped, which the yes lets run
-   * once (docs/action-gate.md).
+   * once (docs/action-gate.md), and `when` the answers that mean yes.
    */
-  allows?: { action: string; covers: string; gate?: string };
+  allows?: AllowsMark;
   /**
    * The standing yes the host offers beside a kept write's send, and the
    * project direction's words it asks the first mate to keep (`standing`,
@@ -245,10 +249,7 @@ export type EmittedCardInput = {
  * is told to declare no labels and its schema asks for none (FI3-249); the
  * host refuses any action it keeps that has no words.
  */
-export type DeclaredAction = Omit<
-  EmittedAction,
-  "label" | "care" | "critique" | "confirmDiscard"
-> & {
+export type DeclaredAction = Omit<EmittedAction, "label" | "care" | "critique" | "advise"> & {
   label?: string;
 };
 
@@ -435,6 +436,12 @@ export type CrewmateToolDelegate = {
   }) => void;
   taskId?: string;
   cwd?: string;
+  /**
+   * Its prompt names the crewmate's guides and leaves their text to the
+   * `guide` command (`crewGuides.ts`). Absent, the prompt carries each text
+   * whole and the command is not bound.
+   */
+  guides?: true;
   /** The task's temporary folder, where a tool may write a file the crewmate asked for (`sql`'s `out`). */
   tempDir?: string;
   /**
@@ -452,7 +459,7 @@ export type CrewmateToolDelegate = {
   cardBodiesDir?: string;
   /**
    * This task's evidence folder (`crewmates/<taskId>/evidence`), named in the
-   * crewmate's instructions; a card may name a picture inside it by absolute
+   * crewmate's messages; a card may name a picture inside it by absolute
    * path.
    */
   evidenceDir?: string;
@@ -639,6 +646,8 @@ export type CrewmateToolDelegate = {
       action: string;
       input?: Record<string, unknown>;
       reason?: string;
+      /** The task's own waiting ask this call takes the place of. */
+      replaces?: string;
     },
     signal?: AbortSignal,
   ) => Promise<string>;
@@ -673,6 +682,23 @@ export type CrewmateToolDelegate = {
   };
   /** A picture a computer that runs work made, booked at the home on the account it ran on there. */
   onImageUsage?: (input: {
+    accountId: string;
+    model: { provider: string; id: string };
+    usage: FmUsage;
+  }) => void;
+  /**
+   * A short video from a Grok subscription, run on the crewmate's own
+   * computer with the Video generation switch and the meter read at the call
+   * (docs/video-generation.md). Bound only where its words name it.
+   */
+  onGenerateVideo?: (
+    input: GenerateVideoInput,
+    signal?: AbortSignal,
+  ) => Promise<ToolOutput & { isError?: true }>;
+  /** The home's Video generation switch and model, which a computer that runs work asks (`inf:work:video-choice`). */
+  videoChoice?: () => VideoGenerationChoice;
+  /** What a video a computer that runs work made cost, booked at the home. */
+  onVideoUsage?: (input: {
     accountId: string;
     model: { provider: string; id: string };
     usage: FmUsage;
@@ -764,6 +790,8 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   label: string;
   description: string;
   parameters: T;
+  /** Host-only field constraints must leave fields added by tool wrappers intact. */
+  validationFields?: TObject["properties"];
   run: ToolRun;
   /**
    * Words a schema refusal adds, by top-level parameter, when the check
@@ -787,6 +815,7 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
   label: string;
   description: string;
   parameters: T;
+  validationFields?: TObject["properties"];
   run: (params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>;
   refusalHints?: Readonly<Record<string, string>>;
 }): BoundTool<N, T> {
@@ -795,6 +824,7 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
     label: spec.label,
     description: spec.description,
     parameters: spec.parameters,
+    ...(spec.validationFields ? { validationFields: spec.validationFields } : {}),
     ...(spec.refusalHints ? { refusalHints: spec.refusalHints } : {}),
     run: async (params, signal) => {
       try {

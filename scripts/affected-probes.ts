@@ -40,6 +40,7 @@ export const LANE = [
   ".github/workflows/ci.yml",
   "tests/helpers/vitestGlobalSetup.ts",
   "tests/helpers/scratchDirs.ts",
+  "tests/helpers/removeFolder.ts",
   "tests/helpers/scratchDirCleanup.ts",
   "tests/helpers/runTempRoot.ts",
 ] as const;
@@ -267,6 +268,7 @@ export const PROBES = [
     ],
     paths: [
       "src/main/host/chrome/",
+      "src/main/host/pageDocument.ts",
       "src/main/host/pageProtocol.ts",
       "src/core/browser/connectionGuard.ts",
       "tests/helpers/chromeEngineSite.ts",

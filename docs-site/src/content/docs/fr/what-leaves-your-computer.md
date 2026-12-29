@@ -33,6 +33,13 @@ Rien d’autre de votre projet ne les accompagne.
 Désactivez **Génération d’images** dans Réglages → **Intelligence** et rien ne part.
 Voir [Génération d’images](/fr/subscriptions-and-quota/#image-generation).
 
+## Les vidéos que crée votre équipage {#videos-your-crew-makes}
+
+Quand un équipier crée une vidéo, sa consigne et l’image de départ qu’il nomme, s’il y en a une, partent vers xAI grâce à votre abonnement Grok, et la vidéo revient.
+Rien d’autre de votre projet ne les accompagne.
+Désactivez **Génération de vidéos** dans Réglages → **Intelligence** et rien ne part.
+Voir [Génération de vidéos](/fr/subscriptions-and-quota/#video-generation).
+
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 
 Un équipier travaille dans une copie de travail de votre projet sur votre ordinateur.
@@ -47,6 +54,9 @@ Les ordinateurs et téléphones que vous ajoutez communiquent avec l’ordinateu
 Réglages → **Appareils** indique comment ils le trouvent.
 **Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
 
+Quand vous activez les notifications dans un navigateur associé, votre ordinateur envoie le titre et les premiers mots de chaque nouvelle carte au service de notifications de ce navigateur, exploité par Google, Mozilla, Microsoft ou Apple.
+Elles sont chiffrées de bout en bout, donc seul ce navigateur peut les lire : le service sait qu’une notification est arrivée, mais jamais ce qu’elle dit.
+
 Une connexion que vous saisissez pour un autre ordinateur va une fois à cet ordinateur.
 L’ordinateur où vit votre second n’en garde aucune copie.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
@@ -56,6 +66,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 Quand vous appuyez sur **Créer le lien** ou **Mettre à jour le lien** dans le panneau de partage d’une carte, cette carte part vers notre service de partage, scellée sur votre ordinateur avec une clé qui fait partie du lien, si bien que nous ne pouvons pas la lire.
 Elle ne contient que ce que le panneau vous a montré : ce que vous avez masqué reste masqué, et le fil, la tâche et les fichiers joints restent sur votre ordinateur.
 Les votes et les notes laissés sur la page sont scellés de la même façon, et votre ordinateur les relit pour les afficher sur la carte.
+L’exception est l’image et le titre que le panneau montre sous **Aperçu dans les publications et les discussions** : toute personne qui voit le lien les voit, et notre service de partage peut les lire pendant qu’il répond à une demande du lien.
 **Mettre fin au lien** supprime le tout.
 Voir [Partager une carte sous forme de lien](/fr/share-a-card/).
 
@@ -130,13 +141,15 @@ Cette recherche n’envoie aucun de vos contenus et aucun identifiant.
 La première recherche de chaque jour, et la première de chaque mois, indique aussi qu’elle est la première, pour qu’Infinitary Labs puisse compter combien d’ordinateurs utilisent Infinitary.
 Cela se produit quel que soit l’interrupteur **Diagnostics**, et une copie installée avec Homebrew ne l’envoie pas.
 Une nouvelle version n’est téléchargée que lorsque vous choisissez de mettre à jour.
+Si ce téléchargement est lent ou s’interrompt, Infinitary peut récupérer le même fichier sur GitHub, qui voit alors l’adresse internet d’où vient la demande, comme n’importe quel site web.
 Vous pouvez aussi appuyer vous-même sur **Rechercher les mises à jour**.
 Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 ## Les panneaux et procédures partagés {#shared-panels-and-runbooks}
 
 Infinitary lit une fois par jour la liste publique des panneaux et procédures que les gens partagent, un seul fichier sur GitHub, et la relit quand vous ouvrez **Communauté** dans les Réglages ou demandez d’en ajouter un.
-La requête est la même depuis chaque ordinateur : elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous ou votre travail.
+La requête indique la version de la liste déjà reçue, pour qu’une liste inchangée ne soit pas renvoyée.
+Elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous, votre travail ou ce que vous cherchez.
 GitHub voit l’adresse internet d’où elle vient, comme n’importe quel site web.
 Quand vous ouvrez un élément de la liste ou demandez de l’ajouter, ses fichiers viennent du dépôt public de son auteur sur GitHub.
 

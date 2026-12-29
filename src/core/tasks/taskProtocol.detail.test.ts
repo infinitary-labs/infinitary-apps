@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { Card } from "@shared/cards";
 import { inLanguage } from "@shared/i18n/current";
 import { said, saidLine } from "@shared/i18n/said";
 import {
@@ -48,6 +49,40 @@ describe("the task protocol (task-system P3)", () => {
       ["Reading the log.", ["Read the failing journey's log", "Run the journey alone"]],
     ]);
     expect(f.tasks.timeline("t")).toHaveLength(before);
+    f.protocol.dispose();
+    f.db.close();
+  });
+
+  it("lists the cards still asking, put off or not, while the task is open, which Drop task names first", () => {
+    const f = taskProtocolFixture();
+    f.tasks.create({ id: "t", title: "Publish the charts", prompt: "p", repoId: "r1" });
+    const card = (id: string, title: string, actions: Card["actions"]): Card => ({
+      id,
+      taskId: "t",
+      author: "crewmate",
+      priority: 50,
+      title,
+      meta: "",
+      body: "<p>The charts are ready.</p>",
+      actions,
+      status: "ready",
+      createdAt: f.tick(),
+    });
+    f.cards.push(
+      card("ask", "Make the charts public?", [{ id: "yes", label: "Yes", default: true }]),
+      card("note", "The charts are up", []),
+    );
+    f.putOffs.push({
+      card: card("later", "Print the charts too?", [{ id: "yes", label: "Yes", default: true }]),
+      putOff: { action: "later", until: { kind: "word" }, at: f.tick(), task: "t" },
+    });
+    const read = () => taskDetailSchema.parse(f.protocol.detail("t")).openQuestions;
+    expect(read()).toEqual([
+      { id: "ask", title: "Make the charts public?" },
+      { id: "later", title: "Print the charts too?" },
+    ]);
+    f.tasks.close("t", { status: "dropped", reason: "cancelled", actor: "captain" });
+    expect(read()).toBeUndefined();
     f.protocol.dispose();
     f.db.close();
   });

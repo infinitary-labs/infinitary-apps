@@ -9,7 +9,7 @@ import { cardWordsMark, saidMark } from "@shared/i18n/said";
 import { isSettingPress } from "@shared/settingPress";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { loadImages } from "../attachments";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { CoreDispatch } from "../dispatcher";
 import { protectedPlaces } from "../files/fileReach";
 import { hostEnv } from "../hostEnv";
@@ -52,7 +52,6 @@ import { createTaskTools } from "../pi/taskTools";
 import { QUIET_MERGE_WORDS } from "../prompts/quietMergeWords";
 import { START_DIRECTION_NOT_SPAWNED } from "../prompts/startDirection";
 import { secretAskCardId } from "../secrets/askCard";
-import { pageToolAnswers } from "../session/answerPages";
 import { LOCAL_MACHINE_ID, type WritingModel } from "../session/session";
 import { type BoundTool, bindTool } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecordTypes";
@@ -85,6 +84,7 @@ import { lineNamesRefusal, linkLineRelated, linkRelated } from "./firstmateLine"
 import { premiumCanServe } from "./firstmateModelPick";
 import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
 import { keepInLine, type LineKeepDirection } from "./lineKeep";
+import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import { openWorkHost, readOpenWork } from "./openWork";
 import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
@@ -125,15 +125,9 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
 
 // Inferred, never annotated `BoundTool[]`: the e2e stand-ins type their
 // scripted calls from this list (`tests/helpers/scriptedCalls.ts`).
-/**
- * `commands`: the seat serves its tools as commands, and only then holds
- * the reads of a project's folder (`projectReadTools.ts`).
- */
 export function buildFirstmateTools(
   host: FirstmateToolHost,
-  answerWhole: number | undefined,
   writingModel: () => WritingModel | undefined,
-  commands = false,
 ) {
   const supervisor = host.options.supervisor;
   // Knowledge (docs/knowledge.md) runs in every build.
@@ -186,6 +180,8 @@ export function buildFirstmateTools(
     closingSentence: string | undefined,
     close: () => Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }>,
   ): Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }> => {
+    const before = host.options.tasks.get(taskId);
+    const wasOpen = before !== undefined && !TaskService.isClosed(before);
     const result = closingSentence
       ? await supervisor.settling.closing.withClosingSentence(
           host.options.tasks.resolve(taskId)?.id ?? taskId,
@@ -201,8 +197,9 @@ export function buildFirstmateTools(
       const parent = supervisor.intake.parentCloseNote(taskId);
       const id = host.options.tasks.resolve(taskId)?.id ?? taskId;
       const quiet = supervisor.askEnding.leavesNoNote(id) ? QUIET_MERGE_WORDS : undefined;
-      if (parent || quiet)
-        return { ...result, text: [result.text, quiet, parent].filter(Boolean).join(" ") };
+      const lost = wasOpen ? lostQuestionsText(questionsLostBy(host.options.tasks, taskId)) : "";
+      if (parent || quiet || lost)
+        return { ...result, text: [result.text, quiet, lost, parent].filter(Boolean).join(" ") };
     }
     return result;
   };
@@ -382,6 +379,11 @@ export function buildFirstmateTools(
       // (`recordInterrupt`), said on their cards in the first mate's words.
       const record = host.options.tasks.get(taskId) ?? host.options.tasks.resolve(taskId);
       const clicked = clickedMergeCards(record?.delivery?.mergeAuthorization);
+      // Read before the cancel, whose close can wait behind a move and take them down later.
+      const lost =
+        mode === "cancel" && record && !TaskService.isClosed(record)
+          ? questionsAtRisk(supervisor.cards.asking, record.id, host.options.tasks)
+          : [];
       const refused = clicked.length
         ? cancelWhyRefusal(closingSentence, clicked, "closing_sentence")
         : undefined;
@@ -411,7 +413,11 @@ export function buildFirstmateTools(
         tool: "interrupt_crewmate",
         ref: taskId,
       });
-      return { ...done, ...(wrote.length ? { wrote } : {}) };
+      return {
+        ...done,
+        ...(wrote.length ? { wrote } : {}),
+        ...(lost.length ? { lost: lostQuestionsText(lost) } : {}),
+      };
     },
     crewStatus: (taskId) => supervisor.facts.crewStatus(taskId),
     moveTask: async (taskId, computer, keep, leaveBehind, asked) => {
@@ -1214,9 +1220,8 @@ export function buildFirstmateTools(
           },
         )
       : []),
-    ...(commands ? createProjectReadTools(projectFolders(host.options.repos)) : []),
-    // Served only as a command (`infinitary-task-axi sql`), so a seat on tools never holds it.
-    ...(commands && host.options.agentSql ? [createFirstmateSqlTool(host.options.agentSql)] : []),
+    ...createProjectReadTools(projectFolders(host.options.repos)),
+    ...(host.options.agentSql ? [createFirstmateSqlTool(host.options.agentSql)] : []),
   ];
   // The one retry only shows an answer, and nothing more is done for a
   // message the captain took back: every work-changing tool answers with a
@@ -1236,7 +1241,7 @@ export function buildFirstmateTools(
       run: (params: Parameters<typeof tool.run>[0], signal?: AbortSignal) => {
         if (!ANSWER_ONLY_REFUSED_TOOLS.has(tool.name)) return attributed.run(params, signal);
         if (host.delivery.outputOnly)
-          return Promise.resolve({ text: seatWords(ANSWER_ONLY_REFUSAL) });
+          return Promise.resolve({ text: inSeatCommands(ANSWER_ONLY_REFUSAL) });
         const takenBack = takenBackOf(
           host.options.tasks,
           host.asks.credited(host.turn.read, callSource(params)),
@@ -1247,11 +1252,7 @@ export function buildFirstmateTools(
       },
     };
   });
-  // Outermost, so a refusal pages like any other answer.
-  return pageToolAnswers(
-    served.map((tool) => host.bounded(tool)),
-    answerWhole,
-  );
+  return served.map((tool) => host.bounded(tool));
 }
 
 /**

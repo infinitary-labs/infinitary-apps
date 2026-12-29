@@ -6,6 +6,7 @@ import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
 import { computerReachSchema } from "./devices";
+import { reportSecretMarkSchema } from "./hiddenSecrets";
 import { saidPartSchema, saidSchema } from "./i18n/said";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import { modelChoiceSchema } from "./modelChoice";
@@ -26,7 +27,7 @@ import { taskCardHoldsShape } from "./taskFiles";
 import { taskMatchSchema } from "./taskMatch";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
-import { taskTimeSchema } from "./taskTime";
+import { taskTimeSchema, unsplitTimeSchema } from "./taskTime";
 import { taskWaitSchema } from "./taskWaits";
 import { timelineReadingSchema } from "./timeline";
 import { workPostureSchema } from "./workPosture";
@@ -685,8 +686,9 @@ const taskViewShape = {
   /** Reachable shown ready decision on a live task; not durable attention/holds. */
   waitingCardId: z.string().nullable(),
   /**
-   * Its plan card away for its critique (docs/delivery-rigor.md, "Critiquing
-   * a plan"): off the stack and not the captain's turn, though opening it
+   * Its plan card away for its critique, or its reviewer's Review finding
+   * card away for advice (docs/delivery-rigor.md, "Critiquing a plan" and
+   * "Advising on review findings"): off the stack and not the captain's turn, though opening it
    * brings it forward now (`inf:cards:show`). Absent otherwise.
    */
   awayCardId: z.string().optional(),
@@ -1180,6 +1182,8 @@ const taskDetailObject = taskViewSchema.extend({
   cards: z.array(taskCardRowSchema),
   /** The whole timeline, as recorded. */
   events: z.array(taskEventViewSchema),
+  /** Where the task's saved reports hide a secret (docs/private-details.md, "Hidden secrets"). */
+  hiddenInReports: z.array(reportSecretMarkSchema).optional(),
   /** The timeline condensed for reading (the record's Activity; the popup audit, A8). */
   activityLog: z.array(taskActivityRowSchema),
   /** Every retained source, including evidence, opened read-only from its exact reference. */
@@ -1187,9 +1191,18 @@ const taskDetailObject = taskViewSchema.extend({
   /**
    * Where the task's time went, worked out at this read from the records the
    * app keeps (the Timeline tab, docs/task-record.md "Where a task's time
-   * went"). Absent from an older home.
+   * went"), with all of its wait before a start as Waiting in line: the
+   * clock a view that does not know `splitTime` draws. Absent from an older
+   * home.
    */
-  time: taskTimeSchema.optional(),
+  time: unsplitTimeSchema.optional(),
+  /**
+   * The same time with that wait told apart: other work held it, it waited
+   * for Start, or it stood in line. Beside `time` and not in it, since a
+   * view refuses a clock with a lane it does not know. Absent from an older
+   * home, where a view draws `time`.
+   */
+  splitTime: taskTimeSchema.optional(),
   /**
    * The last sentence the crewmate wrote in its session, with its time
    * (`CrewActions.said`): its Now line between its notes (INF-557). Absent
@@ -1247,6 +1260,12 @@ const taskDetailObject = taskViewSchema.extend({
   issue: z.object({ number: z.number().int().positive(), url: z.string() }).optional(),
   /** Present only while Drop task applies. The footer confirms these lists. */
   dropEffects: dropEffectsSchema.optional(),
+  /**
+   * The cards still asking the captain that go down unanswered with an open
+   * task, oldest first, which Drop task's question names. Absent when none
+   * does, and from an older home (`task-detail-open-questions.md`).
+   */
+  openQuestions: z.array(z.object({ id: z.string(), title: z.string() })).optional(),
   /**
    * The task's own browser on this Mac, as the captain reads it
    * (docs/task-browser.md, "The view"); absent while it never had one, and

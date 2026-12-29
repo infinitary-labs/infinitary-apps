@@ -55,7 +55,7 @@ import { SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
 import { windowShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { activityFrame, expandDock } from "./rails";
-import { untilWelcomed } from "./replacedPage";
+import { joinByLink, untilWelcomed } from "./replacedPage";
 import {
   HELD_MOVE_TURN_MARKER,
   HELD_MOVE_TURN_REPORT,
@@ -891,10 +891,7 @@ test("Start it here on a folder joined to another computer opens the view and as
     const name = { INFINITARY_DEVICE_NAME: "MacBook Air" };
     const view = await launchApp({ userDataDir, homeDir, env: name });
     opened.push(view);
-    // Joining starts the window over, so its answer may never return to this page.
-    await view.page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(view.page, invite.link);
     await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
       "in-reach",

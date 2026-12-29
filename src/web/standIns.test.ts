@@ -1,7 +1,14 @@
 import { invokeContract } from "@shared/ipc";
+import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { answerHere, answersHere, HOST_NOT_ANSWERED_HERE, type StandInContext } from "./standIns";
+import {
+  answerHere,
+  answersHere,
+  HOST_NOT_ANSWERED_HERE,
+  type StandInContext,
+  withOwnLook,
+} from "./standIns";
 
 /** A browser that opens every page, answering its new tab as `window.open` does. */
 function tabFor(opened: string[]) {
@@ -49,6 +56,29 @@ describe("the desktop program's requests in a browser", () => {
     const named = Object.keys(HOST_NOT_ANSWERED_HERE);
     expect(named.filter((channel) => answersHere(channel))).toEqual([]);
     expect(named.filter((channel) => !hostChannels.includes(channel))).toEqual([]);
+  });
+});
+
+// docs/browser-door.md, "What stays with the app": the window's look is kept in the browser.
+describe("the first mate's preferences in a paired browser", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("take the browser's saved look, over the first mate's own", () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => void kept.set(key, value),
+    });
+    const theirs = DEFAULT_SHELL_PREFERENCES;
+    expect(withOwnLook("inf:shell:preferences", theirs)).toEqual(theirs);
+
+    const own = { ...theirs.appearance, theme: "light" as const, homeFigure: false };
+    answerHere("inf:settings:appearance:set", [own], PAGE);
+    expect(withOwnLook("inf:shell:preferences", theirs)).toMatchObject({
+      appearance: { theme: "light", homeFigure: false },
+      layout: theirs.layout,
+      panels: theirs.panels,
+    });
   });
 });
 

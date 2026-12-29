@@ -1262,21 +1262,23 @@ function writeCompiled(
 /**
  * A saved fact, as `src/shared/i18n/said.ts` shapes it, with a list fill named by its messages until `saidList`
  * shapes it, a tally fill by its facts until `saidTally` does, and one a note's line holds marked until `saidNoted` does.
+ * A list or a tally that stands as the whole fact is `whole` until those shape it.
  */
-type Fact = {
-  m: string;
-  a?: Record<string, string | number | Fact | { list: [string, ...string[]] } | { tally: Fact[] }>;
-  noted?: true;
-};
+type Listed = { list: [string | Fact, ...(string | Fact)[]] } | { tally: Fact[] };
+type Fact =
+  | { m: string; a?: Record<string, string | number | Fact | Listed>; noted?: true; whole?: undefined }
+  | { whole: Listed; m?: undefined; a?: undefined; noted?: undefined };
 
 /**
  * The saved facts the phone's parity test words (docs/i18n.md, "On the
  * phone"): every message with a distinct fill in each blank, each plural one
  * at counts that pick different forms and group digits, one message filling
  * a blank with another, with lists of two and three others (`saidList`) and
- * with a tally of facts with fills of their own (`saidTally`), task notes
- * whose blank holds words, a message, a list and a message no catalog has
- * (`saidNoted`), and three facts no catalog can word.
+ * with a tally of facts with fills of their own (`saidTally`), a list whose
+ * message fills its own blank, a list and a tally that stand as the whole
+ * fact, as the Automatic wait naming each computer's reasons saves one, task
+ * notes whose blank holds words, a message, a list and a message no catalog
+ * has (`saidNoted`), and three facts no catalog can word.
  */
 function phoneWordsFacts(english: Catalog): Fact[] {
   const facts: Fact[] = [];
@@ -1304,11 +1306,18 @@ function phoneWordsFacts(english: Catalog): Fact[] {
       { m: lone[0], a: { [blank as string]: { m: "notInTheCatalog" } }, noted: true },
     );
     const counted = [...english].find(([, message]) => message.kind === "plural" && placeholdersOf(message).length === 1);
+    const filled: Fact = { m: lone[0], a: { [blank as string]: `‹${blank}›` } };
+    facts.push(
+      { m: lone[0], a: { [blank as string]: { list: [one, filled] } } },
+      { whole: { list: [filled, two, { m: lone[0], a: { [blank as string]: "‹other›" } }] } },
+      { whole: { list: [filled, "notInTheCatalog"] } },
+    );
     if (counted?.[1].kind === "plural") {
-      const items: Fact[] = [{ m: one }, { m: counted[0], a: { [counted[1].selector]: 1234 } }, { m: lone[0], a: { [blank as string]: `‹${blank}›` } }];
+      const items: Fact[] = [{ m: one }, { m: counted[0], a: { [counted[1].selector]: 1234 } }, filled];
       facts.push(
         { m: lone[0], a: { [blank as string]: { tally: items } } },
         { m: lone[0], a: { [blank as string]: { tally: [{ m: one }, { m: "notInTheCatalog" }] } } },
+        { whole: { tally: items } },
       );
     }
   }
@@ -1322,13 +1331,16 @@ async function phoneWordsFixture(facts: Fact[]): Promise<string> {
   // `writeCompiledMessages`, never bundle said.ts and the compiled module it reads before it is written.
   const said = new URL("../src/shared/i18n/said.ts", import.meta.url).href;
   const { saidList, saidNoted, saidTally, wordSaid } = (await import(/* @vite-ignore */ said)) as typeof import("../src/shared/i18n/said.ts");
-  const shaped = facts.map(({ m, a, noted }) => {
+  const listed = (fill: Listed) =>
+    "list" in fill
+      ? saidList(fill.list as Parameters<typeof saidList>[0])
+      : saidTally(fill.tally as Parameters<typeof saidTally>[0]);
+  const shaped = facts.map(({ m, a, noted, whole }) => {
+    if (whole) return listed(whole);
     if (!a) return { m };
-    const fills = Object.entries(a).map(([blank, fill]) => {
-      if (typeof fill === "object" && "list" in fill) return [blank, saidList(fill.list as Parameters<typeof saidList>[0])];
-      if (typeof fill === "object" && "tally" in fill) return [blank, saidTally(fill.tally as Parameters<typeof saidTally>[0])];
-      return [blank, fill];
-    });
+    const fills = Object.entries(a).map(([blank, fill]) =>
+      typeof fill === "object" && ("list" in fill || "tally" in fill) ? [blank, listed(fill)] : [blank, fill],
+    );
     const fact = { m, a: Object.fromEntries(fills) };
     return noted ? saidNoted(fact) : fact;
   });

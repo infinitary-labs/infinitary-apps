@@ -135,9 +135,9 @@ describe("issue 958 recorded scopes", () => {
     const gapPermission = permission(gap);
     inLanguage("es", () => {
       const effectCard = validationRequestStrip([exactEffect], "Aprobar");
-      expect(effectCard).toContain("<summary>Solicitud exacta</summary>");
+      expect(effectCard).toContain("<summary>Exact request</summary>");
       expect(effectCard).toContain(
-        "github.com POST /repos/octo/meter/issues/1/comments\nSHA-256 del cuerpo: Sin cuerpo",
+        "github.com POST /repos/octo/meter/issues/1/comments\nBody SHA-256: No body",
       );
       const effectCovers = cardOfferConsents(card, {
         ...delivery,
@@ -147,8 +147,8 @@ describe("issue 958 recorded scopes", () => {
         "Solicitud exacta: github.com POST /repos/octo/meter/issues/1/comments\nSHA-256 del cuerpo: Sin cuerpo",
       );
       const gapCard = validationRequestStrip([gapPermission], "Aprobar");
-      expect(gapCard).toContain('<dt>Versión</dt><dd class="inf-mono">aaaaaaa</dd>');
-      expect(gapCard).not.toContain("<dt>Comprobación</dt>");
+      expect(gapCard).toContain('<dt>Version</dt><dd class="inf-mono">aaaaaaa</dd>');
+      expect(gapCard).not.toContain("<dt>Check</dt>");
     });
   });
 });

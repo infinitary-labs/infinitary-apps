@@ -232,6 +232,24 @@ const UNSHAREABLE_HOST_OPS: ReadonlySet<string> = new Set([
   "answer-run-card",
 ]);
 
+export function actionNeedsPrivateDecision(action: Card["actions"][number]): boolean {
+  const effect = action.effect;
+  if (!effect) return false;
+  if (effect.kind === "request_write") return true;
+  if (effect.kind === "host") return UNSHAREABLE_HOST_OPS.has(effect.op);
+  if (effect.kind === "open")
+    return Boolean(
+      effect.signIn ||
+        effect.savedSignIn ||
+        effect.signInOn ||
+        effect.forgeSignInOn ||
+        effect.addAccount ||
+        effect.privateSite ||
+        effect.target === "browser",
+    );
+  return false;
+}
+
 /**
  * Whether a card may be shared, from what it is (docs/card-links.md, "Which cards offer Share"): never one the app
  * raised, and never one whose button signs in, pays, opens a secret or grants a consent, including a consent its task
@@ -244,21 +262,5 @@ export function cardShareable(
   if (card.author === "host" || consent) return false;
   if (card.requiredActions) return false;
   if (card.attachment?.kind === "browser" && card.attachment.handoff) return false;
-  return !card.actions.some((action) => {
-    const effect = action.effect;
-    if (!effect) return false;
-    if (effect.kind === "request_write") return true;
-    if (effect.kind === "host") return UNSHAREABLE_HOST_OPS.has(effect.op);
-    if (effect.kind === "open")
-      return Boolean(
-        effect.signIn ||
-          effect.savedSignIn ||
-          effect.signInOn ||
-          effect.forgeSignInOn ||
-          effect.addAccount ||
-          effect.privateSite ||
-          effect.target === "browser",
-      );
-    return false;
-  });
+  return !card.actions.some(actionNeedsPrivateDecision);
 }

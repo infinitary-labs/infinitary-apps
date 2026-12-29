@@ -1,4 +1,5 @@
 import { type Card, mergeEffectOf, requestWriteEffectOf, settleEffectOf } from "@shared/cards";
+import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CHECK_ROW_FIELD,
@@ -136,11 +137,13 @@ export function validationRequestStrip(
 ): string {
   const permission = permissions[0] as ValidationPermission;
   const request = permission.request;
+  const englishRows = (item: ValidationPermission) =>
+    inLanguage("en", () => validationScopeRows(item));
   const lasting =
     "This version and every later one, until that check runs and fails or leaves the list of checks. It records no live pass and merges nothing.";
   const gapDetails = (gap: ValidationPermission) => {
     if (gap.request.kind !== "gap") return "";
-    const rows = validationScopeRows(gap).filter((row) => row.key !== "check");
+    const rows = englishRows(gap).filter((row) => row.key !== "check");
     return `<details><summary>The recorded gap</summary><dl>${rows.map(({ key, label, value }) => `<dt>${escapeCardText(label)}</dt><dd${key === "version" ? ' class="inf-mono"' : ""}>${Array.isArray(value) ? `<ul>${value.map((item) => `<li>${escapeCardText(item)}</li>`).join("")}</ul>` : escapeCardText(value)}</dd>`).join("")}</dl></details>`;
   };
   if (permissions.length > 1 && request.kind === "check")
@@ -178,10 +181,10 @@ export function validationRequestStrip(
   if (request.kind === "check") {
     // INF-1824: the approval is kept on the check by its id, for the
     // resources and cost per run the check declares.
-    const entries = validationScopeRows(permission);
+    const entries = englishRows(permission);
     return `<section class="inf-panel"><h3>Check approval</h3><dl>${entries.map(({ label, value }) => `<dt>${escapeCardText(label)}</dt><dd>${escapeCardText(Array.isArray(value) ? value.join("; ") : value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p>${leftOutLine(leftOut)}</section>`;
   }
-  const rows = validationScopeRows(permission);
+  const rows = englishRows(permission);
   const entries = rows.filter((row) => row.key !== "exact");
   const exactRequest = rows.find((row) => row.key === "exact");
   const exact =

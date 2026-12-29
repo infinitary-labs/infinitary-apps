@@ -1,4 +1,5 @@
-import type { Card } from "@shared/cards";
+import { mergeEffectOf, type Card } from "@shared/cards";
+import { actionNeedsPrivateDecision } from "@shared/cardLinks";
 import {
   checkYesCovers,
   validationPermissionSchema,
@@ -10,13 +11,7 @@ export function cardOfferConsents(
   card: Card,
   delivery: TaskRecord["delivery"] | undefined,
 ): Card["consents"] {
-  if (
-    card.actions.some(
-      ({ effect }) =>
-        effect?.kind === "request_write" ||
-        (effect?.kind === "host" && effect.op === "secrets-decision"),
-    )
-  )
+  if (card.actions.some((action) => actionNeedsPrivateDecision(action) || mergeEffectOf(action)))
     return undefined;
   const actions = new Set(card.actions.map((action) => action.id));
   const allowanceOffers = (delivery?.allowanceOffers ?? []).filter(

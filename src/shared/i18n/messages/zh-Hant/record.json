@@ -713,6 +713,7 @@
   "recordNoteTaskHeavyRunLeftLine": "一次繁重執行已離開排隊（{how}）。",
   "recordNoteTaskHeavyRunRefused": "遭到拒絕",
   "recordNoteTaskHeavyRunReleased": "已放行",
+  "recordNoteTaskHoldsFinding": "接手「{title}」（{key}）留下的未完事項",
   "recordNoteTaskLeftBacklogFirstmate": "你的大副從待辦清單重新開始了這項任務。它的船員會在同一段對話中繼續。",
   "recordNoteTaskLeftBacklogYou": "你從待辦清單重新開始了這項任務。它的船員會在同一段對話中繼續。",
   "recordNoteTaskLeftoverFoldersUnread": "無法檢查是否有程式在使用它的資料夾",

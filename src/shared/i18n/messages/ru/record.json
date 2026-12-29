@@ -776,6 +776,7 @@
   "recordNoteTaskHeavyRunLeftLine": "Тяжёлый запуск покинул очередь ({how}).",
   "recordNoteTaskHeavyRunRefused": "отклонён",
   "recordNoteTaskHeavyRunReleased": "выпущен",
+  "recordNoteTaskHoldsFinding": "охватывает то, что осталось открытым в задаче «{title}» ({key})",
   "recordNoteTaskLeftBacklogFirstmate": "Ваш старпом снова запустил эту задачу из бэклога. Член экипажа продолжает в том же разговоре.",
   "recordNoteTaskLeftBacklogYou": "Вы снова запустили эту задачу из бэклога. Член экипажа продолжает в том же разговоре.",
   "recordNoteTaskLeftoverFoldersUnread": "не удалось проверить её папки на наличие программ",

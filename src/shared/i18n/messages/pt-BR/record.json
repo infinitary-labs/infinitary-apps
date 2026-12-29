@@ -755,6 +755,7 @@
   "recordNoteTaskHeavyRunLeftLine": "Uma execução pesada saiu da fila ({how}).",
   "recordNoteTaskHeavyRunRefused": "recusada",
   "recordNoteTaskHeavyRunReleased": "liberada",
+  "recordNoteTaskHoldsFinding": "cuida do que ficou em aberto em “{title}” ({key})",
   "recordNoteTaskLeftBacklogFirstmate": "Seu imediato iniciou esta tarefa de novo a partir do Backlog. O tripulante dela continua na mesma conversa.",
   "recordNoteTaskLeftBacklogYou": "Você iniciou esta tarefa de novo a partir do Backlog. O tripulante dela continua na mesma conversa.",
   "recordNoteTaskLeftoverFoldersUnread": "não foi possível verificar se havia programas nas pastas dela",

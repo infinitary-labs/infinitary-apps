@@ -776,6 +776,7 @@
   "recordNoteTaskHeavyRunLeftLine": "Ciężkie uruchomienie opuściło swoją kolejkę ({how}).",
   "recordNoteTaskHeavyRunRefused": "odrzucone",
   "recordNoteTaskHeavyRunReleased": "zwolnione",
+  "recordNoteTaskHoldsFinding": "obejmuje to, co zostało otwarte w zadaniu „{title}” ({key})",
   "recordNoteTaskLeftBacklogFirstmate": "Twój pierwszy oficer ponownie uruchomił to zadanie z backlogu. Jego członek załogi kontynuuje w tej samej rozmowie.",
   "recordNoteTaskLeftBacklogYou": "Zadanie ponownie uruchomione przez ciebie z backlogu. Jego członek załogi kontynuuje w tej samej rozmowie.",
   "recordNoteTaskLeftoverFoldersUnread": "nie udało się sprawdzić, czy w jego folderach działają programy",

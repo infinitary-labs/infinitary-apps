@@ -713,6 +713,7 @@
   "recordNoteTaskHeavyRunLeftLine": "Một lượt chạy nặng đã rời hàng chờ ({how}).",
   "recordNoteTaskHeavyRunRefused": "bị từ chối",
   "recordNoteTaskHeavyRunReleased": "đã được giải phóng",
+  "recordNoteTaskHoldsFinding": "giữ phần việc còn bỏ ngỏ của “{title}” ({key})",
   "recordNoteTaskLeftBacklogFirstmate": "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ. Thủy thủ của nó tiếp tục trong cùng cuộc trò chuyện.",
   "recordNoteTaskLeftBacklogYou": "Bạn đã bắt đầu lại tác vụ này từ Kho chờ. Thủy thủ của nó tiếp tục trong cùng cuộc trò chuyện.",
   "recordNoteTaskLeftoverFoldersUnread": "không thể kiểm tra các thư mục của nó để tìm chương trình",

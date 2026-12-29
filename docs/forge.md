@@ -4972,7 +4972,13 @@ When the command ran as a background job,
 the turn that hears only its end leaves no second report,
 whatever its closing words say (`CrewTurns.storyReportedByCommand`);
 a turn that also read a message, or that follows a command which ran beside another background job, reports as any turn does.
-What `open` lists goes in that report as its ask of the first mate, who files it; a later revision asks only for lines the last recorded one did not have.
+What `open` lists goes in that report as its ask of the first mate,
+who files it with the change's key as `found_on`,
+or names the change on the task that already has it,
+so the open merge card lists the task under "Filed while working on this" (`docs/task-graph.md`,
+"Follow-ups are not children");
+a remark with nothing to do files nothing,
+and a later revision asks only for lines the last recorded one did not have.
 
 These keep the full story:
 

@@ -818,6 +818,7 @@
   "recordNoteTaskHeavyRunLeftLine": "غادر تشغيل ثقيل طابوره ({how}).",
   "recordNoteTaskHeavyRunRefused": "رُفض",
   "recordNoteTaskHeavyRunReleased": "حُرّر",
+  "recordNoteTaskHoldsFinding": "تتولى ما بقي مفتوحًا في «{title}» ({key})",
   "recordNoteTaskLeftBacklogFirstmate": "أعاد نائب القبطان بدء هذه المهمة من المهام المؤجلة. يواصل فرد طاقمها في المحادثة نفسها.",
   "recordNoteTaskLeftBacklogYou": "أعدتَ بدء هذه المهمة من المهام المؤجلة. يواصل فرد طاقمها في المحادثة نفسها.",
   "recordNoteTaskLeftoverFoldersUnread": "تعذّر فحص مجلداتها بحثًا عن برامج",

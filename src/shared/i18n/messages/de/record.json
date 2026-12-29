@@ -734,6 +734,7 @@
   "recordNoteTaskHeavyRunLeftLine": "Ein aufwendiger Lauf hat seine Warteschlange verlassen ({how}).",
   "recordNoteTaskHeavyRunRefused": "abgelehnt",
   "recordNoteTaskHeavyRunReleased": "freigegeben",
+  "recordNoteTaskHoldsFinding": "übernimmt, was „{title}“ ({key}) offen ließ",
   "recordNoteTaskLeftBacklogFirstmate": "Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet. Ihr Crewmitglied macht in derselben Unterhaltung weiter.",
   "recordNoteTaskLeftBacklogYou": "Du hast diese Aufgabe wieder aus dem Backlog gestartet. Ihr Crewmitglied macht in derselben Unterhaltung weiter.",
   "recordNoteTaskLeftoverFoldersUnread": "ihre Ordner ließen sich nicht auf Programme prüfen",

@@ -713,6 +713,7 @@
   "recordNoteTaskHeavyRunLeftLine": "一次繁重运行离开了它的排队（{how}）。",
   "recordNoteTaskHeavyRunRefused": "被拒绝",
   "recordNoteTaskHeavyRunReleased": "已放行",
+  "recordNoteTaskHoldsFinding": "接手“{title}”（{key}）留下的未完事项",
   "recordNoteTaskLeftBacklogFirstmate": "你的大副从待办列表中重新开始了这个任务。它的船员在同一个对话中继续。",
   "recordNoteTaskLeftBacklogYou": "你从待办列表中重新开始了这个任务。它的船员在同一个对话中继续。",
   "recordNoteTaskLeftoverFoldersUnread": "无法检查是否有程序占用它的文件夹",

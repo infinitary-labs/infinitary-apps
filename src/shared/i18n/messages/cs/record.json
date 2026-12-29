@@ -776,6 +776,7 @@
   "recordNoteTaskHeavyRunLeftLine": "Náročný běh opustil svou frontu ({how}).",
   "recordNoteTaskHeavyRunRefused": "odmítnut",
   "recordNoteTaskHeavyRunReleased": "uvolněn",
+  "recordNoteTaskHoldsFinding": "pokrývá, co zůstalo otevřené v úkolu „{title}“ ({key})",
   "recordNoteTaskLeftBacklogFirstmate": "Váš první důstojník znovu spustil tento úkol z backlogu. Jeho člen posádky pokračuje ve stejné konverzaci.",
   "recordNoteTaskLeftBacklogYou": "Tento úkol byl vámi znovu spuštěn z backlogu. Jeho člen posádky pokračuje ve stejné konverzaci.",
   "recordNoteTaskLeftoverFoldersUnread": "jeho složky nebylo možné zkontrolovat, zda v nich neběží programy",

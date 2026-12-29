@@ -755,6 +755,7 @@
   "recordNoteTaskHeavyRunLeftLine": "Une exécution lourde a quitté sa file ({how}).",
   "recordNoteTaskHeavyRunRefused": "refusée",
   "recordNoteTaskHeavyRunReleased": "libérée",
+  "recordNoteTaskHoldsFinding": "prend en charge ce que « {title} » ({key}) a laissé en suspens",
   "recordNoteTaskLeftBacklogFirstmate": "Votre second a redémarré cette tâche depuis la réserve. Son équipier poursuit dans la même conversation.",
   "recordNoteTaskLeftBacklogYou": "Vous avez redémarré cette tâche depuis la réserve. Son équipier poursuit dans la même conversation.",
   "recordNoteTaskLeftoverFoldersUnread": "ses dossiers n’ont pas pu être examinés pour y chercher des programmes",

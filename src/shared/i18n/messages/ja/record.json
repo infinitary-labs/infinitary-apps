@@ -713,6 +713,7 @@
   "recordNoteTaskHeavyRunLeftLine": "重い実行が順番待ちから外れました（{how}）。",
   "recordNoteTaskHeavyRunRefused": "受け付けられず",
   "recordNoteTaskHeavyRunReleased": "実行済み",
+  "recordNoteTaskHoldsFinding": "「{title}」（{key}）で残った課題を担当",
   "recordNoteTaskLeftBacklogFirstmate": "一等航海士がこのタスクをバックログから再開しました。担当の乗組員が同じ会話で続けます。",
   "recordNoteTaskLeftBacklogYou": "あなたがこのタスクをバックログから再開しました。担当の乗組員が同じ会話で続けます。",
   "recordNoteTaskLeftoverFoldersUnread": "タスクのフォルダを使っているプログラムを確認できませんでした",

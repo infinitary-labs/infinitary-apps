@@ -43,7 +43,7 @@ async function readPage(
   mergeRequestPath: string,
   size: number,
   page: number,
-  budget: { calls: number },
+  budget: { calls: number; skipped: boolean },
   out: DiscussionRow[],
 ): Promise<number | null> {
   if (++budget.calls > RECOVERY_CALLS)
@@ -57,7 +57,10 @@ async function readPage(
     if (!(caught instanceof OversizedRead)) throw caught;
     const narrower = NARROWER.find((candidate) => candidate < size);
     // Alone and still too large: the discussion is skipped, and the next one asked for.
-    if (narrower === undefined) return page + 1;
+    if (narrower === undefined) {
+      budget.skipped = true;
+      return page + 1;
+    }
     const each = size / narrower;
     for (let part = 0; part < each; part++) {
       // Discussions read before a bound ends the reading stay in `out`.
@@ -127,7 +130,7 @@ export async function readGitLabMergeRequestComments(
     first: number | undefined;
     story: boolean;
   }[] = [];
-  const budget = { calls: 0 };
+  const budget = { calls: 0, skipped: false };
   let incomplete: string | undefined;
   let page: number | null = 1;
   const collect = (discussions: DiscussionRow[]) => {
@@ -155,10 +158,13 @@ export async function readGitLabMergeRequestComments(
       }
     }
   } catch (caught) {
-    // The notes already read still wake; the ones past the bound are read on a later pass.
+    // The notes already read still wake. A later poll starts over from the first page, so the ones past the bound are never reached while it stays this long.
     if (!(caught instanceof ReadBound)) throw caught;
     incomplete = caught.message;
   }
+  // A discussion too large alone was left out, so the reading is not complete either.
+  // i18n-exempt: a log line for the watcher
+  if (budget.skipped) incomplete ??= "a merge request discussion is too large to read alone";
   const fresh = rows
     .filter(({ note }) => Number.isSafeInteger(note.id) && note.system !== true)
     .filter(({ note }) => !seen?.has(note.id as number))

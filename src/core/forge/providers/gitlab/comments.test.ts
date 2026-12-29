@@ -305,6 +305,8 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(read.map((comment) => comment.id)).toEqual([
       200, 201, 202, 203, 204, 205, 206, 208, 209, 210, 211,
     ]);
+    // A discussion left out makes the reading incomplete, while the others still come.
+    expect(read.incomplete).toMatch(/too large to read alone/);
     expect(asked[0]).toContain("per_page=20&page=1");
     expect(asked.some((path) => path.includes("per_page=1&"))).toBe(true);
   });

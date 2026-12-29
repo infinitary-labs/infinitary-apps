@@ -41,6 +41,7 @@ Cuando una cuenta de Claude agota su cuota, las tareas que tiene pasan solas, en
 Tu primer oficial pasa del mismo modo, solo a una cuenta en **Todos los proyectos**, y Actividad lo indica cada vez; nada vuelve atrás cuando la primera cuenta se restablece.
 Si mueves a tu primer oficial a otro proveedor desde una tarjeta de pausa, una tarjeta ofrece volver cuando la cuenta original vuelve a servir; pulsa **Seguir en** para mantener el proveedor actual y que no vuelva a preguntar en recuperaciones posteriores.
 Si ninguna cuenta que el proyecto puede usar tiene cuota, el trabajo espera al restablecimiento.
+Las tareas de una cuenta de Codex pasan del mismo modo, entre tus cuentas de Codex.
 Cuando tu primer oficial ofrece en una tarjeta mover el trabajo de Claude en espera a otra cuenta, la tarjeta cuenta las tareas detenidas hasta el restablecimiento aparte de las inactivas, que se mueven con el mismo clic.
 
 Cuando desconectas una cuenta de Claude, cada tarea iniciada conserva su conversación si hay otra cuenta de Claude en ese ordenador con cuota disponible que el proyecto pueda usar.
@@ -58,6 +59,7 @@ El trabajo que se ejecuta en esa computadora usa sus propias cuentas de Claude: 
 También allí, una cuenta preferida a la que le queda un 10 % o menos cede el paso a otra con más.
 El trabajo allí usa solo las cuentas de allí cuyo **Usar en** incluye su proyecto.
 Cuando una cuenta de allí se queda sin cuota a mitad de una tarea, las tareas que tiene pasan solas, entre turnos, a otra cuenta de Claude de allí con cuota restante que su proyecto puede usar, y el trabajo sigue en ese ordenador.
+Las tareas de una cuenta de Codex de allí pasan del mismo modo, entre las cuentas de Codex de allí.
 **Desconectar** cierra la sesión de la carpeta de esa cuenta ahí.
 
 Una cuenta de Claude conectada ahí antes de esto conserva el inicio de sesión de la terminal, con **inicio de sesión de Claude de** y el nombre de esa computadora bajo su nombre.
@@ -242,7 +244,8 @@ Tu tripulación sigue adelante por sí misma.
 El trabajo nuevo va a un modelo al que le queda asignación.
 Si no queda ninguno en ese nivel, el trabajo de la tripulación baja a un modelo menos potente o espera hasta que la asignación se renueve.
 
-El trabajo que ya empezó espera a que se renueve su asignación, salvo que tu primer oficial lo continúe.
+El trabajo que ya empezó en una cuenta de Claude o de Codex pasa solo a otra cuenta del mismo proveedor en ese ordenador, si su proyecto puede usar una a la que le quede asignación.
+Cuando no hay ninguna, y con cualquier otro proveedor, el trabajo empezado espera a que se renueve su asignación, salvo que tu primer oficial lo continúe.
 Sopesa cuánto falta para la renovación frente al trabajo: una tarea a la que le esperan días puede seguir con otra cuenta u otro modelo del mismo nivel, nunca de uno inferior, mientras que una renovación en unos minutos suele merecer la espera.
 Una revisión sigue evitando el proveedor que hizo el trabajo.
 La tarea conserva su rama, sus archivos y su registro, y su actividad indica la asignación que se agotó y cuándo se renueva.

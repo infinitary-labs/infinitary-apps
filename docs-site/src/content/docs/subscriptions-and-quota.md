@@ -41,6 +41,7 @@ When a Claude account runs out of allowance, the tasks on it move by themselves,
 Your first mate moves the same way, only to an account set to **All projects**, and Activity says so each time; nothing moves back when the first account resets.
 When you move your first mate to another provider from a pause card, a card offers to move back once the original account can serve again; press **Stay on** to keep your current provider so later recoveries stop asking.
 If no account the project may use has allowance, the work waits for the reset.
+The tasks on a Codex account move the same way, between your Codex accounts.
 When your first mate offers on a card to move waiting Claude work to another account, the card counts the tasks stopped until the reset apart from idle tasks, which move with the same click.
 
 When you disconnect a Claude account, each started task keeps its conversation if another Claude account on that computer has allowance and can serve its project.
@@ -58,6 +59,7 @@ Work that runs on that computer uses its own Claude accounts, the account set to
 There too, a preferred account with 10% or less left gives way to one with more.
 Work there uses only the accounts there whose **Use on** includes its project.
 When an account there runs out mid-task, the tasks on it move by themselves, between turns, to another Claude account there with allowance left that their project may use, and the work stays on that computer.
+The tasks on a Codex account there move the same way, between the Codex accounts there.
 **Disconnect** signs that account's folder out there.
 
 A Claude account connected there before this keeps the terminal's sign-in, with **Claude sign-in on** and that computer's name under its name.
@@ -242,7 +244,8 @@ Your crew moves on by itself.
 New work goes to a model with allowance left.
 If none is left at that level, crew work drops to a weaker model or waits until the allowance resets.
 
-Work that has already started waits for its allowance to reset, unless your first mate carries it on.
+Work that has already started on a Claude or Codex account moves by itself to another account of the same provider on that computer, if its project may use one with allowance left.
+When there is none, and on any other provider, started work waits for its allowance to reset, unless your first mate carries it on.
 It weighs how far off the reset is against the work: a task facing days of waiting can go on with another account or another model at the same level, never a lower one, while a reset minutes away is usually worth the wait.
 A review still avoids the provider that built the work.
 The task keeps its branch, files and record, and its Activity names the allowance that ran out and when it resets.

@@ -41,6 +41,7 @@ Ist das Kontingent eines Claude-Kontos aufgebraucht, wechseln die Aufgaben darau
 Dein erster Offizier wechselt genauso, nur zu einem Konto mit **Alle Projekte**, und Aktivität sagt es jedes Mal; nichts wechselt zurück, wenn das erste Konto zurückgesetzt wird.
 Wenn du deinen ersten Offizier über eine Pause-Karte zu einem anderen Anbieter verschiebst, bietet eine Karte die Rückkehr an, sobald das ursprüngliche Konto wieder dient; wähle **Bleiben**, um beim aktuellen Anbieter zu bleiben, damit spätere Erholungen nicht erneut fragen.
 Hat kein Konto, das das Projekt nutzen darf, noch Kontingent, wartet die Arbeit auf das Zurücksetzen.
+Die Aufgaben auf einem Codex-Konto wechseln genauso, zwischen deinen Codex-Konten.
 Bietet dein erster Offizier auf einer Karte an, wartende Claude-Arbeit auf ein anderes Konto zu verschieben, zählt die Karte die bis zum Zurücksetzen angehaltenen Aufgaben getrennt von ruhenden Aufgaben, die mit demselben Klick umziehen.
 
 Wenn du ein Claude-Konto trennst, behält jede gestartete Aufgabe ihr Gespräch, sofern ein anderes Claude-Konto auf diesem Computer noch Kontingent hat und das Projekt bedienen darf.
@@ -58,6 +59,7 @@ Arbeit, die auf diesem Computer läuft, nutzt dessen eigene Claude-Konten, zuers
 Auch dort gibt ein bevorzugtes Konto mit 10 % oder weniger den Vortritt an ein Konto mit mehr ab.
 Die Arbeit dort nutzt nur die Konten dort, deren **Verwenden für** ihr Projekt enthält.
 Wenn ein Konto dort mitten in einer Aufgabe sein Kontingent aufbraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Zügen zu einem anderen Claude-Konto dort, das noch Kontingent hat und das ihr Projekt nutzen darf, und die Arbeit bleibt auf diesem Computer.
+Die Aufgaben auf einem Codex-Konto dort wechseln genauso, zwischen den Codex-Konten dort.
 **Trennen** meldet den Ordner dieses Kontos dort ab.
 
 Ein Claude-Konto, das dort schon vorher verbunden war, behält die Anmeldung des Terminals, mit **Claude-Anmeldung auf** und dem Namen dieses Computers unter seinem Namen.
@@ -242,7 +244,8 @@ Deine Crew weicht von selbst aus.
 Neue Arbeit geht an ein Modell mit übrigem Kontingent.
 Ist auf dieser Stufe keins mehr übrig, fällt die Crew-Arbeit auf ein schwächeres Modell zurück oder wartet, bis das Kontingent zurückgesetzt wird.
 
-Bereits begonnene Arbeit wartet, bis ihr Kontingent zurückgesetzt wird, es sei denn, dein erster Offizier führt sie fort.
+Bereits begonnene Arbeit auf einem Claude- oder Codex-Konto wechselt von selbst zu einem anderen Konto desselben Anbieters auf diesem Computer, wenn ihr Projekt eines nutzen darf, das noch Kontingent hat.
+Gibt es keines, und bei jedem anderen Anbieter, wartet begonnene Arbeit, bis ihr Kontingent zurückgesetzt wird, es sei denn, dein erster Offizier führt sie fort.
 Er wägt ab, wie weit das Zurücksetzen entfernt ist und was die Arbeit braucht: Eine Aufgabe, die tagelang warten müsste, kann mit einem anderen Konto oder einem anderen Modell auf derselben Stufe weitergehen, nie auf einer niedrigeren; auf ein Zurücksetzen in wenigen Minuten zu warten lohnt sich meist.
 Ein Review meidet weiterhin den Anbieter, der die Arbeit gebaut hat.
 Die Aufgabe behält ihren Branch, ihre Dateien und ihr Protokoll, und ihre Aktivität nennt das aufgebrauchte Kontingent und wann es zurückgesetzt wird.

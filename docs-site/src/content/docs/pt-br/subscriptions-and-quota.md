@@ -41,6 +41,7 @@ Quando uma conta do Claude esgota a cota, as tarefas nela passam sozinhas, entre
 Seu imediato passa do mesmo jeito, só para uma conta em **Todos os projetos**, e Atividade avisa a cada vez; nada volta quando a primeira conta é redefinida.
 Quando você move seu imediato para outro provedor a partir de um cartão de pausa, um cartão oferece voltar assim que a conta original puder atender de novo; toque em **Ficar em** para manter o provedor atual e parar de receber a pergunta nas próximas recuperações.
 Se nenhuma conta que o projeto pode usar tiver cota, o trabalho espera a redefinição.
+As tarefas numa conta do Codex passam do mesmo jeito, entre as suas contas do Codex.
 Quando seu imediato oferece num cartão mover o trabalho do Claude em espera para outra conta, o cartão conta as tarefas paradas até a redefinição separadas das ociosas, que mudam com o mesmo clique.
 
 Ao desconectar uma conta do Claude, cada tarefa iniciada mantém a conversa se o projeto puder usar outra conta do Claude com cota disponível nesse computador.
@@ -58,6 +59,7 @@ O trabalho que roda nesse computador usa as contas do Claude dele: primeiro a co
 Lá também, uma conta preferida com 10% ou menos restante dá lugar a uma com mais.
 O trabalho lá usa só as contas de lá cujo **Usar em** inclui o projeto dele.
 Quando uma conta de lá esgota a cota no meio de uma tarefa, as tarefas nela passam sozinhas, entre um turno e outro, para outra conta do Claude de lá com cota sobrando que o projeto delas pode usar, e o trabalho continua naquele computador.
+As tarefas numa conta do Codex de lá passam do mesmo jeito, entre as contas do Codex de lá.
 **Desconectar** faz logout da pasta dessa conta ali.
 
 Uma conta do Claude conectada ali antes disso mantém o login do terminal, com **login do Claude em** e o nome desse computador abaixo do nome.
@@ -242,7 +244,8 @@ Sua tripulação segue em frente sozinha.
 O trabalho novo vai para um modelo que ainda tem franquia.
 Se não sobrar nenhum nesse nível, o trabalho da tripulação passa para um modelo mais fraco ou espera até a franquia renovar.
 
-O trabalho que já começou espera a franquia renovar, a menos que seu imediato o continue.
+O trabalho que já começou numa conta do Claude ou do Codex passa sozinho para outra conta do mesmo provedor naquele computador, se o projeto dele puder usar uma com franquia sobrando.
+Quando não há nenhuma, e em qualquer outro provedor, o trabalho começado espera a franquia renovar, a menos que seu imediato o continue.
 Ele pesa quanto falta para a renovação e o próprio trabalho: uma tarefa que esperaria dias pode seguir com outra conta ou outro modelo do mesmo nível, nunca de um nível inferior, enquanto uma renovação em poucos minutos geralmente vale a espera.
 Uma revisão continua evitando o provedor que fez o trabalho.
 A tarefa mantém o branch, os arquivos e o registro, e a atividade dela informa a franquia que acabou e quando ela renova.

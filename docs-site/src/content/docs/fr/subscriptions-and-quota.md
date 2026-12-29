@@ -41,6 +41,7 @@ Quand un compte Claude a épuisé son quota, ses tâches passent d’elles-même
 Votre second fait de même, uniquement vers un compte réglé sur **Tous les projets**, et Activité le signale à chaque fois ; rien ne revient en arrière quand le premier compte est réinitialisé.
 Lorsque vous déplacez votre second vers un autre fournisseur depuis une carte de pause, une carte propose de revenir dès que le compte d’origine peut à nouveau servir ; choisissez **Rester sur** pour garder le fournisseur actuel afin que les reprises suivantes ne reposent plus la question.
 Si aucun compte que le projet peut utiliser n’a de quota, le travail attend la réinitialisation.
+Les tâches d’un compte Codex passent de la même façon d’un de vos comptes Codex à un autre.
 Quand votre second propose sur une carte de déplacer le travail Claude en attente vers un autre compte, la carte compte à part les tâches arrêtées jusqu’à la réinitialisation et les tâches inactives, qui partent avec le même clic.
 
 Quand vous déconnectez un compte Claude, chaque tâche démarrée garde sa conversation si son projet peut utiliser un autre compte Claude sur cet ordinateur avec du quota restant.
@@ -58,6 +59,7 @@ Le travail qui s’exécute sur cet ordinateur utilise ses propres comptes Claud
 Là aussi, un compte préféré auquel il reste 10 % ou moins laisse la place à un compte qui a davantage.
 Le travail là-bas n’utilise que les comptes de cet ordinateur dont le réglage **Utiliser pour** inclut son projet.
 Quand un compte là-bas épuise son quota en cours de tâche, ses tâches passent d’elles-mêmes, entre deux tours, à un autre compte Claude de cet ordinateur qui a encore du quota et que leur projet peut utiliser, et le travail reste sur cet ordinateur.
+Les tâches d’un compte Codex là-bas passent de la même façon d’un compte Codex de cet ordinateur à un autre.
 **Déconnecter** déconnecte le dossier de ce compte sur cet ordinateur.
 
 Un compte Claude connecté sur cet ordinateur avant cela garde la connexion du terminal, avec **connexion Claude de** et le nom de cet ordinateur sous son nom.
@@ -242,7 +244,8 @@ Votre équipage continue de lui-même.
 Le nouveau travail va à un modèle qui a encore de l’allocation.
 S’il n’en reste plus à ce niveau, le travail de l’équipage passe à un modèle moins puissant ou attend que l’allocation se réinitialise.
 
-Le travail déjà commencé attend que son allocation se réinitialise, sauf si votre second le poursuit.
+Le travail déjà commencé sur un compte Claude ou Codex passe de lui-même à un autre compte du même fournisseur sur cet ordinateur, si son projet peut en utiliser un à qui il reste de l’allocation.
+Quand il n’y en a pas, et chez tout autre fournisseur, le travail commencé attend que son allocation se réinitialise, sauf si votre second le poursuit.
 Il met en balance le délai avant la réinitialisation et le travail : une tâche qui attendrait des jours peut continuer avec un autre compte ou un autre modèle du même niveau, jamais d’un niveau inférieur, tandis qu’une réinitialisation dans quelques minutes vaut généralement l’attente.
 Une revue évite toujours le fournisseur qui a réalisé le travail.
 La tâche garde sa branche, ses fichiers et son historique, et son activité indique l’allocation épuisée et quand elle se réinitialise.

@@ -41,6 +41,7 @@ Khi một tài khoản Claude hết hạn mức, các tác vụ trên tài kho�
 Thuyền phó của bạn cũng chuyển như vậy, nhưng chỉ sang tài khoản được đặt **Tất cả dự án**, và Hoạt động ghi lại mỗi lần chuyển; không có gì chuyển ngược lại khi tài khoản đầu tiên được đặt lại.
 Khi bạn chuyển thuyền phó sang nhà cung cấp khác từ một thẻ tạm dừng, một thẻ sẽ đề nghị chuyển về khi tài khoản ban đầu có thể phục vụ trở lại; nhấn **Ở lại trên nhà cung cấp hiện tại** để giữ nhà cung cấp hiện tại, và những lần khôi phục sau sẽ không hỏi nữa.
 Nếu không tài khoản nào mà dự án được phép dùng còn hạn mức, công việc sẽ chờ đến lúc đặt lại.
+Các tác vụ trên một tài khoản Codex cũng chuyển theo cách đó, giữa các tài khoản Codex của bạn.
 Khi thuyền phó của bạn đề nghị trên một thẻ chuyển công việc Claude đang chờ sang tài khoản khác, thẻ đếm riêng các tác vụ dừng lại cho đến khi hạn mức đặt lại và các tác vụ đang rảnh, vốn cũng chuyển theo cùng một cú nhấp.
 
 Khi bạn ngắt kết nối một tài khoản Claude, mỗi tác vụ đã bắt đầu vẫn giữ cuộc trò chuyện nếu trên máy tính đó có tài khoản Claude khác còn hạn mức mà dự án được phép dùng.
@@ -58,6 +59,7 @@ Công việc chạy trên máy tính đó dùng các tài khoản Claude của c
 Ở đó cũng vậy, tài khoản ưu tiên còn 10% hoặc ít hơn sẽ nhường chỗ cho tài khoản còn nhiều hơn.
 Công việc ở đó chỉ dùng những tài khoản ở đó có **Dùng cho** bao gồm dự án của công việc.
 Khi một tài khoản ở đó hết hạn mức giữa chừng một tác vụ, các tác vụ trên tài khoản đó tự chuyển, giữa các lượt, sang một tài khoản Claude khác ở đó còn hạn mức mà dự án của chúng được phép dùng, và công việc vẫn ở trên máy tính đó.
+Các tác vụ trên một tài khoản Codex ở đó cũng chuyển theo cách đó, giữa các tài khoản Codex ở đó.
 **Ngắt kết nối** đăng xuất thư mục của tài khoản đó ở đó.
 
 Một tài khoản Claude được kết nối ở đó trước thay đổi này vẫn giữ đăng nhập của terminal, với **Đăng nhập Claude trên** và tên máy tính đó dưới tên tài khoản.
@@ -242,7 +244,8 @@ Thủy thủ đoàn của bạn tự tiếp tục.
 Công việc mới được giao cho một mô hình còn hạn mức.
 Nếu không còn mô hình nào ở mức đó, công việc của thủy thủ đoàn chuyển sang một mô hình yếu hơn hoặc chờ đến khi hạn mức được đặt lại.
 
-Công việc đã bắt đầu sẽ chờ đến khi hạn mức của nó được đặt lại, trừ khi thuyền phó cho nó tiếp tục.
+Công việc đã bắt đầu trên một tài khoản Claude hoặc Codex tự chuyển sang một tài khoản khác của cùng nhà cung cấp trên máy tính đó, nếu dự án của nó được phép dùng một tài khoản còn hạn mức.
+Khi không có tài khoản nào như vậy, và với mọi nhà cung cấp khác, công việc đã bắt đầu sẽ chờ đến khi hạn mức của nó được đặt lại, trừ khi thuyền phó cho nó tiếp tục.
 Thuyền phó cân nhắc thời gian còn lại đến lúc đặt lại với chính công việc đó: một tác vụ phải chờ nhiều ngày có thể tiếp tục bằng tài khoản khác hoặc mô hình khác cùng mức, không bao giờ ở mức thấp hơn, còn nếu chỉ vài phút nữa là đặt lại thì thường nên chờ.
 Việc rà soát vẫn tránh nhà cung cấp đã làm công việc đó.
 Tác vụ giữ nguyên nhánh, tệp và hồ sơ, và phần hoạt động của nó nêu hạn mức nào đã hết và khi nào được đặt lại.

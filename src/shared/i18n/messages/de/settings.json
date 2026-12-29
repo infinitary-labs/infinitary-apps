@@ -2898,6 +2898,8 @@
   "settingsSubscriptionsCreditsCodexOff": "Kein Guthaben",
   "settingsSubscriptionsCreditsCodexSpent": "Ausgabelimit für Guthaben erreicht",
   "settingsSubscriptionsCreditsCodexUnlimited": "Guthaben: ohne Limit",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "Verbleibendes Guthaben: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Command Code-Guthaben aufgebraucht",
   "settingsSubscriptionsCreditsCopilotAvailable": "Bezahlte Premium-Anfragen an",
   "settingsSubscriptionsCreditsCopilotOff": "Bezahlte Premium-Anfragen aus",
   "settingsSubscriptionsCreditsKeepsGoing": "macht mit Guthaben weiter",

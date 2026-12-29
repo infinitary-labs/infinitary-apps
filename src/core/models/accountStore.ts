@@ -1,7 +1,12 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { settingFrom } from "@shared/envSettings";
 import { checksModelsFree, type ModelCheck, type ModelCheckList } from "@shared/modelCheck";
-import { backendForProvider, CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
+import {
+  backendForProvider,
+  CLAUDE_PROVIDER_ID,
+  CODEX_PROVIDER_ID,
+  COMMAND_CODE_PROVIDER_ID,
+} from "@shared/providers";
 import {
   type AntigravityOffers,
   antigravityAvailableModels,
@@ -13,6 +18,7 @@ import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import type { QuotaHttp } from "../quota/http";
 import { claudeListReader } from "./clientLists";
+import { commandCodeListReader } from "./commandCodeLists";
 import {
   CODEX_CHATGPT_UNSUPPORTED,
   codexClientVersion,
@@ -244,6 +250,12 @@ export function createAccountStore(
         ...devEndpoint("CODEX_MODELS_URL"),
       }),
       xai: grokListReader({ resolveAuth, http, offline }),
+      [COMMAND_CODE_PROVIDER_ID]: commandCodeListReader({
+        resolveAuth,
+        http,
+        offline,
+        ...devEndpoint("COMMAND_CODE_MODELS_URL"),
+      }),
     },
     accounts: () =>
       vault

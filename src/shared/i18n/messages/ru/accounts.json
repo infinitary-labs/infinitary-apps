@@ -427,6 +427,7 @@
   "accountsMacPromptFailed": "Проверьте запрос на {computer} и повторите попытку.",
   "accountsOpenScreenSharing": "Открыть «Общий экран»",
   "accountsPanelPlace": "Аккаунт {number}",
+  "accountsQuotaCommandCodeNoPlan": "Command Code Go работает только в Command Code. Для Provider API нужен тариф GOAT, Pro или Max.",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go не нашёл активного тарифа Go для этого ключа.",
   "accountsSavedResetBusy": "Infinitary уже использует сохранённый сброс для аккаунта {account}. Дождитесь завершения.",
   "accountsSavedResetCodexStopped": "Codex перестал отвечать, ещё ничего не использовав, поэтому сохранённый сброс не использован. Попробуйте снова.",

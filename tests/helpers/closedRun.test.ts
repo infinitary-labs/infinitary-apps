@@ -29,7 +29,7 @@ describe("the closed stand-ins", () => {
       for (const url of urls.filter((entry) => /^(https?|wss?):/.test(entry))) {
         expect(new URL(url).host).toBe("127.0.0.1:9");
       }
-      if (key === "quotaEndpoints") expect(Object.keys(value as object)).toHaveLength(6);
+      if (key === "quotaEndpoints") expect(Object.keys(value as object)).toHaveLength(7);
     },
   );
 

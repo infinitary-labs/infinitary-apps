@@ -409,6 +409,7 @@
   "accountsMacPromptFailed": "Kiểm tra yêu cầu trên {computer} rồi thử lại.",
   "accountsOpenScreenSharing": "Mở Chia sẻ màn hình",
   "accountsPanelPlace": "Tài khoản {number}",
+  "accountsQuotaCommandCodeNoPlan": "Command Code Go chỉ hoạt động trong Command Code. Hãy dùng gói GOAT, Pro hoặc Max để dùng API nhà cung cấp.",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.",
   "accountsSavedResetBusy": "Infinitary đang dùng một lượt đặt lại đã lưu trên {account}. Hãy chờ quá trình hoàn tất.",
   "accountsSavedResetCodexStopped": "Codex đã ngừng trả lời trước khi sử dụng gì, nên chưa dùng lượt đặt lại đã lưu nào. Hãy thử lại.",

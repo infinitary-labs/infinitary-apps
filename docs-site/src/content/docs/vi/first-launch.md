@@ -58,7 +58,7 @@ Khi thiếu một lựa chọn hoặc dòng đó, dòng của tổ chức bạn 
 ## Kết nối gói đăng ký {#connect-a-subscription}
 
 Chọn **Máy tính này** để giữ thuyền phó của bạn trên máy tính bạn đang dùng.
-Một nút xuất hiện cho mỗi nhà cung cấp mà thuyền phó có thể dùng: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock và API tùy chỉnh.
+Một nút xuất hiện cho mỗi nhà cung cấp mà thuyền phó có thể dùng: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Command Code, OpenRouter, Amazon Bedrock và API tùy chỉnh.
 
 1. Chọn nút của nhà cung cấp của bạn.
 2. Đăng nhập theo cách nhà cung cấp đó yêu cầu.
@@ -66,6 +66,7 @@ Một nút xuất hiện cho mỗi nhà cung cấp mà thuyền phó có thể d
    Copilot và Kimi Code hiển thị một mã: nhấn **Sao chép mã**, rồi nhập mã đó trên trang của nhà cung cấp.
    OpenRouter nhận một khóa API bạn dán vào.
    OpenCode Go nhận khóa bạn dán vào từ OpenCode Console.
+   Command Code nhận khóa Studio bạn dán vào từ Command Code Studio.
    Với Amazon Bedrock, chọn một vùng và dùng một hồ sơ AWS trên máy tính bạn đang dùng hoặc dán một khóa API Bedrock.
    Nhà cung cấp nào hỗ trợ cả hai cách sẽ hỏi bạn muốn **Đăng nhập bằng trình duyệt của bạn** hay dán **Khóa API**.
 3. Chờ trong khi cửa sổ cho biết đang kết nối.

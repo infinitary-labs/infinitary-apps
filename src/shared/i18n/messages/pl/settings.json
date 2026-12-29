@@ -3020,6 +3020,8 @@
   "settingsSubscriptionsCreditsCodexOff": "Brak kredytów",
   "settingsSubscriptionsCreditsCodexSpent": "Osiągnięto limit wydatków na kredyty",
   "settingsSubscriptionsCreditsCodexUnlimited": "Kredyty: bez limitu",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "Pozostałe kredyty: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Kredyty Command Code wyczerpane",
   "settingsSubscriptionsCreditsCopilotAvailable": "Płatne żądania premium włączone",
   "settingsSubscriptionsCreditsCopilotOff": "Płatne żądania premium wyłączone",
   "settingsSubscriptionsCreditsKeepsGoing": "kontynuuje na kredytach",

@@ -2837,6 +2837,8 @@
   "settingsSubscriptionsCreditsCodexOff": "沒有點數",
   "settingsSubscriptionsCreditsCodexSpent": "已達到點數支出上限",
   "settingsSubscriptionsCreditsCodexUnlimited": "點數：無上限",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "剩餘點數：{balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Command Code 點數已用完",
   "settingsSubscriptionsCreditsCopilotAvailable": "付費進階請求已開啟",
   "settingsSubscriptionsCreditsCopilotOff": "付費進階請求已關閉",
   "settingsSubscriptionsCreditsKeepsGoing": "用點數繼續",

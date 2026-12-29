@@ -11,10 +11,11 @@ description: AI サブスクリプションの追加方法、プランの利用�
 ## サブスクリプションを追加する {#add-a-subscription}
 
 1. 設定を開き、**インテリジェンス** を選びます。
-2. **AI サブスクリプション** のいちばん下の **アカウントを追加** で、プロバイダーを選びます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock のいずれかです。
+2. **AI サブスクリプション** のいちばん下の **アカウントを追加** で、プロバイダーを選びます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Command Code、OpenRouter、Amazon Bedrock のいずれかです。
    Claude Code または Codex CLI がない場合は、プロバイダーの横の**インストール**を選ぶと、指定したコンピューターで管理者権限を使わずに提供元のインストーラーを実行するタスクが始まります。
 3. プロバイダーの求める方法でサインインします。
    ブラウザが開くもの、サイトで入力するコードが表示されるもの、キーを貼り付けるものがあります。
+   Command Code では Command Code Studio の Studio キーを貼り付けます。モデルは Command Code のモデル一覧から取得し、行には残りのクレジットが表示されます。
 4. サインインが終わると、新しいアカウントが一覧に表示されます。
 
 同じプロバイダーのアカウントを複数追加できます。

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "command-code-subscription",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Command Code joins your subscriptions",
+      "body": "You can now add a Command Code subscription with the Studio key you paste from Command Code Studio. Its models come from Command Code's own model list, with Kimi K3, Grok 4.7, GPT-6 Luna and Claude Haiku 5.5 in your starter levels, and DeepSeek V4.1 Flash and GLM-5.3 Flash ready to place. The account's row shows how much of its 5-hour, weekly and monthly allowance and credit balance is left. A key set on your computer for Command Code's CLI never signs the account in on its own. A Command Code Go plan has no Provider API access, so the row says that instead of asking you to sign in again.",
+      "picture": {
+        "dark": "command-code-subscription-dark.webp",
+        "light": "command-code-subscription-light.webp",
+        "alt": "A Command Code account row in AI subscriptions, with its session, weekly and monthly meters and credits left."
+      },
+      "docsSite": [
+        "subscriptions-and-quota"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -2831,6 +2831,8 @@
   "settingsSubscriptionsCreditsCodexOff": "크레딧 없음",
   "settingsSubscriptionsCreditsCodexSpent": "크레딧 지출 한도 도달",
   "settingsSubscriptionsCreditsCodexUnlimited": "크레딧: 한도 없음",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "남은 크레딧: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Command Code 크레딧을 모두 사용했어요",
   "settingsSubscriptionsCreditsCopilotAvailable": "유료 프리미엄 요청 켜짐",
   "settingsSubscriptionsCreditsCopilotOff": "유료 프리미엄 요청 꺼짐",
   "settingsSubscriptionsCreditsKeepsGoing": "크레딧으로 계속함",

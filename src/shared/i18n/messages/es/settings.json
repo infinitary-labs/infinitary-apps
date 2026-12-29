@@ -2959,6 +2959,8 @@
   "settingsSubscriptionsCreditsCodexOff": "Sin créditos",
   "settingsSubscriptionsCreditsCodexSpent": "Límite de gasto de créditos alcanzado",
   "settingsSubscriptionsCreditsCodexUnlimited": "Créditos: sin límite",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "Créditos restantes: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Créditos de Command Code agotados",
   "settingsSubscriptionsCreditsCopilotAvailable": "Solicitudes premium de pago activadas",
   "settingsSubscriptionsCreditsCopilotOff": "Solicitudes premium de pago desactivadas",
   "settingsSubscriptionsCreditsKeepsGoing": "sigue con créditos",

@@ -245,6 +245,7 @@ export type SignInWarning = {
 export const CLAUDE_PROVIDER_ID = "anthropic-claude";
 export const BEDROCK_PROVIDER_ID = "amazon-bedrock";
 export const OPENCODE_GO_PROVIDER_ID = "opencode-go";
+export const COMMAND_CODE_PROVIDER_ID = "command-code";
 export const BEDROCK_PROFILE_UNAVAILABLE = "bedrock_profile_unavailable";
 export const BEDROCK_SIGN_IN = {
   unavailable: "Could not use your AWS sign-in.",
@@ -356,6 +357,19 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     roles: ["firstmate", "crewmate"],
     accountMode: "spread",
     keySignIn: { site: "OpenCode Console" }, // i18n-exempt: a product's own page name
+    crewSearch: null,
+  },
+  {
+    // Command Code's Provider API, entered with only a Studio key. Pi 1.10.0
+    // bundles no Command Code provider, so Infinitary registers its own
+    // (`src/core/pi/commandCode.ts`); no endpoint, protocol or model fields.
+    id: COMMAND_CODE_PROVIDER_ID,
+    name: "Command Code", // i18n-exempt: a product's own name
+    tier: "subscription",
+    backend: "pi",
+    roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
+    keySignIn: { site: "Command Code Studio" }, // i18n-exempt: a product's own page name
     crewSearch: null,
   },
   {

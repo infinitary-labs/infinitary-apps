@@ -31,6 +31,7 @@ const PI_PROVIDERS = [
   "kimi-coding",
   "github-copilot",
   "opencode-go",
+  "command-code",
   "openrouter",
 ] as const;
 
@@ -62,6 +63,7 @@ describe.runIf(live)("the live Pi catalog (pi.dev overlay, live catalog probe)",
         openrouter: { type: "api_key", key: "probe" },
         "kimi-coding": { type: "api_key", key: "probe" },
         "opencode-go": { type: "api_key", key: "probe" },
+        "command-code": { type: "api_key", key: "probe" },
         "openai-codex": {
           type: "oauth",
           access: "probe",

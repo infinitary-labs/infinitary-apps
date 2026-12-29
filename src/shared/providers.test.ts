@@ -23,6 +23,7 @@ describe("PROVIDER_CATALOG", () => {
       "kimi-coding",
       "github-copilot",
       "opencode-go",
+      "command-code",
       ANTIGRAVITY_PROVIDER_ID,
       "openrouter",
       BEDROCK_PROVIDER_ID,
@@ -35,6 +36,7 @@ describe("PROVIDER_CATALOG", () => {
       "Kimi Code",
       "Copilot",
       "OpenCode Go",
+      "Command Code",
       "Antigravity",
       "OpenRouter",
       "Amazon Bedrock",
@@ -135,6 +137,7 @@ describe("quota mapping", () => {
     expect(isSensedProvider(CLAUDE_PROVIDER_ID)).toBe(true);
     expect(isSensedProvider("kimi-coding")).toBe(true);
     expect(isSensedProvider("github-copilot")).toBe(true);
+    expect(isSensedProvider("command-code")).toBe(true);
     expect(isSensedProvider("cursor")).toBe(false);
     expect(isSensedProvider("openrouter")).toBe(false);
     expect(isSensedProvider("mystery")).toBe(false);

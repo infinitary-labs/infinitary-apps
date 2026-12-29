@@ -11,10 +11,11 @@ Ein Punkt nach dem Namen eines Computers heißt, dass ein Konto dort deine Anmel
 ## Ein Abo hinzufügen {#add-a-subscription}
 
 1. Öffne die Einstellungen und wähl **Intelligenz**.
-2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter oder Amazon Bedrock.
+2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Command Code, OpenRouter oder Amazon Bedrock.
    Fehlt Claude Code oder die Codex CLI, starte mit **Installieren** neben dem Anbieter eine Aufgabe, die das Installationsprogramm des Anbieters auf dem genannten Computer ohne Administratorrechte ausführt.
 3. Melde dich so an, wie der Anbieter es verlangt.
    Manche öffnen deinen Browser, manche zeigen einen Code, den du auf ihrer Seite eingibst, und manche nehmen einen Schlüssel, den du einfügst.
+   Command Code nimmt einen Studio-Schlüssel, den du aus Command Code Studio einfügst; seine Modelle stammen aus der Modellliste von Command Code, und seine Zeile zeigt das verbleibende Guthaben.
 4. Wenn die Anmeldung abgeschlossen ist, erscheint das neue Konto in der Liste.
 
 Du kannst mehr als ein Konto desselben Anbieters hinzufügen.

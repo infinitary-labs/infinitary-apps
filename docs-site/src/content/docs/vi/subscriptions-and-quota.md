@@ -11,10 +11,11 @@ Dấu chấm sau tên một máy tính nghĩa là một tài khoản ở đó c�
 ## Thêm một gói đăng ký {#add-a-subscription}
 
 1. Mở Cài đặt và chọn **Trí tuệ**.
-2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter hoặc Amazon Bedrock.
+2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Command Code, OpenRouter hoặc Amazon Bedrock.
    Nếu thiếu Claude Code hoặc Codex CLI, hãy chọn **Cài** cạnh nhà cung cấp để bắt đầu tác vụ chạy trình cài đặt của họ trên máy tính được chỉ định mà không cần quyền quản trị.
 3. Đăng nhập theo cách nhà cung cấp yêu cầu.
    Một số nhà cung cấp mở trình duyệt của bạn, một số hiển thị một mã để nhập trên trang của họ, và một số nhận một khóa bạn dán vào.
+   Command Code nhận khóa Studio bạn dán vào từ Command Code Studio; các mô hình đến từ danh sách mô hình của Command Code và dòng của nó hiển thị tín dụng còn lại.
 4. Khi đăng nhập xong, tài khoản mới xuất hiện trong danh sách.
 
 Bạn có thể thêm nhiều tài khoản của cùng một nhà cung cấp.

@@ -133,6 +133,18 @@ describe("a provider key set on the computer", () => {
     for (const id of NEVER_LISTED) expect(await lists({ [id]: PASTED }), id).toEqual([]);
   }, 30_000);
 
+  it("lists no Command Code models for a key set on the computer, only for a pasted Studio key", async () => {
+    set("CMD_API_KEY", "set-on-the-computer");
+    set("COMMAND_CODE_API_KEY", "set-on-the-computer");
+    try {
+      expect(await lists({})).toEqual([]);
+      expect(await lists({ "command-code": PASTED })).toEqual(["command-code"]);
+    } finally {
+      set("CMD_API_KEY", undefined);
+      set("COMMAND_CODE_API_KEY", undefined);
+    }
+  }, 30_000);
+
   it("lists only its own provider's models for each browser sign-in", async () => {
     const browser = builtinProviders()
       .filter((provider) => provider.auth.oauth)

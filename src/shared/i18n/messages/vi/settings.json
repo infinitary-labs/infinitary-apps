@@ -2837,6 +2837,8 @@
   "settingsSubscriptionsCreditsCodexOff": "Không có tín dụng",
   "settingsSubscriptionsCreditsCodexSpent": "Đã chạm giới hạn chi tiêu tín dụng",
   "settingsSubscriptionsCreditsCodexUnlimited": "Tín dụng: không giới hạn",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "Tín dụng còn lại: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Đã dùng hết tín dụng Command Code",
   "settingsSubscriptionsCreditsCopilotAvailable": "Yêu cầu cao cấp trả phí đang bật",
   "settingsSubscriptionsCreditsCopilotOff": "Yêu cầu cao cấp trả phí đang tắt",
   "settingsSubscriptionsCreditsKeepsGoing": "tiếp tục dùng tín dụng",

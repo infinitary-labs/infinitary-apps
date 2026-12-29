@@ -97,6 +97,7 @@ export const DESKTOP_SUITES = [
   "closing-outcomes.spec.ts",
   "codex-browser-opener.spec.ts",
   "color-themes.spec.ts",
+  "command-code.spec.ts",
   "commit-identity-keys.spec.ts",
   "community-lists.spec.ts",
   "computer-direction-hours.spec.ts",

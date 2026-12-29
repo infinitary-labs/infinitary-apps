@@ -3142,6 +3142,8 @@
   "settingsSubscriptionsCreditsCodexOff": "لا توجد اعتمادات",
   "settingsSubscriptionsCreditsCodexSpent": "بلغت حدّ الإنفاق على الاعتمادات",
   "settingsSubscriptionsCreditsCodexUnlimited": "الاعتمادات: بلا حد",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "الرصيد المتبقي: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "نفدت أرصدة Command Code",
   "settingsSubscriptionsCreditsCopilotAvailable": "طلبات مميزة مدفوعة مفعّلة",
   "settingsSubscriptionsCreditsCopilotOff": "طلبات مميزة مدفوعة متوقفة",
   "settingsSubscriptionsCreditsKeepsGoing": "يواصل على الاعتمادات",

@@ -58,7 +58,7 @@ Infinitary を初めて開くと、ウインドウの中央で一等航海士が
 ## サブスクリプションを接続する {#connect-a-subscription}
 
 一等航海士を使っているコンピューターに置くには、**このコンピューター** を選びます。
-一等航海士が使える各プロバイダーのボタンが表示されます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、カスタム API です。
+一等航海士が使える各プロバイダーのボタンが表示されます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Command Code、OpenRouter、Amazon Bedrock、カスタム API です。
 
 1. プロバイダーのボタンを選びます。
 2. そのプロバイダーの求める方法でサインインします。
@@ -66,6 +66,7 @@ Infinitary を初めて開くと、ウインドウの中央で一等航海士が
    Copilot と Kimi Code ではコードが表示されるので、**コードをコピー** を押してから、プロバイダーのサイトで入力します。
    OpenRouter では、API キーを貼り付けます。
    OpenCode Go では、OpenCode Console のキーを貼り付けます。
+   Command Code では、Command Code Studio の Studio キーを貼り付けます。
    Amazon Bedrock では、リージョンを選び、使っているコンピューターの AWS プロファイルを使うか、Bedrock の API キーを貼り付けます。
    両方の方法があるプロバイダーでは、**ブラウザでサインイン** するか **API キー** を貼り付けるかを尋ねられます。
 3. ウインドウに接続中と表示されている間、待ちます。

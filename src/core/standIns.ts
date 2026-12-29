@@ -48,7 +48,10 @@ export type StandIns = {
     kimiUsageUrl?: string;
     copilotUsageUrl?: string;
     openCodeGoUsageUrl?: string;
+    commandCodeUsageUrl?: string;
   };
+  /** Local Command Code model list read in place of the Provider API's public one. */
+  commandCodeModelsUrl?: string;
   /** Local Bedrock endpoint owned by the hermetic launcher. */
   bedrockUrl?: string;
   /** Absolute path of the disposable AWS CLI used by recovery journeys. */
@@ -202,7 +205,9 @@ export function readStandIns(
       kimiUsageUrl: text(env, "KIMI_USAGE_URL"),
       copilotUsageUrl: text(env, "COPILOT_USAGE_URL"),
       openCodeGoUsageUrl: text(env, "OPENCODE_GO_USAGE_URL"),
+      commandCodeUsageUrl: text(env, "COMMAND_CODE_USAGE_URL"),
     },
+    commandCodeModelsUrl: text(env, "COMMAND_CODE_MODELS_URL"),
     bedrockUrl: text(env, "BEDROCK_TEST_URL"),
     awsCli: text(env, "AWS_CLI"),
     placedClaudePolicy: text(env, "PLACED_CLAUDE_POLICY_FIXTURE"),

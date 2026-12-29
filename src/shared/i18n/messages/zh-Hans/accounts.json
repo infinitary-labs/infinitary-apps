@@ -409,6 +409,7 @@
   "accountsMacPromptFailed": "请查看 {computer} 上的提示后重试。",
   "accountsOpenScreenSharing": "打开屏幕共享",
   "accountsPanelPlace": "账户 {number}",
+  "accountsQuotaCommandCodeNoPlan": "Command Code Go 只能在 Command Code 中使用。要使用 Provider API，请选择 GOAT、Pro 或 Max 套餐。",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go 没有找到这个密钥的有效 Go 套餐。",
   "accountsSavedResetBusy": "Infinitary 已在 {account} 上使用已保存的重置。请等待它完成。",
   "accountsSavedResetCodexStopped": "Codex 在使用任何内容之前停止了响应，因此没有使用已保存的重置。请重试。",

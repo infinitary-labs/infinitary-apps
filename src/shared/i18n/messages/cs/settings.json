@@ -3020,6 +3020,8 @@
   "settingsSubscriptionsCreditsCodexOff": "Žádné kredity",
   "settingsSubscriptionsCreditsCodexSpent": "Dosažen limit útraty za kredity",
   "settingsSubscriptionsCreditsCodexUnlimited": "Kredity: bez limitu",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "Zbývá kredit: {balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Kredity Command Code vyčerpány",
   "settingsSubscriptionsCreditsCopilotAvailable": "Placené prémiové požadavky zapnuty",
   "settingsSubscriptionsCreditsCopilotOff": "Placené prémiové požadavky vypnuty",
   "settingsSubscriptionsCreditsKeepsGoing": "pokračuje na kredity",

@@ -409,6 +409,7 @@
   "accountsMacPromptFailed": "{computer}에서 요청을 확인하고 다시 시도하세요.",
   "accountsOpenScreenSharing": "화면 공유 열기",
   "accountsPanelPlace": "계정 {number}",
+  "accountsQuotaCommandCodeNoPlan": "Command Code Go는 Command Code 안에서만 작동해요. Provider API를 쓰려면 GOAT, Pro, Max 요금제가 필요해요.",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.",
   "accountsSavedResetBusy": "Infinitary가 이미 {account}에서 저장된 재설정을 사용하고 있어요. 끝날 때까지 기다리세요.",
   "accountsSavedResetCodexStopped": "Codex가 무엇이든 사용하기 전에 응답을 멈춰서 저장된 재설정은 사용되지 않았습니다. 다시 시도하세요.",

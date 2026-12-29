@@ -427,6 +427,7 @@
   "accountsMacPromptFailed": "Zkontrolujte dotaz na počítači {computer} a zkuste to znovu.",
   "accountsOpenScreenSharing": "Otevřít Sdílení obrazovky",
   "accountsPanelPlace": "Účet {number}",
+  "accountsQuotaCommandCodeNoPlan": "Command Code Go funguje jen v Command Code. Pro rozhraní Provider API použijte plán GOAT, Pro nebo Max.",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go pro tento klíč nenašel žádný aktivní tarif Go.",
   "accountsSavedResetBusy": "Aplikace Infinitary už uplatňuje uložený reset u účtu {account}. Počkejte, až skončí.",
   "accountsSavedResetCodexStopped": "Codex přestal odpovídat dřív, než cokoli uplatnil, takže žádný uložený reset nebyl uplatněn. Zkuste to znovu.",

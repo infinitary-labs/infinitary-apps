@@ -103,6 +103,8 @@ export const QUOTA_PROVIDERS = (
     { quotaId: "copilot", label: "Copilot", sensed: true },
     // i18n-exempt: a product's own name
     { quotaId: "opencode-go", label: "OpenCode Go", sensed: true },
+    // i18n-exempt: a product's own name
+    { quotaId: "command-code", label: "Command Code", sensed: true },
     // Read from the program's own usage report, never with its sign-in
     // (docs/antigravity-client.md, "The allowance"), so no sensor polls it.
     // i18n-exempt: a product's own name
@@ -114,7 +116,7 @@ export type QuotaProviderId = (typeof QUOTA_PROVIDERS)[number]["quotaId"];
 /** Quota ids the HTTP sensor can actually fetch. */
 export type SensedQuotaProviderId = Extract<
   QuotaProviderId,
-  "codex" | "grok" | "claude" | "kimi" | "copilot" | "opencode-go"
+  "codex" | "grok" | "claude" | "kimi" | "copilot" | "opencode-go" | "command-code"
 >;
 
 export function quotaEntryForPiProvider(

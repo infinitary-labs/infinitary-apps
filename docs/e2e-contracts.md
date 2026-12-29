@@ -12,12 +12,10 @@ A real guard that grows stronger then meets the same valid input it meets in use
 
 - **A happy path satisfies the real input contract.**
   Heads exist in the task branch's own git history, a pull request carries the title and body it was opened with, a provider object is complete, and a save point keeps the chosen subject.
-  The GitHub stand-in and the save-point helpers below keep that for forge and personal work.
-- **A stand-in is tested through its real producer and consumer.**
+  The GitHub stand-in and the save-point helpers below keep that for forge and personal work. - **A stand-in is tested through its real producer and consumer.**
   `tests/githubStub.test.ts` drives the stand-in through the app's own forge.
   `tests/mockProvider.test.ts` drives the HTTP mock with requests the product rendered (`captainCardChoice`) and asserts the tool call it answers with, the task it names, or the refusal.
-  Neither asserts a source token or a snapshot of the fixture's code.
-- **A scripted tool call is typed against the live tools.**
+  Neither asserts a source token or a snapshot of the fixture's code. - **A scripted tool call is typed against the live tools.**
   Every call a stand-in model makes (`ScriptedCall`, `tests/helpers/scriptedCalls.ts`: the mock provider, `scriptFirstmateTurn`, the Ollama fixture through `nativeCall`, the Claude seat harness) takes its name and arguments from the tools the app actually serves - the first mate's as `FirstmateAgent` builds them, `CREWMATE_TOOLS`, the coding builtins - and an `app_change` value from its action-catalog line.
   A retired tool, argument or action fails `pnpm typecheck` in the PR checks, not only the Mac e2e run.
   Write a call where the type reaches it (a typed array, `satisfies ScriptedCall`), never as a widened `{ name: string }`.
@@ -32,12 +30,9 @@ A real guard that grows stronger then meets the same valid input it meets in use
   `providerToolCalls` reads it as that call with its arguments,
   and `firstmateToolNames` and `crewmateToolNames` read the tools a request's instructions list (`tests/e2e/providerRequest.ts`;
   `tests/mockProvider.readers.test.ts`).
-  A tool's answer reads as its command prints it.
-- **A deliberately invalid input is its own named refusal test.**
-  A wrong or missing title, a head this Mac lacks, a moved head and failing checks each have a case in `settle-effects.spec.ts` and `tests/githubStub.test.ts`, never an accidentally malformed happy path.
-- **A request the script does not recognize fails in a way that names it.**
-  A scripted first mate turn that never matches prints the inputs the first mate was served instead, rather than vanishing behind a downstream timeout.
-- A change to a contract a fixture produces or consumes changes the fixture in the same PR, and the fixture's own test and the journeys that use it are among the tests that change runs.
+  A tool's answer reads as its command prints it. - **A deliberately invalid input is its own named refusal test.**
+  A wrong or missing title, a head this Mac lacks, a moved head and failing checks each have a case in `settle-effects.spec.ts` and `tests/githubStub.test.ts`, never an accidentally malformed happy path. - **A request the script does not recognize fails in a way that names it.**
+  A scripted first mate turn that never matches prints the inputs the first mate was served instead, rather than vanishing behind a downstream timeout. - A change to a contract a fixture produces or consumes changes the fixture in the same PR, and the fixture's own test and the journeys that use it are among the tests that change runs.
 
 ## A signed-in Claude home
 
@@ -99,15 +94,11 @@ This guard catches accidental observer writes directly, rather than waiting for 
 
 - Decode the HTTP JSON, then the served context segment, then TOON (`tests/e2e/providerRequest.ts`).
   Never match escaped context bytes in a request body.
-  `latestContext` folds every context the request carries, in order, the way the model reads a complete context and then its changes; the result is authoritative, including an empty board.
-- Assert the decoded crew entries and backlog counts; unstarted work is read with a `tasks` call, as the first mate reads it.
-  Keep the database, UI, workspace-removal and request-delivery assertions.
-- A feed report is the first sentence, capped at 120 characters.
+  `latestContext` folds every context the request carries, in order, the way the model reads a complete context and then its changes; the result is authoritative, including an empty board. - Assert the decoded crew entries and backlog counts; unstarted work is read with a `tasks` call, as the first mate reads it.
+  Keep the database, UI, workspace-removal and request-delivery assertions. - A feed report is the first sentence, capped at 120 characters.
   The full report opens from its line in the task record's Activity.
-  Use `reportSummary` for that view.
-- Exact copy stays in `taskFeed.test.ts` and `feed.test.ts`.
-  A workflow test asserts the lifecycle, not a copied phrase.
-- Await the actual no-inner-overflow invariant across the resize chain.
+  Use `reportSummary` for that view. - Exact copy stays in `taskFeed.test.ts` and `feed.test.ts`.
+  A workflow test asserts the lifecycle, not a copied phrase. - Await the actual no-inner-overflow invariant across the resize chain.
   Do not wait on an arbitrary height threshold.
 
 ## Named save points in forge and personal fixtures
@@ -302,9 +293,7 @@ Words a person reads are the product's to change, and a spec that re-types them 
 So a spec reads every multi-word text it expects from the module that owns it, and never types it where it asserts.
 
 - **Words the product types** are imported from the product module that types them: its exported words (`DRIVER_WORDS`, `RIGOR_WORDS`), or its composer called with the spec's own data (`claudeClientOutdatedText(version, floor)`), so "Running as Builder" is the composer's words around the spec's device name.
-  Words typed inline in a component move into an exported constant or composer in a plain module beside it, with no React, DOM or path-alias import so a spec can load it, and the component renders from it; the rendered text stays the same character for character.
-- **Words the spec puts there itself** (a seeded task title, a card the mock authors, a field the spec fills, an error its stand-in returns) are named once, in the spec or in the mock that authors them, and that one constant is used where the words go in and where the spec expects them.
-- **A version the contract owns** derives from the contract's own constants in `src/shared/protocolVersion.ts`: `PROTOCOL_VERSION`, `PROTOCOL_MAJORS_BEHIND` and `VIEW_FLOOR` for the version window, or the first version a feature needs (`WORK_UPDATE_SINCE`, `src/shared/contractFeatures.ts`) for a computer too old for it, never a typed number that the contract's next version leaves behind.
+  Words typed inline in a component move into an exported constant or composer in a plain module beside it, with no React, DOM or path-alias import so a spec can load it, and the component renders from it; the rendered text stays the same character for character. - **Words the spec puts there itself** (a seeded task title, a card the mock authors, a field the spec fills, an error its stand-in returns) are named once, in the spec or in the mock that authors them, and that one constant is used where the words go in and where the spec expects them. - **A version the contract owns** derives from the contract's own constants in `src/shared/protocolVersion.ts`: `PROTOCOL_VERSION`, `PROTOCOL_MAJORS_BEHIND` and `VIEW_FLOOR` for the version window, or the first version a feature needs (`WORK_UPDATE_SINCE`, `src/shared/contractFeatures.ts`) for a computer too old for it, never a typed number that the contract's next version leaves behind.
 
 The `e2e-typed-words` rule (`tests/lint/e2eTypedWords.ts`, run by `scripts/lint-e2e-frames.ts` in `pnpm check`) refuses, anywhere under `tests/e2e/`, a `toContainText` or `toHaveText` whose expected value carries a typed literal of three or more words (a string, the typed text of a template around its holes, a regular expression, or an item of an array of them); a fixture constant, a variable bound to a literal, whose words the product also types (its own three words or more found in a string, template or JSX text under `src/`, or a run of four or more of the product's words found inside it); and a contract or protocol version typed as a number.
 It is lexical: words passed through a helper's argument, an object's property or a lookup by text inside a region (`row.getByText`, a role's name) are not seen, and a clean lint is not proof that a spec reads its words from their owner; a page-wide lookup by words is the next section's rule.
@@ -324,10 +313,7 @@ So a spec finds a thing by its place, and reads words only inside it.
   `crewCardReady(page, title)` first gives a scripted crewmate its own time to start,
   put the card up and close out,
   and `expectNoCard(page, title)` returns once no open card has that title,
-  read from the core's stack (`cards.list`) and the stage.
-- **The pager** is `pager(page, count)` and `pagerAt(page, position, count)`, over `data-card-pager`, never its words.
-- **A feed line** is a task's line by its event and key (`reportLine`, `startedLine`, `putInLine`, `statusLine`, `taskLine` in `tests/e2e/rails.ts`), or a task-less line by its writer's own words, imported: `feedLineOf(page, event)`, an action's `done` words, or the composer the product calls, with the spec's own data.
-- **Other words** come from their owner (above) and are looked up inside the region that shows them: a row, a card's body, a dialog, a section through its helper (`modelsSection`, `dockRegion`).
+  read from the core's stack (`cards.list`) and the stage. - **The pager** is `pager(page, count)` and `pagerAt(page, position, count)`, over `data-card-pager`, never its words. - **A feed line** is a task's line by its event and key (`reportLine`, `startedLine`, `putInLine`, `statusLine`, `taskLine` in `tests/e2e/rails.ts`), or a task-less line by its writer's own words, imported: `feedLineOf(page, event)`, an action's `done` words, or the composer the product calls, with the spec's own data. - **Other words** come from their owner (above) and are looked up inside the region that shows them: a row, a card's body, a dialog, a section through its helper (`modelsSection`, `dockRegion`).
 
 The `e2e-text-lookup` Biome rule (`tests/lint/e2e-text-lookup.grit`, in `pnpm check`) refuses, anywhere under `tests/e2e/`, `page.getByText` with typed words (a string, a template or a regular expression) or a title (a name that says title), and, in a `*.spec.ts`, a region found by its name across the page or the stage; a region inside something already found, such as a card body's section, is found by place.
 The `e2e-feed-line-prose` rule refuses typed words handed to `feedLine`: a string, a template, a regular expression, or a `new RegExp` built from one.
@@ -394,8 +380,7 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   The app's `settingSources: []` keeps out every agent definition in the box's HOME, the working copy and the folders above it.
   `src/core/claude/claudeCrewAgents.integration.test.ts` plants one in each place; none reaches the model, and with the client's own agents off the crewmate is offered none.
   The client always reads one folder the box cannot move, the machine's managed Claude folder (`/Library/Application Support/ClaudeCode` on macOS, `/etc/claude-code` on Linux); on a machine with agents there, that test fails and names them.
-  `credential: "subscription"` swaps the key for a dummy subscription token (`MOCK_CLAUDE_OAUTH_TOKEN`), with which the client pushes plan readings a key never gets, and `maxRetries` sets its retries; the Claude seat's integration test uses both.
-- **Reuse only executable preparation.**
+  `credential: "subscription"` swaps the key for a dummy subscription token (`MOCK_CLAUDE_OAUTH_TOKEN`), with which the client pushes plan readings a key never gets, and `maxRetries` sets its retries; the Claude seat's integration test uses both. - **Reuse only executable preparation.**
   Turn-mode `writeMockClaudeClient(home, options)` prepares its launcher, auth/catalog script and Keychain shim once per worker process.
   Each test's options, API address, credentials, transcripts, temp files and lookup log remain under its own scratch HOME; `mockClaudeKeychainLookups(home)` reads only that test's log.
   The shim's log destination is passed in the child's environment.
@@ -407,19 +392,16 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   Version reads stay stubbed without booting Node; auth and catalog commands still use the JavaScript stand-in.
   The SDK observes the real client's exit directly, without an extra Node supervisor per cold start.
   Windows keeps the existing forwarding wrapper.
-  `tests/mockClaudeClient.test.ts` checks arguments, stdin, exit status, literal quoted paths, boxed credentials and the unchanged process identity through the executable interface.
-- **One script, two dialects.**
+  `tests/mockClaudeClient.test.ts` checks arguments, stdin, exit status, literal quoted paths, boxed credentials and the unchanged process identity through the executable interface. - **One script, two dialects.**
   The mock provider serves a scripted call under `mcp__infinitary__<name>` when the request declares the tool that way, so one marker drives a Pi turn and a Claude turn.
   A scripted `bash` goes out as the client's own `Bash` where the request declares that tool.
   The client returns tool results as `tool_result` blocks in a user message, often beside a `<system-reminder>` note of its own; the mock reads such a message as a step of the running turn, so a script that counts its steps (`sinceLastUser`) drives both backends.
   `settle-effects.spec.ts` runs the kept-merge journey this way on a Pi crewmate and on a Claude one.
   Every Anthropic answer carries its own message id and tool-use ids.
-  The client drops a response that repeats an earlier `toolu_` id and then re-sends the same request in a loop.
-- **Mid-turn is a fact, not a race.**
+  The client drops a response that repeats an earlier `toolu_` id and then re-sends the same request in a loop. - **Mid-turn is a fact, not a race.**
   The Claude crewmate's next step is held open (`heldRequests()`).
   The spec steers only while it is held, and releases it (`releaseHeldCrew`, a progress note) only once the client's own transcript shows the steer queued (`claudeQueued`) - an order, never a clock.
-  The steer rides `next`, so it arrives in the same request as the held step's tool result, as the seat's does.
-- **The crew specs keep the first mate on Pi.**
+  The steer rides `next`, so it arrives in the same request as the held step's tool result, as the seat's does. - **The crew specs keep the first mate on Pi.**
   With a Claude account connected, the starter map slots only Claude's models, and a `models.json` provider cannot take a slot.
   So `claudeCrew.ts` connects an OpenRouter key pointed at the mock, slots one of its models and pins the first mate to it, as the captain would.
   A crewmate runs on Claude when its commission pins the Claude crew model, as a title carrying `CLAUDE_CREW_PROMPT_MARKER` (`tests/e2e/crewScripts.ts`) or `CLAUDE_CREWMATE_MARKER` makes the mock first mate do (`tests/e2e/mockProvider.ts`); the latter leaves the rest of the title to pick the crewmate's script, so one journey runs on Pi and on Claude alike.
@@ -427,8 +409,7 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   A userData without accounts is a first launch, so a spec may seed a project row there before calling the helper.
   The crew's app also runs as `NO_CLAUDE_LOGIN_USER`, and its store is signed in with the plain-file credential on every platform.
   A crewmate's client holds the store between prompts until it has waited one minute and exits (`docs/claude-client.md`, "A waiting client lets go"), so the app's minute status read cannot always ask the client and reads the store's own files instead.
-  Without that file the read falls through to the Keychain, and where it finds no login the crew's account reads as signed out: the next Claude crewmate opens on Pi's default model and fails with "No API key found", which reads as "sign in again".
-- **The first mate on Claude** (W1 S12, `tests/e2e/claudeSeat.ts`): the captain pins a Claude model, and every first mate turn runs on the boxed client with a dummy subscription token (so the client reads the plan-window headers a person's login would) and no retries.
+  Without that file the read falls through to the Keychain, and where it finds no login the crew's account reads as signed out: the next Claude crewmate opens on Pi's default model and fails with "No API key found", which reads as "sign in again". - **The first mate on Claude** (W1 S12, `tests/e2e/claudeSeat.ts`): the captain pins a Claude model, and every first mate turn runs on the boxed client with a dummy subscription token (so the client reads the plan-window headers a person's login would) and no retries.
   The app itself runs as `NO_CLAUDE_LOGIN_USER`: the macOS Keychain names the machine's Claude login by service and `$USER`, so under a user no login was saved for, every sign-in and allowance lookup of the app's own finds nothing - no value is read, no permission asked - and a spec may press Connect or Sign in for Claude.
   The store is signed in with the plain-file credential.
   The mock provider cuts the seat off per class (`cutClaudeSeat`: the vendor's 401, a 429 with `rejected` plan-window headers and a reset, the 403 organisation refusal).
@@ -515,6 +496,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A spec that serves a turn points the provider at its stand-in in `modelsJson`, or in a helper's `pi-base/models.json`, and that address wins.
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`),
   never to OpenCode;
+  a Command Code key's allowance read goes there too (`INFINITARY_COMMAND_CODE_USAGE_URL`), never to Command Code,
+  and its model list read uses `INFINITARY_COMMAND_CODE_MODELS_URL`;
   `opencode-go.spec.ts` names its own stub,
   and `openCodeGoCredits.ts` answers both the allowance read and the model requests for `opencode-go-credits.spec.ts`.
   A seeded Copilot sign-in's allowance read goes there too (`INFINITARY_COPILOT_USAGE_URL`), never to GitHub with a made-up token; `quota-live-sensor.spec.ts` and `copilot-sign-in.spec.ts` serve it from the stand-in in `tests/e2e/copilotAllowance.ts`, and `computer-keys.spec.ts` names its own.

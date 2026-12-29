@@ -11,10 +11,11 @@ description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼
 ## 구독 추가하기 {#add-a-subscription}
 
 1. 설정을 열고 **지능**을 고르세요.
-2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock이에요.
+2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Command Code, OpenRouter, Amazon Bedrock이에요.
    Claude Code 또는 Codex CLI가 없으면 제공업체 옆의 **설치**를 선택하세요. 지정된 컴퓨터에서 관리자 권한 없이 제공업체의 설치 프로그램을 실행하는 작업이 시작됩니다.
 3. 제공자가 요청하는 방식으로 로그인하세요.
    브라우저를 여는 제공자도 있고, 사이트에 입력할 코드를 보여 주는 제공자도 있고, 붙여 넣는 키를 받는 제공자도 있어요.
+   Command Code는 Command Code Studio에서 복사해 붙여넣는 Studio 키를 받아요. 모델은 Command Code의 모델 목록에서 가져오며, 행에는 남은 크레딧이 표시돼요.
 4. 로그인이 끝나면 새 계정이 목록에 나타나요.
 
 같은 제공자의 계정을 여러 개 추가할 수 있어요.

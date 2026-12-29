@@ -235,6 +235,15 @@ export const STARTER_SLOTS: StarterMap = {
     "gpt-6-luna": ["low"],
     "claude-haiku-5-5": ["low"],
   },
+  // Command Code starts the same four starter roles it already places on
+  // OpenCode Go; DeepSeek V4.1 Flash and GLM-5.3 Flash are listed rows a
+  // person can place, never automatic starters.
+  "command-code": {
+    "moonshotai/Kimi-K3": ["high"],
+    "xai/grok-4.7": ["medium"],
+    "gpt-6-luna": ["low"],
+    "claude-haiku-5-5": ["low"],
+  },
 };
 
 /**
@@ -267,6 +276,19 @@ export const TRACKED_FAMILIES: Readonly<
   "github-copilot": "every",
   // OpenCode Go serves many makers' families too.
   "opencode-go": "every",
+  // Command Code serves over a hundred ids across many makers. A short
+  // tracked list gives rows to its starters and the current DeepSeek and GLM
+  // Flash models; the rest, fast variants included, stay reachable by name.
+  "command-code": {
+    ids: [
+      "deepseek/deepseek-v4.1-flash",
+      "z-ai/glm-5.3-flash",
+      "moonshotai/Kimi-K3",
+      "xai/grok-4.7",
+      "gpt-6-luna",
+      "claude-haiku-5-5",
+    ],
+  },
   // OpenRouter lists 388 ids from 47 vendors. Its own `~…-latest` aliases
   // already follow each family's newest generation, so the rows are those
   // aliases for the families Infinitary itself serves.

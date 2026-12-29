@@ -102,6 +102,7 @@ export const CREDITS_SITE: Record<string, string> = {
   codex: "chatgpt.com",
   copilot: "github.com",
   "opencode-go": "opencode.ai",
+  "command-code": "commandcode.ai",
 };
 
 /**
@@ -181,6 +182,14 @@ function creditsFact(provider: string, credits: QuotaCreditsView): string | unde
     if (state === "off") return m.settingsSubscriptionsCreditsOpenCodeOff();
     if (state === "spent") return m.settingsSubscriptionsCreditsOpenCodeSpent();
     return m.settingsSubscriptionsCreditsOpenCodeInUse();
+  }
+  if (provider === "command-code") {
+    if (state === "spent") return m.settingsSubscriptionsCreditsCommandCodeSpent();
+    return credits.balance !== undefined
+      ? m.settingsSubscriptionsCreditsCommandCodeBalance({
+          balance: balanceText(credits.balance),
+        })
+      : undefined;
   }
   if (provider === "copilot") {
     if (state === "available") return m.settingsSubscriptionsCreditsCopilotAvailable();

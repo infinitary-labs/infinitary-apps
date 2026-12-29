@@ -421,6 +421,7 @@
   "accountsMacPromptFailed": "Revisa la pregunta en {computer} e inténtalo de nuevo.",
   "accountsOpenScreenSharing": "Abrir Compartir Pantalla",
   "accountsPanelPlace": "Cuenta {number}",
+  "accountsQuotaCommandCodeNoPlan": "Command Code Go solo funciona en Command Code. Usa un plan GOAT, Pro o Max para la API de proveedor.",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go no encontró un plan Go activo para esta clave.",
   "accountsSavedResetBusy": "Infinitary ya está usando un restablecimiento guardado en {account}. Espera a que termine.",
   "accountsSavedResetCodexStopped": "Codex dejó de responder antes de usar nada, así que no se usó ningún reinicio guardado. Inténtalo de nuevo.",

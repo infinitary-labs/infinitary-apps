@@ -118,9 +118,14 @@ export async function readCustomApiDestination(
   return normalizeCustomApiBase(baseUrl, classifyCustomApiAddresses(addresses));
 }
 const OPENCODE_SESSION_HEADER = "x-opencode-session";
+const COMMAND_CODE_SESSION_HEADER = "CommandCode-Session-Id";
 function isOpenCodeAddress(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, "");
   return host === "opencode.ai" || host.endsWith(".opencode.ai");
+}
+function isCommandCodeAddress(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  return host === "commandcode.ai" || host.endsWith(".commandcode.ai");
 }
 
 export type CustomApiTransportOptions = {
@@ -212,6 +217,13 @@ export function createCustomApiTransport(
   const opencodeSession =
     isOpenCodeAddress(destination.hostname) &&
     !headers.some((header) => header.name.toLowerCase() === OPENCODE_SESSION_HEADER);
+  // Command Code likewise requires one stable session ID per conversation.
+  // Its own header name wins when the person configured one, as for OpenCode.
+  const commandCodeSession =
+    isCommandCodeAddress(destination.hostname) &&
+    !headers.some(
+      (header) => header.name.toLowerCase() === COMMAND_CODE_SESSION_HEADER.toLowerCase(),
+    );
   const generation =
     options.generation === "turn" ? CUSTOM_API_TURN_LIMITS : CUSTOM_API_CHECK_LIMITS;
   let closed = false;
@@ -318,6 +330,9 @@ export function createCustomApiTransport(
               ...extra,
               ...(opencodeSession && session && !listing
                 ? { [OPENCODE_SESSION_HEADER]: session }
+                : {}),
+              ...(commandCodeSession && session && !listing
+                ? { [COMMAND_CODE_SESSION_HEADER]: session }
                 : {}),
               Accept: listing ? "application/json" : "text/event-stream",
               ...(options.anthropic

@@ -2837,6 +2837,8 @@
   "settingsSubscriptionsCreditsCodexOff": "クレジットなし",
   "settingsSubscriptionsCreditsCodexSpent": "クレジットの支出上限に達しました",
   "settingsSubscriptionsCreditsCodexUnlimited": "クレジット: 上限なし",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "残りのクレジット：{balance}",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Command Code のクレジットを使い切りました",
   "settingsSubscriptionsCreditsCopilotAvailable": "有料プレミアムリクエストオン",
   "settingsSubscriptionsCreditsCopilotOff": "有料プレミアムリクエストオフ",
   "settingsSubscriptionsCreditsKeepsGoing": "クレジットで続行",

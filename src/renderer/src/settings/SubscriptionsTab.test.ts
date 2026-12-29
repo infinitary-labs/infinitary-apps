@@ -851,6 +851,22 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
     });
   });
 
+  describe("a Command Code account", () => {
+    const cc = { ...account, providerId: "command-code" };
+    const line = (credits: QuotaCreditsView | undefined) =>
+      rowView(cc, reading("command-code", credits), now).credits;
+
+    it("shows the Studio balance left and says when its credits are used up", () => {
+      expect(line({ state: "available", balance: "$47.97" })).toBe(
+        "Credits: $47.97 left · change it on commandcode.ai",
+      );
+      expect(line({ state: "spent", balance: "$0.00" })).toBe(
+        "Command Code credits used up · change it on commandcode.ai",
+      );
+      expect(offersKeepGoing(cc)).toBe(false);
+    });
+  });
+
   it("says nothing when the fact is unknown or the row is not a reading", () => {
     expect(rowView(account, reading("claude", undefined), now).credits).toBeUndefined();
     expect(rowView(account, reading("claude", { state: "unknown" }), now).credits).toBeUndefined();

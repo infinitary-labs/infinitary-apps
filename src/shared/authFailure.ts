@@ -1,4 +1,4 @@
-import { BEDROCK_SIGN_IN, OPENCODE_GO_PROVIDER_ID } from "./providers";
+import { BEDROCK_SIGN_IN, COMMAND_CODE_PROVIDER_ID, OPENCODE_GO_PROVIDER_ID } from "./providers";
 
 /**
  * Classifies an error as a provider auth failure (needs sign-in) from real
@@ -75,6 +75,25 @@ const PI_ERROR_PREFIX = /^(?:\d{3}:? |[^{(]{0,80}\(\d{3}\): )?(?=\{)/;
  * error, or the `reason` of the `opencode.ai` ErrorInfo in Google's
  * envelope, which OpenCode answers a Google-style request with.
  */
+function commandCodeErrorCode(message: string): string | undefined {
+  const prefix = PI_ERROR_PREFIX.exec(message.trimStart());
+  if (!prefix) return undefined;
+  let body: unknown;
+  try {
+    body = JSON.parse(message.trimStart().slice(prefix[0].length));
+  } catch {
+    return undefined;
+  }
+  const root = objectOf(body);
+  const error = objectOf(root?.error);
+  return (
+    (typeof error?.code === "string" ? error.code : undefined) ??
+    (typeof error?.type === "string" ? error.type : undefined) ??
+    (typeof root?.code === "string" ? root.code : undefined) ??
+    (typeof root?.type === "string" ? root.type : undefined)
+  );
+}
+
 function openCodeErrorType(message: string): string | undefined {
   const prefix = PI_ERROR_PREFIX.exec(message.trimStart());
   if (!prefix) return undefined;
@@ -109,14 +128,23 @@ function objectOf(value: unknown): Record<string, unknown> | undefined {
  *   request (OpenRouter's), so it stays an ordinary failed turn.
  * - OpenCode Go's own error types (`OPENCODE_GO_REFUSALS`), which also say
  *   whether its credits are off or spent, never its words or status alone.
+ * - Command Code's own error codes: `usage_exceeded` is its spent allowance
+ *   or rolling window (`no_headroom`), and `upgrade_required` is the Go plan
+ *   having no Provider API access (`refused`, a plan refusal, never a sign-in).
  *
- * Neither names a reset the host can use: Pi drops OpenCode's headers.
+ * None names a reset the host can use: Pi drops these providers' headers.
  */
 export function spentRefusalOf(provider: string | undefined, message: string): CutOff | undefined {
   if (provider === "xai")
     return PAYMENT_STATUS_PATTERNS.some((pattern) => pattern.test(message))
       ? { class: "no_headroom" }
       : undefined;
+  if (provider === COMMAND_CODE_PROVIDER_ID) {
+    const code = commandCodeErrorCode(message);
+    if (code === "usage_exceeded") return { class: "no_headroom" };
+    if (code === "upgrade_required") return { class: "refused" };
+    return undefined;
+  }
   if (provider !== OPENCODE_GO_PROVIDER_ID) return undefined;
   const creditsState = OPENCODE_GO_REFUSALS.get(openCodeErrorType(message) ?? "");
   return creditsState ? { class: "no_headroom", creditsState } : undefined;

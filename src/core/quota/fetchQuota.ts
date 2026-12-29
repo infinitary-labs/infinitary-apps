@@ -19,6 +19,7 @@ import { type QuotaHttp, QuotaTransportError } from "./http";
 import { CREDENTIAL_UNAVAILABLE, type ProviderOutcome } from "./outcome";
 import { fetchClaudeQuota } from "./providers/claude";
 import { fetchCodexQuota } from "./providers/codex";
+import { fetchCommandCodeQuota } from "./providers/commandCode";
 import { fetchCopilotQuota } from "./providers/copilot";
 import { fetchGrokQuota } from "./providers/grok";
 import { fetchKimiQuota } from "./providers/kimi";
@@ -120,6 +121,7 @@ export type QuotaFetcherOptions = {
     kimiUsageUrl?: string;
     copilotUsageUrl?: string;
     openCodeGoUsageUrl?: string;
+    commandCodeUsageUrl?: string;
   };
   /**
    * The vendor just accepted this account's credential: a fresh allowance
@@ -499,5 +501,7 @@ async function dispatch(
       return fetchCopilotQuota(http, auth, now, options.endpoints?.copilotUsageUrl);
     case "opencode-go":
       return fetchOpenCodeGoQuota(http, auth, now, options.endpoints?.openCodeGoUsageUrl);
+    case "command-code":
+      return fetchCommandCodeQuota(http, auth, now, options.endpoints?.commandCodeUsageUrl);
   }
 }

@@ -1171,4 +1171,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     POST_TITLE_MAX: outside("the share service refuses a longer title for a link's preview; a longer name is cut with an ellipsis, so share under a shorter one"),
     POST_DESCRIPTION_MAX: outside("the share service refuses a longer description for a link's preview; the app's own sentences are far below it"),
   },
+  // Command Code's public model list states no output limit, so a model that
+  // names none takes this conservative reply cap (docs/model-lists.md, "Command Code").
+  "src/core/pi/commandCodeModels.ts": {
+    FALLBACK_MAX_TOKENS: physical(
+      "the Provider API's public model list names no output limit, so a model that states none caps one reply at 32,768 tokens; a model's own limit replaces it when Command Code publishes one",
+    ),
+  },
 };

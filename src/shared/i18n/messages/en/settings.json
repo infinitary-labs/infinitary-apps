@@ -2898,6 +2898,8 @@
   "settingsSubscriptionsCreditsCodexOff": "No credits",
   "settingsSubscriptionsCreditsCodexSpent": "Credit spending limit reached",
   "settingsSubscriptionsCreditsCodexUnlimited": "Credits: no limit",
+  "settingsSubscriptionsCreditsCommandCodeBalance": "Credits: {balance} left",
+  "settingsSubscriptionsCreditsCommandCodeSpent": "Command Code credits used up",
   "settingsSubscriptionsCreditsCopilotAvailable": "Paid premium requests on",
   "settingsSubscriptionsCreditsCopilotOff": "Paid premium requests off",
   "settingsSubscriptionsCreditsKeepsGoing": "keeps going on credits",

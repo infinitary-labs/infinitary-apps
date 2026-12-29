@@ -7,6 +7,7 @@ import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
 import type { BedrockClaudeSetup } from "../claude/claudeAccess";
 import { bedrockAccountProvider } from "./bedrock";
 import type { BedrockResolver } from "./bedrockConnection";
+import { commandCodeProvider } from "./commandCode";
 import { googleAiPlanGuards } from "./googleAiPlanGuard";
 import { storedKeyOnly } from "./storedKeyOnly";
 
@@ -197,6 +198,7 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
   };
   await settleRegistrations(() => {
     for (const guard of googleAiPlanGuards()) runtime.registerNativeProvider(guard);
+    runtime.registerNativeProvider(commandCodeProvider());
   });
   if (options.bedrockAccount) {
     const stock = runtime.getProvider(BEDROCK_PROVIDER_ID);

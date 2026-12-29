@@ -11,10 +11,11 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 ## 添加订阅 {#add-a-subscription}
 
 1. 打开“设置”并选择 **智能**。
-2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Command Code、OpenRouter 或 Amazon Bedrock。
    如果缺少 Claude Code 或 Codex CLI，请选择提供商旁的**安装**，启动任务，在指定电脑上运行提供商的安装程序，无需管理员权限。
 3. 按服务商要求的方式登录。
    有些会打开你的浏览器，有些会显示一个代码让你在它们的网站上输入，有些则需要你粘贴一个密钥。
+   Command Code 需要你粘贴来自 Command Code Studio 的 Studio 密钥；模型来自 Command Code 的模型列表，其行会显示剩余点数。
 4. 登录完成后，新账户会出现在列表中。
 
 你可以添加同一服务商的多个账户。

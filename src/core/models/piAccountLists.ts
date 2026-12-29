@@ -329,7 +329,7 @@ export function parseGrokModelList(body: unknown): ServedModel[] | undefined {
 
 export function codexListReader(options: PiListReaderOptions): CatalogReader {
   return (account) =>
-    readList(options, account.accountId, (auth) => {
+    readPiAccountList(options, account.accountId, (auth) => {
       const url = new URL(options.url ?? CODEX_MODELS_URL);
       url.searchParams.set("client_version", codexClientVersion());
       const accountId = auth.apiKey ? chatgptAccountId(auth.apiKey) : undefined;
@@ -343,29 +343,30 @@ export function codexListReader(options: PiListReaderOptions): CatalogReader {
 
 export function grokListReader(options: PiListReaderOptions): CatalogReader {
   return (account) =>
-    readList(options, account.accountId, (auth) => ({
+    readPiAccountList(options, account.accountId, (auth) => ({
       url: options.url ?? GROK_MODELS_URL,
       headers: requestHeaders(auth),
       parse: parseGrokModelList,
     }));
 }
 
-async function readList(
+export async function readPiAccountList(
   options: PiListReaderOptions,
   accountId: string,
   request: (auth: ManagedAuth) => {
     url: string;
     headers: Record<string, string>;
     parse: (body: unknown) => ServedModel[] | undefined;
+    limitBytes?: number;
   },
 ): Promise<CatalogReadResult> {
   if (options.offline && !options.url) return { status: "skipped" };
   const auth = await options.resolveAuth(accountId).catch(() => undefined);
   if (!auth) return { status: "failed", reason: "signed_out" };
-  const { url, headers, parse } = request(auth);
+  const { url, headers, parse, limitBytes = ACCOUNT_LIST_LIMIT_BYTES } = request(auth);
   const http = options.http ?? createQuotaHttp();
   try {
-    const response = await http(url, { headers, limitBytes: ACCOUNT_LIST_LIMIT_BYTES });
+    const response = await http(url, { headers, limitBytes });
     if (response.status === 401 || response.status === 403) {
       return { status: "failed", reason: "signed_out", detail: `HTTP ${response.status}` };
     }

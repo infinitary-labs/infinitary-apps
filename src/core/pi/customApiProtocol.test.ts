@@ -68,6 +68,11 @@ async function fixture(handler: (request: IncomingMessage, reply: ServerResponse
   if (!address || typeof address === "string") throw new Error("Missing fixture address");
   return `http://127.0.0.1:${address.port}/operator/base`;
 }
+function atFixture(options: Parameters<typeof createCustomApiTransport>[0]) {
+  const transport = createCustomApiTransport(options, async () => ["127.0.0.1"]);
+  transports.push(transport);
+  return transport;
+}
 function client(baseUrl: string) {
   const result = createCustomApiTransport({
     baseUrl,
@@ -704,6 +709,7 @@ it("reads OpenCode's nested limits and marks the models that take no chat turn",
 // Bedrock lists its models with no sizes, so every line asked for them by hand.
 // The list shapes are the ones the issue's reproduction tried; LiteLLM states
 // sizes under `model_info`, on a list entry or in its `/model/info` answer.
+
 describe("sizes from a LiteLLM-style gateway", () => {
   const KEY = "sk-synthetic-gateway-0123456789";
   // LiteLLM's /model/info answer, one entry per deployment.
@@ -1474,11 +1480,6 @@ describe("an OpenCode address's session header", () => {
     return { base, sessions };
   }
   // The fixture stands at a named address; DNS answers only with the fixture.
-  const atFixture = (options: Parameters<typeof createCustomApiTransport>[0]) => {
-    const transport = createCustomApiTransport(options, async () => ["127.0.0.1"]);
-    transports.push(transport);
-    return transport;
-  };
   const named = (base: string, hostname: string) =>
     base.replace("127.0.0.1", hostname).replace("/operator/base", "/inference/go/openai/v1");
 
@@ -1527,6 +1528,96 @@ describe("an OpenCode address's session header", () => {
   });
 });
 
+describe("a Command Code address's session header", () => {
+  const MISSING_SESSION =
+    '{"error":{"message":"Missing session ID. Send a CommandCode-Session-Id header with one stable value per conversation. See https://commandcode.ai/docs/provider#session-id","type":"invalid_request_error","code":"session_id_required"}}';
+  async function commandCodeFixture() {
+    const seen: { session: string | undefined; duplicates: number }[] = [];
+    const base = await fixture(async (req, res) => {
+      const body = await bodyOf(req);
+      const raw = req.rawHeaders.filter(
+        (value, index) => index % 2 === 0 && value.toLowerCase() === "commandcode-session-id",
+      );
+      const session = req.headers["commandcode-session-id"];
+      seen.push({
+        session: typeof session === "string" ? session : undefined,
+        duplicates: raw.length,
+      });
+      if (typeof session !== "string" || session.length === 0) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(MISSING_SESSION);
+        return;
+      }
+      sendCustomStream(
+        res,
+        body.tools && !JSON.stringify(body.messages).includes('"role":"tool"')
+          ? customChatCall("firstmate_echo", '{"text":"FIRSTMATE_CUSTOM_API_OK"}')
+          : customChatText("FIRSTMATE_CUSTOM_API_OK"),
+      );
+    });
+    return { base, seen };
+  }
+  const named = (base: string, hostname: string) =>
+    base.replace("127.0.0.1", hostname).replace("/operator/base", "/provider/v1");
+  it("lets the save check pass, one fingerprint for every request", async () => {
+    const { base, seen } = await commandCodeFixture();
+    const config = candidate(named(base, "api.commandcode.ai"), "openai-completions");
+    const proof = await checkCustomApiModel(config, undefined, atFixture);
+    expect(customModelProofMatches(config, proof)).toBe(true);
+    expect(seen).toHaveLength(3);
+    expect(seen[0]?.session).toBe(customModelFingerprint(config));
+    expect(new Set(seen.map((entry) => entry.session)).size).toBe(1);
+    expect(seen.every((entry) => entry.duplicates === 1)).toBe(true);
+  });
+  it("sends each conversation's own ID on turns and retries, and none to other hosts", async () => {
+    const { base, seen } = await commandCodeFixture();
+    const turn = (address: string, sessionId?: string) =>
+      generateCustomApi(
+        atFixture({ baseUrl: address, mode: "local", credential: { kind: "local-no-key" } }),
+        { ...generation("openai-completions"), ...(sessionId ? { sessionId } : {}) },
+      );
+    await turn(named(base, "commandcode.ai"), "conversation-a");
+    await turn(named(base, "commandcode.ai"), "conversation-a");
+    await turn(named(base, "commandcode.ai"), "conversation-b");
+    const ids = ["conversation-a", "conversation-a", "conversation-b"];
+    expect(seen.map((entry) => entry.session)).toEqual(ids);
+    expect(seen.every((entry) => entry.duplicates === 1)).toBe(true);
+    await expect(turn(named(base, "api.example.test"), "conversation-a")).rejects.toMatchObject({
+      category: "server",
+      status: 400,
+    });
+    expect(seen.at(-1)?.session).toBeUndefined();
+  });
+  it("refuses a turn without a session header as a session refusal, naming the header", async () => {
+    const { base, seen } = await commandCodeFixture();
+    const transport = atFixture({
+      baseUrl: named(base, "api.commandcode.ai"),
+      mode: "local",
+      credential: { kind: "local-no-key" },
+    });
+    await expect(
+      generateCustomApi(transport, generation("openai-completions")),
+    ).rejects.toMatchObject({
+      category: "server",
+      status: 400,
+      reason: expect.stringContaining("CommandCode-Session-Id"),
+    });
+    expect(seen).toEqual([{ session: undefined, duplicates: 1 }]);
+  });
+  it("keeps the person's own CommandCode-Session-Id header, without adding another", async () => {
+    const { base, seen } = await commandCodeFixture();
+    await generateCustomApi(
+      atFixture({
+        baseUrl: named(base, "api.commandcode.ai"),
+        mode: "local",
+        credential: { kind: "local-no-key" },
+        headers: [{ name: "CommandCode-Session-Id", value: "chosen-by-person", secret: false }],
+      }),
+      { ...generation("openai-completions"), sessionId: "conversation-a" },
+    );
+    expect(seen).toEqual([{ session: "chosen-by-person", duplicates: 1 }]);
+  });
+});
 // INF-7872, part 1 of its approved plan: a local Qwen3 4B on Ollama, sent no
 // reasoning level, spent the check's whole 128 tokens reasoning and stopped at
 // its allowance, so Save refused it; given room it called the tool after 214 to

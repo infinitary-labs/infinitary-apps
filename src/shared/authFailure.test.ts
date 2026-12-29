@@ -416,6 +416,56 @@ describe("spentRefusalOf", () => {
     ])
       expect(spentRefusalOf("opencode-go", other), other).toBeUndefined();
   });
+  // Command Code: its machine error code separates a spent allowance or
+  // rolling window (usage_exceeded) from the Go plan having no Provider API
+  // access (upgrade_required), and never from words or status alone.
+  it("reads Command Code's usage_exceeded as no headroom and upgrade_required as a plan refusal", () => {
+    const usage = JSON.stringify({
+      error: {
+        type: "rate_limit_error",
+        code: "usage_exceeded",
+        message: "You've reached your 5-hour usage limit. Resets in 2h 41m (3:00 PM).",
+      },
+    });
+    expect(spentRefusalOf("command-code", `429 ${usage}`)).toEqual({ class: "no_headroom" });
+    const upgrade = JSON.stringify({
+      error: {
+        type: "upgrade_required",
+        code: "upgrade_required",
+        message: "You're on the Go plan, which works only in Command Code: no Provider API.",
+      },
+    });
+    expect(spentRefusalOf("command-code", `403 ${upgrade}`)).toEqual({ class: "refused" });
+    const session = JSON.stringify({
+      error: {
+        type: "invalid_request_error",
+        code: "session_id_required",
+        message: "Missing session ID.",
+      },
+    });
+    expect(spentRefusalOf("command-code", `400 ${session}`)).toBeUndefined();
+    const auth = JSON.stringify({
+      error: {
+        type: "authentication_error",
+        code: "authentication_error",
+        message: "Invalid API key",
+      },
+    });
+    expect(spentRefusalOf("command-code", `401 ${auth}`)).toBeUndefined();
+  });
+
+  it("never reads Command Code's refusal from another provider or from words alone", () => {
+    const body = '403 {"error":{"code":"upgrade_required","message":"upgrade required"}}';
+    expect(spentRefusalOf("opencode-go", body)).toBeUndefined();
+    expect(spentRefusalOf("command-code", "403 upgrade_required")).toBeUndefined();
+    expect(spentRefusalOf("command-code", "upgrade_required in a tool's output")).toBeUndefined();
+    expect(
+      spentRefusalOf(
+        "command-code",
+        '500 {"error":{"code":"server_error","message":"upgrade_required"}}',
+      ),
+    ).toBeUndefined();
+  });
 });
 
 // INF-560: an old Kimi Code account's row says sign in again once its

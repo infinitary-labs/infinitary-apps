@@ -118,7 +118,7 @@ export const SQL_LIMITS = {
 /**
  * An agent's query keeps the panels' caps on text, params, rows and bytes,
  * and runs in a query process of its own (`SqlService` for agents) under a
- * longer kill: 2 s plus the shell's margin still fits Pi's 3-second shell.
+ * longer kill: 2 s plus the launcher's margin still fits the old 3-second shell deadline.
  * The process stops once no query came for `idleMs`.
  */
 export const SQL_AGENT_LIMITS = {

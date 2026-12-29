@@ -135,7 +135,7 @@ export type PiSessionDeps = {
     jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
   }) => Promise<BashOutcome>;
   /** Moves the owner's waiting commands to jobs on the computer running the shell. */
-  backgroundBash?: (ownerId: string) => boolean;
+  backgroundBash?: (ownerId: string, canRelease?: () => boolean) => boolean | Promise<boolean>;
   /** A summary request's provider timeout; `SUMMARY_TIMEOUT_MS` unless a test shortens it. */
   summaryTimeoutMs?: number;
 };
@@ -542,7 +542,7 @@ async function openCoding(
       : {}),
     shellCalls,
     ...(runBash && !spec.fenced && backgroundBash
-      ? { backgroundBash: () => backgroundBash(spec.owner) }
+      ? { backgroundBash: (canRelease) => backgroundBash(spec.owner, canRelease) }
       : {}),
   });
 }

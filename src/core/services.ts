@@ -465,6 +465,7 @@ async function buildServices(
     axiBinDir,
     tasks,
     shellGroups,
+    shellJobs: jobs,
     browsers: browserData,
     browserDisabled,
     onDisk,

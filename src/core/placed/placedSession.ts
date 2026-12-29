@@ -418,11 +418,15 @@ export class PlacedSession implements ModelSession {
    * Its own order rather than a part of the steer's: the wake says whether a
    * command moved, and its words are recorded before they are sent.
    */
-  async backgroundCommands(): Promise<boolean> {
+  async backgroundCommands(afterGuidance?: true): Promise<boolean> {
     if (this.disposed || !this.link.inReach() || !this.link.takesBackgroundCommands()) return false;
     const answer = await this.link
       .order("inf:session:background", [
-        { orderId: `background:${randomUUID()}`, task: this.link.task },
+        {
+          orderId: `background:${randomUUID()}`,
+          task: this.link.task,
+          ...(afterGuidance ? { afterGuidance } : {}),
+        },
       ])
       .catch(() => undefined);
     return answer?.moved === true;

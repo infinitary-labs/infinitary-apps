@@ -11,6 +11,7 @@ const MOVE_COMMANDS_MS = 5_000;
 export async function moveWaitingCommands(
   core: CrewCore,
   taskId: string,
+  afterGuidance?: true,
 ): Promise<true | undefined> {
   const task = core.tasks.get(taskId);
   if (!task?.session?.backgroundCommands || !task.turn.running || task.turn.closing) return;
@@ -27,7 +28,7 @@ export async function moveWaitingCommands(
     timer = setTimeout(() => resolve(false), MOVE_COMMANDS_MS);
   });
   try {
-    const moved = task.session.backgroundCommands().catch(() => false);
+    const moved = task.session.backgroundCommands(afterGuidance).catch(() => false);
     return (await Promise.race([moved, late])) || undefined;
   } finally {
     clearTimeout(timer);

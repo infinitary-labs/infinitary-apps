@@ -1460,18 +1460,19 @@ export class CrewSteer {
       for (const id of ids) this.steeringRows.delete(id);
     }
     // Pi checks its steer queue as the tool returns.
-    if (
-      task.session === session &&
-      runsPi(task) &&
-      ids.some((id) => {
-        if (this.captainRows.has(id)) return true;
+    if (task.session === session && runsPi(task)) {
+      const warned = ids.some((id) => {
         const kind = this.core.options.inbox.get(id)?.facts?.kind;
         return kind === "heavy-run-over-ask" || kind === "heavy-run-graphics";
-      })
-    )
-      void moveWaitingCommands(this.core, task.id).catch((caught: unknown) => {
-        console.warn("[crew] Could not release a command after steering:", caught);
       });
+      const guided = ids.some((id) => this.captainRows.has(id));
+      if (warned || guided)
+        void moveWaitingCommands(this.core, task.id, warned ? undefined : true).catch(
+          (caught: unknown) => {
+            console.warn("[crew] Could not release a command after steering:", caught);
+          },
+        );
+    }
   }
 
   /**

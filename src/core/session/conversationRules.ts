@@ -88,6 +88,7 @@ export const keptExitSchema = z.object({
   exitCode: z.number().int().nullable(),
   durationMs: z.number().nonnegative(),
   tail: z.string(),
+  appCommand: z.literal(true).optional(),
   /** It ended with the Claude client it ran in, while its computer ran on. */
   interrupted: z.literal("client").optional(),
   /** Its owner stopped it by its id (`JobExit.stopped`). */
@@ -293,6 +294,7 @@ export class JobEnds {
         exitCode: exit.exitCode,
         durationMs: exit.durationMs,
         tail: exit.tail,
+        ...(exit.appCommand ? { appCommand: exit.appCommand } : {}),
         ...(exit.interrupted === "client" ? { interrupted: "client" as const } : {}),
         ...(exit.stopped === "owner" ? { stopped: "owner" as const } : {}),
         ...(exit.output ? { output: exit.output } : {}),

@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { delimiter, join } from "node:path";
+import { settingFrom } from "@shared/envSettings";
 import { cutText, cutTextEnd } from "@shared/textCut";
-import { hostEnv, withTaskShell } from "../hostEnv";
+import { hostEnv, SHELL_ID_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
 import { appendOverflow, capWithOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
@@ -43,6 +44,8 @@ export type JobExit = {
   exitCode: number | null;
   durationMs: number;
   tail: string;
+  /** A task app command answered here; the wake keeps the shell's answer budget. */
+  appCommand?: true;
   /**
    * It never exited where it ran: the run of the computer that runs work
    * ended first, and its next start says so once (`SessionHost`). `quit`:
@@ -141,8 +144,20 @@ export type BashOutcome =
   | { kind: "done"; exitCode: number | null; output: string; file?: string; marked?: string }
   | { kind: "job"; jobId: string; tail: string };
 
-/** The captain's synchronous cap (R2, round-2 decision): 3 seconds. */
-export const SYNC_CAP_MS = 3000;
+/** How long Pi waits for an ordinary foreground shell (outside issue #2737). */
+export const SYNC_CAP_MS = 15_000;
+
+/** A journey may shorten the wait in an unpackaged app without changing launcher deadlines. */
+export function shellCapFor(
+  packaged: boolean,
+  env: Readonly<Record<string, string | undefined>>,
+): number {
+  if (packaged) return SYNC_CAP_MS;
+  const named = Number(settingFrom(env, "PI_SHELL_CAP_MS"));
+  return Number.isInteger(named) && named > 0 && named <= SYNC_CAP_MS ? named : SYNC_CAP_MS;
+}
+
+const CAPTAIN_GUIDANCE_GRACE_MS = 1_000;
 
 /** Keep the tail; a command that prints megabytes keeps its last words. */
 const OUTPUT_CAP = 32_768;
@@ -153,6 +168,8 @@ type RunningJob = {
   ownerId: string;
   command: string;
   startedAt: number;
+  pi?: true;
+  appCommand?: true;
   child: ReturnType<typeof spawn>;
   /** It runs on Windows, which has no process groups (`killGroup`). */
   windows: boolean;
@@ -173,6 +190,8 @@ export type RunningOutput = { text: string; file?: string };
 
 export type JobManagerOptions = {
   onChange?: () => void;
+  /** Pi's foreground limit in an unpackaged journey (`shellCapFor`). */
+  piShellCapMs?: number;
   /**
    * The home's database, whose jobs table keeps the rows. Absent with no
    * `rows` either (tests) means no record outlives the process.
@@ -256,7 +275,13 @@ export class JobManager {
   private readonly jobs = new Map<string, RunningJob>();
   private readonly limited = new Map<
     string,
-    { job: RunningJob; promote: () => boolean; clear: () => boolean; abandoning: boolean }
+    {
+      job: RunningJob;
+      promote: () => boolean;
+      clear: () => boolean;
+      released: Promise<void>;
+      abandoning: boolean;
+    }
   >();
   private readonly now: () => number;
   /** The rows that outlive the process; absent with neither (tests). */
@@ -275,6 +300,36 @@ export class JobManager {
       if (job.ownerId === ownerId && promote()) moved = true;
     }
     return moved;
+  }
+
+  /** Only shells already waiting when guidance arrived can move on its grace timer. */
+  async backgroundAfterGuidance(ownerId: string, canRelease: () => boolean): Promise<boolean> {
+    const waiting = [...this.limited.values()].filter(({ job }) => job.ownerId === ownerId);
+    if (waiting.length === 0) return false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const elapsed = new Promise<true>((resolve) => {
+      timer = setTimeout(() => resolve(true), CAPTAIN_GUIDANCE_GRACE_MS);
+    });
+    try {
+      const expired = await Promise.race([
+        elapsed,
+        Promise.all(waiting.map(({ released }) => released)).then(() => false),
+      ]);
+      if (!expired || !canRelease()) return false;
+      let moved = false;
+      for (const { promote } of waiting) if (promote()) moved = true;
+      return moved;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** An app command carries the Pi shell it runs in. Its grant must own that shell. */
+  noteAppCommand(ownerId: string, id: string): (() => boolean) | undefined {
+    const job = this.limited.get(id)?.job ?? this.jobs.get(id);
+    if (job?.pi !== true || job.ownerId !== ownerId) return undefined;
+    job.appCommand = true;
+    return () => this.jobs.get(id) === job;
   }
 
   /** A command's output, or a job receipt when the caller stops waiting for it. */
@@ -328,8 +383,9 @@ export class JobManager {
     if (windows && !gitBash) {
       return Promise.resolve({ kind: "done", exitCode: 127, output: NO_GIT_BASH });
     }
-    // The shell limit bounds Pi's wait, not the app requests its command makes.
+    // The shell id associates app replies with this job. No deadline follows it.
     const env = withTaskShell(hostEnv(), input.shell);
+    if (input.backgroundOnAbort) env[SHELL_ID_ENV] = id;
     const bash =
       input.shell?.enter ??
       (gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH));
@@ -382,6 +438,7 @@ export class JobManager {
       ownerId: input.ownerId,
       command: input.command,
       startedAt,
+      pi: input.backgroundOnAbort,
       child,
       windows,
       ...(led === undefined ? {} : { led }),
@@ -425,6 +482,10 @@ export class JobManager {
     return new Promise<BashOutcome>((resolve) => {
       let becameJob = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let release!: () => void;
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
 
       const file = () =>
         job.output.overflowFile === undefined ? {} : { file: job.output.overflowFile };
@@ -432,6 +493,7 @@ export class JobManager {
         if (!this.limited.delete(id)) return false;
         clearTimeout(timer);
         signal?.removeEventListener("abort", abort);
+        release();
         return true;
       };
       const becomeJob = () => {
@@ -498,17 +560,19 @@ export class JobManager {
           exitCode: code,
           durationMs,
           tail: renderOutput(job.output),
+          ...(job.appCommand ? { appCommand: true as const } : {}),
           ...(job.stoppedBy === "asked" ? { stopped: "owner" as const } : {}),
         });
         input.jobEnded?.({ jobId: id, exitCode: code, durationMs, ...file() });
       });
 
-      const limited = { job, promote: becomeJob, clear, abandoning: false };
+      const limited = { job, promote: becomeJob, clear, released, abandoning: false };
       this.limited.set(id, limited);
       if (input.background) {
         becomeJob();
       } else {
-        timer = setTimeout(becomeJob, input.capMs ?? SYNC_CAP_MS);
+        const cap = input.backgroundOnAbort ? this.options.piShellCapMs : undefined;
+        timer = setTimeout(becomeJob, input.capMs ?? cap ?? SYNC_CAP_MS);
         if (signal?.aborted) abort();
         else signal?.addEventListener("abort", abort, { once: true });
       }
@@ -877,7 +941,14 @@ export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
       command,
       exitCode: exit.exitCode,
       durationMs: exit.durationMs,
-      ...(exit.tail ? { tail: capWithOverflow(exit.tail, "job-exit-tail", { keep: "tail" }) } : {}),
+      ...(exit.tail
+        ? {
+            tail: capWithOverflow(exit.tail, "job-exit-tail", {
+              keep: "tail",
+              ...(exit.appCommand ? { limit: OUTPUT_CAP } : {}),
+            }),
+          }
+        : {}),
       ...(exit.interrupted ? { interrupted: exit.interrupted } : {}),
       ...(exit.unasked ? { unasked: exit.unasked } : {}),
       ...(exit.stopped ? { stopped: exit.stopped } : {}),

@@ -870,6 +870,7 @@ export const workRequests = {
         exitCode: z.number().int().nullable(),
         durationMs: z.number().nonnegative(),
         tail: z.string(),
+        appCommand: z.literal(true).optional(),
         interrupted: z.enum(["quit", "crash", "client"]).optional(),
         /** Its crewmate stopped it by its id (`job-stopped-by-owner.md`). */
         stopped: z.literal("owner").optional(),
@@ -1266,7 +1267,7 @@ export const workOrders = {
    */
   "inf:session:background": {
     effect: "change",
-    request: ordered({}),
+    request: ordered({ afterGuidance: z.literal(true).optional() }),
     response: z.object({ moved: z.boolean() }),
   },
   "inf:session:abort": {

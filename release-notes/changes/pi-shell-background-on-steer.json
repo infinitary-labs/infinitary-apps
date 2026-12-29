@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "Steer or interrupt a Pi crewmate without waiting on its shell command",
-      "body": "A Pi crewmate can take a steer or card reply, or stop its turn, without waiting for its shell command to finish. The command moves to the background. Slow app commands keep running and return their answers when the job finishes. Quitting Infinitary also stops commands that were still in the foreground and reports them on the next launch.",
+      "body": "Pi gives shell commands up to 15 seconds before moving them to the background. Your message or card reply gives a waiting command up to one second to finish; Interrupt releases the wait immediately. Slow app commands return their answers when the original job finishes, and an identical command points to that job instead of running again. An update can save a foreground command’s result before ending its turn. Quitting Infinitary stops foreground commands and reports them on the next launch.",
       "noPicture": "The change affects when commands and their results arrive. The controls and their appearance are unchanged.",
       "provenance": { "origin": "change" }
     }

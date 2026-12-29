@@ -2100,7 +2100,7 @@
     {
       "from": "axi",
       "to": "jobs",
-      "why": "reads a background job's id shape"
+      "why": "associates app commands with their Pi shell jobs and reads a background job's id shape"
     },
     {
       "from": "axi",

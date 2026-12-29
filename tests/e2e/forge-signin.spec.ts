@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { presentationCommitMessage, presentationMarkdown } from "../../src/core/forge";
 import { MERGE_WRITE_REFUSAL } from "../../src/core/forge/apiWriteGuard";
-import { SYNC_CAP_MS } from "../../src/core/jobs/jobManager";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { FORGE_CLI_WORDS, FORGE_SECTION_WORDS } from "../../src/shared/forges";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -23,7 +22,7 @@ import {
 import { standInGitHubCli } from "./forgeStandIns";
 import { cardBody } from "./frames";
 import { type GitHubStub, STUB_LOGIN, STUB_USER_CODE } from "./githubStub";
-import type { LaunchedApp } from "./launch";
+import { type LaunchedApp, SHORT_PI_SHELL_MS } from "./launch";
 import { minimumWindowSize, overflows, resizeWindow, within } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { regionShot } from "./pictures";
@@ -553,12 +552,12 @@ test("a crewmate cannot merge or move the default branch through raw GitHub writ
 test("the first change goes in and its continuation starts from the landed project", async ({
   browserName: _browserName,
 }, testInfo) => {
-  await arrange({ signedIn: true });
+  await arrange({ signedIn: true, shortPiShell: true });
   // INF-1099: the host takes a second longer than the crewmate's shell
   // waits, as a busy Mac does, so the push always finishes as a background
   // job and the crewmate carries on from that job's exit.
   const hook = join(bare, "hooks", "pre-receive");
-  writeFileSync(hook, `#!/bin/sh\nsleep ${SYNC_CAP_MS / 1000 + 1}\n`);
+  writeFileSync(hook, `#!/bin/sh\nsleep ${SHORT_PI_SHELL_MS / 1000 + 1}\n`);
   chmodSync(hook, 0o755);
   const { page, mockProvider } = launched;
   github.onPutIn((sha) => {

@@ -33,7 +33,7 @@ import {
   isIntegrationAnswer,
   type TaskIntegrations,
 } from "../integrations";
-import { JOB_ID } from "../jobs/jobManager";
+import { JOB_ID, type JobManager } from "../jobs/jobManager";
 import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
 import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
@@ -217,6 +217,7 @@ export type AxiChannelOptions = {
    * running until its task closes. Without it, nothing is kept.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  shellJobs?: Pick<JobManager, "noteAppCommand">;
   /**
    * Resolves once everything the app saved before it is asked is on the disk
    * (`OnDisk`), which a command's answer waits for. Absent on a computer that
@@ -282,6 +283,7 @@ type Grant = {
   digest: string;
   tools: TaskTools;
   kept: KeptAnswers<OpAnswer>;
+  active: Set<{ request: string; jobId: string; inBackground: () => boolean }>;
 };
 
 /** `cut`: the command was ended before it answered, so nothing it had read back was printed. */
@@ -460,6 +462,7 @@ export class AxiChannel {
         digest: digestOf(key),
         tools,
         kept: new KeptAnswers(),
+        active: new Set(),
       };
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
@@ -563,6 +566,7 @@ export class AxiChannel {
           digest: "",
           tools,
           kept: new KeptAnswers(),
+          active: new Set(),
         },
         {
           tool,
@@ -693,17 +697,31 @@ export class AxiChannel {
       );
       return;
     }
-    answer(
-      await this.run(grant, {
-        tool,
-        argv: form.getAll("arg"),
-        bin: form.get("bin") || tool,
-        cwd: form.get("cwd") ?? "",
-        end,
-        deadline,
-        ...(appSpecs ? { toolSpecs: appSpecs } : {}),
-      }),
-    );
+    const command = {
+      tool,
+      argv: form.getAll("arg"),
+      bin: form.get("bin") || tool,
+      cwd: form.get("cwd") ?? "",
+      end,
+      deadline,
+      ...(appSpecs ? { toolSpecs: appSpecs } : {}),
+    };
+    const jobId = form.get("shell") ?? "";
+    const inBackground = this.options.shellJobs?.noteAppCommand(grant.taskId, jobId);
+    const identity = JSON.stringify([command.tool, command.cwd, command.argv]);
+    for (const active of grant.active) {
+      if (active.request !== identity || !active.inBackground()) continue;
+      // i18n-exempt: a refusal the crewmate reads in English
+      answer(failed(`This command is already running as job ${active.jobId}.`, "BUSY"));
+      return;
+    }
+    const active = inBackground ? { request: identity, jobId, inBackground } : undefined;
+    if (active) grant.active.add(active);
+    try {
+      answer(await this.run(grant, command));
+    } finally {
+      if (active) grant.active.delete(active);
+    }
   }
 
   private readBody(request: IncomingMessage): Promise<string | undefined> {

@@ -3,7 +3,6 @@ import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { hostEnv } from "../../src/core/hostEnv";
-import { SYNC_CAP_MS } from "../../src/core/jobs/jobManager";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
@@ -21,7 +20,13 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
 import { askFirstmate, bubbleWords, mateBubble } from "./lastTurn";
-import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
+import {
+  type LaunchedApp,
+  launchApp,
+  SHORT_PI_SHELL,
+  SHORT_PI_SHELL_MS,
+  SHORT_TICK,
+} from "./launch";
 import { resizeWindow } from "./layout";
 import { REVIEWED_TIER_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { regionShot } from "./pictures";
@@ -266,7 +271,7 @@ test.beforeAll(async () => {
     scenarios: [agentsReach, reviewedTier],
     userDataDir,
     // The schedule's pass and the check rereads run on the app's one tick.
-    env: { ...github.env, ...SHORT_TICK },
+    env: { ...github.env, ...SHORT_TICK, ...SHORT_PI_SHELL },
   });
 });
 
@@ -452,7 +457,7 @@ test("the captain's words pass a soft hold once on the record, a fixed limit ref
     // finishes as a background job and it carries on from that job's exit.
     // The app's own git skips the project's hooks.
     const hook = join(repoDir, ".git", "hooks", "pre-commit");
-    writeFileSync(hook, `#!/bin/sh\nsleep ${SYNC_CAP_MS / 1000 + 1}\n`);
+    writeFileSync(hook, `#!/bin/sh\nsleep ${SHORT_PI_SHELL_MS / 1000 + 1}\n`);
     chmodSync(hook, 0o755);
     github.setChecks(PASSED);
     github.serveNext({ ...REACH_RULE_CHANGE, mergeableState: "blocked" });

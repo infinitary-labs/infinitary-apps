@@ -31,6 +31,7 @@ import {
   NO_GIT_BASH,
   posixBash,
   SYNC_CAP_MS,
+  shellCapFor,
   stillRunning,
 } from "./jobManager";
 
@@ -431,6 +432,68 @@ describe("JobManager (R2: the exit is the wake)", () => {
           .toEqual([expect.objectContaining({ exitCode: 0, tail: "unset unset unset" })]);
       } else {
         expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "unset unset unset" });
+      }
+    },
+  );
+
+  // Outside issue #2737: packaged Pi waits 15 seconds, regardless of the journey override.
+  it("keeps the production wait distinct from the unpackaged journey wait", async () => {
+    const env = { INFINITARY_PI_SHELL_CAP_MS: "3000" };
+    expect(shellCapFor(false, env)).toBe(3_000);
+    const jobs = new JobManager({ piShellCapMs: shellCapFor(true, env), onExit: () => {} });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const result = jobs.run({
+      ownerId: "t1",
+      command: "exec sleep 60",
+      cwd: scratchDir("pi-shell-cap-"),
+      backgroundOnAbort: true,
+    });
+    try {
+      vi.advanceTimersByTime(14_999);
+      expect(jobs.runningJobCount("t1")).toBe(0);
+      vi.advanceTimersByTime(1);
+      expect(await result).toMatchObject({ kind: "job" });
+    } finally {
+      jobs.disposeAll();
+    }
+  });
+
+  // Outside issues #2737 and #3485: only the waiting shell at guidance can move, once.
+  it.each(["cap", "interrupt", "grace", "update"] as const)(
+    "keeps later calls out of the guidance release when %s is first",
+    async (first) => {
+      const { jobs } = manager();
+      const cwd = scratchDir("pi-guidance-race-");
+      const abort = new AbortController();
+      const run = (ownerId: string, capMs: number, signal?: AbortSignal) =>
+        jobs.run({
+          ownerId,
+          command: "exec sleep 60",
+          cwd,
+          capMs,
+          signal,
+          backgroundOnAbort: true,
+        });
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const current = run("t1", first === "cap" ? 700 : 2_000, abort.signal);
+      const other = run("t2", 5_000);
+      const release = jobs.backgroundAfterGuidance("t1", () => first !== "update");
+      const later = run("t1", 5_000);
+      try {
+        if (first === "interrupt") abort.abort();
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(await release).toBe(first === "grace");
+        expect(jobs.runningByOwner()).toEqual(
+          first === "update" ? new Map() : new Map([["t1", 1]]),
+        );
+        if (first === "update") {
+          await vi.advanceTimersByTimeAsync(1_000);
+        }
+        expect(await current).toMatchObject({ kind: "job" });
+        expect(jobs.runningByOwner()).toEqual(new Map([["t1", 1]]));
+      } finally {
+        jobs.disposeAll();
+        await Promise.all([later, other]);
       }
     },
   );

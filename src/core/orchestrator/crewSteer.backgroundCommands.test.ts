@@ -15,6 +15,7 @@ fakeCrewTimersEachTest();
 it.each([
   { backend: "pi", profile: PI_CONTROL_PROFILE, via: "crewmate tab", moves: true },
   { backend: "pi", profile: PI_CONTROL_PROFILE, via: "card reply", moves: true },
+  { backend: "pi", profile: PI_CONTROL_PROFILE, via: "routine first-mate message", moves: false },
   { backend: "claude", profile: CLAUDE_CONTROL_PROFILE, via: "card reply", moves: false },
 ])(
   "delivers $via before releasing any waiting host shell",
@@ -23,9 +24,9 @@ it.each([
       controlProfile: profile,
       ...(backend === "claude" ? { resume: { backend, sessionId: "s1" } } : {}),
     });
-    const readsBeforeRelease: string[] = [];
-    crewmate.backgroundCommands = async () => {
-      readsBeforeRelease.push(...crewmate.steer.mock.calls.map(([text]) => text));
+    const releases: { queued: string[]; afterGuidance?: true }[] = [];
+    crewmate.backgroundCommands = async (afterGuidance) => {
+      releases.push({ queued: crewmate.steer.mock.calls.map(([text]) => text), afterGuidance });
       return true;
     };
     const h = setup(crewmate);
@@ -45,11 +46,20 @@ it.each([
       const card = h.cards().find(({ title }) => title === "Release checks");
       if (!card) throw new Error("The crewmate's card was not shown.");
       h.supervisor.cardActions.replyToCard(card.id, steer);
+    } else if (via === "routine first-mate message") {
+      await h.supervisor.steer.steerInternal(taskId, steer, {
+        actor: "firstmate",
+        via: "tool",
+        decision: null,
+        cardId: null,
+      });
     } else {
       await h.supervisor.steer.steerFromCrewmateTab(taskId, steer);
     }
     await tick();
     expect(crewmate.steer.mock.calls[0]?.[0]).toContain(steer);
-    expect(readsBeforeRelease).toEqual(moves ? [expect.stringContaining(steer)] : []);
+    expect(releases).toEqual(
+      moves ? [{ queued: [expect.stringContaining(steer)], afterGuidance: true }] : [],
+    );
   },
 );

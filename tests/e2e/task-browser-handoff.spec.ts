@@ -26,7 +26,7 @@ import {
   VIEW_DRIVER_WORDS,
 } from "../../src/shared/taskBrowser";
 import { browserShellMessages, receiptJob, toolAnswers } from "./browserScript";
-import { type LaunchedApp, launchApp } from "./launch";
+import { type LaunchedApp, launchApp, SHORT_PI_SHELL } from "./launch";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot } from "./pictures";
@@ -104,7 +104,10 @@ test.beforeAll(async () => {
   launched = await launchApp({
     withMockProvider: true,
     scenarios: [taskBrowserJourneys],
-    env: { INFINITARY_TASK_BROWSER_HOSTS: JSON.stringify({ [PLAIN_NAME]: ["127.0.0.1"] }) },
+    env: {
+      ...SHORT_PI_SHELL,
+      INFINITARY_TASK_BROWSER_HOSTS: JSON.stringify({ [PLAIN_NAME]: ["127.0.0.1"] }),
+    },
   });
 });
 

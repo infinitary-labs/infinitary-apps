@@ -10,7 +10,7 @@ import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { launchClaudeCrew } from "./claudeCrew";
 import { waitForFirstmateIdle } from "./crew";
 import { type GitHubStub, seedGitHubSignIn, startGitHubStub } from "./githubStub";
-import { type LaunchedApp, launchApp } from "./launch";
+import { type LaunchedApp, launchApp, SHORT_PI_SHELL } from "./launch";
 import type { Scenario } from "./mockProvider";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
@@ -56,6 +56,7 @@ export type ArrangeOptions = {
   signedIn: boolean;
   /** The crew on Claude's own client, for a commission whose title asks for it. */
   claude?: boolean;
+  shortPiShell?: true;
   host?: string;
   /** A stand-in GitHub CLI the app finds on this computer, by its path. */
   githubCli?: string;
@@ -73,6 +74,7 @@ export async function arrangeSignin(
     githubCli,
     claude = false,
     gitUpstream,
+    shortPiShell,
   }: ArrangeOptions,
   scenarios: readonly Scenario[],
 ): Promise<ArrangedSignin> {
@@ -134,6 +136,7 @@ export async function arrangeSignin(
   github.headOf((branch) => git("-C", bare, "rev-parse", `refs/heads/${branch}`));
   const env = {
     ...github.env,
+    ...(shortPiShell ? SHORT_PI_SHELL : {}),
     ...(githubCli ? { INFINITARY_GITHUB_CLI: githubCli } : {}),
     ...(gitUpstream ? { INFINITARY_GIT_UPSTREAM_URL: gitUpstream } : {}),
   };

@@ -25,7 +25,7 @@ import { ForgeSignInStore } from "../forge";
 import { accountCommitNames } from "../forge/commitAs";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { PlanRefusals } from "../image/imageService";
-import { JobManager } from "../jobs/jobManager";
+import { JobManager, shellCapFor } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import { removeEarlierCommandOutput } from "../overflow";
 import type { AccountVault } from "../pi/accountVault";
@@ -401,6 +401,7 @@ export async function startConversations(options: {
     // Each job's row in its task's folder, so the next start can tell the
     // home of a job this run's end cuts off (`SessionHost`).
     rows: tasks.jobRowStore,
+    piShellCapMs: shellCapFor(options.packaged ?? false, process.env),
     onChange: () => host?.jobsChanged(),
     onExit: (exit) => host?.jobExit(exit),
     now: ticker.now,
@@ -426,6 +427,7 @@ export async function startConversations(options: {
           ...(environments ? { environments } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.
           stopJob: (task, jobId) => jobs.stopOwned(task, jobId),
+          shellJobs: jobs,
           ...(options.leftBehind ? { leftBehind: options.leftBehind } : {}),
           evidenceDir: (task) => tasks.folders(task).evidence,
           taskFolder: (task) => tasks.folders(task).root,
@@ -494,7 +496,10 @@ export async function startConversations(options: {
       pi: createPiSessionFactory({
         agentDir: join(options.dataDir, "pi-agent"),
         runBash: (input) => jobs.run(input),
-        backgroundBash: (ownerId) => jobs.backgroundNow(ownerId),
+        backgroundBash: (ownerId, canRelease) =>
+          canRelease
+            ? jobs.backgroundAfterGuidance(ownerId, canRelease)
+            : jobs.backgroundNow(ownerId),
         speedCapabilities: async (accountId, id) => {
           const accounts = await options.signedIn?.();
           return accountId ? accounts?.speedCapabilities?.(accountId, id) : undefined;

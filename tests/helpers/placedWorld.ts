@@ -747,7 +747,10 @@ export async function world(
               ...(jobs
                 ? {
                     runBash: (input) => runInLimit(jobs, input),
-                    backgroundBash: (ownerId) => jobs.backgroundNow(ownerId),
+                    backgroundBash: (ownerId, canRelease) =>
+                      canRelease
+                        ? jobs.backgroundAfterGuidance(ownerId, canRelease)
+                        : jobs.backgroundNow(ownerId),
                   }
                 : {}),
             }),

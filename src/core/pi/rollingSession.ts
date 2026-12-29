@@ -213,7 +213,7 @@ export class PiRollingSession implements ModelSession {
       persistent?: { state: PersistentState; opens: boolean };
       /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
       shellCalls?: ShellCalls;
-      backgroundBash?: () => boolean;
+      backgroundBash?: (canRelease?: () => boolean) => boolean | Promise<boolean>;
       /** The runtime's summary guard; a local session has none (`guardSummaries`). */
       summaries?: SummaryGuard;
       /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
@@ -774,8 +774,15 @@ export class PiRollingSession implements ModelSession {
     if (order) this.steerOrders.push({ textSha256: sha256(text), order });
   }
 
-  async backgroundCommands(): Promise<boolean> {
-    return this.options.backgroundBash?.() ?? false;
+  async backgroundCommands(afterGuidance?: true): Promise<boolean> {
+    const canRelease = () => !this.stop && !this.disposed;
+    if (!canRelease()) return false;
+    if (!afterGuidance) return (await this.options.backgroundBash?.()) ?? false;
+    // A work computer must be free to take Interrupt or a heavy-run warning during the grace.
+    void Promise.resolve(this.options.backgroundBash?.(canRelease)).catch((error: unknown) => {
+      console.warn("[pi] Could not release a shell after guidance:", error);
+    });
+    return false;
   }
 
   /**
@@ -910,7 +917,6 @@ export class PiRollingSession implements ModelSession {
         () => end("stopped"),
         () => end("stopped"),
       );
-    this.options.backgroundBash?.();
     this.checkStop();
     return promise;
   }

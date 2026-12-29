@@ -665,7 +665,7 @@ export type ModelSession = {
    * client that moves a long one by itself; absent where a waiting command
    * never holds a steer back.
    */
-  backgroundCommands?(): Promise<boolean>;
+  backgroundCommands?(afterGuidance?: true): Promise<boolean>;
   /** Steers accepted that no turn took in, taken idle at a turn's end. */
   takeUndeliveredSteers(): string[];
   /**

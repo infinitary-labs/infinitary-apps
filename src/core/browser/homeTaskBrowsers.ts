@@ -4,7 +4,7 @@ import { deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { browserRuleValues, type ManagedPolicy } from "@shared/managedPolicy";
 import { canOpenAgain } from "@shared/taskBrowser";
-import { AxiChannel } from "../axi/channel";
+import { AxiChannel, type AxiChannelOptions } from "../axi/channel";
 import type { DevicePairing } from "../devices/pairing";
 import type { TaskEnvironments } from "../environments/taskEnvironments";
 import type { HostCapabilities } from "../host";
@@ -191,6 +191,7 @@ export async function openTaskChannel(options: {
   tasks: Pick<TaskService, "get" | "onChange">;
   /** Where a Claude crewmate's shell that names itself is kept (docs/axi-commands.md, "Never the crew's"). */
   shellGroups?: Pick<ShellGroups, "add">;
+  shellJobs?: AxiChannelOptions["shellJobs"];
   /** The task browsers, which go with their tasks. */
   browsers:
     | (Pick<HomeBrowsers, "fact" | "waits" | "forgetWait" | "closeTask"> &
@@ -209,6 +210,7 @@ export async function openTaskChannel(options: {
         version: host.app.version,
         keysDir: options.paths.taskChannelDir,
         ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
+        shellJobs: options.shellJobs,
         ...(options.onDisk ? { onDisk: options.onDisk } : {}),
       }).catch((error: unknown) => {
         console.warn(

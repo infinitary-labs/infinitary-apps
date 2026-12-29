@@ -87,13 +87,18 @@ Its output goes to the app alone, never to the app's log.
 
 ## A shell's limit
 
-Pi waits up to 3 seconds for a shell command (`SYNC_CAP_MS`).
-A steer, card reply, interrupt or safe stop can move a waiting command to the background sooner.
-The app command inside that shell keeps running and its output comes back when the background job exits.
+Pi waits up to 15 seconds for a shell command (`SYNC_CAP_MS`).
+A captain message or card reply gives the command up to one second to finish before it moves to the background, without extending the 15-second limit.
+Interrupt and heavy-run warnings can move it at once.
+Routine first-mate messages do not move it.
+A safe stop for an update lets the admitted shell finish within its existing limit and records the result before ending the turn.
+An app command inside a shell that moves keeps running, and the job's exit carries its answer with the same output budget as the foreground shell.
+While that job's app command is running, an identical command from the same task and working folder answers `BUSY` with the original job id.
 The same rules apply on the home computer and on a computer that runs work.
 The listener still honors a deadline from older launchers that send one, with 750 milliseconds left for the answer to travel back.
 When an operation parks, the command prints `running: <command>` and how to read its answer.
 The next command of that tool reads the finished answer under `earlier:` without running, or refuses with `BUSY` if the answer is still running.
+The browser’s `stop` is an exception: it ends an open or a read and drops their parked answers, but reads a finished action or picture back first.
 A browser command's refusal only because the captain held the browser, or was asked to (`held` on the answer, set where `BrowserControl.held` makes it), did nothing, so it is never served: the next command runs in its place and reads who holds the browser now, so a command kept while the captain took control never answers after Return control that he still holds it.
 The bare browser command never refuses: any other kept refusal it reads goes under `earlier:` above a fresh look at the page.
 The bare command is the way to look again, so an action is never sent twice.
@@ -418,7 +423,7 @@ exit 2 (`VALIDATION_ERROR`) naming the field and listing every flag of the verb 
 required ones first (`verbFlagLines`),
 so the retry needs no help read;
 a refusal quotes at most the first 80 characters of an argument and says how long it was (`quoteArgument`);
-and verbs past Pi's 3-second cap (or past the command's one-minute bound on shells without a cap) park and answer `running:`.
+and verbs park and answer `running:` just before the command process's one-minute bound, or before an older launcher’s deadline when it sends one.
 Each bare command shows the task's state for it (such as open cards or delivery state) beside the command's bound verbs and help; on a computer that runs work it asks the home for that state (`inf:work:task-command-facts`) when the home lists the `task-command-facts` contract change, and with an older home or the home out of reach it shows the verbs and help alone.
 Command answers pass through `shapeAppToolAnswer` (`src/core/axi/appToolAnswers.ts`) in the command process,
 while the tool behind it keeps its own answer:

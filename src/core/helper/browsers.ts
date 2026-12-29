@@ -20,7 +20,7 @@ import {
   browserOrders,
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
-import { AxiChannel, type TaskShell } from "../axi/channel";
+import { AxiChannel, type AxiChannelOptions, type TaskShell } from "../axi/channel";
 import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
@@ -100,6 +100,7 @@ export type ComputerBrowsersOptions = {
   stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Where a crewmate's shell that names itself is kept (`AxiChannelOptions.shellGroups`). */
   shellGroups?: Pick<import("../placed/shellGroups").ShellGroups, "add">;
+  shellJobs?: AxiChannelOptions["shellJobs"];
   /** Where a task's pictures go: its evidence folder here. */
   evidenceDir: (task: string) => string;
   /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
@@ -456,6 +457,7 @@ export class ComputerBrowsers {
       version: options.version,
       keysDir: options.keysDir,
       ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
+      shellJobs: options.shellJobs,
     });
     return new ComputerBrowsers(options, channel, disabled, (value) => {
       homeDisabled = value;

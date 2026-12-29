@@ -17,18 +17,20 @@
  */
 
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { workingCopyOrders } from "@shared/workCopyOrders";
 import { describe, expect, it } from "vitest";
 import { copiesThere, THERE } from "../../../tests/helpers/copiesThere";
-import { BRANCH, HEAD, home, STORY, TASK } from "../../../tests/helpers/ownBatchChangeHome";
-import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
+import { BRANCH, HEAD, home, REPO, STORY, TASK } from "../../../tests/helpers/ownBatchChangeHome";
+import { FakeForge, insertTask, setup } from "../../../tests/helpers/prCiHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import type { ForgeChange, ForgePull } from "../forge";
 import type { WorkingCopies } from "../helper/workingCopies";
 import type { TaskDelivery } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
 import type { ChangeDeliveryOptions } from "./changeContext";
 
 /** The commits the design's cases name. */
@@ -132,7 +134,15 @@ async function tries(
   }
   const forge = new OpenPull();
   const at = setup({ forge, copies });
-  await insertDirectPrTask(at.tasks, at.repos, { worktreeDir });
+  // In the record alone: a repository made with git for every case takes seconds on a busy computer.
+  seedProject(at.db, {
+    id: REPO,
+    name: "meter",
+    path: tmpdir(),
+    origin: "https://github.com/x/y.git",
+    delivery: "direct-pr",
+  });
+  insertTask(at.tasks, { repoId: REPO, worktreeDir });
   seed(at.tasks);
   const guard = { head: HEAD, prNumber: 23, unattended: true, beforeDispatch: () => undefined };
   const held = await run(forge, () =>

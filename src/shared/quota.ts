@@ -47,8 +47,8 @@ export function clockDay(at: number, now: number): string {
 }
 
 /**
- * Served usage and card waiting lines keep the provider's compact English
- * reset words; Settings rows reformat the instant in the viewer's locale.
+ * Served usage and card waiting lines use compact English reset words built
+ * from the provider's instant; Settings rows reformat it in the viewer's locale.
  */
 export function formatResetText(resetsAtMs: number, now: number): string | undefined {
   return resetText(resetsAtMs, now, false);

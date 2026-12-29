@@ -313,9 +313,14 @@ function seedAccounts(userDataDir: string): void {
   );
 }
 
-let launched: LaunchedApp;
+let launched: LaunchedApp | undefined;
 let quotaFixtureDir: string;
 let quotaNow: number;
+
+function quotaApp(): LaunchedApp {
+  if (!launched) throw new Error("Quota app was not launched");
+  return launched;
+}
 
 async function launchQuotaApp(
   fixtureDir: string,
@@ -340,14 +345,19 @@ async function launchQuotaApp(
       TZ: timeZone,
     },
   });
-  // The flagship pin is a persisted setting; mark Personal as Firstmate's.
-  await app.page.evaluate(
-    (accountId) => window.infinitary.settings.setFirstmateAccount(accountId),
-    CODEX_PERSONAL,
-  );
-  await app.page.getByRole("button", { name: "Settings" }).click();
-  await app.page.getByRole("tab", { name: "Intelligence" }).click();
-  return app;
+  try {
+    // The flagship pin is a persisted setting; mark Personal as Firstmate's.
+    await app.page.evaluate(
+      (accountId) => window.infinitary.settings.setFirstmateAccount(accountId),
+      CODEX_PERSONAL,
+    );
+    await app.page.getByRole("button", { name: "Settings" }).click();
+    await app.page.getByRole("tab", { name: "Intelligence" }).click();
+    return app;
+  } catch (error) {
+    await app.close();
+    throw error;
+  }
 }
 
 test.beforeAll(async () => {
@@ -361,11 +371,11 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  await launched.close();
+  if (launched) await launched.close();
 });
 
 test("Claude shows its allowance like any subscription, with no sign of its client", async () => {
-  const { page } = launched;
+  const { page } = quotaApp();
   // The regression seat for the missing-quota gap: a signed-in Claude with
   // readable windows shows each of them, the person's own numbers.
   const claude = page.locator(`[data-account-row="${CLAUDE_PERSONAL}"]`);
@@ -399,7 +409,7 @@ test("Claude shows its allowance like any subscription, with no sign of its clie
 });
 
 test("reset-time request: allowance dates and times use the local zone and omit readings without a valid instant", async () => {
-  const { page } = launched;
+  const { page } = quotaApp();
   const { locale, timeZone } = await page.evaluate(() =>
     new Intl.DateTimeFormat().resolvedOptions(),
   );
@@ -465,7 +475,7 @@ test("reset-time request: allowance dates and times use the local zone and omit 
 });
 
 test("a Cursor account from an earlier version is skipped, and its store is kept", async () => {
-  const { page, userDataDir } = launched;
+  const { page, userDataDir } = quotaApp();
   // The other rows are up, so the list has settled.
   await expect(page.locator(`[data-account-row="${CLAUDE_PERSONAL}"]`)).toBeVisible({
     timeout: 15_000,
@@ -505,7 +515,7 @@ test("a Cursor account from an earlier version is skipped, and its store is kept
 });
 
 test("the account pin toggles and persists", async () => {
-  const { page } = launched;
+  const { page } = quotaApp();
   const work = page.locator(`[data-account-row="${CODEX_WORK}"]`);
   const preferred = async () =>
     (await page.evaluate(() => window.infinitary.accounts.list()))
@@ -570,7 +580,7 @@ async function offCodexModel(page: Page): Promise<{ key: string; label: string }
 }
 
 test("model rows are one per offering and pins persist", async () => {
-  const { page } = launched;
+  const { page } = quotaApp();
   // Two Codex accounts serve every Codex model, but a slot is an offering: one row.
   const { label } = await offCodexModel(page);
   const pinned = `${label} ✱`;
@@ -595,7 +605,7 @@ test("model rows are one per offering and pins persist", async () => {
 });
 
 test("slot membership and off persist across a settings round-trip", async () => {
-  const { page } = launched;
+  const { page } = quotaApp();
   const { key, label } = await offCodexModel(page);
   const models = await openModels(page);
   // An offering renders one pill under every level it belongs to, so a pill
@@ -625,7 +635,7 @@ test("slot membership and off persist across a settings round-trip", async () =>
 });
 
 test("Intelligence explains automatic model selection instead of offering a switch", async () => {
-  const { page } = launched;
+  const { page } = quotaApp();
   await expect(page.locator('[data-setting="dynamic-routing"]')).toHaveCount(0);
   await expect(modelsSection(page).locator("[data-crew-model-choice]")).toBeVisible();
   await leaveSettingsByKey(page);

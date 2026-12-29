@@ -88,10 +88,10 @@ The phone's Intelligence page picks one computer at a time the same way, read on
 
 ## Allowance forecasts
 
-Each meter draws when its window resets, after the percent, when the provider reports one: "41% · resets Jan 3, 05:00".
-The words are the date and time of the reading's `resetsAtMs` (`resetWhen`), today's date included.
-A reading that carries no instant keeps its own `resetText`, and one with neither shows the percent alone.
-The phone's Intelligence page shows the same words (`rowView`, `phonePages.ts`), in the phone's own time zone.
+Each meter draws a localized reset date and time after the percent when the reading carries a valid `resetsAtMs`, including today's date: "41% · resets Jan 3, 5:00 AM".
+The displayed date and time use the viewer's local time zone and locale.
+A reading without a valid instant shows no reset text, even when it carries weekday-only `resetText`.
+The phone's Intelligence page shows the same localized date and time (`rowView`, `phonePages.ts`) in the phone's own time zone.
 The row's verdict reads only the shared `providerScopes` projection, never a single window's exhaustion timestamp.
 An account-wide scope stays authoritative even when its headroom or runway is unknown; a readable window cannot bypass an unread bounding window.
 When only narrower scopes exist, the row uses the lowest-headroom scope, giving unknown headroom precedence, and never adds the all-models check mark.

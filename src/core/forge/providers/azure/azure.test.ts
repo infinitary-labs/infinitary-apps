@@ -105,7 +105,7 @@ describe("Azure DevOps sign-in by personal access token", () => {
     const restarted = new ForgeSignIns(options);
     expect(await restarted.token(HOST)).toBe(KEY);
     expect(restarted.gitHosts()).toContain(HOST);
-    expect(restarted.nameOf(HOST)).toBe(HOST);
+    expect(restarted.nameOf(HOST)).toBe("dev.azure.com/contoso");
   });
 
   it("says unreachable, not Azure DevOps and no organization, and keeps nothing for each", async () => {
@@ -189,6 +189,20 @@ describe("Azure DevOps projects", () => {
     const listed = await projectsWith(fetcher).listProjectsPaged();
     expect(listed.complete).toBe(false);
     expect(calls).toBe(30);
+  });
+
+  it("leaves out one project whose repository list is past the byte cap, lists the others and says the list was cut", async () => {
+    const fetcher = responder((path) => {
+      if (path === "/_apis/projects?$top=100&$skip=0")
+        return Response.json({ value: [{ name: "Huge" }, { name: "Platform" }] });
+      // Two-byte letters: more than the cap in bytes, fewer characters than it.
+      if (path === "/Huge/_apis/git/repositories")
+        return new Response(JSON.stringify({ value: [], note: "é".repeat(200 * 1024) }));
+      return Response.json({ value: [repository("Platform", "api")] });
+    });
+    const listed = await projectsWith(fetcher).listProjectsPaged();
+    expect(listed.projects.map((project) => project.fullName)).toEqual(["Platform/api"]);
+    expect(listed.complete).toBe(false);
   });
 
   it("looks one repository up by its exact project/name, and reads a missing one as none", async () => {

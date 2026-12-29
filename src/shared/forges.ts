@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { azurePlace } from "./azureRepos";
 import { HERE } from "./deviceNames";
 import { CHANGE_REQUEST_HOSTS, type SignInKind, serverFactsAt, signInHost } from "./forgeKinds";
 import * as m from "./i18n/messages.generated.ts";
@@ -419,7 +420,8 @@ export function forgeAddressExample(kind: string): string {
  * for a row, what that kind of server is called.
  */
 export function serverHostName(host: string, server: ForgeServerView): string {
-  return host.length <= 64 ? host : server.name;
+  const place = server.kind === "azure" ? azurePlace(host) : host;
+  return place.length <= 64 ? place : server.name;
 }
 
 /**
@@ -456,7 +458,7 @@ export function forgeKeyProblemText(
   host: string | null,
   server: ForgeServerView,
 ): string {
-  const where = host ?? "that address";
+  const where = host ? (server.kind === "azure" ? azurePlace(host) : host) : "that address";
   switch (problem) {
     case "address":
       return `Enter your ${server.name} address, such as ${forgeAddressExample(server.kind)}.`;
@@ -534,7 +536,7 @@ export function forgeKeyIntro(host: string | null, server: ForgeServerView): str
     host && serverFactsAt(server.kind, host) ? undefined : signInHost(server.kind)?.keyAccount;
   const where = account
     ? `${account}${host ? ` at ${forgeKeyPlace(server.kind, host)}` : ""}`
-    : (host ?? `your ${server.name}`);
+    : ((host && server.kind === "azure" ? azurePlace(host) : host) ?? `your ${server.name}`);
   return `Make a key on ${where}, then paste it here. It stays on ${HERE.this}.`;
 }
 

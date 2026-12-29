@@ -89,7 +89,8 @@ export function forgeAuthRequired(
   // The kinds of host the app signs in to itself, whose git refusal its own
   // sign-in can recover: GitHub, on github.com and on the person's own
   // server, GitLab on gitlab.com or a known self-hosted server, and
-  // Bitbucket on bitbucket.org.
+  // Bitbucket on bitbucket.org, and Azure DevOps on dev.azure.com or an
+  // organization's visualstudio.com.
   if (!signsInTo(where.kind) || !where.host) return undefined;
   // A kind such as GitLab or Bitbucket is held only where the caller knows it as that
   // kind (its public host or a sign-in on file); never hold it for a sign-in

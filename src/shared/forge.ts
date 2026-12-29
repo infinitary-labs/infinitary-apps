@@ -22,7 +22,7 @@
  * network, a sign-in or the SSH config itself.
  */
 
-import { azureAddressOf, isAzureHost } from "./azureRepos.ts";
+import { azureAddressOf, azurePlace, isAzureHost } from "./azureRepos.ts";
 import {
   CHANGE_REQUEST_HOSTS,
   changeHostOf,
@@ -361,6 +361,7 @@ const PUBLIC_NAMES: Partial<Record<ForgeKind, string>> = {
  */
 export function forgePlace(where: { kind: ForgeKind; host: string | null }): string | null {
   if (where.kind === "none" || !where.host) return null;
+  if (where.kind === "azure") return azurePlace(where.host);
   return PUBLIC_HOSTS[where.host] === where.kind
     ? (PUBLIC_NAMES[where.kind] ?? where.host)
     : where.host;
@@ -381,7 +382,8 @@ export function hostOfAddress(address: string): string | null {
 
 /**
  * Whether a project's origin is this repository on this host, as the
- * endpoint names it (`owner/name`, with or without `.git`).
+ * endpoint names it: `owner/name`, with or without `.git`, or on Azure Repos
+ * `<project>/_git/<name>`, with `owner/name` still read the generic way.
  */
 export function isRepository(
   origin: string | undefined,
@@ -395,7 +397,11 @@ export function isRepository(
     parsed.kind === "azure"
       ? azureAddressOf(parsed.host ?? "", repository.split("/").map(decodePath), false)
       : undefined;
-  if (azure) return azure.project === parsed.owner && azure.name === parsed.name;
+  if (azure?.project && azure.name)
+    return (
+      azure.project.toLowerCase() === parsed.owner?.toLowerCase() &&
+      azure.name.toLowerCase() === parsed.name?.toLowerCase()
+    );
   const named = repository
     .replace(/\/+$/, "")
     .replace(/\.git$/, "")

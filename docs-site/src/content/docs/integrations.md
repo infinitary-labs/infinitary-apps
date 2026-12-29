@@ -37,10 +37,10 @@ The buttons under each group and under **Connections** connect something new, su
 You can also ask your first mate to connect something.
 A sign-in is always yours to make, so your first mate brings you a card that opens this tab.
 
-## GitHub, GitLab, GitHub Enterprise and Bitbucket
+## GitHub, GitLab, GitHub Enterprise, Bitbucket and Azure DevOps
 
 Your sign-in to where your projects live is kept here.
-See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infinitary uses it to clone a project and offer its changes.
+See [Projects](/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) for how Infinitary uses it to clone a project and offer its changes.
 
 - **GitHub**: you enter a code on GitHub's page in your browser.
   If GitHub CLI is on the computer where your first mate lives and your organization blocks apps like Infinitary, **Use GitHub CLI** uses the sign-in GitHub CLI already holds.
@@ -53,7 +53,7 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 - **Azure DevOps**: you enter your organization's address and paste a personal access token you make on it, with the Code (Read & write) and Project and Team (Read) scopes.
   Each organization has its own sign-in, and it works for both dev.azure.com and visualstudio.com addresses.
 
-Each row has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
+Each row except Azure DevOps's, which has none yet, has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
 They are what your first mate and crew use to look things up or act there beyond a task's own work.
 A task's branch, its pull request, its checks and its merge follow your project's settings instead.
 

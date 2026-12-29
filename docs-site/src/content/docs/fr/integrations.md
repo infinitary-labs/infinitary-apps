@@ -37,10 +37,10 @@ Les boutons sous chaque groupe et sous **Connexions** connectent quelque chose d
 Vous pouvez aussi demander à votre second de connecter quelque chose.
 Une connexion reste toujours à faire par vous, donc votre second vous apporte une carte qui ouvre cet onglet.
 
-## GitHub, GitLab, GitHub Enterprise et Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise Bitbucket et Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Votre connexion à l’endroit où vos projets sont hébergés est gardée ici.
-Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoir comment Infinitary l’utilise pour cloner un projet et proposer ses changements.
+Voir [Projets](/fr/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) pour savoir comment Infinitary l’utilise pour cloner un projet et proposer ses changements.
 
 - **GitHub** : vous saisissez un code sur la page de GitHub dans votre navigateur.
   Si GitHub CLI est installé sur l’ordinateur où vit votre second et que votre organisation bloque les apps comme Infinitary, **Utiliser GitHub CLI** utilise la connexion que GitHub CLI détient déjà.
@@ -53,7 +53,7 @@ Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoi
 - **Azure DevOps** : vous saisissez l’adresse de votre organisation et collez un jeton d’accès personnel que vous créez dessus, avec les autorisations Code (Read & write) et Project and Team (Read).
   Chaque organisation a sa propre connexion, valable pour les adresses dev.azure.com comme visualstudio.com.
 
-Chaque ligne a deux actions : l’une qui lit, et l’autre qui modifie quelque chose, comme **Modifier quelque chose sur GitHub**.
+Chaque ligne, sauf celle d’Azure DevOps, qui n’en a pas encore, a deux actions : l’une qui lit, et l’autre qui modifie quelque chose, comme **Modifier quelque chose sur GitHub**.
 Ce sont elles que votre second et votre équipage utilisent pour chercher des informations ou agir là-bas au-delà du travail propre à une tâche.
 La branche d’une tâche, sa demande de tirage, ses vérifications et sa fusion suivent plutôt les réglages de votre projet.
 

@@ -37,10 +37,10 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 你也可以請大副幫你連結。
 登入一定要由你自己完成，所以大副會給你一張卡片，用來開啟這個分頁。
 
-## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub、GitLab、GitHub Enterprise Bitbucket 和 Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 你在專案所在處的登入保存在這裡。
-Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant/projects/#your-github-gitlab-or-bitbucket-sign-in)。
+Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in)。
 
 - **GitHub**：在瀏覽器裡的 GitHub 頁面輸入一組代碼。
   如果大副所在的電腦上有 GitHub CLI，而你的組織封鎖了 Infinitary 這類應用程式，**使用 GitHub CLI** 會沿用 GitHub CLI 已有的登入。
@@ -53,7 +53,7 @@ Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant
 - **Azure DevOps**：你輸入組織的位址，並貼上你在該組織產生的個人存取權杖，權杖要有 Code (Read & write) 和 Project and Team (Read) 權限。
   每個組織有各自的登入，dev.azure.com 和 visualstudio.com 的位址都適用。
 
-每一列都有兩個動作：一個用來讀取，一個用來變更內容，例如 **在 GitHub 上變更內容**。
+除了還沒有動作的 Azure DevOps 列，每一列都有兩個動作：一個用來讀取，一個用來變更內容，例如 **在 GitHub 上變更內容**。
 大副和船員在任務本身的工作之外，要在那裡查資料或採取行動時，用的就是這兩個動作。
 任務的分支、pull request、檢查和合併，則依照你專案的設定進行。
 

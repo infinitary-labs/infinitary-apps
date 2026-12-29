@@ -191,6 +191,8 @@ describe("details hidden on screen", () => {
     // Joined so the repository host's secret scanning does not take this made-up sample for a real token.
     gitlab: ["glpat", "Xy7Zw3Vu9Ts1Rq5Po2Nm"].join("-"),
     atlassian: "ATATT3xFfGF0Tq9wE8rT7yU6iO5p",
+    // 76 letters and digits, AZDO, then four more, as Azure DevOps makes one.
+    azureDevOps: `${"Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4Za7Bc0De".repeat(2).slice(0, 76)}AZDOk3Q9`,
     privateKey:
       "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA\n-----END OPENSSH PRIVATE KEY-----",
     awsKeyId: "AKIAIOSFODNN7EXAMPLE",

@@ -37,10 +37,10 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 你也可以让大副去连接某个东西。
 登录始终由你本人完成，因此大副会给你送来一张卡片，用来打开这个标签页。
 
-## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub、GitLab、GitHub Enterprise Bitbucket 和 Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 你在项目托管处的登录保存在这里。
-Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/projects/#your-github-gitlab-or-bitbucket-sign-in)。
+Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in)。
 
 - **GitHub**：你在浏览器中打开的 GitHub 页面上输入一个代码。
   如果大副所在的电脑上装有 GitHub CLI，而你的组织阻止 Infinitary 这类应用，“**使用 GitHub CLI**”会使用 GitHub CLI 已有的登录。
@@ -53,7 +53,7 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
 - **Azure DevOps**：你输入组织的地址，并粘贴你在该组织生成的个人访问令牌，令牌需要 Code (Read & write) 和 Project and Team (Read) 权限。
   每个组织有各自的登录，dev.azure.com 和 visualstudio.com 的地址都适用。
 
-每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。
+除了暂时没有操作的 Azure DevOps 行，每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。
 大副和船员在任务本身的工作之外，在那里查找信息或执行操作时，用的就是它们。
 任务的分支、拉取请求、检查和合并则遵循你项目的设置。
 

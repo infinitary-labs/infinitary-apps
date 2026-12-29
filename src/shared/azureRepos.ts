@@ -13,6 +13,12 @@ export function azureOrganizationHost(organization: string): string {
 }
 
 /** The organization a sign-in host names, or undefined for a host that is not one. */
+/** An organization as the person types and reads it: `dev.azure.com/contoso`, never the sign-in's own `contoso.visualstudio.com`. */
+export function azurePlace(host: string): string {
+  const organization = azureOrganizationOf(host);
+  return organization ? `dev.azure.com/${organization}` : host;
+}
+
 export function azureOrganizationOf(host: string): string | undefined {
   return /^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.visualstudio\.com$/.exec(host.toLowerCase())?.[1];
 }

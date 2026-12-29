@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { azureRouteSpellings } from "./azureRepos";
-import { forgeOf, hostOfAddress, kindOfHost } from "./forge";
+import { azurePlace, azureRouteSpellings } from "./azureRepos";
+import { forgeOf, hostOfAddress, isRepository, kindOfHost } from "./forge";
+import { AZURE, forgeKeyIntro, forgeKeyProblemText } from "./forges";
 
 // The task's intent (Azure Repos, part 1 of issue 408): every address an
 // Azure Repos project is written with reads as one organization sign-in, and
@@ -75,5 +76,30 @@ describe("the addresses git routes for an organization", () => {
 
   it("names only the host for any other host", () => {
     expect(azureRouteSpellings("github.com")).toEqual(["https://github.com/"]);
+  });
+});
+
+describe("an Azure Repos project named at the git endpoint", () => {
+  // `ProjectAccounts.name` passes `owner/name`, with no `_git`, for a clone in progress.
+  it("is the same repository by `<project>/_git/<name>` or by `owner/name`, in any case", () => {
+    const origin = "https://dev.azure.com/contoso/Platform/_git/api";
+    const host = "contoso.visualstudio.com";
+    expect(isRepository(origin, host, "Platform/_git/api")).toBe(true);
+    expect(isRepository(origin, host, "platform/_git/API")).toBe(true);
+    expect(isRepository(origin, host, "Platform/api")).toBe(true);
+    expect(isRepository(origin, host, "Platform/web")).toBe(false);
+    expect(isRepository(origin, host, "Web/_git/api")).toBe(false);
+  });
+});
+
+describe("the organization as a person reads it", () => {
+  it("is dev.azure.com/<organization> in the key form's words, whichever spelling was typed", () => {
+    expect(azurePlace("contoso.visualstudio.com")).toBe("dev.azure.com/contoso");
+    expect(forgeKeyIntro("contoso.visualstudio.com", AZURE)).toContain(
+      "Make a key on dev.azure.com/contoso,",
+    );
+    expect(forgeKeyProblemText("refused", "contoso.visualstudio.com", AZURE)).toBe(
+      "dev.azure.com/contoso did not accept that key. Make a new one and try again.",
+    );
   });
 });

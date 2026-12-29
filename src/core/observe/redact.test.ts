@@ -25,6 +25,11 @@ describe("redactObserveText", () => {
     );
     expect(redactDeep({ reply: "glpat-abc_123-def" })).toEqual({ reply: "[redacted token]" });
   });
+  it("redacts Azure DevOps personal access tokens, 84 characters since July 2024", () => {
+    const key = `${"Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4Za7Bc0De".repeat(2).slice(0, 76)}AZDOk3Q9`;
+    expect(key).toHaveLength(84);
+    expect(redactObserveText(`before ${key} after`)).toBe("before [redacted token] after");
+  });
   it("replaces provider keys and bearer tokens in place", () => {
     expect(redactObserveText("key sk-ant-api03-SECRETVALUE and done")).toBe(
       "key [redacted api key] and done",

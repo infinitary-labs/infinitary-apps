@@ -37,10 +37,10 @@ Os botões abaixo de cada grupo e abaixo de **Conexões** conectam algo novo, co
 Você também pode pedir ao seu imediato que conecte algo.
 Fazer login é sempre com você, então seu imediato traz um cartão que abre esta aba.
 
-## GitHub, GitLab, GitHub Enterprise e Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise Bitbucket e Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Seu login no lugar onde seus projetos ficam é guardado aqui.
-Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) como o Infinitary o usa para clonar um projeto e oferecer as alterações dele.
+Veja em [Projetos](/pt-br/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) como o Infinitary o usa para clonar um projeto e oferecer as alterações dele.
 
 - **GitHub**: você digita um código na página do GitHub no seu navegador.
   Se o GitHub CLI estiver no computador onde seu imediato mora e a sua organização bloquear apps como o Infinitary, **Usar o GitHub CLI** usa o login que o GitHub CLI já tem.
@@ -53,7 +53,7 @@ Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) com
 - **Azure DevOps**: você informa o endereço da sua organização e cola um token de acesso pessoal que cria nela, com as permissões Code (Read & write) e Project and Team (Read).
   Cada organização tem o próprio login, que vale tanto para endereços dev.azure.com quanto visualstudio.com.
 
-Cada linha tem duas ações: uma que lê e outra que altera algo, como **Alterar algo no GitHub**.
+Cada linha, exceto a do Azure DevOps, que ainda não tem nenhuma, tem duas ações: uma que lê e outra que altera algo, como **Alterar algo no GitHub**.
 São elas que seu imediato e sua tripulação usam para consultar coisas ou agir ali além do trabalho da própria tarefa.
 O branch de uma tarefa, a solicitação de pull dela, as verificações e a mesclagem seguem os ajustes do seu projeto.
 

@@ -1,6 +1,6 @@
 import type { ForgeProject } from "@shared/forges";
 import { ForgeError } from "../../forge";
-import { AzureClient, type AzureOptions } from "./client";
+import { AnswerTooLarge, AzureClient, type AzureOptions } from "./client";
 
 type Named = { name?: unknown };
 type Repository = {
@@ -53,13 +53,22 @@ export class AzureProjects {
     }
     const projects: ForgeProject[] = [];
     let read = 0;
+    let tooLarge = false;
     for (const name of projectNames) {
       if (calls >= MAX_CALLS) break;
       calls++;
       read++;
-      const page = await this.client.get<{ value?: Repository[] } | null>(
-        `/${encodeURIComponent(name)}/_apis/git/repositories`,
-      );
+      let page: { value?: Repository[] } | null;
+      try {
+        page = await this.client.get<{ value?: Repository[] } | null>(
+          `/${encodeURIComponent(name)}/_apis/git/repositories`,
+        );
+      } catch (caught) {
+        // One project with more repositories than the app reads at once leaves that project out, never the organization.
+        if (!(caught instanceof AnswerTooLarge)) throw caught;
+        tooLarge = true;
+        continue;
+      }
       if (!page || !Array.isArray(page.value))
         throw new ForgeError("transient", "Azure DevOps's repository list could not be read.");
       for (const repository of page.value) {
@@ -67,7 +76,7 @@ export class AzureProjects {
         if (view) projects.push(view);
       }
     }
-    return { projects, complete: !more && read === projectNames.length };
+    return { projects, complete: !more && !tooLarge && read === projectNames.length };
   }
 
   async findProject(fullName: string): Promise<ForgeProject | null> {

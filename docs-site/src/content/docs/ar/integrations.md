@@ -37,10 +37,10 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 يمكنك أيضًا أن تطلب من نائب القبطان ربط شيء ما.
 تسجيل الدخول قرارك دائمًا، لذا يرسل إليك نائب القبطان بطاقة تفتح هذا القسم.
 
-## GitHub وGitLab وGitHub Enterprise وBitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub وGitLab وGitHub Enterprise وBitbucket وAzure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 يُحفظ هنا تسجيل دخولك إلى حيث تُستضاف مشاريعك.
-راجع [المشاريع](/ar/projects/#your-github-gitlab-or-bitbucket-sign-in) لتعرف كيف يستخدمه Infinitary لاستنساخ مشروع وعرض تغييراته.
+راجع [المشاريع](/ar/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) لتعرف كيف يستخدمه Infinitary لاستنساخ مشروع وعرض تغييراته.
 
 - **GitHub**: تُدخل رمزًا في صفحة GitHub في متصفحك.
   إذا كان GitHub CLI على الحاسوب الذي يقيم عليه نائب القبطان وكانت مؤسستك تحظر تطبيقات مثل Infinitary، فإن **استخدام GitHub CLI** يستخدم تسجيل الدخول الذي يحمله GitHub CLI بالفعل.
@@ -53,7 +53,7 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 - **Azure DevOps**: تُدخل عنوان مؤسستك وتلصق رمز وصول شخصيًا تُنشئه عليها، بصلاحيتي Code (Read & write) وProject and Team (Read).
   لكل مؤسسة تسجيل دخولها الخاص، وهو يعمل مع عناوين dev.azure.com وvisualstudio.com معًا.
 
-لكل صف إجراءان: واحد يقرأ، وآخر يغيّر شيئًا، مثل **تغيير شيء على GitHub**.
+لكل صف، ما عدا صف Azure DevOps الذي لا إجراءات له بعد، إجراءان: واحد يقرأ، وآخر يغيّر شيئًا، مثل **تغيير شيء على GitHub**.
 يستخدمهما نائب القبطان والطاقم للبحث عن أمور أو التصرف هناك خارج عمل المهمة نفسها.
 أما فرع المهمة وطلب السحب الخاص بها وفحوصاتها ودمجها فتتبع إعدادات مشروعك.
 

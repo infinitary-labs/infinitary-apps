@@ -30,6 +30,10 @@ export const KEY_FORMATS = {
   gitlab: keyFormat("glpat-", "[A-Za-z0-9_-]+"),
   // An Atlassian API token, Bitbucket's sign-in.
   atlassian: keyFormat("ATATT", "[A-Za-z0-9_=-]+"),
+  // An Azure DevOps personal access token made since July 2024: 84 letters and
+  // digits with AZDO at the 77th to 80th. It has no prefix, so the frame is the
+  // whole shape; one made before is 52 letters and digits, which no frame names.
+  azureDevOps: new RegExp(`(?:\\b|${AFTER_CODE})[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}\\b`, "g"),
   // The type is optional: PKCS #8, which cloud consoles and openssl genpkey write, names none.
   privateKey: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
   awsKeyId: keyFormat("AKIA", String.raw`[0-9A-Z]{16}\b`),

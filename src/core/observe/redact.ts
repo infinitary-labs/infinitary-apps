@@ -29,6 +29,8 @@ const CREDENTIAL = "[redacted credential]";
 // the private key's takes only its BEGIN line, so no whole key is left to find
 // and its body stays readable. The private key is the one format of many lines.
 const API_KEY = "[redacted api key]";
+// i18n-exempt: a mask in logs, never shown as a catalog word
+const TOKEN = "[redacted token]";
 const SECRET_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [KEY_FORMATS.privateKey, HIDDEN_PRIVATE_KEY],
   [KEY_FORMATS.anthropic, API_KEY],
@@ -38,6 +40,7 @@ const SECRET_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [KEY_FORMATS.githubPat, "[redacted token]"],
   [KEY_FORMATS.gitlab, "[redacted token]"],
   [KEY_FORMATS.atlassian, "[redacted token]"],
+  [KEY_FORMATS.azureDevOps, TOKEN],
   [NAMED_FORMS.header, CREDENTIAL],
   [NAMED_FORMS.bearer, "Bearer [redacted]"],
   [NAMED_FORMS.assignment, CREDENTIAL],

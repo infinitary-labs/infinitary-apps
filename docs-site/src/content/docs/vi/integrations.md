@@ -37,10 +37,10 @@ Các nút bên dưới mỗi nhóm và bên dưới **Kết nối** kết nối 
 Bạn cũng có thể nhờ thuyền phó kết nối một thứ gì đó.
 Việc đăng nhập luôn do bạn thực hiện, nên thuyền phó sẽ mang đến cho bạn một thẻ mở thẻ mục này.
 
-## GitHub, GitLab, GitHub Enterprise và Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise Bitbucket và Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Đăng nhập của bạn vào nơi lưu trữ các dự án được giữ ở đây.
-Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để biết Infinitary dùng nó thế nào để clone một dự án và đề xuất các thay đổi của dự án.
+Xem [Dự án](/vi/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) để biết Infinitary dùng nó thế nào để clone một dự án và đề xuất các thay đổi của dự án.
 
 - **GitHub**: bạn nhập một mã trên trang của GitHub trong trình duyệt.
   Nếu GitHub CLI có trên máy tính nơi thuyền phó của bạn sống và tổ chức của bạn chặn các ứng dụng như Infinitary, **Dùng GitHub CLI** sẽ dùng đăng nhập mà GitHub CLI đang giữ.
@@ -53,7 +53,7 @@ Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để bi�
 - **Azure DevOps**: bạn nhập địa chỉ tổ chức của mình và dán một personal access token bạn tạo trên đó, với quyền Code (Read & write) và Project and Team (Read).
   Mỗi tổ chức có một lần đăng nhập riêng, dùng được cho cả địa chỉ dev.azure.com lẫn visualstudio.com.
 
-Mỗi hàng có hai thao tác: một thao tác đọc, và một thao tác thay đổi thứ gì đó, chẳng hạn **Thay đổi điều gì đó trên GitHub**.
+Mỗi hàng, trừ hàng Azure DevOps chưa có thao tác nào, có hai thao tác: một thao tác đọc, và một thao tác thay đổi thứ gì đó, chẳng hạn **Thay đổi điều gì đó trên GitHub**.
 Đó là những gì thuyền phó và thủy thủ đoàn dùng để tra cứu hoặc hành động ở đó ngoài công việc riêng của một tác vụ.
 Nhánh, pull request, các kiểm tra và việc gộp của một tác vụ thì theo cài đặt dự án của bạn.
 

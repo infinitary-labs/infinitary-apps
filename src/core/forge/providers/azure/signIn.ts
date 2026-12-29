@@ -7,7 +7,7 @@ import { AzureClient } from "./client";
 /** The user name git sends with a personal access token, which Azure DevOps reads as no name at all. */
 export const AZURE_GIT_USER = "infinitary";
 
-/** A personal access token: 52 letters and digits for the current kind, older ones are shorter. */
+/** A personal access token: letters and digits only, 84 of them since July 2024 and 52 before. */
 const AZURE_KEY = /^[A-Za-z0-9]{20,128}$/;
 
 /**

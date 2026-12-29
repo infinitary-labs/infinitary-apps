@@ -37,10 +37,10 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 일등항해사에게 연결해 달라고 요청할 수도 있어요.
 로그인은 언제나 선장님이 직접 하므로, 일등항해사는 이 탭을 여는 카드를 가져와요.
 
-## GitHub, GitLab, GitHub Enterprise, Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket, Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 프로젝트가 있는 곳의 로그인이 여기에 보관돼요.
-Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안하는 방법은 [프로젝트](/ko/projects/#your-github-gitlab-or-bitbucket-sign-in)를 보세요.
+Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안하는 방법은 [프로젝트](/ko/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in)를 보세요.
 
 - **GitHub**: 브라우저의 GitHub 페이지에 코드를 입력해요.
   일등항해사가 있는 컴퓨터에 GitHub CLI가 있고 조직이 Infinitary 같은 앱을 막는다면, **GitHub CLI 사용**이 GitHub CLI에 이미 있는 로그인을 써요.
@@ -53,7 +53,7 @@ Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안�
 - **Azure DevOps**: 선장님 조직의 주소를 입력하고, 그 조직에서 만든 개인용 액세스 토큰을 Code (Read & write) 및 Project and Team (Read) 권한과 함께 붙여 넣어요.
   조직마다 로그인이 따로 있고, dev.azure.com과 visualstudio.com 주소 모두에 쓸 수 있어요.
 
-줄마다 동작이 두 개 있어요: 읽는 동작 하나와, **GitHub에서 무언가 변경**처럼 무언가를 바꾸는 동작 하나예요.
+아직 동작이 없는 Azure DevOps 줄을 빼고, 줄마다 동작이 두 개 있어요: 읽는 동작 하나와, **GitHub에서 무언가 변경**처럼 무언가를 바꾸는 동작 하나예요.
 일등항해사와 선원들은 작업 자체의 일을 넘어 그곳에서 무언가를 찾아보거나 행동할 때 이 동작들을 써요.
 작업의 분기, 끌어오기 요청, 검사, 병합은 대신 프로젝트의 설정을 따라요.
 

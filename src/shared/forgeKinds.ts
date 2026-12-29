@@ -264,9 +264,6 @@ const AZURE_SIGN_IN: SignInHost = {
       ? `https://dev.azure.com/${organization}/_usersSettings/tokens`
       : "https://dev.azure.com/";
   },
-  // The token page cannot tick scopes for a link, so the key form names them.
-  // i18n-exempt: Azure DevOps's own names for its token scopes
-  keyScopes: ["Code (Read & write)", "Project and Team (Read)"],
 };
 
 export const SIGN_IN_HOSTS: Readonly<Record<SignInKind, SignInHost>> = {

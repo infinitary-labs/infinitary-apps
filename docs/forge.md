@@ -29,6 +29,7 @@ A `Forge` is per repository.
 `createForgeResolver` in `src/core/forge/index.ts` picks it from the repository's `host`, which the registry stamps from its `origin` through `forgeOf` (`src/shared/forge.ts`) at insert and migration 40 backfilled for older rows (logged in `forge_backfill`).
 The composition root binds an implementation per kind (`ForgeBindings`); a kind with none is a plain host.
 GitHub, GitLab and Bitbucket are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
+Azure DevOps is signed in to and listed but not bound, so its projects are plain Git until its pull requests arrive ("Azure DevOps sign-in and projects" below).
 Bitbucket is Bitbucket Cloud at bitbucket.org ("Bitbucket sign-in and projects" and "Bitbucket pull requests" below), and Bitbucket Data Center 8.19 or newer at any other address ("Bitbucket Data Center" below).
 
 ## Commit identity on a connection
@@ -279,7 +280,10 @@ It reads a fact from the shared table in `src/shared/forgeKinds.ts`, which holds
 A row names the kind's public host, its word for a change and its handle, the `#N` or `!N` before a number, its change and compare pages and how the compare page names its two branches (`compareRange`), whether owner and name ignore case, a draft's title marker, whether a description runs quick actions, whether a refused fetch waits only on a known host, its key page and sample address, its server integration and whether it takes batches.
 A fact only one part of the core uses, such as a REST path the gateway or the write guard reads, sits in that file as a record keyed by kind, so a missing kind fails the typecheck there.
 A new kind of host is a new row and a new entry in each of those records, never another comparison to GitLab in shared code.
-Every kind the app signs in to is one of those rows (`SIGN_IN_HOSTS`), which also names the account its key page belongs to and the scopes its key form names where that page cannot tick them (Bitbucket's).
+Every kind the app signs in to is one of those rows (`SIGN_IN_HOSTS`),
+which also names the account its key page belongs to and the scopes its key form names where that page cannot tick them (Bitbucket's,
+and Azure DevOps's,
+whose words are in the catalog).
 Some shared code still tests whether a kind is GitHub for a GitHub-only behavior, such as a story's attachment forms, merging past branch rules, the gateway's sent comments and workflow dispatches, and a placed copy's sign-in words; a new kind reads those as not GitHub until that fact moves into the table or a record.
 
 ## The app's own sign-in (PR 1.2)
@@ -837,7 +841,11 @@ A pasted Azure Repos link is looked up exactly (`findProject`).
 The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`, and `routedSpellings` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host.
 A project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
 An HTTPS refusal from `dev.azure.com` or the organization's host waits for that organization's sign-in through `forgeAuthRequired`, and a refusal from another organization's address does not.
-Azure's token is 52 letters and digits with no prefix, so `src/shared/keyFormats.ts` holds no pattern for it; the health log and the sign-ins list never carry the key, which the journey checks.
+A token made since July 2024 is 84 letters and digits with `AZDO` at the 77th to 80th,
+which `src/shared/keyFormats.ts` hides on screen and in logs;
+an older one is 52 with no frame to recognise,
+so only the sign-in's own handling keeps it out of the health log and the sign-ins list never carry a key,
+which the journey checks.
 
 ## Bitbucket pull requests
 
@@ -1012,7 +1020,15 @@ Evidence: `providers/gitlab/gitlabForge.outsidePass.bounded.test.ts`.
 
 ## A computer's own sign-in
 
-A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterprise, GitLab and Bitbucket for its own clones and pushes, and never uses this Mac's sign-in; pull requests are still opened, checked and merged from this Mac, with its own (design skill `components/devices/SignInOnAMac`, "GitHub on another device").
+A computer that runs work (`docs/helper.md`) signs in to GitHub,
+GitHub Enterprise,
+GitLab,
+Bitbucket and Azure DevOps for its own clones and pushes,
+and never uses this Mac's sign-in;
+pull requests are still opened,
+checked and merged from this Mac,
+with its own (design skill `components/devices/SignInOnAMac`,
+"GitHub on another device").
 
 - **The same service, there.**
   The computer keeps a `ForgeSignIns` of its own over `work/forges/` (`startComputerForges`, `src/core/helper/forges.ts`), from the same providers as this Mac (`forgeSignInProviders`, `src/core/forge/index.ts`): the same 0700/0600 files, health log, five health rules and renewal of a short-lived sign-in, on that computer's own minute tick.

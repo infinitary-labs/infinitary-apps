@@ -212,9 +212,6 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(read.find((comment) => comment.id === 9001)?.relation).toBe("cannot-write");
   });
 
-  // The bug this guards: a lookup that failed for a moment counted a maintainer
-  // as one who cannot write, and the watcher kept the note as seen, so it never
-  // woke with the right relation.
   it.each(["transient", "sign-in"] as const)(
     "leaves an author's notes to the next reading after a %s lookup failure, and names the others",
     async (failure) => {

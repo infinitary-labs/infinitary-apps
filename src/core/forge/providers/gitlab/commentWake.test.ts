@@ -174,8 +174,6 @@ describe("comments on a GitLab merge request", () => {
     expect(h.discussions[0]?.resolved).toBe(true);
   });
 
-  // The bug this guards: a note within the read limit as GitLab sent it passed
-  // the limit once the gateway rendered it, and was served whole past it.
   it("cuts a note whose answer fits the read limit as GitLab sent it but not as served", async () => {
     const h = setup();
     const maintainer = { id: WRITER, username: "maintainer" };
@@ -195,9 +193,6 @@ describe("comments on a GitLab merge request", () => {
     expect(words.note).toContain("is cut at");
   });
 
-  // The bug this guards: a resolve kept for the captain's click reached GitLab
-  // when they sent it, but its answer too long to read came back as an unknown
-  // outcome instead of the receipt a resolve sent at once gets.
   it("answers a resolve sent on the captain's click with the receipt a resolve sent at once gets", async () => {
     const h = setup();
     // A task that only answers keeps even its own project's writes for the captain.

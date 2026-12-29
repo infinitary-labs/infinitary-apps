@@ -114,8 +114,8 @@ type List = (path: string) => Promise<{ body: unknown; next: number | null }>;
  * level in the project (undefined when none); both are asked only when a
  * note is left to describe, so a reading with nothing new costs the
  * discussion list alone. A refused role lookup counts that author as one who
- * cannot write; one that failed for now leaves that author's notes out, for
- * the next reading, and marks this one incomplete.
+ * cannot write; one GitLab could not answer for now, or a lapsed sign-in stopped,
+ * leaves that author's notes out, for the next reading, and marks this one incomplete.
  */
 export async function readGitLabMergeRequestComments(
   list: List,
@@ -244,8 +244,7 @@ async function writeRoles(
         roles.set(id, level !== undefined && level >= DEVELOPER);
       } catch (caught) {
         if (!(caught instanceof ForgeError)) throw caught;
-        // A refusal answers the same on every reading, so it leaves them as one who
-        // cannot write; an unreachable host or a lapsed sign-in says nothing of them.
+        // A refusal is GitLab's answer about them; an unreachable host or a lapsed sign-in is not.
         if (caught.failure === "transient" || caught.failure === "sign-in") unread.add(id);
       }
     }),

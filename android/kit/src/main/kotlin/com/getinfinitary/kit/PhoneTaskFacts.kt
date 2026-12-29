@@ -601,9 +601,9 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
 
 /** Whether an open step asks the captain now, as the Mac's `stepAsksCaptain` reads it (src/shared/stepWaits.ts). */
 fun stepAsksCaptain(required: PhoneTask.RequiredAction): Boolean =
-    required.state != "blocked" && !required.answering
+    required.state == "ready" && !required.answering
 
-/** A step's reason beside Queued or Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts). */
+/** A step's reason beside Queued, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts). */
 internal fun stepStatusWords(required: PhoneTask.RequiredAction): String {
     val back = required.wayBack?.let { stepWayBackWords(it) }
     return when (required.state) {

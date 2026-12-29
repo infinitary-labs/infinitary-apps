@@ -448,7 +448,7 @@ Faça o que ele diz e depois pressione o botão dele para confirmar.
 Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o seu imediato providencia uma correção.
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
 Numa etapa assim, ele é o botão principal, e o botão da própria etapa fica ao lado para quando você já fez a etapa por conta própria.
-**Agora não** deixa o cartão em Aguardando você, em Tarefas, onde a linha dele diz o que traz o cartão de volta, ou que nada está configurado para isso; **Mostrar o cartão** na tarefa o mostra de novo.
+**Agora não** move o cartão para Na fila, em Tarefas, onde a linha dele diz o que traz o cartão de volta, ou que nada está configurado para isso; **Mostrar o cartão** na tarefa o mostra de novo.
 Quando você adia um passo até que algo aconteça, como uma versão, seu imediato registra essa espera, e o mesmo cartão volta nesse momento.
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.
 

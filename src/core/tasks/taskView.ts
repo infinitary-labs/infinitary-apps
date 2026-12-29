@@ -6,7 +6,7 @@ import type { Slot } from "@shared/modelSlots";
 import { savedPlanTasks } from "@shared/putOff";
 import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
-import { waitsOnCaptain } from "@shared/stepWaits";
+import { stepStateShown, waitsOnCaptain } from "@shared/stepWaits";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
 import type {
@@ -456,7 +456,7 @@ export function viewOf(
       ? {
           requiredAction: {
             cardId: record.delivery.captainAction.cardId,
-            state: record.delivery.captainAction.state,
+            state: stepStateShown(record.delivery.captainAction),
             result: captainActionResult(record.delivery.captainAction),
             ...(open ? { wayBack: stepWayBack(options.tasks.graph, record) } : {}),
             ...(run ? { run } : {}),

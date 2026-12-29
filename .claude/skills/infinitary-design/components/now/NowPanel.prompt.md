@@ -3,13 +3,13 @@ When expanded, it has no waiting/working counts line: the host title row carries
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
 The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done, 7d".
 The order is nearest to happening first: waiting on you, working, queued, backlog, done, 7d.
-Queued is open work that starts by itself when nothing holds it (start policy when ready), a task that is starting until its crewmate begins, and a step only the captain can do whose card is still held on its waits, since that card comes up by itself once they clear; backlog is open work that waits for the captain's word (start policy on request).
+Queued is open work that starts by itself when nothing holds it (start policy when ready), a task that is starting until its crewmate begins, and a step only the captain can do whose card is still held on its waits, since that card comes up by itself once they clear, or that they put off, until its card is shown again; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
 The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words.
 Empty groups are absent.
 When collapsed, the host header draws what the panel says it holds, in order of who moves next, `N waiting N could not start N working`, the middle part only while a task could not start and `0 waiting` then said only on rest, so "1 could not start" shows whole on the narrowest rail (`Panel.prompt.md`, "The collapsed summary"), and Open task board beside the chevron; Search tasks and Group tasks are drawn only while the panel is expanded.
 
-Waiting on you means a live task has a reachable ready decision: `waitingCardId`, not the broader `flags.needsYou` attention flag, or a step only the captain can do whose card is up or that they put off (`stepAsksCaptain`).
+Waiting on you means a live task has a reachable ready decision: `waitingCardId`, not the broader `flags.needsYou` attention flag, or a step only the captain can do whose card is up (`stepAsksCaptain`).
 A merge card whose Merge the host holds behind its change asks nothing (`mergeHeldOn`), put aside or not.
 A card or step the captain replied under asks nothing until its author answers (`authorOwesAnswer`): a first mate's card they put aside and a step list under Working with the word "first mate", and pressing the row still opens the card.
 Hidden replies, Working cards, ordinary notes, no-card holds, dead dependencies and closed tasks do not create a waiting row or compact count unless they have a minimized card.

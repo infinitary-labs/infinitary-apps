@@ -758,8 +758,9 @@ describe("the task protocol (task-system P3)", () => {
       reviewVerdict: "findings",
       reviewSha: head,
     });
-    // The row's own step summary stays; its terminal run rides only the record's read.
-    expect(row?.requiredAction).toMatchObject({ cardId: "card-rebuild", state: "deferred" });
+    // The row's own step summary stays, still asking while its run is out; the run itself rides
+    // only the record's read.
+    expect(row?.requiredAction).toMatchObject({ cardId: "card-rebuild", state: "ready" });
     expect(carriesTerminalStep(JSON.stringify(board))).toBe(false);
 
     const detail = taskDetailSchema.parse(protocol.detail("a"));

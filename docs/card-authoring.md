@@ -2700,5 +2700,10 @@ a live card's own `<details>` still reload closed,
 except a text marked `data-inf-fold`,
 which the card's draft keeps open ("Unsent picks follow you").
 Bringing it back focuses the card at the default size; after a restart it returns with its picks and without an unsent reply.
-The first mate’s asked `show-card` action uses `inf:cards:show`: an open card returns, and a closed card opens read-only.
+The first mate’s asked `show-card` action uses `inf:cards:show`:
+an open card returns,
+and a closed card opens read-only,
+except a step the captain put off,
+whose card goes up again (`docs/required-actions.md`,
+"A step's way back").
 The first mate has no action that puts a card aside.

@@ -38,7 +38,7 @@ data class SceneTask(
     val startAttemptPhase: String? = null,
     val startPolicy: String? = null,
     val requiredAction: Boolean = false,
-    /** Its step's card is still held on its waits (`stepAsksCaptain`), so it lists under Queued. */
+    /** Its step's card is still held on its waits or was put off (`stepAsksCaptain`), so it lists under Queued. */
     val stepHeld: Boolean = false,
     val backlogSince: Double? = null,
     val firstmate: String? = null,

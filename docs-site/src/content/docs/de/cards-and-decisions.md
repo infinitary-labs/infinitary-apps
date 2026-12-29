@@ -448,7 +448,7 @@ Tu, was sie sagt, und drück dann ihre Schaltfläche zur Bestätigung.
 Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl **Es ist fehlgeschlagen**, und dein erster Offizier sorgt für eine Lösung.
 Ein Schritt auf einer Website kann außerdem **Im Browser der Crew erledigen** anbieten: Dein erster Offizier startet eine Aufgabe, die den Schritt im Browser der Crew erledigt, und du meldest dich dort nur an, gibst einen Code ein, bezahlst oder wählst.
 Bei einem solchen Schritt ist sie die Hauptschaltfläche, und die eigene Schaltfläche des Schritts bleibt daneben, falls du den Schritt schon selbst erledigt hast.
-**Nicht jetzt** lässt es in „Aufgaben“ unter „Wartet auf dich“ liegen, wo seine Zeile sagt, was seine Karte zurückbringt, oder dass nichts dafür eingestellt ist; **Karte anzeigen** in seiner Aufgabe zeigt sie wieder an.
+**Nicht jetzt** verschiebt es in „Aufgaben“ nach „Eingereiht“, wo seine Zeile sagt, was seine Karte zurückbringt, oder dass nichts dafür eingestellt ist; **Karte anzeigen** in seiner Aufgabe zeigt sie wieder an.
 Wenn du einen Schritt verschiebst, bis etwas passiert, etwa ein Release, hält dein erster Offizier diese Wartezeit fest, und dieselbe Karte kommt dann zurück.
 **Ablehnen** heißt, dass du es nicht tust: Die Karte schließt sich, der Schritt wird verworfen, und dein erster Offizier erfährt dein Nein mit allem, was du geschrieben hast.
 

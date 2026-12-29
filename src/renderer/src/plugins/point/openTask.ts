@@ -42,10 +42,10 @@ export function openTaskOn(
 
 /**
  * A required action the captain put off with Not now, or one presented and
- * since hidden (docs/task-record.md): its row stays under Waiting on you
- * with no open card, and the one typed show-card operation puts its card
- * up again, as the record's Show the card does. One still blocked by its
- * prerequisites has no card to show, and the operation would refuse it.
+ * since hidden (docs/task-record.md): its row has no open card, and the one
+ * typed show-card operation puts its card up again, as the record's Show the
+ * card does. One still blocked by its prerequisites has no card to show, and
+ * the operation would refuse it.
  */
 function showableRequiredAction(detail: Pick<TaskView, "status" | "requiredAction">): boolean {
   const state = detail.requiredAction?.state;

@@ -720,7 +720,7 @@ data class PhoneTask(
     /**
      * The Mac's `nowGroupOf` (src/shared/nowPanel.ts) through its generated table. A note's answer, like a card put
      * aside, lists under Waiting on you whatever the task's state, as the table's minimized input does; a step whose
-     * card is still held on its waits lists under Queued, and one the captain replied under lists under Working.
+     * card is still held on its waits, or was put off, lists under Queued, and one the captain replied under lists under Working.
      */
     val group: PhoneTaskGroup?
         get() = PhoneTaskGroup.reading(

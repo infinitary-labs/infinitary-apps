@@ -581,10 +581,10 @@ public struct PhoneTaskFacts: Sendable {
 
 /// Whether an open step asks the captain now, as the Mac's `stepAsksCaptain` reads it (src/shared/stepWaits.ts).
 func stepAsksCaptain(_ required: PhoneTask.RequiredAction) -> Bool {
-    required.state != "blocked" && required.answering != true
+    required.state == "ready" && required.answering != true
 }
 
-/// A step's reason beside Queued or Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts).
+/// A step's reason beside Queued, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts).
 func stepStatusWords(_ required: PhoneTask.RequiredAction) -> String {
     let back = required.wayBack.flatMap(stepWayBackWords)
     if required.state == "deferred" { return back ?? (required.wayBack != nil ? PhoneMessages.taskStatusStepPutOff() : "") }

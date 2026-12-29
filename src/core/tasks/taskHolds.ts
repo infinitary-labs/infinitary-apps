@@ -1,5 +1,5 @@
 import { type HoldAction, type HoldOwner, overridePasses } from "@shared/holds";
-import { stepAsksCaptain } from "@shared/stepWaits";
+import { stepAsksCaptain, stepStateShown } from "@shared/stepWaits";
 import type { TaskDelivery, TaskGate, TaskRecord } from "../storage/taskRecords";
 
 type Action = Extract<HoldAction, "close" | "start" | "move" | "merge">;
@@ -70,8 +70,8 @@ export function liveGates(record: Gated | undefined) {
 
 /**
  * The live captain gate that asks the captain now: none on a step whose card
- * is still held on its waits (`stepAsksCaptain`), whose gate names its card
- * and holds it as before but asks nothing until the card comes up
+ * is still held on its waits or was put off (`stepAsksCaptain`), whose gate
+ * names its card and holds it as before but asks nothing until the card comes up
  * (docs/required-actions.md, "A step's waits"). Holds read `liveGates`.
  */
 export function askingDecision(
@@ -79,7 +79,7 @@ export function askingDecision(
 ): TaskGate | null {
   const decision = liveGates(record).decision;
   const step = record?.delivery?.captainAction;
-  return decision && step && !stepAsksCaptain(step) ? null : decision;
+  return decision && step && !stepAsksCaptain({ state: stepStateShown(step) }) ? null : decision;
 }
 
 /** A timeline event can predate the current gate shape. */

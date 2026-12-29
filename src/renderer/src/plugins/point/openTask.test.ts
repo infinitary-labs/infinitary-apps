@@ -125,7 +125,7 @@ describe("opening a task whose card is put aside", () => {
 });
 
 /**
- * A Waiting on you row for a required action the captain put off with Not
+ * The row of a required action the captain put off with Not
  * now (INF-358; the captain's "it should directly open the decision card
  * that's waiting on the user, not the task card"): the row has no open card,
  * so the click runs the typed show-card operation and brings the card it

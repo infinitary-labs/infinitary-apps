@@ -1226,6 +1226,11 @@ export class CardService {
     return this.requiredActions.presentRequiredAction(taskId);
   }
 
+  /** `CardRequiredActions.presentPutOffStep`. */
+  presentPutOffStep(cardId: string): void {
+    this.requiredActions.presentPutOffStep(cardId);
+  }
+
   /**
    * The captain's put aside (`aside` true) or bring back (`aside` false),
    * from the window's minus, a phone, the call's voice, the first mate's

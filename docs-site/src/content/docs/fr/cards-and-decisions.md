@@ -448,7 +448,7 @@ Faites ce qu’elle dit, puis appuyez sur son bouton pour confirmer.
 Si cela n’a pas marché, collez ce que vous avez vu dans son champ et choisissez **Ça n’a pas marché**, et votre second organise une correction.
 Une étape sur un site web peut aussi proposer **Le faire dans le navigateur de l’équipage** : votre second lance une tâche qui fait l’étape dans le navigateur de l’équipage, et vous n’y faites que vous connecter, saisir un code, payer ou choisir.
 Sur une telle étape, c’est le bouton principal, et le bouton propre à l’étape reste à côté pour le cas où vous l’avez déjà faite vous-même.
-**Pas maintenant** la laisse sous En attente de vous dans Tâches, où sa ligne dit ce qui ramène sa carte, ou que rien n'est prévu pour cela ; **Afficher la carte** dans sa tâche la réaffiche.
+**Pas maintenant** la déplace sous En attente dans Tâches, où sa ligne dit ce qui ramène sa carte, ou que rien n'est prévu pour cela ; **Afficher la carte** dans sa tâche la réaffiche.
 Quand vous reportez une étape jusqu'à ce que quelque chose arrive, comme une version, votre second enregistre cette attente, et la même carte revient alors.
 **Refuser** indique que vous ne le ferez pas : la carte se ferme, l’étape est abandonnée, et votre second reçoit votre refus avec ce que vous avez écrit.
 

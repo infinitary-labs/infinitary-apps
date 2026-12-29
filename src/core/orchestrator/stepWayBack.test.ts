@@ -6,6 +6,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { seedTask } from "../tasks/seedTask";
 import { stepWayBack } from "../tasks/stepWaits";
 import { TaskGraph } from "../tasks/taskGraph";
+import { askingDecision } from "../tasks/taskHolds";
 
 // INF-14081, part step-way-back, which the captain approved: "a step the
 // captain puts off always has a recorded way back" (docs/required-actions.md,
@@ -123,6 +124,11 @@ describe("a step's way back (bounded check, INF-14081 part step-way-back)", () =
       expect(f.h.tasks.timeline(f.step.id).map((event) => event.text)).toContain(
         m.taskNoteStepPutOffNothing(),
       );
+      // Issue #734: put off, it waits on the captain no more, and no clock time can hold it.
+      expect(askingDecision(f.record())).toBeNull();
+      expect(
+        f.h.tasks.turns.hold(f.step.id, { until: Date.now() + 3_600_000, reason: "tomorrow" }),
+      ).toMatchObject({ ok: false, text: expect.stringContaining("which no time holds") });
     }
     for (const wait of waits) PUT[wait].put(f);
 
@@ -142,6 +148,7 @@ describe("a step's way back (bounded check, INF-14081 part step-way-back)", () =
       expect(f.card()).toBeUndefined();
       expect(f.record().delivery?.captainAction?.state).toBe("deferred");
       expect(stepWayBack(f.h.tasks.graph, f.record())).toEqual({ kind: "none" });
+      expect(askingDecision(f.record())).toBeNull();
       return;
     }
     expect(f.card()).toBeUndefined();
@@ -150,11 +157,34 @@ describe("a step's way back (bounded check, INF-14081 part step-way-back)", () =
     for (const [index, wait] of waits.entries()) {
       await PUT[wait].clear(f);
       await f.sweep();
-      if (index < waits.length - 1) expect(f.card()).toBeUndefined();
+      if (index < waits.length - 1) {
+        expect(f.card()).toBeUndefined();
+        expect(askingDecision(f.record())).toBeNull();
+      }
     }
-    // Every wait cleared: the same card is back, and no second step was filed.
+    // Every wait cleared: the same card is back, asking again, and no second step was filed.
     expect(f.card()?.id).toBe(f.cardId);
+    expect(askingDecision(f.record())).not.toBeNull();
     expect(steps()).toBe(1);
+  });
+
+  // Issue #734: a step left with Not now waits on the captain again once its card is shown, such
+  // as by a schedule, which has only the closed card's id. It opened read-only and asked nothing.
+  it("puts a put-off step's card up again when it is shown by its id, and no finished step's", async () => {
+    const f = await shownStep();
+    const { cards } = f.h.supervisor;
+    f.h.supervisor.cardActions.act(f.cardId, "defer");
+    expect(f.card()).toBeUndefined();
+    cards.presentPutOffStep(f.cardId);
+    expect(f.card()?.actions.map((action) => action.id)).toEqual(
+      expect.arrayContaining(["defer", "confirm"]),
+    );
+    expect(f.record().delivery?.captainAction?.state).toBe("ready");
+    expect(askingDecision(f.record())).not.toBeNull();
+    f.h.supervisor.cardActions.act(f.cardId, "confirm");
+    expect(f.record().status).toBe("done");
+    cards.presentPutOffStep(f.cardId);
+    expect(f.card()).toBeUndefined();
   });
 
   it("names what brings the card back, in the order the waits hold it", async () => {

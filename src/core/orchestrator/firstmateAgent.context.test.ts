@@ -171,6 +171,12 @@ describe("the backlog's count of work waiting on the captain", () => {
       expect.objectContaining({ project: "SCR", unstarted: 1, waiting_on_you: 1 }),
     ]);
     expect(up.about).toContain(`${about} (waiting on you)`);
+    // Issue #734: Not now takes the step out of the count until its card is shown again.
+    tasks.delivery.deferCaptainAction(step.id);
+    const putOff = await ask("and after Not now?");
+    expect(putOff.projects).toEqual([expect.objectContaining({ project: "SCR", unstarted: 1 })]);
+    expect(putOff.projects?.[0]).not.toHaveProperty("waiting_on_you");
+    expect(putOff.about).toContain(`${about} (open)`);
   });
 });
 

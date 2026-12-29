@@ -101,6 +101,20 @@ export class CardRequiredActions {
     this.host.tasks.delivery.deferCaptainAction(row.id, { state: "blocked" });
   }
 
+  /**
+   * A closed card shown by its id goes up again with its choices when it is an
+   * open step's own, as the record's Show the card does it, so a step the
+   * captain put off asks them again (docs/required-actions.md, "A step's way
+   * back"). Every other closed card is left closed.
+   */
+  presentPutOffStep(cardId: string): void {
+    if (this.cards.has(cardId)) return;
+    const taskId = this.host.cardStore.past(cardId)?.taskId;
+    const row = taskId ? this.host.tasks.get(taskId) : undefined;
+    if (row?.status === "open" && row.delivery?.captainAction?.cardId === cardId)
+      this.presentRequiredAction(row.id);
+  }
+
   /** Presentation state and the card commit together, so a crash cannot lose its first offer. */
   presentRequiredAction(taskId: string): boolean {
     if (this.stepsAwaitingTurnEnd.has(taskId)) return false;

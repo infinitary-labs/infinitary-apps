@@ -393,7 +393,7 @@ describe("waiting on you holds only what the captain can act on now", () => {
                         const choiceNow = cardKind === "ready";
                         // Issue #1244: a card you replied under is its author's turn, whatever its task's status.
                         const asideAsks = aside && cardKind !== "held" && cardKind !== "replied";
-                        const stepAsks = step === "ready" || step === "deferred";
+                        const stepAsks = step === "ready";
                         const asks = answer || asideAsks || (live && (choiceNow || stepAsks));
                         const group = nowGroupOf(presented);
                         const mark = taskStatusOf(presented).mark;
@@ -402,7 +402,7 @@ describe("waiting on you holds only what the captain can act on now", () => {
                         expect(mark === "waiting", label).toBe(
                           live && (answer || choiceNow || stepAsks),
                         );
-                        if (live && step === "blocked" && !asks) {
+                        if (live && (step === "blocked" || step === "deferred") && !asks) {
                           expect(group, label).toBe("queued");
                           expect(mark, label).toBe("queued");
                         }
@@ -431,26 +431,24 @@ describe("waiting on you holds only what the captain can act on now", () => {
   it("lists a step whose card you replied under in Working, with your first mate, until its answer lands", () => {
     const stepCard: Card = { ...readyMerge, id: "card-step", author: "firstmate" };
     const project = { id: "infinitary", name: "infinitary", counts: { waitingOnYou: 1 } };
-    for (const state of ["ready", "deferred"] as const) {
-      const row = task({
-        projectId: "infinitary",
-        kind: "operation",
-        waitingCardId: stepCard.id,
-        requiredAction: stepOf(state),
-      });
-      const board = { seq: 1, at: 1, projects: [project], tasks: [row], links: [] } as never;
-      const replied = presentBoard(board, [{ ...stepCard, awaiting: "answer" }]);
-      expect(nowGroupOf(replied.tasks[0]!), state).toBe("working");
-      expect(taskStatusOf(replied.tasks[0]!), state).toMatchObject({
-        mark: "working",
-        reason: "With your first mate",
-      });
-      expect(replied.projects[0]?.counts.waitingOnYou, state).toBe(0);
-      // Read again over cards that no longer owe an answer, the same row asks again.
-      const answered = presentBoard(replied, [stepCard]);
-      expect(nowGroupOf(answered.tasks[0]!), state).toBe("waiting");
-      expect(answered.projects[0]?.counts.waitingOnYou, state).toBe(1);
-    }
+    const row = task({
+      projectId: "infinitary",
+      kind: "operation",
+      waitingCardId: stepCard.id,
+      requiredAction: stepOf("ready"),
+    });
+    const shown = { seq: 1, at: 1, projects: [project], tasks: [row], links: [] } as never;
+    const replied = presentBoard(shown, [{ ...stepCard, awaiting: "answer" }]);
+    expect(nowGroupOf(replied.tasks[0]!)).toBe("working");
+    expect(taskStatusOf(replied.tasks[0]!)).toMatchObject({
+      mark: "working",
+      reason: "With your first mate",
+    });
+    expect(replied.projects[0]?.counts.waitingOnYou).toBe(0);
+    // Read again over cards that no longer owe an answer, the same row asks again.
+    const answered = presentBoard(replied, [stepCard]);
+    expect(nowGroupOf(answered.tasks[0]!)).toBe("waiting");
+    expect(answered.projects[0]?.counts.waitingOnYou).toBe(1);
     // A step still held on its waits asked nothing, so a reply under its card moves no turn.
     const held = task({ kind: "operation", requiredAction: stepOf("blocked") });
     const board = { seq: 1, at: 1, projects: [], tasks: [held], links: [] };
@@ -473,7 +471,7 @@ describe("waiting on you holds only what the captain can act on now", () => {
     // The same step once its card is up, or put off with nothing set to bring it back.
     expect(nowGroupOf({ ...held, requiredAction: stepOf("ready") })).toBe("waiting");
     expect(taskStatusOf({ ...held, requiredAction: stepOf("deferred") })).toMatchObject({
-      mark: "waiting",
+      mark: "queued",
       reason: "Put off. Nothing is set to bring its card back",
     });
   });

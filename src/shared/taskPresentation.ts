@@ -205,7 +205,7 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       task.waitingCardMerges ? m.taskStatusWaitingMerge() : m.taskStatusDecisionReady(),
     );
   }
-  // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
+  // A step whose card is held on its waits, or that was put off: Queued, with what brings it up.
   // One the captain replied under is with the first mate until its answer lands.
   if (task.requiredAction)
     return task.requiredAction.answering
@@ -359,8 +359,8 @@ export function taskStatusLabel(reading: TaskStatusReading): string {
 }
 
 /**
- * A step's reason: beside Queued, what brings its card up; beside Waiting on
- * you, once put off with Not now, that nothing is set to
+ * A step's reason beside Queued: what brings its card up, or, once put off
+ * with Not now, that nothing is set to
  * (docs/required-actions.md, "A step's way back"). An older home sends no way
  * back and keeps its old words.
  */

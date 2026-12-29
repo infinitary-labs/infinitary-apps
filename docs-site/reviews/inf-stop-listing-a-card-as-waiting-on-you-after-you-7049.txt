@@ -1,0 +1,11 @@
+reviewed ar/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed de/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed es/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed fr/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed ja/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed ko/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed pt-br/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed ru/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed vi/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed zh-hans/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183
+reviewed zh-hant/cards-and-decisions.md #things-only-you-can-do read=d46ed3085d02099f lines=476845aa,2b87d183

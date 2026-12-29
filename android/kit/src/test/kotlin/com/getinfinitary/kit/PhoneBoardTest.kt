@@ -59,7 +59,8 @@ class PhoneBoardTest {
 
     /**
      * INF-17075: a step whose card waits on other work or a tag, and a merge card whose Merge waits on its crewmate's
-     * newer card, ask the captain nothing yet, so neither lists under Waiting on you.
+     * newer card, ask the captain nothing yet, so neither lists under Waiting on you. Issue #734: nor does a step they
+     * put off, whose row says so and whose record still shows its card.
      */
     @Test fun aStepHeldOnOtherWorkListsUnderQueuedAndOneThatAsksUnderWaitingOnYou() {
         val rows = listOf("blocked", "ready", "deferred").mapIndexed { index, step ->
@@ -67,10 +68,13 @@ class PhoneBoardTest {
                 it["requiredAction"] = mapOf("cardId" to "c-$step", "state" to step)
             }
         }
-        val groups = board(rows).groups
-        assertEquals(PhoneTaskGroup.queued, groups["t-blocked"])
-        assertEquals(PhoneTaskGroup.waiting, groups["t-ready"])
-        assertEquals(PhoneTaskGroup.waiting, groups["t-deferred"])
+        val shown = board(rows)
+        assertEquals(PhoneTaskGroup.queued, shown.groups["t-blocked"])
+        assertEquals(PhoneTaskGroup.waiting, shown.groups["t-ready"])
+        assertEquals(PhoneTaskGroup.queued, shown.groups["t-deferred"])
+        val putOff = shown.tasks.first { it.id == "t-deferred" }
+        assertEquals("put off", PhoneTaskList.word(putOff))
+        assertEquals("show-card", PhoneRecord.bar(putOff)?.next?.raw)
     }
 
     @Test fun aHeldMergeCardPutAsideLeavesItsTaskOffWaitingOnYou() {
@@ -248,12 +252,10 @@ class PhoneBoardTest {
                 PhoneRecord.attention(presented, now = 1_793_000_002_000.0)?.title,
             )
         }
-        for (state in listOf("ready", "deferred")) {
-            assertEquals(listOf(PhoneTaskGroup.working, "first mate", PhoneRowOpening.showCard, null), step(state, "answer"))
-            val asking = step(state, null)
-            assertEquals(PhoneTaskGroup.waiting, asking.first())
-            assertEquals("Waiting for your decision", asking.last())
-        }
+        assertEquals(listOf(PhoneTaskGroup.working, "first mate", PhoneRowOpening.showCard, null), step("ready", "answer"))
+        val asking = step("ready", null)
+        assertEquals(PhoneTaskGroup.waiting, asking.first())
+        assertEquals("Waiting for your decision", asking.last())
         assertEquals(PhoneTaskGroup.queued, step("blocked", "answer").first())
     }
 

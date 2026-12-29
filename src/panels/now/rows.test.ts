@@ -345,6 +345,16 @@ describe("the Tasks panel's rows", () => {
     );
   });
 
+  // Issue #734, Waiting on you means something is ready for you now: a step left with Not now
+  // lists elsewhere, and its row says why rather than held.
+  it("marks a step you put off with the words put off, ahead of held", () => {
+    const step = { cardId: "card-9", state: "deferred" as const, result: "Waiting on you" };
+    const held = { ...task().flags, held: true };
+    expect(
+      wordOf(task({ status: "open", activity: null, flags: held, requiredAction: step })),
+    ).toBe("put off");
+  });
+
   it("carries one dim word for an open row", () => {
     const open = { status: "open" as const, activity: null };
     expect(wordOf(task({ ...open, flags: { ...task().flags, blocked: true } }))).toBe("blocked");

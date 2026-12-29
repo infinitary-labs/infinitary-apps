@@ -124,12 +124,16 @@ A merge card's, a step filed now or the first mate's step takes `waits_for` too,
 
 A cleared wait only raises the step's card: a step never starts a crewmate.
 While a wait holds its card,
-nothing asks the captain yet,
+or once the captain put it off with Not now,
+nothing asks the captain,
 so the step lists under Queued in Tasks,
 with what brings its card up,
 and moves to Waiting on you once its card is up (`stepAsksCaptain`,
 `nowGroupOf`,
 `taskStatusOf`);
+a step whose Run in Terminal is still out keeps asking,
+though its card is away and it is saved as put off,
+since the captain finishes that run themselves (`stepStateShown`);
 the project's waiting count,
 the crew's beacon,
 the widget and both phone apps read the same,
@@ -326,7 +330,10 @@ The captain's own confirmation reads “Confirmed by you”, even for a terminal
 When exit 0 completes a terminal step, the record reads “Ran in your terminal” for a local run, “Ran in its card” for Run here and “Ran over SSH” for an SSH run.
 Instructions are inert text; a confirmation runs nothing.
 Not now, the close control, navigation, replies and opening Devices do not complete the action.
-Deferred actions stay under Waiting on you in Tasks, with Show the card on the record; a reply under the card moves the step to Working until the first mate answers.
+Not now moves the step to Queued in Tasks and out of every count of what waits on the captain,
+its row marked put off,
+with Show the card on the record;
+a reply under the card moves the step to Working until the first mate answers.
 Words typed in the card's field with Not now, the completion button or Open Devices reach the first mate in one card-choice wake marked carried out.
 The card marks none of its actions as its way to say no, so it carries the app's Decline (`docs/card-authoring.md`).
 Decline is the captain's no: in the closing interaction's transaction it drops the task as cancelled, with the captain as its actor, marking the action cancelled, and closes the card.
@@ -372,10 +379,16 @@ beside Queued while a wait holds its card,
 "Its card comes up once a tag matching … holds its work",
 "… after …" an event or "… once this work is done:
 …",
-and beside Waiting on you once put off with nothing set,
+and, once put off with nothing set,
 "Put off nothing is set to bring its card back";
 an older home sends no way back and keeps "Waiting for prerequisites".
 The wait clears to the same card: no second step and no automation rule.
+No clock time holds a step (`holdRefusal`), so a day the captain names is kept by an automation rule at that time, whose turn brings the card forward.
+Bringing a put-off step's card forward by its id,
+the first mate's `show-card` included,
+puts it up again with its choices,
+as Show the card does (`CardRequiredActions.presentPutOffStep`);
+every other closed card opens read-only.
 
 ## Correcting the words
 

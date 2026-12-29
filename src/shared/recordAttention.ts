@@ -92,7 +92,8 @@ export function recordAttentionOf(task: AttentionDetail, now: number): RecordAtt
   } else if (live && task.waitingCardId) {
     // The status says a decision is waiting, and the bar has Show the card.
   } else if (live && task.requiredAction && !stepAsksCaptain(task.requiredAction)) {
-    // The status says what brings the step's card up, or that the first mate has it.
+    // The status says what brings the step's card up, that it was put off, or
+    // that the first mate has it.
   } else if (task.status === "open" && task.flags.blocked) {
     // Blocked with no live blocker: what it waited on was dropped, and its
     // edge still needs the first mate's decision before it starts

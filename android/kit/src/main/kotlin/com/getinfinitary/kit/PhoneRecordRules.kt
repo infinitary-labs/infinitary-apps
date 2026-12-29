@@ -98,8 +98,8 @@ object PhoneRecord {
             mark == "waiting" ->
                 if (task.waitingCardId != null || (task.requiredAction != null && task.requiredAction.state != "blocked")) Next.showCard else null
             // A card away for its critique or advice comes forward early from its record, and a step's card stays in reach
-            // while the first mate owes its answer, as the Mac's `recordBarOf` says.
-            task.awayCardId != null || task.requiredAction?.answering == true -> Next.showCard
+            // while the first mate owes its answer or once the captain put it off, as the Mac's `recordBarOf` says.
+            task.awayCardId != null || task.requiredAction?.answering == true || task.requiredAction?.state == "deferred" -> Next.showCard
             mark == "starting" -> Next.starting
             !work -> null
             startable -> if (task.startNotice != null) Next.tryAgain else if (task.savedPlan == true) Next.reopenPlan else Next.start
@@ -370,7 +370,7 @@ object PhoneRecord {
         } else if (live && task.waitingCardId != null) {
             // The status says a decision waits, and the bar has Show the card.
         } else if (live && task.requiredAction != null && !stepAsksCaptain(task.requiredAction)) {
-            // The status says what brings the step's card up, or that the first mate has it.
+            // The status says what brings the step's card up, that it was put off, or that the first mate has it.
         } else if (task.status == "open" && task.flags?.blocked == true) {
             title = PhoneMessages.phoneRecordAttentionDependencyDropped()
             guidance = PhoneMessages.phoneRecordAttentionDependencyDroppedGuidance()

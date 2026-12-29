@@ -28,7 +28,7 @@ function repo(dir: string): string {
 
 /**
  * Hosted projects, each with finished crewmates kept on the stage, and a step
- * only the captain can take, set aside, on each task of `waitsOn`.
+ * only the captain can take, whose card came up, on each task of `waitsOn`.
  */
 export default function seed(userDataDir: string, { projects, work, waitsOn }: Input): void {
   const db = openDatabase(userDataDir);
@@ -59,7 +59,7 @@ export default function seed(userDataDir: string, { projects, work, waitsOn }: I
         model: { provider: "fm-mock", id: "mock-1" },
       });
     }
-    // A step only the captain can take, set aside: its row waits on the captain.
+    // A step only the captain can take, whose card came up: its row waits on the captain.
     for (const source of waitsOn)
       tasks.delivery.declareRequiredActions(
         source,
@@ -81,10 +81,8 @@ export default function seed(userDataDir: string, { projects, work, waitsOn }: I
         },
         true,
       );
-    for (const row of tasks.listOpen().filter((r) => r.delivery?.captainAction)) {
+    for (const row of tasks.listOpen().filter((r) => r.delivery?.captainAction))
       tasks.delivery.presentCaptainAction(row.id);
-      tasks.delivery.deferCaptainAction(row.id);
-    }
   } finally {
     db.close();
   }

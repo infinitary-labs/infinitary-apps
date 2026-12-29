@@ -165,7 +165,7 @@ function seed(
       model: { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
     });
   }
-  // A step only the captain can take, set aside: its row waits on the captain.
+  // A step only the captain can take, whose card came up: its row waits on the captain.
   for (const source of WAITS_ON.filter((id) =>
     WORK.some((w) => w.id === id && repoIds.has(w.repoId)),
   )) {
@@ -190,10 +190,8 @@ function seed(
       true,
     );
   }
-  for (const row of tasks.listOpen().filter((r) => r.delivery?.captainAction)) {
+  for (const row of tasks.listOpen().filter((r) => r.delivery?.captainAction))
     tasks.delivery.presentCaptainAction(row.id);
-    tasks.delivery.deferCaptainAction(row.id);
-  }
   db.close();
 }
 

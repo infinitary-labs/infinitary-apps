@@ -1,7 +1,7 @@
 import * as m from "./i18n/messages.generated.ts";
 import { type SaidPart, saidPart } from "./i18n/said.ts";
 import type { NowGroupInput } from "./nowPanel.ts";
-import type { RequiredActionStatus, StepWayBack } from "./requiredActions.ts";
+import type { CaptainAction, RequiredActionStatus, StepWayBack } from "./requiredActions.ts";
 
 /** Whether a step or a task waits on the captain, and what brings a step back, apart from the steps' schemas (requiredActions.ts). */
 
@@ -42,29 +42,42 @@ export function stepWayBackSaid(wayBack: StepWayBack): SaidPart | undefined {
 }
 
 /**
- * Whether an open step asks the captain now: its card is up (ready), or they
- * put it off (deferred). A step still held on its waits (blocked) asks
- * nothing until its card comes up by itself, so Tasks lists it under Queued,
- * never Waiting on you (docs/required-actions.md, "A step's waits"). One whose
- * card the captain replied under (`answering`) waits on the first mate's
- * answer, so it lists under Working until that lands. Every reader of "waiting
- * on you" asks this, the phones' generated group table included, which reads
- * blocked as its one held state.
+ * Whether an open step asks the captain now: its card is up (ready). A step
+ * still held on its waits (blocked) asks nothing until its card comes up by
+ * itself, and one they put off (deferred) asks nothing until its card is shown
+ * again, so Tasks lists both under Queued, never Waiting on you
+ * (docs/required-actions.md, "A step's waits"). One whose card the captain
+ * replied under (`answering`) waits on the first mate's answer, so it lists
+ * under Working until that lands. Every reader of "waiting on you" asks this,
+ * the phones' generated group table included, whose one held state is a step
+ * that asks nothing.
  */
 export function stepAsksCaptain(step: Pick<RequiredActionStatus, "state" | "answering">): boolean {
-  return step.state !== "blocked" && !step.answering;
+  return step.state === "ready" && !step.answering;
+}
+
+/**
+ * An open step's state as its readers take it. Starting a Run in Terminal takes
+ * the card away and saves the step as deferred with its run (`opened`), but the
+ * captain finishes that run in their own terminal, so it still asks them.
+ */
+export function stepStateShown({
+  state,
+  opened,
+}: Pick<CaptainAction, "state" | "opened">): CaptainAction["state"] {
+  return state === "deferred" && opened ? "ready" : state;
 }
 
 /**
  * Whether a task waits on the captain now, so it lists under Waiting on you
  * and counts there: a note's answer or a card of it put aside, or, while it
  * is live, a ready decision (`waitingCardId`, which only `isReadyDecision`
- * cards make) or a step whose card is up or that they put off
- * (`stepAsksCaptain`). Anything else a card or step waits on - other work, a
- * tag, an event, a review or a merge held behind its change - is not the
- * captain's to act on yet, so it never lists the task here. Every reader of
- * Waiting on you asks this: the panel's groups, the counts, each project's
- * count and, through the generated table, both phone apps.
+ * cards make) or a step whose card is up (`stepAsksCaptain`). Anything else
+ * a card or step waits on - other work, a tag, an event, a review or a merge
+ * held behind its change - is not the captain's to act on yet, so it never
+ * lists the task here. Every reader of Waiting on you asks this: the panel's
+ * groups, the counts, each project's count and, through the generated table,
+ * both phone apps.
  */
 export function waitsOnCaptain(
   task: Pick<

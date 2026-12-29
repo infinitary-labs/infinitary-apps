@@ -18,7 +18,7 @@ import { waitsForTime } from "./workPostureWords";
  *
  * - `waiting` - a task the captain can act on now (`waitsOnCaptain`): a
  *               live task with a reachable ready decision or a step whose
- *               card is up or put off, a note's answer, a card put aside.
+ *               card is up, a note's answer, a card put aside.
  *               Rows shown by default.
  * - `working` - active, whether still working or idle with unmerged work, or
  *               with the first mate: handed to it, or a step whose card the
@@ -30,7 +30,8 @@ import { waitsForTime } from "./workPostureWords";
  *               policy when-ready), blocked or held included, a task that is
  *               starting until its crewmate begins, and a captain's step
  *               whose card is still held on its waits, which comes up by
- *               itself once they clear (`stepAsksCaptain`).
+ *               itself once they clear, or that they put off, until its card
+ *               is shown again (`stepAsksCaptain`).
  * - `backlog` - open work that waits for the captain's word (start policy
  *               on-request), blocked or held included, and started work
  *               that went back to the backlog (INF-2062) with its work kept.
@@ -102,8 +103,9 @@ export type NowGroupInput = Pick<
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (waitsOnCaptain(task)) return "waiting";
   // A step held on its waits comes up by itself once they clear
-  // (docs/required-actions.md, "A step's waits"), as queued work starts. One the
-  // captain replied under is the first mate's until its answer lands.
+  // (docs/required-actions.md, "A step's waits"), as queued work starts, and one
+  // put off rests beside it until its card is shown again. One the captain
+  // replied under is the first mate's until its answer lands.
   if (task.requiredAction && (task.status === "open" || task.status === "active"))
     return task.requiredAction.answering ? "working" : "queued";
   // A task that is starting (a start attempt preparing or checking, or a

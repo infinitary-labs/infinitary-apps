@@ -5,6 +5,7 @@ import type {
   PanelTaskWait,
 } from "@infinitary/contracts";
 import { inLanguage } from "@shared/i18n/current";
+import type { StepWayBack } from "@shared/requiredActions";
 import { taskStatusOf } from "@shared/taskPresentation";
 import { BOARD_RECENT_MS } from "@shared/tasks";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -387,6 +388,25 @@ describe("a tile's one dim word", () => {
     expect(tileWordOf(task({ ...held, requiredAction: { ...step, answering: true } }), null)).toBe(
       "first mate",
     );
+  });
+
+  // Issue #734: a step left with Not now is put off, not held, and its tile says so once.
+  it("names a step you put off, unless its reason line already says it is", () => {
+    const wordWhen = (wayBack: StepWayBack) => {
+      const requiredAction = {
+        cardId: "card-9",
+        state: "deferred" as const,
+        result: "Waiting on you",
+        wayBack,
+      };
+      const putOff = task({ flags: { ...task().flags, held: true }, requiredAction });
+      return { word: tileWordOf(putOff, null), reason: taskStatusOf(putOff).reason };
+    };
+    expect(wordWhen({ kind: "work", work: ["SCR-12"] })).toMatchObject({ word: "put off" });
+    expect(wordWhen({ kind: "none" })).toEqual({
+      word: "",
+      reason: "Put off · nothing is set to bring its card back",
+    });
   });
 });
 

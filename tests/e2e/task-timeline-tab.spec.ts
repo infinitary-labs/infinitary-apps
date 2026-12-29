@@ -461,8 +461,8 @@ test("a task's Timeline tells why it waited, and a step only you can do waits on
       );
     });
 
-    await test.step("a step put off still waits on you, from when its card came up", async () => {
-      await openGroup(page, "waiting");
+    await test.step("a step put off keeps its time waiting on you, from when its card came up", async () => {
+      await openGroup(page, "queued");
       await pressRow(page, putOff.key);
       await taskKeyLinks(
         shownCard(page, "Sign the pier's chart").locator("[data-card-head] [data-card-key]"),

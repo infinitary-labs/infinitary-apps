@@ -403,6 +403,7 @@ public struct PhoneTaskList: Sendable {
         guard task.status == "open" else { return "" }
         // Its own captain gate still holds a step the captain replied under, so this comes before held.
         if task.requiredAction?.answering == true { return PhoneTaskRowWords.firstmate }
+        if task.requiredAction?.state == "deferred" { return PhoneTaskRowWords.putOff }
         if task.flags?.blocked == true { return PhoneTaskRowWords.blocked }
         if task.flags?.held == true { return PhoneTaskRowWords.held }
         // The Mac's `wordOf`: a task assigned to the first mate, handed or not, says whose it is; a wait says itself first.

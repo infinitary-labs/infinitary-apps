@@ -1,6 +1,7 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import * as m from "@shared/i18n/messages.generated";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { PlanPart } from "@shared/planParts";
 import type { CaptainAction } from "@shared/requiredActions";
@@ -999,13 +1000,21 @@ function reportRead(entry: ReportEntry): NonNullable<TaskQueryRow["reports"]>[nu
 
 /**
  * A live captain gate's words in a task read: what it asks the captain, or,
- * on a step whose card is still held on its waits (`askingDecision`), what
- * brings that card up, since the step asks nothing until then.
+ * on a step whose card is still held on its waits or that they put off
+ * (`askingDecision`), what brings that card up, since the step asks nothing
+ * until then.
  */
 function decisionGateWords(tasks: TaskService, record: TaskRecord, gate: TaskGate): string {
   if (askingDecision(record) !== null) return gate.reason ?? "waiting on you";
   return (
-    inLanguage(SOURCE_LANGUAGE, () => stepWayBackWords(stepWayBack(tasks.graph, record))) ??
+    inLanguage(
+      SOURCE_LANGUAGE,
+      () =>
+        stepWayBackWords(stepWayBack(tasks.graph, record)) ??
+        (record.delivery?.captainAction?.state === "deferred"
+          ? m.taskStatusStepPutOff()
+          : undefined),
+    ) ??
     // i18n-exempt: served to a model reading the task, not shown to a person
     "its card comes up once its waits clear"
   );

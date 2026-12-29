@@ -70,7 +70,7 @@ export async function showStep(
 /** Opens the step's card from the task list. */
 export async function openStep(page: Page, row: ReturnType<typeof seed>) {
   await expandDock(page, "now");
-  await openGroup(page, "waiting");
+  await openGroup(page, "queued");
   await expect(nowRow(page, row.key)).toBeVisible();
   await pressRow(page, row.key);
   const card = shownCard(page, TITLE);

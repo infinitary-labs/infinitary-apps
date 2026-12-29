@@ -549,6 +549,37 @@ describe("the task protocol (task-system P3)", () => {
     expect(shown?.waits?.some((wait) => wait.kind === "decision")).toBe(true);
     expect(nowGroupOf(shown as TaskView)).toBe("waiting");
     expect(up.projects.find((project) => project.key === "NIA")?.counts.waitingOnYou).toBe(2);
+    // Issue #734, Waiting on you means something is ready for you now: Not now takes the step out
+    // of the group and its count.
+    const reading = () => {
+      const now = protocol.board();
+      const row = now.tasks.find((task) => task.id === step?.id) as TaskView;
+      return {
+        state: row.requiredAction?.state,
+        group: nowGroupOf(row),
+        needsYou: row.flags.needsYou,
+        decision: row.waits?.some((wait) => wait.kind === "decision") ?? false,
+        count: now.projects.find((project) => project.key === "NIA")?.counts.waitingOnYou,
+      };
+    };
+    const asked = { state: "ready", group: "waiting", needsYou: true, decision: true, count: 2 };
+    tasks.delivery.deferCaptainAction(step?.id ?? "");
+    expect(reading()).toEqual({
+      state: "deferred",
+      group: "queued",
+      needsYou: false,
+      decision: false,
+      count: 1,
+    });
+    // A Run in Terminal takes the card away too, but the captain finishes it, so it still asks.
+    const opened = { runId: "run-1", computer: "dev-1" };
+    tasks.delivery.deferCaptainAction(step?.id ?? "", { state: "deferred", opened });
+    expect(reading()).toEqual(asked);
+    tasks.delivery.dropTerminalRun(step?.id ?? "");
+    expect(reading().group).toBe("queued");
+    // Its card shown again: it asks as before.
+    tasks.delivery.presentCaptainAction(step?.id ?? "");
+    expect(reading()).toEqual(asked);
   });
 
   it("retains a declared hold without listing a cardless task as waiting on the captain (FI3-702)", () => {

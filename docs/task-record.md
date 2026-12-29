@@ -2054,7 +2054,11 @@ The desktop’s `presentTask` overlays the optional `minimizedCardId` for presen
 `nowGroupOf` puts that task’s own row under waiting on you without an added word, even for a note on a finished task.
 On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply.
 On a task in any other state, a put-aside card whose author owes a reply sets no `minimizedCardId` either (`authorOwesAnswer`), so the row keeps its own group until the answer lands.
-A ready decision, or a required captain action whose card is up or put off, still puts the row under waiting on you; a paused author keeps its honest status mark.
+A ready decision,
+or a required captain action whose card is up,
+still puts the row under waiting on you,
+and one put off with Not now lists under Queued until its card is shown again;
+a paused author keeps its honest status mark.
 While the first mate owes the captain’s reply under that action’s card an answer,
 `presentStep` marks it `answering` and the row reads as Working,
 with your first mate (`docs/required-actions.md`,

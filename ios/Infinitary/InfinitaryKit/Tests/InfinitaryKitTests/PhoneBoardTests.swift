@@ -49,7 +49,8 @@ struct PhoneBoardTests {
     }
 
     /// INF-17075: a step whose card waits on other work or a tag, and a merge card whose Merge waits on its crewmate's
-    /// newer card, ask the captain nothing yet, so neither lists under Waiting on you.
+    /// newer card, ask the captain nothing yet, so neither lists under Waiting on you. Issue #734: nor does a step they put
+    /// off, whose row says so and whose record still shows its card.
     @Test func aStepHeldOnOtherWorkListsUnderQueuedAndOneThatAsksUnderWaitingOnYou() throws {
         var rows: [[String: Any]] = []
         for step in ["blocked", "ready", "deferred"] {
@@ -57,10 +58,13 @@ struct PhoneBoardTests {
             row["requiredAction"] = ["cardId": "c-\(step)", "state": step]
             rows.append(row)
         }
-        let groups = try board(rows).groups
-        #expect(groups["t-blocked"] == .queued)
-        #expect(groups["t-ready"] == .waiting)
-        #expect(groups["t-deferred"] == .waiting)
+        let shown = try board(rows)
+        #expect(shown.groups["t-blocked"] == .queued)
+        #expect(shown.groups["t-ready"] == .waiting)
+        #expect(shown.groups["t-deferred"] == .queued)
+        let putOff = try #require(shown.tasks.first { $0.id == "t-deferred" })
+        #expect(PhoneTaskList.word(putOff) == "put off")
+        #expect(PhoneRecord.bar(putOff)?.next == .showCard)
     }
 
     @Test func aHeldMergeCardPutAsideLeavesItsTaskOffWaitingOnYou() throws {
@@ -224,18 +228,16 @@ struct PhoneBoardTests {
             return (shown.groups["t-permit"], PhoneTaskList.word(presented), PhoneBoard.opening(presented, in: cards, canChange: true),
                     PhoneRecord.attention(presented, now: 1_793_000_002_000)?.title, cards[0].headLine)
         }
-        for state in ["ready", "deferred"] {
-            let replied = try step(state, awaiting: "answer")
-            #expect(replied.group == .working)
-            #expect(replied.word == "first mate")
-            #expect(replied.opening == .showCard)
-            #expect(replied.attention == nil)
-            #expect(replied.head == nil)
-            let asking = try step(state, awaiting: nil)
-            #expect(asking.group == .waiting)
-            #expect(asking.attention == "Waiting for your decision")
-            #expect(asking.head == "Waiting on you")
-        }
+        let replied = try step("ready", awaiting: "answer")
+        #expect(replied.group == .working)
+        #expect(replied.word == "first mate")
+        #expect(replied.opening == .showCard)
+        #expect(replied.attention == nil)
+        #expect(replied.head == nil)
+        let asking = try step("ready", awaiting: nil)
+        #expect(asking.group == .waiting)
+        #expect(asking.attention == "Waiting for your decision")
+        #expect(asking.head == "Waiting on you")
         #expect(try step("blocked", awaiting: "answer").group == .queued)
     }
 

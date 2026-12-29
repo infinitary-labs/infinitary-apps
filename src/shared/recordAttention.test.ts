@@ -379,10 +379,11 @@ describe("the record's attention sentence", () => {
     ).toBeNull();
   });
 
-  // Issue #1244.
-  it("leaves a step you replied under to its status, though its own gate still holds it", () => {
-    const step = (cards: Parameters<typeof presentTask>[1] = []) =>
-      say(
+  // Issue #1244 for a step you replied under; a put-off one stops asking the same way.
+  it("leaves a step that asks you nothing to its status, though its own gate still holds it", () => {
+    const step = (state: "ready" | "deferred", cards: Parameters<typeof presentTask>[1] = []) => {
+      const asked = state === "ready";
+      return say(
         presentTask(
           task({
             kind: "operation",
@@ -391,18 +392,23 @@ describe("the record's attention sentence", () => {
             startedAt: null,
             requiredAction: {
               cardId: "card-step",
-              state: "ready",
-              result: "Waiting on you",
+              state,
+              result: asked ? "Waiting on you" : "Set aside with Not now",
               wayBack: { kind: "none" },
             },
-            flags: { blocked: false, held: true, needsYou: true, ready: false },
-            waits: [{ id: "decision", kind: "decision", label: "Waiting for your decision" }],
+            flags: { blocked: false, held: true, needsYou: asked, ready: false },
+            waits: asked
+              ? [{ id: "decision", kind: "decision", label: "Waiting for your decision" }]
+              : [],
           }),
           cards,
         ),
       );
-    expect(step()?.title).toBe("Waiting for your decision");
-    expect(step([{ id: "card-step", awaiting: "answer" } as Card])).toBeNull();
+    };
+    expect(step("ready")?.title).toBe("Waiting for your decision");
+    const replied = { id: "card-step", awaiting: "answer" } as Card;
+    expect(step("ready", [replied])).toBeNull();
+    expect(step("deferred")).toBeNull();
   });
 
   it("names a failed task's problem", () => {

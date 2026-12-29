@@ -93,6 +93,17 @@ describe("the record's action bar, from typed state only", () => {
     });
   });
 
+  // Issue #734, Waiting on you means something is ready for you now: a step left with Not now is
+  // not, and its record is where its card stays one press away.
+  it("keeps Show the card on a step you put off", () => {
+    const step = { cardId: "card-9", state: "deferred" as const, result: "Waiting on you" };
+    expect(recordBarOf(task({ kind: "operation", requiredAction: step }))).toEqual({
+      end: null,
+      next: "show-card",
+      blocked: false,
+    });
+  });
+
   // INF-16580, the captain's "dismiss the plan card and let it come back when critique is done";
   // its plan: opening the card early from its task shows it with its running line.
   it("offers Show the card while the task's plan is away for its critique", () => {

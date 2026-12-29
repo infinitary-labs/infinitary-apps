@@ -509,6 +509,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     "inf:cards:show": (cardId) => {
       const { cards } = services.supervisor;
+      // Not now closed the step's card, so shown again it must ask again, never open read-only.
+      cards.presentPutOffStep(cardId);
       const aside = cards.ended.get(cardId)?.minimized === true;
       if (cards.has(cardId) || aside) cards.showOpenCard(cardId);
       const open = cards.shown(cardId);

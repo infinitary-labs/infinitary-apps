@@ -299,10 +299,10 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   Closing the first mate's own card is never an acceptance; when `close_card` closes the card a message a step has read was waiting on, and leaves it with no answering card up and no work running, its answer says so, and that the retry or the notice follows when the turn ends unless the message gets an answer, as a fact and never a refusal.
   The first mate's answer in a card's thread is accepted: its closing words under the card the message was typed under, or its line alone on someone else's open card, even one shown before the message, when that line ends a question there or the message was typed under that card.
   So is a reaction to a message that asks nothing, the first mate's own judgment.
-  So is a card the first mate brought forward for the message, whoever wrote it, which becomes its answer:
+  So is a card the first mate brought forward for a message whose own work never started, whoever wrote the card, which becomes its answer:
   the captain asked to see that card, and the first mate's own line on a crewmate's card is only a comment.
   So is a reply the call's voice spoke for a spoken message whose own work never started: the captain heard it, so no output-only retry follows it and holds the next spoken message.
-  Once its work has started, the spoken words were only that work's start, and the message is judged by its work's ending as any other.
+  Once its work has started, the card brought forward or the spoken words were only that work's start, and the message is judged by its work's ending as any other.
 - **Seen.**
   Once all of a message's work has ended, an answering crewmate card the captain saw since the message is its answer (`AskEnding.seenAnswer`), from the card's `seen` observations (`CardStore.seenCards`).
   Only a sighting of the card's current version counts - its current offer, and its current released update once there is one - so a revision the captain never saw is still asked for.

@@ -77,39 +77,53 @@ export type ContributionCredit = {
   addresses: string[];
 };
 
+type ContributionDraftDelivery = {
+  contribution?: ContributionRoute;
+  contributionState?: ContributionState;
+  prNumber?: number;
+  headSha?: string;
+  askedDraft?: true;
+  validationReadiness?: {
+    head: string;
+    number: number;
+    state: "unknown" | "not-applied" | "ready";
+  };
+};
+
 export function waitingForMaintainers(
-  delivery:
-    | {
-        contribution?: ContributionRoute;
-        contributionState?: ContributionState;
-        prNumber?: number;
-      }
-    | null
-    | undefined,
+  delivery: ContributionDraftDelivery | null | undefined,
 ): boolean {
   return (
     contributesUpstream(delivery?.contribution) &&
     delivery?.contributionState?.state === "open" &&
-    !delivery.contributionState.draft &&
-    delivery.contributionState.number === delivery.prNumber
+    delivery.contributionState.number === delivery.prNumber &&
+    !contributionDraftOpen(delivery)
   );
 }
 
+/**
+ * True when an open upstream contribution is a draft that the app leaves to
+ * the person to mark ready on the host: either the crewmate was asked to open
+ * it as a draft, or someone returned it to draft after the app had marked this
+ * version ready. An unasked prerequisite draft that the app will mark ready
+ * itself after proof and review returns false.
+ */
 export function contributionDraftOpen(
-  delivery:
-    | {
-        contribution?: ContributionRoute;
-        contributionState?: ContributionState;
-        prNumber?: number;
-      }
-    | null
-    | undefined,
+  delivery: ContributionDraftDelivery | null | undefined,
 ): boolean {
+  if (
+    !contributesUpstream(delivery?.contribution) ||
+    delivery?.contributionState?.state !== "open" ||
+    delivery.contributionState.draft !== true ||
+    delivery.contributionState.number !== delivery.prNumber
+  )
+    return false;
+  if (delivery.askedDraft === true) return true;
+  const readiness = delivery.validationReadiness;
   return (
-    contributesUpstream(delivery?.contribution) &&
-    delivery?.contributionState?.state === "open" &&
-    delivery.contributionState.draft === true &&
-    delivery.contributionState.number === delivery.prNumber
+    readiness?.state === "ready" &&
+    readiness.number === delivery.prNumber &&
+    readiness.head === delivery.headSha
   );
 }
 

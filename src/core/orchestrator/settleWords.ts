@@ -1,4 +1,4 @@
-import { CONTRIBUTION_WORDS } from "@shared/contributions";
+import { CONTRIBUTION_WORDS, contributionDraftOpen } from "@shared/contributions";
 import { FACT_GAP } from "@shared/factGap";
 import {
   type FolderNoticed,
@@ -390,7 +390,7 @@ export function contributionStatusLine(record: TaskRecord): string {
     record.delivery?.ci === "merged" || record.closedReason === "merged"
       ? "merged"
       : (record.delivery?.contributionState?.state ?? "open");
-  const draft = state === "open" && record.delivery?.contributionState?.draft === true;
+  const draft = state === "open" && contributionDraftOpen(record.delivery);
   const heading = draft
     ? saidMark(said("taskPostureContributionDraft"), "strong")
     : `<strong>${

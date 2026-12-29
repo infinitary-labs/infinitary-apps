@@ -1122,9 +1122,30 @@ describe("approved once-per-project contribution consent", () => {
     pull = { ...pull, updatedAt: "2026-11-10T20:02:00Z" };
     await delivery.checks.readWatched(task.id);
     expect(steer).toHaveBeenCalledTimes(1);
-    pull = { ...pull, readiness: "draft", updatedAt: "2026-11-10T20:02:30Z" };
+    // An unasked prerequisite draft still reads as waiting for the maintainers until ready.
+    pull = { ...pull, readiness: "draft", updatedAt: "2026-11-10T20:02:15Z" };
     await delivery.checks.readWatched(task.id);
     expect(tasks.get(task.id)?.delivery?.contributionState?.draft).toBe(true);
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(true);
+    const unaskedDraft = tasks.get(task.id);
+    if (!unaskedDraft) throw new Error("The contribution record was lost");
+    expect(contributionStatusLine(unaskedDraft)).toContain(CONTRIBUTION_WORDS.waiting);
+    // Once returned to draft after the app marked that version ready, it belongs to the person.
+    tasks.delivery.recordChangeEvidence(task.id, {
+      headSha: change.headSha,
+      validationReadiness: { head: change.headSha, number: change.number, state: "ready" },
+    });
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(false);
+    const returnedDraft = tasks.get(task.id);
+    if (!returnedDraft) throw new Error("The contribution record was lost");
+    expect(contributionStatusLine(returnedDraft)).toContain(
+      saidMark(said("taskPostureContributionDraft"), "strong"),
+    );
+    // An asked draft also belongs to the person until marked ready on the host.
+    tasks.delivery.recordChangeEvidence(task.id, {
+      validationReadiness: undefined,
+      askedDraft: true,
+    });
     expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(false);
     const drafted = tasks.get(task.id);
     if (!drafted) throw new Error("The contribution record was lost");

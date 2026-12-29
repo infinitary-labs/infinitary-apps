@@ -144,7 +144,16 @@ describe("rests on someone outside or on the captain's put-off", () => {
   function contribution(
     state: "pending" | "success" | null,
     reading: { complete?: boolean; problem?: string } = {},
-    watched: { readonly runWatches?: readonly RunWatch[]; draft?: boolean } = {},
+    watched: {
+      readonly runWatches?: readonly RunWatch[];
+      draft?: boolean;
+      askedDraft?: true;
+      validationReadiness?: {
+        head: string;
+        number: number;
+        state: "unknown" | "not-applied" | "ready";
+      };
+    } = {},
   ) {
     const fixture = record();
     seedDelivery(fixture.tasks, "t", {
@@ -165,6 +174,8 @@ describe("rests on someone outside or on the captain's put-off", () => {
         state: "open",
         ...(watched.draft ? { draft: true } : {}),
       },
+      ...(watched.askedDraft ? { askedDraft: true } : {}),
+      ...(watched.validationReadiness ? { validationReadiness: watched.validationReadiness } : {}),
       ...(state
         ? {
             checks: {
@@ -204,9 +215,9 @@ describe("rests on someone outside or on the captain's put-off", () => {
     [null, "active", "checks"],
     ["success", "idle", "captain"],
   ] as const)(
-    "reads a draft contribution whose check is %s as %s with reason %s instead of maintainers",
+    "reads an asked draft contribution whose check is %s as %s with reason %s instead of maintainers",
     (state, at, reason) => {
-      const fixture = contribution(state, {}, { draft: true });
+      const fixture = contribution(state, {}, { draft: true, askedDraft: true });
       try {
         expect(deriveWorkPosture(fixture.record, () => ({ ...base, checksWatched: true }))).toEqual(
           {
@@ -220,6 +231,29 @@ describe("rests on someone outside or on the captain's put-off", () => {
       }
     },
   );
+  it("keeps an unasked prerequisite draft with maintainers and moves a returned-to-draft one to the person", () => {
+    const unasked = contribution("success", {}, { draft: true });
+    const returned = contribution(
+      "success",
+      {},
+      { draft: true, validationReadiness: { head, number: 41, state: "ready" } },
+    );
+    try {
+      expect(deriveWorkPosture(unasked.record, () => ({ ...base, checksWatched: true }))).toEqual({
+        state: "idle",
+        reason: "checks",
+        maintainers: true,
+      });
+      expect(deriveWorkPosture(returned.record, () => ({ ...base, checksWatched: true }))).toEqual({
+        state: "idle",
+        reason: "captain",
+        contributionDraft: true,
+      });
+    } finally {
+      unasked.db.close();
+      returned.db.close();
+    }
+  });
   // The plan's careful rule: a running check always wins over an outside wait.
   it.each([
     ["an incomplete reading", { complete: false }, {}],

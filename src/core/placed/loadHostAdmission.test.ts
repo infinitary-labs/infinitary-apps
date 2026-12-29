@@ -558,8 +558,10 @@ describe("host admission (checkDemand and reserveHost)", () => {
       bornMs: attachAt + 10_000,
     };
     const signals: number[] = [];
+    const restartedFile = join(f.dir, "restarted-holds.json");
+    writeFileSync(restartedFile, JSON.stringify(savedBefore));
     const restartedCancel = new LoadLine({
-      stateFile: f.stateFile,
+      stateFile: restartedFile,
       now: () => attachAt + 11_000,
       wallClock: () => attachAt + 11_000,
       processes: async () => [reused],
@@ -572,11 +574,12 @@ describe("host admission (checkDemand and reserveHost)", () => {
       signal: "none",
     });
     expect(signals).toEqual([]);
+    restartedCancel.dispose();
     await restartedCancel.written();
-    writeFileSync(f.stateFile, JSON.stringify(savedBefore));
 
+    writeFileSync(restartedFile, JSON.stringify(savedBefore));
     const restartedObserve = new LoadLine({
-      stateFile: f.stateFile,
+      stateFile: restartedFile,
       now: () => attachAt + 11_000,
       wallClock: () => attachAt + 11_000,
       processes: async () => [reused],
@@ -584,6 +587,8 @@ describe("host admission (checkDemand and reserveHost)", () => {
     lines.push(restartedObserve);
     restartedObserve.observe(reading, [reused], attachAt + 11_000);
     expect(restartedObserve.snapshot().runs).toEqual([]);
+    restartedObserve.dispose();
+    await restartedObserve.written();
 
     // Meanwhile the original process (born before attachAt) IS adopted on the first readable table.
     readable = true;

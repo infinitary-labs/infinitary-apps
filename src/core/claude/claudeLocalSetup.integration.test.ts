@@ -34,7 +34,7 @@ import { LOCAL_CLAUDE_ACCOUNT_PREFIX } from "@shared/accounts";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { sdkBundledClaudeClient } from "../../../tests/e2e/mockClaudeClient";
+import { sdkBundledClaudeClient, writeKeychainShim } from "../../../tests/e2e/mockClaudeClient";
 import { answerText, type StubApi, startStubApi } from "../../../tests/helpers/anthropicDialect";
 import { bridge } from "../../../tests/helpers/claudeAuthClient";
 import { codingSpec } from "../../../tests/helpers/codingSession";
@@ -117,8 +117,10 @@ function computer(launch: (corp: string) => string) {
   };
   writeFileSync(join(corp, "gateway.json"), JSON.stringify(gateway));
   const quiet = `export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1 CLAUDE_CODE_MAX_RETRIES=0 CLAUDE_CODE_TMPDIR='${scratch}' TMPDIR='${scratch}'`;
+  // On a Mac the default folder's login is the person's own Keychain item, whatever HOME says.
+  const boxed = `export CLAUDE_CONFIG_DIR='${configDir}' INFINITARY_MOCK_CLAUDE_KEYCHAIN_LOG='${join(home, "keychain")}' PATH='${writeKeychainShim(home)}':"$PATH"`;
   const launcher = join(corp, "bin", "claude");
-  program(launcher, `echo "launcher $*" >> '${calls}'\n${quiet}\n${launch(corp)}`);
+  program(launcher, `echo "launcher $*" >> '${calls}'\n${quiet}\n${boxed}\n${launch(corp)}`);
   const installed = join(home, ".local", "bin");
   program(join(installed, "claude"), `echo "installed $*" >> '${calls}'\nexit 1`);
   const { shell } = writeLoginShellStub(join(home, "shell"), {
@@ -336,6 +338,27 @@ describe("a company's launcher as the local Claude setup", () => {
     expect(existsSync(join(at.configDir, "projects"))).toBe(false);
   });
 
+  it("answers the next try after its folder went out of reach while idle", async () => {
+    const at = computer(ownFolderLaunch);
+    await at.connect();
+    const session = await at.sessions().open(at.spec(scratchDir("infinitary-local-setup-record-")));
+    await session.prompt("Remember the word cobalt.");
+    const lost = session.sessionId;
+    await session.detach();
+    renameSync(join(at.corp, "config"), join(at.corp, "config-away"));
+
+    await expect(session.prompt("Which word?")).rejects.toThrow(
+      m.accountsClaudeLocalConversationGone(),
+    );
+    expect(session.sessionId).not.toBe(lost);
+    const from = api.requests.length;
+    await session.prompt("Which word?");
+    session.dispose();
+    await session.closed();
+    expect(api.requests).toHaveLength(from + 1);
+    expect(existsSync(join(at.configDir, "projects"))).toBe(false);
+  });
+
   it.each<{
     file: string;
     launch: (corp: string) => string;
@@ -346,6 +369,7 @@ describe("a company's launcher as the local Claude setup", () => {
   ])("keeps what $file holds off every command line", async ({ launch, prepare }) => {
     const at = computer(launch);
     prepare(at, { ANTHROPIC_CUSTOM_HEADERS: "X-Team-Id: rivet-team" });
+    signInPersonally(at);
     await at.connect();
     const models = await claudeListReader({
       configDir: () => at.configDir,
@@ -371,6 +395,8 @@ describe("a company's launcher as the local Claude setup", () => {
     expect(calls).toContain("auth status");
     for (const value of ["gateway-token", "rivet-team", api.url])
       expect(calls).not.toContain(value);
+    expect(asked.filter((host) => host.includes("anthropic.com"))).toEqual([]);
+    expect(existsSync(at.hooked)).toBe(false);
   });
 
   it.each<{ sign: string; launch: (corp: string) => string; prepare: (at: Computer) => void }>([

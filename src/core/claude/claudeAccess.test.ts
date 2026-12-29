@@ -31,7 +31,9 @@ import {
   readClaudeBedrockSetup,
   readClaudeWorkSettings,
 } from "./claudeAccess";
+import type { RunClaude } from "./claudeCli";
 import { withIdleClaudeQuery } from "./claudeIdleQuery";
+import { readLocalClaudeSetup, runLocalClaudeStatus } from "./claudeLocalSetup";
 import type { ClaudeQueryFactory } from "./claudeQueryCore";
 import { claudeSessionOptions } from "./claudeSessionOptions";
 
@@ -700,4 +702,32 @@ describe("the settings file of each client the app starts", () => {
       Array.from({ length: 3 }, () => SETTINGS.env),
     );
   });
+});
+
+// #1682 review: on Windows the client takes a token command as written, so one in the home
+// settings with no address beside it was named on the command line of every local client.
+it("hands a Windows client a lone token command in the private file, never as an argument", async () => {
+  on.platform = "win32";
+  const dir = scratchDir("infinitary-local-windows-");
+  const settings = { apiKeyHelper: "C:\\corp\\token.exe --team rivet-team" };
+  const setup = await readLocalClaudeSetup({
+    executable: "claude.exe",
+    configDir: dir,
+    env: { USERPROFILE: dir, HOME: dir },
+    factory: () => ({
+      getSettings: async () => ({ sources: [{ source: "userSettings", settings }] }),
+      close: () => {},
+    }),
+  });
+  let handed: unknown;
+  let named = "";
+  const run: RunClaude = async (args) => {
+    named = args.join(" ");
+    handed = JSON.parse(readFileSync(args[1] ?? "", "utf8"));
+    return { code: 0, stdout: "{}", stderr: "" };
+  };
+  await runLocalClaudeStatus(run, dir, "claude.exe", setup);
+  expect(named).toMatch(/^--settings \S+ --setting-sources= auth status --json$/);
+  expect(named).not.toContain("rivet-team");
+  expect(handed).toEqual({ ...settings, env: {} });
 });

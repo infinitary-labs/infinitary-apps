@@ -276,8 +276,9 @@ export function ProviderChips({
     // Each Claude and Antigravity account here, and on a newer work computer,
     // keeps its login in a folder of its own (`docs/claude-client.md`,
     // `docs/antigravity-client.md`); a newer work computer names which login
-    // each row uses (`claudeLogin` / `antigravityLogin`), and an older one
-    // never does, so its rows tell them apart.
+    // each row uses (`claudeLogin` / `antigravityLogin`) or that it is the
+    // local setup (`localClaude`), and an older one never does, so its rows
+    // tell them apart.
     // A provider kept to one account on its program's own sign-in
     // (`ProviderView.oneAccount`, Antigravity on agy's sign-in) adds no
     // second, here or there.
@@ -289,7 +290,9 @@ export function ProviderChips({
         place === "there" &&
         (provider.id === CLAUDE_PROVIDER_ID
           ? !accounts.some(
-              (row) => row.providerId === CLAUDE_PROVIDER_ID && row.claudeLogin !== undefined,
+              (row) =>
+                row.providerId === CLAUDE_PROVIDER_ID &&
+                (row.claudeLogin !== undefined || row.localClaude),
             )
           : !accounts.some(
               (row) =>

@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { accessSync, constants, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { withoutAwsEnvironment } from "@shared/awsEnvironment";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { settingFrom } from "@shared/envSettings";
@@ -209,6 +209,8 @@ export function resolveClaudeExecutable(
  * (`knownClaudeHomes`), which would pass over a company's launcher the
  * person's shell puts ahead of `~/.local/bin`. It neither reads nor sets the
  * ordinary lookup's remembered client, so each choice keeps its own answer.
+ * Each path is absolute: a session starts its client in the project's folder,
+ * where a relative one would name another program than the one checked.
  */
 export function localClaudeExecutables(
   env: NodeJS.ProcessEnv = hostEnv(),
@@ -217,7 +219,7 @@ export function localClaudeExecutables(
   const override = settingFrom(env, "CLAUDE_CLI")?.trim();
   if (override) {
     const named = spawnableExecutable(override);
-    return named === undefined ? [] : [named];
+    return named === undefined ? [] : [resolve(named)];
   }
   const folders = [
     ...(loginPathCapture()?.entries ?? []),
@@ -226,7 +228,7 @@ export function localClaudeExecutables(
   ].filter(Boolean);
   const clients = folders.flatMap(clientsIn);
   if (shellFound !== undefined) clients.push(shellFound);
-  return [...new Set(clients)].filter(isExecutable);
+  return [...new Set(clients.map((path) => resolve(path)))].filter(isExecutable);
 }
 
 function findOnPath(env: NodeJS.ProcessEnv): string | undefined {

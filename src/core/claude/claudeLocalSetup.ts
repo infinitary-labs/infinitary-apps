@@ -39,9 +39,10 @@ export type LocalClaudeSetup = {
    * The token command, address and headers of the settings file the command
    * reads, handed to each client as `carriedAccess` does. Marked
    * `overridden`, since the command can export an address of its own, which
-   * that file outranks in a terminal. Empty while the file the command
-   * passes stays in force (`ownSettings`); with an empty `env` where it only
-   * replaces a passed file that runs hooks.
+   * that file outranks in a terminal, and with an `env` even when it is
+   * empty, which puts the whole of it in the private file (`handedSettings`):
+   * on Windows a token command is otherwise named on the command line. Empty
+   * while the file the command passes stays in force (`ownSettings`).
    */
   access: ClientClaudeAccess;
   /**
@@ -166,7 +167,9 @@ function setupFrom(file: unknown, command: unknown, base: NodeJS.ProcessEnv): Lo
   return {
     // With no `--settings` of the app's, a passed file would stay in force.
     access:
-      replaced || handed.env ? { ...handed, env: { ...handed.env }, overridden: true } : handed,
+      replaced || Object.keys(handed).length > 0
+        ? { ...handed, env: { ...handed.env }, overridden: true }
+        : handed,
     ownSettings,
     env:
       headers?.trim() && !base.ANTHROPIC_CUSTOM_HEADERS

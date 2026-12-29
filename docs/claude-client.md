@@ -116,6 +116,7 @@ Neither sends the person to /login in the terminal, since **Claude** signs in to
 **Use local Claude setup** connects the `claude` a terminal on the computer running work runs, including a company's wrapper.
 `localClaudeExecutables` (`src/core/claude/claudeCli.ts`) reads the login shell's search path in its own order, then the app's, then the installers' known homes.
 A wrapper ahead of `~/.local/bin` is the one connected.
+Each command is kept by its absolute path, since a session starts in the project's folder.
 Every other Claude account keeps the order of `resolveClaudeExecutable`, the known homes first.
 `INFINITARY_CLAUDE_CLI` names the command in place of both searches.
 The choice appears beside **Claude** on first launch and in Settings → Intelligence when the client is available and no account already uses the terminal login.
@@ -131,7 +132,7 @@ A session is started with no settings source, so what `~/.claude/settings.json` 
 Before each sign-in check, model list, usage read and session client, `readLocalClaudeSetup` (`src/core/claude/claudeLocalSetup.ts`) asks the command which settings it loads.
 The read is one idle client in `--bare` mode with the person's settings on: it runs none of their hooks, reads no saved login and keeps no conversation.
 What it hands over reaches the client as every session's access does (`carriedAccess`, "Access a company set up").
-An address or headers also go in the private settings file, since a wrapper can export others and the settings file wins in a terminal.
+All of it also goes in the private settings file: a wrapper can export another address, which the settings file outranks in a terminal, and on Windows a token command would otherwise be an argument.
 A client that has them from its start asks Anthropic nothing about a personal login beside them.
 The check runs `auth status --json` with the same access and `--setting-sources=`, so it cannot pass on a sign-in the session would not have.
 

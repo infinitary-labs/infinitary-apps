@@ -163,7 +163,7 @@ export function mockClaudeKeychainLookups(home: string): string[] {
  * its arguments and answers the way `security` does for an item that is
  * not there (exit 44), so no lookup ever reaches the machine's Keychain.
  */
-function writeKeychainShim(dir: string): string {
+export function writeKeychainShim(dir: string): string {
   const shimDir = join(dir, "keychain-shim");
   mkdirSync(shimDir, { recursive: true });
   const shim = join(shimDir, "security");

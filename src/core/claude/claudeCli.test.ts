@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, dirname, join, relative } from "node:path";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -274,6 +274,19 @@ describe("localClaudeExecutables: the command a terminal would run (#1682)", () 
     const env = (path: string) => ({ ...hermetic(home), INFINITARY_CLAUDE_CLI: path });
     expect(localClaudeExecutables(env(named), { homes })).toEqual([named]);
     expect(localClaudeExecutables(env(join(home, "gone")), { homes })).toEqual([]);
+  });
+
+  // #1682 review: a session ran a relative command from the project's folder, so another program answered.
+  it("names a relative command by its absolute path, so a project's own program never stands in", () => {
+    const home = tree();
+    const launcher = client(join(home, "tools", "claude"));
+    const project = join(home, "project");
+    const relativeTools = relative(process.cwd(), join(home, "tools"));
+    client(join(project, relativeTools, "claude"));
+    const env = { HOME: home, PATH: relativeTools };
+    expect(localClaudeExecutables(env, { homes: [] })).toEqual([launcher]);
+    const override = { ...hermetic(home), INFINITARY_CLAUDE_CLI: join(relativeTools, "claude") };
+    expect(localClaudeExecutables(override, { homes: [] })).toEqual([launcher]);
   });
 });
 

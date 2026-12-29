@@ -43,6 +43,8 @@ Ein paar Dinge helfen:
   Klick darauf, oder geh mit Tab hin und drück Enter, um es größer zu sehen; die Pfeiltasten gehen durch die übrigen, und Esc schließt es.
   Ein Bild, dessen gespeicherte Kopie nicht mehr da ist, sagt das.
 
+Enter sendet eine Nachricht, und Shift+Enter fügt eine Zeile ein. Wenn Enter allein neue Zeilen schreiben soll, öffne **Einstellungen**, dann **Tastatur**, und stelle **Sendetaste** auf Ctrl+Enter (⌘Enter auf einem Mac) oder Alt+Enter (⌥Enter). Jedes andere Enter fügt dann eine Zeile ein, und Ctrl+Enter sendet immer. Antworten auf Karten, der Tab **Crewmitglied** einer Aufgabe und Kommentare zu Notizen folgen derselben Taste.
+
 ### Eine Nachricht zurücknehmen {#take-back-a-message}
 
 Eine Minute lang, nachdem du eine Nachricht gesendet hast, steht über dem Nachrichtenfeld ein Rückgängig-Symbol neben ihr.

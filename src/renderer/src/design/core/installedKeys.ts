@@ -1,5 +1,6 @@
+import type { SendKey } from "@shared/enterKeys";
 import type { Bindings } from "@shared/keyboard";
-import { DEFAULT_KEYMAP_SNAPSHOT, type KeymapSnapshot } from "@shared/keymap";
+import { DEFAULT_KEYMAP_SNAPSHOT, type KeymapSnapshot, sendKeyOf } from "@shared/keymap";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -37,4 +38,9 @@ function subscribe(listener: () => void): () => void {
 
 export function useInstalledKeymap(): KeymapSnapshot {
   return useSyncExternalStore(subscribe, installedKeymap, installedKeymap);
+}
+
+/** The send key a person chose on this computer (docs/composer.md, "Keys"). */
+export function useSendKey(): SendKey {
+  return sendKeyOf(useInstalledKeymap().saved);
 }

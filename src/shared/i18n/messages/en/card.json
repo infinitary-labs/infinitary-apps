@@ -87,6 +87,8 @@
     "other": "Starts once {keys} merge too"
   },
   "cardAnnotationKeys": "Enter queues · {sendKey} queues and sends · Esc closes when empty",
+  "cardAnnotationKeysChosen": "{queueKey} queues · {sendKey} queues and sends · Esc closes when empty",
+  "cardAnnotationKeysLine": "Enter adds a line · {sendKey} queues and sends · Esc closes when empty",
   "cardAnswerDone": "Done",
   "cardAnswerDoneRest": "Done · closes {key} as answered; the answer stays on its record",
   "cardAnswersChanged": "{counted} · {changed} changed",

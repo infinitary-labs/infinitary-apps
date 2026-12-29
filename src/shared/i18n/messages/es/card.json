@@ -88,6 +88,8 @@
     "other": "Empieza cuando {keys} también se fusionen"
   },
   "cardAnnotationKeys": "Enter pone en cola · {sendKey} pone en cola y envía · Esc cierra si está vacío",
+  "cardAnnotationKeysChosen": "{queueKey} pone en cola · {sendKey} pone en cola y envía · Esc cierra si está vacío",
+  "cardAnnotationKeysLine": "Enter añade una línea · {sendKey} pone en cola y envía · Esc cierra si está vacío",
   "cardAnswerDone": "Hecho",
   "cardAnswerDoneRest": "Hecho · cierra {key} como respondida; la respuesta queda en su registro",
   "cardAnswersChanged": "{counted} · con cambios: {changed}",

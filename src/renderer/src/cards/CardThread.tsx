@@ -14,6 +14,7 @@ import {
   type PastedText,
 } from "@shared/composer";
 import { endedLineWords } from "@shared/endedCard";
+import { sendKeyCap } from "@shared/enterKeys";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedLine } from "@shared/i18n/said";
@@ -56,7 +57,7 @@ import {
   PendingFileChips,
   useFileDrop,
 } from "../design/core/FileControls";
-import { installedBindings } from "../design/core/installedKeys";
+import { installedBindings, useSendKey } from "../design/core/installedKeys";
 import { TypingMark } from "../design/core/TypingMark";
 import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { isCardOverlayPage } from "../overlay/overlayPage";
@@ -191,13 +192,6 @@ const chatIcon = (
   </svg>
 );
 
-/**
- * The key Chat shows: Enter in the field sends the same reply, and while
- * focus rests on one of the body's questions, the send key there does
- * (docs/keyboard.md, "Moving between a card's questions").
- */
-const CHAT_KEY = "⏎";
-
 type Caret = Pick<HTMLTextAreaElement, "selectionStart" | "selectionEnd" | "selectionDirection">;
 
 /**
@@ -226,8 +220,9 @@ const fieldIn = (from: Element, cardId: string) =>
  * at the right edge of the card's choices, after the default, wherever they
  * sit (INF-9039), or alone at the right edge of a row under a thread's field
  * with no choices under it. It never closes the card and takes no number
- * key; it shows ⏎, which does the same from the field, and lights once there is something
- * to send. With nothing to send it puts the caret in the field. While notes
+ * key; it shows the send key, which does the same from the field (a body's
+ * question has its own: docs/keyboard.md, "Moving between a card's
+ * questions"), and lights once there is something to send. With nothing to send it puts the caret in the field. While notes
  * wait it reads Send 2 notes as the primary button (INF-3786), so the send is
  * named; the notes and the field's words still leave as one reply.
  */
@@ -257,6 +252,7 @@ export function ChatButton({
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const asking = useAsking(cardId);
+  const sendCap = sendKeyCap(useSendKey(), thisDesktop().keys);
   const something =
     length > 0 ||
     images.length > 0 ||
@@ -289,7 +285,7 @@ export function ChatButton({
       // Named, it needs no icon or key: the thread's column keeps room for the field,
       // whose Enter still sends.
       icon={naming ? undefined : chatIcon}
-      keys={naming ? undefined : asking ? questionSendKeyLabel(thisDesktop().keys) : CHAT_KEY}
+      keys={naming ? undefined : asking ? questionSendKeyLabel(thisDesktop().keys) : sendCap}
       disabled={sending}
       // Past a reply's limit nothing leaves: Chat is off, as Enter is.
       off={over}

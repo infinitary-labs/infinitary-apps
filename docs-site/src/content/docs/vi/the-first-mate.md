@@ -43,6 +43,8 @@ Một vài điều hữu ích:
   Nhấp vào ảnh, hoặc nhấn Tab để đến ảnh rồi nhấn Enter, để xem ảnh lớn hơn; các phím mũi tên chuyển qua những ảnh còn lại, và Esc đóng ảnh.
   Một ảnh mà bản sao đã lưu không còn sẽ cho biết như vậy.
 
+Enter gửi tin nhắn, còn Shift+Enter xuống dòng. Để xuống dòng chỉ bằng Enter, mở **Cài đặt**, rồi **Bàn phím**, và đặt **Phím gửi** thành Ctrl+Enter (⌘Enter trên Mac) hoặc Alt+Enter (⌥Enter). Khi đó mọi phím Enter khác đều xuống dòng, và Ctrl+Enter luôn gửi. Phần trả lời thẻ, tab **Thủy thủ** của tác vụ và bình luận ghi chú cũng theo phím này.
+
 ### Rút lại một tin nhắn {#take-back-a-message}
 
 Trong một phút sau khi bạn gửi tin nhắn, một biểu tượng hoàn tác nằm bên cạnh tin nhắn đó phía trên ô tin nhắn.

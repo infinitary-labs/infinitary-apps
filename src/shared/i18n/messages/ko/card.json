@@ -86,6 +86,8 @@
     "other": "{keys}도 병합되면 시작해요"
   },
   "cardAnnotationKeys": "Enter 대기열에 추가 · {sendKey} 추가하고 보내기 · 비어 있으면 Esc로 닫기",
+  "cardAnnotationKeysChosen": "{queueKey} 대기열에 추가 · {sendKey} 추가하고 보내기 · 비어 있으면 Esc로 닫기",
+  "cardAnnotationKeysLine": "Enter 줄 바꿈 · {sendKey} 추가하고 보내기 · 비어 있으면 Esc로 닫기",
   "cardAnswerDone": "완료",
   "cardAnswerDoneRest": "완료 · {key}을(를) 답변됨으로 닫아요. 답변은 기록에 남아요",
   "cardAnswersChanged": "{counted} · {changed}개 바뀜",

@@ -43,6 +43,8 @@ Quelques astuces aident :
   Cliquez dessus, ou appuyez sur Tab pour l’atteindre puis sur Entrée, pour la voir en plus grand ; les flèches parcourent les autres, et Échap la ferme.
   Une image dont la copie enregistrée a disparu le dit.
 
+Enter envoie un message, et Shift+Enter ajoute une ligne. Pour aller à la ligne avec Enter seul, ouvrez **Réglages**, puis **Clavier**, et réglez **Touche d’envoi** sur Ctrl+Enter (⌘Enter sur un Mac) ou Alt+Enter (⌥Enter). Tout autre Enter ajoute alors une ligne, et Ctrl+Enter envoie toujours. Les réponses aux cartes, l’onglet **Équipier** d’une tâche et les commentaires de notes suivent la même touche.
+
 ### Annuler un message {#take-back-a-message}
 
 Pendant une minute après l’envoi d’un message, une icône d’annulation apparaît à côté de lui, au-dessus de la zone de message.

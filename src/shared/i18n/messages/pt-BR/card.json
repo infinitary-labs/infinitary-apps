@@ -88,6 +88,8 @@
     "other": "Inicia quando {keys} também forem mescladas"
   },
   "cardAnnotationKeys": "Enter põe na fila · {sendKey} põe na fila e envia · Esc fecha quando vazio",
+  "cardAnnotationKeysChosen": "{queueKey} põe na fila · {sendKey} põe na fila e envia · Esc fecha quando vazio",
+  "cardAnnotationKeysLine": "Enter adiciona uma linha · {sendKey} põe na fila e envia · Esc fecha quando vazio",
   "cardAnswerDone": "Concluído",
   "cardAnswerDoneRest": "Concluído · encerra {key} como respondida; a resposta fica no registro dela",
   "cardAnswersChanged": "{counted} · {changed} alteradas",

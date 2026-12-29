@@ -91,6 +91,8 @@
     "other": "تبدأ بعد دمج {keys} أيضًا"
   },
   "cardAnnotationKeys": "Enter يضيف إلى القائمة · {sendKey} يضيف ويرسل · Esc يغلق عندما يكون فارغًا",
+  "cardAnnotationKeysChosen": "{queueKey} يضيف إلى القائمة · {sendKey} يضيف ويرسل · Esc يغلق عندما يكون فارغًا",
+  "cardAnnotationKeysLine": "Enter يضيف سطرًا · {sendKey} يضيف ويرسل · Esc يغلق عندما يكون فارغًا",
   "cardAnswerDone": "تم",
   "cardAnswerDoneRest": "تم · يغلق {key} بوصفها مُجابة؛ تبقى الإجابة في سجلها",
   "cardAnswersChanged": "{counted} · تغيّر {changed}",

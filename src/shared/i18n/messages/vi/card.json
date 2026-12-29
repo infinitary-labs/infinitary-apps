@@ -86,6 +86,8 @@
     "other": "Bắt đầu sau khi {keys} cũng được gộp"
   },
   "cardAnnotationKeys": "Enter để xếp hàng · {sendKey} để xếp hàng và gửi · Esc để đóng khi trống",
+  "cardAnnotationKeysChosen": "{queueKey} để xếp hàng · {sendKey} để xếp hàng và gửi · Esc để đóng khi trống",
+  "cardAnnotationKeysLine": "Enter để xuống dòng · {sendKey} để xếp hàng và gửi · Esc để đóng khi trống",
   "cardAnswerDone": "Xong",
   "cardAnswerDoneRest": "Xong · đóng {key} với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ",
   "cardAnswersChanged": "{counted} · đã thay đổi {changed}",

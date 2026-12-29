@@ -43,6 +43,8 @@ Algumas coisas ajudam:
   Clique nela, ou pressione Tab para chegar até ela e Enter, para vê-la maior; as setas passam pelas outras, e Esc fecha.
   Uma imagem cuja cópia salva não existe mais avisa isso.
 
+Enter envia uma mensagem, e Shift+Enter adiciona uma linha. Para escrever linhas novas só com Enter, abra **Ajustes**, depois **Teclado**, e defina **Tecla de envio** como Ctrl+Enter (⌘Enter em um Mac) ou Alt+Enter (⌥Enter). A partir daí qualquer outro Enter adiciona uma linha, e Ctrl+Enter sempre envia. As respostas a cartões, a aba **Tripulante** de uma tarefa e os comentários de notas seguem a mesma tecla.
+
 ### Retirar uma mensagem {#take-back-a-message}
 
 Durante um minuto depois de enviar uma mensagem, um ícone de reverter aparece ao lado dela, acima da caixa de mensagem.

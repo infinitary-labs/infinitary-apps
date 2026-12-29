@@ -2,11 +2,34 @@
  * What an Enter does in a message field: the composer's own table (design skill
  * `components/voice/VoiceInput.prompt.md`, "Keys"; `docs/composer.md`), which a card's reply field and the note box on
  * a shared card's page (`src/share-page/`, docs/card-links.md "Notes") both read, so the two answer Enter alike. Pure
- * and free of imports, so the page bundles it without the app's keyboard commands.
+ * and free of imports beyond types, so the page bundles it without the app's keyboard commands.
  */
+
+import type { KeySystem } from "./platform";
 
 /** What an Enter keydown does. `ignore` still swallows the key: no send, no line. */
 export type EnterAction = "send" | "newline" | "ignore";
+
+/** The key a person chose to send a message with (docs/composer.md, "Keys"). */
+export const SEND_KEYS = ["enter", "ctrl-enter", "alt-enter"] as const;
+export type SendKey = (typeof SEND_KEYS)[number];
+
+/** A send key as Keyboard settings names it, in the words the keyboard writes. */
+export function sendKeyName(send: SendKey, system: KeySystem = "mac"): string {
+  // i18n-exempt: key names stay as the keyboard writes them (docs/i18n.md, "What stays English")
+  if (send === "enter") return "Enter";
+  // i18n-exempt: key names stay as the keyboard writes them
+  if (send === "alt-enter") return system === "mac" ? "⌥Enter" : "Alt+Enter";
+  // i18n-exempt: key names stay as the keyboard writes them
+  return system === "mac" ? "⌘Enter" : "Ctrl+Enter";
+}
+
+/** A send key as a message field's hint and Chat draw it beside their words. */
+export function sendKeyCap(send: SendKey, system: KeySystem = "mac"): string {
+  if (send === "enter") return "⏎";
+  if (system !== "mac") return sendKeyName(send, system);
+  return send === "alt-enter" ? "⌥⏎" : "⌘⏎";
+}
 
 export type EnterKeys = {
   shift: boolean;
@@ -20,11 +43,16 @@ export type EnterKeys = {
   recording: boolean;
   /** The platform repeats a held Enter. */
   repeat?: boolean;
+  /** The chosen send key; Enter where none is named. */
+  send?: SendKey;
 };
 
 /**
- * Enter sends; Shift or Option adds a line; Cmd or Ctrl always sends; inside
- * an open code block Enter adds a line. An input method's Enter and an Enter
+ * Cmd or Ctrl + Enter always sends, whatever key was chosen. With Enter as
+ * the send key, Shift or Option adds a line, and so does Enter inside an open
+ * code block. With Ctrl+Enter or Alt+Enter chosen, every other Enter adds a
+ * line, and Alt+Enter without Shift sends where it is the chosen key, inside
+ * a code block too. An input method's Enter and an Enter
  * while recording do nothing at all - in particular, never a line (the
  * Korean 2-Set trap, where a guard that only skips the send lets the
  * textarea insert one).
@@ -42,7 +70,8 @@ export function enterAction(keys: EnterKeys): EnterAction {
   if (keys.composing || keys.recording) return "ignore";
   const send = keys.repeat ? "ignore" : "send";
   if (keys.meta || keys.ctrl) return send;
-  if (keys.shift || keys.alt) return "newline";
+  if (keys.send === "alt-enter") return keys.alt && !keys.shift ? send : "newline";
+  if (keys.send === "ctrl-enter" || keys.shift || keys.alt) return "newline";
   if (keys.inFence) return "newline";
   return send;
 }

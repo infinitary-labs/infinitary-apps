@@ -86,6 +86,8 @@
     "other": "{keys} もマージされたら開始します"
   },
   "cardAnnotationKeys": "Enter で追加 · {sendKey} で追加して送信 · 空のとき Esc で閉じる",
+  "cardAnnotationKeysChosen": "{queueKey} で追加 · {sendKey} で追加して送信 · 空のとき Esc で閉じる",
+  "cardAnnotationKeysLine": "Enter で改行 · {sendKey} で追加して送信 · 空のとき Esc で閉じる",
   "cardAnswerDone": "完了",
   "cardAnswerDoneRest": "完了 · {key} を回答済みとして閉じます。回答は記録に残ります",
   "cardAnswersChanged": "{counted} · {changed}件変更",

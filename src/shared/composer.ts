@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TURN_IMAGE_MAX_BYTES, TURN_IMAGES_MAX } from "./cards";
 import { COMPUTER } from "./deviceNames";
+import { type SendKey, sendKeyCap } from "./enterKeys";
 import { FEEDBACK_WORD } from "./feedback";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -183,9 +184,14 @@ const CTRL_HINT_KEYS: Readonly<Record<string, string>> = {
   "⏎": "Enter",
   "⇧⏎": "Shift+Enter",
   "⌘⏎": "Ctrl+Enter",
+  "⌥⏎": "Alt+Enter",
 };
 
-export function composerHint(hint: ComposerHint, system: KeySystem = "mac"): ComposerHintPart[] {
+export function composerHint(
+  hint: ComposerHint,
+  system: KeySystem = "mac",
+  send: SendKey = "enter",
+): ComposerHintPart[] {
   if (hint === "command") return [{ words: m.composerHintFeedback({ command: FEEDBACK_WORD }) }];
   const parts: ComposerHintPart[] =
     hint === "replace"
@@ -197,9 +203,28 @@ export function composerHint(hint: ComposerHint, system: KeySystem = "mac"): Com
           { words: m.composerHintSendsAsNew() },
         ]
       : COMPOSER_HINTS[hint];
-  return system === "mac"
-    ? parts
-    : parts.map((part) => ("key" in part ? { key: CTRL_HINT_KEYS[part.key] ?? part.key } : part));
+  return chosenKeys(hint, parts, send).map((part) =>
+    "key" in part && system !== "mac" ? { key: CTRL_HINT_KEYS[part.key] ?? part.key } : part,
+  );
+}
+
+/** The hint's parts, in Mac caps, naming the chosen send key and the Enter that adds a line. */
+function chosenKeys(
+  hint: ComposerHint,
+  parts: ComposerHintPart[],
+  send: SendKey,
+): ComposerHintPart[] {
+  if (send === "enter" || hint === "command" || hint === "too-long") return parts;
+  const sends = sendKeyCap(send);
+  // Inside a code block plain Enter already adds a line, so only the sending key differs.
+  if (hint === "fence" && send === "ctrl-enter") return parts;
+  const caps: Record<string, string> =
+    hint === "keys"
+      ? { "⏎": sends, "⇧⏎": "⏎" }
+      : hint === "fence"
+        ? { "⌘⏎": sends }
+        : { "⏎": sends };
+  return parts.map((part) => ("key" in part ? { key: caps[part.key] ?? part.key } : part));
 }
 
 /**

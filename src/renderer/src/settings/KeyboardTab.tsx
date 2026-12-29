@@ -1,6 +1,7 @@
 import type { CardOverlay, CardOverlayRefusal } from "@shared/cardOverlay";
 import { callMuteKey, overlayKeyAllowed } from "@shared/cardOverlay";
 import { SYSTEM_WORDS } from "@shared/deviceNames";
+import { SEND_KEYS, type SendKey, sendKeyName } from "@shared/enterKeys";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type AnyCommandId,
@@ -27,12 +28,14 @@ import {
   type SavedKeymap,
   SCOPE_WORDS,
   sameBinding,
+  sendKeyOf,
   unknownCommands,
   withAllCatalogKeys,
   withCatalogKeys,
   withKeys,
   withPrefix,
   withPreset,
+  withSendKey,
 } from "@shared/keymap";
 import {
   PRESET_LABELS,
@@ -292,6 +295,7 @@ export function KeyboardTab() {
   const prefix = prefixOf(snapshot.saved);
   const changed =
     ids.some((id) => isChanged(snapshot.saved, id)) ||
+    sendKeyOf(snapshot.saved) !== "enter" ||
     (prefix !== undefined && !sameChord(prefix, TMUX_PREFIX));
   const shown = ids.filter(
     (id) =>
@@ -387,6 +391,32 @@ export function KeyboardTab() {
               onChange={(next) => {
                 setResetArmed(false);
                 write(withPreset(snapshot.saved, next), "all");
+              }}
+            />
+          }
+        />
+      </div>
+      <div style={{ marginBottom: ROW_GAP }}>
+        <SettingRow
+          id="keyboard-send-key"
+          title={m.settingsKeyboardSendKey()}
+          description={m.settingsKeyboardSendKeyDescription({
+            always: sendKeyName("ctrl-enter", thisDesktop().keys),
+            alt: sendKeyName("alt-enter", thisDesktop().keys),
+          })}
+          control={
+            <GroupedPills<SendKey>
+              name={m.settingsKeyboardSendKey()}
+              htmlName="keyboard-send-key"
+              value={sendKeyOf(snapshot.saved)}
+              disabled={anyRecording}
+              options={SEND_KEYS.map((value) => ({
+                value,
+                label: sendKeyName(value, thisDesktop().keys),
+              }))}
+              onChange={(next) => {
+                setResetArmed(false);
+                write(withSendKey(snapshot.saved, next), "all");
               }}
             />
           }

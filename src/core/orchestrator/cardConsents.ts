@@ -11,7 +11,11 @@ export function cardOfferConsents(
   card: Card,
   delivery: TaskRecord["delivery"] | undefined,
 ): Card["consents"] {
-  if (card.actions.some((action) => actionNeedsPrivateDecision(action) || mergeEffectOf(action)))
+  if (
+    card.actions.some(
+      (action) => actionNeedsPrivateDecision(action) || mergeEffectOf(action) || action.sendDraft,
+    )
+  )
     return undefined;
   const actions = new Set(card.actions.map((action) => action.id));
   const allowanceOffers = (delivery?.allowanceOffers ?? []).filter(

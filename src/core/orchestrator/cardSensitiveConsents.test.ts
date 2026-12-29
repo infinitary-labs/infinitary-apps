@@ -48,6 +48,15 @@ describe("issue 958 and the maintainer review: sensitive card actions", () => {
     expect(cardShareable(withSteps, false)).toBe(true);
   });
 
+  it("leaves send-for-review approval unavailable without changing sharing", () => {
+    const shown = card([
+      { id: "send-draft-round-1", label: "Send for review only", sendDraft: "round-1" },
+      { id: "later", label: "Later" },
+    ]);
+    expect(cardOfferConsents(shown, undefined)).toBeUndefined();
+    expect(cardShareable(shown, false)).toBe(true);
+  });
+
   it("keeps an empty list for ordinary choices", () => {
     const shown = card([
       { id: "continue", label: "Continue" },

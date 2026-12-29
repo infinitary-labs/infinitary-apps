@@ -41,8 +41,8 @@ export class ClaudeServedModel {
   }
 
   /** A session that named no model keeps the first one it learns. */
-  want(id: string | undefined): void {
-    this.asked ??= id === undefined ? undefined : anthropicModelId(id, this.overrides);
+  want(id: string | undefined, overrides = this.overrides): void {
+    this.asked ??= id === undefined ? undefined : anthropicModelId(id, overrides);
   }
 
   /** A new client has written no reply yet. */

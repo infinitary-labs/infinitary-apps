@@ -524,6 +524,47 @@ describe("the Claude crewmate's coding session", () => {
         session.dispose();
       }
     });
+
+    // Issue 3322: the client's transcript can hold the gateway's name of the model swapped out.
+    it("resumes on the Anthropic id of a model swapped out under a gateway's name", async () => {
+      const configDir = scratchDir("infinitary-claude-coding-");
+      const project = join(configDir, "projects", encodeClaudeProjectDir(baseSpec.cwd));
+      mkdirSync(project, { recursive: true });
+      const sessionId = "3d9f4b61-7a2c-4e58-8b1d-5c0e7f6a2b13";
+      const notice = {
+        type: "system",
+        subtype: "model_refusal_fallback",
+        uuid: "n1",
+        trigger: "refusal",
+        direction: "retry",
+        scope: "session",
+        originalModel: "team/opus",
+        fallbackModel: "claude-opus-4-8",
+        apiRefusalCategory: "cyber",
+      };
+      writeFileSync(join(project, `${sessionId}.jsonl`), `${JSON.stringify(notice)}\n`);
+      const { factory, harness } = scriptedQuery({
+        onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+      });
+      const session = await scriptedClaudeFactory({
+        configDir,
+        query: factory,
+        accessSettings: async () => ({
+          env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
+          modelOverrides: { "claude-opus-5-5": "team/opus" },
+        }),
+      }).open(
+        codingSpec({
+          binding: { backend: "claude", accountId: "acct_claude" },
+          cwd: baseSpec.cwd,
+          resume: { backend: "claude", sessionId },
+        }),
+      );
+      await session.prompt("carry on");
+      expect(harness().options.resume).toBe(sessionId);
+      expect(harness().options.model).toBe("claude-opus-5-5");
+      session.dispose();
+    });
   });
 
   it("labels its model by the catalog's name: the one answering, else the one it asks for (INF-2625's guardrail)", async () => {

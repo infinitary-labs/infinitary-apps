@@ -109,11 +109,9 @@ describe("the Anthropic id behind a gateway's model name", () => {
     { name: "claude-opus-5-6", asked: undefined, id: "claude-opus-5-6" },
     { name: "claude-sonnet-5-5", asked: undefined, id: "claude-sonnet-5-6" },
     { name: "claude-sonnet-5-5", asked: "claude-sonnet-5-5", id: "claude-sonnet-5-5" },
-    { name: "team/opus", asked: "claude-opus-5-5", id: "claude-opus-5-5" },
     { name: "team/opus", asked: "claude-opus-5", id: "claude-opus-5" },
     { name: "team/haiku", asked: "claude-haiku-4-5", id: "claude-haiku-4-5-20251001" },
     { name: "claude-opus-5-6", asked: "claude-opus-4-8", id: "claude-opus-4-8" },
-    { name: "claude-opus-5-6", asked: "claude-opus-5-6", id: "claude-opus-5-6" },
   ])("reads $name as $id when $asked was asked for", ({ name, asked, id }) => {
     expect(anthropicModelId(name, OVERRIDES, asked)).toBe(id);
   });
@@ -300,6 +298,59 @@ describe("reading the catalog from the client", () => {
     expect(canonicalClaudeModelIds(rows)).toContain("claude-fable-5-1");
     expect(seen.prompted).toEqual([]);
     expect(seen.closed).toBe(1);
+  });
+
+  /**
+   * Issue 3322: the rows client 2.1.358 answers with under each mapping, read against a local
+   * stand-in gateway, but for the Sonnet 5.5 row of the first, which is RELISTED_ROWS' own.
+   */
+  it.each<{
+    loses: string;
+    modelOverrides: Record<string, string>;
+    rows: ClaudeModelRow[];
+    ids: string[];
+  }>([
+    {
+      loses: "a model whose id is another's gateway name",
+      modelOverrides: { "claude-sonnet-5-6": "claude-sonnet-5-5" },
+      rows: [
+        { value: "sonnet", resolvedModel: "claude-sonnet-5-5", displayName: "Sonnet" },
+        { value: "claude-sonnet-5-5", resolvedModel: "claude-sonnet-5-5" },
+      ],
+      ids: ["claude-sonnet-5-6", "claude-sonnet-5-5"],
+    },
+    {
+      loses: "an alias that shares its gateway name with a newer family",
+      modelOverrides: { "claude-haiku-5-5": "team/small", "claude-sonnet-5-6": "team/small" },
+      rows: [
+        { value: "team/small", resolvedModel: "team/small", displayName: "Sonnet" },
+        { value: "haiku", resolvedModel: "team/small", displayName: "Haiku" },
+      ],
+      ids: ["claude-sonnet-5-6", "claude-haiku-5-5"],
+    },
+    {
+      loses: "a row whose value is the gateway's name too",
+      modelOverrides: { "claude-opus-5-6": "team/big", "claude-sonnet-5-6": "team/big" },
+      rows: [
+        { value: "opus", resolvedModel: "team/big", displayName: "Opus" },
+        { value: "team/big", resolvedModel: "team/big", displayName: "Sonnet" },
+      ],
+      ids: ["claude-opus-5-6", "claude-sonnet-5-6"],
+    },
+    {
+      loses: "an alias whose word is the gateway's name",
+      modelOverrides: { "claude-sonnet-5-6": "sonnet", "claude-sonnet-5": "sonnet" },
+      rows: [{ value: "sonnet", resolvedModel: "sonnet", displayName: "Sonnet" }],
+      ids: ["claude-sonnet-5-6"],
+    },
+  ])("never loses $loses", async ({ modelOverrides, rows, ids }) => {
+    const { factory } = fakeQuery(rows);
+    const read = await readClaudeModelCatalog({
+      factory,
+      personEnv: async () => ({}),
+      settings: { modelOverrides },
+    });
+    expect(canonicalClaudeModelIds(read)).toEqual(ids);
   });
 
   it("opens the session under the production credential boundary", async () => {

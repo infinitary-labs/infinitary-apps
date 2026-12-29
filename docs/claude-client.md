@@ -982,6 +982,7 @@ A result's usage names it too for a subagent started on an alias;
 a model asked for by its id keeps that id there and at the session's start.
 The app reads those names back to the Anthropic id (`anthropicModelId`, `src/core/claude/claudeModelCatalog.ts`), so the model list, a reply's model and effort, and usage stay on it.
 Where several ids share one gateway name, or one id is mapped to another, the name stands for the model the session asked for, else the newest of them.
+In the model list a row that names a full id keeps it, and an alias's row stands for the newest of its own family.
 `claudeAccess.integration.test.ts` holds what a crewmate and a question send, and what the crewmate, its subagent and the model list report, on the client the product would run.
 
 When either tier sets a token command,

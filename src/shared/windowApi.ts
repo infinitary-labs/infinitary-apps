@@ -965,7 +965,7 @@ export type FirstmateApi = SignInsApi & {
     onNotified: (listener: () => void) => () => void;
     /** A closed card as the captain last saw it; null while it is open or unknown. */
     past: (cardId: string) => Promise<PastCard | null>;
-    /** Bring a closed card forward as the read-only past card (the shared show-card door). */
+    /** Bring a closed card forward as the read-only past card, a put-off step's included. */
     showPast: (cardId: string) => Promise<PastCard>;
     /**
      * Open the page a card's live attachment names from its task's project

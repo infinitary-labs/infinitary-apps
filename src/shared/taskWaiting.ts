@@ -76,7 +76,7 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
     task.status === "active" &&
     (task.workPosture?.state === "active" ||
       (!task.workPosture && task.activity === "running") ||
-      cards.some((card) => associated(card) && card.awaiting === "answer"));
+      cards.some((card) => associated(card) && authorOwesAnswer(card)));
   // A merge card whose Merge is held asks nothing even put aside (`mergeHeldOn`).
   const minimized = authorWorking
     ? undefined

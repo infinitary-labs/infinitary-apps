@@ -1130,7 +1130,8 @@ export default function TaskBoardCard({
         <span className="fm-board-tile-head">
           <TaskStatusMark reading={reading} nativeTitle={false} />
           <TaskPriorityMark task={task} />
-          <span className="fm-board-tile-key">{task.key}</span>
+          {/* A card about no task has no key, so its word follows nothing and takes no dot. */}
+          {task.key && <span className="fm-board-tile-key">{task.key}</span>}
           {word && (
             <span className="fm-board-tile-word" data-board-word={word.split(" ")[0]}>
               {word}

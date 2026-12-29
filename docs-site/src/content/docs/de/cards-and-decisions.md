@@ -208,6 +208,9 @@ Jede Karte hat in ihrer Ecke ein Minus, **Beiseitelegen**.
 Es blendet die Karte aus, ohne sie zu beantworten.
 Deine Auswahl und alles, was du getippt hast, bleiben bei ihr.
 Die Karte wartet in „Aufgaben“ unter „Wartet auf dich“ und kommt zurück, wenn ihr Verfasser sie ändert.
+Wenn du darunter antwortest, ist ihr Verfasser am Zug, bis er antwortet, sodass sie nicht mehr auf dich wartet.
+Ein Schritt, den nur du tun kannst, oder eine Karte deines ersten Offiziers ohne Aufgabe steht unter „Arbeitet“.
+Jede andere Karte lässt ihre Aufgabe in der Gruppe, in der sie war.
 Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, angehalten, bis du antwortest oder **Ablehnen** drückst.
 
 - **Karte beiseitelegen**: ⇧⌘M (Ctrl+Shift+M unter Linux und Windows).
@@ -217,7 +220,9 @@ Ist ein Projekt ausgewählt, holt **Alle Karten beiseitelegen oder zurückholen*
 
 Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
 Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
-Du kannst die Karte mit deinen eigenen Worten nennen, auch eine geschlossene, die dann nur zum Lesen zurückkommt; passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst.
+Du kannst die Karte mit deinen eigenen Worten nennen, auch eine geschlossene.
+Eine geschlossene Karte kommt nur zum Lesen zurück, außer einem Schritt, den du mit **Nicht jetzt** zurückgestellt hast, der mit seinen Auswahlmöglichkeiten zurückkommt und noch einmal fragt.
+Passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst.
 Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.
 
 ## Eine lange Karte lesen {#reading-a-long-card}

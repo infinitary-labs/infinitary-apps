@@ -208,6 +208,9 @@ Mỗi thẻ có một dấu trừ ở góc, **Đặt sang một bên**.
 Nó ẩn thẻ mà không trả lời.
 Các lựa chọn của bạn và mọi thứ bạn đã gõ vẫn được giữ cùng thẻ.
 Thẻ chờ dưới Đang chờ bạn trong Tác vụ, và trở lại khi người viết thay đổi nó.
+Nếu bạn trả lời bên dưới thẻ, lượt thuộc về người viết cho đến khi có phản hồi, nên thẻ không còn chờ bạn nữa.
+Một bước chỉ mình bạn làm được, hoặc thẻ của thuyền phó không gắn với tác vụ nào, sẽ nằm dưới Đang làm.
+Mọi thẻ khác giữ nguyên tác vụ của nó trong nhóm trước đó.
 Với một quyết định, công việc đang chờ quyết định đó vẫn bị tạm giữ cho đến khi bạn trả lời hoặc nhấn **Từ chối**.
 
 - **Đặt thẻ sang một bên**: ⇧⌘M (Ctrl+Shift+M trên Linux và Windows).
@@ -217,7 +220,9 @@ Khi đang tập trung vào một dự án, **Đặt mọi thẻ sang một bên 
 
 Để đưa một thẻ trở lại, hãy nhấp vào tác vụ của nó trong Tác vụ.
 Thuyền phó của bạn chỉ đặt một thẻ sang một bên khi bạn yêu cầu, và có thể đưa một thẻ hoặc mọi thẻ trở lại.
-Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng, thẻ đó trở lại ở chế độ chỉ đọc; khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
+Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng.
+Thẻ đã đóng trở lại ở chế độ chỉ đọc, trừ một bước bạn đã chọn **Để sau**, vì thẻ đó trở lại cùng các lựa chọn để hỏi lại.
+Khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
 Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cùng thẻ đó.
 
 ## Đọc một thẻ dài {#reading-a-long-card}

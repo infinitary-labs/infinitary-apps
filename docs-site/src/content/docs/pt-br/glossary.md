@@ -239,6 +239,7 @@ Veja [Projetos](/pt-br/projects/#how-changes-reach-your-project).
 
 Esconder um cartão sem respondê-lo.
 Ele espera em **Aguardando você**, em Tarefas, e volta quando o autor o muda.
+Depois que você responde, ele espera pelo autor até a resposta chegar.
 Veja [Cartões e decisões](/pt-br/cards-and-decisions/#putting-a-card-aside).
 
 ## Q {#q}

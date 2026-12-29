@@ -443,14 +443,15 @@ function projectsLead(projects: readonly string[]): string {
   );
 }
 
-/** The kind chip's column fits the widest chip, so every row's key and title line up. */
+/** The kind chip column's least width: every English chip fits it, so a usual list's keys stay put. */
 const CHIP_WIDTH = 104;
 
 /**
- * The surface's columns, which every row takes as a subgrid: the key column
- * is as wide as the widest key of the rows drawn, measured in whatever font
- * and script draws it, so a first mate row's projects and First mate stay
- * whole and every title starts in line. A folded card put aside draws no row,
+ * The surface's columns, which every row takes as a subgrid: the chip and key
+ * columns are as wide as the widest chip and key of the rows drawn, measured
+ * in whatever font and script draws them, so a long language's chip never
+ * reaches its key, a first mate row's projects and First mate stay whole and
+ * every title starts in line. A folded card put aside draws no row,
  * so it widens nothing. With the 12 px gap after it, the first track is a
  * row's 16 px start; the last, after its gap, is its 12 px end. A subgrid
  * row takes no padding of its own: Chromium adds it to the fixed edge
@@ -459,7 +460,7 @@ const CHIP_WIDTH = 104;
 const LIST_COLUMNS = [
   "calc(var(--space-4) - var(--space-3))",
   "6px",
-  `${CHIP_WIDTH}px`,
+  `minmax(${CHIP_WIDTH}px, max-content)`,
   `minmax(calc(${KEY_WIDTH}px + var(--card-list-mark, 0px)), max-content)`,
   "minmax(0, 1fr)",
   `${QUICK_WIDTH}px`,

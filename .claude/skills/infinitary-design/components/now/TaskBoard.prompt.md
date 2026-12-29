@@ -65,10 +65,12 @@ The surface is the card stack's own, as tall as a card may be, under the panel c
 A tile is `--bg-1` with a `--line-1` border, `--radius-m`, `--space-2` by `--space-3` of padding, `--bg-3` on hover:
 
 1. The shared status mark, the priority mark on urgent, high or low open and active work (`TaskPriorityMark`, its own place, so a dim word never hides it), and the key in mono `--fg-2`, then one dim word after the gap: blocked, held, first mate, found on KEY, or part of KEY (a child standing alone in another column than its parent).
+   A first mate card about no task has no key, so its word stands alone.
    No project name: the key's prefix says the project, and the tile's accessible label and summary name it whole.
 2. The title in `--text-base` `--fg-1`, two lines at most.
 3. What the lane's name does not already say, in `--text-sm`, or no line at all: each fact shows once.
    The status word shows only where it differs from the lane's own (Idle under Working, Starting under Queued), never Queued under Queued or Done under Done, 7d, and a backlog tile that only waits for Start, as all of Backlog does, has no status line.
+   Under a head whose dim word is first mate, the tile says With your first mate no second time.
    A blocker, a stop, a crew filing's wait or a failed start still says so there, and a queued tile that waits for a set time says when it starts.
    The word is `--fg-2` and its reason `--fg-3`, two lines at most and whole on hover or focus when no structured wait replaces it.
    On kanban tiles only, structured waits stay in that two-line area without growing on hover or focus, and replace the generic reason with grouped names and the earliest recorded event, preserving the event before shortening names.

@@ -239,6 +239,7 @@ Voir [Projets](/fr/projects/#how-changes-reach-your-project).
 
 Masquer une carte sans y répondre.
 Elle attend sous **En attente de vous** dans Tâches, et revient quand son auteur la modifie.
+Après votre réponse, elle attend son auteur jusqu'à ce qu'il réponde.
 Voir [Cartes et décisions](/fr/cards-and-decisions/#putting-a-card-aside).
 
 ## Q {#q}

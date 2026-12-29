@@ -172,9 +172,8 @@ Observe and the tests read the same snapshot.
 The whose-turn rule, the idle ladder and the first mate's thread activity lines also read the persisted `answer` hold through `CardStore.awaitingAuthor`, restricted to open cards.
 Every list of what waits on the captain reads the same hold from the cards it is given:
 the Conversation's Cards view lists such a card with the ones they answered (`docs/composer.md`),
-and Tasks lists it,
-or its step,
-under Working (`docs/task-record.md`,
+and Tasks lists under Working a step they replied under and a put-aside card about no task,
+while a put-aside card about a task leaves that task's row in its own group (`docs/task-record.md`,
 "Minimized cards in Tasks").
 They do not read `close-out` as an unanswered reply: the author has already written.
 Historical captain messages stay on the thread through withdrawal and same-id reopening, but do not create an obligation in the new lifecycle.

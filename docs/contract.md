@@ -208,8 +208,11 @@ A card may carry `reviewTaskId`: the home sets it on an independent reviewer's o
 First mate cards about a task carry the task's title in their meta line.
 
 Cards and record card rows may carry `minimized`, and task rows the desktop presentation-only `minimizedCardId`.
-A view's `inf:cards:minimize` changes saved stack visibility without resolving a card, and its `inf:cards:show` restores an open card or shows a closed card read-only.
-`inf:cards:show-past` answers a closed card.
+A view's `inf:cards:minimize` changes saved stack visibility without resolving a card,
+and its `inf:cards:show` restores an open card,
+puts up again the closed card of a step the captain put off (`docs/required-actions.md`,
+"A step's way back") or shows any other closed card read-only.
+`inf:cards:show-past` answers a closed card and always shows it read-only, a put-off step's included.
 
 The optional fourth boolean argument of `inf:cards:reply`, an older view's send-time decision that an ordinary card leaves the stack, is read no more (INF-770).
 Every replied-under card stays, and the home keeps the hold in the existing awaiting and reply-stamp fields; waiting stamped cards keep their place until answered.

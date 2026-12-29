@@ -676,7 +676,7 @@ export function StackedCard({
           const answering =
             action.effect?.kind === "host" &&
             action.effect.op === "confirm-required-action" &&
-            card.awaiting === "answer";
+            authorsTurn;
           // The command runs in the card, so nothing starts it again meanwhile.
           const runs = runsStep(action) ? runsInCard : null;
           const running = action.off === "critique-running";

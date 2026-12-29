@@ -208,6 +208,9 @@ Chaque carte a un signe moins dans son coin, **Mettre de côté**.
 Il masque la carte sans y répondre.
 Vos choix et tout ce que vous avez tapé restent avec elle.
 La carte attend sous En attente de vous dans Tâches, et revient quand son auteur la modifie.
+Si vous répondez en dessous, son auteur a la main jusqu'à sa réponse, et la carte ne vous attend plus.
+Une étape que vous seul pouvez faire, ou une carte de votre second sans tâche, figure sous Au travail.
+Toute autre carte laisse sa tâche dans le groupe où elle était.
 Sur une décision, le travail qui attend cette décision reste en suspens jusqu’à ce que vous répondiez ou appuyiez sur **Refuser**.
 
 - **Mettre la carte de côté** : ⇧⌘M (Ctrl+Shift+M sous Linux et Windows).
@@ -217,7 +220,9 @@ Quand un projet est sélectionné, **Mettre toutes les cartes de côté ou les r
 
 Pour ramener une carte, cliquez sur sa tâche dans Tâches.
 Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
-Vous pouvez désigner la carte avec vos propres mots, même une carte fermée, qui revient en lecture seule ; quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
+Vous pouvez désigner la carte avec vos propres mots, même une carte fermée.
+Une carte fermée revient en lecture seule, sauf une étape laissée avec **Pas maintenant**, qui revient avec ses choix pour poser de nouveau la question.
+Quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
 Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.
 
 ## Lire une longue carte {#reading-a-long-card}

@@ -482,6 +482,24 @@ describe("a tile's status under its lane's name", () => {
     for (const overrides of held) expect(said(overrides, "backlog").plain).toBe(false);
   });
 
+  // The design rule "each fact shows once" (TaskBoard.prompt.md, "A tile"): a reply
+  // (#1244) puts the turn with the first mate, which the tile's head already says.
+  it("leaves the first mate to the head's word, and says it below only where the head says held", () => {
+    const held = { flags: { ...task().flags, held: true } };
+    const replied = {
+      cardId: "card-9",
+      state: "ready" as const,
+      result: "Sign it",
+      answering: true,
+    };
+    expect(said({ ...held, requiredAction: replied }, "working").reason).toBe("");
+    expect(said({ firstmate: "handed" }, "working").reason).toBe("");
+    expect(said({ ...held, firstmate: "handed" }, "working").reason).toBe("With your first mate");
+    expect(said({ firstmate: "assigned" }, "backlog").reason).toBe(
+      "Your first mate does it when you press Start",
+    );
+  });
+
   it("drops only the word the lane already says", () => {
     expect(said({ status: "active", activity: "running" }, "working").word).toBe("");
     expect(said({ status: "active", activity: "idle" }, "working").word).toBe("Idle");

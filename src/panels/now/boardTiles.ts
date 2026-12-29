@@ -181,7 +181,8 @@ const LANE_STATUS: Readonly<Record<BoardLane, string | null>> = {
 
 /**
  * What a tile or a row says of its status, each fact once: no word its lane
- * already says, and neither word nor reason (`plain`) on backlog work that
+ * already says, no "With your first mate" under a head whose dim word names the
+ * first mate (`tileWordOf`), and neither word nor reason (`plain`) on backlog work that
  * only waits for Start, as all of Backlog does. Backlog work that a blocker,
  * a stop, a failed start, a crew filing or the first mate holds still says so.
  */
@@ -201,9 +202,14 @@ export function tileStatusOf(
     !task.firstmate &&
     wait?.kind === "backlog" &&
     more.length === 0;
+  const withFirstmate = task.firstmate === "handed" || task.requiredAction?.answering;
+  const named =
+    withFirstmate &&
+    reading.mark === "working" &&
+    tileWordOf(task, null) === m.nowPanelRowFirstmate();
   return {
     word: LANE_STATUS[lane] === reading.mark ? "" : reading.word,
-    reason: plain ? "" : reading.reason,
+    reason: plain || named ? "" : reading.reason,
     plain,
   };
 }

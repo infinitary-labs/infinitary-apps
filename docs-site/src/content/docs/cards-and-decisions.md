@@ -208,6 +208,9 @@ Each card has a minus in its corner, **Put aside**.
 It hides the card without answering it.
 Your picks and anything you typed stay with it.
 The card waits under Waiting on you in Tasks, and comes back when its author changes it.
+If you reply under it, its author has the turn until they answer, so it no longer waits on you.
+A step only you can do, or a card from your first mate with no task, lists under Working.
+Any other card leaves its task in the group it was in.
 On a decision, the work waiting on that decision stays held until you answer or press **Decline**.
 
 - **Put card aside**: ⇧⌘M (Ctrl+Shift+M on Linux and Windows).
@@ -217,7 +220,9 @@ While a project is in focus, **Put every card aside or bring them back** brings 
 
 To bring a card back, click its task in Tasks.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
-You can name the card in your own words, even a closed one, which comes back read-only; when your words fit more than one card, it asks which you mean.
+You can name the card in your own words, even a closed one.
+A closed card comes back read-only, except a step you left with **Not now**, which comes back with its choices so it asks again.
+When your words fit more than one card, it asks which you mean.
 A card shown inside an automation's card moves with that card.
 
 ## Reading a long card

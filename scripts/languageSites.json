@@ -368,6 +368,7 @@
           "ar-XB home/card-close-flash",
           "ar-XB home/card-cursor-while-loading",
           "ar-XB home/card-drafts-prepared",
+          "ar-XB home/card-list-chips",
           "ar-XB home/card-list-keys",
           "ar-XB home/card-list-room",
           "ar-XB home/card-list-short",
@@ -408,6 +409,7 @@
           "pl home/card-close-flash",
           "pl home/card-cursor-while-loading",
           "pl home/card-drafts-prepared",
+          "pl home/card-list-chips",
           "pl home/card-list-keys",
           "pl home/card-list-room",
           "pl home/card-list-short",
@@ -1461,6 +1463,7 @@
       },
       {
         "on": [
+          "en-XA home/card-list-chips",
           "en-XA home/card-list-room",
           "en-XA home/card-list-short"
         ],

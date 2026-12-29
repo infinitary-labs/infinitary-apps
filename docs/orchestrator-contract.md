@@ -210,9 +210,12 @@ Its line names the three scopes and who reads each: everywhere (Everywhere, the 
 A direction is a setting like the rest, not a second store of its own: each change leaves the same feed line and operation, and `record_knowledge` refuses one (`docs/knowledge.md`, "Directions are the first mate's to keep").
 Sharing switches and purge stay the captain's.
 Panels and plugins gain no change ability.
-`show-card` (`asked`) brings a card forward when the captain asks: `inf:cards:show` restores an open minimized card or shows a closed card read-only.
+`show-card` (`asked`) brings a card forward when the captain asks:
+`inf:cards:show` restores an open minimized card,
+puts up again the card of a step the captain put off,
+or shows any other closed card read-only.
 The first mate reads its id from `tasks` by key; it has no action to minimize cards itself.
-The existing `inf:cards:show-past` read-only closed-card door remains compatible.
+The existing `inf:cards:show-past` closed-card door remains compatible, and shows every closed card read-only, a put-off step's included.
 It is no tool of its own, raises no card and runs no effect; see `docs/card-evidence.md` "The past card".
 `show-whats-new` (FI3-932, `asked`) takes the What's new door, `inf:release-notes:show`: with no value the newest release note that listed changes, or the one for a `version` its current value lists, an open note to the front of the stack and a closed one read-only; it needs no card id (`docs/release-notes.md` "Reading a note again").
 `allowance-reader-offer` (INF-8894's part 3, `judgment`) keeps the first mate's offer to have a crewmate write an account's allowance reader as offered, started or declined, and its line is the one home of the card and what the crewmate is asked; the `quota` section lists each account on Claude Code access or enabled custom connection with a token command and no reader beside that offer and says when to offer, and `show-settings` opens the reader sheet or custom connection Edit dialog with the item `reader:<account id>` (`docs/quota.md`, "Offering a reader").

@@ -208,6 +208,9 @@ Cada cartão tem um sinal de menos no canto, **Deixar de lado**.
 Ele esconde o cartão sem respondê-lo.
 Suas escolhas e o que você digitou ficam com ele.
 O cartão espera em Aguardando você, em Tarefas, e volta quando o autor o muda.
+Se você responder abaixo dele, o autor fica com a vez até responder, então ele deixa de aguardar você.
+Um passo que só você pode fazer, ou um cartão do seu imediato sem tarefa, aparece em Trabalhando.
+Qualquer outro cartão deixa sua tarefa no grupo em que ela estava.
 Em uma decisão, o trabalho que aguarda essa decisão continua parado até você responder ou pressionar **Recusar**.
 
 - **Deixar o cartão de lado**: ⇧⌘M (Ctrl+Shift+M no Linux e no Windows).
@@ -217,7 +220,9 @@ Com um projeto em foco, **Deixar todos os cartões de lado ou trazê-los de volt
 
 Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
 Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
-Você pode citar o cartão com suas próprias palavras, até um cartão fechado, que volta só para leitura; quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
+Você pode citar o cartão com suas próprias palavras, até um cartão fechado.
+Um cartão fechado volta só para leitura, exceto um passo que você deixou com **Agora não**, que volta com suas opções para perguntar de novo.
+Quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
 Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.
 
 ## Ler um cartão longo {#reading-a-long-card}

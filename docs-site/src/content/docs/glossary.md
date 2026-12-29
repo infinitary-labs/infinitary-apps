@@ -239,6 +239,7 @@ See [Projects](/projects/#how-changes-reach-your-project).
 
 Hiding a card without answering it.
 It waits under **Waiting on you** in Tasks, and comes back when its author changes it.
+After you reply, it waits on its author until they answer.
 See [Cards and decisions](/cards-and-decisions/#putting-a-card-aside).
 
 ## Q

@@ -2047,10 +2047,12 @@ a wait the Mac saved with its fact (`said`) is worded in it with when the wait b
 and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
-A card or required step the captain replied under lists under Working,
-with the word first mate,
-until its answer lands (`PhoneCard.authorOwesAnswer`);
-such a card's row comes before the ones resting at the group's end (`rowsBeforeAside`).
+Until the answer to the captain's reply lands (`PhoneCard.authorOwesAnswer`),
+a required step,
+or a put-aside card with no task,
+lists under Working with the word first mate,
+the card's row before the ones resting at the group's end (`rowsBeforeAside`),
+and a put-aside card about a task leaves that task's row in its own group.
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.
 Then it shows on Home the first of these: the decision the task waits on; the card of a required step put off, which the Mac's `show-card` move puts up again; the newest card the task owns or waits on that is on the stack and not ended, a note or a card replied under included.
 A row with none of these opens the task's record.

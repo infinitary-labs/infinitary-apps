@@ -1,3 +1,4 @@
+import type { Card } from "@shared/cards";
 import type { TaskBoard } from "@shared/tasks";
 import { afterEach, expect, test, vi } from "vitest";
 import { presentBoard } from "../../src/shared/taskWaiting";
@@ -13,6 +14,8 @@ vi.mock("../../src/panels/now/board.css", () => ({ default: "" }));
  * sets facts apart (INF-17677, candidate 3), the same on every tile (INF-10130:
  * a tile the captain asked for lost its space beside a crew filing's tile that
  * kept it).
+ * A replied first mate card put aside has no task key to head its tile (#1244),
+ * so the head names the first mate and the status line must not repeat it.
  *
  * Layer: the Tasks panel's board card in one page with its own stylesheet,
  * drawing the board a real core read from a seeded home, as the window
@@ -73,4 +76,29 @@ test("a board tile's wait stands one wide space from the words before it", async
     expect(gap, `${title}: the space before its wait`).toBeGreaterThan(0.9);
     expect(gap, `${title}: the space before its wait`).toBeLessThan(1.3);
   }
+});
+
+test("a replied card about no task heads its tile with first mate alone, and says it once", async () => {
+  const home = await seededHome(TITLES);
+  const title = "Which photos should the page open with?";
+  const card: Card = {
+    id: "photos",
+    author: "firstmate",
+    meta: "firstmate",
+    priority: 30,
+    title,
+    body: `<p>${title}</p>`,
+    status: "ready",
+    createdAt: 1000,
+    minimized: true,
+    awaiting: "answer",
+    sentBackAt: 2000,
+    actions: [{ id: "boats", label: "The boats", default: true }],
+  };
+  const host = mountBoard(presentBoard(home["inf:tasks:board"] as TaskBoard, [card]));
+  const tile = () =>
+    [...host.querySelectorAll<HTMLElement>('[data-board-tile][data-board-lane="working"]')].find(
+      (each) => each.textContent?.includes(title),
+    );
+  await expect.poll(() => tile()?.textContent).toBe(`first mate${title}`);
 });

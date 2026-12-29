@@ -208,6 +208,9 @@ Cada tarjeta tiene un signo menos en su esquina, **Apartar**.
 Oculta la tarjeta sin responderla.
 Lo que elegiste y lo que escribiste se quedan con ella.
 La tarjeta espera en Esperándote, en Tareas, y vuelve cuando su autor la cambia.
+Si respondes debajo, su autor tiene el turno hasta que conteste, así que deja de esperarte.
+Un paso que solo tú puedes hacer, o una tarjeta de tu primer oficial sin tarea, aparece en Trabajando.
+Cualquier otra tarjeta deja su tarea en el grupo en el que estaba.
 En una decisión, el trabajo que espera esa decisión sigue detenido hasta que respondas o pulses **Rechazar**.
 
 - **Apartar la tarjeta**: ⇧⌘M (Ctrl+Shift+M en Linux y Windows).
@@ -217,7 +220,9 @@ Con un proyecto enfocado, **Apartar todas las tarjetas o traerlas de vuelta** tr
 
 Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
 Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
-Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada, que vuelve solo para leer; cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
+Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada.
+Una tarjeta cerrada vuelve solo para leer, salvo un paso que dejaste con **Ahora no**, que vuelve con sus opciones para volver a preguntar.
+Cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
 Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
 
 ## Leer una tarjeta larga {#reading-a-long-card}

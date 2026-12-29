@@ -52,7 +52,6 @@ import {
   preserveMeasuredUsage,
   rewriteTimedOutTurn,
 } from "./failedTurns";
-import { multibyteUserRoom } from "./multibyteInputRoom";
 import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import { piCardWriter, replyEffort, type WireEffort } from "./piCardWriter";
 import { piSessionEvents } from "./piEvents";
@@ -561,20 +560,12 @@ export class PiRollingSession implements ModelSession {
     const model = this.session.model;
     const window = model?.contextWindow ?? 0;
     if (!model || window <= 0) return true;
-    const measureBytes =
-      model.api === "openai-codex-responses" ||
-      (model.api === "openai-completions" && isCustomApiProvider(model.provider));
     const room = window - Math.min(reserve, DEFAULT_COMPACTION_SETTINGS.reserveTokens);
     const measure = async () => {
       const input = await this.nextInput(text, parts);
       const prompt = input.messages.at(-1);
-      const extra = measureBytes ? multibyteUserRoom(prompt) : 0;
-      const total =
-        inputTokens(input) +
-        (measureBytes
-          ? input.messages.reduce((sum, message) => sum + multibyteUserRoom(message), 0)
-          : 0);
-      const conversation = total - (prompt ? estimateTokens(prompt) : 0) - extra;
+      const total = inputTokens(input);
+      const conversation = total - (prompt ? estimateTokens(prompt) : 0);
       // Only a measured reply from the current prefix can trigger the second check.
       const branch = this.session.sessionManager.getBranch();
       const boundary = branch.findLastIndex(
@@ -587,11 +578,8 @@ export class PiRollingSession implements ModelSession {
         replyCrowded:
           model.maxTokens >= MIN_UNTRIMMED_REPLY_ROOM &&
           measured != null &&
-          clampMaxTokensToContext(
-            { ...model, contextWindow: Math.max(1, window - extra) },
-            normalizeContext(input),
+          clampMaxTokensToContext(model, normalizeContext(input), MIN_UNTRIMMED_REPLY_ROOM) <
             MIN_UNTRIMMED_REPLY_ROOM,
-          ) < MIN_UNTRIMMED_REPLY_ROOM,
       };
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;

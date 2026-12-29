@@ -24,7 +24,6 @@ import { type CustomGeneration, callRule, customPictures, usedCallIds } from "./
 import { CustomReplyRefusedError } from "./customApiReplyRefused";
 import type { CustomApiTransport } from "./customApiTransport";
 import { assertUnofferedToolBound } from "./customApiUnofferedTool";
-import { multibyteUserRoom } from "./multibyteInputRoom";
 import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
 import { MIN_UNTRIMMED_REPLY_ROOM } from "./summaryRoom";
 import {
@@ -94,11 +93,10 @@ export async function readCustomApiWithPi(
       // Steers skip the prompt's preflight. Refuse before fetch so a gateway's
       // generic 400 cannot hide the overflow from Pi's compactor.
       if (
+        operation !== "responses" &&
         output >= MIN_UNTRIMMED_REPLY_ROOM &&
-        ((operation !== "responses" &&
-          sentMax < MIN_UNTRIMMED_REPLY_ROOM &&
-          trimsRecoverableHistory(input)) ||
-          (operation === "chat/completions" && multibyteChatOverflow(input)))
+        sentMax < MIN_UNTRIMMED_REPLY_ROOM &&
+        trimsRecoverableHistory(input)
       )
         throw remember(new CustomApiError("context-limit"));
       // A gateway that takes the level in its own field gets it from the model's
@@ -191,16 +189,6 @@ function trimsRecoverableHistory(input: CustomGeneration): boolean {
   return (
     customPictures(input).length === 0 || estimateContextTokens(messages).lastUsageIndex !== null
   );
-}
-
-function multibyteChatOverflow(input: CustomGeneration): boolean {
-  const { messages } = input.context;
-  const { tokens, lastUsageIndex } = estimateContextTokens(messages);
-  let extra = 0;
-  // The provider count already includes the text before that reply.
-  for (let i = (lastUsageIndex ?? -1) + 1; i < messages.length; i++)
-    extra += multibyteUserRoom(messages[i]);
-  return extra > 0 && tokens + extra > input.limits.context - MIN_UNTRIMMED_REPLY_ROOM;
 }
 
 /**

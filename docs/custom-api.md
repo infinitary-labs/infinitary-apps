@@ -565,11 +565,8 @@ price steps written in the file are not read (`docs/firstmate-runaway-hardening.
 The rolling Pi session uses a character estimate to check whether the prompt fits (`docs/inbox.md`, "The honest retry").
 When the latest reported count and the estimated incoming message leave less than 16 tokens above Pi's safety margin, a prompt that otherwise fits can also prompt a summary first.
 Usage reported before the latest summary or context edit does not count.
-Custom Chat Completions and Codex also count the extra UTF-8 bytes in user text, so a character-only estimate does not miss as much room in text such as Japanese.
-Chat Completions checks that extra room before sending a steered message too.
-It does not add the extra bytes again for text already included in the server's count.
-This is not a provider tokenizer.
-An oversized first message has no earlier turns to summarize and fails as a context limit without sending a request.
+The character estimate is not a provider tokenizer and can undercount text the server has not yet measured.
+If that estimate puts a first message past the available room, there are no earlier turns to summarize, so the turn fails as a context limit without sending a request.
 The refusal is worded as a context overflow Pi recognizes, so a rolling session compacts and retries the refused turn once instead of failing it, and the refused attempt never reaches the captain as a failed turn.
 Only a request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.
 Pictures stay in every request until Pi's normal compaction removes their messages; a new read does not change earlier picture or text content.

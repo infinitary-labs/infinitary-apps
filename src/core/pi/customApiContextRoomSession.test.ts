@@ -37,10 +37,7 @@ function logs(
   return (heading + line.repeat(Math.ceil(length / line.length))).slice(0, length);
 }
 
-async function gateway(
-  mode: "english" | "japanese-reported" | "japanese-unreported" = "english",
-  firstInput = 215_000,
-) {
+async function gateway(firstInput = 215_000) {
   const wire: { kind: string; cap: number; status: number; keptCheckpoint?: boolean }[] = [];
   const server = createServer(async (req, res) => {
     if (req.method === "GET") {
@@ -69,19 +66,7 @@ async function gateway(
                 ? "recent"
                 : "earlier";
     const cap = body.max_tokens;
-    const fromPreviousReply =
-      kind === "incoming" &&
-      mode === "japanese-reported" &&
-      !raw.includes("The earlier incident affected worker leases.");
-    const serverCount = (text: string) => {
-      const kanaAndKanji =
-        text.match(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu)?.length ?? 0;
-      return kanaAndKanji + Math.ceil((text.length - kanaAndKanji) / 4);
-    };
-    const inputSize = fromPreviousReply
-      ? reported.input + reported.output + serverCount(last ?? "")
-      : serverCount(JSON.stringify(body.messages));
-    const rejected = cap === 1 || (mode !== "english" && inputSize >= limits.context);
+    const rejected = cap === 1;
     wire.push({
       kind,
       cap,
@@ -92,12 +77,7 @@ async function gateway(
       res.writeHead(400, { "content-type": "application/json" });
       res.end(
         JSON.stringify({
-          error: {
-            message:
-              cap === 1
-                ? "max_tokens value 1 is not supported"
-                : "Request exceeds the gateway token budget",
-          },
+          error: { message: "max_tokens value 1 is not supported" },
         }),
       );
     } else if (kind === "check") {
@@ -115,9 +95,7 @@ async function gateway(
       };
       sendCustomStream(
         res,
-        mode === "japanese-unreported"
-          ? call
-          : call.replace("data: [DONE]", `data: ${JSON.stringify(usage)}\n\ndata: [DONE]`),
+        call.replace("data: [DONE]", `data: ${JSON.stringify(usage)}\n\ndata: [DONE]`),
       );
     } else {
       sendCustomStream(
@@ -128,14 +106,12 @@ async function gateway(
             : kind === "incoming"
               ? answer
               : "Checklist ready.",
-          mode === "japanese-unreported"
-            ? undefined
-            : kind === "checkpoint"
-              ? reported
-              : {
-                  input: kind === "earlier" ? firstInput : kind === "recent" ? 254_980 : 44_000,
-                  output: 20,
-                },
+          kind === "checkpoint"
+            ? reported
+            : {
+                input: kind === "earlier" ? firstInput : kind === "recent" ? 254_980 : 44_000,
+                output: 20,
+              },
         ),
       );
     }
@@ -193,13 +169,13 @@ async function openSession(
   });
 }
 
-const cases = (["english", "japanese-reported", "japanese-unreported"] as const).flatMap((text) =>
+const cases = (["english", "japanese-reported"] as const).flatMap((text) =>
   (["prompt", "steer"] as const).map((mode) => ({ text, mode })),
 );
 it.each(cases)(
   "summarizes and answers the near-window $mode with $text (#3135)",
   async ({ text, mode }) => {
-    const lab = await gateway(text);
+    const lab = await gateway();
     const events: SessionEvent[] = [];
     const entered = Promise.withResolvers<void>();
     const finish = Promise.withResolvers<void>();
@@ -210,12 +186,9 @@ it.each(cases)(
         await finish.promise;
       });
       session.subscribe((event) => events.push(event));
-      await session.prompt(logs(earlier, text === "japanese-unreported" ? 696_000 : 850_000));
+      await session.prompt(logs(earlier, 850_000));
       await session.prompt(logs(recent, 120_000));
-      const message =
-        text === "english"
-          ? logs(incoming, 46_214)
-          : logs(incoming, text === "japanese-reported" ? 26_000 : 72_000, japanese);
+      const message = logs(incoming, 46_214, text === "english" ? undefined : japanese);
       if (mode === "prompt") {
         await session.prompt(checkpoint);
         await session.prompt(message);
@@ -309,7 +282,7 @@ it("summarizes when reopening on a smaller model despite the old reported count 
 });
 
 it("answers a short follow-up when the reported count still leaves reply room (#3135)", async () => {
-  const lab = await gateway("english", 255_980);
+  const lab = await gateway(255_980);
   let session: Awaited<ReturnType<typeof openSession>> | undefined;
   const events: SessionEvent[] = [];
   try {
@@ -331,14 +304,14 @@ it("answers a short follow-up when the reported count still leaves reply room (#
   }
 });
 
-it("refuses the oversized Japanese first message without a summary request or loop (#3135 comment)", async () => {
-  const lab = await gateway("japanese-unreported");
+it("refuses a first message past the window without a summary request or loop (#3135 comment)", async () => {
+  const lab = await gateway();
   let session: Awaited<ReturnType<typeof openSession>> | undefined;
   const events: SessionEvent[] = [];
   try {
     session = await openSession(lab.url, async () => {});
     session.subscribe((event) => events.push(event));
-    await session.prompt(logs(incoming, 869_000, japanese));
+    await session.prompt(logs(incoming, 1_100_000));
     const wire = lab.wire.filter(({ kind }) => kind !== "check");
     const outcomes = events.filter(({ type }) => type === "turn_failed" || type === "tool_start");
     console.info("CONTEXT_ROOM", JSON.stringify({ mode: "oversized-first", wire, outcomes }));

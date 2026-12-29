@@ -1,108 +1,20 @@
-import { PULL_REQUEST_COMMENTS_WAKE } from "@shared/pullComments";
-import { describe, expect, it, vi } from "vitest";
-import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
-import { seedDelivery } from "../../../../../tests/helpers/taskDelivery";
-import { createChangeDelivery } from "../../../orchestrator/changeDelivery";
-import type { TypedWake } from "../../../orchestrator/wakes";
-import { openInMemoryDatabase } from "../../../storage/db";
-import { InboxStore } from "../../../storage/inboxStore";
-import { seedTask } from "../../../tasks/seedTask";
-import { TaskService } from "../../../tasks/taskService";
-import { RepoRegistry } from "../../../workspace/repoRegistry";
-import { seedProject } from "../../../workspace/seedProject";
-import { GitLabForge } from "./gitlabForge";
+import { describe, expect, it } from "vitest";
+import { setup, WRITER } from "./commentWake.fixture";
 
 // The task's intent (the captain's "i get the feeling that gh is fully
 // integrated but that glab is not", filed as: wake the crewmate on new merge
 // request comments, reply to and resolve a discussion): the wake path through
-// the real GitLab forge, with GitLab's own answers for one merge request whose
-// last-changed time stands still, and a batch's merge request routed by file.
-const HOST = "gitlab.example.com";
-const WRITER = 22;
-const ME = 11;
-
-type Note = {
-  id: number;
-  body: string;
-  author: { id: number; username: string };
-  position?: object;
-};
-
-function setup() {
-  const db = openInMemoryDatabase();
-  const tasks = new TaskService({ db, strict: true });
-  const inbox = new InboxStore(db);
-  const dir = scratchDir("inf-gitlab-comments-");
-  seedProject(db, {
-    id: "project",
-    name: "App",
-    path: dir,
-    origin: `https://${HOST}/group/app.git`,
-    delivery: "direct-pr",
-  });
-  const repos = new RepoRegistry(db, scratchDir("inf-gitlab-comments-fleet-"));
-  for (const id of ["invite", "docs"]) {
-    seedTask(tasks, {
-      id,
-      title: id,
-      status: "idle",
-      repoId: "project",
-      repoDir: dir,
-      worktreeDir: dir,
-      branch: `inf/${id}`,
-    });
-    seedDelivery(tasks, id, {
-      prNumber: 4,
-      headSha: "a".repeat(40),
-      ci: "green",
-      ciAt: 0,
-      servedWakes: [PULL_REQUEST_COMMENTS_WAKE],
-    });
-  }
-  const discussions: { id: string; notes: Note[] }[] = [];
-  const merge = { state: "opened", iid: 4, updated_at: "2026-12-01T10:00:00Z" };
-  const fetcher = vi.fn<typeof fetch>(async (input) => {
-    const url = new URL(String(input));
-    const path = url.pathname.replace("/api/v4", "");
-    if (path === "/user") return Response.json({ id: ME, username: "me" });
-    if (path.endsWith("/merge_requests/4"))
-      return Response.json({
-        ...merge,
-        web_url: `https://${HOST}/group/app/-/merge_requests/4`,
-        sha: "a".repeat(40),
-        source_branch: "inf/invite",
-        target_branch: "main",
-        detailed_merge_status: "mergeable",
-        title: "t",
-      });
-    if (path.endsWith("/merge_requests/4/discussions")) return Response.json(discussions);
-    if (path.includes("/members/all/")) return Response.json({ access_level: 40 });
-    return Response.json({ message: "404" }, { status: 404 });
-  });
-  const forge = new GitLabForge(
-    { kind: "gitlab", host: HOST, owner: "group", name: "app", dir },
-    { token: async () => "key", apiBaseUrl: `https://${HOST}/api/v4`, fetch: fetcher },
-  );
-  const steer = (taskId: string, wake: TypedWake) => {
-    if (wake.once !== undefined && !inbox.woken(taskId, wake.once))
-      inbox.enqueueSteerOnce(taskId, { ...wake, once: wake.once });
-  };
-  const delivery = () =>
-    createChangeDelivery({
-      tasks,
-      repos,
-      forgeFor: () => forge,
-      steer,
-      commentsWatched: () => true,
-    });
-  const wakes = (taskId: string) =>
-    inbox.allFor(taskId).flatMap((row) => (row.facts?.kind === "pull-comments" ? [row.facts] : []));
-  return { tasks, dir, discussions, delivery, wakes, forge };
-}
-
+// the real GitLab forge, watcher and gateway against one GitLab stand-in whose
+// merge request time stands still.
 describe("comments on a GitLab merge request", () => {
-  it("wakes on a note the merge request's unchanged time hides, names its discussion, and never wakes on the crewmate's own reply", async () => {
+  it("wakes with the note's discussion, reads it, replies and resolves through the gateway, and wakes on the reviewer's next note but never on its own reply", async () => {
     const h = setup();
+    const position = {
+      new_path: "src/invite.ts",
+      old_path: "src/invite.ts",
+      new_line: 42,
+      old_line: null,
+    };
     h.discussions.push({
       id: "9f3a",
       notes: [
@@ -110,13 +22,13 @@ describe("comments on a GitLab merge request", () => {
           id: 501,
           body: "This drops the caption.",
           author: { id: WRITER, username: "maintainer" },
-          position: { new_path: "src/invite.ts", new_line: 42 },
+          position,
         },
       ],
     });
     await h.delivery().comments.readTask("invite");
-    expect(h.wakes("invite")).toHaveLength(1);
-    expect(h.wakes("invite")[0]?.comments).toEqual([
+    const [first] = h.wakes("invite");
+    expect(first?.comments).toEqual([
       {
         id: 501,
         kind: "line",
@@ -127,22 +39,39 @@ describe("comments on a GitLab merge request", () => {
         discussion: "9f3a",
       },
     ]);
-    // The crewmate replies in the thread; the gateway keeps the note's id; the merge request's time has not moved.
-    h.discussions[0]?.notes.push({
-      id: 502,
-      body: "Fixed.",
-      author: { id: ME, username: "me" },
-      position: { new_path: "src/invite.ts", new_line: 42 },
-    });
-    seedDelivery(h.tasks, "invite", { sentComments: [502] });
+    // The crewmate reads the note the wake named, replies in its discussion and resolves it.
+    const named = first?.comments[0];
+    const base = "/projects/group%2Fapp/merge_requests/4";
+    const note = JSON.parse((await h.read.run({ path: `${base}/notes/${named?.id}` })).text);
+    expect(note.body.body).toBe("This drops the caption.");
+    const sent = JSON.parse(
+      (
+        await h.write.run({
+          method: "POST",
+          path: `${base}/discussions/${named?.discussion}/notes`,
+          body: '{"body":"Fixed."}',
+        })
+      ).text,
+    );
+    expect(sent).toMatchObject({ status: 201, ok: true });
+    const resolved = JSON.parse(
+      (
+        await h.write.run({
+          method: "PUT",
+          path: `${base}/discussions/${named?.discussion}?resolved=true`,
+        })
+      ).text,
+    );
+    expect(resolved).toMatchObject({ status: 200, ok: true });
+    expect(h.discussions[0]?.resolved).toBe(true);
+    // The gateway kept the reply's id: the next poll reads it and wakes nobody.
     await h.delivery().comments.readTask("invite");
     expect(h.wakes("invite")).toHaveLength(1);
-    // A later note by the reviewer in the same thread still wakes, though the time stood still.
     h.discussions[0]?.notes.push({
       id: 503,
       body: "Thanks, one more.",
       author: { id: WRITER, username: "maintainer" },
-      position: { new_path: "src/invite.ts", new_line: 42 },
+      position,
     });
     await h.delivery().comments.readTask("invite");
     expect(h.wakes("invite").map((wake) => wake.comments.map((c) => c.id))).toEqual([[501], [503]]);

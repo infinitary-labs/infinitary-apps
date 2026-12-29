@@ -114,7 +114,7 @@ export class PullComments {
         const about: BatchMember[] = [];
         for (const member of open.members)
           if ((await touched(member)).includes(path)) about.push(member);
-        // A file no change of the batch touched is about every change.
+        // Only when no change whose files could be read matches is the note about every change.
         if (about.length > 0) to = about;
       }
       for (const member of to)
@@ -136,9 +136,11 @@ export class PullComments {
 
   /**
    * The comments new since the cursor, left out the task's own and the
-   * app's story comment, read after GitHub answers so a reply sent during
+   * app's story comment, read after the host answers so a reply sent during
    * the reading counts as the task's own; undefined while the pull request has not changed
-   * since the cursor's reading, so no comment is asked for.
+   * since the cursor's reading, so no comment is asked for, except on a host
+   * whose time can stand still while a comment arrives
+   * (`commentsIgnoreUpdatedAt`), which is asked at every pass.
    */
   private async newComments(
     forge: Forge,
@@ -214,20 +216,27 @@ function factOf(comment: ForgePullComment): PullCommentFact {
 /**
  * The paths a commit changes against its first parent, read from the
  * project's own copy: complete where a host's own diff may stop at a file
- * limit and still answer. A commit the copy does not hold names none, which
- * hands its comments to every change.
+ * limit and still answer. Renames are not detected, so a moved file lists
+ * both its old and new name whatever the person's Git settings say, and names
+ * are kept exactly as Git writes them. A commit the copy does not hold names
+ * none, which hands a note no readable change matches to every change.
  */
 async function changedPaths(repoDir: string, commit: string): Promise<string[]> {
-  const out = await git(repoDir, [
-    "diff-tree",
-    "--root",
-    "--no-commit-id",
-    "--name-only",
-    "-r",
-    "-m",
-    "--first-parent",
-    "-z",
-    commit,
-  ]);
+  const out = await git(
+    repoDir,
+    [
+      "diff-tree",
+      "--root",
+      "--no-commit-id",
+      "--name-only",
+      "--no-renames",
+      "-r",
+      "-m",
+      "--first-parent",
+      "-z",
+      commit,
+    ],
+    { trim: false },
+  );
   return out.split("\0").filter(Boolean);
 }

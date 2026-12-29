@@ -79,7 +79,14 @@ export function folderFiles(root: string): SectionFiles {
   return {
     text(file, what) {
       const path = runbookPath(root, file);
-      if (!existsSync(path) || !lstatSync(path).isFile() || lstatSync(path).isSymbolicLink())
+      // Admission skips Finder's file unchecked, so it never supplies content, under any case a
+      // case-insensitive disk would resolve to it.
+      if (
+        basename(path).toLowerCase() === FINDER_METADATA.toLowerCase() ||
+        !existsSync(path) ||
+        !lstatSync(path).isFile() ||
+        lstatSync(path).isSymbolicLink()
+      )
         throw new Error(`${what} ${file} is not a file in the runbook's folder.`);
       return readFileSync(path, "utf8");
     },
@@ -87,8 +94,9 @@ export function folderFiles(root: string): SectionFiles {
       const dir = join(root, "messages");
       if (!existsSync(dir)) return undefined;
       if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
-      return readdirSync(dir)
-        .filter((name) => name !== FINDER_METADATA)
+      return readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => !(entry.isFile() && entry.name === FINDER_METADATA))
+        .map((entry) => entry.name)
         .sort();
     },
   };

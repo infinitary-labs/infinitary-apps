@@ -172,7 +172,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     const was = await appearance();
     const hidden = await asked("home-figure", { on: false });
     expect(await appearance()).toEqual({ ...was, homeFigure: false });
-    expect(hidden.lines).toEqual(["first mate on Home hidden"]);
+    expect(hidden.lines).toEqual(["First mate on Home hidden"]);
     await asked("home-figure", { on: true });
     expect((await appearance()).homeFigure).toBeUndefined();
   });

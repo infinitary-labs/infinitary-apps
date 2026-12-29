@@ -568,9 +568,6 @@ The appearance it hands a view carries `crewGrouping` only for a view whose hell
 A computer that controls the first mate from elsewhere keeps By project in `appearance.json`, which an older version reads, and No grouping in `crew-grouping.json` beside it, read only while the look says By computer, so an older version's later pick of By project wins (`docs/view.md`).
 Each phone keeps its own choice in its own preferences under `phone-crew-grouping` (`computer`, `project` or `none`); a phone with nothing saved, as after an update, takes the computer's choice once, and a value a later version saved that this one does not know reads as nothing saved.
 
-A hidden first mate figure on Home (`docs/crew-orbits.md`, "Hiding the first mate's figure") is the `home-figure` settings row, written only while it is hidden, so a profile with nothing chosen needs no migration, and the `appearance` row an older version reads strictly is unchanged.
-The appearance handed to a view carries `homeFigure` only for one whose hello lists the `home-figure` change, and a computer that controls the first mate from elsewhere keeps its own choice in `home-figure.json`.
-
 ## What crew labels show
 
 What crew labels show (`docs/crew-orbits.md`, "Crew labels") is the `crew-labels` settings row, written only while it is Task key or Short title; Model and Off stay the look's `showCrewModelNames`, true or false, which every older build reads.

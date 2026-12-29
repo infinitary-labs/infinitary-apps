@@ -181,7 +181,8 @@ export const appearanceLines = {
     line: "Show the first mate's figure in the middle of Home, when asked: on (the default) draws it; off leaves the middle empty, with the crew around it and the working mark above the message box as they are. It changes only what this computer draws, never the choice another computer or a phone keeps for itself.",
     toRequest: (v, current) => [{ ...(current as Appearance), homeFigure: v.on }],
     readValue: homeFigureValue,
-    done: (v) => `first mate on Home ${v.on ? "shown" : "hidden"}`,
+    done: (v) =>
+      v.on ? m.settingsAppearanceHomeFigureShown() : m.settingsAppearanceHomeFigureHidden(),
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

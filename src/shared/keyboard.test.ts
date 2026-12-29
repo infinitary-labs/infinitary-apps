@@ -513,6 +513,22 @@ describe("chordMatches", () => {
     );
   });
 
+  // Issue #2687: the characters are what macOS's U.S. layout types with these keys held.
+  it("reads a digit or punctuation chord's physical key when Option types another character", () => {
+    const typed = (key: string, code: string, shift = false) =>
+      press(key, { code, meta: true, alt: true, shift });
+    expect(boundCommand(typed("’", "BracketRight", true), {})).toBe("cards.next-new");
+    expect(boundCommand(typed("™", "Digit2"), {})).toBe("cards.review-model");
+    expect(boundCommand(typed("”", "BracketLeft", true), {})).toBeUndefined();
+    expect(boundCommand(typed("€", "Digit2", true), {})).toBeUndefined();
+    expect(boundCommand(press("’", { code: "BracketRight", meta: true, shift: true }), {})).toBe(
+      undefined,
+    );
+    // Windows reports AltGr as Ctrl+Alt: the character it types stays typed.
+    const altGr = press("²", { code: "Digit2", ctrl: true, alt: true });
+    expect(chordMatches({ key: "2", ctrl: true, alt: true }, altGr)).toBe(false);
+  });
+
   it("matches a character with Shift exactly when the chord holds Shift, as a Mac reports it under ⌘", () => {
     const next = { key: "]", meta: true, shift: true };
     expect(chordMatches(next, press("]", { meta: true, shift: true }))).toBe(true);

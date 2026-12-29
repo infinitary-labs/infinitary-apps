@@ -356,6 +356,46 @@ function letterOf(press: KeyPress): string | undefined {
   return /^Key([A-Z])$/.exec(press.code)?.[1]?.toLowerCase();
 }
 
+/** What a U.S. layout's digit and punctuation keys type, alone and with Shift. */
+const US_CHARACTERS: Readonly<Record<string, readonly [plain: string, shifted: string]>> = {
+  Backquote: ["`", "~"],
+  Digit1: ["1", "!"],
+  Digit2: ["2", "@"],
+  Digit3: ["3", "#"],
+  Digit4: ["4", "$"],
+  Digit5: ["5", "%"],
+  Digit6: ["6", "^"],
+  Digit7: ["7", "&"],
+  Digit8: ["8", "*"],
+  Digit9: ["9", "("],
+  Digit0: ["0", ")"],
+  Minus: ["-", "_"],
+  Equal: ["=", "+"],
+  BracketLeft: ["[", "{"],
+  BracketRight: ["]", "}"],
+  Backslash: ["\\", "|"],
+  Semicolon: [";", ":"],
+  Quote: ["'", '"'],
+  Comma: [",", "<"],
+  Period: [".", ">"],
+  Slash: ["/", "?"],
+};
+
+/**
+ * Whether a press under Option is a digit or punctuation chord's physical key:
+ * a Mac then types another character (’ for ⌥⇧], ™ for ⌥2), as `letterOf`
+ * handles for letters. Ctrl+Alt without ⌘ is left out, because Windows reports
+ * AltGr that way and what it types must reach the field.
+ */
+function optionKeyMatches(chord: KeyChord, press: KeyPress): boolean {
+  if (!press.alt || (press.ctrl && !press.meta)) return false;
+  const characters = US_CHARACTERS[press.code];
+  if (!characters) return false;
+  const [plain, shifted] = characters;
+  if (chord.shift === true) return press.shift && (chord.key === plain || chord.key === shifted);
+  return chord.key === (press.shift ? shifted : plain);
+}
+
 export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
   if (
     press.meta !== (chord.meta === true) ||
@@ -365,6 +405,7 @@ export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
     return false;
   if (/^[a-z]$/.test(chord.key))
     return letterOf(press) === chord.key && press.shift === (chord.shift === true);
+  if (optionKeyMatches(chord, press)) return true;
   if (chord.key.length > 1 || chord.shift === true)
     return press.key === chord.key && press.shift === (chord.shift === true);
   return press.key === chord.key;

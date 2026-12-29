@@ -264,6 +264,11 @@ Inside the browser the graph is one Tab stop: the arrows choose concepts, Enter 
 A `KeyChord` is a key and the modifiers held with it.
 Cmd, Ctrl and Option must be held exactly as the chord says.
 A letter matches in either case, with Shift only when the chord holds it; it is the layout's own letter, or the physical key's (`KeyboardEvent.code`) on a layout without Latin letters or under a modifier that types another character, so ⌃U still works on a Cyrillic layout.
+A digit or punctuation chord that holds Option also matches the key that types it on a U.S. layout (`KeyboardEvent.code`),
+with Shift as that key needs it,
+because Option types another character there (’ for ⌥⇧]);
+Ctrl+Alt without ⌘ does not,
+since Windows reports AltGr that way.
 A named key (`ArrowUp`, `F6`) matches by name, with Shift only when the chord holds it.
 Any other character matches as typed, and Shift is part of the character, so `+` is one chord whether or not the layout needs Shift to type it.
 A chord that holds Shift with a character is that character with Shift held, and nothing else, so ⇧⌘] is not ⌘].

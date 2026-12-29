@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "option-digit-punctuation-shortcuts",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Option shortcuts with digits and punctuation work on a U.S. Mac",
+      "body": "On a Mac with the U.S. keyboard layout, ⌥⇧⌘] now shows the next new card and ⌥⌘2 opens the shown card's review model menu. Before, neither did anything, because holding Option types another character on those keys.",
+      "noPicture": "No view looks different: two keys now run what Keyboard settings already lists for them.",
+      "noDocsSite": "The docs site already lists these keys; this makes them work.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

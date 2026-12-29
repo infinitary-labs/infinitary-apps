@@ -223,8 +223,10 @@ export function heardShellJob(requests: readonly string[], title: string, output
       const id = message.role === "tool" ? receiptJob(message.text) : undefined;
       if (id) pending.add(id);
       if (message.role !== "user") continue;
-      for (const job of pending)
-        if (jobEnd(message.text, job)?.printed?.includes(output)) return true;
+      for (const wake of servedWakes(message.text)) {
+        for (const job of pending)
+          if (jobEnd(wake, job)?.printed?.includes(output)) return true;
+      }
     }
     return false;
   });

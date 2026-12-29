@@ -36,7 +36,7 @@ export function migrateRepoForge(db: AppDatabase): void {
   const now = Date.now();
   for (const row of rows) {
     const where = forgeOf(row.origin);
-    stamp.run(where.kind, where.host, row.id);
+    stamp.run(where.kind === "azure" ? "git" : where.kind, where.host, row.id);
     log.run(row.id, row.origin, where.kind, where.host, now);
   }
 }

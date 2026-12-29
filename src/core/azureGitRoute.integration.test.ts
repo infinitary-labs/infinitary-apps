@@ -74,6 +74,44 @@ describe("the git route for an Azure DevOps organization", { timeout: 30_000 }, 
     );
   });
 
+  it("never writes a token an origin carries into the settings every child process gets", () => {
+    const origin = "https://user:s3cr3t-token@dev.azure.com/Contoso/Platform/_git/api";
+    route(["contoso.visualstudio.com"], [origin]);
+    expect(gitRouteParameters().join(" ")).not.toContain("s3cr3t-token");
+  });
+
+  it("reads the origins once for a spawn, and not at all when no Azure organization is routed", () => {
+    let reads = 0;
+    const origins = () => {
+      reads += 1;
+      return [];
+    };
+    configureGitRoute({
+      endpoint: ENDPOINT,
+      helper: "/unused/helper",
+      hosts: () => ["contoso.visualstudio.com", "fabrikam.visualstudio.com"],
+      resetHosts: () => [],
+      origins,
+      taskKey: () => "/unused/key",
+      fetchKey: () => "/unused/key",
+      operationKey: () => ({ file: "/unused/key", done: () => {} }),
+    });
+    gitRouteParameters();
+    expect(reads).toBe(1);
+    configureGitRoute({
+      endpoint: ENDPOINT,
+      helper: "/unused/helper",
+      hosts: () => ["github.com"],
+      resetHosts: () => [],
+      origins,
+      taskKey: () => "/unused/key",
+      fetchKey: () => "/unused/key",
+      operationKey: () => ({ file: "/unused/key", done: () => {} }),
+    });
+    gitRouteParameters();
+    expect(reads).toBe(1);
+  });
+
   it("leaves SSH, another organization and an organization with no sign-in to their own routes", () => {
     route(["contoso.visualstudio.com"]);
     expect(routedTo("git@ssh.dev.azure.com:v3/contoso/Platform/api")).toBe(

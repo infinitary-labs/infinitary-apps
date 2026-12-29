@@ -13,14 +13,14 @@ export function azureOrganizationHost(organization: string): string {
 }
 
 /** The organization a sign-in host names, or undefined for a host that is not one. */
+export function azureOrganizationOf(host: string): string | undefined {
+  return /^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.visualstudio\.com$/.exec(host.toLowerCase())?.[1];
+}
+
 /** An organization as the person types and reads it: `dev.azure.com/contoso`, never the sign-in's own `contoso.visualstudio.com`. */
 export function azurePlace(host: string): string {
   const organization = azureOrganizationOf(host);
   return organization ? `dev.azure.com/${organization}` : host;
-}
-
-export function azureOrganizationOf(host: string): string | undefined {
-  return /^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.visualstudio\.com$/.exec(host.toLowerCase())?.[1];
 }
 
 /** Whether a host name is one Azure DevOps answers on, whichever organization. */
@@ -107,6 +107,9 @@ export function azureRouteSpellings(host: string): string[] {
  * written, with the sign-in host it belongs to. git's `insteadOf` matches
  * letters as they are, so an origin written `dev.azure.com/Contoso/` is routed
  * by that spelling as well as by the lowercase ones `azureRouteSpellings` gives.
+ * Userinfo stays only when it is the organization's own name, as Azure's clone
+ * dialog writes it: any other, a token included, is never written into a
+ * setting every child process carries, so such an origin names no prefix.
  */
 export function azureOriginPrefix(origin: string): { host: string; prefix: string } | undefined {
   const found =
@@ -116,6 +119,8 @@ export function azureOriginPrefix(origin: string): { host: string; prefix: strin
   if (!found) return undefined;
   const organization = found[3] ?? found[4];
   if (!organization) return undefined;
+  const user = /^https:\/\/([^@/\s]+)@/.exec(found[1] ?? "")?.[1];
+  if (user !== undefined && user.toLowerCase() !== organization.toLowerCase()) return undefined;
   return {
     host: `${organization.toLowerCase()}.visualstudio.com`,
     prefix: `${found[1]}${found[2]}`,

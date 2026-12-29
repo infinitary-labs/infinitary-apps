@@ -64,7 +64,7 @@ export function attachHomeProjectGit(
   // branches it created wait for its close's stops (`takeCreated`).
   gitRoute.attach({
     ownedBranches: (taskId) => ownedBranches(tasks, taskId),
-    projectOrigins: () => repos.list().map((repo) => repo.origin),
+    projectOrigins: () => repos.origins(),
     workingBranches: (forgeHost, repository) =>
       repos
         .list()

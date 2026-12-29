@@ -240,6 +240,8 @@ describe("the working copies a computer that runs work keeps", () => {
         "staging",
       );
       expect(made.branch).toBe("inf/named-by-home");
+      // The git route writes this origin's address as written (`GitRoute.origins`).
+      expect(copies.origins()).toEqual([at]);
       // The crewmate moves the task's mark onto main in the shared repository.
       const repo = await git(made.dir, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
       await git(repo, ["config", "branch.main.infinitaryTask", "t-named"]);

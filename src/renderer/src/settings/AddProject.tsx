@@ -1,3 +1,4 @@
+import { azureOrganizationOf } from "@shared/azureRepos";
 import { type DeviceView, deviceRunsWork, wordedDeviceLabel } from "@shared/devices";
 import { FACT_GAP } from "@shared/factGap";
 import { forgeOf } from "@shared/forge";
@@ -738,7 +739,7 @@ export function AddProject({
                     <Input
                       id={`${ids}-link`}
                       mono
-                      placeholder={`https://${host.host}/owner/project`}
+                      placeholder={linkExample(host.host)}
                       value={link}
                       onChange={(event) => setLink(event.target.value)}
                       disabled={!!busy}
@@ -812,4 +813,12 @@ function PlusMark() {
       <path d="M5 12h14M12 5v14" />
     </svg>
   );
+}
+
+/** The address a pasted link follows: an Azure Repos one names the organization, project and `_git` repository. */
+function linkExample(host: string): string {
+  const organization = azureOrganizationOf(host);
+  return organization
+    ? `https://dev.azure.com/${organization}/project/_git/repository`
+    : `https://${host}/owner/project`;
 }

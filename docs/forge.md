@@ -840,7 +840,10 @@ A pasted Azure Repos link is looked up exactly (`findProject`).
 
 The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`,
 and `routedSpellings` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host,
-and one for the prefix of each Azure project's own origin exactly as written (`azureOriginPrefix`),
+and one for the prefix of each Azure project's own origin exactly as written (`azureOriginPrefix`;
+read once per spawn from the project list,
+the clones under way and a computer's working copies,
+and never with userinfo other than the organization's name),
 since git matches letters as they are and an organization may be written with capitals.
 A project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
 An HTTPS refusal from `dev.azure.com` or the organization's host waits for that organization's sign-in through `forgeAuthRequired`, and a refusal from another organization's address does not.

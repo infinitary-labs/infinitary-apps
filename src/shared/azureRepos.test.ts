@@ -122,6 +122,18 @@ describe("azureOriginPrefix", () => {
     });
   });
 
+  it("keeps userinfo only when it is the organization's own name, never a password or a token", () => {
+    expect(
+      azureOriginPrefix("https://user:secret@dev.azure.com/Contoso/Platform/_git/api"),
+    ).toBeUndefined();
+    expect(
+      azureOriginPrefix("https://somebody@dev.azure.com/Contoso/Platform/_git/api"),
+    ).toBeUndefined();
+    expect(
+      azureOriginPrefix("https://contoso@dev.azure.com/Contoso/Platform/_git/api")?.prefix,
+    ).toBe("https://contoso@dev.azure.com/Contoso/");
+  });
+
   it("names nothing for SSH, another host or a GitHub address", () => {
     expect(azureOriginPrefix("git@ssh.dev.azure.com:v3/Contoso/Platform/api")).toBeUndefined();
     expect(azureOriginPrefix("https://github.com/Contoso/api")).toBeUndefined();

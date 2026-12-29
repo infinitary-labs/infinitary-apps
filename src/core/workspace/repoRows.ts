@@ -24,7 +24,7 @@ import type { Rigor } from "@shared/rigor";
 import { CLOUD } from "@shared/runsIn";
 import type { AppDatabase } from "../storage/db";
 import { ensureRepoProject, joinableProject } from "../storage/projectStore";
-import { forgetProjectServers, type HostRow, hostOf } from "./repoHosts";
+import { forgetProjectServers, type HostRow, hostOf, storedKind } from "./repoHosts";
 
 /**
  * A project's row in `repos`: the columns `RepoRegistry` reads, how a row
@@ -232,7 +232,7 @@ export function saveNewRepo(
       repo.setupKind,
       repo.kind,
       repo.origin,
-      repo.host?.kind ?? "none",
+      storedKind(repo.host?.kind ?? "none"),
       repo.host?.name ?? null,
       repo.delivery,
       repo.autonomy ? 1 : 0,

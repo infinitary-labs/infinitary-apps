@@ -392,6 +392,7 @@ export async function startConversations(options: {
       const branch = await copies.branchOf(task).catch(() => null);
       return branch ? [branch] : [];
     },
+    projectOrigins: () => copies.origins(),
     workingBranches: (forgeHost, repository) => copies.workingBranchesOf(forgeHost, repository),
     accountFor: (owner, forgeHost, repository) => copies.accountFor(owner, forgeHost, repository),
   });

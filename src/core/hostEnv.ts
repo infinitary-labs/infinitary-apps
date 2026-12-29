@@ -1,5 +1,5 @@
 import { delimiter, win32 } from "node:path";
-import { azureOriginPrefix, azureRouteSpellings } from "../shared/azureRepos";
+import { azureOrganizationOf, azureOriginPrefix, azureRouteSpellings } from "../shared/azureRepos";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { isPublicForgeHost } from "../shared/forge";
 import { addressRefusal, signedOutRefusal } from "../shared/gitRefusals";
@@ -247,7 +247,9 @@ function settingsSearchPath(
  *   counts:
  *   - for each host with a sign-in here, `url.<endpoint>/forge/<host>/.insteadOf`
  *     each address in `routedAddresses`, so git sends that host's requests to
- *     the endpoint, which adds the sign-in in the app's process;
+ *     the endpoint, which adds the sign-in in the app's process; an Azure
+ *     DevOps organization also gets its other lowercase spellings and the
+ *     prefix of each project's origin exactly as written;
  *   - `http.<endpoint>/.proxy` empty, since a proxy the person set for git
  *     or in `http_proxy`/`HTTPS_PROXY` cannot reach this computer's loopback;
  *   - every credential helper emptied for the endpoint, then the shipped
@@ -348,8 +350,11 @@ function helperCommand(path: string, refusal?: string): string {
  * matches a prefix letter for letter, so each is its own entry; a spelling
  * not here is refused in words (`addressRefusal`).
  */
-function routedAddresses(host: string): string[] {
-  const written = (gitRoute?.origins?.() ?? []).flatMap((origin) => {
+function routedAddresses(
+  host: string,
+  origins: readonly (string | null | undefined)[] = [],
+): string[] {
+  const written = origins.flatMap((origin) => {
     const found = origin ? azureOriginPrefix(origin) : undefined;
     return found?.host === host ? [found.prefix] : [];
   });
@@ -365,9 +370,11 @@ function routedAddresses(host: string): string[] {
   ];
 }
 
+/** Every routed host's entries; the origins are read once, and only when an Azure organization is routed. */
 function routeEntries(endpoint: string, hosts: readonly string[]): string[] {
+  const origins = hosts.some((host) => azureOrganizationOf(host)) ? gitRoute?.origins?.() : undefined;
   return hosts.flatMap((host) =>
-    routedAddresses(host).map((address) =>
+    routedAddresses(host, origins).map((address) =>
       configEntry(`url.${endpoint}/forge/${host}/.insteadOf`, address),
     ),
   );

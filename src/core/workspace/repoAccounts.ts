@@ -28,6 +28,11 @@ export class RepoAccounts {
     }
   }
 
+  /** The origins of the clones under way, whose project has no row yet. */
+  cloningOrigins(): string[] {
+    return [...this.cloning.keys()];
+  }
+
   cloningAccount(host: string, repository: string): { account?: string } | undefined {
     for (const [origin, account] of this.cloning)
       if (isRepository(origin, host, repository)) return account ? { account } : {};

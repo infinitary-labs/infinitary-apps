@@ -606,7 +606,8 @@ export class ChangeStore {
       repoId,
     ) as { kind: RepoKind; forge_kind: ForgeKind | null; origin: string | null } | undefined;
     if (!row) return undefined;
-    return { kind: row.kind, forge: row.forge_kind ?? forgeOf(row.origin).kind };
+    const written = forgeOf(row.origin).kind;
+    return { kind: row.kind, forge: written === "azure" ? written : (row.forge_kind ?? written) };
   }
 
   private freshId(): string {

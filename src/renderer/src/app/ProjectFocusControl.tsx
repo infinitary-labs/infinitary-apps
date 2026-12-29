@@ -346,14 +346,20 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   // A press from the keyboard (Enter or Space: a click with no pointer
   // detail) puts focus on the row's pills, as the command does.
   const openRow = (event: React.MouseEvent) => {
-    // A press on a count shows the tasks it counts: the task board, on the
-    // focused project (the board's chip is the window's focus). The board
-    // is also Open task board's key, so the keyboard reaches it too.
+    // A press on a count shows the tasks it counts: the task board's list
+    // for that status, on the focused project (the board's chip is the
+    // window's focus). Idle and working are both Working's tasks, told
+    // apart by their mark, so the board takes the pill's own word for it.
     const count = (event.target as HTMLElement).closest("[data-pf-lists]");
     if (count) {
+      const kind = count.getAttribute("data-pf-count");
       const shell = useShellStore.getState();
       if (shell.view !== "home") shell.setView("home");
-      if (emitNamedCard("now", "board") !== null) return;
+      const data: Record<string, string> =
+        kind === "waiting"
+          ? { focus: "waiting" }
+          : { focus: "working", light: kind === "idle" ? "idle" : "now" };
+      if (emitNamedCard("now", "board", data) !== null) return;
     }
     if (event.detail === 0) byKey.current = true;
     projectFocus.setOpen(true);

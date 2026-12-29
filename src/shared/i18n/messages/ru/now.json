@@ -48,6 +48,7 @@
   "nowPanelBoardLandedAsks": "Плитка опущена и спросит один раз. «Отменить» вернёт её.",
   "nowPanelBoardLaneDropped": "снято · 7 д",
   "nowPanelBoardLaneEarlier": "более ранние совпадения",
+  "nowPanelBoardLaneIdle": "простаивает",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} задача",

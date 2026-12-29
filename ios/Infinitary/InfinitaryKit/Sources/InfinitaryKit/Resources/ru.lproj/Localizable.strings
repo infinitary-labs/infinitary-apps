@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "Плитка опущена и спросит один раз. «Отменить» вернёт её.";
 "nowPanelBoardLaneDropped" = "снято · 7 д";
 "nowPanelBoardLaneEarlier" = "более ранние совпадения";
+"nowPanelBoardLaneIdle" = "простаивает";
 "nowPanelBoardMenuContinue" = "Продолжить";
 "nowPanelBoardMenuContinueDetail" = "Продолжает работу с места остановки";
 "nowPanelBoardMenuDropDetail" = "Спросит один раз";

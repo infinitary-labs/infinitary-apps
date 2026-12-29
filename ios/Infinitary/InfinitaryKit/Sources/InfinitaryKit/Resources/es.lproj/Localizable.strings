@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "La ficha se soltó y pregunta una vez. Cancelar la devuelve.";
 "nowPanelBoardLaneDropped" = "abandonadas · 7 d";
 "nowPanelBoardLaneEarlier" = "coincidencias anteriores";
+"nowPanelBoardLaneIdle" = "en reposo";
 "nowPanelBoardMenuContinue" = "Continuar";
 "nowPanelBoardMenuContinueDetail" = "Retoma el trabajo donde se detuvo";
 "nowPanelBoardMenuDropDetail" = "Pregunta una vez";

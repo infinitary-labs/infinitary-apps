@@ -2874,6 +2874,7 @@ object PhoneMessages {
     fun `nowPanelBoardLandedAsks`(): String = PhoneWords.format("nowPanelBoardLandedAsks", listOf())
     fun `nowPanelBoardLaneDropped`(): String = PhoneWords.format("nowPanelBoardLaneDropped", listOf())
     fun `nowPanelBoardLaneEarlier`(): String = PhoneWords.format("nowPanelBoardLaneEarlier", listOf())
+    fun `nowPanelBoardLaneIdle`(): String = PhoneWords.format("nowPanelBoardLaneIdle", listOf())
     fun `nowPanelBoardListLabel`(`count`: Int, `lane`: String): String = PhoneWords.format("nowPanelBoardListLabel", listOf(`count`, `lane`), count = `count`)
     fun `nowPanelBoardMenuContinue`(): String = PhoneWords.format("nowPanelBoardMenuContinue", listOf())
     fun `nowPanelBoardMenuContinueDetail`(): String = PhoneWords.format("nowPanelBoardMenuContinueDetail", listOf())

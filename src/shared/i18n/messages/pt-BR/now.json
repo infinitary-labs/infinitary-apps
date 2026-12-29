@@ -47,6 +47,7 @@
   "nowPanelBoardLandedAsks": "O bloco foi solto e pergunta uma vez. Cancelar o devolve.",
   "nowPanelBoardLaneDropped": "abandonadas · 7 d",
   "nowPanelBoardLaneEarlier": "resultados anteriores",
+  "nowPanelBoardLaneIdle": "ociosas",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} tarefa",

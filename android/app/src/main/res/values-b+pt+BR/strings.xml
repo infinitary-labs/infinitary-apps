@@ -3304,6 +3304,7 @@
     <string name="nowPanelBoardLandedAsks">O bloco foi solto e pergunta uma vez. Cancelar o devolve.</string>
     <string name="nowPanelBoardLaneDropped">abandonadas · 7 d</string>
     <string name="nowPanelBoardLaneEarlier">resultados anteriores</string>
+    <string name="nowPanelBoardLaneIdle">ociosas</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="one">%2$s, %1$s tarefa</item>
         <item quantity="many">%2$s, %1$s tarefas</item>

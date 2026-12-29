@@ -6,6 +6,7 @@ import {
   type NowGroup,
   nowGroupOf,
   pinnedPastWeek,
+  workingLightOf,
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import {
@@ -64,7 +65,27 @@ export const BOARD_FOCUS_COLUMNS = ["backlog", "queued", "working"] as const;
  * What the board shows under Waiting on you: the Board view's columns, or
  * one lane as a paged list. Board opens first.
  */
-export type BoardView = "board" | "backlog" | "landed" | "waiting" | "dropped" | "earlier" | "tags";
+export type BoardView =
+  | "board"
+  | "backlog"
+  | "landed"
+  | "waiting"
+  | "working"
+  | "dropped"
+  | "earlier"
+  | "tags";
+
+/** Which of Working's two counts a list narrows to: crew working now, or the idle rest (`workingLightOf`). */
+export type BoardLight = "now" | "idle";
+
+/**
+ * The Working tiles one of the pill's counts counts: by each task's own
+ * mark, so the two lists never share a task, and a task resting at
+ * Working's end (counted in neither) is in neither.
+ */
+export function boardLightOf(tiles: readonly BoardTile[], light: BoardLight): BoardTile[] {
+  return tiles.filter((tile) => workingLightOf(tile.task) === light);
+}
 
 /** How many tiles a Board column shows at once: a display batch, never a work-in-progress limit. */
 export const BOARD_COLUMN_PAGE = 5;

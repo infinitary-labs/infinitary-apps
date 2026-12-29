@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "أُفلتت البطاقة وتسأل مرة واحدة. الإلغاء يعيدها.";
 "nowPanelBoardLaneDropped" = "أُسقطت · 7 أيام";
 "nowPanelBoardLaneEarlier" = "نتائج بحث أقدم";
+"nowPanelBoardLaneIdle" = "خامل";
 "nowPanelBoardMenuContinue" = "متابعة";
 "nowPanelBoardMenuContinueDetail" = "يستأنف العمل من حيث توقف";
 "nowPanelBoardMenuDropDetail" = "يسأل مرة واحدة";

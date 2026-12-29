@@ -47,6 +47,7 @@
   "nowPanelBoardLandedAsks": "La vignette a été déposée et demande une fois. Annuler la remet en place.",
   "nowPanelBoardLaneDropped": "écartées · 7 j",
   "nowPanelBoardLaneEarlier": "résultats plus anciens",
+  "nowPanelBoardLaneIdle": "au repos",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} tâche",

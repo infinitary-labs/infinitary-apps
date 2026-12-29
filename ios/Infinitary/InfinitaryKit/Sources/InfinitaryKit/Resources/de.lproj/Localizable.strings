@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "Die Kachel wurde abgelegt und fragt einmal. Abbrechen bringt sie zurück.";
 "nowPanelBoardLaneDropped" = "aufgegeben · 7 T.";
 "nowPanelBoardLaneEarlier" = "frühere Treffer";
+"nowPanelBoardLaneIdle" = "im Leerlauf";
 "nowPanelBoardMenuContinue" = "Fortsetzen";
 "nowPanelBoardMenuContinueDetail" = "Setzt die Arbeit dort fort, wo sie aufgehört hat";
 "nowPanelBoardMenuDropDetail" = "Fragt einmal";

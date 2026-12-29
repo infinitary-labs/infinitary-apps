@@ -3088,6 +3088,7 @@
     <string name="nowPanelBoardLandedAsks">Ô đã thả và sẽ hỏi lại một lần. Hủy để trả về chỗ cũ.</string>
     <string name="nowPanelBoardLaneDropped">đã bỏ qua · 7 ng</string>
     <string name="nowPanelBoardLaneEarlier">kết quả cũ hơn</string>
+    <string name="nowPanelBoardLaneIdle">đang nghỉ</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="other">%2$s, %1$s tác vụ</item>
     </plurals>

@@ -50,6 +50,7 @@
   "nowPanelBoardLandedAsks": "أُفلتت البطاقة وتسأل مرة واحدة. الإلغاء يعيدها.",
   "nowPanelBoardLaneDropped": "أُسقطت · 7 أيام",
   "nowPanelBoardLaneEarlier": "نتائج بحث أقدم",
+  "nowPanelBoardLaneIdle": "خامل",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "zero": "{lane}، {count} مهمة",

@@ -3196,6 +3196,7 @@
     <string name="nowPanelBoardLandedAsks">Die Kachel wurde abgelegt und fragt einmal. Abbrechen bringt sie zurück.</string>
     <string name="nowPanelBoardLaneDropped">aufgegeben · 7 T.</string>
     <string name="nowPanelBoardLaneEarlier">frühere Treffer</string>
+    <string name="nowPanelBoardLaneIdle">im Leerlauf</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="one">%2$s, %1$s Aufgabe</item>
         <item quantity="other">%2$s, %1$s Aufgaben</item>

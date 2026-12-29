@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "O bloco foi solto e pergunta uma vez. Cancelar o devolve.";
 "nowPanelBoardLaneDropped" = "abandonadas · 7 d";
 "nowPanelBoardLaneEarlier" = "resultados anteriores";
+"nowPanelBoardLaneIdle" = "ociosas";
 "nowPanelBoardMenuContinue" = "Continuar";
 "nowPanelBoardMenuContinueDetail" = "Retoma o trabalho de onde parou";
 "nowPanelBoardMenuDropDetail" = "Pergunta uma vez";

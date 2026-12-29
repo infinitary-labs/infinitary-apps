@@ -47,6 +47,7 @@
   "nowPanelBoardLandedAsks": "La ficha se soltó y pregunta una vez. Cancelar la devuelve.",
   "nowPanelBoardLaneDropped": "abandonadas · 7 d",
   "nowPanelBoardLaneEarlier": "coincidencias anteriores",
+  "nowPanelBoardLaneIdle": "en reposo",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} tarea",

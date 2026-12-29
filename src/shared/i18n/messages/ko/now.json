@@ -45,6 +45,7 @@
   "nowPanelBoardLandedAsks": "타일을 놓았고 한 번 물어봐요. 취소하면 제자리로 돌아가요.",
   "nowPanelBoardLaneDropped": "중단됨 · 7일",
   "nowPanelBoardLaneEarlier": "이전 검색 결과",
+  "nowPanelBoardLaneIdle": "유휴",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "other": "{lane}, 작업 {count}개"

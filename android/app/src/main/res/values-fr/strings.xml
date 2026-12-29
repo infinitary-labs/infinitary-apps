@@ -3304,6 +3304,7 @@
     <string name="nowPanelBoardLandedAsks">La vignette a été déposée et demande une fois. Annuler la remet en place.</string>
     <string name="nowPanelBoardLaneDropped">écartées · 7 j</string>
     <string name="nowPanelBoardLaneEarlier">résultats plus anciens</string>
+    <string name="nowPanelBoardLaneIdle">au repos</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="one">%2$s, %1$s tâche</item>
         <item quantity="many">%2$s, %1$s tâches</item>

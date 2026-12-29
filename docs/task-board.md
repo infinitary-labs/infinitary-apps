@@ -23,6 +23,7 @@ The same folder added from elsewhere does everything below under its own id (`te
 
 Open task board is an icon button in the Tasks header, after Search tasks and Group tasks and before the chevron while the panel is expanded, and beside the collapsed panel's counts while it is collapsed.
 A press puts the board up at the front of the stack, or brings the open board forward; focus stays where it was.
+The top bar's project pill opens it on a list too: its waiting on you, working and idle counts each ask for their own (`docs/project-focus.md`).
 Its command, `panel:now/board` (⌘B), and command search do the same and also give the board the keyboard's focus, on its tiles' stop.
 There is only ever one board: the card's name, `board`, is its id, so a second press revises the open one.
 
@@ -82,7 +83,7 @@ Every view but By tag draws Waiting on you above it, at most three of its tasks 
   Each column shows its range ("6–10 of 12") and Previous and Next in its foot once it has a second page; the Backlog view opens the whole backlog as a list.
   Done · 7d is not a column: its view button, with its count, opens it.
   Five is a page, never a limit on how much work runs.
-- **Backlog**, **Done · 7d**, Waiting on you's own list, **Dropped · 7d** (the foot's Dropped · N) and **Earlier matches**: one lane as a list, twenty one-line rows a page - the key, the title and the status - with Previous and Next above the rows and the range with Previous and Next below them, the rows scrolling between while the list has the room.
+- **Backlog**, **Done · 7d**, Waiting on you's own list, Working's own list (narrowed to the tasks one of the project pill's two counts counts: crew working now, or idle; `boardLightOf`), **Dropped · 7d** (the foot's Dropped · N) and **Earlier matches**: one lane as a list, twenty one-line rows a page - the key, the title and the status - with Previous and Next above the rows and the range with Previous and Next below them, the rows scrolling between while the list has the room.
   A child whose parent is on another page stands alone there as part of it, so paging never hides or repeats a task.
   At either end of a lane, Previous or Next stays, dim, so focus stays on it.
 - **By tag**: a table, "Tasks by tag", of each of the project's tags, then No tag, against Waiting on you, Backlog, Queued, Working and Done · 7d (`boardTagRowsOf`).

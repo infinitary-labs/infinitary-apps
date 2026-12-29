@@ -10,7 +10,13 @@ import type { HomeRead } from "../browserFreshHome";
 /** A hosted project at a fixed id its tasks name. */
 type Project = { repoId: string; name: string; key: string };
 
-type Work = { id: string; title: string; repoId: string };
+type Work = {
+  id: string;
+  title: string;
+  repoId: string;
+  /** `running` is crew working now; the default is a finished crewmate that went idle. */
+  state?: "running" | "completed";
+};
 
 type Input = { projects: Project[]; work: Work[]; waitsOn: string[] };
 
@@ -51,10 +57,11 @@ export default function seed(userDataDir: string, { projects, work, waitsOn }: I
     for (const task of work) {
       const worktreeDir = join(userDataDir, "worktrees", task.id);
       mkdirSync(worktreeDir, { recursive: true });
-      // A crewmate that finished and went idle: on the stage, with its model's name.
+      // By default a crewmate that finished and went idle: on the stage, with its model's name.
+      const { state, ...record } = task;
       seedTask(tasks, {
-        ...task,
-        status: "completed",
+        ...record,
+        status: state ?? "completed",
         worktreeDir,
         model: { provider: "fm-mock", id: "mock-1" },
       });

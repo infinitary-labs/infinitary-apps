@@ -3088,6 +3088,7 @@
     <string name="nowPanelBoardLandedAsks">任务已放下，会询问一次。取消会把它放回原处。</string>
     <string name="nowPanelBoardLaneDropped">已放弃 · 7 天</string>
     <string name="nowPanelBoardLaneEarlier">更早的匹配</string>
+    <string name="nowPanelBoardLaneIdle">空闲</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="other">%2$s，%1$s 个任务</item>
     </plurals>

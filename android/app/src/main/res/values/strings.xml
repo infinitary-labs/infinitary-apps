@@ -3196,6 +3196,7 @@
     <string name="nowPanelBoardLandedAsks">The tile landed and asks once. Cancel returns it.</string>
     <string name="nowPanelBoardLaneDropped">dropped · 7d</string>
     <string name="nowPanelBoardLaneEarlier">earlier matches</string>
+    <string name="nowPanelBoardLaneIdle">idle</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="one">%2$s, %1$s task</item>
         <item quantity="other">%2$s, %1$s tasks</item>

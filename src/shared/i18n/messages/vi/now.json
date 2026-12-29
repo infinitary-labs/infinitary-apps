@@ -45,6 +45,7 @@
   "nowPanelBoardLandedAsks": "Ô đã thả và sẽ hỏi lại một lần. Hủy để trả về chỗ cũ.",
   "nowPanelBoardLaneDropped": "đã bỏ qua · 7 ng",
   "nowPanelBoardLaneEarlier": "kết quả cũ hơn",
+  "nowPanelBoardLaneIdle": "đang nghỉ",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "other": "{lane}, {count} tác vụ"

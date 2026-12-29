@@ -2874,6 +2874,7 @@ public enum PhoneMessages {
     public static func `nowPanelBoardLandedAsks`() -> String { PhoneWords.format("nowPanelBoardLandedAsks", []) }
     public static func `nowPanelBoardLaneDropped`() -> String { PhoneWords.format("nowPanelBoardLaneDropped", []) }
     public static func `nowPanelBoardLaneEarlier`() -> String { PhoneWords.format("nowPanelBoardLaneEarlier", []) }
+    public static func `nowPanelBoardLaneIdle`() -> String { PhoneWords.format("nowPanelBoardLaneIdle", []) }
     public static func `nowPanelBoardListLabel`(`count`: Int, `lane`: String) -> String { PhoneWords.format("nowPanelBoardListLabel", [`count`, `lane`]) }
     public static func `nowPanelBoardMenuContinue`() -> String { PhoneWords.format("nowPanelBoardMenuContinue", []) }
     public static func `nowPanelBoardMenuContinueDetail`() -> String { PhoneWords.format("nowPanelBoardMenuContinueDetail", []) }
@@ -10606,6 +10607,7 @@ extension PhoneWords {
         "nowPanelBoardLandedAsks": [],
         "nowPanelBoardLaneDropped": [],
         "nowPanelBoardLaneEarlier": [],
+        "nowPanelBoardLaneIdle": [],
         "nowPanelBoardListLabel": ["count", "lane"],
         "nowPanelBoardMenuContinue": [],
         "nowPanelBoardMenuContinueDetail": [],

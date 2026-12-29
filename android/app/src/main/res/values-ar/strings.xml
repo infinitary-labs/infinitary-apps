@@ -3628,6 +3628,7 @@
     <string name="nowPanelBoardLandedAsks">أُفلتت البطاقة وتسأل مرة واحدة. الإلغاء يعيدها.</string>
     <string name="nowPanelBoardLaneDropped">أُسقطت · 7 أيام</string>
     <string name="nowPanelBoardLaneEarlier">نتائج بحث أقدم</string>
+    <string name="nowPanelBoardLaneIdle">خامل</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="zero">%2$s، %1$s مهمة</item>
         <item quantity="one">%2$s، %1$s مهمة</item>

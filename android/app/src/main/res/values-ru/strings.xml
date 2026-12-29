@@ -3412,6 +3412,7 @@
     <string name="nowPanelBoardLandedAsks">Плитка опущена и спросит один раз. «Отменить» вернёт её.</string>
     <string name="nowPanelBoardLaneDropped">снято · 7 д</string>
     <string name="nowPanelBoardLaneEarlier">более ранние совпадения</string>
+    <string name="nowPanelBoardLaneIdle">простаивает</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="one">%2$s, %1$s задача</item>
         <item quantity="few">%2$s, %1$s задачи</item>

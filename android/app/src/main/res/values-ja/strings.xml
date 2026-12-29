@@ -3088,6 +3088,7 @@
     <string name="nowPanelBoardLandedAsks">タイルをドロップしました。一度だけ確認します。キャンセルすると元に戻ります。</string>
     <string name="nowPanelBoardLaneDropped">取りやめ · 7日</string>
     <string name="nowPanelBoardLaneEarlier">以前の該当タスク</string>
+    <string name="nowPanelBoardLaneIdle">アイドル</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="other">%2$s、%1$s件のタスク</item>
     </plurals>

@@ -65,6 +65,7 @@ import {
   BOARD_WAITING_SHOWN,
   type BoardEarlier,
   type BoardLane,
+  type BoardLight,
   type BoardNavLayout,
   type BoardPage,
   type BoardTile,
@@ -72,6 +73,7 @@ import {
   boardChipsOf,
   boardCountOf,
   boardEarlierOf,
+  boardLightOf,
   boardNavMove,
   boardPageOf,
   boardTagChipsOf,
@@ -133,6 +135,8 @@ type Place = {
   /** The board's own pressed tag, apart from the Tasks panel's; null is All tags. */
   tagId: string | null;
   view: BoardView;
+  /** Working's list narrowed to one of the project pill's two counts; null lists the whole lane. */
+  light: BoardLight | null;
   /** Each lane's page, from 0, as its view last showed it. */
   pages: Partial<Record<PageKey, number>>;
   /** The tinted tile: the turn's hint while the board is shown. */
@@ -147,6 +151,7 @@ const VIEWS: readonly BoardView[] = [
   "backlog",
   "landed",
   "waiting",
+  "working",
   "dropped",
   "earlier",
   "tags",
@@ -174,6 +179,7 @@ const FRESH: Place = {
   query: "",
   tagId: null,
   view: "board",
+  light: null,
   pages: {},
   selectedTaskId: null,
   scroll: { top: 0, left: 0 },
@@ -195,6 +201,7 @@ function placeOf(kept: StoreValue): Place {
     query: typeof k.query === "string" ? k.query : "",
     tagId: typeof k.tagId === "string" ? k.tagId : null,
     view: VIEWS.includes(k.view as BoardView) ? (k.view as BoardView) : "board",
+    light: k.light === "now" || k.light === "idle" ? k.light : null,
     pages,
     selectedTaskId: typeof k.selectedTaskId === "string" ? k.selectedTaskId : null,
     scroll: {
@@ -206,16 +213,43 @@ function placeOf(kept: StoreValue): Place {
 }
 
 /** Where a key that put the board up asks focus to go, and which view it opens. */
-type FocusAsk = "tiles" | "find" | "dropped" | "menu" | "backlog" | "done" | "tags";
+type FocusAsk =
+  | "tiles"
+  | "find"
+  | "dropped"
+  | "menu"
+  | "backlog"
+  | "done"
+  | "tags"
+  | "waiting"
+  | "working";
 
-const ASKS: readonly FocusAsk[] = ["tiles", "find", "dropped", "menu", "backlog", "done", "tags"];
+const ASKS: readonly FocusAsk[] = [
+  "tiles",
+  "find",
+  "dropped",
+  "menu",
+  "backlog",
+  "done",
+  "tags",
+  "waiting",
+  "working",
+];
 /** The view a key's ask opens; the others keep the view the board is on. */
 const ASK_VIEWS: Partial<Record<FocusAsk, BoardView>> = {
   dropped: "dropped",
   backlog: "backlog",
   done: "landed",
   tags: "tags",
+  waiting: "waiting",
+  working: "working",
 };
+
+/** The count a `working` ask narrows to: the pill's working or its idle. */
+function lightAskOf(data: StoreValue): BoardLight | null {
+  const light = (data as { light?: unknown } | null)?.light;
+  return light === "now" || light === "idle" ? light : null;
+}
 
 function focusAskOf(data: StoreValue): FocusAsk | null {
   const focus = (data as { focus?: unknown } | null)?.focus;
@@ -461,8 +495,11 @@ export default function TaskBoardCard({
       tag: view === "tags" ? null : heldTag,
     });
     lanes.set("earlier", earlier?.tiles ?? []);
+    if (view === "working" && place.light) {
+      lanes.set("working", boardLightOf(lanes.get("working") ?? [], place.light));
+    }
     return lanes;
-  }, [board, place.query, projectId, heldTag, view, earlier]);
+  }, [board, place.query, projectId, heldTag, view, place.light, earlier]);
   const columnsOfView: readonly BoardLane[] = useMemo(
     () => (view === "board" ? BOARD_FOCUS_COLUMNS : view === "tags" ? [] : [view]),
     [view],
@@ -581,12 +618,14 @@ export default function TaskBoardCard({
       `[data-board-more="${CSS.escape(taskId)}"] button`,
     ) ?? null;
 
-  const showView = (next: BoardView) => {
+  const showView = (next: BoardView, light: BoardLight | null = null) => {
     focusedAt.current = null;
     follow.current = null;
     // Opening By tag lets go of the board's tag: its table counts every tag.
     if (next === "tags") patch({ view: next, tagId: null, pages: {} });
-    else if (next !== place.view) patch({ view: next });
+    else if (next !== place.view || light !== place.light) {
+      patch({ view: next, light, ...(light !== place.light ? { pages: {} } : {}) });
+    }
   };
   /** A press on a tag chip, or a By tag row: the Board view with that tag, or All tags. */
   const pressTag = (tagId: string | null, view: BoardView = place.view) => {
@@ -662,7 +701,7 @@ export default function TaskBoardCard({
     keepPlace.current();
     if (!ask) return;
     const opens = ASK_VIEWS[ask];
-    if (opens) showView(opens);
+    if (opens) showView(opens, ask === "working" ? lightAskOf(card?.data ?? null) : null);
     setAsked(ask);
   }, [board, revision, ask]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: an ask is answered against the tiles as drawn
@@ -1295,7 +1334,11 @@ export default function TaskBoardCard({
   const failed = failedInBacklog(tiles);
   const laneHead = (name: BoardLane, extra?: ReactNode) => (
     <div className="fm-board-lane-head" data-board-lane-head={name}>
-      <span className="fm-board-lane-label">{BOARD_LANE_LABELS[name]}</span>
+      <span className="fm-board-lane-label">
+        {name === "working" && view === "working" && place.light === "idle"
+          ? m.nowPanelBoardLaneIdle()
+          : BOARD_LANE_LABELS[name]}
+      </span>
       <span className="fm-board-n" data-board-count={name}>
         {lane(name).length}
       </span>
@@ -1396,7 +1439,13 @@ export default function TaskBoardCard({
         key={name}
         className="fm-board-list"
         data-board-list={name}
-        aria-label={m.nowPanelBoardListLabel({ lane: laneName(name), count: at.total })}
+        aria-label={m.nowPanelBoardListLabel({
+          lane:
+            name === "working" && place.light === "idle"
+              ? m.nowPanelBoardLaneIdle().replace(/^./, (c) => c.toUpperCase())
+              : laneName(name),
+          count: at.total,
+        })}
       >
         <div className="fm-board-list-head">
           {laneHead(

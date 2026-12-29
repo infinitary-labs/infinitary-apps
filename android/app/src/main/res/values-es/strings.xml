@@ -3304,6 +3304,7 @@
     <string name="nowPanelBoardLandedAsks">La ficha se soltó y pregunta una vez. Cancelar la devuelve.</string>
     <string name="nowPanelBoardLaneDropped">abandonadas · 7 d</string>
     <string name="nowPanelBoardLaneEarlier">coincidencias anteriores</string>
+    <string name="nowPanelBoardLaneIdle">en reposo</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="one">%2$s, %1$s tarea</item>
         <item quantity="many">%2$s, %1$s de tareas</item>

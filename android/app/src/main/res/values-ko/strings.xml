@@ -3088,6 +3088,7 @@
     <string name="nowPanelBoardLandedAsks">타일을 놓았고 한 번 물어봐요. 취소하면 제자리로 돌아가요.</string>
     <string name="nowPanelBoardLaneDropped">중단됨 · 7일</string>
     <string name="nowPanelBoardLaneEarlier">이전 검색 결과</string>
+    <string name="nowPanelBoardLaneIdle">유휴</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="other">%2$s, 작업 %1$s개</item>
     </plurals>

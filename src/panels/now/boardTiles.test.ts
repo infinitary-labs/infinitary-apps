@@ -8,6 +8,7 @@ import {
   boardCountOf,
   boardEarlierOf,
   boardLaneOf,
+  boardLightOf,
   boardNavMove,
   boardPageOf,
   boardTagChipsOf,
@@ -851,5 +852,57 @@ describe("the Working column's resting tiles (INF-7344)", () => {
       "FI3-2",
       "FI3-1",
     ]);
+  });
+});
+
+// The captain's ask (SCR-454): each count on the top bar's project pill opens its
+// own list. The board lists Working's tiles by the pill's two marks.
+describe("the lists the project pill's counts open", () => {
+  const posture = (state: "active" | "idle", reason: string, rest: object = {}) =>
+    ({ workPosture: { state, reason, ...rest } }) as object;
+  const mixed = (projectId: string) => [
+    task({
+      id: `${projectId}-turn`,
+      key: `${projectId}-1`,
+      projectId,
+      status: "active",
+      activity: "running",
+      ...posture("active", "turn"),
+    }),
+    task({
+      id: `${projectId}-checks`,
+      key: `${projectId}-2`,
+      projectId,
+      status: "active",
+      activity: "idle",
+      ...posture("idle", "checks"),
+    }),
+    task({
+      id: `${projectId}-off`,
+      key: `${projectId}-3`,
+      projectId,
+      status: "active",
+      activity: "idle",
+      ...posture("idle", "captain", { putOff: "word" }),
+    }),
+    task({ id: `${projectId}-ask`, key: `${projectId}-4`, projectId, waitingCardId: "card-1" }),
+  ];
+  const tasks = [...mixed("a"), ...mixed("b")];
+  const projects = [project({ id: "a", key: "A" }), project({ id: "b", key: "B" })];
+
+  it("lists working, idle and waiting tasks apart, each task in one list", () => {
+    const lanes = boardTilesOf(board(tasks, projects), noFilter);
+    const working = lanes.get("working") ?? [];
+    expect(boardLightOf(working, "now").map((tile) => tile.task.key)).toEqual(["a-1", "b-1"]);
+    expect(boardLightOf(working, "idle").map((tile) => tile.task.key)).toEqual(["a-2", "b-2"]);
+    expect(keys(lanes, "waiting")).toEqual(["a-4", "b-4"]);
+  });
+
+  it("lists only the focused project's tasks in each", () => {
+    const lanes = boardTilesOf(board(tasks, projects), { query: "", projectId: "b" });
+    const working = lanes.get("working") ?? [];
+    expect(boardLightOf(working, "now").map((tile) => tile.task.key)).toEqual(["b-1"]);
+    expect(boardLightOf(working, "idle").map((tile) => tile.task.key)).toEqual(["b-2"]);
+    expect(keys(lanes, "waiting")).toEqual(["b-4"]);
   });
 });

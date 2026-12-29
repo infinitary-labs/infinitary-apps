@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "タイルをドロップしました。一度だけ確認します。キャンセルすると元に戻ります。";
 "nowPanelBoardLaneDropped" = "取りやめ · 7日";
 "nowPanelBoardLaneEarlier" = "以前の該当タスク";
+"nowPanelBoardLaneIdle" = "アイドル";
 "nowPanelBoardMenuContinue" = "続行";
 "nowPanelBoardMenuContinueDetail" = "止まったところから作業を再開";
 "nowPanelBoardMenuDropDetail" = "一度だけ確認";

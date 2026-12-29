@@ -46,6 +46,7 @@
   "nowPanelBoardLandedAsks": "The tile landed and asks once. Cancel returns it.",
   "nowPanelBoardLaneDropped": "dropped · 7d",
   "nowPanelBoardLaneEarlier": "earlier matches",
+  "nowPanelBoardLaneIdle": "idle",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} task",

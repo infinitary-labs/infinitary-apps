@@ -45,6 +45,7 @@
   "nowPanelBoardLandedAsks": "任务已放下，会询问一次。取消会把它放回原处。",
   "nowPanelBoardLaneDropped": "已放弃 · 7 天",
   "nowPanelBoardLaneEarlier": "更早的匹配",
+  "nowPanelBoardLaneIdle": "空闲",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "other": "{lane}，{count} 个任务"

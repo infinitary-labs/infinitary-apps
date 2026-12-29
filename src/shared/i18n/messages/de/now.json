@@ -46,6 +46,7 @@
   "nowPanelBoardLandedAsks": "Die Kachel wurde abgelegt und fragt einmal. Abbrechen bringt sie zurück.",
   "nowPanelBoardLaneDropped": "aufgegeben · 7 T.",
   "nowPanelBoardLaneEarlier": "frühere Treffer",
+  "nowPanelBoardLaneIdle": "im Leerlauf",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} Aufgabe",

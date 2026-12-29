@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "타일을 놓았고 한 번 물어봐요. 취소하면 제자리로 돌아가요.";
 "nowPanelBoardLaneDropped" = "중단됨 · 7일";
 "nowPanelBoardLaneEarlier" = "이전 검색 결과";
+"nowPanelBoardLaneIdle" = "유휴";
 "nowPanelBoardMenuContinue" = "이어서 하기";
 "nowPanelBoardMenuContinueDetail" = "멈춘 곳에서 작업을 이어서 해요";
 "nowPanelBoardMenuDropDetail" = "한 번 물어봄";

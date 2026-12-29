@@ -2761,6 +2761,7 @@
 "nowPanelBoardLandedAsks" = "La vignette a été déposée et demande une fois. Annuler la remet en place.";
 "nowPanelBoardLaneDropped" = "écartées · 7 j";
 "nowPanelBoardLaneEarlier" = "résultats plus anciens";
+"nowPanelBoardLaneIdle" = "au repos";
 "nowPanelBoardMenuContinue" = "Poursuivre";
 "nowPanelBoardMenuContinueDetail" = "Reprend le travail là où il s’est arrêté";
 "nowPanelBoardMenuDropDetail" = "Demande une fois";

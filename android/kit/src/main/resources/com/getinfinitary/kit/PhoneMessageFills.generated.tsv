@@ -2868,6 +2868,7 @@ nowPanelBoardLabel
 nowPanelBoardLandedAsks		
 nowPanelBoardLaneDropped		
 nowPanelBoardLaneEarlier		
+nowPanelBoardLaneIdle		
 nowPanelBoardListLabel	count,lane	count
 nowPanelBoardMenuContinue		
 nowPanelBoardMenuContinueDetail		

@@ -15,7 +15,7 @@ import { FEEDBACK_COMMAND, GITHUB_ISSUE_BODY_MAX } from "@shared/feedback";
 import { FILES_COMMAND, type FilesAnswer } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
 import { SHARE_COMMAND } from "@shared/listingShare";
-import { LOAD_COMMAND } from "@shared/load";
+import { LOAD_COMMAND, loadCommitSchema } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
@@ -65,6 +65,7 @@ import {
 } from "../secrets/requests";
 import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
+import { git } from "../workspace/git";
 import { answerAppToolOp } from "./appToolCalls";
 import { type AppToolAnswer, type BridgeToolSpec, retiredFields } from "./appToolCommands";
 import { appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
@@ -985,6 +986,13 @@ export class AxiChannel {
       if (message.op !== "load.claim")
         return { text: "That is not a load operation.", refused: "invalid" };
       const run = await load.claim(message.input as LoadClaim, {
+        readCommit: async () => {
+          const head = await git(cwd, ["rev-parse", "--verify", "HEAD"], {
+            timeoutMs: 1_000,
+            ...(signal ? { signal } : {}),
+          }).catch(() => undefined);
+          return loadCommitSchema.safeParse(head).data;
+        },
         ...(signal ? { signal } : {}),
         permitted: () => this.grants.get(grant.taskId) === grant,
       });

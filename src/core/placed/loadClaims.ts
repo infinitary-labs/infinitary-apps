@@ -80,7 +80,11 @@ export type LoadLarge = { cpu?: number; memoryBytes?: number };
  * ends the wait early, answering what the claim first found, and
  * `permitted` says whether the task still has its command once the wait ends.
  */
-export type ClaimHold = { signal?: AbortSignal; permitted?: () => boolean };
+export type ClaimHold = {
+  signal?: AbortSignal;
+  permitted?: () => boolean;
+  readCommit?: () => Promise<string | undefined>;
+};
 /** A held claim told the line changed, with the snapshot every claim told in that round reads. */
 export type LoadListener = (read: () => LoadSnapshot) => void;
 
@@ -158,7 +162,7 @@ export class LoadClaims {
         .some(
           (held) => held.taskId === taskId && held.pid === input?.pid && held.state === "waiting",
         );
-      const { answer, verified } = await this.claimOnce(taskId, input);
+      const { answer, verified } = await this.claimOnce(taskId, input, hold);
       if (!hold || !repeated || !answer.id || answer.state !== "waiting") return this.told(answer);
       // A caller no readable table checked asks again on the reading cadence (INF-3192).
       // A checked caller waiting for readings to return is kept like any other wait, so
@@ -170,7 +174,7 @@ export class LoadClaims {
       if (hold.permitted && !hold.permitted())
         throw new Error("This task no longer has a load command.");
       // A start is told only from a fresh identity check, never from the wait.
-      return this.told((await this.claimOnce(taskId, input)).answer);
+      return this.told((await this.claimOnce(taskId, input, hold)).answer);
     } catch (error) {
       // What the refusal says of the line, such as that the run left it, is on the disk first.
       await this.host.landed().catch(() => {});
@@ -228,6 +232,7 @@ export class LoadClaims {
   private async claimOnce(
     taskId: string,
     input: LoadClaim,
+    hold?: ClaimHold,
   ): Promise<{ answer: LoadClaimAnswer; verified: boolean }> {
     this.host.check();
     const asked = this.host.now();
@@ -404,7 +409,8 @@ export class LoadClaims {
     // The line may change while the disk takes a save, so the hold is read again after it,
     // and a start is told only once the disk has this run as running.
     let held: Held | undefined;
-    do {
+    let readCommit = hold?.readCommit;
+    for (;;) {
       try {
         await this.host.landed();
       } catch (error) {
@@ -414,8 +420,33 @@ export class LoadClaims {
       this.host.check();
       held = own();
       // A move or close asked during the wait still stops a start; a waiting run hears it on its next ask.
-      if (held?.state === "running") this.refuseLeaving(taskId, row.pid, row.started);
-    } while (held?.state === "running" && !this.host.savedRunning(held.id));
+      if (held?.state !== "running") break;
+      this.refuseLeaving(taskId, row.pid, row.started);
+      if (!this.host.savedRunning(held.id)) continue;
+      if (readCommit && !held.container && !this.host.granted.has(held.id) && !held.commit) {
+        const id = held.id;
+        const commit = await readCommit();
+        readCommit = undefined;
+        this.host.check();
+        if (hold?.signal?.aborted || hold?.permitted?.() === false)
+          throw new Error("This task no longer has a load command.");
+        held = own();
+        if (
+          commit &&
+          held?.id === id &&
+          held.state === "running" &&
+          !this.host.granted.has(id) &&
+          !held.commit
+        ) {
+          this.refuseLeaving(taskId, row.pid, row.started);
+          this.host.commit(
+            this.host.held().map((run) => (run.id === id ? { ...run, commit } : run)),
+          );
+        }
+        continue;
+      }
+      break;
+    }
     if (!held)
       throw new Error(
         this.host.left.get(`${row.pid}:${row.started}`) ??

@@ -162,6 +162,68 @@ function journeyRun(shellEnv: NodeJS.ProcessEnv, args: string[] = []) {
   };
 }
 
+// Gap 3 from issue #3334: a running entry names the HEAD at admission, if Git can read it.
+// With one checkout change allowed on each side of admission, exercise all four orders
+// and the same command outside Git. The listing runs from a different directory.
+it.each([
+  { before: false, after: false, git: true },
+  { before: true, after: false, git: true },
+  { before: false, after: true, git: true },
+  { before: true, after: true, git: true },
+  { before: false, after: false, git: false },
+])("lists the run's start commit (before=$before, after=$after, Git=$git)", async (scenario) => {
+  const { line, shell } = await computerLine();
+  const env = shell("commit-check");
+  const cwd = scratchDir("infinitary-run-checkout-");
+  const command = join(axiBin, LOAD_COMMAND);
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+  const [queued, admitted, latest] = scenario.git
+    ? execFileSync("git", ["log", "-3", "--format=%H"], { cwd: repoRoot, env, encoding: "utf8" })
+        .trim()
+        .split("\n")
+        .reverse()
+    : [];
+  if (scenario.git) {
+    git("clone", "--shared", "--no-checkout", "--quiet", repoRoot, ".");
+    if (!queued || !admitted || !latest) throw new Error("Expected three commits in the fixture.");
+    git("update-ref", "--no-deref", "HEAD", queued);
+  }
+  const run = start(
+    command,
+    [
+      "run",
+      "--processors",
+      "1",
+      "--memory-mib",
+      "256",
+      "--",
+      process.execPath,
+      "-e",
+      "console.log('payload started'); process.stdin.resume();",
+    ],
+    env,
+    false,
+    cwd,
+  );
+  try {
+    await expect.poll(() => line.snapshot().runs.map((entry) => entry.state)).toEqual(["waiting"]);
+    if (admitted && scenario.before) git("update-ref", "--no-deref", "HEAD", admitted);
+    line.observe(reading, null);
+    await expect.poll(run.output).toContain("payload started");
+    if (latest && scenario.after) git("update-ref", "--no-deref", "HEAD", latest);
+    const expected = scenario.before ? admitted : queued;
+    const { stdout } = await execFileAsync(command, [], { cwd: repoRoot, env });
+    expect(stdout).toContain("running");
+    if (expected) expect(stdout).toContain(expected);
+    else expect(stdout).not.toMatch(/\b[0-9a-f]{40}(?:[0-9a-f]{24})?\b/);
+    run.child.stdin.end();
+    expect(await run.exited).toBe(0);
+  } finally {
+    run.child.kill();
+  }
+});
+
 describe("a local heavy run in this computer's load line", () => {
   // INF-2165 approved piece 2: default two workers and an explicit count each
   // declare N processors and 1.5 GiB per worker plus 0.5 GiB before work starts.

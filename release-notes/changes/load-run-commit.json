@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "load-run-commit",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Heavy-run listings show the Git commit at start",
+      "body": "A crewmate can compare a running build or test's starting commit with the current Git checkout before deciding whether to keep waiting. The commit stays the same if the checkout moves while the command runs.",
+      "noPicture": "Only the command listing changes; no screen changes.",
+      "noDocsSite": "The docs site does not describe the fields in the heavy-run command listing.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

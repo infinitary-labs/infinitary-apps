@@ -204,7 +204,7 @@ export function loadAxi(
     version,
     connect,
     // i18n-exempt: served to the crew in English
-    bare: "this task's declared runs with each run's id, command and folder",
+    bare: "this task's declared runs with their ids, commands, folders and Git commits at start when available",
     // i18n-exempt: command help served to a model in English
     home: async (connection) => {
       const read = answered(

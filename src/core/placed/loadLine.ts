@@ -867,6 +867,7 @@ export class LoadLine {
             ...level(held),
             ...age(held),
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
+            ...(held.commit === undefined ? {} : { commit: held.commit }),
             ...this.stretches.of(held),
             ...(left ? { processesLeft: left } : {}),
           };

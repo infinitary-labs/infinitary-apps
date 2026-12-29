@@ -288,7 +288,8 @@ An older home sends no `uses`, so the Uses list is not drawn.
 The board's header line grows one token: `· decisions auto` or `· decisions Jev` or `· decisions Gemini Decision 1` (or the selected provider decision model, or the pinned model's name).
 A pick that cannot answer reads `· decisions auto` while the walk answers for it, and `· decisions unanswered` while nothing does.
 
-Six IPC channels, all `surface: "core"`, separate the settings view from write-only credentials. No call returns a credential:
+Six IPC channels, all `surface: "core"`, separate the settings view from write-only credentials.
+No call returns a credential:
 
 - `inf:settings:decisions` / `inf:settings:decisions:set`
 - `inf:decisions:key:set` / `inf:decisions:key:remove`

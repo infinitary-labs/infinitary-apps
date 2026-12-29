@@ -113,7 +113,11 @@ Las condiciones de Google para una clave de pago son distintas.
 Si el modelo no puede responder, responden en su lugar tus propios modelos.
 Desactívalo o quítalo en el mismo lugar.
 
-Una API de decisiones personalizada envía cada pregunta y las cabeceras configuradas a la dirección que apruebes. Infinitary te pide permiso antes de enviar preguntas de decisión a esa dirección. Los valores de cabecera que introduces en Decisiones se guardan en Secretos, si está disponible, o en un archivo privado de ajustes en un equipo sin Secretos. Los valores del archivo de conexión permanecen en ese archivo. Si cambias un valor, debes volver a aprobar la conexión.
+Una API de decisiones personalizada envía cada pregunta y las cabeceras configuradas a la dirección que apruebes.
+Infinitary te pide permiso antes de enviar preguntas de decisión a esa dirección.
+Los valores de cabecera que introduces en Decisiones se guardan en Secretos, si está disponible, o en un archivo privado de ajustes en un equipo sin Secretos.
+Los valores del archivo de conexión permanecen en ese archivo.
+Si cambias un valor, debes volver a aprobar la conexión.
 
 ## Los informes de uso de tu empresa {#your-companys-usage-reporting}
 

@@ -118,7 +118,8 @@ Both are written from the same ledger rows, so every number equals Settings → 
   such as `openai-codex` or `xai`,
   and for a custom connection's model the provider name stated on its line (`docs/custom-api.md`),
   else `anthropic` or `openai` from its protocol,
-  or the connection name for a custom decision model. The report never sends either kind of internal connection ID.
+  or the connection name for a custom decision model.
+  The report never sends either kind of internal connection ID.
   Each also carries `user.email` from the person's own Claude Code login when there is one, as Claude's records do, so a per-person panel counts that person's other work too.
 - **The standard format**, OpenTelemetry's conventions for AI calls at version 1.37.0, pinned on every scope's schema address because those names are still marked in development.
   All work, Claude's included: `gen_ai.client.token.usage` as a histogram by `gen_ai.token.type`, provider and model, and `infinitary.cost.usage` in estimated US dollars, since the conventions define no cost.

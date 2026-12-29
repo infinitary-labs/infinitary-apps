@@ -9,3 +9,14 @@ reviewed ru/subscriptions-and-quota.md #decision-models read=747798c60f91e220 li
 reviewed vi/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
 reviewed zh-hans/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
 reviewed zh-hant/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed ar/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed de/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed es/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed fr/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed ja/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed ko/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed pt-br/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed ru/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed vi/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed zh-hans/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3
+reviewed zh-hant/what-leaves-your-computer.md #decision-models-you-turn-on read=9a167566b1ef85ac lines=ffc6c61a,2c1f89e6,ad630f30,76eb2fa3

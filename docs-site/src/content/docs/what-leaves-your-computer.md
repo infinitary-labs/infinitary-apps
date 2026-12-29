@@ -113,7 +113,10 @@ Google's terms for a billed key differ.
 If the model cannot answer, your own models answer instead.
 Turn it off, or remove it, in the same place.
 
-A custom decision API sends each question and its configured headers to the address you approve. Infinitary asks before it sends decision questions there. Header values you enter in Decisions stay in Secrets when available, or in a private settings file on a computer without Secrets. Values from your connection file stay in that file; changing a value requires you to approve the connection again.
+A custom decision API sends each question and its configured headers to the address you approve.
+Infinitary asks before it sends decision questions there.
+Header values you enter in Decisions stay in Secrets when available, or in a private settings file on a computer without Secrets.
+Values from your connection file stay in that file; changing a value requires you to approve the connection again.
 
 ## Your company's usage reporting
 

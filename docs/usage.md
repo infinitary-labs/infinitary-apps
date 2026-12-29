@@ -57,7 +57,8 @@ Usage subscribers refresh on these completions as well as ordinary replies.
   Custom-provider turns carry an empty usage object when the server reports nothing, so the record still contributes to coverage.
 - **Estimates.**
   `cost` is the session's own estimate in US dollars: Pi prices a message from the model's listed per-category rates (`cost_source = 'listed-prices'`, with `cost_input`, `cost_output`, `cost_cache_read` and `cost_cache_write`), and Claude makes its own estimate per model and turn (`cost_source = 'claude'`, no split).
-  A provider's decision can record the cost its reply states for the call (`cost_source = 'reported'`, no split). A custom decision connection prices the reported token counts at its configured rates and records the result as an estimate (`cost_source = 'listed-prices'`).
+  A provider's decision can record the cost its reply states for the call (`cost_source = 'reported'`, no split).
+  A custom decision connection prices the reported token counts at its configured rates and records the result as an estimate (`cost_source = 'listed-prices'`).
   A model with no listed rates prices a message at zero, which proves nothing, so Pi's normalizer records no cost at all for it.
   The summary and the cost limit count a record as priced only when its cost is above zero, or zero from listed prices on a custom connection, so an older zero is never read as free (`PRICED_RECORD`, `src/core/storage/usageDays.ts`).
   That listed zero comes only from a custom model the person stated as free, since a catalog entry listing every rate at zero counts as no price; Pi's normalizer records it only when the turn measured tokens.

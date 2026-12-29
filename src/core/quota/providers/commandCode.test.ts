@@ -6,8 +6,8 @@ import { COMMAND_CODE_API_BASE, commandCodePlanInfo, fetchCommandCodeQuota } fro
 /**
  * The Command Code meter. The shape is the billing surface Command Code's
  * CLI `/usage` and the installed app's usage panel read (whoami, billing
- * credits, subscriptions and usage summary), which the provider also
- * answers on the higher-traffic `/alpha` prefix.
+ * credits and subscriptions), which the provider also answers on the
+ * higher-traffic `/alpha` prefix.
  */
 const NOW = Date.parse("2026-12-29T12:00:00.000Z");
 
@@ -46,7 +46,6 @@ const SUBSCRIPTION = {
     currentPeriodEnd: "2027-01-01T00:00:00.000Z",
   },
 };
-const SUMMARY = { success: true, data: { totalCost: 7.03, totalRequests: 12 } };
 
 type Reply = { status?: number; json?: unknown };
 
@@ -71,7 +70,6 @@ const DOCUMENTED = () =>
     "/v1/whoami": { json: WHOAMI },
     "/v1/billing/credits": { json: CREDITS },
     "/v1/billing/subscriptions": { json: SUBSCRIPTION },
-    "/v1/usage/summary": { json: SUMMARY },
   });
 
 describe("fetchCommandCodeQuota", () => {
@@ -82,12 +80,10 @@ describe("fetchCommandCodeQuota", () => {
       "/v1/whoami",
       "/v1/billing/credits",
       "/v1/billing/subscriptions",
-      "/v1/usage/summary",
     ]);
     expect(new URL(calls[0].url).searchParams.get("limits")).toBe("1");
     expect(new URL(calls[1].url).searchParams.get("orgId")).toBe("org_1");
     expect(new URL(calls[2].url).searchParams.get("orgId")).toBe("org_1");
-    expect(new URL(calls[3].url).searchParams.get("since")).toBe("2026-12-01T00:00:00.000Z");
     for (const call of calls)
       expect(call.init.headers).toMatchObject({
         Accept: "application/json",
@@ -138,7 +134,6 @@ describe("fetchCommandCodeQuota", () => {
         },
       },
       "/v1/billing/subscriptions": { json: { success: true, data: null } },
-      "/v1/usage/summary": { json: SUMMARY },
     });
     const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio" }, NOW);
     expect(outcome.windows.map((window) => window.id)).toEqual(["five_hour", "weekly"]);
@@ -166,7 +161,6 @@ describe("fetchCommandCodeQuota", () => {
       "/v1/billing/subscriptions": {
         json: { success: true, data: { ...SUBSCRIPTION.data, planId: "individual_pro" } },
       },
-      "/v1/usage/summary": { json: SUMMARY },
     });
     const outcome = await fetchCommandCodeQuota(http, { apiKey: "sk-studio" }, NOW);
     expect(outcome.windows.map((window) => [window.id, window.percentRemaining])).toEqual([
@@ -213,7 +207,6 @@ describe("fetchCommandCodeQuota", () => {
       "/v1/whoami": { json: WHOAMI },
       "/v1/billing/credits": { json: { unexpected: true } },
       "/v1/billing/subscriptions": { json: { data: null } },
-      "/v1/usage/summary": { json: SUMMARY },
     });
     expect(await fetchCommandCodeQuota(http, { apiKey: "sk-studio" }, NOW)).toEqual({
       status: "unavailable",

@@ -85,8 +85,8 @@ const QUOTA_ENDPOINTS: Record<
   // INF-14077: GitHub's changed answer to a made-up Enterprise sign-in failed a journey.
   copilotUsageUrl: { name: "COPILOT_USAGE_URL", path: "/copilot_internal/user" },
   openCodeGoUsageUrl: { name: "OPENCODE_GO_USAGE_URL", path: "/inference/go/v1/usage" },
-  // Command Code's billing API base; the meter appends /v1/whoami, credits,
-  // subscriptions and usage/summary, so the closed origin is the base itself.
+  // Command Code's billing API base; the meter appends /v1/whoami, credits
+  // and subscriptions, so the closed origin is the base itself.
   commandCodeUsageUrl: { name: "COMMAND_CODE_USAGE_URL", path: "" },
 };
 

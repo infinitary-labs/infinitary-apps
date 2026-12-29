@@ -39,7 +39,10 @@ export type SignInsSource = {
   rows?: (views: AccountView[]) => AccountView[];
   /** An older home must not receive offers from a provider whose contract it cannot read. */
   servedProvider?: (providerId: string) => boolean;
-  /** An account's own list at its last read; the report keeps a Codex or Grok account's, which the home's rail narrows by. */
+  /**
+   * An account's own list at its last read; the report keeps a Codex, Grok
+   * or Command Code account's, which the home's rail narrows by.
+   */
   accountList?: (accountId: string) => readonly string[] | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
@@ -127,8 +130,9 @@ export async function signInsReport(source: SignInsSource): Promise<ComputerSign
 }
 
 /**
- * A Codex or Grok account's own list, for the home's rail; nothing for any
- * other account. An id the home's reading would refuse (`accountList`'s
+ * A Codex, Grok or Command Code account's own list, for the home's rail;
+ * nothing for any other account. An id the home's reading would refuse
+ * (`accountList`'s
  * bounds in src/shared/signIns.ts) is left out here, so one odd id never
  * makes the whole answer unreadable at the home.
  */

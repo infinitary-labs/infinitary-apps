@@ -185,8 +185,9 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
   // held back and one after the last stands for them all. It is awaited and
   // no other starts beside it: a pass started later supersedes it and can
   // land only after this returns. Every runtime kind registers the Google AI
-  // plan guards first; a Bedrock account's runtime serves no other provider,
-  // so beside the guards it registers only its own.
+  // plan guards and the Command Code provider first; a Bedrock account's
+  // runtime serves no other provider, so beside them it registers only its
+  // own.
   const settleRegistrations = async (register: () => void) => {
     registering = true;
     try {

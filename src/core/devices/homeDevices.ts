@@ -280,7 +280,10 @@ export async function startHomeDevices(options: {
   shellGroups: Pick<ShellGroups, "of">;
   emit: CoreEventSink;
   broadcastEvent: (event: FmEvent) => void;
-  /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
+  /**
+   * The ids this Mac's rail protects for a provider: a computer's Codex, Grok
+   * and Command Code lists are judged by it.
+   */
   protectedIds: DeviceSignInsOptions["protectedIds"];
   /** What this Mac lays over what a computer said (`DeviceSignInsOptions.laid`). */
   laid?: DeviceSignInsOptions["laid"];

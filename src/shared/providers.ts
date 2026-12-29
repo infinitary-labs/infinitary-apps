@@ -4,7 +4,8 @@ import { type CrewSpeed, SPEED_NAMES } from "./crewSpeed.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
- * Copilot and OpenCode Go are subscriptions; OpenRouter connects with an API key. API-key
+ * Copilot, OpenCode Go and Command Code are subscriptions; OpenRouter
+ * connects with an API key. API-key
  * providers are allowed (D-6) with UI emphasis on subscriptions. A supported
  * subscription is one that runs through Pi; Claude and Antigravity are the
  * two exceptions (captain, 2026-09-24 and 2026-11-11). Cursor was removed; stored accounts for its id are

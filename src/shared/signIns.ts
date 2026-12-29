@@ -199,8 +199,9 @@ export const computerServedAccountSchema = z.object({
   accountId: z.string().min(1).max(256),
   models: z.array(computerServedModelSchema).max(SERVED_MODELS_MAX),
   /**
-   * The ids a Codex or Grok account's own model list named in its last
-   * successful read there; `models` is Pi's catalog for it, unnarrowed. The
+   * The ids a Codex, Grok or Command Code account's own model list named in
+   * its last successful read there; `models` is Pi's catalog for it,
+   * unnarrowed. The
    * home narrows `models` by it behind its own rail, which protects the
    * models the captain kept (`narrowServedThere`). Absent before a read,
    * after a failed one, and from a computer older than protocol 8.7.

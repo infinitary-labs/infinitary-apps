@@ -24,7 +24,6 @@ import {
  *   GET /v1/whoami?limits=1
  *   GET /v1/billing/credits[?orgId=…]
  *   GET /v1/billing/subscriptions[?orgId=…]
- *   GET /v1/usage/summary[?orgId=…&since=…]
  *
  * Credits answers `{credits:{monthlyCredits,purchasedCredits,freeCredits},
  * windowLimits:{limited,fiveHour:{used,cap,exceeded,resetAt},weekly:{…}}}`;
@@ -181,14 +180,6 @@ export async function fetchCommandCodeQuota(
   const creditRow = asRecord(asRecord(creditsReply.json)?.credits);
   const planId = asString(subscription?.planId) ?? asString(creditRow?.planId);
   const plan = commandCodePlanInfo(planId);
-
-  const periodStart = asString(subscription?.currentPeriodStart);
-  const summaryReply = await http(
-    endpoint(apiBase, "/v1/usage/summary", { orgId, since: periodStart }),
-    { headers },
-  );
-  if (isGoPlanRefusal(summaryReply.status, summaryReply.json)) return goPlanOutcome();
-  if (summaryReply.status === 401) return failureFromResponse(summaryReply);
 
   const creditsRoot = asRecord(creditsReply.json);
   const monthly = asNumber(creditRow?.monthlyCredits);

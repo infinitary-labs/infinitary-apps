@@ -98,8 +98,6 @@ async function standInUsage(): Promise<StandIn> {
           currentPeriodEnd: at(29 * 24),
         },
       });
-    if (path === "/v1/usage/summary")
-      return reply(200, { success: true, data: { totalCost: 7.03 } });
     reply(404, { success: false });
   });
   await new Promise<void>((resolve) => stand.server.listen(0, "127.0.0.1", resolve));
@@ -197,7 +195,9 @@ test.describe("Command Code", () => {
     for (const label of ["session", "weekly", "monthly"]) {
       await expect(row.getByText(label, { exact: true })).toBeVisible({ timeout: 30_000 });
     }
-    await expect(row.getByText("Credits: $47.97 left")).toBeVisible();
+    await expect(
+      row.getByText(m.settingsSubscriptionsCreditsCommandCodeBalance({ balance: "$47.97" })),
+    ).toBeVisible();
     await regionShot(row, test.info().outputPath("command-code-account-row.png"));
     await heroShot(app.app, page, { region: row, name: "command-code-subscription" });
     expect(new Set(usage.seen)).toEqual(new Set([LIVE_KEY]));
@@ -261,20 +261,22 @@ test.describe("Command Code", () => {
     test.setTimeout(180_000);
     usage = await standInUsage();
     const seen: (string | string[] | undefined)[] = [];
+    const modelLists: (string | string[] | undefined)[] = [];
     const server = createServer((request, response) => {
       request.resume();
       request.on("end", () => {
-        if (request.method !== "POST") {
-          response.writeHead(503);
-          response.end();
-          return;
-        }
         const path = request.url ?? "";
-        if (path.includes("/provider/v1/models")) {
+        if (request.method === "GET" && path.includes("/provider/v1/models")) {
+          modelLists.push(request.headers.authorization);
           response.writeHead(200, { "content-type": "application/json" });
           response.end(
             JSON.stringify({ data: [{ id: "claude-haiku-5-5", name: "Claude Haiku 5.5" }] }),
           );
+          return;
+        }
+        if (request.method !== "POST") {
+          response.writeHead(503);
+          response.end();
           return;
         }
         seen.push(request.headers["commandcode-session-id"]);
@@ -300,8 +302,14 @@ test.describe("Command Code", () => {
       );
       app = await launchApp({
         userDataDir,
-        env: { INFINITARY_COMMAND_CODE_USAGE_URL: usage.url },
+        env: {
+          INFINITARY_COMMAND_CODE_USAGE_URL: usage.url,
+          INFINITARY_COMMAND_CODE_MODELS_URL: `${base}/provider/v1/models`,
+        },
       });
+      await openIntelligence(app);
+      await expect.poll(() => modelLists.length, { timeout: 30_000 }).toBeGreaterThan(0);
+      for (const authorization of modelLists) expect(authorization).toBe(`Bearer ${LIVE_KEY}`);
       await app.page.evaluate(() => {
         void window.infinitary.conversation.send("Hello").catch(() => {});
       });

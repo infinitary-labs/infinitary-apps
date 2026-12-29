@@ -38,9 +38,10 @@ import {
  * (docs/model-lists.md, "Where "served" comes from"). This Mac and every
  * computer that runs work build theirs here, so an account lists the same
  * models wherever it is signed in: a Claude account its client's own list,
- * else the shipped one, and a Codex or Grok account Pi's catalog narrowed by
- * the account's own list behind the safety rail, judged where the models
- * the captain kept are (`rail`). When each list is read stays the caller's.
+ * else the shipped one, and a Codex, Grok or Command Code account Pi's
+ * catalog narrowed by the account's own list behind the safety rail, judged
+ * where the models the captain kept are (`rail`). When each list is read
+ * stays the caller's.
  */
 export type AccountStoreOptions = Omit<
   AccountVaultOptions,
@@ -57,13 +58,17 @@ export type AccountStoreOptions = Omit<
    * offering (`AntigravityOffers`), handed in by the shared account build.
    */
   antigravityOffers?: AntigravityOffers;
-  /** The Codex and Grok list requests; the providers' own transport unless a test stands in its own. */
+  /**
+   * The Codex, Grok and Command Code list requests; the providers' own
+   * transport unless a test stands in its own.
+   */
   http?: QuotaHttp;
   /**
-   * Where a Codex or Grok account's own list is judged by the safety rail
-   * (`railVerdict`), which needs the models the captain kept. This Mac holds
-   * that record, so it narrows its accounts here, given the ids of one
-   * provider a read may never be trusted to take away. A computer that runs
+   * Where a Codex, Grok or Command Code account's own list is judged by the
+   * safety rail (`railVerdict`), which needs the models the captain kept.
+   * This Mac holds that record, so it narrows its accounts here, given the
+   * ids of one provider a read may never be trusted to take away. A computer
+   * that runs
    * work holds none, so with `"home"` it narrows nothing and reports each
    * list beside Pi's catalog for its home to judge (`narrowServedThere`).
    */
@@ -121,9 +126,9 @@ export type AccountStore = {
    * The catalog pass: a model a connected account's provider published
    * while the app stays open reaches its lists, with no restart. It asks
    * pi.dev again for every Pi account, then reads again each account's own
-   * list that narrows Pi's catalog (Codex, Grok), and each Claude account's
-   * client list, beside any work on that account. Resolves once all have
-   * settled; never rejects.
+   * list that narrows Pi's catalog (Codex, Grok, Command Code), and each
+   * Claude account's client list, beside any work on that account. Resolves
+   * once all have settled; never rejects.
    */
   refreshCatalogs: () => Promise<void>;
   /**

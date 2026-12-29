@@ -141,7 +141,8 @@ export type DeviceSignInsOptions = {
    * The ids of one provider a computer's account list may never be trusted
    * to take away: the rail this Mac narrows its own accounts behind, read
    * whenever a computer's list is (`narrowServedThere`). Absent, a
-   * computer's Codex and Grok lists stay as Pi's catalog serves them.
+   * computer's Codex, Grok and Command Code lists stay as Pi's catalog serves
+   * them.
    */
   protectedIds?: (providerId: string) => readonly string[];
   /**

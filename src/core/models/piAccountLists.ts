@@ -22,7 +22,8 @@ import { chatgptAccountId } from "../quota/providers/codex";
 import type { CatalogReader, CatalogReadResult, ServedModel } from "./servedModels";
 
 /**
- * The account's OWN model list for a Pi-served subscription (Codex, Grok) -
+ * The account's OWN model list for a Pi-served subscription (Codex, Grok,
+ * Command Code) -
  * docs/model-lists.md. Pi's catalog says what Pi can drive; this says what
  * this account may spend, so a model Pi lists that the plan does not carry
  * (gpt-5.3-codex-spark on a plan without it) stops being offered.
@@ -197,9 +198,9 @@ export function withoutComingSoon(signIns: ComputerSignIns | null): ComputerSign
 /**
  * What a computer that runs work serves, narrowed as this Mac narrows its
  * own (docs/helper.md, "Its own sign-ins"): that computer reports Pi's
- * catalog for each Codex or Grok account with the ids the account's own
- * list named there (`accountList`), and this Mac, which holds the models
- * the captain kept, judges the list with the same rail and the same
+ * catalog for each Codex, Grok or Command Code account with the ids the
+ * account's own list named there (`accountList`), and this Mac, which holds
+ * the models the captain kept, judges the list with the same rail and the same
  * protected ids before it narrows anything. Antigravity rows are also
  * filtered by `isOfferedAntigravityModel` so an older work computer that
  * still reports hidden models shows none here.

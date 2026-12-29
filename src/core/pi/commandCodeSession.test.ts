@@ -72,13 +72,13 @@ it("sends the question session's ID as CommandCode-Session-Id, with the account'
   const dir = scratchDir("infinitary-command-code-session-");
   mkdirSync(dir, { recursive: true });
   const session = await openSession(`${base}/provider/v1`, dir, "minimax/minimax-m4");
+  const sessionId = session.sessionId;
   try {
     await session.prompt("What kind?");
   } finally {
     session.dispose();
   }
   expect(seen).toHaveLength(1);
-  const header = seen[0]?.["commandcode-session-id"];
-  expect(typeof header === "string" && header.length > 0).toBe(true);
+  expect(seen[0]?.["commandcode-session-id"]).toBe(sessionId);
   expect(seen[0]?.authorization).toBe("Bearer sk-studio-by-the-person");
 });

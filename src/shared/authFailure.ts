@@ -70,10 +70,9 @@ const OPENCODE_GO_REFUSALS: ReadonlyMap<string, CreditsRefusedState> = new Map([
 const PI_ERROR_PREFIX = /^(?:\d{3}:? |[^{(]{0,80}\(\d{3}\): )?(?=\{)/;
 
 /**
- * The machine error type in the JSON body of an OpenCode error: `error.type`
- * in OpenCode's envelope, the root's `type` where Pi kept only the inner
- * error, or the `reason` of the `opencode.ai` ErrorInfo in Google's
- * envelope, which OpenCode answers a Google-style request with.
+ * The machine error code in the JSON body of a Command Code refusal:
+ * `error.code` in Command Code's envelope, or `error.type` or the root's
+ * `code` or `type` where Pi kept only the inner error.
  */
 function commandCodeErrorCode(message: string): string | undefined {
   const prefix = PI_ERROR_PREFIX.exec(message.trimStart());
@@ -94,6 +93,12 @@ function commandCodeErrorCode(message: string): string | undefined {
   );
 }
 
+/**
+ * The machine error type in the JSON body of an OpenCode error: `error.type`
+ * in OpenCode's envelope, the root's `type` where Pi kept only the inner
+ * error, or the `reason` of the `opencode.ai` ErrorInfo in Google's
+ * envelope, which OpenCode answers a Google-style request with.
+ */
 function openCodeErrorType(message: string): string | undefined {
   const prefix = PI_ERROR_PREFIX.exec(message.trimStart());
   if (!prefix) return undefined;

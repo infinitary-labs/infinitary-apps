@@ -2,9 +2,10 @@
  * The Command Code Provider API model catalog, built from the public
  * `GET https://api.commandcode.ai/provider/v1/models` answer (119 models on
  * 2026-12-29). Each model takes the API route its supported endpoints name:
- * Claude on /messages only, GPT ids on /responses, and everything else on
- * chat completions; an Anthropic base stops at /provider because the SDK
- * appends /v1/messages, while the OpenAI bases end at /provider/v1.
+ * Claude and the DeepSeek V4 Flash, DeepSeek V4.1 Flash, Kimi K3 and
+ * GLM-5.3 Flash models on /messages, GPT ids on /responses, and everything
+ * else on chat completions; an Anthropic base stops at /provider because
+ * the SDK appends /v1/messages, while the OpenAI bases end at /provider/v1.
  *
  * The endpoint lists context windows and routes but no prices or capability
  * flags. Prices for the tracked starters were checked on commandcode.ai/models

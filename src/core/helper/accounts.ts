@@ -122,8 +122,8 @@ export type ComputerAccounts = {
   /**
    * The ids an account's own list named at its last successful read here,
    * which the home narrows this computer's list by behind its own rail
-   * (`narrowServedThere`); the report keeps it only for a Codex or Grok
-   * account (`signInsReport`).
+   * (`narrowServedThere`); the report keeps it only for a Codex, Grok or
+   * Command Code account (`signInsReport`).
    */
   accountList?: (accountId: string) => readonly string[] | undefined;
   /** Whether an account's list here is one a departure may read (`listRead`), said in its served row. */

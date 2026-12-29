@@ -565,8 +565,8 @@ export function restoredPins(routing: RoutingSettings): RoutingSettings {
 
 /**
  * Whether Infinitary reads an allowance for this provider id. Sensed providers
- * (Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go) get a pending "reading…" row until the first
- * sensor pass lands; everyone else (OpenRouter today) keeps the no-reader
+ * (Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Command Code) get a
+ * pending "reading…" row until the first sensor pass lands; everyone else (OpenRouter today) keeps the no-reader
  * sentence. Matches the sensor's own catalog (`QUOTA_PROVIDERS` in core).
  */
 export function isSensedProvider(providerId: string): boolean {

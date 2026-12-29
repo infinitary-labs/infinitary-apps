@@ -214,7 +214,7 @@ export class AutomaticPlacement {
       router: Router;
       repo: (id: string) => RepoView | undefined;
       catalog: () => readonly QuotaCatalogModel[];
-      /** This Mac's rail, which narrows a computer's Codex and Grok lists (`narrowServedThere`). */
+      /** This Mac's rail, which narrows a computer's Codex, Grok and Command Code lists (`narrowServedThere`). */
       protectedIds?: (providerId: string) => readonly string[];
       /** What this Mac lays over what a computer said (`DeviceSignInsOptions.laid`). */
       laid?: (signIns: ComputerSignIns | null) => ComputerSignIns | null;

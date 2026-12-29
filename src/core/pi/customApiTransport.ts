@@ -169,7 +169,11 @@ export type CustomApiTransport = {
     signal?: AbortSignal,
     context?: number,
     pictureBytes?: number,
-    /** The conversation's stable ID; only an OpenCode address receives it (`x-opencode-session`). */
+    /**
+     * The conversation's stable ID; an OpenCode address receives it as
+     * `x-opencode-session`, and a Command Code address as
+     * `CommandCode-Session-Id`.
+     */
     session?: string,
   ) => Promise<Response>;
   /** Never return a literal credential echo, or publish a closed transport's reply. */

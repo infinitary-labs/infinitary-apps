@@ -99,7 +99,6 @@ export type ComputerBrowsersOptions = {
   /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
   stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
-  answering?: (shell: string) => void;
   /** Where a crewmate's shell that names itself is kept (`AxiChannelOptions.shellGroups`). */
   shellGroups?: Pick<import("../placed/shellGroups").ShellGroups, "add">;
   /** Where a task's pictures go: its evidence folder here. */
@@ -457,7 +456,6 @@ export class ComputerBrowsers {
       binDir: options.binDir,
       version: options.version,
       keysDir: options.keysDir,
-      ...(options.answering ? { answering: options.answering } : {}),
       ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     });
     return new ComputerBrowsers(options, channel, disabled, (value) => {

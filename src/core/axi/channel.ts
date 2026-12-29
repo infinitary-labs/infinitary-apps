@@ -134,22 +134,11 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
  * started run asks for its peak as it ends, and a command's own start for
  * each ask costs processors the line then lacks (INF-8835).
  *
- * A shell that answers within a limit (Pi's, 3 seconds, which it names in
- * `INFINITARY_SHELL_CAP_MS`) gets its answer within that limit, counted from
- * when the shell started (`INFINITARY_SHELL_STARTED_MS`) while that shell can
- * still answer, not from when this request arrives: a slow launcher must not
- * answer after Pi has already turned the command into a background job. A
- * request that arrives once that limit has run out counts from receipt. An
- * operation still running then goes on, and its answer is kept for a later
- * command of its tool, which gets it instead of running, even when the limit
- * has already run out. Overlapping commands that both run past the limit keep
- * both answers, read back oldest first, each once. Nothing is ever sent twice.
- *
- * The answer still has to come back through the shell, and a loaded Mac can
- * hold up that way back, or this process, past the limit, which no margin
- * covers. So a request tells its shell, by the id the shell gave it
- * (`INFINITARY_SHELL_ID`), that its command reached the app (`answering`):
- * the shell then waits for the answer rather than turning it into a job.
+ * Pi's shell limit releases the turn without cutting off its app commands.
+ * An uncapped request for a file copy or bridged app tool can still park just
+ * before the command process bound. The listener also honors a cap sent by
+ * an older launcher. The next command of the same tool reads a parked reply
+ * instead of running; overlapping answers are kept oldest first.
  */
 
 export type { TaskShell } from "../session/session";
@@ -223,11 +212,6 @@ export type AxiChannelOptions = {
   /** The app's own folder for the keys (`AppPaths.taskChannelDir`); emptied at open and close. */
   keysDir: string;
   /**
-   * Told the id of the shell a command came from once it reached the app
-   * (`JobManager.answering`), so that shell waits for its answer.
-   */
-  answering?: (shell: string) => void;
-  /**
    * Where a crewmate's shell that names itself is kept
    * (`CREW_SHELL_PROGRAM`), so the command door refuses what it leaves
    * running until its task closes. Without it, nothing is kept.
@@ -263,9 +247,7 @@ const CAP_MARGIN_MS = 750;
  * starts: its answer waits for the disk (`onDisk`), and one put by for that would
  * have the shell's next command read it back instead of running. It covers a disk
  * that keeps up, where the wait measured 20 ms at the middle and 168 at most; an
- * overloaded one took seconds, and still has a late command put by. Past the
- * shell's limit is safe, since a shell told its command reached the app waits up to
- * one limit more (`answering`).
+ * overloaded one took seconds, and still has a late command put by.
  */
 const LATE_ANSWER_MS = 250;
 /** The largest request a command sends: its arguments and working folder. */
@@ -682,9 +664,6 @@ export class AxiChannel {
       answer({ exitCode: 0, stdout: "" });
       return;
     }
-    // Every answer from here comes back through the shell, a refusal too.
-    const shell = form.get("shell");
-    if (shell) this.options.answering?.(shell);
     // Firstmate 3000's name for a command is the same command.
     const tool = ownTaskCommand(form.get("tool") ?? "");
     const deadline = shellDeadline(received, form.get("cap"), form.get("started"));
@@ -922,8 +901,8 @@ export class AxiChannel {
       return answer;
     });
     // A copy or bridged app-tool verb may outlast its command: park it
-    // before the command's 60-second bound even on shells with no cap (such as
-    // Claude's) so a slow write never loses its answer while its effect lands.
+    // before the command's 60-second bound even on shells with no cap, so a
+    // slow write never loses its answer while its effect lands.
     const putBy = startedDeadline(deadline);
     const settled = await within(
       work,

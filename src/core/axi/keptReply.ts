@@ -29,17 +29,18 @@ function answerOutput(answer: Answer, help: string[]): string {
  * A kept answer is always said to be another run's, even for the same
  * command: a second draft that read the first one's answer never ran.
  */
-export function renderReply(
+export function renderReply<T extends Answer>(
   { name, reader, runs = name }: ReplyTool,
   command: string,
-  reply: ChannelReply<Answer>,
+  reply: ChannelReply<T>,
   help: string[],
+  format: (answer: T, help: string[]) => string = answerOutput,
 ): string {
   // i18n-exempt: a task's commands answer in English
   switch (reply.kind) {
     case "answer":
       if (reply.answer.refused) refusal(reply.answer);
-      return answerOutput(reply.answer, help);
+      return format(reply.answer, help);
     case "running":
       return `${encode({
         running: command,
@@ -55,7 +56,7 @@ export function renderReply(
       // i18n-exempt: a task's commands answer in English
       const lead = `Your earlier ${reply.command} finished, so this command was not run; run it again if you still need it`;
       if (reply.answer.refused) refusal(reply.answer, `${lead}: `);
-      return `${encode({ earlier: lead })}\n${answerOutput(reply.answer, help)}`;
+      return `${encode({ earlier: lead })}\n${format(reply.answer, help)}`;
     }
     case "busy":
       throw new AxiError(

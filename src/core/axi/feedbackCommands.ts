@@ -3,6 +3,7 @@ import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import type { FeedbackAnswer } from "../feedback/feedbackCommand";
 import type { AxiArguments, TaskAxiCli } from "./cli";
+import { renderReply } from "./keptReply";
 import type { ChannelReply } from "./protocol";
 
 /**
@@ -49,18 +50,17 @@ const HELP = [
   "Read the feedback-report skill for the card that asks the captain",
 ];
 
-function output(reply: FeedbackReply): string {
-  if (reply.kind !== "answer")
-    throw new AxiError(
-      "The answer did not come back in time. Run the same command again to read it.",
-      "BUSY",
-    );
-  const answer = reply.answer;
-  if (answer.refused)
-    throw new AxiError(
-      answer.text ?? "Refused.",
-      answer.refused === "invalid" ? "VALIDATION_ERROR" : "REFUSED",
-    );
+function output(command: string, reply: FeedbackReply): string {
+  return renderReply(
+    { name: FEEDBACK_COMMAND, reader: "diagnostics", runs: `${FEEDBACK_COMMAND} diagnostics` },
+    command,
+    reply,
+    HELP,
+    formatAnswer,
+  );
+}
+
+function formatAnswer(answer: FeedbackAnswer): string {
   const data = answer.data ?? {};
   if (Array.isArray(data.issues) && data.issues.length === 0)
     // i18n-exempt: the feedback command's answers are read by a crewmate, in English
@@ -100,6 +100,7 @@ export function feedbackAxi(
         run: async (args, connection) => {
           const task = taskFlag(args);
           return output(
+            "diagnostics",
             await connection.call("diagnostics", "feedback.diagnostics", task ? { task } : {}),
           );
         },
@@ -116,7 +117,7 @@ export function feedbackAxi(
               "VALIDATION_ERROR",
               HELP.slice(1, 2),
             );
-          return output(await connection.call("similar", "feedback.similar", { words }));
+          return output("similar", await connection.call("similar", "feedback.similar", { words }));
         },
       },
       draft: {
@@ -166,6 +167,7 @@ export function feedbackAxi(
           }
           const task = taskFlag(args);
           return output(
+            "draft",
             await connection.call("draft", "feedback.draft", {
               kind,
               title,

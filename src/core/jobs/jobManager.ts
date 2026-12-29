@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
-import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
+import { hostEnv, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
 import { appendOverflow, capWithOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
@@ -254,11 +254,10 @@ export function posixBash(
 
 export class JobManager {
   private readonly jobs = new Map<string, RunningJob>();
-  /**
-   * Shells still inside their limit, by the id each tells its commands
-   * (`SHELL_ID_ENV`), and whether a task command in it reached the app.
-   */
-  private readonly limited = new Map<string, { answering: boolean; job: RunningJob }>();
+  private readonly limited = new Map<
+    string,
+    { job: RunningJob; promote: () => boolean; clear: () => boolean }
+  >();
   private readonly now: () => number;
   /** The rows that outlive the process; absent with neither (tests). */
   private readonly rows: JobRowStore | undefined;
@@ -269,24 +268,16 @@ export class JobManager {
     this.rows = options.rows ?? (options.db ? new JobStore(options.db) : undefined);
   }
 
-  /**
-   * A task command in the shell with this id reached the app, which answers
-   * it within the shell's limit (docs/axi-commands.md, "A shell's limit").
-   * That answer still comes back through the shell, which a loaded Mac can
-   * hold up past the limit, so the shell waits for it (`run`). The id of a
-   * shell no longer inside its limit changes nothing.
-   */
-  answering(shell: string): void {
-    const limited = this.limited.get(shell);
-    if (limited) limited.answering = true;
+  /** Release the shell waits of this owner without interrupting their commands. */
+  backgroundNow(ownerId: string): boolean {
+    let moved = false;
+    for (const { job, promote } of this.limited.values()) {
+      if (job.ownerId === ownerId && promote()) moved = true;
+    }
+    return moved;
   }
 
-  /**
-   * Run one command. Resolves with the output when it finishes within the
-   * cap (or the command was quick), or within one cap more once a task
-   * command in it reached the app (`answering`), with a job handle
-   * otherwise - and then the exit arrives through onExit when it comes.
-   */
+  /** A command's output, or a job receipt when the caller stops waiting for it. */
   run(input: {
     ownerId: string;
     command: string;
@@ -300,8 +291,9 @@ export class JobManager {
     cwd: string;
     background?: boolean;
     capMs?: number;
-    /** Ends the command while it is still inside its limit; a job goes on. */
+    /** Ends a foreground command unless the caller is only giving up its wait. */
     signal?: AbortSignal;
+    backgroundOnAbort?: true;
     /** What the session's shell carries beyond the host's environment (`SessionSpec.shell`). */
     shell?: TaskShell;
     /**
@@ -317,12 +309,11 @@ export class JobManager {
       file?: string;
     }) => void;
   }): Promise<BashOutcome> {
+    const { signal } = input;
+    if (input.backgroundOnAbort && signal?.aborted)
+      return Promise.resolve({ kind: "done", exitCode: null, output: "" });
     const id = randomUUID().slice(0, 8);
-    // The shell's own id, which a task command passes on (`answering`).
-    const shellId = randomUUID();
     const startedAt = this.now();
-    // The channel compares this stamp with `Date.now()`, not the ticker.
-    const shellStartedAt = Date.now();
     // A crewmate's builds and tests run below the UI (../utilityQos.ts),
     // where there is one. Its stderr is its stdout, joined by a `sh` that
     // then becomes bash, so the output reads in the order the command wrote
@@ -337,18 +328,8 @@ export class JobManager {
     if (windows && !gitBash) {
       return Promise.resolve({ kind: "done", exitCode: 127, output: NO_GIT_BASH });
     }
-    // The person's search path, so node, pnpm and gh are there from a Dock
-    // launch, the session's own shell over it, and the cap this command
-    // answers within, counted from this start, which a task command keeps
-    // to (docs/axi-commands.md). Pi's own timer below counts from the spawn.
-    const env = withTaskShell(
-      hostEnv({
-        [SHELL_CAP_ENV]: String(input.background ? 0 : (input.capMs ?? SYNC_CAP_MS)),
-        [SHELL_STARTED_ENV]: String(shellStartedAt),
-        [SHELL_ID_ENV]: shellId,
-      }),
-      input.shell,
-    );
+    // The shell limit bounds Pi's wait, not the app requests its command makes.
+    const env = withTaskShell(hostEnv(), input.shell);
     const bash =
       input.shell?.enter ??
       (gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH));
@@ -443,44 +424,50 @@ export class JobManager {
 
     return new Promise<BashOutcome>((resolve) => {
       let becameJob = false;
-      let exited = false;
+      let abandoning = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
+
       const file = () =>
         job.output.overflowFile === undefined ? {} : { file: job.output.overflowFile };
-      const abandon = () => {
-        if (becameJob || exited) return;
-        if (timer) clearTimeout(timer);
-        void this.endInLimit(job);
+      const clear = () => {
+        if (!this.limited.delete(id)) return false;
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", abort);
+        return true;
       };
-
       const becomeJob = () => {
-        this.limited.delete(shellId);
-        if (becameJob || exited) return;
+        if (abandoning || !clear()) return false;
         becameJob = true;
         this.jobs.set(id, job);
-        this.options.onChange?.();
         if (job.stoppedBy !== "owner")
           this.rows?.keep({ id, ownerId: input.ownerId, command: input.command, startedAt });
+        this.options.onChange?.();
         resolve({ kind: "job", jobId: id, tail: renderOutput(job.output) });
+        return true;
+      };
+
+      const abort = () => {
+        if (input.backgroundOnAbort) {
+          becomeJob();
+        } else {
+          abandoning = true;
+          clearTimeout(timer);
+          void this.endInLimit(job);
+        }
       };
 
       child.on("error", (error) => {
         append(Buffer.from(`${error.message}\n`));
       });
       child.on("close", (code, signal) => {
-        exited = true;
-        input.signal?.removeEventListener("abort", abandon);
-        this.limited.delete(shellId);
-        if (timer) clearTimeout(timer);
+        clear();
         this.jobs.delete(id);
         // A command that never became a job changed no job membership, and
         // each change asks the home for a presentation pass (#2093).
         if (becameJob) this.options.onChange?.();
-        // Only a job has a row. The quit's kill leaves it for the next boot
-        // to name, and so does an exit, for its hearer to let go once its
-        // owner heard it; a job that finished on its own before the quit's
-        // kill landed leaves its real exit in the mark's place.
-        if (becameJob && job.stoppedBy === "quit" && signal === null)
+        // A command that exited on its own before the quit's kill landed
+        // leaves its real exit in the quit mark's place.
+        if (job.stoppedBy === "quit" && signal === null)
           this.rows?.keep({
             id,
             ownerId: input.ownerId,
@@ -517,21 +504,13 @@ export class JobManager {
         input.jobEnded?.({ jobId: id, exitCode: code, durationMs, ...file() });
       });
 
+      this.limited.set(id, { job, promote: becomeJob, clear });
       if (input.background) {
         becomeJob();
       } else {
-        const cap = input.capMs ?? SYNC_CAP_MS;
-        const limited = { answering: false, job };
-        this.limited.set(shellId, limited);
-        // A task command that reached the app has its answer on the way
-        // back: the shell waits for it, for at most one limit more, so a
-        // shell that goes on after that command still becomes a job.
-        timer = setTimeout(() => {
-          if (limited.answering) timer = setTimeout(becomeJob, cap);
-          else becomeJob();
-        }, cap);
-        if (input.signal?.aborted) abandon();
-        else input.signal?.addEventListener("abort", abandon, { once: true });
+        timer = setTimeout(becomeJob, input.capMs ?? SYNC_CAP_MS);
+        if (signal?.aborted) abort();
+        else signal?.addEventListener("abort", abort, { once: true });
       }
     });
   }
@@ -802,14 +781,26 @@ export class JobManager {
    * leaves unmarked only ever says less.
    */
   disposeAll(): void {
-    for (const job of this.jobs.values()) {
+    for (const job of [
+      ...this.jobs.values(),
+      ...[...this.limited.values()].map(({ job }) => job),
+    ]) {
+      this.limited.get(job.id)?.clear();
+      if (job.stoppedBy === "quit") continue;
+      if (job.stoppedBy === "owner") {
+        killGroup(job, "SIGKILL");
+        continue;
+      }
       job.stoppedBy = "quit";
       killGroup(job, "SIGKILL");
       const at = this.now();
-      this.rows?.markStopped(job.id, job.ownerId, at, {
-        exitCode: null,
-        durationMs: at - job.startedAt,
-        tail: renderOutput(job.output),
+      this.rows?.keep({
+        id: job.id,
+        ownerId: job.ownerId,
+        command: job.command,
+        startedAt: job.startedAt,
+        stoppedAt: at,
+        exit: { exitCode: null, durationMs: at - job.startedAt, tail: renderOutput(job.output) },
       });
     }
   }

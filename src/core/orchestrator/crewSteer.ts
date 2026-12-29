@@ -1451,6 +1451,16 @@ export class CrewSteer {
     } finally {
       for (const id of ids) this.steeringRows.delete(id);
     }
+    // Pi checks its steer queue as the tool returns. Placed Pi reports client
+    // background work to the home, so identify the backend rather than the registry owner.
+    if (
+      task.session === session &&
+      (session.resume()?.backend ?? task.backend) === "pi" &&
+      ids.some((id) => this.captainRows.has(id))
+    )
+      void moveWaitingCommands(this.core, task.id).catch((caught: unknown) => {
+        console.warn("[crew] Could not release a command after steering:", caught);
+      });
   }
 
   /**

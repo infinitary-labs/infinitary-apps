@@ -127,11 +127,15 @@ export type PiSessionDeps = {
     command: string;
     cwd: string;
     background?: boolean;
+    signal?: AbortSignal;
+    backgroundOnAbort: true;
     /** What the session's shell carries beyond the host's environment (`SessionSpec.shell`). */
     shell?: TaskShell;
     /** The job the command became exited (`JobManager.run`). */
     jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
   }) => Promise<BashOutcome>;
+  /** Moves the owner's waiting commands to jobs on the computer running the shell. */
+  backgroundBash?: (ownerId: string) => boolean;
   /** A summary request's provider timeout; `SUMMARY_TIMEOUT_MS` unless a test shortens it. */
   summaryTimeoutMs?: number;
 };
@@ -423,7 +427,7 @@ async function openCoding(
   });
   await resourceLoader.reload();
 
-  const runBash = deps.runBash;
+  const { runBash, backgroundBash } = deps;
   const inside = spec.shell?.inside;
   // Pi's own call events start and end each command; the bash runner adds
   // its exit code, or the job it became and that job's end.
@@ -441,12 +445,14 @@ async function openCoding(
       : []),
     ...(runBash && !spec.fenced
       ? [
-          createEventBashTool(async (input, callId) => {
-            await inside?.give();
+          createEventBashTool(async (input, callId, signal) => {
+            if (inside) await inside.give();
             const outcome = await runBash({
               ownerId: spec.owner,
               command: input.command,
               cwd: spec.cwd,
+              backgroundOnAbort: true,
+              ...(signal ? { signal } : {}),
               ...(input.background !== undefined ? { background: input.background } : {}),
               ...(spec.shell ? { shell: spec.shell } : {}),
               jobEnded: (end) => shellCalls.jobEnded(callId, end),
@@ -535,6 +541,9 @@ async function openCoding(
       ? { persistent: { state: persistent, opens: spec.persistent?.opens === true } }
       : {}),
     shellCalls,
+    ...(runBash && !spec.fenced && backgroundBash
+      ? { backgroundBash: () => backgroundBash(spec.owner) }
+      : {}),
   });
 }
 

@@ -42,7 +42,7 @@ export function startHomeSessionFactories({
   paths: Pick<AppPaths, "piAgentDir">;
   version: string;
   clock: SessionClock;
-  jobs: Pick<JobManager, "run">;
+  jobs: Pick<JobManager, "run" | "backgroundNow">;
   vault: AccountStore["vault"];
   served: AccountStore["served"];
   antigravity: Pick<AntigravityHome, "sessions">;
@@ -62,6 +62,7 @@ export function startHomeSessionFactories({
       createPiSessionFactory({
         agentDir: paths.piAgentDir,
         runBash: (input) => jobs.run(input),
+        backgroundBash: (ownerId) => jobs.backgroundNow(ownerId),
         speedCapabilities: (accountId, id) =>
           accountId ? served.speeds(accountId, id) : undefined,
         onServedSpeed: (accountId, id, speed) => served.noteServedSpeed(accountId, id, speed),

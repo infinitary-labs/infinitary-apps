@@ -431,8 +431,6 @@ export async function startConversations(options: {
           taskFolder: (task) => tasks.folders(task).root,
           heldTasks: () => tasks.list().filter((task) => !tasks.state(task).closed),
           workingCopy: (task) => tasks.folders(task).work,
-          // A command that reached this computer keeps its shell waiting for its answer.
-          answering: (shell) => jobs.answering(shell),
           ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
           tell,
           ask: options.ask,
@@ -496,6 +494,7 @@ export async function startConversations(options: {
       pi: createPiSessionFactory({
         agentDir: join(options.dataDir, "pi-agent"),
         runBash: (input) => jobs.run(input),
+        backgroundBash: (ownerId) => jobs.backgroundNow(ownerId),
         speedCapabilities: async (accountId, id) => {
           const accounts = await options.signedIn?.();
           return accountId ? accounts?.speedCapabilities?.(accountId, id) : undefined;

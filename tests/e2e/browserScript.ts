@@ -10,7 +10,7 @@ import { type ProviderMessage, providerMessages, sinceLastAsked } from "./provid
  * A scripted crewmate's browser commands and how it reads their answers
  * (docs/axi-commands.md): the command it runs in its shell, the browser's
  * answer in the browser's own words, a command that ran past the shell's
- * limit read again with the next look, and the refs an outline names.
+ * limit read from its job exit, and the refs an outline names.
  */
 
 /** The choice beside a scripted browser request that leaves its task waiting. */
@@ -80,9 +80,7 @@ function stillRunning(text: string): boolean {
 type Reading = ProviderMessage & { broughtEnd?: true };
 
 /**
- * INF-634: the shell may legitimately become a job before the launcher
- * reaches the app, or after its bounded grace. Its receipt is not browser
- * output. Resume from that job's exit wake, or the wake that says a quit
+ * The shell can become a job while the app operation still runs. Its receipt is not browser output. Resume from that job's exit wake, or the wake that says a quit
  * stopped it, never by sending the action again. Exits that share a message
  * all end there and read as one answer. Keep message positions so handoff
  * scripts can still slice at their wake.

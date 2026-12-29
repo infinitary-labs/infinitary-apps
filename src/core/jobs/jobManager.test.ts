@@ -238,47 +238,26 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(jobs.hasRunningJobs("t1")).toBe(false);
   });
 
-  it("tells a command the cap it answers within, and lays the session's shell over the host's", async () => {
+  it("lays the session's shell over the host's", async () => {
     const { jobs } = manager();
     const outcome = await runInLimit(jobs, {
       ownerId: "t1",
-      command:
-        'printf "%s|%s|" "$INFINITARY_SHELL_CAP_MS" "$INFINITARY_AXI_KEY"; echo "$PATH" | cut -d: -f1',
+      command: 'printf "%s|" "$INFINITARY_AXI_KEY"; echo "$PATH" | cut -d: -f1',
       cwd: "/tmp",
       shell: { env: { INFINITARY_AXI_KEY: "/channel/t1.key" }, path: ["/app/axi-bin"] },
     });
-    expect(outcome).toEqual({
-      kind: "done",
-      exitCode: 0,
-      output: "3000|/channel/t1.key|/app/axi-bin",
-    });
-    // A command started in the background has no cap to keep.
-    const background = await jobs.run({
-      ownerId: "t1",
-      command: 'printf "%s" "$INFINITARY_SHELL_CAP_MS"',
-      cwd: "/tmp",
-      background: true,
-    });
-    expect(background.kind).toBe("job");
+    expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "/channel/t1.key|/app/axi-bin" });
   });
 
-  it("tells a command when its shell started, on the wall clock the channel reads", async () => {
-    // INF-181: the channel compares this stamp with Date.now(), not the ticker.
-    const before = Date.now();
-    const { jobs } = manager(() => 1_700_000_000_000);
+  it("gives a Pi command no app cutoff or shell start stamp", async () => {
+    const { jobs } = manager();
     const outcome = await runInLimit(jobs, {
       ownerId: "t1",
-      command: 'printf "%s|%s" "$INFINITARY_SHELL_STARTED_MS" "$INFINITARY_SHELL_CAP_MS"',
+      command: 'printf "%s|%s" "${INFINITARY_SHELL_CAP_MS-unset}" "${INFINITARY_SHELL_STARTED_MS-unset}"',
       cwd: "/tmp",
+      backgroundOnAbort: true,
     });
-    const after = Date.now();
-    if (outcome.kind !== "done") throw new Error("expected a finished command");
-    const [started, cap] = outcome.output.split("|");
-    const stamp = Number(started);
-    expect(cap).toBe("3000");
-    expect(stamp).toBeGreaterThanOrEqual(before);
-    expect(stamp).toBeLessThanOrEqual(after);
-    expect(stamp).not.toBe(1_700_000_000_000);
+    expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "unset|unset" });
   });
 
   it("merges stderr and reports the exit code", async () => {
@@ -434,55 +413,133 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(db.prepare("SELECT exit FROM jobs").all()).toHaveLength(1);
   });
 
-  // INF-531: on a loaded Mac a task command's answer came back after Pi's
-  // limit and its look became a job. The channel tells the shell the command
-  // reached the app; the shell waits for the answer, at most one cap more.
-  it("waits past the cap for a shell whose task command reached the app, at most one cap more", async () => {
-    const { jobs, exits } = manager();
-    const dir = scratchDir("infinitary-job-answering-");
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    // Each shell writes the id it was told and waits to be let go, so what
-    // the cap sees does not depend on how fast a loaded machine starts it.
-    const shell = async (name: string) => {
-      const told = join(dir, `${name}.id`);
-      const release = join(dir, `${name}.release`);
-      let settled = false;
-      const running = jobs.run({
+  // Outside issue #2737: an app request does not inherit Pi's foreground deadline.
+  it.each([false, true])(
+    "gives Pi commands no AXI shell deadline or shell id (background: %s)",
+    async (background) => {
+      const { jobs, exits } = manager();
+      const outcome = await jobs.run({
         ownerId: "t1",
-        command: `printf %s "$INFINITARY_SHELL_ID" > '${told}.part' && mv '${told}.part' '${told}'; while [ ! -e '${release}' ]; do sleep 0.02; done; echo answered`,
+        command: `printf "%s %s %s\\n" "\${INFINITARY_SHELL_CAP_MS-unset}" "\${INFINITARY_SHELL_STARTED_MS-unset}" "\${INFINITARY_SHELL_ID-unset}"`,
         cwd: "/tmp",
-        capMs: 100,
+        background,
       });
-      void running.then(() => (settled = true));
-      while (!existsSync(told)) await turn();
-      return {
-        id: readFileSync(told, "utf8"),
-        running,
-        settled: () => settled,
-        release: () => writeFileSync(release, ""),
-      };
-    };
+      if (background) {
+        expect(outcome.kind).toBe("job");
+        await expect
+          .poll(() => exits)
+          .toEqual([expect.objectContaining({ exitCode: 0, tail: "unset unset unset" })]);
+      } else {
+        expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "unset unset unset" });
+      }
+    },
+  );
 
-    // Its answer comes back after the cap: the shell returns it.
-    const answered = await shell("answered");
-    expect(answered.id).toMatch(/^[0-9a-f-]{36}$/);
-    jobs.answering(answered.id);
-    await vi.advanceTimersByTimeAsync(199);
-    expect(answered.settled()).toBe(false);
-    answered.release();
-    expect(await answered.running).toEqual({ kind: "done", exitCode: 0, output: "answered" });
+  // Outside issue #2737: either request releases the same command without taking another owner's.
+  it.each([
+    ["abort", "steer", "timer"],
+    ["abort", "timer", "steer"],
+    ["steer", "abort", "timer"],
+    ["steer", "timer", "abort"],
+    ["timer", "abort", "steer"],
+    ["timer", "steer", "abort"],
+  ] as const)("promotes once when %s, %s and %s reach a waiting shell", async (...order) => {
+    const { jobs, exits } = manager();
+    const dir = scratchDir("pi-job-promotion-");
+    const release = join(dir, "release");
+    execFileSync("mkfifo", [release]);
+    const abort = new AbortController();
+    const capMs = 100;
+    const another = new AbortController();
+    const command = 'read -r instruction < release; printf "%s\\n" "$instruction"';
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const target = jobs.run({
+      ownerId: "t1",
+      command,
+      cwd: dir,
+      capMs,
+      signal: abort.signal,
+      backgroundOnAbort: true,
+    });
+    const other = jobs.run({
+      ownerId: "t2",
+      command: "exec sleep 60",
+      cwd: dir,
+      capMs: 2 * capMs,
+      signal: another.signal,
+    });
+    try {
+      for (const [index, event] of order.entries()) {
+        if (event === "steer") expect(jobs.backgroundNow("t1")).toBe(index === 0);
+        if (event === "abort") abort.abort();
+        if (event === "timer") vi.advanceTimersByTime(capMs);
+        expect(jobs.runningByOwner()).toEqual(new Map([["t1", 1]]));
+      }
+      const receipt = await target;
+      expect(receipt.kind).toBe("job");
+      if (receipt.kind !== "job") throw new Error("No job receipt");
+      writeFileSync(release, "The test suite passed.\n");
+      vi.useRealTimers();
+      await expect.poll(() => jobs.runningCount()).toBe(0);
+      expect(exits).toEqual([
+        expect.objectContaining({
+          ownerId: "t1",
+          jobId: receipt.jobId,
+          exitCode: 0,
+          tail: "The test suite passed.",
+        }),
+      ]);
+      expect(jobs.backgroundNow("t1")).toBe(false);
+    } finally {
+      another.abort();
+      jobs.disposeAll();
+      await other;
+    }
+  });
 
-    // A shell that goes on after its command still becomes a job, one cap later.
-    const longer = await shell("longer");
-    jobs.answering(longer.id);
-    await vi.advanceTimersByTimeAsync(199);
-    expect(longer.settled()).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
-    expect((await longer.running).kind).toBe("job");
-    vi.useRealTimers();
-    longer.release();
-    await expect.poll(() => exits.length, { timeout: 5_000 }).toBe(1);
-    expect(exits[0]?.tail).toBe("answered");
+  // Outside issue #2737: a command still in Pi's foreground window must die and be recovered too.
+  it("kills a waiting shell on quit and keeps its output for recovery without a live wake", async () => {
+    const { jobs, exits, db } = manager();
+    const controller = new AbortController();
+    const command = "printf 'Compiling tests\\n'; exec sleep 60";
+    const running = jobs.run({
+      ownerId: "t1",
+      command,
+      cwd: "/tmp",
+      capMs: 60_000,
+      signal: controller.signal,
+      backgroundOnAbort: true,
+    });
+    try {
+      await expect.poll(() => jobs.runningOutputs("t1")).toEqual([{ text: "Compiling tests\n" }]);
+      jobs.disposeAll();
+      controller.abort();
+      const store = new JobStore(db);
+      expect(store.rows()).toEqual([
+        expect.objectContaining({ ownerId: "t1", command, stoppedAt: expect.any(Number) }),
+      ]);
+      expect(await running).toMatchObject({ kind: "done", exitCode: null });
+      expect(exits).toEqual([]);
+      const ended: JobExit[] = [];
+      new JobEnds({
+        store,
+        tell: (exit) => {
+          ended.push(exit);
+          return "kept";
+        },
+        now: Date.now,
+      }).recover();
+      expect(ended).toEqual([
+        expect.objectContaining({
+          ownerId: "t1",
+          exitCode: null,
+          interrupted: "quit",
+          tail: "Compiling tests",
+        }),
+      ]);
+    } finally {
+      jobs.disposeAll();
+    }
   });
 
   it("starts immediately as a job with the explicit background flag", async () => {

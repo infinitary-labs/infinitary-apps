@@ -93,7 +93,7 @@
     {
       "name": "jobs",
       "path": "src/core/jobs",
-      "about": "A crewmate's background commands and their exit wakes",
+      "about": "Crews' shell commands, background jobs, exit wakes and quit recovery",
       "group": "First mate and crew"
     },
     {
@@ -910,7 +910,7 @@
     {
       "from": "helper",
       "to": "jobs",
-      "why": "runs crewmates' background commands"
+      "why": "runs crewmates' commands and moves their shell waits to background jobs"
     },
     {
       "from": "helper",
@@ -2255,7 +2255,7 @@
     {
       "from": "pi",
       "to": "jobs",
-      "why": "runs a custom connection's token command"
+      "why": "runs a custom connection's token command and releases shell waits on interrupt and safe stop"
     },
     {
       "from": "pi",

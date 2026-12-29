@@ -19,14 +19,16 @@ import { BrowserControl } from "../browser/browserControl";
 import type { BrowsersCore } from "../browser/browserRecord";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import { taskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
 import type { HostChildProcess } from "../host";
 import { withTaskShell } from "../hostEnv";
 import type { IntegrationAnswer, TaskIntegrations } from "../integrations";
-import { JobManager } from "../jobs/jobManager";
+import { type JobExit, JobManager } from "../jobs/jobManager";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { BoundTool } from "../session/tools";
 import { forkChildProcess } from "../sql/forkChildProcess";
+import { readStops, taskStopsCommand } from "../tasks/taskStops";
 import { isBridgedAppTool } from "./appToolRegistry";
 import { appTool } from "./appToolWords";
 import { BROWSER_COMMANDS } from "./browserCommands";
@@ -410,51 +412,109 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(browser.inspect).toHaveBeenCalledTimes(2);
   });
 
-  it("returns a command's answer through Pi's shell when the app is held up past the shell's limit", async () => {
-    // INF-531: on a loaded Mac the app's process did not run from before the
-    // channel's deadline until after Pi's limit. When it ran again, Pi's
-    // limit turned a look into a background job before its answer came
-    // back. The channel now tells Pi's shell that the command reached it.
-    const jobs = new JobManager({ onExit: () => {} });
-    const channel = await openChannel(undefined, (shell) => jobs.answering(shell));
+  // Outside issue #2737: the shell limit releases the turn without parking the app operation.
+  it("wakes a Pi crewmate with the full app answer after its shell backgrounds", async () => {
+    const ended = deferred<JobExit>();
+    const jobs = new JobManager({ onExit: ended.resolve });
+    const channel = await openChannel();
     const browser = standIn("Sign up");
-    let looked: () => void = () => {};
-    const looking = new Promise<void>((resolve) => {
-      looked = resolve;
-    });
-    // The page never shows the words: the wait runs on in the browser.
+    const looked = deferred<void>();
+    const ready = deferred<BrowserAnswer>();
     browser.inspect = vi.fn(() => {
-      looked();
-      return new Promise<BrowserAnswer>(() => {});
+      looked.resolve();
+      return ready.promise;
     });
     const granted = channel.grant("task-a", { browser });
     const cap = 1_500;
-    // The shell's limit and the channel's deadline run on a clock the test
-    // moves, so the look reaches the browser before either runs out however
-    // long a loaded Mac takes to start the launcher (INF-1175).
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const running = jobs.run({
-      ownerId: "task-a",
-      command: "infinitary-browser-axi wait Ready",
-      cwd: "/tmp",
-      capMs: cap,
-      shell: granted,
-    });
-    // The look reached the browser: the launcher reached the app, which told
-    // the shell, and the channel's deadline (750 ms before the limit) counts.
-    await looking;
-    // This process stops running from before that deadline until after the
-    // limit, as the app's did: both run out back to back, before any answer
-    // comes back.
-    vi.advanceTimersByTime(cap + 300);
-
-    const outcome = await running;
-    expect(outcome.kind).toBe("done");
-    if (outcome.kind !== "done") return;
-    expect(outcome.exitCode).toBe(0);
-    expect(decode(outcome.output)).toMatchObject({ running: "wait" });
-    expect(browser.inspect).toHaveBeenCalledTimes(1);
+    try {
+      const running = jobs.run({
+        ownerId: "task-a",
+        command: "infinitary-browser-axi wait Ready",
+        cwd: "/tmp",
+        capMs: cap,
+        shell: granted,
+      });
+      await looked.promise;
+      vi.advanceTimersByTime(cap);
+      const outcome = await running;
+      expect(outcome.kind).toBe("job");
+      ready.resolve({ ...page("Ready", "Found Ready."), body: "Ready" });
+      const exit = await ended.promise;
+      expect(exit).toMatchObject({ ownerId: "task-a", exitCode: 0 });
+      expect(exit.tail).toContain("title: Ready");
+      expect(exit.tail).not.toContain("running: wait");
+      expect(browser.inspect).toHaveBeenCalledTimes(1);
+    } finally {
+      ready.resolve(page("Ready", "Found Ready."));
+      jobs.disposeAll();
+    }
   });
+
+  // Outside issues #1764 and #2737: a kept answer is output, not a BUSY failure.
+  it.each(["feedback", "stops"] as const)(
+    "prints an earlier %s answer without running the new command",
+    async (tool) => {
+      const disk = deferred<void>();
+      const taskDir = scratchDir("axi-kept-answer-");
+      const channel = await openChannel(undefined, () => disk.promise);
+      const lookups: string[] = [];
+      const granted = channel.grant("task-a", {
+        stops: taskStopsCommand(taskDir, Date.now),
+        feedback: taskFeedback(
+          {
+            repository: "infinitary-labs/infinitary-apps",
+            diagnostics: () => ({ unknownTask: "unassigned" }),
+            held: async () => [],
+            signedIn: () => false,
+            searchIssues: async (_taskId, query) => {
+              lookups.push(query);
+              return [
+                {
+                  number: 2737,
+                  title: "Raise the shell wait to 30 seconds",
+                  state: "open",
+                  comments: 1,
+                  reactions: 0,
+                },
+              ];
+            },
+            keep: () => {
+              throw new Error("A search cannot keep a write");
+            },
+          },
+          "task-a",
+        ),
+      });
+      const command = `infinitary-${tool}-axi`;
+      const args =
+        tool === "feedback"
+          ? ["similar", "shell wait"]
+          : ["add", "--label", "Stop the preview", "kill 12345"];
+      try {
+        const first = await shell(granted, args, { [SHELL_CAP_ENV]: "1500" }, command);
+        expect(first.exitCode).toBe(0);
+        expect(decode(first.stdout)).toMatchObject({ running: args[0] });
+        disk.resolve();
+        const next =
+          tool === "feedback"
+            ? ["similar", "git hook"]
+            : ["add", "--label", "Stop another preview", "kill 54321"];
+        const earlier = await shell(granted, next, {}, command);
+        expect(earlier.exitCode).toBe(0);
+        expect(earlier.stdout).toContain(`Your earlier ${args[0]} finished`);
+        if (tool === "feedback") {
+          expect(earlier.stdout).toContain("Raise the shell wait to 30 seconds");
+          expect(lookups).toEqual(["repo:infinitary-labs/infinitary-apps is:issue shell wait"]);
+        } else {
+          expect(earlier.stdout).toContain("added: s1");
+          expect(readStops(taskDir).stops.map(({ label }) => label)).toEqual(["Stop the preview"]);
+        }
+      } finally {
+        disk.resolve();
+      }
+    },
+  );
 
   // INF-2004: interrupted load claims may repeat, but an effectful command may not.
   it("keeps a timed-out browser action terminal and never labels it as a repeatable claim", async () => {
@@ -1061,11 +1121,42 @@ describe("the infinitary-files-axi command", () => {
     expect((await run(browserOnly, [])).stdout).toContain("code: NO_TOOL");
   });
 
+  // Outside issue #2737: uncapped file commands still park before the command process is stopped.
+  it("parks an uncapped file copy at 59.25 seconds and keeps its answer", async () => {
+    const started = deferred<void>();
+    const release = deferred<void>();
+    const channel = await openChannel();
+    const files = filesStandIn(() => {
+      started.resolve();
+      return release.promise;
+    });
+    const granted = channel.grant("task-a", { files });
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    try {
+      const args = ["get", "home:~/Documents/clips.csv"];
+      const copying = run(granted, args);
+      await started.promise;
+      vi.advanceTimersByTime(59_250);
+      const parked = await copying;
+      expect(parked.exitCode).toBe(0);
+      expect(decode(parked.stdout)).toMatchObject({ running: "get" });
+      release.resolve();
+      const earlier = await run(granted, args);
+      expect(earlier.exitCode).toBe(0);
+      expect(earlier.stdout).toContain("Your earlier get finished");
+      expect(earlier.stdout).toContain("copied: /handover/0123456789abcdef-clips.csv");
+      expect(files.calls).toEqual([["copy", "home:~/Documents/clips.csv"]]);
+    } finally {
+      release.resolve();
+      vi.useRealTimers();
+    }
+  });
+
   // INF-19703's ask: "Once the app answers a write as saved ... that write is on disk".
   it("answers only once the disk holds what the command saved, and says when it does not", async () => {
     const disk = deferred<void>();
     const onDisk = vi.fn(() => disk.promise);
-    const channel = await openChannel(undefined, undefined, onDisk);
+    const channel = await openChannel(undefined, onDisk);
     const files = filesStandIn();
     let answered = false;
     const copying = run(channel.grant("task-a", { files }), ["get", "home:~/clips.csv"]).then(
@@ -1089,7 +1180,7 @@ describe("the infinitary-files-axi command", () => {
     const onDisk = vi.fn(async () => {
       throw new Error("The disk did not confirm the app's newest saves.");
     });
-    const channel = await openChannel(undefined, undefined, onDisk);
+    const channel = await openChannel(undefined, onDisk);
     const granted = channel.grant("task-a", { files: filesStandIn() });
     const refused = await run(granted, ["get", "home:~/auth.json"]);
     expect(refused.exitCode).toBe(1);
@@ -1105,7 +1196,7 @@ describe("the infinitary-files-axi command", () => {
     ["50 ms before the shell's limit", 2_950],
   ])("answers a command that starts %s, wait for the disk included", async (_when, age) => {
     const onDisk = vi.fn(() => new Promise<void>((done) => setTimeout(done, 80)));
-    const channel = await openChannel(undefined, undefined, onDisk);
+    const channel = await openChannel(undefined, onDisk);
     const files = filesStandIn();
     const granted = channel.grant("task-a", { files });
     // The app's clock stands still, so the shell is as far along whatever this computer is doing.

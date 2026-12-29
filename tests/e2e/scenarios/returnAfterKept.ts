@@ -29,7 +29,8 @@ export const returnAfterKept: Scenario =
     const ask = body.match(/return kept: sign in at (http:\/\/127\.0\.0\.1:\d+\/)/);
     if (!ask) return undefined;
     const url = ask[1] as string;
-    const { readings } = browserShellMessages(providerMessages(body));
+    const { readings, pending } = browserShellMessages(providerMessages(body));
+    if (pending) return { text: "I will wait for the browser command to finish." };
     const wake = readings.findIndex(
       (message) => message.role === "user" && message.text.includes(BROWSER_RETURNED_OPENING),
     );

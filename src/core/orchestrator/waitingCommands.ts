@@ -5,9 +5,8 @@ const MOVE_COMMANDS_MS = 5_000;
 
 /**
  * Moves the shell commands a running turn waits on to the background, when a
- * steer would enter that turn now: a Claude crewmate reads nothing until the
- * command it waits on ends or its client moves it. True once one moved; the
- * rest are steered as any.
+ * steer enters that turn. True once one moved, so a heavy-run warning can
+ * explain why the command is now a job.
  */
 export async function moveWaitingCommands(
   core: CrewCore,

@@ -634,28 +634,13 @@ function withWindowsGit(path: string): string {
   return has ? path : [...entries, cmd].join(delimiter);
 }
 
-/**
- * What a shell that answers within a limit tells the commands it runs: the
- * milliseconds before a command still running becomes a background job (the
- * app's own shell for a Pi session, `jobs/jobManager.ts`). A task command
- * answers within it (docs/axi-commands.md). Absent or 0: no limit.
- */
+/** Legacy launcher cap, in milliseconds; absent or 0 means no shell deadline. */
 export const SHELL_CAP_ENV = "INFINITARY_SHELL_CAP_MS";
 
-/**
- * When that shell started, epoch milliseconds from `Date.now()`, the clock
- * the channel compares against (`jobs/jobManager.ts`). Pi counts its limit
- * from this moment, so a task command does too (docs/axi-commands.md).
- * Absent: the channel counts from when the request arrives.
- */
+/** Start of a legacy shell's cap; absent, the deadline counts from request receipt. */
 export const SHELL_STARTED_ENV = "INFINITARY_SHELL_STARTED_MS";
 
-/**
- * That shell's own id, which a task command passes on, so the channel can
- * tell the shell that its command reached the app and its answer is on the
- * way back (`JobManager.answering`, docs/axi-commands.md). Absent: no shell
- * is told.
- */
+/** Legacy shell identity, stripped so a child never inherits its parent's identity. */
 export const SHELL_ID_ENV = "INFINITARY_SHELL_ID";
 
 /**
@@ -715,10 +700,8 @@ export const REPOSITORY_GIT_VARIABLES = [
  * index, names it in `extra`.
  */
 export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
-  // An app started from a Pi shell inherits that shell's limit and id. A
-  // child that is not itself that shell — the Claude client among them —
-  // must not keep them: JobManager sets them again through `extra` for the
-  // shells it starts.
+  // An app started from an older Pi shell can inherit that shell's deadline.
+  // Its own child processes must not pass that deadline on to the task channel.
   const inherited = { ...process.env };
   delete inherited[SHELL_CAP_ENV];
   delete inherited[SHELL_STARTED_ENV];

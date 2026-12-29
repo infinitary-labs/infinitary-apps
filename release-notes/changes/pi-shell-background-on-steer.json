@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "pi-shell-background-on-steer",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Steer or interrupt a Pi crewmate without waiting on its shell command",
+      "body": "A Pi crewmate can take a steer or card reply, or stop its turn, without waiting for its shell command to finish. The command moves to the background. Slow app commands keep running and return their answers when the job finishes. Quitting Infinitary also stops commands that were still in the foreground and reports them on the next launch.",
+      "noPicture": "The change affects when commands and their results arrive. The controls and their appearance are unchanged.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

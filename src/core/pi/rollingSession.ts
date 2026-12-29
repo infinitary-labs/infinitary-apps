@@ -213,6 +213,7 @@ export class PiRollingSession implements ModelSession {
       persistent?: { state: PersistentState; opens: boolean };
       /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
       shellCalls?: ShellCalls;
+      backgroundBash?: () => boolean;
       /** The runtime's summary guard; a local session has none (`guardSummaries`). */
       summaries?: SummaryGuard;
       /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
@@ -773,6 +774,10 @@ export class PiRollingSession implements ModelSession {
     if (order) this.steerOrders.push({ textSha256: sha256(text), order });
   }
 
+  async backgroundCommands(): Promise<boolean> {
+    return this.options.backgroundBash?.() ?? false;
+  }
+
   /**
    * Queued at once, ahead of every steer still queued and behind earlier
    * first steers, so the turn's next request takes it: the first poll of a
@@ -905,6 +910,7 @@ export class PiRollingSession implements ModelSession {
         () => end("stopped"),
         () => end("stopped"),
       );
+    this.options.backgroundBash?.();
     this.checkStop();
     return promise;
   }

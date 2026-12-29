@@ -21,7 +21,9 @@ const SHELL_GROUP_CHECK_MS = 5_000;
  * The process groups crewmate shells started in, each kept after its shell
  * ends until its task closes (`forgetClosed`, `forget`, `take`) or the group is gone: a
  * program the shell left running, with `&` or nohup, is still in its group. A
- * program that starts a group of its own, as setsid and tmux do, is not.
+ * program that starts a group of its own, as setsid and tmux do, is not. A
+ * close that hands a group's stop to the task carrying the work on gives
+ * that task the group too (`handOn`).
  *
  * It is kept apart from `ProcessRoots.addGroup`, whose groups end with the run
  * that declared them and decide whose processor, memory and leftover programs
@@ -113,7 +115,9 @@ export class ShellGroups {
 
   /**
    * The owner's groups, closed or not, which it forgets: its close's sweep
-   * ends what is still running in them (docs/leftover-programs.md).
+   * ends what is still running in them, or hands a group whose stop it
+   * handed on to the task that carries the work on (`handOn`,
+   * docs/leftover-programs.md).
    */
   take(owner: string): Map<number, ShellGroup> {
     const taken = new Map<number, ShellGroup>();

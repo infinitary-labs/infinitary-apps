@@ -343,7 +343,8 @@ Infinitary starts each such shell in a group of its own,
 numbered after the shell,
 and keeps that group for its task while the app runs (`ShellGroups` in `src/core/placed/shellGroups.ts`,
 filled by `JobManager`);
-a closed task's groups stop counting as the crew's and are kept only until its close ends what still runs in them (`docs/leftover-programs.md`),
+a closed task's groups stop counting as the crew's and are kept only until its close ends what still runs in them,
+or gives a group whose stop it handed on to the task that carries the work on, whose group it is from then on (`ShellGroups.handOn`; `docs/leftover-programs.md`),
 a removed task's are forgotten,
 and so is a group the app's check every 5 seconds finds gone,
 since an emptied group never refills.

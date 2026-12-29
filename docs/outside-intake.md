@@ -417,11 +417,11 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | File | Read | Fields |
 | --- | --- | --- |
 | `open-N` | `/repos/{owner}/{repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=N`, from page 1 until a page holds fewer than 100 items | `number`, `created_at`, `updated_at`, `comments`, `user.login`, `user.type`, `author_association`, `labels.name`, `pull_request.url` |
-| `closed-1` | `/repos/{owner}/{repo}/issues?state=closed&sort=updated&direction=desc&per_page=100` | the same and `closed_at` |
+| `closed-1` | `/repos/{owner}/{repo}/issues?state=closed&sort=updated&direction=desc&per_page=100` | the same, `closed_at`, `closed_by.login` and `closed_by.type` |
 | `comments-N` | `/repos/{owner}/{repo}/issues/comments?since=SINCE&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 | `issue_url`, `created_at`, `user.login`, `user.type`, `author_association`, `id` |
 | `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha`, `base.ref` |
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
-| `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, once every item and comment page is saved | `permission` |
+| `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, and each person other than its author who closed an item, once every item and comment page is saved | `permission` |
 | `discord-N` | `/repos/{owner}/{repo}/issues?labels=from-discord&creator=LOGIN&state=all&sort=updated&direction=desc&per_page=20&page=N`, only when a saved item is by that account and carries the label, until each such item is found ("Filed from Discord"); the script keeps only the Discord mark | `number`, `body`, `user.login`, `labels.name`, `pull_request.url` |
 | `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on such an issue, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot that can change the list, once every permission is saved, since a task's GitHub reads are limited: one on an open issue the list does not leave out anyway ("What a round lists"), newer than the issue's newest reply from an account that can write, and not under `needs reproduce`, `needs maintainer` or `pr-welcome`, where that bot's comments count as replies unread; the script keeps only whether it opens with the crewmate line | `body` |
@@ -444,6 +444,9 @@ the list of marked tasks, `tasks --status live --marker-prefix item:`,
 since an idle task is live but not `open`,
 and the next pages a list names,
 up to where a text search's finds holding the whole text end.
+Once that list is saved, it asks when each marker came onto its task, or onto the closed task it came from,
+from the timeline notes the record writes for markers added (`docs/task-record.md`, "A task's markers"),
+and for the live waiting tasks, which tell a waiting task's hold from any other.
 It also asks for the steps on outside items that closed since the previous round,
 or in the last 48 hours on "none today",
 whose goals open with "Outside request (#N)":
@@ -918,7 +921,12 @@ An item is listed when the metadata shows one of these:
   for which the proposer drafts a rerun only while `GITHUB_STARTS` is false,
   and its proposer drafts nothing when none holds and says so,
   which keeps it off the list until something changes ("Nothing owed");
-- it is a closed item that its author or any other account that cannot write commented on after it closed and after the crew's last reply;
+- it is a closed item that its author or any other account that cannot write commented on after the crew's last reply,
+  and, when an account that cannot write closed it, after it closed too:
+  when the crew, GitHub's workflow or other automation closed it,
+  an answer to the crew's last reply can come while the close still waits in a workflow's queue,
+  so the close counts only when no crew reply shows;
+  GitHub's list names who closed each item;
 - it is an open issue labeled `needs reproduce` or `needs maintainer`,
   until a live waiting task carries it:
   GitHub's side handed it over ("The hand-off");
@@ -950,7 +958,11 @@ an item filed earlier whose comments show no crew reply in that window,
 and no new outside act,
 is left for the day's first round.
 The first round of each day, given "none today", sees every open item's comments, so an item an earlier round left, or one only its comments show is owed a reply, waits at most a day.
-An item already in flight, marked `item:N` on a live task ("The list"), is left out until that task closes, so a reply waiting to go out or on the maintainer's card is never drafted twice.
+An item already in flight, marked `item:N` on a live task ("The list"), is left out so a reply waiting to go out or on the maintainer's card is never drafted twice:
+while the issue's waiting task holds it, until an outside act after the crew's last reply;
+while any other live task holds it, until a crew reply newer than that task's marking, after which the lines above decide.
+So a picks task waiting on one item lets a new comment on the items it already answered through,
+and a marker that shows no marking time holds its item until its task closes.
 
 What the news is,
 and whether an open promised issue has no waiting task,

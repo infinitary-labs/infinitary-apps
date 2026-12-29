@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { DEMO_POSTER, DEMO_RECORDING } from "../../../tests/e2e/demoFixtures";
@@ -11,9 +11,7 @@ import { recordValidation } from "../tasks/liveValidation";
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-// infinitary-apps#2751: "A recording with a sound track plays with sound wherever the card
-// shows it." The viewer mutes a recording whose figure the host did not mark.
-it("marks a merge card's recordings that keep a sound track, and no silent one", async () => {
+async function publishedStoryWithRecordings() {
   const at = await arrange();
   const sounding = readFileSync(MOVING_BOX_SOUND_MP4);
   const silent = movingBoxBytes();
@@ -143,6 +141,13 @@ it("marks a merge card's recordings that keep a sound track, and no silent one",
   );
   await at.service.prepare(TASK, staged, at.forge);
   await at.publish();
+  return { at, sounding, silent, proofVideo };
+}
+
+// infinitary-apps#2751: "A recording with a sound track plays with sound wherever the card
+// shows it." The viewer mutes a recording whose figure the host did not mark.
+it("marks a merge card's recordings that keep a sound track, and no silent one", async () => {
+  const { at, sounding, silent } = await publishedStoryWithRecordings();
   const { body } = await at.service.completion(TASK, 1, HEAD);
 
   const figures = [
@@ -160,4 +165,15 @@ it("marks a merge card's recordings that keep a sound track, and no silent one",
     ]),
   );
   expect(shown.filter((figure) => figure.sound)).toHaveLength(2);
+});
+
+// INF-3323: a lost proof is answered by the card's proof gate in its own words, never by a
+// file-system error from whatever reads the file first.
+it("draws the merge card when a proof recording is gone, for the proof gate to answer", async () => {
+  const { at, proofVideo } = await publishedStoryWithRecordings();
+  rmSync(join(at.media, proofVideo));
+
+  const { body } = await at.service.completion(TASK, 1, HEAD);
+
+  expect(body).toContain(`data-inf-demo="app-frame://media/${proofVideo}"`);
 });

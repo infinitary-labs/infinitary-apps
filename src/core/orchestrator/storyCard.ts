@@ -36,8 +36,14 @@ async function markSoundingRecordings(body: string, dir: string): Promise<string
   for (const [tag] of body.matchAll(FIGURE_TAG)) {
     const name = DEMO_FILE.exec(tag)?.[1];
     if (!name || parseCardMediaFileName(name)?.kind !== "mp4") continue;
-    const read = readDemoVideo(await readFile(join(dir, name)));
-    if (read.ok && read.video.sound) sounding.add(name);
+    // A lost recording is left to the card's proof gate, which restores an
+    // identical copy or says how to record the proof again.
+    const bytes = await readFile(join(dir, name)).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return undefined;
+      throw error;
+    });
+    const read = bytes && readDemoVideo(bytes);
+    if (read?.ok && read.video.sound) sounding.add(name);
   }
   return body.replace(FIGURE_TAG, (tag) =>
     sounding.has(DEMO_FILE.exec(tag)?.[1] ?? "") && !tag.includes(DEMO_SOUND_ATTRIBUTE)

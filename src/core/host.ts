@@ -638,7 +638,10 @@ export type HostBrowserEngine =
  * a saved website sign-in is made of (docs/task-browser.md, "Saved
  * sign-ins"). `domain` is the browser's own (a leading dot for a cookie its
  * site shares with every name under it); `hostOnly` is a cookie for that
- * one name. A session cookie has no `expirationDate`.
+ * one name. A session cookie has no `expirationDate`. `partitionKey` names
+ * the page an installed browser keeps the cookie apart under, for one its
+ * site set inside another site's page: that browser finds it by nothing
+ * less. The built-in engine tells of none, and needs none to remove one.
  */
 export type HostCookie = {
   name: string;
@@ -650,6 +653,7 @@ export type HostCookie = {
   httpOnly: boolean;
   expirationDate?: number;
   sameSite: "unspecified" | "no_restriction" | "lax" | "strict";
+  partitionKey?: { topLevelSite: string; hasCrossSiteAncestor: boolean };
 };
 
 /**

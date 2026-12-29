@@ -945,7 +945,7 @@
     {
       "from": "helper",
       "to": "update",
-      "why": "reads how Linux installed it"
+      "why": "reads how Linux installed it and downloads a Windows PC's own copy"
     },
     {
       "from": "helper",
@@ -1090,7 +1090,7 @@
     {
       "from": "orchestrator",
       "to": "integrations",
-      "why": "carries integration outcomes and watches a read's answer"
+      "why": "carries integration outcomes, watches a read's answer and cleans due hand-over files before a move reuses them"
     },
     {
       "from": "orchestrator",
@@ -1295,7 +1295,7 @@
     {
       "from": "placed",
       "to": "integrations",
-      "why": "rewrites outside data for conversations there"
+      "why": "rewrites outside data for live conversations and cleans incoming history before it rejoins the live record"
     },
     {
       "from": "placed",
@@ -1945,7 +1945,7 @@
     {
       "from": "tasks",
       "to": "files",
-      "why": "writes evidence pieces"
+      "why": "writes evidence pieces and checks whether the home hand-over folder has gone"
     },
     {
       "from": "tasks",
@@ -2115,12 +2115,17 @@
     {
       "from": "batches",
       "to": "orchestrator",
-      "why": "reads standing merge approvals"
+      "why": "reads standing merge approvals, and fences outside words in what an agent reads"
     },
     {
       "from": "batches",
       "to": "tasks",
       "why": "reads tasks and their reviewers"
+    },
+    {
+      "from": "batches",
+      "to": "prompts",
+      "why": "words the line, the open batch and the last day's batches for an agent"
     },
     {
       "from": "update",
@@ -2238,6 +2243,16 @@
       "why": "asks the action gate before each tool call"
     },
     {
+      "from": "claude",
+      "to": "jobs",
+      "why": "runs a Claude crewmate's commands inside its environment"
+    },
+    {
+      "from": "claude",
+      "to": "worker environments",
+      "why": "reads and writes files where a crewmate's working copy is"
+    },
+    {
       "from": "codex",
       "to": "claude",
       "why": "compares client versions"
@@ -2299,6 +2314,11 @@
     },
     {
       "from": "devices",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "has a Mac finish its download of Infinitary from GitHub's copy when the download host crawls or fails"
+    },
+    {
+      "from": "devices",
       "to": "other computers",
       "why": "pairs and dials them"
     },
@@ -2325,7 +2345,7 @@
     {
       "from": "placed",
       "to": "antigravity",
-      "why": "reads Antigravity's control profile and its contract change"
+      "why": "reads Antigravity's control profile and contract change, and leaves earlier workers' stores out of returning history"
     },
     {
       "from": "placed",
@@ -2945,7 +2965,7 @@
     {
       "from": "homeMove",
       "to": "integrations",
-      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and replaces words from outside in what was set aside"
+      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and cleans set-aside words only under the legacy work order"
     },
     {
       "from": "homeMove",
@@ -2970,12 +2990,12 @@
     {
       "from": "homeMove",
       "to": "storage",
-      "why": "opens the record it hands over, and replaces words from outside in one set aside"
+      "why": "opens the record it hands over and, under the legacy work order, replaces outside words in a set-aside record"
     },
     {
       "from": "homeMove",
       "to": "personal",
-      "why": "tells which entries panels saved in a record set aside are due to go, and removes the files they kept"
+      "why": "finds due panel entries and removes their kept files from a set-aside record under the legacy work order"
     },
     {
       "from": "homeMove",

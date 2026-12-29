@@ -23,6 +23,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.min
@@ -274,6 +275,15 @@ class PhoneSession(
      * Send waits.
      */
     val homeTakesReports: StateFlow<Boolean> = _homeTakesReports.asStateFlow()
+    private val _homePacesBrowsers = MutableStateFlow(false)
+    /**
+     * The computer paces a task's browser for this phone (docs/android/task-browser.md); without it the phone says
+     * to update it.
+     */
+    val homePacesBrowsers: StateFlow<Boolean> = _homePacesBrowsers.asStateFlow()
+    private val browserHolds = PhoneBrowserHolds()
+    /** The browser pages shown now, one for each task, which hear its pictures; a page no screen holds goes. */
+    private val browserPages = mutableMapOf<String, WeakReference<PhoneBrowserPage>>()
     private val _cardLinks = MutableStateFlow<PhoneCardLinks.View?>(null)
     /**
      * The computer's card links (`card-links`): null while it lists no such change or has not answered, so no card offers
@@ -312,10 +322,11 @@ class PhoneSession(
     var homePreviewsRule = false; private set
 
     /**
-     * Whether the computer reads the public list of shared runbooks and panels and adds from it (`community-lists`);
-     * Community asks an older one for neither.
+     * Whether the computer searches the public list of shared runbooks and panels (`community-find`), and whether it says
+     * how the person's own stand in it (`community-tabs`); Community asks an older one for neither.
      */
-    var homeSharesLists = false; private set
+    var homeFindsShared = false; private set
+    var homeKeepsOwn = false; private set
 
     /**
      * A sign-in page the computer would open for its view, heard live, and a sign-in there that stopped waiting, heard
@@ -860,6 +871,7 @@ class PhoneSession(
             "live" -> when (frame["channel"].text) {
                 PhoneContract.callLive -> PhoneCallLive.read(frame["payload"])?.let { (id, live) -> call.heard(id, live) }
                 "inf:cards:draft" -> frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
+                PhoneContract.browserFrame -> decoded.browserPicture?.let { browserPages[it.taskId]?.get()?.heard(it) }
                 // The computers that keep a copy, and the routes, as the home now lists them.
                 PhoneStandbyContract.routes -> PhoneTakeOver.routed(_mac.value, frame["payload"])?.let(::updateMac)
                 // The home checks a move's addresses from this phone before the move (`home-move-reach-phone`).
@@ -931,6 +943,7 @@ class PhoneSession(
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeTakesBack.value = PhoneContract.takeBackMessage in changes
         _homeTakesReports.value = PhoneContract.outputReport in changes
+        _homePacesBrowsers.value = PhoneContract.browserPictures in changes
         homeSharesCards = PhoneContract.cardLinks in changes && !isSample
         homeCountsLinkInput = PhoneContract.cardLinkInput in changes && !isSample
         homePreviewsLinks = PhoneContract.cardLinkPreviews in changes && !isSample
@@ -942,7 +955,8 @@ class PhoneSession(
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
-        homeSharesLists = PhoneContract.communityLists in changes
+        homeFindsShared = PhoneContract.communityFind in changes
+        homeKeepsOwn = PhoneContract.communityTabs in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         update.welcomed(frame["protocolVersion"].text, changes)
@@ -1303,6 +1317,22 @@ class PhoneSession(
      */
     suspend fun ask(channel: PhoneRequest, args: List<JsonElement> = emptyList(), waits: Boolean = true): JsonElement =
         invoke(channel.raw, changes = channel.changes, args, waits)
+
+    private val browsers = PhoneSessionBrowser(this)
+
+    /** The one page of a task's browser on this phone, which the record's tab and the full screen both show. */
+    fun browserPage(task: String, gate: PhoneBrowserGate): PhoneBrowserPage {
+        browserPages[task]?.get()?.let { return it }
+        browserPages.values.removeAll { it.get() == null }
+        return PhoneBrowserPage(task, browsers, gate, browserHolds, scope).also { browserPages[task] = WeakReference(it) }
+    }
+
+    /**
+     * A request card's open-browser press: it takes control on the computer and leaves the card up until Return control,
+     * so it shows no choice made.
+     */
+    suspend fun pressOpenBrowser(args: List<JsonElement>, gate: PhoneBrowserGate): String? =
+        gate.openBrowser(browserHolds) { change(PhoneCardRequest.`act`, args) }
 
     /**
      * A change shown at the tap: `kind` is drawn over the computer's snapshot at once and kept until the computer's own

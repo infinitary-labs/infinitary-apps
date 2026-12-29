@@ -5,6 +5,7 @@ import type { BrowserRuleValues } from "@shared/managedPolicy";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@shared/work";
 import type { CheckedOut, OwnEarlierAt, Unpushed } from "@shared/workCopies";
+import type { StayingCopy } from "../computers/copyClose";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
 import type { SaveThere } from "../orchestrator/crewUpdates";
@@ -207,6 +208,12 @@ export type PlacedHost = {
    * of reach"): the task's crewmate is told where, once.
    */
   awayCopyKept?(taskId: string): void;
+  /**
+   * A closed task's copy there stays, since its work could not be saved
+   * (`PlacedCopies.retire`): its record says so and the first mate is told,
+   * once (`TaskClosing.tellCopyStays`).
+   */
+  closedCopyStays?(taskId: string, copy: StayingCopy): void;
   /**
    * The close of a still-open task's conversation on a computer it left
    * did something there - ran its stops, ended programs, kept a job

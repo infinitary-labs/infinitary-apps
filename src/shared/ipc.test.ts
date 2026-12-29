@@ -732,6 +732,8 @@ describe("ipc contract", () => {
       "inf:devices:update-later",
       "inf:devices:work-setup",
       "inf:feed:recent",
+      "inf:firstmate:interrupt",
+      "inf:firstmate:try-again",
       "inf:forges:cancel",
       "inf:forges:changes",
       "inf:forges:commit-identity",

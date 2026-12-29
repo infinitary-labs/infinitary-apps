@@ -142,7 +142,7 @@ Inside the frame it exposes `window.inf` and nothing more:
 | `inf.store(request)` / `inf.onStore(cb)` | the mount's own store slice (a panel in the frame realm's `PanelProps.store`): get, set, delete, list by key; `onStore` hears its keys change | the slice the HOST bound to the mount (`FrameMountSpec.store`); refused on a mount bound to none |
 | `inf.data(src)` | the text of a data file a card's body names by `src` (`docs/card-authoring.md`, "Data by reference") | the names the HOST read from the card's body (`FrameMountSpec.data`); refused on a mount with none and for any other address |
 | `inf.bytes(src)` | an `ArrayBuffer` of a binary file a card's body names by `src` (`docs/card-authoring.md`, "Code and binary files by reference") | the names the HOST read from the card's body (`FrameMountSpec.binary`); refused on a mount with none and for any other address |
-| `inf.stage(name, value, apply?)` | a JSON snapshot staged under a name beside a card body's form; kept in the card's unsent draft, which every window shows (`docs/card-authoring.md`, "Unsent picks follow you"), and sent only with a footer click or author-directed reply; `apply(snapshot)` sets the preview's own controls to a setting from another window or a later birth, and a press sends only what the preview stages back; with no `apply`, or one that fails, the preview keeps what it shows and sends | the answers' 64 KiB bound at submission |
+| `inf.stage(name, value, apply?)` | a JSON snapshot staged under a name beside a card body's form; once the captain moves it, it is kept in the card's unsent draft, which every window shows, while one the page staged by itself, such as its opening setting, stays in that page (`docs/card-authoring.md`, "Unsent picks follow you"); either is sent only with a footer click or author-directed reply; `apply(snapshot)` sets the preview's own controls to a setting from another window or a later birth, and a press sends only what the preview stages back; with no `apply`, or one that fails, the preview keeps what it shows and sends | the answers' 64 KiB bound at submission |
 | `inf.expand(element, state)` / `inf.expanded(element)` | a `data-inf-expand` part of the body full screen in a live copy of the body, at its state, which comes back as an `inf-expanded` event on close; `expanded` reads the state in the copy and fixes the part to the window, a pinch reaching it as Ctrl-scroll | a mount that offers it (`keys.expand`); 4,096 bytes of state; the captain's own press |
 | `inf.picture(svg)` | one of the body's own drawings in the picture viewer, as a press on a diagram sends it, marked as asked; one-way, nothing comes back | a mount that opens pictures; the host's own gesture and focus rules, as for a press |
 
@@ -423,7 +423,11 @@ The bar says nothing of its own at rest: the status reason beside the pill says 
 The one exception is a start that could not begin: Could not start and its reason sit between Drop task and Try again, never in the title row (`RecordPaneFooter`'s `notice`).
 The shared `recordStartOf` (`src/shared/recordStart.ts`) reads that line and the pill's reason while a start is in flight from the task's typed start fields and the time, for the record and for the phone's record alike.
 It also says, as a typed fact, whether that reason is a start in flight, which the record's title row draws in the plain color rather than the quiet one in every language (`RecordPaneChrome`'s `startInFlight`).
-Its state is read only from the task's typed fields through the shared `recordBarOf` (`src/shared/recordBar.ts`), never its prose; Done records and rows with no button have no bar; eligible dropped work offers Start again in the next slot (`docs/task-record.md`, "Starting dropped work again").
+Its state is read only from the task's typed fields through the shared `recordBarOf` (`src/shared/recordBarRule.ts`),
+never its prose;
+Done records and rows with no button have no bar;
+eligible dropped work offers Start again in the next slot (`docs/task-record.md`,
+"Starting dropped work again").
 The design skill's `TaskRecord` owns the layout and the attention box's words.
 
 | Task (typed, through the shared status) | End slot | Next slot |
@@ -433,6 +437,7 @@ The design skill's `TaskRecord` owns the layout and the attention box's words.
 | Backlog or Queued with live blockers, or a dropped dependency edge | Drop task | Start, disabled; the attention box names what it waits on |
 | Backlog or Queued with parts of its own | Drop task. Open parts refuse the drop. | empty: the attention box says what its open parts wait on, or on a queued parent or a program its queue line, Waiting for its parts |
 | Queued: when-ready work, held for a later start or not | Drop task | empty: no Start now |
+| Queued: when-ready work that waits for a computer with room, one of them refused for room alone | Drop task | Start now (primary), which asks once, naming the computer and what it is short of |
 | Working or Idle | Drop task | empty: nothing needs the captain |
 | Interrupted | Drop task | Continue (primary) |
 | Waiting on you: a ready decision card | Drop task | Show the card (primary) |
@@ -573,7 +578,11 @@ The host's own cards declare none.
 The card keeps both on its row (`cards.live_reads_json`), and a revision passes them again, as it passes its actions.
 A write on someone else's card passes neither: it is refused naming the card's own, which stay (`docs/card-threads.md`, "Shared cards").
 
-The window grants them only while the card is open: the stack passes a card's reads to its body through `openCardGrant` (`src/shared/cardReads.ts`), then `cardFrameSpec` in `PrototypeBody.tsx` through `frameReads` in `src/shared/reads.ts`, the same helper a personal panel's mount uses, and an ended card or a past card passes none.
+The window grants them only while the card is open:
+the stack passes a card's reads to its body through `openCardGrant` (`src/shared/cardReads.ts`),
+then `cardFrameSpec` in `PrototypeBody.tsx` through `frameReads` in `src/shared/plugins/frameReads.ts`,
+the same helper a personal panel's mount uses,
+and an ended card or a past card passes none.
 `tests/card-read-grant.test.ts` runs that path for every declaration of three reads and two views, both authors, open and ended, and every ask.
 When a card's declaration changes under a mounted frame - the card closed, or a revision dropped a read or changed its views - the frame controller ends each subscription the new declaration no longer grants and tells the script's `onError` with `read_not_declared`; the body keeps what it last drew.
 An older desktop view reads a card without the two fields (`liveReads` in `src/core/connection/cardCompatibility.ts`, the `card-live-reads` contract change); the phone's card page answers them through the same executor, catalog and subscription owner (`docs/ios.md`, "Cards on the phone"; `docs/android.md`, "Home").
@@ -648,6 +657,17 @@ Four pieces:
   Every file's SHA-256 is baked into the main bundle (`virtual:fm-frame-lib`, read by `src/main/frames/frameLibFiles.ts`).
   The shell serves `app-frame://lib/<file>` only for a pinned name whose bytes still match its pin (`frameProtocol.ts`); nothing else exists under the host.
   It is a production build in dev too, and a change to it needs the app restarted.
+  Every script it writes,
+  the app's own panels and the file viewer included,
+  is plain ASCII before its pin is taken,
+  as the main build's are (`docs/architecture.md`,
+  "Loading the main code"),
+  except the one chunk that holds the word catalog:
+  it carries every language's words,
+  and escaping them saved little of its memory while its file grew by half and took longer to compile;
+  the build fails,
+  naming the file,
+  when any other script holds a letter past ASCII (`tests/frame-lib.test.ts`).
   The app's own file viewer is built beside it into `viewer/` (`buildFileViewer`): its entry, `src/renderer/src/frameRealm/viewer/view.ts`, and PDF.js, pinned the same way and loaded by no panel; a view of a card's file mounts at a host of its own, `app-frame://view-<32 hex>/`, under a policy that admits only `app-frame://lib/viewer/` and its one file (`fileViewerCsp`; `docs/live-prototype-security.md`, "The file viewer's frame").
 - **The mount** (`FrameMountRegistry.mountPanel`, `inf:frames:mount` with `kind: "panel"`, `PROTOCOL_VERSION` 1.31.0): a document at a host of its own, `app-frame://panel-<random id>/` - its own site, so its own renderer process, like a scripted card.
   For an added panel or one of the captain's own the shell asks the first mate for the compiled graph's files (`inf:plugins:files`, answered through `PersonalExtensions.framePanelDir`: only a panel of that source it serves right now, at exactly that version, and a crewmate's draft only when the mount asks for the draft), and serves exactly those bytes under the mount's host.

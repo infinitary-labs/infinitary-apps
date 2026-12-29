@@ -184,7 +184,7 @@ export type MoveAsk = {
   offered?: string;
   /**
    * An account switch handed it on (`switchTaskAccount`), not a move asked
-   * for this task: a crash hold stays (`InboxStore.movedProvider`).
+   * for this task: a crash hold stays (`LaneHolds.movedProvider`).
    */
   keepCrashHold?: true;
   /**
@@ -518,9 +518,9 @@ export type TaskRuntime = {
    * This conversation is over the model's context limit and was not
    * recovered at once: the next turn anything wakes it for opens a new
    * conversation instead (`CrewTurns.deliverPendingToTask`), since every
-   * turn sent into this one fails the same way. Held in memory only: after
-   * an app restart the conversation reopens unmarked, and its next overflow
-   * is recovered as a first one.
+   * turn sent into this one fails the same way. The failed turn's record
+   * keeps it (`TaskTurns.conversationFull`), so the conversation reopened
+   * after an app restart is marked again (outside issue #529).
    */
   contextSpent?: true;
 };

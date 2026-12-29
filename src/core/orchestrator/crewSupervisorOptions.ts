@@ -178,6 +178,8 @@ export type FirstmateHooks = {
   askAgain?: (askId: string) => void;
   /** Watchdog pass over the Firstmate's own turn, on the shared tick (P4). */
   checkQuiet?: (now: number) => void;
+  /** The captain pressed Interrupt on the quiet card, which names its turn. */
+  interruptTurn?: (turnId: string) => void;
   /** A durable-inbox delivery poke for the firstmate lane, on the shared tick. */
   pokeInbox?: () => void;
   /** Whether a command run for this captain's message still runs, or its answer waits unread. */
@@ -531,6 +533,7 @@ export type CrewSupervisorOptions = {
     import("../forge/gitEndpoint/gitEndpoint").GitEndpoint,
     "createdBy" | "carryCreated"
   >;
+  prepareReturnedFiles?: <T>(taskId: string, restore: () => Promise<T>) => Promise<T>;
   repos: RepoRegistry;
   /**
    * The account a project records on its host, as a wait for its sign-in
@@ -949,6 +952,8 @@ export type CrewSupervisorOptions = {
   stackDisposition?: import("../batches/batches").Batches["stackDisposition"];
   /** A change's place in its project's batch line (`Batches.standing`); absent, none is read. */
   batchStanding?: import("../batches/batches").Batches["standing"];
+  /** What the Batches panel shows, for the crew's and first mate's `tasks` query (`readBatches`). */
+  readBatches?: import("../tasks/taskQuery").TaskQueryReach["batches"];
   /**
    * Extra work on the shared 60s tick. Credential-health is the fourth
    * rider (quiet watchdog, R1 gates, inbox ladder, then this): proactive

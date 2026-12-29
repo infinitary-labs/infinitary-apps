@@ -486,6 +486,7 @@ export type SetupExtras = {
   savedCards?: Card[];
   /** The computers that run work for this one, as the crew reads them. */
   machines?: CrewMachines;
+  prepareReturnedFiles?: CrewSupervisorOptions["prepareReturnedFiles"];
   /** The crew's approval where a task runs (docs/managed-policy.md, "Approval modes"). */
   crewApproval?: CrewSupervisorOptions["crewApproval"];
   /** Whether a computer takes no new work until it is updated (`Computers.takesNoWorkUntilUpdated`). */
@@ -799,6 +800,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),
+    ...(extras.prepareReturnedFiles ? { prepareReturnedFiles: extras.prepareReturnedFiles } : {}),
     ...(extras.personal
       ? {
           personalResourcesEnabled: extras.personal.enabled,

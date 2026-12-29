@@ -1,6 +1,7 @@
 import type { AppDatabase } from "@core/storage/db";
 import { DATABASE_VERSION } from "@core/storage/db";
 import { PERMISSION_COLUMNS } from "@core/storage/taskDeliveryFields";
+import { TASK_EVENT_SET_TRIGGER_NAMES, TASK_EVENT_SETS } from "@core/storage/taskEventSets";
 import { TASK_SEARCH_TRIGGER_NAMES } from "@core/storage/taskSearchIndex";
 import { scratchDir } from "./scratchDirs";
 import { taskRecordRetirementReverseSql } from "./taskRecordRetirement";
@@ -15,12 +16,23 @@ import { taskRecordRetirementReverseSql } from "./taskRecordRetirement";
 
 export const ALL_VERSIONS = Array.from({ length: DATABASE_VERSION }, (_, index) => index + 1);
 /**
- * The record's word index, undone, before any reversal: its triggers name
- * columns of the record's tables, which SQLite refuses to drop under them.
+ * The timeline sets (taskEventSets.ts), which every open at the current
+ * version makes with no migration of their own: their triggers read
+ * `task_events`, so they go before any reversal too.
+ */
+const REVERSE_TASK_EVENT_SETS = [
+  ...TASK_EVENT_SET_TRIGGER_NAMES.map((name) => `DROP TRIGGER ${name};`),
+  ...Object.values(TASK_EVENT_SETS).map((set) => `DROP TABLE ${set.table};`),
+  "DROP TABLE task_event_sets;",
+].join(" ");
+/**
+ * The record's word index and the timeline sets, undone, before any
+ * reversal: their triggers name columns of the record's tables, which SQLite
+ * refuses to drop under them.
  */
 export const REVERSE_TASK_SEARCH_INDEX = `${TASK_SEARCH_TRIGGER_NAMES.map((name) => `DROP TRIGGER ${name};`).join(" ")}
 DROP TABLE task_search_queue; DROP TABLE task_search_record;
-`;
+${REVERSE_TASK_EVENT_SETS}`;
 /**
  * INF-1610 piece 2's ending of each captain message, undone, with the
  * optional query indexes over its columns (INF-2061's statement check).

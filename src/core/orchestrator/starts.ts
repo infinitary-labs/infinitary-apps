@@ -3,6 +3,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
+import { overridePasses } from "@shared/holds";
 import { type Said, said, saidLine, saidPart } from "@shared/i18n/said";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
@@ -62,7 +63,7 @@ import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
 import { readsVersion } from "./reviewCopy";
 import { RoomRetries } from "./roomRetries";
-import { sourceCommitHere } from "./sourceCommit";
+import { sourceCommitHere, sourcesPutAway } from "./sourceCommit";
 import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
@@ -159,6 +160,11 @@ export function downgradeLine(
 export type DispatchOptions = {
   ignoreAsk?: boolean;
   /**
+   * The captain's Start now on a task that waits for room: this one attempt
+   * passes the `room-wait` hold, and no later one does.
+   */
+  anyway?: true;
+  /**
    * `behind` is a start the first mate's tool answered before it ran
    * (`CrewStarts.startBehind`); `spawned` marks the start of a task it
    * spawned just now, which posts no Starting line, as a spawn never has.
@@ -174,8 +180,8 @@ export type DispatchOptions = {
   };
   message?: { attachments: readonly AttachmentRef[]; files: readonly MessageFile[] };
   /**
-   * Work this start waits for before it reads the record: the retirement of
-   * the attempt a stronger-model retry replaces. Its claim on the task is
+   * Work this start waits for before it reads the record: the close of the
+   * attempt a stronger-model retry replaces. Its claim on the task is
    * held meanwhile, so a ready sweep passes over the row, asking for no go
    * and waiting for none of that work, and the start runs by itself once
    * the work is done. When that work fails, nothing starts and no go is kept.
@@ -458,6 +464,7 @@ export class CrewStarts {
   }): Promise<{ taskId: string; crewmate: string }> {
     const { taskId, title, brief } = spec;
     if (spec.repoId) await this.core.hostOps.projectChange?.inspect(spec.repoId);
+    await sourcesPutAway(this.core, taskId);
     const repoDir = spec.repoId ? this.core.options.repos.get(spec.repoId)?.path : undefined;
     if (spec.repoId && !repoDir) {
       throw new Error(`The repository for task ${taskId} is no longer registered.`);
@@ -847,6 +854,8 @@ export class CrewStarts {
         spec.attachments ?? [],
         spec.messageFiles ?? [],
       );
+      // The brief names each source's work, and one can have closed since this start began.
+      await sourcesPutAway(this.core, taskId);
       minted = await this.core.briefs.mintBrief(
         taskId,
         typeof brief === "string" ? brief : brief(),
@@ -1259,6 +1268,11 @@ export class CrewStarts {
     return this.startsBehind.startingBehind(taskId);
   }
 
+  /** Every start running behind an answer now: the quit waits for them (`startsBehind.ts`). */
+  runningBehind(): Iterable<Promise<void>> {
+    return this.startsBehind.running();
+  }
+
   /** Resolves once a start of the task has run (`startsBehind.ts`). */
   nextStart(taskId: string): Promise<void> {
     return this.startsBehind.nextStart(taskId);
@@ -1366,7 +1380,14 @@ export class CrewStarts {
               repo,
               this.queuedBrief(record, shape),
               shape,
-              { ignoreAsk, images, captainStart: this.captainStarts.has(taskId) },
+              {
+                ignoreAsk,
+                images,
+                captainStart: this.captainStarts.has(taskId),
+                anyway:
+                  options.anyway === true ||
+                  overridePasses(record.delivery, "room-wait", record.delivery?.headSha),
+              },
             )
           : undefined;
       const selected = choice && "computerId" in choice ? choice : undefined;
@@ -1386,6 +1407,8 @@ export class CrewStarts {
               "agent",
             );
       if (automatic && !selected) {
+        // A quit ends the question to a container app, which then reads as missing here: no wait to save.
+        if (this.core.disposed()) return;
         // Automatic declines a task that changed while computers were
         // compared, which is no wait for room.
         if (moved()) return this.dispatchOnce(taskId, options);
@@ -1683,6 +1706,11 @@ export class CrewStarts {
     options?: Parameters<RequestedStarts["startQueuedNow"]>[1],
   ): Promise<string> {
     return this.requested.startQueuedNow(taskRef, options);
+  }
+
+  /** The captain's Start now on a task that waits for room (`requestedStarts.ts`). */
+  startAnyway(...args: Parameters<RequestedStarts["startAnyway"]>): Promise<string> {
+    return this.requested.startAnyway(...args);
   }
 
   /** Dropped work started again as a fresh record (`requestedStarts.ts`). */

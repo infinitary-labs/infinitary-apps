@@ -1,4 +1,5 @@
 import { sentPicturesOf } from "@shared/attachments";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
   type Card,
@@ -18,7 +19,6 @@ import {
   cardWord,
   discardsAsk,
   isMergeDecision,
-  mergeEffectOf,
   oneMergeEffect,
   type PastCard,
   type PastEnding,
@@ -1235,6 +1235,10 @@ export class CardStore {
 
   messagesForTask(taskId: string, upTo = Number.MAX_SAFE_INTEGER): CardMessage[] {
     return this.threads.messagesForTask(taskId, upTo);
+  }
+
+  captainRepliedOn(taskId: string, by: number): boolean {
+    return this.threads.captainRepliedOn(taskId, by);
   }
 
   messageById(id: number): CardMessage | undefined {

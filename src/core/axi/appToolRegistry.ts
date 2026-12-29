@@ -102,6 +102,8 @@ export const APP_TOOL_COMMANDS = [
         shows: ["short_title"],
         showsWhenNeeded: ["priority"],
         rulesUnder: [
+          // A crewmate files from the template with no help read, so the rule on names sits under it.
+          { field: "goal", opens: "The code and its comments may misname" },
           // Nobody weeds repeats among normal filings, so the search is told before the first call.
           { opens: "Search " },
           // Its opening sentence alone names no case, so a crewmate reading it would file normal.

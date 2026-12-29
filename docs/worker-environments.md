@@ -72,6 +72,12 @@ so a later change of the setting moves no started task.
 Each container app not installed or not running on the project's chosen computer is marked in the list.
 The window asks `inf:computers:container-apps`, the home answers for itself or asks that computer (`containerAppsOf`), and Automatic or a computer that cannot say marks nothing.
 A mark refuses nothing: each start reads the app again.
+The start of a quit ends a container app's program that is still answering, and what it started, and no question starts after it (`stopContainerAsks`).
+On Linux, Podman tests its store in the person's home as it answers and,
+ended by force there,
+can leave a folder a plain delete cannot remove,
+so the quit gives it up to ten seconds to finish and only then ends it (`Questions`).
+The quit leaves `catatonit -P` running: any Podman command starts it, and the person's other Podman commands share it.
 The personal workspace, a folder repair and a reader of unsafe data never have a container.
 
 ### What is inside and what stays out
@@ -160,9 +166,8 @@ A task's working copy is in one of the standard's two places.
 `TaskEnvironments` takes it where the driver cannot share, and every runtime the app offers today can,
 so for now only the stand-in `INFINITARY_WORKSPACE_INSIDE=1` of a development build puts a task there.
 
-A Claude session needs `shared`, since its client's own file tools work where the client runs.
-Where a driver cannot share, such a session is refused by the field's name, `workspace.mode`;
-where it can, a task that was inside has its work brought out and gets a container that shares.
+A session on Claude or Pi works in either place; Antigravity runs on the computer alone.
+A task that was inside and opens again where its driver shares a folder has its work brought out first.
 
 - **The copy and its mirror.**
   The copy inside is at the same path as the clone here, so one path means one file to the crewmate, the app and git.
@@ -174,6 +179,8 @@ where it can, a task that was inside has its work brought out and gets a contain
   The app fetches and nothing inside pushes, so the inside names no ref the app did not ask for, and no hook or setting of the copy is read here.
 - **A Pi session's file tools** read, write, list and search inside through the exec face.
   Only the folders of the skills the session was given are read on the computer, and none of them can be written.
+- **A Claude session's client** stays on the computer with its conversation and its sign-in.
+  It serves Claude its own Read, Edit, Write and Bash, and sends each call of one to a tool of the app's that works inside (`docs/claude-client.md`, "A working copy inside its environment").
 - **The task's folders** are inside too, at the same paths, and `TaskFiles` keeps the two sides alike around each of the app's commands.
   Evidence, card bodies, the hand-over and the source cards come here whole.
   Of the temporary folder, and of files git ignores in the copy, only what a command names comes, since they can be large.
@@ -251,6 +258,9 @@ each stop runs in the container it was registered in,
 and no container stays behind.
 `tests/containers/inside-container.spec.ts` has the copy inside a container that shares no folder:
 an edit the crewmate's file tools make there comes back as a commit on the task's base, and its evidence as the task closes.
+`tests/containers/claude-inside-container.spec.ts` does the same with a Claude crewmate:
+the client's own Read, Edit and Bash calls work in there, and the copy on the computer holds none of it until the app fetches the commit.
+The client is the Claude Agent SDK's, whose version `package.json` pins, so an update of it runs these journeys (`docs/testing/own-files-checks.md`).
 The journey suite's machines have no container runtime, so it has a configuration of its own, and `INFINITARY_CONTAINER_RUNTIME` names the runtime.
 A change to the container driver also runs it on Apple `container`, after `pnpm build`:
 

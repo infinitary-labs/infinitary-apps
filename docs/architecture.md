@@ -33,7 +33,10 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   A copy updating itself fetches the same release file from `https://github.com/infinitary-labs/infinitary-apps/releases/download/`,
   following GitHub's redirect to its release-asset storage,
   when that host crawls or fails (`docs/alpha.md`,
-  "An update that crawls").
+  "An update that crawls"),
+  and so does a paired Mac or Windows PC downloading its own copy,
+  or this computer getting one for it (`docs/devices.md`,
+  "Two places for a paired computer's download").
   When the person presses Add or Update for a Mac reached by its address, that Mac may download this computer's published version from that download service or the public tap's GitHub release, following HTTPS redirects to its release-asset storage and checking the published SHA-256 and the release publisher's signature before starting the app.
   The same download, with the same checks, is made by a Mac a command added when the person presses Update and it takes the download order, and by the command for another Mac after the person there types yes (`docs/devices.md`, "Downloading over the connection" and "Joining by a command").
   A call with the first mate reaches the live voice model the person picked,
@@ -242,7 +245,7 @@ within about 5 seconds,
 even one that ignores its stop,
 and the same conversation goes on from its saved id (`docs/firstmate-runaway-hardening.md`,
 "The person's stop").
-No surface offers it yet: there is no `inf:firstmate:abort`.
+A window asks with `inf:firstmate:interrupt`, which names the turn it showed (`docs/composer.md`, "Interrupting your first mate"); no agent can call it.
 Crewmate task abort exists (`inf:task:abort` → supervisor cancel; the first mate also has `interrupt_crewmate`).
 The captain chose the interrupt on 2026-12-27, which replaces their 2026-08-14 choice that a live first mate turn could be redirected and not stopped.
 Nothing the app does by itself ends a turn that ignores its limit (their answer the same day).
@@ -289,7 +292,7 @@ or a git older than 2.38, which cannot say what a merge commit was writing.
 The refusal then says the folder was not put back and where copies of the replaced ignored files are.
 Any other failure that leaves no unmerged paths, such as a project filter that fails on the change's files, is refused with git's own reason and never as a conflict.
 A merge commit is signed when the project's own `commit.gpgsign` asks for it,
-which every other git command the app runs leaves off (`MergeSigner` in `src/core/workspace/signedMerge.ts`).
+which every other git command the app runs leaves off, a new project's first commit aside (`MergeSigner` in `src/core/workspace/signedMerge.ts`; `docs/fleet.md`, "A new project's first commit").
 It is signed before the folder or the branch changes,
 with the person's own signing program asking in its own window for at most 60 seconds,
 while Activity says so and later merges into the project wait.
@@ -909,6 +912,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   It escapes once the bundle is complete, after Vite's own last pass, which prints every chunk again in UTF-8 for any target but `esnext`, as every Electron target is, and it escapes the worker scripts and the scripts imported by `?url` that the bundle holds as files.
   The build then reads every script in its folder and fails, naming each file and letter, when one still holds a letter past ASCII, such as a file copied as it is from a public folder (`tests/ascii-source.test.ts`).
   The escape reaches only what the build writes, so a package it leaves outside keeps its letters.
+  The panel frame library under `out/frame-lib/` escapes and refuses the same way, its word catalog's chunk aside (`docs/ui-plugins.md`, "The frame realm").
   The Claude agent SDK, one file already, is bundled for this alone: its `sdk.mjs` holds letters past ASCII.
   The main build minifies each chunk once the bundle is complete, keeping function and class names (`scripts/minify-main.ts`): every process that loads the main code holds its whole source, so a smaller source is less memory in each, while stack traces and the freeze watchdog's call paths still name functions as the source does.
   Code another thread or window runs is written as string text, which minifying leaves as written; a function's own source taken with `toString()` would carry a call to the name-keeping helper without the helper, so the main code sends none.
@@ -1316,7 +1320,20 @@ The app's own sign-in to the host a project lives on - GitHub, for now - is a SI
 - **GitHub CLI's sign-in.**
   A GitHub host may instead sign in through the person's own GitHub CLI, for an organization that blocks third-party OAuth apps: the file then names the way (`cli`) and the program's path, never a token, and `ForgeSignIns.token` and the git helper ask the program at the moment a sign-in is needed (`docs/forge.md`, "GitHub CLI's sign-in").
   Everything above `token` stays as it is.
-- **Health, through the five rules** (§16.4) on the supervisor's tick: `GET /user` 200 is `ok`; a 401 is `needs_reauth` only on proof - no refresh token, a refused renewal, or a 401 that survived a real renewal (GitHub's OAuth App sign-ins are eight-hour sign-ins with a refresh token by default since 2026-08-14; the app renews them, `docs/forge.md`) - and raises the one host card `card-forge-<host>`, which takes itself down when GitHub answers again; a 403 on a spent allowance, a 5xx or no network is `unavailable`, retried, never a sign-out; an unreadable store is `unknown`.
+- **Health,
+  through the five rules** (§16.4) on the supervisor's tick:
+  `GET /user` 200 is `ok`;
+  a 401 is `needs_reauth` only on proof - no refresh token,
+  a refused renewal,
+  or a 401 that survived a real renewal (GitHub's OAuth App sign-ins are eight-hour sign-ins with a refresh token by default since 2026-08-14;
+  the app renews them,
+  `docs/forge.md`) - and raises the one host card `card-forge-<host>`,
+  which takes itself down when GitHub answers again;
+  a 403 for reaching the rate limit,
+  a 5xx or no network is `unavailable`,
+  retried,
+  never a sign-out;
+  an unreadable store is `unknown`.
   A forge request refused with 401 asks for a health read at once rather than trusting one refusal.
 - **Git never prompts, and holds no sign-in.**
   Every child the core starts carries `GIT_TERMINAL_PROMPT=0` and reaches a host the app signs in to only through the app's git endpoint on loopback, which adds the sign-in in the app's own process (rev-18; `docs/forge.md`, "Crew git through the app"); `GIT_CONFIG_PARAMETERS` empties the credential helpers for each host git answers with the app's sign-in alone (on the home, github.com, gitlab.com, bitbucket.org and each host on the person's own server with a sign-in; on a computer that runs work, github.com and each host it holds a sign-in for), so neither the keychain helper nor another program's sign-in ever answers for them under the app, while every other host keeps the person's own helpers.

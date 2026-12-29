@@ -39,6 +39,7 @@ FI3-1014 piece 6 added what a panel that draws tasks draws them with, so its row
 | `foldForSearch` | A task's key or title folded the way the app's own search folds it |
 | `feedRelativeAge` | A feed line's age in the Activity panel's words, in the app's language (`3m`, `3 Min.`): draw it, and compare times, never its words |
 | `DROP_WORDS.task` (current language), `DROP_TASK_LABEL` (English), `dropConfirmLead`, `dropPartsRefusal`, `dropReviewKeys`, `dropUnderwayLine`, `dropWaitingLine` | Drop task's question, in the task record's own sentences |
+| `startAnywayAsk` | What Start now asks once on a task that waits for room, from its row's `queueWait.startNow`: the computer and what it is short of |
 | `PanelExpandChevron` | The chevron a group or a strip opens with |
 
 ### Fields that send
@@ -90,10 +91,26 @@ The Lessons runbook supplies the lesson skill and its tested card parts through 
 ### The app's own data: the reads a panel declares
 
 The plan has a personal panel read the app's own data (the task board, the feed, quota) through the read catalog (captain decision Q3).
-Step 4 serves it: `manifest.json` `reads` names any of `quota.snapshot`, `tasks.board`, `feed.recent` and - since git integration PR 1.2 - `forge.changes`, the captain's open proposed changes read with the captain's in-app sign-in (`PANEL_READ_NAMES`, `src/shared/personal/manifest.ts`), the core carries the declaration on the snapshot, and `PersonalPanelBody` hands the panel a `reads` prop (`bindReads`) whose `subscribe` rides the same read executor the built-in frames use - coalesced, pushed on change - for exactly the declared names: an undeclared name, or a catalog entry the panel contract does not list, throws, so the declaration is the grant and nothing else in the catalog (Observe, repos, cards) reaches a panel.
+Step 4 serves it:
+`manifest.json` `reads` names any of `quota.snapshot`,
+`tasks.board`,
+`feed.recent` and - since git integration PR 1.2 - `forge.changes`,
+the captain's open proposed changes read with the captain's in-app sign-in (`PANEL_READ_NAMES`,
+`src/shared/personal/panelReadNames.ts`),
+the core carries the declaration on the snapshot,
+and `PersonalPanelBody` hands the panel a `reads` prop (`bindReads`) whose `subscribe` rides the same read executor the built-in frames use - coalesced,
+pushed on change - for exactly the declared names:
+an undeclared name,
+or a catalog entry the panel contract does not list,
+throws,
+so the declaration is the grant and nothing else in the catalog (Observe,
+repos,
+cards) reaches a panel.
 In every build `reads` may name `knowledge.collections`, `knowledge.graph`, `knowledge.concepts`, `knowledge.findings`, `knowledge.entry`, `knowledge.directions` and `knowledge.direction` (`docs/knowledge.md`, "The browser"), which take arguments as `tasks.detail` does.
 The value types a panel sees are the structural `PanelQuotaSnapshot`, `PanelTaskBoard` and `PanelFeedLine` in `src/shared/personal/contracts.ts` (so `infinitary-env.d.ts` stays self-contained), and `contracts.test.ts` pins that the wire schemas are assignable to them.
-Assignable is not the same as equal, so `quota.snapshot` reaches a panel or a card through `panelQuotaSnapshot` (`src/shared/quota.ts`), which the read executor applies in a desktop window and on the phone alike and which builds `PanelQuotaSnapshot` field by field.
+Assignable is not the same as equal,
+so `quota.snapshot` reaches a panel or a card through `panelQuotaSnapshot` (`src/shared/panelQuota.ts`),
+which the read executor applies in a desktop window and on the phone alike and which builds `PanelQuotaSnapshot` field by field.
 Each account's internal id, the identity the provider reports (an email or an organization), credits, saved resets and the sensor's machine reasons stay on the reading Settings draws, and a field later added to the reading reaches no panel until the panel contract names it.
 A panel's `accountLabel` is the reading's `panelAccountLabel`, which the home lays on every reading it keeps (`stampPanelAccountLabels`, `src/core/quota/panelAccountLabels.ts`): the label the captain gave the account, or for a Claude account, whose label is the sign-in email its client reports, its place among the Claude accounts in the order Settings lists them ("Account 2"), paused ones counted.
 A row the home named nothing gives a panel no account name, and `v_quota_windows_v1` and `v_usage_v1` name accounts by the same field (`docs/ui-plugins.md`, "The record, through SQL (plugin data surface, Phase B)").
@@ -420,6 +437,11 @@ that the panel can run and still offers it.
 While the panels are off, it reads the offers from the manifests on disk and runs no code, so the captain's rules stay in view and a caller hears why nothing ran.
 What an action answers is fenced as data.
 
+A built-in panel offers nothing.
+What it shows is the app's own, which the first mate and the crew read with the app's commands, so an offer would be a second way to the same answer.
+`AGENT_READS` in `scripts/panel-reads.ts` names, for each read a built-in panel's manifest names, the command agents read it by or the reason there is none;
+`pnpm check` refuses a read with no entry, so a new built-in panel's read gets its command or its reason in the change that adds it.
+
 ## Files a panel shows
 
 Outside issue #623 asks that a panel of the captain's own show a PDF or a video, such as a report its background work fetched, without leaving the app.
@@ -685,7 +707,7 @@ each held to `listingSchema`'s length.
 A listed version never changes, so an index that names other files for the version a person already added is refused too.
 The feed, the card and Settings name the author's GitHub login, never the name the files claim.
 An item added by its listing takes a newer version after its repository is renamed, since GitHub's number for the repository stays; the same id over another repository is refused.
-The record keeps the listing's id, version, author, repository number and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
+The record keeps the listing's id, version, author, GitHub repository id and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
 
 ### Finding one
 
@@ -706,8 +728,8 @@ so a reader who continues after the list was read again misses and repeats nothi
 A key typed is answered from the list as last read; opening the page, Try again and a closed share task ask for the newest first, and the first mate's read when the kept one is a day old.
 Nothing counts or keeps what is searched for.
 
-A window from before this search, and the phone apps' page, still get the whole list over `inf:settings:listings:get`.
-The phone finds in the rows it holds and lists them by name (`sharedItems`, `communityWords.ts`).
+The phone apps ask the same search (`docs/ios.md`, "Community").
+Windows and phone apps from before it still get the whole list over `inf:settings:listings:get`.
 
 ### In Community
 
@@ -772,9 +794,9 @@ A first mate's computer from before item pages answers a runbook's files and a p
 the page shows those, and the version, license and repository its row knew.
 
 The iPhone,
-iPad and Android apps have the same page without an item's details;
-their Runbooks page updates and removes an added runbook,
-and an added panel's Update and Remove stay in a window (`docs/ios.md`,
+iPad and Android apps have Find,
+Added and Mine on one page,
+without an item's details (`docs/ios.md`,
 "Community").
 
 ### What an item holds

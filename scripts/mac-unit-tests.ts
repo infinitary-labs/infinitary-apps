@@ -50,6 +50,7 @@ export const MAC_UNIT_FILES = [
   "src/core/workspace/worktreeSeeds.integration.test.ts",
   "src/core/devices/relay.test.ts",
   "src/core/devices/remoteLogin.test.ts",
+  "src/core/devices/macDownloadSources.integration.test.ts",
   "src/core/devices/remoteLoginDownload.test.ts",
   "src/core/devices/remoteLoginForward.test.ts",
   "src/core/devices/remoteLoginFound.test.ts",

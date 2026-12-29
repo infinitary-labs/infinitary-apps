@@ -82,8 +82,14 @@ a .deb,
 .rpm or AppImage copy and a Windows copy fetch an update's file from GitHub when our download host crawls,
 breaks off or cannot be reached (`docs/alpha.md`,
 "An update that crawls").
+So does a paired Mac or Windows PC getting its own copy,
+and the first mate's computer getting another system's build for one (`docs/devices.md`,
+"Two places for a paired computer's download").
 GitHub then sees the network address the request comes from, as our download host otherwise does, and the file asked for, which names the version and the kind of computer.
-It happens only inside an update the person started, or one that follows the version of the computer they control, and it covers the test of GitHub's speed, which reads the start of the file.
+It happens only inside an update or an added computer the person started,
+or one that follows the version of the computer they control,
+and it covers the test of GitHub's speed,
+which reads the start of the file.
 The request carries no ID, no active mark and no content; no switch covers it, since it is part of the update.
 
 ### The events

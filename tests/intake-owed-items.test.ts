@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { extractRulePrompt, loadIntakePage } from "../scripts/evals/intakeFixture.ts";
+import { FILING_ACCOUNT, writeDiscordMark } from "../scripts/intake/discord-mark.mjs";
 import { readMethodTemplates } from "../scripts/intake/draft-check.mjs";
 import type { Saved, SavedComment, SavedItem } from "../scripts/intake/owed-items.mjs";
 import {
@@ -499,6 +500,18 @@ describe("owed-items.mjs, what a round lists", () => {
         '      "item:1553"',
       ].join("\n"),
     );
+    // A held item needs when its marker came and whether its task waits ("What a round lists").
+    const marked = join(dir, "marked-1.jsonl");
+    expect(inFlight()).toBe(
+      [
+        `infinitary-task-axi tasks --status live --side-effect true --text "When the work ends" --limit 100 > ${join(dir, "tasks-waiting-1")}`,
+        `infinitary-task-axi sql --query "SELECT key, at, text FROM v_task_events_v1 WHERE kind = 'note' AND text LIKE 'Markers added to this task: %' AND key IN ('INF-13649')" --out ${marked} > ${join(dir, "tasks-marked-1")}`,
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(join(dir, "tasks-waiting-1"), "matching: 0\ntasks: 0 matching tasks\n");
+    writeFileSync(join(dir, "tasks-marked-1"), `written: 0\nfile: ${marked}\n`);
+    writeFileSync(marked, "");
     expect(inFlight()).toBe("In flight: 2 items from 1 live tasks; news on 0.\n");
     saveEmpty(dir, ["closed-1", "comments-1", "pulls-1"]);
     saveNoPushes(dir);
@@ -1043,6 +1056,88 @@ describe("what a local round lists beside GitHub's side", () => {
     expect(run("batches").stdout).toContain("Batch 1: 1754");
   });
 
+  // INF-20737's approved plan, part 3: an issue filed from Discord is listed like any other, a
+  // comment that carries its author's answer is never the crew's reply, and no other issue changes.
+  it("reads the words a Discord mark can be in, no others, and lists what a person there is owed", () => {
+    const dir = mkdtempSync(join(tmpdir(), "intake-discord-reads-"));
+    dirs.push(dir);
+    const save = (file: string, body: unknown) =>
+      writeFileSync(join(dir, file), printedRead(`/${file}`, ["number"], body));
+    const filed = (number: number, labels: string[], extra = {}) =>
+      item(number, hoursAgo(50), {
+        author: FILING_ACCOUNT,
+        association: "OWNER",
+        labels: ["pr-welcome", ...labels],
+        ...extra,
+      });
+    const says = (number: number, id: number, hours: number) => ({
+      ...comment(number, hoursAgo(hours), FILING_ACCOUNT, "OWNER"),
+      id,
+    });
+    const run = (command: string, ...extra: string[]) =>
+      spawnSync(
+        process.execPath,
+        [OWED_CLI, command, "--dir", dir, "--since", "none today", ...extra],
+        { encoding: "utf8" },
+      );
+    const reads = () => run("reads", "--repo", "example-org/infinitary").stdout.trim().split("\n");
+    const files = () => reads().map((line) => line.replace(/^.* > .*\//, ""));
+
+    const others = [
+      item(1801, hoursAgo(50)),
+      filed(1802, []),
+      filed(1803, ["from-discord"], { pull: true }),
+    ];
+    save("open-1", others);
+    save("comments-1", [says(1802, 1, 40)]);
+    saveEmpty(dir, ["closed-1", "pulls-1"]);
+    saveNoPushes(dir);
+    saveNoIndexes(dir);
+    saveNoneInFlight(dir);
+    save(`permission-${FILING_ACCOUNT}`, { permission: "admin" });
+    expect(files()).toEqual(["All 10 GitHub reads are saved."]);
+    expect(run("batches").stdout).toContain("Batch 1: 1801");
+
+    save("open-1", [...others, ...[1804, 1805, 1806].map((n) => filed(n, ["from-discord"]))]);
+    save("comments-1", [
+      says(1802, 1, 40),
+      // The crew asked and the person answered in their thread, twice.
+      says(1804, 2, 30),
+      says(1804, 3, 20),
+      says(1804, 4, 10),
+      // The crew alone has written since.
+      says(1805, 5, 10),
+    ]);
+    expect(files()).toEqual(["discord-1"]);
+    expect(reads()[0]).toContain(
+      `/issues?labels=from-discord&creator=${FILING_ACCOUNT}&state=all&sort=updated&direction=desc&per_page=20&page=1' --fields number --fields body`,
+    );
+    const mark = (thread: string) =>
+      writeDiscordMark({ thread, message: "1452000000000000009", matter: 1 });
+    const words = (number: number, body: string) => ({ ...filed(number, ["from-discord"]), body });
+    const about = (number: number) =>
+      words(
+        number,
+        `The board stays empty.\n\nIt "works" on: a Mac.\n\n${mark(`145200000000000${number}`)}`,
+      );
+    // A full page that names only two of the three owes the next one, and the third has no mark.
+    const older = Array.from({ length: 18 }, (_, i) => about(1700 + i));
+    save("discord-1", [about(1804), about(1805), ...older]);
+    expect(files()).toEqual(["discord-2"]);
+    save("discord-2", [words(1806, "The crew's own note, with no mark.")]);
+    // The newest comment of each issue first, and the one before it only once that one is a relay.
+    expect(files().sort()).toEqual(["discordcomment-4", "discordcomment-5"]);
+    const relay = { body: `It is version 0.8.21.\n\n${mark("1452000000000001804")}` };
+    save("discordcomment-4", relay);
+    save("discordcomment-5", { body: "We are on it." });
+    expect(files()).toEqual(["discordcomment-3"]);
+    save("discordcomment-3", relay);
+    save("discordcomment-2", { body: "Which version?" });
+    expect(files()).toEqual(["All 16 GitHub reads are saved."]);
+    // 1802 and 1806 stay the maintainer's own, and 1805 waits on nobody here.
+    expect(run("batches").stdout).toContain("Batch 1: 1801, 1804");
+  });
+
   it("lists an answered issue once a step on it finished after the crew's reply", () => {
     const listed = (finished: string) =>
       owedItems({
@@ -1250,6 +1345,9 @@ describe("items a round owed nothing, against where main is now", () => {
       join(dir, "tasks-items-1"),
       'shown: 1\ntotal: 1\ntasks[1]:\n  - key: INF-4\n    status: open\n    title: Outside intake drafts to send\n    matching_markers[1]{marker}:\n      "item:2874"\n',
     );
+    writeFileSync(join(dir, "tasks-waiting-1"), "matching: 0\ntasks: 0 matching tasks\n");
+    writeFileSync(join(dir, "tasks-marked-1"), "written: 0\n");
+    writeFileSync(join(dir, "marked-1.jsonl"), "");
     writeFileSync(join(dir, "tasks-unheld-1"), "columns[1]: item\nrow_count: 0\nrows[0]:\n");
     saveNoPushes(dir);
     saveNoIndexes(dir);
@@ -1586,6 +1684,8 @@ describe("owed-items.mjs reads, bounded: following it saves every page the round
                 pages: {},
                 handoff: {},
                 turns: {},
+                discordRead: [],
+                commentsRead: [],
               };
               let rounds = 0;
               for (;;) {

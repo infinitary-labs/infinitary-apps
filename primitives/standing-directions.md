@@ -60,11 +60,10 @@ Directions are instructions to weigh with the work, not data to search: they nev
     and measures the change from what the conversation read,
     so an unread change goes again;
   - the conversation holds a set once its backend reports the input read (`request_started`, or an `input_read` of that exact input), so an unread copy goes again;
-  - a prompt that comes back unread (`promptOrJoin`) holds nothing, even where another turn's request had marked it read, so the next change is measured from what was held before it;
+  - a copy whose prompt came back unread (`promptOrJoin`) is unread again, whatever requests its turn made, until a read names that prompt, so the next change is measured from what was held before it;
   - a program that may shorten its history without saying so (`foldsUnreported`, Antigravity) is sent the whole set after any change, never only the difference;
   - what a crewmate's conversation holds is kept in memory, so a restart of the app sends the whole set once more;
   - a crewmate's conversation on a computer that does not report its folds, one not on the home's major, carries them on every turn;
-  - a copy whose prompt came back unread is unread again, whatever requests its turn made, until a read names that prompt;
   - a brief holds no copy of its own, so a brief served again carries no stale direction;
   - rendering never truncates directions.
 - The first mate reviews directions against facts arriving on its turns, including reports and updates.

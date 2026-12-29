@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import type { SessionEvent } from "../session/session";
-import { servesDirections } from "./crewDirections";
+import { ruleDigests, servesDirections } from "./crewDirections";
 import { type FoldToTell, foldTold, handedFold, heardFold, returnedFold } from "./crewFolds";
 import type { TaskRuntime } from "./crewRuntime";
 import {
@@ -90,7 +90,13 @@ function hand(state: State, quiet: boolean): State {
   for (const fact of FACTS)
     if (serves(state, fact) && !(quiet && fact === "assignment"))
       carried.set(fact, textOf(state, fact));
-  const blocks = Object.fromEntries(carried) as ServedBlocks;
+  const rules = carried.get("directions");
+  const blocks = {
+    ...Object.fromEntries(carried),
+    directions: rules
+      ? { block: rules, whole: rules, rules: ruleDigests([["d:one", rules]]) }
+      : undefined,
+  } as ServedBlocks;
   if (blocks.assignment) carried.set("review", blocks.assignment);
   const tells = tellsFold(task);
   if (tells) carried.set("fold", `fold ${state.folds}`);

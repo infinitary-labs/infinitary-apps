@@ -1602,7 +1602,7 @@ describe("a Command Code address's session header", () => {
       status: 400,
       reason: expect.stringContaining("CommandCode-Session-Id"),
     });
-    expect(seen).toEqual([{ session: undefined, duplicates: 1 }]);
+    expect(seen).toEqual([{ session: undefined, duplicates: 0 }]);
   });
   it("keeps the person's own CommandCode-Session-Id header, without adding another", async () => {
     const { base, seen } = await commandCodeFixture();

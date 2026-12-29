@@ -1334,9 +1334,7 @@ When the protected owner opens, or the broker joins an open one, `SecretAppServi
 A search service's key the person adds to Web search is the same consent: its `web-search` broker declares `signIn`, sends only to that service's own address, and the service's Remove forgets the entry.
 Its hidden entry carries the typed `consumer` `web-search`, so its row says Infinitary keeps it for a search service and offers Manage in Intelligence, and the broker's `keeps` names the entries the saved list still uses.
 A key the person gives a native decision model, Jev or Gemini Decision 1, when turning it on in Settings → Intelligence is the same consent: its `decision-models` broker declares `signIn`, sends only to that model's own address, and the model's Remove forgets the entry, so each decision asks nothing, and Use history counts it ("History").
-Its hidden entry carries the typed `consumer` `decision-models`,
-so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence,
-which opens Decisions on the first kept key's menu.
+Its hidden `decision-models` entry says Infinitary keeps it for a decision model and offers Manage in Intelligence to open Decisions on the first kept key's menu.
 The broker's `keeps` names the entries that the saved `decision-keys` setting and the saved custom decision connections still use.
 The Gemini key a person adds for calls in Settings → Intelligence → Models → Live voice is the same consent: its `live-voice` broker declares `signIn` and sends only to Google, for the live model list and a one-session token for each session of a call, and Remove the Gemini key forgets the entry ([Live voice](live-voice.md#the-gemini-key)).
 The OpenAI key added there is the same consent through a broker of its own,

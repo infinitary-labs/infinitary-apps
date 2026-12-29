@@ -635,8 +635,7 @@ Neither policy prevents implicit server logging/caching.
 
 ## Connection file
 
-Use `providers` for chat and `decisionProviders` for custom System One decisions.
-The second section is optional and does not register a chat provider with Pi.
+Use `providers` for Pi chat models and the optional `decisionProviders` section for custom System One decisions.
 Decisions reads it from the same Connection file setting without writing it.
 See [Custom decision APIs](decision-models.md#custom-decision-apis) for the format and approval steps.
 

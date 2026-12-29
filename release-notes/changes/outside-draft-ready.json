@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "outside-draft-ready",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Send a draft for review even when it was opened outside Infinitary",
+      "body": "When a task’s own pull request was opened as a draft with another tool, such as GitHub’s command line, its card offered a merge that the host refused. The card now shows Send for review only: one click marks the draft ready, and merging stays a separate choice.",
+      "noPicture": "The card and its button look as they already did for other drafts.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

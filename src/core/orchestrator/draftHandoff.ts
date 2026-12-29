@@ -94,19 +94,28 @@ export function offeredHandoff(
 }
 
 function owns(context: ChangeContext, record: TaskRecord, pull: ForgePull): boolean {
+  const origin = ownBranchOrigin(context, record, pull);
+  return origin !== undefined && atPublishedHead(context, record, pull, origin);
+}
+
+/** The origin of an open request on the task's own branch that a review-only send may cover. */
+function ownBranchOrigin(
+  context: ChangeContext,
+  record: TaskRecord,
+  pull: ForgePull,
+): string | undefined {
   const d = record.delivery;
   const registered = record.repoId ? context.options.repos.get(record.repoId) : undefined;
   if (
     !registered ||
-    !d ||
     TaskService.isClosed(record) ||
-    d.checkTarget ||
+    d?.checkTarget ||
     taskContributesUpstream(record, registered) ||
     mergesInOwnBatch(record, registered) ||
     !opensPullRequest(deliveryForRecord(record, registered.delivery, registered)) ||
-    d.reviewDraft?.number === pull.number ||
-    d.validationReadiness?.number === pull.number ||
-    d.liveValidation?.permissions.some(
+    d?.reviewDraft?.number === pull.number ||
+    d?.validationReadiness?.number === pull.number ||
+    d?.liveValidation?.permissions.some(
       (p) =>
         p.request.kind === "effect" &&
         p.request.prerequisitePublication &&
@@ -119,7 +128,7 @@ function owns(context: ChangeContext, record: TaskRecord, pull: ForgePull): bool
     !pull.headRepo ||
     !pull.url
   )
-    return false;
+    return undefined;
   const repo = publicationRepo(record, registered);
   const location = forgeLocationOf(repo);
   const fold = (s: string) => (changeRequestHost(location.kind)?.foldsNames ? s.toLowerCase() : s);
@@ -136,8 +145,43 @@ function owns(context: ChangeContext, record: TaskRecord, pull: ForgePull): bool
       project(location.owner, location.name) ||
     !requestLinkAtRepo(repo, pull.url)
   )
-    return false;
-  return atPublishedHead(context, record, pull, repo.origin);
+    return undefined;
+  return repo.origin;
+}
+
+/**
+ * Keep a draft opened on the task's branch outside the app, such as with the host's own program,
+ * as the task's publication (docs/forge.md, "Sending an existing draft without approving its
+ * merge"). The branch's name alone never shows whose draft it is: the task's working copy must
+ * have that branch checked out at the draft's exact commit.
+ */
+export async function keepOutsideDraft(
+  context: ChangeContext,
+  taskId: string,
+  pull: ForgePull,
+): Promise<void> {
+  if (pull.readiness !== "draft") return;
+  const unproven = () => {
+    const record = context.options.tasks.get(taskId);
+    const origin = record && ownBranchOrigin(context, record, pull);
+    return record && origin && !atPublishedHead(context, record, pull, origin)
+      ? { record, origin }
+      : undefined;
+  };
+  const before = unproven();
+  if (!before || (await context.ownCheckout(before.record))?.head !== pull.headSha) return;
+  // The task may have selected or published another request while its working copy was read.
+  const now = unproven();
+  if (!now || !pull.branch || !pull.url) return;
+  context.options.tasks.delivery.recordChangeEvidence(taskId, {
+    ownPublishedPull: {
+      origin: now.origin,
+      branch: pull.branch,
+      number: pull.number,
+      head: pull.headSha,
+      url: pull.url,
+    },
+  });
 }
 
 /** Publication evidence predates handoff records when an earlier build published the story. */

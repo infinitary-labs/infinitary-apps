@@ -607,7 +607,10 @@ export type TaskDelivery = {
    * ready again under that approval once a person returns it to a draft.
    */
   reviewDraft?: import("@shared/pullReview").ReviewDraft;
-  /** Publication, not a branch lookup, establishes ownership of a review-only handoff. */
+  /**
+   * Ownership of a review-only handoff: the app's publication, or a draft at the exact commit the
+   * task's working copy has checked out on its own branch, never a branch lookup alone.
+   */
   ownPublishedPull?: { origin: string; branch: string; number: number; head: string; url: string };
   draftHandoff?: {
     origin: string;

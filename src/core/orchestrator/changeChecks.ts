@@ -66,7 +66,7 @@ import {
   type WatchedReading,
 } from "./checkWatch";
 import { manualHoldWords, neverFinishWords, stillReadWords } from "./deliveryWakes";
-import { atPublishedHead, observeHandoff } from "./draftHandoff";
+import { atPublishedHead, keepOutsideDraft, observeHandoff } from "./draftHandoff";
 import type { DraftReadiness } from "./draftReadiness";
 import type { MainBranchReading } from "./mainCheckWake";
 import { closingApprovalOn } from "./mergeAuthorization";
@@ -776,6 +776,7 @@ export class ChangeChecks {
         change.number !== undefined && forge.pull
           ? await this.context.readPull(record.id, forge, change.number)
           : undefined;
+      if (mergeability) await keepOutsideDraft(this.context, taskId, mergeability);
       this.assertCheckTarget(record, change);
       if (mergeability) {
         this.observeContribution(record, forge, mergeability);

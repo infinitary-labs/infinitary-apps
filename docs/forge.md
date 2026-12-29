@@ -2303,6 +2303,10 @@ A check reading with no checks run still reads pending.
 The card uses the same reviewer information and reply as a recorded draft.
 
 The task matches its publication to the open request, repository, source branch and commit.
+A draft opened on the task's own branch outside the app, such as with the host's own command line, has no publication to match.
+A check reading takes it as the task's own only while the task's working copy has that branch checked out at the draft's exact commit, on whichever computer it runs (`keepOutsideDraft`); a newer commit is matched again at the next reading.
+Without that, its card would offer a merge the host refuses, since it is a draft.
+A branch name alone never shows whose draft it is, so any other checkout, or one that cannot be read, offers no send.
 Validation drafts, selected requests, upstream contributions and branch-only changes do not qualify.
 While draft checks pend, the slow watch reads and the read after a crew turn refresh the named reviewers; fast polls do not.
 Each observed return to draft gets a new offer.

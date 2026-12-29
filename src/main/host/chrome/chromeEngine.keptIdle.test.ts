@@ -522,7 +522,7 @@ describe("Remove with cookies carried", () => {
   });
 
   // The removed cookie is the one being written as Remove comes, or one still
-  // to write, which is never written: Remove cannot take a partitioned one back out.
+  // to write, which is never written.
   it.each([
     ["being written", [CLUB, PRIO], "club", ["club", "prio"]],
     ["still to write", [PRIO, CLUB], "club", ["prio"]],

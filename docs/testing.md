@@ -1056,7 +1056,25 @@ Run local Vitest files with `pnpm test <files>` rather than `pnpm exec vitest ru
 Installs keep their wrappers.
 A rebase alone does not make a check light, carry journey proof or waive test repeats; a conflict repair owes no repeats ("A conflict repair's gate").
 
-A local `pnpm test:phone` gate, every local `playwright test` run (repeats included), `pnpm typecheck` (`scripts/typecheck.ts`, `TYPECHECK_NEEDS`), `pnpm build` (`scripts/build.ts`, `BUILD_NEEDS`, after its `prebuild` steps), `pnpm check:changed`, `pnpm test:repeats` (`scripts/unit-repeats.ts --run`), and local `vitest run` take a place before their heavy work (`scripts/heavy-run-place.ts`), with the processor declaration capped at the line's one-run ceiling: the phone gate before it builds, a journey run in the e2e global setup before any test starts, `check:changed` after choosing its scope, `unit-repeats --run` once before its rounds, `pnpm test` (`scripts/vitest-run.ts`) before Vitest starts, sized from the test files its arguments name (any directory, name filter or no filter sizes it at most), and a direct `vitest run` in `tests/helpers/vitestGlobalSetup.ts` before workers start (watch mode is unchanged).
+A local `pnpm test:phone` gate,
+every local `playwright test` run (repeats included),
+`pnpm typecheck` (`scripts/typecheck.ts`,
+`TYPECHECK_NEEDS`),
+`pnpm build` (`scripts/build.ts`,
+`BUILD_NEEDS`,
+after its `prebuild` steps),
+`pnpm check:changed`,
+`pnpm test:repeats` (`scripts/unit-repeats.ts --run`),
+and local `vitest run` take a place before their heavy work (`scripts/heavy-run-place.ts`),
+with the processor declaration capped at the line's one-run ceiling:
+the phone gate before it builds,
+a journey run in the e2e global setup before any test starts,
+`check:changed` after choosing its scope,
+`unit-repeats --run` once before its rounds,
+`pnpm test` (`scripts/vitest-run.ts`) before Vitest starts,
+sized from the test files its arguments name (any directory,
+name filter or no filter sizes it at most),
+and a direct `vitest run` in `tests/helpers/vitestGlobalSetup.ts` before workers start (watch mode is unchanged).
 `check:changed`, `test:repeats`, `typecheck`, `build`, `pnpm test` and a direct `vitest run` ask the line with their own work as the hold's program: the script starts itself again, or `pnpm test` starts Vitest, inside the held process group, and the first process waits for it and exits with its status (`rerun` in `scripts/heavy-run-place.ts`).
 The line then measures the run's real memory there, and the wrapper's last line names its real peak; the program knows the hold is its own by `INFINITARY_HEAVY_RUN_OWN_HOLD`, which it reads once, and says nothing it already said before it waited.
 While such a run waits, its process is a bare Node waiting on the line under the same process number (`waitLean`, through `process.execve`), so it holds none of the memory its sizing took: INF-16298 measured a waiting `unit-repeats --run` at 1357 MiB with its test selection and 99 MiB as the waiter, and a waiting direct `vitest run` at 2854 MiB with its runner and esbuild service and 99 MiB as the waiter.
@@ -1083,8 +1101,15 @@ Where the run's work is the hold's own program (`rerun`, above), the place's gro
 When `infinitary-load-axi cancel` stops the place, that program pauses the gate and every program under it, sends them a termination signal, kills any still running about two seconds later, and ends only once they have, so the line lets the place go only after the work has stopped (INF-11464).
 A hangup, as the gate's own end sends, ends it alone.
 A hold inside a run its caller already declared stays in that run's group, which a cancel stops whole.
-A phone gate sizes its declaration at 4 processors and 8192 MiB, based on DOP-113's measured runs on the Mac mini, which include the simulators launchd starts outside the run's process group (INF-1664); it has not been remeasured, and its processor declaration is capped at the line's ceiling.
-A journey run sizes its declaration from its resolved Playwright worker count N as N processors and `1536 * N + 512` MiB, with the same processor cap: two workers ask 3584 MiB (3.5 GiB), four ask 6656 MiB (6.5 GiB).
+A phone gate sizes its declaration at 4 processors and 8192 MiB,
+based on DOP-113's measured runs on the Mac mini,
+which include the simulators launchd starts outside the run's process group (INF-1664);
+it has not been remeasured,
+and its processor declaration is capped at the line's ceiling.
+A journey run sizes its declaration from its resolved Playwright worker count N as N processors and `1536 * N + 512` MiB,
+with the same processor cap:
+two workers ask 3584 MiB (3.5 GiB),
+four ask 6656 MiB (6.5 GiB).
 The local default is two workers; an explicit `--workers` count or percentage wins, and CI keeps its own worker count without asking the local line (`docs/testing/mac-journey-hold.md`).
 The measured basis (INF-2165) is the summed macOS process-tree footprint sampled about twice a second on the Mac mini: one worker peaked near 1.6 GiB, four at 5.7 GiB, and ten at up to 13.7 GiB during ten-repeat journey runs.
 The declaration rounds that to 1.5 GiB per worker plus 0.5 GiB for the runner.

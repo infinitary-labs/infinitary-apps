@@ -431,16 +431,16 @@ En un paso así es el botón principal, y el botón propio del paso sigue a su l
 Cuando pospones un paso hasta que pase algo, como una versión, tu primer oficial registra esa espera, y la misma tarjeta vuelve entonces.
 **Rechazar** dice que no lo harás: la tarjeta se cierra, el paso se descarta y tu primer oficial recibe tu negativa con lo que hayas escrito.
 
-Un paso que necesita permisos de administrador, como reconstruir el sistema de un Mac, muestra su comando exacto completo, con **Copiar**.
+Un paso que necesita permisos de administrador, como reconstruir el sistema de una Mac, muestra su comando exacto completo, con **Copiar**.
 En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Terminal** abre el comando en tu propia terminal allí.
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
 Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
-Si el paso indica el Mac o el ordenador Linux de tu primer oficial, también puedes elegir **Ejecutar por SSH** en una ventana de otro ordenador.
+Si el paso indica la Mac o el ordenador Linux de tu primer oficial, también puedes elegir **Ejecutar por SSH** en una ventana de otro ordenador.
 Comprueba el ordenador, la cuenta y el comando, escribe la contraseña de administrador si hace falta y elige **Ejecutar comando**.
 Solo el inicio de sesión de ese ordenador y sudo reciben esa contraseña, no el comando ni tu primer oficial.
 La tarjeta sabe si el comando se ejecutó correctamente, pero no recibe su salida.
-Ese ordenador necesita Sesión remota en un Mac o un servidor SSH en Linux.
-Infinitary inicia sesión con una clave SSH que ese ordenador ya acepte y, si no acepta ninguna, con la contraseña que escribiste; desde un PC con Windows necesitas la clave.
+Ese ordenador necesita Sesión remota en una Mac o un servidor SSH en Linux.
+Infinitary inicia sesión con una clave SSH que ese ordenador ya acepte y, si no acepta ninguna, con la contraseña que escribiste; desde una PC con Windows necesitas la clave.
 Si el equipo de destino usa Windows, estás en el teléfono o no tienes SSH, elige **Copiar** y ejecuta el comando por tu cuenta.
 Si ejecutaste el comando por tu cuenta, elige **Lo ejecuté por mi cuenta** en la tarjeta, en cualquier ventana o en tu teléfono, y el paso se completa con tu palabra.
 Cuando un tripulante necesita un paso así antes de que se apruebe nada, como un informe del disco que solo un administrador puede ejecutar, la propia tarjeta del paso aparece enseguida, y la tarjeta del tripulante dice que ya está a la vista.

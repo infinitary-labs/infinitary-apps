@@ -67,7 +67,7 @@ Otras palabras en una tarea dicen qué la retiene:
 - «Reintentando en su proveedor»: el proveedor falló, y la app vuelve a intentarlo por su cuenta.
 - «Atascada en su proveedor»: el proveedor rechazó la misma petición tres veces, y tu primer oficial está eligiendo qué hacer.
 - «Bloqueada por otra tarea»: empieza cuando esa tarea termine.
-- «Esperando mientras otra tarea trabaja»: ese Mac tiene poca memoria y empieza una tarea a la vez, así que esta empieza por su cuenta cuando la tarea que trabaja allí haga una pausa o termine.
+- «Esperando mientras otra tarea trabaja»: esa Mac tiene poca memoria y empieza una tarea a la vez, así que esta empieza por su cuenta cuando la tarea que trabaja allí haga una pausa o termine.
 - «Esperando» y algo fuera de la app, como la versión de otro proyecto: una parte de un plan aprobado empieza cuando eso llegue.
 
 Una tarea en cola que espera solo porque ninguna computadora tiene suficiente memoria o procesadores libres ofrece **Iniciar ahora** en su menú y en su registro.

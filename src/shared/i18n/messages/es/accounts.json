@@ -49,7 +49,7 @@
   "accountsArrivalAway": "{computer} está fuera de alcance. El inicio de sesión empezará cuando vuelva.",
   "accountsArrivalReconnecting": "{computer} se está reconectando. El inicio de sesión empezará cuando vuelva.",
   "accountsClaudeAlreadyConnected": "Esta cuenta de Claude ya está conectada. Para agregar otra, inicia sesión en una cuenta de Claude distinta.",
-  "accountsClaudeChecking": "Comprobando Claude Code...",
+  "accountsClaudeChecking": "Comprobando Claude Code…",
   "accountsClaudeInstallFirst": "instala Claude Code primero",
   "accountsClaudeLoginCrashed": "Claude Code se detuvo en esta computadora con un error antes de poder iniciar sesión ({error}). Reinstala o actualiza Claude Code aquí y vuelve a intentarlo.",
   "accountsClaudeLoginCrashedThere": "Claude Code se detuvo en esa computadora con un error antes de poder iniciar sesión ({error}). Reinstala o actualiza Claude Code allí y vuelve a intentarlo.",

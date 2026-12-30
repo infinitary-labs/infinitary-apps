@@ -1374,7 +1374,7 @@
   "settingsHomeFollowerWaitingHere": "Tiene {version} y se reinicia con ella cuando dejes de usarla.",
   "settingsHomeLogin": "Iniciar a tu primer oficial cuando inicies sesión en {computer}.",
   "settingsHomeLoginLinux": "Para que se inicie antes de que alguien inicie sesión, activa linger para esa cuenta de Linux.",
-  "settingsHomeLoginMac": "Para que se inicie tras un reinicio sin que haya nadie, activa el inicio de sesión automático en ese Mac.",
+  "settingsHomeLoginMac": "Para que se inicie tras un reinicio sin que haya nadie, activa el inicio de sesión automático en esa Mac.",
   "settingsHomeUpdateCheckFailed": "No se pudieron buscar actualizaciones en {name}.",
   "settingsHomeUpdateChecksLater": "Buscar desde aquí funcionará cuando {name} ejecute un Infinitary más nuevo.",
   "settingsHomeUpdateConfirmFollowers": {

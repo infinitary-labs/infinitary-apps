@@ -31,10 +31,10 @@ Mientras está en reposo o fuera de alcance:
 
 En **Tus dispositivos**, Configuración → **Dispositivos** dibuja tus dispositivos como un mapa.
 
-<img class="picture-dark" src="/pictures/devices-map-dark.webp" alt="El mapa en Configuración, Dispositivos: Esta computadora, marcada Equipo principal, en el centro, con build-box, MacBook Air, iPhone e iPad alrededor. Las líneas dicen Conectado, Inaccesible y, en naranja, Sin Tailscale; la barra de arriba dice 3 de 4 conectados y 2 de 5 en Tailscale junto a Mapa y Lista, y una leyenda debajo nombra cada línea." width="1056" height="486" />
-<img class="picture-light" src="/pictures/devices-map-light.webp" alt="El mapa en Configuración, Dispositivos: Esta computadora, marcada Equipo principal, en el centro, con build-box, MacBook Air, iPhone e iPad alrededor. Las líneas dicen Conectado, Inaccesible y, en naranja, Sin Tailscale; la barra de arriba dice 3 de 4 conectados y 2 de 5 en Tailscale junto a Mapa y Lista, y una leyenda debajo nombra cada línea." width="1056" height="486" />
+<img class="picture-dark" src="/pictures/devices-map-dark.webp" alt="El mapa en Configuración, Dispositivos: Esta computadora, marcada Computadora principal, en el centro, con build-box, MacBook Air, iPhone e iPad alrededor. Las líneas dicen Conectado, Inaccesible y, en naranja, Sin Tailscale; la barra de arriba dice 3 de 4 conectados y 2 de 5 en Tailscale junto a Mapa y Lista, y una leyenda debajo nombra cada línea." width="1056" height="486" />
+<img class="picture-light" src="/pictures/devices-map-light.webp" alt="El mapa en Configuración, Dispositivos: Esta computadora, marcada Computadora principal, en el centro, con build-box, MacBook Air, iPhone e iPad alrededor. Las líneas dicen Conectado, Inaccesible y, en naranja, Sin Tailscale; la barra de arriba dice 3 de 4 conectados y 2 de 5 en Tailscale junto a Mapa y Lista, y una leyenda debajo nombra cada línea." width="1056" height="486" />
 
-La computadora donde vive tu primer oficial está en el centro, marcada **Equipo principal**, con tus otras computadoras y teléfonos alrededor.
+La computadora donde vive tu primer oficial está en el centro, marcada **Computadora principal**, con tus otras computadoras y teléfonos alrededor.
 El mapa muestra hasta ocho a la vez; si hay más, **Anterior** y **Siguiente**, debajo, pasan la página.
 Una línea une cada dispositivo con el centro, y sus palabras dicen cómo está esa conexión:
 
@@ -272,7 +272,7 @@ Esto incluye un comando que tu tripulación dejó ejecutándose en segundo plano
 Con batería duerme como siempre.
 La pantalla puede apagarse igualmente, y cerrar la tapa de una laptop la sigue durmiendo.
 La fila de cada computadora en Configuración → **Dispositivos** dice qué hace, como **Se mantiene despierta mientras trabaja** o **Duerme como siempre: con batería**, y cita la directriz que lo decidió, si la hubo.
-Para cambiarlo, díselo a tu primer oficial, por ejemplo "Deja dormir mi MacBook después de las 10 PM" o "Mantén el Mac mini despierto incluso con batería", y guárdalo como directriz.
+Para cambiarlo, díselo a tu primer oficial, por ejemplo "Deja dormir mi MacBook después de las 10 PM" o "Mantén la Mac mini despierta incluso con batería", y guárdalo como directriz.
 Una computadora Linux cuyo escritorio no ofrece una forma de evitar la suspensión, y que no tiene `systemd-inhibit`, no se puede mantener despierta, y su fila lo dice.
 
 ## Deja que las ejecuciones pesadas esperen su turno {#let-heavy-runs-wait-their-turn}

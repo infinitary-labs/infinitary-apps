@@ -46,6 +46,7 @@
   "nowPanelBoardEmptyBacklog": "В бэклоге пусто",
   "nowPanelBoardEmptyDropped": "На этой неделе ничего не снято",
   "nowPanelBoardEmptyEarlier": "Нет подходящих более ранних задач",
+  "nowPanelBoardEmptyIdle": "Простаивающих нет",
   "nowPanelBoardEmptyLanded": "На этой неделе ничего не завершено",
   "nowPanelBoardEmptyQueued": "В очереди пусто",
   "nowPanelBoardEmptyWaiting": "Вас ничего не ждёт",

@@ -29,6 +29,7 @@ export {
   listEdges,
 } from "@shared/dependencyVisual";
 export {
+  countedAs,
   countsAsWorking,
   NOW_GROUP_LABELS,
   NOW_GROUP_TITLES,

@@ -118,7 +118,7 @@ Every view but By tag and Your asks draws Waiting on you above it, at most three
 - **Backlog**,
   **Done · 7d**,
   Waiting on you's own list,
-  Working's own list (narrowed to the tasks one of the project pill's two counts counts: crew working now, or idle; `boardLightOf`),
+  Working's own list, and the two lists the project pill's Working counts open (crew working now, and idle; `boardCountedOf`: every task that count counts for the focused project, with no Find, tag or program folding, no Waiting on you band and no age cutoff, paged on its own),
   **Dropped · 7d** and **Earlier matches**:
   one lane as a list,
   twenty one-line rows a page - the key,

@@ -825,8 +825,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
-          "data-pf-count vertical overflow",
-          "data-pf-count vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -1596,8 +1594,6 @@
           "data-crew-formation vertical overflow",
           "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
-          "data-pf-count vertical overflow",
-          "data-pf-count vertical overflow",
           "span vertical overflow"
         ]
       },

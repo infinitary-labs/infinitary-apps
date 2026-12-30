@@ -62,7 +62,8 @@ async function boardOf(): Promise<TaskBoard> {
   };
 }
 
-function mount(board: TaskBoard, data: unknown, focusedProjectId: string | null) {
+/** One board in one page; `show` revises its ask in place, as the app revises the open board's card. */
+function mount(board: TaskBoard) {
   const style = document.createElement("style");
   style.textContent = `${panelStylesheet()}\n${boardCss}`;
   document.head.append(style);
@@ -72,73 +73,78 @@ function mount(board: TaskBoard, data: unknown, focusedProjectId: string | null)
   const root = createRoot(host);
   mounted = { host, style, root };
   const opened: string[] = [];
-  const props = {
-    reads: {
-      subscribe: (name: string, ...rest: unknown[]) => {
-        const listener = rest.find((each) => typeof each === "function") as (v: unknown) => void;
-        if (name === "tasks.board") queueMicrotask(() => listener(board));
-        return () => {};
+  let revision = 0;
+  const show = (data: unknown, focusedProjectId: string | null) => {
+    revision += 1;
+    const props = {
+      reads: {
+        subscribe: (name: string, ...rest: unknown[]) => {
+          const listener = rest.find((each) => typeof each === "function") as (v: unknown) => void;
+          if (name === "tasks.board") queueMicrotask(() => listener(board));
+          return () => {};
+        },
       },
-    },
-    point: {
-      aim: async () => {},
-      peekTask: () => {},
-      openTask: async (id: string) => {
-        opened.push(id);
-        return true;
+      point: {
+        aim: async () => {},
+        peekTask: () => {},
+        openTask: async (id: string) => {
+          opened.push(id);
+          return true;
+        },
+        showCard: async () => true,
+        focusProject: async () => true,
       },
-      showCard: async () => true,
-      focusProject: async () => true,
-    },
-    tasks: { run: async () => ({ ok: true }) },
-    view: { focusedProjectId, openTaskIds: [], shownTaskId: null },
-    keys: {},
-    card: { data, revision: 1, kept: null, keep: async () => {} },
-  } as unknown as PanelProps;
-  flushSync(() => root.render(<TaskBoardCard {...props} />));
-  return { host, opened };
+      tasks: { run: async () => ({ ok: true }) },
+      view: { focusedProjectId, openTaskIds: [], shownTaskId: null },
+      keys: {},
+      card: { data, revision, kept: null, keep: async () => {} },
+    } as unknown as PanelProps;
+    flushSync(() => root.render(<TaskBoardCard {...props} />));
+  };
+  return { host, opened, show };
 }
 
-/** The ids the one list draws, once the ask has opened it. */
-async function listed(host: HTMLElement, lane: string): Promise<string[]> {
-  await expect.poll(() => host.querySelector(`[data-board-list="${lane}"]`)).not.toBeNull();
-  return [...host.querySelectorAll(`[data-board-list="${lane}"] [data-board-tile]`)]
+/** The ids the list draws once the ask has opened it, and whether the Waiting band is drawn above it. */
+async function listed(host: HTMLElement, lane: string, label: string) {
+  await expect
+    .poll(() => host.querySelector(`[data-board-list="${lane}"] .fm-board-lane-label`)?.textContent)
+    .toBe(label);
+  const ids = [...host.querySelectorAll(`[data-board-list="${lane}"] [data-board-tile]`)]
     .map((tile) => tile.getAttribute("data-board-tile") ?? "")
     .sort();
+  return { ids, band: host.querySelector('[data-board-lane="waiting"].fm-board-band') !== null };
 }
 
 test("each ask the pill sends lists only its own status, across projects and in one", async () => {
   const board = await boardOf();
   const web = board.projects.find((project) => project.name === "website")?.id ?? null;
   expect(web).not.toBeNull();
+  const view = mount(board);
 
-  // Section: all projects, working now.
-  let view = mount(board, { focus: "working", light: "now" }, null);
-  expect(await listed(view.host, "working")).toEqual(["inf-run", "web-run"]);
-  mounted?.root.unmount();
-  view.host.remove();
+  // Section: all projects. Working and Idle draw no Waiting band above them.
+  view.show({ focus: "working", light: "now" }, null);
+  expect(await listed(view.host, "working", "working")).toEqual({
+    ids: ["inf-run", "web-run"],
+    band: false,
+  });
+  view.show({ focus: "working", light: "idle" }, null);
+  expect(await listed(view.host, "working", "idle")).toEqual({
+    ids: ["inf-idle", "web-idle"],
+    band: false,
+  });
+  view.show({ focus: "waiting" }, null);
+  const waiting = await listed(view.host, "waiting", "waiting on you");
+  expect(waiting.ids).toHaveLength(2);
+  expect(waiting.ids.filter((id) => SEEDED.has(id))).toEqual([]);
 
-  // Section: all projects, idle: the finished crewmates, no running one, no waiting step.
-  view = mount(board, { focus: "working", light: "idle" }, null);
-  expect(await listed(view.host, "working")).toEqual(["inf-idle", "web-idle"]);
-  expect(
-    view.host.querySelector("[data-board-lane-head='working'] .fm-board-lane-label")?.textContent,
-  ).toBe("idle");
-  mounted?.root.unmount();
-  view.host.remove();
+  // Section: one project's focus narrows each list to its own tasks.
+  view.show({ focus: "working", light: "now" }, web);
+  expect((await listed(view.host, "working", "working")).ids).toEqual(["web-run"]);
+  view.show({ focus: "working", light: "idle" }, web);
+  expect((await listed(view.host, "working", "idle")).ids).toEqual(["web-idle"]);
+  expect(view.host.querySelector("[data-board-empty]")).toBeNull();
 
-  // Section: waiting on you lists the steps only the captain can take, none of the seeded crewmates.
-  view = mount(board, { focus: "waiting" }, null);
-  const waiting = await listed(view.host, "waiting");
-  expect(waiting).toHaveLength(2);
-  expect(waiting.filter((id) => SEEDED.has(id))).toEqual([]);
-  mounted?.root.unmount();
-  view.host.remove();
-
-  // Section: one project's focus narrows a list to its own tasks, and a press opens the task.
-  view = mount(board, { focus: "working", light: "idle" }, web);
-  expect(await listed(view.host, "working")).toEqual(["web-idle"]);
-  const tile = view.host.querySelector<HTMLElement>('[data-board-tile="web-idle"]');
-  tile?.click();
+  // Section: a press on a row asks the app to open that task.
+  view.host.querySelector<HTMLElement>('[data-board-tile="web-idle"]')?.click();
   await expect.poll(() => view.opened).toEqual(["web-idle"]);
 });

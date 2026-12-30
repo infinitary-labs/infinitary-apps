@@ -1,12 +1,12 @@
 import type { PanelFoundTask, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
   closedPastWeek,
+  countedAs,
   NOW_GROUP_LABELS,
   type NowGroup,
   nowGroupOf,
   pinnedPastWeek,
   type taskStatusOf,
-  workingLightOf,
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import {
@@ -80,16 +80,27 @@ export type BoardView =
   | "tags"
   | "asks";
 
-/** Which of Working's two counts a list narrows to: crew working now, or the idle rest (`workingLightOf`). */
-export type BoardLight = "now" | "idle";
+/** Which of the project pill's three counts a list shows the tasks of. */
+export type BoardCount = "waiting" | "now" | "idle";
 
 /**
- * The Working tiles one of the pill's counts counts: by each task's own
- * mark, so the two lists never share a task, and a task resting at
- * Working's end (counted in neither) is in neither.
+ * The tasks one of the pill's counts counts, by the pill's own rule
+ * (`countedAs`) and nothing else: no Find words, tag, folding of a program's
+ * parts or age cutoff of the ordinary board, so a nonzero count never opens
+ * an empty or partial list. Narrowed to one project, or every project.
  */
-export function boardLightOf(tiles: readonly BoardTile[], light: BoardLight): BoardTile[] {
-  return tiles.filter((tile) => workingLightOf(tile.task) === light);
+export function boardCountedOf(
+  board: PanelTaskBoard,
+  count: BoardCount,
+  projectId: string | null,
+): BoardTile[] {
+  const counted = count === "now" ? "working" : count;
+  return board.tasks
+    .filter(
+      (task) => (projectId === null || task.projectId === projectId) && countedAs(task) === counted,
+    )
+    .sort((a, b) => a.priority - b.priority || a.createdAt - b.createdAt)
+    .map((task) => ({ task, depth: 0, word: tileWordOf(task, null) }));
 }
 
 /** How many tiles a Board column shows at once: a display batch, never a work-in-progress limit. */

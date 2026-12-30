@@ -42,6 +42,7 @@
   "nowPanelBoardEmptyBacklog": "Nothing in the backlog",
   "nowPanelBoardEmptyDropped": "Nothing dropped this week",
   "nowPanelBoardEmptyEarlier": "No earlier tasks match",
+  "nowPanelBoardEmptyIdle": "Nothing idle",
   "nowPanelBoardEmptyLanded": "Nothing done this week",
   "nowPanelBoardEmptyQueued": "Nothing queued",
   "nowPanelBoardEmptyWaiting": "Nothing waits on you",

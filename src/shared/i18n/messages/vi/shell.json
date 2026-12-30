@@ -116,6 +116,9 @@
   "shellNextKeysThen": "rồi",
   "shellProjectAll": "Tất cả dự án",
   "shellProjectCloseRow": "Đóng hàng dự án",
+  "shellProjectCountIdle": "Xem {count} đang nghỉ",
+  "shellProjectCountWaiting": "Xem {count} đang chờ bạn",
+  "shellProjectCountWorking": "Xem {count} đang làm",
   "shellProjectFocusPill": "Tập trung vào một dự án: {words}",
   "shellProjectFocusRow": "Tập trung vào một dự án",
   "shellProjectMoreCount": {

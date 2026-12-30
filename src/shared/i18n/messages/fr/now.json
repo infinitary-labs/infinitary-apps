@@ -44,6 +44,7 @@
   "nowPanelBoardEmptyBacklog": "Rien dans la réserve",
   "nowPanelBoardEmptyDropped": "Rien d’écarté cette semaine",
   "nowPanelBoardEmptyEarlier": "Aucune tâche plus ancienne ne correspond",
+  "nowPanelBoardEmptyIdle": "Rien au repos",
   "nowPanelBoardEmptyLanded": "Rien de terminé cette semaine",
   "nowPanelBoardEmptyQueued": "Rien en attente",
   "nowPanelBoardEmptyWaiting": "Rien ne vous attend",

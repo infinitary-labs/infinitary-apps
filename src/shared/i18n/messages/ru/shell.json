@@ -119,6 +119,9 @@
   "shellNextKeysThen": "затем",
   "shellProjectAll": "Все проекты",
   "shellProjectCloseRow": "Закрыть строку проектов",
+  "shellProjectCountIdle": "Показать {count} простаивающих",
+  "shellProjectCountWaiting": "Показать {count}, ожидающих вас",
+  "shellProjectCountWorking": "Показать {count} в работе",
   "shellProjectFocusPill": "Фокус на проекте: {words}",
   "shellProjectFocusRow": "Фокус на проекте",
   "shellProjectMoreCount": {

@@ -18,7 +18,7 @@ import { projectFocus, useProjectFocus } from "./projectFocus";
  * components/core/ProjectFocus.prompt.md). At rest one pill sits centred in
  * the bar: All projects, or the focused project's name, with the Tasks
  * panel's waiting, working and idle marks and a right-pointing arrow, because the
- * projects open to the right of All projects. Pressing it opens the row,
+ * projects open to the right of All projects. Pressing its name or arrow opens the row,
  * centred on the bar: All projects, then one pill per project, each gliding
  * out from where the pill was so the row fans out both ways, and at its end
  * the same arrow turned back, which folds the row again. Esc, a
@@ -72,29 +72,52 @@ function arrow(back: boolean) {
 
 type CountsOf = { waiting: number; working: number; idle: number };
 
-/** `listed` counts open the task board, which the folded pill's press tells apart from the row's. */
-function Counts({ waiting, working, idle, listed }: CountsOf & { listed?: boolean }) {
-  const list = listed ? "" : undefined;
+type CountKind = keyof CountsOf;
+
+/**
+ * The three counts. With `onList` each is its own button, which lists the
+ * tasks it counts; without, they are plain marks inside a pill's own button.
+ */
+function Counts({
+  waiting,
+  working,
+  idle,
+  onList,
+}: CountsOf & { onList?: (kind: CountKind) => void }) {
+  const mark = { waiting: waitingMark, working: workingMark, idle: idleMark };
+  const label = {
+    waiting: (count: string) => m.shellProjectCountWaiting({ count }),
+    working: (count: string) => m.shellProjectCountWorking({ count }),
+    idle: (count: string) => m.shellProjectCountIdle({ count }),
+  };
   return (
     <>
-      {waiting > 0 && (
-        <span className="fm-pf-n" data-pf-count="waiting" data-pf-lists={list}>
-          {waitingMark}
-          {waiting}
-        </span>
-      )}
-      {working > 0 && (
-        <span className="fm-pf-n" data-pf-count="working" data-pf-lists={list}>
-          {workingMark}
-          {working}
-        </span>
-      )}
-      {idle > 0 && (
-        <span className="fm-pf-n" data-pf-count="idle" data-pf-lists={list}>
-          {idleMark}
-          {idle}
-        </span>
-      )}
+      {(["waiting", "working", "idle"] as const).map((kind) => {
+        const count = { waiting, working, idle }[kind];
+        if (count <= 0) return null;
+        const body = (
+          <>
+            {mark[kind]}
+            {count}
+          </>
+        );
+        return onList ? (
+          <button
+            key={kind}
+            type="button"
+            className="fm-pf-n fm-pf-count"
+            data-pf-count={kind}
+            aria-label={label[kind](formatNumber(count))}
+            onClick={() => onList(kind)}
+          >
+            {body}
+          </button>
+        ) : (
+          <span key={kind} className="fm-pf-n" data-pf-count={kind}>
+            {body}
+          </span>
+        );
+      })}
     </>
   );
 }
@@ -346,23 +369,19 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   // A press from the keyboard (Enter or Space: a click with no pointer
   // detail) puts focus on the row's pills, as the command does.
   const openRow = (event: React.MouseEvent) => {
-    // A press on a count shows the tasks it counts: the task board's list
-    // for that status, on the focused project (the board's chip is the
-    // window's focus). Idle and working are both Working's tasks, told
-    // apart by their mark, so the board takes the pill's own word for it.
-    const count = (event.target as HTMLElement).closest("[data-pf-lists]");
-    if (count) {
-      const kind = count.getAttribute("data-pf-count");
-      const shell = useShellStore.getState();
-      if (shell.view !== "home") shell.setView("home");
-      const data: Record<string, string> =
-        kind === "waiting"
-          ? { focus: "waiting" }
-          : { focus: "working", light: kind === "idle" ? "idle" : "now" };
-      if (emitNamedCard("now", "board", data) !== null) return;
-    }
     if (event.detail === 0) byKey.current = true;
     projectFocus.setOpen(true);
+  };
+  // A count shows the tasks it counts: the task board's list for that
+  // status, on the focused project (the board's chip is the window's focus).
+  const listCount = (kind: CountKind) => {
+    const shell = useShellStore.getState();
+    if (shell.view !== "home") shell.setView("home");
+    const data: Record<string, string> =
+      kind === "waiting"
+        ? { focus: "waiting" }
+        : { focus: "working", light: kind === "idle" ? "idle" : "now" };
+    emitNamedCard("now", "board", data);
   };
 
   const onRowKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -414,6 +433,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
           focused={focused !== null}
           keys={openKeys}
           onOpen={openRow}
+          onList={listCount}
         />
         {focused && (
           <IconButton
@@ -537,6 +557,7 @@ function SummaryPill({
   focused,
   keys,
   onOpen,
+  onList,
 }: {
   ref: React.Ref<HTMLButtonElement>;
   name: string;
@@ -544,6 +565,7 @@ function SummaryPill({
   focused: boolean;
   keys: CommandKeys;
   onOpen: (event: React.MouseEvent) => void;
+  onList: (kind: CountKind) => void;
 }) {
   const words = wordsOf(name, counts);
   const rest = useRestLabel(words, { keys: keys.keys });
@@ -556,25 +578,37 @@ function SummaryPill({
     },
     [ref, restRef],
   );
+  // The name, each count and the arrow are separate controls in one pill, so
+  // each is its own Tab stop (docs/keyboard.md, "A new feature"); the name's
+  // button carries the pill's words and its key.
   return (
-    <button
-      {...rest}
-      ref={setRef}
-      type="button"
-      className="fm-pf-pill"
-      data-project-focus-pill=""
-      data-pf-focused={focused ? "" : undefined}
-      aria-haspopup="true"
-      aria-expanded="false"
-      aria-label={m.shellProjectFocusPill({ words })}
-      aria-keyshortcuts={keys["aria-keyshortcuts"]}
-      data-key-command={keys["data-key-command"]}
-      onClick={onOpen}
-    >
-      {name}
-      <Counts {...counts} listed />
-      <span className="fm-pf-arrow">{arrow(false)}</span>
-    </button>
+    <span className="fm-pf-pill fm-pf-split" data-pf-focused={focused ? "" : undefined}>
+      <button
+        {...rest}
+        ref={setRef}
+        type="button"
+        className="fm-pf-part fm-pf-name"
+        data-project-focus-pill=""
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-label={m.shellProjectFocusPill({ words })}
+        aria-keyshortcuts={keys["aria-keyshortcuts"]}
+        data-key-command={keys["data-key-command"]}
+        onClick={onOpen}
+      >
+        {name}
+      </button>
+      <Counts {...counts} onList={onList} />
+      <button
+        type="button"
+        className="fm-pf-part fm-pf-go"
+        tabIndex={-1}
+        aria-label={m.shellProjectFocusPill({ words })}
+        onClick={onOpen}
+      >
+        {arrow(false)}
+      </button>
+    </span>
   );
 }
 

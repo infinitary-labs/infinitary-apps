@@ -36,8 +36,8 @@ Working splits by each row's own mark (INF-9261, the captain's "Split by color: 
 The stage's spoken count still counts a checks wait as working (INF-676); only the counts drawn beside the marks split this way.
 A task resting at Working's end, waiting on others or put off by the captain, counts in neither (`countsAsWorking`), on the phone too.
 A project with nothing waiting, nothing working and nothing idle reads dimmer.
-A press on one of the folded pill's counts puts up the task board (`panel:now/board`, `docs/task-board.md`) on that count's own list, narrowed to the pill's project through the focus it already holds, instead of opening the row: waiting on you opens Waiting on you, working opens Working's tasks whose mark is the working mark, and idle opens Working's tasks that count as idle (`workingLightOf`), so no task is in two of them.
-A press anywhere else on the pill opens the row.
+A press on one of the folded pill's counts puts up the task board (`panel:now/board`, `docs/task-board.md`) on that count's own list, narrowed to the pill's project through the focus it already holds, instead of opening the row (each count is a button of its own, so Tab reaches it and Enter or Space presses it): waiting on you opens Waiting on you, working opens Working's tasks whose mark is the working mark, and idle opens Working's tasks that count as idle (`workingLightOf`), so no task is in two of them.
+A press on the project's name or on the arrow opens the row.
 The row's own pills and the tail never do this.
 
 ## What the focus does
@@ -148,7 +148,7 @@ A window or a phone connected to a computer from before reads every project's ro
 ## Opening and closing the row
 
 The pill carries an arrow pointing right, because the projects open to the right of All projects (the captain's words on INF-1091, kept on INF-1196).
-A press on the pill, Enter or Space on it, the tail or Focus on a project (⇧⌘P) opens the row: All projects, then a pill per project, its counts a beat after.
+A press on the pill's name or arrow, Enter or Space on either, the tail or Focus on a project (⇧⌘P) opens the row: All projects, then a pill per project, its counts a beat after.
 The row is centred on the bar, the same line as the folded pill, and each pill glides out from where the pill was, so the row fans out both ways (the captain's answer on INF-1196).
 A row wider than the bar's room is held 12px inside it.
 At rest the bar's left group stops 12px short of the pill, so the line naming another computer and the folded work notice never run under it; the computer's name is cut short first (`useRoomBeforePill`, `TopBar.tsx`).

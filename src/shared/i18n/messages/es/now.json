@@ -44,6 +44,7 @@
   "nowPanelBoardEmptyBacklog": "Nada en pendientes",
   "nowPanelBoardEmptyDropped": "Nada abandonado esta semana",
   "nowPanelBoardEmptyEarlier": "Ninguna tarea anterior coincide",
+  "nowPanelBoardEmptyIdle": "Nada en reposo",
   "nowPanelBoardEmptyLanded": "Nada terminado esta semana",
   "nowPanelBoardEmptyQueued": "Nada en cola",
   "nowPanelBoardEmptyWaiting": "Nada te espera",

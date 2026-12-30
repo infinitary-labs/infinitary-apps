@@ -70,16 +70,49 @@
   color: var(--fg-2);
 }
 
-/* A count on the folded pill opens the task board: it lights as the pointer rests on it. */
-.fm-pf-n[data-pf-lists]:hover {
+/* The folded pill is one pill of separate buttons: its name, each count and its arrow. */
+.fm-pf-split {
+  gap: 0;
+  padding: 0;
+}
+
+.fm-pf-part,
+.fm-pf-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.fm-pf-name {
+  padding-inline: 10px 6px;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.fm-pf-count {
+  padding-inline: 3px;
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+  color: var(--fg-3);
+}
+
+.fm-pf-split[data-pf-focused] .fm-pf-count {
+  color: var(--fg-2);
+}
+
+.fm-pf-name:hover,
+.fm-pf-count:hover,
+.fm-pf-go:hover {
   color: var(--fg-1);
 }
 
-/* The arrow points where the row opens: to the right. */
-.fm-pf-arrow {
-  display: inline-flex;
+.fm-pf-go {
   color: var(--fg-3);
-  margin-inline-end: -3px;
+  padding-inline: 6px 9px;
 }
 
 .fm-pf-tail {

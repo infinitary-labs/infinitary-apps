@@ -118,6 +118,9 @@
   "shellNextKeysThen": "puis",
   "shellProjectAll": "Tous les projets",
   "shellProjectCloseRow": "Fermer la rangée des projets",
+  "shellProjectCountIdle": "Afficher les {count} au repos",
+  "shellProjectCountWaiting": "Afficher les {count} qui attendent votre réponse",
+  "shellProjectCountWorking": "Afficher les {count} en cours",
   "shellProjectFocusPill": "Se concentrer sur un projet : {words}",
   "shellProjectFocusRow": "Se concentrer sur un projet",
   "shellProjectMoreCount": {

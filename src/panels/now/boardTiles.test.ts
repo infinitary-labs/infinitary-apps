@@ -11,9 +11,9 @@ import {
   type BoardLane,
   type BoardTile,
   boardChipsOf,
+  boardCountedOf,
   boardEarlierOf,
   boardLaneOf,
-  boardLightOf,
   boardNavMove,
   boardPageOf,
   boardTagChipsOf,
@@ -958,19 +958,39 @@ describe("the lists the project pill's counts open", () => {
   const tasks = [...mixed("a"), ...mixed("b")];
   const projects = [project({ id: "a", key: "A" }), project({ id: "b", key: "B" })];
 
+  const keysOf = (count: "waiting" | "now" | "idle", projectId: string | null) =>
+    boardCountedOf(board(tasks, projects), count, projectId).map((tile) => tile.task.key);
+
   it("lists working, idle and waiting tasks apart, each task in one list", () => {
-    const lanes = boardTilesOf(board(tasks, projects), noFilter);
-    const working = lanes.get("working") ?? [];
-    expect(boardLightOf(working, "now").map((tile) => tile.task.key)).toEqual(["a-1", "b-1"]);
-    expect(boardLightOf(working, "idle").map((tile) => tile.task.key)).toEqual(["a-2", "b-2"]);
-    expect(keys(lanes, "waiting")).toEqual(["a-4", "b-4"]);
+    expect(keysOf("now", null)).toEqual(["a-1", "b-1"]);
+    expect(keysOf("idle", null)).toEqual(["a-2", "b-2"]);
+    expect(keysOf("waiting", null)).toEqual(["a-4", "b-4"]);
   });
 
   it("lists only the focused project's tasks in each", () => {
-    const lanes = boardTilesOf(board(tasks, projects), { query: "", projectId: "b" });
-    const working = lanes.get("working") ?? [];
-    expect(boardLightOf(working, "now").map((tile) => tile.task.key)).toEqual(["b-1"]);
-    expect(boardLightOf(working, "idle").map((tile) => tile.task.key)).toEqual(["b-2"]);
-    expect(keys(lanes, "waiting")).toEqual(["b-4"]);
+    expect(keysOf("now", "b")).toEqual(["b-1"]);
+    expect(keysOf("idle", "b")).toEqual(["b-2"]);
+    expect(keysOf("waiting", "b")).toEqual(["b-4"]);
+  });
+
+  it("lists every task the pill counts, a program's part included", () => {
+    const part = task({
+      id: "part",
+      key: "a-5",
+      projectId: "a",
+      parentId: "a-program",
+      status: "active",
+      activity: "running",
+      ...posture("active", "turn"),
+    });
+    const program = task({ id: "a-program", key: "a-6", projectId: "a", program: true } as never);
+    const all = board([...tasks, program, part], projects);
+    // The ordinary board folds a program's parts away; the count still counts them.
+    expect(
+      boardTilesOf(all, noFilter)
+        .get("working")
+        ?.map((tile) => tile.task.key),
+    ).not.toContain("a-5");
+    expect(boardCountedOf(all, "now", "a").map((tile) => tile.task.key)).toContain("a-5");
   });
 });

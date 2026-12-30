@@ -40,6 +40,7 @@
   "nowPanelBoardEmptyBacklog": "待辦清單是空的",
   "nowPanelBoardEmptyDropped": "本週沒有放棄的任務",
   "nowPanelBoardEmptyEarlier": "沒有相符的較早任務",
+  "nowPanelBoardEmptyIdle": "沒有閒置的任務",
   "nowPanelBoardEmptyLanded": "本週沒有完成的任務",
   "nowPanelBoardEmptyQueued": "沒有排入佇列的任務",
   "nowPanelBoardEmptyWaiting": "沒有等你處理的事",

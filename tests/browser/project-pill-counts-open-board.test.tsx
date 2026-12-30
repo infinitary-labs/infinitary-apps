@@ -57,9 +57,15 @@ async function openWith() {
   return { bridge, web: board.projects.find((project) => project.name === "website")?.id ?? "" };
 }
 
-/** Presses a count and reads what the board's card is asked to open. */
-async function press(kind: "waiting" | "working" | "idle") {
-  await userEvent.click(part(`[data-project-focus-pill] [data-pf-count="${kind}"]`));
+const COUNT = (kind: string) => `[data-project-focus-pill] ~ [data-pf-count="${kind}"]`;
+
+/** Reaches a count the way a keyboard does (Tab onto it, then Enter) or a pointer does, and reads what the board is asked. */
+async function press(kind: "waiting" | "working" | "idle", how: "pointer" | "keyboard") {
+  if (how === "pointer") await userEvent.click(part(COUNT(kind)));
+  else {
+    document.querySelector<HTMLElement>(COUNT(kind))?.focus();
+    await userEvent.keyboard("{Enter}");
+  }
   await expect.poll(() => asked()).not.toBeNull();
   expect(document.querySelector("[data-project-focus-row]")).toBeNull();
   const data = asked();
@@ -73,22 +79,36 @@ function asked(): unknown {
   return held && "panelCard" in held ? held.panelCard.data : null;
 }
 
-test("the name opens the row, and each count asks the board for its own list", async () => {
+test("the name and arrow open the row, and each count asks the board for its own list", async () => {
   const { web } = await openWith();
   // Section: a press on the name opens the row and asks for no board.
-  await userEvent.click(part("[data-project-focus-pill]"), { position: { x: 12, y: 13 } });
+  await userEvent.click(part("[data-project-focus-pill]"));
   await expect.poll(() => document.querySelector("[data-project-focus-row]")).not.toBeNull();
   expect(asked()).toBeNull();
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.querySelector("[data-project-focus-row]")).toBeNull();
 
-  // Section: every project, one list per count.
-  expect(await press("waiting")).toEqual({ focus: "waiting" });
-  expect(await press("working")).toEqual({ focus: "working", light: "now" });
-  expect(await press("idle")).toEqual({ focus: "working", light: "idle" });
+  // Section: the arrow opens the row too.
+  await userEvent.click(part(".fm-pf-go"));
+  await expect.poll(() => document.querySelector("[data-project-focus-row]")).not.toBeNull();
+  expect(asked()).toBeNull();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.querySelector("[data-project-focus-row]")).toBeNull();
 
-  // Section: the board narrows to the window's focus, which the pill's project holds.
+  // Section: every count is a named button of its own, and each asks for its own list, by key and pointer.
+  for (const kind of ["waiting", "working", "idle"] as const) {
+    const button = document.querySelector<HTMLButtonElement>(COUNT(kind));
+    expect(button?.tagName).toBe("BUTTON");
+    expect(button?.getAttribute("aria-label")).toMatch(/^Show the \d+ /);
+  }
+  expect(await press("waiting", "keyboard")).toEqual({ focus: "waiting" });
+  expect(await press("working", "keyboard")).toEqual({ focus: "working", light: "now" });
+  expect(await press("idle", "keyboard")).toEqual({ focus: "working", light: "idle" });
+
+  // Section: with one project focused every count still asks, and the board narrows to that focus.
   projectFocus.pick(web);
   await expect.poll(() => projectFocus.state().focus).toBe(web);
-  expect(await press("idle")).toEqual({ focus: "working", light: "idle" });
+  expect(await press("waiting", "pointer")).toEqual({ focus: "waiting" });
+  expect(await press("working", "pointer")).toEqual({ focus: "working", light: "now" });
+  expect(await press("idle", "pointer")).toEqual({ focus: "working", light: "idle" });
 });

@@ -356,8 +356,35 @@
   "recordDeliveryPullRequest": "Pull request",
   "recordDropCancel": "Cancel",
   "recordDropOpenCard": "Its card \"{title}\" still waits for your answer and goes away with it.",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "one": "Its {count} cards ({titles}) still wait for your answer and go away with it.",
+    "other": "Its {count} cards ({titles}) still wait for your answer and go away with it."
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "one": "Its part {keys} stays planned.",
+    "other": "Its {count} parts ({keys}) stay planned."
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "one": "Its part {keys} has started and keeps working.",
+    "other": "Its {count} parts that started ({keys}) keep working."
+  },
   "recordDropReviewStale": "This task changed. Review it again before dropping it.",
+  "recordDropStarted": "Drop {key}? It ends the task and keeps a copy of its unfinished work.",
   "recordDropTask": "Drop task",
+  "recordDropUnderway": {
+    "plural": "count",
+    "one": "{keys} is already working and will not be stopped.",
+    "other": "{count} tasks are already working ({keys}) and will not be stopped."
+  },
+  "recordDropUnstarted": "Drop {key}? It won't start, and there is no unfinished work to keep. Its record stays.",
+  "recordDropWaiting": {
+    "plural": "count",
+    "one": "{keys} is still waiting on this work. Dropping this task will not start it.",
+    "other": "{count} tasks are still waiting on this work ({keys}). Dropping this task will not start them."
+  },
   "recordEffortKeep": "Keep {running}",
   "recordEffortKeepCurrent": "Keep current reasoning",
   "recordEffortNow": "Change now",

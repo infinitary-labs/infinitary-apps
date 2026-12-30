@@ -70,6 +70,8 @@ class PhoneRecordRulesTest {
             val wantAttention = reading["attention"]?.takeUnless { it.isNull }
             assertEquals("$name: what needs attention", wantAttention["title"].text, attention?.title)
             assertEquals("$name: its guidance", wantAttention["guidance"].text, attention?.guidance)
+            assertEquals("$name: everything it waits on, where the sentence leaves some out",
+                wantAttention?.let { said -> said["rows"].list.map { it.text } }, attention?.rows)
             assertEquals("$name: where it sits and its tone",
                 wantAttention["urgent"].bool to wantAttention["danger"].bool, attention?.urgent to attention?.danger)
             assertEquals("$name: how it closed", reading["closed"].text, PhoneRecord.closedLine(task)?.words(now))
@@ -80,7 +82,9 @@ class PhoneRecordRulesTest {
             if (end != null && end != PhoneRecord.End.dismissQuestion) {
                 val refusal = PhoneRecord.dropRefusal(task, end)
                 assertEquals("$name: why it cannot be dropped", drop["refusal"].text, refusal)
-                assertEquals("$name: Drop task's question", drop["question"].text, if (refusal == null) PhoneRecord.dropQuestion(task, end) else null)
+                assertEquals("$name: Drop task's question",
+                    drop["question"]?.takeUnless { it.isNull }?.list?.map { PhoneNamedLine(it["text"].text!!, it["rows"].list.map { row -> row.text!! }) },
+                    if (refusal == null) PhoneRecord.dropQuestion(task, end) else null)
             } else {
                 assertNull("$name: no Drop task", drop)
             }

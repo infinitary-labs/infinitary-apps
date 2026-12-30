@@ -1204,7 +1204,7 @@
   "cardShareShowDecision": "إظهار ما أقرره",
   "cardShareShowDecisionLead": "عند الإيقاف، لا تذكر الصفحة إلا أنك اتخذت القرار. وبعد إظهار القرار، يبقى ظاهرًا.",
   "cardShareStays": "السلسلة، والإصدارات السابقة، والمهمة والمشروع والنموذج، وإجابتك.",
-  "cardShareStaysFiles": "الملفات المرفقة، ولا تذكر الصفحة إلا أسماءها: {names}",
+  "cardShareStaysFiles": "الملفات المرفقة، ولا تذكر الصفحة إلا أسماءها",
   "cardShareStaysHeading": "لا يُرسَل أبدًا",
   "cardShareStaysRecordings": "التسجيلات والأصوات. تعرض الصفحة صورتها الثابتة.",
   "cardShareTitle": "مشاركة هذه البطاقة كرابط",

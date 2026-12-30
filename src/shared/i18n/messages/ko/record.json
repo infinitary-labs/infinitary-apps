@@ -348,8 +348,30 @@
   "recordDeliveryPullRequest": "끌어오기 요청",
   "recordDropCancel": "취소",
   "recordDropOpenCard": "이 작업의 카드 “{title}”은(는) 아직 답을 기다리고 있고, 작업과 함께 사라져요.",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "other": "이 작업의 카드 {count}개({titles})가 아직 답을 기다리고 있고, 작업과 함께 사라져요."
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "other": "부분 {keys}은(는) 계획된 상태로 남아요."
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "other": "이미 시작한 부분 {keys}은(는) 계속 작업해요."
+  },
   "recordDropReviewStale": "이 작업이 바뀌었어요. 중단하기 전에 다시 검토하세요.",
+  "recordDropStarted": "{key}을(를) 중단할까요? 작업이 끝나고, 끝나지 않은 작업 내용은 사본으로 남아요.",
   "recordDropTask": "작업 중단",
+  "recordDropUnderway": {
+    "plural": "count",
+    "other": "{keys}은(는) 이미 작업 중이며 멈추지 않아요."
+  },
+  "recordDropUnstarted": "{key}을(를) 중단할까요? 시작되지 않고, 남길 작업 내용도 없어요. 작업 기록은 그대로 남아요.",
+  "recordDropWaiting": {
+    "plural": "count",
+    "other": "{keys}이(가) 아직 이 작업을 기다리고 있어요. 이 작업을 중단해도 그 작업은 시작되지 않아요."
+  },
   "recordEffortKeep": "{running} 유지",
   "recordEffortKeepCurrent": "현재 추론 유지",
   "recordEffortNow": "지금 바꾸기",

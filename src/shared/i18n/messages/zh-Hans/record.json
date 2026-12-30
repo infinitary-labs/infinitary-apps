@@ -348,8 +348,30 @@
   "recordDeliveryPullRequest": "拉取请求",
   "recordDropCancel": "取消",
   "recordDropOpenCard": "它的卡片“{title}”仍在等你回答，会随任务一起消失。",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "other": "它的 {count} 张卡片（{titles}）仍在等你回答，会随任务一起消失。"
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "other": "它的 {count} 个部分（{keys}）保持已计划状态。"
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "other": "它已开始的 {count} 个部分（{keys}）会继续工作。"
+  },
   "recordDropReviewStale": "此任务已有变化。放弃前请再审查一次。",
+  "recordDropStarted": "放弃 {key}？这会结束任务，并保留它未完成工作的副本。",
   "recordDropTask": "放弃任务",
+  "recordDropUnderway": {
+    "plural": "count",
+    "other": "{count} 个任务已在工作（{keys}），不会被停止。"
+  },
+  "recordDropUnstarted": "放弃 {key}？它不会开始，也没有未完成的工作需要保留。它的记录会保留。",
+  "recordDropWaiting": {
+    "plural": "count",
+    "other": "{count} 个任务仍在等待这项工作（{keys}）。放弃这个任务不会让它们开始。"
+  },
   "recordEffortKeep": "保留 {running}",
   "recordEffortKeepCurrent": "保留当前推理",
   "recordEffortNow": "立即更改",

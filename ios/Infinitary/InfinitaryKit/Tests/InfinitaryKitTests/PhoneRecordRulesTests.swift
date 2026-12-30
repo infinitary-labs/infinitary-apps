@@ -33,8 +33,9 @@ struct PhoneRecordRulesTests {
     /// card that names it.
     private struct Files: Decodable { let files: [Item]; let pictures: [Item]; let recordings: [Item]; let sounds: [Item]; let count: Int }
     private struct Item: Decodable, Equatable { var id: String? = nil; var src: String? = nil; let card: String }
-    private struct Attention: Decodable { let title: String; let guidance: String; let urgent: Bool; let danger: Bool }
-    private struct Drop: Decodable { let refusal: String?; let question: String? }
+    private struct Attention: Decodable { let title: String; let guidance: String; let urgent: Bool; let danger: Bool; let rows: [String] }
+    private struct Drop: Decodable { let refusal: String?; let question: [Line]? }
+    private struct Line: Decodable, Equatable { let text: String; let rows: [String] }
 
     private func fixture() throws -> Fixture {
         let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
@@ -78,6 +79,7 @@ struct PhoneRecordRulesTests {
             let attention = PhoneRecord.attention(task, now: recorded.now)
             #expect(attention?.title == reading.attention?.title, "\(name): what needs attention")
             #expect(attention?.guidance == reading.attention?.guidance, "\(name): its guidance")
+            #expect(attention?.rows == reading.attention?.rows, "\(name): everything it waits on, where the sentence leaves some out")
             #expect(attention?.urgent == reading.attention?.urgent && attention?.danger == reading.attention?.danger,
                     "\(name): where it sits and its tone")
             #expect(PhoneRecord.closedLine(task)?.words(now: recorded.now) == reading.closed, "\(name): how it closed")
@@ -86,7 +88,7 @@ struct PhoneRecordRulesTests {
             if let end = bar?.end, end != .dismissQuestion {
                 let refusal = PhoneRecord.dropRefusal(task, end: end)
                 #expect(refusal == reading.drop?.refusal, "\(name): why it cannot be dropped")
-                #expect((refusal == nil ? PhoneRecord.dropQuestion(task, end: end) : nil) == reading.drop?.question,
+                #expect((refusal == nil ? PhoneRecord.dropQuestion(task, end: end).map { Line(text: $0.text, rows: $0.rows) } : nil) == reading.drop?.question,
                         "\(name): Drop task's question")
             } else {
                 #expect(reading.drop == nil, "\(name): no Drop task")

@@ -954,7 +954,7 @@
   "cardShareShowDecision": "내 결정 보이기",
   "cardShareShowDecisionLead": "꺼 두면 페이지에는 결정했다는 사실만 보여요. 한 번 보인 결정은 계속 보여요.",
   "cardShareStays": "스레드, 이전 버전, 작업, 프로젝트와 모델, 그리고 내 답변.",
-  "cardShareStaysFiles": "첨부 파일. 페이지에는 이름만 보여요: {names}",
+  "cardShareStaysFiles": "첨부 파일. 페이지에는 이름만 보여요",
   "cardShareStaysHeading": "보내지 않는 것",
   "cardShareStaysRecordings": "녹화와 소리. 페이지에는 정지 이미지만 보여요.",
   "cardShareTitle": "이 카드를 링크로 공유",

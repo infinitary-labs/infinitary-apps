@@ -1054,7 +1054,7 @@
   "cardShareShowDecision": "Afficher ma décision",
   "cardShareShowDecisionLead": "Désactivé, la page indique seulement que vous avez décidé. Une fois affichée, une décision le reste.",
   "cardShareStays": "Le fil, les versions précédentes, la tâche, le projet et le modèle, ainsi que votre réponse.",
-  "cardShareStaysFiles": "Les fichiers joints, dont la page indique seulement le nom : {names}",
+  "cardShareStaysFiles": "Les fichiers joints, dont la page indique seulement le nom",
   "cardShareStaysHeading": "Jamais envoyé",
   "cardShareStaysRecordings": "Les enregistrements et les sons. La page affiche leur image fixe.",
   "cardShareTitle": "Partager cette carte sous forme de lien",

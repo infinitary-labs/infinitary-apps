@@ -1104,7 +1104,7 @@
   "cardShareShowDecision": "Pokaż moją decyzję",
   "cardShareShowDecisionLead": "Gdy to jest wyłączone, strona mówi tylko, że decyzja zapadła. Raz pokazana decyzja pozostaje widoczna.",
   "cardShareStays": "Wątek, wcześniejsze wersje, zadanie, projekt i model oraz twoja odpowiedź.",
-  "cardShareStaysFiles": "Załączone pliki, które strona tylko wymienia z nazwy: {names}",
+  "cardShareStaysFiles": "Załączone pliki, które strona tylko wymienia z nazwy",
   "cardShareStaysHeading": "Nigdy nie jest wysyłane",
   "cardShareStaysRecordings": "Nagrania i dźwięki. Strona pokazuje ich nieruchomy kadr.",
   "cardShareTitle": "Udostępnij tę kartę jako link",

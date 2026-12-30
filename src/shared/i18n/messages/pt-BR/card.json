@@ -1054,7 +1054,7 @@
   "cardShareShowDecision": "Mostrar o que eu decidir",
   "cardShareShowDecisionLead": "Desativado, a página diz só que você decidiu. Depois de mostrada, uma decisão continua visível.",
   "cardShareStays": "A conversa, as versões anteriores, a tarefa, o projeto e o modelo, e a sua resposta.",
-  "cardShareStaysFiles": "Arquivos anexados, que a página só cita pelo nome: {names}",
+  "cardShareStaysFiles": "Arquivos anexados, que a página só cita pelo nome",
   "cardShareStaysHeading": "Nunca enviado",
   "cardShareStaysRecordings": "Gravações e sons. A página mostra a imagem estática deles.",
   "cardShareTitle": "Compartilhar este cartão como link",

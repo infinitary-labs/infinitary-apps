@@ -348,8 +348,30 @@
   "recordDeliveryPullRequest": "プルリクエスト",
   "recordDropCancel": "キャンセル",
   "recordDropOpenCard": "カード「{title}」はまだあなたの回答を待っており、タスクと一緒になくなります。",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "other": "カード{count}枚（{titles}）はまだあなたの回答を待っており、タスクと一緒になくなります。"
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "other": "{count}件のパート（{keys}）は計画されたまま残ります。"
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "other": "開始済みの{count}件のパート（{keys}）は作業を続けます。"
+  },
   "recordDropReviewStale": "このタスクは変更されました。取りやめる前にもう一度確認してください。",
+  "recordDropStarted": "{key} を取りやめますか？タスクは終了し、未完了の作業のコピーは保存されます。",
   "recordDropTask": "タスクを取りやめ",
+  "recordDropUnderway": {
+    "plural": "count",
+    "other": "{count}件のタスク（{keys}）はすでに作業中で、停止されません。"
+  },
+  "recordDropUnstarted": "{key} を取りやめますか？開始されず、保存する未完了の作業もありません。記録は残ります。",
+  "recordDropWaiting": {
+    "plural": "count",
+    "other": "{count}件のタスク（{keys}）がまだこの作業を待っています。このタスクを取りやめても、それらは開始されません。"
+  },
   "recordEffortKeep": "{running} のままにする",
   "recordEffortKeepCurrent": "今の推論のままにする",
   "recordEffortNow": "今すぐ変える",

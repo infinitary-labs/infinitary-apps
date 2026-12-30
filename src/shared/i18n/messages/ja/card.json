@@ -954,7 +954,7 @@
   "cardShareShowDecision": "決めた内容を表示",
   "cardShareShowDecisionLead": "オフのときは、決めたことだけがページに表示されます。一度表示した決定は、表示されたままになります。",
   "cardShareStays": "スレッド、以前のバージョン、タスク、プロジェクト、モデル、そしてあなたの回答。",
-  "cardShareStaysFiles": "添付ファイル（ページには名前だけが表示されます）：{names}",
+  "cardShareStaysFiles": "添付ファイル（ページには名前だけが表示されます）",
   "cardShareStaysHeading": "送信されないもの",
   "cardShareStaysRecordings": "録画と音声。ページには静止画が表示されます。",
   "cardShareTitle": "このカードをリンクで共有",

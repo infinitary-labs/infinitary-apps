@@ -495,6 +495,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: [...family("talk"), "tasks-rest", ...family("task"), "big-home"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneAsks.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
+    // A long list's short sentence and the rows it opens to, as the record draws them.
+    "ios/Infinitary/InfinitaryApp/PhoneNamedLines.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneNamedLine.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTasks.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneAskList.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowMoves.swift",

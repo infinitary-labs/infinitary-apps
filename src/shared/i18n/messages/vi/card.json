@@ -954,7 +954,7 @@
   "cardShareShowDecision": "Hiện quyết định của tôi",
   "cardShareShowDecisionLead": "Khi tắt, trang chỉ cho biết bạn đã quyết định. Một khi đã hiện, quyết định sẽ luôn hiện.",
   "cardShareStays": "Chuỗi trao đổi, các phiên bản trước, tác vụ, dự án và mô hình, cùng câu trả lời của bạn.",
-  "cardShareStaysFiles": "Tệp đính kèm, trang chỉ nêu tên: {names}",
+  "cardShareStaysFiles": "Tệp đính kèm, trang chỉ nêu tên",
   "cardShareStaysHeading": "Không bao giờ được gửi",
   "cardShareStaysRecordings": "Bản ghi hình và âm thanh. Trang chỉ hiện ảnh tĩnh của chúng.",
   "cardShareTitle": "Chia sẻ thẻ này dưới dạng liên kết",

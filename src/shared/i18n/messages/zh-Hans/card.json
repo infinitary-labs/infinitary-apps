@@ -954,7 +954,7 @@
   "cardShareShowDecision": "显示我的决定",
   "cardShareShowDecisionLead": "关闭时，页面只说明你已做出决定。决定一经显示，就会一直显示。",
   "cardShareStays": "讨论、早先的版本、任务、项目和模型，以及你的回答。",
-  "cardShareStaysFiles": "附件，页面只列出它们的名称：{names}",
+  "cardShareStaysFiles": "附件，页面只列出它们的名称",
   "cardShareStaysHeading": "永远不会发送",
   "cardShareStaysRecordings": "录制内容和声音。页面只显示它们的静态画面。",
   "cardShareTitle": "以链接分享这张卡片",

@@ -364,8 +364,40 @@
   "recordDeliveryPullRequest": "Demande de tirage",
   "recordDropCancel": "Annuler",
   "recordDropOpenCard": "Sa carte « {title} » attend encore votre réponse et disparaîtra avec elle.",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "one": "Ses {count} cartes ({titles}) attendent encore votre réponse et disparaîtront avec elle.",
+    "many": "Ses {count} cartes ({titles}) attendent encore votre réponse et disparaîtront avec elle.",
+    "other": "Ses {count} cartes ({titles}) attendent encore votre réponse et disparaîtront avec elle."
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "one": "Sa partie {keys} reste planifiée.",
+    "many": "Ses {count} parties ({keys}) restent planifiées.",
+    "other": "Ses {count} parties ({keys}) restent planifiées."
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "one": "Sa partie {keys} a démarré et continue de travailler.",
+    "many": "Ses {count} parties qui ont démarré ({keys}) continuent de travailler.",
+    "other": "Ses {count} parties qui ont démarré ({keys}) continuent de travailler."
+  },
   "recordDropReviewStale": "Cette tâche a changé. Regardez-la de nouveau avant de l’écarter.",
+  "recordDropStarted": "Écarter {key} ? Cela met fin à la tâche et conserve une copie de son travail inachevé.",
   "recordDropTask": "Écarter la tâche",
+  "recordDropUnderway": {
+    "plural": "count",
+    "one": "{keys} est déjà au travail et ne sera pas arrêtée.",
+    "many": "{count} tâches sont déjà au travail ({keys}) et ne seront pas arrêtées.",
+    "other": "{count} tâches sont déjà au travail ({keys}) et ne seront pas arrêtées."
+  },
+  "recordDropUnstarted": "Écarter {key} ? Elle ne démarrera pas, et il n’y a aucun travail inachevé à conserver. Sa fiche reste.",
+  "recordDropWaiting": {
+    "plural": "count",
+    "one": "{keys} attend encore ce travail. Écarter cette tâche ne la démarrera pas.",
+    "many": "{count} tâches attendent encore ce travail ({keys}). Écarter cette tâche ne les démarrera pas.",
+    "other": "{count} tâches attendent encore ce travail ({keys}). Écarter cette tâche ne les démarrera pas."
+  },
   "recordEffortKeep": "Garder {running}",
   "recordEffortKeepCurrent": "Garder le raisonnement actuel",
   "recordEffortNow": "Changer maintenant",

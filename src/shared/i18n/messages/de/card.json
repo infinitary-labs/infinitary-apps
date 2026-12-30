@@ -1004,7 +1004,7 @@
   "cardShareShowDecision": "Meine Entscheidung zeigen",
   "cardShareShowDecisionLead": "Ist das aus, sagt die Seite nur, dass du entschieden hast. Einmal gezeigt, bleibt eine Entscheidung sichtbar.",
   "cardShareStays": "Der Verlauf, frühere Versionen, die Aufgabe, Projekt und Modell sowie deine Antwort.",
-  "cardShareStaysFiles": "Angehängte Dateien, die die Seite nur nennt: {names}",
+  "cardShareStaysFiles": "Angehängte Dateien, die die Seite nur nennt",
   "cardShareStaysHeading": "Wird nie gesendet",
   "cardShareStaysRecordings": "Aufnahmen und Töne. Die Seite zeigt ihr Standbild.",
   "cardShareTitle": "Diese Karte als Link teilen",

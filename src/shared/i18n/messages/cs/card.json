@@ -1104,7 +1104,7 @@
   "cardShareShowDecision": "Zobrazit, jak se rozhodnu",
   "cardShareShowDecisionLead": "Když je vypnuto, stránka uvede jen, že rozhodnutí padlo. Jakmile se rozhodnutí zobrazí, zůstane zobrazené.",
   "cardShareStays": "Vlákno, starší verze, úkol, projekt a model a vaše odpověď.",
-  "cardShareStaysFiles": "Přiložené soubory, které stránka jen pojmenuje: {names}",
+  "cardShareStaysFiles": "Přiložené soubory, které stránka jen pojmenuje",
   "cardShareStaysHeading": "Nikdy se neodesílá",
   "cardShareStaysRecordings": "Nahrávky a zvuky. Stránka ukáže jen jejich náhledový obrázek.",
   "cardShareTitle": "Sdílet tuto kartu jako odkaz",

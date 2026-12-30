@@ -348,7 +348,9 @@ describe("comments on a pull request", () => {
     waiting.state.comments = Object.assign([], {
       incomplete: "a note author's project access could not be read",
     });
-    await expect(waiting.delivery().comments.readTask("invite")).rejects.toThrow(/could not be read/);
+    await expect(waiting.delivery().comments.readTask("invite")).rejects.toThrow(
+      /could not be read/,
+    );
     expect(waiting.wakes()).toEqual([]);
   });
 
@@ -392,7 +394,9 @@ describe("comments on a pull request", () => {
     await expect(
       h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge }),
     ).rejects.toThrow(/too large/);
-    expect(h.wakes("first")[0]?.unread).toBe("a merge request discussion is too large to read alone");
+    expect(h.wakes("first")[0]?.unread).toBe(
+      "a merge request discussion is too large to read alone",
+    );
     expect(h.wakes("first")[0]?.comments).toHaveLength(1);
     expect(h.wakes("second")).toEqual([]);
     expect(h.tasks.get("second")?.delivery?.commentCursor?.unreadTold).toEqual([

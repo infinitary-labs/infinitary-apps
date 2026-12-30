@@ -167,8 +167,8 @@ export async function readGitLabMergeRequestComments(
     leftOut = true;
   }
   // A discussion too large alone was left out, so the reading is not complete either.
-  // i18n-exempt: served to the crewmate in the unread wake
   if (budget.skipped) {
+    // i18n-exempt: served to the crewmate in the unread wake
     incomplete ??= "a merge request discussion is too large to read alone";
     leftOut = true;
   }

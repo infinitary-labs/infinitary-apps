@@ -59,7 +59,14 @@ export class PullComments {
     if (!read) return;
     const reason = unreadReason(read, cursor?.unreadTold);
     if (read.fresh.length > 0 || reason)
-      this.wake(taskId, numberLabel(forge, number), number, read.fresh.map(factOf), undefined, reason);
+      this.wake(
+        taskId,
+        numberLabel(forge, number),
+        number,
+        read.fresh.map(factOf),
+        undefined,
+        reason,
+      );
     this.options.tasks.delivery.recordChangeEvidence(taskId, {
       commentCursor: toldCursor(read.cursor, reason, cursor?.unreadTold),
     });
@@ -212,7 +219,10 @@ export class PullComments {
     unread: string | undefined,
   ): void {
     const ids = comments.map((comment) => comment.id).join(",");
-    const once = `pull-comments:${number}:${createHash("sha256").update(`${unread ?? ""}:${ids}`).digest("hex").slice(0, 16)}`;
+    const once = `pull-comments:${number}:${createHash("sha256")
+      .update(`${unread ?? ""}:${ids}`)
+      .digest("hex")
+      .slice(0, 16)}`;
     this.options.steer?.(taskId, {
       facts: {
         kind: "pull-comments",

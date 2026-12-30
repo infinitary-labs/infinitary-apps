@@ -284,9 +284,11 @@ data class PhoneProjectsPage(
 
     /** The projects the list shows for the typed words, by the computer's own rule (`settings/projectSearch.ts`). */
     fun found(words: String): List<Project> {
-        val typed = words.trim()
+        val typed = words.trim().lowercase()
         if (search == null || typed.isEmpty()) return projects
-        return projects.filter { project -> project.terms.orEmpty().any { it.contains(typed, ignoreCase = true) } }
+        // Both sides lowercased, as the computer matches: `ignoreCase` also compares upper case letters, so it would
+        // find "kırmızı" by "kirmizi", which the computer does not.
+        return projects.filter { project -> project.terms.orEmpty().any { it.lowercase().contains(typed) } }
     }
 }
 

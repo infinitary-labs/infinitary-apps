@@ -439,7 +439,9 @@ it("keeps a legacy work-computer copy when a home-only project gains an address"
   const localId = "meter-project";
   const repos = join(data, "repos");
   mkdirSync(repos);
-  await git(repos, ["clone", "--quiet", "--bare", source, `local-${localId}`]);
+  const local = join(repos, `local-${localId}`);
+  await git(repos, ["clone", "--quiet", "--bare", source, local]);
+  await git(local, ["remote", "remove", "origin"]);
   const copies = new WorkingCopies(data, { pool: false });
   const { dir, branch } = await copies.prepare(
     task,

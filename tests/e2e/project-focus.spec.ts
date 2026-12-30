@@ -242,6 +242,8 @@ function crewLight(page: Page, taskId: string): Promise<number> {
 }
 
 const pill = (page: Page): Locator => page.locator("[data-project-focus-pill]");
+// The folded pill's name, its counts and its arrow are separate buttons inside one outline.
+const whole = (page: Page): Locator => page.locator("[data-topbar] .fm-pf-split");
 const row = (page: Page): Locator => page.locator("[data-project-focus-row]");
 const option = (page: Page, key: string): Locator =>
   page.locator(`[data-project-focus-option="${key}"]`);
@@ -671,7 +673,7 @@ function seedSplit(userDataDir: string): void {
 }
 
 const count = (page: Page, which: string): Locator =>
-  pill(page).locator(`[data-pf-count="${which}"]`);
+  whole(page).locator(`[data-pf-count="${which}"]`);
 
 test("the pill and the collapsed Tasks summary count crew working now apart from idle Working, as the stage paints them", async () => {
   // INF-9261's plan, the captain's "Split by color: ember counts crew
@@ -717,7 +719,7 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     const pictures = process.env.FM_SPLIT_PICTURES;
     if (pictures) {
       mkdirSync(pictures, { recursive: true });
-      await regionShot(pill(page), join(pictures, "pill-folded.png"));
+      await regionShot(whole(page), join(pictures, "pill-folded.png"));
       await regionShot(dockSummary(page, "now"), join(pictures, "tasks-summary.png"));
       await pressWindowKey(app, "p", ["meta", "shift"]);
       await expect(row(page)).toBeVisible();
@@ -759,7 +761,7 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await page.keyboard.press("Escape");
     await expect(row(page)).toHaveCount(0);
     if (process.env.FM_SPLIT_HERO)
-      await heroShot(app, page, { region: pill(page), name: "project-pill-split-counts" });
+      await heroShot(app, page, { region: whole(page), name: "project-pill-split-counts" });
   } finally {
     if (jobDir) writeFileSync(join(jobDir, ".posture-release"), "done");
     await launched.close();

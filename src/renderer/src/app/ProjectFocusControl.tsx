@@ -589,6 +589,7 @@ function SummaryPill({
         type="button"
         className="fm-pf-part fm-pf-name"
         data-project-focus-pill=""
+        data-pf-focused={focused ? "" : undefined}
         aria-haspopup="true"
         aria-expanded="false"
         aria-label={m.shellProjectFocusPill({ words })}

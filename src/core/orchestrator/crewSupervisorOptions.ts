@@ -761,6 +761,8 @@ export type CrewSupervisorOptions = {
    * `inLimit` its commands still inside their limit too (`JobManager.killForOwner`).
    */
   killJobs?: (taskId: string, also?: { inLimit: true }) => void;
+  /** A local non-Pi conversation took the result of a job a Pi shell started. */
+  heardNonPiAppReplies?: (taskId: string, ids: readonly string[]) => void;
   /**
    * The purge's hold on each folder a session it let go of may still write
    * into, kept across a quit for the next start (docs/task-retention.md).

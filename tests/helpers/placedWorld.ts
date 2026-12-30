@@ -749,7 +749,8 @@ export async function world(
               ...(jobs
                 ? {
                     runBash: (input) => runInLimit(jobs, input),
-                    heardAppReplies: (owner, ids) => jobs.heardAppReplies(owner, ids),
+                    noteAppReplyDelivery: (owner, delivery) =>
+                      jobs.noteAppReplyDelivery(owner, delivery),
                     backgroundBash: (ownerId, canRelease) =>
                       canRelease
                         ? jobs.backgroundAfterGuidance(ownerId, canRelease)
@@ -766,6 +767,7 @@ export async function world(
                   ? {}
                   : { oldestRunningJob: (task: string) => jobs.oldestRunningJob(task) }),
                 runningOutputs: (task: string) => jobs.runningOutputs(task),
+                noteAppReplyDelivery: (task, delivery) => jobs.noteAppReplyDelivery(task, delivery),
                 killJobs: (task: string) => jobs.killForOwner(task),
               }
             : {}),

@@ -280,7 +280,8 @@ function stopsBrowser(message: AxiCallMessage): boolean {
 type ActiveAppCommand = {
   request: string;
   jobId: string;
-  waiting: () => "running" | "delivery" | undefined;
+  pending: () => boolean;
+  answered: boolean;
 };
 
 type Grant = {
@@ -714,15 +715,18 @@ export class AxiChannel {
     };
     const jobId = form.get("shell") ?? "";
     const identity = JSON.stringify([command.tool, command.cwd, command.argv]);
+    let keptByThisShell = false;
     for (const active of grant.active) {
       if (active.request !== identity) continue;
-      const waiting = active.waiting();
-      if (!waiting) continue;
+      if (active.answered && active.jobId === jobId) {
+        keptByThisShell = true;
+        continue;
+      }
+      if (!active.answered && !active.pending()) continue;
       // i18n-exempt: a refusal the crewmate reads in English
-      const message =
-        waiting === "running"
-          ? `This command is already running as job ${active.jobId}.`
-          : `The result of this command is still due from job ${active.jobId}.`;
+      const message = active.answered
+        ? `The result of this command is still due from job ${active.jobId}.`
+        : `This command is already running as job ${active.jobId}.`;
       answer(failed(message, "BUSY"));
       return;
     }
@@ -733,13 +737,9 @@ export class AxiChannel {
     const release = () => {
       if (active) grant.active.delete(active);
     };
-    const job = this.options.shellJobs?.noteAppCommand(
-      grant.taskId,
-      jobId,
-      piJob ? release : undefined,
-    );
+    const job = this.options.shellJobs?.noteAppCommand(grant.taskId, jobId, piJob);
     if (job) {
-      active = { request: identity, jobId, waiting: job.waiting };
+      active = { request: identity, jobId, pending: job.pending, answered: false };
       grant.active.add(active);
     }
     const owner = piJob && job ? new AbortController() : undefined;
@@ -754,11 +754,15 @@ export class AxiChannel {
     if (owner) response.once("close", disconnected);
     try {
       const outcome = await this.run(grant, command, owner);
-      if (!response.destroyed) answer(outcome);
+      if (!response.destroyed) {
+        // Repeated snapshots in one shell need only one guard for their shared exit.
+        if (active && !keptByThisShell && job?.keepReply(release)) active.answered = true;
+        answer(outcome);
+      }
     } finally {
       clearInterval(keepAlive);
       response.off("close", disconnected);
-      if (!job?.kept) release();
+      if (!active?.answered) release();
     }
   }
 

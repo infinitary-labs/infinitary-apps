@@ -337,6 +337,7 @@ export async function placed(
     runningOutputs?: SessionHostOptions["runningOutputs"];
     /** How long a saved update waits for the home before it lets the save go there. */
     updateReturnMs?: number;
+    noteAppReplyDelivery?: SessionHostOptions["noteAppReplyDelivery"];
     /** The commit name a conversation's shell carries (`workspace/commitName.ts`). */
     commitName?: SessionHostOptions["commitName"];
     /** Which of the computer's own accounts a binding is (`OwnAccounts`). */
@@ -409,7 +410,12 @@ export async function placed(
         const copies = options.copies
           ? Object.assign(folderCopies(dir), options.copies === true ? {} : options.copies)
           : undefined;
-        const factory = createPiSessionFactory({ agentDir: join(dir, "pi-agent") });
+        const factory = createPiSessionFactory({
+          agentDir: join(dir, "pi-agent"),
+          ...(options.noteAppReplyDelivery
+            ? { noteAppReplyDelivery: options.noteAppReplyDelivery }
+            : {}),
+        });
         const pi: typeof factory = {
           ...factory,
           open: (spec) => {
@@ -423,6 +429,9 @@ export async function placed(
           ...(options.leftovers ? { leftovers: options.leftovers } : {}),
           ...(options.accountMoved ? { accountMoved: options.accountMoved } : {}),
           ...(options.runningOutputs ? { runningOutputs: options.runningOutputs } : {}),
+          ...(options.noteAppReplyDelivery
+            ? { noteAppReplyDelivery: options.noteAppReplyDelivery }
+            : {}),
           ...(options.commitName ? { commitName: options.commitName } : {}),
           ...(options.accounts ? { accounts: options.accounts } : {}),
           ...(options.commands ? { commands: options.commands } : {}),

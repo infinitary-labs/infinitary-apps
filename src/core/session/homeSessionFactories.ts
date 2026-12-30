@@ -42,7 +42,10 @@ export function startHomeSessionFactories({
   paths: Pick<AppPaths, "piAgentDir">;
   version: string;
   clock: SessionClock;
-  jobs: Pick<JobManager, "run" | "backgroundNow" | "backgroundAfterGuidance" | "heardAppReplies">;
+  jobs: Pick<
+    JobManager,
+    "run" | "backgroundNow" | "backgroundAfterGuidance" | "noteAppReplyDelivery"
+  >;
   vault: AccountStore["vault"];
   served: AccountStore["served"];
   antigravity: Pick<AntigravityHome, "sessions">;
@@ -62,7 +65,7 @@ export function startHomeSessionFactories({
       createPiSessionFactory({
         agentDir: paths.piAgentDir,
         runBash: (input) => jobs.run(input),
-        heardAppReplies: (ownerId, ids) => jobs.heardAppReplies(ownerId, ids),
+        noteAppReplyDelivery: (owner, delivery) => jobs.noteAppReplyDelivery(owner, delivery),
         backgroundBash: (ownerId, canRelease) =>
           canRelease
             ? jobs.backgroundAfterGuidance(ownerId, canRelease)

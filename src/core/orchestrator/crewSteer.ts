@@ -56,8 +56,8 @@ import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import {
+  jobReplies,
   moveWaitingCommands,
-  piJobReplies,
   releasePiShellAfterSteer,
   runsPi,
 } from "./waitingCommands";
@@ -1390,6 +1390,9 @@ export class CrewSteer {
     const input = candidates.length === 1 ? candidates[0] : undefined;
     if (!input) return;
     task.turn.noteHeard(input);
+    // A work host owns its own jobs; only release a local non-Pi delivery here.
+    if (task.session && !task.session.answersPrompts && !runsPi(task))
+      this.core.options.heardNonPiAppReplies?.(task.id, jobReplies(this.core, input.rows));
     task.heardRows ??= new Map();
     for (const row of input.rows) task.heardRows.set(row, this.core.now());
     markNoticesRead(this.core.options.inbox, input.rows);
@@ -1445,7 +1448,7 @@ export class CrewSteer {
     task.handedInputs = [...(task.handedInputs ?? []), input];
     for (const id of ids) this.steeringRows.add(id);
     try {
-      const replies = piJobReplies(this.core, task, ids);
+      const replies = jobReplies(this.core, ids);
       if (replies.length) await session.steer(text, images, order, replies);
       else if (images) await session.steer(text, images, order);
       else if (order) await session.steer(text, undefined, order);

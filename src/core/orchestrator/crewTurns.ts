@@ -64,7 +64,7 @@ import { consentsClosed, filedFacts, ReportSorting } from "./reportSorting";
 import { readTurnCommits } from "./turnCommits";
 import { refusedUnread, type ToldPrompt, tellAgain } from "./unreadPrompt";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
-import { piJobReplies } from "./waitingCommands";
+import { jobReplies } from "./waitingCommands";
 import {
   batchWakeKind,
   keptReportNote,
@@ -322,7 +322,7 @@ export class CrewTurns {
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
-      let replies = piJobReplies(this.core, task, ids);
+      let replies = jobReplies(this.core, ids);
       // A computer that runs work takes one frame of its link per order, this turn's context
       // included: the lane's last notices, then its last rows, that would pass it leave the
       // prompt, unspent, and go in the next one. One row always goes; a prompt still too long is
@@ -341,7 +341,7 @@ export class CrewTurns {
         ({ text: laneText, images: laneImages } = laneOf(rows));
         ({ served, lane, pending } = compose(directions, computers, timeZone, folders, assignment));
         order = laneOrder(ids);
-        replies = piJobReplies(this.core, task, ids);
+        replies = jobReplies(this.core, ids);
       }
       // This computer is being updated: the turn never reaches its model,
       // and its rows go again once the update is over (`saveForUpdate`).

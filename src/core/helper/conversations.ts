@@ -498,7 +498,7 @@ export async function startConversations(options: {
       pi: createPiSessionFactory({
         agentDir: join(options.dataDir, "pi-agent"),
         runBash: (input) => jobs.run(input),
-        heardAppReplies: (ownerId, ids) => jobs.heardAppReplies(ownerId, ids),
+        noteAppReplyDelivery: (owner, delivery) => jobs.noteAppReplyDelivery(owner, delivery),
         backgroundBash: (ownerId, canRelease) =>
           canRelease
             ? jobs.backgroundAfterGuidance(ownerId, canRelease)
@@ -605,6 +605,7 @@ export async function startConversations(options: {
     runningJobCount: (task) => jobs.runningJobCount(task),
     oldestRunningJob: (task) => jobs.oldestRunningJob(task),
     runningOutputs: (task) => jobs.runningOutputs(task),
+    noteAppReplyDelivery: (task, delivery) => jobs.noteAppReplyDelivery(task, delivery),
     killJobs: (task) => jobs.killForOwner(task),
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     // A card must respect the same closed places as the files command on this computer.

@@ -910,7 +910,7 @@
     {
       "from": "helper",
       "to": "jobs",
-      "why": "runs crewmates' commands, moves shell waits to jobs and releases repeat guards when placed Pi receives a job reply"
+      "why": "runs crewmates' commands, moves shell waits to jobs and releases repeat guards when a placed conversation receives a job reply"
     },
     {
       "from": "helper",
@@ -1120,7 +1120,7 @@
     {
       "from": "orchestrator",
       "to": "jobs",
-      "why": "releases Pi shell waits after queuing guidance and wakes a crewmate when its job exits"
+      "why": "releases Pi shell waits after queuing guidance, wakes a crewmate at job exit and acknowledges a non-Pi job reply read here"
     },
     {
       "from": "orchestrator",
@@ -2100,7 +2100,7 @@
     {
       "from": "axi",
       "to": "jobs",
-      "why": "associates app commands with Pi shell jobs and blocks repeats while their replies are due"
+      "why": "associates app requests with Pi shells and blocks matching requests while they are unanswered or a late reply is still due"
     },
     {
       "from": "axi",

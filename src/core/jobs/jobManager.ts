@@ -260,6 +260,11 @@ export function posixBash(
     .find(runs);
 }
 
+export type AppReplyDelivery =
+  | { kind: "pi-input"; conversation: string; ids: readonly string[] }
+  | { kind: "pi-answer"; conversation: string }
+  | { kind: "non-pi-input"; ids: readonly string[] };
+
 export class JobManager {
   private readonly jobs = new Map<string, RunningJob>();
   private readonly limited = new Map<
@@ -272,7 +277,10 @@ export class JobManager {
       abandoning: boolean;
     }
   >();
-  private readonly appReplies = new Map<string, { ownerId: string; release: Array<() => void> }>();
+  private readonly appReplies = new Map<
+    string,
+    { ownerId: string; release: Array<() => void>; readByPi?: string }
+  >();
   private readonly now: () => number;
   /** The rows that outlive the process; absent with neither (tests). */
   private readonly rows: JobRowStore | undefined;
@@ -318,31 +326,45 @@ export class JobManager {
   noteAppCommand(
     ownerId: string,
     id: string,
-    release?: () => void,
-  ): { waiting: () => "running" | "delivery" | undefined; kept: boolean } | undefined {
+    ownsReply: boolean,
+  ): { pending: () => boolean; keepReply: (release: () => void) => boolean } | undefined {
     const job = this.limited.get(id)?.job ?? this.jobs.get(id);
     if (job?.pi !== true || job.ownerId !== ownerId) return undefined;
     job.appCommand = true;
-    const kept = release !== undefined && this.options.keepAppReplies?.() !== false;
-    if (kept) {
-      const reply = this.appReplies.get(id) ?? { ownerId, release: [] };
-      reply.release.push(release);
-      this.appReplies.set(id, reply);
-    }
+    const running = () =>
+      job.stoppedBy !== "owner" && job.stoppedBy !== "quit" && this.jobs.has(id);
     return {
-      kept,
-      waiting: () =>
-        this.jobs.has(id)
-          ? "running"
-          : this.appReplies.has(id) && !this.limited.has(id)
-            ? "delivery"
-            : undefined,
+      pending: () => ownsReply || running(),
+      keepReply: (release) => {
+        // Only an answer sent after the receipt needs delivery through the job exit.
+        if (!ownsReply || !running() || this.options.keepAppReplies?.() === false) return false;
+        const reply = this.appReplies.get(id) ?? { ownerId, release: [] };
+        reply.release.push(release);
+        this.appReplies.set(id, reply);
+        return true;
+      },
     };
   }
 
-  heardAppReplies(ownerId: string, jobIds: readonly string[]): void {
-    for (const id of jobIds)
-      if (!this.jobs.has(id) && !this.limited.has(id)) this.releaseAppReply(id, ownerId);
+  noteAppReplyDelivery(ownerId: string, delivery: AppReplyDelivery): void {
+    if (delivery.kind === "pi-input") {
+      for (const id of delivery.ids) {
+        const reply = this.appReplies.get(id);
+        if (reply?.ownerId === ownerId && !this.jobs.has(id))
+          reply.readByPi = delivery.conversation;
+      }
+      return;
+    }
+    for (const [id, reply] of this.appReplies) {
+      if (reply.ownerId !== ownerId || this.jobs.has(id)) continue;
+      // A reply already saved in Pi's conversation will not be sent again after a switch.
+      if (
+        delivery.kind === "pi-answer"
+          ? reply.readByPi === delivery.conversation
+          : reply.readByPi !== undefined || delivery.ids.includes(id)
+      )
+        this.releaseAppReply(id, ownerId);
+    }
   }
 
   private releaseAppReply(id: string, ownerId: string): void {

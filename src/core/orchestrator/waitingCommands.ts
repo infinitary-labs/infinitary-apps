@@ -6,8 +6,7 @@ export function runsPi(task: TaskRuntime | undefined): boolean {
   return (task?.session?.resume()?.backend ?? task?.backend) === "pi";
 }
 
-export function piJobReplies(core: CrewCore, task: TaskRuntime, ids: readonly number[]): string[] {
-  if (!runsPi(task)) return [];
+export function jobReplies(core: CrewCore, ids: readonly number[]): string[] {
   return ids.flatMap((id) => {
     const facts = core.options.inbox.get(id)?.facts;
     return facts?.kind === "job-exit" ? [facts.jobId] : [];

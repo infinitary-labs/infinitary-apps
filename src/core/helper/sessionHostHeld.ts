@@ -30,6 +30,8 @@ export type Held = OutboxTask & {
   /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
   hooks?: HookRun[] | undefined;
   backend: SessionBackend | null;
+  /** Job exits sent to a non-Pi conversation, until it confirms the input's order. */
+  nonPiJobReplies?: Map<string, readonly string[]> | undefined;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
   /** What the open conversation left out of the working copy's own files, as it last read them. */

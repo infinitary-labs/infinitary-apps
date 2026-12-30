@@ -1,5 +1,7 @@
+import { execFile, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { decode } from "@toon-format/toon";
 import { expect, it, vi } from "vitest";
 import { BIN_DIR, channelFixture, shell } from "../../../tests/helpers/axiChannelFixture";
@@ -8,9 +10,12 @@ import { codexStandInRuntime, startCodexStandIn } from "../../../tests/helpers/c
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
+import { api, placed, sessionHostHooks, TASK } from "../../../tests/helpers/sessionHostWorld";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { taskFeedback } from "../feedback/feedbackCommand";
+import { hostEnv } from "../hostEnv";
 import { crewmateJobEndWake, type JobExit, JobManager } from "../jobs/jobManager";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir } from "../overflow";
@@ -21,6 +26,7 @@ import { readStops, taskStopsCommand } from "../tasks/taskStops";
 import { AxiChannel, SHELL_CAP_ENV } from "./channel";
 
 const fixture = channelFixture(bundleAxiProcess);
+sessionHostHooks();
 
 async function jobChannel(cwd: string, jobs: JobManager): Promise<AxiChannel> {
   const channel = await AxiChannel.open({
@@ -34,7 +40,82 @@ async function jobChannel(cwd: string, jobs: JobManager): Promise<AxiChannel> {
   return channel;
 }
 
-const piReply = it.each(["prompt", "steer"] as const);
+// PR #3471 repeat-guard review: the shell's lifetime is not the request's lifetime.
+it.each(["inside the same job", "from another shell after a foreground answer"])(
+  "allows a fresh browser snapshot %s",
+  async (repeat) => {
+    const cwd = scratchDir("pi-repeat-snapshot-");
+    const end = deferred<JobExit>();
+    const jobs = new JobManager({ onExit: end.resolve });
+    const channel = await jobChannel(cwd, jobs);
+    const entered = deferred<void>();
+    const first = deferred<BrowserAnswer>();
+    const snapshot = "infinitary-browser-axi snapshot";
+    let snapshots = 0;
+    const browser: CrewmateBrowser = {
+      inspect: async () => {
+        if (++snapshots > 1) return { text: "Release checks passed." };
+        entered.resolve();
+        return first.promise;
+      },
+      act: async () => ({ text: "Clicked the release check." }),
+      navigate: async () => ({ text: "Opened the release check." }),
+      capture: async () => ({ text: "No picture was requested." }),
+      close: async () => ({ text: "The page closed." }),
+      pages: async () => ({ text: "One page is open." }),
+    };
+    const ownerId = "task-reading-checks";
+    const shell = channel.grant(ownerId, { browser });
+    const run = (command: string) =>
+      jobs.run({ ownerId, cwd, command, shell, backgroundOnAbort: true });
+    const gate = join(cwd, "release");
+    execFileSync("mkfifo", [gate], { env: hostEnv() });
+    try {
+      const inside = repeat === "inside the same job";
+      const waiting = run(
+        inside ? `${snapshot} && ${snapshot}` : `${snapshot} && read -r < release`,
+      );
+      await entered.promise;
+      if (!inside) {
+        first.resolve({ text: "Release checks are still running." });
+        // Promotion takes the shell's current output; wait until the launcher printed the answer.
+        await expect
+          .poll(() => jobs.runningOutputs(ownerId)[0]?.text)
+          .toContain("Release checks are still running.");
+      }
+      jobs.backgroundNow(ownerId);
+      const receipt = await waiting;
+      if (receipt.kind !== "job") throw new Error("The shell should still be running");
+      if (inside) {
+        first.resolve({ text: "Release checks are still running." });
+        expect(await end.promise).toMatchObject({
+          jobId: receipt.jobId,
+          exitCode: 0,
+          tail: expect.stringContaining("Release checks passed."),
+        });
+      } else {
+        expect(receipt.tail).toContain("Release checks are still running.");
+        expect(await run(snapshot)).toMatchObject({
+          kind: "done",
+          exitCode: 0,
+          output: expect.stringContaining("Release checks passed."),
+        });
+        await promisify(execFile)("bash", ["-c", "printf '\\n' > release"], {
+          cwd,
+          env: hostEnv(),
+          timeout: 2_000,
+        });
+        await end.promise;
+      }
+      expect(snapshots).toBe(2);
+    } finally {
+      first.resolve({ text: "Release checks are still running." });
+      jobs.disposeAll();
+    }
+  },
+);
+
+const piReply = it.each(["prompt", "steer", "interrupted prompt"] as const);
 
 // PR #3471 review and issue #3485: the real launcher leaves one click and one whole reply.
 piReply("keeps the Pi job reply due until the provider answers the %s", async (delivery) => {
@@ -73,15 +154,20 @@ piReply("keeps the Pi job reply due until the provider answers the %s", async (d
   const replyInContext = deferred<string>();
   const answerFirst = deferred<void>();
   const answerWake = deferred<void>();
-  let asked = false;
+  const resumedContext = deferred<string>();
+  let requests = 0;
   const provider = await startCodexStandIn(async ({ raw }) => {
-    if (delivery === "steer" && !asked) {
-      asked = true;
+    requests += 1;
+    if (delivery === "steer" && requests === 1) {
       waiting.resolve();
       await answerFirst.promise;
+    } else if (delivery === "interrupted prompt" && requests === 2) {
+      resumedContext.resolve(raw);
+      await answerWake.promise;
     } else {
       replyInContext.resolve(raw);
       if (delivery === "steer") await answerWake.promise;
+      if (delivery === "interrupted prompt") await answerFirst.promise;
     }
     return { text: "I read the contribution guide.", stop: "complete" };
   });
@@ -100,7 +186,7 @@ piReply("keeps the Pi job reply due until the provider answers the %s", async (d
     jobs.backgroundNow(ownerId);
     const receipt = await runClick;
     if (receipt.kind !== "job") throw new Error("The pending click should have a job receipt");
-    jobs.heardAppReplies(ownerId, [receipt.jobId]);
+    jobs.noteAppReplyDelivery(ownerId, { kind: "non-pi-input", ids: [receipt.jobId] });
     expect(await run(click)).toMatchObject({
       kind: "done",
       exitCode: 1,
@@ -121,7 +207,7 @@ piReply("keeps the Pi job reply due until the provider answers the %s", async (d
     expect(wake).toContain(`background job ${receipt.jobId}`);
     expect(wake).toContain("page:\n  title: Starting a contribution");
     expect(wake).toContain(guide.trimEnd());
-    jobs.heardAppReplies("another-task", [receipt.jobId]);
+    jobs.noteAppReplyDelivery("another-task", { kind: "non-pi-input", ids: [receipt.jobId] });
     expect(await run(click)).toMatchObject({
       kind: "done",
       exitCode: 1,
@@ -138,7 +224,7 @@ piReply("keeps the Pi job reply due until the provider answers the %s", async (d
     );
     const session = await createPiSessionFactory({
       agentDir: join(cwd, "pi"),
-      heardAppReplies: (owner, ids) => jobs.heardAppReplies(owner, ids),
+      noteAppReplyDelivery: (owner, delivery) => jobs.noteAppReplyDelivery(owner, delivery),
     }).open(codingSpec({ binding: { backend: "pi", runtime }, cwd, owner: ownerId, model }));
     try {
       if (delivery === "steer") {
@@ -158,6 +244,28 @@ piReply("keeps the Pi job reply due until the provider answers the %s", async (d
           answerWake.resolve();
           await turn;
         }
+      } else if (delivery === "interrupted prompt") {
+        // PR #3471 repeat-guard review: the saved reply is not queued a second time after Interrupt.
+        const turn = session.prompt(wake, undefined, undefined, [receipt.jobId]);
+        try {
+          expect(await replyInContext.promise).toContain(`background job ${receipt.jobId}`);
+          const stopped = session.abort();
+          await Promise.all([stopped, turn]);
+        } finally {
+          answerFirst.resolve();
+        }
+        const next = session.prompt("Continue reading the contribution guide.");
+        try {
+          expect(await resumedContext.promise).toContain(`background job ${receipt.jobId}`);
+          expect(await run(click)).toMatchObject({
+            kind: "done",
+            exitCode: 1,
+            output: expect.stringContaining(`still due from job ${receipt.jobId}`),
+          });
+        } finally {
+          answerWake.resolve();
+          await next;
+        }
       } else {
         await session.prompt(wake, undefined, undefined, [receipt.jobId]);
         expect(await replyInContext.promise).toContain(`background job ${receipt.jobId}`);
@@ -174,6 +282,112 @@ piReply("keeps the Pi job reply due until the provider answers the %s", async (d
     await provider.close();
   }
 });
+
+// PR #3471 repeat-guard review: a Claude conversation can take over a task with a Pi reply due.
+it.each(["while Pi's job runs", "after Interrupt in Pi"])(
+  "allows a repeat after switching to Claude %s",
+  async (when) => {
+    const cwd = scratchDir("pi-reply-to-claude-");
+    const exit = deferred<JobExit>();
+    const jobs = new JobManager({ onExit: exit.resolve });
+    const channel = await jobChannel(cwd, jobs);
+    const claude = await scriptedClaudeWorld();
+    const first = deferred<BrowserAnswer>();
+    const entered = deferred<void>();
+    let snapshots = 0;
+    const browser: CrewmateBrowser = {
+      inspect: async () => {
+        if (++snapshots > 1) return { text: "The build is now green." };
+        entered.resolve();
+        return first.promise;
+      },
+      act: async () => ({ text: "Clicked the build." }),
+      navigate: async () => ({ text: "Opened the build." }),
+      capture: async () => ({ text: "No picture was requested." }),
+      close: async () => ({ text: "The page closed." }),
+      pages: async () => ({ text: "One page is open." }),
+    };
+    const snapshot = "infinitary-browser-axi snapshot";
+    const run = (pi: boolean) =>
+      jobs.run({
+        ownerId: TASK,
+        cwd,
+        command: snapshot,
+        shell: channel.grant(TASK, { browser }),
+        ...(pi ? { backgroundOnAbort: true as const } : {}),
+      });
+    try {
+      const at = await placed({
+        claude,
+        noteAppReplyDelivery: (task, delivery) => jobs.noteAppReplyDelivery(task, delivery),
+      });
+      await at.open();
+      const launched = run(true);
+      await entered.promise;
+      jobs.backgroundNow(TASK);
+      const receipt = await launched;
+      if (receipt.kind !== "job") throw new Error("The Pi shell should have a job receipt");
+      const next = {
+        ...at.spec,
+        binding: { backend: "claude" as const },
+        model: claude.model,
+        fresh: true,
+      };
+      const interrupted = when === "after Interrupt in Pi";
+      const openClaude = () =>
+        at.order("inf:session:open", [{ orderId: "open:claude", task: TASK, spec: next }]);
+      if (!interrupted) {
+        await openClaude();
+        expect(await run(false)).toMatchObject({
+          kind: "done",
+          exitCode: 1,
+          output: expect.stringContaining(`already running as job ${receipt.jobId}`),
+        });
+      }
+      first.resolve({ text: "The build still has one check running." });
+      const wake = renderWake(crewmateJobEndWake(await exit.promise));
+      if (interrupted) {
+        const request = api.nextRequest();
+        api.answer((_request, response) => {
+          response.writeHead(200, { "content-type": "text/event-stream" });
+          response.flushHeaders();
+        });
+        await at.order("inf:session:prompt", [
+          { orderId: "rows:pi-job-exit", task: TASK, text: wake, jobReplies: [receipt.jobId] },
+        ]);
+        expect((await request).raw).toContain("The build still has one check running.");
+        await at.order("inf:session:abort", [{ orderId: "interrupt:pi", task: TASK }]);
+        await at.ended(1);
+        await openClaude();
+      }
+      expect(await run(false)).toMatchObject({
+        kind: "done",
+        exitCode: 1,
+        output: expect.stringContaining(`still due from job ${receipt.jobId}`),
+      });
+      claude.answer({ text: "I received the build snapshot." });
+      await at.order("inf:session:prompt", [
+        {
+          orderId: "rows:job-exit",
+          task: TASK,
+          text: wake,
+          ...(interrupted ? {} : { jobReplies: [receipt.jobId] }),
+        },
+      ]);
+      await at.ended(interrupted ? 2 : 1);
+      expect(claude.served().at(-1)?.said).toContain("The build still has one check running.");
+      expect(await run(false)).toMatchObject({
+        kind: "done",
+        exitCode: 0,
+        output: expect.stringContaining("The build is now green."),
+      });
+      expect(snapshots).toBe(2);
+    } finally {
+      first.resolve({ text: "The build still has one check running." });
+      jobs.disposeAll();
+    }
+  },
+);
 
 // PR #3471 review: the browser's 120-second build allowance outlasts the command worker's minute.
 it("returns the original Pi browser reply after one minute", async () => {

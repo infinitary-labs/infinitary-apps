@@ -18,6 +18,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { isMessageTooBig, isProviderRefusal } from "@shared/plainProblem";
 import type { Reasoning } from "@shared/reasoning";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
+import type { AppReplyDelivery } from "../jobs/jobManager";
 import type { ServedInstructions, ServedMessage, ServedState } from "../orchestrator/seat";
 import { modelTurnsErrorMessage } from "../session/bounds";
 import { compactionNow } from "../session/compaction";
@@ -155,8 +156,7 @@ export class PiRollingSession implements ModelSession {
   }> = [];
   private readonly servedPrefix: ServedPrefix;
   private servedPromptPending = false;
-  /** Job replies in Pi’s context that the provider has not answered yet. */
-  private jobReplies: readonly string[] | undefined;
+  private promptJobReplies: readonly string[] | undefined;
   private promptOrder: string | undefined;
   private steerInputs: Array<{
     textSha256: string;
@@ -220,7 +220,7 @@ export class PiRollingSession implements ModelSession {
       /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
       shellCalls?: ShellCalls;
       backgroundBash?: (canRelease?: () => boolean) => boolean | Promise<boolean>;
-      heardAppReplies?: (ids: readonly string[]) => void;
+      noteAppReplyDelivery?: (delivery: AppReplyDelivery) => void;
       /** The runtime's summary guard; a local session has none (`guardSummaries`). */
       summaries?: SummaryGuard;
       /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
@@ -407,7 +407,7 @@ export class PiRollingSession implements ModelSession {
     refuseUnreadablePictures(this.session.model, images);
     const parts = toImageContents(images);
     this.promptOrder = order;
-    this.jobReplies = jobReplies;
+    this.promptJobReplies = jobReplies;
     this.steerInputs = [];
     this.given = [text];
     this.keptSteers = [];
@@ -435,7 +435,7 @@ export class PiRollingSession implements ModelSession {
     } finally {
       this.resending = false;
       this.promptOpen = false;
-      this.jobReplies = undefined;
+      this.promptJobReplies = undefined;
       this.executing.clear();
       this.inToolBatch = false;
       this.promptFinishes.delete(promptFinished);
@@ -1052,16 +1052,11 @@ export class PiRollingSession implements ModelSession {
       const message = (event as { message?: AssistantMessage }).message;
       if (message?.role === "assistant") {
         this.lastAssistant = message;
-        this.noteOrdinary(message);
-        if (
-          this.jobReplies?.length &&
-          message.stopReason !== "error" &&
-          message.stopReason !== "aborted"
-        ) {
+        if (message.stopReason !== "error" && message.stopReason !== "aborted") {
           // Release the guard before Pi executes tools requested in this answer.
-          this.options.heardAppReplies?.(this.jobReplies);
-          this.jobReplies = undefined;
+          this.options.noteAppReplyDelivery?.({ kind: "pi-answer", conversation: this.sessionId });
         }
+        this.noteOrdinary(message);
         if (this.cut && message.stopReason !== "error" && message.stopReason !== "aborted") {
           this.cut = false;
           this.tell({ type: "late_cut", outcome: "answered" });
@@ -1198,8 +1193,7 @@ export class PiRollingSession implements ModelSession {
     const steer = item.prefix ? undefined : this.takeSteerInput(item.textSha256);
     const order = item.prefix ? this.promptOrder : steer?.order;
     if (order) item.order = order;
-    if (steer?.jobReplies?.length)
-      this.jobReplies = [...(this.jobReplies ?? []), ...steer.jobReplies];
+    const replies = item.prefix ? this.promptJobReplies : steer?.jobReplies;
     this.served.push(item);
     queueMicrotask(() => {
       const manager = this.session.sessionManager;
@@ -1207,6 +1201,13 @@ export class PiRollingSession implements ModelSession {
         .getEntries()
         .find((entry) => entry.type === "message" && entry.message === message);
       if (!saved) return;
+      if (replies?.length) {
+        this.options.noteAppReplyDelivery?.({
+          kind: "pi-input",
+          conversation: manager.getSessionId(),
+          ids: replies,
+        });
+      }
       for (const listener of this.readListeners) {
         listener({
           type: "input_read",

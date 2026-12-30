@@ -353,13 +353,13 @@ export function PictureViewer({
 
   // In on the frame after the first paint at opacity 0, so the fade runs;
   // under reduced motion the first paint is already the whole viewer.
-  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   useEffect(() => {
     // A demo's first stop is its play control, so Space plays or pauses it.
     (demo ? playRef.current : dialogRef.current)?.focus();
     // A GIF opened from its Play button plays at once, as a video's autoplay does.
     if (gif && demo?.play) startGif();
     open();
+  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   }, []);
 
   useLayoutEffect(() => {
@@ -779,8 +779,7 @@ export function PictureViewer({
     >
       {/* The backdrop's click is the pointer's twin of Esc, which the window
           listener above already gives the keyboard. */}
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the backdrop, see above */}
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- Esc is its key */}
+      {/* The dialog owns Escape; the backdrop only handles pointer dismissal. */}
       <div
         ref={rowRef}
         data-picture-row=""

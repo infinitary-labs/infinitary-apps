@@ -202,7 +202,7 @@ type Diagnostic = {
   location: { path: string; start: { line: number } };
 };
 
-/** Run just the journey rules so native lint rules cannot mask their diagnostics. */
+/** Native diagnostics must not mask the project rule under test. */
 function lint(root: string, files: string[], prefix = "project/e2e-"): Diagnostic[] {
   type Plugin = { name: string; specifier: string };
   const config = JSON.parse(readFileSync(".oxlintrc.json", "utf8")) as {
@@ -319,6 +319,45 @@ describe("the e2e assertion contract's lint", () => {
       expect(rulesIn(`tests/e2e/${file}`)).not.toContain("pose");
       expect(rulesIn(`tests/e2e/${file}`)).toContain("typedKeys");
     }
+  });
+
+  // The repo migration retains Biome 2.5.8's JSX semantic-elements check, not oxlint's broader role recommendations.
+  it("requires native elements for known explicit roles without changing intentional composite markup", () => {
+    const root = scratchDir("infinitary-semantic-elements-");
+    const file = "src/settingsMarkup.tsx";
+    mkdirSync(join(root, "src"), { recursive: true });
+    const rows = [
+      ['<div role="group" aria-label="Capture controls" />', true],
+      ['<span role="checkbox" aria-checked="true" />', true],
+      ['<input type="text" role="radio" />', true],
+      ['<div role="separator" aria-orientation="vertical" />', true],
+      ['<div role="navigation" aria-label="Settings" />', true],
+      ['<div role={"checkbox"} aria-checked="false" />', true],
+      ['<span role="checkbox menuitem" aria-checked="true" />', true],
+      ['<fieldset role="group" aria-label="Capture controls" />', false],
+      ['<input type="radio" role="radio" />', false],
+      ['<hr role="separator" />', false],
+      ['<Button role="radio" aria-checked="false" />', false],
+      ['<span role="status">Settings saved</span>', false],
+      ['<div role="img" aria-label="Working" />', false],
+      ['<div role="listbox" aria-label="Browse setups" />', false],
+      ['<div role="dialog" aria-label="Close window" />', false],
+      ['<div role={reading ? "checkbox" : undefined} />', false],
+      [
+        '{/* oxlint-disable-next-line project/semantic-elements -- a focusable splitter exposes its position, unlike a native separator. */}\n<div role="separator" aria-valuenow={42} tabIndex={0} />',
+        false,
+      ],
+    ] as const;
+    writeFileSync(
+      join(root, file),
+      `export const settings = <>\n${rows.map(([text]) => text).join("\n")}\n</>;`,
+    );
+    const reports = lint(root, [file], "project/semantic-elements");
+    expect(
+      reports
+        .map(({ location, severity }) => [location.start.line, severity] as const)
+        .toSorted(([a], [b]) => a - b),
+    ).toEqual(rows.flatMap(([, forbidden], index) => (forbidden ? [[index + 2, "error"]] : [])));
   });
 
   // Repo lint migration: keep the architecture and cohort rules as well as the journey rules.

@@ -31,6 +31,27 @@ The following code checks have no full replacement:
 | `style` | Dropped `useExportType`; the `consistent-type-imports` check does not cover re-exports. |
 | `suspicious` | Dropped `noApproximativeNumericConstant`, `noDuplicateParameters` as a lint rule, `noImplicitAnyLet`, `noOctalEscape`, `noRedundantUseStrict`, `noSuspiciousSemicolonInJsx` and `useGoogleFontDisplay`; syntax and type diagnostics are separate. |
 
+### Native-rule compatibility
+
+`project/semantic-elements` replaces Biome's JSX `useSemanticElements` rule. It checks static roles with a native counterpart and accepts intentional status, image and composite-widget roles that Biome leaves alone. The real CLI tests exercise both the expected diagnostics and the exceptions. The independent `no-redundant-roles` check still handles roles already supplied by native elements.
+
+`no-autofocus` checks DOM elements, not component props; `no-empty-interface` permits one parent interface; `no-inner-declarations` permits block-scoped functions. The native JSX script-URL check stays enabled. General string literals and script URL props passed through `React.createElement` are not checked by it.
+
+The following Biome checks have no replacement with compatible behavior in the pinned Oxc version:
+
+| Biome check | Lost automatic coverage |
+| --- | --- |
+| `useAriaPropsSupportedByRole` | Whether an otherwise valid ARIA attribute is supported by a specific role. Rules for unknown or malformed ARIA attributes and missing required attributes still run. Oxc's version rejects the global `aria-description` attribute. |
+| `useFocusableInteractive` | Whether a keyboard stop reaches a control declared interactive. Tab index limits and the separate rules for inappropriate interactive roles still run. Oxc's version also requires focus on composite containers whose children own it. |
+| `noNoninteractiveTabindex` | Whether a noninteractive element is assigned a keyboard tab stop. The prohibition on positive tab indices still runs. Oxc's version also checks conditional values and focusable splitters. |
+| `noStaticElementInteractions` | Whether a static element receiving an interaction handler exposes appropriate semantics. Oxc's version also flags elements conditionally hidden from assistive technology. |
+| `useKeyWithClickEvents` | Whether a click handler on a noninteractive element has a keyboard equivalent. Mouse-enter and mouse-leave keyboard equivalents remain checked separately. |
+| `useMediaCaption` | Whether JSX audio or video needs a caption track. Oxc's version cannot recognize conditionally muted media; the existing caption and transcript behavior is unchanged. |
+
+Keyboard and caption responsibilities still apply even when there is no matching lint check.
+
+### Non-code rules
+
 The old non-code inventory has 37 entries, including GraphQL checks and rules about Biome's own files, not just CSS and JSON.
 None of the following entries is run by oxlint or by oxfmt's format check:
 

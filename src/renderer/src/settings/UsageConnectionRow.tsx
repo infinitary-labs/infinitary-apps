@@ -45,14 +45,15 @@ export function useFocusAfter(
   deps: readonly unknown[],
 ) {
   const [selector, setSelector] = useState<string | null>(null);
-  // oxlint-disable-next-line react/exhaustive-deps -- it runs after each render the callers name
   useEffect(() => {
     if (!selector) return;
+    // oxlint-disable-next-line react/exhaustive-deps -- it runs after each render the callers name
     const target = within()?.querySelector<HTMLElement>(selector);
     if (target) {
       focusWithRing(target);
       setSelector(null);
     }
+  // oxlint-disable-next-line react/exhaustive-deps -- it runs after each render the callers name
   }, [selector, ...deps]);
   return setSelector;
 }

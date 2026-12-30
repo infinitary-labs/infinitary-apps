@@ -76,7 +76,7 @@ export function UseOnTag({
   const rest = useRestLabel(words, { fact: true });
   if (!useOn) return null;
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a fact shown on rest is a stop of its own, so the keyboard reads it as the pointer does
+    // a fact shown on rest is a stop of its own, so the keyboard reads it as the pointer does
     <span role="img" aria-label={words} tabIndex={0} {...rest} data-use-on-tag="" style={TAG}>
       {m.settingsSubscriptionsUseOnCount({ count: useOn.length })}
     </span>

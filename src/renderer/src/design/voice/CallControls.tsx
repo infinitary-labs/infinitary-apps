@@ -421,7 +421,7 @@ export function CallRow({
   useLeavesFocusTo(ref, leavesFocusTo);
   const closed = call.muted && !call.heldOpen;
   return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the call's controls in the message box, not a form's fields
+    // oxlint-disable-next-line project/semantic-elements -- the call's controls in the message box, not a form's fields
     <div
       ref={ref}
       className="call-row"
@@ -471,7 +471,7 @@ export function OtherCallRow({
   const ref = useRef<HTMLDivElement>(null);
   useLeavesFocusTo(ref, leavesFocusTo);
   return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the call's control in the message box, not a form's fields
+    // oxlint-disable-next-line project/semantic-elements -- the call's control in the message box, not a form's fields
     <div ref={ref} className="call-row" role="group" aria-label={call.device} data-other-call="row">
       <EndButton call={call} size={CALL_BUTTON} off={call.endOff} pending={call.ending} />
       <div className="call-level">
@@ -494,7 +494,7 @@ export function OtherCallChip({
   const ref = useRef<HTMLDivElement>(null);
   useLeavesFocusTo(ref, leavesFocusTo);
   return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the call's control in the top bar, not a form's fields
+    // oxlint-disable-next-line project/semantic-elements -- the call's control in the top bar, not a form's fields
     <div
       ref={ref}
       className="call-chip"
@@ -587,7 +587,7 @@ export function CallChip({
       </div>
     );
   return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the call's controls in the top bar, not a form's fields
+    // oxlint-disable-next-line project/semantic-elements -- the call's controls in the top bar, not a form's fields
     <div
       ref={ref}
       className="call-chip"

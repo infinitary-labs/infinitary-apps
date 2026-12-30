@@ -883,7 +883,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const listSlide = useRef<{ id: number; reveal: () => void } | null>(null);
   const viewTurnId = viewTurn?.id;
   // One slide per change of view, whatever else draws meanwhile.
-  // oxlint-disable-next-line react/exhaustive-deps -- keyed on the change's id
   useLayoutEffect(() => {
     if (!viewTurn || !listSlides(viewTurn)) return;
     const played = slideList(viewTurn, listRef.current, shellRef.current);
@@ -892,6 +891,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       played.stop();
       if (listSlide.current?.id === viewTurn.id) listSlide.current = null;
     };
+  // oxlint-disable-next-line react/exhaustive-deps -- keyed on the change's id
   }, [viewTurnId]);
   useLayoutEffect(() => {
     if (stage.revealed && viewTurnId !== undefined) listSlide.current?.reveal();

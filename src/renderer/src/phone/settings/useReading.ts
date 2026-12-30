@@ -31,11 +31,11 @@ export function useReading<T>(key: string, read: () => Promise<T>, every?: numbe
       // Out of reach, or an older home without this request: the last reading stays.
     }
   }, [key]);
-  // oxlint-disable-next-line react/exhaustive-deps -- a link that came back asks again
   useEffect(() => {
     void refresh();
     const timer = every ? setInterval(() => void refresh(), every) : undefined;
     return () => {
+      // oxlint-disable-next-line react/exhaustive-deps -- a link that came back asks again
       newest.current++;
       clearInterval(timer);
     };

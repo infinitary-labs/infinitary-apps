@@ -104,11 +104,11 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
 
   // The notice's Update opened Settings here: the row asks first, as its own Update does.
   const armPending = useHomeUpdateState((state) => state.armPending);
-  // oxlint-disable-next-line react/exhaustive-deps -- arm reads the row's facts at the press, like a click.
   useEffect(() => {
     if (!armPending) return;
     useHomeUpdateState.setState({ armPending: false });
     void arm();
+  // oxlint-disable-next-line react/exhaustive-deps -- arm reads the row's facts at the press, like a click.
   }, [armPending]);
 
   // Read again whenever the window hears that computer again.

@@ -24,14 +24,15 @@ export function usePhonePanels(): {
     (panel) => panel.id !== TASKS && panel.id !== ACTIVITY,
   );
   const ids = others.map((panel) => panel.id).join(" ");
-  // oxlint-disable-next-line react/exhaustive-deps -- the ids name the panels listened to
   const subscribe = useCallback(
     (listener: () => void) => {
+      // oxlint-disable-next-line react/exhaustive-deps -- the ids name the panels listened to
       const stops = others.map((panel) => panel.source.subscribe(listener));
       return () => {
         for (const stop of stops) stop();
       };
     },
+    // oxlint-disable-next-line react/exhaustive-deps -- the ids name the panels listened to
     [ids],
   );
   const drawn = useSyncExternalStore(subscribe, () =>

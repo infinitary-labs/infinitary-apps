@@ -61,10 +61,10 @@ export function TextReader({
   const readable = "text" in content;
 
   // In on the frame after the first paint at opacity 0, as the picture viewer fades in.
-  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   useEffect(() => {
     dialogRef.current?.focus();
     open();
+  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   }, []);
 
   // The text takes focus once it is there, so the reading keys scroll it at once.
@@ -124,8 +124,7 @@ export function TextReader({
     >
       {/* The backdrop's click is the pointer's twin of Esc, which the window
           listener above already gives the keyboard. */}
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the backdrop, see above */}
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- Esc is its key */}
+      {/* The dialog owns Escape; the backdrop only handles pointer dismissal. */}
       <div
         data-log-row=""
         onClick={(event) => {
@@ -145,7 +144,7 @@ export function TextReader({
             data-log-text=""
             // The text's own direction, so a log in a right-to-left window reads as written.
             dir="auto"
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region the keyboard reads
+            // a scrolling region the keyboard reads
             tabIndex={0}
             style={TEXT_STYLE}
           >

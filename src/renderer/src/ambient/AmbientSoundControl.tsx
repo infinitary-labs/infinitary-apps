@@ -182,7 +182,7 @@ export function AmbientSoundControl() {
   const keys = useCommandKeys("ambient.toggle");
   const styleName = styleWords(style, own).name;
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The group only delegates keys from the focusable button and slider.
+    // The group only delegates keys from the focusable button and slider.
     <div
       data-ambient-control=""
       data-off={off || undefined}
@@ -392,7 +392,7 @@ function StyleList({
     >
       <div className="ambient-style-groups">
         {groups.map(([group, styles]) => (
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a menu's group, not a form's
+          // oxlint-disable-next-line project/semantic-elements -- a menu's group, not a form's
           <div key={group} className="ambient-style-group" role="group" aria-label={group}>
             <span className="ambient-style-kind" aria-hidden="true">
               {group}

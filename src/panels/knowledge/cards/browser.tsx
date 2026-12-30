@@ -86,7 +86,6 @@ function useRead<T>(
   subscribe: (listener: (value: T) => void) => () => void,
 ): T | null {
   const [held, setHeld] = useState<{ key: string; value: T } | null>(null);
-  // oxlint-disable-next-line react/exhaustive-deps -- a read is its key
   useEffect(() => {
     if (key === null) return;
     let live = true;
@@ -97,6 +96,7 @@ function useRead<T>(
       live = false;
       stop();
     };
+  // oxlint-disable-next-line react/exhaustive-deps -- a read is its key
   }, [key]);
   return held && held.key === key ? held.value : null;
 }
@@ -347,7 +347,6 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
   const revision = card?.revision ?? 0;
   const ask = askOf(card?.data ?? null);
   const [asked, setAsked] = useState<"pane" | "find" | "inspector" | null>(null);
-  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
   useEffect(() => {
     if (!collections || revision <= answered.current) return;
     answered.current = revision;
@@ -394,8 +393,8 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
     }
     keepPlace.current();
     setAsked(ask.focus);
+  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
   }, [collections, revision]);
-  // oxlint-disable-next-line react/exhaustive-deps -- an ask lands on what is drawn
   useEffect(() => {
     if (!asked) return;
     const target = (): HTMLElement | null => {
@@ -429,6 +428,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
       else if (asked !== "inspector" || entry !== null) setAsked(null);
     };
     requestAnimationFrame(() => land(120));
+  // oxlint-disable-next-line react/exhaustive-deps -- an ask lands on what is drawn
   }, [asked, graph, concepts, findings, entry, directions, directionRead]);
 
   // -- Ask about this ---------------------------------------------------------

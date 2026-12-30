@@ -170,7 +170,7 @@ export function UsageTab() {
   };
 
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape from anywhere in the tab closes a model's details.
+    // Escape from anywhere in the tab closes a model's details.
     <div ref={root} className="fm-usage" data-usage="" onKeyDown={onKeyDown}>
       <SectionLabel>{m.settingsUsageTitle()}</SectionLabel>
       {wrapped ? (
@@ -410,7 +410,7 @@ function DailyUsage({ summary, unit }: { summary: UsageSummary; unit: UsageUnit 
         {summary.days.map((day, index) => {
           const value = values[index] ?? 0;
           return (
-            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the pointer's rest names a day; the Daily values table is the keyboard's way to every value.
+            // the pointer's rest names a day; the Daily values table is the keyboard's way to every value.
             <span
               key={day.date}
               className="fm-usage-day"

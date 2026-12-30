@@ -178,7 +178,7 @@ export function ProjectTags({
           // Its own key, so React mounts the question afresh: reusing the
           // row's buttons would leave focus on the pressed Remove, now the
           // question's Remove, and a second Enter would remove the tag.
-          // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape from either of the question's buttons answers Cancel.
+          // Escape from either of the question's buttons answers Cancel.
           <div
             key={`${tag.id}:asking`}
             data-project-tag={tag.id}

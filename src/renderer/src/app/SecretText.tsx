@@ -48,7 +48,7 @@ function SecretBar({
   }, [state]);
   const hidden = state === "hidden";
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a button while the secret is hidden; once shown it is words that keep the focus.
+    // a button while the secret is hidden; once shown it is words that keep the focus.
     <span
       {...rest}
       data-inf-secret={state}

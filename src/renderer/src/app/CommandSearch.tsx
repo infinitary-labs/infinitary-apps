@@ -464,7 +464,7 @@ function SearchPanel({
                 </div>
               )}
               {/* The field keeps focus and names the chosen row (aria-activedescendant). */}
-              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the field's own keys choose and run rows */}
+              {/* the field's own keys choose and run rows */}
               <div
                 id={optionId(index)}
                 role="option"

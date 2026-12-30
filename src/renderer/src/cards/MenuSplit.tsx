@@ -128,7 +128,7 @@ export function MenuSplit({
         background: primary ? "var(--accent)" : "transparent",
       }}
     >
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only tracks the pointer to light its half */}
+      {/* only tracks the pointer to light its half */}
       <span
         style={{ display: "inline-flex", minWidth: 0 }}
         onPointerEnter={() => setLit("words")}

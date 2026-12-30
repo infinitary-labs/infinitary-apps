@@ -108,7 +108,6 @@ export function FileViewer({
   const { shown, leaving, open, close } = useViewerFade(dialogRef, onClose);
 
   // The view opens on the press and is forgotten when the viewer goes.
-  // oxlint-disable-next-line react/exhaustive-deps -- one view per viewer: its owner keys it by the file
   useEffect(() => {
     let live = true;
     let opened: string | undefined;
@@ -130,12 +129,13 @@ export function FileViewer({
       live = false;
       if (opened) void window.infinitary.cards.closeView(opened);
     };
+  // oxlint-disable-next-line react/exhaustive-deps -- one view per viewer: its owner keys it by the file
   }, []);
 
-  // oxlint-disable-next-line react/exhaustive-deps -- focus and fade once, when it opens
   useEffect(() => {
     dialogRef.current?.focus();
     open();
+  // oxlint-disable-next-line react/exhaustive-deps -- focus and fade once, when it opens
   }, []);
 
   const post = useCallback((message: FileViewToFrame, transfer: Transferable[] = []) => {

@@ -71,9 +71,147 @@ const SELECTORS = new Set([
   "waitForSelector",
 ]);
 
+// Biome 2.5.8's JSX check accepts both base and related HTML elements. In particular,
+// explicit status, image, and composite-widget roles are not instructions to change the markup.
+const SEMANTIC_ELEMENTS = new Map(
+  Object.entries({
+    article: ["article"],
+    banner: ["header"],
+    blockquote: ["blockquote"],
+    button: ["button"],
+    caption: ["caption", "figcaption", "legend"],
+    cell: ["td"],
+    checkbox: ["input"],
+    code: ["code"],
+    columnheader: ["th"],
+    complementary: ["aside"],
+    contentinfo: ["footer"],
+    deletion: ["del", "s"],
+    emphasis: ["em"],
+    figure: ["figure"],
+    form: ["form"],
+    grid: ["table"],
+    gridcell: ["td"],
+    group: ["fieldset"],
+    heading: ["h1", "h2", "h3", "h4", "h5", "h6"],
+    insertion: ["ins"],
+    link: ["a", "link"],
+    list: ["ol", "ul"],
+    listitem: ["li"],
+    main: ["main"],
+    meter: ["meter"],
+    navigation: ["nav"],
+    paragraph: ["p"],
+    radio: ["input"],
+    region: ["section"],
+    row: ["tr"],
+    rowgroup: ["tbody", "tfoot", "thead"],
+    rowheader: ["th"],
+    search: ["search"],
+    searchbox: ["input"],
+    separator: ["hr"],
+    strong: ["strong"],
+    subscript: ["sub", "sup"],
+    superscript: ["sub", "sup"],
+    table: ["table"],
+    term: ["dfn"],
+    textbox: ["input", "textarea"],
+    time: ["time"],
+  }),
+);
+const SEMANTIC_ATTRIBUTES = new Map([
+  ["checkbox", ["input", "type", "checkbox"]],
+  ["columnheader", ["th", "scope", "col"]],
+  ["radio", ["input", "type", "radio"]],
+  ["rowheader", ["th", "scope", "row"]],
+  ["searchbox", ["input", "type", "search"]],
+  ["textbox", ["input", "type", "text"]],
+]);
+const ROLES_WITHOUT_NATIVE_REQUIREMENT = new Set([
+  "alert",
+  "alertdialog",
+  "application",
+  "combobox",
+  "definition",
+  "dialog",
+  "directory",
+  "document",
+  "feed",
+  "generic",
+  "img",
+  "listbox",
+  "log",
+  "marquee",
+  "math",
+  "menu",
+  "menubar",
+  "menuitem",
+  "menuitemcheckbox",
+  "menuitemradio",
+  "none",
+  "note",
+  "option",
+  "presentation",
+  "progressbar",
+  "radiogroup",
+  "scrollbar",
+  "slider",
+  "spinbutton",
+  "status",
+  "switch",
+  "tab",
+  "tablist",
+  "tabpanel",
+  "timer",
+  "toolbar",
+  "tooltip",
+  "tree",
+  "treegrid",
+  "treeitem",
+]);
+
+function jsxAttribute(node, name) {
+  const attr = node.attributes.find((a) => a.type === "JSXAttribute" && a.name.name === name);
+  const value =
+    attr?.value?.type === "JSXExpressionContainer" ? attr.value.expression : attr?.value;
+  if (isString(value)) return value.value;
+  if (value?.type === "TemplateLiteral" && value.expressions.length === 0)
+    return value.quasis[0].value.cooked;
+  return undefined;
+}
+
 export default {
   meta: { name: "project" },
   rules: {
+    "semantic-elements": rule(
+      "Use the semantic element for this explicit role.",
+      () => true,
+      (_context, report) => ({
+        JSXOpeningElement(node) {
+          if (node.name.type !== "JSXIdentifier" || !/^[a-z][a-z0-9]*$/.test(node.name.name))
+            return;
+          const role = jsxAttribute(node, "role")
+            ?.trim()
+            .split(/\s+/)
+            .find(
+              (name) => SEMANTIC_ELEMENTS.has(name) || ROLES_WITHOUT_NATIVE_REQUIREMENT.has(name),
+            );
+          const elements = SEMANTIC_ELEMENTS.get(role);
+          if (!elements) return;
+          const element = node.name.name;
+          const required = SEMANTIC_ATTRIBUTES.get(role);
+          if (
+            elements.includes(element) &&
+            (required?.[0] !== element || jsxAttribute(node, required[1]) === required[2])
+          )
+            return;
+          const choices = elements.map((tag) =>
+            tag === required?.[0] ? `<${tag} ${required[1]}="${required[2]}">` : `<${tag}>`,
+          );
+          report(node.name, `Use ${choices.join(" or ")} for role="${role}".`);
+        },
+      }),
+    ),
     "restricted-imports": {
       meta: {
         type: "problem",

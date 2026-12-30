@@ -527,9 +527,10 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   // them, and its frame moves its text right by as much: on screen the text
   // stays where it was. Either vehicle draws them: a body whose scripts only
   // move its figures is prose and is marked; a preview never carries marks.
-  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
   const marked = useMemo(
+    // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
     () => cardBodyMarkup(props.body, props.marks).marked,
+    // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
     [props.body, marksKey],
   );
   // Keep the vertical inset outside the viewport whose height follows the
@@ -1124,17 +1125,18 @@ function SrcdocCardBody(props: SrcdocProps) {
   const marksKey = props.marks?.join(",") ?? "";
   // A change of font builds the document again in the new fonts (docs/fonts.md).
   const fontsDrawn = useFontsDrawn();
-  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push; fontsDrawn moves with fontFrameStyle
   const srcdoc = useMemo(
     // The color theme rides the bridge after birth, so it builds nothing again.
     () =>
       buildPrototypeSrcdoc(
         body,
         theme,
+        // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push; fontsDrawn moves with fontFrameStyle
         props.marks,
         `${fontFrameStyle()}\n${themeFrameStyle(theme)}`,
         shared,
       ),
+    // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push; fontsDrawn moves with fontFrameStyle
     [body, theme, marksKey, fontsDrawn, shared],
   );
 
@@ -1147,9 +1149,10 @@ function SrcdocCardBody(props: SrcdocProps) {
   const [firstDocument] = useState(srcdoc);
   const [loaded, setLoaded] = useState(false);
   const shown = loaded && !props.inPlace ? srcdoc : firstDocument;
-  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
   const markup = useMemo(
+    // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
     () => (props.inPlace ? cardBodyMarkup(body, props.marks).html : undefined),
+    // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
     [props.inPlace, body, marksKey],
   );
 
@@ -1266,9 +1269,10 @@ function ScriptedCardBody(props: SrcdocProps) {
   const marksKey = props.marks?.join(",") ?? "";
   // The bars ride the served markup as they ride srcdoc: an attribute on each
   // new part and a style block after the body, so no script's text changes.
-  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
   const template = useMemo(
+    // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
     () => ({ html: cardBodyMarkup(body, props.marks).html }),
+    // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
     [body, marksKey],
   );
 
@@ -1276,7 +1280,6 @@ function ScriptedCardBody(props: SrcdocProps) {
   // served document; later themes are pushed over the bridge, not re-mounted.
   // The fonts are in the document's stylesheet, so a new font mounts it anew.
   const fontsDrawn = useFontsDrawn();
-  // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed, not re-mounted; attempt is the retry trigger
   useLayoutEffect(() => {
     let current = true;
     let mountId: string | null = null;
@@ -1320,6 +1323,7 @@ function ScriptedCardBody(props: SrcdocProps) {
       if (mountIdRef.current === mountId) mountIdRef.current = null;
       if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
     };
+  // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed, not re-mounted; attempt is the retry trigger
   }, [title, template, attempt, fontsDrawn, shared]);
 
   const documentKey = state.phase === "mounted" ? state.mount.url : undefined;

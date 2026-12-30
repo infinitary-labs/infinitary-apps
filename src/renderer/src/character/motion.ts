@@ -101,7 +101,6 @@ export function useAnimationLoop(
     });
   }, []);
 
-  // oxlint-disable-next-line react/exhaustive-deps -- resetKey is the caller's redraw input
   useEffect(() => {
     const state = loop.current;
     state.mounted = true;
@@ -166,6 +165,7 @@ export function useAnimationLoop(
       unbindSeen();
       unbindMotion();
     };
+  // oxlint-disable-next-line react/exhaustive-deps -- resetKey is the caller's redraw input
   }, [resetKey, followsCards]);
 
   return step;

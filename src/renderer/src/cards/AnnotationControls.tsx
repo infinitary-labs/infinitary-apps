@@ -286,7 +286,7 @@ function AnnotateOffer({ cardId }: { cardId: string }) {
   // The solid holder keeps the card's next line from showing through the button's clear face.
   // A press on it leaves focus in the card's frame, whose selection Copy copies.
   return createPortal(
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only keeps focus where it is; its buttons take the keys
+    // it only keeps focus where it is; its buttons take the keys
     <div
       ref={own}
       className="inf-annotate-offer"

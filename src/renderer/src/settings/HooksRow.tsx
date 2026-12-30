@@ -319,7 +319,7 @@ function HookArgs({ args }: { args: NonNullable<FoundHook["args"]> }) {
         }}
       >
         {args.map((arg, place) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: an argument is its place, and two may hold the same text.
+          // oxlint-disable-next-line react/no-array-index-key -- an argument is its place, and two may hold the same text.
           <li key={place} style={{ ...MONO_BLOCK, minWidth: 0, minHeight: "1lh" }}>
             {arg.text}
           </li>

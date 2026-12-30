@@ -466,7 +466,7 @@ function SoundRows() {
           }
           control={
             asked ? (
-              // biome-ignore lint/a11y/noStaticElementInteractions: Escape bubbles from the question's buttons.
+              // Escape bubbles from the question's buttons.
               <div
                 style={{ display: "flex", gap: "var(--space-2)" }}
                 onKeyDown={(event) => {

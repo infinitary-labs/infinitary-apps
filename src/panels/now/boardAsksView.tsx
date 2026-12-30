@@ -62,13 +62,12 @@ export function BoardAsksView({
     rootRef.current?.querySelector<HTMLElement>(`[data-board-ask-line="${CSS.escape(id)}"]`) ??
     null;
 
-  // oxlint-disable-next-line react/exhaustive-deps -- each ask is answered once, as it comes
   useLayoutEffect(() => {
     if (focusFirst === 0) return;
     setLanding((last) => ({ at: "first", n: (last?.n ?? 0) + 1 }));
     onLanded();
+  // oxlint-disable-next-line react/exhaustive-deps -- each ask is answered once, as it comes
   }, [focusFirst]);
-  // oxlint-disable-next-line react/exhaustive-deps -- each landing is answered once, against the lines as drawn
   useLayoutEffect(() => {
     if (!landing) return;
     const id =
@@ -76,6 +75,7 @@ export function BoardAsksView({
     if (!id || !lineOf(id)) return;
     setLanding(null);
     focusWhenAble(() => lineOf(id));
+  // oxlint-disable-next-line react/exhaustive-deps -- each landing is answered once, against the lines as drawn
   }, [landing, page]);
 
   const onKey = (event: ReactKeyboardEvent<HTMLElement>) => {
@@ -181,7 +181,7 @@ export function BoardAsksView({
           {pager}
         </div>
       </div>
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the arrows move between the lines inside */}
+      {/* the arrows move between the lines inside */}
       <div
         key={`asks:${page.page}`}
         className="fm-board-list-rows fm-board-asks-rows"

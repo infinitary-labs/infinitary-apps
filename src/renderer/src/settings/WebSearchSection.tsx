@@ -89,9 +89,9 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
     .flatMap((device) => device.signIns?.accounts ?? [])
     .map((account) => `${account.providerId}:${account.id}:${account.enabled ? 1 : 0}`)
     .join(",");
-  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   useEffect(() => {
     void save.refresh();
+  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   }, [save.refresh, accountsKey, thereKey]);
   const rows = save.value?.rows ?? [];
   const addable = save.value?.addable ?? [];

@@ -640,7 +640,7 @@ export function ModelLevels({
           {SLOTS.map((slot) => {
             const used = model.slots.includes(slot);
             return (
-              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a native checkbox cannot hold the level badge it is drawn with
+              // oxlint-disable-next-line project/semantic-elements -- a native checkbox cannot hold the level badge it is drawn with
               <button
                 key={slot}
                 type="button"

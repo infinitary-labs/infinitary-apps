@@ -682,7 +682,6 @@ export default function TaskBoardCard({
   const [asked, setAsked] = useState<FocusAsk | null>(null);
   const revision = card?.revision ?? 0;
   const ask = focusAskOf(card?.data ?? null);
-  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
   useEffect(() => {
     if (!board || revision <= answered.current) return;
     answered.current = revision;
@@ -691,8 +690,8 @@ export default function TaskBoardCard({
     const opens = ASK_VIEWS[ask];
     if (opens) showView(opens);
     setAsked(ask);
+    // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
   }, [board, revision, ask]);
-  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered against the tiles as drawn
   useEffect(() => {
     if (!asked) return;
     setAsked(null);
@@ -722,6 +721,7 @@ export default function TaskBoardCard({
       };
       requestAnimationFrame(() => open(60));
     }
+    // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered against the tiles as drawn
   }, [asked]);
 
   // Resting on a tile, with the pointer or the keyboard: the app opens the
@@ -753,7 +753,6 @@ export default function TaskBoardCard({
 
   // An accepted move carries its tile to another lane, or off this view:
   // focus follows it there, or lands on the row now nearest where it was.
-  // oxlint-disable-next-line react/exhaustive-deps -- an accepted move or the board's push triggers the follow; the tiles are read as drawn
   useEffect(() => {
     const going = follow.current;
     if (!going || !board) return;
@@ -770,13 +769,13 @@ export default function TaskBoardCard({
     }
     const next = nearestTo({ taskId: going.taskId, lane: going.from, index: going.index });
     if (next) turnTo(next);
+    // oxlint-disable-next-line react/exhaustive-deps -- an accepted move or the board's push triggers the follow; the tiles are read as drawn
   }, [tiles, followed]);
 
   // A live change took the focused tile away - another surface moved its
   // task, or a page shrank under it: focus goes to the task where this view
   // draws it now, else to the nearest row, and the live line says where the
   // task went.
-  // oxlint-disable-next-line react/exhaustive-deps -- the tiles as drawn are the trigger; the rest is read as it stands
   useLayoutEffect(() => {
     const was = focusedAt.current;
     if (!was || follow.current || !document.hasFocus()) return;
@@ -794,13 +793,13 @@ export default function TaskBoardCard({
           : m.nowPanelBoardOffBoard({ key: was.key }),
       );
     }
+    // oxlint-disable-next-line react/exhaustive-deps -- the tiles as drawn are the trigger; the rest is read as it stands
   }, [tiles, board]);
 
   // A live change to the task a move is asking about cancels the move, and
   // focus goes where a live change sends it: to the task where this view
   // draws it now, else to the row now nearest where it stood - at once,
   // never later onto a tile another view draws.
-  // oxlint-disable-next-line react/exhaustive-deps -- a new board or move is the trigger; sayRefused and turnTo only write
   useEffect(() => {
     if (!pending || !board) return;
     const task = board.tasks.find((row) => row.id === pending.taskId);
@@ -811,6 +810,7 @@ export default function TaskBoardCard({
     sayRefused(pending.taskId, m.nowPanelBoardMoveChanged({ key: pending.key }));
     const next = nearestTo({ taskId: pending.taskId, lane: pending.from, index: pending.index });
     if (next) turnTo(next);
+    // oxlint-disable-next-line react/exhaustive-deps -- a new board or move is the trigger; sayRefused and turnTo only write
   }, [board, pending]);
 
   const open = (task: PanelTaskRow) => {
@@ -1553,7 +1553,7 @@ export default function TaskBoardCard({
       {view !== "tags" && (
         <BoardTagChips chips={tagChips} held={heldTag} onPress={(tagId) => pressTag(tagId)} />
       )}
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the arrows move between the tiles inside */}
+      {/* the arrows move between the tiles inside */}
       <div
         ref={bodyRef}
         className="fm-board-body"

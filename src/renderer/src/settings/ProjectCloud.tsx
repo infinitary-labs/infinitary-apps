@@ -124,7 +124,7 @@ export function RunsOnRows({
       />
       <SettingError error={error} surface="runs-on" />
       {waits && (
-        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape closes it from any of its own controls
+        // Escape closes it from any of its own controls
         <div style={{ paddingBottom: "var(--space-3)" }} onKeyDown={closeOnEscape}>
           <CloudYes
             projects={[repo.name]}

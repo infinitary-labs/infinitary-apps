@@ -55,9 +55,9 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
   // Where focus goes back when the question closes: the control that asked it.
   const answered = useRef<Asking["kind"] | null>(null);
 
-  // oxlint-disable-next-line react/exhaustive-deps -- purges counts Purge task data's runs, which delete kept files, so the row reads them again
   useEffect(() => {
     void save.refresh();
+  // oxlint-disable-next-line react/exhaustive-deps -- purges counts Purge task data's runs, which delete kept files, so the row reads them again
   }, [save.refresh, purges]);
   // oxlint-disable-next-line react/exhaustive-deps -- each new view (a save, Remove, a purge) reads the computers again
   useEffect(() => {

@@ -198,7 +198,6 @@ export function DeviceAbilities({
     lastSwitch({ control: abilities.control.on, work: abilities.work.on, run: keepsCopy }, role);
 
   // Opened once per arrival, which is then spent; a later list read keeps the question as it is.
-  // oxlint-disable-next-line react/exhaustive-deps -- the arrival alone opens it.
   useEffect(() => {
     if (!askFirst) return;
     onAskedFirst?.();
@@ -206,6 +205,7 @@ export function DeviceAbilities({
     setAsking(
       lastIf(askFirst) ? { role: askFirst, kind: "last" } : { role: askFirst, kind: "off" },
     );
+  // oxlint-disable-next-line react/exhaustive-deps -- the arrival alone opens it.
   }, [askFirst]);
 
   useEffect(() => {
@@ -328,7 +328,7 @@ export function DeviceAbilities({
         const open = asking?.role === role ? asking : null;
         const standby = role === "run" && !runsHere ? firstMate?.standby : undefined;
         return (
-          // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape bubbles from the question's buttons.
+          // Escape bubbles from the question's buttons.
           <div
             key={role}
             className="fm-device-ability"

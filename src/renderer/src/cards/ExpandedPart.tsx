@@ -52,10 +52,10 @@ export function ExpandedPart({
   const handBack = useCallback(() => onClose(latest.current), [onClose]);
   const { shown, leaving, open, close } = useViewerFade(dialogRef, handBack);
 
-  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   useEffect(() => {
     dialogRef.current?.focus();
     open();
+  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   }, []);
 
   // Escape and the Tab ring while focus is on the overlay's own chrome; inside

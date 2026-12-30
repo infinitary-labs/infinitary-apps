@@ -66,7 +66,6 @@ function useCutWords(
   setCut: (cut: boolean) => void,
 ): void {
   // Before the first paint, and again once the line saying so has taken its room.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the refs' boxes follow the direction shown.
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const words = wordsRef.current;
@@ -79,5 +78,6 @@ function useCutWords(
       words.style.webkitLineClamp = String(Math.max(MIN_LINES, Math.floor(room / line)));
     }
     if (over && !cut) setCut(true);
+    // oxlint-disable-next-line react/exhaustive-deps -- the refs' boxes follow the direction shown.
   }, [direction, cut, height]);
 }

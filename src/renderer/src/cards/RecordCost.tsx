@@ -17,7 +17,7 @@ export function RecordCost({ cost }: { cost: TaskCostView }) {
       <span
         data-record-cost=""
         role="img"
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The complete read-only fact must be reachable by keyboard, like the record's ages.
+        // The complete read-only fact must be reachable by keyboard, like the record's ages.
         tabIndex={0}
         aria-label={`${words.amount}, ${words.detail}`}
         {...rest}

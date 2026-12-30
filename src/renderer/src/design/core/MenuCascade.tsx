@@ -313,7 +313,7 @@ export function MenuCascade({
           items={submenu.items}
           foot={
             submenu.foot && (
-              // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only keeps the submenu open under the pointer
+              // Only keeps the submenu open under the pointer.
               <div onPointerEnter={keepSubmenu}>{submenu.foot(close)}</div>
             )
           }

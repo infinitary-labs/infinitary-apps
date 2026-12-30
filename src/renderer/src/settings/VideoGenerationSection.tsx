@@ -35,9 +35,9 @@ export function VideoGenerationSection({ accountsKey }: { accountsKey: string })
       ),
     )
     .join(",");
-  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   useEffect(() => {
     void save.refresh();
+  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   }, [save.refresh, accountsKey, thereKey]);
   if (!save.value) return null;
   const { shown, allowed, model } = save.value;

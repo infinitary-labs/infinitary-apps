@@ -78,18 +78,17 @@ export function useBodyCapture(
   controller: () => FrameController | null,
 ): FrameMountSpec["capture"] {
   const cardId = given?.asks ? given.cardId : undefined;
-  // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when the card is told
   const door = useMemo(
     () =>
       cardId === undefined
         ? undefined
         : captureDesk().door(cardId, (permissions) => controller()?.tellCapture({ permissions })),
+    // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when the card is told
     [cardId],
   );
   useLayoutEffect(() => {
     door?.show(active);
   }, [door, active]);
-  // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when a device comes or goes
   useLayoutEffect(() => {
     if (!door) return;
     const changed = () => controller()?.tellCapture({ devicesChanged: true });
@@ -98,6 +97,7 @@ export function useBodyCapture(
       navigator.mediaDevices.removeEventListener("devicechange", changed);
       door.show(false);
     };
+  // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when a device comes or goes
   }, [door]);
   return useMemo(
     () => door && { ask: (ask) => door.ask(ask), documentGone: () => door.documentGone() },

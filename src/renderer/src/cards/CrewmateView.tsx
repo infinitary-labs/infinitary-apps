@@ -726,7 +726,7 @@ export function CrewmateView({
       style={dock ? undefined : { order: 1 }}
       role="log"
       aria-label={m.cardCrewmateLog()}
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the transcript scrolls by keys.
+      // the transcript scrolls by keys.
       tabIndex={0}
       data-crew-log=""
     >

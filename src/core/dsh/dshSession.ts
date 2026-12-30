@@ -202,6 +202,8 @@ export class DshSession implements ModelSession {
   private readonly model: { provider: string; id: string } | undefined;
   /** The effort the live runtime serves, or undefined when DSH keeps its own default. */
   private servedEffort: DshEffort | undefined;
+  /** Whether this DSH session already exists in the runtime (so a reconnect resumes it). */
+  private created = false;
 
   private constructor(
     private readonly spec: SessionSpec,
@@ -239,7 +241,8 @@ export class DshSession implements ModelSession {
     const id = resumed ?? randomUUID();
     const session = new DshSession(spec, deps, id);
     try {
-      await session.attach(resumed !== undefined);
+      if (resumed !== undefined) session.created = true;
+      await session.attach();
     } catch (error) {
       session.dispose();
       throw error;
@@ -316,12 +319,13 @@ export class DshSession implements ModelSession {
       return;
     }
     if (order) this.orders.set(sha256(text), order);
-    const live = this.live ?? (await this.attach(false));
+    const live = await this.attach();
     try {
       await live.connection.request("session/query", {
         sessionId: this.id,
         contentBlocks: contentBlocks(text, images),
       });
+      this.created = true;
     } catch (error) {
       if (order) this.orders.delete(sha256(text));
       throw error instanceof Error ? error : new Error(String(error));
@@ -419,9 +423,23 @@ export class DshSession implements ModelSession {
 
   // ---- the runtime -----------------------------------------------------------
 
-  private attach(resume: boolean): Promise<Live> {
-    if (this.live) return Promise.resolve(this.live);
-    this.attaching ??= this.connect(resume).finally(() => {
+  /**
+   * The live runtime, started or restarted as needed: a changed prompt or
+   * effort reattaches the next prompt to a fresh runtime with a new patch,
+   * resuming the same DSH session (`session/resume`).
+   */
+  private async attach(): Promise<Live> {
+    const live = this.live;
+    if (live) {
+      const stale =
+        live.promptSha !== sha256(this.promptText()) || live.effort !== this.wantedEffort;
+      if (!stale) return live;
+      this.live = undefined;
+      live.connection.close();
+      await live.connection.kill(this.deps.killGraceMs ?? KILL_GRACE_MS);
+      await this.cleanup(live);
+    }
+    this.attaching ??= this.connect(this.created).finally(() => {
       this.attaching = undefined;
     });
     return this.attaching;
@@ -493,6 +511,7 @@ export class DshSession implements ModelSession {
       }
       if (resume) {
         await connection.request("session/resume", { sessionId: this.id });
+        this.created = true;
       }
     } catch (error) {
       for (const off of offs) off();
@@ -806,13 +825,14 @@ export class DshSession implements ModelSession {
   ): Promise<void> {
     try {
       // A changed prompt or effort reattaches the next prompt to a fresh runtime.
-      const live = await this.attach(false);
+      const live = await this.attach();
       if (turn !== this.turn) return;
       if (order) this.orders.set(sha256(text), order);
       await live.connection.request("session/query", {
         sessionId: this.id,
         contentBlocks: contentBlocks(text, images),
       });
+      this.created = true;
     } catch (error) {
       if (turn !== this.turn) return;
       this.turn = { kind: "idle" };

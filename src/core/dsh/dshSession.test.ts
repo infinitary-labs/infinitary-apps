@@ -20,7 +20,7 @@ import { createDshSessionFactory } from "./session";
  * named there over loopback HTTP (a real MCP `tools/list` and `tools/call`),
  * so the bridge is exercised end to end without a model.
  */
-function fakeDshScript(logPath: string): string {
+function fakeDshScript(logPath: string, rejectEffort = false): string {
   const dir = scratchDir("dsh-session-fake-");
   const script = join(dir, "fake-dsh.mjs");
   writeFileSync(
@@ -33,9 +33,9 @@ const patchArg = argv[argv.indexOf("--patch") + 1];
 const patch = readFileSync(patchArg, "utf8");
 const url = /url:\\s*"([^"]+)"/.exec(patch)?.[1];
 const auth = /Authorization:\\s*"([^"]+)"/.exec(patch)?.[1];
-const log = { queries: [], inits: [], resumed: [] };
 const logPath = ${JSON.stringify(logPath)};
-const writeLog = () => writeFileSync(logPath, JSON.stringify(log));
+const writeLog = (entry) => writeFileSync(logPath, JSON.stringify(entry) + String.fromCharCode(10), { flag: "a" });
+writeLog({ patchPath: patchArg });
 let seq = 0;
 const send = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
 const event = (sessionId, type, data) =>
@@ -52,49 +52,50 @@ const rl = readline.createInterface({ input: process.stdin });
 rl.on("line", async (line) => {
   const message = JSON.parse(line);
   if (message.method === "initialize") {
-    log.inits.push(message.params);
-    writeLog();
+    writeLog({ init: message.params });
+    if (${rejectEffort ? "true" : "false"} && message.params.reasoningEffort !== undefined) {
+      send({ jsonrpc: "2.0", id: message.id, error: { code: -32000, message: 'provider "x" model "y" does not support reasoning effort "' + message.params.reasoningEffort + '"' } });
+      return;
+    }
     send({ jsonrpc: "2.0", id: message.id, result: { serverInfo: { name: "deepseek-harness-sdk-runtime", version: "0.0.1" } } });
     return;
   }
   if (message.method === "session/resume") {
-    log.resumed.push(message.params);
-    writeLog();
+    writeLog({ resumed: message.params });
     send({ jsonrpc: "2.0", id: message.id, result: {} });
     return;
   }
   if (message.method === "session/query") {
     const sessionId = message.params.sessionId;
     const text = message.params.contentBlocks.filter((block) => block.type === "text").map((block) => block.text).join("");
-    log.queries.push({ sessionId, text });
-    writeLog();
-    send({ jsonrpc: "2.0", id: message.id, result: { kind: "prompt", messageId: "m" + log.queries.length } });
+    writeLog({ query: { sessionId, text } });
+    send({ jsonrpc: "2.0", id: message.id, result: { kind: "prompt", messageId: "m1" } });
     status(sessionId, "running");
-    event(sessionId, "turn/start", { turn: log.queries.length });
+    event(sessionId, "turn/start", { turn: 1 });
     event(sessionId, "user/message", { id: "u1", role: "user", content: [{ type: "text", text }], source: { kind: "user" } });
     const bash = text.startsWith("BASH");
     const toolName = bash ? "bash" : "note_progress";
     const toolArgs = bash ? { command: "echo hi" } : { text: "hello" };
     event(sessionId, "assistant/message", {
-      turn: log.queries.length,
+      turn: 1,
       step: 1,
       message: { id: "a1", role: "assistant", content: [{ type: "text", text: "Calling a tool." }, { type: "tool-call", id: "c1", name: "mcp__infinitary__" + toolName, arguments: JSON.stringify(toolArgs) }], source: { kind: "model" } },
       usage: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 2, cacheWriteTokens: 1, reasoningTokens: 1 },
     });
-    event(sessionId, "tool/call", { turn: log.queries.length, step: 1, callId: "c1", name: "mcp__infinitary__" + toolName, arguments: JSON.stringify(toolArgs) });
+    event(sessionId, "tool/call", { turn: 1, step: 1, callId: "c1", name: "mcp__infinitary__" + toolName, arguments: JSON.stringify(toolArgs) });
     const called = await mcp(toolName, toolArgs);
     event(sessionId, "tool/result", {
-      turn: log.queries.length,
+      turn: 1,
       step: 1,
       message: { id: "t1", role: "tool", toolCallId: "c1", content: [{ type: "text", text: called.answered?.content?.[0]?.text ?? "" }], isError: called.answered?.isError === true, source: { kind: "tool", callId: "c1" } },
     });
     event(sessionId, "assistant/message", {
-      turn: log.queries.length,
+      turn: 1,
       step: 2,
       message: { id: "a2", role: "assistant", content: [{ type: "text", text: "Done: " + JSON.stringify(called.listed) }], source: { kind: "model" } },
       usage: { inputTokens: 20, outputTokens: 8 },
     });
-    event(sessionId, "turn/end", { turn: log.queries.length, reason: { kind: "completed" } });
+    event(sessionId, "turn/end", { turn: 1, reason: { kind: "completed" } });
     status(sessionId, "idle");
     return;
   }
@@ -132,16 +133,22 @@ function setUp(
     builtins?: "coding" | "none";
     fenced?: true;
     cwd?: string;
+    rejectEffort?: boolean;
   } = {},
 ) {
   const home = scratchDir("dsh-session-");
   const cwd = options.cwd ?? join(home, "project");
   const recordDir = join(home, "record");
   const logPath = join(home, "dsh-log.json");
-  const script = fakeDshScript(logPath);
+  const script = fakeDshScript(logPath, options.rejectEffort ?? false);
   const events: SessionEvent[] = [];
+  const launches: string[][] = [];
   const factory = createDshSessionFactory({
-    launch: async () => ({ command: process.execPath, args: [script] }),
+    launch: async () => {
+      const args = [script];
+      launches.push(args);
+      return { command: process.execPath, args };
+    },
     patchDir: join(home, "patches"),
     runBash: async (input) => ({
       kind: "done",
@@ -170,13 +177,21 @@ function setUp(
     session.subscribe((event) => events.push(event));
     return session;
   };
-  const log = () =>
-    JSON.parse(readFileSync(logPath, "utf8")) as {
-      queries: { sessionId: string; text: string }[];
-      inits: Record<string, unknown>[];
-      resumed: { sessionId: string }[];
+  const log = () => {
+    const rows = readFileSync(logPath, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    return {
+      queries: rows
+        .filter((row) => row.query)
+        .map((row) => row.query as { sessionId: string; text: string }),
+      inits: rows.filter((row) => row.init).map((row) => row.init as Record<string, unknown>),
+      resumed: rows.filter((row) => row.resumed).map((row) => row.resumed as { sessionId: string }),
+      patchPaths: rows.filter((row) => row.patchPath).map((row) => row.patchPath as string),
     };
-  return { start, events, log, spec, cwd, recordDir, factory, logPath };
+  };
+  return { start, events, log, spec, cwd, recordDir, factory, logPath, launches };
 }
 
 describe("the DeepSeek Harness session backend", () => {
@@ -271,6 +286,32 @@ describe("the DeepSeek Harness session backend", () => {
     });
     expect(resumed.sessionId).toBe(id);
     expect(log().resumed.at(-1)).toEqual({ sessionId: id });
+  });
+
+  it("falls back to DSH's own effort when the model refuses the level", async () => {
+    const { start, log } = setUp({ rejectEffort: true });
+    const session = await start();
+    await session.prompt("Hi");
+    expect(log().inits.length).toBe(2);
+    expect(log().inits[0]?.reasoningEffort).toBe("medium");
+    expect(log().inits[1]?.reasoningEffort).toBeUndefined();
+    expect(session.reasoning()).toEqual({ level: "default" });
+  });
+
+  it("reattaches a fresh runtime with the new prompt and resumes the same session", async () => {
+    const { start, log, launches } = setUp();
+    const session = await start();
+    const id = session.sessionId;
+    await session.prompt("First");
+    expect(launches.length).toBe(1);
+    session.serveInstructions({ text: "A new served rule.", sha: "sha-new" });
+    await session.prompt("Second");
+    expect(launches.length).toBe(2);
+    expect(log().resumed.at(-1)).toEqual({ sessionId: id });
+    expect(log().queries.map((query) => query.text)).toEqual(["First", "Second"]);
+    // The second runtime's patch carries the new served text.
+    const patch = readFileSync(log().patchPaths.at(-1) ?? "", "utf8");
+    expect(patch).toContain("A new served rule.");
   });
 
   it("builds a patch whose prompt defuses DSH interpolation and turns its own tools off", () => {

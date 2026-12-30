@@ -137,77 +137,83 @@ describe("a first press and the ones after it", () => {
  * another's. The sessions are stood in at `openSample`, since what each sends
  * is checked above and in `liveVoiceStyle.test.ts`.
  */
-it("keeps one sample for every voice, speaker and pace, and never plays one for another", {
-  // Every case writes a synced file, which the default limit for one case does not allow for on a busy disk.
-  timeout: 30_000,
-}, async () => {
-  // Held here, so a run past its limit cannot save picks into the next test's stand-ins.
-  const standIns = on;
-  const models = new LiveVoiceModels(standIns.options);
-  await models.refresh();
-  let opened = 0;
-  const samples = new VoiceSamples({
-    voices: {
-      sampleStyle: (pick) => models.sampleStyle(pick),
-      refresh: () => models.refresh(),
-      openSample: async (pick, style, _setup, events) => {
-        opened += 1;
-        // Each session's speech is its own number, so a sample says which session read it.
-        const speech = Buffer.alloc(SAMPLE_LEAST_BYTES);
-        for (let at = 0; at < speech.length; at += 4) speech.writeInt32LE(opened, at);
-        setImmediate(() => {
-          events.audio(speech);
-          events.said(SAMPLE_LINE);
-          events.provider?.({ type: "response.done", status: "completed" });
-        });
-        return {
-          model: { provider: pick.source, id: pick.model },
-          style,
-          session: {
-            sendAudio: () => {},
-            setCard: () => {},
-            sendResult: () => {},
-            tellEarlier: () => {},
-            close: () => {},
-          },
-        };
+it(
+  "keeps one sample for every voice, speaker and pace, and never plays one for another",
+  {
+    // Every case writes a synced file, which the default limit for one case does not allow for on a busy disk.
+    timeout: 30_000,
+  },
+  async () => {
+    // Held here, so a run past its limit cannot save picks into the next test's stand-ins.
+    const standIns = on;
+    const models = new LiveVoiceModels(standIns.options);
+    await models.refresh();
+    let opened = 0;
+    const samples = new VoiceSamples({
+      voices: {
+        sampleStyle: (pick) => models.sampleStyle(pick),
+        refresh: () => models.refresh(),
+        openSample: async (pick, style, _setup, events) => {
+          opened += 1;
+          // Each session's speech is its own number, so a sample says which session read it.
+          const speech = Buffer.alloc(SAMPLE_LEAST_BYTES);
+          for (let at = 0; at < speech.length; at += 4) speech.writeInt32LE(opened, at);
+          setImmediate(() => {
+            events.audio(speech);
+            events.said(SAMPLE_LINE);
+            events.provider?.({ type: "response.done", status: "completed" });
+          });
+          return {
+            model: { provider: pick.source, id: pick.model },
+            style,
+            session: {
+              sendAudio: () => {},
+              setCard: () => {},
+              sendResult: () => {},
+              tellEarlier: () => {},
+              close: () => {},
+            },
+          };
+        },
       },
-    },
-    dir,
-    recordUsage: () => {},
-    times: { quietMs: 0, tokensMs: 0, turnMs: 0 },
-  });
-  const cases = STYLE_VOICES.flatMap((pick) => {
-    const { speakers, standard } = liveVoiceStyleAbilities(pick);
-    const ids = new Set([null, ...speakers.map(({ id }) => (id === standard ? null : id))]);
-    return [...ids].flatMap((speaker) => LIVE_VOICE_PACES.map((pace) => ({ pick, speaker, pace })));
-  });
-  // Counted from the providers' lists in src/shared/liveVoiceStyle.ts: two Groks of 26
-  // speakers, GPT-Live's 39, GPT-Realtime's 10, Gemini's 30 and its default, two Novas of 16.
-  expect(cases).toHaveLength((26 * 2 + 39 + 10 + 31 + 16 * 2) * 3);
-  const choose = ({ pick, speaker, pace }: (typeof cases)[number]) => {
-    standIns.choose(pick);
-    models.setStyle({ pace, speaker: { ...pick, speaker } });
-  };
-  const read = async (pick: LiveVoicePick) => {
-    const sample = await samples.hear(pick);
-    if (sample.outcome !== "heard") throw new Error(JSON.stringify(sample));
-    return Buffer.from(sample.audio, "base64").readInt32LE(0);
-  };
-  for (const [index, one] of cases.entries()) {
-    choose(one);
-    const heard = read(one.pick);
-    // Another voice and pace chosen as soon as the press is made, before its session opens.
-    choose(cases[(index + 1) % cases.length] as (typeof cases)[number]);
-    expect(await heard).toBe(index + 1);
-  }
-  for (const [index, one] of cases.entries()) {
-    choose(one);
-    expect(await read(one.pick)).toBe(index + 1);
-  }
-  expect(opened).toBe(cases.length);
-  expect(readdirSync(dir)).toHaveLength(cases.length);
-});
+      dir,
+      recordUsage: () => {},
+      times: { quietMs: 0, tokensMs: 0, turnMs: 0 },
+    });
+    const cases = STYLE_VOICES.flatMap((pick) => {
+      const { speakers, standard } = liveVoiceStyleAbilities(pick);
+      const ids = new Set([null, ...speakers.map(({ id }) => (id === standard ? null : id))]);
+      return [...ids].flatMap((speaker) =>
+        LIVE_VOICE_PACES.map((pace) => ({ pick, speaker, pace })),
+      );
+    });
+    // Counted from the providers' lists in src/shared/liveVoiceStyle.ts: two Groks of 26
+    // speakers, GPT-Live's 39, GPT-Realtime's 10, Gemini's 30 and its default, two Novas of 16.
+    expect(cases).toHaveLength((26 * 2 + 39 + 10 + 31 + 16 * 2) * 3);
+    const choose = ({ pick, speaker, pace }: (typeof cases)[number]) => {
+      standIns.choose(pick);
+      models.setStyle({ pace, speaker: { ...pick, speaker } });
+    };
+    const read = async (pick: LiveVoicePick) => {
+      const sample = await samples.hear(pick);
+      if (sample.outcome !== "heard") throw new Error(JSON.stringify(sample));
+      return Buffer.from(sample.audio, "base64").readInt32LE(0);
+    };
+    for (const [index, one] of cases.entries()) {
+      choose(one);
+      const heard = read(one.pick);
+      // Another voice and pace chosen as soon as the press is made, before its session opens.
+      choose(cases[(index + 1) % cases.length] as (typeof cases)[number]);
+      expect(await heard).toBe(index + 1);
+    }
+    for (const [index, one] of cases.entries()) {
+      choose(one);
+      expect(await read(one.pick)).toBe(index + 1);
+    }
+    expect(opened).toBe(cases.length);
+    expect(readdirSync(dir)).toHaveLength(cases.length);
+  },
+);
 
 it("keeps a model two providers offer once for each, though no listed voice shares its name today", () => {
   const style = { pace: "standard", wait: "standard" } as const;

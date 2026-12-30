@@ -508,8 +508,8 @@ describe("account evaluation call allowances", () => {
   });
   // INF-15596: the picks card for 8 places ran past the first mate's cap, which no real crewmate has.
   it("raises only the crewmate cases' answer cap, and reserves for the raised one", async () => {
-    const pair = (["firstmate", "builder"] as const).map(
-      (role) => approvalCases.find((test) => test.role === role)!,
+    const pair = (["firstmate", "builder"] as const).map((role) =>
+      approvalCases.find((test) => test.role === role)!,
     );
     const { dry, opened } = await openedBounds({
       ...approvalEvaluation,

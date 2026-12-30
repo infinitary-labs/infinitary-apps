@@ -74,9 +74,8 @@ export function shownMenus(app: ElectronApplication): Promise<ShownRow[][]> {
       const watch = (globalThis as { windowMenuWatch?: Watch }).windowMenuWatch;
       if (!watch) throw new Error("watchWindowMenus first");
       return watch.menus.map((menu) =>
-        menu.items.map(
-          (item): ShownRow =>
-            item.type === "separator" ? "separator" : { id: item.id, enabled: item.enabled },
+        menu.items.map((item): ShownRow =>
+          item.type === "separator" ? "separator" : { id: item.id, enabled: item.enabled },
         ),
       );
     }),

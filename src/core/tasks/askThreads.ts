@@ -179,7 +179,7 @@ export class AskThreads {
     drain();
     // A task reached before the card or report its origin continues: it
     // joins once that task is in the thread.
-    for (let progress = true; progress; ) {
+    for (let progress = true; progress;) {
       progress = false;
       for (const [id, anchor] of [...anchored]) {
         if (!found.has(anchor)) continue;

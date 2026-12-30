@@ -323,14 +323,12 @@ describe("INF-8125: diagnostic clearance in any order of record operations", () 
             runs++;
           } else if (op === "review") {
             const code = pick(["clear", "findings", "blocked"] as const);
-            const findings = FINDINGS.filter(() => next() < 0.5).map(
-              (id): ReviewFinding => ({
-                id,
-                severity: pick(["error", "warning", "info"] as const),
-                text: "A finding",
-                action: pick(["auto-fix", "ask-user", "no-op"] as const),
-              }),
-            );
+            const findings = FINDINGS.filter(() => next() < 0.5).map((id): ReviewFinding => ({
+              id,
+              severity: pick(["error", "warning", "info"] as const),
+              text: "A finding",
+              action: pick(["auto-fix", "ask-user", "no-op"] as const),
+            }));
             const effects = validationAssignment(state, head).effects.filter(() => next() < 0.8);
             state = reviewed(state, { code, findings, effects });
             reviews.push({ code, findings, effects, revision: runs });

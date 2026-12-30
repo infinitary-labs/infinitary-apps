@@ -199,9 +199,8 @@ async function fromTheRestingList(
 /** Find opened from the card's menu or a key pressed in its page, neither of which the window hears as a key. */
 async function givesWayToFind(showCardSection: Show): Promise<void> {
   await atRest();
-  const { closeCardFind, openCardFind, setCardFindWords } = await import(
-    "../../src/renderer/src/cards/cardFind"
-  );
+  const { closeCardFind, openCardFind, setCardFindWords } =
+    await import("../../src/renderer/src/cards/cardFind");
   // In sight where the move ends, so Find has nothing to scroll to.
   setCardFindWords("row keeps its card, line 1");
   await showCardSection({

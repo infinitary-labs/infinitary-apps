@@ -588,43 +588,39 @@ describe("the release rules, over every order of steps, reviews, Console presses
             ghost.stopped[build] = ghost.asked[build] = false;
         },
       },
-      ...(["none", "publish", "early"] as const).map(
-        (choice): Event => ({
-          name: `publishable ${build} ${choice}, then Publish`,
-          run: async (w) => {
-            const answer = await w
-              .ask("publishable", build, { choice, replaces: build === "20" ? "19" : "" })
-              .catch(() => "");
-            // The command cannot tell a waiting resume from a build people get; Play Console's Publishing overview can.
-            if (
-              !answer.startsWith("Publish may be pressed now") ||
-              rows(w.play).some(({ to }) => to === "resumed")
-            )
-              return;
-            w.play.publish();
-            return choice === "none" ? undefined : { published: choice };
-          },
-        }),
-      ),
-      ...(["halted", "completed"] as const).map(
-        (status): Event => ({
-          name: `Console ${status === "halted" ? "halts" : "resumes"} public ${build}`,
-          run: async ({ play }, ghost) => {
-            const release = (
-              play.committed().tracks.production as { versionCodes: string[]; status: string }[]
-            )[0]!;
-            const live = play.current("production") === build;
-            if (
-              release.versionCodes[0] !== build ||
-              (status === "halted" ? !live : release.status !== "halted")
-            )
-              return;
-            play.console("production", build, status);
-            ghost.stopped[build] = status === "halted";
-            return { googlePicked: status === "halted" };
-          },
-        }),
-      ),
+      ...(["none", "publish", "early"] as const).map((choice): Event => ({
+        name: `publishable ${build} ${choice}, then Publish`,
+        run: async (w) => {
+          const answer = await w
+            .ask("publishable", build, { choice, replaces: build === "20" ? "19" : "" })
+            .catch(() => "");
+          // The command cannot tell a waiting resume from a build people get; Play Console's Publishing overview can.
+          if (
+            !answer.startsWith("Publish may be pressed now") ||
+            rows(w.play).some(({ to }) => to === "resumed")
+          )
+            return;
+          w.play.publish();
+          return choice === "none" ? undefined : { published: choice };
+        },
+      })),
+      ...(["halted", "completed"] as const).map((status): Event => ({
+        name: `Console ${status === "halted" ? "halts" : "resumes"} public ${build}`,
+        run: async ({ play }, ghost) => {
+          const release = (
+            play.committed().tracks.production as { versionCodes: string[]; status: string }[]
+          )[0]!;
+          const live = play.current("production") === build;
+          if (
+            release.versionCodes[0] !== build ||
+            (status === "halted" ? !live : release.status !== "halted")
+          )
+            return;
+          play.console("production", build, status);
+          ghost.stopped[build] = status === "halted";
+          return { googlePicked: status === "halted" };
+        },
+      })),
     ]),
     {
       name: "Console sends 20 to testers",

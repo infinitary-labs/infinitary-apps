@@ -338,13 +338,11 @@ function proseOf(node: Element): string {
  * six-byte escapes, go with the line breaks.
  */
 function oneLine(text: string): string {
-  return (
-    text
-      // oxlint-disable-next-line no-control-regex -- removing them is the point.
-      .replace(/[\s\u0000-\u001f\u007f]+/g, " ")
-      .replace(/ ([.,;:!?])/g, "$1")
-      .trim()
-  );
+  return text
+    // oxlint-disable-next-line no-control-regex -- removing them is the point.
+    .replace(/[\s\u0000-\u001f\u007f]+/g, " ")
+    .replace(/ ([.,;:!?])/g, "$1")
+    .trim();
 }
 
 function cutAtWord(text: string, max: number): string {

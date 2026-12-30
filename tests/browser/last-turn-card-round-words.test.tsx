@@ -88,7 +88,7 @@ function drawn(node: HTMLElement) {
   try {
     for (const match of text.data.matchAll(/\S+/g)) {
       const characters: { near: number; far: number }[] = [];
-      for (let at = match.index; at < match.index + match[0].length; ) {
+      for (let at = match.index; at < match.index + match[0].length;) {
         const next = at + ((text.data.codePointAt(at) ?? 0) > 0xffff ? 2 : 1);
         range.setStart(text, at);
         range.setEnd(text, next);

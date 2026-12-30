@@ -1102,7 +1102,7 @@ describe("CheckWatcher while its run waits in its CI's queue", () => {
       // A third of the cases wait behind another run all day, but for a few short spans.
       const heldShare = [1 / 3, 0.97, 1][c % 3] as number;
       const spans: { until: number; kind: Span }[] = [];
-      for (let until = 0; until < 26 * 60; ) {
+      for (let until = 0; until < 26 * 60;) {
         // Spans of 2 minutes to 5 hours, the long ones a queue behind a heavy run.
         until += 2 * (1 + Math.floor(random() ** 2 * 150));
         const pick = random();

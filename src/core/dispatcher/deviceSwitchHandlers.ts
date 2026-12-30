@@ -4,14 +4,16 @@ import type { CoreServices } from "../coreServices";
 import { setDeviceAbility, setDeviceScheduler } from "../devices/abilityChanges";
 
 type DeviceSwitchHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | "inf:devices:hours"
-    | "inf:devices:own-name"
-    | "inf:devices:set-ability"
-    | "inf:devices:set-hours"
-    | "inf:devices:set-scheduler"
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | "inf:devices:hours"
+      | "inf:devices:own-name"
+      | "inf:devices:set-ability"
+      | "inf:devices:set-hours"
+      | "inf:devices:set-scheduler"
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

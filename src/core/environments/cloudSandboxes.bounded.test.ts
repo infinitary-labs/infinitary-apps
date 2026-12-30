@@ -259,31 +259,35 @@ describe("the accounts a person connected", () => {
   afterEach(() => vi.useRealTimers());
   afterAll(() => db.close());
 
-  it("take a project's code only as the person allows, and cost no more than each one's limit, in any order", {
-    timeout: 300_000,
-  }, async () => {
-    const seen = { orders: 0, made: 0, refused: 0 };
-    const queue: string[][] = Object.keys(STEPS).map((step) => [step]);
-    for (let order = queue.pop(); order; order = queue.pop()) {
-      vi.setSystemTime(START);
-      const world = new World(db);
-      await world.connect("e2b");
-      world.allow(["e2b"], ["shop", "blog"]);
-      let still = false;
-      for (const name of order) still = (await STEPS[name]?.(world)) === false;
-      expect(world.broken, order.join(", ")).toEqual([]);
-      if (!still && order.length < LENGTH)
-        for (const step of Object.keys(STEPS)) queue.push([...order, step]);
-      seen.orders++;
-      seen.made += world.made;
-      seen.refused += world.refused;
-      world.cloud.dispose();
-      await world.environments.dispose();
-      for (const hosts of world.hosts.values()) await hosts.close();
-    }
-    expect(seen.orders).toBeGreaterThan(10_000);
-    // The orders reach machines that are made and started, and those that are refused.
-    expect(seen.made).toBeGreaterThan(seen.orders / 10);
-    expect(seen.refused).toBeGreaterThan(1000);
-  });
+  it(
+    "take a project's code only as the person allows, and cost no more than each one's limit, in any order",
+    {
+      timeout: 300_000,
+    },
+    async () => {
+      const seen = { orders: 0, made: 0, refused: 0 };
+      const queue: string[][] = Object.keys(STEPS).map((step) => [step]);
+      for (let order = queue.pop(); order; order = queue.pop()) {
+        vi.setSystemTime(START);
+        const world = new World(db);
+        await world.connect("e2b");
+        world.allow(["e2b"], ["shop", "blog"]);
+        let still = false;
+        for (const name of order) still = (await STEPS[name]?.(world)) === false;
+        expect(world.broken, order.join(", ")).toEqual([]);
+        if (!still && order.length < LENGTH)
+          for (const step of Object.keys(STEPS)) queue.push([...order, step]);
+        seen.orders++;
+        seen.made += world.made;
+        seen.refused += world.refused;
+        world.cloud.dispose();
+        await world.environments.dispose();
+        for (const hosts of world.hosts.values()) await hosts.close();
+      }
+      expect(seen.orders).toBeGreaterThan(10_000);
+      // The orders reach machines that are made and started, and those that are refused.
+      expect(seen.made).toBeGreaterThan(seen.orders / 10);
+      expect(seen.refused).toBeGreaterThan(1000);
+    },
+  );
 });

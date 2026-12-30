@@ -1,9 +1,7 @@
 import { APP_PANEL_TITLE_SAID } from "@shared/appPanelWords";
 import { runbookGatesOf } from "@shared/surfaces";
 import { describe, expect, it } from "vitest";
-import batchesManifest from "../../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import { appPanelChangeGrant } from "./appPanelsServed";
 
 // Intent: the approved plan's "the Batches panel and the first mate both call" one catalog line,

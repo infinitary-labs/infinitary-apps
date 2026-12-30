@@ -90,9 +90,11 @@ describe("a discard asks before it is sent (#3161)", () => {
     ({ author, shown }) => {
       const { supervisor, tasks, cardStore, db } = setup(fakeCrewmate());
       seedTask(tasks, { id: "chart", title: "Chart the harbour", status: "idle" });
-      const actions = Object.entries(EFFECTS).map(
-        ([id, effect]): CardAction => ({ id, label: id, ...(effect ? { effect } : {}) }),
-      );
+      const actions = Object.entries(EFFECTS).map(([id, effect]): CardAction => ({
+        id,
+        label: id,
+        ...(effect ? { effect } : {}),
+      }));
       const card: Card = {
         id: "card-chart",
         taskId: "chart",

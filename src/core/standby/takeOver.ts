@@ -514,7 +514,7 @@ export class TakeOverHere {
     const moved = () => new Refused(TAKE_OVER_WORDS.newerMoved(from.name));
     const listed: { path: string; size: number; sha256: string }[] = [];
     let first: { stream: string | null; seq: number } | null = null;
-    for (let page: number | null = 0; page !== null; ) {
+    for (let page: number | null = 0; page !== null;) {
       const answer = copyOrders[COPY_FILES_ORDER].response.parse(
         await copies.ask(from.deviceId, COPY_FILES_ORDER, [{ from: page }]),
       );
@@ -556,7 +556,7 @@ export class TakeOverHere {
     if (!copies) return;
     const handle = await open(dest, "w", 0o600);
     try {
-      for (let offset = 0; offset < file.size; ) {
+      for (let offset = 0; offset < file.size;) {
         const { data } = copyOrders[COPY_PIECE_ORDER].response.parse(
           await copies.ask(deviceId, COPY_PIECE_ORDER, [{ path: file.path, offset }]),
         );

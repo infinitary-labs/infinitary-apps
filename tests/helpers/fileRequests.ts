@@ -6,7 +6,7 @@
  * next. `setImmediate` must stay real.
  */
 export async function fileRequestsSettled(): Promise<void> {
-  for (let quiet = 0; quiet < 10; ) {
+  for (let quiet = 0; quiet < 10;) {
     await new Promise((resolve) => setImmediate(resolve));
     quiet = process.getActiveResourcesInfo().some((name) => name.startsWith("FSReq"))
       ? 0

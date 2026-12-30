@@ -262,67 +262,71 @@ function runWorkflow(
   } satisfies Ran;
 }
 
-describe("an intake shadow run whose reader gives one batch no usable answer", {
-  timeout: 60_000,
-}, () => {
-  it("keeps the other batch as read, reads the failed one once more, then leaves it unread", () => {
-    const kept = new Map<string, string>();
-    const first = runWorkflow(kept, { now: "2026-12-25T08:02:52Z", bad: "521" });
-    expect(first.batches).toHaveLength(2);
-    expect(first.batches[1]).toBe(SECOND_BATCH);
-    expect(first.said).toBe("The reader gave no answer: the answer is not one JSON object.\n");
-    expect(first.results).toEqual({
-      list: "success",
-      read: "failure",
-      draft: "success",
-      check: "success",
-      judge: "success",
-      close: "success",
-      gate: "success",
-      post: "success",
-      "hand-off": "skipped",
-      "keep-digests": "success",
-      "keep-cursor": "success",
+describe(
+  "an intake shadow run whose reader gives one batch no usable answer",
+  {
+    timeout: 60_000,
+  },
+  () => {
+    it("keeps the other batch as read, reads the failed one once more, then leaves it unread", () => {
+      const kept = new Map<string, string>();
+      const first = runWorkflow(kept, { now: "2026-12-25T08:02:52Z", bad: "521" });
+      expect(first.batches).toHaveLength(2);
+      expect(first.batches[1]).toBe(SECOND_BATCH);
+      expect(first.said).toBe("The reader gave no answer: the answer is not one JSON object.\n");
+      expect(first.results).toEqual({
+        list: "success",
+        read: "failure",
+        draft: "success",
+        check: "success",
+        judge: "success",
+        close: "success",
+        gate: "success",
+        post: "success",
+        "hand-off": "skipped",
+        "keep-digests": "success",
+        "keep-cursor": "success",
+      });
+      // INF-20605: the closers weigh an issue against older ones by these; the failed batch has none.
+      expect(first.digests).toEqual(Array.from({ length: 20 }, (_, i) => 501 + i));
+
+      const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: "521" });
+      expect(second.batches).toEqual([SECOND_BATCH]);
+      expect(second.results.read).toBe("failure");
+
+      const third = runWorkflow(kept, { now: "2026-12-25T08:33:32Z", bad: null });
+      expect(third.batches).toEqual([]);
+      expect(third.results["keep-cursor"]).toBe("success");
     });
-    // INF-20605: the closers weigh an issue against older ones by these; the failed batch has none.
-    expect(first.digests).toEqual(Array.from({ length: 20 }, (_, i) => 501 + i));
 
-    const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: "521" });
-    expect(second.batches).toEqual([SECOND_BATCH]);
-    expect(second.results.read).toBe("failure");
-
-    const third = runWorkflow(kept, { now: "2026-12-25T08:33:32Z", bad: null });
-    expect(third.batches).toEqual([]);
-    expect(third.results["keep-cursor"]).toBe("success");
-  });
-
-  it("reads nothing again once the failed batch's second read answers", () => {
-    const kept = new Map<string, string>();
-    runWorkflow(kept, { now: "2026-12-25T08:02:52Z", bad: "521" });
-    const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: null });
-    expect(second.batches).toEqual([SECOND_BATCH]);
-    const { "hand-off": handOff, ...ran } = second.results;
-    // The posting step runs only on GitHub, so nothing here is owed a hand-off.
-    expect(handOff).toBe("skipped");
-    expect(Object.values(ran)).toEqual(new Array(10).fill("success"));
-    const third = runWorkflow(kept, { now: "2026-12-25T08:33:32Z", bad: null });
-    expect(third.batches).toEqual([]);
-  });
-
-  // INF-17917: without the judges' readings the gate holds every issue, which decides nothing.
-  it("reads a batch again whose judge was stopped", () => {
-    const kept = new Map<string, string>();
-    const first = runWorkflow(kept, {
-      now: "2026-12-25T08:02:52Z",
-      bad: null,
-      stopped: "judge",
+    it("reads nothing again once the failed batch's second read answers", () => {
+      const kept = new Map<string, string>();
+      runWorkflow(kept, { now: "2026-12-25T08:02:52Z", bad: "521" });
+      const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: null });
+      expect(second.batches).toEqual([SECOND_BATCH]);
+      const { "hand-off": handOff, ...ran } = second.results;
+      // The posting step runs only on GitHub, so nothing here is owed a hand-off.
+      expect(handOff).toBe("skipped");
+      expect(Object.values(ran)).toEqual(new Array(10).fill("success"));
+      const third = runWorkflow(kept, { now: "2026-12-25T08:33:32Z", bad: null });
+      expect(third.batches).toEqual([]);
     });
-    expect(first.results).toMatchObject({ judge: "failure", gate: "success" });
-    const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: null });
-    expect(second.batches).toEqual(first.batches);
-    expect(second.batches).toHaveLength(2);
-  });
-});
+
+    // INF-17917: without the judges' readings the gate holds every issue, which decides nothing.
+    it("reads a batch again whose judge was stopped", () => {
+      const kept = new Map<string, string>();
+      const first = runWorkflow(kept, {
+        now: "2026-12-25T08:02:52Z",
+        bad: null,
+        stopped: "judge",
+      });
+      expect(first.results).toMatchObject({ judge: "failure", gate: "success" });
+      const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: null });
+      expect(second.batches).toEqual(first.batches);
+      expect(second.batches).toHaveLength(2);
+    });
+  },
+);
 
 // INF-17235's last look, Dec 26: an accepted pull request has no act that a run could count as read,
 // so every run read about 51 of them again and the day's batches were used up by 3 AM.

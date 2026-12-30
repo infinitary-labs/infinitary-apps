@@ -124,7 +124,9 @@ describe("a start a spent allowance stops", () => {
       { accountlessServes: () => true },
       { "llama-8": null, "llama-9": "medium" },
     );
-    await (await commission("Rework the sync engine")).started;
+    await (
+      await commission("Rework the sync engine")
+    ).started;
     await tick();
     expect(sessionSpecs.map((spec) => spec.model)).toEqual([{ provider: LOCAL, id: "llama-9" }]);
     expect(card()).toBeUndefined();
@@ -507,7 +509,9 @@ describe("a start a spent allowance stops", () => {
       await tick();
       vi.mocked(workspace.branchHead).mockResolvedValue(HEAD);
       const queued = async () => {
-        await (await commission("Rework the sync engine")).started;
+        await (
+          await commission("Rework the sync engine")
+        ).started;
         await tick();
       };
       const press = async () => {

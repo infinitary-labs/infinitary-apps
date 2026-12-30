@@ -298,12 +298,12 @@ export function cardShareable(
     if (effect.kind === "open")
       return Boolean(
         effect.signIn ||
-          effect.savedSignIn ||
-          effect.signInOn ||
-          effect.forgeSignInOn ||
-          effect.addAccount ||
-          effect.privateSite ||
-          effect.target === "browser",
+        effect.savedSignIn ||
+        effect.signInOn ||
+        effect.forgeSignInOn ||
+        effect.addAccount ||
+        effect.privateSite ||
+        effect.target === "browser",
       );
     return false;
   });

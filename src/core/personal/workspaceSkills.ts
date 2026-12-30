@@ -1,8 +1,6 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
-import retiredSkillIds from "../../../resources/personal-workspace/retired-skills.json" with {
-  type: "json",
-};
+import retiredSkillIds from "../../../resources/personal-workspace/retired-skills.json" with { type: "json" };
 import { renderAppToolMentions } from "../axi/appToolWords";
 
 /**

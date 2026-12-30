@@ -74,21 +74,25 @@ test.afterAll(async () => {
   await launched.close();
 });
 
-test("a crewmate's git works on a Mac whose search path holds no git", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const { page } = launched;
-  const input = promptInput(page);
-  await input.click();
-  const title = `${GIT_STATUS_PROMPT_MARKER} in ledger`;
-  await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
-  await input.press("Enter");
+test(
+  "a crewmate's git works on a Mac whose search path holds no git",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const { page } = launched;
+    const input = promptInput(page);
+    await input.click();
+    const title = `${GIT_STATUS_PROMPT_MARKER} in ledger`;
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+    await input.press("Enter");
 
-  await expect(
-    reportLine(page, await taskKey(page, title)).filter({
-      hasText: new RegExp(
-        `${MOCK_GIT_REPORT_PREFIX} ${vendoredVersion} on ## ${TITLE_BRANCH_PREFIX}`,
-      ),
-    }),
-  ).toBeVisible({ timeout: 45_000 });
-});
+    await expect(
+      reportLine(page, await taskKey(page, title)).filter({
+        hasText: new RegExp(
+          `${MOCK_GIT_REPORT_PREFIX} ${vendoredVersion} on ## ${TITLE_BRANCH_PREFIX}`,
+        ),
+      }),
+    ).toBeVisible({ timeout: 45_000 });
+  },
+);

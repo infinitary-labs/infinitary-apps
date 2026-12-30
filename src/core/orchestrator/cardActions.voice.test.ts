@@ -623,14 +623,14 @@ describe("a call's voice pressing for the captain: a request card's browser hand
         held.current = true;
         return { ok: true as const, handle: { session: "run-1", generation: 2 } };
       }),
-      takeControl: vi.fn(
-        async (): Promise<{ ok: true } | { ok: false; text: string }> => ({ ok: true }),
-      ),
+      takeControl: vi.fn(async (): Promise<{ ok: true } | { ok: false; text: string }> => ({
+        ok: true,
+      })),
       savedSignInFor: vi.fn(() => undefined),
       markSavedSignInFailed: vi.fn(() => false),
-      grantSavedSignIn: vi.fn(
-        async (): Promise<{ ok: true } | { ok: false; text: string }> => ({ ok: true }),
-      ),
+      grantSavedSignIn: vi.fn(async (): Promise<{ ok: true } | { ok: false; text: string }> => ({
+        ok: true,
+      })),
     };
     const h = setup(crewmate, { now: () => hostNow, browsers });
     const { taskId } = await h.supervisor.intake.commission({

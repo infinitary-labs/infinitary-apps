@@ -257,18 +257,16 @@ export async function startHomePersonal(options: {
       // workspace is served what its panels ask, and an added one what you
       // agreed to on its add card.
       runbooks: (): RunbookPanelEntry[] => [
-        ...runbooks.panels().map(
-          (panel): RunbookPanelEntry => ({
-            id: panel.id,
-            slice: panel.slice,
-            dir: panel.dir,
-            runbook: { id: panel.runbook.id, name: panel.runbook.name },
-            grants:
-              panel.runbook.source === "personal"
-                ? "own"
-                : agreedGrant(pluginRecords.get(panel.runbook.id)?.panels, panel.folder),
-          }),
-        ),
+        ...runbooks.panels().map((panel): RunbookPanelEntry => ({
+          id: panel.id,
+          slice: panel.slice,
+          dir: panel.dir,
+          runbook: { id: panel.runbook.id, name: panel.runbook.name },
+          grants:
+            panel.runbook.source === "personal"
+              ? "own"
+              : agreedGrant(pluginRecords.get(panel.runbook.id)?.panels, panel.folder),
+        })),
         // Then the panels a project's own folder brings, each only within what you agreed to.
         ...(options.projectPanels?.serving(runbooks.projectsAllowed()) ?? []),
         ...(options.projectRunbooks?.panelEntries(runbooks.projectsAllowed()) ?? []),

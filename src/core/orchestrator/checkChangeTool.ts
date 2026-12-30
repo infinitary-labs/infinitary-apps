@@ -570,12 +570,10 @@ export class CheckChangeTool {
               ...(stackedOn.length ? { stackedOn } : {}),
               ...(workBranch ? { workBranch } : {}),
               read: taskChangeReader(this.options, record),
-            }).catch(
-              (caught: unknown): LineageFacts => ({
-                known: false,
-                why: caught instanceof Error ? caught.message : String(caught),
-              }),
-            );
+            }).catch((caught: unknown): LineageFacts => ({
+              known: false,
+              why: caught instanceof Error ? caught.message : String(caught),
+            }));
       noteStep("reading the repair's base where the project lives"); // i18n-exempt: a step served to the crew
       const baseRefusal = approvedHead
         ? await repairBaseRefusal(
@@ -588,12 +586,12 @@ export class CheckChangeTool {
         : undefined;
       const atTarget = Boolean(
         careful &&
-          repo &&
-          publicationRepo(record, repo).origin === careful.target.origin &&
-          (await repairHeadIsCurrent(forge, careful.target, conflictRepair.toHead.trim()).catch(
-            () => false,
-          )) &&
-          !baseRefusal,
+        repo &&
+        publicationRepo(record, repo).origin === careful.target.origin &&
+        (await repairHeadIsCurrent(forge, careful.target, conflictRepair.toHead.trim()).catch(
+          () => false,
+        )) &&
+        !baseRefusal,
       );
       // Only a check that asked this change's story for the record holds the
       // repair on it; a project whose check files merely name the record lets

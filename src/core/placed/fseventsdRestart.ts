@@ -154,9 +154,9 @@ export async function requestFseventsdRestart(
 function cancelledPrompt(error: unknown): boolean {
   return Boolean(
     error &&
-      typeof error === "object" &&
-      "stderr" in error &&
-      /\(-128\)\s*$/.test(String(error.stderr)),
+    typeof error === "object" &&
+    "stderr" in error &&
+    /\(-128\)\s*$/.test(String(error.stderr)),
   );
 }
 

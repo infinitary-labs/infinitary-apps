@@ -192,9 +192,11 @@ describe("a request after a failed one", () => {
     for (let index = 0; index < 300; index++) {
       const parts = every.filter(() => random() < 0.3);
       if (!parts.length) continue;
-      const caseReach = parts.map(
-        (part): PartReach => ({ part, distance: random() < 0.2 ? 0 : 1, why: "case" }),
-      );
+      const caseReach = parts.map((part): PartReach => ({
+        part,
+        distance: random() < 0.2 ? 0 : 1,
+        why: "case",
+      }));
       const caseSelection = chooseRequest(parts, caseReach, { screens: random() < 0.3 });
       const casePlan = requestPasses(caseSelection);
       const casePassed = [

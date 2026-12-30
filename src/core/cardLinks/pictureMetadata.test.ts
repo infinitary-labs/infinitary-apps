@@ -41,7 +41,7 @@ const ORIENTATION = 0x0112;
 /** A WebP's chunks, as type and whole bytes, in file order. */
 function webpChunks(bytes: Buffer): { type: string; bytes: Buffer }[] {
   const chunks: { type: string; bytes: Buffer }[] = [];
-  for (let at = 12; at + 8 <= bytes.length; ) {
+  for (let at = 12; at + 8 <= bytes.length;) {
     const size = bytes.readUInt32LE(at + 4);
     chunks.push({
       type: bytes.toString("latin1", at, at + 4),
@@ -55,7 +55,7 @@ function webpChunks(bytes: Buffer): { type: string; bytes: Buffer }[] {
 /** A PNG's chunks, as type and whole bytes, in file order. */
 function pngChunks(bytes: Buffer): { type: string; bytes: Buffer }[] {
   const chunks: { type: string; bytes: Buffer }[] = [];
-  for (let at = 8; at + 12 <= bytes.length; ) {
+  for (let at = 8; at + 12 <= bytes.length;) {
     const end = at + 12 + bytes.readUInt32BE(at);
     chunks.push({ type: bytes.toString("latin1", at + 4, at + 8), bytes: bytes.subarray(at, end) });
     at = end;
@@ -66,7 +66,7 @@ function pngChunks(bytes: Buffer): { type: string; bytes: Buffer }[] {
 /** A JPEG's segments before its scan, each named by its marker and, for APP segments, the name that opens it. */
 function jpegSegments(bytes: Buffer): { names: string[]; scan: Buffer } {
   const names: string[] = [];
-  for (let at = 2; at + 4 <= bytes.length; ) {
+  for (let at = 2; at + 4 <= bytes.length;) {
     const marker = bytes[at + 1] ?? 0;
     const length = bytes.readUInt16BE(at + 2);
     if (marker === 0xda) return { names, scan: bytes.subarray(at) };

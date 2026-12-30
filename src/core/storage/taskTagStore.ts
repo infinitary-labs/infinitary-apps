@@ -144,13 +144,11 @@ export class TaskTagStore {
   carrying(tagId: string): string[] {
     if (!this.exists()) return [];
     return (
-      (
-        this.db
-          // i18n-exempt: SQL, never shown to a person
-          .prepare("SELECT task_id FROM task_tags WHERE tag_id = ? AND state = 'on'")
-          .all(tagId) as { task_id: string }[]
-      ).map((row) => row.task_id)
-    );
+      this.db
+        // i18n-exempt: SQL, never shown to a person
+        .prepare("SELECT task_id FROM task_tags WHERE tag_id = ? AND state = 'on'")
+        .all(tagId) as { task_id: string }[]
+    ).map((row) => row.task_id);
   }
 
   deleteTag(tagId: string): void {

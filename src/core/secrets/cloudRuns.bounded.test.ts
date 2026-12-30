@@ -98,67 +98,71 @@ async function save(owner: ProtectedSecrets): Promise<void> {
 }
 
 describe("no saved decision authorizes a run in a cloud sandbox", () => {
-  it("asks or refuses there in every case, where the same saved decisions do allow a local run", {
-    timeout: 60_000,
-  }, async () => {
-    let standing = true;
-    const f = fixture({ standing: () => standing });
-    for (const { ref } of STATES) await f.put(ref);
-    // One card's Allow for this task over every key, given in a local container before anything is saved.
-    const every = factsOf(
-      STATES.map(({ ref }) => ref),
-      LOCAL,
-    );
-    const { id, reason, computer } = inputOf("every", every);
-    const there = { task: HOLDS, computer };
-    const asked = await f.settings.elsewhere(there, { op: "inject", id, reason, facts: every });
-    if (!("receipt" in asked) || !asked.receipt) throw new Error("Nothing was asked.");
-    const { request: first } = asked.receipt;
-    // The click settles once that computer has taken the values and said how its run ended.
-    await Promise.all([
-      f.click(SECRETS_WORDS.task, f.up().at(-1)),
-      f.settings
-        .take(there, first, "take")
-        .then(() =>
-          f.settings.elsewhere(there, { op: "ended", request: first, result: { exitCode: 0 } }),
-        ),
-    ]);
-    const owner = f.owner();
-    await save(owner);
+  it(
+    "asks or refuses there in every case, where the same saved decisions do allow a local run",
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      let standing = true;
+      const f = fixture({ standing: () => standing });
+      for (const { ref } of STATES) await f.put(ref);
+      // One card's Allow for this task over every key, given in a local container before anything is saved.
+      const every = factsOf(
+        STATES.map(({ ref }) => ref),
+        LOCAL,
+      );
+      const { id, reason, computer } = inputOf("every", every);
+      const there = { task: HOLDS, computer };
+      const asked = await f.settings.elsewhere(there, { op: "inject", id, reason, facts: every });
+      if (!("receipt" in asked) || !asked.receipt) throw new Error("Nothing was asked.");
+      const { request: first } = asked.receipt;
+      // The click settles once that computer has taken the values and said how its run ended.
+      await Promise.all([
+        f.click(SECRETS_WORDS.task, f.up().at(-1)),
+        f.settings
+          .take(there, first, "take")
+          .then(() =>
+            f.settings.elsewhere(there, { op: "ended", request: first, result: { exitCode: 0 } }),
+          ),
+      ]);
+      const owner = f.owner();
+      await save(owner);
 
-    let cases = 0;
-    const allowedLocally = new Set<string>();
-    for (const run of RUNS)
-      for (const task of TASKS)
-        for (const policy of [true, false])
-          for (const environment of [CLOUD, LOCAL]) {
-            standing = policy;
-            const facts = factsOf(
-              run.map(({ ref }) => ref),
-              environment,
-            );
-            cases += 1;
-            const request = `request-${cases}`;
-            const prepared = await owner.prepareElsewhere(inputOf(request, facts), request, 0, {
-              task,
-            });
-            const check = await owner.checkElsewhere(COMPUTER, facts, { task });
-            if (!prepared || "refused" in prepared || "problem" in check)
-              throw new Error("A case was not decided.");
-            if (environment === LOCAL) {
-              if (prepared.rule !== "allow") continue;
-              allowedLocally.add(
-                prepared.allowedBy ?? (run.every(({ allow }) => allow) ? "exact run" : "task"),
+      let cases = 0;
+      const allowedLocally = new Set<string>();
+      for (const run of RUNS)
+        for (const task of TASKS)
+          for (const policy of [true, false])
+            for (const environment of [CLOUD, LOCAL]) {
+              standing = policy;
+              const facts = factsOf(
+                run.map(({ ref }) => ref),
+                environment,
               );
-              continue;
+              cases += 1;
+              const request = `request-${cases}`;
+              const prepared = await owner.prepareElsewhere(inputOf(request, facts), request, 0, {
+                task,
+              });
+              const check = await owner.checkElsewhere(COMPUTER, facts, { task });
+              if (!prepared || "refused" in prepared || "problem" in check)
+                throw new Error("A case was not decided.");
+              if (environment === LOCAL) {
+                if (prepared.rule !== "allow") continue;
+                allowedLocally.add(
+                  prepared.allowedBy ?? (run.every(({ allow }) => allow) ? "exact run" : "task"),
+                );
+                continue;
+              }
+              const expected = run.some(({ never }) => never) ? "never" : "ask";
+              const label = `${run.map(({ ref }) => ref).join(" + ")} for ${task}, policy ${policy}`;
+              expect([prepared.rule, check.decision], label).toEqual([expected, expected]);
+              expect(check, label).not.toHaveProperty("firstInPlace");
             }
-            const expected = run.some(({ never }) => never) ? "never" : "ask";
-            const label = `${run.map(({ ref }) => ref).join(" + ")} for ${task}, policy ${policy}`;
-            expect([prepared.rule, check.decision], label).toEqual([expected, expected]);
-            expect(check, label).not.toHaveProperty("firstInPlace");
-          }
-    expect(cases).toBe(136 * 2 * 2 * 2);
-    // Each kind of saved yes was really there to be refused.
-    expect([...allowedLocally].sort()).toEqual(["exact run", "setting", "task"]);
-  });
+      expect(cases).toBe(136 * 2 * 2 * 2);
+      // Each kind of saved yes was really there to be refused.
+      expect([...allowedLocally].sort()).toEqual(["exact run", "setting", "task"]);
+    },
+  );
 });

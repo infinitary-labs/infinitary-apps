@@ -243,16 +243,14 @@ test(`the window names a file for a pause exactly when the floor rule holds (${S
         const falling = window.falling(reading.at, [
           { ...volume, mountIdentity: reading.mount, freeBytes: reading.free * MIB },
         ]);
-        const files = reading.holders.map(
-          ({ pid, write }): DiskFile => ({
-            ...log,
-            pid,
-            write,
-            sizeBytes: reading.size * MIB,
-            allocatedBytes:
-              write && reading.allocated !== undefined ? reading.allocated * MIB : undefined,
-          }),
-        );
+        const files = reading.holders.map(({ pid, write }): DiskFile => ({
+          ...log,
+          pid,
+          write,
+          sizeBytes: reading.size * MIB,
+          allocatedBytes:
+            write && reading.allocated !== undefined ? reading.allocated * MIB : undefined,
+        }));
         const owners = new Map<number, string>();
         for (const { pid, owner } of reading.holders) if (owner) owners.set(pid, owner);
         const named = window

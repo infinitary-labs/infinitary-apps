@@ -104,7 +104,7 @@ describe("the accepted flat phone icon", () => {
       1024, 1024, 8, 2,
     ]);
     const compressed: Buffer[] = [];
-    for (let offset = 8; offset < icon.length; ) {
+    for (let offset = 8; offset < icon.length;) {
       const size = icon.readUInt32BE(offset);
       const kind = icon.subarray(offset + 4, offset + 8).toString();
       expect(kind).not.toBe("tRNS");

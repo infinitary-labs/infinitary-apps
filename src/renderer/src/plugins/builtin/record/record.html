@@ -138,7 +138,13 @@
   [data-record-label][hidden] { display: none; }
   @keyframes record-label-in { from { opacity: 0; transform: translateY(-2px); } }
 </style>
-<div data-record data-task-id="__TASK_ID__" data-knowledge="__KNOWLEDGE__" data-record-words="__RECORD_WORDS__" data-view="info">
+<div
+  data-record
+  data-task-id="__TASK_ID__"
+  data-knowledge="__KNOWLEDGE__"
+  data-record-words="__RECORD_WORDS__"
+  data-view="info"
+>
   <!-- Stay zero-height until the first detail read; the host reveals the
        pane only once the populated body has been measured. -->
   <p data-record-note hidden></p>
@@ -148,17 +154,54 @@
       <div class="cards" data-record-cards></div>
     </section>
     <section class="activity" data-record-section="timeline" data-record-view="activity" hidden>
-      <details class="earlier" data-record-earlier hidden><summary data-record-earlier-label></summary><div class="timeline" data-record-history></div></details>
+      <details class="earlier" data-record-earlier hidden>
+        <summary data-record-earlier-label></summary>
+        <div class="timeline" data-record-history></div>
+      </details>
       <div class="timeline" data-record-timeline></div>
     </section>
     <div class="rows" data-record-view="info">
       <details class="row" data-record-section="details" hidden>
-        <summary><span class="label" data-record-word="recordLabelMore"></span><span class="preview" data-record-more-preview></span><span class="caret"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></summary>
+        <summary>
+          <span class="label" data-record-word="recordLabelMore"></span
+          ><span class="preview" data-record-more-preview></span
+          ><span class="caret"
+            ><svg
+              aria-hidden="true"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" /></svg
+          ></span>
+        </summary>
         <div class="row-body">
           <dl class="facts" data-record-facts></dl>
           <p class="policy-helper" data-policy-helper></p>
           <details class="row" data-record-section="knowledge" hidden>
-            <summary><span class="label" data-record-word="recordLabelKnowledgeUsed"></span><span class="count" data-record-knowledge-count></span><span class="caret"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></summary>
+            <summary>
+              <span class="label" data-record-word="recordLabelKnowledgeUsed"></span
+              ><span class="count" data-record-knowledge-count></span
+              ><span class="caret"
+                ><svg
+                  aria-hidden="true"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m9 18 6-6-6-6" /></svg
+              ></span>
+            </summary>
             <div class="row-body">
               <p class="verdict" data-record-word="recordKnowledgeUsedNote"></p>
               <div class="uses" data-record-knowledge></div>

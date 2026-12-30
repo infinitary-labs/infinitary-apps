@@ -255,9 +255,8 @@ export function recordValidation(
         );
       const run = {
         ...input,
-        observations: input.observations.map(
-          (item): ValidationObservation =>
-            "result" in item ? item : carryObservation(state, item, fail),
+        observations: input.observations.map((item): ValidationObservation =>
+          "result" in item ? item : carryObservation(state, item, fail),
         ),
       };
       const problem = checkValidationRun(state, run);

@@ -1,9 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import * as panelWords from "../../resources/runbooks/batches/panel/messages.generated";
 import { batchTitle } from "../../src/core/batches/batches";
 import { BATCH_DESCRIPTION_WORDS } from "../../src/core/batches/description";

@@ -427,9 +427,9 @@ export class ClaudeAuthBackend implements AccountBackend {
       await this.signInto(request, folder, true);
       if (request.formerLogin !== undefined) {
         const { login } = claudeCredentialStamp(
-          await this.readStore(folder, { bypassCache: true }).catch(
-            (): ClaudeStoreRead => ({ state: "unreadable" }),
-          ),
+          await this.readStore(folder, { bypassCache: true }).catch((): ClaudeStoreRead => ({
+            state: "unreadable",
+          })),
         );
         if (login !== request.formerLogin) throw new Error(m.accountsClaudeNotThisAccount());
       }
@@ -461,17 +461,17 @@ export class ClaudeAuthBackend implements AccountBackend {
     fresh: boolean,
   ): Promise<void> {
     const { login } = claudeCredentialStamp(
-      await this.readStore(folder, { bypassCache: true }).catch(
-        (): ClaudeStoreRead => ({ state: "unreadable" }),
-      ),
+      await this.readStore(folder, { bypassCache: true }).catch((): ClaudeStoreRead => ({
+        state: "unreadable",
+      })),
     );
     if (login === undefined) return;
     for (const other of request.relatedAccounts ?? []) {
       const theirs = this.folderOf(other);
       if (theirs === folder) continue;
-      const read = await this.readStore(theirs).catch(
-        (): ClaudeStoreRead => ({ state: "unreadable" }),
-      );
+      const read = await this.readStore(theirs).catch((): ClaudeStoreRead => ({
+        state: "unreadable",
+      }));
       if (claudeCredentialStamp(read).login !== login) continue;
       // A new folder is signed out and deleted by its caller's catch.
       if (!fresh) await this.signOutFolderLogin(folder);

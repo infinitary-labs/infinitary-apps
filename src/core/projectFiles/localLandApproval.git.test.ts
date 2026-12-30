@@ -199,80 +199,88 @@ function branchShapes(): boolean[][] {
 }
 
 describe("a local land's project file changes", () => {
-  it("take effect at the next read only when the app landed every commit that changed the file, whoever sent the land, over every case up to two commits", {
-    timeout: 120_000,
-  }, async () => {
-    const shapes = branchShapes();
-    expect(shapes).toHaveLength(1 + 3);
-    // Every case runs, and each wrong one is named, so a failure shows the whole pattern.
-    const wrong: string[] = [];
-    let cases = 0;
-    for (const shape of shapes)
-      for (const state of STATES)
-        for (const folder of ["on main", "elsewhere"] as const)
-          for (const byCaptain of [true, false]) {
-            const name = `${shape.map((touches) => (touches ? "S" : "o")).join("")} ${state} folder ${folder} ${byCaptain ? "captain" : "not captain"}`;
-            const dir = project();
-            const { tasks, view, read } = await world(dir);
-            startTask(tasks, "tides", "inf/tides");
-            git(dir, "checkout", "-q", "-b", "inf/tides");
-            let scope = BASE_SCOPE;
-            for (const [i, touches] of shape.entries()) {
-              if (touches) scope = `The harbour tide tables, revision ${i}.`;
-              commit(dir, touches ? { scope } : { other: `note ${i}` });
+  it(
+    "take effect at the next read only when the app landed every commit that changed the file, whoever sent the land, over every case up to two commits",
+    {
+      timeout: 120_000,
+    },
+    async () => {
+      const shapes = branchShapes();
+      expect(shapes).toHaveLength(1 + 3);
+      // Every case runs, and each wrong one is named, so a failure shows the whole pattern.
+      const wrong: string[] = [];
+      let cases = 0;
+      for (const shape of shapes)
+        for (const state of STATES)
+          for (const folder of ["on main", "elsewhere"] as const)
+            for (const byCaptain of [true, false]) {
+              const name = `${shape.map((touches) => (touches ? "S" : "o")).join("")} ${state} folder ${folder} ${byCaptain ? "captain" : "not captain"}`;
+              const dir = project();
+              const { tasks, view, read } = await world(dir);
+              startTask(tasks, "tides", "inf/tides");
+              git(dir, "checkout", "-q", "-b", "inf/tides");
+              let scope = BASE_SCOPE;
+              for (const [i, touches] of shape.entries()) {
+                if (touches) scope = `The harbour tide tables, revision ${i}.`;
+                commit(dir, touches ? { scope } : { other: `note ${i}` });
+              }
+              git(dir, "checkout", "-q", "main");
+              const moved: Record<State, () => void> = {
+                unmoved: () => {},
+                moved: () => commit(dir, { other: "a teammate's note", file: "teammate.txt" }),
+                "moved-settings": () => commit(dir, { scope: BASE_SCOPE, rigor: "reviewed" }),
+                "by-hand": () => git(dir, "merge", "-q", "--ff-only", "inf/tides"),
+              };
+              moved[state]();
+              if (folder === "elsewhere") git(dir, "checkout", "-q", "-b", "chapter-1");
+              await land(tasks, "tides", dir, "inf/tides", byCaptain, true);
+              await read();
+
+              // The land's sender changes nothing: only a commit that reached
+              // the default branch outside the app holds the change back.
+              const applies = state === "unmoved" || state === "moved";
+              const expected = `${applies ? scope : BASE_SCOPE} / ${applies ? "nothing waits" : `waits at ${git(dir, "rev-parse", "main")}`}`;
+              const pending = view().fileSettings?.pending?.commit;
+              const seen = `${view().scope} / ${pending ? `waits at ${pending}` : "nothing waits"}`;
+              if (seen !== expected) wrong.push(`${name}: ${seen}, not ${expected}`);
+              for (const cleanup of cleanups.splice(0)) cleanup();
+              cases++;
             }
+      expect(wrong).toEqual([]);
+      expect(cases).toBe(4 * 4 * 2 * 2);
+    },
+  );
+
+  it(
+    "take effect after each land of a change kept open, whoever sent each land, over every sequence of up to three lands",
+    {
+      timeout: 45_000,
+    },
+    async () => {
+      let cases = 0;
+      for (let length = 1; length <= 3; length++)
+        for (let bits = 0; bits < 1 << length; bits++) {
+          const clicks = Array.from({ length }, (_, i) => Boolean(bits & (1 << i)));
+          const dir = project();
+          const { tasks, view, read } = await world(dir);
+          startTask(tasks, "tides", "inf/tides");
+          const scopes = clicks.map((_, i) => `The harbour tide tables, land ${i}.`);
+          for (const [i, byCaptain] of clicks.entries()) {
+            git(dir, "checkout", "-q", ...(i === 0 ? ["-b"] : []), "inf/tides");
+            commit(dir, { scope: scopes[i] as string });
             git(dir, "checkout", "-q", "main");
-            const moved: Record<State, () => void> = {
-              unmoved: () => {},
-              moved: () => commit(dir, { other: "a teammate's note", file: "teammate.txt" }),
-              "moved-settings": () => commit(dir, { scope: BASE_SCOPE, rigor: "reviewed" }),
-              "by-hand": () => git(dir, "merge", "-q", "--ff-only", "inf/tides"),
-            };
-            moved[state]();
-            if (folder === "elsewhere") git(dir, "checkout", "-q", "-b", "chapter-1");
-            await land(tasks, "tides", dir, "inf/tides", byCaptain, true);
+            await land(tasks, "tides", dir, "inf/tides", byCaptain, i === clicks.length - 1);
             await read();
-
-            // The land's sender changes nothing: only a commit that reached
-            // the default branch outside the app holds the change back.
-            const applies = state === "unmoved" || state === "moved";
-            const expected = `${applies ? scope : BASE_SCOPE} / ${applies ? "nothing waits" : `waits at ${git(dir, "rev-parse", "main")}`}`;
-            const pending = view().fileSettings?.pending?.commit;
-            const seen = `${view().scope} / ${pending ? `waits at ${pending}` : "nothing waits"}`;
-            if (seen !== expected) wrong.push(`${name}: ${seen}, not ${expected}`);
-            for (const cleanup of cleanups.splice(0)) cleanup();
-            cases++;
+            // Each land takes effect at once, so a later land never inherits
+            // an earlier one's waiting change.
+            const name = `${clicks.map((click) => (click ? "captain" : "not")).join(", ")}, after land ${i}`;
+            expect(view().scope, name).toBe(scopes[i]);
+            expect(view().fileSettings?.pending?.commit, name).toBeUndefined();
           }
-    expect(wrong).toEqual([]);
-    expect(cases).toBe(4 * 4 * 2 * 2);
-  });
-
-  it("take effect after each land of a change kept open, whoever sent each land, over every sequence of up to three lands", {
-    timeout: 45_000,
-  }, async () => {
-    let cases = 0;
-    for (let length = 1; length <= 3; length++)
-      for (let bits = 0; bits < 1 << length; bits++) {
-        const clicks = Array.from({ length }, (_, i) => Boolean(bits & (1 << i)));
-        const dir = project();
-        const { tasks, view, read } = await world(dir);
-        startTask(tasks, "tides", "inf/tides");
-        const scopes = clicks.map((_, i) => `The harbour tide tables, land ${i}.`);
-        for (const [i, byCaptain] of clicks.entries()) {
-          git(dir, "checkout", "-q", ...(i === 0 ? ["-b"] : []), "inf/tides");
-          commit(dir, { scope: scopes[i] as string });
-          git(dir, "checkout", "-q", "main");
-          await land(tasks, "tides", dir, "inf/tides", byCaptain, i === clicks.length - 1);
-          await read();
-          // Each land takes effect at once, so a later land never inherits
-          // an earlier one's waiting change.
-          const name = `${clicks.map((click) => (click ? "captain" : "not")).join(", ")}, after land ${i}`;
-          expect(view().scope, name).toBe(scopes[i]);
-          expect(view().fileSettings?.pending?.commit, name).toBeUndefined();
+          for (const cleanup of cleanups.splice(0)) cleanup();
+          cases++;
         }
-        for (const cleanup of cleanups.splice(0)) cleanup();
-        cases++;
-      }
-    expect(cases).toBe(2 + 4 + 8);
-  });
+      expect(cases).toBe(2 + 4 + 8);
+    },
+  );
 });

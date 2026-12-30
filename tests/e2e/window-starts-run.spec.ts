@@ -1137,74 +1137,80 @@ test("a run started at login brings an earlier version's unit up to this version
 // computer that chose nothing, and a pseudo-language as itself; a check's hidden launch says those words in its output
 // instead of showing them. The older window keeps the folder and its first mate. Only a Mac has a
 // Dock to name; elsewhere the launch quits at once, as for any window.
-test("a launch refused by a window that answers no launch ends, telling the person where it is", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac has a Dock to name");
-  test.setTimeout(180_000);
-  const provider = await startMockProvider();
-  let launch: ReturnType<typeof spawn> | null = null;
-  try {
-    const userDataDir = seededDataDir(provider.port);
-    const homeDir = scratchDir("infinitary-window-starts-run-home-");
-    const older = await launchApp({
-      userDataDir,
-      homeDir,
-      env: { INFINITARY_ANSWERS_NO_LAUNCH: "1" },
-    });
+test(
+  "a launch refused by a window that answers no launch ends, telling the person where it is",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "only a Mac has a Dock to name");
+    test.setTimeout(180_000);
+    const provider = await startMockProvider();
+    let launch: ReturnType<typeof spawn> | null = null;
     try {
-      await showCard(older.page, CARD_TITLE);
-      // What reaches the older window from macOS: a reopen, as a click in the Dock sends, counted.
-      await older.app.evaluate(({ app }) => {
-        const counted = globalThis as { reopens?: number };
-        counted.reopens = 0;
-        app.on("activate", () => {
-          counted.reopens = (counted.reopens ?? 0) + 1;
-        });
+      const userDataDir = seededDataDir(provider.port);
+      const homeDir = scratchDir("infinitary-window-starts-run-home-");
+      const older = await launchApp({
+        userDataDir,
+        homeDir,
+        env: { INFINITARY_ANSWERS_NO_LAUNCH: "1" },
       });
-      for (const computer of ["de", "en-XA"]) {
-        launch = spawn(
-          electronPath as unknown as string,
-          [builtAppDir(), `--user-data-dir=${userDataDir}`],
-          {
-            env: {
-              ...hermeticEnv({ userDataDir, homeDir, loopbackPort: String(await claimedPort()) }),
-              INFINITARY_CLAUDE_CLI: writeMockClaudeClient(defaultClaudeStubDir(userDataDir)),
-              INFINITARY_LANGUAGE: computer,
+      try {
+        await showCard(older.page, CARD_TITLE);
+        // What reaches the older window from macOS: a reopen, as a click in the Dock sends, counted.
+        await older.app.evaluate(({ app }) => {
+          const counted = globalThis as { reopens?: number };
+          counted.reopens = 0;
+          app.on("activate", () => {
+            counted.reopens = (counted.reopens ?? 0) + 1;
+          });
+        });
+        for (const computer of ["de", "en-XA"]) {
+          launch = spawn(
+            electronPath as unknown as string,
+            [builtAppDir(), `--user-data-dir=${userDataDir}`],
+            {
+              env: {
+                ...hermeticEnv({ userDataDir, homeDir, loopbackPort: String(await claimedPort()) }),
+                INFINITARY_CLAUDE_CLI: writeMockClaudeClient(defaultClaudeStubDir(userDataDir)),
+                INFINITARY_LANGUAGE: computer,
+              },
+              cwd: scratchDir("infinitary-window-starts-run-cwd-"),
             },
-            cwd: scratchDir("infinitary-window-starts-run-cwd-"),
-          },
+          );
+          let said = "";
+          launch.stdout?.on("data", (chunk) => {
+            said += String(chunk);
+          });
+          launch.stderr?.on("data", (chunk) => {
+            said += String(chunk);
+          });
+          const started = launch;
+          const code = await new Promise<number | null>((resolve) =>
+            started.once("exit", (exitCode) => resolve(exitCode)),
+          );
+          expect(code, said).toBe(0);
+          expect(said).toContain("[app] the launch found the folder held by a window");
+          setCurrentLanguage(defaultLanguage(computer));
+          const dock = `${TOLD_THE_PERSON} ${m.dialogOpenInDock()} ${m.dialogOpenInDockDetail()}`;
+          setCurrentLanguage(SOURCE_LANGUAGE);
+          expect(said, computer).toContain(dock);
+        }
+        expect(older.app.process().exitCode).toBeNull();
+        expect(profileHolder(userDataDir)).toBe(older.app.process().pid);
+        expect(await older.app.evaluate(() => (globalThis as { reopens?: number }).reopens)).toBe(
+          0,
         );
-        let said = "";
-        launch.stdout?.on("data", (chunk) => {
-          said += String(chunk);
-        });
-        launch.stderr?.on("data", (chunk) => {
-          said += String(chunk);
-        });
-        const started = launch;
-        const code = await new Promise<number | null>((resolve) =>
-          started.once("exit", (exitCode) => resolve(exitCode)),
-        );
-        expect(code, said).toBe(0);
-        expect(said).toContain("[app] the launch found the folder held by a window");
-        setCurrentLanguage(defaultLanguage(computer));
-        const dock = `${TOLD_THE_PERSON} ${m.dialogOpenInDock()} ${m.dialogOpenInDockDetail()}`;
-        setCurrentLanguage(SOURCE_LANGUAGE);
-        expect(said, computer).toContain(dock);
+        await showCard(older.page, CARD_TITLE);
+      } finally {
+        await older.close();
       }
-      expect(older.app.process().exitCode).toBeNull();
-      expect(profileHolder(userDataDir)).toBe(older.app.process().pid);
-      expect(await older.app.evaluate(() => (globalThis as { reopens?: number }).reopens)).toBe(0);
-      await showCard(older.page, CARD_TITLE);
     } finally {
-      await older.close();
+      if (launch && launch.exitCode === null && launch.signalCode === null) launch.kill("SIGKILL");
+      await provider.close();
     }
-  } finally {
-    if (launch && launch.exitCode === null && launch.signalCode === null) launch.kill("SIGKILL");
-    await provider.close();
-  }
-});
+  },
+);
 
 test("a task keeps running while the window quits, and the window opened again finds it", async () => {
   test.setTimeout(240_000);

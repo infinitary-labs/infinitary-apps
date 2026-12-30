@@ -520,11 +520,12 @@ export class IntakeReviews {
 
   /** Whether a builder's working copy holds edits not yet committed; null when unreadable. */
   private async uncommitted(builder: TaskRecord): Promise<boolean | null> {
-    const status = await (builder.deviceId
-      ? (this.options.machines?.workStatus(builder.id) ?? Promise.resolve(null))
-      : builder.worktreeDir && builder.branch
-        ? this.options.workspace.taskWorkStatus(workspaceOf(builder), { strict: true })
-        : Promise.resolve(null)
+    const status = await (
+      builder.deviceId
+        ? (this.options.machines?.workStatus(builder.id) ?? Promise.resolve(null))
+        : builder.worktreeDir && builder.branch
+          ? this.options.workspace.taskWorkStatus(workspaceOf(builder), { strict: true })
+          : Promise.resolve(null)
     ).catch(() => null);
     return status ? status.dirty : null;
   }

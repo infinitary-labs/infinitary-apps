@@ -698,15 +698,13 @@ describe("a task stays open while a newer question to its crewmate has no answer
         waits: true,
         move: (inbox, id) => inbox.markDelivered([id]),
       },
-      ...AGES.filter(([, read]) => read >= handed).map(
-        ([when, read]): State => ({
-          state: `handed to a turn ${age} and read ${when}`,
-          handed,
-          read,
-          waits: true,
-          move: (inbox, id) => inbox.markDelivered([id]),
-        }),
-      ),
+      ...AGES.filter(([, read]) => read >= handed).map(([when, read]): State => ({
+        state: `handed to a turn ${age} and read ${when}`,
+        handed,
+        read,
+        waits: true,
+        move: (inbox, id) => inbox.markDelivered([id]),
+      })),
       {
         state: `handed ${age} and read to the turn's end`,
         handed,

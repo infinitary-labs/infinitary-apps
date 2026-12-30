@@ -66,7 +66,7 @@ function changeAt(index: number, link: Link, at: number, admitted: number): Batc
 /** The changes whose link `starts`, and those built on one of them, directly or through another. */
 function reached(links: readonly Link[], starts: (link: Link) => boolean): Set<string> {
   const found = new Set<number>();
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const [index, link] of links.entries()) {
       if (index === TOLD || found.has(index) || link.kind === "alone") continue;

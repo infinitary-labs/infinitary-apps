@@ -19,7 +19,7 @@ const bundle = join(SHARE_TEST_DIR, "page");
 /** The names in a tar archive, read from its 512-byte headers. */
 function names(tar: Buffer): string[] {
   const found: string[] = [];
-  for (let at = 0; at + 512 <= tar.length; ) {
+  for (let at = 0; at + 512 <= tar.length;) {
     const name = tar
       .subarray(at, at + 100)
       .toString("ascii")

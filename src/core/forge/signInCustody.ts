@@ -292,9 +292,10 @@ export class SignInCustody {
     let given: ForgeRenewal | undefined;
     const asked = async (refresh: string) => {
       running.grace = graceFrom();
-      given = await renewWith(refresh).catch(
-        (caught): ForgeRenewal => ({ outcome: "unavailable", reason: messageOf(caught) }),
-      );
+      given = await renewWith(refresh).catch((caught): ForgeRenewal => ({
+        outcome: "unavailable",
+        reason: messageOf(caught),
+      }));
       if (kept && given.outcome === "renewed" && this.holdIssued(host, record, given))
         running.issue();
       return given;

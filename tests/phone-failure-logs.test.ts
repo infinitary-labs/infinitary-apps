@@ -77,22 +77,28 @@ describe("failed phone parts keep logs without whole-output strings (INF-1885)",
   });
 
   // Real work: write, reread and hash over half a GiB; budget follows docs/test-cohorts.md.
-  it("retains more than V8's largest string byte for byte and still reads the last witness", {
-    timeout: 55_000,
-  }, async () => {
-    const { evidence, children, reports, keep } = fixture();
-    await keep("large");
-    const receipt = JSON.parse(readFileSync(join(evidence, "receipt.json"), "utf8"));
-    const log = join(evidence, "1-xcrun.log");
-    expect(receipt.bytes).toBeGreaterThan(constants.MAX_STRING_LENGTH);
-    expect(statSync(log).size).toBe(receipt.bytes);
-    expect(await digest(log)).toBe(receipt.sha256);
-    expect(children.size).toBe(0);
-    expect(reports).toContain("The simulator's system log is in 2-xcrun.log");
-    const startup = readFileSync(join(evidence, "webcontent-startup.log"), "utf8");
-    expect(startup).toContain("WebKit reported 202.786854 seconds to launch");
-    expect(reports.indexOf("live reader joined")).toBeLessThan(reports.indexOf(startup.trimEnd()));
-  });
+  it(
+    "retains more than V8's largest string byte for byte and still reads the last witness",
+    {
+      timeout: 55_000,
+    },
+    async () => {
+      const { evidence, children, reports, keep } = fixture();
+      await keep("large");
+      const receipt = JSON.parse(readFileSync(join(evidence, "receipt.json"), "utf8"));
+      const log = join(evidence, "1-xcrun.log");
+      expect(receipt.bytes).toBeGreaterThan(constants.MAX_STRING_LENGTH);
+      expect(statSync(log).size).toBe(receipt.bytes);
+      expect(await digest(log)).toBe(receipt.sha256);
+      expect(children.size).toBe(0);
+      expect(reports).toContain("The simulator's system log is in 2-xcrun.log");
+      const startup = readFileSync(join(evidence, "webcontent-startup.log"), "utf8");
+      expect(startup).toContain("WebKit reported 202.786854 seconds to launch");
+      expect(reports.indexOf("live reader joined")).toBeLessThan(
+        reports.indexOf(startup.trimEnd()),
+      );
+    },
+  );
 
   it("joins an interrupted collector and rejects instead of reporting a saved log", async () => {
     const { evidence, children, run } = fixture();

@@ -79,16 +79,14 @@ const LOCAL: Source[] = [
     unknownKeys: [],
     unknownValues: [],
   },
-  ...SHAPES.map(
-    (values): Source => ({
-      kind: "file",
-      location: "/policy",
-      state: "read",
-      values,
-      unknownKeys: [],
-      unknownValues: [],
-    }),
-  ),
+  ...SHAPES.map((values): Source => ({
+    kind: "file",
+    location: "/policy",
+    state: "read",
+    values,
+    unknownKeys: [],
+    unknownValues: [],
+  })),
 ];
 
 function* localListsUpTo(size: number): Generator<Source[]> {

@@ -29,66 +29,70 @@ function accountStore(dir: string, port: number): { authPath: string; modelsPath
 }
 
 describe("Pi rebind contract (broker phase 6 gate)", () => {
-  it("re-opens one rolling session file under a second ModelRuntime with full transcript continuity", {
-    timeout: 60_000,
-  }, async () => {
-    const provider = await startMockProvider();
-    const root = scratchDir("infinitary-rebind-");
-    const home = join(root, "home");
-    const sessionsDir = join(root, "sessions");
-    const agentDir = join(root, "pi-agent");
-    mkdirSync(home, { recursive: true });
-    mkdirSync(sessionsDir, { recursive: true });
+  it(
+    "re-opens one rolling session file under a second ModelRuntime with full transcript continuity",
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      const provider = await startMockProvider();
+      const root = scratchDir("infinitary-rebind-");
+      const home = join(root, "home");
+      const sessionsDir = join(root, "sessions");
+      const agentDir = join(root, "pi-agent");
+      mkdirSync(home, { recursive: true });
+      mkdirSync(sessionsDir, { recursive: true });
 
-    try {
-      // Attachment 1: account A's runtime over account A's store.
-      const storeA = accountStore(join(root, "accounts", "acct_a"), provider.port);
-      const runtimeA = await ModelRuntime.create(storeA);
-      const first = await openSeat({
-        cwd: home,
-        sessionsDir,
-        agentDir,
-        binding: { backend: "pi", runtime: runtimeA },
-        model: { provider: "fm-mock", id: "mock-1" },
-        tools: [],
-      });
-      await first.prompt("turn one: chart a course");
-      const sessionFile = first.recordPath();
-      expect(sessionFile).toBeTruthy();
-      first.dispose();
+      try {
+        // Attachment 1: account A's runtime over account A's store.
+        const storeA = accountStore(join(root, "accounts", "acct_a"), provider.port);
+        const runtimeA = await ModelRuntime.create(storeA);
+        const first = await openSeat({
+          cwd: home,
+          sessionsDir,
+          agentDir,
+          binding: { backend: "pi", runtime: runtimeA },
+          model: { provider: "fm-mock", id: "mock-1" },
+          tools: [],
+        });
+        await first.prompt("turn one: chart a course");
+        const sessionFile = first.recordPath();
+        expect(sessionFile).toBeTruthy();
+        first.dispose();
 
-      // Attachment 2: the SAME JSONL over account B's runtime - a
-      // different ModelRuntime instance bound to a different store.
-      const storeB = accountStore(join(root, "accounts", "acct_b"), provider.port);
-      const runtimeB = await ModelRuntime.create(storeB);
-      expect(runtimeB).not.toBe(runtimeA);
-      const second = await openSeat({
-        cwd: home,
-        sessionsDir,
-        agentDir,
-        binding: { backend: "pi", runtime: runtimeB },
-        model: { provider: "fm-mock", id: "mock-1" },
-        tools: [],
-        resume: { backend: "pi", sessionFile: sessionFile as string },
-      });
-      // The rebind continues the rolling file, never forks a new one.
-      expect(second.recordPath()).toBe(sessionFile);
-      await second.prompt("turn two: report our position");
-      second.dispose();
+        // Attachment 2: the SAME JSONL over account B's runtime - a
+        // different ModelRuntime instance bound to a different store.
+        const storeB = accountStore(join(root, "accounts", "acct_b"), provider.port);
+        const runtimeB = await ModelRuntime.create(storeB);
+        expect(runtimeB).not.toBe(runtimeA);
+        const second = await openSeat({
+          cwd: home,
+          sessionsDir,
+          agentDir,
+          binding: { backend: "pi", runtime: runtimeB },
+          model: { provider: "fm-mock", id: "mock-1" },
+          tools: [],
+          resume: { backend: "pi", sessionFile: sessionFile as string },
+        });
+        // The rebind continues the rolling file, never forks a new one.
+        expect(second.recordPath()).toBe(sessionFile);
+        await second.prompt("turn two: report our position");
+        second.dispose();
 
-      // The second turn's provider request (through runtime B) carried the
-      // first attachment's transcript: rebind preserves context, not just
-      // the file path.
-      const lastBody = provider.requestBodies().at(-1) ?? "";
-      expect(lastBody).toContain("turn one: chart a course");
-      expect(lastBody).toContain("turn two: report our position");
+        // The second turn's provider request (through runtime B) carried the
+        // first attachment's transcript: rebind preserves context, not just
+        // the file path.
+        const lastBody = provider.requestBodies().at(-1) ?? "";
+        expect(lastBody).toContain("turn one: chart a course");
+        expect(lastBody).toContain("turn two: report our position");
 
-      const transcript = readFileSync(sessionFile as string, "utf8");
-      expect(transcript).toContain("turn one: chart a course");
-      expect(transcript).toContain("turn two: report our position");
-      expect(transcript).toContain(MOCK_FM_CHAT_TEXT.slice(0, 20));
-    } finally {
-      await provider.close();
-    }
-  });
+        const transcript = readFileSync(sessionFile as string, "utf8");
+        expect(transcript).toContain("turn one: chart a course");
+        expect(transcript).toContain("turn two: report our position");
+        expect(transcript).toContain(MOCK_FM_CHAT_TEXT.slice(0, 20));
+      } finally {
+        await provider.close();
+      }
+    },
+  );
 });

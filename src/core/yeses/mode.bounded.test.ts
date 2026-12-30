@@ -36,18 +36,20 @@ const CALLERS: OutsideCaller[] = [
   { kind: "firstmate" },
   { kind: "panel" },
   ...APPROVAL_MODES.flatMap((mode) =>
-    BOOLS.map(
-      (reader): OutsideCaller => ({
-        kind: "task",
-        taskId: "t-1",
-        reader,
-        mode,
-      }),
-    ),
+    BOOLS.map((reader): OutsideCaller => ({
+      kind: "task",
+      taskId: "t-1",
+      reader,
+      mode,
+    })),
   ),
-  ...APPROVAL_MODES.map(
-    (mode): OutsideCaller => ({ kind: "task", taskId: "t-1", reader: false, mode, answers: true }),
-  ),
+  ...APPROVAL_MODES.map((mode): OutsideCaller => ({
+    kind: "task",
+    taskId: "t-1",
+    reader: false,
+    mode,
+    answers: true,
+  })),
 ];
 
 /** A reviewer that counts its readings and notes whether a yes was read before it. */

@@ -290,20 +290,18 @@ export function exportTaskRecords(source: TaskExportSource, now = Date.now()): s
         asks: asks.length,
       },
     },
-    ...projects.map(
-      (project): TaskExportLine => ({
-        kind: "project",
-        id: project.id,
-        key: project.key,
-        name: project.name,
-        projectKind: project.kind,
-        repoId: project.repoId,
-        nextSeq: project.nextSeq,
-        createdAt: project.createdAt,
-        archivedAt: project.archivedAt,
-        ...(project.combinedInto ? { combinedInto: project.combinedInto } : {}),
-      }),
-    ),
+    ...projects.map((project): TaskExportLine => ({
+      kind: "project",
+      id: project.id,
+      key: project.key,
+      name: project.name,
+      projectKind: project.kind,
+      repoId: project.repoId,
+      nextSeq: project.nextSeq,
+      createdAt: project.createdAt,
+      archivedAt: project.archivedAt,
+      ...(project.combinedInto ? { combinedInto: project.combinedInto } : {}),
+    })),
     ...tasks.map((task): TaskExportLine => {
       const { kind, ...rest } = task;
       const specifications = source.archive?.recordedSpecifications?.(task.id) ?? [];

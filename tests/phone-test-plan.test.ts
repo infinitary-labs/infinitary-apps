@@ -1677,15 +1677,13 @@ describe("a part's work", () => {
       parts: ["talk-tasks", "join-read", "weak-link"],
       repeats: ["talk-tasks"],
     });
-    const ends = jobs.map(
-      (job): PhonePassEnd => ({
-        outcome: "passed",
-        ms: 1,
-        ...(job.part === "weak-link"
-          ? {}
-          : { work: job.round === 3 ? { ...work, reads: work.reads + 1 } : work }),
-      }),
-    );
+    const ends = jobs.map((job): PhonePassEnd => ({
+      outcome: "passed",
+      ms: 1,
+      ...(job.part === "weak-link"
+        ? {}
+        : { work: job.round === 3 ? { ...work, reads: work.reads + 1 } : work }),
+    }));
     const record = { "talk-tasks": { iphone: work } };
     expect(phoneWorkPast(jobs, ends, record)).toEqual([
       `iphone join-read made ${work.reads} screen reads and ${work.launches} app launches, and has no recorded amount`,

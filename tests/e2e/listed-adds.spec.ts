@@ -393,10 +393,14 @@ test("an add stands when the counter fails or never answers, and is not sent aga
   try {
     await readNotice(at.page);
     counter.answers(503);
-    await (await askFor(at.page, NOTES_ID, { counted: true }))();
+    await (
+      await askFor(at.page, NOTES_ID, { counted: true })
+    )();
     await expect.poll(sent).toEqual(both.slice(0, 1));
     counter.answers("silent");
-    await (await askFor(at.page, PANEL_ID, { counted: true }))();
+    await (
+      await askFor(at.page, PANEL_ID, { counted: true })
+    )();
     await expect.poll(sent).toEqual(both);
     await at.close();
     expect(added(userDataDir).map(({ id }) => id)).toEqual([NOTES_ID, PANEL_ID]);
@@ -425,7 +429,9 @@ test("the environment's opt-out and an organization's lock on Diagnostics each s
     await test.step("the opt-out, whatever the switch says", async () => {
       await readNotice(at.page);
       await diagnostics(at.page, true);
-      await (await askFor(at.page, NOTES_ID, { counted: false }))();
+      await (
+        await askFor(at.page, NOTES_ID, { counted: false })
+      )();
       await at.close();
       expect(counter.events()).toBe(0);
     });
@@ -445,7 +451,9 @@ test("the environment's opt-out and an organization's lock on Diagnostics each s
         )
         .toBe(true);
       await add();
-      await (await askFor(at.page, PLAN_ID, { counted: false }))();
+      await (
+        await askFor(at.page, PLAN_ID, { counted: false })
+      )();
     });
   } finally {
     await at.close();

@@ -1085,17 +1085,15 @@ describe("which locks the copies' Secrets are sealed to", () => {
     const mallory = makeLock();
     const elsewhere = home(disposableCustody());
     await elsewhere.put("ya29.invented-forged-token");
-    const forged = await elsewhere.settings.sealForStandbys(
-      (files, source): SealedSecrets => ({
-        format: 1,
-        source,
-        made: "f".repeat(64),
-        at: 1,
-        archive: files.archive.toString("base64"),
-        keys: [sealKeyTo({ device: "mini", key: own.publicKey }, files.archive, files.key)],
-        locks: sealLocks(files, [{ device: "studio", key: mallory.publicKey, at: 1 }]),
-      }),
-    );
+    const forged = await elsewhere.settings.sealForStandbys((files, source): SealedSecrets => ({
+      format: 1,
+      source,
+      made: "f".repeat(64),
+      at: 1,
+      archive: files.archive.toString("base64"),
+      keys: [sealKeyTo({ device: "mini", key: own.publicKey }, files.archive, files.key)],
+      locks: sealLocks(files, [{ device: "studio", key: mallory.publicKey, at: 1 }]),
+    }));
     if (forged === "unavailable") throw new Error("Nothing was forged.");
     writeSealedSecrets(record, forged);
     writeTakenFile(record, forged);
@@ -1208,17 +1206,15 @@ describe("which locks the copies' Secrets are sealed to", () => {
     const mallory = makeLock();
     const elsewhere = home(disposableCustody());
     await elsewhere.put("ya29.invented-forged-token");
-    const forged = await elsewhere.settings.sealForStandbys(
-      (files, source): SealedSecrets => ({
-        format: 1,
-        source,
-        made: "f".repeat(64),
-        at: 1,
-        archive: files.archive.toString("base64"),
-        keys: [sealKeyTo({ device: "mini", key: own.publicKey }, files.archive, files.key)],
-        locks: sealLocks(files, [{ device: "studio", key: mallory.publicKey, at: 1 }]),
-      }),
-    );
+    const forged = await elsewhere.settings.sealForStandbys((files, source): SealedSecrets => ({
+      format: 1,
+      source,
+      made: "f".repeat(64),
+      at: 1,
+      archive: files.archive.toString("base64"),
+      keys: [sealKeyTo({ device: "mini", key: own.publicKey }, files.archive, files.key)],
+      locks: sealLocks(files, [{ device: "studio", key: mallory.publicKey, at: 1 }]),
+    }));
     if (forged === "unavailable") throw new Error("Nothing was forged.");
 
     let value = 0;

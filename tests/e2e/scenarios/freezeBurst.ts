@@ -18,16 +18,14 @@ export function scriptFreezeBurst(provider: Pick<MockProviderServer, "scriptFirs
       origin: "captain",
       body: renderWake(captainTurn(FREEZE_BURST_WORDS, false)),
     }),
-    FREEZE_BURST_TITLES.map(
-      (title): ScriptedCall => ({
-        name: "spawn_crewmate",
-        args: {
-          title,
-          goal: mockSpawnGoal(title),
-          user_words: `${SPAWN_PROMPT_MARKER} ${title}`,
-          shape: { rigor_ask: "quick" },
-        },
-      }),
-    ),
+    FREEZE_BURST_TITLES.map((title): ScriptedCall => ({
+      name: "spawn_crewmate",
+      args: {
+        title,
+        goal: mockSpawnGoal(title),
+        user_words: `${SPAWN_PROMPT_MARKER} ${title}`,
+        shape: { rigor_ask: "quick" },
+      },
+    })),
   );
 }

@@ -329,7 +329,7 @@ function longestRunOutside(before: PanelArrangement, after: PanelArrangement): s
       run[i * width + j] =
         a[i]?.key === b[j]?.key ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));
   const kept = new Set<string>();
-  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
     if (a[i]?.key === b[j]?.key) {
       kept.add(b[j]?.key ?? "");
       i++;

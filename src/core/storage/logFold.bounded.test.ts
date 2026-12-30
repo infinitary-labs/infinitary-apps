@@ -296,7 +296,7 @@ it("keeps every note of a record written while its real thread folds", async () 
   const stop = foldLogOffThread(db, { repeat: clock.repeat, thread });
   /** Waits until the thread has ended every fold asked of it, those that follow a crossed one too. */
   const rested = async () => {
-    for (let last: typeof folding | null = null; last !== folding; ) {
+    for (let last: typeof folding | null = null; last !== folding;) {
       last = folding;
       await last;
       await promisesRun();

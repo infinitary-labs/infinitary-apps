@@ -125,10 +125,9 @@ export type KeptNoteKey = (typeof KEPT_KEYS)["note"][number];
 
 /** The data keys a reader may look for on a line of `K` and still find past the cap. */
 export type KeptKeyOf<K extends TaskEventKind> = K extends FoldingKind
-  ?
-      | KeysOf<typeof KEPT_KEYS, K>
-      | KeysOf<typeof NEWEST_KEYS, K>
-      | (K extends "note" ? `changes.${string}` : never)
+  ? | KeysOf<typeof KEPT_KEYS, K>
+    | KeysOf<typeof NEWEST_KEYS, K>
+    | (K extends "note" ? `changes.${string}` : never)
   : string;
 
 const quoted = (words: readonly string[]) => words.map((word) => `'${word}'`).join(", ");

@@ -76,9 +76,8 @@ vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => {
   };
 });
 
-const { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha, toolsFingerprint } = await import(
-  "./piResources"
-);
+const { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha, toolsFingerprint } =
+  await import("./piResources");
 const {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   FIRSTMATE_MAX_MODEL_TURNS,

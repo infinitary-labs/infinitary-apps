@@ -73,7 +73,9 @@ async function arrange(githubCli?: string) {
   github = stub;
   stub.setProjects([{ fullName: "octo/meterlab", private: true }, { fullName: PROJECT }]);
   // The recorded processor and memory readings have room for a task on any machine this runs on.
-  await (await holdCpuBusy(arranged.launched))();
+  await (
+    await holdCpuBusy(arranged.launched)
+  )();
   await replayMemoryWithRoom(arranged.launched);
   await expect
     .poll(() => homeReading(arranged.launched), { timeout: 90_000 })

@@ -175,28 +175,24 @@ const CREWMATE_WAKES: WakeFacts[] = [
 
 /** Every branch of the held-batch repair's refusal: a fix or a member, whose approval ended or whose combine failed, yours or another task's. */
 const BATCH_REPAIR_REFUSED: WakeFacts[] = [
-  ...[undefined, "INF-42"].map(
-    (other): WakeFacts => ({
-      kind: "batch-repair-refused",
-      role: "fix",
-      ...(other ? { other } : {}),
-      head: "1111111111111111111111111111111111111111",
-      held: "2222222222222222222222222222222222222222",
-      reason: "conflicts with the held batch",
-    }),
-  ),
+  ...[undefined, "INF-42"].map((other): WakeFacts => ({
+    kind: "batch-repair-refused",
+    role: "fix",
+    ...(other ? { other } : {}),
+    head: "1111111111111111111111111111111111111111",
+    held: "2222222222222222222222222222222222222222",
+    reason: "conflicts with the held batch",
+  })),
   ...(["approval", "combine"] as const).flatMap((cause) =>
-    [undefined, "INF-42"].map(
-      (other): WakeFacts => ({
-        kind: "batch-repair-refused",
-        role: "member",
-        cause,
-        ...(other ? { other } : {}),
-        head: "3333333333333333333333333333333333333333",
-        held: "2222222222222222222222222222222222222222",
-        reason: "the batch could not carry it",
-      }),
-    ),
+    [undefined, "INF-42"].map((other): WakeFacts => ({
+      kind: "batch-repair-refused",
+      role: "member",
+      cause,
+      ...(other ? { other } : {}),
+      head: "3333333333333333333333333333333333333333",
+      held: "2222222222222222222222222222222222222222",
+      reason: "the batch could not carry it",
+    })),
   ),
 ];
 

@@ -160,7 +160,9 @@ test("two GitHub accounts: each project's requests carry its own account, and a 
   // room instead of starting. So the home reads the recorded available
   // processor counters and a memory reading with room before any task is
   // asked for.
-  await (await holdCpuBusy(arranged.launched))();
+  await (
+    await holdCpuBusy(arranged.launched)
+  )();
   await replayMemoryWithRoom(arranged.launched);
   await expect
     .poll(() => homeReading(arranged.launched), { timeout: 90_000 })

@@ -56,20 +56,18 @@ describe("saved request authority at a project cutover", () => {
       });
       const current = repos.configure(task.repoId, { origin: "https://github.com/x/new-home.git" });
       const url = "https://github.com/x/new-home/pull/23";
-      const pull = vi.fn(
-        async (number: number): Promise<ForgePull> => ({
-          number,
-          state: "open",
-          merged: false,
-          headSha: "feedbeef",
-          base: "main",
-          branch: task.branch,
-          headRepo: "x/new-home",
-          title: "fix: ship the meter",
-          url,
-          readiness: "clean",
-        }),
-      );
+      const pull = vi.fn(async (number: number): Promise<ForgePull> => ({
+        number,
+        state: "open",
+        merged: false,
+        headSha: "feedbeef",
+        base: "main",
+        branch: task.branch,
+        headRepo: "x/new-home",
+        title: "fix: ship the meter",
+        url,
+        readiness: "clean",
+      }));
       forge.change = { number: 23, url, branch: task.branch, headSha: "feedbeef", base: "main" };
       Object.assign(forge, { pull });
       expect(await service.checkTool.checkForCrew(task.id)).toContain("former address");

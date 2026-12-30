@@ -7,10 +7,12 @@ import { prepareReset, type ResetPrepareDeps, resetScope } from "../reset/prepar
 import { real, undoProjectSettings, within } from "../reset/projectGit";
 
 type ResetHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    "inf:app:reset-scope" | "inf:app:reset-prepare" | "inf:home-reset:start"
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      "inf:app:reset-scope" | "inf:app:reset-prepare" | "inf:home-reset:start"
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

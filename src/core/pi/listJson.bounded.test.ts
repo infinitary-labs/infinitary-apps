@@ -59,7 +59,7 @@ it("rests after each entry it measures, and writes no entry outside the stretch 
     },
   }));
   let rests = 0;
-  for (const parts = listJson(list); !parts.next().done; ) rests++;
+  for (const parts = listJson(list); !parts.next().done;) rests++;
   expect([rests, written]).toEqual([100, 100]);
   written = 0;
   const { starts } = atOnce(listJson(list));

@@ -462,67 +462,71 @@ async function changesAfter(
   return changed.evaluate(({ after }) => after);
 }
 
-test("a press in Settings shows within a tenth of a second on a distant link", {
-  tag: PERF_TAG,
-}, async () => {
-  test.setTimeout(240_000);
-  const { home, page, close } = await distantSettings([TIDES], { roundTripMs: 190, loss: 0.02 });
-  try {
-    const times: number[] = [];
-    const time = async (
-      name: string,
-      control: Locator,
-      reads: Parameters<typeof changesAfter>[1],
-      press: () => Promise<void>,
-    ) => {
-      const ms = await changesAfter(control, reads, press);
-      times.push(ms);
-      test.info().annotations.push({ type: name, description: `${ms.toFixed(1)} ms` });
-    };
-    const before = await atHome(home);
-    const taken = await changesTaken(page);
-    for (let round = 0; round < ROUNDS; round++) {
-      await open(page, "subscriptions");
-      await expect(costLimit(page)).toBeEnabled();
-      const limit = costLimit(page);
-      await time("cost limit, mouse", limit, "aria-checked", () => limit.click());
-      await time("cost limit, key", limit, "aria-checked", () => limit.press("Space"));
-      const point = summaryPoint(page);
-      const points = await point
-        .locator("option")
-        .evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value));
-      await time("summary point", point, "value", async () => {
-        await point.selectOption({ index: (points.indexOf(await point.inputValue()) + 1) % 3 });
+test(
+  "a press in Settings shows within a tenth of a second on a distant link",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    test.setTimeout(240_000);
+    const { home, page, close } = await distantSettings([TIDES], { roundTripMs: 190, loss: 0.02 });
+    try {
+      const times: number[] = [];
+      const time = async (
+        name: string,
+        control: Locator,
+        reads: Parameters<typeof changesAfter>[1],
+        press: () => Promise<void>,
+      ) => {
+        const ms = await changesAfter(control, reads, press);
+        times.push(ms);
+        test.info().annotations.push({ type: name, description: `${ms.toFixed(1)} ms` });
+      };
+      const before = await atHome(home);
+      const taken = await changesTaken(page);
+      for (let round = 0; round < ROUNDS; round++) {
+        await open(page, "subscriptions");
+        await expect(costLimit(page)).toBeEnabled();
+        const limit = costLimit(page);
+        await time("cost limit, mouse", limit, "aria-checked", () => limit.click());
+        await time("cost limit, key", limit, "aria-checked", () => limit.press("Space"));
+        const point = summaryPoint(page);
+        const points = await point
+          .locator("option")
+          .evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value));
+        await time("summary point", point, "value", async () => {
+          await point.selectOption({ index: (points.indexOf(await point.inputValue()) + 1) % 3 });
+        });
+        await open(page, "runbooks");
+        const runbook = bookSwitch(page, FIRST_BOOK);
+        await expect(runbook).toBeVisible();
+        await time("runbook, mouse", runbook, "aria-checked", () => runbook.click());
+        await time("runbook, key", runbook, "aria-checked", () => runbook.press("Space"));
+        const automation = await open(page, "automation");
+        const rule = automation.locator("[data-automation-row]").getByRole("button").first();
+        await expect(rule).toBeVisible();
+        const pause = automation.getByRole("button", { name: /^(Pause|Resume)$/ });
+        if ((await pause.count()) === 0) await rule.click();
+        await time("automation, mouse", pause, "text", () => pause.click());
+        await time("automation, key", pause, "text", () => pressKey(pause, "Enter"));
+      }
+      measured("Settings press to drawn at 190 ms and 2% loss", times, PRESS_BUDGET_MS);
+      // Fast, and done: every pair of presses put its setting back, at the first mate's computer too.
+      await taken(
+        {
+          "inf:settings:cost-limit:set": 2 * ROUNDS,
+          "inf:settings:runbooks:set": 2 * ROUNDS,
+          "inf:automation:state": 2 * ROUNDS,
+        },
+        { timeout: 30_000 },
+      );
+      expect(await atHome(home)).toMatchObject({
+        costLimit: before.costLimit,
+        books: before.books,
+        automation: before.automation,
       });
-      await open(page, "runbooks");
-      const runbook = bookSwitch(page, FIRST_BOOK);
-      await expect(runbook).toBeVisible();
-      await time("runbook, mouse", runbook, "aria-checked", () => runbook.click());
-      await time("runbook, key", runbook, "aria-checked", () => runbook.press("Space"));
-      const automation = await open(page, "automation");
-      const rule = automation.locator("[data-automation-row]").getByRole("button").first();
-      await expect(rule).toBeVisible();
-      const pause = automation.getByRole("button", { name: /^(Pause|Resume)$/ });
-      if ((await pause.count()) === 0) await rule.click();
-      await time("automation, mouse", pause, "text", () => pause.click());
-      await time("automation, key", pause, "text", () => pressKey(pause, "Enter"));
+    } finally {
+      await close();
     }
-    measured("Settings press to drawn at 190 ms and 2% loss", times, PRESS_BUDGET_MS);
-    // Fast, and done: every pair of presses put its setting back, at the first mate's computer too.
-    await taken(
-      {
-        "inf:settings:cost-limit:set": 2 * ROUNDS,
-        "inf:settings:runbooks:set": 2 * ROUNDS,
-        "inf:automation:state": 2 * ROUNDS,
-      },
-      { timeout: 30_000 },
-    );
-    expect(await atHome(home)).toMatchObject({
-      costLimit: before.costLimit,
-      books: before.books,
-      automation: before.automation,
-    });
-  } finally {
-    await close();
-  }
-});
+  },
+);

@@ -1,6 +1,6 @@
 /** A JPEG's own width and height, from its start-of-frame segment. */
 export function jpegSize(data: Buffer): { width: number; height: number } | undefined {
-  for (let at = 2; at + 9 < data.length; ) {
+  for (let at = 2; at + 9 < data.length;) {
     if (data[at] !== 0xff) return undefined;
     const marker = data[at + 1] ?? 0;
     const length = data.readUInt16BE(at + 2);

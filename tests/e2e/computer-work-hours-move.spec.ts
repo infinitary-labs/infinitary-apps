@@ -129,7 +129,9 @@ async function homeAndNightBox() {
   const { page } = app;
   // Both users read this one physical computer, so Automatic reads
   // INF-1129's recorded available counters rather than the runner's load.
-  await (await holdCpuBusy(app))();
+  await (
+    await holdCpuBusy(app)
+  )();
   await expect
     .poll(() => homeReading(app), { timeout: 90_000 })
     .toMatchObject({ status: "fresh", observation: { cpu: replayedCpu("available") } });

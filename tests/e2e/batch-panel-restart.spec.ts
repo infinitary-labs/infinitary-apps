@@ -1,9 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import * as words from "../../resources/runbooks/batches/panel/messages.generated";
 import { openDatabase } from "../../src/core/storage/db";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";

@@ -357,19 +357,17 @@ describe("the shell stand-in", () => {
     });
     const appTools = CREWMATE_TOOLS.filter(
       (tool) => tool.name === "note_progress" || tool.name === "report",
-    ).map(
-      (tool): BoundTool => ({
-        name: tool.name,
-        label: tool.name,
-        description: tool.description,
-        parameters: tool.parameters,
-        run: async () => {
-          await gate;
-          if (tool.name === "report") throw new Error("Report refused: nothing was verified.");
-          return { text: "Noted on your task's timeline." };
-        },
-      }),
-    );
+    ).map((tool): BoundTool => ({
+      name: tool.name,
+      label: tool.name,
+      description: tool.description,
+      parameters: tool.parameters,
+      run: async () => {
+        await gate;
+        if (tool.name === "report") throw new Error("Report refused: nothing was verified.");
+        return { text: "Noted on your task's timeline." };
+      },
+    }));
     const shell = commandShell({ appTools });
     const before = process.exitCode;
     const refused = shell.run({ command: "infinitary-task-axi report --text 'Done'" });

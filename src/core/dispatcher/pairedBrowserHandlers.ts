@@ -18,18 +18,20 @@ const BROWSER_PUSH_ONLY = "Only a paired browser asks for its own notifications.
 type PushChannel = "inf:browsers:push-key" | "inf:browsers:push";
 
 type PairedBrowserHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | "inf:browsers:list"
-    | "inf:browsers:invite"
-    | "inf:browsers:stop"
-    | "inf:browsers:remove"
-    | "inf:browsers:tailscale-certificate"
-    | "inf:browsers:tailscale-permission"
-    | "inf:browsers:any-device"
-    | FrameChannel
-    | PushChannel
-  >]: (...args: InvokeRequest<C>) => InvokeResponse<C> | Promise<InvokeResponse<C>>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | "inf:browsers:list"
+      | "inf:browsers:invite"
+      | "inf:browsers:stop"
+      | "inf:browsers:remove"
+      | "inf:browsers:tailscale-certificate"
+      | "inf:browsers:tailscale-permission"
+      | "inf:browsers:any-device"
+      | FrameChannel
+      | PushChannel
+    >
+  ]: (...args: InvokeRequest<C>) => InvokeResponse<C> | Promise<InvokeResponse<C>>;
 };
 
 /**

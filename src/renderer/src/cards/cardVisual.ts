@@ -202,9 +202,10 @@ function attachVisualHandlers(
       const frameInTyping = onFrame && typingFromCursor === frame;
 
       if (box.focus === "buttons") {
-        if (
-          !((answered?.allowFocus.has("buttons") && (onCardOrBody || onFrame)) || frameInTyping)
-        ) {
+        if (!(
+          (answered?.allowFocus.has("buttons") && (onCardOrBody || onFrame)) ||
+          frameInTyping
+        )) {
           return;
         }
         typingFromCursor = null;
@@ -220,13 +221,11 @@ function attachVisualHandlers(
         if (answered.allowTyping && box.mode !== "visual") typingFromCursor = frame;
         if (document.activeElement !== frame) frame.focus({ preventScroll: true });
       } else if (box.focus === "card") {
-        if (
-          !(
-            (answered?.allowFocus.has("card") && (onButtons || onFrame || onCardOrBody)) ||
-            frameInVisual ||
-            frameInTyping
-          )
-        ) {
+        if (!(
+          (answered?.allowFocus.has("card") && (onButtons || onFrame || onCardOrBody)) ||
+          frameInVisual ||
+          frameInTyping
+        )) {
           return;
         }
         buttonsFromCursor = null;

@@ -210,16 +210,16 @@ function expected(saved: Edit | undefined, saves: Edit[]): Map<string, boolean> 
         model.id,
         Boolean(
           saved &&
-            checked &&
-            routeSent(now) === routeSent(saved) &&
-            saves.every((edit) => {
-              const line = edit.models.find((entry) => entry.id === model.id);
-              return (
-                line !== undefined &&
-                lineSent(line) === lineSent(checked) &&
-                consentSent(edit) === consentSent(saved)
-              );
-            }),
+          checked &&
+          routeSent(now) === routeSent(saved) &&
+          saves.every((edit) => {
+            const line = edit.models.find((entry) => entry.id === model.id);
+            return (
+              line !== undefined &&
+              lineSent(line) === lineSent(checked) &&
+              consentSent(edit) === consentSent(saved)
+            );
+          }),
         ),
       ];
     }),

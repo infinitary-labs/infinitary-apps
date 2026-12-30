@@ -143,30 +143,34 @@ test("a worker thread running out of memory leaves a file with the main heap's f
 
 // "Keep a crash file ... when Infinitary's background process crashes", so none of another
 // program's: on a Mac a program the app starts inherits its crash handler.
-test("a program the app started that crashes leaves no file, and the app runs on", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "Only macOS hands a crash handler on to a child.");
-  const app = await launchApp();
-  try {
-    const left = await app.app.evaluate(async ({ app: electron, crashReporter }) => {
-      const fs = process.getBuiltinModule("node:fs");
-      const { spawnSync } = process.getBuiltinModule("node:child_process");
-      const pending = `${electron.getPath("crashDumps")}/pending`;
-      let written = 0;
-      const watcher = fs.watch(pending, () => written++);
-      const { signal } = spawnSync(process.execPath, ["-e", "process.abort()"], {
-        env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+test(
+  "a program the app started that crashes leaves no file, and the app runs on",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "Only macOS hands a crash handler on to a child.");
+    const app = await launchApp();
+    try {
+      const left = await app.app.evaluate(async ({ app: electron, crashReporter }) => {
+        const fs = process.getBuiltinModule("node:fs");
+        const { spawnSync } = process.getBuiltinModule("node:child_process");
+        const pending = `${electron.getPath("crashDumps")}/pending`;
+        let written = 0;
+        const watcher = fs.watch(pending, () => written++);
+        const { signal } = spawnSync(process.execPath, ["-e", "process.abort()"], {
+          env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+        });
+        await new Promise((done) => setTimeout(done, 1_000));
+        watcher.close();
+        return { signal, written, uploads: crashReporter.getUploadToServer() };
       });
-      await new Promise((done) => setTimeout(done, 1_000));
-      watcher.close();
-      return { signal, written, uploads: crashReporter.getUploadToServer() };
-    });
-    expect(left.signal).toBe("SIGABRT");
-    expect(left.uploads).toBe(false);
-    expect(left.written).toBeGreaterThan(0);
-    await expect.poll(() => crashFiles(app.userDataDir)).toEqual([]);
-  } finally {
-    await app.close();
-  }
-});
+      expect(left.signal).toBe("SIGABRT");
+      expect(left.uploads).toBe(false);
+      expect(left.written).toBeGreaterThan(0);
+      await expect.poll(() => crashFiles(app.userDataDir)).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  },
+);

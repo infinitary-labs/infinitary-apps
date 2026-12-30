@@ -111,9 +111,9 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
           ? answers.requestHelp()
           : { ok: true as const, handle: { session: "run-1", generation: 2 } };
       }),
-      takeControl: vi.fn(
-        async (): Promise<{ ok: true } | { ok: false; text: string }> => ({ ok: true }),
-      ),
+      takeControl: vi.fn(async (): Promise<{ ok: true } | { ok: false; text: string }> => ({
+        ok: true,
+      })),
       savedSignInFor: vi.fn((_taskId: string, site: string) =>
         answers.saved && answers.saved.site === site ? answers.saved : undefined,
       ),
@@ -121,9 +121,8 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
         calls.push("mark");
         return answers.marks ?? false;
       }),
-      grantSavedSignIn: vi.fn(
-        async (): Promise<{ ok: true } | { ok: false; text: string }> =>
-          answers.grant ? answers.grant() : { ok: true },
+      grantSavedSignIn: vi.fn(async (): Promise<{ ok: true } | { ok: false; text: string }> =>
+        answers.grant ? answers.grant() : { ok: true },
       ),
     };
     const h = setup(crewmate, {

@@ -180,15 +180,19 @@ describe("an account at a cloud provider", () => {
   });
 
   // The driver asks a provider that does not answer five times over five seconds.
-  it("forgets nothing on Remove while its provider does not answer", {
-    timeout: 20_000,
-  }, async () => {
-    await cloud.add(e2b);
-    await stand.close();
-    await expect(cloud.remove("e2b")).rejects.toThrow("nothing was removed");
-    expect(cloud.connections()).toHaveLength(1);
-    expect(await secrets.entries()).toHaveLength(1);
-  });
+  it(
+    "forgets nothing on Remove while its provider does not answer",
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      await cloud.add(e2b);
+      await stand.close();
+      await expect(cloud.remove("e2b")).rejects.toThrow("nothing was removed");
+      expect(cloud.connections()).toHaveLength(1);
+      expect(await secrets.entries()).toHaveLength(1);
+    },
+  );
 
   // The approved row's Running now, and Remove, which "names the tasks and asks": a task whose
   // machine stopped still has its work there, and a closed one has none.

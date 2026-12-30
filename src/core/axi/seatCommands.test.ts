@@ -58,16 +58,14 @@ type Ran = { tool: string; params: unknown };
 async function recording(refuses: (tool: string) => boolean = () => false) {
   const ran: Ran[] = [];
   const held = await firstmateTools();
-  const tools = held.map(
-    (tool): BoundTool => ({
-      ...tool,
-      run: async (params) => {
-        ran.push({ tool: tool.name, params });
-        if (refuses(tool.name)) throw new Error(`${tool.name} said no`);
-        return { text: `${tool.name} answered` };
-      },
-    }),
-  );
+  const tools = held.map((tool): BoundTool => ({
+    ...tool,
+    run: async (params) => {
+      ran.push({ tool: tool.name, params });
+      if (refuses(tool.name)) throw new Error(`${tool.name} said no`);
+      return { text: `${tool.name} answered` };
+    },
+  }));
   const command = seatCommandTool(tools);
   return { held, ran, run: (line: string) => command.run({ command: line }) };
 }
@@ -801,17 +799,15 @@ describe("a line", () => {
   // and what follows a command with no answer yet may need that answer.
   it("stops after a command that is still running, and names what it did not run", async () => {
     const ran: string[] = [];
-    const tools = (await firstmateTools()).map(
-      (tool): BoundTool => ({
-        ...tool,
-        run: async () => {
-          ran.push(tool.name);
-          return tool.name === "close_card"
-            ? { text: "Still running.", details: { ...STILL_RUNNING_DETAILS } }
-            : { text: `${tool.name} answered` };
-        },
-      }),
-    );
+    const tools = (await firstmateTools()).map((tool): BoundTool => ({
+      ...tool,
+      run: async () => {
+        ran.push(tool.name);
+        return tool.name === "close_card"
+          ? { text: "Still running.", details: { ...STILL_RUNNING_DETAILS } }
+          : { text: `${tool.name} answered` };
+      },
+    }));
     const line =
       "infinitary-card-axi close --card-id c1; infinitary-crew-axi log && infinitary-crew-axi log";
     const { text } = await seatCommandTool(tools).run({ command: line });
@@ -826,16 +822,14 @@ describe("a line", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       const ran: string[] = [];
-      const tools = (await firstmateTools()).map(
-        (tool): BoundTool => ({
-          ...tool,
-          run: async () => {
-            ran.push(tool.name);
-            vi.setSystemTime(Date.now() + COMMAND_WAIT_MS / 2);
-            return { text: `${tool.name} answered` };
-          },
-        }),
-      );
+      const tools = (await firstmateTools()).map((tool): BoundTool => ({
+        ...tool,
+        run: async () => {
+          ran.push(tool.name);
+          vi.setSystemTime(Date.now() + COMMAND_WAIT_MS / 2);
+          return { text: `${tool.name} answered` };
+        },
+      }));
       const log = "infinitary-crew-axi log";
       await seatCommandTool(tools).run({ command: [log, log, log].join("; ") });
       expect(ran).toHaveLength(2);

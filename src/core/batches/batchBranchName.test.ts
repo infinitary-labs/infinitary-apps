@@ -27,16 +27,14 @@ const TITLES = [
   "fix(chart): label the time axis in local time",
   "fix(export): read dates through the parser's new form",
 ];
-const CHANGES = HEADS.map(
-  (head, index): BatchChange => ({
-    taskId: `t-${index}`,
-    branch: `fm/task-${index}`,
-    head,
-    title: TITLES[index] as string,
-    body: "- One thing a person sees.",
-    at: 1_000 * (index + 1),
-  }),
-);
+const CHANGES = HEADS.map((head, index): BatchChange => ({
+  taskId: `t-${index}`,
+  branch: `fm/task-${index}`,
+  head,
+  title: TITLES[index] as string,
+  body: "- One thing a person sees.",
+  at: 1_000 * (index + 1),
+}));
 const [FIRST, SECOND, THIRD, FOURTH, NEXT] = CHANGES as [
   BatchChange,
   BatchChange,

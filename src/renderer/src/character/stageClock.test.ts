@@ -3,7 +3,7 @@ import { STAGE_CLOCK, StageClock, stageRateTarget } from "./stageClock";
 
 function run(clock: StageClock, from: number, ms: number): number {
   let real = from;
-  for (const end = from + ms; real < end; ) {
+  for (const end = from + ms; real < end;) {
     real = Math.min(end, real + 16);
     clock.advance(real);
   }

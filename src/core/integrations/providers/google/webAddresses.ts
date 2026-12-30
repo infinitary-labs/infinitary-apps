@@ -160,7 +160,7 @@ function endsASite(ending: string): boolean {
  */
 function withoutSentenceEnd(found: string, emphasized: boolean): string {
   const closing = new RegExp(`[${SENTENCE_MARKS}${emphasized ? "_" : ""}]+$`, "u");
-  for (let words = found; ; ) {
+  for (let words = found; ;) {
     const shorter = trimTrailingUrlPunctuation(words).url.replace(closing, "");
     if (shorter === words) return words;
     words = shorter;

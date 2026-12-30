@@ -114,19 +114,17 @@ const POLICIES: SourceList[][] = [
 
 function policyFor(lists: readonly SourceList[]): ManagedPolicy {
   return policyOf(
-    lists.map(
-      (list, at): PolicySource => ({
-        kind: "file",
-        location: `/Library/Infinitary/policy-${at}.json`,
-        state: list === "unreadable" ? "unreadable" : "read",
-        values:
-          list === undefined || list === "unreadable"
-            ? {}
-            : { allowedInstallSources: list.map((name) => ENTRIES[name]) },
-        unknownKeys: [],
-        unknownValues: [],
-      }),
-    ),
+    lists.map((list, at): PolicySource => ({
+      kind: "file",
+      location: `/Library/Infinitary/policy-${at}.json`,
+      state: list === "unreadable" ? "unreadable" : "read",
+      values:
+        list === undefined || list === "unreadable"
+          ? {}
+          : { allowedInstallSources: list.map((name) => ENTRIES[name]) },
+      unknownKeys: [],
+      unknownValues: [],
+    })),
   );
 }
 

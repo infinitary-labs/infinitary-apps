@@ -29,9 +29,8 @@ test("selection keeps usual Copy, unrelated typing does not repaint, and an abse
   await stageAtRest();
   const { useShellStore } = await import("../../src/renderer/src/app/store");
   const { FrameController } = await import("../../src/renderer/src/plugins/frames/frameController");
-  const { NoteAnchor, QueuedNotes } = await import(
-    "../../src/renderer/src/cards/AnnotationControls"
-  );
+  const { NoteAnchor, QueuedNotes } =
+    await import("../../src/renderer/src/cards/AnnotationControls");
   const card = useShellStore.getState().cards.find((card) => card.title === ANNOTATION_TITLE);
   if (!card) throw new Error("missing saved annotation example");
   const repaint = vi.spyOn(FrameController.prototype, "annotate");

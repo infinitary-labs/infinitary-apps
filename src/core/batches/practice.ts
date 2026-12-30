@@ -1688,12 +1688,10 @@ export class BatchPractice {
     state.formed += 1;
     state.tip = {
       onto: result.base,
-      members: result.members.map(
-        (member): TipMember => ({
-          key: plan.waiting.get(member.taskId)?.key as string,
-          member,
-        }),
-      ),
+      members: result.members.map((member): TipMember => ({
+        key: plan.waiting.get(member.taskId)?.key as string,
+        member,
+      })),
     };
     for (const { taskId, head } of [
       ...result.members,

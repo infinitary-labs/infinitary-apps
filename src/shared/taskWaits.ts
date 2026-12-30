@@ -221,10 +221,10 @@ export function recordAttentionWaits(task: {
     ) ?? [];
   const box = Boolean(
     task.hold ||
-      task.queueWait ||
-      task.blockedBy?.length ||
-      task.activity === "interrupted" ||
-      waits.some((wait) => wait.kind !== "job"),
+    task.queueWait ||
+    task.blockedBy?.length ||
+    task.activity === "interrupted" ||
+    waits.some((wait) => wait.kind !== "job"),
   );
   return box ? waits : [];
 }

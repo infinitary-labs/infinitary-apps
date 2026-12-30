@@ -202,7 +202,7 @@ function centralEntry(directory: Buffer, p: number): ZipEntry {
   let offsetWidth: 4 | 8 = 4;
   // The 64-bit extra field holds, in order, each size or the offset its plain field could not.
   const extraEnd = CENTRAL_HEADER_BYTES + nameLength + extraLength;
-  for (let q = CENTRAL_HEADER_BYTES + nameLength; q + 4 <= extraEnd; ) {
+  for (let q = CENTRAL_HEADER_BYTES + nameLength; q + 4 <= extraEnd;) {
     const id = central.readUInt16LE(q);
     const fieldEnd = q + 4 + central.readUInt16LE(q + 2);
     if (fieldEnd > extraEnd) throw unreadable();

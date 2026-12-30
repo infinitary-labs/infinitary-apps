@@ -187,42 +187,46 @@ describe.skipIf(process.platform === "win32")("a Secrets run's folder", () => {
       expect(statSync(folder).mode & 0o077).toBe(0);
   });
 
-  it("a script's files beside it go with its run on a Mac that runs work, whose start removes only its own earlier runs", {
-    timeout: 60_000,
-  }, async () => {
-    const at = mac();
-    const dataDir = join(at.userData, "work");
-    mkdirSync(dataDir);
-    const mine = [leave(workSecretRunsDir(dataDir)), leave(join(dataDir, "secret-runs"))];
-    const others = leave(workSecretRunsDir(`${at.userData}-dev/work`));
-    const work = await startConversations({
-      dataDir,
-      tasks: new PlacedTasks(dataDir),
-      ask: async () => null,
-      belowUi: false,
-      log: () => {},
-    });
-    const { options } = work.host as unknown as { options: SessionHostOptions };
-    expect(mine.filter(existsSync)).toEqual([]);
-    expect(existsSync(others)).toBe(true);
+  it(
+    "a script's files beside it go with its run on a Mac that runs work, whose start removes only its own earlier runs",
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      const at = mac();
+      const dataDir = join(at.userData, "work");
+      mkdirSync(dataDir);
+      const mine = [leave(workSecretRunsDir(dataDir)), leave(join(dataDir, "secret-runs"))];
+      const others = leave(workSecretRunsDir(`${at.userData}-dev/work`));
+      const work = await startConversations({
+        dataDir,
+        tasks: new PlacedTasks(dataDir),
+        ask: async () => null,
+        belowUi: false,
+        log: () => {},
+      });
+      const { options } = work.host as unknown as { options: SessionHostOptions };
+      expect(mine.filter(existsSync)).toEqual([]);
+      expect(existsSync(others)).toBe(true);
 
-    const before = at.files();
-    const home = secretsOf(at.userData);
-    await home.secrets.put(INPUT);
-    const context = { task: "save", computer: { id: "work-mac-1", label: "Build Mac" } };
-    const there = new SecretUsesThere({
-      runsDir: options.secretRunsDir ?? "",
-      environment: () => ({ PATH: "/usr/bin:/bin" }),
-      takesFilesRemoved: () => true,
-      home: {
-        list: async () => [],
-        use: (input) => home.secrets.elsewhere(context, structuredClone(input)),
-        take: (request) => home.secrets.take(context, request, `take-${request}`),
-      },
-    });
-    expect(await runBoth(there, at.cwd, home)).toEqual([SAVED_AND_REMOVED, SAVED_AND_REMOVED]);
-    await vi.waitFor(() => expect(at.files()).toEqual(before));
-  });
+      const before = at.files();
+      const home = secretsOf(at.userData);
+      await home.secrets.put(INPUT);
+      const context = { task: "save", computer: { id: "work-mac-1", label: "Build Mac" } };
+      const there = new SecretUsesThere({
+        runsDir: options.secretRunsDir ?? "",
+        environment: () => ({ PATH: "/usr/bin:/bin" }),
+        takesFilesRemoved: () => true,
+        home: {
+          list: async () => [],
+          use: (input) => home.secrets.elsewhere(context, structuredClone(input)),
+          take: (request) => home.secrets.take(context, request, `take-${request}`),
+        },
+      });
+      expect(await runBoth(there, at.cwd, home)).toEqual([SAVED_AND_REMOVED, SAVED_AND_REMOVED]);
+      await vi.waitFor(() => expect(at.files()).toEqual(before));
+    },
+  );
 
   it("Secrets remove only this install's earlier runs as they open", async () => {
     const at = mac();

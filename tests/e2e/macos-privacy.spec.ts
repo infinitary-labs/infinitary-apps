@@ -78,42 +78,46 @@ const closing = (
   asked: typeof DOCUMENTS,
 ) => macosAnswerLine(computer, { id: "", ...asked, state, agoMs: 0 }).text;
 
-test("a crewmate's search that macOS asks about shows the task waiting on macOS, then its answer", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const fixture = await crewRoster(1, {
-    idPrefix: "privacy-crew",
-    title: () => "Find the retained archive",
-    note: () => "Searching for the retained archive.",
-  });
-  const log = standInPrivacyLog();
-  const app = await launchApp({
-    ...fixture,
-    withMockProvider: true,
-    env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program },
-  });
-  try {
-    const { page } = app;
-    const board = await page.evaluate(() => window.infinitary.tasks.board());
-    const task = board.tasks.find((row) => row.id === "privacy-crew-0");
-    if (!task) throw new Error("The seeded crewmate's task is missing");
-    const { computer } = await questionShownAfter(page, task, () =>
-      log.ask(join(fixture.userDataDir, "crew", "0")),
-    );
-    const asks = macosAsksLine(computer, APP_DATA).text;
-    const refused = closing(computer, "refused", APP_DATA);
+test(
+  "a crewmate's search that macOS asks about shows the task waiting on macOS, then its answer",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const fixture = await crewRoster(1, {
+      idPrefix: "privacy-crew",
+      title: () => "Find the retained archive",
+      note: () => "Searching for the retained archive.",
+    });
+    const log = standInPrivacyLog();
+    const app = await launchApp({
+      ...fixture,
+      withMockProvider: true,
+      env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program },
+    });
+    try {
+      const { page } = app;
+      const board = await page.evaluate(() => window.infinitary.tasks.board());
+      const task = board.tasks.find((row) => row.id === "privacy-crew-0");
+      if (!task) throw new Error("The seeded crewmate's task is missing");
+      const { computer } = await questionShownAfter(page, task, () =>
+        log.ask(join(fixture.userDataDir, "crew", "0")),
+      );
+      const asks = macosAsksLine(computer, APP_DATA).text;
+      const refused = closing(computer, "refused", APP_DATA);
 
-    await log.answer("refused");
-    // The summary the pointer rests on follows the task's record.
-    await restOnRow(page, task.key);
-    const summary = rowSummary(page).locator("[data-crew-summary]");
-    await expect(taskFact(summary, "now")).toHaveText(refused);
-    const lines = await linesOf(page, task.id);
-    expect([count(lines, asks), count(lines, refused)]).toEqual([1, 1]);
-  } finally {
-    await app.close();
-  }
-});
+      await log.answer("refused");
+      // The summary the pointer rests on follows the task's record.
+      await restOnRow(page, task.key);
+      const summary = rowSummary(page).locator("[data-crew-summary]");
+      await expect(taskFact(summary, "now")).toHaveText(refused);
+      const lines = await linesOf(page, task.id);
+      expect([count(lines, asks), count(lines, refused)]).toEqual([1, 1]);
+    } finally {
+      await app.close();
+    }
+  },
+);
 
 /** Runs `ask` and waits until the task's Now says macOS asks, then answers what the window was told. */
 async function questionShownAfter(
@@ -135,54 +139,58 @@ async function questionShownAfter(
   return shown;
 }
 
-test("a folder question on the first mate's Mac names the folder, and Settings keeps it after the program is stopped", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const fixture = await crewRoster(1, {
-    idPrefix: "folder-crew",
-    title: () => "Sort the invoices",
-    note: () => "Looking for the invoices.",
-  });
-  const log = standInFolderLog();
-  const app = await launchApp({
-    ...fixture,
-    withMockProvider: true,
-    env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program },
-  });
-  try {
-    const { page } = app;
-    const board = await page.evaluate(() => window.infinitary.tasks.board());
-    const task = board.tasks.find((row) => row.id === "folder-crew-0");
-    if (!task) throw new Error("The seeded crewmate's task is missing");
-    const { computer } = await questionShownAfter(page, task, () =>
-      log.hold(join(fixture.userDataDir, "crew", "0")),
-    );
-    await openRecord(page, task.key, task.id);
-    await showRecordTab(page, "info");
-    const shown = recordCard(page).locator('[data-mac-prompt="home"]');
-    await expect(shown).toContainText(windowWords(computer));
-    await pressKey(shown.getByRole("button"), "Enter");
-    await expect.poll(() => log.ended()).toBe("137");
-    await expect(shown).toHaveCount(0);
-    await expect
-      .poll(async () =>
-        count(await linesOf(page, task.id), closing(computer, "stopped", DOCUMENTS)),
-      )
-      .toBe(1);
+test(
+  "a folder question on the first mate's Mac names the folder, and Settings keeps it after the program is stopped",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const fixture = await crewRoster(1, {
+      idPrefix: "folder-crew",
+      title: () => "Sort the invoices",
+      note: () => "Looking for the invoices.",
+    });
+    const log = standInFolderLog();
+    const app = await launchApp({
+      ...fixture,
+      withMockProvider: true,
+      env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program },
+    });
+    try {
+      const { page } = app;
+      const board = await page.evaluate(() => window.infinitary.tasks.board());
+      const task = board.tasks.find((row) => row.id === "folder-crew-0");
+      if (!task) throw new Error("The seeded crewmate's task is missing");
+      const { computer } = await questionShownAfter(page, task, () =>
+        log.hold(join(fixture.userDataDir, "crew", "0")),
+      );
+      await openRecord(page, task.key, task.id);
+      await showRecordTab(page, "info");
+      const shown = recordCard(page).locator('[data-mac-prompt="home"]');
+      await expect(shown).toContainText(windowWords(computer));
+      await pressKey(shown.getByRole("button"), "Enter");
+      await expect.poll(() => log.ended()).toBe("137");
+      await expect(shown).toHaveCount(0);
+      await expect
+        .poll(async () =>
+          count(await linesOf(page, task.id), closing(computer, "stopped", DOCUMENTS)),
+        )
+        .toBe(1);
 
-    await openDevices(page);
-    const standing = page.locator('[data-devices] [data-mac-prompt="home"]');
-    await expect(standing).toContainText(windowWords(computer));
-    await expect(standing.getByRole("button")).toHaveCount(0);
-    await log.answer("allowed");
-    await expect(standing).toHaveCount(0, { timeout: 30_000 });
-    const lines = await linesOf(page, task.id);
-    expect(count(lines, macosAsksLine(computer, DOCUMENTS).text)).toBe(1);
-    expect(count(lines, closing(computer, "stopped", DOCUMENTS))).toBe(1);
-  } finally {
-    await app.close();
-  }
-});
+      await openDevices(page);
+      const standing = page.locator('[data-devices] [data-mac-prompt="home"]');
+      await expect(standing).toContainText(windowWords(computer));
+      await expect(standing.getByRole("button")).toHaveCount(0);
+      await log.answer("allowed");
+      await expect(standing).toHaveCount(0, { timeout: 30_000 });
+      const lines = await linesOf(page, task.id);
+      expect(count(lines, macosAsksLine(computer, DOCUMENTS).text)).toBe(1);
+      expect(count(lines, closing(computer, "stopped", DOCUMENTS))).toBe(1);
+    } finally {
+      await app.close();
+    }
+  },
+);
 
 function windowWords(computer: string): string {
   const fact = macosQuestionSaid(computer, DOCUMENTS);
@@ -196,37 +204,41 @@ function windowWords(computer: string): string {
  * needs a real device. The program is real, and so is its end.
  */
 for (const device of ["microphone", "camera"] as const)
-  test(`a crewmate's program that opens the ${device} is stopped and named on its task`, {
-    tag: MAC_ONLY_TAG,
-  }, async () => {
-    const fixture = await crewRoster(1, {
-      idPrefix: "recorder-crew",
-      title: () => "Cut the interview",
-      note: () => "Cutting the interview.",
-    });
-    const log = standInRecorderLog(device);
-    const app = await launchApp({
-      ...fixture,
-      withMockProvider: true,
-      env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program },
-    });
-    try {
-      const { page } = app;
-      await log.record(join(fixture.userDataDir, "crew", "0"));
-      await expect.poll(() => log.ended()).toBe("137");
-      await expect
-        .poll(async () => {
-          const detail = await page.evaluate(
-            (id) => window.infinitary.tasks.detail(id),
-            "recorder-crew-0",
-          );
-          return detail.events.map((event: { text: string }) => event.text);
-        })
-        .toContain(`Infinitary stopped recorder: it tried to use the ${device}`);
-    } finally {
-      await app.close();
-    }
-  });
+  test(
+    `a crewmate's program that opens the ${device} is stopped and named on its task`,
+    {
+      tag: MAC_ONLY_TAG,
+    },
+    async () => {
+      const fixture = await crewRoster(1, {
+        idPrefix: "recorder-crew",
+        title: () => "Cut the interview",
+        note: () => "Cutting the interview.",
+      });
+      const log = standInRecorderLog(device);
+      const app = await launchApp({
+        ...fixture,
+        withMockProvider: true,
+        env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program },
+      });
+      try {
+        const { page } = app;
+        await log.record(join(fixture.userDataDir, "crew", "0"));
+        await expect.poll(() => log.ended()).toBe("137");
+        await expect
+          .poll(async () => {
+            const detail = await page.evaluate(
+              (id) => window.infinitary.tasks.detail(id),
+              "recorder-crew-0",
+            );
+            return detail.events.map((event: { text: string }) => event.text);
+          })
+          .toContain(`Infinitary stopped recorder: it tried to use the ${device}`);
+      } finally {
+        await app.close();
+      }
+    },
+  );
 
 const GROK = starterFor("xai", "medium");
 const PRIVACY_LOG = "INFINITARY_PRIVACY_LOG";
@@ -333,120 +345,130 @@ async function homeWithSecondMac(someoneUsing: () => boolean) {
   return { app, launch, provider, userDataDir, deviceId, dataDir, log, inReach };
 }
 
-test("a question on a second Mac shows on its task, Stop ends its program there, and Screen Sharing opens the address the home holds", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.setTimeout(240_000);
-  const mac = await homeWithSecondMac(() => true);
-  const { launch, provider, userDataDir, deviceId, dataDir, log, inReach } = mac;
-  let { app } = mac;
+test(
+  "a question on a second Mac shows on its task, Stop ends its program there, and Screen Sharing opens the address the home holds",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.setTimeout(240_000);
+    const mac = await homeWithSecondMac(() => true);
+    const { launch, provider, userDataDir, deviceId, dataDir, log, inReach } = mac;
+    let { app } = mac;
 
-  const task = await commission(app, deviceId);
-  await expect.poll(() => provider.heldRequests(), { timeout: 90_000 }).toBe(1);
-  const shownOn = (page: Page) => recordCard(page).locator(`[data-mac-prompt="${deviceId}"]`);
-  const labelOf = async (page: Page) => {
-    const device = (await page.evaluate(() => window.infinitary.devices.list())).find(
-      (each) => each.id === deviceId,
-    );
-    if (!device) throw new Error("The second Mac is gone from the list");
-    return deviceLabel(device);
-  };
+    const task = await commission(app, deviceId);
+    await expect.poll(() => provider.heldRequests(), { timeout: 90_000 }).toBe(1);
+    const shownOn = (page: Page) => recordCard(page).locator(`[data-mac-prompt="${deviceId}"]`);
+    const labelOf = async (page: Page) => {
+      const device = (await page.evaluate(() => window.infinitary.devices.list())).find(
+        (each) => each.id === deviceId,
+      );
+      if (!device) throw new Error("The second Mac is gone from the list");
+      return deviceLabel(device);
+    };
 
-  await test.step("macOS asks there: the task names that Mac, and with no address held there is only Stop", async () => {
-    const { page } = app;
-    const { computer } = await questionShownAfter(page, task, () =>
-      log.hold(join(dataDir, "worktrees", task.id)),
-    );
-    expect(computer).toBe(await labelOf(page));
-    await openRecord(page, task.key, task.id);
-    await showRecordTab(page, "info");
-    await expect(shownOn(page)).toContainText(windowWords(computer));
-    await expect(shownOn(page).getByRole("button")).toHaveCount(1);
-  });
-
-  await test.step("after the first mate's Mac restarts, the question still stands and Screen Sharing opens the held address", async () => {
-    await app.close();
-    apps.splice(0);
-    seedRemotePairing(userDataDir, deviceId, "192.168.4.48:47623");
-    seedSshAddress(userDataDir, deviceId, "sam@studio-mac.local");
-    app = await launch({ INFINITARY_SSH: "/usr/bin/false" });
-    await app.app.evaluate(({ shell }) => {
-      const state = globalThis as unknown as { opened: string[] };
-      state.opened = [];
-      shell.openExternal = async (url) => {
-        state.opened.push(url);
-      };
+    await test.step("macOS asks there: the task names that Mac, and with no address held there is only Stop", async () => {
+      const { page } = app;
+      const { computer } = await questionShownAfter(page, task, () =>
+        log.hold(join(dataDir, "worktrees", task.id)),
+      );
+      expect(computer).toBe(await labelOf(page));
+      await openRecord(page, task.key, task.id);
+      await showRecordTab(page, "info");
+      await expect(shownOn(page)).toContainText(windowWords(computer));
+      await expect(shownOn(page).getByRole("button")).toHaveCount(1);
     });
-    await inReach();
-    const { page } = app;
-    await openRecord(page, task.key, task.id);
-    await showRecordTab(page, "info");
-    const buttons = shownOn(page).getByRole("button");
-    await expect(buttons).toHaveCount(2, { timeout: 60_000 });
-    await pressKey(buttons.last(), "Enter");
-    await expect
-      .poll(() => app.app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened))
-      .toEqual(["vnc://studio-mac.local"]);
-  });
 
-  await test.step("Stop ends that program on that Mac, and Devices names the Mac until macOS has its answer", async () => {
-    const { page } = app;
-    const computer = await labelOf(page);
-    await pressKey(shownOn(page).getByRole("button").first(), "Enter");
-    await expect.poll(() => log.ended()).toBe("137");
-    await expect(shownOn(page)).toHaveCount(0);
-    await openDevices(page);
-    const standing = page.locator(`[data-devices] [data-mac-prompt="${deviceId}"]`);
-    await expect(standing).toContainText(windowWords(computer));
-    await log.answer("allowed");
-    await expect(standing).toHaveCount(0, { timeout: 60_000 });
-    const lines = await linesOf(page, task.id);
-    expect(count(lines, closing(computer, "stopped", DOCUMENTS))).toBe(1);
-    // The fixture's program is /bin/ls; no line on the task carries a path.
-    expect(lines.filter((line) => line.includes("/bin/ls"))).toEqual([]);
-  });
-});
+    await test.step("after the first mate's Mac restarts, the question still stands and Screen Sharing opens the held address", async () => {
+      await app.close();
+      apps.splice(0);
+      seedRemotePairing(userDataDir, deviceId, "192.168.4.48:47623");
+      seedSshAddress(userDataDir, deviceId, "sam@studio-mac.local");
+      app = await launch({ INFINITARY_SSH: "/usr/bin/false" });
+      await app.app.evaluate(({ shell }) => {
+        const state = globalThis as unknown as { opened: string[] };
+        state.opened = [];
+        shell.openExternal = async (url) => {
+          state.opened.push(url);
+        };
+      });
+      await inReach();
+      const { page } = app;
+      await openRecord(page, task.key, task.id);
+      await showRecordTab(page, "info");
+      const buttons = shownOn(page).getByRole("button");
+      await expect(buttons).toHaveCount(2, { timeout: 60_000 });
+      await pressKey(buttons.last(), "Enter");
+      await expect
+        .poll(() => app.app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened))
+        .toEqual(["vnc://studio-mac.local"]);
+    });
+
+    await test.step("Stop ends that program on that Mac, and Devices names the Mac until macOS has its answer", async () => {
+      const { page } = app;
+      const computer = await labelOf(page);
+      await pressKey(shownOn(page).getByRole("button").first(), "Enter");
+      await expect.poll(() => log.ended()).toBe("137");
+      await expect(shownOn(page)).toHaveCount(0);
+      await openDevices(page);
+      const standing = page.locator(`[data-devices] [data-mac-prompt="${deviceId}"]`);
+      await expect(standing).toContainText(windowWords(computer));
+      await log.answer("allowed");
+      await expect(standing).toHaveCount(0, { timeout: 60_000 });
+      const lines = await linesOf(page, task.id);
+      expect(count(lines, closing(computer, "stopped", DOCUMENTS))).toBe(1);
+      // The fixture's program is /bin/ls; no line on the task carries a path.
+      expect(lines.filter((line) => line.includes("/bin/ls"))).toEqual([]);
+    });
+  },
+);
 
 // INF-18541's approved plan, "Stop and tell": on a Mac nobody is using, the app
 // ends a command macOS has held for 2 minutes and tells its crewmate why. The
 // two minutes pass in real time, on the second Mac's own clock.
-test("a second Mac nobody is using ends the command macOS holds there, and the task and its crewmate are told why", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.setTimeout(420_000);
-  const { app, provider, deviceId, dataDir, log } = await homeWithSecondMac(() => false);
-  const { page } = app;
-  const task = await commission(app, deviceId);
-  await expect.poll(() => provider.heldRequests(), { timeout: 90_000 }).toBe(1);
-  const cards = () =>
-    page.evaluate(async () => (await window.infinitary.cards.list()).map((card) => card.id).sort());
-  // The second Mac's own setup card already stands.
-  const cardsBefore = await cards();
-  const asked = Date.now();
-  const { computer } = await questionShownAfter(page, task, () =>
-    log.hold(join(dataDir, "worktrees", task.id)),
-  );
-  await expect.poll(() => log.ended(), { timeout: UNSEEN_END_MS + 60_000 }).toBe("137");
-  expect(Date.now() - asked).toBeGreaterThanOrEqual(UNSEEN_END_MS);
+test(
+  "a second Mac nobody is using ends the command macOS holds there, and the task and its crewmate are told why",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.setTimeout(420_000);
+    const { app, provider, deviceId, dataDir, log } = await homeWithSecondMac(() => false);
+    const { page } = app;
+    const task = await commission(app, deviceId);
+    await expect.poll(() => provider.heldRequests(), { timeout: 90_000 }).toBe(1);
+    const cards = () =>
+      page.evaluate(async () =>
+        (await window.infinitary.cards.list()).map((card) => card.id).sort(),
+      );
+    // The second Mac's own setup card already stands.
+    const cardsBefore = await cards();
+    const asked = Date.now();
+    const { computer } = await questionShownAfter(page, task, () =>
+      log.hold(join(dataDir, "worktrees", task.id)),
+    );
+    await expect.poll(() => log.ended(), { timeout: UNSEEN_END_MS + 60_000 }).toBe("137");
+    expect(Date.now() - asked).toBeGreaterThanOrEqual(UNSEEN_END_MS);
 
-  const ended = closing(computer, "ended", DOCUMENTS);
-  await restOnRow(page, task.key);
-  const summary = rowSummary(page).locator("[data-crew-summary]");
-  await expect(taskFact(summary, "now")).toHaveText(ended, { timeout: 60_000 });
-  // Its open model request ends, so its next one carries what it was told meanwhile.
-  provider.releaseHeldCrew();
-  const wake = `The app ended your program \`${DOCUMENTS.program}\` on ${computer}`;
-  const told = () => provider.allRequestBodies().filter((body) => body.includes(wake)).length;
-  await expect.poll(told, { timeout: 60_000 }).toBeGreaterThan(0);
-  const lines = await linesOf(page, task.id);
-  expect(count(lines, ended)).toBe(1);
+    const ended = closing(computer, "ended", DOCUMENTS);
+    await restOnRow(page, task.key);
+    const summary = rowSummary(page).locator("[data-crew-summary]");
+    await expect(taskFact(summary, "now")).toHaveText(ended, { timeout: 60_000 });
+    // Its open model request ends, so its next one carries what it was told meanwhile.
+    provider.releaseHeldCrew();
+    const wake = `The app ended your program \`${DOCUMENTS.program}\` on ${computer}`;
+    const told = () => provider.allRequestBodies().filter((body) => body.includes(wake)).length;
+    await expect.poll(told, { timeout: 60_000 }).toBeGreaterThan(0);
+    const lines = await linesOf(page, task.id);
+    expect(count(lines, ended)).toBe(1);
 
-  // The app raises no card, and macOS's question still stands on that Mac.
-  expect(await cards()).toEqual(cardsBefore);
-  await openDevices(page);
-  const standing = page.locator(`[data-devices] [data-mac-prompt="${deviceId}"]`);
-  await expect(standing).toContainText(windowWords(computer));
-});
+    // The app raises no card, and macOS's question still stands on that Mac.
+    expect(await cards()).toEqual(cardsBefore);
+    await openDevices(page);
+    const standing = page.locator(`[data-devices] [data-mac-prompt="${deviceId}"]`);
+    await expect(standing).toContainText(windowWords(computer));
+  },
+);
 
 /** Has Firstmate start one task on the second Mac, and answers once that Mac has it. */
 async function commission(

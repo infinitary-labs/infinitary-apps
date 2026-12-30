@@ -135,14 +135,12 @@ describe("counted Use history", () => {
       for (const offset of [0, 12 * HOUR])
         for (const counted of [[], [earlier]]) {
           cases += 1;
-          const uses = sequence.map(
-            ({ kind, state }, index): Use => ({
-              request: `use-${index}`,
-              kind,
-              state,
-              at: start + offset + index * 7 * HOUR,
-            }),
-          );
+          const uses = sequence.map(({ kind, state }, index): Use => ({
+            request: `use-${index}`,
+            kind,
+            state,
+            at: start + offset + index * 7 * HOUR,
+          }));
           const read = countedHistory(uses.map(item), counted, counting);
           const failure = checkCounted(uses, counted, keep, read);
           if (failure && failures.length < 5)
@@ -167,14 +165,12 @@ describe("counted Use history", () => {
     const deploy = new Date(2026, 11, 10, 8, 2).getTime();
     const uses = (
       [
-        ...searches.map(
-          (at, index): Use => ({
-            request: `search-${index}`,
-            kind: "search",
-            state: index === 1 ? "unknown" : "completed",
-            at,
-          }),
-        ),
+        ...searches.map((at, index): Use => ({
+          request: `search-${index}`,
+          kind: "search",
+          state: index === 1 ? "unknown" : "completed",
+          at,
+        })),
         { request: "deploy", kind: "crew", state: "completed", at: deploy },
         { request: "decision", kind: "decision", state: "completed", at: deploy + 1 },
       ] satisfies Use[]
@@ -296,14 +292,12 @@ describe("counted Use history", () => {
     ];
     for (const sequence of upTo(3, choices)) {
       cases += 1;
-      const uses = sequence.map(
-        ({ kind, state }, index): Use => ({
-          request: `use-${index}`,
-          kind,
-          state,
-          at: start + index * 9 * HOUR,
-        }),
-      );
+      const uses = sequence.map(({ kind, state }, index): Use => ({
+        request: `use-${index}`,
+        kind,
+        state,
+        at: start + index * 9 * HOUR,
+      }));
       const outcome = await foldAgainstWhole(root, uses, { keep: 1, at: 1, day: utcDay });
       if (outcome.folded) foldedSome += 1;
       if (outcome.failure && failures.length < 5)
@@ -322,9 +316,12 @@ describe("counted Use history", () => {
     // A folder where the fold writes its new journal makes that write fail.
     await mkdir(join(dir, "history.jsonl.folding"), { recursive: true });
     const journal = await UseJournal.open(dir, root, () => now, counting);
-    const searches = [0, 1, 2].map(
-      (index): Use => ({ request: `search-${index}`, kind: "search", state: "completed", at: now }),
-    );
+    const searches = [0, 1, 2].map((index): Use => ({
+      request: `search-${index}`,
+      kind: "search",
+      state: "completed",
+      at: now,
+    }));
     for (const use of searches.slice(0, 2)) {
       now += HOUR;
       for (const entry of lines({ ...use, at: now })) await journal.append(entry);

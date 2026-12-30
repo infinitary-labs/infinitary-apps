@@ -42,7 +42,7 @@ function read(bytes: Buffer): Message | null {
   const length = 20 + bytes.readUInt16BE(2);
   if (bytes.length < length) return null;
   let username: string | null = null;
-  for (let at = 20; at + 4 <= length; ) {
+  for (let at = 20; at + 4 <= length;) {
     const type = bytes.readUInt16BE(at);
     const size = bytes.readUInt16BE(at + 2);
     if (type === USERNAME) username = bytes.subarray(at + 4, at + 4 + size).toString("utf8");

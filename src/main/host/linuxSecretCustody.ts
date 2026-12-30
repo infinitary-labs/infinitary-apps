@@ -1099,9 +1099,10 @@ function bindLibsecret(): LibsecretService {
       typeFree(type);
       if (!isNull(params)) variantUnref(params);
       // Closed past the limit too, when the operation's cancellable may already be freed.
-      await (turns.getStore()?.signal.aborted
-        ? secretNativeCall(busClose, bus, null, null)
-        : native(busClose, bus, CANCELLABLE, null)
+      await (
+        turns.getStore()?.signal.aborted
+          ? secretNativeCall(busClose, bus, null, null)
+          : native(busClose, bus, CANCELLABLE, null)
       ).catch(() => {});
       unref(bus);
     }

@@ -2,9 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import { JoinedHome } from "../../src/core/devices/joinedHome";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";

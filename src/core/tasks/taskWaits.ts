@@ -138,10 +138,10 @@ export function taskWaitsOf(input: {
   const job = facts?.job ?? posture?.reason === "job";
   const ownsBack = Boolean(
     back &&
-      record.backlogSince == null &&
-      gate !== null &&
-      gate.until === back.until &&
-      (facts?.timerOwned ?? job),
+    record.backlogSince == null &&
+    gate !== null &&
+    gate.until === back.until &&
+    (facts?.timerOwned ?? job),
   );
   if (record.status === "active" && (job || ownsBack))
     waits.push({

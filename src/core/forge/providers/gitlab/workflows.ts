@@ -250,12 +250,10 @@ function jobOf(job: JobJson, runId: number): WorkflowJob {
  * the job's words.
  */
 export function plainLog(text: string): string {
-  return (
-    text
-      // oxlint-disable-next-line no-control-regex -- the escape character is what this removes
-      .replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "")
-      .replace(/section_(?:start|end):\d+:[A-Za-z0-9_.-]+(?:\[[^\]\r\n]*\])?\r/g, "")
-  );
+  return text
+    // oxlint-disable-next-line no-control-regex -- the escape character is what this removes
+    .replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "")
+    .replace(/section_(?:start|end):\d+:[A-Za-z0-9_.-]+(?:\[[^\]\r\n]*\])?\r/g, "");
 }
 
 function unreadable(place: string, what: string): ForgeError {

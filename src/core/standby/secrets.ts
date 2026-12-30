@@ -382,17 +382,15 @@ export class StandbySecrets {
       return;
     }
     const at = this.now();
-    const sealed = await secrets.sealForStandbys(
-      (files, home, held): SealedSecrets => ({
-        format: 1,
-        source: home,
-        made: madeOf(state, held),
-        at,
-        archive: files.archive.toString("base64"),
-        keys: held.map((lock) => sealKeyTo(lock, files.archive, files.key)),
-        locks: sealLocks(files, held),
-      }),
-    );
+    const sealed = await secrets.sealForStandbys((files, home, held): SealedSecrets => ({
+      format: 1,
+      source: home,
+      made: madeOf(state, held),
+      at,
+      archive: files.archive.toString("base64"),
+      keys: held.map((lock) => sealKeyTo(lock, files.archive, files.key)),
+      locks: sealLocks(files, held),
+    }));
     if (sealed === "unavailable") {
       this.options.log("sealing secrets for the copies failed");
       return;

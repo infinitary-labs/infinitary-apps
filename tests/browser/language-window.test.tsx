@@ -50,90 +50,96 @@ async function accountActions(panel: HTMLElement, screen: Element) {
 }
 
 // The language sweep covers Chat, each Automation state and the eight-computer Custom API wrap.
-test("Chat and Settings keep their words and controls in the smallest window", {
-  timeout: 90000,
-}, async () => {
-  const home = withSettings(subscribed(await seededHome(WORDS)));
-  const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
-  const bridge = fakeBridge({
-    ...home,
-    "inf:shell:preferences": { ...prefs, appearance: { ...prefs.appearance, language: "ar" } },
-  });
-  answerStack(bridge, home);
-  await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
-  document.documentElement.lang = "en-XA";
-  await openWindow(bridge);
+test(
+  "Chat and Settings keep their words and controls in the smallest window",
+  {
+    timeout: 90000,
+  },
+  async () => {
+    const home = withSettings(subscribed(await seededHome(WORDS)));
+    const prefs = home["inf:shell:preferences"] as InvokeResponse<"inf:shell:preferences">;
+    const bridge = fakeBridge({
+      ...home,
+      "inf:shell:preferences": { ...prefs, appearance: { ...prefs.appearance, language: "ar" } },
+    });
+    answerStack(bridge, home);
+    await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
+    document.documentElement.lang = "en-XA";
+    await openWindow(bridge);
 
-  await expect.element(page.getByRole("region", { name: WORDS.title, exact: true })).toBeVisible();
-  const arabic = inLanguage("ar", () => m.cardChat());
-  expect(arabic).not.toBe(inLanguage("en", () => m.cardChat()));
-  await expect.element(page.getByRole("button", { name: arabic, exact: true })).toBeVisible();
-  // Follow the pseudo-language preload again before Appearance reads the saved choice.
-  useShellStore.setState({ language: null });
-  await expect.poll(() => document.documentElement.lang).toBe("en-XA");
-  const check = sweep();
-  for (const tag of languages) {
-    speak(tag);
-    await afterNextFrame();
-    const card = await shown('[data-stage-entry="shown"] [data-card-chat]');
-    await expect.element(page.elementLocator(card)).toHaveAccessibleName(m.cardChat());
-    expect(shownEntry()).not.toBeNull();
-    await check.read("home", document.body, authored);
-  }
-  check.verify();
-  for (const tag of [...languages, "ar", "en", "zh-Hans"]) {
+    await expect
+      .element(page.getByRole("region", { name: WORDS.title, exact: true }))
+      .toBeVisible();
+    const arabic = inLanguage("ar", () => m.cardChat());
+    expect(arabic).not.toBe(inLanguage("en", () => m.cardChat()));
+    await expect.element(page.getByRole("button", { name: arabic, exact: true })).toBeVisible();
+    // Follow the pseudo-language preload again before Appearance reads the saved choice.
+    useShellStore.setState({ language: null });
+    await expect.poll(() => document.documentElement.lang).toBe("en-XA");
     const check = sweep();
-    if (!document.querySelector("[data-settings-tabs]"))
-      await userEvent.click(
-        page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }),
-      );
-    speak(tag);
-    await afterNextFrame();
-    // The rule sheet owns Escape along with Settings. Visit it after the other sections.
-    const sections = offeredSettingsSections(home).toSorted(
-      (a, b) => Number(a.id === "automation") - Number(b.id === "automation"),
-    );
-    for (const section of sections) {
-      if (tag === "ar" && section.id !== "automation") continue;
-      if ((tag === "en" || tag === "zh-Hans") && section.id !== "subscriptions") continue;
-      expect(document.documentElement.lang).toBe(tag);
-      const tab = await shown(`[data-settings-tab="${section.id}"]`);
-      tab.click();
-      const panel = await shown(`[data-settings-section="${section.id}"]`);
-      if (section.id === "subscriptions")
-        await expect
-          .poll(() => panel.querySelectorAll("[data-custom-use-there] button").length)
-          .toBe(8);
-      if (section.id === "automation")
-        await expect.poll(() => panel.querySelectorAll("[data-automation-row]").length).toBe(4);
-      const screen = panel.closest("[data-screen-label]");
-      if (!screen) throw new Error("Missing Settings screen");
-      if (tag === "en" || tag === "zh-Hans") {
-        await accountActions(panel, screen);
-        continue;
-      }
-      if (tag !== "ar") await check.read(`settings/${section.id}`, screen, authored);
-      if (section.id === "automation") {
-        expect(panel.innerText).toContain(m.settingsAutomationUnreadable());
-        for (const [id, state] of [
-          ["weekly", m.automationStatePaused()],
-          ["draft", m.automationStateDraft()],
-          ["once", m.automationStateCompleted()],
-        ] as const) {
-          expect(
-            panel.querySelector<HTMLElement>(`[data-automation-row="rule_${id}"]`)?.innerText,
-          ).toContain(state);
-        }
-        await userEvent.click(page.getByText("Morning summary", { exact: true }));
-        const state = await shown("[data-automation-state]");
-        expect(state.innerText).toContain(m.automationStateEnabled());
-        if (tag === "ar") {
-          for (const english of [AUTOMATION_UNREADABLE, "Running", "Paused", "Draft", "Done"])
-            expect(panel.innerText).not.toMatch(new RegExp(`\\b${english}\\b`));
-        } else await check.read("rule", panel, authored);
-      }
+    for (const tag of languages) {
+      speak(tag);
+      await afterNextFrame();
+      const card = await shown('[data-stage-entry="shown"] [data-card-chat]');
+      await expect.element(page.elementLocator(card)).toHaveAccessibleName(m.cardChat());
+      expect(shownEntry()).not.toBeNull();
+      await check.read("home", document.body, authored);
     }
-    expect([...new Set(bridge.unanswered)]).toEqual([]);
     check.verify();
-  }
-});
+    for (const tag of [...languages, "ar", "en", "zh-Hans"]) {
+      const check = sweep();
+      if (!document.querySelector("[data-settings-tabs]"))
+        await userEvent.click(
+          page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }),
+        );
+      speak(tag);
+      await afterNextFrame();
+      // The rule sheet owns Escape along with Settings. Visit it after the other sections.
+      const sections = offeredSettingsSections(home).toSorted(
+        (a, b) => Number(a.id === "automation") - Number(b.id === "automation"),
+      );
+      for (const section of sections) {
+        if (tag === "ar" && section.id !== "automation") continue;
+        if ((tag === "en" || tag === "zh-Hans") && section.id !== "subscriptions") continue;
+        expect(document.documentElement.lang).toBe(tag);
+        const tab = await shown(`[data-settings-tab="${section.id}"]`);
+        tab.click();
+        const panel = await shown(`[data-settings-section="${section.id}"]`);
+        if (section.id === "subscriptions")
+          await expect
+            .poll(() => panel.querySelectorAll("[data-custom-use-there] button").length)
+            .toBe(8);
+        if (section.id === "automation")
+          await expect.poll(() => panel.querySelectorAll("[data-automation-row]").length).toBe(4);
+        const screen = panel.closest("[data-screen-label]");
+        if (!screen) throw new Error("Missing Settings screen");
+        if (tag === "en" || tag === "zh-Hans") {
+          await accountActions(panel, screen);
+          continue;
+        }
+        if (tag !== "ar") await check.read(`settings/${section.id}`, screen, authored);
+        if (section.id === "automation") {
+          expect(panel.innerText).toContain(m.settingsAutomationUnreadable());
+          for (const [id, state] of [
+            ["weekly", m.automationStatePaused()],
+            ["draft", m.automationStateDraft()],
+            ["once", m.automationStateCompleted()],
+          ] as const) {
+            expect(
+              panel.querySelector<HTMLElement>(`[data-automation-row="rule_${id}"]`)?.innerText,
+            ).toContain(state);
+          }
+          await userEvent.click(page.getByText("Morning summary", { exact: true }));
+          const state = await shown("[data-automation-state]");
+          expect(state.innerText).toContain(m.automationStateEnabled());
+          if (tag === "ar") {
+            for (const english of [AUTOMATION_UNREADABLE, "Running", "Paused", "Draft", "Done"])
+              expect(panel.innerText).not.toMatch(new RegExp(`\\b${english}\\b`));
+          } else await check.read("rule", panel, authored);
+        }
+      }
+      expect([...new Set(bridge.unanswered)]).toEqual([]);
+      check.verify();
+    }
+  },
+);

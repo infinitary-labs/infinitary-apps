@@ -535,9 +535,11 @@ export function cloudSandboxes(options: {
             usd: costs.get(one.id) ?? 0,
           };
         }),
-        ...others.map(
-          ({ handle, running }): CloudMachineLine => ({ ours: false, id: handle, running }),
-        ),
+        ...others.map(({ handle, running }): CloudMachineLine => ({
+          ours: false,
+          id: handle,
+          running,
+        })),
       ];
     },
     cost(id) {

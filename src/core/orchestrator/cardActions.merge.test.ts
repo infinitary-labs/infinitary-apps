@@ -76,13 +76,11 @@ describe("CrewSupervisor", () => {
   it("says a git or GitHub failure plainly in the feed and hands the Firstmate the raw words", async () => {
     const signedOut =
       "fatal: could not read Username for 'https://github.com': terminal prompts disabled";
-    const mergePullRequest = vi.fn(
-      async (): Promise<PrOutcome> => ({
-        ok: false,
-        text: `PR merge blocked: ${signedOut}`,
-        problem: signedOut,
-      }),
-    );
+    const mergePullRequest = vi.fn(async (): Promise<PrOutcome> => ({
+      ok: false,
+      text: `PR merge blocked: ${signedOut}`,
+      problem: signedOut,
+    }));
     const closePullRequest = vi.fn(async () => ({
       ok: false,
       text: "Could not close PR: Could not resolve host: github.com",

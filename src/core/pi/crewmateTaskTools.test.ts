@@ -987,7 +987,10 @@ describe("the crewmate tool spec", () => {
       };
       const pi = { ...crewmateToolDelegate(), onCheckChange: receive },
         claude = { ...crewmateToolDelegate(), onCheckChange: receive };
-      await runPi(createCrewmateTools(pi).find((tool) => tool.name === "check_change")!, input);
+      await runPi(
+        createCrewmateTools(pi).find((tool) => tool.name === "check_change")!,
+        input,
+      );
       await runClaude(
         claudeCrewmateTools(claude).find((tool) => tool.name === "check_change")!,
         input,

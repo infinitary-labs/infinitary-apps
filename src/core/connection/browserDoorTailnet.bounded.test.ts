@@ -199,26 +199,24 @@ async function opened() {
     dial: (path, options) =>
       httpRequest({ ...options, host: "127.0.0.1", port, path, agent: false }),
   };
-  const through = Object.entries(CALLERS).map(
-    ([label, said]): Way => ({
-      label: `through the built-in device from ${label}`,
-      origin: `https://${NAME}`,
-      host: NAME,
-      dial: (path, options) => {
-        caller = said;
-        // The door's certificate is checked for the name, as a browser checks it.
-        return httpsRequest({
-          ...options,
-          host: "127.0.0.1",
-          port: devicePort,
-          path,
-          agent: false,
-          servername: NAME,
-          ca: cert,
-        });
-      },
-    }),
-  );
+  const through = Object.entries(CALLERS).map(([label, said]): Way => ({
+    label: `through the built-in device from ${label}`,
+    origin: `https://${NAME}`,
+    host: NAME,
+    dial: (path, options) => {
+      caller = said;
+      // The door's certificate is checked for the name, as a browser checks it.
+      return httpsRequest({
+        ...options,
+        host: "127.0.0.1",
+        port: devicePort,
+        path,
+        agent: false,
+        servername: NAME,
+        ca: cert,
+      });
+    },
+  }));
   through.push({
     label: "as any device on the internet",
     origin: `https://${ANY_DEVICE_NAME}`,

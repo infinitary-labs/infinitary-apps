@@ -1672,20 +1672,18 @@ export function contextCookies(
       const { cookies } = await pipe.send<{ cookies: CdpCookie[] }>("Storage.getCookies", {
         browserContextId,
       });
-      return cookies.map(
-        (cookie): HostCookie => ({
-          name: cookie.name,
-          value: cookie.value,
-          domain: cookie.domain,
-          hostOnly: !cookie.domain.startsWith("."),
-          path: cookie.path || "/",
-          secure: cookie.secure,
-          httpOnly: cookie.httpOnly,
-          ...(cookie.session || cookie.expires < 0 ? {} : { expirationDate: cookie.expires }),
-          sameSite: cookie.sameSite ? SAME_SITE_IN[cookie.sameSite] : "unspecified",
-          ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
-        }),
-      );
+      return cookies.map((cookie): HostCookie => ({
+        name: cookie.name,
+        value: cookie.value,
+        domain: cookie.domain,
+        hostOnly: !cookie.domain.startsWith("."),
+        path: cookie.path || "/",
+        secure: cookie.secure,
+        httpOnly: cookie.httpOnly,
+        ...(cookie.session || cookie.expires < 0 ? {} : { expirationDate: cookie.expires }),
+        sameSite: cookie.sameSite ? SAME_SITE_IN[cookie.sameSite] : "unspecified",
+        ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
+      }));
     },
     set: async (cookies) => {
       let taken = 0;

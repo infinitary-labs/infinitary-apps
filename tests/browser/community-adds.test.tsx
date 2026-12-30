@@ -101,10 +101,11 @@ test("Find's Order puts the most added or the last updated first, with each item
   let list = LISTED;
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:settings:listings:find", (ask) => foundIn(list, ask));
-  bridge.answer(
-    "inf:settings:listings:look",
-    (id): ListedLook => ({ state: "refused", why: "unfetched", about: aboutIn(list, id) }),
-  );
+  bridge.answer("inf:settings:listings:look", (id): ListedLook => ({
+    state: "refused",
+    why: "unfetched",
+    about: aboutIn(list, id),
+  }));
   let mine: LinkedItem[] = MINE;
   bridge.answer("inf:settings:listings:copies", () => ({ items: mine, unmatched: [] }));
   await openSize();

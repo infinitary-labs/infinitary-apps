@@ -92,7 +92,9 @@ async function secureCollector(asks: boolean): Promise<{ url: string; received: 
 
 /** A Codex crewmate call recorded in the ledger and reported from it. */
 async function reportCodexCall(keys: Record<string, string>): Promise<void> {
-  await (await codexReporter(keys))();
+  await (
+    await codexReporter(keys)
+  )();
 }
 
 /** One app run's usage report under this setup: each call records a Codex crewmate call and reports it. */

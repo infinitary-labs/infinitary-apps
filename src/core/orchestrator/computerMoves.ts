@@ -1107,9 +1107,11 @@ export class ComputerMoves {
                 offCloud && !before.runsIn,
               )
             : undefined;
-      const install = await installing?.catch(
-        (caught): DependencyInstall => ({ outcome: "failed", ms: 0, error: errorText(caught) }),
-      );
+      const install = await installing?.catch((caught): DependencyInstall => ({
+        outcome: "failed",
+        ms: 0,
+        error: errorText(caught),
+      }));
       if (install)
         resumed.installLeft = await recordInstall(
           { options: this.options, disposed: () => this.host.disposed() },

@@ -139,7 +139,7 @@ export async function deleteOutside(
   // Only a session held, only at once: one left for a turn's end would wake its words first.
   if (older && live && !live.isStreaming()) reach.host()?.letGo?.(placed.task, true);
   if (older && heldSession(placed))
-    return reach.refuseHeld(placed.task, refused), staying("waiting", files);
+    return (reach.refuseHeld(placed.task, refused), staying("waiting", files));
   // Opens there wait for its answer, and words to it for the reopen it asks too.
   let cleaned: (open: boolean | Promise<boolean>) => void = () => {};
   const gate = new Promise<boolean>((done) => (cleaned = done));

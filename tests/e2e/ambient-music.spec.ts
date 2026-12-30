@@ -490,89 +490,97 @@ function idleReadings(app: ElectronApplication) {
 // to keep playing"): the music stops while nobody is at the computer,
 // closing its player as the pause button does, never saving a pause, and
 // plays again once they are back; Keep playing in Settings keeps it going.
-test("ambient music pauses while the screen is locked and plays again at the unlock", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  // A Linux desktop tells the app nothing of a lock, so it never pauses there.
-  test.skip(process.platform !== "darwin", "only a Mac and a Windows PC say a lock");
-  // An isolated run reads no presence unless asked (src/main/presence.ts).
-  const { app, page, close, userDataDir } = await launchApp({
-    withMockProvider: true,
-    env: { INFINITARY_PRESENCE: "system" },
-  });
-  try {
-    // A lock already on this computer's own screen, read at start, would keep the run away.
-    await lockScreen(app, false);
-    await settings(page).click();
-    await appearance(page).click();
-    await settingRow(page, "ambient-music").getByRole("switch").click();
-    await expect.poll(() => player(page)).toBe("playing");
-    const away = settingRow(page, "ambient-away").getByRole("switch", {
-      name: m.settingsSoundPauseWhenAway(),
+test(
+  "ambient music pauses while the screen is locked and plays again at the unlock",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    // A Linux desktop tells the app nothing of a lock, so it never pauses there.
+    test.skip(process.platform !== "darwin", "only a Mac and a Windows PC say a lock");
+    // An isolated run reads no presence unless asked (src/main/presence.ts).
+    const { app, page, close, userDataDir } = await launchApp({
+      withMockProvider: true,
+      env: { INFINITARY_PRESENCE: "system" },
     });
-    await expect(away).toHaveAttribute("aria-checked", "true");
+    try {
+      // A lock already on this computer's own screen, read at start, would keep the run away.
+      await lockScreen(app, false);
+      await settings(page).click();
+      await appearance(page).click();
+      await settingRow(page, "ambient-music").getByRole("switch").click();
+      await expect.poll(() => player(page)).toBe("playing");
+      const away = settingRow(page, "ambient-away").getByRole("switch", {
+        name: m.settingsSoundPauseWhenAway(),
+      });
+      await expect(away).toHaveAttribute("aria-checked", "true");
 
-    await lockScreen(app, true);
-    await expect.poll(() => player(page)).toBe("away");
-    expect(await playingStyle(page)).toBeUndefined();
-    expect(await savedSound(userDataDir)).toMatchObject({ on: true, paused: false });
-    await lockScreen(app, false);
-    await expect.poll(() => player(page)).toBe("playing");
-    await expect.poll(() => playingStyle(page)).toBe(DEFAULT_AMBIENT_STYLE);
+      await lockScreen(app, true);
+      await expect.poll(() => player(page)).toBe("away");
+      expect(await playingStyle(page)).toBeUndefined();
+      expect(await savedSound(userDataDir)).toMatchObject({ on: true, paused: false });
+      await lockScreen(app, false);
+      await expect.poll(() => player(page)).toBe("playing");
+      await expect.poll(() => playingStyle(page)).toBe(DEFAULT_AMBIENT_STYLE);
 
-    await focusOn(away, { focusVisible: true });
-    await pressKey(away, "Space");
-    await expect(away).toHaveAttribute("aria-checked", "false");
-    await lockScreen(app, true);
-    // Every push the lock sent this window has arrived once the fence resolves.
-    await page.evaluate(() => window.infinitary.app.fence());
-    expect(await player(page)).toBe("playing");
-    expect(await playingStyle(page)).toBe(DEFAULT_AMBIENT_STYLE);
-    await lockScreen(app, false);
-  } finally {
-    await close();
-  }
-});
+      await focusOn(away, { focusVisible: true });
+      await pressKey(away, "Space");
+      await expect(away).toHaveAttribute("aria-checked", "false");
+      await lockScreen(app, true);
+      // Every push the lock sent this window has arrived once the fence resolves.
+      await page.evaluate(() => window.infinitary.app.fence());
+      expect(await player(page)).toBe("playing");
+      expect(await playingStyle(page)).toBe(DEFAULT_AMBIENT_STYLE);
+      await lockScreen(app, false);
+    } finally {
+      await close();
+    }
+  },
+);
 
 // INF-13038: the screens' wake or the screen saver's stop can fail to arrive,
 // which kept the app counting nobody here while the person was back; their
 // first touch or their unlock now ends it.
-test("ambient music plays again at a touch or an unlock after a screen wake the app never heard", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac tells the app its screens slept this way");
-  const { app, page, close } = await launchApp({
-    withMockProvider: true,
-    env: { INFINITARY_PRESENCE: "system" },
-  });
-  try {
-    // A lock already on this computer's own screen, read at start, would keep the run away.
-    await lockScreen(app, false);
-    await settings(page).click();
-    await appearance(page).click();
-    await settingRow(page, "ambient-music").getByRole("switch").click();
-    await expect.poll(() => player(page)).toBe("playing");
+test(
+  "ambient music plays again at a touch or an unlock after a screen wake the app never heard",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "only a Mac tells the app its screens slept this way");
+    const { app, page, close } = await launchApp({
+      withMockProvider: true,
+      env: { INFINITARY_PRESENCE: "system" },
+    });
+    try {
+      // A lock already on this computer's own screen, read at start, would keep the run away.
+      await lockScreen(app, false);
+      await settings(page).click();
+      await appearance(page).click();
+      await settingRow(page, "ambient-music").getByRole("switch").click();
+      await expect.poll(() => player(page)).toBe("playing");
 
-    await idleTime(app, false);
-    await screensSlept(app);
-    await expect.poll(() => player(page)).toBe("away");
-    // The app counts a touch only between two of its idle readings since the
-    // screens slept, the first READ_TOUCH_EVERY_MS after them
-    // (src/main/presenceWatch.ts), so a touch before that reading is never
-    // seen. Nothing else reads the idle time while nobody is here, so the
-    // person comes back once the app read them gone.
-    const readings = await idleReadings(app);
-    await expect.poll(() => idleReadings(app)).toBeGreaterThan(readings);
-    await idleTime(app, true);
-    await expect.poll(() => player(page)).toBe("playing");
+      await idleTime(app, false);
+      await screensSlept(app);
+      await expect.poll(() => player(page)).toBe("away");
+      // The app counts a touch only between two of its idle readings since the
+      // screens slept, the first READ_TOUCH_EVERY_MS after them
+      // (src/main/presenceWatch.ts), so a touch before that reading is never
+      // seen. Nothing else reads the idle time while nobody is here, so the
+      // person comes back once the app read them gone.
+      const readings = await idleReadings(app);
+      await expect.poll(() => idleReadings(app)).toBeGreaterThan(readings);
+      await idleTime(app, true);
+      await expect.poll(() => player(page)).toBe("playing");
 
-    await idleTime(app, false);
-    await screensSlept(app);
-    await lockScreen(app, true);
-    await expect.poll(() => player(page)).toBe("away");
-    await lockScreen(app, false);
-    await expect.poll(() => player(page)).toBe("playing");
-  } finally {
-    await close();
-  }
-});
+      await idleTime(app, false);
+      await screensSlept(app);
+      await lockScreen(app, true);
+      await expect.poll(() => player(page)).toBe("away");
+      await lockScreen(app, false);
+      await expect.poll(() => player(page)).toBe("playing");
+    } finally {
+      await close();
+    }
+  },
+);

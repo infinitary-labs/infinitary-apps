@@ -354,109 +354,113 @@ test("a task in a project works in a working copy the app that runs work cloned,
   });
 });
 
-test("a Mac with no git of its own runs a project's work with the app's own git, and tells the home it has git", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  // Only the Mac app brings its own git (docs/forge.md, "The app's own git").
-  test.skip(process.platform !== "darwin", "the app's own git is the Mac's");
-  // A search path that holds no git at all - the system folders without
-  // /usr/bin, whose `git` is Apple's prompt to install the developer tools -
-  // and a login shell that adds nothing, as on a Mac that never had them.
-  const NO_GIT_PATH = "/bin:/usr/sbin:/sbin";
-  for (const dir of NO_GIT_PATH.split(":")) expect(existsSync(join(dir, "git"))).toBe(false);
-  // The tree `pnpm install` vendored for this Mac (scripts/ensure-bundled-git.ts).
-  const vendoredVersion = execFileSync(
-    join(builtAppDir(), "vendor", "git", `darwin-${process.arch}`, "bin", "git"),
-    ["--version"],
-    { encoding: "utf8" },
-  ).trim();
-  const root = scratchDir("infinitary-run-work-project-");
-  const origin = join(root, "origin.git");
-  await git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
-  const website = join(root, "website");
-  await git(root, ["clone", "--quiet", origin, website]);
-  writeFileSync(join(website, "README.md"), "# website\n");
-  const identity = ["-c", "user.name=Crewmate", "-c", "user.email=crew@localhost"];
-  await git(website, ["add", "-A"]);
-  await git(website, [...identity, "commit", "-q", "-m", "chore: start the website"]);
-  await git(website, ["push", "--quiet", "origin", "HEAD:main"]);
-  const main = await git(website, ["rev-parse", "HEAD"]);
+test(
+  "a Mac with no git of its own runs a project's work with the app's own git, and tells the home it has git",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    // Only the Mac app brings its own git (docs/forge.md, "The app's own git").
+    test.skip(process.platform !== "darwin", "the app's own git is the Mac's");
+    // A search path that holds no git at all - the system folders without
+    // /usr/bin, whose `git` is Apple's prompt to install the developer tools -
+    // and a login shell that adds nothing, as on a Mac that never had them.
+    const NO_GIT_PATH = "/bin:/usr/sbin:/sbin";
+    for (const dir of NO_GIT_PATH.split(":")) expect(existsSync(join(dir, "git"))).toBe(false);
+    // The tree `pnpm install` vendored for this Mac (scripts/ensure-bundled-git.ts).
+    const vendoredVersion = execFileSync(
+      join(builtAppDir(), "vendor", "git", `darwin-${process.arch}`, "bin", "git"),
+      ["--version"],
+      { encoding: "utf8" },
+    ).trim();
+    const root = scratchDir("infinitary-run-work-project-");
+    const origin = join(root, "origin.git");
+    await git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
+    const website = join(root, "website");
+    await git(root, ["clone", "--quiet", origin, website]);
+    writeFileSync(join(website, "README.md"), "# website\n");
+    const identity = ["-c", "user.name=Crewmate", "-c", "user.email=crew@localhost"];
+    await git(website, ["add", "-A"]);
+    await git(website, [...identity, "commit", "-q", "-m", "chore: start the website"]);
+    await git(website, ["push", "--quiet", "origin", "HEAD:main"]);
+    const main = await git(website, ["rev-parse", "HEAD"]);
 
-  const model = await startMockProvider({ scenarios: [gitStatus] });
-  providers.push(model);
-  const me = user(model);
-  const { shell } = writeLoginShellStub(scratchDir("infinitary-login-shell-"), {});
-  const env = { ...me.env, PATH: NO_GIT_PATH, SHELL: shell };
-  const userData = scratchDir("infinitary-run-work-home-");
-  const port = await claimedPort();
-  const found: (FoundTools | undefined)[] = [];
-  const pairing = new DevicePairing({
-    dir: join(userData, "devices"),
-    onProblem: () => {},
-    onJoined: (_device, tools) => found.push(tools),
-    ownUid: ME.uid + 1,
-  });
-  pairings.push(pairing);
-  const home = startPlacedHome({
-    userData,
-    port,
-    pairing: () => pairing,
-    now: Date.now,
-    binding: { backend: "claude", accountId: "claude" },
-    profiles: { pi: PI_CONTROL_PROFILE, claude: CLAUDE_CONTROL_PROFILE },
-  });
-  homes.push(home);
-  await home.listen();
-  const { repo } = await home.repos.setup({ kind: "adopt", path: website });
-
-  await test.step("it joins and tells the home it has git", async () => {
-    const { link } = pairing.invite({ kind: "work", at: `127.0.0.1:${port}` });
-    await home.settled();
-    expect(await work(["join", link], env, "yes\n").exited).toBe(0);
-    expect(found).toEqual([expect.objectContaining({ git: true })]);
-  });
-
-  const deviceId = pairing.list()[0]?.id ?? "";
-  const running = work(["run"], env);
-  await expect
-    .poll(running.lines, { timeout: RUN_START_TIMEOUT_MS })
-    .toContain(helperWords.inReach(THIS_MAC, "MacBook Pro")[0]);
-  await expect.poll(() => home.placed.ready(deviceId, "none")).toBe(true);
-
-  await test.step("it clones the project with its own git, and the crewmate's shell runs that git", async () => {
-    seedTask(home.tasks, {
-      id: "t-git",
-      title: "website",
-      prompt: `${GIT_STATUS_PROMPT_MARKER} in website.`,
-      status: "queued",
-      repoId: repo.id,
-      deviceId,
+    const model = await startMockProvider({ scenarios: [gitStatus] });
+    providers.push(model);
+    const me = user(model);
+    const { shell } = writeLoginShellStub(scratchDir("infinitary-login-shell-"), {});
+    const env = { ...me.env, PATH: NO_GIT_PATH, SHELL: shell };
+    const userData = scratchDir("infinitary-run-work-home-");
+    const port = await claimedPort();
+    const found: (FoundTools | undefined)[] = [];
+    const pairing = new DevicePairing({
+      dir: join(userData, "devices"),
+      onProblem: () => {},
+      onJoined: (_device, tools) => found.push(tools),
+      ownUid: ME.uid + 1,
     });
-    await home.supervisor.starts.dispatchQueuedTask("t-git");
-    expect(home.tasks.get("t-git")).toMatchObject({ status: "active" });
-    const branch = home.tasks.get("t-git")?.branch ?? "";
-    expect(branch).not.toBe("");
-    const copy = join(me.dataDir, "worktrees", "t-git");
-    expect(await git(copy, ["rev-parse", "HEAD"])).toBe(main);
-    await expect
-      .poll(() => home.tasks.get("t-git")?.outcome, { timeout: 45_000 })
-      .toMatch(new RegExp(`^${MOCK_GIT_REPORT_PREFIX} ${vendoredVersion} on ## ${branch}`));
-  });
+    pairings.push(pairing);
+    const home = startPlacedHome({
+      userData,
+      port,
+      pairing: () => pairing,
+      now: Date.now,
+      binding: { backend: "claude", accountId: "claude" },
+      profiles: { pi: PI_CONTROL_PROFILE, claude: CLAUDE_CONTROL_PROFILE },
+    });
+    homes.push(home);
+    await home.listen();
+    const { repo } = await home.repos.setup({ kind: "adopt", path: website });
 
-  await test.step("closed, its unmerged work comes home through its own git", async () => {
-    const copy = join(me.dataDir, "worktrees", "t-git");
-    writeFileSync(join(copy, "README.md"), "# website\n\nWhich git.\n");
-    await git(copy, ["add", "-A"]);
-    await git(copy, [...identity, "commit", "-q", "-m", "docs: say which git"]);
-    await home.supervisor.sessions.interruptCrewmate("t-git", "cancel");
+    await test.step("it joins and tells the home it has git", async () => {
+      const { link } = pairing.invite({ kind: "work", at: `127.0.0.1:${port}` });
+      await home.settled();
+      expect(await work(["join", link], env, "yes\n").exited).toBe(0);
+      expect(found).toEqual([expect.objectContaining({ git: true })]);
+    });
+
+    const deviceId = pairing.list()[0]?.id ?? "";
+    const running = work(["run"], env);
     await expect
-      .poll(() => home.tasks.get("t-git")?.workspaceState, { timeout: 30_000 })
-      .toBe("removed");
-    expect(existsSync(copy)).toBe(false);
-    const kept = await git(website, ["rev-parse", keptRefFor("t-git")]);
-    expect(await git(website, ["show", `${kept}:README.md`])).toContain("Which git.");
-  });
-});
+      .poll(running.lines, { timeout: RUN_START_TIMEOUT_MS })
+      .toContain(helperWords.inReach(THIS_MAC, "MacBook Pro")[0]);
+    await expect.poll(() => home.placed.ready(deviceId, "none")).toBe(true);
+
+    await test.step("it clones the project with its own git, and the crewmate's shell runs that git", async () => {
+      seedTask(home.tasks, {
+        id: "t-git",
+        title: "website",
+        prompt: `${GIT_STATUS_PROMPT_MARKER} in website.`,
+        status: "queued",
+        repoId: repo.id,
+        deviceId,
+      });
+      await home.supervisor.starts.dispatchQueuedTask("t-git");
+      expect(home.tasks.get("t-git")).toMatchObject({ status: "active" });
+      const branch = home.tasks.get("t-git")?.branch ?? "";
+      expect(branch).not.toBe("");
+      const copy = join(me.dataDir, "worktrees", "t-git");
+      expect(await git(copy, ["rev-parse", "HEAD"])).toBe(main);
+      await expect
+        .poll(() => home.tasks.get("t-git")?.outcome, { timeout: 45_000 })
+        .toMatch(new RegExp(`^${MOCK_GIT_REPORT_PREFIX} ${vendoredVersion} on ## ${branch}`));
+    });
+
+    await test.step("closed, its unmerged work comes home through its own git", async () => {
+      const copy = join(me.dataDir, "worktrees", "t-git");
+      writeFileSync(join(copy, "README.md"), "# website\n\nWhich git.\n");
+      await git(copy, ["add", "-A"]);
+      await git(copy, [...identity, "commit", "-q", "-m", "docs: say which git"]);
+      await home.supervisor.sessions.interruptCrewmate("t-git", "cancel");
+      await expect
+        .poll(() => home.tasks.get("t-git")?.workspaceState, { timeout: 30_000 })
+        .toBe("removed");
+      expect(existsSync(copy)).toBe(false);
+      const kept = await git(website, ["rev-parse", keptRefFor("t-git")]);
+      expect(await git(website, ["show", `${kept}:README.md`])).toContain("Which git.");
+    });
+  },
+);
 
 test("placed Claude strips ambient AWS settings and refuses managed Bedrock (INF-3451)", async () => {
   const model = await startMockProvider({ scenarios: [placedClaudeControl] });

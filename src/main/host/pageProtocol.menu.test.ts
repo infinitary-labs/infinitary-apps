@@ -108,7 +108,7 @@ const right = (type: "down" | "up"): HostBrowserInput => ({
  */
 async function settle(progress: () => number): Promise<void> {
   let last = progress();
-  for (let still = 0; still < 20; ) {
+  for (let still = 0; still < 20;) {
     await Promise.resolve();
     const now = progress();
     still = now === last ? still + 1 : 0;

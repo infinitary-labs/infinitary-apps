@@ -128,130 +128,134 @@ describe("CrewSupervisor", () => {
     expect(supervisor.facts.crewCounts()).toMatchObject({ working: 0, idle: 0 });
   });
 
-  it("keeps the report when a real Pi stream is cut and Pi retries it", {
-    timeout: 30_000,
-  }, async () => {
-    // INF-253 R2: the holder tests feed Pi's events. This one is Pi's own
-    // retry of a stream this process cuts, through the production session.
-    vi.useRealTimers();
-    let chats = 0;
-    let cut = false;
-    const server = createServer((req, res) => {
-      const chat = req.method === "POST" && (req.url ?? "").includes("chat/completions");
-      if (!chat) {
-        res.writeHead(404);
-        res.end();
-        return;
-      }
-      req.resume();
-      req.on("end", () => {
-        chats += 1;
-        const base = {
-          id: `chatcmpl-${chats}`,
-          object: "chat.completion.chunk",
-          model: "mock-1",
-        };
-        const chunk = (delta: unknown, finish: string | null = null) =>
-          `data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
-        if (chats === 1) {
-          cut = true;
-          res.writeHead(200, { "Content-Type": "text/event-stream" });
-          res.write(chunk({ role: "assistant", content: "part" }));
-          res.socket?.destroy();
+  it(
+    "keeps the report when a real Pi stream is cut and Pi retries it",
+    {
+      timeout: 30_000,
+    },
+    async () => {
+      // INF-253 R2: the holder tests feed Pi's events. This one is Pi's own
+      // retry of a stream this process cuts, through the production session.
+      vi.useRealTimers();
+      let chats = 0;
+      let cut = false;
+      const server = createServer((req, res) => {
+        const chat = req.method === "POST" && (req.url ?? "").includes("chat/completions");
+        if (!chat) {
+          res.writeHead(404);
+          res.end();
           return;
         }
-        res.writeHead(200, { "Content-Type": "text/event-stream" });
-        res.write(chunk({ role: "assistant" }));
-        res.write(chunk({ content: "All done." }));
-        res.end(`${chunk({}, "stop")}data: [DONE]\n\n`);
+        req.resume();
+        req.on("end", () => {
+          chats += 1;
+          const base = {
+            id: `chatcmpl-${chats}`,
+            object: "chat.completion.chunk",
+            model: "mock-1",
+          };
+          const chunk = (delta: unknown, finish: string | null = null) =>
+            `data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
+          if (chats === 1) {
+            cut = true;
+            res.writeHead(200, { "Content-Type": "text/event-stream" });
+            res.write(chunk({ role: "assistant", content: "part" }));
+            res.socket?.destroy();
+            return;
+          }
+          res.writeHead(200, { "Content-Type": "text/event-stream" });
+          res.write(chunk({ role: "assistant" }));
+          res.write(chunk({ content: "All done." }));
+          res.end(`${chunk({}, "stop")}data: [DONE]\n\n`);
+        });
       });
-    });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
-    const port = (server.address() as AddressInfo).port;
-    const dir = scratchDir("infinitary-cut-stream-");
-    const modelsPath = join(dir, "models.json");
-    writeFileSync(join(dir, "auth.json"), "{}", { mode: 0o600 });
-    writeFileSync(
-      modelsPath,
-      JSON.stringify({
-        providers: {
-          "fm-mock": {
-            name: "Mock",
-            baseUrl: `http://127.0.0.1:${port}/v1`,
-            api: "openai-completions",
-            apiKey: "mock-key",
-            models: [{ id: "mock-1", name: "Mock", input: ["text"] }],
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+      const port = (server.address() as AddressInfo).port;
+      const dir = scratchDir("infinitary-cut-stream-");
+      const modelsPath = join(dir, "models.json");
+      writeFileSync(join(dir, "auth.json"), "{}", { mode: 0o600 });
+      writeFileSync(
+        modelsPath,
+        JSON.stringify({
+          providers: {
+            "fm-mock": {
+              name: "Mock",
+              baseUrl: `http://127.0.0.1:${port}/v1`,
+              api: "openai-completions",
+              apiKey: "mock-key",
+              models: [{ id: "mock-1", name: "Mock", input: ["text"] }],
+            },
           },
-        },
-      }),
-    );
-    const runtime = await createModelRuntime({
-      authPath: join(dir, "auth.json"),
-      modelsPath,
-      catalogBaseUrl: `http://127.0.0.1:${port}`,
-    });
-    const opened = await createPiSessionFactory({ agentDir: join(dir, "agent") }).open(
-      codingSpec({
-        binding: { backend: "pi", runtime },
-        cwd: dir,
-        owner: "cut-stream",
-        model: { provider: "fm-mock", id: "mock-1" },
-        recordDir: join(dir, "record"),
-      }),
-    );
-    const inner = (
-      opened as unknown as {
-        session: { settingsManager: { applyOverrides: (overrides: object) => void } };
-      }
-    ).session;
-    inner.settingsManager.applyOverrides({
-      retry: { enabled: true, maxRetries: 2, baseDelayMs: 0 },
-    });
-    const crewmate = fakeCrewmate();
-    let promptError = "";
-    crewmate.prompt = async (text) => {
-      try {
-        await opened.prompt(text);
-      } catch (caught) {
-        promptError = caught instanceof Error ? caught.message : String(caught);
-        throw caught;
-      }
-    };
-    crewmate.subscribe = (listener) => opened.subscribe(listener);
-    const { supervisor, events, ops, tasks, inbox } = setup(crewmate);
-    try {
-      const { taskId } = await supervisor.intake.commission({
-        title: "Lid close",
-        intent: intentOf("do the work"),
-      });
-      // The first turn runs after commission returns.
-      await vi.waitFor(
-        () => {
-          expect(chats, promptError || "the stream was never cut").toBeGreaterThan(1);
-          expect(cut).toBe(true);
-        },
-        { timeout: 20_000 },
+        }),
       );
-      await vi.waitFor(() => expect(tasks.get(taskId)?.outcome).toBe("All done."), {
-        timeout: 20_000,
+      const runtime = await createModelRuntime({
+        authPath: join(dir, "auth.json"),
+        modelsPath,
+        catalogBaseUrl: `http://127.0.0.1:${port}`,
       });
-      expect(events.find((event) => event.type === "turn_failed")).toBeUndefined();
-      expect(events.find((event) => event.type === "task_report")).toMatchObject({
-        summary: "All done.",
+      const opened = await createPiSessionFactory({ agentDir: join(dir, "agent") }).open(
+        codingSpec({
+          binding: { backend: "pi", runtime },
+          cwd: dir,
+          owner: "cut-stream",
+          model: { provider: "fm-mock", id: "mock-1" },
+          recordDir: join(dir, "record"),
+        }),
+      );
+      const inner = (
+        opened as unknown as {
+          session: { settingsManager: { applyOverrides: (overrides: object) => void } };
+        }
+      ).session;
+      inner.settingsManager.applyOverrides({
+        retry: { enabled: true, maxRetries: 2, baseDelayMs: 0 },
       });
-      expect(tasks.get(taskId)?.outcome).toBe("All done.");
-      expect(ops.some((line) => line.includes("failed at the provider"))).toBe(false);
-      expect(inbox.allFor(taskId)).toEqual([]);
-      expect(inbox.inFlight(taskId)).toEqual([]);
-    } finally {
-      opened.dispose();
-      // The runtime's catalog refresh writes its store into this folder; a
-      // refresh still running would put the removed folder back.
-      await catalogRefreshesSettled();
-      await new Promise<void>((resolve) => server.close(() => resolve()));
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+      const crewmate = fakeCrewmate();
+      let promptError = "";
+      crewmate.prompt = async (text) => {
+        try {
+          await opened.prompt(text);
+        } catch (caught) {
+          promptError = caught instanceof Error ? caught.message : String(caught);
+          throw caught;
+        }
+      };
+      crewmate.subscribe = (listener) => opened.subscribe(listener);
+      const { supervisor, events, ops, tasks, inbox } = setup(crewmate);
+      try {
+        const { taskId } = await supervisor.intake.commission({
+          title: "Lid close",
+          intent: intentOf("do the work"),
+        });
+        // The first turn runs after commission returns.
+        await vi.waitFor(
+          () => {
+            expect(chats, promptError || "the stream was never cut").toBeGreaterThan(1);
+            expect(cut).toBe(true);
+          },
+          { timeout: 20_000 },
+        );
+        await vi.waitFor(() => expect(tasks.get(taskId)?.outcome).toBe("All done."), {
+          timeout: 20_000,
+        });
+        expect(events.find((event) => event.type === "turn_failed")).toBeUndefined();
+        expect(events.find((event) => event.type === "task_report")).toMatchObject({
+          summary: "All done.",
+        });
+        expect(tasks.get(taskId)?.outcome).toBe("All done.");
+        expect(ops.some((line) => line.includes("failed at the provider"))).toBe(false);
+        expect(inbox.allFor(taskId)).toEqual([]);
+        expect(inbox.inFlight(taskId)).toEqual([]);
+      } finally {
+        opened.dispose();
+        // The runtime's catalog refresh writes its store into this folder; a
+        // refresh still running would put the removed folder back.
+        await catalogRefreshesSettled();
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
 });
 
 describe("the whose-turn rule at the report's call site (S7c, R4.8)", () => {

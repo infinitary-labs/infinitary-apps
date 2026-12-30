@@ -630,8 +630,8 @@ export class CrewFacts {
     const record = this.core.options.tasks.get(taskId);
     return Boolean(
       record?.status === "active" &&
-        record.backlogSince != null &&
-        this.core.options.tasks.starts.crewStopOf(record),
+      record.backlogSince != null &&
+      this.core.options.tasks.starts.crewStopOf(record),
     );
   }
 

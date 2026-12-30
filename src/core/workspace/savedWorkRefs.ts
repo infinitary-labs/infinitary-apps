@@ -53,7 +53,7 @@ export async function nameSavedWorkAgain(options: {
   // Each project is looked up once: a lookup reads the record on the main thread.
   const folders = new Map<string | null, string | undefined>();
   const byFolder = new Map<string, Map<string, string>>();
-  for (let after: number | null = 0; after !== null && !signal.aborted; ) {
+  for (let after: number | null = 0; after !== null && !signal.aborted;) {
     const { saves, next }: SavedWorkPage = await page(after, PAGE);
     for (const { repoId, ref, sha } of saves) {
       if (!folders.has(repoId)) folders.set(repoId, folderOf(repoId));

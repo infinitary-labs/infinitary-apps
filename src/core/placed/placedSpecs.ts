@@ -234,8 +234,8 @@ export type HeldSpec = SessionSpec & { shape: Extract<SessionShape, { turns: "ro
 export function takesSpeed(version: string | undefined): boolean {
   return Boolean(
     version &&
-      (Number(version.split(".")[0]) > 5 ||
-        (Number(version.split(".")[0]) === 5 && Number(version.split(".")[1]) >= 2)),
+    (Number(version.split(".")[0]) > 5 ||
+      (Number(version.split(".")[0]) === 5 && Number(version.split(".")[1]) >= 2)),
   );
 }
 

@@ -682,15 +682,13 @@ describe("the mock Firstmate sends a scripted call the way the request offers it
     expect(sent.map((call) => call.name)).toEqual([SEAT_COMMAND_TOOL_NAME]);
 
     const ran: { tool: string; params: unknown }[] = [];
-    const held = (await firstmateTools()).map(
-      (tool): BoundTool => ({
-        ...tool,
-        run: async (params) => {
-          ran.push({ tool: tool.name, params });
-          return { text: "Published Deploy day." };
-        },
-      }),
-    );
+    const held = (await firstmateTools()).map((tool): BoundTool => ({
+      ...tool,
+      run: async (params) => {
+        ran.push({ tool: tool.name, params });
+        return { text: "Published Deploy day." };
+      },
+    }));
     const answer = await seatCommandTool(held).run(sent[0]?.args);
     expect(ran).toEqual([{ tool: "record_knowledge", params: RECORD }]);
 

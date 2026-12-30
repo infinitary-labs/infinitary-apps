@@ -368,9 +368,8 @@ describe("the Formal verification runbook's card sections", () => {
 
   it("draw a rule in the earlier sentence shape in the same rows", () => {
     const shown = story({ id: "formal-verification", data: TWO_RULES });
-    expect(
-      presentationMarkdown(shown, new Map(), "passed"),
-    ).toContain(`**Formal verification** · 2 rules that must always hold
+    expect(presentationMarkdown(shown, new Map(), "passed"))
+      .toContain(`**Formal verification** · 2 rules that must always hold
 
 * **Property test** (2,000 cases tried): Loading a saved meter reading gives back exactly the reading that was saved, unit included\\.
   - Found: The rule held in each of 2,000 generated cases. A case outside those could still break it.
@@ -432,9 +431,8 @@ describe("the Formal verification runbook's card sections", () => {
       id: "formal-verification-none",
       data: { reason: "This change only renames a label, so no rule must hold in every case." },
     });
-    expect(
-      presentationMarkdown(shown, new Map(), "passed"),
-    ).toContain(`<summary>How it was checked</summary>
+    expect(presentationMarkdown(shown, new Map(), "passed"))
+      .toContain(`<summary>How it was checked</summary>
 
 Formal verification: no rule\\. This change only renames a label, so no rule must hold in every case\\.
 

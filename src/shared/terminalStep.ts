@@ -50,7 +50,7 @@ export function firstRefusedCharacter(
   allowLines: boolean,
 ): { position: number; code: number; why: string } | undefined {
   let position = 0;
-  for (let index = 0; index < text.length; ) {
+  for (let index = 0; index < text.length;) {
     const code = text.codePointAt(index) as number;
     position += 1;
     // A lone surrogate reads as itself; a pair as one character.

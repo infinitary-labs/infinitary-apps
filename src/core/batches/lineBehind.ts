@@ -100,7 +100,7 @@ export function lineBehind(
 ): LineBehind | undefined {
   const via: string[] = [];
   const seen = new Set([taskId]);
-  for (let at = record.line.find((entry) => entry.taskId === taskId); at; ) {
+  for (let at = record.line.find((entry) => entry.taskId === taskId); at;) {
     const base = goesBehind(at, record.line);
     if (base === undefined || seen.has(base) || closed(base)) return undefined;
     if (record.open?.members.some((member) => member.taskId === base)) return undefined;

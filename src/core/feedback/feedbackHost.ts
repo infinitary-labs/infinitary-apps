@@ -207,15 +207,13 @@ export function homeFeedbackHost(deps: FeedbackHostDeps): FeedbackHost {
       };
       return (parsed.items ?? [])
         .filter((item) => item.pull_request === undefined && typeof item.number === "number")
-        .map(
-          (item): SimilarIssue => ({
-            number: item.number ?? 0,
-            title: String(item.title ?? ""),
-            state: String(item.state ?? ""),
-            comments: Number(item.comments ?? 0),
-            reactions: Number(item.reactions?.total_count ?? 0),
-          }),
-        );
+        .map((item): SimilarIssue => ({
+          number: item.number ?? 0,
+          title: String(item.title ?? ""),
+          state: String(item.state ?? ""),
+          comments: Number(item.comments ?? 0),
+          reactions: Number(item.reactions?.total_count ?? 0),
+        }));
     },
     keep: (taskId, write) => {
       const login = deps.login();

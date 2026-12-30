@@ -227,7 +227,7 @@ async function holdsMark(source: FileHandle, marks: readonly string[]): Promise<
   const overlap = Math.max(0, ...marks.map((mark) => mark.length - 1));
   const held = Buffer.allocUnsafe(overlap + PIECE_BYTES);
   let kept = 0;
-  for (let position = 0; ; ) {
+  for (let position = 0; ;) {
     const { bytesRead } = await source.read(held, kept, PIECE_BYTES, position);
     if (bytesRead === 0) return false;
     const text = held.subarray(0, kept + bytesRead);

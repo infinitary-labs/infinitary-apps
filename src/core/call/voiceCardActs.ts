@@ -84,11 +84,11 @@ const CHOICE_KINDS = new Set(["radio", "checkbox", "select"]);
 export function heldForClick(action: CardAction): boolean {
   return Boolean(
     action.effect ||
-      action.care ||
-      passesHold(action) ||
-      asksSecondRead(action) ||
-      action.until ||
-      action.sendDraft,
+    action.care ||
+    passesHold(action) ||
+    asksSecondRead(action) ||
+    action.until ||
+    action.sendDraft,
   );
 }
 
@@ -293,8 +293,8 @@ function hasAnswer(answers: readonly FrameAnswer[], name: string): boolean {
   const answer = answers.find((one) => one.name === name);
   return Boolean(
     answer &&
-      !answer.skipped &&
-      (answer.values.some((value) => value !== "") || (answer.written ?? "") !== ""),
+    !answer.skipped &&
+    (answer.values.some((value) => value !== "") || (answer.written ?? "") !== ""),
   );
 }
 

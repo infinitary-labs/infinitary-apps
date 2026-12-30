@@ -269,175 +269,180 @@ function scrollTasks(page: Page, ms: number): Promise<number> {
   );
 }
 
-test("typing and scrolling on a record the captain's size, while six crewmates write, stay under the latency bar", {
-  tag: [PERF_TAG, MAC_ONLY_TAG],
-}, async () => {
-  // Seeding 909,810 events through the one writer takes about three minutes;
-  // commissioning six crewmates and the three measured stretches take
-  // about another.
-  const userDataDir = scratchDir("infinitary-latency-check-");
-  await seedCaptainSizedRecord(userDataDir);
-  const recordPath = appPathsFor(userDataDir).freezeRecordPath;
-  // INF-1352's plan, measure=inside-pieces: the window's start, memory and
-  // the time a request and an answer take to reach it, measured before and
-  // after it reaches its first mate over the connection, and printed, not graded.
-  const launchedAt = performance.now();
-  const launched = await launchApp({
-    userDataDir,
-    withMockProvider: true,
-    scenarios: [writingCrew],
-    env: { INFINITARY_FREEZE_RECORDER: "1" },
-  });
-  const { app, page } = launched;
-  try {
-    await waitForFirstmateIdle(page);
-    const startMs = performance.now() - launchedAt;
-    // The Tasks list as the captain keeps it, with the landed work open
-    // too, so every change the crew writes redraws the whole list.
-    await expandDock(page, "now");
-    await openGroup(page, "landed");
-    await expect(nowFrame(page).locator("[data-now-row]").first()).toBeVisible();
+test(
+  "typing and scrolling on a record the captain's size, while six crewmates write, stay under the latency bar",
+  {
+    tag: [PERF_TAG, MAC_ONLY_TAG],
+  },
+  async () => {
+    // Seeding 909,810 events through the one writer takes about three minutes;
+    // commissioning six crewmates and the three measured stretches take
+    // about another.
+    const userDataDir = scratchDir("infinitary-latency-check-");
+    await seedCaptainSizedRecord(userDataDir);
+    const recordPath = appPathsFor(userDataDir).freezeRecordPath;
+    // INF-1352's plan, measure=inside-pieces: the window's start, memory and
+    // the time a request and an answer take to reach it, measured before and
+    // after it reaches its first mate over the connection, and printed, not graded.
+    const launchedAt = performance.now();
+    const launched = await launchApp({
+      userDataDir,
+      withMockProvider: true,
+      scenarios: [writingCrew],
+      env: { INFINITARY_FREEZE_RECORDER: "1" },
+    });
+    const { app, page } = launched;
+    try {
+      await waitForFirstmateIdle(page);
+      const startMs = performance.now() - launchedAt;
+      // The Tasks list as the captain keeps it, with the landed work open
+      // too, so every change the crew writes redraws the whole list.
+      await expandDock(page, "now");
+      await openGroup(page, "landed");
+      await expect(nowFrame(page).locator("[data-now-row]").first()).toBeVisible();
 
-    // Six crewmates, each commissioned by the first mate, each writing
-    // from its first turn on and for the rest of the run.
-    const answerMs: number[] = [];
-    for (let n = 1; n <= WRITING_CREW_SIZE; n += 1)
-      answerMs.push(
-        await timedAsk(page, `${SPAWN_PROMPT_MARKER} ${WRITING_CREW_MARKER} ${n}`, 60_000),
-      );
-    const writing = () =>
-      page.evaluate(
-        async (marker) =>
-          (await window.infinitary.tasks.board()).tasks.filter(
-            (task) => task.title.includes(marker) && task.status === "active",
-          ).length,
-        WRITING_CREW_MARKER,
-      );
-    await expect.poll(writing, { timeout: 60_000 }).toBe(WRITING_CREW_SIZE);
-    const tasksPid = await tasksProcessId(app, page);
-    expect(tasksPid, "the Tasks panel's process").toBeGreaterThan(0);
+      // Six crewmates, each commissioned by the first mate, each writing
+      // from its first turn on and for the rest of the run.
+      const answerMs: number[] = [];
+      for (let n = 1; n <= WRITING_CREW_SIZE; n += 1)
+        answerMs.push(
+          await timedAsk(page, `${SPAWN_PROMPT_MARKER} ${WRITING_CREW_MARKER} ${n}`, 60_000),
+        );
+      const writing = () =>
+        page.evaluate(
+          async (marker) =>
+            (await window.infinitary.tasks.board()).tasks.filter(
+              (task) => task.title.includes(marker) && task.status === "active",
+            ).length,
+          WRITING_CREW_MARKER,
+        );
+      await expect.poll(writing, { timeout: 60_000 }).toBe(WRITING_CREW_SIZE);
+      const tasksPid = await tasksProcessId(app, page);
+      expect(tasksPid, "the Tasks panel's process").toBeGreaterThan(0);
 
-    const requestMs = await page.evaluate(async (count) => {
-      const took: number[] = [];
-      for (let n = 0; n < count; n += 1) {
+      const requestMs = await page.evaluate(async (count) => {
+        const took: number[] = [];
+        for (let n = 0; n < count; n += 1) {
+          const began = performance.now();
+          await window.infinitary.app.healthcheck();
+          took.push(performance.now() - began);
+        }
+        return took;
+      }, ROUND_TRIPS);
+      const memory = await app.evaluate(({ app: electronApp }) => {
+        const metrics = electronApp.getAppMetrics();
+        const mib = (kb: number) => Math.round(kb / 1024);
+        return {
+          mainMiB: mib(
+            metrics.find((metric) => metric.type === "Browser")?.memory.workingSetSize ?? 0,
+          ),
+          allMiB: mib(metrics.reduce((sum, metric) => sum + metric.memory.workingSetSize, 0)),
+        };
+      });
+      const middle = (values: number[]) =>
+        [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
+      console.log(`[perf] start to an idle first mate: ${Math.round(startMs)} ms`);
+      console.log(
+        `[perf] memory: main process ${memory.mainMiB} MiB, whole app ${memory.allMiB} MiB`,
+      );
+      console.log(`[perf] core request round trip, median: ${middle(requestMs).toFixed(2)} ms`);
+      console.log(
+        `[perf] the first mate's answer reaching the window, median: ${Math.round(middle(answerMs))} ms`,
+      );
+
+      // 1. Typing: each key's round trip, from the press leaving the test
+      // to the window's page done with it, which a main thread stall holds.
+      const input = promptInput(page);
+      await focusOn(input);
+      const typing: Stretch = { from: Date.now(), to: 0 };
+      const keyMs: number[] = [];
+      for (const key of TYPED) {
         const began = performance.now();
-        await window.infinitary.app.healthcheck();
-        took.push(performance.now() - began);
+        await page.keyboard.press(key);
+        keyMs.push(performance.now() - began);
       }
-      return took;
-    }, ROUND_TRIPS);
-    const memory = await app.evaluate(({ app: electronApp }) => {
-      const metrics = electronApp.getAppMetrics();
-      const mib = (kb: number) => Math.round(kb / 1024);
-      return {
-        mainMiB: mib(
-          metrics.find((metric) => metric.type === "Browser")?.memory.workingSetSize ?? 0,
-        ),
-        allMiB: mib(metrics.reduce((sum, metric) => sum + metric.memory.workingSetSize, 0)),
+      typing.to = Date.now();
+      await expect(input).toHaveValue(TYPED);
+
+      // 2. A quiet stretch with only the crew writing, traced: each top-level
+      // task of the Tasks panel's main thread is a list redraw, and each of
+      // the app's main thread is the core's cost for a change.
+      const tracePath = test.info().outputPath("quiet-stretch.trace.json");
+      await app.evaluate(async ({ contentTracing }, config) => {
+        await contentTracing.startRecording(config);
+      }, TRACE);
+      await page.waitForTimeout(STRETCH_MS);
+      await app.evaluate(async ({ contentTracing }, path) => {
+        await contentTracing.stopRecording(path);
+      }, tracePath);
+      const { slices, threads } = await readTrace(tracePath);
+      const named = (name: string, pid?: number) =>
+        slices.filter(
+          (slice) =>
+            threads.get(slice.key) === name &&
+            (pid === undefined || slice.key.startsWith(`${pid}:`)),
+        );
+      const listRedrawMs = outermostMs(named("CrRendererMain", tasksPid));
+      const coreCostMs = outermostMs(named("CrBrowserMain"));
+      expect(listRedrawMs.length, "the Tasks panel's main thread ran tasks").toBeGreaterThan(0);
+      expect(coreCostMs.length, "the app's main thread ran tasks").toBeGreaterThan(0);
+
+      // 3. Scrolling the Tasks list, a step every frame, while the crew's
+      // changes keep arriving: the Tasks panel's own frames.
+      const scrolling: Stretch = { from: Date.now(), to: 0 };
+      const [frameMs, scrolled] = await Promise.all([
+        tasksFrameTimes(page, STRETCH_MS),
+        scrollTasks(page, STRETCH_MS),
+      ]);
+      scrolling.to = Date.now();
+      expect(scrolled, "the list scrolled").toBeGreaterThan(0);
+      const dropped = frameMs.filter((ms) => ms > DROPPED_FRAME_MS).length;
+      const droppedInTwenty = (dropped / Math.max(1, frameMs.length)) * 20;
+
+      const stalls = readFreezes(recordPath).filter((line) => within(line, [typing, scrolling]));
+      for (const line of stalls)
+        console.log(`[perf] stall while typing or scrolling: ${described(line)}`);
+
+      const report = {
+        startMs,
+        memory,
+        requestMs,
+        answerMs,
+        keyMs,
+        frameMs,
+        scrolledFrames: scrolled,
+        droppedFrames: dropped,
+        listRedrawMs,
+        coreCostMs,
+        stalls: stalls.map(described),
+        writingCrew: await writing(),
       };
-    });
-    const middle = (values: number[]) =>
-      [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
-    console.log(`[perf] start to an idle first mate: ${Math.round(startMs)} ms`);
-    console.log(
-      `[perf] memory: main process ${memory.mainMiB} MiB, whole app ${memory.allMiB} MiB`,
-    );
-    console.log(`[perf] core request round trip, median: ${middle(requestMs).toFixed(2)} ms`);
-    console.log(
-      `[perf] the first mate's answer reaching the window, median: ${Math.round(middle(answerMs))} ms`,
-    );
+      writeFileSync(test.info().outputPath("latency.json"), JSON.stringify(report, null, 2));
 
-    // 1. Typing: each key's round trip, from the press leaving the test
-    // to the window's page done with it, which a main thread stall holds.
-    const input = promptInput(page);
-    await focusOn(input);
-    const typing: Stretch = { from: Date.now(), to: 0 };
-    const keyMs: number[] = [];
-    for (const key of TYPED) {
-      const began = performance.now();
-      await page.keyboard.press(key);
-      keyMs.push(performance.now() - began);
-    }
-    typing.to = Date.now();
-    await expect(input).toHaveValue(TYPED);
-
-    // 2. A quiet stretch with only the crew writing, traced: each top-level
-    // task of the Tasks panel's main thread is a list redraw, and each of
-    // the app's main thread is the core's cost for a change.
-    const tracePath = test.info().outputPath("quiet-stretch.trace.json");
-    await app.evaluate(async ({ contentTracing }, config) => {
-      await contentTracing.startRecording(config);
-    }, TRACE);
-    await page.waitForTimeout(STRETCH_MS);
-    await app.evaluate(async ({ contentTracing }, path) => {
-      await contentTracing.stopRecording(path);
-    }, tracePath);
-    const { slices, threads } = await readTrace(tracePath);
-    const named = (name: string, pid?: number) =>
-      slices.filter(
-        (slice) =>
-          threads.get(slice.key) === name && (pid === undefined || slice.key.startsWith(`${pid}:`)),
+      graded(
+        `main thread stalls of ${FREEZE_THRESHOLD_MS} ms or more while typing or scrolling`,
+        [stalls.length],
+        { max: 1 },
+        " stalls",
       );
-    const listRedrawMs = outermostMs(named("CrRendererMain", tasksPid));
-    const coreCostMs = outermostMs(named("CrBrowserMain"));
-    expect(listRedrawMs.length, "the Tasks panel's main thread ran tasks").toBeGreaterThan(0);
-    expect(coreCostMs.length, "the app's main thread ran tasks").toBeGreaterThan(0);
-
-    // 3. Scrolling the Tasks list, a step every frame, while the crew's
-    // changes keep arriving: the Tasks panel's own frames.
-    const scrolling: Stretch = { from: Date.now(), to: 0 };
-    const [frameMs, scrolled] = await Promise.all([
-      tasksFrameTimes(page, STRETCH_MS),
-      scrollTasks(page, STRETCH_MS),
-    ]);
-    scrolling.to = Date.now();
-    expect(scrolled, "the list scrolled").toBeGreaterThan(0);
-    const dropped = frameMs.filter((ms) => ms > DROPPED_FRAME_MS).length;
-    const droppedInTwenty = (dropped / Math.max(1, frameMs.length)) * 20;
-
-    const stalls = readFreezes(recordPath).filter((line) => within(line, [typing, scrolling]));
-    for (const line of stalls)
-      console.log(`[perf] stall while typing or scrolling: ${described(line)}`);
-
-    const report = {
-      startMs,
-      memory,
-      requestMs,
-      answerMs,
-      keyMs,
-      frameMs,
-      scrolledFrames: scrolled,
-      droppedFrames: dropped,
-      listRedrawMs,
-      coreCostMs,
-      stalls: stalls.map(described),
-      writingCrew: await writing(),
-    };
-    writeFileSync(test.info().outputPath("latency.json"), JSON.stringify(report, null, 2));
-
-    graded(
-      `main thread stalls of ${FREEZE_THRESHOLD_MS} ms or more while typing or scrolling`,
-      [stalls.length],
-      { max: 1 },
-      " stalls",
-    );
-    graded("key press round trip", keyMs, { p95: FRAME_MS });
-    graded("Tasks list frames while scrolling with changes", frameMs, {
-      p95: SCROLL_FRAME_P95_MS,
-      max: SCROLL_FRAME_MS,
-    });
-    graded(
-      "Tasks list frames dropped in twenty while scrolling with changes",
-      [droppedInTwenty],
-      { max: DROPPED_IN_TWENTY },
-      " frames",
-    );
-    graded("Tasks list redraw", listRedrawMs, { max: LIST_REDRAW_MS });
-    graded("core cost per change", coreCostMs, { max: CORE_COST_MS });
-  } finally {
-    await launched.close();
-  }
-});
+      graded("key press round trip", keyMs, { p95: FRAME_MS });
+      graded("Tasks list frames while scrolling with changes", frameMs, {
+        p95: SCROLL_FRAME_P95_MS,
+        max: SCROLL_FRAME_MS,
+      });
+      graded(
+        "Tasks list frames dropped in twenty while scrolling with changes",
+        [droppedInTwenty],
+        { max: DROPPED_IN_TWENTY },
+        " frames",
+      );
+      graded("Tasks list redraw", listRedrawMs, { max: LIST_REDRAW_MS });
+      graded("core cost per change", coreCostMs, { max: CORE_COST_MS });
+    } finally {
+      await launched.close();
+    }
+  },
+);
 
 /** How many changes of the watched page are timed to the window's view. */
 const PAGE_CHANGES = 12;
@@ -471,142 +476,146 @@ const WATCHED_PAGE = `<!doctype html>
 // INF-1352's plan, measure=inside-pieces: a card's picture and a task
 // browser's picture reaching the window, measured before and after the
 // window reaches its first mate over the connection, printed, not graded.
-test("a card's picture and a task browser's picture reach the window", {
-  tag: [PERF_TAG, MAC_ONLY_TAG],
-}, async () => {
-  let ready = false;
-  const watched = createServer((request, response) => {
-    if (request.url === "/ready") {
-      response.writeHead(200, { "content-type": "text/plain" });
-      response.end(ready ? "yes" : "no");
-      return;
+test(
+  "a card's picture and a task browser's picture reach the window",
+  {
+    tag: [PERF_TAG, MAC_ONLY_TAG],
+  },
+  async () => {
+    let ready = false;
+    const watched = createServer((request, response) => {
+      if (request.url === "/ready") {
+        response.writeHead(200, { "content-type": "text/plain" });
+        response.end(ready ? "yes" : "no");
+        return;
+      }
+      response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      response.end(WATCHED_PAGE);
+    });
+    await new Promise<void>((resolve) => watched.listen(0, "127.0.0.1", resolve));
+    const watchedUrl = `http://127.0.0.1:${(watched.address() as AddressInfo).port}/`;
+    const launched = await launchApp({
+      withMockProvider: true,
+      scenarios: [cardPictures, taskBrowserJourneys],
+    });
+    const { app, page } = launched;
+    const middle = (values: number[]) =>
+      [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
+    try {
+      await waitForFirstmateIdle(page);
+
+      // 1. A crewmate's card naming a picture in its working copy: from the
+      // card reaching the window's stack to its picture drawn in the card.
+      await encodeInBrowser(page, WORKING_COPY_PICTURES);
+      const title = PICTURE_CARD_TITLES.wide;
+      const listed = () =>
+        page.evaluate(
+          async (wanted) => (await window.infinitary.cards.list()).some((c) => c.title === wanted),
+          title,
+        );
+      await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${CARD_PICTURES_PROMPT_MARKER}`);
+      await promptInput(page).press("Enter");
+      await expect.poll(listed, { timeout: 60_000, intervals: [10] }).toBe(true);
+      const cardAt = performance.now();
+      await showCard(page, title);
+      const picture = cardBody(page, title).locator("img").first();
+      await expect
+        .poll(
+          () =>
+            picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+          {
+            intervals: [10],
+          },
+        )
+        .toBe(true);
+      const pictureMs = performance.now() - cardAt;
+
+      // 2. A task's browser the captain watches: each change of its page,
+      // from the change to its picture drawn in the window's view.
+      const browserTitle = `${TASK_BROWSER_WATCH_MARKER}${watchedUrl} as Sam`;
+      await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${browserTitle}`);
+      await promptInput(page).press("Enter");
+      const task = async () =>
+        page.evaluate(async (wanted) => {
+          const row = (await window.infinitary.tasks.board()).tasks.find((t) => t.title === wanted);
+          return row ? window.infinitary.tasks.detail(row.id) : null;
+        }, browserTitle);
+      await expect
+        .poll(async () => (await task())?.browser?.state ?? "", { timeout: 60_000 })
+        .toBe("open");
+      await expect
+        .poll(() => pageSays(app, watchedUrl, "name").catch(() => null), { timeout: 30_000 })
+        .not.toBeNull();
+      const detail = await task();
+      if (!detail) throw new Error("The watched task left the board.");
+      await expandDock(page, "now");
+      await pressRow(page, detail.key);
+      await expect(recordCard(page)).toHaveAttribute("data-task-record", detail.id);
+      await expectRecordBody(page);
+      await taskFact(recordCard(page), "browser").locator("[data-browser-open]").click();
+      await expect(browserView(page, detail.id)).toHaveAttribute("data-browser-state", "watching");
+      const frameMs: number[] = [];
+      for (let n = 0; n < PAGE_CHANGES; n += 1) {
+        const colour = PAGE_COLOURS[n % PAGE_COLOURS.length] ?? PAGE_COLOURS[0];
+        const began = performance.now();
+        await app.evaluate(
+          async ({ webContents }, wanted) => {
+            const contents = webContents
+              .getAllWebContents()
+              .find((candidate) => candidate.getURL().startsWith(wanted.url));
+            await contents?.executeJavaScript(
+              `document.body.style.background = "rgb(${wanted.colour.join(", ")})"`,
+            );
+          },
+          { url: watchedUrl, colour: [...colour] },
+        );
+        await page.evaluate(
+          async ({ selector, colour: want, slack }) => {
+            await new Promise<void>((done) => {
+              const frame = () => {
+                const canvas = document.querySelector<HTMLCanvasElement>(selector);
+                const pixel = canvas
+                  ?.getContext("2d")
+                  ?.getImageData(
+                    Math.floor(canvas.width / 2),
+                    Math.floor(canvas.height / 2),
+                    1,
+                    1,
+                  ).data;
+                if (pixel && want.every((value, at) => Math.abs((pixel[at] ?? 0) - value) <= slack))
+                  done();
+                else requestAnimationFrame(frame);
+              };
+              frame();
+            });
+          },
+          {
+            selector: `[data-task-browser="${detail.id}"] [data-browser-canvas]`,
+            colour: [...colour],
+            slack: COLOUR_SLACK,
+          },
+        );
+        frameMs.push(performance.now() - began);
+      }
+      ready = true;
+
+      console.log(
+        `[perf] a card's picture, from the card reaching the window to its picture drawn: ${Math.round(pictureMs)} ms`,
+      );
+      console.log(
+        `[perf] a task browser's page change reaching the window's view, median of ${frameMs.length}: ${Math.round(middle(frameMs))} ms (max ${Math.round(Math.max(...frameMs))} ms)`,
+      );
+      writeFileSync(
+        test.info().outputPath("picture-latency.json"),
+        JSON.stringify({ pictureMs, frameMs }, null, 2),
+      );
+    } finally {
+      ready = true;
+      await launched.close();
+      await new Promise<void>((resolve) => watched.close(() => resolve()));
     }
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(WATCHED_PAGE);
-  });
-  await new Promise<void>((resolve) => watched.listen(0, "127.0.0.1", resolve));
-  const watchedUrl = `http://127.0.0.1:${(watched.address() as AddressInfo).port}/`;
-  const launched = await launchApp({
-    withMockProvider: true,
-    scenarios: [cardPictures, taskBrowserJourneys],
-  });
-  const { app, page } = launched;
-  const middle = (values: number[]) =>
-    [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
-  try {
-    await waitForFirstmateIdle(page);
-
-    // 1. A crewmate's card naming a picture in its working copy: from the
-    // card reaching the window's stack to its picture drawn in the card.
-    await encodeInBrowser(page, WORKING_COPY_PICTURES);
-    const title = PICTURE_CARD_TITLES.wide;
-    const listed = () =>
-      page.evaluate(
-        async (wanted) => (await window.infinitary.cards.list()).some((c) => c.title === wanted),
-        title,
-      );
-    await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${CARD_PICTURES_PROMPT_MARKER}`);
-    await promptInput(page).press("Enter");
-    await expect.poll(listed, { timeout: 60_000, intervals: [10] }).toBe(true);
-    const cardAt = performance.now();
-    await showCard(page, title);
-    const picture = cardBody(page, title).locator("img").first();
-    await expect
-      .poll(
-        () =>
-          picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
-        {
-          intervals: [10],
-        },
-      )
-      .toBe(true);
-    const pictureMs = performance.now() - cardAt;
-
-    // 2. A task's browser the captain watches: each change of its page,
-    // from the change to its picture drawn in the window's view.
-    const browserTitle = `${TASK_BROWSER_WATCH_MARKER}${watchedUrl} as Sam`;
-    await promptInput(page).fill(`${SPAWN_PROMPT_MARKER} ${browserTitle}`);
-    await promptInput(page).press("Enter");
-    const task = async () =>
-      page.evaluate(async (wanted) => {
-        const row = (await window.infinitary.tasks.board()).tasks.find((t) => t.title === wanted);
-        return row ? window.infinitary.tasks.detail(row.id) : null;
-      }, browserTitle);
-    await expect
-      .poll(async () => (await task())?.browser?.state ?? "", { timeout: 60_000 })
-      .toBe("open");
-    await expect
-      .poll(() => pageSays(app, watchedUrl, "name").catch(() => null), { timeout: 30_000 })
-      .not.toBeNull();
-    const detail = await task();
-    if (!detail) throw new Error("The watched task left the board.");
-    await expandDock(page, "now");
-    await pressRow(page, detail.key);
-    await expect(recordCard(page)).toHaveAttribute("data-task-record", detail.id);
-    await expectRecordBody(page);
-    await taskFact(recordCard(page), "browser").locator("[data-browser-open]").click();
-    await expect(browserView(page, detail.id)).toHaveAttribute("data-browser-state", "watching");
-    const frameMs: number[] = [];
-    for (let n = 0; n < PAGE_CHANGES; n += 1) {
-      const colour = PAGE_COLOURS[n % PAGE_COLOURS.length] ?? PAGE_COLOURS[0];
-      const began = performance.now();
-      await app.evaluate(
-        async ({ webContents }, wanted) => {
-          const contents = webContents
-            .getAllWebContents()
-            .find((candidate) => candidate.getURL().startsWith(wanted.url));
-          await contents?.executeJavaScript(
-            `document.body.style.background = "rgb(${wanted.colour.join(", ")})"`,
-          );
-        },
-        { url: watchedUrl, colour: [...colour] },
-      );
-      await page.evaluate(
-        async ({ selector, colour: want, slack }) => {
-          await new Promise<void>((done) => {
-            const frame = () => {
-              const canvas = document.querySelector<HTMLCanvasElement>(selector);
-              const pixel = canvas
-                ?.getContext("2d")
-                ?.getImageData(
-                  Math.floor(canvas.width / 2),
-                  Math.floor(canvas.height / 2),
-                  1,
-                  1,
-                ).data;
-              if (pixel && want.every((value, at) => Math.abs((pixel[at] ?? 0) - value) <= slack))
-                done();
-              else requestAnimationFrame(frame);
-            };
-            frame();
-          });
-        },
-        {
-          selector: `[data-task-browser="${detail.id}"] [data-browser-canvas]`,
-          colour: [...colour],
-          slack: COLOUR_SLACK,
-        },
-      );
-      frameMs.push(performance.now() - began);
-    }
-    ready = true;
-
-    console.log(
-      `[perf] a card's picture, from the card reaching the window to its picture drawn: ${Math.round(pictureMs)} ms`,
-    );
-    console.log(
-      `[perf] a task browser's page change reaching the window's view, median of ${frameMs.length}: ${Math.round(middle(frameMs))} ms (max ${Math.round(Math.max(...frameMs))} ms)`,
-    );
-    writeFileSync(
-      test.info().outputPath("picture-latency.json"),
-      JSON.stringify({ pictureMs, frameMs }, null, 2),
-    );
-  } finally {
-    ready = true;
-    await launched.close();
-    await new Promise<void>((resolve) => watched.close(() => resolve()));
-  }
-});
+  },
+);
 
 /** INF-1450's check: bursts of fast typing, each this many characters, about 20 a second. */
 const BURSTS = 30;
@@ -622,7 +631,7 @@ function processTree(root: number): { pids: number[]; rssMiB: number } {
     .split("\n")
     .map((line) => line.trim().split(/\s+/).map(Number) as [number, number, number]);
   const pids = [root];
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const [pid, ppid] of rows)
       if (pids.includes(ppid) && !pids.includes(pid)) {
@@ -771,70 +780,74 @@ function printed(label: string, report: Awaited<ReturnType<typeof measured>>): v
 // two programs", with INF-1450's intermittent fast-typing check verified on actual screen
 // updates. Printed, not graded: the window running the first mate itself, then the window
 // beside the command it started, each on its own copy of a record the captain's size.
-test("the window beside the first mate in its own program, against the window running it itself", {
-  tag: [PERF_TAG, MAC_ONLY_TAG],
-}, async () => {
-  test.setTimeout(1_200_000);
-  const reports: Record<string, Awaited<ReturnType<typeof measured>>> = {};
-
-  // One program: the window runs the first mate itself.
+test(
+  "the window beside the first mate in its own program, against the window running it itself",
   {
-    const userDataDir = scratchDir("infinitary-latency-one-program-");
-    await seedCaptainSizedRecord(userDataDir);
-    const launchedAt = performance.now();
-    const launched = await launchApp({
-      userDataDir,
-      withMockProvider: true,
-      scenarios: [writingCrew],
-    });
-    try {
-      await waitForFirstmateIdle(launched.page);
-      const startMs = performance.now() - launchedAt;
-      reports.one = await measured(launched, startMs, () => [
-        { name: "the window", pid: launched.app.process().pid ?? 0 },
-      ]);
-      printed("one program", reports.one);
-    } finally {
-      await launched.close();
-    }
-  }
+    tag: [PERF_TAG, MAC_ONLY_TAG],
+  },
+  async () => {
+    test.setTimeout(1_200_000);
+    const reports: Record<string, Awaited<ReturnType<typeof measured>>> = {};
 
-  // Two programs: the window starts `<app> run` and opens beside it.
-  {
-    const userDataDir = scratchDir("infinitary-latency-two-programs-");
-    await seedCaptainSizedRecord(userDataDir);
-    const homeDir = scratchDir("infinitary-latency-two-programs-home-");
-    const standIn = serviceManagerStandIn(homeDir);
-    const provider = await startMockProvider({ scenarios: [writingCrew] });
-    try {
+    // One program: the window runs the first mate itself.
+    {
+      const userDataDir = scratchDir("infinitary-latency-one-program-");
+      await seedCaptainSizedRecord(userDataDir);
       const launchedAt = performance.now();
       const launched = await launchApp({
         userDataDir,
-        homeDir,
-        reuseMockProvider: provider,
-        env: { ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" },
+        withMockProvider: true,
+        scenarios: [writingCrew],
       });
       try {
         await waitForFirstmateIdle(launched.page);
         const startMs = performance.now() - launchedAt;
-        const command = RunMarkerSchema.parse(
-          JSON.parse(readFileSync(join(userDataDir, RUN_MARKER), "utf8")),
-        ).pid;
-        reports.two = await measured(launched, startMs, () => [
+        reports.one = await measured(launched, startMs, () => [
           { name: "the window", pid: launched.app.process().pid ?? 0 },
-          { name: "the command", pid: command },
         ]);
-        printed("two programs", reports.two);
+        printed("one program", reports.one);
       } finally {
         await launched.close();
       }
-    } finally {
-      standIn.stopAll();
-      await provider.close();
     }
-  }
-  writeFileSync(
-    test.info().outputPath("two-programs-latency.json"),
-    JSON.stringify(reports, null, 2),
-  );
-});
+
+    // Two programs: the window starts `<app> run` and opens beside it.
+    {
+      const userDataDir = scratchDir("infinitary-latency-two-programs-");
+      await seedCaptainSizedRecord(userDataDir);
+      const homeDir = scratchDir("infinitary-latency-two-programs-home-");
+      const standIn = serviceManagerStandIn(homeDir);
+      const provider = await startMockProvider({ scenarios: [writingCrew] });
+      try {
+        const launchedAt = performance.now();
+        const launched = await launchApp({
+          userDataDir,
+          homeDir,
+          reuseMockProvider: provider,
+          env: { ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" },
+        });
+        try {
+          await waitForFirstmateIdle(launched.page);
+          const startMs = performance.now() - launchedAt;
+          const command = RunMarkerSchema.parse(
+            JSON.parse(readFileSync(join(userDataDir, RUN_MARKER), "utf8")),
+          ).pid;
+          reports.two = await measured(launched, startMs, () => [
+            { name: "the window", pid: launched.app.process().pid ?? 0 },
+            { name: "the command", pid: command },
+          ]);
+          printed("two programs", reports.two);
+        } finally {
+          await launched.close();
+        }
+      } finally {
+        standIn.stopAll();
+        await provider.close();
+      }
+    }
+    writeFileSync(
+      test.info().outputPath("two-programs-latency.json"),
+      JSON.stringify(reports, null, 2),
+    );
+  },
+);

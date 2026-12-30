@@ -642,14 +642,12 @@ export function projectFileReach(changes: readonly ProjectFileChange[]): Project
     });
   const runbooked = [...runbooks.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(
-      ([folder, change]): ProjectFileReach => ({
-        kind: "runbook",
-        folder,
-        change,
-        files: [...(runbookFiles.get(folder) ?? [])].sort(),
-      }),
-    );
+    .map(([folder, change]): ProjectFileReach => ({
+      kind: "runbook",
+      folder,
+      change,
+      files: [...(runbookFiles.get(folder) ?? [])].sort(),
+    }));
   const paneled = [...panels.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([folder, change]): ProjectFileReach => ({ kind: "panel", folder, change }));

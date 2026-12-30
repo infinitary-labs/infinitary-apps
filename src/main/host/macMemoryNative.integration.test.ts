@@ -72,49 +72,54 @@ function hostSendReferences(): number {
 // INF-16346: the kernel's own answers are what vm_stat and sysctl print on
 // this Mac, read near-simultaneously, so the app may stop starting them.
 describe.runIf(process.platform === "darwin")("the Mac's native memory reading", () => {
-  it("reads the inactive and speculative pages, pressure and swap the commands print", {
-    timeout: PACED_ROUNDS_MS,
-  }, async () => {
-    const native = macNativeMemory();
-    expect(native).not.toBeNull();
-    const pageBytes = Number(run("/usr/sbin/sysctl", ["-n", "vm.pagesize"]));
-    const slack = SLACK_PAGES * pageBytes;
-    const landed = { inactive: 0, speculative: 0, pressure: 0, swap: 0 };
-    const seen: unknown[] = [];
-    for (let round = 0; round < ROUNDS; round++) {
-      await wait(KERNEL_STATISTICS_WINDOW_MS);
-      const before = commands();
-      const pages = await native?.pages();
-      const pressure = await native?.pressure();
-      const swap = await native?.swapUsedBytes();
-      const after = commands();
-      seen.push({ pages, pressure, swap, before, after });
-      if (!pages || !before.pages || !after.pages) throw new Error("a page read answered nothing");
-      if (swap === undefined || before.swap === undefined || after.swap === undefined) {
-        throw new Error("a swap read answered nothing");
+  it(
+    "reads the inactive and speculative pages, pressure and swap the commands print",
+    {
+      timeout: PACED_ROUNDS_MS,
+    },
+    async () => {
+      const native = macNativeMemory();
+      expect(native).not.toBeNull();
+      const pageBytes = Number(run("/usr/sbin/sysctl", ["-n", "vm.pagesize"]));
+      const slack = SLACK_PAGES * pageBytes;
+      const landed = { inactive: 0, speculative: 0, pressure: 0, swap: 0 };
+      const seen: unknown[] = [];
+      for (let round = 0; round < ROUNDS; round++) {
+        await wait(KERNEL_STATISTICS_WINDOW_MS);
+        const before = commands();
+        const pages = await native?.pages();
+        const pressure = await native?.pressure();
+        const swap = await native?.swapUsedBytes();
+        const after = commands();
+        seen.push({ pages, pressure, swap, before, after });
+        if (!pages || !before.pages || !after.pages)
+          throw new Error("a page read answered nothing");
+        if (swap === undefined || before.swap === undefined || after.swap === undefined) {
+          throw new Error("a swap read answered nothing");
+        }
+        const { inactiveBytes, speculativeBytes } = pages;
+        if (between(inactiveBytes, before.pages.inactiveBytes, after.pages.inactiveBytes, slack)) {
+          landed.inactive++;
+        }
+        if (
+          between(
+            speculativeBytes,
+            before.pages.speculativeBytes,
+            after.pages.speculativeBytes,
+            slack,
+          )
+        ) {
+          landed.speculative++;
+        }
+        if (pressure === before.pressure || pressure === after.pressure) landed.pressure++;
+        if (between(swap, before.swap, after.swap, SWAP_ROUNDING_BYTES + slack)) landed.swap++;
       }
-      const { inactiveBytes, speculativeBytes } = pages;
-      if (between(inactiveBytes, before.pages.inactiveBytes, after.pages.inactiveBytes, slack)) {
-        landed.inactive++;
-      }
-      if (
-        between(
-          speculativeBytes,
-          before.pages.speculativeBytes,
-          after.pages.speculativeBytes,
-          slack,
-        )
-      ) {
-        landed.speculative++;
-      }
-      if (pressure === before.pressure || pressure === after.pressure) landed.pressure++;
-      if (between(swap, before.swap, after.swap, SWAP_ROUNDING_BYTES + slack)) landed.swap++;
-    }
-    const missedMostRounds = Object.entries(landed)
-      .filter(([, count]) => count < MOST)
-      .map(([figure]) => figure);
-    expect(missedMostRounds, JSON.stringify(seen)).toEqual([]);
-  });
+      const missedMostRounds = Object.entries(landed)
+        .filter(([, count]) => count < MOST)
+        .map(([figure]) => figure);
+      expect(missedMostRounds, JSON.stringify(seen)).toEqual([]);
+    },
+  );
 
   it("lets go of every host port reference it takes", async () => {
     const native = macNativeMemory();

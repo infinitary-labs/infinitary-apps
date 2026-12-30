@@ -264,20 +264,18 @@ describe("the widget's facts in each push", () => {
     for (const cardId of ids) s.pushes.send({ ...NOTICE, cardId });
     await s.pushes.settled();
     const stage = (seen: boolean) =>
-      ids.map(
-        (id): Card => ({
-          id,
-          author: "crewmate",
-          priority: 15,
-          title: "Plan the launch week",
-          meta: "crewmate",
-          body: "Three dates fit; pick one.",
-          actions: [],
-          status: "ready",
-          createdAt: 1_000_000,
-          currentUpdateSeen: seen,
-        }),
-      );
+      ids.map((id): Card => ({
+        id,
+        author: "crewmate",
+        priority: 15,
+        title: "Plan the launch week",
+        meta: "crewmate",
+        body: "Three dates fit; pick one.",
+        actions: [],
+        status: "ready",
+        createdAt: 1_000_000,
+        currentUpdateSeen: seen,
+      }));
     s.pushes.observe(stage(false));
     // The facts change before the cards are seen, so the withdrawal must read them as it goes, not as they were at the push.
     facts = { ...facts, waiting: 2 };

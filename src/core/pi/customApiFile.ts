@@ -92,7 +92,7 @@ function stripJsonComments(text: string): string {
 function literalHeaderValue(value: string): string | undefined {
   if (value.startsWith("!")) return undefined;
   let literal = "";
-  for (let at = 0; at < value.length; ) {
+  for (let at = 0; at < value.length;) {
     const dollar = value.indexOf("$", at);
     if (dollar < 0) return literal + value.slice(at);
     literal += value.slice(at, dollar);

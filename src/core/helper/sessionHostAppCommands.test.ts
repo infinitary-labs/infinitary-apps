@@ -177,19 +177,23 @@ describe("a bare task command on a computer that runs work", () => {
 
   // docs/axi-commands.md: with the home out of reach the bare command shows its verbs alone,
   // answered well inside the command's own limit rather than parked as busy.
-  it("shows only the verbs when the home does not answer in time", {
-    timeout: 20_000,
-  }, async () => {
-    const { commands, homes } = channel();
-    const at = await placed({ commands, homeChanges: CONTRACT_CHANGES.names });
-    const held = at.home.hold("inf:work:task-command-facts");
-    await at.open();
-    const started = Date.now();
-    expect(await homes[0]?.("tasks")).toEqual({});
-    // The bare command's process is stopped at 60 seconds (`PROCESS_BOUND_MS`).
-    expect(Date.now() - started).toBeLessThan(15_000);
-    held.open();
-  });
+  it(
+    "shows only the verbs when the home does not answer in time",
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      const { commands, homes } = channel();
+      const at = await placed({ commands, homeChanges: CONTRACT_CHANGES.names });
+      const held = at.home.hold("inf:work:task-command-facts");
+      await at.open();
+      const started = Date.now();
+      expect(await homes[0]?.("tasks")).toEqual({});
+      // The bare command's process is stopped at 60 seconds (`PROCESS_BOUND_MS`).
+      expect(Date.now() - started).toBeLessThan(15_000);
+      held.open();
+    },
+  );
 
   // Intent: INF-15538's approved plan, part 6 (`shell-less`): "a reader on commands reaches
   // nothing a reader on tools cannot", so a reader's bare command through its command tool

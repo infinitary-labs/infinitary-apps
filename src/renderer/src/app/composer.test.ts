@@ -718,15 +718,13 @@ describe("replacing the last message", () => {
   const sentAt = Date.UTC(2026, 10, 25, 18);
   const conversation = (overrides: Record<string, unknown> = {}) => ({
     send: vi.fn(async () => ({ ok: true as const })),
-    lastTurn: vi.fn(
-      async (): Promise<LastTurn | null> => ({
-        askId: "ask-1",
-        sentAt,
-        you: "rename the release channel",
-        reply: null,
-        previous: null,
-      }),
-    ),
+    lastTurn: vi.fn(async (): Promise<LastTurn | null> => ({
+      askId: "ask-1",
+      sentAt,
+      you: "rename the release channel",
+      reply: null,
+      previous: null,
+    })),
     takeBack: vi.fn(async () => ({ outcome: "stopping" as const })),
     ...overrides,
   });

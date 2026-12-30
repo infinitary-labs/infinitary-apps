@@ -384,8 +384,7 @@ test("the app's own page may start sound with no press, and holds no press of th
   await page.reload();
   const reading = await app.evaluate(
     ({ BrowserWindow }, address) =>
-      BrowserWindow.getAllWindows()
-        .find((each) => each.webContents.getURL() === address)
+      BrowserWindow.getAllWindows().find((each) => each.webContents.getURL() === address)
         ?.webContents.executeJavaScript(`(async () => {
           const pressed = navigator.userActivation.hasBeenActive;
           const holdsPress = navigator.userActivation.isActive;

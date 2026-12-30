@@ -1355,20 +1355,20 @@ export class AutomaticPlacement {
     const latest = this.options.repo(repo.id);
     return Boolean(
       latest &&
+      JSON.stringify([
+        latest.path,
+        latest.origin,
+        latest.runsOn,
+        latest.placementRequirements,
+        latest.runsIn,
+      ]) ===
         JSON.stringify([
-          latest.path,
-          latest.origin,
-          latest.runsOn,
-          latest.placementRequirements,
-          latest.runsIn,
-        ]) ===
-          JSON.stringify([
-            repo.path,
-            repo.origin,
-            repo.runsOn,
-            repo.placementRequirements,
-            repo.runsIn,
-          ]),
+          repo.path,
+          repo.origin,
+          repo.runsOn,
+          repo.placementRequirements,
+          repo.runsIn,
+        ]),
     );
   }
 

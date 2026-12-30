@@ -355,12 +355,12 @@ export class CrewWatch {
         else stands(why, folder);
         continue;
       }
-      const retired = await this.core.options.workspace.retireTaskWorktree(workspace).catch(
-        (caught): WorktreeRetirement => ({
+      const retired = await this.core.options.workspace
+        .retireTaskWorktree(workspace)
+        .catch((caught): WorktreeRetirement => ({
           outcome: "kept",
           reason: caught instanceof Error ? caught.message : String(caught),
-        }),
-      );
+        }));
       if (retired.outcome === "kept" && retired.mounts)
         staysMounted(new FolderHoldsMount(retired.mounts, workspace.cwd));
       else if (retired.outcome === "kept") (retired.inUse ? inUse : kept).push(name);

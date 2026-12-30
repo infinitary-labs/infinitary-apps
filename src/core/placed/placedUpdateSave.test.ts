@@ -720,37 +720,41 @@ describe("a computer that runs work saving its crew's work before its update", (
       expect(api.requests.length - requests).toBe(1);
     });
 
-    it("waits before sending again when the computer cannot be asked to let go, rather than resending at once", {
-      timeout: 30_000,
-    }, async () => {
-      const at = await world();
-      model([{ text: "Fixed the footer." }]);
-      const home = at.home();
-      await holding(at);
-      const ask = home.devices.ask.bind(home.devices);
-      let refuse = true;
-      vi.spyOn(home.devices, "ask").mockImplementation((deviceId, channel, args) =>
-        refuse && channel === WORK_RELEASE_ORDER
-          ? Promise.reject(new Error("refused"))
-          : ask(deviceId, channel, args),
-      );
-      const sent = Date.now();
-      await dispatch(at, "t-wait");
-      await expect.poll(() => prompts(at)).toBe(1);
-      // Resending at once would order the turn dozens of times a second.
-      await new Promise((resolve) => setTimeout(resolve, 1_000));
-      expect(prompts(at)).toBe(1);
-      expect(home.tasks.get("t-wait")?.status).toBe("active");
-      expect(failed(at, "t-wait")).toBe(false);
+    it(
+      "waits before sending again when the computer cannot be asked to let go, rather than resending at once",
+      {
+        timeout: 30_000,
+      },
+      async () => {
+        const at = await world();
+        model([{ text: "Fixed the footer." }]);
+        const home = at.home();
+        await holding(at);
+        const ask = home.devices.ask.bind(home.devices);
+        let refuse = true;
+        vi.spyOn(home.devices, "ask").mockImplementation((deviceId, channel, args) =>
+          refuse && channel === WORK_RELEASE_ORDER
+            ? Promise.reject(new Error("refused"))
+            : ask(deviceId, channel, args),
+        );
+        const sent = Date.now();
+        await dispatch(at, "t-wait");
+        await expect.poll(() => prompts(at)).toBe(1);
+        // Resending at once would order the turn dozens of times a second.
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+        expect(prompts(at)).toBe(1);
+        expect(home.tasks.get("t-wait")?.status).toBe("active");
+        expect(failed(at, "t-wait")).toBe(false);
 
-      refuse = false;
-      await expect
-        .poll(() => home.tasks.get("t-wait")?.outcome, { timeout: HELD_ASK_AGAIN_MS * 2 })
-        .toBe("Fixed the footer.");
-      expect(Date.now() - sent).toBeGreaterThanOrEqual(HELD_ASK_AGAIN_MS);
-      expect(failed(at, "t-wait")).toBe(false);
-      expect(at.holds().workingCopies).toContain("t-wait");
-    });
+        refuse = false;
+        await expect
+          .poll(() => home.tasks.get("t-wait")?.outcome, { timeout: HELD_ASK_AGAIN_MS * 2 })
+          .toBe("Fixed the footer.");
+        expect(Date.now() - sent).toBeGreaterThanOrEqual(HELD_ASK_AGAIN_MS);
+        expect(failed(at, "t-wait")).toBe(false);
+        expect(at.holds().workingCopies).toContain("t-wait");
+      },
+    );
   });
 });
 

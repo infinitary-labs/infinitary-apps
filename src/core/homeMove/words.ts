@@ -204,10 +204,7 @@ export const HOME_MOVE_WORDS = {
   movedSecretsStayed: (name: string) => m.settingsDevicesMoveMovedSecretsStayed({ device: name }),
   movedSecretsWent: (name: string) => m.settingsDevicesMoveMovedSecretsWent({ device: name }),
   /** Why the Secrets stay, when the Ready list cannot send them along. */
-  secretsStay: (
-    name: string,
-    why: "older" | "no-lock" | "closed" | "no-confirm" | "no-approver",
-  ) =>
+  secretsStay: (name: string, why: "older" | "no-lock" | "closed" | "no-confirm" | "no-approver") =>
     why === "no-approver"
       ? m.settingsDevicesMoveSecretsNoApprover({ device: name })
       : why === "older"

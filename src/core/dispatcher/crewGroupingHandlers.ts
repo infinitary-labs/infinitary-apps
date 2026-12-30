@@ -4,10 +4,12 @@ import { crewGroupingValue } from "@shared/settingValues";
 import type { CoreServices } from "../coreServices";
 
 type CrewGroupingHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    "inf:settings:crew-grouping:get" | "inf:settings:crew-grouping:set"
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      "inf:settings:crew-grouping:get" | "inf:settings:crew-grouping:set"
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

@@ -140,29 +140,33 @@ test("a /feedback report shows its exact issue for review and publishes it once 
   });
 });
 
-test("Send Feedback in the Help menu starts the message with /feedback", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(!HAS_APP_MENU, "a desktop whose window draws its own controls has no Help menu");
-  launched = await launchApp({ withMockProvider: true });
-  const { app, page } = launched;
-  const input = promptInput(page);
-  await expect(input).toBeVisible();
-  // As a click on the item does: the item sits in the Help menu and runs the window command.
-  await app.evaluate(({ Menu }) => {
-    const menu = Menu.getApplicationMenu();
-    const item = menu?.getMenuItemById("feedback-start");
-    const help = menu?.items.find((entry) => entry.role === "help");
-    if (!item || !help?.submenu?.items.includes(item))
-      throw new Error("No Send Feedback in the Help menu");
-    item.click();
-  });
-  await expect(input).toBeFocused();
-  await expect(input).toHaveValue(FEEDBACK_DRAFT);
-  await expect(page.locator('[data-voice-input-hint="command"]')).toHaveText(
-    m.composerHintFeedback({ command: FEEDBACK_WORD }),
-  );
-});
+test(
+  "Send Feedback in the Help menu starts the message with /feedback",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(!HAS_APP_MENU, "a desktop whose window draws its own controls has no Help menu");
+    launched = await launchApp({ withMockProvider: true });
+    const { app, page } = launched;
+    const input = promptInput(page);
+    await expect(input).toBeVisible();
+    // As a click on the item does: the item sits in the Help menu and runs the window command.
+    await app.evaluate(({ Menu }) => {
+      const menu = Menu.getApplicationMenu();
+      const item = menu?.getMenuItemById("feedback-start");
+      const help = menu?.items.find((entry) => entry.role === "help");
+      if (!item || !help?.submenu?.items.includes(item))
+        throw new Error("No Send Feedback in the Help menu");
+      item.click();
+    });
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(FEEDBACK_DRAFT);
+    await expect(page.locator('[data-voice-input-hint="command"]')).toHaveText(
+      m.composerHintFeedback({ command: FEEDBACK_WORD }),
+    );
+  },
+);
 
 // Source: the captain's Approve and build on INF-11615's plan, part
 // feedback-when-stuck - "Done when a journey with a failing first mate sends

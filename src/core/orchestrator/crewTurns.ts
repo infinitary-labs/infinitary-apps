@@ -154,13 +154,11 @@ export class CrewTurns {
           ? this.core.options.workspace.installDependencies(cwd)
           : undefined;
     if (installing) {
-      const install = await installing.catch(
-        (caught): DependencyInstall => ({
-          outcome: "failed",
-          ms: 0,
-          error: caught instanceof Error ? caught.message : String(caught),
-        }),
-      );
+      const install = await installing.catch((caught): DependencyInstall => ({
+        outcome: "failed",
+        ms: 0,
+        error: caught instanceof Error ? caught.message : String(caught),
+      }));
       task.installLeft = await recordInstall(this.core, task.id, install);
     }
     // Settled while installing: the close already retired the runtime and

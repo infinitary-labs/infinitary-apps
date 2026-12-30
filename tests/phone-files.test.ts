@@ -139,73 +139,93 @@ describe("the phone's generated files", () => {
 
   // The desktop needs none of these files, so writing them must not lengthen an install and a generator that fails must
   // not stop one: the project's own install step, run with stand-ins for every other script it names.
-  it("are written by no install, which a generator that fails cannot stop", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    const { scripts } = JSON.parse(readFileSync("package.json", "utf8")) as {
-      scripts: { postinstall: string };
-    };
-    for (const [script] of scripts.postinstall.matchAll(/scripts\/[\w./-]+/g))
-      if (!existsSync(join(root, script))) write(root, script, "");
-    const install = () =>
-      spawnSync("sh", ["-c", scripts.postinstall], { cwd: root, encoding: "utf8" });
-    expect(install()).toMatchObject({ status: 0, stderr: "" });
-    expect(writtenPhoneFiles(root)).toEqual([]);
-    write(root, "scripts/generate-phone-settings.ts", "process.exit(1);\n");
-    expect(install()).toMatchObject({ status: 0, stderr: "" });
-  });
+  it(
+    "are written by no install, which a generator that fails cannot stop",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      const { scripts } = JSON.parse(readFileSync("package.json", "utf8")) as {
+        scripts: { postinstall: string };
+      };
+      for (const [script] of scripts.postinstall.matchAll(/scripts\/[\w./-]+/g))
+        if (!existsSync(join(root, script))) write(root, script, "");
+      const install = () =>
+        spawnSync("sh", ["-c", scripts.postinstall], { cwd: root, encoding: "utf8" });
+      expect(install()).toMatchObject({ status: 0, stderr: "" });
+      expect(writtenPhoneFiles(root)).toEqual([]);
+      write(root, "scripts/generate-phone-settings.ts", "process.exit(1);\n");
+      expect(install()).toMatchObject({ status: 0, stderr: "" });
+    },
+  );
 
-  it("are all left unwritten by a generator that fails, which fails the command", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    write(root, "scripts/generate-phone-settings.ts", "process.exit(1);\n");
-    for (const args of [[], ["--if-none"]]) expect(run(root, ...args).status).not.toBe(0);
-    expect(writtenPhoneFiles(root)).toEqual([]);
-    expect(existsSync(join(root, PHONE_FILES_RECORD))).toBe(false);
-  });
+  it(
+    "are all left unwritten by a generator that fails, which fails the command",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      write(root, "scripts/generate-phone-settings.ts", "process.exit(1);\n");
+      for (const args of [[], ["--if-none"]]) expect(run(root, ...args).status).not.toBe(0);
+      expect(writtenPhoneFiles(root)).toEqual([]);
+      expect(existsSync(join(root, PHONE_FILES_RECORD))).toBe(false);
+    },
+  );
 
-  it("are written whole for what needs them, over a writing stopped partway", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    // What a writing leaves when its process is ended between two generators.
-    write(root, STRINGS, "send = Old\n");
-    expect(run(root, "--if-none").status).toBe(0);
-    expect(writtenPhoneFiles(root)).toEqual([KOTLIN, STRINGS]);
-    expect(readFileSync(join(root, STRINGS), "utf8")).toBe("send = Send\n");
-  });
+  it(
+    "are written whole for what needs them, over a writing stopped partway",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      // What a writing leaves when its process is ended between two generators.
+      write(root, STRINGS, "send = Old\n");
+      expect(run(root, "--if-none").status).toBe(0);
+      expect(writtenPhoneFiles(root)).toEqual([KOTLIN, STRINGS]);
+      expect(readFileSync(join(root, STRINGS), "utf8")).toBe("send = Send\n");
+    },
+  );
 
-  it("are kept by what needs them while the set is whole, and written again once one is gone", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    expect(run(root).status).toBe(0);
-    write(root, STRINGS, "send = Kept\n");
-    expect(run(root, "--if-none").status).toBe(0);
-    expect(readFileSync(join(root, STRINGS), "utf8")).toBe("send = Kept\n");
-    rmSync(join(root, KOTLIN));
-    expect(run(root, "--if-none").status).toBe(0);
-    expect(readFileSync(join(root, KOTLIN), "utf8")).toBe("val send = 1\n");
-    expect(readFileSync(join(root, STRINGS), "utf8")).toBe("send = Send\n");
-  });
+  it(
+    "are kept by what needs them while the set is whole, and written again once one is gone",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      expect(run(root).status).toBe(0);
+      write(root, STRINGS, "send = Kept\n");
+      expect(run(root, "--if-none").status).toBe(0);
+      expect(readFileSync(join(root, STRINGS), "utf8")).toBe("send = Kept\n");
+      rmSync(join(root, KOTLIN));
+      expect(run(root, "--if-none").status).toBe(0);
+      expect(readFileSync(join(root, KOTLIN), "utf8")).toBe("val send = 1\n");
+      expect(readFileSync(join(root, STRINGS), "utf8")).toBe("send = Send\n");
+    },
+  );
 
   // The phone Macs unpack a set the Linux job packed, and need none of the generators' packages.
-  it("are packed for another computer with the record that says the set is whole", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    write(root, STRINGS, "send = Old\n");
-    expect(run(root, "--list").stdout).toBe(`${STRINGS}\0`);
-    expect(run(root).status).toBe(0);
-    const packed = run(root, "--list").stdout.split("\0").filter(Boolean);
-    expect(packed).toEqual([KOTLIN, STRINGS, PHONE_FILES_RECORD]);
-    const other = project();
-    write(other, "scripts/generate-messages.ts", "process.exit(1);\n");
-    for (const path of packed) write(other, path, readFileSync(join(root, path), "utf8"));
-    expect(run(other, "--if-none").status).toBe(0);
-  });
+  it(
+    "are packed for another computer with the record that says the set is whole",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      write(root, STRINGS, "send = Old\n");
+      expect(run(root, "--list").stdout).toBe(`${STRINGS}\0`);
+      expect(run(root).status).toBe(0);
+      const packed = run(root, "--list").stdout.split("\0").filter(Boolean);
+      expect(packed).toEqual([KOTLIN, STRINGS, PHONE_FILES_RECORD]);
+      const other = project();
+      write(other, "scripts/generate-messages.ts", "process.exit(1);\n");
+      for (const path of packed) write(other, path, readFileSync(join(root, path), "utf8"));
+      expect(run(other, "--if-none").status).toBe(0);
+    },
+  );
 
   // Two test runs started together each ask for the files, and a second writing would first remove the first one's.
   it("are written once for two that need them at the same time", { timeout: 60_000 }, async () => {
@@ -288,33 +308,45 @@ Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1_000);
     expect(bare).toEqual([]);
   });
 
-  it("are compared between two versions by what each version's generators write", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    const base = change(root, () => write(root, "words.txt", "send = Send it\n"));
-    expect(phoneChange(root, base).paths).toEqual([STRINGS]);
-  });
+  it(
+    "are compared between two versions by what each version's generators write",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      const base = change(root, () => write(root, "words.txt", "send = Send it\n"));
+      expect(phoneChange(root, base).paths).toEqual([STRINGS]);
+    },
+  );
 
-  it("show one a version no longer writes, though an earlier build left it behind", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    write(root, KOTLIN, "val send = 1\n");
-    const base = change(root, () => rmSync(join(root, "android.txt")));
-    expect(phoneChange(root, base).paths).toEqual([KOTLIN]);
-  });
+  it(
+    "show one a version no longer writes, though an earlier build left it behind",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      write(root, KOTLIN, "val send = 1\n");
+      const base = change(root, () => rmSync(join(root, "android.txt")));
+      expect(phoneChange(root, base).paths).toEqual([KOTLIN]);
+    },
+  );
 
-  it("count a word edited after a pass, in the phone file it is written into", {
-    timeout: 60_000,
-  }, () => {
-    const root = project();
-    const base = change(root, () => write(root, "notes.md", "Passed.\n"));
-    const passed = change(root, () => write(root, "words.txt", "send = Send it\n"));
-    const version = (head: string) => phoneVersion(root, base, head, { sincePass: true });
-    const since = editsSince((args) => git(root, ...args), version(passed), version("HEAD"));
-    expect(since.files).toEqual([STRINGS, "words.txt"]);
-  });
+  it(
+    "count a word edited after a pass, in the phone file it is written into",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const root = project();
+      const base = change(root, () => write(root, "notes.md", "Passed.\n"));
+      const passed = change(root, () => write(root, "words.txt", "send = Send it\n"));
+      const version = (head: string) => phoneVersion(root, base, head, { sincePass: true });
+      const since = editsSince((args) => git(root, ...args), version(passed), version("HEAD"));
+      expect(since.files).toEqual([STRINGS, "words.txt"]);
+    },
+  );
 
   // phone.yml's release call compares HEAD with HEAD, beside tests that read the project's phone files.
   it("are not written to compare a version with itself", () => {

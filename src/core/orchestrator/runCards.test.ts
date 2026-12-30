@@ -857,18 +857,17 @@ describe("a run's card once a reader's row left its body", () => {
  * for issue 14 and a note to another place, all on the reader's approval card.
  */
 async function readerRound() {
-  const sent = vi.fn(
-    async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
-      "ask" in taken
-        ? {
-            ok: true,
-            ask: taken.ask,
-            call: "",
-            place: "",
-            outcome: { kind: "ran" },
-            answer: "ok",
-          }
-        : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
+  const sent = vi.fn(async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
+    "ask" in taken
+      ? {
+          ok: true,
+          ask: taken.ask,
+          call: "",
+          place: "",
+          outcome: { kind: "ran" },
+          answer: "ok",
+        }
+      : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
   );
   const h = setup(fakeCrewmate(), { sendTakenIntegrationAsk: sent });
   const folder = join(h.paths.fleetDir, "meter");

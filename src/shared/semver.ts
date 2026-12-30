@@ -93,9 +93,9 @@ export function isAlphaVersion(version: string): boolean {
   const parsed = parseSemver(version);
   return Boolean(
     parsed &&
-      parsed.build.length === 0 &&
-      parsed.prerelease.length === 2 &&
-      parsed.prerelease[0] === "alpha" &&
-      NUMERIC.test(parsed.prerelease[1] as string),
+    parsed.build.length === 0 &&
+    parsed.prerelease.length === 2 &&
+    parsed.prerelease[0] === "alpha" &&
+    NUMERIC.test(parsed.prerelease[1] as string),
   );
 }

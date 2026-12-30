@@ -153,13 +153,11 @@ const run240 = (
   JSON.parse(read("tests/fixtures/batch-stop/alpha-run-240.json")) as Omit<Listed, "status">[]
 )
   .filter((job) => job.name.includes(" · Linux packages / "))
-  .map(
-    (job): Listed => ({
-      ...job,
-      status: "completed",
-      conclusion: job.conclusion === "cancelled" ? "success" : job.conclusion,
-    }),
-  );
+  .map((job): Listed => ({
+    ...job,
+    status: "completed",
+    conclusion: job.conclusion === "cancelled" ? "success" : job.conclusion,
+  }));
 const ARCH = "Install and run package (ARM64; Arch; latest image)";
 const isArch = (job: Listed) => job.name.endsWith(` · ${ARCH}`);
 

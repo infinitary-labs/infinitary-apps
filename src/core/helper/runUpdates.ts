@@ -120,10 +120,10 @@ export function startHelperUpdates({
     const installed = readInstalled(dataDir);
     return Boolean(
       !installed.app &&
-        installed.service &&
-        options.background &&
-        packageKind() &&
-        (await canKeepPackageCopy(options.background.context, installed.service, log)),
+      installed.service &&
+      options.background &&
+      packageKind() &&
+      (await canKeepPackageCopy(options.background.context, installed.service, log)),
     );
   };
   // A hello goes before every dial, every few seconds while the home is out

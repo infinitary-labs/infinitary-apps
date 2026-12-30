@@ -360,50 +360,54 @@ const leavesAfter = (page: Page, title: string, press: () => Promise<void>) =>
     press,
   );
 
-test("a pressed card leaves within a tenth of a second on a distant link", {
-  tag: PERF_TAG,
-}, async () => {
-  test.setTimeout(180_000);
-  const { home, page, close } = await twoWithCards(
-    Array.from({ length: ROUNDS * PRESSES }, (_, index) => ({
-      id: `leg-${index + 1}`,
-      title: legTitle(index),
-      ...(index % PRESSES < 5 ? { button: GO } : {}),
-    })),
-    { roundTripMs: 190, loss: 0.02 },
-  );
-  try {
-    const own = home.page;
-    const times: number[] = [];
-    const aside: Record<string, "aside"> = {};
-    for (let round = 0; round < ROUNDS; round++) {
-      const presses: { press: (title: string) => Promise<void>; on?: Page; aside?: true }[] = [
-        { press: () => cardLeave(page).click(), aside: true },
-        { press: () => pressKey(cardLeave(page), "Enter"), aside: true },
-        { press: (title) => button(page, title, GO).click() },
-        { press: (title) => pressKey(button(page, title, GO), "Enter") },
-        // The first mate's own window takes the same path.
-        { press: (title) => button(own, title, GO).click(), on: own },
-        { press: () => noteDone(page).click() },
-        { press: () => pressKey(noteDone(page), "Enter") },
-        { press: () => cardLeave(own).click(), on: own, aside: true },
-        { press: () => pressKey(noteDone(own), "Enter"), on: own },
-      ];
-      expect(presses).toHaveLength(PRESSES);
-      for (const [at, { press, on = page, aside: leaves }] of presses.entries()) {
-        const index = round * PRESSES + at;
-        const title = legTitle(index);
-        await showCard(on, title);
-        const ms = await leavesAfter(on, title, () => press(title));
-        times.push(ms);
-        if (leaves) aside[`leg-${index + 1}`] = "aside";
-        test.info().annotations.push({ type: title, description: `${ms.toFixed(1)} ms` });
+test(
+  "a pressed card leaves within a tenth of a second on a distant link",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    test.setTimeout(180_000);
+    const { home, page, close } = await twoWithCards(
+      Array.from({ length: ROUNDS * PRESSES }, (_, index) => ({
+        id: `leg-${index + 1}`,
+        title: legTitle(index),
+        ...(index % PRESSES < 5 ? { button: GO } : {}),
+      })),
+      { roundTripMs: 190, loss: 0.02 },
+    );
+    try {
+      const own = home.page;
+      const times: number[] = [];
+      const aside: Record<string, "aside"> = {};
+      for (let round = 0; round < ROUNDS; round++) {
+        const presses: { press: (title: string) => Promise<void>; on?: Page; aside?: true }[] = [
+          { press: () => cardLeave(page).click(), aside: true },
+          { press: () => pressKey(cardLeave(page), "Enter"), aside: true },
+          { press: (title) => button(page, title, GO).click() },
+          { press: (title) => pressKey(button(page, title, GO), "Enter") },
+          // The first mate's own window takes the same path.
+          { press: (title) => button(own, title, GO).click(), on: own },
+          { press: () => noteDone(page).click() },
+          { press: () => pressKey(noteDone(page), "Enter") },
+          { press: () => cardLeave(own).click(), on: own, aside: true },
+          { press: () => pressKey(noteDone(own), "Enter"), on: own },
+        ];
+        expect(presses).toHaveLength(PRESSES);
+        for (const [at, { press, on = page, aside: leaves }] of presses.entries()) {
+          const index = round * PRESSES + at;
+          const title = legTitle(index);
+          await showCard(on, title);
+          const ms = await leavesAfter(on, title, () => press(title));
+          times.push(ms);
+          if (leaves) aside[`leg-${index + 1}`] = "aside";
+          test.info().annotations.push({ type: title, description: `${ms.toFixed(1)} ms` });
+        }
       }
+      measured("card press to card gone at 190 ms and 2% loss", times, PRESS_BUDGET_MS);
+      // Fast, and done: the first mate has every press, and the cards put aside are the only ones left.
+      await expect.poll(() => atHome(home), { timeout: 30_000 }).toEqual(aside);
+    } finally {
+      await close();
     }
-    measured("card press to card gone at 190 ms and 2% loss", times, PRESS_BUDGET_MS);
-    // Fast, and done: the first mate has every press, and the cards put aside are the only ones left.
-    await expect.poll(() => atHome(home), { timeout: 30_000 }).toEqual(aside);
-  } finally {
-    await close();
-  }
-});
+  },
+);

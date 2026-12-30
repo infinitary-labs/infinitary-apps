@@ -474,55 +474,59 @@ describe(".github/actions/pnpm", () => {
   });
 
   // The project's own pnpm, twice (docs/test-cohorts.md, "Budgets").
-  it("gives pnpm's own downloads on a GitHub-hosted machine waits it reads", {
-    timeout: 25_000,
-  }, async () => {
-    const hosted = { runner: { os: "Linux", environment: "github-hosted" } };
-    expect(workflowValue(waits.if ?? "", hosted)).toBe(true);
-    // A self-hosted machine keeps the waits its own image gives pnpm.
-    const own = { runner: { os: "Linux", environment: "self-hosted" } };
-    expect(workflowValue(waits.if ?? "", own)).toBe(false);
+  it(
+    "gives pnpm's own downloads on a GitHub-hosted machine waits it reads",
+    {
+      timeout: 25_000,
+    },
+    async () => {
+      const hosted = { runner: { os: "Linux", environment: "github-hosted" } };
+      expect(workflowValue(waits.if ?? "", hosted)).toBe(true);
+      // A self-hosted machine keeps the waits its own image gives pnpm.
+      const own = { runner: { os: "Linux", environment: "self-hosted" } };
+      expect(workflowValue(waits.if ?? "", own)).toBe(false);
 
-    slow = await npmRegistryStandIn(folder, [
-      {
-        manifest: { name: "slow-package", version: "1.0.0" },
-        files: { "blob.bin": randomBytes(256 * 1024) },
-        seconds: 1.5,
-      },
-    ]);
-    /** What the step leaves in the job's environment, run with `env`. */
-    const job = (name: string, env: Record<string, string>) => {
-      const file = join(folder, `${name}.env`);
-      writeFileSync(file, "");
-      const result = runStep(waits, folder, { ...env, GITHUB_ENV: file });
-      expect(result.status, result.stderr).toBe(0);
-      return values(written(file));
-    };
-    const install = (name: string, env: Record<string, string>) =>
-      pnpmInstall(
-        join(folder, name),
-        slow?.registry ?? "",
-        { dependencies: { "slow-package": "1.0.0" } },
-        job(name, env),
-        ["install", "--no-frozen-lockfile"],
-      );
-    const installed = (project: string) =>
-      existsSync(join(project, "node_modules", "slow-package", "package.json"));
+      slow = await npmRegistryStandIn(folder, [
+        {
+          manifest: { name: "slow-package", version: "1.0.0" },
+          files: { "blob.bin": randomBytes(256 * 1024) },
+          seconds: 1.5,
+        },
+      ]);
+      /** What the step leaves in the job's environment, run with `env`. */
+      const job = (name: string, env: Record<string, string>) => {
+        const file = join(folder, `${name}.env`);
+        writeFileSync(file, "");
+        const result = runStep(waits, folder, { ...env, GITHUB_ENV: file });
+        expect(result.status, result.stderr).toBe(0);
+        return values(written(file));
+      };
+      const install = (name: string, env: Record<string, string>) =>
+        pnpmInstall(
+          join(folder, name),
+          slow?.registry ?? "",
+          { dependencies: { "slow-package": "1.0.0" } },
+          job(name, env),
+          ["install", "--no-frozen-lockfile"],
+        );
+      const installed = (project: string) =>
+        existsSync(join(project, "node_modules", "slow-package", "package.json"));
 
-    // Waits shorter than the download: pnpm gives up on each try at the
-    // step's limit, tries once more as the step says, and fails, where its
-    // own 60 seconds would take the whole download in one try.
-    const short = await install("short", { FETCH_TIMEOUT_MS: "500", FETCH_RETRIES: "1" });
-    expect(short.status, short.output).not.toBe(0);
-    expect(short.output).toContain("aborted due to timeout");
-    expect(slow.tarballRequests("slow-package")).toBe(2);
-    expect(installed(short.project)).toBe(false);
+      // Waits shorter than the download: pnpm gives up on each try at the
+      // step's limit, tries once more as the step says, and fails, where its
+      // own 60 seconds would take the whole download in one try.
+      const short = await install("short", { FETCH_TIMEOUT_MS: "500", FETCH_RETRIES: "1" });
+      expect(short.status, short.output).not.toBe(0);
+      expect(short.output).toContain("aborted due to timeout");
+      expect(slow.tarballRequests("slow-package")).toBe(2);
+      expect(installed(short.project)).toBe(false);
 
-    const waited = await install("own", stepEnv(waits, hosted));
-    expect(waited.status, waited.output).toBe(0);
-    expect(slow.tarballRequests("slow-package")).toBe(3);
-    expect(installed(waited.project)).toBe(true);
-  });
+      const waited = await install("own", stepEnv(waits, hosted));
+      expect(waited.status, waited.output).toBe(0);
+      expect(slow.tarballRequests("slow-package")).toBe(3);
+      expect(installed(waited.project)).toBe(true);
+    },
+  );
 });
 
 function fetchedAs(

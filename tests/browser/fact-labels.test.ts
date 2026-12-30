@@ -87,70 +87,74 @@ function labelFaults(root: Element): string[] {
 const labelsOf = (root: Element) =>
   [...root.querySelectorAll(".row > [data-task-fact-label]")].map((label) => label.textContent);
 
-test("every row label shows whole beside its value, in the record and the summary, in every language", {
-  timeout: 90_000,
-}, async () => {
-  const home = subscribed(await seededHome());
-  const bridge = fakeBridge(home);
-  answerStack(bridge, home);
-  // A wait's time ends in the computer's zone, which outside English can have a key's shape, such as GMT-8, and names no task.
-  bridge.answer("inf:tasks:keys", (keys) => {
-    if (keys.some((key) => !key.startsWith("GMT-"))) throw new NoAnswer();
-    return [];
-  });
-  // Each language opens two records, and a layout at rest is the same without their animations.
-  await commands.emulateReducedMotion("reduce");
-  // The home's first screen is swept after the test, and its known findings are those with motion on.
-  onTestFinished(() => commands.emulateReducedMotion("no-preference"));
-  await openSize();
-  await openWindow(bridge);
-  await shown("[data-stage]");
-  const faults: string[] = [];
-  const read = (where: string, root: Element | null) => {
-    if (!root) throw new Error(`No ${where}`);
-    faults.push(...labelFaults(root).map((fault) => `${where}: ${fault}`));
-  };
+test(
+  "every row label shows whole beside its value, in the record and the summary, in every language",
+  {
+    timeout: 90_000,
+  },
+  async () => {
+    const home = subscribed(await seededHome());
+    const bridge = fakeBridge(home);
+    answerStack(bridge, home);
+    // A wait's time ends in the computer's zone, which outside English can have a key's shape, such as GMT-8, and names no task.
+    bridge.answer("inf:tasks:keys", (keys) => {
+      if (keys.some((key) => !key.startsWith("GMT-"))) throw new NoAnswer();
+      return [];
+    });
+    // Each language opens two records, and a layout at rest is the same without their animations.
+    await commands.emulateReducedMotion("reduce");
+    // The home's first screen is swept after the test, and its known findings are those with motion on.
+    onTestFinished(() => commands.emulateReducedMotion("no-preference"));
+    await openSize();
+    await openWindow(bridge);
+    await shown("[data-stage]");
+    const faults: string[] = [];
+    const read = (where: string, root: Element | null) => {
+      if (!root) throw new Error(`No ${where}`);
+      faults.push(...labelFaults(root).map((fault) => `${where}: ${fault}`));
+    };
 
-  for (const tag of choosableLanguages()) {
-    speak(tag);
-    useShellStore.getState().openRecord("chart", undefined, "info");
-    const goal = await shown(`${SHOWN_ENTRY} [data-task-record="chart"] [data-record-goal]`);
-    await shown(`${SHOWN_ENTRY} [data-task-record="chart"] [data-record-fact="parent"]`);
-    await stageAtRest();
-    const facts = goal.closest("[data-task-facts]");
-    expect(facts && labelsOf(facts)).toEqual(RECORD_LABELS.map((label) => label()));
-    read(`${tag} record`, facts);
+    for (const tag of choosableLanguages()) {
+      speak(tag);
+      useShellStore.getState().openRecord("chart", undefined, "info");
+      const goal = await shown(`${SHOWN_ENTRY} [data-task-record="chart"] [data-record-goal]`);
+      await shown(`${SHOWN_ENTRY} [data-task-record="chart"] [data-record-fact="parent"]`);
+      await stageAtRest();
+      const facts = goal.closest("[data-task-facts]");
+      expect(facts && labelsOf(facts)).toEqual(RECORD_LABELS.map((label) => label()));
+      read(`${tag} record`, facts);
 
-    // The finished part's record has the two rows the program's has no use for.
-    useShellStore.getState().openRecord("north", undefined, "info");
-    const pulls = await shown(
-      `${SHOWN_ENTRY} [data-task-record="north"] [data-task-fact="pull-requests"]`,
-    );
-    const key = await shown(
-      `${SHOWN_ENTRY} [data-task-record="north"] [data-record-fact="parent"] [data-task-key-part="number"]`,
-    );
-    await stageAtRest();
-    const finished = pulls.closest("[data-task-facts]");
-    expect(finished?.querySelector('[data-record-row="delivered"]')).not.toBeNull();
-    read(`${tag} finished record`, finished);
+      // The finished part's record has the two rows the program's has no use for.
+      useShellStore.getState().openRecord("north", undefined, "info");
+      const pulls = await shown(
+        `${SHOWN_ENTRY} [data-task-record="north"] [data-task-fact="pull-requests"]`,
+      );
+      const key = await shown(
+        `${SHOWN_ENTRY} [data-task-record="north"] [data-record-fact="parent"] [data-task-key-part="number"]`,
+      );
+      await stageAtRest();
+      const finished = pulls.closest("[data-task-facts]");
+      expect(finished?.querySelector('[data-record-row="delivered"]')).not.toBeNull();
+      read(`${tag} finished record`, finished);
 
-    // The part's record names its program, and resting on that key opens the program's summary.
-    await userEvent.hover(key);
-    const plan = await shown(
-      '[data-key-summary]:not([aria-hidden]) [data-crew-summary="chart"] [data-task-fact="plan"]',
-    );
-    await afterNextFrame();
-    const summary = plan.closest("[data-crew-summary]");
-    expect(summary && labelsOf(summary)).toEqual(SUMMARY_LABELS.map((label) => label()));
-    read(`${tag} summary`, summary);
-    // The summary alone: the record's values wrap, and its part rows reach past its edge for their hover tint.
-    const panel = plan.closest("[data-task-facts]");
-    if (!panel) throw new Error("The summary's rows are in no panel");
-    const past = panel.scrollWidth - panel.clientWidth;
-    if (past > 0) faults.push(`${tag} summary: a value runs ${past}px past the panel's edge`);
-    await userEvent.unhover(key);
-  }
+      // The part's record names its program, and resting on that key opens the program's summary.
+      await userEvent.hover(key);
+      const plan = await shown(
+        '[data-key-summary]:not([aria-hidden]) [data-crew-summary="chart"] [data-task-fact="plan"]',
+      );
+      await afterNextFrame();
+      const summary = plan.closest("[data-crew-summary]");
+      expect(summary && labelsOf(summary)).toEqual(SUMMARY_LABELS.map((label) => label()));
+      read(`${tag} summary`, summary);
+      // The summary alone: the record's values wrap, and its part rows reach past its edge for their hover tint.
+      const panel = plan.closest("[data-task-facts]");
+      if (!panel) throw new Error("The summary's rows are in no panel");
+      const past = panel.scrollWidth - panel.clientWidth;
+      if (past > 0) faults.push(`${tag} summary: a value runs ${past}px past the panel's edge`);
+      await userEvent.unhover(key);
+    }
 
-  expect(faults).toEqual([]);
-  expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
+    expect(faults).toEqual([]);
+    expect([...new Set(bridge.unanswered)]).toEqual([]);
+  },
+);

@@ -640,9 +640,10 @@ export class ProjectRunbooks {
         projects: false,
         project: project.name,
         ...(replacement ? { replacement } : {}),
-        panels: Object.values(offer.panels).map(
-          (panel): ConsentPanel => ({ title: panel.title, capabilities: panel.capabilities }),
-        ),
+        panels: Object.values(offer.panels).map((panel): ConsentPanel => ({
+          title: panel.title,
+          capabilities: panel.capabilities,
+        })),
       }),
       actions: [
         {

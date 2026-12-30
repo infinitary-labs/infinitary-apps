@@ -533,7 +533,7 @@ export function toolCallbacks(
                       "r",
                     );
                     try {
-                      for (let offset = 0; offset < handed.size; ) {
+                      for (let offset = 0; offset < handed.size;) {
                         const read = readSync(fd, piece, 0, piece.length, offset);
                         if (!read) throw new Error("A handed file changed before it was sent.");
                         await asks.call(

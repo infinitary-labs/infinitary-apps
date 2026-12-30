@@ -53,19 +53,17 @@ type Sign = { id: string; useOn?: string[]; reading?: Reading };
 
 /** A computer's report of its Codex sign-ins, each serving GPT-6 Astra. */
 function says(signs: readonly Sign[]): ComputerSignIns {
-  const accounts = signs.map(
-    (sign): AccountView => ({
-      id: sign.id,
-      providerId: "openai-codex",
-      kind: "subscription_oauth",
-      label: `${sign.id}@example.com`,
-      enabled: true,
-      connected: true,
-      pinned: false,
-      createdAt: NOW - 86_400_000,
-      ...(sign.useOn ? { useOn: sign.useOn } : {}),
-    }),
-  );
+  const accounts = signs.map((sign): AccountView => ({
+    id: sign.id,
+    providerId: "openai-codex",
+    kind: "subscription_oauth",
+    label: `${sign.id}@example.com`,
+    enabled: true,
+    connected: true,
+    pinned: false,
+    createdAt: NOW - 86_400_000,
+    ...(sign.useOn ? { useOn: sign.useOn } : {}),
+  }));
   return {
     providers: [],
     accounts,

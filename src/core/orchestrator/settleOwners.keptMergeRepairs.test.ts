@@ -1707,9 +1707,11 @@ describe("CrewSupervisor", () => {
 
     it("a click on an offer the host never published at a known head approves nothing", async () => {
       const { supervisor, tasks } = setup(fakeCrewmate(), {
-        mergePullRequest: vi.fn(
-          async (): Promise<PrOutcome> => ({ ok: false, text: conflict, problem: conflict }),
-        ),
+        mergePullRequest: vi.fn(async (): Promise<PrOutcome> => ({
+          ok: false,
+          text: conflict,
+          problem: conflict,
+        })),
       });
       seedTask(tasks, { id: "merge", title: "Ship it", status: "idle", worktreeDir: "/pr" });
       vi.spyOn(supervisor.facts, "taskDelivery").mockReturnValue("direct-pr");

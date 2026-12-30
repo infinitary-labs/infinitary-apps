@@ -132,663 +132,678 @@ describe("CrewSupervisor", () => {
  * 32 kept trees were squash-merged pull requests that git ancestry reads
  * as unlanded forever, and 5 held real uncommitted edits.
  */
-describe("closed task worktrees always go, work saved first (real git)", {
-  timeout: 60_000,
-}, () => {
-  beforeEach(() => {
-    vi.useRealTimers();
-  });
-  // Real git under a loaded machine (the whole suite runs in parallel):
-  // generous bounds, polled, so a slow host never reads as a failure.
-  const REAL_GIT_WAIT = { timeout: 20_000, interval: 25 };
-
-  const kept = (taskId: string) => `refs/infinitary/kept/${taskId}`;
-
-  async function refExists(repoDir: string, ref: string): Promise<boolean> {
-    try {
-      await git(repoDir, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  async function commissionReal(extras: Pick<SetupExtras, "readPull"> = {}) {
-    const crewmate = fakeCrewmate();
-    const harness = setup(crewmate, { realWorkspace: true, ...extras });
-    const { taskId } = await harness.supervisor.intake.commission({
-      title: "Tidy the meter test",
-      intent: intentOf("go"),
+describe(
+  "closed task worktrees always go, work saved first (real git)",
+  {
+    timeout: 60_000,
+  },
+  () => {
+    beforeEach(() => {
+      vi.useRealTimers();
     });
-    const record = await vi.waitFor(() => {
-      const current = harness.tasks.get(taskId);
-      if (!current?.worktreeDir || !existsSync(current.worktreeDir)) throw new Error("not yet");
-      return current;
-    }, REAL_GIT_WAIT);
-    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
-    crewmate.finishPrompt();
-    await vi.waitFor(() => expect(harness.tasks.get(taskId)?.activity).toBe("idle"), REAL_GIT_WAIT);
-    return {
-      ...harness,
-      crewmate,
-      taskId,
-      cwd: record.worktreeDir,
-      branch: record.branch,
-      repoDir: record.repoDir,
-    };
-  }
+    // Real git under a loaded machine (the whole suite runs in parallel):
+    // generous bounds, polled, so a slow host never reads as a failure.
+    const REAL_GIT_WAIT = { timeout: 20_000, interval: 25 };
 
-  async function cancelAndSettle(harness: Awaited<ReturnType<typeof commissionReal>>) {
-    await harness.supervisor.sessions.interruptCrewmate(harness.taskId, "cancel");
-    await vi.waitFor(
-      () => expect(harness.tasks.get(harness.taskId)?.workspaceState).not.toBe("present"),
-      REAL_GIT_WAIT,
-    );
-    await harness.realWorkspace?.deletionsSettled();
-  }
+    const kept = (taskId: string) => `refs/infinitary/kept/${taskId}`;
 
-  it("a squash-merged task: tree and branch gone, its content recoverable from the kept ref", async () => {
-    const harness = await commissionReal();
-    const { cwd, branch, repoDir, taskId, tasks } = harness;
-    writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
-    await git(cwd, ["add", "-A"]);
-    await git(cwd, ["commit", "-m", "fix the meter"]);
-    // The pull request merged by squash: main carries the content, but not
-    // the branch's commit - ancestry calls it unlanded forever.
-    await git(repoDir, ["merge", "--squash", branch]);
-    await git(repoDir, ["commit", "-m", "fix the meter (#8)"]);
-
-    await cancelAndSettle(harness);
-
-    expect(tasks.get(taskId)).toMatchObject({ status: "dropped", workspaceState: "removed" });
-    expect(existsSync(cwd)).toBe(false);
-    expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
-    // Ancestry cannot see a squash merge, so a save IS made - harmless,
-    // since the content is also on main.
-    expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
-  });
-
-  // INF-2628, the captain's "Release close accepts closed pull requests and
-  // squash merges": LOOK-134's own pull request closed without merging and
-  // another task's squash-merged pull request delivered its work. The first
-  // mate closes it as released on that verified delivery; the task's own
-  // commits, unmerged to history, are kept rather than refused.
-  it("a released close of a task whose own pull request closed unmerged: closes, its squashed commits recoverable from the kept ref", async () => {
-    let ownPull: ForgePull = {
-      number: 66,
-      state: "open",
-      merged: false,
-      headSha: "",
-      base: "main",
-      readiness: "clean",
-    };
-    const harness = await commissionReal({
-      readPull: async (_id, number) => (number === ownPull.number ? ownPull : undefined),
-    });
-    const { cwd, branch, repoDir, taskId, tasks, supervisor } = harness;
-    writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
-    await git(cwd, ["add", "-A"]);
-    await git(cwd, ["commit", "-m", "fix the meter"]);
-    const original = await git(cwd, ["rev-parse", "HEAD"]);
-    ownPull = { ...ownPull, headSha: original };
-    tasks.turns.recordReport(taskId, { text: "Fixed the meter on PR #66" });
-    seedDelivery(tasks, taskId, { prUrl: "https://github.com/o/r/pull/66", prNumber: 66 });
-    // Another task's pull request merged the same work by squash: main has
-    // the content, but not this branch's commit.
-    await git(repoDir, ["merge", "--squash", branch]);
-    await git(repoDir, ["commit", "-m", "fix the meter (#65)"]);
-
-    // While its own pull request is open, the close refuses and keeps everything.
-    const held = await supervisor.settling.done.close(taskId, {
-      why: "released",
-      evidence: "PR #65 merged with this work",
-    });
-    expect(held.text).toContain("#66 is still open");
-    expect(tasks.get(taskId)?.status).toBe("active");
-    expect(existsSync(cwd)).toBe(true);
-
-    ownPull = { ...ownPull, state: "closed" };
-    const closed = await supervisor.settling.done.close(taskId, {
-      why: "released",
-      evidence: "PR #65 merged with this work",
-    });
-    expect(closed.text).toContain("Closed");
-    expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "released" });
-    expect(tasks.timeline(taskId).find((entry) => entry.data?.releaseEvidence)?.data).toMatchObject(
-      { releaseEvidence: "PR #65 merged with this work" },
-    );
-    // The copy goes behind the close's answer (docs/task-record.md, "After the close answers").
-    await closedCopiesParked(harness);
-    expect(existsSync(cwd)).toBe(false);
-    expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
-    // The history rides along: the kept commit holds the original commit and its file.
-    expect(await git(repoDir, ["merge-base", "--is-ancestor", original, kept(taskId)])).toBe("");
-    expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
-  });
-
-  // INF-2626, fix 1 (the captain's "File the checked fixes"): a first mate held
-  // squash-merged tasks open because their commits sit outside the merged
-  // history. settle_task's description now says every close keeps them; this
-  // is the merge close doing so for a pull request already merged by squash.
-  it("the first mate's merge close of a squash-merged task closes it as merged and keeps its own commit (INF-2626)", async () => {
-    const harness = await commissionReal({
-      readPull: async (_id, number) => ({
-        number,
-        state: "closed",
-        merged: true,
-        mergedSha: "squash40",
-        headSha: "head40",
-        base: "main",
-        readiness: "clean",
-      }),
-    });
-    const { cwd, branch, repoDir, taskId, tasks, supervisor } = harness;
-    writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
-    await git(cwd, ["add", "-A"]);
-    await git(cwd, ["commit", "-m", "fix the meter"]);
-    await git(repoDir, ["merge", "--squash", branch]);
-    await git(repoDir, ["commit", "-m", "fix the meter (#40)"]);
-    seedDelivery(tasks, taskId, { prNumber: 40 });
-
-    await supervisor.settling.settle.settleTaskDetailed(taskId, "merge-pr");
-    await vi.waitFor(
-      () => expect(tasks.get(taskId)?.workspaceState).toBe("removed"),
-      REAL_GIT_WAIT,
-    );
-
-    expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "merged" });
-    expect(existsSync(cwd)).toBe(false);
-    expect(await git(repoDir, ["log", "--format=%s", kept(taskId)])).toContain("fix the meter");
-    expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
-  });
-
-  it("a dirty dropped task: tracked and untracked edits recoverable from the kept ref, ignored files not", async () => {
-    const harness = await commissionReal();
-    const { cwd, branch, repoDir, taskId, tasks, events } = harness;
-    writeFileSync(join(cwd, ".gitignore"), "node_modules/\n");
-    await git(cwd, ["add", "-A"]);
-    await git(cwd, ["commit", "-m", "ignore deps"]);
-    writeFileSync(join(cwd, "README.md"), "edited, never committed\n");
-    mkdirSync(join(cwd, "src"));
-    writeFileSync(join(cwd, "src", "new.ts"), "export const brandNew = true;\n");
-    mkdirSync(join(cwd, "node_modules"));
-    writeFileSync(join(cwd, "node_modules", "huge.js"), "dependency\n");
-    // The crewmate's own index is left as it was: staged here, unstaged there.
-    await git(cwd, ["add", "README.md"]);
-
-    await cancelAndSettle(harness);
-
-    expect(tasks.get(taskId)?.workspaceState).toBe("removed");
-    expect(existsSync(cwd)).toBe(false);
-    expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
-    const ref = kept(taskId);
-    expect(await git(repoDir, ["show", `${ref}:README.md`])).toBe("edited, never committed");
-    expect(await git(repoDir, ["show", `${ref}:src/new.ts`])).toBe("export const brandNew = true;");
-    expect(await git(repoDir, ["show", `${ref}:.gitignore`])).toBe("node_modules/");
-    expect(await git(repoDir, ["ls-tree", "-r", "--name-only", ref])).not.toContain("node_modules");
-    // ONE commit whose parent is the branch's own head: the history rides along.
-    expect(await git(repoDir, ["log", "--format=%s", ref])).toContain("ignore deps");
-    const saved = tasks.timeline(taskId).find((event) => event.data?.saved);
-    expect(saved).toMatchObject({ feed: false });
-    expect(saved?.text).not.toContain("refs/");
-    expect(JSON.stringify(events)).not.toContain("refs/infinitary");
-  });
-
-  // Outside request #1316: the new copy must already contain all saved work, even without a report.
-  it.each([
-    { discard: false, committed: false, edited: true },
-    { discard: true, committed: false, edited: true },
-    { discard: true, committed: true, edited: false },
-    { discard: true, committed: true, edited: true },
-  ])(
-    "Start again restores the saved commit (discard=$discard committed=$committed edited=$edited)",
-    async ({ discard, committed, edited }) => {
-      const harness = await commissionReal();
-      const { supervisor, tasks, crewmate, cwd, repoDir, taskId } = harness;
-      const draft = join(cwd, "draft.txt");
-      if (committed) {
-        writeFileSync(draft, "The harbour chart is half drawn.\n");
-        await git(cwd, ["add", "draft.txt"]);
-        await git(cwd, ["commit", "-m", "Chart the harbour"]);
+    async function refExists(repoDir: string, ref: string): Promise<boolean> {
+      try {
+        await git(repoDir, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+        return true;
+      } catch {
+        return false;
       }
-      if (edited) writeFileSync(draft, "Mark the harbour entrance.\n");
-      expect(tasks.get(taskId)?.outcome).toBeNull();
-      // Click immediately after cancellation: restart must join retirement,
-      // not race its save and deliver a branch that is about to disappear.
-      if (discard)
-        await supervisor.settling.settle.settleTask(taskId, "discard", undefined, "captain");
-      else await supervisor.sessions.interruptCrewmate(taskId, "cancel");
-      const result = supervisor.starts.startAgain(taskId, "captain");
-      if (!result.ok) throw new Error(result.text);
-      await result.started;
-      await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
-      const fresh = tasks.get(result.task.id);
-      if (!fresh) throw new Error("replacement missing");
-      expect(fresh.worktreeDir).not.toBe(cwd);
-      const head = await git(fresh.worktreeDir, ["rev-parse", "HEAD"]);
-      const saved = await git(repoDir, ["rev-parse", kept(taskId)]);
-      expect(head).toBe(saved);
-      expect(await git(fresh.worktreeDir, ["status", "--porcelain"])).toBe("");
-      const expected = edited ? "Mark the harbour entrance." : "The harbour chart is half drawn.";
-      expect(await git(repoDir, ["show", `${kept(taskId)}:draft.txt`])).toBe(expected);
-      expect(readFileSync(join(fresh.worktreeDir, "draft.txt"), "utf8")).toBe(`${expected}\n`);
-      const brief = crewmate.promptCalls[1] ?? "";
-      expect(brief).toContain(kept(taskId));
-      expect(brief).toContain("already on your branch");
-      const old = tasks.get(taskId);
-      expect(old?.closedReason).toBe(discard ? "discarded" : "cancelled");
-      console.info("Start again recovery", {
-        closed: old?.closedReason,
-        committed,
-        edited,
-        saved,
-        head,
-        expected,
+    }
+
+    async function commissionReal(extras: Pick<SetupExtras, "readPull"> = {}) {
+      const crewmate = fakeCrewmate();
+      const harness = setup(crewmate, { realWorkspace: true, ...extras });
+      const { taskId } = await harness.supervisor.intake.commission({
+        title: "Tidy the meter test",
+        intent: intentOf("go"),
       });
+      const record = await vi.waitFor(() => {
+        const current = harness.tasks.get(taskId);
+        if (!current?.worktreeDir || !existsSync(current.worktreeDir)) throw new Error("not yet");
+        return current;
+      }, REAL_GIT_WAIT);
+      await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
       crewmate.finishPrompt();
-      await vi.waitFor(() => expect(tasks.get(fresh.id)?.activity).toBe("idle"), REAL_GIT_WAIT);
-      await supervisor.sessions.interruptCrewmate(fresh.id, "cancel");
       await vi.waitFor(
-        () => expect(tasks.get(fresh.id)?.workspaceState).toBe("removed"),
+        () => expect(harness.tasks.get(taskId)?.activity).toBe("idle"),
+        REAL_GIT_WAIT,
+      );
+      return {
+        ...harness,
+        crewmate,
+        taskId,
+        cwd: record.worktreeDir,
+        branch: record.branch,
+        repoDir: record.repoDir,
+      };
+    }
+
+    async function cancelAndSettle(harness: Awaited<ReturnType<typeof commissionReal>>) {
+      await harness.supervisor.sessions.interruptCrewmate(harness.taskId, "cancel");
+      await vi.waitFor(
+        () => expect(harness.tasks.get(harness.taskId)?.workspaceState).not.toBe("present"),
         REAL_GIT_WAIT,
       );
       await harness.realWorkspace?.deletionsSettled();
-    },
-  );
-
-  it("the kept ref never shows as a branch, a task branch, or a leftover", async () => {
-    const harness = await commissionReal();
-    const { cwd, repoDir, taskId, events, supervisor, realWorkspace } = harness;
-    writeFileSync(join(cwd, "draft.txt"), "draft\n");
-    await cancelAndSettle(harness);
-
-    expect(await refExists(repoDir, kept(taskId))).toBe(true);
-    expect(await git(repoDir, ["branch", "--all", "--format=%(refname)"])).not.toContain(
-      "refs/infinitary",
-    );
-    expect(await git(repoDir, ["tag", "--list"])).toBe("");
-    expect(await realWorkspace?.listTaskBranches(repoDir)).toEqual([]);
-    await supervisor.watch.reconcileFleetHygiene();
-    expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
-  });
-
-  it("boot: a closed task with its tree present and a tree with no record are both saved and removed", async () => {
-    const { supervisor, tasks, realWorkspace, paths, events } = setup(fakeCrewmate(), {
-      realWorkspace: true,
-    });
-    const workspace = realWorkspace as RealWorkspaceService;
-    // A task closed before this rule existed, its tree left behind dirty.
-    const closed = await workspace.createTaskWorktree("closed1");
-    writeFileSync(join(closed.cwd, "README.md"), "left dirty\n");
-    seedTask(tasks, {
-      id: "closed1",
-      title: "Closed long ago",
-      status: "cancelled",
-      worktreeDir: closed.cwd,
-      branch: closed.branch,
-      repoDir: closed.repoDir,
-    });
-    // A tree whose record is gone, with a commit that never merged.
-    const orphan = await workspace.createTaskWorktree("ghost1");
-    writeFileSync(join(orphan.cwd, "ghost.txt"), "orphaned work\n");
-    await git(orphan.cwd, ["add", "-A"]);
-    await git(orphan.cwd, ["commit", "-m", "orphaned work"]);
-    // A live task's tree is never touched.
-    const live = await workspace.createTaskWorktree("live1");
-    seedTask(tasks, {
-      id: "live1",
-      title: "Live",
-      status: "idle",
-      worktreeDir: live.cwd,
-      branch: live.branch,
-      repoDir: live.repoDir,
-    });
-
-    await supervisor.watch.reconcileFleetHygiene();
-    await workspace.deletionsSettled();
-
-    const repoDir = paths.defaultWorkspaceDir;
-    expect(existsSync(closed.cwd)).toBe(false);
-    expect(tasks.get("closed1")?.workspaceState).toBe("removed");
-    expect(await git(repoDir, ["show", `${kept("closed1")}:README.md`])).toBe("left dirty");
-    expect(existsSync(orphan.cwd)).toBe(false);
-    expect(await git(repoDir, ["show", `${kept("ghost1")}:ghost.txt`])).toBe("orphaned work");
-    expect(await git(repoDir, ["branch", "--list", "fm/task-closed1", "fm/task-ghost1"])).toBe("");
-    expect(existsSync(live.cwd)).toBe(true);
-    expect(await git(repoDir, ["branch", "--list", "--format=%(refname:short)"])).toContain(
-      "fm/task-live1",
-    );
-    expect(await workspace.listWorktreeDirs()).toEqual(["live1"]);
-    expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
-  });
-
-  // Outside report #3591: a person moved a task's copy away and made a worktree of
-  // their own at its path, and the app's cleanups deleted it with its git-ignored files.
-  describe("a folder at a task's place that is not the task's copy", () => {
-    const SECRET = "SECRET=made-by-hand\n";
-
-    /** The person's worktree of the project at `cwd`, holding only a file git ignores. */
-    async function byHand(repoDir: string, cwd: string): Promise<void> {
-      await git(repoDir, ["worktree", "add", "-b", `theirs/${basename(cwd)}`, cwd, "main"]);
-      writeFileSync(join(repoDir, ".git", "info", "exclude"), ".env\n");
-      writeFileSync(join(cwd, ".env"), SECRET);
     }
 
-    async function asItWas(cwd: string): Promise<void> {
-      expect(readFileSync(join(cwd, ".env"), "utf8")).toBe(SECRET);
-      expect(await git(cwd, ["branch", "--show-current"])).toBe(`theirs/${basename(cwd)}`);
-      expect(await git(cwd, ["status", "--porcelain"])).toBe("");
-    }
-
-    async function swappedByHand() {
+    it("a squash-merged task: tree and branch gone, its content recoverable from the kept ref", async () => {
       const harness = await commissionReal();
-      const { cwd, repoDir } = harness;
+      const { cwd, branch, repoDir, taskId, tasks } = harness;
       writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
       await git(cwd, ["add", "-A"]);
       await git(cwd, ["commit", "-m", "fix the meter"]);
-      renameSync(cwd, join(scratchDir("infinitary-moved-copy-"), "moved"));
-      await git(repoDir, ["worktree", "prune"]);
-      await byHand(repoDir, cwd);
-      return harness;
-    }
-
-    it("stands through the task's close, which saves the task's commits and says so", async () => {
-      const harness = await swappedByHand();
-      const { cwd, branch, repoDir, taskId, tasks } = harness;
-      const beforeClose = tasks.timeline(taskId).length;
+      // The pull request merged by squash: main carries the content, but not
+      // the branch's commit - ancestry calls it unlanded forever.
+      await git(repoDir, ["merge", "--squash", branch]);
+      await git(repoDir, ["commit", "-m", "fix the meter (#8)"]);
 
       await cancelAndSettle(harness);
 
-      await asItWas(cwd);
-      expect(tasks.get(taskId)?.workspaceState).toBe("removed");
+      expect(tasks.get(taskId)).toMatchObject({ status: "dropped", workspaceState: "removed" });
+      expect(existsSync(cwd)).toBe(false);
       expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
+      // Ancestry cannot see a squash merge, so a save IS made - harmless,
+      // since the content is also on main.
       expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
-      expect(
-        tasks
-          .timeline(taskId)
-          .slice(beforeClose)
-          .filter((event) => /working copy|saved/.test(event.text))
-          .map(({ feed, text }) => ({ feed, text })),
-      ).toEqual([
-        {
-          feed: true,
-          text: "working copy not in its place - the folder there is not marked as this task's, so it was left as it is",
-        },
-        { feed: false, text: "saved from the task's branch: its 1 commit not in yet" },
-      ]);
     });
 
-    it("stands through Settings' purge, whose one answer names each such folder", async () => {
-      const { cwd, repoDir, supervisor, taskId, tasks, realWorkspace, paths } =
-        await swappedByHand();
-      const other = join(paths.worktreesDir, "other1");
-      seedTask(tasks, {
-        id: "other1",
-        title: "Correct the gauge",
-        status: "idle",
-        worktreeDir: other,
-        branch: "fm/task-other1",
-        repoDir,
+    // INF-2628, the captain's "Release close accepts closed pull requests and
+    // squash merges": LOOK-134's own pull request closed without merging and
+    // another task's squash-merged pull request delivered its work. The first
+    // mate closes it as released on that verified delivery; the task's own
+    // commits, unmerged to history, are kept rather than refused.
+    it("a released close of a task whose own pull request closed unmerged: closes, its squashed commits recoverable from the kept ref", async () => {
+      let ownPull: ForgePull = {
+        number: 66,
+        state: "open",
+        merged: false,
+        headSha: "",
+        base: "main",
+        readiness: "clean",
+      };
+      const harness = await commissionReal({
+        readPull: async (_id, number) => (number === ownPull.number ? ownPull : undefined),
       });
-      await byHand(repoDir, other);
+      const { cwd, branch, repoDir, taskId, tasks, supervisor } = harness;
+      writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
+      await git(cwd, ["add", "-A"]);
+      await git(cwd, ["commit", "-m", "fix the meter"]);
+      const original = await git(cwd, ["rev-parse", "HEAD"]);
+      ownPull = { ...ownPull, headSha: original };
+      tasks.turns.recordReport(taskId, { text: "Fixed the meter on PR #66" });
+      seedDelivery(tasks, taskId, { prUrl: "https://github.com/o/r/pull/66", prNumber: 66 });
+      // Another task's pull request merged the same work by squash: main has
+      // the content, but not this branch's commit.
+      await git(repoDir, ["merge", "--squash", branch]);
+      await git(repoDir, ["commit", "-m", "fix the meter (#65)"]);
 
-      const { refusal } = await supervisor.purgeAllTasks();
-      await realWorkspace?.deletionsSettled();
+      // While its own pull request is open, the close refuses and keeps everything.
+      const held = await supervisor.settling.done.close(taskId, {
+        why: "released",
+        evidence: "PR #65 merged with this work",
+      });
+      expect(held.text).toContain("#66 is still open");
+      expect(tasks.get(taskId)?.status).toBe("active");
+      expect(existsSync(cwd)).toBe(true);
 
-      await asItWas(cwd);
-      await asItWas(other);
-      expect(tasks.get(taskId)).toBeUndefined();
-      for (const folder of [cwd, other])
-        expect(String(refusal)).toContain(
-          `${folder} stays where it is, because it is not marked as a task's own working copy.`,
-        );
+      ownPull = { ...ownPull, state: "closed" };
+      const closed = await supervisor.settling.done.close(taskId, {
+        why: "released",
+        evidence: "PR #65 merged with this work",
+      });
+      expect(closed.text).toContain("Closed");
+      expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "released" });
+      expect(
+        tasks.timeline(taskId).find((entry) => entry.data?.releaseEvidence)?.data,
+      ).toMatchObject({ releaseEvidence: "PR #65 merged with this work" });
+      // The copy goes behind the close's answer (docs/task-record.md, "After the close answers").
+      await closedCopiesParked(harness);
+      expect(existsSync(cwd)).toBe(false);
+      expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
+      // The history rides along: the kept commit holds the original commit and its file.
+      expect(await git(repoDir, ["merge-base", "--is-ancestor", original, kept(taskId)])).toBe("");
+      expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
     });
 
-    it("stands through a close and the next app start on the task's own branch too", async () => {
+    // INF-2626, fix 1 (the captain's "File the checked fixes"): a first mate held
+    // squash-merged tasks open because their commits sit outside the merged
+    // history. settle_task's description now says every close keeps them; this
+    // is the merge close doing so for a pull request already merged by squash.
+    it("the first mate's merge close of a squash-merged task closes it as merged and keeps its own commit (INF-2626)", async () => {
+      const harness = await commissionReal({
+        readPull: async (_id, number) => ({
+          number,
+          state: "closed",
+          merged: true,
+          mergedSha: "squash40",
+          headSha: "head40",
+          base: "main",
+          readiness: "clean",
+        }),
+      });
+      const { cwd, branch, repoDir, taskId, tasks, supervisor } = harness;
+      writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
+      await git(cwd, ["add", "-A"]);
+      await git(cwd, ["commit", "-m", "fix the meter"]);
+      await git(repoDir, ["merge", "--squash", branch]);
+      await git(repoDir, ["commit", "-m", "fix the meter (#40)"]);
+      seedDelivery(tasks, taskId, { prNumber: 40 });
+
+      await supervisor.settling.settle.settleTaskDetailed(taskId, "merge-pr");
+      await vi.waitFor(
+        () => expect(tasks.get(taskId)?.workspaceState).toBe("removed"),
+        REAL_GIT_WAIT,
+      );
+
+      expect(tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "merged" });
+      expect(existsSync(cwd)).toBe(false);
+      expect(await git(repoDir, ["log", "--format=%s", kept(taskId)])).toContain("fix the meter");
+      expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
+    });
+
+    it("a dirty dropped task: tracked and untracked edits recoverable from the kept ref, ignored files not", async () => {
       const harness = await commissionReal();
-      const { cwd, branch, repoDir, taskId, tasks, supervisor, realWorkspace } = harness;
-      renameSync(cwd, join(scratchDir("infinitary-moved-copy-"), "moved"));
-      await git(repoDir, ["worktree", "prune"]);
-      await git(repoDir, ["worktree", "add", cwd, branch]);
-      writeFileSync(join(cwd, ".env"), SECRET);
+      const { cwd, branch, repoDir, taskId, tasks, events } = harness;
+      writeFileSync(join(cwd, ".gitignore"), "node_modules/\n");
+      await git(cwd, ["add", "-A"]);
+      await git(cwd, ["commit", "-m", "ignore deps"]);
+      writeFileSync(join(cwd, "README.md"), "edited, never committed\n");
+      mkdirSync(join(cwd, "src"));
+      writeFileSync(join(cwd, "src", "new.ts"), "export const brandNew = true;\n");
+      mkdirSync(join(cwd, "node_modules"));
+      writeFileSync(join(cwd, "node_modules", "huge.js"), "dependency\n");
+      // The crewmate's own index is left as it was: staged here, unstaged there.
+      await git(cwd, ["add", "README.md"]);
 
       await cancelAndSettle(harness);
-      await supervisor.watch.reconcileFleetHygiene();
-      await realWorkspace?.deletionsSettled();
 
       expect(tasks.get(taskId)?.workspaceState).toBe("removed");
-      expect(readFileSync(join(cwd, ".env"), "utf8")).toBe(SECRET);
-      expect(await git(cwd, ["branch", "--show-current"])).toBe(branch);
+      expect(existsSync(cwd)).toBe(false);
+      expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
+      const ref = kept(taskId);
+      expect(await git(repoDir, ["show", `${ref}:README.md`])).toBe("edited, never committed");
+      expect(await git(repoDir, ["show", `${ref}:src/new.ts`])).toBe(
+        "export const brandNew = true;",
+      );
+      expect(await git(repoDir, ["show", `${ref}:.gitignore`])).toBe("node_modules/");
+      expect(await git(repoDir, ["ls-tree", "-r", "--name-only", ref])).not.toContain(
+        "node_modules",
+      );
+      // ONE commit whose parent is the branch's own head: the history rides along.
+      expect(await git(repoDir, ["log", "--format=%s", ref])).toContain("ignore deps");
+      const saved = tasks.timeline(taskId).find((event) => event.data?.saved);
+      expect(saved).toMatchObject({ feed: false });
+      expect(saved?.text).not.toContain("refs/");
+      expect(JSON.stringify(events)).not.toContain("refs/infinitary");
     });
 
-    // Outside report #3565: what the first words said of a folder made by hand, or of a copy
-    // whose project moved, was that its work could not be saved first.
-    it("stands through an app start, which removes the app's own copy beside it and says why each stays", async () => {
+    // Outside request #1316: the new copy must already contain all saved work, even without a report.
+    it.each([
+      { discard: false, committed: false, edited: true },
+      { discard: true, committed: false, edited: true },
+      { discard: true, committed: true, edited: false },
+      { discard: true, committed: true, edited: true },
+    ])(
+      "Start again restores the saved commit (discard=$discard committed=$committed edited=$edited)",
+      async ({ discard, committed, edited }) => {
+        const harness = await commissionReal();
+        const { supervisor, tasks, crewmate, cwd, repoDir, taskId } = harness;
+        const draft = join(cwd, "draft.txt");
+        if (committed) {
+          writeFileSync(draft, "The harbour chart is half drawn.\n");
+          await git(cwd, ["add", "draft.txt"]);
+          await git(cwd, ["commit", "-m", "Chart the harbour"]);
+        }
+        if (edited) writeFileSync(draft, "Mark the harbour entrance.\n");
+        expect(tasks.get(taskId)?.outcome).toBeNull();
+        // Click immediately after cancellation: restart must join retirement,
+        // not race its save and deliver a branch that is about to disappear.
+        if (discard)
+          await supervisor.settling.settle.settleTask(taskId, "discard", undefined, "captain");
+        else await supervisor.sessions.interruptCrewmate(taskId, "cancel");
+        const result = supervisor.starts.startAgain(taskId, "captain");
+        if (!result.ok) throw new Error(result.text);
+        await result.started;
+        await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+        const fresh = tasks.get(result.task.id);
+        if (!fresh) throw new Error("replacement missing");
+        expect(fresh.worktreeDir).not.toBe(cwd);
+        const head = await git(fresh.worktreeDir, ["rev-parse", "HEAD"]);
+        const saved = await git(repoDir, ["rev-parse", kept(taskId)]);
+        expect(head).toBe(saved);
+        expect(await git(fresh.worktreeDir, ["status", "--porcelain"])).toBe("");
+        const expected = edited ? "Mark the harbour entrance." : "The harbour chart is half drawn.";
+        expect(await git(repoDir, ["show", `${kept(taskId)}:draft.txt`])).toBe(expected);
+        expect(readFileSync(join(fresh.worktreeDir, "draft.txt"), "utf8")).toBe(`${expected}\n`);
+        const brief = crewmate.promptCalls[1] ?? "";
+        expect(brief).toContain(kept(taskId));
+        expect(brief).toContain("already on your branch");
+        const old = tasks.get(taskId);
+        expect(old?.closedReason).toBe(discard ? "discarded" : "cancelled");
+        console.info("Start again recovery", {
+          closed: old?.closedReason,
+          committed,
+          edited,
+          saved,
+          head,
+          expected,
+        });
+        crewmate.finishPrompt();
+        await vi.waitFor(() => expect(tasks.get(fresh.id)?.activity).toBe("idle"), REAL_GIT_WAIT);
+        await supervisor.sessions.interruptCrewmate(fresh.id, "cancel");
+        await vi.waitFor(
+          () => expect(tasks.get(fresh.id)?.workspaceState).toBe("removed"),
+          REAL_GIT_WAIT,
+        );
+        await harness.realWorkspace?.deletionsSettled();
+      },
+    );
+
+    it("the kept ref never shows as a branch, a task branch, or a leftover", async () => {
+      const harness = await commissionReal();
+      const { cwd, repoDir, taskId, events, supervisor, realWorkspace } = harness;
+      writeFileSync(join(cwd, "draft.txt"), "draft\n");
+      await cancelAndSettle(harness);
+
+      expect(await refExists(repoDir, kept(taskId))).toBe(true);
+      expect(await git(repoDir, ["branch", "--all", "--format=%(refname)"])).not.toContain(
+        "refs/infinitary",
+      );
+      expect(await git(repoDir, ["tag", "--list"])).toBe("");
+      expect(await realWorkspace?.listTaskBranches(repoDir)).toEqual([]);
+      await supervisor.watch.reconcileFleetHygiene();
+      expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
+    });
+
+    it("boot: a closed task with its tree present and a tree with no record are both saved and removed", async () => {
       const { supervisor, tasks, realWorkspace, paths, events } = setup(fakeCrewmate(), {
         realWorkspace: true,
       });
       const workspace = realWorkspace as RealWorkspaceService;
-      const at = (name: string) => join(paths.worktreesDir, name);
-      const copy = await workspace.createTaskWorktree("ghost1");
-      // The folder came after the task's close had already put its copy away.
+      // A task closed before this rule existed, its tree left behind dirty.
+      const closed = await workspace.createTaskWorktree("closed1");
+      writeFileSync(join(closed.cwd, "README.md"), "left dirty\n");
       seedTask(tasks, {
         id: "closed1",
-        title: "Closed",
+        title: "Closed long ago",
         status: "cancelled",
-        worktreeDir: at("closed1"),
-        branch: "fm/task-closed1",
-        repoDir: copy.repoDir,
+        worktreeDir: closed.cwd,
+        branch: closed.branch,
+        repoDir: closed.repoDir,
       });
-      tasks.placement.markWorkspaceRemoved("closed1");
-      await byHand(copy.repoDir, at("closed1"));
-      await byHand(copy.repoDir, at("my-try"));
-      await git(paths.worktreesDir, ["clone", "--quiet", copy.repoDir, at("my-clone")]);
-      writeFileSync(join(at("my-clone"), ".env"), SECRET);
-      mkdirSync(at("my-notes"));
-      writeFileSync(join(at("my-notes"), "plan.txt"), "typed by hand\n");
-      await git(paths.worktreesDir, ["clone", "--quiet", copy.repoDir, at("my-broken")]);
-      rmSync(join(at("my-broken"), ".git", "HEAD"));
-      const broken = await workspace.createTaskWorktree("ghost3");
-      rmSync(join(copy.repoDir, ".git", "worktrees", basename(broken.cwd), "HEAD"));
-      const { dir: gone } = gitRepo("gone");
-      await workspace.createTaskWorktree("ghost2", gone);
-      writeFileSync(join(at("ghost2"), "draft.txt"), "never committed\n");
-      renameSync(gone, join(scratchDir("infinitary-moved-project-"), "elsewhere"));
+      // A tree whose record is gone, with a commit that never merged.
+      const orphan = await workspace.createTaskWorktree("ghost1");
+      writeFileSync(join(orphan.cwd, "ghost.txt"), "orphaned work\n");
+      await git(orphan.cwd, ["add", "-A"]);
+      await git(orphan.cwd, ["commit", "-m", "orphaned work"]);
+      // A live task's tree is never touched.
+      const live = await workspace.createTaskWorktree("live1");
+      seedTask(tasks, {
+        id: "live1",
+        title: "Live",
+        status: "idle",
+        worktreeDir: live.cwd,
+        branch: live.branch,
+        repoDir: live.repoDir,
+      });
 
       await supervisor.watch.reconcileFleetHygiene();
       await workspace.deletionsSettled();
 
-      expect(existsSync(copy.cwd)).toBe(false);
-      await asItWas(at("closed1"));
-      await asItWas(at("my-try"));
-      expect(readFileSync(join(at("my-clone"), ".env"), "utf8")).toBe(SECRET);
-      expect(readFileSync(join(at("my-notes"), "plan.txt"), "utf8")).toBe("typed by hand\n");
-      expect(readFileSync(join(at("ghost2"), "draft.txt"), "utf8")).toBe("never committed\n");
-      const notTheTasks = (name: string) =>
-        `${at(name)} stays where it is, because it is not marked as a task's own working copy.`;
-      expect(
-        events.flatMap((event) => (event.type === "firstmate_note" ? [event.text] : [])).sort(),
-      ).toEqual(
-        [
-          ...["closed1", "my-broken", "my-clone", "my-notes", "my-try"].map(notTheTasks),
-          "1 working copy with no task is kept because its work could not be saved first: ghost3.",
-          `${at("ghost2")} stays where it is, because its project's folder is not where it was.`,
-        ].sort(),
+      const repoDir = paths.defaultWorkspaceDir;
+      expect(existsSync(closed.cwd)).toBe(false);
+      expect(tasks.get("closed1")?.workspaceState).toBe("removed");
+      expect(await git(repoDir, ["show", `${kept("closed1")}:README.md`])).toBe("left dirty");
+      expect(existsSync(orphan.cwd)).toBe(false);
+      expect(await git(repoDir, ["show", `${kept("ghost1")}:ghost.txt`])).toBe("orphaned work");
+      expect(await git(repoDir, ["branch", "--list", "fm/task-closed1", "fm/task-ghost1"])).toBe(
+        "",
       );
+      expect(existsSync(live.cwd)).toBe(true);
+      expect(await git(repoDir, ["branch", "--list", "--format=%(refname:short)"])).toContain(
+        "fm/task-live1",
+      );
+      expect(await workspace.listWorktreeDirs()).toEqual(["live1"]);
+      expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
     });
-  });
 
-  // Intent (docs/task-record.md, "After the close answers"): a close answers
-  // before its working copy is saved, so work that builds on that copy waits
-  // for the save, or it starts without the edits nobody had committed.
-  it.each([
-    {
-      builds: "takes its branch",
-      closes: "just before the start",
-      shape: (key: string) => ({ branch_from: key }),
-      startsAt: ({ cwd }: { cwd: string; brief: string }) => git(cwd, ["rev-parse", "HEAD"]),
-    },
-    {
-      builds: "takes its branch",
-      closes: "while the start is under way",
-      shape: (key: string) => ({ branch_from: key }),
-      startsAt: ({ cwd }: { cwd: string; brief: string }) => git(cwd, ["rev-parse", "HEAD"]),
-    },
-    {
-      builds: "brings its work together with another task's",
-      closes: "just before the start",
-      shape: (key: string) => ({ merge_from: [key, "gauge"] }),
-      startsAt: async ({ brief }: { cwd: string; brief: string }) => brief,
-    },
-  ])(
-    "a task that $builds starts only once the task closed $closes has its edits saved",
-    async ({ closes, shape, startsAt }) => {
-      const harness = await commissionReal();
-      const { supervisor, tasks, crewmate, taskId, cwd, repoDir, realWorkspace } = harness;
-      if (!realWorkspace) throw new Error("The harness has no real workspace.");
-      writeFileSync(join(cwd, "meter.txt"), "edited, never committed\n");
-      seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "idle" });
-      tasks.close("gauge", { status: "done", reason: "finished", actor: "host" });
-      const next = supervisor.intake.plan({
-        title: "Relabel the dial",
-        intent: intentOf("relabel the dial"),
-        shape: shape(tasks.get(taskId)?.key ?? taskId),
-      });
-      // The save goes on once the start either waits for it or begins without it.
-      const reached = deferred<void>();
-      const retire = realWorkspace.retireTaskWorktree.bind(realWorkspace);
-      vi.spyOn(realWorkspace, "retireTaskWorktree").mockImplementationOnce(async (...asked) => {
-        await reached.promise;
-        return retire(...asked);
-      });
-      const created = vi.spyOn(realWorkspace, "createTaskWorktree");
-      const waited = vi.spyOn(supervisor.settling.closing, "workspaceRetired");
-      const close = () =>
-        supervisor.settling.closing.closeTask(taskId, {
-          status: "done",
-          reason: "finished",
-          actor: "firstmate",
-        });
-      if (closes === "just before the start") await close();
-      else {
-        // The start asks for the repository once it has looked for copies to wait for.
-        const repository = realWorkspace.ensureDefaultRepo.bind(realWorkspace);
-        vi.spyOn(realWorkspace, "ensureDefaultRepo").mockImplementationOnce(async () => {
-          await close();
-          return repository();
-        });
+    // Outside report #3591: a person moved a task's copy away and made a worktree of
+    // their own at its path, and the app's cleanups deleted it with its git-ignored files.
+    describe("a folder at a task's place that is not the task's copy", () => {
+      const SECRET = "SECRET=made-by-hand\n";
+
+      /** The person's worktree of the project at `cwd`, holding only a file git ignores. */
+      async function byHand(repoDir: string, cwd: string): Promise<void> {
+        await git(repoDir, ["worktree", "add", "-b", `theirs/${basename(cwd)}`, cwd, "main"]);
+        writeFileSync(join(repoDir, ".git", "info", "exclude"), ".env\n");
+        writeFileSync(join(cwd, ".env"), SECRET);
       }
 
-      const started = supervisor.starts.startQueuedNow(next.key);
-      await vi.waitFor(
-        () =>
-          expect(
-            waited.mock.calls.length + created.mock.calls.length,
-            "the start got going",
-          ).not.toBe(0),
-        REAL_GIT_WAIT,
-      );
-      expect(created).not.toHaveBeenCalled();
-      reached.resolve();
-      await started;
+      async function asItWas(cwd: string): Promise<void> {
+        expect(readFileSync(join(cwd, ".env"), "utf8")).toBe(SECRET);
+        expect(await git(cwd, ["branch", "--show-current"])).toBe(`theirs/${basename(cwd)}`);
+        expect(await git(cwd, ["status", "--porcelain"])).toBe("");
+      }
 
-      await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
-      const saved = await git(repoDir, ["rev-parse", kept(taskId)]);
-      expect(await git(repoDir, ["show", `${saved}:meter.txt`])).toBe("edited, never committed");
-      expect(
-        await startsAt({
-          cwd: tasks.get(next.id)?.worktreeDir ?? "",
-          brief: crewmate.promptCalls[1] ?? "",
-        }),
-      ).toContain(saved);
-      await closedCopiesParked(harness);
-      await supervisor.disposeAll();
-    },
-  );
+      async function swappedByHand() {
+        const harness = await commissionReal();
+        const { cwd, repoDir } = harness;
+        writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
+        await git(cwd, ["add", "-A"]);
+        await git(cwd, ["commit", "-m", "fix the meter"]);
+        renameSync(cwd, join(scratchDir("infinitary-moved-copy-"), "moved"));
+        await git(repoDir, ["worktree", "prune"]);
+        await byHand(repoDir, cwd);
+        return harness;
+      }
 
-  // Same intent: a task can also close once a start has taken its commit, or
-  // before a failed start is tried again on the copy it left. Its edits are
-  // then saved too late for the new copy, so only the brief can tell.
-  it.each([
-    { closes: "while the copy that builds on it is made", failsFirst: false },
-    { closes: "between a failed start and its retry", failsFirst: true },
-  ])(
-    "a task whose source closes $closes is told to bring in the edits saved since",
-    async ({ failsFirst }) => {
-      const harness = await commissionReal();
-      const { supervisor, tasks, sessions, crewmate, taskId, cwd, realWorkspace } = harness;
-      if (!realWorkspace) throw new Error("The harness has no real workspace.");
-      writeFileSync(join(cwd, "meter.txt"), "edited, never committed\n");
-      const next = supervisor.intake.plan({
-        title: "Relabel the dial",
-        intent: intentOf("relabel the dial"),
-        shape: { branch_from: tasks.get(taskId)?.key ?? taskId },
+      it("stands through the task's close, which saves the task's commits and says so", async () => {
+        const harness = await swappedByHand();
+        const { cwd, branch, repoDir, taskId, tasks } = harness;
+        const beforeClose = tasks.timeline(taskId).length;
+
+        await cancelAndSettle(harness);
+
+        await asItWas(cwd);
+        expect(tasks.get(taskId)?.workspaceState).toBe("removed");
+        expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
+        expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
+        expect(
+          tasks
+            .timeline(taskId)
+            .slice(beforeClose)
+            .filter((event) => /working copy|saved/.test(event.text))
+            .map(({ feed, text }) => ({ feed, text })),
+        ).toEqual([
+          {
+            feed: true,
+            text: "working copy not in its place - the folder there is not marked as this task's, so it was left as it is",
+          },
+          { feed: false, text: "saved from the task's branch: its 1 commit not in yet" },
+        ]);
       });
-      const close = () =>
-        supervisor.settling.closing.closeTask(taskId, {
-          status: "done",
-          reason: "finished",
-          actor: "firstmate",
+
+      it("stands through Settings' purge, whose one answer names each such folder", async () => {
+        const { cwd, repoDir, supervisor, taskId, tasks, realWorkspace, paths } =
+          await swappedByHand();
+        const other = join(paths.worktreesDir, "other1");
+        seedTask(tasks, {
+          id: "other1",
+          title: "Correct the gauge",
+          status: "idle",
+          worktreeDir: other,
+          branch: "fm/task-other1",
+          repoDir,
         });
-      const make = realWorkspace.createTaskWorktree.bind(realWorkspace);
-      const making = vi.spyOn(realWorkspace, "createTaskWorktree");
-      if (failsFirst) {
-        vi.mocked(sessions.open).mockRejectedValueOnce(new Error("Claude is not signed in here."));
-        await supervisor.starts.startQueuedNow(next.key);
+        await byHand(repoDir, other);
+
+        const { refusal } = await supervisor.purgeAllTasks();
+        await realWorkspace?.deletionsSettled();
+
+        await asItWas(cwd);
+        await asItWas(other);
+        expect(tasks.get(taskId)).toBeUndefined();
+        for (const folder of [cwd, other])
+          expect(String(refusal)).toContain(
+            `${folder} stays where it is, because it is not marked as a task's own working copy.`,
+          );
+      });
+
+      it("stands through a close and the next app start on the task's own branch too", async () => {
+        const harness = await commissionReal();
+        const { cwd, branch, repoDir, taskId, tasks, supervisor, realWorkspace } = harness;
+        renameSync(cwd, join(scratchDir("infinitary-moved-copy-"), "moved"));
+        await git(repoDir, ["worktree", "prune"]);
+        await git(repoDir, ["worktree", "add", cwd, branch]);
+        writeFileSync(join(cwd, ".env"), SECRET);
+
+        await cancelAndSettle(harness);
+        await supervisor.watch.reconcileFleetHygiene();
+        await realWorkspace?.deletionsSettled();
+
+        expect(tasks.get(taskId)?.workspaceState).toBe("removed");
+        expect(readFileSync(join(cwd, ".env"), "utf8")).toBe(SECRET);
+        expect(await git(cwd, ["branch", "--show-current"])).toBe(branch);
+      });
+
+      // Outside report #3565: what the first words said of a folder made by hand, or of a copy
+      // whose project moved, was that its work could not be saved first.
+      it("stands through an app start, which removes the app's own copy beside it and says why each stays", async () => {
+        const { supervisor, tasks, realWorkspace, paths, events } = setup(fakeCrewmate(), {
+          realWorkspace: true,
+        });
+        const workspace = realWorkspace as RealWorkspaceService;
+        const at = (name: string) => join(paths.worktreesDir, name);
+        const copy = await workspace.createTaskWorktree("ghost1");
+        // The folder came after the task's close had already put its copy away.
+        seedTask(tasks, {
+          id: "closed1",
+          title: "Closed",
+          status: "cancelled",
+          worktreeDir: at("closed1"),
+          branch: "fm/task-closed1",
+          repoDir: copy.repoDir,
+        });
+        tasks.placement.markWorkspaceRemoved("closed1");
+        await byHand(copy.repoDir, at("closed1"));
+        await byHand(copy.repoDir, at("my-try"));
+        await git(paths.worktreesDir, ["clone", "--quiet", copy.repoDir, at("my-clone")]);
+        writeFileSync(join(at("my-clone"), ".env"), SECRET);
+        mkdirSync(at("my-notes"));
+        writeFileSync(join(at("my-notes"), "plan.txt"), "typed by hand\n");
+        await git(paths.worktreesDir, ["clone", "--quiet", copy.repoDir, at("my-broken")]);
+        rmSync(join(at("my-broken"), ".git", "HEAD"));
+        const broken = await workspace.createTaskWorktree("ghost3");
+        rmSync(join(copy.repoDir, ".git", "worktrees", basename(broken.cwd), "HEAD"));
+        const { dir: gone } = gitRepo("gone");
+        await workspace.createTaskWorktree("ghost2", gone);
+        writeFileSync(join(at("ghost2"), "draft.txt"), "never committed\n");
+        renameSync(gone, join(scratchDir("infinitary-moved-project-"), "elsewhere"));
+
+        await supervisor.watch.reconcileFleetHygiene();
+        await workspace.deletionsSettled();
+
+        expect(existsSync(copy.cwd)).toBe(false);
+        await asItWas(at("closed1"));
+        await asItWas(at("my-try"));
+        expect(readFileSync(join(at("my-clone"), ".env"), "utf8")).toBe(SECRET);
+        expect(readFileSync(join(at("my-notes"), "plan.txt"), "utf8")).toBe("typed by hand\n");
+        expect(readFileSync(join(at("ghost2"), "draft.txt"), "utf8")).toBe("never committed\n");
+        const notTheTasks = (name: string) =>
+          `${at(name)} stays where it is, because it is not marked as a task's own working copy.`;
+        expect(
+          events.flatMap((event) => (event.type === "firstmate_note" ? [event.text] : [])).sort(),
+        ).toEqual(
+          [
+            ...["closed1", "my-broken", "my-clone", "my-notes", "my-try"].map(notTheTasks),
+            "1 working copy with no task is kept because its work could not be saved first: ghost3.",
+            `${at("ghost2")} stays where it is, because its project's folder is not where it was.`,
+          ].sort(),
+        );
+      });
+    });
+
+    // Intent (docs/task-record.md, "After the close answers"): a close answers
+    // before its working copy is saved, so work that builds on that copy waits
+    // for the save, or it starts without the edits nobody had committed.
+    it.each([
+      {
+        builds: "takes its branch",
+        closes: "just before the start",
+        shape: (key: string) => ({ branch_from: key }),
+        startsAt: ({ cwd }: { cwd: string; brief: string }) => git(cwd, ["rev-parse", "HEAD"]),
+      },
+      {
+        builds: "takes its branch",
+        closes: "while the start is under way",
+        shape: (key: string) => ({ branch_from: key }),
+        startsAt: ({ cwd }: { cwd: string; brief: string }) => git(cwd, ["rev-parse", "HEAD"]),
+      },
+      {
+        builds: "brings its work together with another task's",
+        closes: "just before the start",
+        shape: (key: string) => ({ merge_from: [key, "gauge"] }),
+        startsAt: async ({ brief }: { cwd: string; brief: string }) => brief,
+      },
+    ])(
+      "a task that $builds starts only once the task closed $closes has its edits saved",
+      async ({ closes, shape, startsAt }) => {
+        const harness = await commissionReal();
+        const { supervisor, tasks, crewmate, taskId, cwd, repoDir, realWorkspace } = harness;
+        if (!realWorkspace) throw new Error("The harness has no real workspace.");
+        writeFileSync(join(cwd, "meter.txt"), "edited, never committed\n");
+        seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "idle" });
+        tasks.close("gauge", { status: "done", reason: "finished", actor: "host" });
+        const next = supervisor.intake.plan({
+          title: "Relabel the dial",
+          intent: intentOf("relabel the dial"),
+          shape: shape(tasks.get(taskId)?.key ?? taskId),
+        });
+        // The save goes on once the start either waits for it or begins without it.
+        const reached = deferred<void>();
+        const retire = realWorkspace.retireTaskWorktree.bind(realWorkspace);
+        vi.spyOn(realWorkspace, "retireTaskWorktree").mockImplementationOnce(async (...asked) => {
+          await reached.promise;
+          return retire(...asked);
+        });
+        const created = vi.spyOn(realWorkspace, "createTaskWorktree");
+        const waited = vi.spyOn(supervisor.settling.closing, "workspaceRetired");
+        const close = () =>
+          supervisor.settling.closing.closeTask(taskId, {
+            status: "done",
+            reason: "finished",
+            actor: "firstmate",
+          });
+        if (closes === "just before the start") await close();
+        else {
+          // The start asks for the repository once it has looked for copies to wait for.
+          const repository = realWorkspace.ensureDefaultRepo.bind(realWorkspace);
+          vi.spyOn(realWorkspace, "ensureDefaultRepo").mockImplementationOnce(async () => {
+            await close();
+            return repository();
+          });
+        }
+
+        const started = supervisor.starts.startQueuedNow(next.key);
         await vi.waitFor(
-          () => expect(tasks.get(next.id)?.startNotice).toContain("not signed in"),
+          () =>
+            expect(
+              waited.mock.calls.length + created.mock.calls.length,
+              "the start got going",
+            ).not.toBe(0),
           REAL_GIT_WAIT,
         );
-        await close();
-      } else
-        making.mockImplementationOnce(async (...asked) => {
-          await close();
-          return make(...asked);
-        });
+        expect(created).not.toHaveBeenCalled();
+        reached.resolve();
+        await started;
 
-      await supervisor.starts.startQueuedNow(next.key);
-      await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
-
-      expect(making).toHaveBeenCalledTimes(failsFirst ? 2 : 1);
-      const copy = tasks.get(next.id)?.worktreeDir ?? "";
-      const brief = crewmate.promptCalls[1] ?? "";
-      expect(existsSync(join(copy, "meter.txt"))).toBe(false);
-      expect(brief).not.toContain("its commits are already on your branch");
-      const told = /run git (merge \S+), then/.exec(brief)?.[1] ?? "the brief names no merge";
-      await git(copy, told.split(" "));
-      expect(readFileSync(join(copy, "meter.txt"), "utf8")).toBe("edited, never committed\n");
-      await closedCopiesParked(harness);
-      await supervisor.disposeAll();
-    },
-  );
-
-  it("a save that fails keeps the tree and branch, and says so in the feed", async () => {
-    const harness = await commissionReal();
-    const { cwd, branch, repoDir, taskId, tasks } = harness;
-    writeFileSync(join(cwd, "precious.txt"), "unsaved work\n");
-    // Git can no longer write objects: the save cannot happen.
-    const objects = join(repoDir, ".git", "objects");
-    execFileSync("chmod", ["-R", "a-w", objects]);
-    try {
-      await harness.supervisor.sessions.interruptCrewmate(taskId, "cancel");
-      await vi.waitFor(
-        () => expect(tasks.timeline(taskId).find((event) => event.data?.kept)).toBeTruthy(),
-        REAL_GIT_WAIT,
-      );
-    } finally {
-      execFileSync("chmod", ["-R", "u+w", objects]);
-    }
-    expect(tasks.get(taskId)?.workspaceState).toBe("present");
-    expect(readFileSync(join(cwd, "precious.txt"), "utf8")).toBe("unsaved work\n");
-    expect(await git(repoDir, ["branch", "--list", "--format=%(refname:short)", branch])).toBe(
-      branch,
+        await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+        const saved = await git(repoDir, ["rev-parse", kept(taskId)]);
+        expect(await git(repoDir, ["show", `${saved}:meter.txt`])).toBe("edited, never committed");
+        expect(
+          await startsAt({
+            cwd: tasks.get(next.id)?.worktreeDir ?? "",
+            brief: crewmate.promptCalls[1] ?? "",
+          }),
+        ).toContain(saved);
+        await closedCopiesParked(harness);
+        await supervisor.disposeAll();
+      },
     );
-    expect(tasks.timeline(taskId).find((event) => event.data?.kept)).toMatchObject({
-      feed: true,
-      text: "working copy kept - its work could not be saved first; discard to remove it",
+
+    // Same intent: a task can also close once a start has taken its commit, or
+    // before a failed start is tried again on the copy it left. Its edits are
+    // then saved too late for the new copy, so only the brief can tell.
+    it.each([
+      { closes: "while the copy that builds on it is made", failsFirst: false },
+      { closes: "between a failed start and its retry", failsFirst: true },
+    ])(
+      "a task whose source closes $closes is told to bring in the edits saved since",
+      async ({ failsFirst }) => {
+        const harness = await commissionReal();
+        const { supervisor, tasks, sessions, crewmate, taskId, cwd, realWorkspace } = harness;
+        if (!realWorkspace) throw new Error("The harness has no real workspace.");
+        writeFileSync(join(cwd, "meter.txt"), "edited, never committed\n");
+        const next = supervisor.intake.plan({
+          title: "Relabel the dial",
+          intent: intentOf("relabel the dial"),
+          shape: { branch_from: tasks.get(taskId)?.key ?? taskId },
+        });
+        const close = () =>
+          supervisor.settling.closing.closeTask(taskId, {
+            status: "done",
+            reason: "finished",
+            actor: "firstmate",
+          });
+        const make = realWorkspace.createTaskWorktree.bind(realWorkspace);
+        const making = vi.spyOn(realWorkspace, "createTaskWorktree");
+        if (failsFirst) {
+          vi.mocked(sessions.open).mockRejectedValueOnce(
+            new Error("Claude is not signed in here."),
+          );
+          await supervisor.starts.startQueuedNow(next.key);
+          await vi.waitFor(
+            () => expect(tasks.get(next.id)?.startNotice).toContain("not signed in"),
+            REAL_GIT_WAIT,
+          );
+          await close();
+        } else
+          making.mockImplementationOnce(async (...asked) => {
+            await close();
+            return make(...asked);
+          });
+
+        await supervisor.starts.startQueuedNow(next.key);
+        await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+
+        expect(making).toHaveBeenCalledTimes(failsFirst ? 2 : 1);
+        const copy = tasks.get(next.id)?.worktreeDir ?? "";
+        const brief = crewmate.promptCalls[1] ?? "";
+        expect(existsSync(join(copy, "meter.txt"))).toBe(false);
+        expect(brief).not.toContain("its commits are already on your branch");
+        const told = /run git (merge \S+), then/.exec(brief)?.[1] ?? "the brief names no merge";
+        await git(copy, told.split(" "));
+        expect(readFileSync(join(copy, "meter.txt"), "utf8")).toBe("edited, never committed\n");
+        await closedCopiesParked(harness);
+        await supervisor.disposeAll();
+      },
+    );
+
+    it("a save that fails keeps the tree and branch, and says so in the feed", async () => {
+      const harness = await commissionReal();
+      const { cwd, branch, repoDir, taskId, tasks } = harness;
+      writeFileSync(join(cwd, "precious.txt"), "unsaved work\n");
+      // Git can no longer write objects: the save cannot happen.
+      const objects = join(repoDir, ".git", "objects");
+      execFileSync("chmod", ["-R", "a-w", objects]);
+      try {
+        await harness.supervisor.sessions.interruptCrewmate(taskId, "cancel");
+        await vi.waitFor(
+          () => expect(tasks.timeline(taskId).find((event) => event.data?.kept)).toBeTruthy(),
+          REAL_GIT_WAIT,
+        );
+      } finally {
+        execFileSync("chmod", ["-R", "u+w", objects]);
+      }
+      expect(tasks.get(taskId)?.workspaceState).toBe("present");
+      expect(readFileSync(join(cwd, "precious.txt"), "utf8")).toBe("unsaved work\n");
+      expect(await git(repoDir, ["branch", "--list", "--format=%(refname:short)", branch])).toBe(
+        branch,
+      );
+      expect(tasks.timeline(taskId).find((event) => event.data?.kept)).toMatchObject({
+        feed: true,
+        text: "working copy kept - its work could not be saved first; discard to remove it",
+      });
     });
-  });
-});
+  },
+);
 
 describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
   // The host's one clock (P5): the case moves `hostNow`; nothing fakes a timer.

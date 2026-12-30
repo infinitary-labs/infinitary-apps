@@ -60,7 +60,9 @@ test.beforeEach(async () => {
   seedHostedOrigins(db, userDataDir);
   db.close();
   launched = await launchApp({ withMockProvider: true, userDataDir, env: SHORT_TICK });
-  await (await holdCpuBusy(launched))();
+  await (
+    await holdCpuBusy(launched)
+  )();
   await replayMemoryWithRoom(launched);
   await expect
     .poll(() => homeReading(launched), { timeout: 90_000 })

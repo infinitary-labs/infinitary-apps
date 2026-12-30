@@ -24,7 +24,7 @@ function macIcon() {
   expect(icns.toString("ascii", 0, 4), "mac.icon is an icns").toBe("icns");
   expect(icns.readUInt32BE(4)).toBe(icns.length);
   const entries = new Map<string, Buffer>();
-  for (let offset = 8; offset < icns.length; ) {
+  for (let offset = 8; offset < icns.length;) {
     const length = icns.readUInt32BE(offset + 4);
     entries.set(
       icns.toString("ascii", offset, offset + 4),
@@ -46,7 +46,7 @@ function iconPixels(png: Buffer) {
   expect([2, 6]).toContain(png[25]);
   expect(png[28]).toBe(0); // non-interlaced
   const chunks: Buffer[] = [];
-  for (let offset = 8; offset < png.length; ) {
+  for (let offset = 8; offset < png.length;) {
     const length = png.readUInt32BE(offset);
     if (png.toString("ascii", offset + 4, offset + 8) === "IDAT") {
       chunks.push(png.subarray(offset + 8, offset + 8 + length));
@@ -172,7 +172,7 @@ it("stores the small Mac icon sizes in a form macOS's icon service draws", () =>
 // other repeats the next byte n-0x80+3 times. Returns the first channel.
 function unpackBits(data: Buffer, length: number) {
   const out: number[] = [];
-  for (let i = 0; out.length < length && i < data.length; ) {
+  for (let i = 0; out.length < length && i < data.length;) {
     const n = data[i++] ?? 0;
     if (n < 0x80) {
       for (let k = 0; k <= n; k++) out.push(data[i++] ?? 0);

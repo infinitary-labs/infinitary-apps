@@ -371,9 +371,9 @@ export class ProjectStore {
    * the task insert's transaction so a key is never minted without its row.
    */
   allocateSeq(projectId: string): { seq: number; key: string } {
-    const row = this.db.prepare("SELECT key, next_seq FROM projects WHERE id = ?").get(projectId) as
-      | { key: string; next_seq: number }
-      | undefined;
+    const row = this.db
+      .prepare("SELECT key, next_seq FROM projects WHERE id = ?")
+      .get(projectId) as { key: string; next_seq: number } | undefined;
     if (!row) throw new Error(`Unknown project "${projectId}".`);
     this.db.prepare("UPDATE projects SET next_seq = next_seq + 1 WHERE id = ?").run(projectId);
     return { seq: row.next_seq, key: `${row.key}-${row.next_seq}` };

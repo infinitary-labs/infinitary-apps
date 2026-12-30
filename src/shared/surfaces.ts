@@ -1,6 +1,4 @@
-import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import activityManifest from "../panels/activity/manifest.json" with { type: "json" };
 import automationManifest from "../panels/automation/manifest.json" with { type: "json" };
 import knowledgeManifest from "../panels/knowledge/manifest.json" with { type: "json" };

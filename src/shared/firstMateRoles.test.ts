@@ -173,20 +173,18 @@ function starts(): World[] {
     for (const b of KINDS)
       worlds.push([
         { id: "home", kind: "mac", phone: false, roles: { ...RUNNER_ROLES }, away: false },
-        ...[a, b].map(
-          (each, index): Computer => ({
-            id: `c${index + 1}`,
-            ...each,
-            // Every way of adding a computer turns on each part it has, and keeps no copy yet.
-            roles: {
-              control: each.kind !== "work",
-              work: each.kind !== "view",
-              run: false,
-              runs: false,
-            },
-            away: false,
-          }),
-        ),
+        ...[a, b].map((each, index): Computer => ({
+          id: `c${index + 1}`,
+          ...each,
+          // Every way of adding a computer turns on each part it has, and keeps no copy yet.
+          roles: {
+            control: each.kind !== "work",
+            work: each.kind !== "view",
+            run: false,
+            runs: false,
+          },
+          away: false,
+        })),
       ]);
   return worlds;
 }

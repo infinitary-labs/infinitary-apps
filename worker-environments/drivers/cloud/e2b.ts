@@ -172,7 +172,7 @@ export class E2b implements Provider {
         body: { fromTemplate: template },
       });
       const path = `/templates/${templateID}/builds/${buildID}/status`;
-      for (let build: Build = { status: "waiting" }; build.status !== "ready"; ) {
+      for (let build: Build = { status: "waiting" }; build.status !== "ready";) {
         if (build.status === "error") {
           const why = build.reason?.message ?? "no reason given";
           throw providerFailed(`E2B did not build a machine of this size: ${why}`, true);

@@ -489,7 +489,7 @@ function pinnedRowsOf(
   // Whether a parent, or one of its own parents, is pinned: then the task lists under it.
   const pinnedAbove = (task: PanelTaskRow) => {
     const seen = new Set([task.id]);
-    for (let up = task.parentId; up !== null && !seen.has(up); ) {
+    for (let up = task.parentId; up !== null && !seen.has(up);) {
       seen.add(up);
       const parent = byId.get(up);
       if (!parent) return false;

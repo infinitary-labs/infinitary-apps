@@ -240,28 +240,32 @@ test("a paired phone gets at most ten pictures a second, and a password field in
   }
 });
 
-test("a paired phone gets one sharp still of a page that rests, which the page does not notice", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "a hidden window gives a still on a Mac alone");
-  const crew = await serve((path) => (path === "/rests" ? RESTS : REPAINTS));
-  const { phone, other, take, input, pageTitle, close } = await watched(
-    `http://127.0.0.1:${crew.port}/`,
-  );
-  try {
-    await take();
-    await input({ kind: "open", url: `http://127.0.0.1:${crew.port}/rests` });
-    // Told three seconds after the page was drawn, so whatever followed its still is here too.
-    await expect.poll(pageTitle, { timeout: 15_000 }).toBe("Rested");
-    await expect.poll(() => pictures(phone).at(-1)?.sharp).toBe(true);
-    const still = pictures(phone).at(-1) as TaskBrowserFrame;
-    const drawn = jpegSize(Buffer.from(still.data, "base64"));
-    expect([drawn?.width, drawn?.height]).toEqual([2 * still.width, 2 * still.height]);
-    expect(pictures(phone).filter((frame) => frame.data === still.data)).toHaveLength(1);
-    expect(pictures(phone).at(-2)?.sharp).toBeUndefined();
-    expect(pictures(other).some((frame) => "field" in frame || "sharp" in frame)).toBe(false);
-  } finally {
-    await close();
-    await closeSite(crew.server);
-  }
-});
+test(
+  "a paired phone gets one sharp still of a page that rests, which the page does not notice",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "a hidden window gives a still on a Mac alone");
+    const crew = await serve((path) => (path === "/rests" ? RESTS : REPAINTS));
+    const { phone, other, take, input, pageTitle, close } = await watched(
+      `http://127.0.0.1:${crew.port}/`,
+    );
+    try {
+      await take();
+      await input({ kind: "open", url: `http://127.0.0.1:${crew.port}/rests` });
+      // Told three seconds after the page was drawn, so whatever followed its still is here too.
+      await expect.poll(pageTitle, { timeout: 15_000 }).toBe("Rested");
+      await expect.poll(() => pictures(phone).at(-1)?.sharp).toBe(true);
+      const still = pictures(phone).at(-1) as TaskBrowserFrame;
+      const drawn = jpegSize(Buffer.from(still.data, "base64"));
+      expect([drawn?.width, drawn?.height]).toEqual([2 * still.width, 2 * still.height]);
+      expect(pictures(phone).filter((frame) => frame.data === still.data)).toHaveLength(1);
+      expect(pictures(phone).at(-2)?.sharp).toBeUndefined();
+      expect(pictures(other).some((frame) => "field" in frame || "sharp" in frame)).toBe(false);
+    } finally {
+      await close();
+      await closeSite(crew.server);
+    }
+  },
+);

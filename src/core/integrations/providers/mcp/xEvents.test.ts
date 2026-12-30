@@ -410,51 +410,55 @@ describe("X's mention event (INF-14405 part x-mentions)", () => {
  */
 describe("each mention someone else posts after a rule starts listening is told exactly once", () => {
   const ROUNDS = 3;
-  it(`holds for every case up to ${ROUNDS} looks of two posts each by three authors`, {
-    timeout: 300_000,
-  }, async () => {
-    const h = await xMentions();
-    const row = h.row()?.id ?? "";
-    const authors = [ADA, GRACE, h.me];
-    // Each round: no post, one by any author, or two in any order of authors.
-    const rounds: (typeof ADA)[][] = [
-      [],
-      ...authors.map((one) => [one]),
-      ...authors.flatMap((one) => authors.map((two) => [one, two])),
-    ];
-    const cases: (typeof ADA)[][][] = [[]];
-    for (let round = 0; round < ROUNDS; round += 1)
-      cases.splice(
-        0,
-        cases.length,
-        ...cases.flatMap((prefix) => rounds.map((posts) => [...prefix, posts])),
-      );
-    let checked = 0;
-    for (const filter of [undefined, { from: `@${ADA.username}` }])
-      for (const plan of cases) {
-        h.api.mentions.splice(0);
-        const before = h.post(-60, ADA);
-        let looked = await h.integrations.look(row, "mentioned", null, filter);
-        let cursor = looked.cursor;
-        const told: string[] = [...looked.items.map((item) => item.id)];
-        const expected: string[] = [];
-        let seconds = 0;
-        for (const posts of plan) {
-          for (const author of posts) {
-            seconds += 1;
-            const id = h.post(seconds, author);
-            if (author !== h.me && (!filter || author === ADA)) expected.push(id);
+  it(
+    `holds for every case up to ${ROUNDS} looks of two posts each by three authors`,
+    {
+      timeout: 300_000,
+    },
+    async () => {
+      const h = await xMentions();
+      const row = h.row()?.id ?? "";
+      const authors = [ADA, GRACE, h.me];
+      // Each round: no post, one by any author, or two in any order of authors.
+      const rounds: (typeof ADA)[][] = [
+        [],
+        ...authors.map((one) => [one]),
+        ...authors.flatMap((one) => authors.map((two) => [one, two])),
+      ];
+      const cases: (typeof ADA)[][][] = [[]];
+      for (let round = 0; round < ROUNDS; round += 1)
+        cases.splice(
+          0,
+          cases.length,
+          ...cases.flatMap((prefix) => rounds.map((posts) => [...prefix, posts])),
+        );
+      let checked = 0;
+      for (const filter of [undefined, { from: `@${ADA.username}` }])
+        for (const plan of cases) {
+          h.api.mentions.splice(0);
+          const before = h.post(-60, ADA);
+          let looked = await h.integrations.look(row, "mentioned", null, filter);
+          let cursor = looked.cursor;
+          const told: string[] = [...looked.items.map((item) => item.id)];
+          const expected: string[] = [];
+          let seconds = 0;
+          for (const posts of plan) {
+            for (const author of posts) {
+              seconds += 1;
+              const id = h.post(seconds, author);
+              if (author !== h.me && (!filter || author === ADA)) expected.push(id);
+            }
+            looked = await h.integrations.look(row, "mentioned", cursor, filter);
+            cursor = looked.cursor;
+            told.push(...looked.items.map((item) => item.id));
           }
-          looked = await h.integrations.look(row, "mentioned", cursor, filter);
-          cursor = looked.cursor;
-          told.push(...looked.items.map((item) => item.id));
+          expect(told, `${JSON.stringify(filter)} ${JSON.stringify(plan)}`).toEqual(expected);
+          expect(told).not.toContain(before);
+          checked += 1;
         }
-        expect(told, `${JSON.stringify(filter)} ${JSON.stringify(plan)}`).toEqual(expected);
-        expect(told).not.toContain(before);
-        checked += 1;
-      }
-    expect(checked).toBe(2 * rounds.length ** ROUNDS);
-  });
+      expect(checked).toBe(2 * rounds.length ** ROUNDS);
+    },
+  );
 });
 
 describe("the fetch X's event reaches X through", () => {

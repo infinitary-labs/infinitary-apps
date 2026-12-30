@@ -768,8 +768,7 @@ export function drawFrame(
       const ang = -Math.PI / 2 + easeInOut(clamp01((et - 0.1) / 0.75)) * TAU;
       sim.gaze.look(Math.cos(ang) * 0.9, Math.sin(ang) * 0.7);
     } else if (fv === "yawn") sim.gaze.look(0, -0.35 * pulse(et, 0.12, 0.62));
-    else if (fv === "blackhole")
-      sim.gaze.look(0, 0.12); // concentrating
+    else if (fv === "blackhole") sim.gaze.look(0, 0.12); // concentrating
     else if (con) sim.gaze.look(con.gaze[0], con.gaze[1]);
     else if (fv === "saturn") sim.gaze.look(0, 0.1);
     else if (wp) sim.gaze.look(wp.look[0], wp.look[1]);

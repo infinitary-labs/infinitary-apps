@@ -2,9 +2,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import { LEFT_OUT_WORDS } from "../../src/core/batches/combine";
 import { DELIVERY_WORDS } from "../../src/core/orchestrator/deliveryWakes";
 import { candidateHead } from "../../src/core/orchestrator/mergeAuthorization";

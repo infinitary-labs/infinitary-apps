@@ -800,7 +800,7 @@ export class UsageStore {
              ? `LEFT JOIN task_contracts c ON c.task_id = t.id
                     LEFT JOIN task_routing_requests r ON r.task_id = t.id`
              : ""
-}
+         }
          WHERE t.id IN (SELECT value FROM json_each(?))`,
       )
       .all(JSON.stringify(ids)) as {
@@ -879,25 +879,23 @@ export class UsageStore {
     return {
       query,
       matching,
-      tasks: rows.map(
-        (row): UsageTask => ({
-          task: { key: row.key, title: row.title, project: row.project },
-          createdAt: row.created_at,
-          amount: amountOf(row),
-          reported: {
-            input: row.reported_input,
-            output: row.reported_output,
-            cacheRead: row.reported_cache_read,
-            cacheWrite: row.reported_cache_write,
-          },
-          costReported: {
-            input: row.cost_reported_input,
-            output: row.cost_reported_output,
-            cacheRead: row.cost_reported_cache_read,
-            cacheWrite: row.cost_reported_cache_write,
-          },
-        }),
-      ),
+      tasks: rows.map((row): UsageTask => ({
+        task: { key: row.key, title: row.title, project: row.project },
+        createdAt: row.created_at,
+        amount: amountOf(row),
+        reported: {
+          input: row.reported_input,
+          output: row.reported_output,
+          cacheRead: row.reported_cache_read,
+          cacheWrite: row.reported_cache_write,
+        },
+        costReported: {
+          input: row.cost_reported_input,
+          output: row.cost_reported_output,
+          cacheRead: row.cost_reported_cache_read,
+          cacheWrite: row.cost_reported_cache_write,
+        },
+      })),
     };
   }
 
@@ -931,7 +929,7 @@ export class UsageStore {
                ? `LEFT JOIN task_contracts c ON c.task_id = t.id
                   LEFT JOIN task_routing_requests r ON r.task_id = t.id`
                : ""
-}
+           }
          ),
          reviewing(id) AS (
            SELECT id FROM facts WHERE work_kind = 'review'
@@ -973,18 +971,16 @@ export class UsageStore {
       tokens: number | null;
       cost: number | null;
     }[];
-    const tasks = rows.map(
-      (row): UsageTaskCost => ({
-        closedAt: row.closed_at,
-        project:
-          row.project_id === null || row.project === null
-            ? null
-            : { id: row.project_id, name: row.project },
-        kind: workKindOf(row.work_kind),
-        tokens: row.counted ? row.tokens : null,
-        cost: row.cost,
-      }),
-    );
+    const tasks = rows.map((row): UsageTaskCost => ({
+      closedAt: row.closed_at,
+      project:
+        row.project_id === null || row.project === null
+          ? null
+          : { id: row.project_id, name: row.project },
+      kind: workKindOf(row.work_kind),
+      tokens: row.counted ? row.tokens : null,
+      cost: row.cost,
+    }));
     const first = tasks[0];
     const since = periodSince ?? (first === undefined ? null : localDayStart(first.closedAt));
     return { query, since, at: options.now, tasks };
@@ -1021,13 +1017,11 @@ export class UsageStore {
     taskId: string,
     since: number,
   ): { at: number; input: number | null; cache_read: number | null; cache_write: number | null }[] {
-    return (
-      this.db
-        // i18n-exempt: SQL, never shown to a person
-        .prepare(`SELECT at, input, cache_read, cache_write
+    return this.db
+      // i18n-exempt: SQL, never shown to a person
+      .prepare(`SELECT at, input, cache_read, cache_write
       FROM usage_events WHERE task_id = ? AND at >= ? ORDER BY at, id`)
-        .all(taskId, since) as ReturnType<UsageStore["readingsSince"]>
-    );
+      .all(taskId, since) as ReturnType<UsageStore["readingsSince"]>;
   }
 
   /**

@@ -432,43 +432,50 @@ test("a right-to-left language mirrors a card's bar and keeps each rail's on its
 // The plan's open question: a mouse plugged in while the app runs. macOS then
 // has every app read again which bars it prefers; the notice System Settings
 // sends for that, with this app's own setting, stands in for the mouse.
-test("a Mac whose bars hide keeps them, and the one bar comes and goes with a mouse", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "Only a Mac's bars hide");
-  const launched = await launchHarbor({});
-  try {
-    const { app, page } = launched;
-    // A saved choice outranks a registered one, so neither switch below would be heard.
-    const saved = await app.evaluate(({ systemPreferences }) =>
-      systemPreferences.getUserDefault("AppleShowScrollBars", "string"),
-    );
-    test.skip(saved !== "", `This Mac's person chose its scroll bars in System Settings: ${saved}`);
-    const widths = async () => [...new Set((await barsDrawn(page)).map(({ bar }) => bar))];
-    const content = () =>
-      Promise.all(
-        [panelElement(page, "news"), cardBodyElement(page, TITLE)].map((frame) =>
-          frame.boundingBox(),
-        ),
+test(
+  "a Mac whose bars hide keeps them, and the one bar comes and goes with a mouse",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "Only a Mac's bars hide");
+    const launched = await launchHarbor({});
+    try {
+      const { app, page } = launched;
+      // A saved choice outranks a registered one, so neither switch below would be heard.
+      const saved = await app.evaluate(({ systemPreferences }) =>
+        systemPreferences.getUserDefault("AppleShowScrollBars", "string"),
       );
-    const say = (style: "Always" | "WhenScrolling") =>
-      app.evaluate(({ systemPreferences }, value) => {
-        // Registered, never set: this app's memory holds it and no preference file does.
-        systemPreferences.registerDefaults({ AppleShowScrollBars: value });
-        systemPreferences.postNotification("AppleShowScrollBarsSettingChanged", {}, true);
-      }, style);
-    await say("WhenScrolling");
-    await expect.poll(widths).toEqual([0]);
-    const places = await content();
-    await windowShot(page, test.info().outputPath("evidence", "hiding-bars.png"));
-    await say("Always");
-    await expect.poll(widths).toEqual([STRIP]);
-    // The strip stands in padding that was there, so nothing a person reads moved.
-    expect(await content()).toEqual(places);
-    await windowShot(page, test.info().outputPath("evidence", "mouse-plugged-in.png"));
-    await say("WhenScrolling");
-    await expect.poll(widths).toEqual([0]);
-  } finally {
-    await launched.close();
-  }
-});
+      test.skip(
+        saved !== "",
+        `This Mac's person chose its scroll bars in System Settings: ${saved}`,
+      );
+      const widths = async () => [...new Set((await barsDrawn(page)).map(({ bar }) => bar))];
+      const content = () =>
+        Promise.all(
+          [panelElement(page, "news"), cardBodyElement(page, TITLE)].map((frame) =>
+            frame.boundingBox(),
+          ),
+        );
+      const say = (style: "Always" | "WhenScrolling") =>
+        app.evaluate(({ systemPreferences }, value) => {
+          // Registered, never set: this app's memory holds it and no preference file does.
+          systemPreferences.registerDefaults({ AppleShowScrollBars: value });
+          systemPreferences.postNotification("AppleShowScrollBarsSettingChanged", {}, true);
+        }, style);
+      await say("WhenScrolling");
+      await expect.poll(widths).toEqual([0]);
+      const places = await content();
+      await windowShot(page, test.info().outputPath("evidence", "hiding-bars.png"));
+      await say("Always");
+      await expect.poll(widths).toEqual([STRIP]);
+      // The strip stands in padding that was there, so nothing a person reads moved.
+      expect(await content()).toEqual(places);
+      await windowShot(page, test.info().outputPath("evidence", "mouse-plugged-in.png"));
+      await say("WhenScrolling");
+      await expect.poll(widths).toEqual([0]);
+    } finally {
+      await launched.close();
+    }
+  },
+);

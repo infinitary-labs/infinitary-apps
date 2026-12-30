@@ -141,7 +141,7 @@ function railsWithoutRoom(
         .filter((other) => other !== rail && overHeaders(input, other))
         .map((other) => Number(other.getAttribute(without.has(other) ? HEADER_COUNT : FOOT_COUNT))),
     );
-  for (let added = true; added; ) {
+  for (let added = true; added;) {
     added = false;
     for (const rail of wanted) {
       if (without.has(rail) || liftedRoomShowsHeaders(rail, cardUp ? 0 : stacked(rail))) continue;

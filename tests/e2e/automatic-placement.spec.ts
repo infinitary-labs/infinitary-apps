@@ -274,96 +274,110 @@ const MEMORY_WAIT = placementWait(
 // Outside request #929: on a 16 or 24 GB Mac no task started while macOS
 // warned about memory. One starts at a time there now, and the next says why
 // it waits.
-test("a Mac short on memory starts one Automatic task at a time and says so", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
-  test.setTimeout(240_000);
-  const app = await launchShortOnMemory(
-    "infinitary-one-task-",
-    "warning",
-    [heldCrewReport],
-    seedGrokCrew,
-  );
-  try {
-    const first = await askForHeldTask(app, "First");
-    await expectState(first, "started");
-    const { placement } = await first.detail();
-    expect(placement).toMatchObject({ computerId: null, oneTask: true });
-    expect(placement?.candidates[0]?.rejections).toEqual(["memory-busy"]);
+test(
+  "a Mac short on memory starts one Automatic task at a time and says so",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
+    test.setTimeout(240_000);
+    const app = await launchShortOnMemory(
+      "infinitary-one-task-",
+      "warning",
+      [heldCrewReport],
+      seedGrokCrew,
+    );
+    try {
+      const first = await askForHeldTask(app, "First");
+      await expectState(first, "started");
+      const { placement } = await first.detail();
+      expect(placement).toMatchObject({ computerId: null, oneTask: true });
+      expect(placement?.candidates[0]?.rejections).toEqual(["memory-busy"]);
 
-    const second = await askForHeldTask(app, "Second");
-    await expectState(second, ONE_TASK_WAIT);
-    const released = Date.now();
-    expect(await second.detail()).toMatchObject({ status: "open", startedAt: null });
+      const second = await askForHeldTask(app, "Second");
+      await expectState(second, ONE_TASK_WAIT);
+      const released = Date.now();
+      expect(await second.detail()).toMatchObject({ status: "open", startedAt: null });
 
-    await endOneTurn(app);
-    await expectState(second, "started");
-    expect((await second.detail()).startedAt).toBeGreaterThanOrEqual(released);
-    await expect(reportLine(app.page, first.key)).toBeVisible({ timeout: 45_000 });
-    await endOneTurn(app);
-    await expect(reportLine(app.page, second.key)).toBeVisible({ timeout: 45_000 });
-  } finally {
-    await app.close();
-  }
-});
+      await endOneTurn(app);
+      await expectState(second, "started");
+      expect((await second.detail()).startedAt).toBeGreaterThanOrEqual(released);
+      await expect(reportLine(app.page, first.key)).toBeVisible({ timeout: 45_000 });
+      await endOneTurn(app);
+      await expect(reportLine(app.page, second.key)).toBeVisible({ timeout: 45_000 });
+    } finally {
+      await app.close();
+    }
+  },
+);
 
 // The approved plan for #929 counts a task on a computer someone named too.
 // With no model routed, the Automatic task starts on the runtime default,
 // which sets no room aside.
-test("a Mac short on memory counts a task its project names it for", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
-  test.setTimeout(240_000);
-  const app = await launchShortOnMemory("infinitary-one-task-named-", "warning", [heldCrewReport]);
-  const runsOn = (computer: string | null) =>
-    app.page.evaluate(([id, on]) => window.infinitary.devices.runsOn(id, on), [
-      PROJECT_ID,
-      computer,
-    ] as const);
-  try {
-    // The project's saved computer is this Mac, so the first task goes there by name.
-    expect((await runsOn(null)).runsOn).toBeNull();
-    const named = await askForHeldTask(app, "Named");
-    await expect
-      .poll(async () => (await named.detail()).startedAt, { timeout: 90_000 })
-      .not.toBeNull();
-    expect((await runsOn(AUTOMATIC_COMPUTER)).runsOn).toBe(AUTOMATIC_COMPUTER);
-    const automatic = await askForHeldTask(app, "Automatic");
-    await expectState(automatic, ONE_TASK_WAIT);
-    const released = Date.now();
-    await endOneTurn(app);
-    await expectState(automatic, "started");
-    expect((await automatic.detail()).startedAt).toBeGreaterThanOrEqual(released);
-  } finally {
-    await app.close();
-  }
-});
+test(
+  "a Mac short on memory counts a task its project names it for",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
+    test.setTimeout(240_000);
+    const app = await launchShortOnMemory("infinitary-one-task-named-", "warning", [
+      heldCrewReport,
+    ]);
+    const runsOn = (computer: string | null) =>
+      app.page.evaluate(([id, on]) => window.infinitary.devices.runsOn(id, on), [
+        PROJECT_ID,
+        computer,
+      ] as const);
+    try {
+      // The project's saved computer is this Mac, so the first task goes there by name.
+      expect((await runsOn(null)).runsOn).toBeNull();
+      const named = await askForHeldTask(app, "Named");
+      await expect
+        .poll(async () => (await named.detail()).startedAt, { timeout: 90_000 })
+        .not.toBeNull();
+      expect((await runsOn(AUTOMATIC_COMPUTER)).runsOn).toBe(AUTOMATIC_COMPUTER);
+      const automatic = await askForHeldTask(app, "Automatic");
+      await expectState(automatic, ONE_TASK_WAIT);
+      const released = Date.now();
+      await endOneTurn(app);
+      await expectState(automatic, "started");
+      expect((await automatic.detail()).startedAt).toBeGreaterThanOrEqual(released);
+    } finally {
+      await app.close();
+    }
+  },
+);
 
 // The approved plan for #929 leaves critical as it was: nothing starts.
-test("a Mac at critical memory pressure starts no Automatic task", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
-  test.setTimeout(180_000);
-  const app = await launchShortOnMemory("infinitary-critical-", "critical", [heldCrewReport]);
-  try {
-    const task = await askForHeldTask(app, "Critical");
-    await expectState(task, MEMORY_WAIT);
-    // A later sweep compared again on newer readings, and still waits.
-    const sequence = async () => {
-      const reading = await homeReading(app);
-      return reading?.status === "fresh" ? reading.observation.sequence : 0;
-    };
-    const seen = await sequence();
-    await expect.poll(sequence, { timeout: 60_000 }).toBeGreaterThan(seen + 2);
-    expect(await task.detail()).toMatchObject({ status: "open", startedAt: null });
-    expect(await placementState(task.detail)).toBe(MEMORY_WAIT);
-  } finally {
-    await app.close();
-  }
-});
+test(
+  "a Mac at critical memory pressure starts no Automatic task",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
+    test.setTimeout(180_000);
+    const app = await launchShortOnMemory("infinitary-critical-", "critical", [heldCrewReport]);
+    try {
+      const task = await askForHeldTask(app, "Critical");
+      await expectState(task, MEMORY_WAIT);
+      // A later sweep compared again on newer readings, and still waits.
+      const sequence = async () => {
+        const reading = await homeReading(app);
+        return reading?.status === "fresh" ? reading.observation.sequence : 0;
+      };
+      const seen = await sequence();
+      await expect.poll(sequence, { timeout: 60_000 }).toBeGreaterThan(seen + 2);
+      expect(await task.detail()).toMatchObject({ status: "open", startedAt: null });
+      expect(await placementState(task.detail)).toBe(MEMORY_WAIT);
+    } finally {
+      await app.close();
+    }
+  },
+);
 
 test("a premium ask in an Automatic project that no computer can serve waits on the premium reset, and Firstmate hears", async () => {
   test.setTimeout(180_000);

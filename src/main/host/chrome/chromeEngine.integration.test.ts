@@ -835,21 +835,19 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       partitions.flatMap((partitionKey) =>
         [true, false].flatMap((hostOnly) =>
           ["/", "/account"].flatMap((path) =>
-            [true, false].map(
-              (lasting): HostCookie => ({
-                // One name in every partition, as a site signing in on several pages has.
-                name: lasting ? "remembered" : "session",
-                value: "sam",
-                domain: hostOnly ? host : `.${host}`,
-                hostOnly,
-                path,
-                secure: true,
-                httpOnly: lasting,
-                ...(lasting ? { expirationDate: tomorrow } : {}),
-                sameSite: "no_restriction",
-                ...(partitionKey ? { partitionKey } : {}),
-              }),
-            ),
+            [true, false].map((lasting): HostCookie => ({
+              // One name in every partition, as a site signing in on several pages has.
+              name: lasting ? "remembered" : "session",
+              value: "sam",
+              domain: hostOnly ? host : `.${host}`,
+              hostOnly,
+              path,
+              secure: true,
+              httpOnly: lasting,
+              ...(lasting ? { expirationDate: tomorrow } : {}),
+              sameSite: "no_restriction",
+              ...(partitionKey ? { partitionKey } : {}),
+            })),
           ),
         ),
       ),
@@ -956,43 +954,47 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   // the clearing takes what those names stored, whichever pages they were
   // inside, and nothing else. `SavedSignInGrants.remove` picks both, which
   // `taskBrowsers.signInSites.test.ts` covers by example.
-  it("clears everything a removed site stored and nothing another did, whichever pages it was inside", {
-    timeout: 60_000,
-  }, async () => {
-    const kept = engine(undefined, { kept: true });
-    const { open } = await opening();
-    const page = await kept.open(open);
-    const pages = ["club.localhost", "shop.localhost", "notclub.localhost"];
-    const frames = [...pages, "members.club.localhost"];
-    const held = async (act: "keeps" | "looks"): Promise<Record<string, string>> => {
-      const all: Record<string, string> = {};
-      for (const host of pages) {
-        const url = storesAt(host, act, frames, 2);
-        Object.assign(all, await holdings((to) => page.load(to), url, 1 + 4 + 16));
-      }
-      return all;
-    };
-    const before = await held("keeps");
-    expect(Object.keys(before)).toHaveLength(63);
-    expect(new Set(Object.values(before))).toEqual(new Set([PAGE_STORAGE]));
-    const origins = (hosts: string[]) =>
-      hosts.flatMap((host) => siteOrigins(`${host}:${site.port}`));
-    await kept.forget?.(
-      () => [],
-      origins(["club.localhost", "members.club.localhost"]),
-      origins(pages),
-    );
-    const after = await held("looks");
-    expect(after).toEqual(
-      Object.fromEntries(
-        Object.keys(before).map((where) => [
-          where,
-          /^(members\.)?club\.localhost( |$)/.test(where) ? "" : PAGE_STORAGE,
-        ]),
-      ),
-    );
-    page.close();
-  });
+  it(
+    "clears everything a removed site stored and nothing another did, whichever pages it was inside",
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      const kept = engine(undefined, { kept: true });
+      const { open } = await opening();
+      const page = await kept.open(open);
+      const pages = ["club.localhost", "shop.localhost", "notclub.localhost"];
+      const frames = [...pages, "members.club.localhost"];
+      const held = async (act: "keeps" | "looks"): Promise<Record<string, string>> => {
+        const all: Record<string, string> = {};
+        for (const host of pages) {
+          const url = storesAt(host, act, frames, 2);
+          Object.assign(all, await holdings((to) => page.load(to), url, 1 + 4 + 16));
+        }
+        return all;
+      };
+      const before = await held("keeps");
+      expect(Object.keys(before)).toHaveLength(63);
+      expect(new Set(Object.values(before))).toEqual(new Set([PAGE_STORAGE]));
+      const origins = (hosts: string[]) =>
+        hosts.flatMap((host) => siteOrigins(`${host}:${site.port}`));
+      await kept.forget?.(
+        () => [],
+        origins(["club.localhost", "members.club.localhost"]),
+        origins(pages),
+      );
+      const after = await held("looks");
+      expect(after).toEqual(
+        Object.fromEntries(
+          Object.keys(before).map((where) => [
+            where,
+            /^(members\.)?club\.localhost( |$)/.test(where) ? "" : PAGE_STORAGE,
+          ]),
+        ),
+      );
+      page.close();
+    },
+  );
 
   // INF-21959: what was stored before the app kept a list of the pages shown.
   it("clears what a site stored inside a page only its cookies there name", async () => {
@@ -1052,87 +1054,107 @@ describe.skipIf(!chrome)(
   'a page\'s move to another app in Google Chrome (docs/task-browser.md, "Where a page may go")',
   () => {
     for (const move of APP_MOVES) {
-      it(`refuses ${move.name}, tells the core, and the page keeps taking input`, {
+      it(
+        `refuses ${move.name}, tells the core, and the page keeps taking input`,
+        {
+          timeout: 30_000,
+        },
+        async () => {
+          const { open, recorded } = await opening();
+          const page = await engine(undefined, undefined, (url) => url.startsWith("dict:")).open(
+            open,
+          );
+          await page.load(local(move.start));
+          if (move.press) await press(page, ...move.press);
+          if (move.told === "popup") await until(() => recorded.popups.includes(APP) || undefined);
+          else
+            await until(() => recorded.blocked.some((url) => url.startsWith("dict:")) || undefined);
+          // A move Chrome itself started is closed by a blank page and back.
+          if (move.start === "/app-frame") {
+            await until(() => recorded.navigated.includes("about:blank") || undefined);
+            await until(() => page.url() === local("/app-frame") || undefined);
+            await page.settle();
+          }
+          expect(page.url()).toBe(local(move.start));
+          expect(await probed(page)).toBe("presses 1");
+          page.close();
+        },
+      );
+    }
+
+    it(
+      "goes to a blank page and back once until new input reaches the page, never in a loop, and comes back taking input",
+      {
         timeout: 30_000,
-      }, async () => {
+      },
+      async () => {
         const { open, recorded } = await opening();
         const page = await engine(undefined, undefined, (url) => url.startsWith("dict:")).open(
           open,
         );
-        await page.load(local(move.start));
-        if (move.press) await press(page, ...move.press);
-        if (move.told === "popup") await until(() => recorded.popups.includes(APP) || undefined);
-        else
-          await until(() => recorded.blocked.some((url) => url.startsWith("dict:")) || undefined);
-        // A move Chrome itself started is closed by a blank page and back.
-        if (move.start === "/app-frame") {
-          await until(() => recorded.navigated.includes("about:blank") || undefined);
-          await until(() => page.url() === local("/app-frame") || undefined);
-          await page.settle();
-        }
-        expect(page.url()).toBe(local(move.start));
+        await page.load(local("/app-frame"));
+        await until(() => recorded.navigated.includes("about:blank") || undefined);
+        // Back on the page, its frame asks again, which the return's policy refuses.
+        await until(
+          () => recorded.blocked.filter((url) => url.startsWith("dict:")).length >= 2 || undefined,
+        );
+        // Chrome 159 shows a new question for that ask well within this wait,
+        // which a press after it would never pass (INF-11061).
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
+        expect(recorded.navigated.filter((url) => url === "about:blank")).toHaveLength(1);
+        expect(page.url()).toBe(local("/app-frame"));
         expect(await probed(page)).toBe("presses 1");
         page.close();
-      });
-    }
+      },
+    );
 
-    it("goes to a blank page and back once until new input reaches the page, never in a loop, and comes back taking input", {
-      timeout: 30_000,
-    }, async () => {
-      const { open, recorded } = await opening();
-      const page = await engine(undefined, undefined, (url) => url.startsWith("dict:")).open(open);
-      await page.load(local("/app-frame"));
-      await until(() => recorded.navigated.includes("about:blank") || undefined);
-      // Back on the page, its frame asks again, which the return's policy refuses.
-      await until(
-        () => recorded.blocked.filter((url) => url.startsWith("dict:")).length >= 2 || undefined,
-      );
-      // Chrome 159 shows a new question for that ask well within this wait,
-      // which a press after it would never pass (INF-11061).
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
-      expect(recorded.navigated.filter((url) => url === "about:blank")).toHaveLength(1);
-      expect(page.url()).toBe(local("/app-frame"));
-      expect(await probed(page)).toBe("presses 1");
-      page.close();
-    });
-
-    it("never goes to a blank page from a form's answer, which going back would send again", {
-      timeout: 30_000,
-    }, async () => {
-      const { open, recorded } = await opening();
-      const page = await engine(undefined, undefined, (url) => url.startsWith("dict:")).open(open);
-      await page.load(local("/app-form"));
-      const before = seen.filter((request) => request.path === "/app-sent").length;
-      await press(page, "Send");
-      await until(() => page.url().endsWith("/app-sent") || undefined);
-      await until(() => recorded.blocked.some((url) => url.startsWith("dict:")) || undefined);
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
-      expect(recorded.navigated).not.toContain("about:blank");
-      expect(seen.filter((request) => request.path === "/app-sent").length).toBe(before + 1);
-      page.close();
-    });
-
-    it("keeps taking input when no app on the computer claims the address, going to a blank page and back only on Linux", {
-      timeout: 30_000,
-    }, async () => {
-      const { open, recorded } = await opening();
-      const page = await engine(undefined, undefined, () => false).open(open);
-      await page.load(local("/unclaimed-frame"));
-      await until(() => recorded.blocked.includes(UNCLAIMED) || undefined);
-      // Chrome on macOS and Windows asks nothing about it; Chrome on Linux
-      // asks all the same, and the blank page and back closes its question.
-      if (process.platform === "linux") {
-        await until(() => recorded.navigated.includes("about:blank") || undefined);
-        await until(() => page.url() === local("/unclaimed-frame") || undefined);
-        await page.settle();
-      } else {
+    it(
+      "never goes to a blank page from a form's answer, which going back would send again",
+      {
+        timeout: 30_000,
+      },
+      async () => {
+        const { open, recorded } = await opening();
+        const page = await engine(undefined, undefined, (url) => url.startsWith("dict:")).open(
+          open,
+        );
+        await page.load(local("/app-form"));
+        const before = seen.filter((request) => request.path === "/app-sent").length;
+        await press(page, "Send");
+        await until(() => page.url().endsWith("/app-sent") || undefined);
+        await until(() => recorded.blocked.some((url) => url.startsWith("dict:")) || undefined);
         await new Promise((resolve) => setTimeout(resolve, 2_000));
         expect(recorded.navigated).not.toContain("about:blank");
-      }
-      expect(page.url()).toBe(local("/unclaimed-frame"));
-      expect(await probed(page)).toBe("presses 1");
-      page.close();
-    });
+        expect(seen.filter((request) => request.path === "/app-sent").length).toBe(before + 1);
+        page.close();
+      },
+    );
+
+    it(
+      "keeps taking input when no app on the computer claims the address, going to a blank page and back only on Linux",
+      {
+        timeout: 30_000,
+      },
+      async () => {
+        const { open, recorded } = await opening();
+        const page = await engine(undefined, undefined, () => false).open(open);
+        await page.load(local("/unclaimed-frame"));
+        await until(() => recorded.blocked.includes(UNCLAIMED) || undefined);
+        // Chrome on macOS and Windows asks nothing about it; Chrome on Linux
+        // asks all the same, and the blank page and back closes its question.
+        if (process.platform === "linux") {
+          await until(() => recorded.navigated.includes("about:blank") || undefined);
+          await until(() => page.url() === local("/unclaimed-frame") || undefined);
+          await page.settle();
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
+          expect(recorded.navigated).not.toContain("about:blank");
+        }
+        expect(page.url()).toBe(local("/unclaimed-frame"));
+        expect(await probed(page)).toBe("presses 1");
+        page.close();
+      },
+    );
   },
 );
 

@@ -143,7 +143,7 @@ async function start(): Promise<void> {
   let notified = cardInAddress();
   let key = await keptKey().catch(() => null);
   // No link opens a page on a Home Screen, so it takes one pasted, until one pairs it.
-  for (let problem: (() => string) | null = null; !key && onHomeScreen(); ) {
+  for (let problem: (() => string) | null = null; !key && onHomeScreen();) {
     problem = await pair(await askForLink(problem ?? undefined));
     if (problem === null) key = await keptKey().catch(() => null);
   }

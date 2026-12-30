@@ -204,93 +204,97 @@ function captainSizeLine(page: Page, size: UiSize): Locator {
     .reduce((either, line) => either.or(line));
 }
 
-test("shortcuts, menu, picker and restart share the saved size", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  let launched = await launchApp();
-  const userDataDir = launched.userDataDir;
-  try {
-    const { page, app } = launched;
-    await pressWindowKey(app, "+", ["meta"]);
-    await expect
-      .poll(() => page.evaluate(() => window.infinitary.settings.getPreferences()))
-      .toMatchObject({ appearance: { size: 110 } });
-    // Each step is the catalog's window-size change, so its run's line says where it went.
-    await expect(captainSizeLine(page, 110)).toBeVisible();
-    await expect
-      .poll(() =>
-        page
-          .locator("canvas")
-          .first()
-          .evaluate(
-            (node) =>
-              (node as HTMLCanvasElement).width -
-              Math.round(node.getBoundingClientRect().width * devicePixelRatio),
-          ),
-      )
-      .toBe(0);
-    if (HAS_APP_MENU) {
-      // Menu clicks use the same steps, not Chromium's independent zoom levels.
-      await app.evaluate(({ Menu, BrowserWindow }) => {
-        const item = Menu.getApplicationMenu()?.getMenuItemById("appearance-size-in");
-        if (!item) throw new Error("Size menu action missing");
-        item.click(item, BrowserWindow.getAllWindows()[0], { triggeredByAccelerator: false });
-      });
-    } else {
-      // A desktop whose window draws its own controls has no app menu: its
-      // key takes the next step.
+test(
+  "shortcuts, menu, picker and restart share the saved size",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    let launched = await launchApp();
+    const userDataDir = launched.userDataDir;
+    try {
+      const { page, app } = launched;
       await pressWindowKey(app, "+", ["meta"]);
+      await expect
+        .poll(() => page.evaluate(() => window.infinitary.settings.getPreferences()))
+        .toMatchObject({ appearance: { size: 110 } });
+      // Each step is the catalog's window-size change, so its run's line says where it went.
+      await expect(captainSizeLine(page, 110)).toBeVisible();
+      await expect
+        .poll(() =>
+          page
+            .locator("canvas")
+            .first()
+            .evaluate(
+              (node) =>
+                (node as HTMLCanvasElement).width -
+                Math.round(node.getBoundingClientRect().width * devicePixelRatio),
+            ),
+        )
+        .toBe(0);
+      if (HAS_APP_MENU) {
+        // Menu clicks use the same steps, not Chromium's independent zoom levels.
+        await app.evaluate(({ Menu, BrowserWindow }) => {
+          const item = Menu.getApplicationMenu()?.getMenuItemById("appearance-size-in");
+          if (!item) throw new Error("Size menu action missing");
+          item.click(item, BrowserWindow.getAllWindows()[0], { triggeredByAccelerator: false });
+        });
+      } else {
+        // A desktop whose window draws its own controls has no app menu: its
+        // key takes the next step.
+        await pressWindowKey(app, "+", ["meta"]);
+      }
+      await expect
+        .poll(() => page.evaluate(() => window.infinitary.settings.getPreferences()))
+        .toMatchObject({ appearance: { size: 125 } });
+      await expect(captainSizeLine(page, 125)).toBeVisible();
+      await expect
+        .poll(() =>
+          page
+            .locator("canvas")
+            .first()
+            .evaluate(
+              (node) =>
+                (node as HTMLCanvasElement).width -
+                Math.round(node.getBoundingClientRect().width * devicePixelRatio),
+            ),
+        )
+        .toBe(0);
+      await capture(launched, "character-live-125.png");
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+      await expect(page.getByRole("radio", { name: "125%", exact: true })).toBeChecked();
+      await page.getByRole("radio", { name: "150%", exact: true }).check();
+      await expect.poll(() => zoomFactor(app)).toBe(1.5);
+      await page.keyboard.press("Escape");
+      await expect(captainSizeLine(page, 150)).toBeVisible();
+    } finally {
+      await launched.close();
     }
-    await expect
-      .poll(() => page.evaluate(() => window.infinitary.settings.getPreferences()))
-      .toMatchObject({ appearance: { size: 125 } });
-    await expect(captainSizeLine(page, 125)).toBeVisible();
-    await expect
-      .poll(() =>
-        page
-          .locator("canvas")
-          .first()
-          .evaluate(
-            (node) =>
-              (node as HTMLCanvasElement).width -
-              Math.round(node.getBoundingClientRect().width * devicePixelRatio),
-          ),
-      )
-      .toBe(0);
-    await capture(launched, "character-live-125.png");
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    await expect(page.getByRole("radio", { name: "125%", exact: true })).toBeChecked();
-    await page.getByRole("radio", { name: "150%", exact: true }).check();
-    await expect.poll(() => zoomFactor(app)).toBe(1.5);
-    await page.keyboard.press("Escape");
-    await expect(captainSizeLine(page, 150)).toBeVisible();
-  } finally {
-    await launched.close();
-  }
-  launched = await launchApp({ userDataDir });
-  try {
-    const { app, page } = launched;
-    expect(await zoomFactor(app)).toBe(1.5);
-    await pressWindowKey(app, "-", ["meta"]);
-    await expect
-      .poll(() => page.evaluate(() => window.infinitary.settings.getPreferences()))
-      .toMatchObject({ appearance: { size: 125 } });
-    await pressWindowKey(app, "0", ["meta"]);
-    await expect.poll(() => zoomFactor(app)).toBe(1);
-    await expect(captainSizeLine(page, 100)).toBeVisible();
-    await writeFile(
-      test.info().outputPath("restart-shortcuts.json"),
-      JSON.stringify(
-        await page.evaluate(() => window.infinitary.settings.getPreferences()),
-        null,
-        2,
-      ),
-    );
-  } finally {
-    await launched.close();
-  }
-});
+    launched = await launchApp({ userDataDir });
+    try {
+      const { app, page } = launched;
+      expect(await zoomFactor(app)).toBe(1.5);
+      await pressWindowKey(app, "-", ["meta"]);
+      await expect
+        .poll(() => page.evaluate(() => window.infinitary.settings.getPreferences()))
+        .toMatchObject({ appearance: { size: 125 } });
+      await pressWindowKey(app, "0", ["meta"]);
+      await expect.poll(() => zoomFactor(app)).toBe(1);
+      await expect(captainSizeLine(page, 100)).toBeVisible();
+      await writeFile(
+        test.info().outputPath("restart-shortcuts.json"),
+        JSON.stringify(
+          await page.evaluate(() => window.infinitary.settings.getPreferences()),
+          null,
+          2,
+        ),
+      );
+    } finally {
+      await launched.close();
+    }
+  },
+);
 
 test("Firstmate changes the saved size when asked, with one trail and no card", async () => {
   const launched = await launchApp({

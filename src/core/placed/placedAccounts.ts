@@ -59,21 +59,18 @@ export type PlacedAccountsOptions = {
   now: () => number;
 };
 
-export class PlacedAccounts
-  implements
-    Pick<
-      CrewMachines,
-      | "signInsOf"
-      | "served"
-      | "servingAccount"
-      | "cutOffOf"
-      | "modelHeldOf"
-      | "stopOf"
-      | "knows"
-      | "accountPlace"
-      | "signInWait"
-    >
-{
+export class PlacedAccounts implements Pick<
+  CrewMachines,
+  | "signInsOf"
+  | "served"
+  | "servingAccount"
+  | "cutOffOf"
+  | "modelHeldOf"
+  | "stopOf"
+  | "knows"
+  | "accountPlace"
+  | "signInWait"
+> {
   constructor(private readonly options: PlacedAccountsOptions) {}
 
   async signInsOf(machine: string): Promise<ComputerSignIns | null> {

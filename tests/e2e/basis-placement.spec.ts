@@ -117,7 +117,9 @@ async function homeAndComputer() {
   // Both users read this one physical computer. Under a full parallel run
   // its real processor stays busy, and Automatic rightly waits for room, so
   // replay INF-1129's recorded available counters in the app and the helper.
-  await (await holdCpuBusy(app))();
+  await (
+    await holdCpuBusy(app)
+  )();
   await expect
     .poll(() => homeReading(app), { timeout: 90_000 })
     .toMatchObject({ status: "fresh", observation: { cpu: replayedCpu("available") } });

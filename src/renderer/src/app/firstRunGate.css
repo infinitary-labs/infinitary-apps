@@ -21,12 +21,8 @@
   top: min(
     calc(50% + 56px),
     calc(
-      100% -
-      var(--gate-floor) -
-      var(--last-turn-lane) -
-      var(--prompt-height) -
-      var(--space-2) -
-      var(--space-9)
+      100% - var(--gate-floor) - var(--last-turn-lane) - var(--prompt-height) - var(--space-2) -
+        var(--space-9)
     )
   );
   /* The last turn hangs at the hidden input's foot (--last-turn-lane); the

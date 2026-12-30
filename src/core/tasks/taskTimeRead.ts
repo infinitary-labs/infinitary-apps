@@ -224,9 +224,11 @@ function keptRunSpans(events: readonly TimeEvent[]): TimeRecordSpan[] {
  * start, since a turn just begun has written no session line yet.
  */
 function turnSpans(sources: TaskTimeSources): TimeRecordSpan[] {
-  const recorded = sources.turns.map(
-    (turn): TimeRecordSpan => ({ record: "crew-turn", from: turn.from, to: turn.to }),
-  );
+  const recorded = sources.turns.map((turn): TimeRecordSpan => ({
+    record: "crew-turn",
+    from: turn.from,
+    to: turn.to,
+  }));
   const from = sources.runningTurnFrom;
   const running = sources.record.closedAt === null && sources.record.activity === "running";
   return running && from !== null
@@ -248,13 +250,11 @@ function workRecords(
     ...keptRunSpans(events),
     ...sources.children
       .filter((child) => child.shape?.kind === "review")
-      .map(
-        (child): TimeRecordSpan => ({
-          record: "review-task",
-          from: child.createdAt,
-          to: child.closedAt,
-        }),
-      ),
+      .map((child): TimeRecordSpan => ({
+        record: "review-task",
+        from: child.createdAt,
+        to: child.closedAt,
+      })),
     ...cardSpans(observations),
     ...planLimitSpans(events, sources.turns),
     ...mergeSpans(events, record),

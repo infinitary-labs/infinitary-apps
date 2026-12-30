@@ -129,13 +129,11 @@ export function taskTabsOf(
   if (!pages) return [...head, { kind: "browser", label: browserTabLabel(browser.title), page: 1 }];
   return [
     ...head,
-    ...pages.map(
-      (page, index): TaskTab => ({
-        kind: "browser",
-        label: browserTabLabel(page.title),
-        page: index + 1,
-      }),
-    ),
+    ...pages.map((page, index): TaskTab => ({
+      kind: "browser",
+      label: browserTabLabel(page.title),
+      page: index + 1,
+    })),
   ];
 }
 

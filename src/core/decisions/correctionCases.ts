@@ -211,7 +211,7 @@ export class CorrectionCases {
                 (input.source.cardId &&
                   (entry.input.source.cardId === input.source.cardId ||
                     entry.input.offer?.cardId === input.source.cardId)) ||
-                  (input.source.taskId && entry.input.source.taskId === input.source.taskId),
+                (input.source.taskId && entry.input.source.taskId === input.source.taskId),
               ),
           )
           .map((entry) => ({

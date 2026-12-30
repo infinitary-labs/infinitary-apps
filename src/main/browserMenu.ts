@@ -70,16 +70,15 @@ function popEditMenu<P extends EditPick>(
   placement: Omit<PopupOptions, "window"> = {},
 ): void {
   Menu.buildFromTemplate(
-    rows.map(
-      (row): MenuItemConstructorOptions =>
-        row === "separator"
-          ? { type: "separator" }
-          : {
-              id: row.pick,
-              label: LABELS[row.pick](),
-              enabled: row.enabled,
-              click: () => onPick(row.pick),
-            },
+    rows.map((row): MenuItemConstructorOptions =>
+      row === "separator"
+        ? { type: "separator" }
+        : {
+            id: row.pick,
+            label: LABELS[row.pick](),
+            enabled: row.enabled,
+            click: () => onPick(row.pick),
+          },
     ),
   ).popup({ window, ...placement });
 }

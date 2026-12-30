@@ -9,9 +9,10 @@ import type { HomeRead } from "../browserFreshHome";
 import { seedDelivery } from "../taskDelivery";
 
 /** Every task the home holds: the window reads the record of each one it opens, names or draws. */
-export const asked = ["atlas", "survey", "chart", "print", "north", "south"].map(
-  (id): HomeRead => ["inf:tasks:detail", [id]],
-);
+export const asked = ["atlas", "survey", "chart", "print", "north", "south"].map((id): HomeRead => [
+  "inf:tasks:detail",
+  [id],
+]);
 
 /**
  * One program whose record and summary draw nearly every labelled row at

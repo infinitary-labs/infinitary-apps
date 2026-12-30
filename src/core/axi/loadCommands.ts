@@ -227,9 +227,9 @@ export function loadAxi(
               `Name one run by its id; ${LOAD_COMMAND} lists this task's runs.`,
               "VALIDATION_ERROR",
             );
-          const data = answered(await connection.call(`cancel:${hold}`, "load.cancel", { hold })) as
-            | LoadCancel
-            | { job: JobStop };
+          const data = answered(
+            await connection.call(`cancel:${hold}`, "load.cancel", { hold }),
+          ) as LoadCancel | { job: JobStop };
           return "job" in data ? jobStopped(data.job) : cancelled(data);
         },
       },

@@ -78,49 +78,53 @@ function generate(next: (n: number) => number): Run {
 }
 
 describe("the count of files a Secrets run leaves to be removed", () => {
-  it("is every file saved in the private folder and no other, over seeded runs", {
-    timeout: 60_000,
-  }, async () => {
-    const next = random(SEED);
-    const seen = { none: 0, some: 0, signal: 0 };
-    for (let index = 0; index < CASES; index += 1) {
-      const run = generate(next);
-      const root = realpathSync(scratchDir("secrets-files-left-"));
-      const cwd = join(root, "project");
-      const out = join(root, "kept");
-      const runDir = join(root, "run");
-      mkdirSync(cwd);
-      mkdirSync(out);
-      writeFileSync(join(out, "already-there"), "before");
-      writeFileSync(join(cwd, "make.sh"), `${run.lines.join("\n")}\n`);
-      writeFileSync(join(cwd, "prompt.txt"), "a quiet harbor");
-      const recipient = await prepareRecipient(
-        { argv: ["/bin/sh", "make.sh", "prompt.txt", out], cwd, env: { KEY: "image-key" } },
-        runDir,
-        "/usr/bin:/bin",
-      );
-      if ("refused" in recipient) throw new Error(`Refused: ${recipient.refused}`);
-      const script = run.lines.join("\n");
-      const ended = await recipient.launch(
-        { KEY: Buffer.from("invented-image-key") },
-        { PATH: "/usr/bin:/bin" },
-        () => true,
-      );
-      const count = run.left.size > 0 ? { filesRemoved: run.left.size } : {};
-      expect(ended, script).toEqual(
-        // A signal's end also carries its reason (INF-7917's plan, part 2).
-        run.ends === "signal"
-          ? { signal: "SIGKILL", failure: { reason: "signal", signal: "SIGKILL" }, ...count }
-          : { exitCode: 3, ...count },
-      );
-      await recipient.dispose();
-      expect(readdirSync(dirname(runDir)).sort(), script).toEqual(["kept", "project"]);
-      expect(readdirSync(out).sort(), script).toEqual(["already-there", ...run.kept].sort());
-      expect(readFileSync(join(cwd, "prompt.txt"), "utf8"), script).toBe("a quiet harbor");
-      seen[run.left.size > 0 ? "some" : "none"] += 1;
-      if (run.ends === "signal") seen.signal += 1;
-    }
-    // The seed reaches runs that leave nothing, runs that leave files and runs a signal ends.
-    expect(Math.min(seen.none, seen.some, seen.signal)).toBeGreaterThan(0);
-  });
+  it(
+    "is every file saved in the private folder and no other, over seeded runs",
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      const next = random(SEED);
+      const seen = { none: 0, some: 0, signal: 0 };
+      for (let index = 0; index < CASES; index += 1) {
+        const run = generate(next);
+        const root = realpathSync(scratchDir("secrets-files-left-"));
+        const cwd = join(root, "project");
+        const out = join(root, "kept");
+        const runDir = join(root, "run");
+        mkdirSync(cwd);
+        mkdirSync(out);
+        writeFileSync(join(out, "already-there"), "before");
+        writeFileSync(join(cwd, "make.sh"), `${run.lines.join("\n")}\n`);
+        writeFileSync(join(cwd, "prompt.txt"), "a quiet harbor");
+        const recipient = await prepareRecipient(
+          { argv: ["/bin/sh", "make.sh", "prompt.txt", out], cwd, env: { KEY: "image-key" } },
+          runDir,
+          "/usr/bin:/bin",
+        );
+        if ("refused" in recipient) throw new Error(`Refused: ${recipient.refused}`);
+        const script = run.lines.join("\n");
+        const ended = await recipient.launch(
+          { KEY: Buffer.from("invented-image-key") },
+          { PATH: "/usr/bin:/bin" },
+          () => true,
+        );
+        const count = run.left.size > 0 ? { filesRemoved: run.left.size } : {};
+        expect(ended, script).toEqual(
+          // A signal's end also carries its reason (INF-7917's plan, part 2).
+          run.ends === "signal"
+            ? { signal: "SIGKILL", failure: { reason: "signal", signal: "SIGKILL" }, ...count }
+            : { exitCode: 3, ...count },
+        );
+        await recipient.dispose();
+        expect(readdirSync(dirname(runDir)).sort(), script).toEqual(["kept", "project"]);
+        expect(readdirSync(out).sort(), script).toEqual(["already-there", ...run.kept].sort());
+        expect(readFileSync(join(cwd, "prompt.txt"), "utf8"), script).toBe("a quiet harbor");
+        seen[run.left.size > 0 ? "some" : "none"] += 1;
+        if (run.ends === "signal") seen.signal += 1;
+      }
+      // The seed reaches runs that leave nothing, runs that leave files and runs a signal ends.
+      expect(Math.min(seen.none, seen.some, seen.signal)).toBeGreaterThan(0);
+    },
+  );
 });

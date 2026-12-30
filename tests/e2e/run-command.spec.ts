@@ -85,19 +85,23 @@ test("a command starts the whole app with no window, and a stop signal stops it 
  * reads no mark, and the check fails when the call is removed." The mark is the kernel's own, read
  * from outside the run.
  */
-test("on a Mac, macOS may not pause a run when memory runs out, and its log says so", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "only macOS pauses a program that allows it");
-  const ran = run(await runEnv(scratchDir("infinitary-run-command-")));
-  await ran.started();
-  await expect.poll(() => pauseMark(ran.child.pid ?? 0)).toBe(0);
-  await expect
-    .poll(ran.notes)
-    .toContain(
-      "[pause] macOS may not pause this server when memory runs out (mark 0x400 before, 0x0 after)",
-    );
-});
+test(
+  "on a Mac, macOS may not pause a run when memory runs out, and its log says so",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "only macOS pauses a program that allows it");
+    const ran = run(await runEnv(scratchDir("infinitary-run-command-")));
+    await ran.started();
+    await expect.poll(() => pauseMark(ran.child.pid ?? 0)).toBe(0);
+    await expect
+      .poll(ran.notes)
+      .toContain(
+        "[pause] macOS may not pause this server when memory runs out (mark 0x400 before, 0x0 after)",
+      );
+  },
+);
 
 test("a second command while one runs says Infinitary is already open and exits 1", async () => {
   const userDataDir = scratchDir("infinitary-run-command-");
@@ -227,30 +231,34 @@ test("a settings file a run cannot use ends it with 78 and why, kept as its last
 
 // INF-13276: a settings file to fix ends a run a Mac's own agent started with 0, which launchd does
 // not start again ten seconds later as it would 78; the Linux unit spares 78 itself.
-test("a settings file a run its own agent started cannot use ends it with why, and with 0 on a Mac", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const userDataDir = scratchDir("infinitary-run-command-");
-  const settings = join(scratchDir("infinitary-run-command-settings-"), "infinitary.json");
-  writeFileSync(settings, JSON.stringify({ paths: ["/usr/bin", "/bin"] }));
-  const manager = serviceManagerStandIn(scratchDir("infinitary-run-command-home-"));
-  const ran = run(await runEnv(userDataDir, manager.env), [
-    "--settings",
-    settings,
-    "--agent",
-    runLabelOf("dev"),
-  ]);
-  const code = process.platform === "darwin" ? 0 : RUN_SETTINGS_EXIT;
-  expect(await ran.exited, ran.error()).toBe(code);
-  const reading = readRunSettings(settings);
-  if (reading.ok) throw new Error("The misspelled file was read as settings.");
-  const words = RUN_WORDS.settings(reading.file, reading.reason);
-  expect(said(ran.error())).toEqual(words);
-  expect(
-    JSON.parse(readFileSync(join(userDataDir, RUN_LAST_STOP), "utf8")) as RunStop,
-  ).toMatchObject({ reason: "start-failed", exitCode: code, lines: words });
-  expect(manager.asks()).toEqual([]);
-});
+test(
+  "a settings file a run its own agent started cannot use ends it with why, and with 0 on a Mac",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const userDataDir = scratchDir("infinitary-run-command-");
+    const settings = join(scratchDir("infinitary-run-command-settings-"), "infinitary.json");
+    writeFileSync(settings, JSON.stringify({ paths: ["/usr/bin", "/bin"] }));
+    const manager = serviceManagerStandIn(scratchDir("infinitary-run-command-home-"));
+    const ran = run(await runEnv(userDataDir, manager.env), [
+      "--settings",
+      settings,
+      "--agent",
+      runLabelOf("dev"),
+    ]);
+    const code = process.platform === "darwin" ? 0 : RUN_SETTINGS_EXIT;
+    expect(await ran.exited, ran.error()).toBe(code);
+    const reading = readRunSettings(settings);
+    if (reading.ok) throw new Error("The misspelled file was read as settings.");
+    const words = RUN_WORDS.settings(reading.file, reading.reason);
+    expect(said(ran.error())).toEqual(words);
+    expect(
+      JSON.parse(readFileSync(join(userDataDir, RUN_LAST_STOP), "utf8")) as RunStop,
+    ).toMatchObject({ reason: "start-failed", exitCode: code, lines: words });
+    expect(manager.asks()).toEqual([]);
+  },
+);
 
 // The review of INF-5409: a run its own agent started reads a stop or force stop asked of it only
 // once its folder and saved data are accepted. On saved data from a newer version it ends with
@@ -258,40 +266,44 @@ test("a settings file a run its own agent started cannot use ends it with why, a
 // the one naming a run every system reads - making no folder of force stops, and asking this
 // account's service manager nothing, so the agent's job stays as it was. INF-13276: on a Mac it
 // ends with 0, which launchd does not start again ten seconds later as it would 65.
-test("a run on saved data from a newer version ends with its refusal and recovers nothing on the folder", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const userDataDir = scratchDir("infinitary-run-command-");
-  const db = openDatabase(userDataDir);
-  recordNewerMigration(db);
-  db.close();
-  const now = new Date().toISOString();
-  const stops = [
-    [join(userDataDir, RUN_STOP_FILE), `${JSON.stringify({ at: now })}\n`],
-    [
-      join(userDataDir, RUN_STOP_FOR_FILE),
-      `${JSON.stringify({ at: now, pid: process.pid, startedAt: now })}\n`,
-    ],
-  ] as const;
-  // e2e-fixture: input -- the stops a window leaves for a run, which a refusing run must leave unread
-  for (const [file, asked] of stops) writeFileSync(file, asked);
-  const manager = serviceManagerStandIn(scratchDir("infinitary-run-command-home-"));
-  const ran = run(await runEnv(userDataDir, manager.env), ["--agent", runLabelOf("dev")]);
-  // #775: with the code a starter that restarts failures can spare, which launchd cannot.
-  const code = process.platform === "darwin" ? 0 : RUN_REFUSED_EXIT;
-  expect(await ran.exited, ran.error()).toBe(code);
-  const words = RUN_WORDS.refusal({
-    title: SAVED_DATA_REFUSAL_TITLE,
-    message: SAVED_DATA_REFUSAL_MESSAGE,
-  });
-  expect(said(ran.error())).toEqual(words);
-  expect(
-    JSON.parse(readFileSync(join(userDataDir, RUN_LAST_STOP), "utf8")) as RunStop,
-  ).toMatchObject({ reason: "start-failed", exitCode: code, lines: words });
-  for (const [file, asked] of stops) expect(readFileSync(file, "utf8")).toBe(asked);
-  expect(existsSync(join(userDataDir, RUN_FORCE_DIR))).toBe(false);
-  expect(manager.asks()).toEqual([]);
-});
+test(
+  "a run on saved data from a newer version ends with its refusal and recovers nothing on the folder",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const userDataDir = scratchDir("infinitary-run-command-");
+    const db = openDatabase(userDataDir);
+    recordNewerMigration(db);
+    db.close();
+    const now = new Date().toISOString();
+    const stops = [
+      [join(userDataDir, RUN_STOP_FILE), `${JSON.stringify({ at: now })}\n`],
+      [
+        join(userDataDir, RUN_STOP_FOR_FILE),
+        `${JSON.stringify({ at: now, pid: process.pid, startedAt: now })}\n`,
+      ],
+    ] as const;
+    // e2e-fixture: input -- the stops a window leaves for a run, which a refusing run must leave unread
+    for (const [file, asked] of stops) writeFileSync(file, asked);
+    const manager = serviceManagerStandIn(scratchDir("infinitary-run-command-home-"));
+    const ran = run(await runEnv(userDataDir, manager.env), ["--agent", runLabelOf("dev")]);
+    // #775: with the code a starter that restarts failures can spare, which launchd cannot.
+    const code = process.platform === "darwin" ? 0 : RUN_REFUSED_EXIT;
+    expect(await ran.exited, ran.error()).toBe(code);
+    const words = RUN_WORDS.refusal({
+      title: SAVED_DATA_REFUSAL_TITLE,
+      message: SAVED_DATA_REFUSAL_MESSAGE,
+    });
+    expect(said(ran.error())).toEqual(words);
+    expect(
+      JSON.parse(readFileSync(join(userDataDir, RUN_LAST_STOP), "utf8")) as RunStop,
+    ).toMatchObject({ reason: "start-failed", exitCode: code, lines: words });
+    for (const [file, asked] of stops) expect(readFileSync(file, "utf8")).toBe(asked);
+    expect(existsSync(join(userDataDir, RUN_FORCE_DIR))).toBe(false);
+    expect(manager.asks()).toEqual([]);
+  },
+);
 
 // The review of INF-5409: a stop asked while a run's first mate starts is the run's end. The run
 // stops once that start is done with, as a quit stops it, keeps the stop as its reason, and ends

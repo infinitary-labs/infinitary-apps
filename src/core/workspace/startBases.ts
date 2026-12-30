@@ -183,13 +183,13 @@ export class StartBases {
       pushOrigin === origin ||
       Boolean(
         where.host &&
-          where.owner &&
-          where.name &&
-          contributionOriginMatches(
-            { origin, fullName: `${where.owner}/${where.name}` },
-            pushOrigin,
-            where.kind,
-          ),
+        where.owner &&
+        where.name &&
+        contributionOriginMatches(
+          { origin, fullName: `${where.owner}/${where.name}` },
+          pushOrigin,
+          where.kind,
+        ),
       );
     const localAhead =
       samePush &&

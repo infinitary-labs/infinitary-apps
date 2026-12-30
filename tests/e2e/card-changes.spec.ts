@@ -270,9 +270,8 @@ test("each revision keeps its own links and reveals folded current content witho
 });
 
 test("a preview revision returns to its current beginning without running a choice", async () => {
-  const { seedRevisionCard, revisionRows, cardScroller, revisionFrame } = await import(
-    "./revisions"
-  );
+  const { seedRevisionCard, revisionRows, cardScroller, revisionFrame } =
+    await import("./revisions");
   const { untilWindowCommands } = await import("./windowKeys");
   const fixture = seedRevisionCard({ preview: true, simple: true });
   const { app, page } = await launchApp({ userDataDir: fixture.userDataDir });

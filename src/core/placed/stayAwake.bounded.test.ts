@@ -31,9 +31,10 @@ const EVENTS: readonly Event[] = [
   { kind: "work", on: true },
   { kind: "work", on: false },
   ...SAYS.flatMap((plugged) =>
-    (["keep", "sleep"] as const).map(
-      (battery): Event => ({ kind: "rule", rule: { plugged, battery } }),
-    ),
+    (["keep", "sleep"] as const).map((battery): Event => ({
+      kind: "rule",
+      rule: { plugged, battery },
+    })),
   ),
   { kind: "rule", rule: { plugged: "usual", battery: "usual" } },
   { kind: "power", to: "battery" },

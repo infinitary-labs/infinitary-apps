@@ -132,15 +132,14 @@ export class ClaudeInsideTools {
       Write: (input, call) => this.#alone(() => this.#write(input, call)),
       Bash: (input, call) => this.#bash(input, call),
     };
-    const tools = (Object.keys(answers) as ClaudeInsideTool[]).map(
-      (name): BoundTool =>
-        boundTool({
-          name,
-          label: name,
-          description: BY_NAME(name),
-          parameters: PARAMETERS[name],
-          run: () => Promise.reject(new Error("served by its server alone")),
-        }),
+    const tools = (Object.keys(answers) as ClaudeInsideTool[]).map((name): BoundTool =>
+      boundTool({
+        name,
+        label: name,
+        description: BY_NAME(name),
+        parameters: PARAMETERS[name],
+        run: () => Promise.reject(new Error("served by its server alone")),
+      }),
     );
     const server = new McpServer(
       { name: CLAUDE_INSIDE_TOOL_SERVER, version: "1.0.0" },

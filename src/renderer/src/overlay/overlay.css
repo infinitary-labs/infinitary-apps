@@ -18,11 +18,8 @@ html[data-card-overlay] {
      with the card, the pager's and the box's lanes under it: the tallest
      card gives up all three. */
   --card-max-height: calc(
-    100vh -
-    2 *
-    (var(--space-4) + var(--overlay-hide-lane)) -
-    var(--overlay-pager-lane) -
-    var(--overlay-box-lane)
+    100vh - 2 * (var(--space-4) + var(--overlay-hide-lane)) - var(--overlay-pager-lane) -
+      var(--overlay-box-lane)
   );
 }
 /* No composer lifts the stack: the card is centred in the panel's height. */
@@ -177,8 +174,7 @@ html[data-card-overlay] [data-stage] {
 }
 html:not([data-card-maximized]) [data-card-overlay-hide] {
   inset-block-start: calc(
-    anchor(top, calc(var(--space-4) + var(--overlay-hide-lane))) -
-    var(--overlay-hide-lane)
+    anchor(top, calc(var(--space-4) + var(--overlay-hide-lane))) - var(--overlay-hide-lane)
   );
   inset-inline-end: anchor(inside, var(--space-4));
 }

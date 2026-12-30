@@ -17,28 +17,30 @@ import {
 } from "../personal/panelLibrary";
 
 type PluginHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | "inf:plugins:personal:list"
-    | "inf:plugins:kept-file"
-    | "inf:plugins:files"
-    | "inf:plugins:library"
-    | "inf:plugins:app-panels"
-    | "inf:plugins:app-panel-files"
-    | "inf:plugins:personal:mounts"
-    | "inf:plugins:invoke"
-    | "inf:plugins:db"
-    | "inf:plugins:retry"
-    | "inf:plugins:update"
-    | "inf:plugins:allow"
-    | "inf:plugins:ask-firstmate"
-    | "inf:plugins:pressed"
-    | "inf:plugins:off-panels"
-    | "inf:plugins:remove"
-    | "inf:plugins:integrations"
-    | "inf:plugins:ask-again"
-    | "inf:plugins:settings:change"
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | "inf:plugins:personal:list"
+      | "inf:plugins:kept-file"
+      | "inf:plugins:files"
+      | "inf:plugins:library"
+      | "inf:plugins:app-panels"
+      | "inf:plugins:app-panel-files"
+      | "inf:plugins:personal:mounts"
+      | "inf:plugins:invoke"
+      | "inf:plugins:db"
+      | "inf:plugins:retry"
+      | "inf:plugins:update"
+      | "inf:plugins:allow"
+      | "inf:plugins:ask-firstmate"
+      | "inf:plugins:pressed"
+      | "inf:plugins:off-panels"
+      | "inf:plugins:remove"
+      | "inf:plugins:integrations"
+      | "inf:plugins:ask-again"
+      | "inf:plugins:settings:change"
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

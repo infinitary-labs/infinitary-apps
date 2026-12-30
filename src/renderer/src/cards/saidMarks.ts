@@ -65,7 +65,7 @@ function runAt(line: string, at: number, char: string): number {
 
 /** Where the next run of exactly `length` backticks starts, at or after `from`. */
 function closingTicks(line: string, from: number, length: number): number {
-  for (let at = line.indexOf("`", from); at >= 0; ) {
+  for (let at = line.indexOf("`", from); at >= 0;) {
     const run = runAt(line, at, "`");
     if (run === length) return at;
     at = line.indexOf("`", at + run);
@@ -87,7 +87,7 @@ function tokensOf(line: string): Token[] {
     if (text) tokens.push({ kind: "text", text });
     text = "";
   };
-  for (let at = 0; at < line.length; ) {
+  for (let at = 0; at < line.length;) {
     const char = line[at] ?? "";
     if (char === "`") {
       const run = runAt(line, at, "`");

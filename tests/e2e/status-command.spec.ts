@@ -81,56 +81,60 @@ async function status(env: Record<string, string>, label: string) {
   return JSON.parse(read.out()) as RunStatus;
 }
 
-test("status observes a live command, its clean stop and its forced stop without starting another app", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const data = scratchDir("status-command-data-");
-  const env = await environment(data);
-  expect(await status(env, "Before starting")).toMatchObject({ running: false, lastStop: null });
-  expect(existsSync(join(data, "firstmate.db"))).toBe(false);
-  const running = command(env, ["run"]);
-  await running.started;
-  await waitForRunListener(data);
-  const before = readFileSync(join(data, "run.json"), "utf8");
-  const live = await status(env, "While running");
-  expect(live).toMatchObject({
-    running: true,
-    run: { pid: running.child.pid },
-    environment: {
-      voice: "unavailable",
-      notifications: "unknown",
-      keychain: process.platform === "darwin" ? "unknown" : "not-applicable",
-    },
-  });
-  if (process.platform === "linux") expect(live.environment?.display).toBe("own");
-  expect(readFileSync(join(data, "run.json"), "utf8")).toBe(before);
-  const text = command(env, ["status"]);
-  expect(await text.exited, text.error()).toBe(0);
-  expect(text.out()).toContain(STATUS_WORDS.running);
-  evidence.push(`$ infinitary status\n${text.out()}`);
-  // A refused second run must not overwrite the live run's evidence.
-  const second = command(env, ["run"]);
-  expect(await second.exited).toBe(1);
-  expect((await status(env, "After a refused second start")).run?.pid).toBe(running.child.pid);
-  running.child.kill("SIGTERM");
-  expect(await running.exited).toBe(0);
-  const stopped = await status(env, "After SIGTERM");
-  expect(stopped).toMatchObject({ running: false, lastStop: { exitCode: 0 } });
-  // Electron can take SIGTERM through its native quit path before Node observes it.
-  // Both are clean stops; never invent a signal the process did not observe.
-  expect(["quit", "signal"]).toContain(stopped.lastStop?.reason);
-  expect(stopped.lastStop?.stoppedAt).not.toBeNull();
-  const restarted = command(env, ["run"]);
-  await restarted.started;
-  restarted.child.kill("SIGKILL");
-  await restarted.exited;
-  expect(await status(env, "After SIGKILL")).toMatchObject({
-    running: false,
-    lastStop: { reason: "unrecorded", stoppedAt: null, exitCode: null },
-  });
-  const path = process.env.INFINITARY_STATUS_EVIDENCE;
-  if (path) writeFileSync(path, evidence.join("\n"));
-});
+test(
+  "status observes a live command, its clean stop and its forced stop without starting another app",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const data = scratchDir("status-command-data-");
+    const env = await environment(data);
+    expect(await status(env, "Before starting")).toMatchObject({ running: false, lastStop: null });
+    expect(existsSync(join(data, "firstmate.db"))).toBe(false);
+    const running = command(env, ["run"]);
+    await running.started;
+    await waitForRunListener(data);
+    const before = readFileSync(join(data, "run.json"), "utf8");
+    const live = await status(env, "While running");
+    expect(live).toMatchObject({
+      running: true,
+      run: { pid: running.child.pid },
+      environment: {
+        voice: "unavailable",
+        notifications: "unknown",
+        keychain: process.platform === "darwin" ? "unknown" : "not-applicable",
+      },
+    });
+    if (process.platform === "linux") expect(live.environment?.display).toBe("own");
+    expect(readFileSync(join(data, "run.json"), "utf8")).toBe(before);
+    const text = command(env, ["status"]);
+    expect(await text.exited, text.error()).toBe(0);
+    expect(text.out()).toContain(STATUS_WORDS.running);
+    evidence.push(`$ infinitary status\n${text.out()}`);
+    // A refused second run must not overwrite the live run's evidence.
+    const second = command(env, ["run"]);
+    expect(await second.exited).toBe(1);
+    expect((await status(env, "After a refused second start")).run?.pid).toBe(running.child.pid);
+    running.child.kill("SIGTERM");
+    expect(await running.exited).toBe(0);
+    const stopped = await status(env, "After SIGTERM");
+    expect(stopped).toMatchObject({ running: false, lastStop: { exitCode: 0 } });
+    // Electron can take SIGTERM through its native quit path before Node observes it.
+    // Both are clean stops; never invent a signal the process did not observe.
+    expect(["quit", "signal"]).toContain(stopped.lastStop?.reason);
+    expect(stopped.lastStop?.stoppedAt).not.toBeNull();
+    const restarted = command(env, ["run"]);
+    await restarted.started;
+    restarted.child.kill("SIGKILL");
+    await restarted.exited;
+    expect(await status(env, "After SIGKILL")).toMatchObject({
+      running: false,
+      lastStop: { reason: "unrecorded", stoppedAt: null, exitCode: null },
+    });
+    const path = process.env.INFINITARY_STATUS_EVIDENCE;
+    if (path) writeFileSync(path, evidence.join("\n"));
+  },
+);
 
 test("status keeps the update reason and startup refusal, and refuses bad arguments or an unreadable record", async () => {
   const data = scratchDir("status-command-data-");

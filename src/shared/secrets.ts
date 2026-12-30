@@ -712,8 +712,10 @@ const secretApprovalsShape = {
  * where two channels answer with it, prints this name instead of its whole
  * shape: that type's printed length sits at the compiler's limit (TS7056).
  */
-export interface SecretApprovalsSchema
-  extends z.ZodObject<typeof secretApprovalsShape, z.core.$strict> {}
+export interface SecretApprovalsSchema extends z.ZodObject<
+  typeof secretApprovalsShape,
+  z.core.$strict
+> {}
 export const secretApprovalsSchema: SecretApprovalsSchema = z.strictObject(secretApprovalsShape);
 /**
  * The most rows one Secrets card lists: a crew use that finds every card full

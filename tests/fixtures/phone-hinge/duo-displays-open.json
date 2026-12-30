@@ -24,7 +24,10 @@
       {
         "active": false,
         "backlightState": "off",
-        "bounds": [[0, 0], [1398, 2034]],
+        "bounds": [
+          [0, 0],
+          [1398, 2034]
+        ],
         "chromeIdentifier": "com.apple.dt.devicekit.chrome.phone15",
         "currentOrientation": "rot0",
         "displayId": 1,
@@ -43,7 +46,10 @@
       {
         "active": true,
         "backlightState": "activeOn",
-        "bounds": [[0, 0], [2007, 2853]],
+        "bounds": [
+          [0, 0],
+          [2007, 2853]
+        ],
         "chromeIdentifier": "com.apple.dt.devicekit.chrome.phone14",
         "currentOrientation": "rot90",
         "displayId": 3,

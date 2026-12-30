@@ -72,15 +72,13 @@ async function saved(tool: string, output: ToolOutput, tempDir: string): Promise
  * its tools never go through here.
  */
 export function serveAnswerFiles(tools: readonly BoundTool[], tempDir: string): BoundTool[] {
-  return tools.map(
-    (tool): BoundTool => ({
-      ...tool,
-      run: async (params, signal) => {
-        const output = await tool.run(params, signal);
-        return output.text.length > ANSWER_WHOLE_MAX_CHARACTERS
-          ? saved(tool.name, output, tempDir)
-          : output;
-      },
-    }),
-  );
+  return tools.map((tool): BoundTool => ({
+    ...tool,
+    run: async (params, signal) => {
+      const output = await tool.run(params, signal);
+      return output.text.length > ANSWER_WHOLE_MAX_CHARACTERS
+        ? saved(tool.name, output, tempDir)
+        : output;
+    },
+  }));
 }

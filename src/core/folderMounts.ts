@@ -92,7 +92,7 @@ export function mountsSaid(mounts: UnremovedMounts): SaidPart {
 /** The folder, then each one above it up to `within`. */
 function upTo(within: string, folder: string): [string, ...string[]] {
   const folders: [string, ...string[]] = [folder];
-  for (let at = folder; at !== within && at !== dirname(at); ) {
+  for (let at = folder; at !== within && at !== dirname(at);) {
     at = dirname(at);
     folders.push(at);
   }

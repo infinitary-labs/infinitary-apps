@@ -127,56 +127,66 @@ describe(script, () => {
   }
 
   // The project's own pnpm, three times (docs/test-cohorts.md, "Budgets").
-  it("applies a changed patch pnpm left out of an install over an earlier one", {
-    timeout: 20_000,
-  }, async () => {
-    const { store, first, installOver } = await installWithPatchedCore([], { "pw-test": "1.0.0" });
-    // The clock the project gets through the runner's own link to its core.
-    const clock = () =>
-      readFileSync(join(store, "pw-runner@1.0.0", "node_modules", "pw-core", "clock.js"), "utf8");
+  it(
+    "applies a changed patch pnpm left out of an install over an earlier one",
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      const { store, first, installOver } = await installWithPatchedCore([], {
+        "pw-test": "1.0.0",
+      });
+      // The clock the project gets through the runner's own link to its core.
+      const clock = () =>
+        readFileSync(join(store, "pw-runner@1.0.0", "node_modules", "pw-core", "clock.js"), "utf8");
 
-    expect(first.status, first.output).toBe(0);
-    expect(clock()).toBe('exports.clock = "load";\n');
+      expect(first.status, first.output).toBe(0);
+      expect(clock()).toBe('exports.clock = "load";\n');
 
-    const again = await installOver();
-    expect(again.status, again.output).toBe(0);
-    expect(clock()).toBe('exports.clock = "deadline";\n');
-  });
+      const again = await installOver();
+      expect(again.status, again.output).toBe(0);
+      expect(clock()).toBe('exports.clock = "deadline";\n');
+    },
+  );
 
   // A package that names the patched one as a peer gets a new folder of its
   // own when the patch changes, as @vitest/browser-playwright does with
   // playwright. pnpm keeps the earlier folder for a week, unused, still
   // linking the earlier patch's copy, which the changed patch neither fits
   // nor came off.
-  it("leaves alone the copy an earlier install's unused folders still link", {
-    timeout: 20_000,
-  }, async () => {
-    const peer: Published = {
-      manifest: { name: "pw-plugin", version: "1.0.0", peerDependencies: { "pw-core": "1.0.0" } },
-      files: { "index.js": 'module.exports = require("pw-core/clock");\n' },
-    };
-    const { project, store, first, installOver } = await installWithPatchedCore([peer], {
-      "pw-test": "1.0.0",
-      "pw-plugin": "1.0.0",
-      "pw-core": "1.0.0",
-    });
-    // The pw-plugin folder in pnpm's store the project links now.
-    const linkedPlugin = () =>
-      basename(dirname(dirname(realpathSync(join(project, "node_modules", "pw-plugin")))));
-    // The clock a pw-plugin folder links to.
-    const clock = (pluginFolder: string) =>
-      readFileSync(join(store, pluginFolder, "node_modules", "pw-core", "clock.js"), "utf8");
+  it(
+    "leaves alone the copy an earlier install's unused folders still link",
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      const peer: Published = {
+        manifest: { name: "pw-plugin", version: "1.0.0", peerDependencies: { "pw-core": "1.0.0" } },
+        files: { "index.js": 'module.exports = require("pw-core/clock");\n' },
+      };
+      const { project, store, first, installOver } = await installWithPatchedCore([peer], {
+        "pw-test": "1.0.0",
+        "pw-plugin": "1.0.0",
+        "pw-core": "1.0.0",
+      });
+      // The pw-plugin folder in pnpm's store the project links now.
+      const linkedPlugin = () =>
+        basename(dirname(dirname(realpathSync(join(project, "node_modules", "pw-plugin")))));
+      // The clock a pw-plugin folder links to.
+      const clock = (pluginFolder: string) =>
+        readFileSync(join(store, pluginFolder, "node_modules", "pw-core", "clock.js"), "utf8");
 
-    expect(first.status, first.output).toBe(0);
-    const earlier = linkedPlugin();
-    expect(clock(earlier)).toBe('exports.clock = "load";\n');
+      expect(first.status, first.output).toBe(0);
+      const earlier = linkedPlugin();
+      expect(clock(earlier)).toBe('exports.clock = "load";\n');
 
-    const again = await installOver();
-    expect(again.status, again.output).toBe(0);
-    expect(linkedPlugin()).not.toBe(earlier);
-    expect(clock(linkedPlugin())).toBe('exports.clock = "deadline";\n');
-    expect(clock(earlier)).toBe('exports.clock = "load";\n');
-  });
+      const again = await installOver();
+      expect(again.status, again.output).toBe(0);
+      expect(linkedPlugin()).not.toBe(earlier);
+      expect(clock(linkedPlugin())).toBe('exports.clock = "deadline";\n');
+      expect(clock(earlier)).toBe('exports.clock = "load";\n');
+    },
+  );
 
   it("checks every patch the project's own pnpm-workspace.yaml names, as pnpm reads them", () => {
     const read = spawnSync("pnpm", ["config", "get", "patchedDependencies", "--json"], {

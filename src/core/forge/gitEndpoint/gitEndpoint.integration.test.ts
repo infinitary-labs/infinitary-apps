@@ -279,7 +279,7 @@ function endpointsOwnRead(exchange: Exchange): boolean {
 function advertisement(reply: Buffer): { lines: string[]; features: string[] } {
   const lines: string[] = [];
   let features: string[] = [];
-  for (let at = 0; at < reply.length; ) {
+  for (let at = 0; at < reply.length;) {
     const length = Number.parseInt(reply.subarray(at, at + 4).toString("ascii"), 16);
     if (length === 0) {
       lines.push("0000");

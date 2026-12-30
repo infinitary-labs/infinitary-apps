@@ -181,7 +181,7 @@ async function settleOne(scratch: string, name: string, held: boolean): Promise<
  * and removes the folder once it is empty.
  */
 export async function settle(scratch: string): Promise<void> {
-  for (let traded = true; traded; ) {
+  for (let traded = true; traded;) {
     traded = false;
     const entries = await readdir(scratch).catch(() => []);
     const names = new Set(entries.map((entry) => basename(entry, ".json")));

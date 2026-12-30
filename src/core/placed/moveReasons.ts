@@ -14,11 +14,8 @@ import type { MoveRefusal } from "./automaticPlacement";
  * the line that says a move did not start, and a fact nests one level deep.
  */
 
-const named = <F extends SaidPart>(
-  there: string | null,
-  other: (computer: string) => F,
-  here: F,
-) => (there === null ? here : other(there));
+const named = <F extends SaidPart>(there: string | null, other: (computer: string) => F, here: F) =>
+  there === null ? here : other(there);
 
 /** Its system, chip and programs could not be read; `unanswered` when it did not answer at all. */
 export function platformUnread(there: string | null, unanswered = false): MoveRefusal {

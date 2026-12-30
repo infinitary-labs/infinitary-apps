@@ -135,52 +135,56 @@ test("a long paste sends as a removable file with exact full text and recalls it
   await expectSent(spillAround("", short).before);
 });
 
-test("shell keys edit the draft, undo like typing, and send the words as edited", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  // Linux gives the shell keys no key and has no macOS Ctrl+A and Ctrl+E
-  // (docs/composer.md, "Shell keys").
-  test.skip(process.platform !== "darwin", "the shell keys' default keys are the Mac's");
-  const { page } = launched;
-  const input = promptInput(page);
-  await input.click();
-  await typeLines(input, ["shell keys: fix the login bug", "then ship it to staging"]);
+test(
+  "shell keys edit the draft, undo like typing, and send the words as edited",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    // Linux gives the shell keys no key and has no macOS Ctrl+A and Ctrl+E
+    // (docs/composer.md, "Shell keys").
+    test.skip(process.platform !== "darwin", "the shell keys' default keys are the Mac's");
+    const { page } = launched;
+    const input = promptInput(page);
+    await input.click();
+    await typeLines(input, ["shell keys: fix the login bug", "then ship it to staging"]);
 
-  // Ctrl+U clears the caret's line back to its start, and only that line.
-  await input.press("Control+U");
-  await expect(input).toHaveValue("shell keys: fix the login bug\n");
-  await input.press("Meta+Z");
-  await expect(input).toHaveValue("shell keys: fix the login bug\nthen ship it to staging");
+    // Ctrl+U clears the caret's line back to its start, and only that line.
+    await input.press("Control+U");
+    await expect(input).toHaveValue("shell keys: fix the login bug\n");
+    await input.press("Meta+Z");
+    await expect(input).toHaveValue("shell keys: fix the login bug\nthen ship it to staging");
 
-  // Ctrl+W takes the word before the caret, twice joins both, and Ctrl+Y
-  // types back what they took. macOS's own Ctrl+E first leaves the line's end.
-  await input.press("Control+E");
-  await input.press("Control+W");
-  await input.press("Control+W");
-  await expect(input).toHaveValue("shell keys: fix the login bug\nthen ship it ");
-  await input.pressSequentially("now, ");
-  await input.press("Control+Y");
-  await expect(input).toHaveValue("shell keys: fix the login bug\nthen ship it now, to staging");
+    // Ctrl+W takes the word before the caret, twice joins both, and Ctrl+Y
+    // types back what they took. macOS's own Ctrl+E first leaves the line's end.
+    await input.press("Control+E");
+    await input.press("Control+W");
+    await input.press("Control+W");
+    await expect(input).toHaveValue("shell keys: fix the login bug\nthen ship it ");
+    await input.pressSequentially("now, ");
+    await input.press("Control+Y");
+    await expect(input).toHaveValue("shell keys: fix the login bug\nthen ship it now, to staging");
 
-  // macOS's own Ctrl+A still moves to the line's start; Ctrl+K takes the
-  // rest of the line, then the line break, and Ctrl+Y types both back.
-  await input.press("ArrowUp");
-  await input.press("Control+A");
-  await input.press("Control+K");
-  await input.press("Control+K");
-  await expect(input).toHaveValue("then ship it now, to staging");
-  await input.press("Control+E");
-  await input.pressSequentially(" ");
-  await input.press("Control+Y");
-  const edited = "then ship it now, to staging shell keys: fix the login bug\n";
-  await expect(input).toHaveValue(edited);
+    // macOS's own Ctrl+A still moves to the line's start; Ctrl+K takes the
+    // rest of the line, then the line break, and Ctrl+Y types both back.
+    await input.press("ArrowUp");
+    await input.press("Control+A");
+    await input.press("Control+K");
+    await input.press("Control+K");
+    await expect(input).toHaveValue("then ship it now, to staging");
+    await input.press("Control+E");
+    await input.pressSequentially(" ");
+    await input.press("Control+Y");
+    const edited = "then ship it now, to staging shell keys: fix the login bug\n";
+    await expect(input).toHaveValue(edited);
 
-  await input.press("Enter");
-  await expect(input).toHaveValue("");
-  await expectSent(edited.trimEnd());
+    await input.press("Enter");
+    await expect(input).toHaveValue("");
+    await expectSent(edited.trimEnd());
 
-  // Ctrl+P in an empty field brings the message back, as Up does.
-  await input.press("Control+P");
-  await expect(input).toHaveValue(edited);
-  await input.fill("");
-});
+    // Ctrl+P in an empty field brings the message back, as Up does.
+    await input.press("Control+P");
+    await expect(input).toHaveValue(edited);
+    await input.fill("");
+  },
+);

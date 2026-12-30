@@ -204,18 +204,16 @@ export function createQuotaFetcher(
           asks: claudeAsks,
           holds: claudeHolds,
         })
-          .catch(
-            (): QuotaProviderView => ({
-              provider: account.quotaId,
-              label: account.providerLabel,
-              accountId: account.accountId,
-              accountLabel: account.accountLabel,
-              status: "unavailable",
-              reason: "sensor_error",
-              stale: false,
-              windows: [],
-            }),
-          )
+          .catch((): QuotaProviderView => ({
+            provider: account.quotaId,
+            label: account.providerLabel,
+            accountId: account.accountId,
+            accountLabel: account.accountLabel,
+            status: "unavailable",
+            reason: "sensor_error",
+            stale: false,
+            windows: [],
+          }))
           .then((view) => options.overlay?.(view, fetchedAt) ?? view),
       ),
     );

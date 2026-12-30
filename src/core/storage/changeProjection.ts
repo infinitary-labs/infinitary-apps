@@ -715,8 +715,8 @@ function receiptOf(
         (authorization?.receipt &&
           !authorization.receipt.already &&
           approvalCovers(authorization, authorization.receipt.head)) ||
-          (reviewed && (reviewed.approved ?? reviewed.by === "captain")) ||
-          (sha && finished?.mergedSha === sha && (finished.landedFrom || finished.mergedByApp)),
+        (reviewed && (reviewed.approved ?? reviewed.by === "captain")) ||
+        (sha && finished?.mergedSha === sha && (finished.landedFrom || finished.mergedByApp)),
       ),
       // A merge that kept its task open has no merging close: the reading
       // that saw it merged keeps its time, even after a later close

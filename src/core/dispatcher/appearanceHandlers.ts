@@ -3,16 +3,18 @@ import { ownThemesRead } from "@shared/ownColorThemes";
 import type { CoreServices } from "../coreServices";
 
 type AppearanceHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | "inf:settings:appearance:get"
-    | "inf:settings:own-themes:get"
-    | "inf:settings:appearance:set"
-    | "inf:settings:own-list:get"
-    | "inf:settings:own-list:set"
-    | "inf:settings:own-list:remove"
-    | "inf:settings:own-list:join"
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | "inf:settings:appearance:get"
+      | "inf:settings:own-themes:get"
+      | "inf:settings:appearance:set"
+      | "inf:settings:own-list:get"
+      | "inf:settings:own-list:set"
+      | "inf:settings:own-list:remove"
+      | "inf:settings:own-list:join"
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

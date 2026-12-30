@@ -201,7 +201,7 @@ function clashOf(output: string): { merged: string; paths: string[] } | undefine
   if (!merged || end < 0) return undefined;
   const paths = [...new Set(fields.slice(1, end))].sort();
   if (paths.length === 0) return undefined;
-  for (let place = end + 1; place < fields.length - 1; ) {
+  for (let place = end + 1; place < fields.length - 1;) {
     const count = Number(fields[place]);
     if (!Number.isInteger(count) || count < 1) return undefined;
     const kind = fields[place + count + 1];

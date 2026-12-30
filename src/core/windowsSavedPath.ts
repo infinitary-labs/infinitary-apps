@@ -102,7 +102,7 @@ export function readWindowsSavedPath(): string | undefined {
         const strings: string[] = [];
         // UTF-16: each string takes two bytes per code unit plus its NUL;
         // an empty string is the block's end.
-        for (let offset = 0; ; ) {
+        for (let offset = 0; ;) {
           const entry = api.stringAt(start, offset);
           if (entry.length === 0) break;
           strings.push(entry);

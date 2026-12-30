@@ -175,7 +175,7 @@ async function inspectAtRest(root: Element, authored?: ReadonlySet<string>): Pro
   drawing.observe(doc, { childList: true, characterData: true, subtree: true });
   try {
     let reading: string[] | undefined;
-    for (let still = 0; still < STILL_FRAMES || !reading; ) {
+    for (let still = 0; still < STILL_FRAMES || !reading;) {
       redrawn = false;
       await nextTurn(view);
       let change = redrawn ? "its elements or words changed" : underWay(doc);

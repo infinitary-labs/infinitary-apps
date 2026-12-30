@@ -108,7 +108,7 @@ export function pinnedCrewOf(
     parts.sort((a, b) => a.priority - b.priority || a.createdAt - b.createdAt);
   const pinnedAbove = (task: TaskView) => {
     const seen = new Set([task.id]);
-    for (let up = task.parentId; up !== null && !seen.has(up); ) {
+    for (let up = task.parentId; up !== null && !seen.has(up);) {
       seen.add(up);
       const parent = byId.get(up);
       if (!parent) return false;

@@ -75,12 +75,10 @@ export const carriedPicks: Scenario =
     if (asked.length === 0 || !next) return undefined;
     return {
       calls: [
-        ...asked.map(
-          ({ id }): ScriptedCall => ({
-            name: "close_card",
-            args: { card_id: id, reason: WITHDRAW_REASON },
-          }),
-        ),
+        ...asked.map(({ id }): ScriptedCall => ({
+          name: "close_card",
+          args: { card_id: id, reason: WITHDRAW_REASON },
+        })),
         {
           name: "emit_card",
           args: {

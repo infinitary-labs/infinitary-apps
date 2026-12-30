@@ -55,7 +55,7 @@ const above = (id: string, seen = new Set<string>()): Set<string> => {
 };
 // Jobs are decided after every job they need, whatever order the file lists them in.
 const ordered: string[] = [];
-for (const pending = Object.keys(releaseJobs); pending.length; ) {
+for (const pending = Object.keys(releaseJobs); pending.length;) {
   const index = pending.findIndex((id) =>
     needsOf(releaseJobs[id]).every((need) => ordered.includes(need)),
   );

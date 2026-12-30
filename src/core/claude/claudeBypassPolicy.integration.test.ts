@@ -524,18 +524,16 @@ describe("a crewmate served the app's tools as commands, under a Claude Code pol
           {
             tools: CREWMATE_TOOLS.filter(({ name }) =>
               ["report", "start_program"].includes(name),
-            ).map(
-              (spec): BoundTool => ({
-                name: spec.name,
-                label: spec.name,
-                description: spec.description,
-                parameters: spec.parameters,
-                run: async (params) => {
-                  calls.push({ tool: spec.name, params });
-                  return { text: spec.name === "report" ? "Reported." : "INF-8 started." };
-                },
-              }),
-            ),
+            ).map((spec): BoundTool => ({
+              name: spec.name,
+              label: spec.name,
+              description: spec.description,
+              parameters: spec.parameters,
+              run: async (params) => {
+                calls.push({ tool: spec.name, params });
+                return { text: spec.name === "report" ? "Reported." : "INF-8 started." };
+              },
+            })),
             files: true,
             shell: true,
           },

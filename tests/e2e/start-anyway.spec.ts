@@ -57,124 +57,132 @@ async function focusedOn(page: Page, control: ReturnType<typeof boardTile>): Pro
   await expect.poll(() => boardFocusOn(page, control)).toBe(true);
 }
 
-test("the captain starts a task that waits for room from its menu with the keyboard", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
-  test.setTimeout(240_000);
-  const app = await launchShortOnMemory(
-    "infinitary-start-anyway-",
-    "warning",
-    [heldCrewReport],
-    seedGrokCrew,
-  );
-  const { page } = app;
-  try {
-    const first = await askForHeldTask(app, "First");
-    await expectState(first, "started");
-    const second = await askForHeldTask(app, "Second");
-    const { ask } = await waitsForRoom(second, "warning");
+test(
+  "the captain starts a task that waits for room from its menu with the keyboard",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
+    test.setTimeout(240_000);
+    const app = await launchShortOnMemory(
+      "infinitary-start-anyway-",
+      "warning",
+      [heldCrewReport],
+      seedGrokCrew,
+    );
+    const { page } = app;
+    try {
+      const first = await askForHeldTask(app, "First");
+      await expectState(first, "started");
+      const second = await askForHeldTask(app, "Second");
+      const { ask } = await waitsForRoom(second, "warning");
 
-    await pressWindowKey(app.app, "b", ["meta"]);
-    // The board retries its opening focus until its page can take it, on the
-    // tile that was first when it drew: the first task's, until that one is
-    // Working. A tile focused before then loses focus to the retry.
-    await expect(boardTile(page, first.key)).toHaveAttribute("data-board-lane", "working");
-    await expect.poll(() => focusedTileKey(page)).not.toBeNull();
-    const menu = boardMenu(page, second.key);
-    await pressKey(boardTile(page, second.key), "Space");
-    await focusedOn(page, menu.entry("open"));
-    // Open record, Back to backlog, then Start now.
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await focusedOn(page, menu.entry("start"));
-    await expect(menu.entry("start")).not.toHaveAttribute("aria-disabled", "true");
-    await page.keyboard.press("Enter");
+      await pressWindowKey(app.app, "b", ["meta"]);
+      // The board retries its opening focus until its page can take it, on the
+      // tile that was first when it drew: the first task's, until that one is
+      // Working. A tile focused before then loses focus to the retry.
+      await expect(boardTile(page, first.key)).toHaveAttribute("data-board-lane", "working");
+      await expect.poll(() => focusedTileKey(page)).not.toBeNull();
+      const menu = boardMenu(page, second.key);
+      await pressKey(boardTile(page, second.key), "Space");
+      await focusedOn(page, menu.entry("open"));
+      // Open record, Back to backlog, then Start now.
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await focusedOn(page, menu.entry("start"));
+      await expect(menu.entry("start")).not.toHaveAttribute("aria-disabled", "true");
+      await page.keyboard.press("Enter");
 
-    const asking = boardConfirm(page, second.key);
-    await expect(asking.card).toHaveAttribute("data-board-confirm", "start-anyway");
-    await expect(asking.text).toHaveText(ask);
-    expect(ask).toContain("is low on memory.");
-    await focusedOn(page, asking.cancel);
-    // Esc lets go of the ask: the task still waits, and nothing starts before a confirm.
-    await page.keyboard.press("Escape");
-    await expect(asking.card).toHaveCount(0);
-    await waitsForRoom(second, "warning");
+      const asking = boardConfirm(page, second.key);
+      await expect(asking.card).toHaveAttribute("data-board-confirm", "start-anyway");
+      await expect(asking.text).toHaveText(ask);
+      expect(ask).toContain("is low on memory.");
+      await focusedOn(page, asking.cancel);
+      // Esc lets go of the ask: the task still waits, and nothing starts before a confirm.
+      await page.keyboard.press("Escape");
+      await expect(asking.card).toHaveCount(0);
+      await waitsForRoom(second, "warning");
 
-    await pressKey(boardTile(page, second.key), "Space");
-    await focusedOn(page, menu.entry("open"));
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-    await focusedOn(page, asking.cancel);
-    await page.keyboard.press("Tab");
-    await focusedOn(page, asking.go);
-    await page.keyboard.press("Enter");
+      await pressKey(boardTile(page, second.key), "Space");
+      await focusedOn(page, menu.entry("open"));
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await focusedOn(page, asking.cancel);
+      await page.keyboard.press("Tab");
+      await focusedOn(page, asking.go);
+      await page.keyboard.press("Enter");
 
-    await expectState(second, "started");
-    expect((await second.detail()).placement).toMatchObject({ computerId: null, anyway: true });
-    // The first task is still at work: the start did not wait for it.
-    expect((await first.detail()).activity).toBe("running");
-    await endOneTurn(app);
-    await endOneTurn(app);
-  } finally {
-    await app.close();
-  }
-});
+      await expectState(second, "started");
+      expect((await second.detail()).placement).toMatchObject({ computerId: null, anyway: true });
+      // The first task is still at work: the start did not wait for it.
+      expect((await first.detail()).activity).toBe("running");
+      await endOneTurn(app);
+      await endOneTurn(app);
+    } finally {
+      await app.close();
+    }
+  },
+);
 
-test("the captain starts a task from its record at critical memory pressure, once told", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
-  test.setTimeout(240_000);
-  const app = await launchShortOnMemory(
-    "infinitary-start-critical-",
-    "critical",
-    [heldCrewReport],
-    seedGrokCrew,
-  );
-  const { page } = app;
-  try {
-    const task = await askForHeldTask(app, "Critical");
-    const { detail, ask } = await waitsForRoom(task, "critical");
-    await openRecord(page, task.key, detail.id);
-    const card = recordCard(page);
-    await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
-    await card.locator('[data-record-slot="next"] button').click();
-    const asking = card.locator('[data-record-confirm="start-anyway"]');
-    await expect(asking).toHaveText(ask);
-    expect(ask).toContain("is critically low on memory.");
+test(
+  "the captain starts a task from its record at critical memory pressure, once told",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
+    test.setTimeout(240_000);
+    const app = await launchShortOnMemory(
+      "infinitary-start-critical-",
+      "critical",
+      [heldCrewReport],
+      seedGrokCrew,
+    );
+    const { page } = app;
+    try {
+      const task = await askForHeldTask(app, "Critical");
+      const { detail, ask } = await waitsForRoom(task, "critical");
+      await openRecord(page, task.key, detail.id);
+      const card = recordCard(page);
+      await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
+      await card.locator('[data-record-slot="next"] button').click();
+      const asking = card.locator('[data-record-confirm="start-anyway"]');
+      await expect(asking).toHaveText(ask);
+      expect(ask).toContain("is critically low on memory.");
 
-    // Cancel, where Start now was pressed, starts nothing and puts the button back,
-    // so a double click never passes the ask unread.
-    const next = card.locator('[data-record-slot="next"] button');
-    await next.click();
-    await expect(asking).toHaveCount(0);
-    await next.dblclick();
-    await expect(asking).toHaveCount(0);
-    await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
-    await waitsForRoom(task, "critical");
+      // Cancel, where Start now was pressed, starts nothing and puts the button back,
+      // so a double click never passes the ask unread.
+      const next = card.locator('[data-record-slot="next"] button');
+      await next.click();
+      await expect(asking).toHaveCount(0);
+      await next.dblclick();
+      await expect(asking).toHaveCount(0);
+      await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
+      await waitsForRoom(task, "critical");
 
-    // Back in the backlog, the record's own Start waits for room again, through newer readings.
-    await page.evaluate((id) => window.infinitary.task.run(id, "unqueue-task"), detail.id);
-    await expect(card.locator('[data-record-next="start"]')).toBeVisible();
-    expect((await task.detail()).queueWait?.startNow).toBeUndefined();
-    await next.click();
-    await waitsForRoom(task, "critical");
-    const compared = await readings(app);
-    await expect.poll(() => readings(app), { timeout: 60_000 }).toBeGreaterThan(compared + 2);
-    await waitsForRoom(task, "critical");
+      // Back in the backlog, the record's own Start waits for room again, through newer readings.
+      await page.evaluate((id) => window.infinitary.task.run(id, "unqueue-task"), detail.id);
+      await expect(card.locator('[data-record-next="start"]')).toBeVisible();
+      expect((await task.detail()).queueWait?.startNow).toBeUndefined();
+      await next.click();
+      await waitsForRoom(task, "critical");
+      const compared = await readings(app);
+      await expect.poll(() => readings(app), { timeout: 60_000 }).toBeGreaterThan(compared + 2);
+      await waitsForRoom(task, "critical");
 
-    // The record leaves on its Start, as on any start; Start now is read from it again.
-    await expect(card).toHaveCount(0);
-    await openRecord(page, task.key, detail.id);
-    await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
-    await next.click();
-    await card.locator("[data-record-start-anyway-confirm]").click();
-    await expectState(task, "started");
-    expect((await task.detail()).placement).toMatchObject({ computerId: null, anyway: true });
-    await endOneTurn(app);
-  } finally {
-    await app.close();
-  }
-});
+      // The record leaves on its Start, as on any start; Start now is read from it again.
+      await expect(card).toHaveCount(0);
+      await openRecord(page, task.key, detail.id);
+      await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
+      await next.click();
+      await card.locator("[data-record-start-anyway-confirm]").click();
+      await expectState(task, "started");
+      expect((await task.detail()).placement).toMatchObject({ computerId: null, anyway: true });
+      await endOneTurn(app);
+    } finally {
+      await app.close();
+    }
+  },
+);

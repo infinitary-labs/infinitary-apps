@@ -16,15 +16,13 @@ import { DiskPauses } from "./diskPauses";
 import type { DiskComputerSample } from "./diskWarning";
 
 const epoch = "bbbbe806-3888-479a-90fe-f43a03d5258a";
-const pauses = ["installer", "archive", "export"].map(
-  (taskId, index): DiskPause => ({
-    id: `c381ae72-90ae-4e16-930a-13a8a09fae8${index}`,
-    taskId,
-    program: "node",
-    at: 1764600000000,
-    file: { path: `${taskId}.log`, root: "temp" },
-  }),
-);
+const pauses = ["installer", "archive", "export"].map((taskId, index): DiskPause => ({
+  id: `c381ae72-90ae-4e16-930a-13a8a09fae8${index}`,
+  taskId,
+  program: "node",
+  at: 1764600000000,
+  file: { path: `${taskId}.log`, root: "temp" },
+}));
 function pauseAt(slot: number): DiskPause {
   const pause = pauses[slot];
   if (!pause) throw new Error(`No fixture pause at ${slot}`);

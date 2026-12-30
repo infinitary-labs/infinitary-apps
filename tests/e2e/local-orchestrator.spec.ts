@@ -96,97 +96,94 @@ test("a captain turn is served by the local endpoint as the named model", async 
   expect(await page.evaluate(() => window.infinitary.settings.getFirstmateModel())).toBeNull();
 });
 
-test.describe
-  .serial("the Settings control", () => {
-    let control: MockProviderServer;
-    let app: LaunchedApp;
+test.describe.serial("the Settings control", () => {
+  let control: MockProviderServer;
+  let app: LaunchedApp;
 
-    test.beforeAll(async () => {
-      control = await startMockProvider();
-      app = await launchApp({
-        reuseMockProvider: control,
-        modelsJson: mockProviderOverrideModelsJson,
-      });
-    });
-
-    test.afterAll(async () => {
-      await app.close();
-      await control.close();
-    });
-
-    test("turning the seat on in Settings moves the captain's turn onto the endpoint, and turning it off puts the gate back", async () => {
-      const { page } = app;
-      await test.step("turning the seat on in Settings closes the gate and moves the captain's turn onto the endpoint", async () => {
-        const gate = page.locator("[data-first-run-gate]");
-        await expect(gate).toHaveAttribute("data-first-run-gate", "open", { timeout: 20_000 });
-        await page.getByRole("button", { name: "Settings", exact: true }).click();
-        await page.getByRole("tab", { name: "General", exact: true }).click();
-        const section = page.locator("[data-local-seat]");
-        await expect(section).toBeVisible();
-        const controlUrl = `http://127.0.0.1:${control.port}/v1`;
-        const url = page.locator('[data-setting="local-seat-url"] input');
-        await url.fill(controlUrl);
-        await url.press("Enter");
-        const model = page.locator('[data-setting="local-seat-model"] input');
-        await model.fill(MOCK_MODEL_ID);
-        await model.press("Enter");
-        await page.locator('[data-setting="local-seat"] [role="switch"]').click();
-        await expect(page.locator('[data-setting="local-seat"] [role="switch"]')).toHaveAttribute(
-          "aria-checked",
-          "true",
-        );
-        const seated = localSeatDescription({
-          available: true,
-          setting: { enabled: true, baseUrl: controlUrl, model: MOCK_MODEL_ID },
-          active: { model: MOCK_MODEL_ID, host: new URL(controlUrl).host, source: "setting" },
-          problem: null,
-        });
-        await expect(section.getByText(seated)).toBeVisible();
-        await page.getByRole("button", { name: "Back" }).click();
-        await expect(gate).toHaveCount(0);
-        await expect(feedLine(page, seatLine(controlUrl))).toBeVisible({ timeout: 20_000 });
-        // The gate went open -> closed for the first time, so this is the
-        // app's first launch as far as the input knows: the first-run hint,
-        // not the standard one, until the captain's first turn.
-        const input = page.getByPlaceholder(firstRunHintOnThisComputer());
-        await expect(input).toBeEnabled({ timeout: 20_000 });
-        await input.fill("hello from the settings seat");
-        await input.press("Enter");
-        await expect
-          .poll(
-            () =>
-              control
-                .requestBodies()
-                .some(
-                  (body) =>
-                    body.includes(FIRSTMATE_PERSONA) &&
-                    body.includes("hello from the settings seat") &&
-                    namesMockModel(body),
-                ),
-            { timeout: 30_000 },
-          )
-          .toBe(true);
-        expect(
-          await page.evaluate(() => window.infinitary.settings.getFirstmateModel()),
-        ).toBeNull();
-      });
-
-      await test.step("turning it off puts the gate back, since nothing else can answer", async () => {
-        await page.getByRole("button", { name: "Settings", exact: true }).click();
-        await page.getByRole("tab", { name: "General", exact: true }).click();
-        await page.locator('[data-setting="local-seat"] [role="switch"]').click();
-        await expect(page.locator('[data-setting="local-seat"] [role="switch"]')).toHaveAttribute(
-          "aria-checked",
-          "false",
-        );
-        await page.getByRole("button", { name: "Back" }).click();
-        // The stage is showing the cards the seat's turns produced, so the
-        // gate's caption stays under them; the input is where the gate is
-        // felt: disabled, with the gated line.
-        await expect(page.getByPlaceholder(m.shellPromptConnectFirst())).toBeDisabled({
-          timeout: 20_000,
-        });
-        await expect(feedLine(page, LOCAL_ORCHESTRATOR_OFF_LINE)).toBeVisible({ timeout: 20_000 });
-      });
+  test.beforeAll(async () => {
+    control = await startMockProvider();
+    app = await launchApp({
+      reuseMockProvider: control,
+      modelsJson: mockProviderOverrideModelsJson,
     });
   });
+
+  test.afterAll(async () => {
+    await app.close();
+    await control.close();
+  });
+
+  test("turning the seat on in Settings moves the captain's turn onto the endpoint, and turning it off puts the gate back", async () => {
+    const { page } = app;
+    await test.step("turning the seat on in Settings closes the gate and moves the captain's turn onto the endpoint", async () => {
+      const gate = page.locator("[data-first-run-gate]");
+      await expect(gate).toHaveAttribute("data-first-run-gate", "open", { timeout: 20_000 });
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "General", exact: true }).click();
+      const section = page.locator("[data-local-seat]");
+      await expect(section).toBeVisible();
+      const controlUrl = `http://127.0.0.1:${control.port}/v1`;
+      const url = page.locator('[data-setting="local-seat-url"] input');
+      await url.fill(controlUrl);
+      await url.press("Enter");
+      const model = page.locator('[data-setting="local-seat-model"] input');
+      await model.fill(MOCK_MODEL_ID);
+      await model.press("Enter");
+      await page.locator('[data-setting="local-seat"] [role="switch"]').click();
+      await expect(page.locator('[data-setting="local-seat"] [role="switch"]')).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      const seated = localSeatDescription({
+        available: true,
+        setting: { enabled: true, baseUrl: controlUrl, model: MOCK_MODEL_ID },
+        active: { model: MOCK_MODEL_ID, host: new URL(controlUrl).host, source: "setting" },
+        problem: null,
+      });
+      await expect(section.getByText(seated)).toBeVisible();
+      await page.getByRole("button", { name: "Back" }).click();
+      await expect(gate).toHaveCount(0);
+      await expect(feedLine(page, seatLine(controlUrl))).toBeVisible({ timeout: 20_000 });
+      // The gate went open -> closed for the first time, so this is the
+      // app's first launch as far as the input knows: the first-run hint,
+      // not the standard one, until the captain's first turn.
+      const input = page.getByPlaceholder(firstRunHintOnThisComputer());
+      await expect(input).toBeEnabled({ timeout: 20_000 });
+      await input.fill("hello from the settings seat");
+      await input.press("Enter");
+      await expect
+        .poll(
+          () =>
+            control
+              .requestBodies()
+              .some(
+                (body) =>
+                  body.includes(FIRSTMATE_PERSONA) &&
+                  body.includes("hello from the settings seat") &&
+                  namesMockModel(body),
+              ),
+          { timeout: 30_000 },
+        )
+        .toBe(true);
+      expect(await page.evaluate(() => window.infinitary.settings.getFirstmateModel())).toBeNull();
+    });
+
+    await test.step("turning it off puts the gate back, since nothing else can answer", async () => {
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "General", exact: true }).click();
+      await page.locator('[data-setting="local-seat"] [role="switch"]').click();
+      await expect(page.locator('[data-setting="local-seat"] [role="switch"]')).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
+      await page.getByRole("button", { name: "Back" }).click();
+      // The stage is showing the cards the seat's turns produced, so the
+      // gate's caption stays under them; the input is where the gate is
+      // felt: disabled, with the gated line.
+      await expect(page.getByPlaceholder(m.shellPromptConnectFirst())).toBeDisabled({
+        timeout: 20_000,
+      });
+      await expect(feedLine(page, LOCAL_ORCHESTRATOR_OFF_LINE)).toBeVisible({ timeout: 20_000 });
+    });
+  });
+});

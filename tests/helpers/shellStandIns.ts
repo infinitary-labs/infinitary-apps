@@ -302,12 +302,10 @@ export function ownCore(): OwnCore {
       : { ownCore: channel }) as CoreDispatch);
   const tailscale = {
     status: () => DEFAULT_TAILSCALE_STATUS,
-    setEnabled: vi.fn(
-      async (enabled: boolean): Promise<TailscaleStatus> => ({
-        ...DEFAULT_TAILSCALE_STATUS,
-        enabled,
-      }),
-    ),
+    setEnabled: vi.fn(async (enabled: boolean): Promise<TailscaleStatus> => ({
+      ...DEFAULT_TAILSCALE_STATUS,
+      enabled,
+    })),
     logout: vi.fn(async () => DEFAULT_TAILSCALE_STATUS),
     subscribe: () => () => {},
     dial: vi.fn(),

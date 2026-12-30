@@ -164,21 +164,25 @@ const SEED = 399;
 const CASES = 120;
 
 describe.skipIf(process.platform === "win32")("a terminal step's wrapper", () => {
-  it("shows the command byte for byte and runs exactly what it showed, only after Return", {
-    timeout: 60_000,
-  }, () => {
-    const next = random(SEED);
-    for (let index = 0; index < CASES; index++) {
-      const text = command(next);
-      const returned = run(text, "\n");
-      expect(returned.shown, `case ${index}: ${JSON.stringify(text)}`).toBe(text);
-      expect(returned.ran, `case ${index}: ${JSON.stringify(text)}`).toBe(text);
-      expect(returned.status).toBe("ran 7\n");
-      const closed = run(text, "");
-      expect(closed.ran, `case ${index}: ${JSON.stringify(text)}`).toBeUndefined();
-      expect(closed.status).toBe("not-run closed\n");
-    }
-  });
+  it(
+    "shows the command byte for byte and runs exactly what it showed, only after Return",
+    {
+      timeout: 60_000,
+    },
+    () => {
+      const next = random(SEED);
+      for (let index = 0; index < CASES; index++) {
+        const text = command(next);
+        const returned = run(text, "\n");
+        expect(returned.shown, `case ${index}: ${JSON.stringify(text)}`).toBe(text);
+        expect(returned.ran, `case ${index}: ${JSON.stringify(text)}`).toBe(text);
+        expect(returned.status).toBe("ran 7\n");
+        const closed = run(text, "");
+        expect(closed.ran, `case ${index}: ${JSON.stringify(text)}`).toBeUndefined();
+        expect(closed.status).toBe("not-run closed\n");
+      }
+    },
+  );
 
   it("runs nothing when anything but Return is typed first", () => {
     const declined = run("echo hi", "y\n");
@@ -289,33 +293,37 @@ function windowsText(next: () => number): string {
 const WINDOWS_CASES = 12;
 
 describe.runIf(process.platform === "win32")("a terminal step's PowerShell wrapper", () => {
-  it("shows the command as it is and runs exactly what it showed, after Return", {
-    timeout: 240_000,
-  }, () => {
-    const next = random(SEED);
-    for (let index = 0; index < WINDOWS_CASES; index++) {
-      const text = windowsText(next);
-      const command = `Write-Output ${powershellQuote(text)}`;
-      const root = scratchDir("infinitary-terminal-step-");
-      const wrapper = join(root, "step.ps1");
-      writeFileSync(wrapper, powershellWrapper({ dir: root, command, words: WORDS }));
-      const result = spawnSync(
-        "powershell.exe",
-        ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", wrapper],
-        { input: "\r\n", env: hostEnv(), encoding: "utf8" },
-      );
-      const stdout = result.stdout.replaceAll("\r\n", "\n");
-      const lead = `\n${WORDS.command}\n\n`;
-      const start = stdout.indexOf(lead);
-      const end = stdout.lastIndexOf(`\n\n${WORDS.press} `);
-      const label = `case ${index}: ${JSON.stringify(text)}\n${stdout}\n${result.stderr}`;
-      expect(start >= 0 && end >= 0 ? stdout.slice(start + lead.length, end) : "", label).toBe(
-        command,
-      );
-      expect(readFileSync(join(root, "status"), "utf8"), label).toBe("ran 0\n");
-      expect(readFileSync(join(root, "output"), "utf8"), label).toBe(`${text}\n`);
-    }
-  });
+  it(
+    "shows the command as it is and runs exactly what it showed, after Return",
+    {
+      timeout: 240_000,
+    },
+    () => {
+      const next = random(SEED);
+      for (let index = 0; index < WINDOWS_CASES; index++) {
+        const text = windowsText(next);
+        const command = `Write-Output ${powershellQuote(text)}`;
+        const root = scratchDir("infinitary-terminal-step-");
+        const wrapper = join(root, "step.ps1");
+        writeFileSync(wrapper, powershellWrapper({ dir: root, command, words: WORDS }));
+        const result = spawnSync(
+          "powershell.exe",
+          ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", wrapper],
+          { input: "\r\n", env: hostEnv(), encoding: "utf8" },
+        );
+        const stdout = result.stdout.replaceAll("\r\n", "\n");
+        const lead = `\n${WORDS.command}\n\n`;
+        const start = stdout.indexOf(lead);
+        const end = stdout.lastIndexOf(`\n\n${WORDS.press} `);
+        const label = `case ${index}: ${JSON.stringify(text)}\n${stdout}\n${result.stderr}`;
+        expect(start >= 0 && end >= 0 ? stdout.slice(start + lead.length, end) : "", label).toBe(
+          command,
+        );
+        expect(readFileSync(join(root, "status"), "utf8"), label).toBe("ran 0\n");
+        expect(readFileSync(join(root, "output"), "utf8"), label).toBe(`${text}\n`);
+      }
+    },
+  );
 
   it("ends without running the command when it cannot write its pid", () => {
     const root = scratchDir("infinitary-terminal-step-");

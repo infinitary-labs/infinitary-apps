@@ -301,13 +301,11 @@ export class ServedModels {
     let timer: NodeJS.Timeout | undefined;
     try {
       return await Promise.race([
-        reader(account).catch(
-          (caught): CatalogReadResult => ({
-            status: "failed",
-            reason: "error",
-            detail: caught instanceof Error ? caught.message : String(caught),
-          }),
-        ),
+        reader(account).catch((caught): CatalogReadResult => ({
+          status: "failed",
+          reason: "error",
+          detail: caught instanceof Error ? caught.message : String(caught),
+        })),
         new Promise<CatalogReadResult>((resolve) => {
           timer = setTimeout(
             () => resolve({ status: "failed", reason: "timeout" }),

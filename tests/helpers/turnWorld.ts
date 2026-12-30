@@ -426,10 +426,13 @@ export class TurnWorld {
           listComments: async () => ({ data: this.comments.map((each) => ({ ...each })) }),
           createComment: async ({ body }: Params) => ({ data: this.comment(BOT, body!) }),
           updateComment: async ({ comment_id, body }: { comment_id: number; body: string }) => {
-            Object.assign(this.comments.find((each) => each.id === comment_id)!, {
-              body,
-              edits: [{ at: this.now, by: BOT }],
-            });
+            Object.assign(
+              this.comments.find((each) => each.id === comment_id)!,
+              {
+                body,
+                edits: [{ at: this.now, by: BOT }],
+              },
+            );
             return { data: {} };
           },
           addLabels: async ({ labels }: { labels: string[] }) =>

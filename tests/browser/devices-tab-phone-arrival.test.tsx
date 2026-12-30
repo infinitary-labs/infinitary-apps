@@ -34,15 +34,12 @@ test("the phone card opens at Get the app unless a phone is listed, and only Joi
   bridge.answer("inf:devices:sign-ins", []);
   bridge.answer("inf:devices:nearby", { state: "off", user: null, macs: [] });
   bridge.answer("inf:devices:stop", { ok: true });
-  bridge.answer(
-    "inf:devices:invite",
-    (request: DeviceInviteRequest): DeviceInvite => ({
-      id: "link-1",
-      link: LINK,
-      kind: request.kind,
-      expiresAt: Date.now() + 30 * 60_000,
-    }),
-  );
+  bridge.answer("inf:devices:invite", (request: DeviceInviteRequest): DeviceInvite => ({
+    id: "link-1",
+    link: LINK,
+    kind: request.kind,
+    expiresAt: Date.now() + 30 * 60_000,
+  }));
   const invites = () => bridge.requests("inf:devices:invite");
   await openSize();
   await openWindow(bridge);

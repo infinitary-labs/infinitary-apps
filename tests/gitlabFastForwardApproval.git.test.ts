@@ -171,121 +171,133 @@ function gitlab(answer: (method: string, path: string) => unknown) {
 }
 
 describe("a GitLab fast-forward merge's project file changes", () => {
-  it("take effect at the next read when the merge landed every commit that changed the file, over every merge request of up to two commits", {
-    timeout: 55_000,
-  }, async () => {
-    const all = shapes();
-    expect(all).toHaveLength(1 + 5);
-    // Every case runs, and each wrong one is named, so a failure shows the whole pattern.
-    const wrong: string[] = [];
-    let cases = 0;
-    for (const shape of all)
-      for (const main of MAIN)
-        for (const version of ["named", "not named"] as const) {
-          const name = `${shape.join(", ")}; main ${main}; version ${version}`;
-          const dir = project();
-          const { tasks, view, read } = await world(dir);
-          seedTask(tasks, {
-            id: "tides",
-            title: "Chart the tides",
-            status: "idle",
-            repoId: "harbour",
-            branch: "inf/tides",
-          });
-          git(dir, "checkout", "-q", "-b", "inf/tides");
-          let scope = BASE_SCOPE;
-          for (const [i, kind] of shape.entries()) {
-            if (kind === "settings") {
-              scope = `The harbour tide tables, revision ${i}.`;
-              writeFileSync(join(dir, SETTINGS), settingsFile(scope, "quick"));
-            } else if (kind === "other") writeFileSync(join(dir, "notes.txt"), `note ${i}\n`);
-            git(dir, "add", "-A");
-            git(dir, "commit", "-q", "--allow-empty", "-m", `${kind} ${i}`);
-          }
-          git(dir, "checkout", "-q", "main");
-          const teammate: Record<Main, () => void> = {
-            left: () => {},
-            moved: () => {
-              writeFileSync(join(dir, "teammate.txt"), "a teammate's note\n");
-              git(dir, "add", "-A");
-              git(dir, "commit", "-q", "-m", "a teammate's note");
-            },
-            "moved-settings": () => {
-              writeFileSync(join(dir, SETTINGS), settingsFile(BASE_SCOPE, "reviewed"));
-              git(dir, "add", "-A");
-              git(dir, "commit", "-q", "-m", "a teammate's settings");
-            },
-          };
-          teammate[main]();
-          // A fast-forward needs the merge request on top of main: rebased, as
-          // GitLab's Rebase does, keeping a commit that was empty to begin with.
-          if (main !== "left") git(dir, "rebase", "-q", "--keep-empty", "main", "inf/tides");
-          const own = git(dir, "rev-list", "--reverse", "main..inf/tides").split("\n");
-          const head = git(dir, "rev-parse", "inf/tides");
-          // GitLab makes the merge request's diff version when its head is pushed.
-          const start = git(dir, "rev-parse", "main");
-          git(dir, "checkout", "-q", "main");
-          seedDelivery(tasks, "tides", {
-            mode: "direct-pr",
-            prNumber: 23,
-            prUrl: `https://${HOST}/acme/harbour/-/merge_requests/23`,
-            changeLabel: "!23",
-            headSha: head,
-            ci: "green",
-            ciAt: NOW,
-          });
-
-          const forge = gitlab((method, path) => {
-            if (method !== "PUT" || path !== MERGE) return undefined;
-            git(dir, "merge", "-q", "--ff-only", head);
-            // GitLab's answer to a fast-forward merge without squash, as its merge API documents the fields.
-            return {
-              iid: 23,
-              project_id: 7,
-              source_branch: "inf/tides",
-              target_branch: "main",
+  it(
+    "take effect at the next read when the merge landed every commit that changed the file, over every merge request of up to two commits",
+    {
+      timeout: 55_000,
+    },
+    async () => {
+      const all = shapes();
+      expect(all).toHaveLength(1 + 5);
+      // Every case runs, and each wrong one is named, so a failure shows the whole pattern.
+      const wrong: string[] = [];
+      let cases = 0;
+      for (const shape of all)
+        for (const main of MAIN)
+          for (const version of ["named", "not named"] as const) {
+            const name = `${shape.join(", ")}; main ${main}; version ${version}`;
+            const dir = project();
+            const { tasks, view, read } = await world(dir);
+            seedTask(tasks, {
+              id: "tides",
               title: "Chart the tides",
-              web_url: `https://${HOST}/acme/harbour/-/merge_requests/23`,
-              state: "merged",
-              sha: head,
-              squash: false,
-              merge_commit_sha: null,
-              squash_commit_sha: null,
-              diff_refs:
-                version === "named" ? { base_sha: start, head_sha: head, start_sha: start } : null,
+              status: "idle",
+              repoId: "harbour",
+              branch: "inf/tides",
+            });
+            git(dir, "checkout", "-q", "-b", "inf/tides");
+            let scope = BASE_SCOPE;
+            for (const [i, kind] of shape.entries()) {
+              if (kind === "settings") {
+                scope = `The harbour tide tables, revision ${i}.`;
+                writeFileSync(join(dir, SETTINGS), settingsFile(scope, "quick"));
+              } else if (kind === "other") writeFileSync(join(dir, "notes.txt"), `note ${i}\n`);
+              git(dir, "add", "-A");
+              git(dir, "commit", "-q", "--allow-empty", "-m", `${kind} ${i}`);
+            }
+            git(dir, "checkout", "-q", "main");
+            const teammate: Record<Main, () => void> = {
+              left: () => {},
+              moved: () => {
+                writeFileSync(join(dir, "teammate.txt"), "a teammate's note\n");
+                git(dir, "add", "-A");
+                git(dir, "commit", "-q", "-m", "a teammate's note");
+              },
+              "moved-settings": () => {
+                writeFileSync(join(dir, SETTINGS), settingsFile(BASE_SCOPE, "reviewed"));
+                git(dir, "add", "-A");
+                git(dir, "commit", "-q", "-m", "a teammate's settings");
+              },
             };
-          });
-          const answer = await forge.putIn(
-            { number: 23, url: null, branch: "inf/tides", headSha: head, title: "Chart the tides" },
-            head,
-            "merge",
-          );
-          expect(git(dir, "rev-parse", "main")).toBe(head);
-          tasks.close("tides", {
-            status: "done",
-            reason: "merged",
-            actor: "captain",
-            delivery: { landedMode: "pr", mergeResult: { head, ...answer } },
-          });
-          await read();
+            teammate[main]();
+            // A fast-forward needs the merge request on top of main: rebased, as
+            // GitLab's Rebase does, keeping a commit that was empty to begin with.
+            if (main !== "left") git(dir, "rebase", "-q", "--keep-empty", "main", "inf/tides");
+            const own = git(dir, "rev-list", "--reverse", "main..inf/tides").split("\n");
+            const head = git(dir, "rev-parse", "inf/tides");
+            // GitLab makes the merge request's diff version when its head is pushed.
+            const start = git(dir, "rev-parse", "main");
+            git(dir, "checkout", "-q", "main");
+            seedDelivery(tasks, "tides", {
+              mode: "direct-pr",
+              prNumber: 23,
+              prUrl: `https://${HOST}/acme/harbour/-/merge_requests/23`,
+              changeLabel: "!23",
+              headSha: head,
+              ci: "green",
+              ciAt: NOW,
+            });
 
-          // The commits that changed the file since the applied one: the
-          // merge request's own, and a teammate's settings change. Without
-          // the version GitLab merged, only the merge's head is known to be
-          // the app's.
-          const touched = shape.flatMap((kind, i) => (kind === "settings" ? [own[i]] : []));
-          const counted = version === "named" ? own : [head];
-          const applies =
-            main !== "moved-settings" &&
-            touched.every((commit) => counted.includes(commit as string));
-          const expected = `${applies ? scope : BASE_SCOPE} / ${applies ? "nothing waits" : `waits at ${head}`}`;
-          const pending = view().fileSettings?.pending?.commit;
-          const seen = `${view().scope} / ${pending ? `waits at ${pending}` : "nothing waits"}`;
-          if (seen !== expected) wrong.push(`${name}: ${seen}, not ${expected}`);
-          for (const cleanup of cleanups.splice(0)) cleanup();
-          cases++;
-        }
-    expect(wrong).toEqual([]);
-    expect(cases).toBe(6 * 3 * 2);
-  });
+            const forge = gitlab((method, path) => {
+              if (method !== "PUT" || path !== MERGE) return undefined;
+              git(dir, "merge", "-q", "--ff-only", head);
+              // GitLab's answer to a fast-forward merge without squash, as its merge API documents the fields.
+              return {
+                iid: 23,
+                project_id: 7,
+                source_branch: "inf/tides",
+                target_branch: "main",
+                title: "Chart the tides",
+                web_url: `https://${HOST}/acme/harbour/-/merge_requests/23`,
+                state: "merged",
+                sha: head,
+                squash: false,
+                merge_commit_sha: null,
+                squash_commit_sha: null,
+                diff_refs:
+                  version === "named"
+                    ? { base_sha: start, head_sha: head, start_sha: start }
+                    : null,
+              };
+            });
+            const answer = await forge.putIn(
+              {
+                number: 23,
+                url: null,
+                branch: "inf/tides",
+                headSha: head,
+                title: "Chart the tides",
+              },
+              head,
+              "merge",
+            );
+            expect(git(dir, "rev-parse", "main")).toBe(head);
+            tasks.close("tides", {
+              status: "done",
+              reason: "merged",
+              actor: "captain",
+              delivery: { landedMode: "pr", mergeResult: { head, ...answer } },
+            });
+            await read();
+
+            // The commits that changed the file since the applied one: the
+            // merge request's own, and a teammate's settings change. Without
+            // the version GitLab merged, only the merge's head is known to be
+            // the app's.
+            const touched = shape.flatMap((kind, i) => (kind === "settings" ? [own[i]] : []));
+            const counted = version === "named" ? own : [head];
+            const applies =
+              main !== "moved-settings" &&
+              touched.every((commit) => counted.includes(commit as string));
+            const expected = `${applies ? scope : BASE_SCOPE} / ${applies ? "nothing waits" : `waits at ${head}`}`;
+            const pending = view().fileSettings?.pending?.commit;
+            const seen = `${view().scope} / ${pending ? `waits at ${pending}` : "nothing waits"}`;
+            if (seen !== expected) wrong.push(`${name}: ${seen}, not ${expected}`);
+            for (const cleanup of cleanups.splice(0)) cleanup();
+            cases++;
+          }
+      expect(wrong).toEqual([]);
+      expect(cases).toBe(6 * 3 * 2);
+    },
+  );
 });

@@ -230,63 +230,67 @@ describe.runIf(process.platform === "win32")("opening a step on a Windows PC", (
     expect(onPath({ PATH: root })("wt.exe")).toBe(alias);
   });
 
-  it("runs the Windows PowerShell fallback and writes the wrapper's pid", {
-    timeout: 60_000,
-  }, async () => {
-    const root = scratchDir("infinitary-terminal-opener-");
-    const temp = join(root, "R&D");
-    mkdirSync(temp);
-    const base = hostEnv();
-    const env: NodeJS.ProcessEnv = {};
-    for (const [name, value] of Object.entries(base))
-      if (name.toLowerCase() !== "path") env[name] = value;
-    env.PATH = (base.PATH ?? base.Path ?? "")
-      .split(delimiter)
-      .filter((folder) => folder && !onThePath(join(folder, "wt.exe")))
-      .join(delimiter);
-    env.TEMP = temp;
-    env.TMP = temp;
-    vi.stubEnv("TEMP", temp);
-    vi.stubEnv("TMP", temp);
-    let pid = 0;
-    const endWrapper = () => {
-      if (pid > 0) {
-        try {
-          process.kill(pid);
-        } catch {
-          // The wrapper already closed its window.
-        }
-      }
-    };
-    try {
-      const result = runInTerminal(RUN, {
-        platform: "win32",
-        env,
-        pollMs: 50,
-        openWaitMs: 15_000,
-        waitMs: 15_000,
-      });
-      let wrapper: string | undefined;
-      const deadline = Date.now() + 15_000;
-      while (Date.now() < deadline && pid === 0) {
-        const folder = readdirSync(temp).find((name) => name.startsWith("infinitary-step-"));
-        if (folder) {
-          const pidFile = join(temp, folder, "pid");
-          if (existsSync(pidFile)) {
-            pid = Number(readFileSync(pidFile, "utf8").trim());
-            wrapper = join(temp, folder, "step.ps1");
+  it(
+    "runs the Windows PowerShell fallback and writes the wrapper's pid",
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      const root = scratchDir("infinitary-terminal-opener-");
+      const temp = join(root, "R&D");
+      mkdirSync(temp);
+      const base = hostEnv();
+      const env: NodeJS.ProcessEnv = {};
+      for (const [name, value] of Object.entries(base))
+        if (name.toLowerCase() !== "path") env[name] = value;
+      env.PATH = (base.PATH ?? base.Path ?? "")
+        .split(delimiter)
+        .filter((folder) => folder && !onThePath(join(folder, "wt.exe")))
+        .join(delimiter);
+      env.TEMP = temp;
+      env.TMP = temp;
+      vi.stubEnv("TEMP", temp);
+      vi.stubEnv("TMP", temp);
+      let pid = 0;
+      const endWrapper = () => {
+        if (pid > 0) {
+          try {
+            process.kill(pid);
+          } catch {
+            // The wrapper already closed its window.
           }
         }
-        if (pid === 0) await new Promise((resolve) => setTimeout(resolve, 50));
+      };
+      try {
+        const result = runInTerminal(RUN, {
+          platform: "win32",
+          env,
+          pollMs: 50,
+          openWaitMs: 15_000,
+          waitMs: 15_000,
+        });
+        let wrapper: string | undefined;
+        const deadline = Date.now() + 15_000;
+        while (Date.now() < deadline && pid === 0) {
+          const folder = readdirSync(temp).find((name) => name.startsWith("infinitary-step-"));
+          if (folder) {
+            const pidFile = join(temp, folder, "pid");
+            if (existsSync(pidFile)) {
+              pid = Number(readFileSync(pidFile, "utf8").trim());
+              wrapper = join(temp, folder, "step.ps1");
+            }
+          }
+          if (pid === 0) await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        expect(pid).toBeGreaterThan(0);
+        expect(wrapper !== undefined && existsSync(wrapper)).toBe(true);
+        endWrapper();
+        expect(await result).toEqual({ status: "not-run", reason: "closed" });
+        expect(wrapper !== undefined && existsSync(dirname(wrapper))).toBe(false);
+      } finally {
+        endWrapper();
+        vi.unstubAllEnvs();
       }
-      expect(pid).toBeGreaterThan(0);
-      expect(wrapper !== undefined && existsSync(wrapper)).toBe(true);
-      endWrapper();
-      expect(await result).toEqual({ status: "not-run", reason: "closed" });
-      expect(wrapper !== undefined && existsSync(dirname(wrapper))).toBe(false);
-    } finally {
-      endWrapper();
-      vi.unstubAllEnvs();
-    }
-  });
+    },
+  );
 });

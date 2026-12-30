@@ -351,14 +351,18 @@ test("vscode: the next-card key twice from a card lands on each card it shows", 
   await pageTwiceFromCard("vscode", (app) => pressWindowKey(app, ...NEXT.vscode));
 });
 
-test("emacs: the next-card key twice from a card lands on each card it shows", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  // Emacs is offered only on a Mac, where Ctrl is free of the command key (`presetsOffered`).
-  test.skip(THIS_DESKTOP.keys !== "mac", "Emacs is offered only on a Mac");
-  test.setTimeout(120_000);
-  await pageTwiceFromCard("emacs", async (app) => {
-    await pressWindowKey(app, "X", ["control"]);
-    await pressWindowKey(app, "Right");
-  });
-});
+test(
+  "emacs: the next-card key twice from a card lands on each card it shows",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    // Emacs is offered only on a Mac, where Ctrl is free of the command key (`presetsOffered`).
+    test.skip(THIS_DESKTOP.keys !== "mac", "Emacs is offered only on a Mac");
+    test.setTimeout(120_000);
+    await pageTwiceFromCard("emacs", async (app) => {
+      await pressWindowKey(app, "X", ["control"]);
+      await pressWindowKey(app, "Right");
+    });
+  },
+);

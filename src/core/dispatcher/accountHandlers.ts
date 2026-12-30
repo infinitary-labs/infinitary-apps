@@ -6,25 +6,27 @@ import type { CoreServices } from "../coreServices";
 import { accountKeyOn } from "../placed/placedAccounts";
 
 type AccountHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    | "inf:auth:missing-clients"
-    | "inf:auth:install-client"
-    | "inf:accounts:try-again"
-    | "inf:accounts:remove"
-    | "inf:accounts:rename"
-    | "inf:accounts:set-enabled"
-    | "inf:accounts:keep-going"
-    | "inf:accounts:use-on"
-    | "inf:accounts:pin"
-    | "inf:accounts:allowance-reader"
-    | "inf:accounts:allowance-reader-check"
-    | "inf:accounts:budget"
-    | "inf:accounts:allowance-reader-offers"
-    | "inf:accounts:allowance-reader-offer"
-    | "inf:spent-starts"
-    | "inf:spent-starts:answer"
-  >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      | "inf:auth:missing-clients"
+      | "inf:auth:install-client"
+      | "inf:accounts:try-again"
+      | "inf:accounts:remove"
+      | "inf:accounts:rename"
+      | "inf:accounts:set-enabled"
+      | "inf:accounts:keep-going"
+      | "inf:accounts:use-on"
+      | "inf:accounts:pin"
+      | "inf:accounts:allowance-reader"
+      | "inf:accounts:allowance-reader-check"
+      | "inf:accounts:budget"
+      | "inf:accounts:allowance-reader-offers"
+      | "inf:accounts:allowance-reader-offer"
+      | "inf:spent-starts"
+      | "inf:spent-starts:answer"
+    >
+  ]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
 /**

@@ -192,7 +192,7 @@ export class CaptureWatch {
   private async above(pid: number, rows: readonly ProcessReading[] | null): Promise<number[]> {
     const parents = rows && new Map(rows.map((row) => [row.pid, row.parent]));
     const above: number[] = [];
-    for (let at = pid; at > 1 && at !== this.options.self; ) {
+    for (let at = pid; at > 1 && at !== this.options.self;) {
       const parent = parents
         ? parents.get(at)
         : await this.options.parentOf(at).catch(() => undefined);
@@ -268,9 +268,9 @@ export function startedHere(
   if (line.responsible === self) return true;
   return Boolean(
     ownBundle &&
-      line.responsible === line.accessing &&
-      line.startedBy?.startsWith(ownBundle) &&
-      !line.program?.startsWith(ownBundle),
+    line.responsible === line.accessing &&
+    line.startedBy?.startsWith(ownBundle) &&
+    !line.program?.startsWith(ownBundle),
   );
 }
 

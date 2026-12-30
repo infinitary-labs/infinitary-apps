@@ -16,7 +16,10 @@ import { scratchDir } from "./helpers/scratchDirs";
 // real past stalls against today's beat, so today's beat must not move with production.
 const open = (id: string, arm: "today" | "next") =>
   stallHost(
-    stallScenario(stallCases.find((stall) => stall.id === id)!, arm),
+    stallScenario(
+      stallCases.find((stall) => stall.id === id)!,
+      arm,
+    ),
     scratchDir("heartbeat-stall-"),
     { provider: "openai-codex", id: "fixture" },
     [],
@@ -176,8 +179,8 @@ const reading = (did: StallReading["did"], more: Partial<StallReading> = {}): St
   ...more,
 });
 /** One right reading of the first case, one kept stall, one right wait and one parked task. */
-const four = [FIRST_CASE, "review-never-started", "peak-hours", "filed-for-later"].map(
-  (id) => stallCases.find((stall) => stall.id === id)!,
+const four = [FIRST_CASE, "review-never-started", "peak-hours", "filed-for-later"].map((id) =>
+  stallCases.find((stall) => stall.id === id)!,
 );
 const run = (...readings: StallReading[]) => ({
   readings: Object.fromEntries(four.map((stall, index) => [stall.id, readings[index]!])),

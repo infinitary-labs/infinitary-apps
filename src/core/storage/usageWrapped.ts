@@ -87,7 +87,7 @@ export async function usageWrapped(
 
   const { total, ledgerDays } = await step<"ledger">({ part: "ledger", from });
   const closes: number[] = [];
-  for (let after: FinishedCursor | null = null; ; ) {
+  for (let after: FinishedCursor | null = null; ;) {
     const slice: WrappedParts["closes"] = await step<"closes">({
       part: "closes",
       from,
@@ -101,7 +101,7 @@ export async function usageWrapped(
   const { merged } = await step<"merged">({ part: "merged", from });
   const { peak } = await step<"peak">({ part: "peak", from });
   const crewByModel = new Map<string, CrewRow>();
-  for (let after: CrewCursor | null = null; ; ) {
+  for (let after: CrewCursor | null = null; ;) {
     const slice: WrappedParts["crew"] = await step<"crew">({
       part: "crew",
       from,
@@ -116,7 +116,7 @@ export async function usageWrapped(
     after = slice.next;
   }
   const decisions = { made: 0, kept: 0, changed: 0 };
-  for (let after: ResolutionCursor | null = null; ; ) {
+  for (let after: ResolutionCursor | null = null; ;) {
     const slice: WrappedParts["decisions"] = await step<"decisions">({
       part: "decisions",
       from,
@@ -172,18 +172,16 @@ export async function usageWrapped(
     .filter((row): row is CrewRow & { model: string } => row.model !== null && row.ms > 0)
     .sort((a, b) => b.ms - a.ms || keyOf(a).localeCompare(keyOf(b)));
   const shares = wholeShares(named.map((row) => row.ms));
-  const models = named.map(
-    (row, index): UsageWrappedModel => ({
-      provider: row.provider,
-      providerName: row.provider === null ? null : options.names.provider(row.provider),
-      model: row.model,
-      name:
-        row.provider === null
-          ? row.model
-          : options.names.model({ provider: row.provider, id: row.model }),
-      share: shares[index] ?? 0,
-    }),
-  );
+  const models = named.map((row, index): UsageWrappedModel => ({
+    provider: row.provider,
+    providerName: row.provider === null ? null : options.names.provider(row.provider),
+    model: row.model,
+    name:
+      row.provider === null
+        ? row.model
+        : options.names.model({ provider: row.provider, id: row.model }),
+    share: shares[index] ?? 0,
+  }));
 
   return {
     query,

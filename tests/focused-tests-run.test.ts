@@ -39,23 +39,27 @@ function focusedTest(shellEnv: NodeJS.ProcessEnv, clone: string) {
 }
 
 describe("a conflict repair's focused tests", () => {
-  it("run at once beside a line that admits nothing, on a branch built on a practice version", {
-    timeout: COLD_VITEST_BUDGET_MS,
-  }, async () => {
-    const { shell } = await computerLine();
-    const { root, git, own, practice } = batchedProject();
-    git("fetch", "-q", "origin", "refs/infinitary/practice/p1");
-    git("checkout", "-q", "-b", "inf/rebuilt", "FETCH_HEAD");
-    own("src/core/own.ts");
-    const run = focusedTest(shell("rebuild"), join(root, "work"));
-    try {
-      expect(await run.exited, run.output()).toBe(0);
-      expect(run.output()).toMatch(/Tests +\d+ passed/);
-      expect(run.output()).toContain(practice.slice(0, 11));
-    } finally {
-      run.child.kill("SIGKILL");
-    }
-  });
+  it(
+    "run at once beside a line that admits nothing, on a branch built on a practice version",
+    {
+      timeout: COLD_VITEST_BUDGET_MS,
+    },
+    async () => {
+      const { shell } = await computerLine();
+      const { root, git, own, practice } = batchedProject();
+      git("fetch", "-q", "origin", "refs/infinitary/practice/p1");
+      git("checkout", "-q", "-b", "inf/rebuilt", "FETCH_HEAD");
+      own("src/core/own.ts");
+      const run = focusedTest(shell("rebuild"), join(root, "work"));
+      try {
+        expect(await run.exited, run.output()).toBe(0);
+        expect(run.output()).toMatch(/Tests +\d+ passed/);
+        expect(run.output()).toContain(practice.slice(0, 11));
+      } finally {
+        run.child.kill("SIGKILL");
+      }
+    },
+  );
 
   it("wait in the line like any other run on a branch that left main", async () => {
     const { shell, runs } = await computerLine();

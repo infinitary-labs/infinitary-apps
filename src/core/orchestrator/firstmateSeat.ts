@@ -1740,10 +1740,10 @@ export class FirstmateSeat {
     const account = this.options.settings.getFirstmateAccount();
     return Boolean(
       this.modelChanged ||
-        this.seatChanged ||
-        (account &&
-          account !== this.boundAccountId &&
-          this.options.flagship?.isEligible(account) === true),
+      this.seatChanged ||
+      (account &&
+        account !== this.boundAccountId &&
+        this.options.flagship?.isEligible(account) === true),
     );
   }
 

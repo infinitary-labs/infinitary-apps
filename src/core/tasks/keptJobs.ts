@@ -90,20 +90,18 @@ export class KeptJobs {
         (job) =>
           !known.some((entry) => entry.computer === from.computer && entry.folder === job.folder),
       )
-      .map(
-        (job): KeptJob => ({
-          computer: from.computer,
-          account: job.account,
-          label: job.label,
-          check: job.check,
-          remove: job.remove,
-          folder: job.folder,
-          task: from.task,
-          key: from.key,
-          at,
-          ...(from.untilClose ? { untilClose: true as const } : {}),
-        }),
-      );
+      .map((job): KeptJob => ({
+        computer: from.computer,
+        account: job.account,
+        label: job.label,
+        check: job.check,
+        remove: job.remove,
+        folder: job.folder,
+        task: from.task,
+        key: from.key,
+        at,
+        ...(from.untilClose ? { untilClose: true as const } : {}),
+      }));
     if (added.length === 0) return [];
     this.write([...known, ...added]);
     return added;

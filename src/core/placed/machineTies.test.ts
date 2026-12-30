@@ -269,9 +269,11 @@ describe("bounded check: the quick reading of many files ties what reading each 
     let cases = 0;
     const differ: { separator: string; run: string[]; folder: string }[] = [];
     for (const separator of ["/", "\\"]) {
-      const tasks = folders.map(
-        (folder): TaskTies => ({ taskId: folder, prefixes: [folder], stops: [] }),
-      );
+      const tasks = folders.map((folder): TaskTies => ({
+        taskId: folder,
+        prefixes: [folder],
+        stops: [],
+      }));
       const index = folderIndex(tasks, separator);
       for (const first of files)
         for (const second of files)

@@ -71,95 +71,99 @@ function lockScreen(app: LaunchedApp, locked: boolean) {
   );
 }
 
-test("a window's call shows a chip over other apps, which goes while the screen is locked and at the call's end", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(
-    process.platform !== "darwin",
-    "the chip shows only with cards over other apps on, which only a Mac and a Windows PC have",
-  );
-  standIn = new VoiceStandIn();
-  const voice = standIn;
-  const url = await voice.start();
-  const userDataDir = scratchDir("infinitary-call-chip-");
-  seedAccountRegistry(userDataDir, [seedGrokSubscription(userDataDir)]);
-  const db = openDatabase(userDataDir);
-  try {
-    new SettingsStore(db).setLiveVoice({
-      version: 1,
-      pick: { source: "xai", model: GROK_VOICE_MODEL },
-      approvals: { xai: LIVE_VOICE_APPROVAL_VERSION },
+test(
+  "a window's call shows a chip over other apps, which goes while the screen is locked and at the call's end",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(
+      process.platform !== "darwin",
+      "the chip shows only with cards over other apps on, which only a Mac and a Windows PC have",
+    );
+    standIn = new VoiceStandIn();
+    const voice = standIn;
+    const url = await voice.start();
+    const userDataDir = scratchDir("infinitary-call-chip-");
+    seedAccountRegistry(userDataDir, [seedGrokSubscription(userDataDir)]);
+    const db = openDatabase(userDataDir);
+    try {
+      new SettingsStore(db).setLiveVoice({
+        version: 1,
+        pick: { source: "xai", model: GROK_VOICE_MODEL },
+        approvals: { xai: LIVE_VOICE_APPROVAL_VERSION },
+      });
+    } finally {
+      db.close();
+    }
+    launched = await launchApp({
+      userDataDir,
+      withMockProvider: true,
+      env: { INFINITARY_LIVE_VOICE_GROK_URL: url },
     });
-  } finally {
-    db.close();
-  }
-  launched = await launchApp({
-    userDataDir,
-    withMockProvider: true,
-    env: { INFINITARY_LIVE_VOICE_GROK_URL: url },
-  });
-  const app = launched;
-  const { page } = app;
-  await page.evaluate(() =>
-    window.infinitary.settings.setFirstmateModel({ provider: "fm-mock", id: "mock-1" }),
-  );
-  const set = await page.evaluate(
-    ([key, muteKey]) => window.infinitary.cardOverlay.set({ on: true, key, muteKey }),
-    [OVERLAY_KEY, MUTE_KEY] as const,
-  );
-  expect(set.refused).toBe(null);
-  const box = page.locator("[data-prompt-dock]");
-  const row = box.locator("[data-call-row]");
-
-  await test.step("a call in the window while another app is in front shows the chip with the call's time and state, taking no clicks", async () => {
-    // The launcher keeps a Mac journey's window hidden and Infinitary not the active app, as when a
-    // person started the call and then clicked a game.
-    expect(await app.app.evaluate(({ BrowserWindow }) => BrowserWindow.getFocusedWindow())).toBe(
-      null,
+    const app = launched;
+    const { page } = app;
+    await page.evaluate(() =>
+      window.infinitary.settings.setFirstmateModel({ provider: "fm-mock", id: "mock-1" }),
     );
-    expect(await chipShown(app)).toBe("none");
-    await voiceSettled(page);
-    const call = box.getByRole("button", { name: m.uiCallStart() });
-    await focusOn(call);
-    await pressKey(call, "Enter");
-    await expect(row).toHaveAttribute("data-call-row", "live");
-    await expect.poll(() => chipShown(app), { timeout: 10_000 }).toBe("shown");
-    const chip = (await chipPage(app)) as Page;
-    const drawn = chip.locator("[data-call-chip-display]");
-    await expect(drawn).toHaveAttribute("role", "status");
-    await expect(drawn).toContainText(/\d+:\d\d/);
-    await expect(drawn.locator("button")).toHaveCount(0);
-    const window = await app.app.browserWindow(chip);
-    const facts = await window.evaluate((win) => ({
-      focusable: win.isFocusable(),
-      onTop: win.isAlwaysOnTop(),
-      everySpace: win.isVisibleOnAllWorkspaces(),
-    }));
-    expect(facts).toEqual({ focusable: false, onTop: true, everySpace: true });
-    await chip.screenshot({ path: test.info().outputPath("call-chip.png") });
-  });
-
-  await test.step("a mute pressed elsewhere shows on the chip", async () => {
-    await row.locator("[data-call-mute]").evaluate((button: HTMLElement) => button.click());
-    const chip = (await chipPage(app)) as Page;
-    await expect(chip.locator("[data-call-chip-display]")).toHaveAttribute(
-      "data-call-chip-muted",
-      "",
+    const set = await page.evaluate(
+      ([key, muteKey]) => window.infinitary.cardOverlay.set({ on: true, key, muteKey }),
+      [OVERLAY_KEY, MUTE_KEY] as const,
     );
-    await expect(chip.locator("[data-call-chip-display]")).toContainText(m.uiCallMuted());
-    await chip.screenshot({ path: test.info().outputPath("call-chip-muted.png") });
-  });
+    expect(set.refused).toBe(null);
+    const box = page.locator("[data-prompt-dock]");
+    const row = box.locator("[data-call-row]");
 
-  await test.step("the chip goes while the screen is locked and comes back at the unlock", async () => {
-    await lockScreen(app, true);
-    await expect.poll(() => chipShown(app)).toBe("hidden");
-    await lockScreen(app, false);
-    await expect.poll(() => chipShown(app)).toBe("shown");
-  });
+    await test.step("a call in the window while another app is in front shows the chip with the call's time and state, taking no clicks", async () => {
+      // The launcher keeps a Mac journey's window hidden and Infinitary not the active app, as when a
+      // person started the call and then clicked a game.
+      expect(await app.app.evaluate(({ BrowserWindow }) => BrowserWindow.getFocusedWindow())).toBe(
+        null,
+      );
+      expect(await chipShown(app)).toBe("none");
+      await voiceSettled(page);
+      const call = box.getByRole("button", { name: m.uiCallStart() });
+      await focusOn(call);
+      await pressKey(call, "Enter");
+      await expect(row).toHaveAttribute("data-call-row", "live");
+      await expect.poll(() => chipShown(app), { timeout: 10_000 }).toBe("shown");
+      const chip = (await chipPage(app)) as Page;
+      const drawn = chip.locator("[data-call-chip-display]");
+      await expect(drawn).toHaveAttribute("role", "status");
+      await expect(drawn).toContainText(/\d+:\d\d/);
+      await expect(drawn.locator("button")).toHaveCount(0);
+      const window = await app.app.browserWindow(chip);
+      const facts = await window.evaluate((win) => ({
+        focusable: win.isFocusable(),
+        onTop: win.isAlwaysOnTop(),
+        everySpace: win.isVisibleOnAllWorkspaces(),
+      }));
+      expect(facts).toEqual({ focusable: false, onTop: true, everySpace: true });
+      await chip.screenshot({ path: test.info().outputPath("call-chip.png") });
+    });
 
-  await test.step("the call's end takes the chip's window away", async () => {
-    await row.locator("[data-call-end]").evaluate((button: HTMLElement) => button.click());
-    await expect.poll(() => voice.closes).toBe(1);
-    await expect.poll(() => chipShown(app), { timeout: 10_000 }).toBe("none");
-  });
-});
+    await test.step("a mute pressed elsewhere shows on the chip", async () => {
+      await row.locator("[data-call-mute]").evaluate((button: HTMLElement) => button.click());
+      const chip = (await chipPage(app)) as Page;
+      await expect(chip.locator("[data-call-chip-display]")).toHaveAttribute(
+        "data-call-chip-muted",
+        "",
+      );
+      await expect(chip.locator("[data-call-chip-display]")).toContainText(m.uiCallMuted());
+      await chip.screenshot({ path: test.info().outputPath("call-chip-muted.png") });
+    });
+
+    await test.step("the chip goes while the screen is locked and comes back at the unlock", async () => {
+      await lockScreen(app, true);
+      await expect.poll(() => chipShown(app)).toBe("hidden");
+      await lockScreen(app, false);
+      await expect.poll(() => chipShown(app)).toBe("shown");
+    });
+
+    await test.step("the call's end takes the chip's window away", async () => {
+      await row.locator("[data-call-end]").evaluate((button: HTMLElement) => button.click());
+      await expect.poll(() => voice.closes).toBe(1);
+      await expect.poll(() => chipShown(app), { timeout: 10_000 }).toBe("none");
+    });
+  },
+);

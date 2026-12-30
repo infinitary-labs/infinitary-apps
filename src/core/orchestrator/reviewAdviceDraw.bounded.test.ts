@@ -137,16 +137,14 @@ function drawn(cases: Case[], shape: Shape, heard: Heard): string {
     model: MODEL,
     recommended: recommendedPicksOf(asked),
     asked,
-    questions: cases.map(
-      ({ verdict }, at): AdvisedQuestion => ({
-        question: shape === "buttons" ? CARD_CHOICE_QUESTION : `q${at}`,
-        correct: verdict.correct,
-        evidence: "src/daily.ts:88 adds the line for each card.",
-        pick: verdict.pick,
-        new_options: verdict.offers ? [NEW] : [],
-        why: "The line is where people look first.",
-      }),
-    ),
+    questions: cases.map(({ verdict }, at): AdvisedQuestion => ({
+      question: shape === "buttons" ? CARD_CHOICE_QUESTION : `q${at}`,
+      correct: verdict.correct,
+      evidence: "src/daily.ts:88 adds the line for each card.",
+      pick: verdict.pick,
+      new_options: verdict.offers ? [NEW] : [],
+      why: "The line is where people look first.",
+    })),
     at: 1,
     ...(heard === "not-answered"
       ? {}

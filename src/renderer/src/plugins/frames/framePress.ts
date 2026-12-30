@@ -388,7 +388,7 @@ export function explainFocus(frame: HTMLIFrameElement): boolean {
   const press = pressFor(frame);
   if (press?.sure) admitFrame(frame, press.at);
   // Tabs pressed one right after another: each moves on from the frame the last one reached.
-  for (let from = undefined as typeof admitted | undefined; from !== admitted; ) {
+  for (let from = undefined as typeof admitted | undefined; from !== admitted;) {
     if (admitted === frame) return true;
     from = admitted;
     const stay = from && channels.get(from)?.stay;

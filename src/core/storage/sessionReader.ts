@@ -923,7 +923,7 @@ export function sessionEntriesBetween(
     if (size <= from) return none;
     const buffer = Buffer.alloc(size - from);
     const read = readSync(fd, buffer, 0, buffer.length, from);
-    for (let start = 0; start < read; ) {
+    for (let start = 0; start < read;) {
       const close = buffer.indexOf(0x0a, start);
       if (close < 0 || close >= read) break;
       const entry = parseLine(buffer.toString("utf8", start, close));
@@ -1174,7 +1174,7 @@ function firstLineAt(path: string): string | null {
   }
   try {
     let head = Buffer.alloc(0);
-    for (let position = 0; ; ) {
+    for (let position = 0; ;) {
       const chunk = Buffer.alloc(FIRST_LINE_CHUNK);
       const read = readSync(fd, chunk, 0, chunk.length, position);
       position += read;

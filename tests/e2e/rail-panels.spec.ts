@@ -86,89 +86,97 @@ test.afterAll(async () => {
   await launched.close();
 });
 
-test("every feed line the core writes reaches the frame, in order, with the newest in view", {
-  tag: PERF_TAG,
-}, async () => {
-  const { page } = launched;
-  const input = promptInput(page);
-  // A first line opens the panel, so its frame is up before the burst and
-  // every later push is measured.
-  await input.fill("hello there");
-  await input.press("Enter");
-  await expect(feedLineOf(page, { type: "user_turn", text: "hello there" })).toBeVisible();
-  const asked = `${SPAWN_PROMPT_MARKER} write a short status note`;
-  await input.click();
-  await input.fill(asked);
-  await input.press("Enter");
-  await expect(feedLineOf(page, { type: "user_turn", text: asked })).toBeVisible({
-    timeout: 10_000,
-  });
-  const key = await taskKey(page, "write a short status note");
-  await expect(startedLine(page, key)).toBeVisible({ timeout: 30_000 });
-  await expect(
-    reportLine(page, key).filter({ hasText: reportSummary(MOCK_COMPLETION_TEXT) }),
-  ).toBeVisible({ timeout: 30_000 });
+test(
+  "every feed line the core writes reaches the frame, in order, with the newest in view",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    const { page } = launched;
+    const input = promptInput(page);
+    // A first line opens the panel, so its frame is up before the burst and
+    // every later push is measured.
+    await input.fill("hello there");
+    await input.press("Enter");
+    await expect(feedLineOf(page, { type: "user_turn", text: "hello there" })).toBeVisible();
+    const asked = `${SPAWN_PROMPT_MARKER} write a short status note`;
+    await input.click();
+    await input.fill(asked);
+    await input.press("Enter");
+    await expect(feedLineOf(page, { type: "user_turn", text: asked })).toBeVisible({
+      timeout: 10_000,
+    });
+    const key = await taskKey(page, "write a short status note");
+    await expect(startedLine(page, key)).toBeVisible({ timeout: 30_000 });
+    await expect(
+      reportLine(page, key).filter({ hasText: reportSummary(MOCK_COMPLETION_TEXT) }),
+    ).toBeVisible({ timeout: 30_000 });
 
-  const core = await page.evaluate(() => window.infinitary.feed.recent());
-  await expect.poll(() => feedRows(page)).toEqual(core.map((line) => line.text));
-  await expect.poll(() => feedPinned(page)).toBe("pinned");
+    const core = await page.evaluate(() => window.infinitary.feed.recent());
+    await expect.poll(() => feedRows(page)).toEqual(core.map((line) => line.text));
+    await expect.poll(() => feedPinned(page)).toBe("pinned");
 
-  const { lag, render } = await measures(page);
-  measured("feed:lag", lag, LAG_BUDGET_MS);
-  measured(
-    "feed:render",
-    render.map((paint) => paint.duration),
-    RENDER_BUDGET_MS,
-  );
-});
+    const { lag, render } = await measures(page);
+    measured("feed:lag", lag, LAG_BUDGET_MS);
+    measured(
+      "feed:render",
+      render.map((paint) => paint.duration),
+      RENDER_BUDGET_MS,
+    );
+  },
+);
 
-test("two hundred persisted lines come back at boot with the newest in view, and the next line lands after them", {
-  tag: PERF_TAG,
-}, async () => {
-  const { userDataDir } = launched;
-  await launched.close();
-  // Seed the retained window to the brim, as a long-running app would have
-  // it: the feed the frame gets at boot is the largest it will ever be.
-  // The lines go in through the feed's own store, a minute apart on its
-  // clock, as the app writes them (INF-2456).
-  const db = openDatabase(userDataDir);
-  try {
-    const feedKinds: FeedLine["kind"][] = ["info", "ok", "warn", "danger", "you"];
-    let at = Date.now() - RETAINED_LINES * 60_000;
-    const feed = new ActivityStore(db, () => (at += 60_000));
-    feed.clear();
-    for (let i = 0; i < RETAINED_LINES; i += 1) {
-      feed.record({ kind: feedKinds[i % feedKinds.length] ?? "info", text: seededLine(i) });
+test(
+  "two hundred persisted lines come back at boot with the newest in view, and the next line lands after them",
+  {
+    tag: PERF_TAG,
+  },
+  async () => {
+    const { userDataDir } = launched;
+    await launched.close();
+    // Seed the retained window to the brim, as a long-running app would have
+    // it: the feed the frame gets at boot is the largest it will ever be.
+    // The lines go in through the feed's own store, a minute apart on its
+    // clock, as the app writes them (INF-2456).
+    const db = openDatabase(userDataDir);
+    try {
+      const feedKinds: FeedLine["kind"][] = ["info", "ok", "warn", "danger", "you"];
+      let at = Date.now() - RETAINED_LINES * 60_000;
+      const feed = new ActivityStore(db, () => (at += 60_000));
+      feed.clear();
+      for (let i = 0; i < RETAINED_LINES; i += 1) {
+        feed.record({ kind: feedKinds[i % feedKinds.length] ?? "info", text: seededLine(i) });
+      }
+    } finally {
+      db.close();
     }
-  } finally {
-    db.close();
-  }
 
-  launched = await launchApp({ withMockProvider: true, userDataDir });
-  const { page } = launched;
-  await expect(feedLine(page, seededLine(RETAINED_LINES - 1))).toBeVisible({
-    timeout: 15_000,
-  });
-  const boot = await page.evaluate(() => window.infinitary.feed.recent());
-  await expect.poll(() => feedRows(page)).toEqual(boot.map((line) => line.text));
-  await expect.poll(() => feedPinned(page)).toBe("pinned");
-  const { render } = await measures(page);
-  measured(
-    `feed:render (first paint of ${RETAINED_LINES} lines)`,
-    [render[0]?.duration ?? Number.NaN],
-    RENDER_BUDGET_MS,
-  );
+    launched = await launchApp({ withMockProvider: true, userDataDir });
+    const { page } = launched;
+    await expect(feedLine(page, seededLine(RETAINED_LINES - 1))).toBeVisible({
+      timeout: 15_000,
+    });
+    const boot = await page.evaluate(() => window.infinitary.feed.recent());
+    await expect.poll(() => feedRows(page)).toEqual(boot.map((line) => line.text));
+    await expect.poll(() => feedPinned(page)).toBe("pinned");
+    const { render } = await measures(page);
+    measured(
+      `feed:render (first paint of ${RETAINED_LINES} lines)`,
+      [render[0]?.duration ?? Number.NaN],
+      RENDER_BUDGET_MS,
+    );
 
-  const input = promptInput(page);
-  await input.click();
-  await input.fill("hello there");
-  await input.press("Enter");
-  const said = { type: "user_turn", text: "hello there" } as const;
-  await expect(feedLineOf(page, said)).toBeVisible({ timeout: 10_000 });
-  const core = await page.evaluate(() => window.infinitary.feed.recent());
-  expect(core.at(-1)?.text).toBe(feedLineFrom(said)?.text);
-  await expect.poll(() => feedRows(page)).toEqual(core.map((line) => line.text));
-  await expect.poll(() => feedPinned(page)).toBe("pinned");
-  const after = await measures(page);
-  measured("feed:lag (full window)", after.lag, LAG_BUDGET_MS);
-});
+    const input = promptInput(page);
+    await input.click();
+    await input.fill("hello there");
+    await input.press("Enter");
+    const said = { type: "user_turn", text: "hello there" } as const;
+    await expect(feedLineOf(page, said)).toBeVisible({ timeout: 10_000 });
+    const core = await page.evaluate(() => window.infinitary.feed.recent());
+    expect(core.at(-1)?.text).toBe(feedLineFrom(said)?.text);
+    await expect.poll(() => feedRows(page)).toEqual(core.map((line) => line.text));
+    await expect.poll(() => feedPinned(page)).toBe("pinned");
+    const after = await measures(page);
+    measured("feed:lag (full window)", after.lag, LAG_BUDGET_MS);
+  },
+);

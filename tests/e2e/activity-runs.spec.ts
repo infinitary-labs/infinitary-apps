@@ -60,101 +60,105 @@ async function dragWash(page: Page, strengths: number[]): Promise<void> {
   await page.keyboard.press("Escape");
 }
 
-test("a drag of the window wash is one Activity line and one change, also after a restart", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  // Its setting is the Mac's window wash, which Settings offers only there.
-  test.skip(!THIS_DESKTOP.material, "the window wash is the Mac's");
-  let launched: LaunchedApp = await launchApp({ withMockProvider: true });
-  const { userDataDir, homeDir } = launched;
-  try {
-    const { page } = launched;
-    const before = await operations(page);
-    await dragWash(page, [20, 35, 50]);
-    await expect(feedLine(page, captainWash(START, 50))).toBeVisible();
-    const lines = await activityLines(page);
-    expect(lines.filter((line) => line === captainWash(START, 50))).toHaveLength(1);
-    expect(lines).not.toContain(captainWash(START, 20));
-    expect(lines).not.toContain(captainWash(START, 35));
-    expect(await operations(page)).toEqual([
-      ...before,
-      wash.settled?.({ strength: START }, { strength: 50 }),
-    ]);
-  } finally {
-    await launched.close();
-  }
+test(
+  "a drag of the window wash is one Activity line and one change, also after a restart",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    // Its setting is the Mac's window wash, which Settings offers only there.
+    test.skip(!THIS_DESKTOP.material, "the window wash is the Mac's");
+    let launched: LaunchedApp = await launchApp({ withMockProvider: true });
+    const { userDataDir, homeDir } = launched;
+    try {
+      const { page } = launched;
+      const before = await operations(page);
+      await dragWash(page, [20, 35, 50]);
+      await expect(feedLine(page, captainWash(START, 50))).toBeVisible();
+      const lines = await activityLines(page);
+      expect(lines.filter((line) => line === captainWash(START, 50))).toHaveLength(1);
+      expect(lines).not.toContain(captainWash(START, 20));
+      expect(lines).not.toContain(captainWash(START, 35));
+      expect(await operations(page)).toEqual([
+        ...before,
+        wash.settled?.({ strength: START }, { strength: 50 }),
+      ]);
+    } finally {
+      await launched.close();
+    }
 
-  launched = await launchApp({ withMockProvider: true, userDataDir, homeDir });
-  try {
-    const { page } = launched;
-    await expect(feedLine(page, captainWash(START, 50))).toBeVisible();
-    expect(
-      (await activityLines(page)).filter((line) => line === captainWash(START, 50)),
-    ).toHaveLength(1);
-    const kept = await operations(page);
-    expect(
-      kept.filter((title) => title === wash.settled?.({ strength: START }, { strength: 50 })),
-    ).toHaveLength(1);
+    launched = await launchApp({ withMockProvider: true, userDataDir, homeDir });
+    try {
+      const { page } = launched;
+      await expect(feedLine(page, captainWash(START, 50))).toBeVisible();
+      expect(
+        (await activityLines(page)).filter((line) => line === captainWash(START, 50)),
+      ).toHaveLength(1);
+      const kept = await operations(page);
+      expect(
+        kept.filter((title) => title === wash.settled?.({ strength: START }, { strength: 50 })),
+      ).toHaveLength(1);
 
-    // Firstmate's change in the middle ends the captain's run: the next step starts another.
-    await dragWash(page, [60]);
-    await expect(feedLine(page, captainWash(50, 60))).toBeVisible();
-    const input = promptInput(page);
-    await input.fill(
-      `${APP_CATALOG_PROMPT_MARKER}${JSON.stringify({ action: "window-wash", value: { strength: 30 } })}`,
-    );
-    await input.press("Enter");
-    const firstmate = feedLineFrom({
-      type: "personalized",
-      actor: "firstmate",
-      text: wash.done({ strength: 30 }),
-    })?.text;
-    if (!firstmate) throw new Error("Firstmate's change writes no line");
-    await expect(feedLine(page, firstmate)).toBeVisible({ timeout: 30_000 });
-    await waitForFirstmateIdle(page);
-    await dragWash(page, [70]);
-    await expect(feedLine(page, captainWash(30, 70))).toBeVisible();
-    const after = await activityLines(page);
-    const order = [captainWash(50, 60), firstmate, captainWash(30, 70)].map((line) =>
-      after.indexOf(line),
-    );
-    expect(order.every((index) => index >= 0)).toBe(true);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(await operations(page)).toEqual([
-      ...kept,
-      wash.settled?.({ strength: 50 }, { strength: 60 }),
-      wash.done({ strength: 30 }),
-      wash.settled?.({ strength: 30 }, { strength: 70 }),
-    ]);
+      // Firstmate's change in the middle ends the captain's run: the next step starts another.
+      await dragWash(page, [60]);
+      await expect(feedLine(page, captainWash(50, 60))).toBeVisible();
+      const input = promptInput(page);
+      await input.fill(
+        `${APP_CATALOG_PROMPT_MARKER}${JSON.stringify({ action: "window-wash", value: { strength: 30 } })}`,
+      );
+      await input.press("Enter");
+      const firstmate = feedLineFrom({
+        type: "personalized",
+        actor: "firstmate",
+        text: wash.done({ strength: 30 }),
+      })?.text;
+      if (!firstmate) throw new Error("Firstmate's change writes no line");
+      await expect(feedLine(page, firstmate)).toBeVisible({ timeout: 30_000 });
+      await waitForFirstmateIdle(page);
+      await dragWash(page, [70]);
+      await expect(feedLine(page, captainWash(30, 70))).toBeVisible();
+      const after = await activityLines(page);
+      const order = [captainWash(50, 60), firstmate, captainWash(30, 70)].map((line) =>
+        after.indexOf(line),
+      );
+      expect(order.every((index) => index >= 0)).toBe(true);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      expect(await operations(page)).toEqual([
+        ...kept,
+        wash.settled?.({ strength: 50 }, { strength: 60 }),
+        wash.done({ strength: 30 }),
+        wash.settled?.({ strength: 30 }, { strength: 70 }),
+      ]);
 
-    // A panel folded and opened again comes back where it started: no line, no change.
-    const activity = page.locator('[data-side-panel="activity"]');
-    const collapse = ACTIONS["panel-collapse"];
-    const foldLines = [true, false].map(
-      (collapsed) =>
-        feedLineFrom({
-          type: "personalized",
-          actor: "captain",
-          text: collapse.done({ surface: "activity", collapsed }),
-        })?.text,
-    );
-    const linesBefore = await activityLines(page);
-    const operationsBefore = await operations(page);
-    await activity.getByRole("button", { name: `Collapse ${dockTitle("activity")}` }).click();
-    await expect(activity).toHaveAttribute("data-side-panel-collapsed", "");
-    await activity.getByRole("button", { name: `Expand ${dockTitle("activity")}` }).click();
-    await expect(activity).not.toHaveAttribute("data-side-panel-collapsed", "");
-    await expect
-      .poll(
-        async () =>
-          (await page.evaluate(() => window.infinitary.settings.getLayout())).collapsedPanels
-            .activity,
-      )
-      .toBeFalsy();
-    await expect.poll(() => activityLines(page)).toEqual(linesBefore);
-    for (const line of foldLines) expect(await activityLines(page)).not.toContain(line);
-    expect(await operations(page)).toEqual(operationsBefore);
-  } finally {
-    await launched.close();
-  }
-});
+      // A panel folded and opened again comes back where it started: no line, no change.
+      const activity = page.locator('[data-side-panel="activity"]');
+      const collapse = ACTIONS["panel-collapse"];
+      const foldLines = [true, false].map(
+        (collapsed) =>
+          feedLineFrom({
+            type: "personalized",
+            actor: "captain",
+            text: collapse.done({ surface: "activity", collapsed }),
+          })?.text,
+      );
+      const linesBefore = await activityLines(page);
+      const operationsBefore = await operations(page);
+      await activity.getByRole("button", { name: `Collapse ${dockTitle("activity")}` }).click();
+      await expect(activity).toHaveAttribute("data-side-panel-collapsed", "");
+      await activity.getByRole("button", { name: `Expand ${dockTitle("activity")}` }).click();
+      await expect(activity).not.toHaveAttribute("data-side-panel-collapsed", "");
+      await expect
+        .poll(
+          async () =>
+            (await page.evaluate(() => window.infinitary.settings.getLayout())).collapsedPanels
+              .activity,
+        )
+        .toBeFalsy();
+      await expect.poll(() => activityLines(page)).toEqual(linesBefore);
+      for (const line of foldLines) expect(await activityLines(page)).not.toContain(line);
+      expect(await operations(page)).toEqual(operationsBefore);
+    } finally {
+      await launched.close();
+    }
+  },
+);

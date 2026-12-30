@@ -11,9 +11,7 @@ import { englishOf, said } from "@shared/i18n/said";
 import type { StoreValue } from "@shared/personal/contracts";
 import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/manifest";
 import type { RepoView } from "@shared/repos";
-import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import { readCatalogs } from "../../scripts/generate-messages";
 import { budgetTimer } from "./budgets";
 import { phoneCardDirectionControls } from "./phoneCardDirections";

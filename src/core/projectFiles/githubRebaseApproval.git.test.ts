@@ -198,140 +198,150 @@ describe("a GitHub rebase merge's project file changes", () => {
     expect(await commitsLanded(dir, missing, base, head)).toBeUndefined();
   });
 
-  it("take effect at the next read when the merge landed every commit that changed the file, over every pull request of up to two commits", {
-    timeout: 65_000,
-  }, async () => {
-    const all = shapes();
-    expect(all).toHaveLength(1 + 5);
-    // Every case runs, and each wrong one is named, so a failure shows the whole pattern.
-    const wrong: string[] = [];
-    let cases = 0;
-    for (const shape of all)
-      for (const main of MAIN)
-        for (const activity of ["listed", "not listed"] as const) {
-          const name = `${shape.join(", ")}; main ${main}; activity ${activity}`;
-          const dir = project();
-          const { tasks, view, read } = await world(dir);
-          seedTask(tasks, {
-            id: "tides",
-            title: "Chart the tides",
-            status: "idle",
-            repoId: "harbour",
-            branch: "inf/tides",
-          });
-          git(dir, "checkout", "-q", "-b", "inf/tides");
-          let scope = BASE_SCOPE;
-          const own: string[] = [];
-          for (const [i, kind] of shape.entries()) {
-            if (kind === "settings") {
-              scope = `The harbour tide tables, revision ${i}.`;
-              writeFileSync(join(dir, SETTINGS), settingsFile(scope, "quick"));
-            } else if (kind === "other") writeFileSync(join(dir, "notes.txt"), `note ${i}\n`);
-            git(dir, "add", "-A");
-            git(dir, "commit", "-q", "--allow-empty", "-m", `${kind} ${i}`);
-            own.push(git(dir, "rev-parse", "HEAD"));
-          }
-          const head = git(dir, "rev-parse", "HEAD");
-          git(dir, "checkout", "-q", "main");
-          const pushes: { before: string; after: string }[] = [];
-          const teammate: Record<Main, () => void> = {
-            left: () => {},
-            moved: () => {
-              writeFileSync(join(dir, "teammate.txt"), "a teammate's note\n");
+  it(
+    "take effect at the next read when the merge landed every commit that changed the file, over every pull request of up to two commits",
+    {
+      timeout: 65_000,
+    },
+    async () => {
+      const all = shapes();
+      expect(all).toHaveLength(1 + 5);
+      // Every case runs, and each wrong one is named, so a failure shows the whole pattern.
+      const wrong: string[] = [];
+      let cases = 0;
+      for (const shape of all)
+        for (const main of MAIN)
+          for (const activity of ["listed", "not listed"] as const) {
+            const name = `${shape.join(", ")}; main ${main}; activity ${activity}`;
+            const dir = project();
+            const { tasks, view, read } = await world(dir);
+            seedTask(tasks, {
+              id: "tides",
+              title: "Chart the tides",
+              status: "idle",
+              repoId: "harbour",
+              branch: "inf/tides",
+            });
+            git(dir, "checkout", "-q", "-b", "inf/tides");
+            let scope = BASE_SCOPE;
+            const own: string[] = [];
+            for (const [i, kind] of shape.entries()) {
+              if (kind === "settings") {
+                scope = `The harbour tide tables, revision ${i}.`;
+                writeFileSync(join(dir, SETTINGS), settingsFile(scope, "quick"));
+              } else if (kind === "other") writeFileSync(join(dir, "notes.txt"), `note ${i}\n`);
               git(dir, "add", "-A");
-              git(dir, "commit", "-q", "-m", "a teammate's note");
-            },
-            "moved-settings": () => {
-              writeFileSync(join(dir, SETTINGS), settingsFile(BASE_SCOPE, "reviewed"));
-              git(dir, "add", "-A");
-              git(dir, "commit", "-q", "-m", "a teammate's settings");
-            },
-          };
-          const pushedFrom = git(dir, "rev-parse", "main");
-          teammate[main]();
-          const before = git(dir, "rev-parse", "main");
-          if (before !== pushedFrom) pushes.push({ before: pushedFrom, after: before });
-          seedDelivery(tasks, "tides", {
-            mode: "direct-pr",
-            prNumber: 23,
-            prUrl: "https://github.com/octo/meter/pull/23",
-            changeLabel: "#23",
-            headSha: head,
-            ci: "green",
-            ciAt: NOW,
-          });
-
-          let rewritten: (string | undefined)[] = [];
-          const written = () => rewritten.filter((commit) => commit !== undefined);
-          const { forge } = await stub(
-            {
-              [`PUT ${MERGE_ASYNC}`]: () => {
-                rewritten = rebaseMerge(dir, own);
-                return {
-                  json: {
-                    status: "merged",
-                    details: { message: "Pull request merged", sha: written().at(-1) },
-                  },
-                };
+              git(dir, "commit", "-q", "--allow-empty", "-m", `${kind} ${i}`);
+              own.push(git(dir, "rev-parse", "HEAD"));
+            }
+            const head = git(dir, "rev-parse", "HEAD");
+            git(dir, "checkout", "-q", "main");
+            const pushes: { before: string; after: string }[] = [];
+            const teammate: Record<Main, () => void> = {
+              left: () => {},
+              moved: () => {
+                writeFileSync(join(dir, "teammate.txt"), "a teammate's note\n");
+                git(dir, "add", "-A");
+                git(dir, "commit", "-q", "-m", "a teammate's note");
               },
-              // GitHub's repository activity, newest first, in its documented shape.
-              [`GET ${ACTIVITY}`]: () =>
-                activity === "listed"
-                  ? {
-                      json: [
-                        {
-                          before,
-                          after: written().at(-1),
-                          ref: "refs/heads/main",
-                          activity_type: "pr_merge",
-                        },
-                        ...pushes.map((push) => ({
-                          ...push,
-                          ref: "refs/heads/main",
-                          activity_type: "push",
-                        })),
-                      ].map((entry, i) => ({
-                        id: 9000 - i,
-                        node_id: `RA_${9000 - i}`,
-                        timestamp: "2026-12-01T11:59:00Z",
-                        actor: null,
-                        ...entry,
-                      })),
-                    }
-                  : { status: 404, json: { message: "Not Found" } },
-            },
-            [],
-          );
-          const answer = await forge.putIn(
-            { number: 23, url: null, branch: "inf/tides", headSha: head, title: "Chart the tides" },
-            head,
-            "rebase",
-          );
-          tasks.close("tides", {
-            status: "done",
-            reason: "merged",
-            actor: "captain",
-            delivery: { landedMode: "pr", mergeResult: { head, ...answer } },
-          });
-          await read();
+              "moved-settings": () => {
+                writeFileSync(join(dir, SETTINGS), settingsFile(BASE_SCOPE, "reviewed"));
+                git(dir, "add", "-A");
+                git(dir, "commit", "-q", "-m", "a teammate's settings");
+              },
+            };
+            const pushedFrom = git(dir, "rev-parse", "main");
+            teammate[main]();
+            const before = git(dir, "rev-parse", "main");
+            if (before !== pushedFrom) pushes.push({ before: pushedFrom, after: before });
+            seedDelivery(tasks, "tides", {
+              mode: "direct-pr",
+              prNumber: 23,
+              prUrl: "https://github.com/octo/meter/pull/23",
+              changeLabel: "#23",
+              headSha: head,
+              ci: "green",
+              ciAt: NOW,
+            });
 
-          // The commits that changed the file since the applied one: the
-          // pull request's own as GitHub wrote them again, and a teammate's
-          // settings change. Without GitHub's listing only the merge's last
-          // commit is known to be the app's.
-          const touched = shape.flatMap((kind, i) => (kind === "settings" ? [rewritten[i]] : []));
-          const counted = activity === "listed" ? written() : written().slice(-1);
-          const applies =
-            main !== "moved-settings" &&
-            touched.every((commit) => counted.includes(commit as string));
-          const expected = `${applies ? scope : BASE_SCOPE} / ${applies ? "nothing waits" : `waits at ${git(dir, "rev-parse", "main")}`}`;
-          const pending = view().fileSettings?.pending?.commit;
-          const seen = `${view().scope} / ${pending ? `waits at ${pending}` : "nothing waits"}`;
-          if (seen !== expected) wrong.push(`${name}: ${seen}, not ${expected}`);
-          for (const cleanup of cleanups.splice(0)) cleanup();
-          cases++;
-        }
-    expect(wrong).toEqual([]);
-    expect(cases).toBe(6 * 3 * 2);
-  });
+            let rewritten: (string | undefined)[] = [];
+            const written = () => rewritten.filter((commit) => commit !== undefined);
+            const { forge } = await stub(
+              {
+                [`PUT ${MERGE_ASYNC}`]: () => {
+                  rewritten = rebaseMerge(dir, own);
+                  return {
+                    json: {
+                      status: "merged",
+                      details: { message: "Pull request merged", sha: written().at(-1) },
+                    },
+                  };
+                },
+                // GitHub's repository activity, newest first, in its documented shape.
+                [`GET ${ACTIVITY}`]: () =>
+                  activity === "listed"
+                    ? {
+                        json: [
+                          {
+                            before,
+                            after: written().at(-1),
+                            ref: "refs/heads/main",
+                            activity_type: "pr_merge",
+                          },
+                          ...pushes.map((push) => ({
+                            ...push,
+                            ref: "refs/heads/main",
+                            activity_type: "push",
+                          })),
+                        ].map((entry, i) => ({
+                          id: 9000 - i,
+                          node_id: `RA_${9000 - i}`,
+                          timestamp: "2026-12-01T11:59:00Z",
+                          actor: null,
+                          ...entry,
+                        })),
+                      }
+                    : { status: 404, json: { message: "Not Found" } },
+              },
+              [],
+            );
+            const answer = await forge.putIn(
+              {
+                number: 23,
+                url: null,
+                branch: "inf/tides",
+                headSha: head,
+                title: "Chart the tides",
+              },
+              head,
+              "rebase",
+            );
+            tasks.close("tides", {
+              status: "done",
+              reason: "merged",
+              actor: "captain",
+              delivery: { landedMode: "pr", mergeResult: { head, ...answer } },
+            });
+            await read();
+
+            // The commits that changed the file since the applied one: the
+            // pull request's own as GitHub wrote them again, and a teammate's
+            // settings change. Without GitHub's listing only the merge's last
+            // commit is known to be the app's.
+            const touched = shape.flatMap((kind, i) => (kind === "settings" ? [rewritten[i]] : []));
+            const counted = activity === "listed" ? written() : written().slice(-1);
+            const applies =
+              main !== "moved-settings" &&
+              touched.every((commit) => counted.includes(commit as string));
+            const expected = `${applies ? scope : BASE_SCOPE} / ${applies ? "nothing waits" : `waits at ${git(dir, "rev-parse", "main")}`}`;
+            const pending = view().fileSettings?.pending?.commit;
+            const seen = `${view().scope} / ${pending ? `waits at ${pending}` : "nothing waits"}`;
+            if (seen !== expected) wrong.push(`${name}: ${seen}, not ${expected}`);
+            for (const cleanup of cleanups.splice(0)) cleanup();
+            cases++;
+          }
+      expect(wrong).toEqual([]);
+      expect(cases).toBe(6 * 3 * 2);
+    },
+  );
 });

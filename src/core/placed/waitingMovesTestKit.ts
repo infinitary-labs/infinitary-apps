@@ -109,16 +109,14 @@ export function waitingWorld(options: {
   });
   const rowsOf = (computerId: string | null): LoadSnapshot => ({
     ...(silent.has(computerId) ? {} : { room: spare(lines.get(computerId) ?? []) }),
-    runs: (lines.get(computerId) ?? []).map(
-      (row, ahead): LoadRun => ({
-        id: idOf(row),
-        taskId: row.taskId,
-        demand: row.demand,
-        state: row.running ? "running" : "waiting",
-        ahead: row.running ? 0 : ahead,
-        ageMs: clock.now - row.joined,
-      }),
-    ),
+    runs: (lines.get(computerId) ?? []).map((row, ahead): LoadRun => ({
+      id: idOf(row),
+      taskId: row.taskId,
+      demand: row.demand,
+      state: row.running ? "running" : "waiting",
+      ahead: row.running ? 0 : ahead,
+      ageMs: clock.now - row.joined,
+    })),
   });
   const view = (): ComputerResourcesView => ({
     computers: [...lines.keys()].map((computerId) => ({

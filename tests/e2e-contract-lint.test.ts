@@ -220,21 +220,30 @@ function lint(root: string, files: string[], prefix = "project/e2e-"): Diagnosti
     join(root, ".oxlintrc.json"),
     JSON.stringify({
       categories: { correctness: "off" },
-      jsPlugins: config.jsPlugins.map((plugin) => ({ ...plugin, specifier: resolve(plugin.specifier) })),
+      jsPlugins: config.jsPlugins.map((plugin) => ({
+        ...plugin,
+        specifier: resolve(plugin.specifier),
+      })),
       rules: pick(config.rules),
       overrides,
     }),
   );
   const result = spawnSync(process.execPath, [oxcBin("oxlint"), "-f", "json", ...files], {
-    cwd: root, encoding: "utf8",
+    cwd: root,
+    encoding: "utf8",
   });
   expect(result.stderr).toBe("");
-  const { diagnostics } = JSON.parse(result.stdout) as { diagnostics: {
-    severity: string; message: string; filename: string;
-    labels: { span: { line: number } }[];
-  }[] };
+  const { diagnostics } = JSON.parse(result.stdout) as {
+    diagnostics: {
+      severity: string;
+      message: string;
+      filename: string;
+      labels: { span: { line: number } }[];
+    }[];
+  };
   return diagnostics.map(({ severity, message, filename, labels }) => ({
-    severity, message,
+    severity,
+    message,
     location: { path: filename.replaceAll("\\", "/"), start: { line: labels[0]?.span.line ?? 0 } },
   }));
 }
@@ -319,21 +328,33 @@ describe("the e2e assertion contract's lint", () => {
     const unit = "src/core/folderOwner.test.ts";
     const integration = "tests/e2e-contract-lint.test.ts";
     for (const dir of ["src/core", "tests"]) mkdirSync(join(root, dir), { recursive: true });
-    writeFileSync(join(root, core), [
-      'import type { BrowserWindow } from "electron";',
-      'const platform = process.platform;',
-      'const host = await import("electron/main");',
-      'import { watch } from "node:fs";',
-      'import { watchFolder } from "./folderWatch";',
-    ].join("\n"));
-    const processImports = 'import type { ChildProcess } from "node:child_process";\nimport { spawn } from "node:child_process";\n';
+    writeFileSync(
+      join(root, core),
+      [
+        'import type { BrowserWindow } from "electron";',
+        "const platform = process.platform;",
+        'const host = await import("electron/main");',
+        'import { watch } from "node:fs";',
+        'import { watchFolder } from "./folderWatch";',
+      ].join("\n"),
+    );
+    const processImports =
+      'import type { ChildProcess } from "node:child_process";\nimport { spawn } from "node:child_process";\n';
     writeFileSync(join(root, unit), processImports);
     writeFileSync(join(root, integration), processImports);
     const reports = lint(root, [core, unit, integration], "project/");
-    const findings = reports.map(({ location, severity }) => `${location.path}:${location.start.line}:${severity}`).sort();
-    expect(findings).toEqual([
-      `${unit}:2:error`, `${core}:1:error`, `${core}:2:error`, `${core}:3:error`, `${core}:4:error`,
-    ].sort());
+    const findings = reports
+      .map(({ location, severity }) => `${location.path}:${location.start.line}:${severity}`)
+      .sort();
+    expect(findings).toEqual(
+      [
+        `${unit}:2:error`,
+        `${core}:1:error`,
+        `${core}:2:error`,
+        `${core}:3:error`,
+        `${core}:4:error`,
+      ].sort(),
+    );
   });
 
   // INF-518: an edit to a scenario picks only the journeys that import it,

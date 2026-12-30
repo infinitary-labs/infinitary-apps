@@ -131,7 +131,7 @@ export function isWindowsBirth(started: string): boolean {
  */
 export function processesFromSystemInformation(buffer: Buffer): ProcessReading[] | null {
   const rows: (ProcessReading & { created: bigint })[] = [];
-  for (let offset = 0; offset + SPI.pagefileUsage + 8 <= buffer.length; ) {
+  for (let offset = 0; offset + SPI.pagefileUsage + 8 <= buffer.length;) {
     const pid = Number(buffer.readBigUInt64LE(offset + SPI.pid));
     const created = buffer.readBigInt64LE(offset + SPI.createTime);
     if (pid > 0) {
@@ -183,7 +183,7 @@ export type WindowsImage = { pid: number; name: string; residentBytes: number };
  */
 export function imagesFromSystemInformation(buffer: Buffer, base: bigint): WindowsImage[] | null {
   const rows: WindowsImage[] = [];
-  for (let offset = 0; offset + SPI.workingSet + 8 <= buffer.length; ) {
+  for (let offset = 0; offset + SPI.workingSet + 8 <= buffer.length;) {
     const pid = Number(buffer.readBigUInt64LE(offset + SPI.pid));
     if (pid > 0) {
       const residentBytes = Number(buffer.readBigUInt64LE(offset + SPI.workingSet));
@@ -205,7 +205,7 @@ export function imagesFromSystemInformation(buffer: Buffer, base: bigint): Windo
  */
 export function commitsFromSystemInformation(buffer: Buffer): Map<number, number> | null {
   const commits = new Map<number, number>();
-  for (let offset = 0; offset + SPI.pagefileUsage + 8 <= buffer.length; ) {
+  for (let offset = 0; offset + SPI.pagefileUsage + 8 <= buffer.length;) {
     const pid = Number(buffer.readBigUInt64LE(offset + SPI.pid));
     const bytes = Number(buffer.readBigUInt64LE(offset + SPI.pagefileUsage));
     if (!Number.isSafeInteger(pid) || !Number.isSafeInteger(bytes)) return null;

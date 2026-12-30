@@ -61,21 +61,17 @@ describe("panelNamed", () => {
     [[], []],
     ...below.map(([x, named]): Pair => [[x], [named]]),
     ...below.flatMap(([x, xn]) =>
-      below.map(
-        ([y, yn]): Pair => [
-          [x, y],
-          [xn, yn],
-        ],
-      ),
+      below.map(([y, yn]): Pair => [
+        [x, y],
+        [xn, yn],
+      ]),
     ),
     ...below.map(([x, named]): Pair => [{ text: x }, { text: named }]),
     ...below.flatMap(([x, xn]) =>
-      below.map(
-        ([y, yn]): Pair => [
-          { m: x, a: { from: y } },
-          { m: xn, a: { from: yn } },
-        ],
-      ),
+      below.map(([y, yn]): Pair => [
+        { m: x, a: { from: y } },
+        { m: xn, a: { from: yn } },
+      ]),
     ),
   ];
   const CASES = deeper(deeper(LEAVES));

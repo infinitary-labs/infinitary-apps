@@ -1,8 +1,6 @@
 import { join } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
-import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
-  type: "json",
-};
+import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with { type: "json" };
 import * as words from "../../resources/runbooks/batches/panel/messages.generated";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { panelCommandId } from "../../src/shared/keyboard";

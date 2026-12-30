@@ -99,9 +99,8 @@ describe("a computer that joined to run work only", () => {
     expect(row()).toMatchObject({ name: "MacBook Pro", reach: "cannot-control" });
     const listed = () =>
       (
-        air.pushes.filter(({ channel }) => channel === "inf:devices:first-mates").at(-1)?.payload as
-          | FirstMatesView
-          | undefined
+        air.pushes.filter(({ channel }) => channel === "inf:devices:first-mates").at(-1)
+          ?.payload as FirstMatesView | undefined
       )?.rows.find((each) => each.id === PRIMARY)?.name;
     // A new name reaches the list pushed to Settings, though the row's reach is unchanged.
     new JoinedHome(work.dataDir).name("Kitchen Mac");

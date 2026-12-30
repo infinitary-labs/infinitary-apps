@@ -128,19 +128,19 @@ function repoView(
     practice?.held === true ||
     Boolean(
       !practiceOnTrial &&
-        open?.hold &&
-        waitingLine.some((change) => {
-          const told = activePracticeRebuild(change);
-          return (
-            told?.practice === true &&
-            open.members.length > 0 &&
-            open.members.every((member) =>
-              told.members.some(
-                (carried) => carried.taskId === member.taskId && carried.head === member.head,
-              ),
-            )
-          );
-        }),
+      open?.hold &&
+      waitingLine.some((change) => {
+        const told = activePracticeRebuild(change);
+        return (
+          told?.practice === true &&
+          open.members.length > 0 &&
+          open.members.every((member) =>
+            told.members.some(
+              (carried) => carried.taskId === member.taskId && carried.head === member.head,
+            ),
+          )
+        );
+      }),
     );
   let savedShown = false;
   // A version whose rebuild stands waits for its rebuilt version in no batch: it reads as left out.

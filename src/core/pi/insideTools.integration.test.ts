@@ -62,7 +62,9 @@ beforeEach(async () => {
     return { child, ended };
   };
   exitsLate = "0";
-  await (await start(["git", "init", "--quiet", cwd])).ended;
+  await (
+    await start(["git", "init", "--quiet", cwd])
+  ).ended;
   given = 0;
   const give = async () => {
     given++;

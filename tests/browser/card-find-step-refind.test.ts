@@ -85,9 +85,8 @@ test("a step's match reaches sight when Find reads the card again before its pag
   await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
   await bodyDrawn(TITLE);
   await stageAtRest();
-  const { FRAME_COLLECT_TIMEOUT_MS, FrameController } = await import(
-    "../../src/renderer/src/plugins/frames/frameController"
-  );
+  const { FRAME_COLLECT_TIMEOUT_MS, FrameController } =
+    await import("../../src/renderer/src/plugins/frames/frameController");
 
   expect(await inCardBody(TITLE, () => document.querySelector("details")?.open)).toBe(false);
   expect((await inWindow("summary")).top).toBeGreaterThan(bodySight().bottom);

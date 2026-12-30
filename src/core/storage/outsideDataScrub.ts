@@ -415,7 +415,7 @@ export class JsonLineScrub {
     if (!this.collected && !watchesCalls && !this.marks.some((mark) => lines.includes(mark)))
       return [];
     const edits: SavedEdit[] = [];
-    for (let from = 0; from < lines.length; ) {
+    for (let from = 0; from < lines.length;) {
       const newline = lines.indexOf(NEWLINE, from);
       const to = newline === -1 ? lines.length : newline;
       const { value, replaced } = this.line(lines.toString("utf8", from, to), watchesCalls);

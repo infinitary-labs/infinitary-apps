@@ -119,12 +119,10 @@ function namedDetail(answer: unknown, name: () => string): unknown {
   const words = name();
   return {
     ...detail,
-    activityLog: detail.activityLog.map(
-      (row): TaskActivityRow => ({
-        ...namedActivity(row, words),
-        ...(row.folded ? { folded: row.folded.map((line) => namedActivity(line, words)) } : {}),
-      }),
-    ),
+    activityLog: detail.activityLog.map((row): TaskActivityRow => ({
+      ...namedActivity(row, words),
+      ...(row.folded ? { folded: row.folded.map((line) => namedActivity(line, words)) } : {}),
+    })),
     ...(detail.timeline
       ? { timeline: detail.timeline.map((reading) => namedReading(reading, words)) }
       : {}),

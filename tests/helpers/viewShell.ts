@@ -58,27 +58,25 @@ export function viewShell(
   // The pages this Mac opened in its browser for the other Mac.
   const opened: string[] = [];
   const joined = new JoinedHome(joinedDir, () => {});
-  const startConnectionSpy = vi.fn(
-    (): HomeConnection => ({
-      close: closeConnection,
-      runningVersions: () => [],
-      listening: () => [],
-      localDoor: () => null,
-      settled: async () => {},
-      ask: () => Promise.reject(new Error("Nothing is connected.")),
-      onWorkDevice: () => () => {},
-      onViewDevice: () => () => {},
-      onWorkVersion: () => () => {},
-      welcomedNow: () => ({ versions: [], work: [], views: [] }),
-      onListening: () => () => {},
-      onAppSent: () => () => {},
-      hold: () => {},
-      moved: async () => {},
-      goodbye: async () => {},
-      routes: async () => {},
-      liveToView: () => false,
-    }),
-  );
+  const startConnectionSpy = vi.fn((): HomeConnection => ({
+    close: closeConnection,
+    runningVersions: () => [],
+    listening: () => [],
+    localDoor: () => null,
+    settled: async () => {},
+    ask: () => Promise.reject(new Error("Nothing is connected.")),
+    onWorkDevice: () => () => {},
+    onViewDevice: () => () => {},
+    onWorkVersion: () => () => {},
+    welcomedNow: () => ({ versions: [], work: [], views: [] }),
+    onListening: () => () => {},
+    onAppSent: () => () => {},
+    hold: () => {},
+    moved: async () => {},
+    goodbye: async () => {},
+    routes: async () => {},
+    liveToView: () => false,
+  }));
   const made = new Shell({
     ...more,
     joined,

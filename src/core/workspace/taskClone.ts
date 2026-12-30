@@ -327,10 +327,10 @@ async function bringHome(
   // clone holds the commits says nothing, since one kept apart was given them.
   const apart = Boolean(
     own &&
-      here &&
-      own !== here &&
-      !(await broughtTips(cwd)).has(here) &&
-      ((await lacking(gitDir, [here])).length || !(await isAncestor(gitDir, here, own))),
+    here &&
+    own !== here &&
+    !(await broughtTips(cwd)).has(here) &&
+    ((await lacking(gitDir, [here])).length || !(await isAncestor(gitDir, here, own))),
   );
   if (own && !apart) tips.delete(own);
   else if (own) tips.add(own);

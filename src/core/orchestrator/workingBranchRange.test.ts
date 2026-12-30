@@ -206,33 +206,37 @@ async function ontoDev() {
 }
 
 // Integration budget (docs/test-cohorts.md): real git, the merge card walk's case 1.4 s on a Mac.
-describe("a change whose pull request is already open onto another branch (#1176)", {
-  timeout: 10_000,
-}, () => {
-  it("shows the merge card with its story published on the pull request open onto dev", async () => {
-    const { at, forge, request } = await ontoDev();
-    forge.change = request(23, "dev");
+describe(
+  "a change whose pull request is already open onto another branch (#1176)",
+  {
+    timeout: 10_000,
+  },
+  () => {
+    it("shows the merge card with its story published on the pull request open onto dev", async () => {
+      const { at, forge, request } = await ontoDev();
+      forge.change = request(23, "dev");
 
-    const walk = await at.service.mergeCard.walk("ab12cd34");
+      const walk = await at.service.mergeCard.walk("ab12cd34");
 
-    expect(JSON.stringify(walk)).not.toContain(OLDER);
-    expect(walk.ready?.title).toBe("fix: the work");
-    expect(forge.calls).toContain("updateChangeBody #23");
-  });
-
-  it("publishes the story through open_change with no base on the pull request open onto dev", async () => {
-    const { at, forge, request } = await ontoDev();
-    forge.change = request(23, "dev");
-
-    const said = await at.service.publication.open("ab12cd34", {
-      title: "fix: the work",
-      presentation: 1,
+      expect(JSON.stringify(walk)).not.toContain(OLDER);
+      expect(walk.ready?.title).toBe("fix: the work");
+      expect(forge.calls).toContain("updateChangeBody #23");
     });
 
-    expect(said).toContain(`A pull request for ${BRANCH} is already open: pull request #23`);
-    expect(forge.calls).toContain("updateChangeBody #23");
-  });
-});
+    it("publishes the story through open_change with no base on the pull request open onto dev", async () => {
+      const { at, forge, request } = await ontoDev();
+      forge.change = request(23, "dev");
+
+      const said = await at.service.publication.open("ab12cd34", {
+        title: "fix: the work",
+        presentation: 1,
+      });
+
+      expect(said).toContain(`A pull request for ${BRANCH} is already open: pull request #23`);
+      expect(forge.calls).toContain("updateChangeBody #23");
+    });
+  },
+);
 
 // #354: a branch can have two open from one head, and a host asked for the task's may still
 // answer the other.

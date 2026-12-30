@@ -135,11 +135,10 @@ export async function listOffPanels(
     found.filter((panel) => panel.source === "yours").map((panel) => panel.id),
   );
   const addedIds = new Set(added.map((record) => record.id));
-  const listed = found.map(
-    (panel): OffPanel =>
-      (panel.source === "yours" ? addedIds : ownIds).has(panel.id)
-        ? { ...panel, sharedData: true }
-        : panel,
+  const listed = found.map((panel): OffPanel =>
+    (panel.source === "yours" ? addedIds : ownIds).has(panel.id)
+      ? { ...panel, sharedData: true }
+      : panel,
   );
   return [...listed, ...(await listBlockedPanels(workspace, installed))];
 }

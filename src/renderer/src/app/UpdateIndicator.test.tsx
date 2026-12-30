@@ -125,9 +125,8 @@ describe("UpdatePanel around the crew's work", () => {
 // push, so the first reading that names who asked opens the notice instead.
 describe("the update notice on a view's update", () => {
   it("opens when a reading first names who asked, and stays shut once closed", async () => {
-    const { refreshUpdateStatus, setUpdateNoticeOpen, useUpdateState } = await import(
-      "./updateState"
-    );
+    const { refreshUpdateStatus, setUpdateNoticeOpen, useUpdateState } =
+      await import("./updateState");
     let status: UpdateStatus = { ...ALPHA_OFFER, install: { asksPassword: false } };
     const stub = { infinitary: { update: { status: async () => status } } };
     const had = (globalThis as { window?: unknown }).window;

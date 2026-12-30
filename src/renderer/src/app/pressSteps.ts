@@ -124,7 +124,7 @@ export function stepPresses<P extends HeldPress>(
       .slice(presses.indexOf(press) + 1)
       .some((other) => rules.targetOf(other) === rules.targetOf(press));
   // One that ends lets the next on its target be read against the same word of the home's.
-  for (let went = true; went; ) {
+  for (let went = true; went;) {
     went = false;
     const targets = new Set<string>();
     for (const press of presses) {

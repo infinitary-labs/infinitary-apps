@@ -80,7 +80,7 @@ function folder(slice: string): string[] {
 
 async function readBack(store: PanelKeptFiles, slice: string, id: string): Promise<Buffer> {
   const pieces: Buffer[] = [];
-  for (let offset = 0; ; ) {
+  for (let offset = 0; ;) {
     const piece = await store.piece(slice, id, offset);
     pieces.push(Buffer.from(piece.data, "base64"));
     offset += CARD_FILE_PIECE_BYTES;

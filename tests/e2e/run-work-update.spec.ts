@@ -109,85 +109,90 @@ test("updated over the connection: the copy a command kept gets the home's First
  * installed app never reads. Completion: the run exits, and the copy kept
  * there is the downloaded one. macOS only: it downloads a Mac's app.
  */
-test("updated over the connection, the copy a command kept downloads the published version itself, keeps it, and ends", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "a Mac downloads a Mac's app");
-  const program = (bundle: string) => join(bundle, "Contents", "MacOS", "Firstmate 3000");
-  const app = (marker: string) => {
-    const bundle = join(scratchDir("infinitary-run-work-bundle-"), "Firstmate 3000.app");
-    mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
-    mkdirSync(join(bundle, "Contents", "Resources"), { recursive: true });
-    writeFileSync(
-      program(bundle),
-      `#!/bin/sh\nexec ${shellWord(electronPath as unknown as string)} ${shellWord(builtAppDir())} "$@"\n`,
-    );
-    chmodSync(program(bundle), 0o755);
-    writeFileSync(join(bundle, "Contents", "Resources", "marker"), `${marker}\n`);
-    return bundle;
-  };
-  const release = await macRelease(app("the published copy"), "0.13.0");
-  try {
-    const at = await home(ME.uid + 1, app("the copy the command got"));
-    const me = user();
-    const command = joinCommand({
-      for: "another-mac",
-      link: await at.link(),
-      homeName: "MacBook Pro",
-      launcher: { executable: "/unused", args: [] },
-      version: appVersion(),
-    });
-    expect(await terminal(command, onAMac(me.env), "yes\n").exited).toBe(0);
-    const [device] = at.pairing.list();
-    const kept = join(me.dataDir, "app", "Firstmate 3000.app");
-    const marker = () => readFileSync(join(kept, "Contents", "Resources", "marker"), "utf8").trim();
-    const env = {
-      ...me.env,
-      CURL_CA_BUNDLE: release.cert,
-      INFINITARY_CODESIGN: release.programs["/usr/bin/codesign"] ?? "",
+test(
+  "updated over the connection, the copy a command kept downloads the published version itself, keeps it, and ends",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "a Mac downloads a Mac's app");
+    const program = (bundle: string) => join(bundle, "Contents", "MacOS", "Firstmate 3000");
+    const app = (marker: string) => {
+      const bundle = join(scratchDir("infinitary-run-work-bundle-"), "Firstmate 3000.app");
+      mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
+      mkdirSync(join(bundle, "Contents", "Resources"), { recursive: true });
+      writeFileSync(
+        program(bundle),
+        `#!/bin/sh\nexec ${shellWord(electronPath as unknown as string)} ${shellWord(builtAppDir())} "$@"\n`,
+      );
+      chmodSync(program(bundle), 0o755);
+      writeFileSync(join(bundle, "Contents", "Resources", "marker"), `${marker}\n`);
+      return bundle;
     };
-    const started = () => terminal(`${shellWord(program(kept))} work run`, env, "");
-    const inReach = helperWords.inReach(THIS_MAC, "MacBook Pro")[0];
-    const ask = (channel: string, args: unknown) =>
-      at.connection().ask(device?.id ?? "", channel, args, { anyVersion: true });
-    const download = {
-      url: release.downloads[release.publicUrl] ?? "",
-      sha256: release.sha256,
-    };
+    const release = await macRelease(app("the published copy"), "0.13.0");
+    try {
+      const at = await home(ME.uid + 1, app("the copy the command got"));
+      const me = user();
+      const command = joinCommand({
+        for: "another-mac",
+        link: await at.link(),
+        homeName: "MacBook Pro",
+        launcher: { executable: "/unused", args: [] },
+        version: appVersion(),
+      });
+      expect(await terminal(command, onAMac(me.env), "yes\n").exited).toBe(0);
+      const [device] = at.pairing.list();
+      const kept = join(me.dataDir, "app", "Firstmate 3000.app");
+      const marker = () =>
+        readFileSync(join(kept, "Contents", "Resources", "marker"), "utf8").trim();
+      const env = {
+        ...me.env,
+        CURL_CA_BUNDLE: release.cert,
+        INFINITARY_CODESIGN: release.programs["/usr/bin/codesign"] ?? "",
+      };
+      const started = () => terminal(`${shellWord(program(kept))} work run`, env, "");
+      const inReach = helperWords.inReach(THIS_MAC, "MacBook Pro")[0];
+      const ask = (channel: string, args: unknown) =>
+        at.connection().ask(device?.id ?? "", channel, args, { anyVersion: true });
+      const download = {
+        url: release.downloads[release.publicUrl] ?? "",
+        sha256: release.sha256,
+      };
 
-    const first = started();
-    await expect.poll(first.lines, { timeout: RUN_START_TIMEOUT_MS }).toContain(inReach);
-    release.mode("corrupt");
-    expect(await ask("fm:firstmate:update-download", [download])).toEqual({
-      fallback: "mismatch",
-      received: release.size,
-      total: release.size,
-    });
-    expect(marker()).toBe("the copy the command got");
-    expect(await ask("fm:firstmate:update-progress", [])).toEqual({
-      received: release.size,
-      total: release.size,
-      state: "mismatch",
-    });
+      const first = started();
+      await expect.poll(first.lines, { timeout: RUN_START_TIMEOUT_MS }).toContain(inReach);
+      release.mode("corrupt");
+      expect(await ask("fm:firstmate:update-download", [download])).toEqual({
+        fallback: "mismatch",
+        received: release.size,
+        total: release.size,
+      });
+      expect(marker()).toBe("the copy the command got");
+      expect(await ask("fm:firstmate:update-progress", [])).toEqual({
+        received: release.size,
+        total: release.size,
+        state: "mismatch",
+      });
 
-    release.mode("success");
-    expect(await ask("fm:firstmate:update-download", [download])).toEqual({
-      restarts: true,
-      received: release.size,
-      total: release.size,
-    });
-    expect(await first.exited).toBe(0);
-    expect(first.lines()).toEqual(
-      expect.arrayContaining(helperWords.updated(THIS_MAC, "MacBook Pro", true)),
-    );
-    expect(marker()).toBe("the published copy");
-    expect(readInstalled(me.dataDir).app).toBe(kept);
-    expect(readdirSync(me.dataDir).filter((entry) => entry.startsWith("update-"))).toEqual([]);
-    expect(release.verifications()).toHaveLength(1);
+      release.mode("success");
+      expect(await ask("fm:firstmate:update-download", [download])).toEqual({
+        restarts: true,
+        received: release.size,
+        total: release.size,
+      });
+      expect(await first.exited).toBe(0);
+      expect(first.lines()).toEqual(
+        expect.arrayContaining(helperWords.updated(THIS_MAC, "MacBook Pro", true)),
+      );
+      expect(marker()).toBe("the published copy");
+      expect(readInstalled(me.dataDir).app).toBe(kept);
+      expect(readdirSync(me.dataDir).filter((entry) => entry.startsWith("update-"))).toEqual([]);
+      expect(release.verifications()).toHaveLength(1);
 
-    const after = started();
-    await expect.poll(after.lines, { timeout: RUN_START_TIMEOUT_MS }).toContain(inReach);
-  } finally {
-    await release.stop();
-  }
-});
+      const after = started();
+      await expect.poll(after.lines, { timeout: RUN_START_TIMEOUT_MS }).toContain(inReach);
+    } finally {
+      await release.stop();
+    }
+  },
+);

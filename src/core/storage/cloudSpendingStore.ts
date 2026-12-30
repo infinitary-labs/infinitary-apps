@@ -125,7 +125,7 @@ export class CloudSpendingStore {
         const stopped = running ? 0 : Math.min(last.after_micros, cost(last, now - last.until_at));
         wanted.push({ ...last, after_micros: stopped });
       }
-      for (let from = running ? last.until_at : now; from < target; ) {
+      for (let from = running ? last.until_at : now; from < target;) {
         const until = Math.min(target, nextMonth(from));
         const open = wanted.at(-1);
         if (running && open?.month === monthOf(from) && open.hour_micros === hour)

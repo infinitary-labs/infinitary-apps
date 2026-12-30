@@ -64,7 +64,7 @@ async function harness(kind: Kind) {
     });
   let watcher = start();
   const pass = async (ms: number) => {
-    for (const end = now + ms; now < end; ) {
+    for (const end = now + ms; now < end;) {
       now += MINUTE;
       await watcher.poll(now);
     }

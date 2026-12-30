@@ -225,7 +225,7 @@ export function appProcesses(root: number): AppProcess[] {
     }
   }
   const family = new Set([root]);
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const [pid, fields] of statuses) {
       if (!family.has(pid) && family.has(Number(fields.get("PPid")))) {

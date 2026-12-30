@@ -444,11 +444,11 @@ for (const protocol of ["openai-completions", "openai-responses"] as const) {
                   .find((call) => spawns(call.function))?.id;
           return Boolean(
             id &&
-              messages.some(
-                (item) =>
-                  (item.call_id === id && item.type === "function_call_output") ||
-                  (item.tool_call_id === id && item.role === "tool"),
-              ),
+            messages.some(
+              (item) =>
+                (item.call_id === id && item.type === "function_call_output") ||
+                (item.tool_call_id === id && item.role === "tool"),
+            ),
           );
         }),
       )

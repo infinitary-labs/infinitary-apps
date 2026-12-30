@@ -262,95 +262,105 @@ const merge = (root: string, branch: string) =>
   );
 
 describe("two changes adding different messages", () => {
-  it("combine with no clash, and the combination passes the catalog check", {
-    timeout: BUDGET_MS,
-  }, () => {
-    const root = project();
-    expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
-    git(root, "add", "-A");
-    git(root, "commit", "--quiet", "-m", "base");
-    change(
-      root,
-      "text-size",
-      "settingsAppearanceTextSize",
-      TEXT_SIZE,
-      "| text size | Textgröße | |",
-    );
-    change(
-      root,
-      "queue-paused",
-      "settingsQueuePaused",
-      PAUSED,
-      "| paused (the queue) | angehalten | |",
-    );
+  it(
+    "combine with no clash, and the combination passes the catalog check",
+    {
+      timeout: BUDGET_MS,
+    },
+    () => {
+      const root = project();
+      expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
+      git(root, "add", "-A");
+      git(root, "commit", "--quiet", "-m", "base");
+      change(
+        root,
+        "text-size",
+        "settingsAppearanceTextSize",
+        TEXT_SIZE,
+        "| text size | Textgröße | |",
+      );
+      change(
+        root,
+        "queue-paused",
+        "settingsQueuePaused",
+        PAUSED,
+        "| paused (the queue) | angehalten | |",
+      );
 
-    git(root, "checkout", "--quiet", "main");
-    git(root, "merge", "--quiet", "--no-ff", "--no-edit", "text-size");
-    const combined = merge(root, "queue-paused");
-    expect(combined.stdout).not.toContain("CONFLICT");
-    expect(combined.status).toBe(0);
+      git(root, "checkout", "--quiet", "main");
+      git(root, "merge", "--quiet", "--no-ff", "--no-edit", "text-size");
+      const combined = merge(root, "queue-paused");
+      expect(combined.stdout).not.toContain("CONFLICT");
+      expect(combined.status).toBe(0);
 
-    const check = node(root, "scripts/generate-messages.ts", "--check");
-    expect(check.stderr).toBe("");
-    expect(check.status).toBe(0);
-    const english = JSON.parse(readCatalogs(root).en ?? "{}") as Record<string, unknown>;
-    expect([english.settingsAppearanceTextSize, english.settingsQueuePaused]).toEqual([
-      "Text size",
-      "Paused",
-    ]);
-    expect(read(root, COMPILED_PATH)).toContain("export function settingsQueuePaused()");
-    expect(read(root, `${GLOSSARY_DIR}/de.md`)).toContain("| paused (the queue) | angehalten | |");
-    expect(read(root, `${GLOSSARY_DIR}/de.md`)).toContain("| text size | Textgröße | |");
-  });
+      const check = node(root, "scripts/generate-messages.ts", "--check");
+      expect(check.stderr).toBe("");
+      expect(check.status).toBe(0);
+      const english = JSON.parse(readCatalogs(root).en ?? "{}") as Record<string, unknown>;
+      expect([english.settingsAppearanceTextSize, english.settingsQueuePaused]).toEqual([
+        "Text size",
+        "Paused",
+      ]);
+      expect(read(root, COMPILED_PATH)).toContain("export function settingsQueuePaused()");
+      expect(read(root, `${GLOSSARY_DIR}/de.md`)).toContain(
+        "| paused (the queue) | angehalten | |",
+      );
+      expect(read(root, `${GLOSSARY_DIR}/de.md`)).toContain("| text size | Textgröße | |");
+    },
+  );
 
   // INF-4334: the phone's card and panel hosts bundled the whole compiled
   // catalog, and they listed every message on one line, so two changes that
   // each added a message and rebuilt the hosts clashed in them in a batch.
   // The catalog file both hosts read now carries it (INF-16784's part 2).
-  it("that each rebuild the phone's card catalog files combine with no clash in them", {
-    timeout: CARD_BUDGET_MS,
-  }, () => {
-    const root = project({ phoneCards: true });
-    expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
-    git(root, "add", "-A");
-    git(root, "commit", "--quiet", "-m", "base");
-    change(
-      root,
-      "text-size",
-      "settingsAppearanceTextSize",
-      TEXT_SIZE,
-      "| text size | Textgröße | |",
-      { phoneCards: true },
-    );
-    change(
-      root,
-      "queue-paused",
-      "settingsQueuePaused",
-      PAUSED,
-      "| paused (the queue) | angehalten | |",
-      { phoneCards: true },
-    );
+  it(
+    "that each rebuild the phone's card catalog files combine with no clash in them",
+    {
+      timeout: CARD_BUDGET_MS,
+    },
+    () => {
+      const root = project({ phoneCards: true });
+      expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
+      git(root, "add", "-A");
+      git(root, "commit", "--quiet", "-m", "base");
+      change(
+        root,
+        "text-size",
+        "settingsAppearanceTextSize",
+        TEXT_SIZE,
+        "| text size | Textgröße | |",
+        { phoneCards: true },
+      );
+      change(
+        root,
+        "queue-paused",
+        "settingsQueuePaused",
+        PAUSED,
+        "| paused (the queue) | angehalten | |",
+        { phoneCards: true },
+      );
 
-    git(root, "checkout", "--quiet", "main");
-    git(root, "merge", "--quiet", "--no-ff", "--no-edit", "text-size");
-    const combined = merge(root, "queue-paused");
-    expect(combined.stdout).not.toContain("CONFLICT");
-    expect(combined.status).toBe(0);
+      git(root, "checkout", "--quiet", "main");
+      git(root, "merge", "--quiet", "--no-ff", "--no-edit", "text-size");
+      const combined = merge(root, "queue-paused");
+      expect(combined.stdout).not.toContain("CONFLICT");
+      expect(combined.status).toBe(0);
 
-    expect(node(root, "scripts/generate-messages.ts", "--check").stderr).toBe("");
-    const check = node(root, "scripts/generate-phone-cards.ts", "--check");
-    expect(check.stderr).toBe("");
-    expect(check.status).toBe(0);
-    // The combined catalog files are what the generators build from the combined catalog: building again changes nothing.
-    expect(node(root, "scripts/generate-messages.ts", "--phone").stderr).toBe("");
-    expect(node(root, "scripts/generate-phone-cards.ts", "--files-only").stderr).toBe("");
-    expect(git(root, "status", "--porcelain")).toBe("");
-    for (const catalog of PHONE_CATALOGS) {
-      const text = read(root, catalog);
-      expect(text).toContain("function settingsAppearanceTextSize()");
-      expect(text).toContain("function settingsQueuePaused()");
-    }
-  });
+      expect(node(root, "scripts/generate-messages.ts", "--check").stderr).toBe("");
+      const check = node(root, "scripts/generate-phone-cards.ts", "--check");
+      expect(check.stderr).toBe("");
+      expect(check.status).toBe(0);
+      // The combined catalog files are what the generators build from the combined catalog: building again changes nothing.
+      expect(node(root, "scripts/generate-messages.ts", "--phone").stderr).toBe("");
+      expect(node(root, "scripts/generate-phone-cards.ts", "--files-only").stderr).toBe("");
+      expect(git(root, "status", "--porcelain")).toBe("");
+      for (const catalog of PHONE_CATALOGS) {
+        const text = read(root, catalog);
+        expect(text).toContain("function settingsAppearanceTextSize()");
+        expect(text).toContain("function settingsQueuePaused()");
+      }
+    },
+  );
 });
 
 /** The compiler's run in a merge batch's own regeneration, by the arguments the batch gives it. */
@@ -364,59 +374,63 @@ const BATCH_MESSAGES = [
 // desktop's messages left the Android app's stale, and its code checks
 // failed on them.
 describe("a change built before the Android message generator", () => {
-  it("has its phone message files written again in the batch, which leaves its catalog and glossary as it wrote them", {
-    timeout: BUDGET_MS,
-  }, () => {
-    const root = project();
-    expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
-    git(root, "add", "-A");
-    git(root, "commit", "--quiet", "-m", "base");
+  it(
+    "has its phone message files written again in the batch, which leaves its catalog and glossary as it wrote them",
+    {
+      timeout: BUDGET_MS,
+    },
+    () => {
+      const root = project();
+      expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
+      git(root, "add", "-A");
+      git(root, "commit", "--quiet", "-m", "base");
 
-    // The change adds a message at the end of its area file in every language and a German term at the end of the
-    // glossary; its own generator laid them out and wrote the iPhone's files, but no Android file, and it then
-    // carried the catalog and glossary as it first wrote them.
-    git(root, "checkout", "--quiet", "-b", "older-generator", "main");
-    const id = "settingsQueuePaused";
-    const carried: Record<string, string> = {};
-    for (const [tag, text] of Object.entries(PAUSED)) {
-      const path = catalogFile(tag, id);
-      carried[path] =
-        `${JSON.stringify({ ...JSON.parse(read(root, path)), [id]: text }, null, 2)}\n`;
-    }
-    const glossary = `${GLOSSARY_DIR}/de.md`;
-    carried[glossary] = appendTerm(read(root, glossary), "| paused (the queue) | angehalten | |");
-    for (const [path, text] of Object.entries(carried)) write(root, path, text);
-    expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
-    for (const [path, text] of Object.entries(carried)) write(root, path, text);
-    git(root, "checkout", "--quiet", "main", "--", "android");
-    git(root, "add", "-A");
-    git(root, "commit", "--quiet", "-m", `feat: ${id}`);
+      // The change adds a message at the end of its area file in every language and a German term at the end of the
+      // glossary; its own generator laid them out and wrote the iPhone's files, but no Android file, and it then
+      // carried the catalog and glossary as it first wrote them.
+      git(root, "checkout", "--quiet", "-b", "older-generator", "main");
+      const id = "settingsQueuePaused";
+      const carried: Record<string, string> = {};
+      for (const [tag, text] of Object.entries(PAUSED)) {
+        const path = catalogFile(tag, id);
+        carried[path] =
+          `${JSON.stringify({ ...JSON.parse(read(root, path)), [id]: text }, null, 2)}\n`;
+      }
+      const glossary = `${GLOSSARY_DIR}/de.md`;
+      carried[glossary] = appendTerm(read(root, glossary), "| paused (the queue) | angehalten | |");
+      for (const [path, text] of Object.entries(carried)) write(root, path, text);
+      expect(node(root, "scripts/generate-messages.ts").stderr).toBe("");
+      for (const [path, text] of Object.entries(carried)) write(root, path, text);
+      git(root, "checkout", "--quiet", "main", "--", "android");
+      git(root, "add", "-A");
+      git(root, "commit", "--quiet", "-m", `feat: ${id}`);
 
-    git(root, "checkout", "--quiet", "main");
-    expect(merge(root, "older-generator").status).toBe(0);
-    const stale = [
-      `${androidValuesDir("en")}/strings.xml`,
-      `${androidValuesDir("de")}/strings.xml`,
-      `${ANDROID_KIT}/PhoneMessages.generated.kt`,
-      `${ANDROID_KIT_RESOURCES}/PhoneMessageFills.generated.tsv`,
-      `${ANDROID_APP_FIXTURES}/PhoneWords.generated.json`,
-    ];
-    const regenerated = node(root, ...BATCH_MESSAGES);
-    expect(regenerated.stderr).toBe("");
-    expect(regenerated.status).toBe(0);
-    const changed = git(root, "diff", "--name-only").split("\n").filter(Boolean);
-    expect(changed).toEqual(expect.arrayContaining(stale));
-    expect(changed.every((path) => path.startsWith("android/"))).toBe(true);
-    for (const [path, text] of Object.entries(carried)) expect(read(root, path)).toBe(text);
-    expect(read(root, `${androidValuesDir("de")}/strings.xml`)).toContain(
-      `<string name="${id}">Angehalten</string>`,
-    );
+      git(root, "checkout", "--quiet", "main");
+      expect(merge(root, "older-generator").status).toBe(0);
+      const stale = [
+        `${androidValuesDir("en")}/strings.xml`,
+        `${androidValuesDir("de")}/strings.xml`,
+        `${ANDROID_KIT}/PhoneMessages.generated.kt`,
+        `${ANDROID_KIT_RESOURCES}/PhoneMessageFills.generated.tsv`,
+        `${ANDROID_APP_FIXTURES}/PhoneWords.generated.json`,
+      ];
+      const regenerated = node(root, ...BATCH_MESSAGES);
+      expect(regenerated.stderr).toBe("");
+      expect(regenerated.status).toBe(0);
+      const changed = git(root, "diff", "--name-only").split("\n").filter(Boolean);
+      expect(changed).toEqual(expect.arrayContaining(stale));
+      expect(changed.every((path) => path.startsWith("android/"))).toBe(true);
+      for (const [path, text] of Object.entries(carried)) expect(read(root, path)).toBe(text);
+      expect(read(root, `${androidValuesDir("de")}/strings.xml`)).toContain(
+        `<string name="${id}">Angehalten</string>`,
+      );
 
-    // What the batch's check names now is the layout the change carried, which is its own to fix.
-    const after = node(root, "scripts/generate-messages.ts", "--check");
-    expect(after.stderr).toContain(`${catalogFile("en", id)}: keep its messages in name order`);
-    expect(after.stderr).toContain(`${glossary}: keep the Terms rows in name order`);
-  });
+      // What the batch's check names now is the layout the change carried, which is its own to fix.
+      const after = node(root, "scripts/generate-messages.ts", "--check");
+      expect(after.stderr).toContain(`${catalogFile("en", id)}: keep its messages in name order`);
+      expect(after.stderr).toContain(`${glossary}: keep the Terms rows in name order`);
+    },
+  );
 });
 
 const STRINGS =
@@ -497,133 +511,149 @@ const unmerged = (root: string) =>
   git(root, "diff", "--name-only", "--diff-filter=U").split("\n").filter(Boolean);
 
 describe("a change written before the move", () => {
-  it("is brought up to date by the move script, its message carried into the area files", {
-    timeout: BUDGET_MS,
-  }, () => {
-    const root = project();
-    beforeTheMove(root);
-    waitingChange(root);
-    mainMoves(root);
-    rebaseStops(root);
+  it(
+    "is brought up to date by the move script, its message carried into the area files",
+    {
+      timeout: BUDGET_MS,
+    },
+    () => {
+      const root = project();
+      beforeTheMove(root);
+      waitingChange(root);
+      mainMoves(root);
+      rebaseStops(root);
 
-    const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
-    expect(resolved.stderr).toBe("");
-    expect(resolved.status).toBe(0);
-    continueRebase(root);
+      const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
+      expect(resolved.stderr).toBe("");
+      expect(resolved.status).toBe(0);
+      continueRebase(root);
 
-    expect(node(root, "scripts/generate-messages.ts", "--check").stderr).toBe("");
-    const english = JSON.parse(readCatalogs(root).en ?? "{}") as Record<string, unknown>;
-    expect([english.settingsAppearanceTextSize, english.settingsQueuePaused]).toEqual([
-      "Text size",
-      "Paused",
-    ]);
-    expect(existsSync(join(root, CATALOG_DIR, "en.json"))).toBe(false);
-    expect(git(root, "ls-files", COMPILED_PATH)).toBe("");
-    expect(git(root, "status", "--porcelain")).toBe("");
-  });
+      expect(node(root, "scripts/generate-messages.ts", "--check").stderr).toBe("");
+      const english = JSON.parse(readCatalogs(root).en ?? "{}") as Record<string, unknown>;
+      expect([english.settingsAppearanceTextSize, english.settingsQueuePaused]).toEqual([
+        "Text size",
+        "Paused",
+      ]);
+      expect(existsSync(join(root, CATALOG_DIR, "en.json"))).toBe(false);
+      expect(git(root, "ls-files", COMPILED_PATH)).toBe("");
+      expect(git(root, "status", "--porcelain")).toBe("");
+    },
+  );
 
   // INF-4091: the resolve step staged the phone's card host with three sets of
   // conflict marks and answered that nothing was left. The card catalog files
   // bundle the whole compiled catalog, so a change that adds a message
   // regenerates them, and so does main's next change that adds one. The waiting
   // change's name goes where main's sorts, so they clash as two neighboring names do.
-  it("rebuilds the phone's card catalog files the change regenerated", {
-    timeout: CARD_BUDGET_MS,
-  }, () => {
-    const root = project({ phoneCards: true });
-    beforeTheMove(root);
-    waitingChange(root, () => {
+  it(
+    "rebuilds the phone's card catalog files the change regenerated",
+    {
+      timeout: CARD_BUDGET_MS,
+    },
+    () => {
+      const root = project({ phoneCards: true });
+      beforeTheMove(root);
+      waitingChange(root, () => {
+        for (const catalog of PHONE_CATALOGS) {
+          const regenerated = withMessage(
+            read(root, catalog),
+            "settingsQueuePaused",
+            "settingsAppearanceTextSize",
+          );
+          expect(regenerated).not.toBe(read(root, catalog));
+          write(root, catalog, regenerated);
+        }
+      });
+      mainMoves(root, () => {
+        const built = node(root, "scripts/generate-phone-cards.ts");
+        expect(built.stderr).toBe("");
+      });
+      rebaseStops(root);
+      expect(unmerged(root)).toEqual(expect.arrayContaining(PHONE_CATALOGS));
+
+      const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
+      expect(resolved.stderr).toBe("");
+      expect(resolved.status).toBe(0);
+      continueRebase(root);
+
       for (const catalog of PHONE_CATALOGS) {
-        const regenerated = withMessage(
-          read(root, catalog),
-          "settingsQueuePaused",
-          "settingsAppearanceTextSize",
-        );
-        expect(regenerated).not.toBe(read(root, catalog));
-        write(root, catalog, regenerated);
+        const text = read(root, catalog);
+        expect(text.match(/^(<{7}|={7}|>{7})( .*)?$/gm)).toBeNull();
+        expect(text).toContain("function settingsQueuePaused()");
+        expect(text).toContain("function settingsAppearanceTextSize()");
       }
-    });
-    mainMoves(root, () => {
-      const built = node(root, "scripts/generate-phone-cards.ts");
-      expect(built.stderr).toBe("");
-    });
-    rebaseStops(root);
-    expect(unmerged(root)).toEqual(expect.arrayContaining(PHONE_CATALOGS));
-
-    const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
-    expect(resolved.stderr).toBe("");
-    expect(resolved.status).toBe(0);
-    continueRebase(root);
-
-    for (const catalog of PHONE_CATALOGS) {
-      const text = read(root, catalog);
-      expect(text.match(/^(<{7}|={7}|>{7})( .*)?$/gm)).toBeNull();
-      expect(text).toContain("function settingsQueuePaused()");
-      expect(text).toContain("function settingsAppearanceTextSize()");
-    }
-    const check = node(root, "scripts/generate-phone-cards.ts", "--check");
-    expect(check.stderr).toBe("");
-    expect(check.status).toBe(0);
-    expect(node(root, "scripts/generate-phone-cards.ts", "--files-only").stderr).toBe("");
-    expect(git(root, "status", "--porcelain")).toBe("");
-  });
+      const check = node(root, "scripts/generate-phone-cards.ts", "--check");
+      expect(check.stderr).toBe("");
+      expect(check.status).toBe(0);
+      expect(node(root, "scripts/generate-phone-cards.ts", "--files-only").stderr).toBe("");
+      expect(git(root, "status", "--porcelain")).toBe("");
+    },
+  );
 
   // The captain's approved plan: git holds no generated phone file, so a waiting change must not put one back.
-  it("drops a phone file main no longer holds, which the change edited", {
-    timeout: BUDGET_MS,
-  }, () => {
-    const root = project();
-    beforeTheMove(root);
-    waitingChange(root);
-    mainMoves(root, () => {
-      write(root, ".gitignore", `${read(root, ".gitignore")}/${STRINGS}\n`);
-      git(root, "rm", "--quiet", "--cached", STRINGS);
-    });
-    rebaseStops(root);
-    expect(unmerged(root)).toContain(STRINGS);
+  it(
+    "drops a phone file main no longer holds, which the change edited",
+    {
+      timeout: BUDGET_MS,
+    },
+    () => {
+      const root = project();
+      beforeTheMove(root);
+      waitingChange(root);
+      mainMoves(root, () => {
+        write(root, ".gitignore", `${read(root, ".gitignore")}/${STRINGS}\n`);
+        git(root, "rm", "--quiet", "--cached", STRINGS);
+      });
+      rebaseStops(root);
+      expect(unmerged(root)).toContain(STRINGS);
 
-    const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
-    expect(resolved.stderr).toBe("");
-    expect(resolved.status).toBe(0);
-    continueRebase(root);
+      const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
+      expect(resolved.stderr).toBe("");
+      expect(resolved.status).toBe(0);
+      continueRebase(root);
 
-    expect(git(root, "ls-files", "--", STRINGS)).toBe("");
-    expect(git(root, "status", "--porcelain")).toBe("");
-  });
+      expect(git(root, "ls-files", "--", STRINGS)).toBe("");
+      expect(git(root, "status", "--porcelain")).toBe("");
+    },
+  );
 
-  it("leaves a phone file it does not rebuild unmerged, and names it", {
-    timeout: BUDGET_MS,
-  }, () => {
-    const root = project();
-    const view = "ios/Infinitary/InfinitaryApp/CardLogView.swift";
-    const comment = "/// INF-3887: the phone's log reader, the twin of the desktop's.";
-    write(root, view, read(REPO, view));
-    expect(read(root, view)).toContain(comment);
-    beforeTheMove(root);
-    waitingChange(root, () =>
-      write(
-        root,
-        view,
-        read(root, view).replace(comment, "/// INF-3887: the phone's log reader, as on the Mac."),
-      ),
-    );
-    mainMoves(root, () =>
-      write(
-        root,
-        view,
-        read(root, view).replace(comment, "/// INF-3887: the phone's proof log reader."),
-      ),
-    );
-    rebaseStops(root);
+  it(
+    "leaves a phone file it does not rebuild unmerged, and names it",
+    {
+      timeout: BUDGET_MS,
+    },
+    () => {
+      const root = project();
+      const view = "ios/Infinitary/InfinitaryApp/CardLogView.swift";
+      const comment = "/// INF-3887: the phone's log reader, the twin of the desktop's.";
+      write(root, view, read(REPO, view));
+      expect(read(root, view)).toContain(comment);
+      beforeTheMove(root);
+      waitingChange(root, () =>
+        write(
+          root,
+          view,
+          read(root, view).replace(comment, "/// INF-3887: the phone's log reader, as on the Mac."),
+        ),
+      );
+      mainMoves(root, () =>
+        write(
+          root,
+          view,
+          read(root, view).replace(comment, "/// INF-3887: the phone's proof log reader."),
+        ),
+      );
+      rebaseStops(root);
 
-    const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
-    expect(resolved.stderr).toBe(`resolve these by hand, then continue:\n${view}\n`);
-    expect(resolved.status).toBe(1);
-    expect(unmerged(root)).toEqual([view]);
-    expect(read(root, view)).toMatch(/^<{7} /m);
-    // Everything else the stop needed is carried and staged.
-    expect(git(root, "diff", "--cached", "--name-only")).toContain(
-      catalogFile("en", "settingsQueuePaused"),
-    );
-  });
+      const resolved = node(root, "scripts/move-catalogs.ts", "resolve");
+      expect(resolved.stderr).toBe(`resolve these by hand, then continue:\n${view}\n`);
+      expect(resolved.status).toBe(1);
+      expect(unmerged(root)).toEqual([view]);
+      expect(read(root, view)).toMatch(/^<{7} /m);
+      // Everything else the stop needed is carried and staged.
+      expect(git(root, "diff", "--cached", "--name-only")).toContain(
+        catalogFile("en", "settingsQueuePaused"),
+      );
+    },
+  );
 });

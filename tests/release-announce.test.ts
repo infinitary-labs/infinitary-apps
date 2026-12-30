@@ -190,8 +190,8 @@ describe("which release runs post", () => {
   });
 
   it("renders the stable's message within Discord's limits", () => {
-    const highlights = ["feedback-command", "welcome-asks-where", "usage-cost-per-task"].map(
-      (id) => LEDGER.get(id)!,
+    const highlights = ["feedback-command", "welcome-asks-where", "usage-cost-per-task"].map((id) =>
+      LEDGER.get(id)!,
     );
     expect(limitProblems(renderMessage("0.8.7", highlights, REPOSITORY))).toEqual([]);
   });

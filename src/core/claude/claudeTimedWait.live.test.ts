@@ -90,7 +90,7 @@ function clientProcesses(): { pid: number; rssKiB: number }[] {
       comm: comm.join(" "),
     }));
   const mine = new Set([process.pid]);
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const row of rows)
       if (mine.has(row.ppid) && !mine.has(row.pid)) {
@@ -682,7 +682,7 @@ describe.runIf(QUIET_LOOK_LIVE)("the quiet look on a real Claude crewmate, on th
         let released = false;
         supervisor.watch.startWatchdog(ticker);
         const wakeTurn = () => turns.find((turn) => turn.kind === "wake");
-        for (const deadline = dueAt + 25 * 60_000; Date.now() < deadline; ) {
+        for (const deadline = dueAt + 25 * 60_000; Date.now() < deadline;) {
           const look = turns.find((turn) => turn.kind === "look");
           if (look?.endedAt && !afterLook) {
             afterLook = kept();
@@ -1028,7 +1028,7 @@ describe.runIf(REVIEWER_LOOK_LIVE)(
           const look = () => turns.find((turn) => turn.kind === "look");
           const wake = () => turns.find((turn) => turn.kind === "wake");
           supervisor.watch.startWatchdog(ticker);
-          for (const deadline = dueAt + 25 * 60_000; Date.now() < deadline; ) {
+          for (const deadline = dueAt + 25 * 60_000; Date.now() < deadline;) {
             const elapsed = Date.now() - start;
             if (!unfinished && elapsed >= UNFINISHED_AT)
               unfinished = commit(

@@ -122,29 +122,25 @@ export function savedLists(
   for (const tool of lists.tools)
     if (!names.has(tool.name)) names.set(tool.name, actionName(tool.name, taken));
   return {
-    tools: lists.tools.map(
-      (tool): McpSavedTool => ({
-        tool: tool.name,
-        action: names.get(tool.name) as string,
-        ...((tool.title ?? tool.annotations?.title)
-          ? { title: (tool.title ?? tool.annotations?.title) as string }
-          : {}),
-        ...(tool.description ? { description: tool.description } : {}),
-        readOnly: tool.annotations?.readOnlyHint === true,
-        // MCP reads destructiveHint only on a tool that is not read-only.
-        ...(tool.annotations?.readOnlyHint !== true && tool.annotations?.destructiveHint === true
-          ? { destructive: true as const }
-          : {}),
-        schema: tool.inputSchema as Record<string, unknown>,
-      }),
-    ),
-    resources: lists.resources.map(
-      (resource): McpSavedResource => ({
-        uri: resource.uri,
-        name: resource.name,
-        ...(resource.title ? { title: resource.title } : {}),
-      }),
-    ),
+    tools: lists.tools.map((tool): McpSavedTool => ({
+      tool: tool.name,
+      action: names.get(tool.name) as string,
+      ...((tool.title ?? tool.annotations?.title)
+        ? { title: (tool.title ?? tool.annotations?.title) as string }
+        : {}),
+      ...(tool.description ? { description: tool.description } : {}),
+      readOnly: tool.annotations?.readOnlyHint === true,
+      // MCP reads destructiveHint only on a tool that is not read-only.
+      ...(tool.annotations?.readOnlyHint !== true && tool.annotations?.destructiveHint === true
+        ? { destructive: true as const }
+        : {}),
+      schema: tool.inputSchema as Record<string, unknown>,
+    })),
+    resources: lists.resources.map((resource): McpSavedResource => ({
+      uri: resource.uri,
+      name: resource.name,
+      ...(resource.title ? { title: resource.title } : {}),
+    })),
     subscribe: lists.subscribe,
     // Set only while it says more than `resources` does: an empty list alone cannot tell
     // a server that lists none from one that declares no resources.
@@ -351,13 +347,12 @@ function toolFailed(said: string): IntegrationAnswer {
 }
 
 export function resourceAnswer(result: ReadResourceResult): IntegrationAnswer {
-  const parts = result.contents.map(
-    (content): IntegrationAnswerPart =>
-      "text" in content && typeof content.text === "string"
-        ? content.text
-        : "blob" in content && typeof content.blob === "string"
-          ? blobOf({ uri: content.uri, mimeType: content.mimeType, blob: content.blob })
-          : `[${content.mimeType ?? "binary"} at ${content.uri}, not shown]`,
+  const parts = result.contents.map((content): IntegrationAnswerPart =>
+    "text" in content && typeof content.text === "string"
+      ? content.text
+      : "blob" in content && typeof content.blob === "string"
+        ? blobOf({ uri: content.uri, mimeType: content.mimeType, blob: content.blob })
+        : `[${content.mimeType ?? "binary"} at ${content.uri}, not shown]`,
   );
   return parts.length > 0 ? answerOf(parts) : { text: "The resource is empty." };
 }

@@ -135,7 +135,9 @@ async function homeAndMini() {
   });
   apps.push(app);
   const { page } = app;
-  await (await holdCpuBusy(app))();
+  await (
+    await holdCpuBusy(app)
+  )();
   await expect
     .poll(() => homeReading(app), { timeout: 90_000 })
     .toMatchObject({ status: "fresh", observation: { cpu: replayedCpu("available") } });

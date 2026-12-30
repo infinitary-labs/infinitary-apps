@@ -457,9 +457,13 @@ it.each(RIGORS)(
       names(VERSIONS).flatMap((version) =>
         names(APPROVALS).flatMap((approval) =>
           names(CLOSES).flatMap((close) =>
-            names(DESTINATIONS).map(
-              (destination): Case => ({ project, version, approval, close, destination }),
-            ),
+            names(DESTINATIONS).map((destination): Case => ({
+              project,
+              version,
+              approval,
+              close,
+              destination,
+            })),
           ),
         ),
       ),

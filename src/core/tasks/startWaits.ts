@@ -307,8 +307,9 @@ export function unstartedRecords(
   return [
     ...work.map((span): TimeRecordSpan => ({ record: "held-by-work", ...span })),
     ...asked.map((span): TimeRecordSpan => ({ record: "start-on-request", ...span })),
-    ...uncovered(record.createdAt, end, [...work, ...asked]).map(
-      (span): TimeRecordSpan => ({ record: "waiting-to-start", ...span }),
-    ),
+    ...uncovered(record.createdAt, end, [...work, ...asked]).map((span): TimeRecordSpan => ({
+      record: "waiting-to-start",
+      ...span,
+    })),
   ];
 }

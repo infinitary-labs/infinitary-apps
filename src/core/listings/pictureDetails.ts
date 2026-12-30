@@ -22,7 +22,7 @@ function png(bytes: Buffer): boolean {
 }
 
 function jpeg(bytes: Buffer): boolean {
-  for (let at = 2; at + 4 <= bytes.length && bytes[at] === 0xff; ) {
+  for (let at = 2; at + 4 <= bytes.length && bytes[at] === 0xff;) {
     const marker = bytes[at + 1] as number;
     if (marker === 0xff) {
       at += 1;
@@ -37,7 +37,7 @@ function jpeg(bytes: Buffer): boolean {
 }
 
 function webp(bytes: Buffer): boolean {
-  for (let at = 12; at + 8 <= bytes.length; ) {
+  for (let at = 12; at + 8 <= bytes.length;) {
     if (WEBP_DETAILS.has(latin(bytes, at, 4))) return true;
     const length = bytes.readUInt32LE(at + 4);
     at += 8 + length + (length % 2);

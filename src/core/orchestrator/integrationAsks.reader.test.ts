@@ -87,11 +87,7 @@ const read: IntegrationAsk = {
 describe("an unsafe data reader's one approval card", () => {
   it("lists its write and its integration calls as ticked rows, and runs the ticked ones once", async () => {
     const sent = vi.fn(
-      async (
-        _taskId: string,
-        taken: IntegrationAskTaken,
-        _choice: string,
-      ): Promise<WriteAskSent> =>
+      async (_taskId: string, taken: IntegrationAskTaken, _choice: string): Promise<WriteAskSent> =>
         "ask" in taken
           ? {
               ok: true,
@@ -206,11 +202,10 @@ describe("a reword on a reader's full approval card", () => {
   });
   const FILLER = "fills-";
   const fullCard = async () => {
-    const sent = vi.fn(
-      async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
-        "ask" in taken
-          ? { ok: true, ask: taken.ask, call: "", place: "", outcome: { kind: "ran" } }
-          : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
+    const sent = vi.fn(async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
+      "ask" in taken
+        ? { ok: true, ask: taken.ask, call: "", place: "", outcome: { kind: "ran" } }
+        : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
     );
     // A row an older build kept names only how it starts, and reads as the
     // built-in offer of that id (docs/saved-data-compatibility.md, "Reader offers").
@@ -701,11 +696,10 @@ describe("a reader's waiting pages once its work is done", () => {
     at: 1,
   };
   const reader = async (asks: readonly (ForgeWriteAsk | WebReadAsk | BuildRowAsk)[]) => {
-    const sent = vi.fn(
-      async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
-        "ask" in taken
-          ? { ok: true, ask: taken.ask, call: "", place: "", outcome: { kind: "ran" } }
-          : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
+    const sent = vi.fn(async (_taskId: string, taken: IntegrationAskTaken): Promise<WriteAskSent> =>
+      "ask" in taken
+        ? { ok: true, ask: taken.ask, call: "", place: "", outcome: { kind: "ran" } }
+        : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } },
     );
     const crewmate = fakeCrewmate();
     const h = setup(crewmate, { sendTakenIntegrationAsk: sent, runbooks: bundledRunbooks() });

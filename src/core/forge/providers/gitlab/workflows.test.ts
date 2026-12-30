@@ -355,7 +355,7 @@ describe("GitLab pipeline evidence through crewmate tools and the key made there
     const { forge, read, seen } = await fixture();
     Object.assign(forge, { signInStamp: () => "gitlab.com 42 1766700000000" });
     const lines: string[] = [];
-    for (let offset: number | null = 1; offset !== null; ) {
+    for (let offset: number | null = 1; offset !== null;) {
       const page = JSON.parse((await read.run({ runId: 10, jobId: 20, offset, limit: 1 })).text);
       lines.push(...page.lines);
       offset = page.nextOffset;

@@ -645,23 +645,21 @@ export class ChangeChecks {
     const status = batches?.status(repo.id, taskId, head);
     // Every send-back of the change, at any version (INF-5097 piece 1): a
     // repaired version not in line yet still carries how often it went back.
-    const sentBack = (batches?.sentBack(repo.id, taskId) ?? []).map(
-      (entry): BatchSendBackFact => ({
-        head: entry.head,
-        reason: entry.reason,
-        at: entry.at,
-        ...(entry.notRun ? { notRun: entry.notRun } : {}),
-        ...(entry.skipped ? { skipped: entry.skipped } : {}),
-        ...(entry.number !== undefined
-          ? {
-              change: this.options
-                .forgeFor(repo)
-                .label({ number: entry.number, branch: "", headSha: "", url: null }),
-            }
-          : {}),
-        ...(entry.url ? { link: entry.url } : {}),
-      }),
-    );
+    const sentBack = (batches?.sentBack(repo.id, taskId) ?? []).map((entry): BatchSendBackFact => ({
+      head: entry.head,
+      reason: entry.reason,
+      at: entry.at,
+      ...(entry.notRun ? { notRun: entry.notRun } : {}),
+      ...(entry.skipped ? { skipped: entry.skipped } : {}),
+      ...(entry.number !== undefined
+        ? {
+            change: this.options
+              .forgeFor(repo)
+              .label({ number: entry.number, branch: "", headSha: "", url: null }),
+          }
+        : {}),
+      ...(entry.url ? { link: entry.url } : {}),
+    }));
     const kept = this.options.tasks.get(taskId)?.delivery?.queueStatus;
     if (!status && sentBack.length === 0) {
       if (kept)

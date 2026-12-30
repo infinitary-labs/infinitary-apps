@@ -236,72 +236,76 @@ test("Replace updates the connection and names it, and Forget names where a copy
 });
 
 // The home names only a window that reports macOS as one that approves here.
-test("an approving window on another computer gives it with its own one confirmation", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(hostPlatform() !== "darwin", "the home lists a window that reports macOS");
-  test.setTimeout(180_000);
-  const h = await home({ connected: true });
-  const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
-  const own = {
-    device: randomUUID(),
-    privateKey: pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
-    publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
-  };
-  const computer = "MacBook Air";
-  const invite = await h.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
-  const there = await launch({
-    approver: Buffer.from(JSON.stringify(own)),
-    env: { INFINITARY_DEVICE_NAME: computer },
-  });
-  await joinByLink(there.page, invite.link);
-  await expect(there.page.locator("[data-remote-control]")).toHaveAttribute(
-    "data-remote-control",
-    "in-reach",
-    { timeout: 30_000 },
-  );
-  await h.page.evaluate(async (name) => {
-    const paired = (await window.infinitary.devices.list()).find((one) => one.name === name);
-    if (!paired) throw new Error("The home did not list the linked window.");
-    await window.infinitary.secrets.action({ kind: "ask-phone", paired: paired.id });
-  }, computer);
-  await pressKey(
-    shownCard(h.page, SECRET_DEVICE_WORDS.enrollTitle(computer)).getByRole("button", {
-      name: SECRET_DEVICE_WORDS.confirm,
-      exact: true,
-    }),
-    "Enter",
-  );
-  await expect
-    .poll(async () =>
-      (await h.page.evaluate(() => window.infinitary.secrets.view())).devices.map(
-        ({ device }) => device,
-      ),
-    )
-    .toEqual([own.device]);
-  const confirmations = (app: LaunchedApp["app"]) =>
-    app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations);
-  const atHome = await confirmations(h.app);
-  const inWindow = await confirmations(there.app);
+test(
+  "an approving window on another computer gives it with its own one confirmation",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(hostPlatform() !== "darwin", "the home lists a window that reports macOS");
+    test.setTimeout(180_000);
+    const h = await home({ connected: true });
+    const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+    const own = {
+      device: randomUUID(),
+      privateKey: pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+      publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+    };
+    const computer = "MacBook Air";
+    const invite = await h.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+    const there = await launch({
+      approver: Buffer.from(JSON.stringify(own)),
+      env: { INFINITARY_DEVICE_NAME: computer },
+    });
+    await joinByLink(there.page, invite.link);
+    await expect(there.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+      { timeout: 30_000 },
+    );
+    await h.page.evaluate(async (name) => {
+      const paired = (await window.infinitary.devices.list()).find((one) => one.name === name);
+      if (!paired) throw new Error("The home did not list the linked window.");
+      await window.infinitary.secrets.action({ kind: "ask-phone", paired: paired.id });
+    }, computer);
+    await pressKey(
+      shownCard(h.page, SECRET_DEVICE_WORDS.enrollTitle(computer)).getByRole("button", {
+        name: SECRET_DEVICE_WORDS.confirm,
+        exact: true,
+      }),
+      "Enter",
+    );
+    await expect
+      .poll(async () =>
+        (await h.page.evaluate(() => window.infinitary.secrets.view())).devices.map(
+          ({ device }) => device,
+        ),
+      )
+      .toEqual([own.device]);
+    const confirmations = (app: LaunchedApp["app"]) =>
+      app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations);
+    const atHome = await confirmations(h.app);
+    const inWindow = await confirmations(there.app);
 
-  h.serveNotes(SECRET.value);
-  await h.give("notes");
-  await showCard(there.page, TITLE);
-  const body = cardBody(there.page, TITLE).locator("body");
-  for (const fact of [SECRET.label, NAME, NOTES_KEY_VARIABLE, SECRET_GIVE_WORDS.usedValue])
-    await expect(body).toContainText(fact);
-  await expect(body.getByText(SECRET_GIVE_WORDS.noAllow(true))).toBeHidden();
-  await press(there.page, SECRET_GIVE_WORDS.allow);
-  await expect(shownCard(there.page, TITLE)).toHaveCount(0);
-  await h.ended("notes", "given");
-  await expect.poll(() => h.heard("notes")).toBe(1);
-  expect(await confirmations(there.app)).toBe(inWindow + 1);
-  expect(await confirmations(h.app)).toBe(atHome);
-  expect(await h.addNote()).toContain(addedNote(SAMPLE_NOTES.length + 1));
-  h.leaksNothing();
-  for (const { file, text } of savedText(there.userDataDir))
-    expect(text, file).not.toContain(SECRET.value);
-});
+    h.serveNotes(SECRET.value);
+    await h.give("notes");
+    await showCard(there.page, TITLE);
+    const body = cardBody(there.page, TITLE).locator("body");
+    for (const fact of [SECRET.label, NAME, NOTES_KEY_VARIABLE, SECRET_GIVE_WORDS.usedValue])
+      await expect(body).toContainText(fact);
+    await expect(body.getByText(SECRET_GIVE_WORDS.noAllow(true))).toBeHidden();
+    await press(there.page, SECRET_GIVE_WORDS.allow);
+    await expect(shownCard(there.page, TITLE)).toHaveCount(0);
+    await h.ended("notes", "given");
+    await expect.poll(() => h.heard("notes")).toBe(1);
+    expect(await confirmations(there.app)).toBe(inWindow + 1);
+    expect(await confirmations(h.app)).toBe(atHome);
+    expect(await h.addNote()).toContain(addedNote(SAMPLE_NOTES.length + 1));
+    h.leaksNothing();
+    for (const { file, text } of savedText(there.userDataDir))
+      expect(text, file).not.toContain(SECRET.value);
+  },
+);
 
 test("a crewmate on a computer that runs work hands the home's connection its key", async () => {
   test.setTimeout(240_000);

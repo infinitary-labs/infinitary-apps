@@ -103,7 +103,7 @@ function picturesIn(value: unknown): JsonRecord[] {
 /** Where `data` stands as a whole JSON string on `line`, from byte `from` on; -1 when it does not. */
 function placeOf(line: Buffer, data: string, from: number): number {
   const opening = `"${data.slice(0, ENDS)}`;
-  for (let at = line.indexOf(opening, from, "latin1"); at >= 0; ) {
+  for (let at = line.indexOf(opening, from, "latin1"); at >= 0;) {
     const start = at + 1;
     const end = start + data.length;
     if (line[end] === QUOTE && line.toString("latin1", start, end) === data) return start;

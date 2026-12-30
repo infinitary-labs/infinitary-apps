@@ -840,10 +840,10 @@ export class CrewBrief {
   private readsLiveWork(record: TaskRecord | undefined, source: TaskRecord): boolean {
     return Boolean(
       source.deviceId &&
-        source.workspaceState === "present" &&
-        source.branch &&
-        deliverableOf(source) === "change" &&
-        (source.repoId ?? null) === (record?.repoId ?? null),
+      source.workspaceState === "present" &&
+      source.branch &&
+      deliverableOf(source) === "change" &&
+      (source.repoId ?? null) === (record?.repoId ?? null),
     );
   }
 

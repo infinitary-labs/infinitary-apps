@@ -317,15 +317,13 @@ export class GitHubWatchReads {
     );
     if (!facts) return undefined;
     const jobs = checks
-      .map(
-        (check): WorkflowJobLine => ({
-          id: check.id,
-          name: check.name,
-          status: check.status,
-          conclusion: check.conclusion,
-          failedAt: null,
-        }),
-      )
+      .map((check): WorkflowJobLine => ({
+        id: check.id,
+        name: check.name,
+        status: check.status,
+        conclusion: check.conclusion,
+        failedAt: null,
+      }))
       .sort((a, b) => a.id - b.id);
     return {
       run: { ...facts, status, conclusion: suite.conclusion?.toLowerCase() ?? null },

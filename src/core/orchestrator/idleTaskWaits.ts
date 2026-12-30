@@ -66,9 +66,10 @@ export class TaskWaits {
   }
 
   private baselineWaits(record: TaskRecord): TaskWait[] {
-    return standingDependencyWaits(this.host.tasks, record.delivery).map(
-      (wait): TaskWait => ({ ...wait, kind: "baseline" }),
-    );
+    return standingDependencyWaits(this.host.tasks, record.delivery).map((wait): TaskWait => ({
+      ...wait,
+      kind: "baseline",
+    }));
   }
 
   /**

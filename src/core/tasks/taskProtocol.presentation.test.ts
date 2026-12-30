@@ -34,9 +34,8 @@ describe("the task protocol (task-system P3)", () => {
       where: "on Studio Mac",
       reach: reachable ? ("in-reach" as const) : ("out-of-reach" as const),
     }));
-    const posture = vi.fn(
-      (record: import("../storage/taskRecords").TaskRecord): WorkPosture =>
-        record.gate ? { state: "idle", reason: "captain" } : { state: "idle", reason: "inactive" },
+    const posture = vi.fn((record: import("../storage/taskRecords").TaskRecord): WorkPosture =>
+      record.gate ? { state: "idle", reason: "captain" } : { state: "idle", reason: "inactive" },
     );
     const f = taskProtocolFixture({ place, workPosture: posture });
     try {

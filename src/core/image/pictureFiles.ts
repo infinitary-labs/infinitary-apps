@@ -185,7 +185,7 @@ export function pngFacts(bytes: Uint8Array): PngFacts | undefined {
   const interlace = png[28] ?? 0;
   const parts: Buffer[] = [];
   let tRNS = false;
-  for (let at = 8; at + 8 <= png.length; ) {
+  for (let at = 8; at + 8 <= png.length;) {
     const length = png.readUInt32BE(at);
     const type = png.toString("latin1", at + 4, at + 8);
     if (type === "IDAT") parts.push(png.subarray(at + 8, at + 8 + length));

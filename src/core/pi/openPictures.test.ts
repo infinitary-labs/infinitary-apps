@@ -47,7 +47,7 @@ function largeBytes(): number {
 /** What is held once the work before has let go: the reading five in a row agree on. */
 async function settled(): Promise<number> {
   let held = largeBytes();
-  for (let same = 0; same < 5; ) {
+  for (let same = 0; same < 5;) {
     await new Promise((resolve) => setTimeout(resolve, 20));
     const now = largeBytes();
     same = now === held ? same + 1 : 0;

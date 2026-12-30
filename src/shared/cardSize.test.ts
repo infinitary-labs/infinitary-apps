@@ -33,7 +33,7 @@ function cardOf(length: number): string {
   let n = 0;
   // Leave room for the padding paragraph's own markup.
   const room = () => length - cardWindowLength(`${body}<p></p>`);
-  for (let target = room() / 2; room() > 600 && target >= 1; ) {
+  for (let target = room() / 2; room() > 600 && target >= 1;) {
     let batch = "";
     let next = n;
     while (batch.length < target) batch += GUIDE[next++ % GUIDE.length];

@@ -78,7 +78,7 @@ export class UpdateStops {
         : setTimeout(() => letGo(options.atLimit ?? "limit"), options.limitMs);
     limit?.unref?.();
     try {
-      for (let asked = -1; asked !== this.asked; ) {
+      for (let asked = -1; asked !== this.asked;) {
         asked = this.asked;
         const outcome = await Promise.race([this.all().then(() => "saved" as const), lettingGo]);
         if (!options.current()) return "withdrawn";

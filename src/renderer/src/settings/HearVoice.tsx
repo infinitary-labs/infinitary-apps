@@ -72,9 +72,10 @@ export function HearVoice({
     onLine({ text: m.settingsLiveVoiceHearAsking({ provider }), warn: false });
     // Opened with the press, so the speakers are awake by the time the voice answers.
     const awake = mine.open();
-    const sample = await onHear().catch(
-      (): LiveVoiceSample => ({ outcome: "unreachable", reason: "network" }),
-    );
+    const sample = await onHear().catch((): LiveVoiceSample => ({
+      outcome: "unreachable",
+      reason: "network",
+    }));
     if (speakers.current !== mine) return;
     const fail = (text: string | null) => {
       stop();

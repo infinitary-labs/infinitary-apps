@@ -26,7 +26,7 @@ function drawing(height: number, busy = 0) {
 
 const parts = (png: Buffer) => {
   const found: { kind: string; data: Buffer }[] = [];
-  for (let at = 8; at < png.length; ) {
+  for (let at = 8; at < png.length;) {
     const length = png.readUInt32BE(at);
     found.push({
       kind: png.toString("latin1", at + 4, at + 8),

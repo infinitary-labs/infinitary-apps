@@ -2,10 +2,12 @@ import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/i
 import type { CoreServices } from "../coreServices";
 
 type LocalYesHandlers = {
-  [C in Extract<
-    CoreInvokeChannel,
-    "inf:local-yes:get" | "inf:local-yes:answer" | "inf:local-yes:end"
-  >]: (...args: InvokeRequest<C>) => InvokeResponse<C>;
+  [
+    C in Extract<
+      CoreInvokeChannel,
+      "inf:local-yes:get" | "inf:local-yes:answer" | "inf:local-yes:end"
+    >
+  ]: (...args: InvokeRequest<C>) => InvokeResponse<C>;
 };
 
 /**

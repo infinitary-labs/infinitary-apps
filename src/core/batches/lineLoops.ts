@@ -50,7 +50,7 @@ function loopPath(
 ): LineLoop {
   const path: string[] = [];
   const seen = new Set<string>([start]);
-  for (let cursor = start; ; ) {
+  for (let cursor = start; ;) {
     const nexts = (edges.get(cursor) ?? []).filter((to) => stuck.has(to));
     const next = nexts.includes(start) ? start : (nexts.find((to) => !seen.has(to)) ?? nexts[0]);
     // Every stuck change waits on another stuck change, so `next` is always there.

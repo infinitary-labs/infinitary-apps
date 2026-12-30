@@ -379,11 +379,7 @@ html[data-card-maximized] [data-prompt-notices] {
   flex: 0 1 auto;
   min-height: 0;
   width: calc(
-    var(--rail-width) -
-    var(--space-3) *
-    2 +
-    var(--rail-bar-left, 0px) +
-    var(--rail-bar-right, 0px)
+    var(--rail-width) - var(--space-3) * 2 + var(--rail-bar-left, 0px) + var(--rail-bar-right, 0px)
   );
 }
 /* A collapsed panel must keep its whole header when a sibling overflows.

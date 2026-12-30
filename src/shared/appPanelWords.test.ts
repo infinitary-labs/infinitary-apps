@@ -27,16 +27,14 @@ import { APP_PANEL_FOLDERS } from "./surfaces.ts";
 
 /** Every command the app's own panel folders name, as the window installs them. */
 const appPanelCommands: PanelCommand[] = APP_PANEL_FOLDERS.flatMap((folder) =>
-  (folder.manifest.commands ?? []).map(
-    (command): PanelCommand => ({
-      id: panelCommandId(folder.id, command.id),
-      label: command.label,
-      panel: folder.manifest.title ?? folder.id,
-      keys: [],
-      ...(command.words?.length ? { words: [...command.words] } : {}),
-      own: true,
-    }),
-  ),
+  (folder.manifest.commands ?? []).map((command): PanelCommand => ({
+    id: panelCommandId(folder.id, command.id),
+    label: command.label,
+    panel: folder.manifest.title ?? folder.id,
+    keys: [],
+    ...(command.words?.length ? { words: [...command.words] } : {}),
+    own: true,
+  })),
 );
 
 describe("the app's own panels' command words", () => {

@@ -25,7 +25,7 @@ export function cropPng(png: Buffer, box: PngBox): Buffer {
   let header: Buffer | undefined;
   const data: Buffer[] = [];
   const kept: Buffer[] = [];
-  for (let at = 8; at + 8 <= png.length; ) {
+  for (let at = 8; at + 8 <= png.length;) {
     const length = png.readUInt32BE(at);
     const type = png.toString("latin1", at + 4, at + 8);
     const body = png.subarray(at + 8, at + 8 + length);

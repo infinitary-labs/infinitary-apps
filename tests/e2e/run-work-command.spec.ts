@@ -93,52 +93,56 @@ test("the command for another user on this Mac starts this Mac's app, which asks
   });
 });
 
-test("the command for another Mac gets Firstmate from the home, and the copy it got joins and runs in the background", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  // The command gets a Mac's app bundle from the home and starts it: a Linux
-  // computer joins by a link pasted into its own Firstmate (docs/devices.md).
-  test.skip(process.platform !== "darwin", "the command for another Mac gets a Mac's app");
-  // The home sends a bundle whose program starts the built app, as an
-  // installed Firstmate's own program is the app itself.
-  const bundle = join(scratchDir("infinitary-run-work-bundle-"), "Firstmate 3000.app");
-  mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
-  const program = join(bundle, "Contents", "MacOS", "Firstmate 3000");
-  writeFileSync(
-    program,
-    `#!/bin/sh\nexec ${shellWord(electronPath as unknown as string)} ${shellWord(builtAppDir())} "$@"\n`,
-  );
-  chmodSync(program, 0o755);
-  const at = await home(ME.uid + 1, bundle);
-  const me = user();
-  const link = await at.link();
-  const command = joinCommand({
-    for: "another-mac",
-    link,
-    homeName: "MacBook Pro",
-    launcher: { executable: "/unused", args: [] },
-    version: appVersion(),
-  });
-  const ran = terminal(command, me.env, "yes\n");
-  expect(await ran.exited).toBe(0);
-  expect(ran.lines()).toEqual([
-    ...macAsk("MacBook Pro", ME.name),
-    "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
-    ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
-  ]);
-  expect(at.pairing.list()).toEqual([
-    expect.objectContaining({ kind: "work", name: "Studio Mac", user: ME.name }),
-  ]);
-  const kept = join(me.dataDir, "app", "Firstmate 3000.app");
-  const installed = readInstalled(me.dataDir);
-  expect(installed.app).toBe(kept);
-  expect(readFileSync(installed.service?.file ?? "", "utf8")).toContain(
-    `<string>${join(kept, "Contents", "MacOS", "Firstmate 3000")}</string>`,
-  );
-  expect(readFileSync(join(kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toBe(
-    readFileSync(program, "utf8"),
-  );
-});
+test(
+  "the command for another Mac gets Firstmate from the home, and the copy it got joins and runs in the background",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    // The command gets a Mac's app bundle from the home and starts it: a Linux
+    // computer joins by a link pasted into its own Firstmate (docs/devices.md).
+    test.skip(process.platform !== "darwin", "the command for another Mac gets a Mac's app");
+    // The home sends a bundle whose program starts the built app, as an
+    // installed Firstmate's own program is the app itself.
+    const bundle = join(scratchDir("infinitary-run-work-bundle-"), "Firstmate 3000.app");
+    mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
+    const program = join(bundle, "Contents", "MacOS", "Firstmate 3000");
+    writeFileSync(
+      program,
+      `#!/bin/sh\nexec ${shellWord(electronPath as unknown as string)} ${shellWord(builtAppDir())} "$@"\n`,
+    );
+    chmodSync(program, 0o755);
+    const at = await home(ME.uid + 1, bundle);
+    const me = user();
+    const link = await at.link();
+    const command = joinCommand({
+      for: "another-mac",
+      link,
+      homeName: "MacBook Pro",
+      launcher: { executable: "/unused", args: [] },
+      version: appVersion(),
+    });
+    const ran = terminal(command, me.env, "yes\n");
+    expect(await ran.exited).toBe(0);
+    expect(ran.lines()).toEqual([
+      ...macAsk("MacBook Pro", ME.name),
+      "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
+      ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
+    ]);
+    expect(at.pairing.list()).toEqual([
+      expect.objectContaining({ kind: "work", name: "Studio Mac", user: ME.name }),
+    ]);
+    const kept = join(me.dataDir, "app", "Firstmate 3000.app");
+    const installed = readInstalled(me.dataDir);
+    expect(installed.app).toBe(kept);
+    expect(readFileSync(installed.service?.file ?? "", "utf8")).toContain(
+      `<string>${join(kept, "Contents", "MacOS", "Firstmate 3000")}</string>`,
+    );
+    expect(readFileSync(join(kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toBe(
+      readFileSync(program, "utf8"),
+    );
+  },
+);
 
 function noScreen(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const { DISPLAY: _x, WAYLAND_DISPLAY: _wayland, ...rest } = env;
@@ -256,64 +260,68 @@ test("on Linux with no screen, the command joins with the Infinitary installed t
  * the computer is on the home's list, and its background starts the
  * downloaded copy. macOS only: the command downloads a Mac's app.
  */
-test("the command for another Mac downloads the published version, and the copy it downloaded joins and runs in the background", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(process.platform !== "darwin", "the command downloads a Mac's app");
-  const program = (bundle: string) => join(bundle, "Contents", "MacOS", "Firstmate 3000");
-  const app = (marker: string) => {
-    const bundle = join(scratchDir("infinitary-run-work-bundle-"), "Firstmate 3000.app");
-    mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
-    mkdirSync(join(bundle, "Contents", "Resources"), { recursive: true });
-    writeFileSync(
-      program(bundle),
-      `#!/bin/sh\nexec ${shellWord(electronPath as unknown as string)} ${shellWord(builtAppDir())} "$@"\n`,
-    );
-    chmodSync(program(bundle), 0o755);
-    writeFileSync(join(bundle, "Contents", "Resources", "marker"), `${marker}\n`);
-    return bundle;
-  };
-  const release = await macRelease(app("the published copy"), "0.13.0");
-  try {
-    const at = await home(ME.uid + 1, app("the home's own copy"));
-    const me = user();
-    let command = joinCommand({
-      for: "another-mac",
-      link: await at.link(),
-      homeName: "MacBook Pro",
-      launcher: { executable: "/unused", args: [] },
-      version: appVersion(),
-      download: {
-        url: release.downloads[release.publicUrl] ?? "",
-        sha256: release.sha256,
-        expiresAt: Date.now() + 10 * 60_000,
-      },
-    });
-    for (const [from, to] of Object.entries(release.programs))
-      command = command.split(from).join(to);
-    const ran = terminal(command, { ...me.env, CURL_CA_BUNDLE: release.cert }, "yes\n");
-    expect(await ran.exited).toBe(0);
-    // Asked once, before anything was downloaded; each count rewrote the line it stands on.
-    const shown = ran.lines().map((line) => line.split("\r").at(-1)?.replace("\x1b[K", "") ?? "");
-    expect(shown).toEqual([
-      ...macAsk("MacBook Pro", ME.name),
-      expect.stringMatching(/^Downloading Infinitary… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
-      ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
-    ]);
-    expect(at.pairing.list()).toEqual([
-      expect.objectContaining({ kind: "work", name: "Studio Mac", user: ME.name }),
-    ]);
-    const kept = join(me.dataDir, "app", "Firstmate 3000.app");
-    expect(readInstalled(me.dataDir).app).toBe(kept);
-    expect(readFileSync(join(kept, "Contents", "Resources", "marker"), "utf8")).toBe(
-      "the published copy\n",
-    );
-    expect(readFileSync(readInstalled(me.dataDir).service?.file ?? "", "utf8")).toContain(
-      `<string>${program(kept)}</string>`,
-    );
-    expect(release.requests()).toBe(1);
-    expect(release.verifications()).toHaveLength(1);
-  } finally {
-    await release.stop();
-  }
-});
+test(
+  "the command for another Mac downloads the published version, and the copy it downloaded joins and runs in the background",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(process.platform !== "darwin", "the command downloads a Mac's app");
+    const program = (bundle: string) => join(bundle, "Contents", "MacOS", "Firstmate 3000");
+    const app = (marker: string) => {
+      const bundle = join(scratchDir("infinitary-run-work-bundle-"), "Firstmate 3000.app");
+      mkdirSync(join(bundle, "Contents", "MacOS"), { recursive: true });
+      mkdirSync(join(bundle, "Contents", "Resources"), { recursive: true });
+      writeFileSync(
+        program(bundle),
+        `#!/bin/sh\nexec ${shellWord(electronPath as unknown as string)} ${shellWord(builtAppDir())} "$@"\n`,
+      );
+      chmodSync(program(bundle), 0o755);
+      writeFileSync(join(bundle, "Contents", "Resources", "marker"), `${marker}\n`);
+      return bundle;
+    };
+    const release = await macRelease(app("the published copy"), "0.13.0");
+    try {
+      const at = await home(ME.uid + 1, app("the home's own copy"));
+      const me = user();
+      let command = joinCommand({
+        for: "another-mac",
+        link: await at.link(),
+        homeName: "MacBook Pro",
+        launcher: { executable: "/unused", args: [] },
+        version: appVersion(),
+        download: {
+          url: release.downloads[release.publicUrl] ?? "",
+          sha256: release.sha256,
+          expiresAt: Date.now() + 10 * 60_000,
+        },
+      });
+      for (const [from, to] of Object.entries(release.programs))
+        command = command.split(from).join(to);
+      const ran = terminal(command, { ...me.env, CURL_CA_BUNDLE: release.cert }, "yes\n");
+      expect(await ran.exited).toBe(0);
+      // Asked once, before anything was downloaded; each count rewrote the line it stands on.
+      const shown = ran.lines().map((line) => line.split("\r").at(-1)?.replace("\x1b[K", "") ?? "");
+      expect(shown).toEqual([
+        ...macAsk("MacBook Pro", ME.name),
+        expect.stringMatching(/^Downloading Infinitary… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
+        ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
+      ]);
+      expect(at.pairing.list()).toEqual([
+        expect.objectContaining({ kind: "work", name: "Studio Mac", user: ME.name }),
+      ]);
+      const kept = join(me.dataDir, "app", "Firstmate 3000.app");
+      expect(readInstalled(me.dataDir).app).toBe(kept);
+      expect(readFileSync(join(kept, "Contents", "Resources", "marker"), "utf8")).toBe(
+        "the published copy\n",
+      );
+      expect(readFileSync(readInstalled(me.dataDir).service?.file ?? "", "utf8")).toContain(
+        `<string>${program(kept)}</string>`,
+      );
+      expect(release.requests()).toBe(1);
+      expect(release.verifications()).toHaveLength(1);
+    } finally {
+      await release.stop();
+    }
+  },
+);

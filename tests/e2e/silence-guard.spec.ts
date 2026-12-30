@@ -228,60 +228,64 @@ test("a first mate that stays paused is restarted once, and not again within the
   }
 });
 
-test("a first mate the system pauses once goes on in the same process with the turn it was in", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(
-    process.platform !== "darwin",
-    "Linux pauses no single program, so no wake there lifts a pause",
-  );
-  test.setTimeout(240_000 + 4 * TIMES.wakeAfter);
-  const provider = await startMockProvider({ scenarios: [heldMoveTurn] });
-  try {
-    const userDataDir = scratchDir("infinitary-silence-woken-");
-    seedMockModelCatalog(userDataDir, mockModelsJson(provider.port));
-    const ran = run(await runEnv(userDataDir, GUARD), [], ["--inspect=0"]);
-    await ran.started();
-    const inside = await insideOf(ran.error);
-    const opened = await launchApp({ userDataDir });
+test(
+  "a first mate the system pauses once goes on in the same process with the turn it was in",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(
+      process.platform !== "darwin",
+      "Linux pauses no single program, so no wake there lifts a pause",
+    );
+    test.setTimeout(240_000 + 4 * TIMES.wakeAfter);
+    const provider = await startMockProvider({ scenarios: [heldMoveTurn] });
     try {
-      const { page } = opened;
-      const title = `${HELD_MOVE_TURN_MARKER} on the checklist`;
-      const input = promptInput(page);
-      await expect(input).toBeEnabled({ timeout: 60_000 });
-      await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
-      await input.press("Enter");
-      await expect.poll(() => provider.heldRequests(), { timeout: 60_000 }).toBe(1);
+      const userDataDir = scratchDir("infinitary-silence-woken-");
+      seedMockModelCatalog(userDataDir, mockModelsJson(provider.port));
+      const ran = run(await runEnv(userDataDir, GUARD), [], ["--inspect=0"]);
+      await ran.started();
+      const inside = await insideOf(ran.error);
+      const opened = await launchApp({ userDataDir });
+      try {
+        const { page } = opened;
+        const title = `${HELD_MOVE_TURN_MARKER} on the checklist`;
+        const input = promptInput(page);
+        await expect(input).toBeEnabled({ timeout: 60_000 });
+        await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+        await input.press("Enter");
+        await expect.poll(() => provider.heldRequests(), { timeout: 60_000 }).toBe(1);
 
-      const pausedAt = Date.now();
-      pausesOf(ran.child.pid ?? -1, inside).once();
-      expect(await inside("6 * 7")).toBe(42);
-      expect(Date.now() - pausedAt).toBeGreaterThanOrEqual(TIMES.wakeAfter - TIMES.beat);
+        const pausedAt = Date.now();
+        pausesOf(ran.child.pid ?? -1, inside).once();
+        expect(await inside("6 * 7")).toBe(42);
+        expect(Date.now() - pausedAt).toBeGreaterThanOrEqual(TIMES.wakeAfter - TIMES.beat);
 
-      // The model's stream the turn waits on stayed open through the pause: a turn begun again would ask anew.
-      expect(provider.heldRequests()).toBe(1);
+        // The model's stream the turn waits on stayed open through the pause: a turn begun again would ask anew.
+        expect(provider.heldRequests()).toBe(1);
 
-      provider.releaseHeldCrew();
-      // The window drops a first mate it heard nothing from for 10 seconds, and its reads are
-      // refused until it has reached it again.
-      await expect(async () => {
-        const outcome = await page.evaluate(async (wanted) => {
-          const { tasks } = await window.infinitary.tasks.board();
-          const id = tasks.find((task) => task.title === wanted)?.id;
-          return id ? (await window.infinitary.tasks.detail(id))?.outcome : null;
-        }, title);
-        expect(outcome).toContain(HELD_MOVE_TURN_REPORT);
-      }).toPass({ timeout: 60_000 });
-      expect(ran.child.exitCode).toBeNull();
-      expect(await silentLines(page)).toEqual([lineOf("woken")]);
-      await picture(page, "woken-in-activity");
+        provider.releaseHeldCrew();
+        // The window drops a first mate it heard nothing from for 10 seconds, and its reads are
+        // refused until it has reached it again.
+        await expect(async () => {
+          const outcome = await page.evaluate(async (wanted) => {
+            const { tasks } = await window.infinitary.tasks.board();
+            const id = tasks.find((task) => task.title === wanted)?.id;
+            return id ? (await window.infinitary.tasks.detail(id))?.outcome : null;
+          }, title);
+          expect(outcome).toContain(HELD_MOVE_TURN_REPORT);
+        }).toPass({ timeout: 60_000 });
+        expect(ran.child.exitCode).toBeNull();
+        expect(await silentLines(page)).toEqual([lineOf("woken")]);
+        await picture(page, "woken-in-activity");
+      } finally {
+        await opened.close();
+      }
     } finally {
-      await opened.close();
+      await provider.close();
     }
-  } finally {
-    await provider.close();
-  }
-});
+  },
+);
 
 /** What a first mate that runs but does not answer is doing, longer than a paused one would last. */
 const NOT_ANSWERING = {

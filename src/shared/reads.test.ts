@@ -126,9 +126,9 @@ describe("the read catalog", () => {
       expect(
         Boolean(
           invalidate.events ||
-            invalidate.pushes?.length ||
-            invalidate.valueFromPush ||
-            invalidate.pollMs,
+          invalidate.pushes?.length ||
+          invalidate.valueFromPush ||
+          invalidate.pollMs,
         ),
         name,
       ).toBe(true);

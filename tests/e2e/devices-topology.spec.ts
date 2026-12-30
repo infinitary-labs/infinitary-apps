@@ -100,16 +100,13 @@ test("Devices keeps localized retry and progress clear of the map controls", asy
   // Eight ordinary tiles fit first. On the second page the taller retry tile
   // occupies the center column, where it cannot clear both Home and the header.
   const peers: DeviceView[] = [
-    ...Array.from(
-      { length: 9 },
-      (_, i): DeviceView => ({
-        id: `peer-${i}`,
-        kind: "view",
-        name: `Computer ${i + 1}`,
-        pairedAt: i + 1,
-        inReach: true,
-      }),
-    ),
+    ...Array.from({ length: 9 }, (_, i): DeviceView => ({
+      id: `peer-${i}`,
+      kind: "view",
+      name: `Computer ${i + 1}`,
+      pairedAt: i + 1,
+      inReach: true,
+    })),
     retry,
   ];
   const app = await launchApp({ withMockProvider: true });

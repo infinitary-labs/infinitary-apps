@@ -43,144 +43,150 @@ const TASKS = Array.from({ length: 7 }, (_, i) => ({
   title: `Upload nightly build ${i + 1}`,
 }));
 
-test("an approving Mac's window allows a shared card's ticked rows with one press", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.skip(hostPlatform() !== "darwin", "the home lists a window that reports macOS");
-  test.setTimeout(240_000);
-  const cwd = realpathSync(scratchDir("secrets-window-shared-card-"));
-  const ran = join(cwd, "ran");
-  writeFileSync(join(cwd, "upload.sh"), `test -n "$KEY" && echo "$1" >> "${ran}"\n`);
-  const runs = () => (existsSync(ran) ? readFileSync(ran, "utf8").trim().split("\n").sort() : []);
-  const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
-  const own = {
-    device: randomUUID(),
-    privateKey: pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
-    publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
-  };
-  const pro = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: PRO } });
-  let air: LaunchedApp | undefined;
-  try {
-    const confirmations = (app: LaunchedApp["app"]) =>
-      app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations);
-    const ref = await pro.app.evaluate(
-      (_electron, label) =>
-        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
-          const view = await services.secrets.put({
-            label,
-            value: "invented-release-signing-value",
-            expectedVersion: 0,
-            expectedRevision: null,
-            environment: "",
-          });
-          return view.entries.find((entry) => entry.label === label)?.ref ?? "";
-        }),
-      LABEL,
-    );
-
-    const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
-    air = await launchSecrets({
-      approver: Buffer.from(JSON.stringify(own)),
-      env: { INFINITARY_DEVICE_NAME: AIR },
-    });
-    const win = air;
-    await joinByLink(win.page, invite.link);
-    await expect(win.page.locator("[data-remote-control]")).toHaveAttribute(
-      "data-remote-control",
-      "in-reach",
-      { timeout: 30_000 },
-    );
-    const paired = (await pro.page.evaluate(() => window.infinitary.devices.list())).find(
-      ({ name }) => name === AIR,
-    );
-    if (!paired) throw new Error("The home did not list the linked window");
-
-    await test.step("the window's key is enrolled on the home", async () => {
-      await pro.page.evaluate(
-        (id) => window.infinitary.secrets.action({ kind: "ask-phone", paired: id }),
-        paired.id,
-      );
-      await pressKey(
-        shownCard(pro.page, SECRET_DEVICE_WORDS.enrollTitle(AIR)).getByRole("button", {
-          name: SECRET_DEVICE_WORDS.confirm,
-          exact: true,
-        }),
-        "Enter",
-      );
-      await expect
-        .poll(async () =>
-          (await pro.page.evaluate(() => window.infinitary.secrets.view())).devices.map(
-            ({ device }) => device,
-          ),
-        )
-        .toEqual([own.device]);
-    });
-
-    const asked = await pro.app.evaluate(
-      (_electron, { ref, tasks, cwd }) =>
-        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
-          const requests: string[] = [];
-          for (const [i, task] of tasks.entries()) {
-            services.tasks.create({ ...task, prompt: task.title, repoId: null });
-            const receipt = await services.secrets.commandFor({ task: task.id }).inject({
-              id: `upload-${i}`,
-              reason: task.title,
-              cwd,
-              argv: ["/bin/sh", "upload.sh", `--run-${i}`],
-              env: { KEY: ref },
-            });
-            requests.push(receipt.request);
-          }
-          return requests;
-        }),
-      { ref, tasks: TASKS, cwd },
-    );
-    const seven = SECRET_ROWS_WORDS.title(7);
-    const homeBefore = await confirmations(pro.app);
-    const windowBefore = await confirmations(win.app);
-
-    await test.step("one press in the window allows six ticked rows and refuses the seventh", async () => {
-      await resizeWindow(win.app, win.page, { width: 1280, height: 1100 });
-      const card = shownCard(win.page, seven);
-      await expect(card).toBeVisible({ timeout: 30_000 });
-      const last = asked[6] ?? "";
-      const box = cardBody(win.page, seven).locator(`input[name="${secretRowField(last)}"]`);
-      await expect(box).toBeChecked();
-      await clickInBody(box);
-      await expect(box).not.toBeChecked();
-      await regionShot(shownEntry(win.page), test.info().outputPath("window-shared-card.png"));
-      await pressAllow(card, "once");
-      await expect
-        .poll(runs, { timeout: 30_000 })
-        .toEqual(TASKS.slice(0, 6).map((_, i) => `--run-${i}`));
-      await expect(shownCard(win.page, seven)).toHaveCount(0);
-      // Each run keeps the Allow on its task's Already allowed list, whose row
-      // quotes the card's title (docs/secrets.md, "One yes for a check and its
-      // key"); past those rows, nothing in the window still shows the title.
-      await expect(
-        win.page.getByText(seven).filter({ hasNotText: secretsAllowWords(seven) }),
-      ).toHaveCount(0);
-      await windowShot(win.page, test.info().outputPath("window-after-press.png"));
-      expect(await confirmations(win.app)).toBe(windowBefore + 1);
-      expect(await confirmations(pro.app)).toBe(homeBefore);
-      const ends = await pro.app.evaluate(
-        (_electron, requests) =>
+test(
+  "an approving Mac's window allows a shared card's ticked rows with one press",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.skip(hostPlatform() !== "darwin", "the home lists a window that reports macOS");
+    test.setTimeout(240_000);
+    const cwd = realpathSync(scratchDir("secrets-window-shared-card-"));
+    const ran = join(cwd, "ran");
+    writeFileSync(join(cwd, "upload.sh"), `test -n "$KEY" && echo "$1" >> "${ran}"\n`);
+    const runs = () => (existsSync(ran) ? readFileSync(ran, "utf8").trim().split("\n").sort() : []);
+    const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+    const own = {
+      device: randomUUID(),
+      privateKey: pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+      publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+    };
+    const pro = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: PRO } });
+    let air: LaunchedApp | undefined;
+    try {
+      const confirmations = (app: LaunchedApp["app"]) =>
+        app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations);
+      const ref = await pro.app.evaluate(
+        (_electron, label) =>
           (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
-            const view = await services.secrets.view();
-            return requests.map((request) => {
-              const item = view.history.find((one) => one.request === request);
-              return [item?.state, item?.approval ?? null];
+            const view = await services.secrets.put({
+              label,
+              value: "invented-release-signing-value",
+              expectedVersion: 0,
+              expectedRevision: null,
+              environment: "",
             });
+            return view.entries.find((entry) => entry.label === label)?.ref ?? "";
           }),
-        asked,
+        LABEL,
       );
-      expect(ends).toEqual([
-        ...TASKS.slice(0, 6).map(() => ["completed", "remote"]),
-        ["denied", null],
-      ]);
-    });
-  } finally {
-    await air?.close();
-    await pro.close();
-  }
-});
+
+      const invite = await pro.page.evaluate(() =>
+        window.infinitary.devices.invite({ kind: "mac" }),
+      );
+      air = await launchSecrets({
+        approver: Buffer.from(JSON.stringify(own)),
+        env: { INFINITARY_DEVICE_NAME: AIR },
+      });
+      const win = air;
+      await joinByLink(win.page, invite.link);
+      await expect(win.page.locator("[data-remote-control]")).toHaveAttribute(
+        "data-remote-control",
+        "in-reach",
+        { timeout: 30_000 },
+      );
+      const paired = (await pro.page.evaluate(() => window.infinitary.devices.list())).find(
+        ({ name }) => name === AIR,
+      );
+      if (!paired) throw new Error("The home did not list the linked window");
+
+      await test.step("the window's key is enrolled on the home", async () => {
+        await pro.page.evaluate(
+          (id) => window.infinitary.secrets.action({ kind: "ask-phone", paired: id }),
+          paired.id,
+        );
+        await pressKey(
+          shownCard(pro.page, SECRET_DEVICE_WORDS.enrollTitle(AIR)).getByRole("button", {
+            name: SECRET_DEVICE_WORDS.confirm,
+            exact: true,
+          }),
+          "Enter",
+        );
+        await expect
+          .poll(async () =>
+            (await pro.page.evaluate(() => window.infinitary.secrets.view())).devices.map(
+              ({ device }) => device,
+            ),
+          )
+          .toEqual([own.device]);
+      });
+
+      const asked = await pro.app.evaluate(
+        (_electron, { ref, tasks, cwd }) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+            const requests: string[] = [];
+            for (const [i, task] of tasks.entries()) {
+              services.tasks.create({ ...task, prompt: task.title, repoId: null });
+              const receipt = await services.secrets.commandFor({ task: task.id }).inject({
+                id: `upload-${i}`,
+                reason: task.title,
+                cwd,
+                argv: ["/bin/sh", "upload.sh", `--run-${i}`],
+                env: { KEY: ref },
+              });
+              requests.push(receipt.request);
+            }
+            return requests;
+          }),
+        { ref, tasks: TASKS, cwd },
+      );
+      const seven = SECRET_ROWS_WORDS.title(7);
+      const homeBefore = await confirmations(pro.app);
+      const windowBefore = await confirmations(win.app);
+
+      await test.step("one press in the window allows six ticked rows and refuses the seventh", async () => {
+        await resizeWindow(win.app, win.page, { width: 1280, height: 1100 });
+        const card = shownCard(win.page, seven);
+        await expect(card).toBeVisible({ timeout: 30_000 });
+        const last = asked[6] ?? "";
+        const box = cardBody(win.page, seven).locator(`input[name="${secretRowField(last)}"]`);
+        await expect(box).toBeChecked();
+        await clickInBody(box);
+        await expect(box).not.toBeChecked();
+        await regionShot(shownEntry(win.page), test.info().outputPath("window-shared-card.png"));
+        await pressAllow(card, "once");
+        await expect
+          .poll(runs, { timeout: 30_000 })
+          .toEqual(TASKS.slice(0, 6).map((_, i) => `--run-${i}`));
+        await expect(shownCard(win.page, seven)).toHaveCount(0);
+        // Each run keeps the Allow on its task's Already allowed list, whose row
+        // quotes the card's title (docs/secrets.md, "One yes for a check and its
+        // key"); past those rows, nothing in the window still shows the title.
+        await expect(
+          win.page.getByText(seven).filter({ hasNotText: secretsAllowWords(seven) }),
+        ).toHaveCount(0);
+        await windowShot(win.page, test.info().outputPath("window-after-press.png"));
+        expect(await confirmations(win.app)).toBe(windowBefore + 1);
+        expect(await confirmations(pro.app)).toBe(homeBefore);
+        const ends = await pro.app.evaluate(
+          (_electron, requests) =>
+            (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+              const view = await services.secrets.view();
+              return requests.map((request) => {
+                const item = view.history.find((one) => one.request === request);
+                return [item?.state, item?.approval ?? null];
+              });
+            }),
+          asked,
+        );
+        expect(ends).toEqual([
+          ...TASKS.slice(0, 6).map(() => ["completed", "remote"]),
+          ["denied", null],
+        ]);
+      });
+    } finally {
+      await air?.close();
+      await pro.close();
+    }
+  },
+);

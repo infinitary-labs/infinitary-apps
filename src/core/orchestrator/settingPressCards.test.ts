@@ -227,28 +227,26 @@ const CASES: Case[] = [
       };
     }),
   ),
-  ...YES_NO.map(
-    (on): Case => ({
-      action: "device-scheduler",
-      value: { deviceId: "mini-7Q", on },
-      states: [
-        ...everyState({
-          listed: YES_NO,
-          name: ["Mac mini", "Studio"],
-          readable: YES_NO,
-          scheduler: YES_NO,
-          waiting: [0, 1, 3],
-        }),
-        ...everyState({ left: YES_NO, parts: PARTS, removing: YES_NO, scheduler: YES_NO }),
-      ],
-      settable: (s) => s.listed && s.readable && s.parts !== "controls" && s.scheduler !== on,
-      said: (s) => [s.name, !on && s.waiting > 0],
-      change: (asked) => ({
-        channel: "inf:devices:set-scheduler",
-        args: ["mini-7Q", on, !on && asked.waiting > 0],
+  ...YES_NO.map((on): Case => ({
+    action: "device-scheduler",
+    value: { deviceId: "mini-7Q", on },
+    states: [
+      ...everyState({
+        listed: YES_NO,
+        name: ["Mac mini", "Studio"],
+        readable: YES_NO,
+        scheduler: YES_NO,
+        waiting: [0, 1, 3],
       }),
+      ...everyState({ left: YES_NO, parts: PARTS, removing: YES_NO, scheduler: YES_NO }),
+    ],
+    settable: (s) => s.listed && s.readable && s.parts !== "controls" && s.scheduler !== on,
+    said: (s) => [s.name, !on && s.waiting > 0],
+    change: (asked) => ({
+      channel: "inf:devices:set-scheduler",
+      args: ["mini-7Q", on, !on && asked.waiting > 0],
     }),
-  ),
+  })),
   {
     action: "standby-keep",
     value: { deviceId: "mini-7Q" },

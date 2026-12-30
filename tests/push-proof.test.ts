@@ -35,10 +35,7 @@ function coveringRun(step: Step, runs: readonly string[]): string | undefined {
     case "adherence":
       return undefined;
     case "oxc":
-      return found(
-        "pnpm check",
-        commands("check").includes("node scripts/oxc.ts check"),
-      );
+      return found("pnpm check", commands("check").includes("node scripts/oxc.ts check"));
     case "typecheck":
       return found("pnpm typecheck", commands("typecheck").includes(own));
     case "release notes":

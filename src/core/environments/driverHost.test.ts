@@ -99,7 +99,9 @@ describe("the driver host with a driver of its own process", () => {
     };
     await expect(host.exec("a", touch, withdrawn)).rejects.toThrow("withdrawn");
     expect(existsSync(ran)).toBe(false);
-    await (await host.exec("a", touch, () => ({ TOKEN: "a value" }))).ended;
+    await (
+      await host.exec("a", touch, () => ({ TOKEN: "a value" }))
+    ).ended;
     expect(readFileSync(ran, "utf8")).toBe("a value");
   });
 

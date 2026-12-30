@@ -467,9 +467,10 @@ export class InPlaceWork {
     // branch, as a missing folder that came back is, and its line names no
     // origin (#1854, #1978).
     const local = !repo.origin && !facts.reach;
-    const current = await (local
-      ? this.options.workspace.folderClean(folder, branch)
-      : this.options.workspace.folderCurrent(folder, branch, facts.reach)
+    const current = await (
+      local
+        ? this.options.workspace.folderClean(folder, branch)
+        : this.options.workspace.folderCurrent(folder, branch, facts.reach)
     ).catch(() => false);
     if (!current) return undefined;
     if (local) {

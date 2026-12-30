@@ -181,9 +181,8 @@ async function decodedPicture(picture: { mimeType: string; data: string }) {
  * reads the pictures the window makes for a reply, from pictures it can read and one it cannot.
  */
 test("a reply's marks ride one picture per marked picture, each at its own size with its marks drawn in", async () => {
-  const { markedPictures, rememberMarked } = await import(
-    "../../src/renderer/src/cards/markedPictures"
-  );
+  const { markedPictures, rememberMarked } =
+    await import("../../src/renderer/src/cards/markedPictures");
   const settings = inlinePicture("The settings screen", 320, 200);
   const meters = inlinePicture("The whole meter row", 200, 120);
   // A picture the window can no longer read: its mark still goes as words.

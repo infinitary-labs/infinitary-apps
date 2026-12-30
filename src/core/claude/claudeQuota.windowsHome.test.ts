@@ -19,9 +19,8 @@ vi.mock("../platform", async (importOriginal) => {
 // A module the test setup already loaded keeps the real platform, so the
 // readers are loaded again under the mock above.
 vi.resetModules();
-const { clearClaudeCredentialCache, defaultClaudeConfigDir, readClaudeStore } = await import(
-  "./claudeQuota"
-);
+const { clearClaudeCredentialCache, defaultClaudeConfigDir, readClaudeStore } =
+  await import("./claudeQuota");
 
 beforeEach(() => clearClaudeCredentialCache());
 

@@ -543,36 +543,40 @@ test("a captain reply on a Firstmate card revises it or lands as prose in the th
     .toBe(true);
 });
 
-test("a card reply takes the shell keys and undoes typing by the run, but never brings back the main message", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  // Linux gives the shell keys no key (docs/composer.md, "Shell keys").
-  test.skip(process.platform !== "darwin", "the shell keys' default keys are the Mac's");
-  const { page } = launched;
-  await closeOpenCards(page);
-  await sendPrompt(page, FM_THREAD_PROMPT_MARKER);
-  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+test(
+  "a card reply takes the shell keys and undoes typing by the run, but never brings back the main message",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    // Linux gives the shell keys no key (docs/composer.md, "Shell keys").
+    test.skip(process.platform !== "darwin", "the shell keys' default keys are the Mac's");
+    const { page } = launched;
+    await closeOpenCards(page);
+    await sendPrompt(page, FM_THREAD_PROMPT_MARKER);
+    await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
 
-  const reply = cardReply(page);
-  await reply.field.click();
-  // Recall is the main message's: Up and Ctrl+P in an empty reply stay empty.
-  await reply.field.press("ArrowUp");
-  await reply.field.press("Control+P");
-  await expect(reply.field).toHaveValue("");
-  await reply.field.pressSequentially("merge it now");
-  await reply.field.press("Meta+Z");
-  await expect(reply.field).toHaveValue("");
-  await reply.field.press("Meta+Shift+Z");
-  await expect(reply.field).toHaveValue("merge it now");
-  await reply.field.press("Control+W");
-  await expect(reply.field).toHaveValue("merge it ");
-  await reply.field.press("Control+U");
-  await expect(reply.field).toHaveValue("");
-  // The two removals joined in the order the words stood.
-  await reply.field.press("Control+Y");
-  await expect(reply.field).toHaveValue("merge it now");
-  await reply.field.fill("");
-});
+    const reply = cardReply(page);
+    await reply.field.click();
+    // Recall is the main message's: Up and Ctrl+P in an empty reply stay empty.
+    await reply.field.press("ArrowUp");
+    await reply.field.press("Control+P");
+    await expect(reply.field).toHaveValue("");
+    await reply.field.pressSequentially("merge it now");
+    await reply.field.press("Meta+Z");
+    await expect(reply.field).toHaveValue("");
+    await reply.field.press("Meta+Shift+Z");
+    await expect(reply.field).toHaveValue("merge it now");
+    await reply.field.press("Control+W");
+    await expect(reply.field).toHaveValue("merge it ");
+    await reply.field.press("Control+U");
+    await expect(reply.field).toHaveValue("");
+    // The two removals joined in the order the words stood.
+    await reply.field.press("Control+Y");
+    await expect(reply.field).toHaveValue("merge it now");
+    await reply.field.fill("");
+  },
+);
 
 test("an image rides a thread reply on a transport that supports it", async () => {
   const { page, mockProvider } = launched;
@@ -1011,9 +1015,8 @@ test("a large paste in a card reply becomes a file and reaches the author with i
 });
 
 test("command search follows the chosen revision list and a row expands its own remaining links", async () => {
-  const { seedRevisionCard, revisionRows, revisionFrame, revisionArea } = await import(
-    "./revisions"
-  );
+  const { seedRevisionCard, revisionRows, revisionFrame, revisionArea } =
+    await import("./revisions");
   const fixture = seedRevisionCard({ many: true });
   const local = await launchApp({
     withMockProvider: true,

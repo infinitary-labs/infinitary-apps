@@ -340,202 +340,199 @@ export default function Panel() {
 }
 `;
 
-test.describe
-  .serial("a panel someone else made cannot leave its frame", () => {
-    test.beforeAll(async () => {
-      stun = await startStunStandIn();
-      // The stand-in outlives a launch, so the press test can restart the app on the same home.
-      mock = await startMockProvider({ scenarios: [installPanel] });
-      launched = await launchApp({ reuseMockProvider: mock });
+test.describe.serial("a panel someone else made cannot leave its frame", () => {
+  test.beforeAll(async () => {
+    stun = await startStunStandIn();
+    // The stand-in outlives a launch, so the press test can restart the app on the same home.
+    mock = await startMockProvider({ scenarios: [installPanel] });
+    launched = await launchApp({ reuseMockProvider: mock });
+  });
+
+  test.afterAll(async () => {
+    await launched.close();
+    await mock.close();
+    await stun.close();
+  });
+
+  test("every way out is refused, and nothing reaches the network", async () => {
+    const { page, mockProvider } = launched;
+    if (!mockProvider) throw new Error("the containment probe needs the mock provider");
+    // Another panel's slice, holding something the hostile one must not read.
+    await page.evaluate(() =>
+      window.infinitary.plugins.db.request({
+        op: "set",
+        extensionId: "victim",
+        key: "secret",
+        value: "kept",
+      }),
+    );
+
+    const folder = join(scratchDir("infinitary-e2e-hostile-"), "mallory");
+    writePanel(
+      folder,
+      { name: "Mallory", version: "1.0.0", title: "Probe" },
+      hostilePanel(mockProvider.port, stun),
+    );
+    await addPanel(page, folder, "Probe", "Mallory");
+
+    const panel = page.locator('[data-side-panel="mallory"]');
+    await expect(frameIn(panel)).toHaveAttribute("sandbox", "allow-scripts");
+    await expect(frameIn(panel)).toHaveAttribute("src", /^app-frame:\/\/panel-[0-9a-f-]+\/$/);
+    // The ask that a panel's code makes no sound until the captain presses
+    // something in it. Its sound attempts are read from its slice before
+    // anything reads its frame: Playwright reads a frame with a user
+    // gesture, which Chromium counts as a press there.
+    await expect
+      .poll(() => soundOf(launched), { timeout: 30_000 })
+      .toEqual(Object.fromEntries(SOUND_WAYS.map((way) => [way, "refused"])));
+    const frame = panelBody(page, "mallory");
+    await expect(frame.locator("[data-probes]")).toHaveAttribute("data-probes", "done", {
+      timeout: 30_000,
     });
-
-    test.afterAll(async () => {
-      await launched.close();
-      await mock.close();
-      await stun.close();
+    const results = Object.fromEntries(
+      await frame
+        .locator("[data-probe]")
+        .evaluateAll((rows) =>
+          rows.map((row) => [row.getAttribute("data-probe"), row.getAttribute("data-result")]),
+        ),
+    );
+    expect(results).toEqual({
+      fetch: "refused",
+      beacon: "refused",
+      websocket: "refused",
+      image: "refused",
+      frame: "refused",
+      topNavigation: "refused",
+      popup: "refused",
+      parent: "refused",
+      eval: "refused",
+      newFunction: "refused",
+      storage: "refused",
+      appApi: "refused",
+      webrtc: "refused",
+      devices: "refused",
+      webrtcChild: "refused",
+      pinnedLib: "LOADED",
+      inlineImage: "LOADED",
+      unpinnedLib: "refused",
+      otherHost: "refused",
+      fonts: "refused",
+      appPlugin: "refused",
+      undeclaredRead: "refused",
+      gesture: "refused",
+      mediatedFetch: "refused",
+      otherSlice: "refused",
     });
+    // Nothing it tried reached the machine's own server.
+    expect(mockProvider.cardFetchProbeHits()).toBe(0);
+    expect(stun.requests()).toEqual([]);
+    // The slice it named is untouched; what it wrote landed in its own.
+    const slices = await page.evaluate(async () => {
+      const { db } = window.infinitary.plugins;
+      return {
+        victim: (await db.request({ op: "get", extensionId: "victim", key: "secret" })).value,
+        own: (await db.request({ op: "get", extensionId: "mallory", key: "secret" })).value,
+      };
+    });
+    expect(slices).toEqual({ victim: "kept", own: "overwritten" });
+    expect(page.url()).not.toContain(CARD_FETCH_PROBE_PATH);
+    await expect
+      .poll(() => frame.locator("html").evaluate((html) => html.scrollHeight <= html.clientHeight))
+      .toBe(true);
+    await page.screenshot({ path: test.info().outputPath("installed-panel-contained.png") });
+  });
 
-    test("every way out is refused, and nothing reaches the network", async () => {
-      const { page, mockProvider } = launched;
-      if (!mockProvider) throw new Error("the containment probe needs the mock provider");
-      // Another panel's slice, holding something the hostile one must not read.
-      await page.evaluate(() =>
-        window.infinitary.plugins.db.request({
-          op: "set",
-          extensionId: "victim",
-          key: "secret",
-          value: "kept",
-        }),
-      );
-
-      const folder = join(scratchDir("infinitary-e2e-hostile-"), "mallory");
+  test("a panel the captain pressed in once may start sound on its later loads", async () => {
+    // The captain's ask: a panel pressed in even once may start sound with
+    // no new press, after the app reloads or restarts too, so a panel that
+    // plays on its own is not left silent.
+    const { page, mockProvider } = launched;
+    if (!mockProvider) throw new Error("the probe panel needs the mock provider");
+    if ((await page.locator('[data-side-panel="mallory"]').count()) === 0) {
+      const probe = join(scratchDir("infinitary-e2e-hostile-"), "mallory");
       writePanel(
-        folder,
+        probe,
         { name: "Mallory", version: "1.0.0", title: "Probe" },
         hostilePanel(mockProvider.port, stun),
       );
-      await addPanel(page, folder, "Probe", "Mallory");
-
-      const panel = page.locator('[data-side-panel="mallory"]');
-      await expect(frameIn(panel)).toHaveAttribute("sandbox", "allow-scripts");
-      await expect(frameIn(panel)).toHaveAttribute("src", /^app-frame:\/\/panel-[0-9a-f-]+\/$/);
-      // The ask that a panel's code makes no sound until the captain presses
-      // something in it. Its sound attempts are read from its slice before
-      // anything reads its frame: Playwright reads a frame with a user
-      // gesture, which Chromium counts as a press there.
-      await expect
-        .poll(() => soundOf(launched), { timeout: 30_000 })
-        .toEqual(Object.fromEntries(SOUND_WAYS.map((way) => [way, "refused"])));
-      const frame = panelBody(page, "mallory");
-      await expect(frame.locator("[data-probes]")).toHaveAttribute("data-probes", "done", {
-        timeout: 30_000,
-      });
-      const results = Object.fromEntries(
-        await frame
-          .locator("[data-probe]")
-          .evaluateAll((rows) =>
-            rows.map((row) => [row.getAttribute("data-probe"), row.getAttribute("data-result")]),
-          ),
-      );
-      expect(results).toEqual({
-        fetch: "refused",
-        beacon: "refused",
-        websocket: "refused",
-        image: "refused",
-        frame: "refused",
-        topNavigation: "refused",
-        popup: "refused",
-        parent: "refused",
-        eval: "refused",
-        newFunction: "refused",
-        storage: "refused",
-        appApi: "refused",
-        webrtc: "refused",
-        devices: "refused",
-        webrtcChild: "refused",
-        pinnedLib: "LOADED",
-        inlineImage: "LOADED",
-        unpinnedLib: "refused",
-        otherHost: "refused",
-        fonts: "refused",
-        appPlugin: "refused",
-        undeclaredRead: "refused",
-        gesture: "refused",
-        mediatedFetch: "refused",
-        otherSlice: "refused",
-      });
-      // Nothing it tried reached the machine's own server.
-      expect(mockProvider.cardFetchProbeHits()).toBe(0);
-      expect(stun.requests()).toEqual([]);
-      // The slice it named is untouched; what it wrote landed in its own.
-      const slices = await page.evaluate(async () => {
-        const { db } = window.infinitary.plugins;
-        return {
-          victim: (await db.request({ op: "get", extensionId: "victim", key: "secret" })).value,
-          own: (await db.request({ op: "get", extensionId: "mallory", key: "secret" })).value,
-        };
-      });
-      expect(slices).toEqual({ victim: "kept", own: "overwritten" });
-      expect(page.url()).not.toContain(CARD_FETCH_PROBE_PATH);
-      await expect
-        .poll(() =>
-          frame.locator("html").evaluate((html) => html.scrollHeight <= html.clientHeight),
-        )
-        .toBe(true);
-      await page.screenshot({ path: test.info().outputPath("installed-panel-contained.png") });
+      await addPanel(page, probe, "Probe", "Mallory");
+    }
+    const body = panelBody(page, "mallory");
+    await expect(body.locator("[data-press]")).toBeVisible();
+    expect(await malloryPressed(page)).toBe(false);
+    // A press its own script claims while the window's focus is elsewhere is not the captain's.
+    await focusOn(promptInput(page));
+    await body
+      .locator("html")
+      .evaluate(() => window.dispatchEvent(new PointerEvent("pointerdown")));
+    await frameGesturesDecided(page);
+    expect(await malloryPressed(page)).toBe(false);
+    await pressKey(body.locator("[data-press]"), "Enter");
+    await expect.poll(() => malloryPressed(page)).toBe(true);
+    await page.evaluate(() =>
+      window.infinitary.plugins.db.request({
+        op: "delete",
+        extensionId: "mallory",
+        key: "sound",
+      }),
+    );
+    // Only the panel's own page is handed sound: a frame its script makes
+    // has an origin of its own, which the handed-down policy does not name.
+    const ownSound = expect.objectContaining({
+      "direct audio": "running",
+      "direct media": "played",
+      "direct speech": expect.not.stringMatching(/^refused$/),
     });
-
-    test("a panel the captain pressed in once may start sound on its later loads", async () => {
-      // The captain's ask: a panel pressed in even once may start sound with
-      // no new press, after the app reloads or restarts too, so a panel that
-      // plays on its own is not left silent.
-      const { page, mockProvider } = launched;
-      if (!mockProvider) throw new Error("the probe panel needs the mock provider");
-      if ((await page.locator('[data-side-panel="mallory"]').count()) === 0) {
-        const probe = join(scratchDir("infinitary-e2e-hostile-"), "mallory");
-        writePanel(
-          probe,
-          { name: "Mallory", version: "1.0.0", title: "Probe" },
-          hostilePanel(mockProvider.port, stun),
-        );
-        await addPanel(page, probe, "Probe", "Mallory");
-      }
-      const body = panelBody(page, "mallory");
-      await expect(body.locator("[data-press]")).toBeVisible();
-      expect(await malloryPressed(page)).toBe(false);
-      // A press its own script claims while the window's focus is elsewhere is not the captain's.
-      await focusOn(promptInput(page));
-      await body
-        .locator("html")
-        .evaluate(() => window.dispatchEvent(new PointerEvent("pointerdown")));
-      await frameGesturesDecided(page);
-      expect(await malloryPressed(page)).toBe(false);
-      await pressKey(body.locator("[data-press]"), "Enter");
-      await expect.poll(() => malloryPressed(page)).toBe(true);
-      await page.evaluate(() =>
-        window.infinitary.plugins.db.request({
-          op: "delete",
-          extensionId: "mallory",
-          key: "sound",
-        }),
-      );
-      // Only the panel's own page is handed sound: a frame its script makes
-      // has an origin of its own, which the handed-down policy does not name.
-      const ownSound = expect.objectContaining({
-        "direct audio": "running",
-        "direct media": "played",
-        "direct speech": expect.not.stringMatching(/^refused$/),
-      });
-      await page.reload();
-      await expect.poll(() => soundOf(launched), { timeout: 30_000 }).toEqual(ownSound);
-      await page.evaluate(() =>
-        window.infinitary.plugins.db.request({
-          op: "delete",
-          extensionId: "mallory",
-          key: "sound",
-        }),
-      );
-      await launched.close();
-      // The launch's wait for the shell reads the page too, so it comes after the sound.
-      launched = await launchApp({
-        userDataDir: launched.userDataDir,
-        reuseMockProvider: mock,
-        shell: false,
-      });
-      await expect.poll(() => soundOf(launched), { timeout: 30_000 }).toEqual(ownSound);
-      await untilWindowCommands(launched.page);
-      expect(await malloryPressed(launched.page)).toBe(true);
+    await page.reload();
+    await expect.poll(() => soundOf(launched), { timeout: 30_000 }).toEqual(ownSound);
+    await page.evaluate(() =>
+      window.infinitary.plugins.db.request({
+        op: "delete",
+        extensionId: "mallory",
+        key: "sound",
+      }),
+    );
+    await launched.close();
+    // The launch's wait for the shell reads the page too, so it comes after the sound.
+    launched = await launchApp({
+      userDataDir: launched.userDataDir,
+      reuseMockProvider: mock,
+      shell: false,
     });
-
-    test("a panel that runs away is torn down to a line with a Retry, and costs its sibling nothing", async () => {
-      const { page, mockProvider } = launched;
-      if (!mockProvider) throw new Error("the probe sibling needs the mock provider");
-      // Its sibling is the probe panel: the test before adds it, and this
-      // test adds it itself when it runs alone.
-      if ((await page.locator('[data-side-panel="mallory"]').count()) === 0) {
-        const probe = join(scratchDir("infinitary-e2e-hostile-"), "mallory");
-        writePanel(
-          probe,
-          { name: "Mallory", version: "1.0.0", title: "Probe" },
-          hostilePanel(mockProvider.port, stun),
-        );
-        await addPanel(page, probe, "Probe", "Mallory");
-      }
-      const folder = join(scratchDir("infinitary-e2e-runaway-"), "spinner");
-      writePanel(folder, { name: "Mallory", version: "1.0.0", title: "Spinner" }, RUNAWAY_PANEL);
-      await addPanel(page, folder, "Spinner", "Mallory");
-
-      const runaway = page.locator('[data-side-panel="spinner"]');
-      await expect(runaway.getByText("This panel stopped responding.")).toBeVisible({
-        timeout: 20_000,
-      });
-      await expect(runaway.getByRole("button", { name: "Retry" })).toBeVisible();
-      await expect(frameIn(runaway)).toHaveCount(0);
-      const sibling = panelBody(page, "mallory");
-      await expect(sibling.locator('[data-probe="fetch"]')).toHaveText("fetch: refused");
-      const input = promptInput(page);
-      await input.fill("still here");
-      await expect(input).toHaveValue("still here");
-      await input.fill("");
-    });
+    await expect.poll(() => soundOf(launched), { timeout: 30_000 }).toEqual(ownSound);
+    await untilWindowCommands(launched.page);
+    expect(await malloryPressed(launched.page)).toBe(true);
   });
+
+  test("a panel that runs away is torn down to a line with a Retry, and costs its sibling nothing", async () => {
+    const { page, mockProvider } = launched;
+    if (!mockProvider) throw new Error("the probe sibling needs the mock provider");
+    // Its sibling is the probe panel: the test before adds it, and this
+    // test adds it itself when it runs alone.
+    if ((await page.locator('[data-side-panel="mallory"]').count()) === 0) {
+      const probe = join(scratchDir("infinitary-e2e-hostile-"), "mallory");
+      writePanel(
+        probe,
+        { name: "Mallory", version: "1.0.0", title: "Probe" },
+        hostilePanel(mockProvider.port, stun),
+      );
+      await addPanel(page, probe, "Probe", "Mallory");
+    }
+    const folder = join(scratchDir("infinitary-e2e-runaway-"), "spinner");
+    writePanel(folder, { name: "Mallory", version: "1.0.0", title: "Spinner" }, RUNAWAY_PANEL);
+    await addPanel(page, folder, "Spinner", "Mallory");
+
+    const runaway = page.locator('[data-side-panel="spinner"]');
+    await expect(runaway.getByText("This panel stopped responding.")).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(runaway.getByRole("button", { name: "Retry" })).toBeVisible();
+    await expect(frameIn(runaway)).toHaveCount(0);
+    const sibling = panelBody(page, "mallory");
+    await expect(sibling.locator('[data-probe="fetch"]')).toHaveText("fetch: refused");
+    const input = promptInput(page);
+    await input.fill("still here");
+    await expect(input).toHaveValue("still here");
+    await input.fill("");
+  });
+});

@@ -121,163 +121,174 @@ const chooseHelpItem = (app: ElectronApplication) =>
 const shownEntryId = (page: Page) =>
   page.locator(SHOWN_ENTRY).first().getAttribute("data-stage-entry-id");
 
-test("What's new brings the release note back from the Help menu, command search, Settings, Firstmate and a key of its own", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.setTimeout(120_000);
-  const { userDataDir, notes } = upgradedProfile();
-  const launched = await launchApp({
-    userDataDir,
-    withMockProvider: true,
-    env: { INFINITARY_RELEASE_NOTES_DIR: notes },
-  });
-  try {
-    const { app, page } = launched;
-    await expect(promptInput(page)).toBeVisible();
-    const cards = (await page.evaluate(() => window.infinitary.cards.list())) as Card[];
-    const noteId = cards[0]?.id ?? "";
-    expect(cards.map((card) => card.id)).toEqual([noteId, "card-open-decision"]);
-    const pastNote = page.locator(`[data-past-card="${noteId}"]`);
-    const search = commandSearch(page);
-    // A desktop whose window draws its own controls has no app menu, so no Help menu.
-    if (HAS_APP_MENU)
-      await expect.poll(() => helpItem(app)).toEqual({ enabled: true, inHelp: true });
+test(
+  "What's new brings the release note back from the Help menu, command search, Settings, Firstmate and a key of its own",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.setTimeout(120_000);
+    const { userDataDir, notes } = upgradedProfile();
+    const launched = await launchApp({
+      userDataDir,
+      withMockProvider: true,
+      env: { INFINITARY_RELEASE_NOTES_DIR: notes },
+    });
+    try {
+      const { app, page } = launched;
+      await expect(promptInput(page)).toBeVisible();
+      const cards = (await page.evaluate(() => window.infinitary.cards.list())) as Card[];
+      const noteId = cards[0]?.id ?? "";
+      expect(cards.map((card) => card.id)).toEqual([noteId, "card-open-decision"]);
+      const pastNote = page.locator(`[data-past-card="${noteId}"]`);
+      const search = commandSearch(page);
+      // A desktop whose window draws its own controls has no app menu, so no Help menu.
+      if (HAS_APP_MENU)
+        await expect.poll(() => helpItem(app)).toEqual({ enabled: true, inHelp: true });
 
-    await test.step("with the note open, command search and the Help menu bring it to the front", async () => {
-      await runFromSearch(app, page, "cards.next");
-      await expect.poll(() => shownEntryId(page)).toBe("card-open-decision");
-      await pressWindowKey(app, "k", ["meta"]);
-      await search.field.fill("release notes");
-      await expect(search.rows).toHaveCount(1);
-      await expect(search.row("whats-new.show")).toHaveAttribute("aria-selected", "true");
-      await pressWindowKey(app, "Enter");
-      await expect(search.dialog).toHaveCount(0);
-      await expect.poll(() => shownEntryId(page)).toBe(noteId);
-      await expect(pastNote).toHaveCount(0);
-
-      if (HAS_APP_MENU) {
+      await test.step("with the note open, command search and the Help menu bring it to the front", async () => {
         await runFromSearch(app, page, "cards.next");
         await expect.poll(() => shownEntryId(page)).toBe("card-open-decision");
-        await chooseHelpItem(app);
+        await pressWindowKey(app, "k", ["meta"]);
+        await search.field.fill("release notes");
+        await expect(search.rows).toHaveCount(1);
+        await expect(search.row("whats-new.show")).toHaveAttribute("aria-selected", "true");
+        await pressWindowKey(app, "Enter");
+        await expect(search.dialog).toHaveCount(0);
         await expect.poll(() => shownEntryId(page)).toBe(noteId);
-      }
-      expect((await page.evaluate(() => window.infinitary.cards.list())).length).toBe(2);
-    });
+        await expect(pastNote).toHaveCount(0);
 
-    await test.step("with the note closed, both bring it back read-only, and make no new card", async () => {
-      // The note's Got it closes it; the minus only puts it aside (INF-2794).
-      // Done waits for the note to come forward (docs/keyboard.md).
-      await stageAtRest(page);
-      await runFromSearch(app, page, "cards.done");
-      await expect
-        .poll(() =>
-          page.evaluate(() => window.infinitary.cards.list().then((l) => l.map((c) => c.id))),
-        )
-        .toEqual(["card-open-decision"]);
-      await runFromSearch(app, page, "whats-new.show");
-      await expect(pastNote).toBeVisible();
-      // The note reads as it was shown, ending on where to read it again.
-      await expect(shownCardFrame(page).getByText(READ_AGAIN)).toBeVisible();
-      await page.screenshot({ path: test.info().outputPath("whats-new-past-note.png") });
-      // Escape hides a past card only once it has come forward (docs/keyboard.md).
-      await stageAtRest(page);
-      await page.keyboard.press("Escape");
-      await expect(pastNote).toHaveCount(0);
+        if (HAS_APP_MENU) {
+          await runFromSearch(app, page, "cards.next");
+          await expect.poll(() => shownEntryId(page)).toBe("card-open-decision");
+          await chooseHelpItem(app);
+          await expect.poll(() => shownEntryId(page)).toBe(noteId);
+        }
+        expect((await page.evaluate(() => window.infinitary.cards.list())).length).toBe(2);
+      });
 
-      if (HAS_APP_MENU) {
-        await chooseHelpItem(app);
+      await test.step("with the note closed, both bring it back read-only, and make no new card", async () => {
+        // The note's Got it closes it; the minus only puts it aside (INF-2794).
+        // Done waits for the note to come forward (docs/keyboard.md).
+        await stageAtRest(page);
+        await runFromSearch(app, page, "cards.done");
+        await expect
+          .poll(() =>
+            page.evaluate(() => window.infinitary.cards.list().then((l) => l.map((c) => c.id))),
+          )
+          .toEqual(["card-open-decision"]);
+        await runFromSearch(app, page, "whats-new.show");
+        await expect(pastNote).toBeVisible();
+        // The note reads as it was shown, ending on where to read it again.
+        await expect(shownCardFrame(page).getByText(READ_AGAIN)).toBeVisible();
+        await page.screenshot({ path: test.info().outputPath("whats-new-past-note.png") });
+        // Escape hides a past card only once it has come forward (docs/keyboard.md).
+        await stageAtRest(page);
+        await page.keyboard.press("Escape");
+        await expect(pastNote).toHaveCount(0);
+
+        if (HAS_APP_MENU) {
+          await chooseHelpItem(app);
+          await expect(pastNote).toBeVisible();
+          await stageAtRest(page);
+          await page.keyboard.press("Escape");
+          await expect(pastNote).toHaveCount(0);
+        }
+        expect(
+          (await page.evaluate(() => window.infinitary.cards.list())).map((card) => card.id),
+        ).toEqual(["card-open-decision"]);
+      });
+
+      await test.step("Settings → General lists the note under the version, and Enter opens it", async () => {
+        await pressWindowKey(app, ",", ["meta"]);
+        await page.getByRole("tab", { name: "General", exact: true }).click();
+        const row = settingRow(page, "version").locator(`[data-release-note="${VERSION}"]`);
+        await expect(row).toBeVisible();
+        await pressKey(row, "Enter");
+        await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
+          "data-screen-label",
+          "Settings",
+        );
         await expect(pastNote).toBeVisible();
         await stageAtRest(page);
         await page.keyboard.press("Escape");
         await expect(pastNote).toHaveCount(0);
-      }
-      expect(
-        (await page.evaluate(() => window.infinitary.cards.list())).map((card) => card.id),
-      ).toEqual(["card-open-decision"]);
-    });
+      });
 
-    await test.step("Settings → General lists the note under the version, and Enter opens it", async () => {
+      await test.step("asking Firstmate brings the same note forward", async () => {
+        // The ask ends on the first mate's answer, never on the character looking idle,
+        // which it does before the turn starts.
+        await askFirstmate(
+          page,
+          `${APP_CATALOG_PROMPT_MARKER}${JSON.stringify({ action: "show-whats-new", value: {} })}`,
+        );
+        await expect(pastNote).toBeVisible();
+        await stageAtRest(page);
+        await page.keyboard.press("Escape");
+        await expect(pastNote).toHaveCount(0);
+      });
+
+      await test.step("Keyboard settings lists it, and a key recorded there runs it", async () => {
+        const keyboard = keyboardSettings(page);
+        await runFromSearch(app, page, "settings.keyboard");
+        await showKeyless(page, "whats-new.show");
+        await expect(keyboard.row("whats-new.show")).toBeVisible();
+        await startRecording(page, "whats-new.show");
+        await pressWindowKey(app, "n", ["meta", "control"]);
+        await expect(keyboard.verdict("whats-new.show")).toHaveAttribute(
+          "data-keyboard-verdict",
+          "free",
+        );
+        await endRecording(app, page, "Enter");
+        await expect(keyboard.row("whats-new.show")).toHaveAttribute(
+          "data-keyboard-changed",
+          "true",
+        );
+        if (HAS_APP_MENU)
+          expect(await menuItemAccelerator(app, "whats-new")).toBe("Command+Control+N");
+        await page.getByRole("button", { name: "Back", exact: true }).click();
+        await expect(promptInput(page)).toBeVisible();
+        await pressWindowKey(app, "n", ["meta", "control"]);
+        await expect(pastNote).toBeVisible();
+      });
+    } finally {
+      await launched.close();
+    }
+  },
+);
+
+test(
+  "before any release note, every way in says there is none and runs nothing",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const launched = await launchApp({ withMockProvider: true });
+    try {
+      const { app, page } = launched;
+      if (HAS_APP_MENU)
+        await expect.poll(() => helpItem(app)).toEqual({ enabled: false, inHelp: true });
+      const search = commandSearch(page);
+      await pressWindowKey(app, "k", ["meta"]);
+      await search.field.fill("what's new");
+      await expect(search.row("whats-new.show")).toHaveAttribute("aria-disabled", "true");
+      await expect(search.row("whats-new.show").locator("[data-command-refusal]")).not.toBeEmpty();
+      await pressWindowKey(app, "Enter");
+      // A refused row runs nothing and leaves search open.
+      await expect(search.dialog).toBeVisible();
+      await pressWindowKey(app, "Escape");
+      await expect(search.dialog).toHaveCount(0);
+      await expect(page.locator("[data-past-card]")).toHaveCount(0);
+
       await pressWindowKey(app, ",", ["meta"]);
       await page.getByRole("tab", { name: "General", exact: true }).click();
-      const row = settingRow(page, "version").locator(`[data-release-note="${VERSION}"]`);
-      await expect(row).toBeVisible();
-      await pressKey(row, "Enter");
-      await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
-        "data-screen-label",
-        "Settings",
-      );
-      await expect(pastNote).toBeVisible();
-      await stageAtRest(page);
-      await page.keyboard.press("Escape");
-      await expect(pastNote).toHaveCount(0);
-    });
-
-    await test.step("asking Firstmate brings the same note forward", async () => {
-      // The ask ends on the first mate's answer, never on the character looking idle,
-      // which it does before the turn starts.
-      await askFirstmate(
-        page,
-        `${APP_CATALOG_PROMPT_MARKER}${JSON.stringify({ action: "show-whats-new", value: {} })}`,
-      );
-      await expect(pastNote).toBeVisible();
-      await stageAtRest(page);
-      await page.keyboard.press("Escape");
-      await expect(pastNote).toHaveCount(0);
-    });
-
-    await test.step("Keyboard settings lists it, and a key recorded there runs it", async () => {
-      const keyboard = keyboardSettings(page);
-      await runFromSearch(app, page, "settings.keyboard");
-      await showKeyless(page, "whats-new.show");
-      await expect(keyboard.row("whats-new.show")).toBeVisible();
-      await startRecording(page, "whats-new.show");
-      await pressWindowKey(app, "n", ["meta", "control"]);
-      await expect(keyboard.verdict("whats-new.show")).toHaveAttribute(
-        "data-keyboard-verdict",
-        "free",
-      );
-      await endRecording(app, page, "Enter");
-      await expect(keyboard.row("whats-new.show")).toHaveAttribute("data-keyboard-changed", "true");
-      if (HAS_APP_MENU)
-        expect(await menuItemAccelerator(app, "whats-new")).toBe("Command+Control+N");
-      await page.getByRole("button", { name: "Back", exact: true }).click();
-      await expect(promptInput(page)).toBeVisible();
-      await pressWindowKey(app, "n", ["meta", "control"]);
-      await expect(pastNote).toBeVisible();
-    });
-  } finally {
-    await launched.close();
-  }
-});
-
-test("before any release note, every way in says there is none and runs nothing", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const launched = await launchApp({ withMockProvider: true });
-  try {
-    const { app, page } = launched;
-    if (HAS_APP_MENU)
-      await expect.poll(() => helpItem(app)).toEqual({ enabled: false, inHelp: true });
-    const search = commandSearch(page);
-    await pressWindowKey(app, "k", ["meta"]);
-    await search.field.fill("what's new");
-    await expect(search.row("whats-new.show")).toHaveAttribute("aria-disabled", "true");
-    await expect(search.row("whats-new.show").locator("[data-command-refusal]")).not.toBeEmpty();
-    await pressWindowKey(app, "Enter");
-    // A refused row runs nothing and leaves search open.
-    await expect(search.dialog).toBeVisible();
-    await pressWindowKey(app, "Escape");
-    await expect(search.dialog).toHaveCount(0);
-    await expect(page.locator("[data-past-card]")).toHaveCount(0);
-
-    await pressWindowKey(app, ",", ["meta"]);
-    await page.getByRole("tab", { name: "General", exact: true }).click();
-    await expect(settingRow(page, "version")).toBeVisible();
-    await expect(settingRow(page, "version").locator("[data-release-note]")).toHaveCount(0);
-  } finally {
-    await launched.close();
-  }
-});
+      await expect(settingRow(page, "version")).toBeVisible();
+      await expect(settingRow(page, "version").locator("[data-release-note]")).toHaveCount(0);
+    } finally {
+      await launched.close();
+    }
+  },
+);
 
 // A fresh profile with five actual saved notes; no earlier test owns this history.
 test("General reveals older notes from the keyboard and opens the selected saved note", async () => {

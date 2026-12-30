@@ -103,17 +103,14 @@ function project(changes: number) {
       return undefined;
     }
   };
-  const changesOf = Array.from(
-    { length: changes },
-    (_, i): BatchChange => ({
-      taskId: `task-${i}`,
-      branch: branch(i),
-      head: headOf(branch(i)) as string,
-      title: `fix: change ${i}`,
-      body: "",
-      at: i,
-    }),
-  );
+  const changesOf = Array.from({ length: changes }, (_, i): BatchChange => ({
+    taskId: `task-${i}`,
+    branch: branch(i),
+    head: headOf(branch(i)) as string,
+    title: `fix: change ${i}`,
+    body: "",
+    at: i,
+  }));
   return { origin, home, headOf, changes: changesOf };
 }
 

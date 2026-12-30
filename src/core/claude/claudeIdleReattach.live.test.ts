@@ -67,7 +67,7 @@ function clientProcesses(): { pid: number; rssKiB: number }[] {
       comm: comm.join(" "),
     }));
   const mine = new Set([process.pid]);
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const row of rows)
       if (mine.has(row.ppid) && !mine.has(row.pid)) {

@@ -507,17 +507,16 @@ export function scriptedResponseInput(
     return frameServedInput(
       segments
         .filter((segment) => !notice(segment))
-        .map(
-          (segment): ServedSegmentInput =>
-            segment.kind === "context"
-              ? { kind: "context", body: segment.body }
-              : segment.kind === "user"
-                ? { kind: "user", origin: "captain", body: segment.body }
-                : {
-                    kind: "wake",
-                    origin: segment.origin === "captain" ? "agent" : (segment.origin ?? "agent"),
-                    body: segment.body,
-                  },
+        .map((segment): ServedSegmentInput =>
+          segment.kind === "context"
+            ? { kind: "context", body: segment.body }
+            : segment.kind === "user"
+              ? { kind: "user", origin: "captain", body: segment.body }
+              : {
+                  kind: "wake",
+                  origin: segment.origin === "captain" ? "agent" : (segment.origin ?? "agent"),
+                  body: segment.body,
+                },
         ),
     ).text;
   };

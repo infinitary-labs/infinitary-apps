@@ -27,72 +27,80 @@ import { MAC_ONLY_TAG } from "./tags";
 
 test.skip(process.platform !== "darwin", "CFFIXED_USER_HOME is macOS's");
 
-test("an unpackaged run opens the installed app's <appData>/infinitary, keeping a copy of its record first", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const home = realpathSync(scratchDir("infinitary-flavor-home-"));
-  const appSupport = join(home, "Library", "Application Support");
-  const own = join(appSupport, RELEASE_USER_DATA_FOLDER);
-  // The record the installed app left, with one task, and a development folder an earlier pnpm dev left.
-  const installed = openDatabase(own);
-  seedTask(new TaskService({ db: installed, strict: true }), {
-    id: "installed-task",
-    title: "Write the release notes",
-    status: "completed",
-  });
-  installed.close();
-  mkdirSync(join(appSupport, DEV_USER_DATA_FOLDER));
-  // e2e-fixture: input -- the folder an earlier pnpm dev left, which this run must leave as it is.
-  writeFileSync(join(appSupport, DEV_USER_DATA_FOLDER, "left-by-pnpm-dev"), "kept\n");
-  const titles = (dir: string) =>
-    readSavedData(dir, (saved) => saved.prepare("SELECT id, title FROM tasks").all());
-  const inherited = { ...(process.env as Record<string, string>) };
-  delete inherited.INFINITARY_USER_DATA_DIR;
-  const app = await electron.launch({
-    artifactsDir: scratchDir("infinitary-pw-artifacts-"),
-    args: [builtAppDir(), "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-    env: {
-      ...inherited,
-      ELECTRON_RENDERER_URL: "",
-      HOME: home,
-      CFFIXED_USER_HOME: home,
-      INFINITARY_HIDE_WINDOW: "1",
-      PI_OFFLINE: "1",
-      INFINITARY_VOICE_MODEL_READY: "1",
-      INFINITARY_CLAUDE_CLI: writeMockClaudeClient(join(home, "claude-stub")),
-    },
-  });
-  try {
-    const page = await app.firstWindow();
-    await expect
-      .poll(() => page.evaluate(() => window.infinitary.app.healthcheck()))
-      .toMatchObject({ ok: true });
+test(
+  "an unpackaged run opens the installed app's <appData>/infinitary, keeping a copy of its record first",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const home = realpathSync(scratchDir("infinitary-flavor-home-"));
+    const appSupport = join(home, "Library", "Application Support");
+    const own = join(appSupport, RELEASE_USER_DATA_FOLDER);
+    // The record the installed app left, with one task, and a development folder an earlier pnpm dev left.
+    const installed = openDatabase(own);
+    seedTask(new TaskService({ db: installed, strict: true }), {
+      id: "installed-task",
+      title: "Write the release notes",
+      status: "completed",
+    });
+    installed.close();
+    mkdirSync(join(appSupport, DEV_USER_DATA_FOLDER));
+    // e2e-fixture: input -- the folder an earlier pnpm dev left, which this run must leave as it is.
+    writeFileSync(join(appSupport, DEV_USER_DATA_FOLDER, "left-by-pnpm-dev"), "kept\n");
+    const titles = (dir: string) =>
+      readSavedData(dir, (saved) => saved.prepare("SELECT id, title FROM tasks").all());
+    const inherited = { ...(process.env as Record<string, string>) };
+    delete inherited.INFINITARY_USER_DATA_DIR;
+    const app = await electron.launch({
+      artifactsDir: scratchDir("infinitary-pw-artifacts-"),
+      args: [builtAppDir(), "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+      env: {
+        ...inherited,
+        ELECTRON_RENDERER_URL: "",
+        HOME: home,
+        CFFIXED_USER_HOME: home,
+        INFINITARY_HIDE_WINDOW: "1",
+        PI_OFFLINE: "1",
+        INFINITARY_VOICE_MODEL_READY: "1",
+        INFINITARY_CLAUDE_CLI: writeMockClaudeClient(join(home, "claude-stub")),
+      },
+    });
+    try {
+      const page = await app.firstWindow();
+      await expect
+        .poll(() => page.evaluate(() => window.infinitary.app.healthcheck()))
+        .toMatchObject({ ok: true });
 
-    const userData = await app.evaluate(({ app }) => app.getPath("userData"));
-    expect(realpathSync(userData)).toBe(own);
-    // The copy it kept before opening the record holds the record as the installed app left it.
-    expect(titles(join(own, SOURCE_RUN_COPY_DIR))).toEqual([
-      { id: "installed-task", title: "Write the release notes" },
-    ]);
-    expect(readdirSync(join(appSupport, DEV_USER_DATA_FOLDER))).toEqual(["left-by-pnpm-dev"]);
-    expect(
-      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isVisible()),
-    ).toBe(false);
-  } finally {
-    await closeApp(app);
-  }
-  expect(titles(own)).toContainEqual({ id: "installed-task", title: "Write the release notes" });
-});
+      const userData = await app.evaluate(({ app }) => app.getPath("userData"));
+      expect(realpathSync(userData)).toBe(own);
+      // The copy it kept before opening the record holds the record as the installed app left it.
+      expect(titles(join(own, SOURCE_RUN_COPY_DIR))).toEqual([
+        { id: "installed-task", title: "Write the release notes" },
+      ]);
+      expect(readdirSync(join(appSupport, DEV_USER_DATA_FOLDER))).toEqual(["left-by-pnpm-dev"]);
+      expect(
+        await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isVisible()),
+      ).toBe(false);
+    } finally {
+      await closeApp(app);
+    }
+    expect(titles(own)).toContainEqual({ id: "installed-task", title: "Write the release notes" });
+  },
+);
 
-test("INFINITARY_USER_DATA_DIR still wins on an unpackaged run", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const launched = await launchApp();
-  try {
-    const userData = await launched.app.evaluate(({ app }) => app.getPath("userData"));
-    expect(realpathSync(userData)).toBe(realpathSync(launched.userDataDir));
-    await expect.poll(() => existsSync(join(launched.userDataDir, "firstmate.db"))).toBe(true);
-  } finally {
-    await launched.close();
-  }
-});
+test(
+  "INFINITARY_USER_DATA_DIR still wins on an unpackaged run",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const launched = await launchApp();
+    try {
+      const userData = await launched.app.evaluate(({ app }) => app.getPath("userData"));
+      expect(realpathSync(userData)).toBe(realpathSync(launched.userDataDir));
+      await expect.poll(() => existsSync(join(launched.userDataDir, "firstmate.db"))).toBe(true);
+    } finally {
+      await launched.close();
+    }
+  },
+);

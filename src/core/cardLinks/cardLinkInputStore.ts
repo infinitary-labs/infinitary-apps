@@ -125,9 +125,9 @@ export class CardLinkInputStore {
 
   private sharedOf(linkId: string): SharedRow | undefined {
     // i18n-exempt: SQL, never shown to a person
-    const row = prepared(this.db, "SELECT * FROM card_link_shared WHERE link_id = ?").get(linkId) as
-      | SharedSqlRow
-      | undefined;
+    const row = prepared(this.db, "SELECT * FROM card_link_shared WHERE link_id = ?").get(
+      linkId,
+    ) as SharedSqlRow | undefined;
     return row ? sharedFromRow(row) : undefined;
   }
 

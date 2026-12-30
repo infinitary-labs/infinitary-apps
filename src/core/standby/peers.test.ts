@@ -436,7 +436,7 @@ describe("copies that reach each other", () => {
     expect(first.next).toBe(first.files.length);
     hashed();
     const listed = { ...first, files: [...first.files] };
-    for (let from = first.next; from !== null; ) {
+    for (let from = first.next; from !== null;) {
       const page = (await mini.peers.ask(studio.deviceId, COPY_FILES_ORDER, [{ from }])) as Page;
       expect(page.seq).toBe(9);
       listed.files.push(...page.files);
@@ -446,7 +446,7 @@ describe("copies that reach each other", () => {
     const wanted = listed.files.find((file) => file.path === "crewmates/t1/transcript.jsonl");
     expect(wanted?.size).toBe(Buffer.byteLength(transcript));
     const pieces: Buffer[] = [];
-    for (let offset = 0; offset < (wanted?.size ?? 0); ) {
+    for (let offset = 0; offset < (wanted?.size ?? 0);) {
       const { data } = (await mini.peers.ask(studio.deviceId, COPY_PIECE_ORDER, [
         { path: "crewmates/t1/transcript.jsonl", offset },
       ])) as { data: string };

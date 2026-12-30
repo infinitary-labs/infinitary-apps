@@ -41,102 +41,108 @@ function saveEvidence(name: string, state: unknown) {
 }
 
 for (const theme of ["dark"] as const) {
-  test(`notification and presence refusals restore saved values and remain retryable (${theme})`, {
-    tag: MAC_ONLY_TAG,
-  }, async () => {
-    const launched = await launchApp();
-    try {
-      const { app, page } = launched;
-      const unhandled: string[] = [];
-      page.on("pageerror", (error) => unhandled.push(error.message));
-      await boxLoginItems(app);
-      await setThemeViaSettings(page, theme, { close: false });
-      const notify = settingRow(page, "notifications");
-      const login = settingRow(page, "start-at-login");
-      const dock = settingRow(page, "show-in-dock");
-      await expect(notify.getByRole("switch")).toBeChecked();
-      await expect(login.getByRole("switch")).not.toBeChecked();
-      // Show in dock is the Mac's: Settings offers it only beside a Dock.
-      if (THIS_DESKTOP.dock) await expect(dock.getByRole("switch")).toBeChecked();
-      const before = await page.evaluate(async () => ({
-        notifications: await window.infinitary.settings.getNotifications(),
-        presence: await window.infinitary.presence.get(),
-      }));
-
-      await refuseNext(app, "inf:settings:notifications:set", false, REFUSAL, true);
-      await notify.getByRole("switch").click();
-      // Its new value shows while the save is still held.
-      await expect(notify.getByRole("switch")).not.toBeChecked();
-      await releaseSave(app);
-      await assertRefusal(notify.getByRole("alert"), REFUSAL);
-      await expect(notify.getByRole("switch")).toBeChecked();
-      expect(await page.evaluate(() => window.infinitary.settings.getNotifications())).toBe(
-        before.notifications,
-      );
-      await page.screenshot({ path: test.info().outputPath(`notifications-${theme}.png`) });
-      const notificationsFailure = await notify.getByRole("alert").textContent();
-      await refuseNext(app, "inf:settings:notifications:set");
-      await refuseNext(app, "inf:settings:notifications:get");
-      await notify.getByRole("switch").click();
-      await assertRefusal(notify.getByRole("alert"));
-      await expect(notify.getByRole("alert")).not.toHaveText(notificationsFailure ?? "");
-      await expect(notify.getByRole("switch")).toBeChecked();
-      const recoveryFailure = await notify.getByRole("alert").textContent();
-      await page.screenshot({ path: test.info().outputPath(`recovery-${theme}.png`) });
-      await notify.getByRole("switch").click();
-      await expect(notify.getByRole("switch")).not.toBeChecked();
-      await expect(notify.getByRole("alert")).toHaveCount(0);
-      expect(await page.evaluate(() => window.infinitary.settings.getNotifications())).toBe(false);
-
-      await refuseNext(app, "inf:presence:set");
-      await login.getByRole("switch").click();
-      await assertRefusal(login.getByRole("alert"), REFUSAL);
-      await expect(login.getByRole("switch")).not.toBeChecked();
-      const presenceFailure = await login.getByRole("alert").textContent();
-      await page.screenshot({ path: test.info().outputPath(`login-${theme}.png`) });
-      await login.getByRole("switch").click();
-      await expect(login.getByRole("switch")).toBeChecked();
-      await expect(login.getByRole("alert")).toHaveCount(0);
-
-      // The dock setting persists before its native operation returns. A
-      // refusal must re-read that partial success, not blindly undo the click.
-      if (THIS_DESKTOP.dock) {
-        await refuseNext(app, "inf:presence:set", true);
-        await dock.getByRole("switch").click();
-        await assertRefusal(dock.getByRole("alert"), REFUSAL);
-        await expect(dock.getByRole("switch")).not.toBeChecked();
-        expect(await page.evaluate(() => window.infinitary.presence.get())).toEqual({
-          startAtLogin: true,
-          showInDock: false,
-        });
-        await page.screenshot({ path: test.info().outputPath(`dock-partial-${theme}.png`) });
-        await dock.getByRole("switch").click();
-        await expect(dock.getByRole("switch")).toBeChecked();
-        await expect(dock.getByRole("alert")).toHaveCount(0);
-      }
-
-      // Reopening reads the saved values, rather than the previous component's state.
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
-      await expect(notify.getByRole("switch")).not.toBeChecked();
-      await expect(login.getByRole("switch")).toBeChecked();
-      if (THIS_DESKTOP.dock) await expect(dock.getByRole("switch")).toBeChecked();
-      saveEvidence(`general-${theme}`, {
-        before,
-        notificationsFailure,
-        recoveryFailure,
-        presenceFailure,
-        after: await page.evaluate(async () => ({
+  test(
+    `notification and presence refusals restore saved values and remain retryable (${theme})`,
+    {
+      tag: MAC_ONLY_TAG,
+    },
+    async () => {
+      const launched = await launchApp();
+      try {
+        const { app, page } = launched;
+        const unhandled: string[] = [];
+        page.on("pageerror", (error) => unhandled.push(error.message));
+        await boxLoginItems(app);
+        await setThemeViaSettings(page, theme, { close: false });
+        const notify = settingRow(page, "notifications");
+        const login = settingRow(page, "start-at-login");
+        const dock = settingRow(page, "show-in-dock");
+        await expect(notify.getByRole("switch")).toBeChecked();
+        await expect(login.getByRole("switch")).not.toBeChecked();
+        // Show in dock is the Mac's: Settings offers it only beside a Dock.
+        if (THIS_DESKTOP.dock) await expect(dock.getByRole("switch")).toBeChecked();
+        const before = await page.evaluate(async () => ({
           notifications: await window.infinitary.settings.getNotifications(),
           presence: await window.infinitary.presence.get(),
-        })),
-        unhandled,
-      });
-      expect(unhandled).toEqual([]);
-    } finally {
-      await launched.close();
-    }
-  });
+        }));
+
+        await refuseNext(app, "inf:settings:notifications:set", false, REFUSAL, true);
+        await notify.getByRole("switch").click();
+        // Its new value shows while the save is still held.
+        await expect(notify.getByRole("switch")).not.toBeChecked();
+        await releaseSave(app);
+        await assertRefusal(notify.getByRole("alert"), REFUSAL);
+        await expect(notify.getByRole("switch")).toBeChecked();
+        expect(await page.evaluate(() => window.infinitary.settings.getNotifications())).toBe(
+          before.notifications,
+        );
+        await page.screenshot({ path: test.info().outputPath(`notifications-${theme}.png`) });
+        const notificationsFailure = await notify.getByRole("alert").textContent();
+        await refuseNext(app, "inf:settings:notifications:set");
+        await refuseNext(app, "inf:settings:notifications:get");
+        await notify.getByRole("switch").click();
+        await assertRefusal(notify.getByRole("alert"));
+        await expect(notify.getByRole("alert")).not.toHaveText(notificationsFailure ?? "");
+        await expect(notify.getByRole("switch")).toBeChecked();
+        const recoveryFailure = await notify.getByRole("alert").textContent();
+        await page.screenshot({ path: test.info().outputPath(`recovery-${theme}.png`) });
+        await notify.getByRole("switch").click();
+        await expect(notify.getByRole("switch")).not.toBeChecked();
+        await expect(notify.getByRole("alert")).toHaveCount(0);
+        expect(await page.evaluate(() => window.infinitary.settings.getNotifications())).toBe(
+          false,
+        );
+
+        await refuseNext(app, "inf:presence:set");
+        await login.getByRole("switch").click();
+        await assertRefusal(login.getByRole("alert"), REFUSAL);
+        await expect(login.getByRole("switch")).not.toBeChecked();
+        const presenceFailure = await login.getByRole("alert").textContent();
+        await page.screenshot({ path: test.info().outputPath(`login-${theme}.png`) });
+        await login.getByRole("switch").click();
+        await expect(login.getByRole("switch")).toBeChecked();
+        await expect(login.getByRole("alert")).toHaveCount(0);
+
+        // The dock setting persists before its native operation returns. A
+        // refusal must re-read that partial success, not blindly undo the click.
+        if (THIS_DESKTOP.dock) {
+          await refuseNext(app, "inf:presence:set", true);
+          await dock.getByRole("switch").click();
+          await assertRefusal(dock.getByRole("alert"), REFUSAL);
+          await expect(dock.getByRole("switch")).not.toBeChecked();
+          expect(await page.evaluate(() => window.infinitary.presence.get())).toEqual({
+            startAtLogin: true,
+            showInDock: false,
+          });
+          await page.screenshot({ path: test.info().outputPath(`dock-partial-${theme}.png`) });
+          await dock.getByRole("switch").click();
+          await expect(dock.getByRole("switch")).toBeChecked();
+          await expect(dock.getByRole("alert")).toHaveCount(0);
+        }
+
+        // Reopening reads the saved values, rather than the previous component's state.
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Settings", exact: true }).click();
+        await expect(notify.getByRole("switch")).not.toBeChecked();
+        await expect(login.getByRole("switch")).toBeChecked();
+        if (THIS_DESKTOP.dock) await expect(dock.getByRole("switch")).toBeChecked();
+        saveEvidence(`general-${theme}`, {
+          before,
+          notificationsFailure,
+          recoveryFailure,
+          presenceFailure,
+          after: await page.evaluate(async () => ({
+            notifications: await window.infinitary.settings.getNotifications(),
+            presence: await window.infinitary.presence.get(),
+          })),
+          unhandled,
+        });
+        expect(unhandled).toEqual([]);
+      } finally {
+        await launched.close();
+      }
+    },
+  );
 }
 
 function seedIntelligence() {
@@ -402,88 +408,92 @@ function savedLook(page: Page) {
   return page.evaluate(() => window.infinitary.settings.getAppearance());
 }
 
-test("appearance refusals show the saved look again and say why beside the choice", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  const launched = await launchApp();
-  try {
-    const { app, page } = launched;
-    const unhandled: string[] = [];
-    page.on("pageerror", (error) => unhandled.push(error.message));
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    const theme = settingRow(page, "theme");
-    const light = theme.getByRole("radio", { name: "Light", exact: true });
-    const dark = theme.getByRole("radio", { name: "Dark", exact: true });
-    const bodyTheme = () => page.evaluate(() => document.body.dataset.theme);
+test(
+  "appearance refusals show the saved look again and say why beside the choice",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    const launched = await launchApp();
+    try {
+      const { app, page } = launched;
+      const unhandled: string[] = [];
+      page.on("pageerror", (error) => unhandled.push(error.message));
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+      const theme = settingRow(page, "theme");
+      const light = theme.getByRole("radio", { name: "Light", exact: true });
+      const dark = theme.getByRole("radio", { name: "Dark", exact: true });
+      const bodyTheme = () => page.evaluate(() => document.body.dataset.theme);
 
-    // The choice shows at once; refused, the window takes the saved theme again.
-    await refuseNext(app, "inf:settings:appearance:set", false, REFUSAL, true);
-    await light.check();
-    await expect.poll(bodyTheme).toBe("light");
-    await releaseSave(app);
-    await assertRefusal(theme.getByRole("alert"), REFUSAL);
-    await expect(dark).toBeChecked();
-    await expect.poll(bodyTheme).toBe("dark");
-    expect((await savedLook(page)).theme).toBe("dark");
-    await light.check();
-    await expect(theme.getByRole("alert")).toHaveCount(0);
-    await expect.poll(async () => (await savedLook(page)).theme).toBe("light");
-
-    // The window wash is the Mac's: Settings offers it only beside the
-    // Mac's window material.
-    const wash = settingRow(page, "window-wash");
-    const slider = wash.getByRole("slider", { name: "Window wash" });
-    const savedWash = (await savedLook(page)).washStrength ?? 0;
-    if (THIS_DESKTOP.material) {
-      await refuseNext(app, "inf:settings:appearance:set");
-      await slider.fill(String(savedWash + 30));
-      await assertRefusal(wash.getByRole("alert"), REFUSAL);
-      await expect(slider).toHaveValue(String(savedWash));
-      // The refused wash says nothing about the theme, which stays as saved.
+      // The choice shows at once; refused, the window takes the saved theme again.
+      await refuseNext(app, "inf:settings:appearance:set", false, REFUSAL, true);
+      await light.check();
+      await expect.poll(bodyTheme).toBe("light");
+      await releaseSave(app);
+      await assertRefusal(theme.getByRole("alert"), REFUSAL);
+      await expect(dark).toBeChecked();
+      await expect.poll(bodyTheme).toBe("dark");
+      expect((await savedLook(page)).theme).toBe("dark");
+      await light.check();
       await expect(theme.getByRole("alert")).toHaveCount(0);
-      expect(await savedLook(page)).toMatchObject({ theme: "light", washStrength: savedWash });
+      await expect.poll(async () => (await savedLook(page)).theme).toBe("light");
+
+      // The window wash is the Mac's: Settings offers it only beside the
+      // Mac's window material.
+      const wash = settingRow(page, "window-wash");
+      const slider = wash.getByRole("slider", { name: "Window wash" });
+      const savedWash = (await savedLook(page)).washStrength ?? 0;
+      if (THIS_DESKTOP.material) {
+        await refuseNext(app, "inf:settings:appearance:set");
+        await slider.fill(String(savedWash + 30));
+        await assertRefusal(wash.getByRole("alert"), REFUSAL);
+        await expect(slider).toHaveValue(String(savedWash));
+        // The refused wash says nothing about the theme, which stays as saved.
+        await expect(theme.getByRole("alert")).toHaveCount(0);
+        expect(await savedLook(page)).toMatchObject({ theme: "light", washStrength: savedWash });
+      }
+
+      const size = settingRow(page, "size");
+      const savedSize = (await savedLook(page)).size;
+      const shown = await app.browserWindow(page);
+      // A read alone, so it may ask again when the main process loses its answer.
+      const zoom = () =>
+        readInMain(() => shown.evaluate((window) => window.webContents.getZoomFactor()));
+      // The size shows at once, as the theme does, while the window zooms only
+      // to what is saved: a pick still unanswered keeps the saved zoom. The
+      // check reads the pill right after its click, as the window-picture
+      // journeys' size choice does, so a pill that waited for the answer fails.
+      await refuseNext(app, "inf:settings:appearance:set", false, REFUSAL, true);
+      await size.getByRole("radio", { name: "110%", exact: true }).check();
+      expect(await zoom()).toBe(1);
+      await releaseSave(app);
+      await assertRefusal(size.getByRole("alert"), REFUSAL);
+      await expect(size.getByRole("radio", { name: "100%", exact: true })).toBeChecked();
+      expect(await zoom()).toBe(1);
+      await expect(wash.getByRole("alert")).toHaveCount(0);
+      expect((await savedLook(page)).size).toBe(savedSize);
+
+      // The unit is a look choice too, told where it is chosen.
+      await page.getByRole("tab", { name: "Usage", exact: true }).click();
+      const unit = page.getByRole("radiogroup", { name: "Show usage as", exact: true });
+      await refuseNext(app, "inf:settings:appearance:set");
+      await unit.getByRole("radio", { name: "Tokens", exact: true }).click();
+      await assertRefusal(settingsFeedback(page, "usage-unit"), REFUSAL);
+      await expect(unit.getByRole("radio", { name: "Estimated $", exact: true })).toBeChecked();
+      await unit.getByRole("radio", { name: "Tokens", exact: true }).check();
+      await expect(settingsFeedback(page, "usage-unit")).toHaveCount(0);
+      await expect.poll(async () => (await savedLook(page)).usageUnit).toBe("tokens");
+
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+      await expect(light).toBeChecked();
+      if (THIS_DESKTOP.material) await expect(slider).toHaveValue(String(savedWash));
+      await expect(page.locator('[data-setting] [role="alert"]')).toHaveCount(0);
+      expect(unhandled).toEqual([]);
+    } finally {
+      await launched.close();
     }
-
-    const size = settingRow(page, "size");
-    const savedSize = (await savedLook(page)).size;
-    const shown = await app.browserWindow(page);
-    // A read alone, so it may ask again when the main process loses its answer.
-    const zoom = () =>
-      readInMain(() => shown.evaluate((window) => window.webContents.getZoomFactor()));
-    // The size shows at once, as the theme does, while the window zooms only
-    // to what is saved: a pick still unanswered keeps the saved zoom. The
-    // check reads the pill right after its click, as the window-picture
-    // journeys' size choice does, so a pill that waited for the answer fails.
-    await refuseNext(app, "inf:settings:appearance:set", false, REFUSAL, true);
-    await size.getByRole("radio", { name: "110%", exact: true }).check();
-    expect(await zoom()).toBe(1);
-    await releaseSave(app);
-    await assertRefusal(size.getByRole("alert"), REFUSAL);
-    await expect(size.getByRole("radio", { name: "100%", exact: true })).toBeChecked();
-    expect(await zoom()).toBe(1);
-    await expect(wash.getByRole("alert")).toHaveCount(0);
-    expect((await savedLook(page)).size).toBe(savedSize);
-
-    // The unit is a look choice too, told where it is chosen.
-    await page.getByRole("tab", { name: "Usage", exact: true }).click();
-    const unit = page.getByRole("radiogroup", { name: "Show usage as", exact: true });
-    await refuseNext(app, "inf:settings:appearance:set");
-    await unit.getByRole("radio", { name: "Tokens", exact: true }).click();
-    await assertRefusal(settingsFeedback(page, "usage-unit"), REFUSAL);
-    await expect(unit.getByRole("radio", { name: "Estimated $", exact: true })).toBeChecked();
-    await unit.getByRole("radio", { name: "Tokens", exact: true }).check();
-    await expect(settingsFeedback(page, "usage-unit")).toHaveCount(0);
-    await expect.poll(async () => (await savedLook(page)).usageUnit).toBe("tokens");
-
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    await expect(light).toBeChecked();
-    if (THIS_DESKTOP.material) await expect(slider).toHaveValue(String(savedWash));
-    await expect(page.locator('[data-setting] [role="alert"]')).toHaveCount(0);
-    expect(unhandled).toEqual([]);
-  } finally {
-    await launched.close();
-  }
-});
+  },
+);

@@ -63,7 +63,7 @@ const CUT_BY_CLASS = /(^|\s)inf-(?!(grid|mono|muted|option|panel|row)(\s|$))/;
 /** Whether something on the element could keep its words from the person's eyes; `appClass` is one the app itself drew it with. */
 const mayHide = (node: Node, appClass?: string) =>
   !DRAWS_ALL.has(tagOf(node)) ||
-  ["hidden", "inert", "popover", "nowrap"].some((name) => node.attribs?.[name] !== undefined) ||
+  ["hidden", "inert", "popover"].some((name) => node.attribs?.[name] !== undefined) ||
   HIDDEN_BY_HOOK.some((name) => hookValue(node.attribs, name) !== undefined) ||
   (node.attribs?.class !== appClass && CUT_BY_CLASS.test(node.attribs?.class ?? "")) ||
   // The one style the app's own cards put on quoted words, which only keeps their line breaks.

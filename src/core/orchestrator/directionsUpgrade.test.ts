@@ -52,7 +52,7 @@ const CLOSED: Record<string, Closed & { stays: boolean }> = {
   },
   // Where the words stood beside others takes back no click on them.
   "in-a-table": {
-    body: `<table><tr><th>Rule</th><td>${WORDS}</td></tr></table>`,
+    body: `<table><tr><th>Rule</th><td nowrap>${WORDS}</td></tr></table>`,
     actions: [KEEP, NOT_NOW],
     pressed: "keep",
     stays: true,

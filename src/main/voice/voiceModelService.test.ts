@@ -31,7 +31,7 @@ const SMALL_BYTES = Object.fromEntries(
   VOICE_MODEL_FILES.map((file) => [file, Math.ceil(VOICE_MODEL_FILE_BYTES[file] / 10_000)]),
 ) as Record<VoiceModelFile, number>;
 const smallFiles = async () =>
-  WHISPER_FILES.map((file) => ({ ...file, bytes: SMALL_BYTES[file.file as VoiceModelFile] }));
+  WHISPER_FILES.map((file) => ({ ...file, bytes: Math.ceil(file.bytes / 10_000) }));
 
 type Serving = {
   /** Chunk sizes the body cycles through; one entry larger than every file sends it whole. */

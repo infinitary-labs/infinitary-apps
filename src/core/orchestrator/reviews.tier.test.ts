@@ -18,6 +18,7 @@ import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it, vi } from "vitest";
 import careCarefulGuide from "../../../resources/runbooks/care/careful.json" with { type: "json" };
+import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import {
   bundledRunbooks,
   completionBody,
@@ -286,14 +287,17 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
             }),
           ).rejects.toThrow("heard from the captain");
           expect(tasks.get(taskId)?.delivery?.liveValidation?.permissions).toHaveLength(0);
-          knowledge?.directions.change({
-            op: "revise",
-            id: "d:shared-proof",
-            expectedRevision: 1,
-            text: sharedProof,
-            reason: "The captain said it in their own words.",
-            heard: { from: "turn" },
-          });
+          knowledge?.directions.change(
+            {
+              op: "revise",
+              id: "d:shared-proof",
+              expectedRevision: 1,
+              text: sharedProof,
+              reason: "The captain said it in their own words.",
+              heard: { from: "turn" },
+            },
+            CONFIRMED,
+          );
         }
         await report(
           "The proposed write needs code review and the captain's approval.",

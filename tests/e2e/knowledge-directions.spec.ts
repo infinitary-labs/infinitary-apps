@@ -7,6 +7,7 @@ import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { openDatabase } from "../../src/core/storage/db";
 import * as panelWords from "../../src/panels/knowledge/messages.generated";
+import { CONFIRMED } from "../helpers/confirmedDirections";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import {
@@ -74,14 +75,17 @@ test("directions stay distinct from personal facts in the browser and in Firstma
   let fact = "";
   let beforeHistory: unknown;
   try {
-    knowledge.directions.change({
-      op: "add",
-      id: DIRECTION.id,
-      scope: HARBOR.id,
-      text: DIRECTION.first,
-      reason: DIRECTION.first,
-      heard: DIRECTION.heardOn,
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: DIRECTION.id,
+        scope: HARBOR.id,
+        text: DIRECTION.first,
+        reason: DIRECTION.first,
+        heard: DIRECTION.heardOn,
+      },
+      CONFIRMED,
+    );
     // Forty short directions exceed the former budget once labels are rendered.
     for (let i = 0; i < 39; i += 1) {
       knowledge.directions.change({

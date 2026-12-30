@@ -8,6 +8,7 @@
  * mate's own tools over the real knowledge collection and task record.
  */
 import { expect, it, vi } from "vitest";
+import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import { fakeClockEachTest, setup, tick, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import { DecisionStore } from "../storage/decisionStore";
@@ -35,15 +36,18 @@ async function harbor() {
   });
   const { repo } = await h.repos.setup({ kind: "init", name: "harbor" });
   const knowledge = h.knowledge as KnowledgeService;
-  const add = (id: string, text: string, heard: boolean) =>
-    knowledge.directions.change({
-      op: "add",
-      id,
-      scope: repo.id,
-      text,
-      reason: "The captain said so.",
-      ...(heard ? { heard: { from: "turn" as const } } : {}),
-    });
+  const add = (id: string, text: string, confirmed: boolean) =>
+    knowledge.directions.change(
+      {
+        op: "add",
+        id,
+        scope: repo.id,
+        text,
+        reason: "The captain said so.",
+        heard: { from: "turn" },
+      },
+      confirmed ? CONFIRMED : {},
+    );
   add("d-harbor-fixes", FIXES, true);
   add("d-harbor-guess", "In harbor, docs fixes merge on their own.", false);
   await h.agent.converse("Start the harbor fixes.");

@@ -22,6 +22,7 @@
  * asks first and in one that merges on its own.
  */
 import { expect, it, vi } from "vitest";
+import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import { fakeClockEachTest, setup, tick, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import { DecisionStore } from "../storage/decisionStore";
@@ -31,7 +32,7 @@ fakeClockEachTest();
 
 const MERGING = ["unsaid", "project", "words-on", "words-off"] as const;
 const WORK = ["change", "queued", "answer", "folder", "no-project"] as const;
-const DIRECTIONS = ["heard", "unheard", "use-off", "none"] as const;
+const DIRECTIONS = ["heard", "guidance", "use-off", "none"] as const;
 const PROJECT = ["asks-first", "merges"] as const;
 
 type Case = {
@@ -79,14 +80,17 @@ async function run(c: Case): Promise<string[]> {
   h.repos.configure(repo.id, { autonomy: c.project === "merges" });
   // d:d-9yi5fx's item 1 in a project's words; scoped everywhere so work with no project is served it too.
   if (c.directions !== "none")
-    (h.knowledge as KnowledgeService).directions.change({
-      op: "add",
-      id: "d-harbor-fixes",
-      scope: "everywhere",
-      text: "A pull request that is only a fix for a held batch merges on its own once all its checks pass. Everything else asks first.",
-      reason: "The captain said so.",
-      ...(c.directions === "unheard" ? {} : { heard: { from: "turn" as const } }),
-    });
+    (h.knowledge as KnowledgeService).directions.change(
+      {
+        op: "add",
+        id: "d-harbor-fixes",
+        scope: "everywhere",
+        text: "A pull request that is only a fix for a held batch merges on its own once all its checks pass. Everything else asks first.",
+        reason: "The captain said so.",
+        heard: { from: "turn" },
+      },
+      c.directions === "guidance" ? {} : CONFIRMED,
+    );
   await h.agent.converse("Repair the held batch.");
   const spawn = toolsOf(h.specs).get("spawn_crewmate");
   if (!spawn) throw new Error("Missing spawn_crewmate");

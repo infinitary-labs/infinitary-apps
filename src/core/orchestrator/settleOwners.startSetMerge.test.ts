@@ -13,6 +13,7 @@
 import type { DecisionAnswer, DecisionQuestion, DecisionState } from "@shared/decisions";
 import { directionAsksIn } from "@shared/knowledge";
 import { describe, expect, it, vi } from "vitest";
+import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import {
   completionBody,
   fakeCrewmate,
@@ -134,13 +135,16 @@ function directionsRead(
       }) as unknown as ComputerCopiesSide,
   } satisfies SetupExtras;
   const record = (scope: string) =>
-    knowledge?.directions.change({
-      op: "add",
-      ...NEW,
-      scope,
-      reason: "The captain said so.",
-      heard: { from: "turn" },
-    });
+    knowledge?.directions.change(
+      {
+        op: "add",
+        ...NEW,
+        scope,
+        reason: "The captain said so.",
+        heard: { from: "turn" },
+      },
+      CONFIRMED,
+    );
   const turnOn = () => {
     on = true;
   };

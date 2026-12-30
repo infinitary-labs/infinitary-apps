@@ -11,6 +11,7 @@
  */
 import type { ForgeWriteAsk } from "@shared/writeAsk";
 import { afterEach, describe, expect, it } from "vitest";
+import { CONFIRMED } from "../../../../../tests/helpers/confirmedDirections";
 import { cleanup, fixture } from "../../../../../tests/helpers/githubGatewayHarness";
 import { seedDelivery } from "../../../../../tests/helpers/taskDelivery";
 import { KnowledgeService } from "../../../knowledge/knowledgeService";
@@ -50,14 +51,17 @@ async function gateway() {
 describe("a kept write passed by a yes that still stands", () => {
   it("sends a side-effect task's reply once on a heard direction, with no card, and keeps it taken naming the direction", async () => {
     const { knowledge, writeAs, service, tasks, asks, sent } = await gateway();
-    knowledge.directions.change({
-      op: "add",
-      id: "intake-replies",
-      scope: METER.id,
-      text: INTAKE_RULE,
-      reason: "The captain said so in their own words.",
-      heard: { from: "turn" },
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "intake-replies",
+        scope: METER.id,
+        text: INTAKE_RULE,
+        reason: "The captain said so in their own words.",
+        heard: { from: "turn" },
+      },
+      CONFIRMED,
+    );
     const answer = (
       await writeAs("task-side-effect").run({ ...REPLY, allowance: "d:intake-replies" })
     ).text;
@@ -90,14 +94,17 @@ describe("a kept write passed by a yes that still stands", () => {
 
   it("keeps an answer task's reply for the click whichever yes in words it names, and says on the card that only the task makes it ask", async () => {
     const { knowledge, writeAs, asks, sent, tasks } = await gateway();
-    knowledge.directions.change({
-      op: "add",
-      id: "intake-replies",
-      scope: METER.id,
-      text: INTAKE_RULE,
-      reason: "The captain said so in their own words.",
-      heard: { from: "turn" },
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "intake-replies",
+        scope: METER.id,
+        text: INTAKE_RULE,
+        reason: "The captain said so in their own words.",
+        heard: { from: "turn" },
+      },
+      CONFIRMED,
+    );
     seedDelivery(tasks, "task-3", {
       captainAllowances: [
         {
@@ -145,14 +152,17 @@ describe("a kept write passed by a yes that still stands", () => {
       text: INTAKE_RULE,
       reason: "The first mate's reading of an earlier choice.",
     });
-    knowledge.directions.change({
-      op: "add",
-      id: "old-replies",
-      scope: METER.id,
-      text: "Post plain replies on outside issues without asking.",
-      reason: "The captain said so in their own words.",
-      heard: { from: "turn" },
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "old-replies",
+        scope: METER.id,
+        text: "Post plain replies on outside issues without asking.",
+        reason: "The captain said so in their own words.",
+        heard: { from: "turn" },
+      },
+      CONFIRMED,
+    );
     knowledge.directions.change({
       op: "retire",
       id: "d:old-replies",
@@ -232,14 +242,17 @@ describe("a kept write passed by a yes that still stands", () => {
 
   it("keeps an unsafe data reader's write and a write to another project for the click, whatever yes they name", async () => {
     const { knowledge, writeAs, presentReaderAsk, asks, sent } = await gateway();
-    knowledge.directions.change({
-      op: "add",
-      id: "intake-replies",
-      scope: METER.id,
-      text: INTAKE_RULE,
-      reason: "The captain said so in their own words.",
-      heard: { from: "turn" },
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "intake-replies",
+        scope: METER.id,
+        text: INTAKE_RULE,
+        reason: "The captain said so in their own words.",
+        heard: { from: "turn" },
+      },
+      CONFIRMED,
+    );
     const allowance = "d:intake-replies";
     const passedNothing = `The allowance ${allowance} passed nothing: a named yes passes only a write this task would keep on its own project or through the github.com sign-in, never an unsafe data reader's write, one through an integration, one to another project outside the github.com sign-in, or one from a task that only answers.`;
 
@@ -267,14 +280,17 @@ describe("a kept write passed by a yes that still stands", () => {
 
   it("never sends again a write sent on a yes whose outcome is unknown", async () => {
     const { knowledge, writeAs, service, asks, sent } = await gateway();
-    knowledge.directions.change({
-      op: "add",
-      id: "intake-replies",
-      scope: METER.id,
-      text: INTAKE_RULE,
-      reason: "The captain said so in their own words.",
-      heard: { from: "turn" },
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "intake-replies",
+        scope: METER.id,
+        text: INTAKE_RULE,
+        reason: "The captain said so in their own words.",
+        heard: { from: "turn" },
+      },
+      CONFIRMED,
+    );
     const answer = (
       await writeAs("task-side-effect").run({
         method: "POST",

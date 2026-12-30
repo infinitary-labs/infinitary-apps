@@ -13,6 +13,7 @@ import type { ForgeWriteAsk, WriteAskOutcome } from "@shared/writeAsk";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { main, type OverrideEntry } from "../scripts/export-corpus.ts";
 import { main as extractDispatchMain } from "../scripts/extract-dispatch-corpus.ts";
+import { CONFIRMED } from "./helpers/confirmedDirections";
 import {
   BACKUP_TURNS,
   buildFixture,
@@ -1103,14 +1104,17 @@ describe("corpus export - the R1 corrections", { timeout: 30_000 }, () => {
       projects: { get: (id) => (id === nimbus.id ? nimbus : undefined), list: () => [nimbus] },
     });
     const rule = "Release checks on Nimbus may run and merge without asking me.";
-    knowledge.directions.change({
-      op: "add",
-      id: "release-checks",
-      scope: nimbus.id,
-      text: rule,
-      reason: "The captain said so.",
-      heard: { from: "turn" },
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "release-checks",
+        scope: nimbus.id,
+        text: rule,
+        reason: "The captain said so.",
+        heard: { from: "turn" },
+      },
+      CONFIRMED,
+    );
     const overrides = new CaptainOverrides(
       { tasks, inbox: new InboxStore(db, { now: () => clock }), knowledge },
       {

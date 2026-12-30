@@ -1,0 +1,192 @@
+/**
+ * The one pass over directions an earlier build kept as the person's yes
+ * (INF-22659's approved plan: "Directions marked heard before this keep their
+ * yes only when their exact words were clicked; the rest go on one card, once,
+ * none ticked"; docs/knowledge.md, "Directions from before a click confirmed
+ * them"). Each case is a closed card shaped as those builds kept it, over the
+ * real knowledge collection and inbox.
+ */
+
+import type { CardAnswer } from "@shared/cardAnswers";
+import type { CardAction } from "@shared/cards";
+import type { KnowledgeDirectionHeard } from "@shared/knowledge";
+import { expect, it } from "vitest";
+import { KnowledgeService } from "../knowledge/knowledgeService";
+import type { AgentPastCard } from "../storage/cardStore";
+import { openInMemoryDatabase } from "../storage/db";
+import { InboxStore } from "../storage/inboxStore";
+import { UPGRADE_CARD_ID } from "./directionCardWords";
+import { confirmEarlierDirections } from "./directionsUpgrade";
+
+const WORDS = "Harbor patch releases go out once their checks pass.";
+const CLICKED_AT = 1_791_000_000_000;
+
+type Closed = {
+  body: string;
+  actions: CardAction[];
+  pressed: string;
+  answers?: CardAnswer[];
+  by?: "captain" | "firstmate";
+  voice?: true;
+  dismissed?: true;
+};
+const KEEP: CardAction = { id: "keep", label: "Keep it", default: true };
+const NOT_NOW: CardAction = { id: "not-now", label: "Not now", declines: true };
+const ONCE: CardAction = { id: "just-this-time", label: "Just this time", declines: true };
+const quoted = `<p>Keep this rule?</p><blockquote>${WORDS}</blockquote>`;
+const box = (id: string, text: string) =>
+  `<label><input type="checkbox" name="directions" value="d:${id}"> ${text}</label>`;
+const ticks = (...ids: string[]): CardAnswer[] => [
+  { name: "directions", values: ids.map((id) => `d:${id}`), changed: true },
+];
+
+/** Each direction's earlier card, and whether that click was a yes to its exact words. */
+const CLOSED: Record<string, Closed & { stays: boolean }> = {
+  "its-words": { body: quoted, actions: [KEEP, NOT_NOW], pressed: "keep", stays: true },
+  "words-in-markup": {
+    body: `<p>Rule: Harbor <b>patch</b> releases go out once their checks pass.</p>`,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    stays: true,
+  },
+  "offer-at-another-reach": {
+    body: quoted,
+    actions: [ONCE, { id: "keep-other", label: "Keep everywhere" }, KEEP],
+    pressed: "keep-other",
+    stays: true,
+  },
+  ticked: {
+    body: `<fieldset>${box("ticked", WORDS)}${box("else", "Another rule.")}</fieldset>`,
+    actions: [KEEP],
+    pressed: "keep",
+    answers: ticks("ticked"),
+    stays: true,
+  },
+  unticked: {
+    body: `<fieldset>${box("unticked", WORDS)}${box("else", "Another rule.")}</fieldset>`,
+    actions: [KEEP],
+    pressed: "keep",
+    answers: ticks("else"),
+    stays: false,
+  },
+  "other-words": {
+    body: "<blockquote>Harbor releases go out on Fridays.</blockquote>",
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    stays: false,
+  },
+  "folded-away": {
+    body: `<p>Keep the rule?</p><details><summary>The rule</summary>${WORDS}</details>`,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    stays: false,
+  },
+  declined: { body: quoted, actions: [KEEP, NOT_NOW], pressed: "not-now", stays: false },
+  "two-yeses": {
+    body: quoted,
+    actions: [KEEP, { id: "ship", label: "Ship it today" }],
+    pressed: "ship",
+    stays: false,
+  },
+  "written-beside": {
+    body: quoted,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    answers: [{ name: "anything_else", values: [], written: "Only on weekdays.", changed: true }],
+    stays: false,
+  },
+  "by-voice": {
+    body: quoted,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    voice: true,
+    stays: false,
+  },
+  "by-the-first-mate": {
+    body: quoted,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    by: "firstmate",
+    stays: false,
+  },
+  "put-away": {
+    body: quoted,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    dismissed: true,
+    stays: false,
+  },
+};
+
+function home() {
+  const knowledge = new KnowledgeService({
+    projects: { get: () => undefined, list: () => [] },
+  });
+  const inbox = new InboxStore(openInMemoryDatabase());
+  const add = (id: string, heard?: KnowledgeDirectionHeard, text = WORDS) =>
+    knowledge.directions.change({ op: "add", id, text, reason: "Kept.", ...(heard && { heard }) });
+  const cards = {
+    pastForAgent: (cardId: string) => {
+      const closed = CLOSED[cardId.replace(/^card-/, "")];
+      if (!closed) return undefined;
+      const { body, actions, pressed, answers = [], by = "captain", dismissed } = closed;
+      const ending = dismissed
+        ? { how: "dismissed", by, at: CLICKED_AT }
+        : { how: "chose", actionId: pressed, by, at: CLICKED_AT };
+      return {
+        id: cardId,
+        title: "Keep this rule?",
+        body,
+        actions,
+        answers,
+        ending,
+      } as unknown as AgentPastCard;
+    },
+    resolvedByVoice: (cardId: string) => Boolean(CLOSED[cardId.replace(/^card-/, "")]?.voice),
+  };
+  const run = () => confirmEarlierDirections({ directions: knowledge.directions, inbox, cards });
+  const rows = () =>
+    knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false });
+  return { knowledge, add, run, rows };
+}
+
+it("keeps a yes only where the person clicked the exact words, and asks about the rest", () => {
+  const { add, run, rows } = home();
+  for (const id of Object.keys(CLOSED))
+    add(id, { from: "card", card: `card-${id}`, title: "Keep this rule?" });
+  add("typed", { from: "turn" });
+  add("in-the-window", { from: "window" });
+  add("its-card-is-gone", { from: "card", card: "card-gone" });
+  add("own-judgment");
+  run();
+  const standing = Object.fromEntries(
+    rows().map((row) => [row.id, row.confirmed ? "yes" : (row.waiting?.card ?? "guidance")]),
+  );
+  expect(standing).toEqual({
+    ...Object.fromEntries(
+      Object.entries(CLOSED).map(([id, { stays }]) => [id, stays ? "yes" : UPGRADE_CARD_ID]),
+    ),
+    typed: UPGRADE_CARD_ID,
+    "in-the-window": "yes",
+    "its-card-is-gone": UPGRADE_CARD_ID,
+    "own-judgment": "guidance",
+  });
+  expect(rows().find((row) => row.id === "its-words")?.confirmed).toEqual({
+    from: "card",
+    card: "card-its-words",
+    title: "Keep this rule?",
+    at: CLICKED_AT,
+  });
+});
+
+it("asks once ever: a rule left as guidance, or saved later, joins no second pass", () => {
+  const { knowledge, add, run, rows } = home();
+  add("typed", { from: "turn" });
+  run();
+  expect(rows()[0]?.waiting?.card).toBe(UPGRADE_CARD_ID);
+  knowledge.directions.decline(UPGRADE_CARD_ID, ["typed"]);
+  add("typed-later", { from: "turn" }, "Name harbor releases by month.");
+  run();
+  expect(rows().map((row) => row.waiting)).toEqual([undefined, undefined]);
+  expect(rows().map((row) => row.confirmed)).toEqual([undefined, undefined]);
+});

@@ -17,6 +17,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { cardReaderWritesTitle } from "../../src/shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS, INTEGRATION_ASK_WORDS } from "../../src/shared/integrations";
 import type { WriteAsk } from "../../src/shared/writeAsk";
+import { CONFIRMED } from "../helpers/confirmedDirections";
 import { scratchDir } from "../helpers/scratchDirs";
 import { askTitle, expectYeses, pressAllow } from "./allowMenu";
 import { cardBody } from "./frames";
@@ -113,7 +114,7 @@ test.afterEach(async () => {
  * asked: heard in the captain's own words, or saved on the first mate's own
  * judgment with no heard mark.
  */
-function arrange(prefix: string, direction?: "heard" | "unheard"): string {
+function arrange(prefix: string, direction?: "confirmed" | "guidance"): string {
   const userDataDir = scratchDir(prefix);
   const origin = "https://github.com/octo/meterlab.git";
   const bare = join(userDataDir, "github-meterlab.git");
@@ -146,15 +147,16 @@ function arrange(prefix: string, direction?: "heard" | "unheard"): string {
       projects: { list: () => [project], get: (id) => (id === project.id ? project : undefined) },
     });
     try {
-      knowledge.directions.change({
-        op: "add",
-        id: INTAKE_DIRECTION.id,
-        scope: METERLAB.id,
-        text: INTAKE_DIRECTION.text,
-        ...(direction === "heard"
-          ? { reason: "The captain said it in their own words.", heard: { from: "turn" } }
-          : { reason: "The first mate saved it on its own judgment." }),
-      });
+      knowledge.directions.change(
+        {
+          op: "add",
+          id: INTAKE_DIRECTION.id,
+          scope: METERLAB.id,
+          text: INTAKE_DIRECTION.text,
+          reason: "The captain asked for it.",
+        },
+        direction === "confirmed" ? CONFIRMED : {},
+      );
     } finally {
       knowledge.close();
     }
@@ -236,7 +238,7 @@ async function approvalCard(page: Page, title: string) {
 /** The captain's ask in their own words: a project direction lets plain replies go (INF-6987, A1). */
 test("a side-effect task's reply that names a heard direction goes to GitHub once, with no card, and its Activity quotes the direction", async () => {
   test.setTimeout(3 * 60_000);
-  const userDataDir = arrange("infinitary-kept-write-yes-", "heard");
+  const userDataDir = arrange("infinitary-kept-write-yes-", "confirmed");
   const { page } = await launch(userDataDir);
 
   await send(page, SEND_ON_DIRECTION.ask);
@@ -336,7 +338,7 @@ test("a side-effect task's reply that names no yes waits on the app's approval c
  * once, and its block asks the captain.
  */
 async function sendUnderMode(mode: ApprovalMode, env: Record<string, string> = {}) {
-  const userDataDir = arrange(`infinitary-kept-write-${mode}-`, "heard");
+  const userDataDir = arrange(`infinitary-kept-write-${mode}-`, "confirmed");
   const { page } = await launch(userDataDir, env);
   if (env.INFINITARY_JEV_URL) await answerDecisionsWithJev(page);
   await page.evaluate((picked) => window.infinitary.settings.setCrewActions(picked), mode);
@@ -398,7 +400,7 @@ test("under Automatic review the reviewer reads a side-effect task's reply that 
 /** An unheard direction is no yes (INF-6987, A1 tests; piece P: a direction saved on the first mate's own judgment). */
 test("a side-effect task's reply that names a direction never heard from the captain is refused, with nothing kept or sent", async () => {
   test.setTimeout(3 * 60_000);
-  const userDataDir = arrange("infinitary-kept-write-unheard-", "unheard");
+  const userDataDir = arrange("infinitary-kept-write-unheard-", "guidance");
   const { page } = await launch(userDataDir);
 
   await send(page, SEND_ON_UNHEARD.ask);
@@ -417,7 +419,7 @@ test("a side-effect task's reply that names a direction never heard from the cap
 /** The captain's pick on INF-6987's reader question: route A, a reader's writes keep the click. */
 test("an unsafe data reader's reply that names a heard direction waits on the reader's approval card and sends nothing", async () => {
   test.setTimeout(3 * 60_000);
-  const userDataDir = arrange("infinitary-kept-write-reader-", "heard");
+  const userDataDir = arrange("infinitary-kept-write-reader-", "confirmed");
   const { page } = await launch(userDataDir);
 
   await send(page, SEND_AS_READER.ask);
@@ -579,7 +581,7 @@ test("after the captain's click sends one reply, the next reply's approval card'
  */
 test("a write to another repository asks on the app's approval card, and after Allow for this task the next writes there go with no card through either tool, listed in Settings", async () => {
   test.setTimeout(4 * 60_000);
-  const userDataDir = arrange("infinitary-kept-write-one-card-", "heard");
+  const userDataDir = arrange("infinitary-kept-write-one-card-", "confirmed");
   const { app, page } = await launch(userDataDir);
   const issues = () =>
     github?.requests().filter((entry) => entry === "POST /repos/octo/website/issues") ?? [];

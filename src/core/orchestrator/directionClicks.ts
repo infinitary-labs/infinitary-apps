@@ -1,5 +1,5 @@
 import { mergeEffectOf, settleEffectOf } from "@shared/cardActionEffects";
-import { anythingElseOf, type CardAnswer } from "@shared/cardAnswers";
+import { ANYTHING_ELSE_ANSWER, type CardAnswer } from "@shared/cardAnswers";
 import { type DomNode, ELEMENT_TYPES, textOf } from "@shared/cardHeadings";
 import type { CardAction } from "@shared/cards";
 import { hookValue } from "@shared/codeNames";
@@ -237,6 +237,26 @@ export function reachName(scope: string, name: string): string | undefined {
   return shown === REACH_EVERYWHERE || shown === REACH_FIRST_MATE ? undefined : shown;
 }
 
+/** Whether the person wrote words of their own in with their choice, in the app's field or one of the card's. */
+function wroteIn(card: { body: string; answers: readonly CardAnswer[] }): boolean {
+  const written = card.answers.filter(
+    (answer) =>
+      answer.written || (answer.changed && answer.values.some((value) => value.trim() !== "")),
+  );
+  if (written.length === 0) return false;
+  const fields = new Set(
+    [...elements(parsed(card.body))]
+      .filter(
+        (node) =>
+          tagOf(node) === "textarea" ||
+          (tagOf(node) === "input" &&
+            ["", "text", "search"].includes(node.attribs?.type?.toLowerCase() ?? "")),
+      )
+      .map((node) => node.attribs?.name),
+  );
+  return written.some((answer) => answer.name === ANYTHING_ELSE_ANSWER || fields.has(answer.name));
+}
+
 /**
  * Whether a closed card showed these exact words and reach, and the choice
  * that closed it is the one the app's line named. Words written in with the
@@ -248,7 +268,7 @@ export function clickAccepts(
   shown: ShownWords,
 ): boolean {
   const pressed = card.actions.find((action) => action.id === actionId);
-  if (!pressed || !saysYes(pressed) || anythingElseOf(card.answers)) return false;
+  if (!pressed || !saysYes(pressed) || wroteIn(card)) return false;
   return offeredIn(parsed(card.body)).some((offered) => {
     const line = offered.next;
     if (!line || !isStrip(line) || mayHide(line)) return false;
@@ -298,7 +318,7 @@ export function cardShowed(
 ): boolean {
   const yes = card.actions.filter(saysYes);
   if (!yes.some((action) => action.id === actionId) || (yes.length > 1 && !offers)) return false;
-  if (anythingElseOf(card.answers)) return false;
+  if (wroteIn(card)) return false;
   // Compared with no spacing at all, since markup inside a sentence breaks its text anywhere.
   const bare = (value: string) => value.replace(/\s+/g, "");
   const words = bare(text);

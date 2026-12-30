@@ -91,7 +91,7 @@ export function heardFromActor<A extends readonly unknown[]>(
   if (channel === "inf:repos:batch-control" && actor.kind === "firstmate")
     return [...args, true] as unknown as A;
   if (channel !== "inf:knowledge:direction:set") return args;
-  const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange;
+  const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange & { heard?: unknown };
   const heard: KnowledgeDirectionHeard | undefined =
     actor.kind === "captain"
       ? actor.pressed

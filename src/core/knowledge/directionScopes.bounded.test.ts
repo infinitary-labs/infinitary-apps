@@ -26,6 +26,7 @@
  * move between the four scopes, cited or not.
  */
 import { describe, expect, it } from "vitest";
+import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import { CaptainOverrides } from "../orchestrator/captainOverrides";
 import { openInMemoryDatabase } from "../storage/db";
 import { keptYeses } from "../tasks/alreadyAllowed";
@@ -66,24 +67,28 @@ function world(lighthouseFirst: boolean) {
   return { knowledge, addLighthouse: () => projects.push(LIGHTHOUSE) };
 }
 
-const idOf = (scope: Scope, heard: boolean) => `${scope}-${heard ? "heard" : "unheard"}`;
+const idOf = (scope: Scope, confirmed: boolean) =>
+  `${scope}-${confirmed ? "confirmed" : "guidance"}`;
 
 describe("who reads each direction scope, and which count as a yes", () => {
   for (const lighthouseFirst of [true, false])
-    it(`holds for every scope, hearing and reader, a project registered ${lighthouseFirst ? "before" : "after"} the directions`, () => {
+    it(`holds for every scope, confirmation and reader, a project registered ${lighthouseFirst ? "before" : "after"} the directions`, () => {
       const { knowledge, addLighthouse } = world(lighthouseFirst);
-      const cases: { scope: Scope; heard: boolean }[] = [];
+      const cases: { scope: Scope; confirmed: boolean }[] = [];
       for (const scope of SCOPES)
-        for (const heard of [true, false]) {
-          cases.push({ scope, heard });
-          knowledge.directions.change({
-            op: "add",
-            id: idOf(scope, heard),
-            scope,
-            text: `A rule kept for ${scope}, ${heard ? "in the captain's words" : "on the first mate's judgment"}.`,
-            reason: "The captain set it.",
-            ...(heard ? { heard: { from: "turn" as const } } : {}),
-          });
+        for (const confirmed of [true, false]) {
+          cases.push({ scope, confirmed });
+          knowledge.directions.change(
+            {
+              op: "add",
+              id: idOf(scope, confirmed),
+              scope,
+              text: `A rule kept for ${scope}, ${confirmed ? "on the captain's click" : "as guidance"}.`,
+              reason: "The captain set it.",
+              heard: { from: "turn" },
+            },
+            confirmed ? CONFIRMED : {},
+          );
         }
       if (!lighthouseFirst) addLighthouse();
 
@@ -98,7 +103,7 @@ describe("who reads each direction scope, and which count as a yes", () => {
           .standing({ kind: "firstmate", origin: "captain-turn", canCreate: true })
           .map((row) => row.id),
       );
-      expect([...firstmate].sort()).toEqual(cases.map((c) => idOf(c.scope, c.heard)).sort());
+      expect([...firstmate].sort()).toEqual(cases.map((c) => idOf(c.scope, c.confirmed)).sort());
 
       for (const project of [HARBOR, DOCK, LIGHTHOUSE, NO_PROJECT]) {
         const taskId = `t-${project.name}`;
@@ -118,11 +123,11 @@ describe("who reads each direction scope, and which count as a yes", () => {
         const yeses = new Set(
           keptYeses(tasks, record, undefined, knowledge.directions).map((yes) => yes.card),
         );
-        for (const { scope, heard } of cases) {
-          const id = idOf(scope, heard);
+        for (const { scope, confirmed } of cases) {
+          const id = idOf(scope, confirmed);
           const label = `${id} for a crewmate in ${project.name}`;
           expect(crew.has(id), label).toBe(reads(project.id, scope));
-          const yes = reads(project.id, scope) && heard;
+          const yes = reads(project.id, scope) && confirmed;
           expect(yeses.has(`d:${id}`), label).toBe(yes);
           expect(overrides.citedDirection(taskId, `d:${id}`).ok, label).toBe(yes);
         }

@@ -19,6 +19,7 @@ import type {
 import type { AppDatabase } from "../storage/db";
 import type {
   DirectionAsk,
+  DirectionRevision,
   DirectionRow,
   DirectionWaiting,
   KnowledgeStore,

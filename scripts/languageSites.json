@@ -973,10 +973,13 @@
       },
       {
         "on": [
+          "ar-XB home/project-focus-order",
           "ar-XB home/project-focus-still-click",
           "ar-XB home/project-focus-tail-language",
+          "en-XA home/project-focus-order",
           "en-XA home/project-focus-still-click",
           "en-XA home/project-focus-tail-language",
+          "pl home/project-focus-order",
           "pl home/project-focus-still-click",
           "pl home/project-focus-tail-language"
         ],

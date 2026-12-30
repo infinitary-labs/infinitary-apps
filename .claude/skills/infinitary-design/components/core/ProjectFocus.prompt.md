@@ -11,7 +11,8 @@ Focused on a project, the pill has an `--accent-dim` fill and an `--accent` bord
 After that, a quiet `--text-xs` `--fg-3` tail, "2 waiting elsewhere", counts what waits on the captain in other projects; it shows only above zero, and a press opens the row.
 
 **The open row.**
-A radio group, "Focus on a project": All projects, then one pill per project in the task board's order, 6px apart, each with its counts.
+A radio group, "Focus on a project": All projects, then one pill per project, 6px apart, each with its counts: the projects with something waiting or working first, then the quiet ones, each part in the task board's order.
+An open row and its +N menu never reorder, resize or recount a pill; what changed meanwhile shows the next time the row opens.
 The checked pill has the focused pill's accent; a project with nothing waiting, working or idle has its name in `--fg-3`.
 The row is centred on the bar, the same line as the folded pill, and held 12px inside the room between the bar's two groups when it is wider.
 A row too wide for that room ends in a +N pill with the hidden projects' waiting count, which opens a menu of the rest (`--bg-2`, a `--line-2` hairline, `--radius-m`); the focused project always keeps its pill in the row.
@@ -34,5 +35,5 @@ The pointer lights a pill only once it moves onto it; a pill the row opens under
 
 **On the iPhone and iPad.**
 The phone keeps a focus of its own, chosen from the top bar's Filter button rather than a pill in the bar (`components/devices/PhoneView`).
-Its Filter sheet lists the same choices, All projects then one row per project with its counts, and checks the focused one; ⇧⌘P opens it with focus on the checked row.
+Its Filter sheet lists the same choices, All projects then one row per project with its counts, in the row's order and as still while it is open, and checks the focused one; ⇧⌘P opens it with focus on the checked row.
 While focused, the row under the top bar carries the pill in the focused pill's accent hairline, the ×, Show all projects, and the "N waiting elsewhere" tail.

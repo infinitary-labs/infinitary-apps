@@ -147,11 +147,14 @@ fun FocusRow(session: PhoneSession, focus: ProjectFocus, openFilter: () -> Unit)
  * Filter: All projects, then each project with what waits on you, works and stands idle in it. A pick applies at once.
  * Opened from the keys, it starts on the checked row, so the arrows move from it and Enter picks: the arrows search only
  * among the focused node's neighbours, so from the sheet itself, which holds focus otherwise, they reach no row.
+ * The rows stay as they were when the sheet opened: tasks start and stop at any moment, and a project that moved forward
+ * then would slide another row under the finger.
  */
 @Composable
 fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fromKeys: Boolean, onClose: () -> Unit) {
     val palette = LocalPalette.current
     val checked = remember { FocusRequester() }
+    val pills = remember(focus) { focus.pills }
     PhoneSheet(frosted, onClose) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4)
@@ -160,7 +163,6 @@ fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fr
         ) {
             Text(PhoneMessages.`phoneFilterTitle`(), style = PhoneFonts.title, color = palette.text)
             Text(PhoneMessages.`phoneFilterProject`(), style = PhoneFonts.callout, color = palette.secondary)
-            val pills = focus.pills
             FilterChoice(PhoneMessages.`shellProjectAll`(), counts(pills.waiting, pills.working, pills.idle), focus.focus == null, "filter-all", checked) {
                 focus.choose(null); onClose()
             }

@@ -217,6 +217,8 @@ Les modèles Antigravity ne peuvent pas y travailler et, depuis un ordinateur Wi
 À partir de deux projets, la barre du haut affiche une pastille de projet.
 Appuyez dessus, ou appuyez sur ⇧⌘P (Ctrl+Shift+P sous Linux et Windows), pour ouvrir une rangée de vos projets.
 Chaque pastille compte les tâches qui vous attendent, l'équipage qui travaille en ce moment et les tâches au repos sous En cours, comme une tâche qui attend ses vérifications.
+Les projets dont des tâches vous attendent ou dont l'équipage travaille en ce moment viennent en premier, puis les autres dans l'ordre où vous les avez ajoutés.
+L'ordre ne change que lorsque vous rouvrez la rangée : aucune pastille ne bouge au moment où vous allez appuyer dessus.
 Choisissez un projet pour y concentrer la fenêtre.
 
 Tant qu’un projet a le focus :

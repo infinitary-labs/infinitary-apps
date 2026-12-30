@@ -31,10 +31,13 @@ struct PhoneFilterButton: View {
 /// the sheet. It opens just tall enough for its rows, never past half height, as the computer sheet did (INF-6131).
 /// Sections stack in one scroller, so a Tags section can join under Project.
 /// On a keyboard it opens with focus on the checked row: the arrows move, Return or Space picks and Escape closes.
+/// The rows stay as they were when the sheet opened: tasks start and stop at any moment, and a project that moved forward
+/// then would slide another row under the finger.
 struct PhoneFilterSheet: View {
     let session: ReadOnlySession
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedRow: String?
+    @State private var opened: PhoneProjectFocus.Pills?
     /// The rows' own height, the height the scroll view shows them in, and the whole sheet's height: the sheet less the
     /// scroll view is its bar and edges, so the fitted sheet is the rows plus those.
     @State private var rows: CGFloat = 0
@@ -49,6 +52,7 @@ struct PhoneFilterSheet: View {
                 VStack(alignment: .leading, spacing: PhoneTheme.space5) {
                     projects
                 }.padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
+                    .onAppear { if opened == nil { opened = session.projectPills } }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rows = $0 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
@@ -70,7 +74,7 @@ struct PhoneFilterSheet: View {
     }
 
     private var projects: some View {
-        let pills = session.projectPills
+        let pills = opened ?? session.projectPills
         let order = [Self.allRow] + pills.projects.map(\.id)
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             PhoneSectionLabel(PhoneMessages.phoneFilterProject())

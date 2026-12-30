@@ -838,6 +838,38 @@ class PhoneScreensTest : PhoneScreenFixture() {
     }
 
     /**
+     * Issue #889, whose maintainer asks that a project does not move while someone is about to press it: Harbour guide,
+     * quiet as Filter opens, starts to work while Filter is open, and comes forward only the next time Filter opens.
+     */
+    @Test fun anOpenFilterKeepsItsRowsWhileTheBoardChanges() {
+        val board = projectFocus["board"]!!
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
+        val session = inReach(computer)
+        fun top(project: String) = compose.onNodeWithTag("filter-$project").fetchSemanticsNode().positionInRoot.y
+        fun counts() = compose.onNodeWithTag("filter-p-gui").fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        compose.onNodeWithTag("project-filter").performClick()
+        val opened = listOf(top("p-web"), top("p-gui"))
+        val said = counts()
+        assertTrue("Harbour guide waits only for its checks, so it opens below Website", opened[0] < opened[1])
+
+        val running = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        val started = JsonObject(running.jsonObject + mapOf("id" to JsonPrimitive("t-guide"), "key" to JsonPrimitive("GUI-21"),
+            "projectId" to JsonPrimitive("p-gui"), "parentId" to JsonNull))
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:tasks",
+            "payload" to JsonObject(board.jsonObject + ("tasks" to JsonArray(board["tasks"].list + started))))
+        until { session.taskBoard.value?.tasks?.any { it.id == "t-guide" } == true }
+        compose.waitForIdle()
+        assertEquals(opened, listOf(top("p-web"), top("p-gui")))
+        assertEquals(said, counts())
+
+        compose.onNodeWithTag("filter-all").performClick()
+        until { compose.onAllNodesWithTag("filter-sheet").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("project-filter").performClick()
+        assertTrue("Harbour guide works now, so it comes before Website", top("p-gui") < top("p-web"))
+        picture("filter-busy-first")
+    }
+
+    /**
      * Live proof: Escape closes the sheet on top (docs/android.md, "Keyboard") even right after it opens, while nothing
      * in it holds focus yet.
      */

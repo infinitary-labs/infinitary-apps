@@ -25,13 +25,25 @@ How the pill looks and moves is the design skill's `components/core/ProjectFocus
 
 ## Which projects get a pill
 
-Every project set up in Settings gets one, in the task board's order.
+Every project set up in Settings gets one.
+The projects with a task that waits on the captain or works now come first, then the quiet ones, each part in the task board's order (`projectPillsOf`, issue #889).
+A project whose tasks are only idle, such as one waiting for its checks, stays among the quiet ones.
+The order changes only while the list is closed:
+an open row,
+its +N menu,
+and an open Filter sheet on a phone keep the order and the counts they opened with until they close,
+so no pill moves under a press (`usePillsWhileOpen`).
+The counts hold with the order because a count that comes or goes changes its pill's width and shifts every pill after it.
 A project of several repositories gets one pill, which counts and focuses the tasks of every repository in it.
 Scratch (the project with no repository) and the app's own workspace, personal, get one only while each has a task the Tasks panel lists (the captain's answer to INF-1292).
 The board's project view says which repository is the workspace (`repo.kind` is `personal`), so the rule reads a typed fact, never the name.
 An archived project gets none.
 The pill shows only while there are two projects or more; with one there is nothing to choose.
-A pill counts its project's tasks that wait on the captain, that work now and that sit idle under Working, each task once by its own state (`workingCountsOf`), so a pill and the Tasks panel's collapsed summary narrowed to its project always agree.
+A pill counts its project's tasks that wait on the captain,
+that work now and that sit idle under Working,
+each task once by its own state (`workingCountsOf`),
+so a pill at rest and the Tasks panel's collapsed summary narrowed to its project always agree;
+an open list's counts are from when it opened.
 Working splits by each row's own mark (INF-9261, the captain's "Split by color: ember counts crew working now, cyan the rest"): a task counts as working while its mark is the ember working mark - a turn, a background job, queued guidance or a settlement - and idle otherwise, a checks or batch wait included (`workingLightOf`).
 The stage's spoken count still counts a checks wait as working (INF-676); only the counts drawn beside the marks split this way.
 A task resting at Working's end, waiting on others or put off by the captain, counts in neither (`countsAsWorking`), on the phone too.
@@ -99,6 +111,7 @@ The first mate says so in a few words when the filter decided something the capt
 
 The iPhone, iPad and Android phone keep a focus of their own, picked from the top bar's Filter button (INF-2820's plan, piece 2; `docs/ios.md`, "The project filter").
 `PhoneProjectFocus` ports `projectPillsOf`, `pillShown`, `heldFocus`, `waitingElsewhere`, `linesInFocus` and `holdsBack`, and `PhoneProjectFocusTests` replays the desktop's own readings of one board, which `scripts/generate-phone-scene.ts` records.
+Its Filter sheet lists the projects in the desktop's order, and keeps that order and the counts until it closes, on Android too.
 The focus is saved on the phone for each kept computer and never written to the computer, so a Mac window's focus and the phone's are apart.
 It narrows the phone's Tasks,
 its tag row and Activity,
@@ -175,7 +188,27 @@ Before the board is read at launch the saved focus holds, so a restart never sho
 
 ## Tests
 
-- Unit: `src/shared/panelProjects.test.ts` (every panel, list and focus against the rule), `src/shared/projectFocus.test.ts` (pills, Scratch, archived, the held focus, the tail and which cards are held back), `src/renderer/src/app/stackActions.test.ts` (the stack holding, bringing back and letting a pointed-at card through), `src/renderer/src/character/crew/focusLight.test.ts` (the light on the orbit's own frames, and an open summary's project giving way over the focus) and `computers.test.ts` (that light on another computer), `src/panels/now/rows.test.ts` (the narrowed summary), `src/panels/activity/feedRows.test.ts` (Activity's lines under focus), `src/renderer/src/plugins/panelPoint.test.ts` (`focusProject` only from the captain's click or key) and `src/renderer/src/app/composer.test.ts` and `cardActions.test.ts` (the filter a message and a reply carry), `src/core/orchestrator/projectFilter.test.ts` (the filter a window or the phone says), `src/core/orchestrator/firstmateAgent.projectFilter.test.ts` (the line, and which messages keep it), `src/core/storage/conversationRead.test.ts` (a page for one project, reading on past the rest) and `src/shared/conversation.test.ts` (the strip leaving out a message the page left out).
+- Unit:
+  `src/shared/panelProjects.test.ts` (every panel,
+  list and focus against the rule),
+  `src/shared/projectFocus.test.ts` (pills,
+  their order,
+  Scratch,
+  archived,
+  the held focus,
+  the tail and which cards are held back),
+  `src/renderer/src/app/stackActions.test.ts` (the stack holding,
+  bringing back and letting a pointed-at card through),
+  `src/renderer/src/character/crew/focusLight.test.ts` (the light on the orbit's own frames,
+  and an open summary's project giving way over the focus) and `computers.test.ts` (that light on another computer),
+  `src/panels/now/rows.test.ts` (the narrowed summary),
+  `src/panels/activity/feedRows.test.ts` (Activity's lines under focus),
+  `src/renderer/src/plugins/panelPoint.test.ts` (`focusProject` only from the captain's click or key) and `src/renderer/src/app/composer.test.ts` and `cardActions.test.ts` (the filter a message and a reply carry),
+  `src/core/orchestrator/projectFilter.test.ts` (the filter a window or the phone says),
+  `src/core/orchestrator/firstmateAgent.projectFilter.test.ts` (the line,
+  and which messages keep it),
+  `src/core/storage/conversationRead.test.ts` (a page for one project,
+  reading on past the rest) and `src/shared/conversation.test.ts` (the strip leaving out a message the page left out).
 - Phone:
   `PhoneFocusLightTests` replays the desktop's light for one board of two computers and two projects;
   `PhonePanelsTests` and Android's `PhonePanelsTest` replay the desktop's panels kept under each focus;
@@ -188,4 +221,33 @@ Before the board is read at launch the saved focus holds, so a restart never sho
   and leaves the held cards out of the Conversation's Waiting on you;
   `PhoneConversationTests` reads the strip from a page read for one project;
   `PhoneTaskListTests` reads the Tasks groups and tag row narrowed to a focused project.
-- Journey: `tests/e2e/computer-clusters.spec.ts` reads a crewmate's summary lighting its project's crew on another computer, and its light going when the summary closes; `tests/e2e/project-focus.spec.ts` drives the pill by keys, the Tasks list, the stage's light, a restart and Show all projects, the held cards and hidden Activity lines coming back, the Conversation card's Everything and Cards views and the strip keeping to the focus and All projects bringing every round back, and the project filter line the first mate hears from the main box, a card reply, a Crewmate tab /feedback line and a paired phone; `tests/browser/project-focus-still-click.test.tsx` holds a still click on the pill to the row opening with no crew dimmed, moving onto a pill lighting its project (INF-1292), and Esc from the message box folding the row that click opened (INF-1294); `tasks-search.spec.ts` and `task-board.spec.ts` cover the chips as the one focus; the phone's `project-filter` part (`testProjectFilter`) picks a project from Filter on an iPhone and an iPad, narrows Tasks, its tag row, Activity and a panel, takes a panel set to another project off Panels and brings it back folded in its place at All projects, leaves Home when no panel is left, sends a message with and without the project, keeps the focus through a relaunch, drives the sheet by keys and shows every project again from the ×; the phone's `project-filter-cards` part (`testProjectFilterCards`) holds another project's cards off Home, brings them back at All projects with the late one new, and shows a held card from its notice's tap until the focus changes.
+- Journey:
+  `tests/e2e/computer-clusters.spec.ts` reads a crewmate's summary lighting its project's crew on another computer,
+  and its light going when the summary closes;
+  `tests/e2e/project-focus.spec.ts` drives the pill by keys,
+  the Tasks list,
+  the stage's light,
+  a restart and Show all projects,
+  the held cards and hidden Activity lines coming back,
+  the Conversation card's Everything and Cards views and the strip keeping to the focus and All projects bringing every round back,
+  and the project filter line the first mate hears from the main box,
+  a card reply,
+  a Crewmate tab /feedback line and a paired phone;
+  `tests/browser/project-focus-still-click.test.tsx` holds a still click on the pill to the row opening with no crew dimmed,
+  moving onto a pill lighting its project (INF-1292),
+  and Esc from the message box folding the row that click opened (INF-1294);
+  `tests/browser/project-focus-order.test.tsx` holds every pill still while the board changes under the open row,
+  and the new order to the next opening;
+  `tasks-search.spec.ts` and `task-board.spec.ts` cover the chips as the one focus;
+  the phone's `project-filter` part (`testProjectFilter`) picks a project from Filter on an iPhone and an iPad,
+  narrows Tasks,
+  its tag row,
+  Activity and a panel,
+  takes a panel set to another project off Panels and brings it back folded in its place at All projects,
+  leaves Home when no panel is left,
+  sends a message with and without the project,
+  keeps the focus through a relaunch,
+  drives the sheet by keys and shows every project again from the ×;
+  the phone's `project-filter-cards` part (`testProjectFilterCards`) holds another project's cards off Home,
+  brings them back at All projects with the late one new,
+  and shows a held card from its notice's tap until the focus changes.

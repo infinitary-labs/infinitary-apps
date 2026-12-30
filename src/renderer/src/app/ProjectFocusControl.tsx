@@ -9,7 +9,7 @@ import { motionToken } from "../design/motion";
 import { type CommandKeys, useCommandKeys } from "./keyHints";
 import { idleMark, waitingMark, workingMark } from "./projectMarks";
 import "./projectFocus.css";
-import { projectFocus, useProjectFocus } from "./projectFocus";
+import { projectFocus, usePillsWhileOpen, useProjectFocus } from "./projectFocus";
 
 /**
  * The top bar's project pill (docs/project-focus.md; the design skill's
@@ -25,7 +25,8 @@ import { projectFocus, useProjectFocus } from "./projectFocus";
  * Focused, the pill wears the accent border and a × beside it (Show all
  * projects), and a quiet tail says how many tasks wait on the captain in
  * other projects, which opens the row. A row too wide for the bar's room
- * ends in a +N pill that lists the rest.
+ * ends in a +N pill that lists the rest. The row and that list keep the pills
+ * they opened with until the row folds (`usePillsWhileOpen`).
  */
 
 /** The bar's room the row may take, in the bar's own coordinates. */
@@ -182,10 +183,11 @@ const NO_PROJECTS: readonly ProjectPill[] = [];
 
 export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   const state = useProjectFocus();
-  const { pills, focus, shown: pillShown, elsewhere } = state;
+  const { focus, shown: pillShown, elsewhere } = state;
   const openKeys = useCommandKeys("project-focus.open");
   const clearKeys = useCommandKeys("project-focus.clear");
   const [phase, setPhase] = useState<Phase>("closed");
+  const pills = usePillsWhileOpen(state.pills, state.open || phase !== "closed");
   const [placement, setPlacement] = useState<Placement | null>(null);
   const [stop, setStop] = useState<string>("all");
   const [menu, setMenu] = useState(false);

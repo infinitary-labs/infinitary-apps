@@ -13,7 +13,7 @@ import { presentBoard } from "./taskWaiting";
 
 /**
  * Which projects get a pill and what each counts (INF-1091: every project
- * set up in Settings in board order, Scratch while it has tasks, a pill's
+ * set up in Settings, Scratch while it has tasks, a pill's
  * counts the collapsed Tasks panel's; the mono tail "N waiting elsewhere").
  */
 
@@ -130,7 +130,24 @@ describe("projectPillsOf", () => {
       projects: [app, scratch, old],
       tasks: [task("x1", "p-scratch"), task("o1", "p-old")],
     });
-    expect(withScratch.projects.map((p) => p.key)).toEqual(["INF", "SCR"]);
+    expect(withScratch.projects.map((p) => p.key)).toEqual(["SCR", "INF"]);
+  });
+
+  // Issue #889: "projects with waiting or working tasks come before the quiet
+  // ones". A checks wait is idle Working (INF-9261), so its project stays quiet.
+  it("puts projects with waiting or working tasks before the quiet ones, each part in board order", () => {
+    const checks = project("p-checks", "CHK", "checks");
+    const waits = project("p-waits", "WAI", "waits");
+    const quiet = project("p-quiet", "QUI", "quiet");
+    const pills = projectPillsOf({
+      projects: [checks, site, quiet, waits, app],
+      tasks: [
+        task("c1", "p-checks", { workPosture: { state: "active", reason: "checks" } }),
+        task("w1", "p-waits", { waitingCardId: "card-1" }),
+        task("a1", "p-app", { workPosture: { state: "active", reason: "job" } }),
+      ],
+    });
+    expect(pills.projects.map((p) => p.key)).toEqual(["WAI", "INF", "CHK", "WEB", "QUI"]);
   });
 
   // INF-1292: one project of yours plus the idle workspace showed the pill,

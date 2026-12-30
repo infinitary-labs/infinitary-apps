@@ -217,6 +217,8 @@ Os modelos do Antigravity não podem trabalhar lá e, a partir de um computador 
 Com dois projetos ou mais, a barra do topo mostra uma pílula de projeto.
 Pressione-a, ou pressione ⇧⌘P (Ctrl+Shift+P no Linux e no Windows), para abrir uma fileira com seus projetos.
 Cada pílula conta as tarefas que aguardam você, a tripulação trabalhando agora e as tarefas ociosas em Trabalhando, como uma que aguarda suas verificações.
+Primeiro vêm os projetos com tarefas que aguardam você ou com tripulação trabalhando agora, depois os demais na ordem em que você os adicionou.
+A ordem só muda quando você abre a fileira de novo, então nenhuma pílula se move enquanto você vai pressioná-la.
 Escolha um projeto para focar a janela nele.
 
 Enquanto um projeto está em foco:

@@ -1,0 +1,5 @@
+# The Filter sheet's order
+
+The Filter sheet lists the projects with something waiting or working before the quiet ones, in the Mac's order (`docs/project-focus.md`, "Which projects get a pill").
+Its rows keep the order and the counts they opened with until the sheet closes, so none moves under a finger.
+`PhoneProjectFocusTest` replays the Mac's order, and `PhoneScreensTest` holds the open rows still while the board changes.

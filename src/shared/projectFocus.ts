@@ -45,7 +45,14 @@ export type ProjectPills = {
 };
 
 /**
- * Every project set up in Settings, in the task board's order, plus Scratch
+ * Whether a project's pill comes before the quiet ones (issue #889). An idle
+ * task alone does not: nothing works on it now, and nothing waits on the captain.
+ */
+const isBusy = (pill: ProjectPill) => pill.waiting > 0 || pill.working > 0;
+
+/**
+ * The projects with a waiting or working task first, then the quiet ones,
+ * each part in the task board's order: every project set up in Settings, plus Scratch
  * (the project with no repository) and the app's own workspace (its repo of
  * kind `personal`) while each has a task the Tasks panel lists, counting the
  * Done rows a board read without its closed rows left out; an archived
@@ -77,7 +84,7 @@ export function projectPillsOf(board: {
     }
     counts.set(task.projectId, entry);
   }
-  const projects = board.projects
+  const pills = board.projects
     .filter(
       (project) =>
         !project.archived &&
@@ -92,6 +99,7 @@ export function projectPillsOf(board: {
       working: counts.get(project.id)?.working ?? 0,
       idle: counts.get(project.id)?.idle ?? 0,
     }));
+  const projects = [...pills.filter(isBusy), ...pills.filter((pill) => !isBusy(pill))];
   return { projects, ...totals, waitingAboutNoProject };
 }
 

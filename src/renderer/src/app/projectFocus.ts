@@ -7,7 +7,7 @@ import {
   waitingElsewhere,
 } from "@shared/projectFocus";
 import type { TaskBoard } from "@shared/tasks";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { railStore } from "../plugins/railStore";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { namesOf } from "../settings/projectGroups";
@@ -144,6 +144,19 @@ export const projectFocus = {
 
 export function useProjectFocus(): ProjectFocusState {
   return useSyncExternalStore(projectFocus.subscribe, projectFocus.state, projectFocus.state);
+}
+
+/**
+ * The pills an open list draws: the ones it opened with until it closes, so no
+ * pill moves or resizes under a pointer about to press it (issue #889). The
+ * counts are held with the order: a count that comes or goes changes a pill's
+ * width and shifts every pill after it.
+ */
+export function usePillsWhileOpen(live: ProjectPills | null, open: boolean): ProjectPills | null {
+  const [held, setHeld] = useState<ProjectPills | null>(null);
+  if (open && held === null && live !== null) setHeld(live);
+  if (!open && held !== null) setHeld(null);
+  return (open ? held : null) ?? live;
 }
 
 /** The focus that holds now, read as it changes; null is All projects. */

@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { projectFocus, useProjectFocus } from "../app/projectFocus";
+import { projectFocus, usePillsWhileOpen, useProjectFocus } from "../app/projectFocus";
 import { CHECK } from "./icons";
 import { projectCounts } from "./PhoneBar";
 import { PhoneSheet } from "./PhoneSheet";
@@ -7,7 +7,9 @@ import { usePhoneStore } from "./phoneStore";
 
 /** The Filter sheet (design skill PhoneView): All projects first, then each project; a pick applies and closes. */
 export function PhoneFilter() {
-  const { pills, focus } = useProjectFocus();
+  const { pills: live, focus } = useProjectFocus();
+  // Mounted only while the sheet is open.
+  const pills = usePillsWhileOpen(live, true);
   const setFilterOpen = usePhoneStore((s) => s.setFilterOpen);
   const close = () => setFilterOpen(false);
   if (!pills) return null;

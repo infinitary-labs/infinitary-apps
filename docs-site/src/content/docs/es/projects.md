@@ -217,6 +217,8 @@ Los modelos de Antigravity no pueden trabajar allí y, desde una computadora con
 Con dos proyectos o más, la barra superior muestra una píldora de proyecto.
 Presiónala, o presiona ⇧⌘P (Ctrl+Shift+P en Linux y Windows), para abrir una fila con tus proyectos.
 Cada píldora cuenta las tareas que te esperan, la tripulación que trabaja ahora y las tareas en reposo dentro de Trabajando, como una que espera sus comprobaciones.
+Primero van los proyectos con tareas que te esperan o con tripulación que trabaja ahora, y después los demás en el orden en que los añadiste.
+El orden solo cambia cuando vuelves a abrir la fila, así que ninguna píldora se mueve mientras vas a presionarla.
 Elige un proyecto para centrar la ventana en él.
 
 Mientras un proyecto está en el centro:

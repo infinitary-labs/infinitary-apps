@@ -1,0 +1,11 @@
+reviewed ar/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed de/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed es/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed fr/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed ja/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed ko/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed pt-br/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed ru/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed vi/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed zh-hans/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab
+reviewed zh-hant/projects.md #focus-on-one-project read=feb292cb98527b67 lines=d6c31b78,7bc1c0ab

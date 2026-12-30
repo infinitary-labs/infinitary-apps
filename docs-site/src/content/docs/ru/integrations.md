@@ -40,7 +40,7 @@ description: Подключите GitHub, GitLab, Bitbucket, Google и серв�
 ## GitHub, GitLab, GitHub Enterprise Bitbucket и Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Здесь хранится ваш вход туда, где размещены ваши проекты.
-Как Infinitary использует его, чтобы клонировать проект и предлагать его изменения, рассказано в разделе [Проекты](/ru/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in).
+Как Infinitary использует его, чтобы клонировать проект и предлагать его изменения, рассказано в разделе [Проекты](/ru/projects/#your-github-gitlab-or-bitbucket-sign-in).
 
 - **GitHub**: вы вводите код на странице GitHub в браузере.
   Если на компьютере, где живёт ваш старпом, есть GitHub CLI, а ваша организация блокирует приложения вроде Infinitary, кнопка **Использовать GitHub CLI** берёт вход, который уже есть у GitHub CLI.

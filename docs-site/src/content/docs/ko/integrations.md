@@ -40,7 +40,7 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 ## GitHub, GitLab, GitHub Enterprise, Bitbucket, Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 프로젝트가 있는 곳의 로그인이 여기에 보관돼요.
-Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안하는 방법은 [프로젝트](/ko/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in)를 보세요.
+Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안하는 방법은 [프로젝트](/ko/projects/#your-github-gitlab-or-bitbucket-sign-in)를 보세요.
 
 - **GitHub**: 브라우저의 GitHub 페이지에 코드를 입력해요.
   일등항해사가 있는 컴퓨터에 GitHub CLI가 있고 조직이 Infinitary 같은 앱을 막는다면, **GitHub CLI 사용**이 GitHub CLI에 이미 있는 로그인을 써요.

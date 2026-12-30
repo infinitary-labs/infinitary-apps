@@ -27,7 +27,7 @@ Puedes agregar un proyecto de dos formas.
    Por cada otra computadora que hace trabajo para tu primer oficial, la fila también tiene un botón como **Carpeta en Studio Mac**: escribe la ruta de la carpeta allí, e Infinitary copia la carpeta en tu carpeta de proyectos con cada rama, cada etiqueta y cada cambio aún sin confirmar.
    Los archivos que git ignora, como `.env`, se quedan atrás, y la carpeta en esa computadora queda como está y no recibe nada del trabajo de tu tripulación; en una ventana en esa computadora, **Carpeta en esta computadora** hace la misma copia desde su selector de carpetas.
    En una carpeta que no usa git, sus archivos llegan como primer commit de la copia, y solo se quedan atrás los archivos que nombra su `.gitignore`.
-2. **Repositorio de GitHub**, **Repositorio de GitLab** **Repositorio de Bitbucket** o el botón de una organización de Azure DevOps, como **dev.azure.com/contoso repo**, clona un proyecto desde donde se aloja.
+2. **Repositorio de GitHub**, **Repositorio de GitLab** o **Repositorio de Bitbucket** clona un proyecto desde donde se aloja.
    Elígelo en **Tus repositorios de GitHub**, usa **Buscar un repositorio** para buscar, o pega su enlace.
    Con muchos repositorios, puede que algunos no se hayan revisado, y la lista lo dice; pega un enlace para agregar uno que falte.
 3. **Proyecto nuevo** empieza un proyecto vacío con el nombre que escribas.
@@ -45,9 +45,9 @@ Para un proyecto alojado en otro sitio, pídeselo a tu primer oficial.
 
 Si hay cuentas limitadas a proyectos seleccionados, **Añadir proyecto** las muestra con casillas sin marcar. Marca solo las cuentas que puede usar el proyecto nuevo. Las configuradas para **Todos los proyectos** ya lo incluyen.
 
-## Tu inicio de sesión de GitHub, GitLab, Bitbucket o Azure DevOps {#your-github-gitlab-bitbucket-or-azure-devops-sign-in}
+## Tu inicio de sesión de GitHub, GitLab o Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
-Para clonar un proyecto y ofrecer sus cambios, Infinitary usa tu inicio de sesión de GitHub, GitLab, Bitbucket o Azure DevOps.
+Para clonar un proyecto y ofrecer sus cambios, Infinitary usa tu inicio de sesión de GitHub, GitLab o Bitbucket.
 
 Si no has iniciado sesión cuando presionas **Repositorio de GitHub**, **Repositorio de GitLab** o **Repositorio de Bitbucket**, la fila muestra **Iniciar sesión en GitHub**, **Iniciar sesión en GitLab** o **Iniciar sesión en Bitbucket** en lugar de tus proyectos.
 Ese botón abre **Configuración → Integraciones**, donde viven tus inicios de sesión; consulta [Integraciones](/es/integrations/).
@@ -64,8 +64,6 @@ Los cambios de un proyecto de Bitbucket se ofrecen como solicitudes de incorpora
 La descripción de una solicitud de incorporación de cambios de Bitbucket lleva la historia como texto, y sus imágenes se quedan en la tarjeta.
 Un proyecto de Bitbucket también puede elegir solicitudes de incorporación de cambios por lotes, y sus fusiones siguen las estrategias y la cola de fusión que su rama principal tiene en bitbucket.org.
 En un proyecto de Bitbucket, tu tripulación también puede leer las canalizaciones del proyecto y el registro de un paso, poner un archivo de una versión en sus Descargas y despertarse con los comentarios nuevos en su solicitud de incorporación de cambios, igual que en GitHub y GitLab; Bitbucket no ofrece la descarga de los artefactos de una canalización.
-Para Azure DevOps, escribes la dirección de tu organización y pegas un token de acceso personal.
-Añadir proyecto lista los repositorios de todos los proyectos de la organización, y un enlace pegado añade uno que falte; una tarea de un proyecto de Azure DevOps se entrega enviando su rama.
 Tu inicio de sesión se queda en la computadora donde vive tu primer oficial.
 
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.

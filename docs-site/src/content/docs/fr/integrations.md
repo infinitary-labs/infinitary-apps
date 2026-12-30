@@ -40,7 +40,7 @@ Une connexion reste toujours à faire par vous, donc votre second vous apporte u
 ## GitHub, GitLab, GitHub Enterprise Bitbucket et Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Votre connexion à l’endroit où vos projets sont hébergés est gardée ici.
-Voir [Projets](/fr/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) pour savoir comment Infinitary l’utilise pour cloner un projet et proposer ses changements.
+Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoir comment Infinitary l’utilise pour cloner un projet et proposer ses changements.
 
 - **GitHub** : vous saisissez un code sur la page de GitHub dans votre navigateur.
   Si GitHub CLI est installé sur l’ordinateur où vit votre second et que votre organisation bloque les apps comme Infinitary, **Utiliser GitHub CLI** utilise la connexion que GitHub CLI détient déjà.

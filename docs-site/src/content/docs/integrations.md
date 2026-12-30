@@ -40,7 +40,7 @@ A sign-in is always yours to make, so your first mate brings you a card that ope
 ## GitHub, GitLab, GitHub Enterprise, Bitbucket and Azure DevOps
 
 Your sign-in to where your projects live is kept here.
-See [Projects](/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) for how Infinitary uses it to clone a project and offer its changes.
+See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infinitary uses it to clone a project and offer its changes.
 
 - **GitHub**: you enter a code on GitHub's page in your browser.
   If GitHub CLI is on the computer where your first mate lives and your organization blocks apps like Infinitary, **Use GitHub CLI** uses the sign-in GitHub CLI already holds.

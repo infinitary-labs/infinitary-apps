@@ -40,7 +40,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 ## GitHub、GitLab、GitHub Enterprise Bitbucket 和 Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 你在專案所在處的登入保存在這裡。
-Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in)。
+Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant/projects/#your-github-gitlab-or-bitbucket-sign-in)。
 
 - **GitHub**：在瀏覽器裡的 GitHub 頁面輸入一組代碼。
   如果大副所在的電腦上有 GitHub CLI，而你的組織封鎖了 Infinitary 這類應用程式，**使用 GitHub CLI** 會沿用 GitHub CLI 已有的登入。

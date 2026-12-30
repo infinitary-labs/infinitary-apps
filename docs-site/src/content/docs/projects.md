@@ -27,7 +27,7 @@ You can add a project in two ways.
    For each other computer that runs work for your first mate, the row also has a button such as **Folder on Studio Mac**: type the folder's path there, and Infinitary copies the folder into your projects folder with every branch, tag and change not yet committed.
    Files git ignores, such as `.env`, stay behind, and the folder on that computer stays as it is and gets none of your crew's work; in a window on that computer, **Folder on this computer** makes the same copy from its folder picker.
    For a folder that does not use git, its files arrive as the copy's first commit, and only files its `.gitignore` names stay behind.
-2. **GitHub repo**, **GitLab repo**, **Bitbucket repo** or an Azure DevOps organization's button, such as **dev.azure.com/contoso repo**, clones a project from where it lives.
+2. **GitHub repo**, **GitLab repo** or **Bitbucket repo** clones a project from where it lives.
    Pick it from **Your GitHub repos**, use **Find a repo** to search, or paste its link.
    With many repos, some may not be checked, and the list says so; paste a link to add one that is missing.
 3. **New project** starts an empty project with the name you type.
@@ -45,9 +45,9 @@ For a project on another host, ask your first mate.
 
 If any accounts are limited to selected projects, **Add project** lists them with unchecked boxes. Tick only the accounts this new project may use. Accounts set to **All projects** already include it.
 
-## Your GitHub, GitLab, Bitbucket or Azure DevOps sign-in
+## Your GitHub, GitLab or Bitbucket sign-in
 
-To clone a project and offer its changes, Infinitary uses your sign-in to GitHub, GitLab, Bitbucket or Azure DevOps.
+To clone a project and offer its changes, Infinitary uses your sign-in to GitHub, GitLab or Bitbucket.
 
 If you are not signed in when you press **GitHub repo**, **GitLab repo** or **Bitbucket repo**, the row shows **Sign in to GitHub**, **Sign in to GitLab** or **Sign in to Bitbucket** instead of your projects.
 That button opens **Settings → Integrations**, where your sign-ins live; see [Integrations](/integrations/).
@@ -64,8 +64,6 @@ A Bitbucket project's changes are offered as pull requests, as on GitHub and Git
 A Bitbucket pull request's description carries the story as text, and its pictures stay on the card.
 A Bitbucket project can also choose batched pull requests, and its merges follow the strategies and merge queue its main branch has on bitbucket.org.
 On a Bitbucket project your crew can also read the project's pipelines and a step's log, put a release file in its Downloads, and wake on new comments on its pull request, as on GitHub and GitLab; Bitbucket offers no download of a pipeline's artifacts.
-For Azure DevOps, you enter your organization's address and paste a personal access token.
-**Add project** lists the repos of every project in the organization, and a pasted link adds one that is missing; a task on an Azure DevOps project delivers by pushing its branch.
 Your sign-in stays on the computer where your first mate lives.
 
 If a sign-in stops working, a card asks you to sign in again.

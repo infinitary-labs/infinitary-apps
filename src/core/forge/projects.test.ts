@@ -59,14 +59,6 @@ describe("remoteProjectsText", () => {
     expect(exactName("git@gitlab.com:group/subgroup/app.git", true)).toBe("group/subgroup/app");
     expect(exactName("group/subgroup/actions/app", true)).toBe("group/subgroup/actions/app");
   });
-  // The task's intent (Azure Repos, part 1 of issue 408): a pasted Azure Repos link finds its repository exactly.
-  it("reads a pasted Azure Repos link as project/repository, in either of its spellings", () => {
-    expect(exactName("https://dev.azure.com/contoso/Platform/_git/api")).toBe("Platform/api");
-    expect(exactName("https://contoso.visualstudio.com/DefaultCollection/Platform/_git/api")).toBe(
-      "Platform/api",
-    );
-    expect(exactName("https://dev.azure.com/contoso")).toBeNull();
-  });
   it("lists what matches the name, with what app_change project-setup clone takes", async () => {
     const text = await remoteProjectsText({
       name: "meter",

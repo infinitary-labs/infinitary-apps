@@ -27,7 +27,7 @@ description: Infinitary에 프로젝트를 추가하고, 한 프로젝트에 저
    일등항해사를 위해 일을 실행하는 다른 컴퓨터마다, 이 줄에는 **Studio Mac의 폴더** 같은 버튼도 있어요. 그곳의 폴더 경로를 입력하면, Infinitary가 모든 브랜치와 태그, 아직 커밋하지 않은 변경까지 함께 폴더를 프로젝트 폴더로 복사해요.
    `.env`처럼 git이 무시하는 파일은 그대로 남고, 그 컴퓨터의 폴더는 그대로 유지되며 크루의 작업을 하나도 받지 않아요. 그 컴퓨터의 창에서는 **이 컴퓨터의 폴더**가 폴더 선택기로 같은 복사본을 만들어요.
    git을 쓰지 않는 폴더는 그 파일이 복사본의 첫 커밋이 되고, 그 폴더의 `.gitignore`가 지정한 파일만 그대로 남아요.
-2. **GitHub 저장소**, **GitLab 저장소**, **Bitbucket 저장소**, 또는 **dev.azure.com/contoso repo** 같은 Azure DevOps 조직의 버튼은 프로젝트가 있는 곳에서 프로젝트를 복제해요.
+2. **GitHub 저장소**, **GitLab 저장소**, **Bitbucket 저장소**는 프로젝트가 있는 곳에서 프로젝트를 복제해요.
    **내 GitHub 저장소**에서 고르거나, **프로젝트 찾기**로 검색하거나, 링크를 붙여 넣으세요.
    저장소가 많으면 일부는 확인되지 않을 수 있고, 목록에 그렇다고 표시돼요. 빠진 저장소는 링크를 붙여 넣어 추가하세요.
 3. **새 프로젝트**는 입력한 이름으로 빈 프로젝트를 시작해요.
@@ -45,9 +45,9 @@ description: Infinitary에 프로젝트를 추가하고, 한 프로젝트에 저
 
 일부 계정의 사용 범위가 제한되어 있으면 **프로젝트 추가**에 해당 계정이 선택 해제된 체크박스로 표시됩니다. 새 프로젝트에서 사용할 계정만 선택하세요. **모든 프로젝트**로 설정된 계정은 이미 이 프로젝트에 사용할 수 있습니다.
 
-## GitHub, GitLab, Bitbucket, Azure DevOps 로그인 {#your-github-gitlab-bitbucket-or-azure-devops-sign-in}
+## GitHub, GitLab, Bitbucket 로그인 {#your-github-gitlab-or-bitbucket-sign-in}
 
-프로젝트를 복제하고 변경을 올리려고 Infinitary는 GitHub, GitLab, Bitbucket, Azure DevOps 로그인을 써요.
+프로젝트를 복제하고 변경을 올리려고 Infinitary는 GitHub, GitLab, Bitbucket 로그인을 써요.
 
 **GitHub 저장소**, **GitLab 저장소**, **Bitbucket 저장소**를 눌렀을 때 로그인되어 있지 않으면, 그 줄에 프로젝트 대신 **GitHub에 로그인**, **GitLab에 로그인**, **Bitbucket에 로그인**이 보여요.
 그 버튼은 로그인 정보가 있는 **설정 → 연동**을 열어요. [연동](/ko/integrations/)을 보세요.
@@ -64,8 +64,6 @@ Bitbucket 프로젝트의 변경도 GitHub, GitLab처럼 끌어오기 요청으�
 Bitbucket 끌어오기 요청의 설명에는 스토리가 글로 담기고, 사진은 카드에 남아요.
 Bitbucket 프로젝트도 일괄 끌어오기 요청을 고를 수 있고, 병합은 bitbucket.org에서 기본 분기에 설정된 병합 방식과 병합 대기열을 따라요.
 Bitbucket 프로젝트에서도 GitHub, GitLab처럼 선원들이 프로젝트의 파이프라인과 단계 로그를 읽고, 릴리스 파일을 Downloads에 올리고, 끌어오기 요청의 새 댓글에 깨어날 수 있어요. 다만 Bitbucket은 파이프라인 결과물 다운로드를 제공하지 않아요.
-Azure DevOps는 조직 주소를 입력하고 개인용 액세스 토큰을 붙여 넣어요.
-프로젝트 추가에는 조직의 모든 프로젝트의 저장소가 나오고, 붙여 넣은 링크로 빠진 저장소를 추가할 수 있어요. Azure DevOps 프로젝트의 작업은 분기를 푸시해서 전달해요.
 로그인 정보는 일등항해사가 있는 컴퓨터에 남아요.
 
 로그인이 작동하지 않게 되면 카드가 다시 로그인해 달라고 해요.

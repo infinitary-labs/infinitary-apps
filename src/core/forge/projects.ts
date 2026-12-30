@@ -1,4 +1,3 @@
-import { forgeOf } from "@shared/forge";
 import type { ProjectBlock } from "@shared/projectBlocks";
 import type { ForgeProject } from "./forge";
 import { isSignInForgeFailure } from "./forge";
@@ -38,10 +37,6 @@ export type RemoteHost = {
 
 /** What a captain wrote for a project, reduced to the owner/name it may mean, or null. */
 export function exactName(written: string, nestedNamespace = false): string | null {
-  // An Azure Repos link carries its organization and `_git`, which are not the project's name.
-  const azure = forgeOf(written.trim());
-  if (azure.kind === "azure")
-    return azure.owner && azure.name ? `${azure.owner}/${azure.name}` : null;
   const text = written
     .trim()
     .replace(/^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[^@/\s]+@)?[^/:\s]*\.[^/:\s]+[:/]/i, "")

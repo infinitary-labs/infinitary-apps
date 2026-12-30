@@ -40,7 +40,7 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 ## GitHub وGitLab وGitHub Enterprise وBitbucket وAzure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 يُحفظ هنا تسجيل دخولك إلى حيث تُستضاف مشاريعك.
-راجع [المشاريع](/ar/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) لتعرف كيف يستخدمه Infinitary لاستنساخ مشروع وعرض تغييراته.
+راجع [المشاريع](/ar/projects/#your-github-gitlab-or-bitbucket-sign-in) لتعرف كيف يستخدمه Infinitary لاستنساخ مشروع وعرض تغييراته.
 
 - **GitHub**: تُدخل رمزًا في صفحة GitHub في متصفحك.
   إذا كان GitHub CLI على الحاسوب الذي يقيم عليه نائب القبطان وكانت مؤسستك تحظر تطبيقات مثل Infinitary، فإن **استخدام GitHub CLI** يستخدم تسجيل الدخول الذي يحمله GitHub CLI بالفعل.

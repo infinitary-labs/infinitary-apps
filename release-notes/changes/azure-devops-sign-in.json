@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "projects",
       "title": "Sign in to an Azure DevOps organization and add its Azure Repos projects",
-      "body": "Settings, Integrations now offers Azure DevOps. Enter your organization's address and paste a personal access token. Infinitary keeps it only when Azure DevOps accepts it, and says when it was refused, unreachable or not Azure DevOps. Add project lists the repositories of the organization's projects and says when the list was cut, and a pasted Azure Repos link adds that repository. Clones, fetches and pushes for dev.azure.com and visualstudio.com addresses go through the organization's sign-in. Tasks still deliver by pushing their branch.",
+      "body": "Settings, Integrations now offers Azure DevOps. Enter your organization's address and paste a personal access token. Infinitary keeps it only when Azure DevOps accepts it, and says when it was refused, unreachable or not Azure DevOps. Clones, fetches and pushes for dev.azure.com and visualstudio.com addresses go through the organization's sign-in. Tasks still deliver by pushing their branch.",
       "picture": {
         "dark": "azure-devops-sign-in-dark.webp",
         "light": "azure-devops-sign-in-light.webp",

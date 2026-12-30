@@ -27,7 +27,7 @@ Você pode adicionar um projeto de dois jeitos.
    Para cada outro computador que roda trabalho para seu imediato, a linha também tem um botão como **Pasta em Studio Mac**: digite o caminho da pasta lá, e o Infinitary copia a pasta para sua pasta de projetos com cada branch, cada tag e cada mudança ainda sem commit.
    Arquivos que o git ignora, como `.env`, ficam para trás, e a pasta naquele computador fica como está e não recebe nada do trabalho da sua tripulação; numa janela naquele computador, **Pasta neste computador** faz a mesma cópia pelo seletor de pastas dele.
    Numa pasta que não usa git, os arquivos dela chegam como o primeiro commit da cópia, e só ficam para trás os arquivos que o `.gitignore` dela nomeia.
-2. **Repositório do GitHub**, **Repositório do GitLab** **Repositório do Bitbucket** ou o botão de uma organização do Azure DevOps, como **dev.azure.com/contoso repo**, clona um projeto de onde ele fica.
+2. **Repositório do GitHub**, **Repositório do GitLab** ou **Repositório do Bitbucket** clona um projeto de onde ele fica.
    Escolha-o em **Seus repositórios do GitHub**, use **Buscar um repositório** para procurar ou cole o link dele.
    Com muitos repositórios, alguns podem não ter sido verificados, e a lista avisa; cole um link para adicionar um que esteja faltando.
 3. **Novo projeto** cria um projeto vazio com o nome que você digitar.
@@ -45,9 +45,9 @@ Para um projeto em outro host, peça ao seu imediato.
 
 Se houver contas limitadas a projetos selecionados, **Adicionar projeto** as lista com as caixas desmarcadas. Marque só as contas que o novo projeto pode usar. As contas em **Todos os projetos** já o incluem.
 
-## Seu login do GitHub, do GitLab, do Bitbucket ou do Azure DevOps {#your-github-gitlab-bitbucket-or-azure-devops-sign-in}
+## Seu login do GitHub, do GitLab ou do Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
-Para clonar um projeto e oferecer as mudanças dele, o Infinitary usa seu login do GitHub, do GitLab, do Bitbucket ou do Azure DevOps.
+Para clonar um projeto e oferecer as mudanças dele, o Infinitary usa seu login do GitHub, do GitLab ou do Bitbucket.
 
 Se você não tiver feito login quando pressionar **Repositório do GitHub**, **Repositório do GitLab** ou **Repositório do Bitbucket**, a linha mostra **Fazer login no GitHub**, **Fazer login no GitLab** ou **Fazer login no Bitbucket** em vez dos seus projetos.
 Esse botão abre **Ajustes → Integrações**, onde ficam seus logins; veja [Integrações](/pt-br/integrations/).
@@ -64,8 +64,6 @@ As mudanças de um projeto do Bitbucket são oferecidas como solicitações de p
 A descrição de uma solicitação de pull do Bitbucket traz a história como texto, e as imagens dela ficam no cartão.
 Um projeto do Bitbucket também pode escolher solicitações de pull em lote, e as mesclagens dele seguem as estratégias e a fila de mesclagem que o branch principal dele tem no bitbucket.org.
 Em um projeto do Bitbucket, sua tripulação também pode ler os pipelines do projeto e o log de uma etapa, colocar um arquivo de versão em Downloads e acordar com novos comentários na solicitação de pull dele, como no GitHub e no GitLab; o Bitbucket não oferece download dos artefatos de um pipeline.
-No Azure DevOps, você informa o endereço da sua organização e cola um token de acesso pessoal.
-Adicionar projeto lista os repositórios de todos os projetos da organização, e um link colado adiciona um que faltar; uma tarefa de um projeto do Azure DevOps é entregue com o push do seu branch.
 Seu login fica no computador onde seu imediato mora.
 
 Se um login parar de funcionar, um cartão pede que você faça login de novo.

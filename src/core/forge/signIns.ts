@@ -441,7 +441,9 @@ export class ForgeSignIns {
           host: provider.host,
           name: provider.name,
         })),
-        ...this.knownHosts().flatMap(({ host }) => {
+        // Add project lists a host's repositories, which an Azure DevOps organization does not offer here.
+        ...this.knownHosts().flatMap(({ host, kind }) => {
+          if (kind === "azure") return [];
           const provider = this.provider(host);
           return provider ? [{ host, name: provider.name, ...serverOf(provider) }] : [];
         }),

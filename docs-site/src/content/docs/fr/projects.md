@@ -27,7 +27,7 @@ Vous pouvez ajouter un projet de deux façons.
    Pour chaque autre ordinateur qui exécute le travail de votre second, la ligne a aussi un bouton comme **Dossier sur Studio Mac** : tapez le chemin du dossier là-bas, et Infinitary copie le dossier dans votre dossier de projets avec chaque branche, chaque tag et chaque modification pas encore commitée.
    Les fichiers que git ignore, comme `.env`, restent sur place, et le dossier sur cet ordinateur reste tel quel et ne reçoit rien du travail de votre équipage ; dans une fenêtre sur cet ordinateur, **Dossier sur cet ordinateur** fait la même copie depuis son sélecteur de dossiers.
    Pour un dossier qui n’utilise pas git, ses fichiers forment le premier commit de la copie, et seuls les fichiers que nomme son `.gitignore` restent sur place.
-2. **Dépôt GitHub**, **Dépôt GitLab** **Dépôt Bitbucket** ou le bouton d’une organisation Azure DevOps, comme **dev.azure.com/contoso repo**, clone un projet depuis l’endroit où il est hébergé.
+2. **Dépôt GitHub**, **Dépôt GitLab** ou **Dépôt Bitbucket** clone un projet depuis l’endroit où il est hébergé.
    Choisissez-le dans **Vos dépôts GitHub**, utilisez **Trouver un dépôt** pour chercher, ou collez son lien.
    Avec beaucoup de dépôts, certains peuvent ne pas avoir été vérifiés, et la liste le signale ; collez un lien pour en ajouter un qui manque.
 3. **Nouveau projet** démarre un projet vide avec le nom que vous tapez.
@@ -45,9 +45,9 @@ Pour un projet chez un autre hébergeur, demandez à votre second.
 
 Si des comptes sont limités à certains projets, **Ajouter un projet** les affiche avec des cases non cochées. Cochez uniquement ceux que le nouveau projet pourra utiliser. Les comptes réglés sur **Tous les projets** l’incluent déjà.
 
-## Votre connexion GitHub, GitLab, Bitbucket ou Azure DevOps {#your-github-gitlab-bitbucket-or-azure-devops-sign-in}
+## Votre connexion GitHub, GitLab ou Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
-Pour cloner un projet et proposer ses changements, Infinitary utilise votre connexion à GitHub, GitLab, Bitbucket ou Azure DevOps.
+Pour cloner un projet et proposer ses changements, Infinitary utilise votre connexion à GitHub, GitLab ou Bitbucket.
 
 Si vous n’êtes pas connecté quand vous appuyez sur **Dépôt GitHub**, **Dépôt GitLab** ou **Dépôt Bitbucket**, la ligne affiche **Se connecter à GitHub**, **Se connecter à GitLab** ou **Se connecter à Bitbucket** au lieu de vos projets.
 Ce bouton ouvre **Réglages → Intégrations**, où se trouvent vos connexions ; voir [Intégrations](/fr/integrations/).
@@ -64,8 +64,6 @@ Les changements d’un projet Bitbucket sont proposés en demandes de tirage, co
 La description d’une demande de tirage Bitbucket porte le récit sous forme de texte, et ses images restent sur la carte.
 Un projet Bitbucket peut aussi choisir les demandes de tirage groupées, et ses fusions suivent les stratégies et la file de fusion de sa branche principale sur bitbucket.org.
 Sur un projet Bitbucket, votre équipage peut aussi lire les pipelines du projet et le journal d’une étape, déposer un fichier de version dans ses Downloads et se réveiller à chaque nouveau commentaire sur sa demande de tirage, comme sur GitHub et GitLab ; Bitbucket ne propose pas de télécharger les artefacts d’un pipeline.
-Pour Azure DevOps, vous saisissez l’adresse de votre organisation et collez un jeton d’accès personnel.
-Ajouter un projet liste les dépôts de tous les projets de l’organisation, et un lien collé en ajoute un qui manque ; une tâche d’un projet Azure DevOps est livrée en poussant sa branche.
 Votre connexion reste sur l’ordinateur où vit votre second.
 
 Si une connexion cesse de fonctionner, une carte vous demande de vous reconnecter.

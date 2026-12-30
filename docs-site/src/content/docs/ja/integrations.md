@@ -40,7 +40,7 @@ description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続し
 ## GitHub、GitLab、GitHub Enterprise、Bitbucket、Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 プロジェクトの保管先へのサインインはここに保存されます。
-Infinitary がこのサインインを使ってプロジェクトをクローンし、変更を提案する仕組みについては、[プロジェクト](/ja/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in)を参照してください。
+Infinitary がこのサインインを使ってプロジェクトをクローンし、変更を提案する仕組みについては、[プロジェクト](/ja/projects/#your-github-gitlab-or-bitbucket-sign-in)を参照してください。
 
 - **GitHub**：ブラウザで開いた GitHub のページにコードを入力します。
   一等航海士がいるコンピューターに GitHub CLI があり、組織が Infinitary のようなアプリをブロックしている場合は、**GitHub CLI を使う** で GitHub CLI がすでに持っているサインインを使います。

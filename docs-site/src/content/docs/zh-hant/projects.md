@@ -27,7 +27,7 @@ description: 如何把專案加入 Infinitary、在一個專案裡放進多個�
    對每一台為大副執行工作的其他電腦，這一行還有一個按鈕，例如 **Studio Mac 上的資料夾**：輸入那台電腦上的資料夾路徑，Infinitary 會把這個資料夾連同每個分支、每個標籤和每處尚未提交的變更複製到你的專案資料夾。
    git 忽略的檔案，例如 `.env`，會留在原處；那台電腦上的資料夾保持原樣，也不會收到船員的任何工作。在那台電腦的視窗中，**這台電腦上的資料夾** 會從它的資料夾選擇器做出同樣的副本。
    對於不使用 git 的資料夾，其檔案成為副本的第一次提交，只有它的 `.gitignore` 列出的檔案會留在原處。
-2. **GitHub 存放庫**、**GitLab 存放庫** 、**Bitbucket 存放庫** 或 **dev.azure.com/contoso repo** 這類 Azure DevOps 組織按鈕，會從專案所在處複製專案。
+2. **GitHub 存放庫**、**GitLab 存放庫** 或 **Bitbucket 存放庫** 會從專案所在處複製專案。
    從 **你的 GitHub 存放庫** 裡挑選、用 **尋找存放庫** 搜尋，或貼上它的連結。
    存放庫很多時，可能有些沒有被讀到，清單會註明這一點；要加入缺少的存放庫，貼上它的連結即可。
 3. **新專案** 會用你輸入的名稱建立一個空白專案。
@@ -45,9 +45,9 @@ description: 如何把專案加入 Infinitary、在一個專案裡放進多個�
 
 若有帳號僅限選取的專案，**新增專案**會列出這些帳號，核取方塊預設不勾選。只勾選新專案可以使用的帳號。設為**所有專案**的帳號已包含新專案。
 
-## 你在 GitHub、GitLab、Bitbucket 或 Azure DevOps 的登入 {#your-github-gitlab-bitbucket-or-azure-devops-sign-in}
+## 你在 GitHub、GitLab 或 Bitbucket 的登入 {#your-github-gitlab-or-bitbucket-sign-in}
 
-要複製專案並提出它的變更，Infinitary 會使用你在 GitHub、GitLab、Bitbucket 或 Azure DevOps 的登入。
+要複製專案並提出它的變更，Infinitary 會使用你在 GitHub、GitLab 或 Bitbucket 的登入。
 
 如果你按下 **GitHub 存放庫**、**GitLab 存放庫** 或 **Bitbucket 存放庫** 時還沒有登入，這一列會顯示 **登入 GitHub**、**登入 GitLab** 或 **登入 Bitbucket**，而不是你的專案。
 這個按鈕會打開 **設定 → 整合**，你的登入都在那裡；請參閱[整合](/zh-hant/integrations/)。
@@ -64,8 +64,6 @@ Bitbucket 專案的變更會以 pull request 提出，和 GitHub、GitLab 一樣
 Bitbucket pull request 的說明會以文字承載變更故事，圖片則留在卡片上。
 Bitbucket 專案也可以選擇批次 pull request，它的合併會遵循它在 bitbucket.org 上主要分支的合併策略和合併佇列。
 在 Bitbucket 專案上，船員也能讀取專案的 pipeline 和某個步驟的記錄、把發布檔案放進它的 Downloads，並在它的 pull request 有新留言時醒來，和 GitHub、GitLab 一樣；Bitbucket 不提供下載 pipeline 的成品。
-Azure DevOps 的話，你要輸入組織的位址並貼上個人存取權杖。
-「新增專案」會列出組織中所有專案的存放庫，貼上連結可新增缺少的存放庫；Azure DevOps 專案的任務會推送它的分支來交付。
 你的登入只留在大副所在的電腦上。
 
 如果某個登入失效了，會有一張卡片請你重新登入。

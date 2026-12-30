@@ -40,7 +40,7 @@ Un inicio de sesión siempre te corresponde a ti, así que tu primer oficial te 
 ## GitHub, GitLab, GitHub Enterprise Bitbucket y Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Tu inicio de sesión en el sitio donde se alojan tus proyectos se guarda aquí.
-Consulta [Proyectos](/es/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) para ver cómo lo usa Infinitary para clonar un proyecto y ofrecer sus cambios.
+Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para ver cómo lo usa Infinitary para clonar un proyecto y ofrecer sus cambios.
 
 - **GitHub**: escribes un código en la página de GitHub en tu navegador.
   Si GitHub CLI está en la computadora donde vive tu primer oficial y tu organización bloquea apps como Infinitary, **Usar GitHub CLI** usa el inicio de sesión que ya tiene GitHub CLI.

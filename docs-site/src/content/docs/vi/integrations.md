@@ -40,7 +40,7 @@ Việc đăng nhập luôn do bạn thực hiện, nên thuyền phó sẽ mang 
 ## GitHub, GitLab, GitHub Enterprise Bitbucket và Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Đăng nhập của bạn vào nơi lưu trữ các dự án được giữ ở đây.
-Xem [Dự án](/vi/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) để biết Infinitary dùng nó thế nào để clone một dự án và đề xuất các thay đổi của dự án.
+Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để biết Infinitary dùng nó thế nào để clone một dự án và đề xuất các thay đổi của dự án.
 
 - **GitHub**: bạn nhập một mã trên trang của GitHub trong trình duyệt.
   Nếu GitHub CLI có trên máy tính nơi thuyền phó của bạn sống và tổ chức của bạn chặn các ứng dụng như Infinitary, **Dùng GitHub CLI** sẽ dùng đăng nhập mà GitHub CLI đang giữ.

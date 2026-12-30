@@ -14,7 +14,6 @@ import {
   AZURE_HOST,
   AZURE_KEY,
   AZURE_LOGIN,
-  AZURE_PROJECTS,
   type AzureStub,
   seedAzureSignIn,
   startAzureStub,
@@ -37,8 +36,7 @@ import { pressKey } from "./windowKeys";
  * for the contribution answering issue 408: the person signs in to one
  * Azure DevOps organization with a personal access token through Settings,
  * where a key the organization refuses, or an address that is not an
- * organization, is kept nowhere; Add project lists the organization's
- * repositories across its projects; and a crewmate's git for a
+ * organization, is kept nowhere; and a crewmate's git for a
  * `dev.azure.com/<org>` address reaches the organization only through the
  * app's git endpoint, which sends the app's sign-in. The organization is a
  * local stand-in (`./azureReposStub.ts`) and its git host a local
@@ -57,7 +55,7 @@ test.afterEach(async () => {
   stub = host = undefined;
 });
 
-test("signs in to an Azure DevOps organization with a personal access token and lists its repositories across projects", async () => {
+test("signs in to an Azure DevOps organization with a personal access token", async () => {
   stub = await startAzureStub();
   const userDataDir = scratchDir("fm-azure-data-");
   const launched = await launchApp({
@@ -115,25 +113,15 @@ test("signs in to an Azure DevOps organization with a personal access token and 
       readFileSync(join(userDataDir, "forges", AZURE_HOST, "sign-in.json"), "utf8"),
     ) as { kind?: string };
     expect(kept.kind).toBe("azure");
+    // Add project has nothing to list on an Azure DevOps organization, so it offers no button for one.
+    expect(
+      (await page.evaluate(() => window.infinitary.forges.list())).hosts.map((entry) => entry.host),
+    ).not.toContain(AZURE_HOST);
     expect(
       JSON.stringify(await page.evaluate(() => window.infinitary.forges.list())),
     ).not.toContain(AZURE_KEY);
     expect(readFileSync(join(userDataDir, "forges", "health.log"), "utf8")).not.toContain(
       AZURE_KEY,
-    );
-    // Add project lists every project's repositories, with the organization's own address for each.
-    const listing = await page.evaluate(
-      (target) => window.infinitary.forges.projects(target),
-      AZURE_HOST,
-    );
-    expect(listing.complete).toBe(true);
-    expect(listing.projects.map((project) => project.fullName)).toEqual(
-      Object.entries(AZURE_PROJECTS).flatMap(([project, names]) =>
-        names.map((name) => `${project}/${name}`),
-      ),
-    );
-    expect(listing.projects.at(-1)?.cloneUrl).toBe(
-      "https://dev.azure.com/contoso/Web%20Site/_git/site",
     );
     if (evidence)
       await regionShot(

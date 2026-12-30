@@ -27,7 +27,7 @@ description: 如何把项目添加到 Infinitary、在一个项目中放入多�
    对每一台为大副运行工作的其他电脑，这一行还有一个按钮，例如 **Studio Mac 上的文件夹**：输入那台电脑上的文件夹路径，Infinitary 会把这个文件夹连同每个分支、每个标签和每处尚未提交的更改复制到你的项目文件夹。
    git 忽略的文件，例如 `.env`，会留在原处；那台电脑上的文件夹保持原样，也不会收到船员的任何工作。在那台电脑的窗口中，**这台电脑上的文件夹** 会从它的文件夹选择器做出同样的副本。
    对于不使用 git 的文件夹，其文件成为副本的第一次提交，只有它的 `.gitignore` 列出的文件会留在原处。
-2. **GitHub 仓库**、**GitLab 仓库** 、**Bitbucket 仓库** 或 **dev.azure.com/contoso repo** 这样的 Azure DevOps 组织按钮，从项目托管处克隆一个项目。
+2. **GitHub 仓库**、**GitLab 仓库** 或 **Bitbucket 仓库** 从项目托管处克隆一个项目。
    从 **你的 GitHub 仓库** 中选择它，用 **查找仓库** 搜索，或粘贴它的链接。
    仓库很多时，可能有一些没有被检查到，列表会说明这一点；粘贴链接即可添加缺少的仓库。
 3. **新项目** 用你输入的名称创建一个空项目。
@@ -45,9 +45,9 @@ description: 如何把项目添加到 Infinitary、在一个项目中放入多�
 
 有账户仅限选定项目时，**添加项目**会列出这些账户，复选框默认不勾选。只勾选新项目可以使用的账户。设为**所有项目**的账户已包含新项目。
 
-## 你的 GitHub、GitLab、Bitbucket 或 Azure DevOps 登录 {#your-github-gitlab-bitbucket-or-azure-devops-sign-in}
+## 你的 GitHub、GitLab 或 Bitbucket 登录 {#your-github-gitlab-or-bitbucket-sign-in}
 
-为了克隆项目并提交它的改动，Infinitary 会使用你在 GitHub、GitLab、Bitbucket 或 Azure DevOps 上的登录。
+为了克隆项目并提交它的改动，Infinitary 会使用你在 GitHub、GitLab 或 Bitbucket 上的登录。
 
 如果你点击 **GitHub 仓库**、**GitLab 仓库** 或 **Bitbucket 仓库** 时还没有登录，这一行会显示 **登录 GitHub**、**登录 GitLab** 或 **登录 Bitbucket**，而不是你的项目。
 这个按钮会打开 **设置 → 集成**，你的登录都在那里；参见 [集成](/zh-hans/integrations/)。
@@ -64,8 +64,6 @@ Bitbucket 项目的改动以拉取请求的形式提交，与 GitHub 和 GitLab 
 Bitbucket 拉取请求的描述以文字形式带上改动说明，图片则留在卡片上。
 Bitbucket 项目也可以选择批量拉取请求，它的合并遵循它的主分支在 bitbucket.org 上设置的合并策略和合并队列。
 在 Bitbucket 项目上，你的船员还可以读取项目的流水线和某个步骤的日志，把发布文件放进它的 Downloads，并在它的拉取请求有新评论时被唤醒，与 GitHub 和 GitLab 一样；Bitbucket 不提供流水线产物的下载。
-对于 Azure DevOps，你输入组织的地址并粘贴个人访问令牌。
-“添加项目”会列出组织中所有项目的仓库，粘贴链接可添加缺少的仓库；Azure DevOps 项目的任务通过推送它的分支来交付。
 你的登录保存在大副所在的电脑上。
 
 如果某个登录失效，会有一张卡片请你重新登录。

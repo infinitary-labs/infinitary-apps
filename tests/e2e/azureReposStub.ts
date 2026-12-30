@@ -9,8 +9,8 @@ import { join } from "node:path";
 
 /**
  * A local stand-in for one Azure DevOps organization's REST API (`docs/forge.md`,
- * "Azure DevOps sign-in and projects"): the connection data and the
- * organization's repository list the app reads, in the shapes of REST API 7.1,
+ * "Azure DevOps sign-in and projects"): the connection data the app reads,
+ * in the shape of REST API 7.1,
  * behind the Basic sign-in Azure DevOps asks for. A key it does not hold is
  * refused with status 401, as Azure DevOps answers once the app asks it not to redirect.
  * The app finds it through `INFINITARY_AZURE_DEVOPS_API_URL`, which only an
@@ -20,12 +20,6 @@ export const AZURE_ORGANIZATION = "contoso";
 export const AZURE_HOST = "contoso.visualstudio.com";
 export const AZURE_KEY = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6";
 export const AZURE_LOGIN = "Joana Silva";
-/** What each project holds, in the order the organization lists its projects. */
-export const AZURE_PROJECTS: Record<string, string[]> = {
-  Platform: ["api", "web"],
-  "Web Site": ["site"],
-};
-
 /** An Azure DevOps sign-in already made, exactly where the app keeps one. */
 export function seedAzureSignIn(userDataDir: string): void {
   const forges = join(userDataDir, "forges");
@@ -73,16 +67,6 @@ export async function startAzureStub() {
         },
       });
     }
-    if (route === "_apis/git/repositories")
-      return send(200, {
-        value: Object.entries(AZURE_PROJECTS).flatMap(([project, names]) =>
-          names.map((name) => ({
-            name,
-            isDisabled: false,
-            project: { name: project, visibility: "private" },
-          })),
-        ),
-      });
     send(404);
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

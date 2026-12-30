@@ -4,13 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { ForgeSignInStore, ForgeSignIns } from "../../signIns";
 import { azureApiBaseFor } from "./client";
-import { AzureProjects } from "./projects";
 import { AZURE_GIT_USER, createAzureServer } from "./signIn";
 
 // The task's intent (Azure Repos, part 1 of issue 408): sign in to one
-// Azure DevOps organization with a personal access token and list its
-// repositories across projects. The answers follow Azure DevOps's published
-// shapes for connectionData, projects and git repositories (REST API 7.1).
+// Azure DevOps organization with a personal access token. The answers follow
+// Azure DevOps's published shape for connectionData (REST API 7.1).
 const HOST = "contoso.visualstudio.com";
 const BASE = "https://dev.azure.com/contoso";
 // A personal access token is 52 letters and digits; disposable.
@@ -23,17 +21,6 @@ const connectionData = {
   },
   instanceId: "5c2a7f0e-6a3d-4b10-8f6e-1a2b3c4d5e6f",
 };
-
-function repository(project: string, name: string, extra: object = {}) {
-  return {
-    id: `${project}-${name}`,
-    name,
-    isDisabled: false,
-    project: { name: project, visibility: "private" },
-    webUrl: `https://dev.azure.com/contoso/${project}/_git/${name}`,
-    ...extra,
-  };
-}
 
 function responder(reply: (path: string) => Response) {
   return vi.fn<typeof fetch>(async (input, init) => {
@@ -49,15 +36,6 @@ function responder(reply: (path: string) => Response) {
       return new Response(null, { status: 400 });
     url.searchParams.delete("api-version");
     return reply(decodeURIComponent(url.pathname.replace(/^\/contoso/, "") + url.search));
-  });
-}
-
-function projectsWith(fetcher: typeof fetch, onSignInRejected?: () => void) {
-  return new AzureProjects(HOST, "contoso", {
-    token: async () => KEY,
-    apiBaseUrl: BASE,
-    fetch: fetcher,
-    ...(onSignInRejected ? { onSignInRejected } : {}),
   });
 }
 
@@ -166,119 +144,3 @@ describe("Azure DevOps sign-in by personal access token", () => {
 
 // An organization's whole repository list past the byte cap: two-byte letters, more bytes than the cap, fewer characters.
 const tooLarge = () => new Response(JSON.stringify({ value: [], note: "é".repeat(200 * 1024) }));
-
-describe("Azure DevOps projects", () => {
-  it("lists every project's repositories in one call, however many projects there are", async () => {
-    let calls = 0;
-    const fetcher = responder((path) => {
-      calls++;
-      if (path !== "/_apis/git/repositories") return new Response(null, { status: 404 });
-      return Response.json({
-        value: Array.from({ length: 60 }, (_, index) =>
-          repository(
-            `Project ${index % 40}`,
-            `repo${index}`,
-            index === 7 ? { isDisabled: true } : {},
-          ),
-        ),
-      });
-    });
-    const listed = await projectsWith(fetcher).listProjectsPaged();
-    expect(calls).toBe(1);
-    expect(listed.complete).toBe(true);
-    expect(listed.projects).toHaveLength(59);
-    expect(
-      new Set(listed.projects.map((project) => project.fullName.split("/")[0])).size,
-    ).toBeGreaterThan(30);
-    expect(listed.projects[0]).toMatchObject({
-      fullName: "Project 0/repo0",
-      cloneUrl: "https://dev.azure.com/contoso/Project%200/_git/repo0",
-    });
-  });
-
-  it("lists the repositories of every project, as project/repository with git's own address", async () => {
-    const fetcher = responder((path) => {
-      if (path === "/_apis/git/repositories") return tooLarge();
-      if (path === "/_apis/projects?$top=100&$skip=0")
-        return Response.json({ count: 2, value: [{ name: "Platform" }, { name: "Web Site" }] });
-      if (path === "/Platform/_apis/git/repositories")
-        return Response.json({
-          count: 2,
-          value: [
-            repository("Platform", "api"),
-            repository("Platform", "old", { isDisabled: true }),
-          ],
-        });
-      if (path === "/Web Site/_apis/git/repositories")
-        return Response.json({ count: 1, value: [repository("Web Site", "site")] });
-      return new Response(null, { status: 404 });
-    });
-    const listed = await projectsWith(fetcher).listProjectsPaged();
-    expect(listed.complete).toBe(true);
-    expect(listed.projects).toEqual([
-      {
-        fullName: "Platform/api",
-        cloneUrl: "https://dev.azure.com/contoso/Platform/_git/api",
-        url: "https://dev.azure.com/contoso/Platform/_git/api",
-        updatedAt: null,
-        private: true,
-      },
-      {
-        fullName: "Web Site/site",
-        cloneUrl: "https://dev.azure.com/contoso/Web%20Site/_git/site",
-        url: "https://dev.azure.com/contoso/Web%20Site/_git/site",
-        updatedAt: null,
-        private: true,
-      },
-    ]);
-  });
-
-  it("says the list was cut when the organization has more projects than one listing reads", async () => {
-    const names = Array.from({ length: 100 }, (_, index) => ({ name: `P${index}` }));
-    let calls = 0;
-    const fetcher = responder((path) => {
-      if (path === "/_apis/git/repositories") return tooLarge();
-      calls++;
-      if (path.startsWith("/_apis/projects")) return Response.json({ value: names });
-      return Response.json({ value: [] });
-    });
-    const listed = await projectsWith(fetcher).listProjectsPaged();
-    expect(listed.complete).toBe(false);
-    expect(calls).toBe(30);
-  });
-
-  it("leaves out one project whose repository list is past the byte cap, lists the others and says the list was cut", async () => {
-    const fetcher = responder((path) => {
-      if (path === "/_apis/git/repositories") return tooLarge();
-      if (path === "/_apis/projects?$top=100&$skip=0")
-        return Response.json({ value: [{ name: "Huge" }, { name: "Platform" }] });
-      // Two-byte letters: more than the cap in bytes, fewer characters than it.
-      if (path === "/Huge/_apis/git/repositories") return tooLarge();
-      return Response.json({ value: [repository("Platform", "api")] });
-    });
-    const listed = await projectsWith(fetcher).listProjectsPaged();
-    expect(listed.projects.map((project) => project.fullName)).toEqual(["Platform/api"]);
-    expect(listed.complete).toBe(false);
-  });
-
-  it("looks one repository up by its exact project/name, and reads a missing one as none", async () => {
-    const fetcher = responder((path) =>
-      path === "/Platform/_apis/git/repositories/api"
-        ? Response.json(repository("Platform", "api"))
-        : new Response(null, { status: 404 }),
-    );
-    const projects = projectsWith(fetcher);
-    expect(await projects.findProject("Platform/api")).toMatchObject({ fullName: "Platform/api" });
-    expect(await projects.findProject("Platform/none")).toBeNull();
-    expect(await projects.findProject("Platform")).toBeNull();
-  });
-
-  it("asks the health service to look again when Azure DevOps refuses the token", async () => {
-    const rejected = vi.fn();
-    const fetcher = responder(() => new Response(null, { status: 401 }));
-    await expect(projectsWith(fetcher, rejected).listProjects()).rejects.toMatchObject({
-      failure: "sign-in",
-    });
-    expect(rejected).toHaveBeenCalledOnce();
-  });
-});

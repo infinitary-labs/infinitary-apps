@@ -27,7 +27,7 @@ Bạn có thể thêm một dự án theo hai cách.
    Với mỗi máy tính khác chạy công việc cho thuyền phó của bạn, dòng này còn có một nút như **Thư mục trên Studio Mac**: nhập đường dẫn của thư mục ở đó, và Infinitary sao chép thư mục vào thư mục dự án của bạn cùng mọi nhánh, mọi tag và mọi thay đổi chưa commit.
    Các tệp git bỏ qua, như `.env`, ở lại, và thư mục trên máy tính đó vẫn giữ nguyên, không nhận phần việc nào của thủy thủ đoàn; trong một cửa sổ trên máy tính đó, **Thư mục trên máy tính này** tạo cùng bản sao từ bộ chọn thư mục của nó.
    Với thư mục không dùng git, các tệp của nó thành commit đầu tiên của bản sao, và chỉ các tệp mà `.gitignore` của nó nêu tên ở lại.
-2. **Dự án GitHub**, **Dự án GitLab** **Dự án Bitbucket** hoặc nút của một tổ chức Azure DevOps, chẳng hạn **dev.azure.com/contoso repo**, clone một dự án từ nơi lưu trữ dự án.
+2. **Dự án GitHub**, **Dự án GitLab** hoặc **Dự án Bitbucket** clone một dự án từ nơi lưu trữ dự án.
    Chọn nó từ **Các dự án GitHub của bạn**, dùng **Tìm dự án** để tìm kiếm, hoặc dán liên kết của nó.
    Khi có nhiều dự án, một số có thể chưa được kiểm tra, và danh sách sẽ cho biết điều đó; hãy dán liên kết để thêm một dự án còn thiếu.
 3. **Dự án mới** bắt đầu một dự án trống với tên bạn nhập.
@@ -45,9 +45,9 @@ Với một dự án trên máy chủ dự án khác, hãy hỏi thuyền phó c
 
 Nếu có tài khoản nào bị giới hạn cho các dự án đã chọn, **Thêm dự án** liệt kê chúng với các ô chưa đánh dấu. Chỉ đánh dấu những tài khoản mà dự án mới này được dùng. Các tài khoản được đặt **Tất cả dự án** đã bao gồm dự án này.
 
-## Đăng nhập GitHub, GitLab, Bitbucket hoặc Azure DevOps của bạn {#your-github-gitlab-bitbucket-or-azure-devops-sign-in}
+## Đăng nhập GitHub, GitLab hoặc Bitbucket của bạn {#your-github-gitlab-or-bitbucket-sign-in}
 
-Để clone một dự án và đề xuất các thay đổi của nó, Infinitary dùng tài khoản đăng nhập GitHub, GitLab, Bitbucket hoặc Azure DevOps của bạn.
+Để clone một dự án và đề xuất các thay đổi của nó, Infinitary dùng tài khoản đăng nhập GitHub, GitLab hoặc Bitbucket của bạn.
 
 Nếu bạn chưa đăng nhập khi nhấn **Dự án GitHub**, **Dự án GitLab** hoặc **Dự án Bitbucket**, hàng sẽ hiển thị **Đăng nhập vào GitHub**, **Đăng nhập vào GitLab** hoặc **Đăng nhập vào Bitbucket** thay cho các dự án của bạn.
 Nút đó mở **Cài đặt → Tích hợp**, nơi giữ các lần đăng nhập của bạn; xem [Tích hợp](/vi/integrations/).
@@ -64,8 +64,6 @@ Các thay đổi của một dự án Bitbucket được đề xuất dưới d�
 Phần mô tả của một pull request Bitbucket mang bản mô tả dưới dạng văn bản, còn các ảnh của nó ở lại trên thẻ.
 Một dự án Bitbucket cũng có thể chọn pull request theo lô, và việc gộp của nó tuân theo các chiến lược gộp và hàng chờ gộp mà nhánh chính của nó có trên bitbucket.org.
 Trên một dự án Bitbucket, thủy thủ đoàn của bạn cũng có thể đọc các pipeline của dự án và nhật ký của một bước, đặt một tệp phát hành vào mục Downloads của nó, và được đánh thức khi có bình luận mới trên pull request của nó, như trên GitHub và GitLab; Bitbucket không cho tải xuống các artifact của một pipeline.
-Với Azure DevOps, bạn nhập địa chỉ tổ chức của mình rồi dán một personal access token.
-Thêm dự án liệt kê kho của mọi dự án trong tổ chức, và một liên kết được dán sẽ thêm kho còn thiếu; một tác vụ trong dự án Azure DevOps được giao bằng cách đẩy nhánh của nó.
 Đăng nhập của bạn ở lại trên máy tính nơi thuyền phó của bạn sống.
 
 Nếu một lần đăng nhập ngừng hoạt động, một thẻ sẽ yêu cầu bạn đăng nhập lại.

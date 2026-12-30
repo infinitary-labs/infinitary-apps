@@ -29,7 +29,7 @@ A `Forge` is per repository.
 `createForgeResolver` in `src/core/forge/index.ts` picks it from the repository's `host`, which the registry stamps from its `origin` through `forgeOf` (`src/shared/forge.ts`) at insert and migration 40 backfilled for older rows (logged in `forge_backfill`).
 The composition root binds an implementation per kind (`ForgeBindings`); a kind with none is a plain host.
 GitHub, GitLab and Bitbucket are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
-Azure DevOps is signed in to and listed but not bound, so its projects are plain Git until its pull requests arrive ("Azure DevOps sign-in and projects" below).
+Azure DevOps is signed in to but not bound, so its projects are plain Git until its pull requests arrive ("Azure DevOps sign-in and projects" below).
 Bitbucket is Bitbucket Cloud at bitbucket.org ("Bitbucket sign-in and projects" and "Bitbucket pull requests" below), and Bitbucket Data Center 8.19 or newer at any other address ("Bitbucket Data Center" below).
 
 ## Commit identity on a connection
@@ -840,14 +840,8 @@ as an organization with public projects does for a refused key) refuses the key.
 sends `X-TFS-FedAuthRedirect: Suppress` so a private organization answers a refused key with 401 rather than a redirect to its sign-in page,
 refuses redirects and types each failure the way the other kinds do.
 
-`AzureProjects` (`providers/azure/projects.ts`) reads every project's repositories with one `/_apis/git/repositories` call.
-An answer past the byte cap falls back to `/_apis/projects` page by page,
-then each project's `/_apis/git/repositories`,
-under one budget of 30 calls;
-a listing cut at that budget says so,
-as for Bitbucket.
-A project is `<project>/<repository>`, and its clone address is `https://dev.azure.com/<org>/<project>/_git/<repository>` with each name percent-encoded.
-A pasted Azure Repos link is looked up exactly (`findProject`).
+A project on Azure Repos has the clone address `https://dev.azure.com/<org>/<project>/_git/<repository>` with each name percent-encoded.
+Add project offers no button for an organization: it has no list to read there yet.
 
 The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`,
 and `routedAddresses` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host,

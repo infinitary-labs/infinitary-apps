@@ -40,7 +40,7 @@ Fazer login é sempre com você, então seu imediato traz um cartão que abre es
 ## GitHub, GitLab, GitHub Enterprise Bitbucket e Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Seu login no lugar onde seus projetos ficam é guardado aqui.
-Veja em [Projetos](/pt-br/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) como o Infinitary o usa para clonar um projeto e oferecer as alterações dele.
+Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) como o Infinitary o usa para clonar um projeto e oferecer as alterações dele.
 
 - **GitHub**: você digita um código na página do GitHub no seu navegador.
   Se o GitHub CLI estiver no computador onde seu imediato mora e a sua organização bloquear apps como o Infinitary, **Usar o GitHub CLI** usa o login que o GitHub CLI já tem.

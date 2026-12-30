@@ -40,7 +40,7 @@ Eine Anmeldung machst immer du selbst, deshalb bringt dir dein erster Offizier e
 ## GitHub, GitLab, GitHub Enterprise Bitbucket und Azure DevOps {#github-gitlab-github-enterprise-bitbucket-and-azure-devops}
 
 Deine Anmeldung dort, wo deine Projekte liegen, wird hier aufbewahrt.
-Unter [Projekte](/de/projects/#your-github-gitlab-bitbucket-or-azure-devops-sign-in) steht, wie Infinitary sie nutzt, um ein Projekt zu klonen und seine Änderungen anzubieten.
+Unter [Projekte](/de/projects/#your-github-gitlab-or-bitbucket-sign-in) steht, wie Infinitary sie nutzt, um ein Projekt zu klonen und seine Änderungen anzubieten.
 
 - **GitHub**: Du gibst auf der Seite von GitHub in deinem Browser einen Code ein.
   Wenn GitHub CLI auf dem Computer ist, auf dem dein erster Offizier lebt, und deine Organisation Apps wie Infinitary blockiert, nutzt **GitHub CLI verwenden** die Anmeldung, die GitHub CLI schon hat.

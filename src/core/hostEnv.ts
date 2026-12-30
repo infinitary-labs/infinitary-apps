@@ -287,7 +287,7 @@ export type GitRoute = {
    * hosts once.
    */
   hosts: (resetHosts: readonly string[]) => readonly string[];
-  /** The origins of the projects on the list, each of which an Azure organization's capitals may be written in. */
+  /** The origins of the projects, clones under way and working copies this computer knows, whose Azure organization may be written with capitals. */
   origins?: () => readonly (string | null | undefined)[];
   /** The hosts whose own credential helpers are set aside (`ForgeSignIns.gitHosts`). */
   resetHosts: () => readonly string[];

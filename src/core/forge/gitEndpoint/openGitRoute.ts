@@ -61,7 +61,7 @@ export type GitRouteHandle = {
       host: string,
       repository: string,
     ) => readonly string[] | Promise<readonly string[]>;
-    /** The origins of the projects on the list, for the capitals an Azure organization is written in. */
+    /** The origins of the projects, clones under way and working copies this computer knows, for the capitals an Azure organization is written in. */
     projectOrigins?: () => readonly (string | null | undefined)[];
     /** The project a request is made for (`signInServing`); absent, none is, and the host's first account serves. */
     accountFor?: AccountFor;

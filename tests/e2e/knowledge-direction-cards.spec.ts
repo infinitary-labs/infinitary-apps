@@ -170,7 +170,8 @@ test("a standing direction is confirmed, changed and retired only by the captain
         m.knowledgeDirectionChangedYes({ from: DOCS.first, text: DOCS.widened }),
       );
       await runFromSearch(app.app, page, OPEN_KNOWLEDGE);
-      await expect.poll(() => focusInBrowser(page)).not.toBeNull();
+      // The graph takes the keyboard a frame after it draws, back from a key pressed before that.
+      await expect.poll(() => focusInBrowser(page)).toBe("graph");
       await pressKey(tab(page, "directions"), "Enter");
       await pressKey(row(page, DOCS.id), "Enter");
       await expect.poll(() => focusInBrowser(page)).toBe("section:overview");

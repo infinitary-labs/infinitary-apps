@@ -575,6 +575,38 @@ describe("FirstmateAgent answer delivery", () => {
     expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBe(card.id);
   });
 
+  // The maintainers' review of that fix: a closed card counts too. It has no
+  // place on the stack, and bringing it forward opens it read-only from its
+  // past card, so the captain sees it as the message asked.
+  it("covers a message the first mate answered by bringing back a crewmate's closed card", async () => {
+    const card = crewCard("card-t915-merge", "t915", "Merge the upload retry fix?", "Merge it?");
+    const f = setup({
+      silent: true,
+      seedTasks: [{ id: "t915", title: "Fix the upload retry", status: "idle" }],
+      seedCards: [card],
+    });
+    f.supervisor.closeCard(card.id, { kind: "crewmate", taskId: "t915" }, "superseded");
+    expect(f.supervisor.cards.place(card.id)).toBeUndefined();
+    expect(f.supervisor.cards.past(card.id)?.id).toBe(card.id);
+    bindShowCard(f.agent, f.supervisor, f.tasks);
+    vi.advanceTimersByTime(1_000);
+    await f.agent.converse("bring up the card for PR 915");
+    const moved = await toolsOf(f.specs)
+      .get("app_change")
+      ?.execute("c1", {
+        action: "show-card",
+        value: { cardId: card.id },
+        evidence: "bring up the card for PR 915",
+      });
+    expect(JSON.parse(moved?.content[0]?.text ?? "{}").action).toBe("show-card");
+    await finish(f, "Brought it up.");
+
+    expect(states(f)).toEqual(["covered"]);
+    expect(retries(f)).toEqual([]);
+    expect(noticeOf(f)).toBeUndefined();
+    expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBe(card.id);
+  });
+
   // The maintainers' review of that fix: bringing forward a card that waits
   // off the stack for its merge moves nothing, so the captain still has no
   // answer, and the message keeps its one retry, where the first mate can

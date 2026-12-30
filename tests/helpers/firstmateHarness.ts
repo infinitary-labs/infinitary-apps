@@ -841,9 +841,10 @@ export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeServic
 
 /**
  * The core's catalog path for the `show-card` line, as the dispatcher runs it
- * for the first mate (src/core/dispatcher.ts, `createCatalogDispatch`): the
- * card comes forward, its operation is filed, and the trail hands the agent
- * the card it showed. Returns the operations filed, oldest first.
+ * for the first mate (src/core/dispatcher.ts, `createCatalogDispatch`): an
+ * open card comes forward, a closed one comes back as its past card, its
+ * operation is filed, and the trail hands the agent the card it showed.
+ * Returns the operations filed, oldest first.
  */
 export function bindShowCard(
   agent: FirstmateAgent,
@@ -857,8 +858,8 @@ export function bindShowCard(
     if (channel !== "inf:cards:show" || actor?.kind !== "firstmate")
       throw new Error(`Not the first mate's show-card: ${channel}`);
     const [cardId] = args as [string];
-    cards.showOpenCard(cardId);
-    const shown = cards.shown(cardId);
+    if (cards.has(cardId)) cards.showOpenCard(cardId);
+    const shown = cards.shown(cardId) ?? cards.past(cardId);
     if (!shown) throw new Error(`No card ${cardId}`);
     const done = ACTIONS["show-card"].done({ title: shown.title });
     const row = tasks.capture.fileOperation({

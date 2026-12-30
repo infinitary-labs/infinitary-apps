@@ -26,6 +26,11 @@ export async function holdsNoCommit(
     .split("/")
     .slice(0, repositoryId === undefined ? 4 : 3)
     .join("/");
-  // GitHub answers 409 "Git Repository is empty." for the commits of one with none.
-  return (await get(`${repository}/commits?per_page=1`)).status === 409;
+  const commits = await get(`${repository}/commits?per_page=1`);
+  // GitHub answers 409 both for a repository with no commit and for one that is unavailable,
+  // such as one it is still creating; only the message tells them apart.
+  return (
+    commits.status === 409 &&
+    (JSON.parse(commits.body) as { message?: unknown }).message === "Git Repository is empty."
+  );
 }

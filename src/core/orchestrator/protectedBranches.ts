@@ -77,6 +77,20 @@ export function repositoryInPath(path: string): { owner: string; name: string } 
   return undefined;
 }
 
+/** Whether `named` is the repository at `origin` on `host`; hosts read both names without case. */
+export function isOrigin(
+  origin: string | null | undefined,
+  host: string,
+  named: { owner: string; name: string },
+): boolean {
+  const at = forgeOf(origin);
+  return (
+    at.host === host &&
+    at.owner?.toLowerCase() === named.owner.toLowerCase() &&
+    at.name?.toLowerCase() === named.name.toLowerCase()
+  );
+}
+
 function decodePart(part: string): string {
   try {
     return decodeURIComponent(part);

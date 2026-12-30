@@ -315,12 +315,11 @@ export class GitLabForge implements Forge {
     } | null;
     const path = project?.path_with_namespace ?? "";
     const slash = path.lastIndexOf("/");
-    if (slash < 1 || !project?.default_branch)
-      throw new ForgeError("not-found", `${this.place} named no project or no default branch`);
+    if (slash < 1) throw new ForgeError("not-found", `${this.place} named no project`);
     return {
       owner: path.slice(0, slash),
       name: path.slice(slash + 1),
-      defaultBranch: project.default_branch,
+      defaultBranch: project?.default_branch ?? undefined,
     };
   }
 

@@ -1232,7 +1232,10 @@ whatever lasting yes is saved (below).
   which has nothing to move and no other way to its first commit (GitHub's `PUT contents/...`;
   GitLab's `POST repository/files/...` and `repository/commits`).
   The write still takes the yes any write to that repository takes, and from the first commit on every limit here holds.
+  The task's own project is left out, however the write names it:
+  a task's write there can go with no yes, and a commit made on the host shares no history with the first commit the app gives the project's clone (`docs/fleet.md`, "A new project's first commit").
   The gateway asks whether the repository is empty only for a write it would otherwise refuse, and an unanswered question refuses.
+  GitHub's 409 counts only with its message "Git Repository is empty.", since it also answers 409 for a repository that is unavailable.
   GitHub and GitLab take no "only while empty" condition, so two such writes sent at the same moment can both pass.
   Bitbucket takes a commit only as a form, which the gateway's JSON calls cannot send, so its first commit is made outside the gateway.
   A path that names its repository by id, GitHub's `/repositories/{id}/...` or GitLab's `/projects/{id}/...` with the project ID, takes the same limits on every path that sends a write,

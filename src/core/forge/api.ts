@@ -166,8 +166,11 @@ export interface ForgeApi {
   releaseUpload?(rawPath: string, filename: string): ApiRoute;
   /** Stream a release file to the route `releaseUpload` returned. */
   upload?(route: ApiRoute, file: ReleaseUpload): Promise<ForgeApiResponse>;
-  /** The repository a route's `repositoryId` names, read fresh; absent where `route` never sets one. */
-  repositoryById?(id: string): Promise<ApiProject & { defaultBranch: string }>;
+  /**
+   * The repository a route's `repositoryId` names, read fresh; absent where `route` never sets one.
+   * A GitLab project with no repository yet names no default branch, and its names are still read.
+   */
+  repositoryById?(id: string): Promise<ApiProject & { defaultBranch?: string }>;
   /**
    * Whether the repository a write's route names holds no commit, read fresh;
    * absent where the gateway's calls cannot make a first commit (`guardApiWrite`).

@@ -90,7 +90,7 @@ import {
   sentOnYesLine,
   sentOnYesWords,
 } from "./keptWriteYes";
-import { repositoryInPath, routeWorkingBranches } from "./protectedBranches";
+import { isOrigin, repositoryInPath, routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
 import { KIND_REST, SentWrites, startsAnyRun, startsRun } from "./sentWrites";
 
@@ -716,7 +716,7 @@ export class GithubGatewayService {
     }
     const located = this.locateFile(taskId, input.file ?? "");
     const route = this.releaseRoute(api, input.path, located.filename, forge);
-    await this.guardProtected(target, route, undefined);
+    await this.guardProtected(target, route, undefined, taskId);
     // The connection's write action carries no file, so a release file keeps today's ask.
     const covered = await this.cover(taskId, route, target, input, false);
     if (!isOwnProject(covered))
@@ -894,7 +894,7 @@ export class GithubGatewayService {
       if (!route.write) throw new ForgeError("refused", "only a write is asked for.");
       const { forge } = target;
       const body = ask.body === undefined ? undefined : JSON.parse(ask.body);
-      await this.guardProtected(target, route, body);
+      await this.guardProtected(target, route, body, taskId);
       this.guardPresentationWrite(taskId, forge, route, body);
       answered = this.admit(taskId, target.api, route, clicked || startsAnyRun(forge, route));
       await this.beforeValidationWrite(
@@ -996,7 +996,7 @@ export class GithubGatewayService {
     route: ApiRoute,
     body: unknown,
   ): Promise<void> {
-    await this.guardProtected(target, route, body);
+    await this.guardProtected(target, route, body, taskId);
     this.guardPresentationWrite(taskId, target.forge, route, body);
   }
 
@@ -1011,11 +1011,18 @@ export class GithubGatewayService {
     { forge, api, via, forgeAt }: Target,
     route: ApiRoute,
     body: unknown,
+    taskId?: string,
   ): Promise<void> {
     const kind = apiDialectAt(forge.kind, forge.host);
     const { repositoryId } = route;
     if (!kind || !(route.own || via === "account" || repositoryId !== undefined)) return;
     const { repos, tasks } = this.options;
+    const repoId = taskId ? tasks.get(taskId)?.repoId : undefined;
+    const origin = repoId ? repos.get(repoId)?.origin : undefined;
+    // A task's own empty project keeps the refusal, however the write names it: a write there can go
+    // with no yes, and a commit made on the host shares no history with its clone's (docs/fleet.md).
+    const own = (named: { owner: string; name: string } | undefined) =>
+      route.own || (!!named && isOrigin(origin, forge.host ?? GITHUB_HOST, named));
     if (repositoryId === undefined) {
       const working = routeWorkingBranches(repos, route.path, tasks);
       const named = repositoryInPath(route.path);
@@ -1026,7 +1033,7 @@ export class GithubGatewayService {
         body,
         () => written.defaultBranch(),
         working,
-        api.holdsNoCommit,
+        own(named) ? undefined : api.holdsNoCommit,
       );
     }
     let read: ReturnType<NonNullable<ForgeApi["repositoryById"]>> | undefined;
@@ -1040,14 +1047,19 @@ export class GithubGatewayService {
       kind,
       route,
       body,
-      async () => (await named()).defaultBranch,
+      async () => {
+        const { defaultBranch } = await named();
+        if (!defaultBranch)
+          throw new ForgeError("not-found", `${api.place} named no default branch`);
+        return defaultBranch;
+      },
       async () => {
         const { owner, name } = await named();
         // Encoded, since a GitLab project's groups hold slashes of their own.
         const path = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
         return routeWorkingBranches(repos, path, tasks)();
       },
-      api.holdsNoCommit,
+      async (asked) => !own(await named()) && (await api.holdsNoCommit?.(asked)) === true,
     );
   }
 

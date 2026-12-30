@@ -418,6 +418,10 @@ export type Seen = { method: string; path: string; auth?: string; body: string }
 export async function fixture(
   options: {
     host?: string;
+    /** The repository under `octo` that the tasks' project is in. */
+    project?: string;
+    /** The message of the 409 `octo/notes` gives for its commits. */
+    notesRefusal?: string;
     oversize?: boolean;
     signedOut?: boolean;
     dispatchStatus?: number;
@@ -592,21 +596,27 @@ export async function fixture(
       json(repository("meter", "private"));
     } else if (url.pathname === "/repos/octo/lamp" && req.method === "GET") {
       json(repository("lamp", "public"));
-    } else if (url.pathname === "/repos/octo/notes" && req.method === "GET") {
+    } else if (
+      /^\/(repos\/octo\/notes|repositories\/7)$/.test(url.pathname) &&
+      req.method === "GET"
+    ) {
       json(repository("notes", "private"));
-    } else if (url.pathname === "/repos/octo/notes/commits") {
+    } else if (/^\/(repos\/octo\/notes|repositories\/7)\/commits$/.test(url.pathname)) {
       // GitHub's answer for a public repository with no commit.
       if (notesCommitted) json([{ sha: HEAD }]);
       else
         json(
           {
-            message: "Git Repository is empty.",
+            message: options.notesRefusal ?? "Git Repository is empty.",
             documentation_url: "https://docs.github.com/rest/commits/commits#list-commits",
             status: "409",
           },
           409,
         );
-    } else if (url.pathname.startsWith("/repos/octo/notes/contents/") && req.method === "PUT") {
+    } else if (
+      /^\/(repos\/octo\/notes|repositories\/7)\/contents\//.test(url.pathname) &&
+      req.method === "PUT"
+    ) {
       notesCommitted = true;
       json({ commit: { sha: HEAD } }, 201);
     } else if (
@@ -672,7 +682,7 @@ export async function fixture(
       kind: "github",
       host: options.host ?? "github.com",
       owner: "octo",
-      name: "meter",
+      name: options.project ?? "meter",
       dir: "/unused",
     },
     {
@@ -693,7 +703,7 @@ export async function fixture(
     name: "meter",
     path: dir,
     setupKind: "adopt",
-    origin: `https://${options.host ?? "github.com"}/octo/meter.git`,
+    origin: `https://${options.host ?? "github.com"}/octo/${options.project ?? "meter"}.git`,
     addedAt: 1,
   });
   const tasks = new TaskService({ db, strict: true });

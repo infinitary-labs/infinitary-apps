@@ -21,9 +21,13 @@ import { appPathsFor } from "../paths";
 import { copyOwnership, type TaskCopyClaim } from "./chosenCopies";
 import * as gitCommands from "./git";
 import { git } from "./git";
-import { defaultTaskBranch } from "./taskBranches";
+import { defaultTaskBranch, markTaskBranch } from "./taskBranches";
 import { WorkspaceService } from "./workspaceService";
 import { WorktreePool } from "./worktreePool";
+
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
 
 const task = "meter-adjustment";
 const markName = "infinitary-copy.json";
@@ -464,4 +468,39 @@ it("keeps a legacy work-computer copy when a home-only project gains an address"
   expect(await entryOf(dir)).toBe(entry);
   expect(readFileSync(join(dir, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
   expect(JSON.parse(readFileSync(mark, "utf8"))).toMatchObject({ task });
+});
+
+it("refuses the work computer's unmarked replacement from another managed project clone", async () => {
+  const { paths } = await service({ pool: false });
+  const other = await service({ pool: false });
+  const data = scratchDir("copy-work-other-managed-project-");
+  const copies = new WorkingCopies(data, { pool: false });
+  const project = { origin: paths.defaultWorkspaceDir };
+  const originalCopy = await copies.prepare(task, project);
+  const otherCopy = await copies.prepare("meter-calibration", {
+    origin: other.paths.defaultWorkspaceDir,
+  });
+  const commonOf = (cwd: string) =>
+    git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+  const original = await commonOf(originalCopy.dir);
+  const foreign = await commonOf(otherCopy.dir);
+  expect(dirname(realpathSync(original))).toBe(dirname(realpathSync(foreign)));
+  expect(foreign).not.toBe(original);
+  const cwd = originalCopy.dir;
+  await git(original, ["worktree", "move", cwd, join(data, "original-copy")]);
+  const entry = await addLegacyCopy(foreign, cwd);
+  // An old branch claim can still be in this clone; its remote belongs to the other project.
+  await markTaskBranch(foreign, originalCopy.branch, task);
+  const config = join(foreign, "config");
+  const before = readFileSync(config, "utf8");
+  const attempt = await copies
+    .prepare(task, project, undefined, undefined, originalCopy.branch)
+    .then(
+      () => "started",
+      (error: unknown) => error,
+    );
+  expect(readFileSync(config, "utf8")).toBe(before);
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(existsSync(join(entry, markName))).toBe(false);
+  expect(attempt).toBeInstanceOf(SaidError);
 });

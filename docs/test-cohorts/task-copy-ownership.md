@@ -2,4 +2,4 @@
 
 | File | Depends on | Budget |
 | --- | --- | --- |
-| `src/core/workspace/chosenCopies.start.integration.test.ts` | real Git links and entries through task startup, the warm pool, a work computer and first-mate handover, in disposable folders | 5 s default (Mac whole file 4.24 s) |
+| `src/core/workspace/chosenCopies.start.integration.test.ts` | real Git links and entries through task startup, the warm pool, a work computer and first-mate handover, in disposable folders, at the run’s own priority | 5 s default (three Mac runs: largest per-case minimum 0.912 s) |

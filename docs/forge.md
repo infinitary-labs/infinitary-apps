@@ -851,6 +851,15 @@ the clones under way and a computer's working copies,
 and never with userinfo other than the organization's name),
 since git matches letters as they are and an organization may be written with capitals.
 A project name with a space reaches the endpoint as `%20`, the one escape the endpoint accepts in a path (`gitEndpoint.ts`); any other `%` is refused.
+For an Azure DevOps host the endpoint also accepts the characters its names allow,
+plain or escaped (`Produção` as its UTF-8 escapes,
+`App (old)` with its parentheses),
+and still refuses an escaped `/`,
+`\`,
+`.`,
+`%` or control byte,
+since those could name another path.
+A started task on an Azure DevOps project moves to another computer as plain Git does: no sign-in of the app's is required there, since that computer's own login or an SSH key may reach it.
 An HTTPS refusal from `dev.azure.com` or the organization's host waits for that organization's sign-in through `forgeAuthRequired`, and a refusal from another organization's address does not.
 A token made since July 2024 is 84 letters and digits with `AZDO` at the 77th to 80th,
 which `src/shared/keyFormats.ts` hides on screen and in logs;

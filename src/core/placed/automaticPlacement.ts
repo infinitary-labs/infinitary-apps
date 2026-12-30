@@ -1378,7 +1378,10 @@ export class AutomaticPlacement {
     // computer's own sign-ins, never from whether the project answered; a project in a
     // plain folder or kept here only crosses in a bundle.
     const where = origin ? forgeOf(origin, this.options.knownForgeHosts?.() ?? []) : undefined;
-    if (!where?.host || where.kind === "git" || where.kind === "none") return undefined;
+    // An Azure DevOps project is plain Git until its pull requests are built (docs/forge.md),
+    // so another computer's own login or SSH key may reach it without the app's sign-in.
+    if (!where?.host || where.kind === "git" || where.kind === "none" || where.kind === "azure")
+      return undefined;
     const host = where.host;
     // One reading for both destinations: each computer's own list of sign-ins
     // and their health, where a lapsed one is no sign-in, and no list or a

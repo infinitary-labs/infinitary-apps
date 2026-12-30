@@ -838,10 +838,11 @@ as an organization with public projects does for a refused key) refuses the key.
 sends `X-TFS-FedAuthRedirect: Suppress` so a private organization answers a refused key with 401 rather than a redirect to its sign-in page,
 refuses redirects and types each failure the way the other kinds do.
 
-`AzureProjects` (`providers/azure/projects.ts`) reads `/_apis/projects` page by page,
+`AzureProjects` (`providers/azure/projects.ts`) reads every project's repositories with one `/_apis/git/repositories` call.
+An answer past the byte cap falls back to `/_apis/projects` page by page,
 then each project's `/_apis/git/repositories`,
 under one budget of 30 calls;
-a listing cut at the budget says so,
+a listing cut at that budget says so,
 as for Bitbucket.
 A project is `<project>/<repository>`, and its clone address is `https://dev.azure.com/<org>/<project>/_git/<repository>` with each name percent-encoded.
 A pasted Azure Repos link is looked up exactly (`findProject`).

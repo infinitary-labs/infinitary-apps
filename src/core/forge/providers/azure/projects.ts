@@ -18,8 +18,8 @@ const PROJECTS_PER_PAGE = 100;
  * The repositories of an organization's projects the token can read, as
  * `project/repository`, and an exact lookup of one (`docs/forge.md`,
  * "Azure DevOps sign-in and projects"). Azure DevOps lists repositories
- * one project at a time, so the listing reads the projects first and stops
- * at a call budget, saying it is not complete.
+ * across the organization in one call; an answer past the byte cap falls back to one
+ * project at a time, which stops at a call budget and says it is not complete.
  */
 export class AzureProjects {
   readonly nestedNamespace = false;
@@ -37,6 +37,25 @@ export class AzureProjects {
   }
 
   async listProjectsPaged(): Promise<{ projects: ForgeProject[]; complete: boolean }> {
+    // One call lists every project's repositories; an organization whose answer is past the byte cap is read project by project.
+    try {
+      const all = await this.client.get<{ value?: Repository[] } | null>("/_apis/git/repositories");
+      if (!all || !Array.isArray(all.value))
+        throw new ForgeError("transient", "Azure DevOps's repository list could not be read.");
+      const projects: ForgeProject[] = [];
+      for (const repository of all.value) {
+        const project = repository.project?.name;
+        const view = typeof project === "string" ? this.projectView(repository, project) : null;
+        if (view) projects.push(view);
+      }
+      return { projects, complete: true };
+    } catch (caught) {
+      if (!(caught instanceof AnswerTooLarge)) throw caught;
+    }
+    return this.listByProject();
+  }
+
+  private async listByProject(): Promise<{ projects: ForgeProject[]; complete: boolean }> {
     let calls = 0;
     const projectNames: string[] = [];
     let more = true;

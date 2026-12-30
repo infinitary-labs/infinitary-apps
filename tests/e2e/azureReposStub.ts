@@ -73,6 +73,16 @@ export async function startAzureStub() {
         },
       });
     }
+    if (route === "_apis/git/repositories")
+      return send(200, {
+        value: Object.entries(AZURE_PROJECTS).flatMap(([project, names]) =>
+          names.map((name) => ({
+            name,
+            isDisabled: false,
+            project: { name: project, visibility: "private" },
+          })),
+        ),
+      });
     if (route === "_apis/projects")
       return send(200, { value: Object.keys(AZURE_PROJECTS).map((name) => ({ name })) });
     const repositories = /^([^/]+)\/_apis\/git\/repositories$/.exec(route);

@@ -164,9 +164,39 @@ describe("Azure DevOps sign-in by personal access token", () => {
   });
 });
 
+// An organization's whole repository list past the byte cap: two-byte letters, more bytes than the cap, fewer characters.
+const tooLarge = () => new Response(JSON.stringify({ value: [], note: "é".repeat(200 * 1024) }));
+
 describe("Azure DevOps projects", () => {
+  // A real organization of 26 projects and 60 repositories was cut by the per-project call budget.
+  it("lists every project's repositories in one call, however many projects there are", async () => {
+    let calls = 0;
+    const fetcher = responder((path) => {
+      calls++;
+      if (path !== "/_apis/git/repositories") return new Response(null, { status: 404 });
+      return Response.json({
+        value: Array.from({ length: 60 }, (_, index) =>
+          repository(
+            `Project ${index % 26}`,
+            `repo${index}`,
+            index === 7 ? { isDisabled: true } : {},
+          ),
+        ),
+      });
+    });
+    const listed = await projectsWith(fetcher).listProjectsPaged();
+    expect(calls).toBe(1);
+    expect(listed.complete).toBe(true);
+    expect(listed.projects).toHaveLength(59);
+    expect(listed.projects[0]).toMatchObject({
+      fullName: "Project 0/repo0",
+      cloneUrl: "https://dev.azure.com/contoso/Project%200/_git/repo0",
+    });
+  });
+
   it("lists the repositories of every project, as project/repository with git's own address", async () => {
     const fetcher = responder((path) => {
+      if (path === "/_apis/git/repositories") return tooLarge();
       if (path === "/_apis/projects?$top=100&$skip=0")
         return Response.json({ count: 2, value: [{ name: "Platform" }, { name: "Web Site" }] });
       if (path === "/Platform/_apis/git/repositories")
@@ -205,6 +235,7 @@ describe("Azure DevOps projects", () => {
     const names = Array.from({ length: 100 }, (_, index) => ({ name: `P${index}` }));
     let calls = 0;
     const fetcher = responder((path) => {
+      if (path === "/_apis/git/repositories") return tooLarge();
       calls++;
       if (path.startsWith("/_apis/projects")) return Response.json({ value: names });
       return Response.json({ value: [] });
@@ -216,6 +247,7 @@ describe("Azure DevOps projects", () => {
 
   it("leaves out one project whose repository list is past the byte cap, lists the others and says the list was cut", async () => {
     const fetcher = responder((path) => {
+      if (path === "/_apis/git/repositories") return tooLarge();
       if (path === "/_apis/projects?$top=100&$skip=0")
         return Response.json({ value: [{ name: "Huge" }, { name: "Platform" }] });
       // Two-byte letters: more than the cap in bytes, fewer characters than it.

@@ -62,7 +62,7 @@ public struct PhoneTaskList: Sendable {
     }
 
     /// A section that has rows, with the cards put aside that belong to no task: they list under Waiting on you, or under
-    /// Working while the first mate owes the captain's reply an answer.
+    /// Working while the first mate has the turn on the captain's reply.
     public struct Part: Identifiable, Sendable {
         public let section: Section
         public let rows: [Row]
@@ -272,7 +272,7 @@ public struct PhoneTaskList: Sendable {
                 // A part whose parents only name each other has no root; it still lists, at the top level.
                 for at in members where !placed.contains(tasks[at].id) { place(at, 0) }
             }
-            // One whose author owes the captain an answer is the first mate's until it lands, as `presentBoard` lists it.
+            // One whose author has the turn on the captain's reply is the first mate's, as `presentBoard` lists it.
             let aside = group == .waiting ? put.filter { !$0.authorOwesAnswer } : group == .working ? put.filter(\.authorOwesAnswer) : []
             // A search or a pressed tag reads the closed rows whole, so only the unnarrowed list counts the ones left out.
             let leftOut = group == .landed && words.isEmpty && tag == nil

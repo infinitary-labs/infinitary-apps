@@ -128,8 +128,8 @@ data class PhoneGlance(
          * author's first close-out left out as Home leaves them out - and of those only the ones that still wait on the
          * captain: Home keeps an answered card, or one its author ended, until it is put aside, but it waits on nothing of
          * theirs. The working tasks are the ones the working total counts (`PhoneProjectFocus.light`), the most recently
-         * written first, so an idle one and one resting at Working's end take no row. A step whose card was replied under
-         * counts as working until its answer lands (`PhoneBoard.presentingSteps`).
+         * written first, so an idle one and one resting at Working's end take no row. A step whose reply is the first
+         * mate's turn counts as working (`PhoneBoard.presentingSteps`).
          */
         fun of(computer: Computer, board: PhoneBoard, cards: List<PhoneCard>, at: Double, colors: Colors?): PhoneGlance {
             val presented = board.presentingSteps(cards)

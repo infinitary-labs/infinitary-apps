@@ -170,7 +170,7 @@ public struct PhoneTaskFacts: Sendable {
             return reading("waiting", task.waitingCardMerges == true ? PhoneMessages.phoneTaskFactsWaitingMerge() : PhoneMessages.phoneTaskFactsDecisionReady())
         }
         // A step whose card is held on its waits comes up by itself: Queued, with what brings it up. One the captain
-        // replied under is with the first mate until its answer lands.
+        // replied under is with the first mate while it has the turn on the reply.
         if let required = task.requiredAction {
             return required.answering == true ? reading("working", PhoneMessages.taskStatusWithFirstmate()) : reading("queued", stepStatusWords(required))
         }

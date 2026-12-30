@@ -95,7 +95,7 @@ class PhoneTaskList(
 
     /**
      * A section that has rows, with the cards put aside that belong to no task: they list under Waiting on you, or under
-     * Working while the first mate owes the captain's reply an answer.
+     * Working while the first mate has the turn on the captain's reply.
      */
     class Part internal constructor(
         val section: Section,
@@ -292,7 +292,7 @@ class PhoneTaskList(
                 // A part whose parents only name each other has no root; it still lists, at the top level.
                 for (at in members) if (tasks[at].id !in placed) place(at, 0)
             }
-            // One whose author owes the captain an answer is the first mate's until it lands, as `presentBoard` lists it.
+            // One whose author has the turn on the captain's reply is the first mate's, as `presentBoard` lists it.
             val aside = when (group) {
                 PhoneTaskGroup.waiting -> put.filterNot { it.authorOwesAnswer }
                 PhoneTaskGroup.working -> put.filter { it.authorOwesAnswer }

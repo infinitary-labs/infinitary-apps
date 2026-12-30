@@ -47,10 +47,10 @@ export function stepWayBackSaid(wayBack: StepWayBack): SaidPart | undefined {
  * itself, and one they put off (deferred) asks nothing until its card is shown
  * again, so Tasks lists both under Queued, never Waiting on you
  * (docs/required-actions.md, "A step's waits"). One whose card the captain
- * replied under (`answering`) waits on the first mate's answer, so it lists
- * under Working until that lands. Every reader of "waiting on you" asks this,
- * the phones' generated group table included, whose one held state is a step
- * that asks nothing.
+ * replied under is the first mate's (`answering`), so it lists under Working
+ * until the answer lands or nobody works on the reply any more. Every reader of
+ * "waiting on you" asks this, the phones' generated group table included, whose
+ * one held state is a step that asks nothing.
  */
 export function stepAsksCaptain(step: Pick<RequiredActionStatus, "state" | "answering">): boolean {
   return step.state === "ready" && !step.answering;

@@ -153,7 +153,7 @@ internal fun CardTheirsChip(theirs: PhoneTheirs, modifier: Modifier = Modifier) 
 }
 
 /**
- * The kind of card in the Mac's chip: Past, Ended, Answering while its author owes the captain's reply an answer,
+ * The kind of card in the Mac's chip: Past, Ended, Answering while its author has the turn on the captain's reply,
  * Attention in the danger color, Note or Decision, as the iPhone's `kind`. A reply turns a live card's word to Answering
  * and its answer turns it back, so the chip takes the room of the `wide`r of the two from the start, less what `beside`,
  * the width in pixels of the words after it, needs to stay whole.

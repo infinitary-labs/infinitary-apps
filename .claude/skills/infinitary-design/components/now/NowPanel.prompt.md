@@ -355,7 +355,7 @@ A focused row scrolls into view, and opens its summary as the pointer's rest doe
 ## Minimized cards
 
 A minimized card keeps its task’s own row under waiting on you, without an added word; even a note on finished work does so.
-While its author owes the captain’s reply an answer, the row keeps the task’s own group instead.
+While its author has the turn on the captain’s reply, the row keeps the task’s own group instead.
 A taskless minimized card has a row titled by the card.
 Click or Enter brings back that task’s minimized cards with keyboard focus at the default card size.
 

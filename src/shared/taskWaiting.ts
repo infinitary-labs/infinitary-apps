@@ -33,11 +33,12 @@ export function wordedTaskPlace<T extends TaskView>(task: T): T {
 }
 
 /**
- * An open step whose card the captain replied under says so (`answering`), so
- * every reader of whose turn it is agrees (`stepAsksCaptain`). The cards decide
- * it at each read; a step still held on its waits asked nothing, so a reply
- * under its card moves no turn. The core knows no reply, so what it says for
- * the open gate, a decision the captain owes, is left out here.
+ * An open step whose card's author has the turn on the captain's reply
+ * (`authorOwesAnswer`) says so (`answering`), so every reader of whose turn it
+ * is agrees (`stepAsksCaptain`), and it asks again once that ends. The cards
+ * decide it at each read; a step still held on its waits asked nothing, so a
+ * reply under its card moves no turn. The core knows no reply, so what it says
+ * for the open gate, a decision the captain owes, is left out here.
  */
 export function presentStep<
   T extends Pick<TaskView, "status" | "requiredAction" | "flags" | "waits">,

@@ -144,11 +144,11 @@ export function boardLaneOf(task: PanelTaskRow, at: number): BoardLane | null {
 type StepReturn = { requiredAction?: { wayBack?: { kind: string } } };
 
 /**
- * A tile's one dim word: a step the first mate owes an answer or the captain
- * put off, then blocked or held open work, open work assigned to the first
- * mate, a crew filing's origin, and the parent of a child standing alone. A
- * step put off with nothing set to bring its card back says so in its reason
- * line, so it takes no word. Priority is its own mark beside the key
+ * A tile's one dim word: a step whose reply is the first mate's turn or that
+ * the captain put off, then blocked or held open work, open work assigned to
+ * the first mate, a crew filing's origin, and the parent of a child standing
+ * alone. A step put off with nothing set to bring its card back says so in its
+ * reason line, so it takes no word. Priority is its own mark beside the key
  * (`TaskPriorityMark`), never this word.
  */
 export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {

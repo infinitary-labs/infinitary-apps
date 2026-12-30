@@ -102,7 +102,7 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
         : null
       : // A card away for its critique or advice comes forward early from its record
         // (docs/delivery-rigor.md, "Critiquing a plan"), and a step's card stays in reach
-        // while the first mate owes its answer or once the captain put it off.
+        // while the first mate has the turn on a reply or once the captain put it off.
         task.awayCardId ||
           task.requiredAction?.answering ||
           task.requiredAction?.state === "deferred"

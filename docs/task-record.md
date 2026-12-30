@@ -2062,7 +2062,7 @@ or a required captain action whose card is up,
 still puts the row under waiting on you,
 and one put off with Not now lists under Queued until its card is shown again;
 a paused author keeps its honest status mark.
-While the first mate owes the captain’s reply under that action’s card an answer,
+While the first mate has the turn on the captain’s reply under that action’s card,
 `presentStep` marks it `answering` and the row reads as Working,
 with your first mate (`docs/required-actions.md`,
 "A step's waits").
@@ -2070,7 +2070,9 @@ A merge card whose Merge the host holds behind its change sets no `minimizedCard
 Masking changes only placement and its counts, not the card’s minimized state: clicking the Working row still restores its cards.
 The raw board includes finished tasks while they have minimized cards, however old; the phone keeps its existing card list.
 `presentBoard` gives a taskless minimized card one presentation-only row, titled by the card, never a saved task.
-That row lists under waiting on you, or under Working with the word first mate while the first mate owes the captain’s reply an answer; either way pressing it brings the card back (`minimizedCardOf`).
+That row lists under waiting on you,
+or under Working with the word first mate while the first mate has the turn on the captain’s reply;
+either way pressing it brings the card back (`minimizedCardOf`).
 The task board and compact Tasks count use that same projection, and restoring or withdrawing the last minimized card removes that presentation override.
 Click or Enter restores the task’s minimized cards, then `openTask` shows its waiting decision, deferred required action, newest showable card, or record, in that order.
 Newest means `createdAt`, not revision time; off-stage and ended cards do not count.

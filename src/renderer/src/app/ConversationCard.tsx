@@ -1009,8 +1009,8 @@ export function ConversationCard({
 
   // Cards waiting on the captain: every live card the stack shows, those put
   // aside included, newest first. A card its author ended, one still waiting
-  // on its author's first close-out, or one whose author owes an answer waits
-  // on nothing of theirs.
+  // on its author's first close-out, or one whose author has the turn on
+  // their reply waits on nothing of theirs.
   const waiting = cards
     .filter(
       (card) =>

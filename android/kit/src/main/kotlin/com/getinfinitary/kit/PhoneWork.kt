@@ -515,7 +515,7 @@ data class PhoneTask(
     }
     data class RequiredAction(
         val state: String?, val result: String?, val wayBack: WayBack? = null, val cardId: String? = null,
-        /** The captain replied under the step's card and its author has not answered: set by `PhoneTask.presentingStep`, never by the computer. */
+        /** The step's card's author has the turn on the captain's reply (`PhoneCard.authorOwesAnswer`): set by `PhoneTask.presentingStep`, never by the computer. */
         val answering: Boolean = false,
     )
 
@@ -703,9 +703,9 @@ data class PhoneTask(
     val canSteer: Boolean get() = status == "active" && startedAt != null
 
     /**
-     * An open step whose card the captain replied under says so until its author answers, as the Mac's `presentStep` says
-     * it, so it reads as Working with the first mate in the list, its counts and its record. The computer knows no reply
-     * here, so what it says for the open gate, a decision the captain owes, is left out.
+     * An open step whose card's author has the turn on the captain's reply (`PhoneCard.authorOwesAnswer`) says so, as the
+     * Mac's `presentStep` says it, so it reads as Working with the first mate in the list, its counts and its record. The
+     * computer knows no reply here, so what it says for the open gate, a decision the captain owes, is left out.
      */
     fun presentingStep(cards: List<PhoneCard>): PhoneTask {
         val step = requiredAction?.takeIf { it.state != "blocked" && (status == "open" || status == "active") } ?: return this
@@ -720,7 +720,8 @@ data class PhoneTask(
     /**
      * The Mac's `nowGroupOf` (src/shared/nowPanel.ts) through its generated table. A note's answer, like a card put
      * aside, lists under Waiting on you whatever the task's state, as the table's minimized input does; a step whose
-     * card is still held on its waits, or was put off, lists under Queued, and one the captain replied under lists under Working.
+     * card is still held on its waits, or was put off, lists under Queued, and one whose reply is the first mate's
+     * turn lists under Working.
      */
     val group: PhoneTaskGroup?
         get() = PhoneTaskGroup.reading(
@@ -1020,9 +1021,9 @@ data class PhoneBoard(
     /**
      * INF-1517: the Mac's `presentTask` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in Tasks")
      * for a card put aside: its task lists under Waiting on you, unless the task is active and its author still works,
-     * the card's author owes it an answer (`PhoneCard.authorOwesAnswer`), or the card is a merge card whose Merge is held
-     * (`PhoneCard.mergeHeld`). An open step whose card is owed an answer says so (`presentingSteps`). Presentation only;
-     * the card stays minimized until a row brings it back.
+     * the card's author has the turn on the captain's reply (`PhoneCard.authorOwesAnswer`), or the card is a merge card
+     * whose Merge is held (`PhoneCard.mergeHeld`). An open step under that turn says so (`presentingSteps`). Presentation
+     * only; the card stays minimized until a row brings it back.
      */
     fun presenting(cards: List<PhoneCard>): PhoneBoard = copy(tasks = tasks.map { task ->
         val associated = { card: PhoneCard -> card.taskId == task.id || card.id == task.waitingCardId }

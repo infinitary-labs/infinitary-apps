@@ -694,7 +694,7 @@ struct PhoneTasks: View {
     }
 
     // A card put aside with no task: the Mac's presentation-only row, titled by the card, with no key or project. One
-    // the first mate owes an answer reads as its other Working rows do.
+    // whose reply is the first mate's turn reads as its other Working rows do.
     private func asideRow(_ card: PhoneCard, last: Bool) -> some View {
         let answering = card.authorOwesAnswer
         return Button { restore(card) } label: {

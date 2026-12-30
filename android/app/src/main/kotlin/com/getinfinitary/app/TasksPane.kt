@@ -368,7 +368,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                     }
                     items(part.rows.take(before), key = { "row-${part.id}-${it.id}" }) { drawRow(it) }
                     items(part.aside, key = { "aside-${part.id}-${it.id}" }) { card ->
-                        // One the first mate owes an answer reads as its other Working rows do.
+                        // One whose reply is the first mate's turn reads as its other Working rows do.
                         val answering = card.authorOwesAnswer
                         Row(
                             Modifier.fillMaxWidth().clickable(role = Role.Button) {

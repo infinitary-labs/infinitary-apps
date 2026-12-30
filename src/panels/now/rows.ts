@@ -174,7 +174,7 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
  * waiting on its checks reads "checks", or "batch" for a pending batch status;
  * work resting on someone outside names who, work or a step the captain put
  * off reads "put off", and a task assigned to the first mate, or a step or card
- * put aside that it owes an answer, reads "first mate".
+ * put aside whose reply is its turn, reads "first mate".
  */
 export function wordOf(task: PanelTaskRow): string {
   const marks = startMarks(task);

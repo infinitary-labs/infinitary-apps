@@ -563,7 +563,7 @@ A card that merges nothing draws its steps for the captain in the same strip at 
 A plan card, and any card with a step filed at once, draws those steps in its body instead, in the `.inf-plan-steps` panel after its words and questions, and the strip leaves them out.
 In the strip each names its action, target and consequence in the normal body size, followed by its “Why only you” line when available, with no count, disclosure or truncation.
 After successful merging, each independent obligation gets a decision card that repeats the reason beside its inert instructions, with a specific confirmation and Not now.
-Deferred obligations are under Queued in Tasks, marked put off, with Show the card, and one the captain replied under is under Working until the first mate answers; manual results read Confirmed by you and observed results Checked by your first mate.
+Deferred obligations are under Queued in Tasks, marked put off, with Show the card, and one the captain replied under is under Working until the first mate answers or nobody works on the reply any more; manual results read Confirmed by you and observed results Checked by your first mate.
 
 A merge card whose story lists after-merge steps draws them in the same strip, below the required actions when both appear.
 Their lead reads “After merging, the crew starts” in `--fg-1`, and lists each step as its task title, “Continue: ” and the step's title, with the step's goal beneath in `--fg-2`.

@@ -294,7 +294,7 @@ export const requiredActionStatusSchema = z.object({
   wayBack: stepWayBackSchema.optional(),
   /** The step's command runs in a terminal inside its card now, which every window draws. */
   run: terminalRunSchema.optional(),
-  /** The captain replied under the step's card and its author has not answered: `presentStep` sets it, never the core. */
+  /** The step's card's author has the turn on the captain's reply (`authorOwesAnswer`): `presentStep` sets it, never the core. */
   answering: z.boolean().optional(),
 });
 export type RequiredActionStatus = z.infer<typeof requiredActionStatusSchema>;

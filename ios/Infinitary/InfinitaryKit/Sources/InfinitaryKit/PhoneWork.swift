@@ -345,9 +345,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// The task's own browser on its Mac; the record reads only whether the captain holds it.
     public struct Browser: Decodable, Sendable { public let state: String; public let control: String? }
     public var canSteer: Bool { status == "active" && startedAt != nil }
-    /// An open step whose card the captain replied under says so until its author answers, as the Mac's `presentStep`
-    /// says it, so it reads as Working with the first mate in the list, its counts and its record. The computer knows no
-    /// reply here, so what it says for the open gate, a decision the captain owes, is left out.
+    /// An open step whose card's author has the turn on the captain's reply (`PhoneCard.authorOwesAnswer`) says so, as the
+    /// Mac's `presentStep` says it, so it reads as Working with the first mate in the list, its counts and its record. The
+    /// computer knows no reply here, so what it says for the open gate, a decision the captain owes, is left out.
     public func presentingStep(_ cards: [PhoneCard]) -> PhoneTask {
         guard status == "open" || status == "active", let step = requiredAction, step.state != "blocked",
               cards.contains(where: { $0.id == step.cardId && $0.authorOwesAnswer }) else { return self }
@@ -359,7 +359,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     }
     /// The Mac's `nowGroupOf` (src/shared/nowPanel.ts) through its generated table. A note's answer, like a card put
     /// aside, lists under Waiting on you whatever the task's state, as the table's minimized input does; a step whose
-    /// card is still held on its waits, or was put off, lists under Queued, and one the captain replied under lists under Working.
+    /// card is still held on its waits, or was put off, lists under Queued, and one whose reply is the first mate's
+    /// turn lists under Working.
     public var group: PhoneTaskGroup? {
         // The table has no answering step, so one reads as what it is to the list: open work handed to the first mate.
         let answering = requiredAction?.answering == true
@@ -378,8 +379,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public struct WayBack: Decodable, Sendable { public let kind: String; public let event: String?; public let work: [String]?; public let tag: String? }
     public struct RequiredAction: Decodable, Sendable {
         public let state: String?; public let result: String?; public let wayBack: WayBack?; public let cardId: String?
-        /// The captain replied under the step's card and its author has not answered: `PhoneTask.presentingStep` sets it,
-        /// never the computer.
+        /// The step's card's author has the turn on the captain's reply (`PhoneCard.authorOwesAnswer`):
+        /// `PhoneTask.presentingStep` sets it, never the computer.
         public internal(set) var answering: Bool?
     }
     public var state: String {
@@ -608,8 +609,8 @@ public struct PhoneBoard: Decodable, Sendable {
 
     /// INF-1517: the Mac's `presentTask` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in
     /// Tasks") for a card put aside: its task lists under Waiting on you, unless the task is active and its author still
-    /// works, the card's author owes it an answer (`PhoneCard.authorOwesAnswer`), or the card is a merge card whose
-    /// Merge is held (`PhoneCard.mergeHeld`). An open step whose card is owed an answer says so (`presentingSteps`).
+    /// works, the card's author has the turn on the captain's reply (`PhoneCard.authorOwesAnswer`), or the card is a
+    /// merge card whose Merge is held (`PhoneCard.mergeHeld`). An open step under that turn says so (`presentingSteps`).
     /// Presentation only; the card stays minimized until a row brings it back.
     public func presenting(_ cards: [PhoneCard]) -> PhoneBoard {
         var board = self

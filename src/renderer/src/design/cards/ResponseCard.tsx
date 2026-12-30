@@ -28,7 +28,7 @@ export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "e
 export type ResponseCardProps = {
   kind?: ResponseCardKind;
   /**
-   * Whether the captain replied last and the card's author owes the answer,
+   * Whether the captain replied last and the card's author has the turn,
    * so its chip reads Answering in its kind's place. Absent on a card no reply
    * can turn, such as an ended or a past one.
    */

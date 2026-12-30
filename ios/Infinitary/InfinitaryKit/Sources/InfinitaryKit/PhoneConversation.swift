@@ -254,8 +254,8 @@ public enum PhoneConversation {
     }
 
     /// Cards waiting on the captain, newest first: every live card the computer shows, those put aside included; a card
-    /// its author ended, one still waiting on its author's first close-out (`onStage`), or one the captain replied under
-    /// and its author has not answered (`PhoneCard.authorOwesAnswer`) waits on nothing of theirs.
+    /// its author ended, one still waiting on its author's first close-out (`onStage`), or one whose author has the
+    /// turn on the captain's reply (`PhoneCard.authorOwesAnswer`) waits on nothing of theirs.
     /// The project focus leaves out the cards it holds off Home (`PhoneProjectFocus.holdsBack`).
     public static func waiting(_ cards: [PhoneCard], focus: String? = nil, board: PhoneBoard? = nil) -> [PhoneCard] {
         cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.authorOwesAnswer && $0.value["ended"] == .null

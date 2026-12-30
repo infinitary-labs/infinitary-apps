@@ -206,7 +206,7 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     );
   }
   // A step whose card is held on its waits, or that was put off: Queued, with what brings it up.
-  // One the captain replied under is with the first mate until its answer lands.
+  // One the captain replied under is with the first mate while it has the turn on the reply.
   if (task.requiredAction)
     return task.requiredAction.answering
       ? reading("working", m.taskStatusWithFirstmate())

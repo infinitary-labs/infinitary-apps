@@ -194,7 +194,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 return reading("waiting", if (task.waitingCardMerges == true) PhoneMessages.phoneTaskFactsWaitingMerge() else PhoneMessages.phoneTaskFactsDecisionReady())
             }
             // A step whose card is held on its waits comes up by itself: Queued, with what brings it up. One the captain
-            // replied under is with the first mate until its answer lands.
+            // replied under is with the first mate while it has the turn on the reply.
             task.requiredAction?.let { required ->
                 return if (required.answering) reading("working", PhoneMessages.taskStatusWithFirstmate())
                 else reading("queued", stepStatusWords(required))

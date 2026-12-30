@@ -78,7 +78,7 @@ public enum PhoneRecord {
         let next: Next? = mark == "waiting"
             ? (task.waitingCardId != nil || (task.requiredAction != nil && task.requiredAction?.state != "blocked") ? .showCard : nil)
             // A card away for its critique or advice comes forward early from its record, and a step's card stays in reach
-            // while the first mate owes its answer or once the captain put it off, as the Mac's `recordBarOf` says.
+            // while the first mate has the turn on a reply or once the captain put it off, as the Mac's `recordBarOf` says.
             : task.awayCardId != nil || task.requiredAction?.answering == true || task.requiredAction?.state == "deferred" ? .showCard
             : mark == "starting" ? .starting
             : !work ? nil

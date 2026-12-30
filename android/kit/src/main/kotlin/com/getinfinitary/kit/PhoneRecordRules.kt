@@ -98,7 +98,7 @@ object PhoneRecord {
             mark == "waiting" ->
                 if (task.waitingCardId != null || (task.requiredAction != null && task.requiredAction.state != "blocked")) Next.showCard else null
             // A card away for its critique or advice comes forward early from its record, and a step's card stays in reach
-            // while the first mate owes its answer or once the captain put it off, as the Mac's `recordBarOf` says.
+            // while the first mate has the turn on a reply or once the captain put it off, as the Mac's `recordBarOf` says.
             task.awayCardId != null || task.requiredAction?.answering == true || task.requiredAction?.state == "deferred" -> Next.showCard
             mark == "starting" -> Next.starting
             !work -> null

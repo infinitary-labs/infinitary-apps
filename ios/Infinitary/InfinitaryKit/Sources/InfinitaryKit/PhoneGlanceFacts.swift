@@ -10,7 +10,8 @@ extension PhoneGlance {
     /// captain's (`PhoneConversation.waiting`). The working tasks are the ones the working count counts, working now by
     /// their row's ember mark (`PhoneProjectFocus.light`), the most recently written first: an idle one, a checks wait
     /// included, and one resting at Working's end, waiting on others or put off by you, are left out of both. `board` has
-    /// its replied steps marked (`PhoneBoard.presentingSteps`), so each counts as working until its answer lands.
+    /// its replied steps marked (`PhoneBoard.presentingSteps`), so each counts as working while the reply is the first
+    /// mate's turn.
     public static func of(computer: Computer, board: PhoneBoard, stack: [PhoneCard], at: Date, colors: Colors?) -> PhoneGlance {
         of(computer: computer, board: board, tally: PhoneProjectFocus.tally(board), stack: stack, at: at, colors: colors)
     }

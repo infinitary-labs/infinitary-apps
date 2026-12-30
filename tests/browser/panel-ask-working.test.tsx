@@ -13,6 +13,10 @@ test("a panel's header reads as working from a press that asks its work, never f
   const { bridge, first } = await notesDrawn((mount) => mount, {
     server: { actions: ["count"], background: [] },
   });
+  // Which frame Chromium holds focus in, which the window asks once a panel says it was pressed.
+  bridge.answer("inf:frames:focused", () =>
+    document.activeElement instanceof HTMLIFrameElement ? document.activeElement.name : null,
+  );
   const answers = [deferred<void>(), deferred<void>()] as const;
   const asked = () => bridge.requests("inf:plugins:invoke").length;
   bridge.answer("inf:plugins:invoke", async () => {

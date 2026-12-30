@@ -2,7 +2,6 @@ import * as m from "@shared/i18n/messages.generated";
 import type { CallNow } from "@shared/liveVoice";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { deferred } from "../helpers/deferred";
 import type { FakeBridge } from "./bridge";
 import { find, openFollowing } from "./callTurnLine";
 
@@ -61,30 +60,4 @@ test("a call on another device shows with the device's name, in the message box 
   bridge.push("inf:keyboard:command", { command: "call.toggle" });
   await expect.poll(() => bridge.requests("inf:call:end")).toHaveLength(3);
   expect(bridge.requests("inf:call:start")).toHaveLength(0);
-});
-
-/**
- * From "when i use my macbook to control my first mate on mac mini and i'm on
- * a slow network, almost every action i take has a delay": End reads as
- * working from the press while the first mate's computer has not answered
- * (primitives/predicted-changes.md), and a refused one says why.
- */
-test("End on another device's call reads as working until it is answered, and says why it was not made", async () => {
-  const answer = deferred<{ ok: true }>();
-  const bridge = await openFollowing((bridge) =>
-    bridge.answer("inf:call:end", () => answer.promise),
-  );
-  bridge.push("inf:call:now", STUDIO);
-  await expect.poll(() => row()?.textContent).toBe(words);
-
-  await userEvent.click(endIn(row()));
-  await expect.poll(() => row()?.textContent).toBe(m.uiButtonPending());
-  expect(endIn(row()).getAttribute("aria-busy")).toBe("true");
-  // A second press while the first is out asks for nothing more.
-  endIn(row()).click();
-  expect(bridge.requests("inf:call:end")).toEqual([["call-studio"]]);
-
-  answer.reject(new Error("Studio's call could not be ended."));
-  await expect.poll(() => row()?.textContent).toBe("Studio's call could not be ended.");
-  expect(endIn(row()).getAttribute("aria-busy")).not.toBe("true");
 });

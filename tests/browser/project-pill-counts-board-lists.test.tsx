@@ -33,8 +33,8 @@ const WORK = [
   { id: "web-idle", title: "Resize the hero picture", repoId: "repo-web" },
 ];
 
-// The seeded captain step's title (tests/helpers/browserHomes/project-focus-still-click.ts).
 const SENT_REFUSAL = "The crewmate had already finished.";
+// The seeded captain step's title (tests/helpers/browserHomes/project-focus-still-click.ts).
 const STEP_TITLE = "Install the new version on the Mac mini";
 
 let mounted: { host: HTMLElement; style: HTMLStyleElement; root: Root } | null = null;

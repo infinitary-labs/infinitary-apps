@@ -2,7 +2,6 @@ import { join } from "node:path";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import type { CardMutation } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
-import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
@@ -25,8 +24,8 @@ import type { EmittedCardInput } from "../session/tools";
 import type { DuplicateResult } from "../storage/cardStore";
 import { currentChange } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
-import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
-import { checksFollowed } from "../tasks/checksFollowed";
+import type { CompletionOffer } from "../storage/taskRecords";
+import { checksWatched } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
@@ -135,10 +134,9 @@ export class CrewSupervisor {
   /** The facts a settle card's task writes on the card: its fact strip and its follow-ups. */
   readonly settleFacts: SettleFacts;
   /**
-   * Every part a reworked merge card's hold (INF-6241) and a replied card's
-   * reading (`ReplyWork`) read is built: the card stack restores before the
-   * watch's postures and the ladder exist, so until then a card it restores is
-   * held for the read, and its reply counts as worked on.
+   * Every part a reworked merge card's hold reads is built (INF-6241): the
+   * card stack restores before the watch's postures and the ladder exist,
+   * so a card it restores is held for the read until then.
    */
   private holdReadable = false;
   /** The card stack: the open cards and every write to them. */
@@ -219,8 +217,6 @@ export class CrewSupervisor {
   private readonly ladder: IdleLadder;
   /** Each task's posture, and the wait facts read from the same snapshot. */
   readonly postures: WorkPostures;
-  /** Whether anyone still works on a captain's reply under a card. */
-  private readonly replyWork: ReplyWork;
   /** A started task's hold that an event ends sooner, through a one-run Automation rule (INF-5145). */
   readonly holdRules: HoldRules;
   private recoveredPendingSettles = false;
@@ -507,8 +503,6 @@ export class CrewSupervisor {
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
       choiceUnheard: (card) => options.inbox.holdsUndeliveredChoice(choiceLane(card), card.id),
       planSaved: (taskId) => this.hostOps.planSaved(taskId),
-      replyUnanswered: (card, answerer) =>
-        this.holdReadable && this.replyWork.unanswered(card, answerer),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       broadcastEvent: options.broadcastEvent,
       broadcastCards: options.broadcastCards,
@@ -1008,14 +1002,7 @@ export class CrewSupervisor {
       cardPutOff: (cardId) => this.cards.putOffs.kept(cardId) !== undefined,
       putOffsOnTasks: () => this.cards.putOffs.onTasks(),
       putOffCards: () => this.cards.putOffs.cards(),
-      ...(options.readCheckWatch || options.readRunWatch
-        ? {
-            checksWatched: (record: TaskRecord) =>
-              checksFollowed(record.delivery) !== undefined ||
-              (record.delivery?.runWatches?.length ?? 0) > 0 ||
-              waitingForMaintainers(record.delivery),
-          }
-        : {}),
+      ...(options.readCheckWatch || options.readRunWatch ? { checksWatched } : {}),
       browserWithCaptain: (taskId) => options.browsers?.withCaptain(taskId) === true,
     });
     this.postures = new WorkPostures(options, {
@@ -1039,19 +1026,7 @@ export class CrewSupervisor {
       isRunning: (taskId) => Boolean(this.tasks.get(taskId)?.turn.running),
       now: this.now,
     });
-    this.replyWork = new ReplyWork({
-      tasks: options.tasks,
-      cardStore: options.cardStore,
-      inbox: options.inbox,
-      ending: this.askEnding,
-      posture: (record) => this.postures.workPosture(record),
-      witnesses: (taskId) => this.ladder.witnesses(taskId, this.now()),
-      waits: (record) => [
-        ...this.ladder.unstartedWaits(record),
-        ...this.ladder.underwayWaits(record),
-      ],
-      admitted: (taskId) => this.facts.admitted(taskId) !== undefined,
-    });
+    this.cards.bindReplyWork(new ReplyWork(core, this.askEnding));
     this.holdReadable = true;
     this.starts.spent.withdrawLeftovers();
     endReadsCutOff(options.tasks, this.cards, [PLAN_CRITIQUE, REVIEW_ADVICE]);

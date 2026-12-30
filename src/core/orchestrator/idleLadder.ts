@@ -28,7 +28,7 @@ import { type AccountHoldFacts, AccountHolds, type TaskAccount } from "./idleAcc
 import { idleCardFacts, newestCard } from "./idleCardFacts";
 import { DependencySteers } from "./idleDependencySteers";
 import { IdlePass } from "./idlePass";
-import { ASKED_WAKES, IDLE_IGNORED_MS, IdleRungs, STALL_WAKE_MS } from "./idleRungs";
+import { IDLE_IGNORED_MS, IdleRungs, STALL_WAKE_MS } from "./idleRungs";
 import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
 import { TaskWaits } from "./idleTaskWaits";
@@ -50,7 +50,7 @@ import { keptMergeRestsNow } from "./mergeAuthorization";
 import { NextMove } from "./nextMove";
 import { recoveredWake, stillDownOnce, stillDownWake } from "./outageWakes";
 import { crewRefusedKeyOfCard } from "./refusedAccounts";
-import { type IdleRule, type IdleTurn, idleTurn, reworking, type Witnesses } from "./reportSort";
+import { type IdleRule, idleTurn, reworking, type Witnesses } from "./reportSort";
 import { asksAbout, reviewedTaskOf } from "./reviewCard";
 import { proofAwaitingReaderOf } from "./reviewCarry";
 import { carryWaitsOn } from "./startWakes";
@@ -92,22 +92,6 @@ export const STILL_DOWN_MS = 15 * 60 * 1000;
  * wake for a task that reported finished and is still open an hour later").
  */
 export const FINISHED_OPEN_MS = 60 * 60 * 1000;
-
-/**
- * Whether the ladder has run out for an idle crewmate, so nothing the app sends
- * moves the task any more: its own card is up (rung 3), or every wake about a
- * request to the first mate went out.
- */
-export function ladderEnded(
-  record: Pick<TaskRecord, "idleSince" | "recoveryRung" | "recoveryCount">,
-  turn: IdleTurn,
-): boolean {
-  if (record.idleSince == null) return false;
-  const rung = record.recoveryRung ?? 0;
-  return (
-    rung >= 3 || (turn === "asked" && rung === 2 && (record.recoveryCount ?? 0) >= ASKED_WAKES)
-  );
-}
 
 export type { AccountServeability, TaskAccount } from "./idleAccountHolds";
 export type { RunningJob } from "./jobWakes";

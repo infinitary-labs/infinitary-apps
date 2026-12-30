@@ -76,6 +76,7 @@ import type { AskingCards } from "./lostQuestions";
 import { followApproval, onApproval } from "./planCards";
 import { refreshPlanCard } from "./planCritiques";
 import { PutOffs } from "./putOffs";
+import type { ReplyWork } from "./replyWork";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, outlivesReview, reviewedTaskOf } from "./reviewCard";
 import { isRunCard, RunCards } from "./runCards";
@@ -177,6 +178,7 @@ export class CardService {
   private readonly lines: CardThreadLines;
   private readonly unsubscribeTasks: () => void;
   private readonly unsubscribeMessages: (() => void) | undefined;
+  private replyWork?: ReplyWork;
 
   constructor(private readonly host: CardServiceHost) {
     this.hostCards = new HostCardStack(
@@ -1157,11 +1159,17 @@ export class CardService {
   /**
    * Whether a card still owes the captain an answer that nobody works on any
    * more, so it asks them again (docs/card-threads.md, "A reply nobody answers").
+   * Until the reading is bound, every reply counts as worked on.
    */
   replyUnanswered(card: Card): boolean {
     if (card.awaiting !== "answer") return false;
     const answerer = this.threads.firstmateAnswers(card) ? "firstmate" : "crewmate";
-    return this.host.replyUnanswered?.(card, answerer) === true;
+    return this.replyWork?.unanswered(card, answerer) === true;
+  }
+
+  /** The stack restores its cards before the ladder and the postures the reading asks exist. */
+  bindReplyWork(replyWork: ReplyWork): void {
+    this.replyWork = replyWork;
   }
 
   /** A captain's message moved toward its answer with no task or card changed: each reply is read again. */

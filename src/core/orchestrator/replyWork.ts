@@ -1,30 +1,30 @@
 import { type Card, cardAnswerer } from "@shared/cards";
 import { assignedToFirstmate } from "@shared/routingPolicy";
-import type { WorkPosture } from "@shared/workPosture";
-import type { CardStore } from "../storage/cardStore";
-import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
+import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { liveGates } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import type { AskEnding } from "./askEnding";
+import type { CrewCore } from "./crewCore";
 import { setAsideAsks } from "./firstmateInterrupt";
-import { ladderEnded } from "./idleLadder";
-import { idleTurn, type Witnesses } from "./reportSort";
+import { ASKED_WAKES } from "./idleRungs";
+import { type IdleTurn, idleTurn } from "./reportSort";
 
-/** What the reading asks of the supervisor that composes it. */
-export type ReplyWorkHost = {
-  tasks: TaskService;
-  cardStore: Pick<CardStore, "newestCaptainMessage">;
-  inbox: Pick<InboxStore, "allFor" | "holdsUnhandled">;
-  ending: AskEnding;
-  /** What a task's dot shows (`WorkPostures.workPosture`). */
-  posture(record: TaskRecord): WorkPosture;
-  witnesses(taskId: string): Witnesses;
-  /** The live work a task waits on, started or not (`IdleLadder.unstartedWaits`, `underwayWaits`). */
-  waits(record: TaskRecord): readonly TaskRecord[];
-  /** Whether words sent to a task in the backlog are still on their way to its crewmate (`CrewFacts.admitted`). */
-  admitted(taskId: string): boolean;
-};
+/**
+ * Whether the ladder has run out for an idle crewmate, so nothing the app sends
+ * moves the task any more: its own card is up (rung 3), or every wake about a
+ * request to the first mate went out.
+ */
+function ladderEnded(
+  record: Pick<TaskRecord, "idleSince" | "recoveryRung" | "recoveryCount">,
+  turn: IdleTurn,
+): boolean {
+  if (record.idleSince == null) return false;
+  const rung = record.recoveryRung ?? 0;
+  return (
+    rung >= 3 || (turn === "asked" && rung === 2 && (record.recoveryCount ?? 0) >= ASKED_WAKES)
+  );
+}
 
 /**
  * Whether anyone still works on a captain's reply under a card
@@ -35,11 +35,14 @@ export type ReplyWorkHost = {
  * work that starts again takes the card back.
  */
 export class ReplyWork {
-  constructor(private readonly host: ReplyWorkHost) {}
+  constructor(
+    private readonly core: CrewCore,
+    private readonly ending: AskEnding,
+  ) {}
 
   /** For a card whose author owes an answer, by who answers it now (`CardThreads.firstmateAnswers`). */
   unanswered(card: Card, answerer: "firstmate" | "crewmate"): boolean {
-    return this.host.tasks.readProjection(() =>
+    return this.core.options.tasks.readProjection(() =>
       answerer === "firstmate" ? this.leftByFirstmate(card) : this.leftByCrewmate(card),
     );
   }
@@ -50,14 +53,15 @@ export class ReplyWork {
    * says nothing here, but for one a crewmate took and closed its task on.
    */
   private leftByFirstmate(card: Card): boolean {
-    const { tasks, cardStore, inbox, ending } = this.host;
+    const { tasks, cardStore, inbox } = this.core.options;
     const newest = cardStore.newestCaptainMessage(card.id)?.id;
     const replies = tasks.capture.repliesWaiting(card.id);
     if (!replies.some((ask) => ask.typedUnder?.line === newest))
       return newest !== undefined && cardAnswerer(card) === "crewmate";
     const setAside = setAsideAsks(inbox.allFor(FIRSTMATE_RECIPIENT));
     return !replies.some(
-      (ask) => !setAside.includes(ask.id) && ending.inHand(ask, (taskId) => this.atWork(taskId)),
+      (ask) =>
+        !setAside.includes(ask.id) && this.ending.inHand(ask, (taskId) => this.atWork(taskId)),
     );
   }
 
@@ -66,8 +70,8 @@ export class ReplyWork {
    * yet is on its way, whatever the task did before.
    */
   private leftByCrewmate(card: Card): boolean {
-    const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
-    const reply = this.host.cardStore.newestCaptainMessage(card.id);
+    const record = card.taskId ? this.core.options.tasks.get(card.taskId) : undefined;
+    const reply = this.core.options.cardStore.newestCaptainMessage(card.id);
     if (!record || !reply) return false;
     const stopped = Math.max(record.idleSince ?? 0, record.backlogSince ?? 0);
     return stopped > reply.at && !this.busy(record) && this.leftToRest(record);
@@ -75,7 +79,7 @@ export class ReplyWork {
 
   /** Whether a task moves without the captain; `path` ends a wait that comes back on itself. */
   private atWork(taskId: string, path: ReadonlySet<string> = new Set()): boolean {
-    const { tasks } = this.host;
+    const { tasks } = this.core.options;
     const record = tasks.get(taskId);
     if (!record || TaskService.isClosed(record) || path.has(taskId)) return false;
     const on = new Set([...path, taskId]);
@@ -87,7 +91,7 @@ export class ReplyWork {
 
   /** Open work that starts by itself, or whose start already happened: work on request only sits in the backlog. */
   private starts(record: TaskRecord, path: ReadonlySet<string>): boolean {
-    const { starts, graph } = this.host.tasks;
+    const { starts, graph } = this.core.options.tasks;
     if (starts.startAttemptOf(record.id)) return true;
     if (assignedToFirstmate(record) && starts.handedToFirstmate(record.id)) return true;
     const { decision, continuation, allowance } = liveGates(record);
@@ -101,12 +105,13 @@ export class ReplyWork {
   private moves(record: TaskRecord, path: ReadonlySet<string>): boolean {
     if (this.busy(record)) return true;
     if (this.leftToRest(record)) return false;
-    const posture = this.host.posture(record);
+    const posture = this.core.postures.workPosture(record);
     if (posture.state === "active") return true;
     if (posture.maintainers || posture.outside !== undefined) return false;
-    if (idleTurn(this.host.witnesses(record.id)) === "captain") return false;
+    if (this.turnOf(record) === "captain") return false;
     if (posture.reason !== "dependency") return true;
-    const waits = this.host.waits(record);
+    const { ladder } = this.core;
+    const waits = [...ladder.unstartedWaits(record), ...ladder.underwayWaits(record)];
     return waits.length === 0 || waits.some((task) => this.atWork(task.id, path));
   }
 
@@ -115,13 +120,18 @@ export class ReplyWork {
     return (
       record.activity === "running" ||
       record.activity === "starting" ||
-      this.host.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, record.id)
+      this.core.options.inbox.holdsUnhandled(FIRSTMATE_RECIPIENT, record.id)
     );
   }
 
   /** Nothing starts its crewmate again by itself: it went back to the backlog, or the app's reminders ran out. */
   private leftToRest(record: TaskRecord): boolean {
-    if (record.backlogSince != null) return !this.host.admitted(record.id);
-    return ladderEnded(record, idleTurn(this.host.witnesses(record.id)));
+    // Words sent to it in the backlog are still on their way to its crewmate.
+    if (record.backlogSince != null) return this.core.facts.admitted(record.id) === undefined;
+    return ladderEnded(record, this.turnOf(record));
+  }
+
+  private turnOf(record: TaskRecord): IdleTurn {
+    return idleTurn(this.core.ladder.witnesses(record.id, this.core.now()));
   }
 }

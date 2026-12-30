@@ -1,4 +1,5 @@
-import type { TaskDelivery } from "../storage/taskRecords";
+import { waitingForMaintainers } from "@shared/contributions";
+import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 
 /**
  * The running checks whose next news the app brings, so a task waiting on
@@ -20,4 +21,13 @@ export function checksFollowed(
   if (delivery.ci === "merged" || delivery.ci === "no-pr" || delivery.checks?.problem)
     return undefined;
   return (delivery.ciAt ?? 0) >= told.at ? { head: told.head, since: told.since } : undefined;
+}
+
+/** Whether the app brings a task's next news itself: from its checks, a run it named, or the maintainers its change waits on. */
+export function checksWatched({ delivery }: Pick<TaskRecord, "delivery">): boolean {
+  return (
+    checksFollowed(delivery) !== undefined ||
+    (delivery?.runWatches?.length ?? 0) > 0 ||
+    waitingForMaintainers(delivery)
+  );
 }

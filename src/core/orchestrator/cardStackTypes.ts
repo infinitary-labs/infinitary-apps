@@ -139,11 +139,6 @@ export type CardServiceHost = {
    * Absent reads as heard.
    */
   choiceUnheard?(card: Card): boolean;
-  /**
-   * Whether nobody works on the captain's reply under a card any more
-   * (`ReplyWork.unanswered`), by who answers it now. Absent, someone always does.
-   */
-  replyUnanswered?(card: Card, answerer: "firstmate" | "crewmate"): boolean;
   broadcastCrewCounts(): void;
   broadcastEvent: (event: FmEvent) => void;
   broadcastCards: (cards: Card[]) => void;

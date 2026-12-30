@@ -126,7 +126,7 @@ export class StackOrder {
   private orderKey(): string {
     const open = [...this.cards.values()].map((card) => this.stack.staged(card));
     return this.sort([...open, ...this.service.ended.values()])
-      .map((card) => (card.unanswered ? `${card.id} unanswered` : card.id))
+      .map((card) => `${card.id}:${card.unanswered === true}`)
       .join("\n");
   }
 

@@ -281,7 +281,7 @@ No clock of its own and no model decides it:
   it waits on checks,
   a time or a task that is itself at work,
   or it is open and starts by itself.
-  A task that sits in the backlog or starts only on request, that waits on the captain, on maintainers or on something outside, or whose reminders ran out (`ladderEnded`, `idleLadder.ts`) is not.
+  A task that sits in the backlog or starts only on request, that waits on the captain, on maintainers or on something outside, or whose reminders ran out (`ladderEnded`) is not.
 - **A crewmate's answer.**
   The card stays the crewmate's until it has stopped after the reply and its task went to the backlog or its reminders ran out.
 

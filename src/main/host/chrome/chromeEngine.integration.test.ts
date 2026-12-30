@@ -731,6 +731,70 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     },
   );
 
+  // Review of the issue 2623 fix: the crew's own press, like the person's,
+  // at a forced 1x and a forced 2x screen, beside the pair above at the
+  // screen's own scale.
+  it.each([1, 2])(
+    "takes the crew's press on a button in a frame inside a frame from another site, at %ix",
+    async (scale) => {
+      const downloads = scratchDir("chrome-downloads-");
+      const { open, recorded } = await opening({ downloads });
+      const page = await engine(undefined, undefined, undefined, undefined, undefined, scale).open(
+        open,
+      );
+      await page.load(`http://${PUBLIC_NAME}:${site.port}/build-top`);
+      await until(() => textOf(page, "Build inner"));
+      await press(page, "Build inner");
+      await until(() => recorded.downloads[0]);
+      expect(recorded.downloads.map((outcome) => outcome.state)).toEqual(["completed"]);
+      page.close();
+    },
+  );
+
+  // Review of the issue 2623 fix: a frame from another site is laid out at the
+  // screen's scale, so its snapshot boxes are drawn in device pixels and the
+  // read turns them back into points. The words sit 100 points in and 50 down.
+  it.each([1, 2])(
+    "reads the place of words in a frame from another site in points, at %ix",
+    async (scale) => {
+      const { open } = await opening();
+      const page = await engine(undefined, undefined, undefined, undefined, undefined, scale).open(
+        open,
+      );
+      await page.load(`http://${PUBLIC_NAME}:${site.port}/layout-top`);
+      await until(() => textOf(page, "Placed words"));
+      const words = (await page.nodes()).find(
+        (node) => node.role === "StaticText" && node.name === "Placed words",
+      );
+      expect(words?.layout?.x).toBeCloseTo(100, 0);
+      expect(words?.layout?.y).toBeCloseTo(50, -1);
+      page.close();
+    },
+  );
+
+  // Issue 2623's second symptom: the first press on a framed copy button
+  // after a reload sometimes went missing. Each of the ten reloads here
+  // presses the frame's button first, before any press on the page.
+  it("answers the framed copy press that is the first press after each of ten reloads", async () => {
+    const kept = engine(undefined, { kept: true });
+    const { open } = await opening();
+    const held = await kept.open(open);
+    held.allowCopies();
+    for (let reload = 1; reload <= 10; reload++) {
+      await held.load(local("/copies"));
+      await until(() => textOf(held, "Copy in the frame never pressed"));
+      await captainPress(held, "Copy in the frame");
+      expect(
+        await until(() =>
+          textOf(held, "Copy in the frame answered").then((said) =>
+            said?.endsWith(" 1") ? said : undefined,
+          ),
+        ),
+      ).toBe("Copy in the frame answered true 1");
+    }
+    held.close();
+  });
+
   // The review of the issue 2623 fix: a site's own drag and drop in a frame
   // from another site, and in one nested in it, works at a 1x and a 2x screen.
   it.each([

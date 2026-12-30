@@ -185,6 +185,6 @@ it("names a custom connection on test question failure", () => {
       provider,
       "Support decisions",
     ),
-  ).toBe("Support decisions refused the sign-in · nothing changed");
+  ).toBe("Support decisions refused the sign-in. Nothing changed.");
   expect(decisionModelDone({ kind: "provider", provider, model: id })).toBe(`decision model ${id}`);
 });

@@ -10,6 +10,7 @@ import {
   type Skill,
 } from "@earendil-works/pi-coding-agent";
 import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
+import { runOnOwnTurn } from "../ownTurns";
 import {
   PERSONAL_RESOURCE_RULES,
   type PersonalResources,
@@ -22,6 +23,7 @@ import {
   type SkillPlace,
   skippedProjectFilesText,
 } from "../session/projectResources";
+import { inTurns, type Parts } from "../turnParts";
 import { buildCrewmateSystemPrompt } from "./piResources";
 
 /**
@@ -95,24 +97,39 @@ export function createCrewmateResourceLoader(
       agentsFiles = instructions ? [instructions] : [];
       skippedText = skippedProjectFilesText(skipped);
       if (skipped.length > 0) project.projectFilesSkipped?.(skipped);
-      skills = await projectSkills(trees);
-      const names = new Set(skills.skills.map((skill) => skill.name));
+      const loaded = await projectSkills(trees);
       // The project's, then the person's skill folders, then their plugins', then the runbooks'.
-      for (const folder of [
+      const folders = [
         ...(project.personal?.skills ?? []),
         ...(project.personal?.plugins ?? []).flatMap((plugin) => plugin.skills),
         ...(project.runbookSkills ?? []),
-      ]) {
-        const loaded = loadSkillsFromDir({ dir: folder.dir, source: "user" });
-        skills.diagnostics.push(...loaded.diagnostics);
-        for (const skill of loaded.skills) {
-          if (names.has(skill.name)) continue;
-          skills.skills.push(skill);
-          names.add(skill.name);
-        }
-      }
+      ];
+      await inTurns(addSkills(loaded, folders), { nextTurn: runOnOwnTurn });
+      skills = loaded;
     },
   };
+}
+
+/**
+ * Adds each folder's skills to `into`, a name already there winning, resting
+ * after each folder: Pi's loader reads and parses on the main thread, and a
+ * person's plugins can hold hundreds of skills.
+ */
+function* addSkills(
+  into: { skills: Skill[]; diagnostics: ResourceDiagnostic[] },
+  folders: readonly { dir: string }[],
+): Parts<void> {
+  const names = new Set(into.skills.map((skill) => skill.name));
+  for (const folder of folders) {
+    const loaded = loadSkillsFromDir({ dir: folder.dir, source: "user" });
+    into.diagnostics.push(...loaded.diagnostics);
+    for (const skill of loaded.skills) {
+      if (names.has(skill.name)) continue;
+      into.skills.push(skill);
+      names.add(skill.name);
+    }
+    yield;
+  }
 }
 
 /**

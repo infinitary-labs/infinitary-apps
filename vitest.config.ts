@@ -73,6 +73,9 @@ const isolatedUnit = [
   "src/core/standby/wal.test.ts",
   // Its watch and full-disk mocks must reach StandbyStream, which other files load unmocked.
   "src/core/standby/letGo.bounded.test.ts",
+  // Counts the skill folders Pi's loader parses in a turn by mocking its package,
+  // which a shared worker may already hold.
+  "src/core/pi/piResourceLoader.test.ts",
   // Names the files a read opens on and off the main thread by autospying node:fs
   // and node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/tasks/crewTranscript.readAhead.test.ts",

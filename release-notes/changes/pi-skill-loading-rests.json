@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "pi-skill-loading-rests",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Shorter freezes as a crewmate loads your skills",
+      "body": "With Global instructions and skills on and many skills or plugins installed, the window could stop answering clicks and keys for a moment while a crewmate on most models other than Claude loaded those skills as it started. Infinitary now loads them a few at a time, so clicks and keys get their turn in between.",
+      "noPicture": "Nothing on screen looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

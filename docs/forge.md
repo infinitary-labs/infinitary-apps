@@ -2341,7 +2341,10 @@ Once the builder rested, a host row that asks for work - a failed own check, a b
 A row that answers what the rested conversation started itself - its background job's exit, a run it started or reran, a check-back or timed wait it set, a write, secret use, program or browser handoff it asked for, or a change to a task a card it put up names - or that tells it its task's priority changed reopens the conversation the record names instead, even beside a row asking for work, since a repair would read the result without the work that asked for it (`OWN_WORK_ROWS`).
 It routes as a grounded fix of the approved version (rule R6, Normal; `TaskMoves.planRepair`, `repairShape`), the captain's named model, premium ask and escalation floor still winning, and opens through the renewal seam told why (`CrewmateRestart` `repair`): the task's key, the earlier transcript, its first brief, the approved version, that the saved story stands, and the `conflictRepair` rules that keep or end the approval (`docs/claude-client.md`).
 A change its batch sent back and a held batch of one (the batch's own check failed on a batch of that change alone) open their repair at the builder's own model and effort instead, since they repair the change's own fault.
-A kept merge that stops on a conflict, a version past the approved one, or a removal from the host's merge queue sends the task one typed row per stop and version (`kept-merge-stopped`), which opens that repair; the first mate hears once that it was sent and steers nothing (`keptStopSentNote`).
+A kept merge that stops on a conflict, a version past the approved one, or a removal from the host's merge queue sends the task a `kept-merge-stopped` wake to open the repair.
+The kept merge shares its conflict receipt with the check reader, so it does not send another wake for a conflict the crewmate already heard at that version.
+The other stops send one wake per stop and version.
+The first mate hears once that the crewmate has been told and does not steer them (`keptStopSentNote`).
 For a reviewed pull request on a branch of the project,
 a conflict or a moved version asks for an ordinary merge commit or a new review instead,
 and never a rebase or a force-push (`projectBranchStopped`,
@@ -5413,8 +5416,10 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
 - **Two wakes at most** for one head, each a `checks-settled` steer on the crewmate's own lane, the supervisor's, through the ordinary steer path (it resumes an idle task).
   The first is `first-failure`, naming each red check, while others are still running.
   A read that first sees a failure and also sees the checks finished sends only the end wake.
-  At a version the captain's standing approval covers, a finish with every check passed sends no wake and runs the approval instead, and any other wake carries the approval's line (INF-4018, `docs/delivery-rigor.md` "No second card for an approved version").
-  A `gone` wake after the pull request read merged outside the app carries no approval line, since nothing is left for the approval to merge or repair (INF-4161).
+  At a version the captain's standing approval covers, a finish with every check passed sends no wake and runs the approval instead.
+  See `docs/delivery-rigor.md`, "No second card for an approved version" (INF-4018).
+  A `conflict` wake carries the approved merge's repair instructions in place of the approval's line.
+  Other wakes carry the approval's line, except for a `gone` wake after the pull request reads merged outside the app (INF-4161).
   The end wake carries the finished check states without a passing verdict; `timed-out`, still running after `CHECK_WATCH_BOUND_MS` (two hours, not counting time held in its CI's queue) or 24 hours after it began, waiting in its CI's queue with nothing else running (`notStarted`, with `queuedMs`), or with no check started in that time (`noneStarted`), when it names the absence declaration instead; `gone` (no open change for the branch); `unreadable` (a sign-in, permission or other refusal; a transient failure reads again inside the bound).
   A pushed branch with no pull request ends as `gone` only when the host says on two reads, with no found branch between them, that the branch does not exist (`ForgeBranchMissing`, which every host's `branchHead` throws for that answer alone); any other failed read of the branch, a refusal included, reads again inside the bound, and only a refused sign-in ends the watch at once (INF-17480).
   Its `gone` and `unreadable` wakes name the pushed branch, never a pull request.

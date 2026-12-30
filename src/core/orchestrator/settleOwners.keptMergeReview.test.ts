@@ -154,7 +154,7 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
   });
 });
 
-// PR #3448's maintainer review: both readers can discover the conflict while an approval waits.
+// Both readers can discover the conflict while an approval waits.
 it.each(["check refresh", "kept merge"] as const)(
   "tells a conflict once and a later failure separately when %s sees the conflict first",
   async (first) => {

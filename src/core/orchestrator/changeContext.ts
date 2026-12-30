@@ -30,6 +30,7 @@ import {
   type ForgeRepo,
   forkStoryForge,
   isForkReview,
+  type PullPass,
 } from "../forge";
 import type { StepRunner } from "../freeze/passSteps";
 import { currentChange, openedByTask, storyNumberOf } from "../storage/changeProjection";
@@ -517,9 +518,14 @@ export class ChangeContext {
    * merged and only a request onto another base is open: that is another change (#354), so its
    * reader goes on to the merge.
    */
-  async openRequest(forge: Forge, record: TaskRecord, branch: string): Promise<ForgeChange | null> {
+  async openRequest(
+    forge: Forge,
+    record: TaskRecord,
+    branch: string,
+    pass?: PullPass,
+  ): Promise<ForgeChange | null> {
     const named = this.namedRequest(record, branch);
-    const open = await forge.changeFor(branch, named);
+    const open = await this.changeOnBranch(forge, branch, named, pass);
     if (!open || !named || open.number === named.number) return open;
     const target = record.delivery?.checkTarget;
     const base = target?.number === named.number ? target.base : record.delivery?.prBase;
@@ -542,10 +548,26 @@ export class ChangeContext {
       : undefined;
   }
 
-  async pullOf(forge: Forge, prNumber: number): Promise<ForgePull> {
+  /** `Forge.changeFor`, from the named pull request's own read when `pass` shares it. */
+  async changeOnBranch(
+    forge: Forge,
+    branch: string,
+    named: { number: number } | undefined,
+    pass?: PullPass,
+  ): Promise<ForgeChange | null> {
+    if (named && pass && forge.pullReading) {
+      const { change } = await forge.pullReading(named.number, pass);
+      if (change?.branch === branch) return change;
+    }
+    return forge.changeFor(branch, named);
+  }
+
+  /** A pull request by its number; from `pass`, its readiness and review may be unread (`PullReading`). */
+  async pullOf(forge: Forge, prNumber: number, pass?: PullPass): Promise<ForgePull> {
     if (!forge.pull) {
       throw new ForgeError("unsupported", "this host has no pull requests to read");
     }
+    if (pass && forge.pullReading) return (await forge.pullReading(prNumber, pass)).pull;
     return forge.pull(prNumber);
   }
 

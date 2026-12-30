@@ -6,7 +6,7 @@ import {
   type WatchedRun,
 } from "../forge";
 import { forRound } from "../forge/hostCalls";
-import { WatchGate } from "./watchGate";
+import { ROUND_SLOW_MS, WatchGate } from "./watchGate";
 
 /**
  * Where a watched run or version lives: its project, by an id one look's asks share, and its forge.
@@ -37,10 +37,12 @@ export type RunRound = {
  * A rate limit refusal of any of these reads holds every one through the
  * same sign-in until the time the host named, so the round never asks again
  * item by item. The hold is in memory: after a restart each refused watch
- * still keeps its own saved next read.
+ * still keeps its own saved next read. On a host whose calls all spend one
+ * allowance (`Forge.sharedAllowance`), a hold that ends first lets the merges
+ * the person approved run, and the reads follow once those have settled.
  */
 export class WatchRound {
-  private readonly holds = new Map<string, { until: number; why: string }>();
+  private readonly holds = new Map<string, Hold>();
 
   constructor(
     private readonly host: {
@@ -49,6 +51,8 @@ export class WatchRound {
       /** The project a task's change is read in. */
       changePlace(taskId: string): WatchedPlace | undefined;
       readRun(taskId: string, runId: number): Promise<WatchedRun>;
+      /** The approved merges a refusal stopped. Absent = none goes first. */
+      stoppedMerges?: { taskIds(): readonly string[]; run(taskId: string): Promise<void> };
     },
     private readonly gate = new WatchGate(),
   ) {}
@@ -66,6 +70,12 @@ export class WatchRound {
   /** Whether a refusal holds the task's change reads: what a read outside the rounds, such as a quiet refresh, waits for. */
   changeHeld(taskId: string, now: number): boolean {
     return this.anyHeld(now) && this.heldAt(this.host.changePlace(taskId)?.forge, now);
+  }
+
+  /** When a read outside the rounds may go through this sign-in again; undefined when it may now. */
+  heldUntil(forge: Forge, now: number): number | undefined {
+    if (!this.anyHeld(now) || !this.heldAt(forge, now)) return undefined;
+    return this.holds.get(signInOf(forge))?.until;
   }
 
   askRuns(due: readonly { taskId: string; runId: number }[], now: number): RunRound {
@@ -126,11 +136,15 @@ export class WatchRound {
   /** A read on the round was refused: its sign-in's reads wait when that was for the rate limit. */
   refused(forge: Forge, caught: unknown): void {
     const until = allowanceResetOf(caught);
-    // A host that reads one item at a time keeps each watch's own wait.
-    if (until === undefined || !forge.watchedRuns) return;
+    // Any other host that reads one item at a time keeps each watch's own wait.
+    if (until === undefined || !(forge.watchedRuns || forge.sharedAllowance)) return;
     const key = signInOf(forge);
     if ((this.holds.get(key)?.until ?? 0) < until)
-      this.holds.set(key, { until, why: caught instanceof Error ? caught.message : "" });
+      this.holds.set(key, {
+        until,
+        why: caught instanceof Error ? caught.message : "",
+        ...(forge.sharedAllowance ? { mergesFirst: true as const } : {}),
+      });
   }
 
   /** One batched read per project of everything asked there, each item named once. */
@@ -166,14 +180,40 @@ export class WatchRound {
   }
 
   private anyHeld(now: number): boolean {
-    for (const [key, hold] of this.holds) if (hold.until <= now) this.holds.delete(key);
+    for (const [key, hold] of this.holds) {
+      if (hold.until > now) continue;
+      this.holds.delete(key);
+      if (hold.mergesFirst) this.runStoppedMerges(key, hold.why, now);
+    }
     return this.holds.size > 0;
+  }
+
+  /** The sign-in's reads wait for its stopped merges, never past `ROUND_SLOW_MS`. */
+  private runStoppedMerges(key: string, why: string, now: number): void {
+    const merges = this.host.stoppedMerges;
+    const stopped = (merges?.taskIds() ?? []).filter((taskId) => {
+      const forge = this.host.changePlace(taskId)?.forge;
+      return forge !== undefined && signInOf(forge) === key;
+    });
+    if (!merges || stopped.length === 0) return;
+    const hold: Hold = { until: now + ROUND_SLOW_MS, why };
+    this.holds.set(key, hold);
+    void Promise.allSettled(stopped.map((taskId) => merges.run(taskId))).then(() => {
+      if (this.holds.get(key) === hold) this.holds.delete(key);
+    });
   }
 
   private heldAt(forge: Forge | undefined, now: number): boolean {
     return forge !== undefined && (this.holds.get(signInOf(forge))?.until ?? 0) > now;
   }
 }
+
+type Hold = {
+  until: number;
+  why: string;
+  /** Once over, the approved merges it stopped go before the reads. */
+  mergesFirst?: true;
+};
 
 function signInOf(forge: Forge): string {
   return forge.signInKey?.() ?? forge.host ?? "";

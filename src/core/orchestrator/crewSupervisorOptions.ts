@@ -25,6 +25,7 @@ import type {
   ForgePull,
   GithubReadInput,
   GithubWriteInput,
+  PullPass,
   ReadWorkflowInput,
   WorkflowRun,
 } from "../forge";
@@ -809,13 +810,14 @@ export type CrewSupervisorOptions = {
    * The pinned pull request by its number, for a kept approval's reconcile,
    * in the repository it pinned (`place`) when named. `mergeTask` asks the
    * host how a merge it took and had not confirmed ended (`ForgePull.mergeTaskFailed`,
-   * `ForgePull.mergeTaskRefused`).
+   * `ForgePull.mergeTaskRefused`). `pass` shares the read with the look it is part of.
    */
   readPull?: (
     taskId: string,
     prNumber: number,
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
+    pass?: PullPass,
   ) => Promise<ForgePull | undefined>;
   /** The merge card a pull request read merged outside the app can show, or why none (INF-3799). */
   mergedStory?: (taskId: string, pull: ForgePull) => MergedStory | undefined;
@@ -925,7 +927,7 @@ export type CrewSupervisorOptions = {
    * docs/forge.md "Comments on a pull request"): new comments on the task's
    * pull request wake its crewmate once. Absent means none are read.
    */
-  readComments?: (taskId: string) => Promise<void>;
+  readComments?: (taskId: string, pass: PullPass) => Promise<void>;
   /**
    * The checks of the branch work goes into for projects with a standing baseline wait
    * (INF-833 Fix 4, `ChangeChecks.readDefaultBranchChecks`). Absent means a

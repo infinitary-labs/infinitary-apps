@@ -339,6 +339,10 @@ export function startHomeCrew({
       runPlace: (taskId) => workflowEvidence.runPlace(taskId),
       changePlace: (taskId) => changeDelivery.checks.changePlace(taskId),
       readRun: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+      stoppedMerges: {
+        taskIds: () => supervisor.settling.kept.stoppedByHost(),
+        run: (taskId) => supervisor.settling.kept.runMergeAuthorization(taskId),
+      },
     },
     watchGate,
   );
@@ -613,8 +617,8 @@ export function startHomeCrew({
           : integrations.sendTaken(rowId, taken, choice, picked),
     panelAskAnswered: (askId, declined) => panelAsks.answered(askId, declined),
     reviewGate: (taskId, reviewId) => changeDelivery.reviews.reviewGate(taskId, reviewId),
-    readPull: (taskId, prNumber, mergeTask, place) =>
-      changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place),
+    readPull: (taskId, prNumber, mergeTask, place, pass) =>
+      changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place, pass),
     mergedStory: (taskId, pull) => changeDelivery.merges.mergedStory(taskId, pull),
     closePullRequest: (taskId) => changeDelivery.merges.close(taskId),
     checkCi: (taskId) => callsByTask(taskId, () => changeDelivery.checks.readForOffer(taskId)),
@@ -636,12 +640,12 @@ export function startHomeCrew({
     webRead: (taskId, input, signal) => readerWeb.read(taskId, input, signal),
     readerOpenIssue: (taskId, issue) => githubGateway.readerOpenIssue(taskId, issue),
     watchRound,
-    readCheckWatch: (taskId, afterTurn, asked) =>
-      changeDelivery.checks.readWatched(taskId, afterTurn, watchRound, asked),
+    readCheckWatch: (taskId, afterTurn, asked, pass) =>
+      changeDelivery.checks.readWatched(taskId, afterTurn, watchRound, asked, pass),
     othersRunning: (taskId, own, now) => changeDelivery.checks.othersRunning(taskId, own, now),
     readingTurns: changeDelivery.checks.turns,
-    readComments: (taskId) => changeDelivery.comments.readTask(taskId),
-    readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
+    readComments: (taskId, pass) => changeDelivery.comments.readTask(taskId, pass),
+    readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId, watchRound),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
     readNewerRun: (taskId, runId) => workflowEvidence.newerRun(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),

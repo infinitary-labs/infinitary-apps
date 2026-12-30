@@ -447,7 +447,9 @@ export class ForgeWriteError extends ForgeError {
  * verdict on what was asked. The host did nothing with the call. Its
  * failure stays `permission`, so a write is never retried as if nothing
  * happened; a timed read sends nothing before `resetAt` (INF-2149), and
- * one refused again waits longer each time (`hostWaitAfter`).
+ * one refused again waits longer each time (`hostWaitAfter`). A refusal on
+ * Bitbucket Cloud that named no time stays `transient`, so an approved merge
+ * it stops waits quietly and is sent again.
  */
 export class ForgeAllowanceSpent extends ForgeError {
   constructor(
@@ -457,8 +459,9 @@ export class ForgeAllowanceSpent extends ForgeError {
      */
     readonly resetAt: number,
     message: string,
+    failure: ForgeFailure = "permission",
   ) {
-    super("permission", message);
+    super(failure, message);
     this.name = "ForgeAllowanceSpent";
   }
 }
@@ -581,6 +584,22 @@ export function whichOf<T>(
   return known ?? open[0];
 }
 
+/** One pull request read, answering what `pull` and `changeFor` each would (`Forge.pullReading`). */
+export type PullReading = {
+  /** As `pull`, with its readiness and review left unread. */
+  pull: ForgePull;
+  /** As `changeFor` finds it by its own branch; null when it is not open there. */
+  change: ForgeChange | null;
+  /** As `pull`, reading its readiness and review now. */
+  whole(): Promise<ForgePull>;
+};
+
+/**
+ * The pull requests one pass of a watch has read. It lives for that pass
+ * alone: what the pass wakes, a merge above all, reads for itself.
+ */
+export type PullPass = Map<string, Promise<PullReading>>;
+
 export interface Forge {
   readonly kind: ForgeKind;
   readonly host: string | null;
@@ -599,6 +618,13 @@ export interface Forge {
    * never came is never sent again: only a read says how it ended.
    */
   readonly mergeNamesNoVersion?: true;
+  /**
+   * Every read here spends one hourly allowance of the sign-in's, unchanged
+   * answers too, and reads one item at a time (Bitbucket Cloud): a refusal
+   * holds all the app's timed reads through that sign-in, and the merges the
+   * person approved go first when they resume (`WatchRound`).
+   */
+  readonly sharedAllowance?: true;
   /**
    * Whether the host refused the read of a merge it took and had not
    * confirmed (`MergeAnswer.unconfirmed.mergeTask`); false while it runs or
@@ -827,6 +853,11 @@ export interface Forge {
    * with no pull requests.
    */
   pull?(number: number, options?: ForgePullOptions): Promise<ForgePull>;
+  /**
+   * The pull request read once for `pass`, whoever in that pass asks first.
+   * Absent on a host whose repeated reads cost nothing worth sharing.
+   */
+  pullReading?(number: number, pass: PullPass): Promise<PullReading>;
   /**
    * The pull request's comments, line comments and reviews changed at or
    * after `since` (the host's own time), or every one without it (docs/forge.md,

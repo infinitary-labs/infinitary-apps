@@ -84,6 +84,7 @@ export function createOwnBatches(owners: {
       approvals: Pick<KeptApproval, "endAuthorization">;
     };
   };
+  readsHold?: BatchesOptions["readsHold"];
   mergeDecision?: import("./mergeDirections").MergeDirections["current"];
   mergeOutdated?: import("./mergeDirections").MergeDirections["outdated"];
   approvalsRead?: import("./mergeDirections").MergeDirections["approvalsRead"];
@@ -190,6 +191,7 @@ export function createOwnBatches(owners: {
     repos: owners.repos,
     forgeFor,
     now: owners.ticker.now,
+    ...(owners.readsHold ? { readsHold: owners.readsHold } : {}),
     request: currentRequest,
     // A pass asks the merge question for every approved change, and each answer reads the
     // project, whose row holds the whole batch, and its standing directions: one projection

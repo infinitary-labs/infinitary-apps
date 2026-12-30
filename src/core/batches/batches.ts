@@ -25,6 +25,7 @@ import { englishOf, type Said, wordSaid } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import {
+  allowanceResetOf,
   type Forge,
   type ForgeChange,
   type ForgeCheck,
@@ -159,6 +160,11 @@ export type BatchesOptions = TaskReads & {
   repos: Pick<RepoRegistry, "get" | "list" | "recordBatch" | "recordBatchAsks" | "endNoChecks">;
   forgeFor: (repo: RepoView) => Forge;
   now: () => number;
+  /**
+   * The hold a rate limit refusal puts on the project's sign-in (docs/forge.md, "Batched watch
+   * reads"): the minute's sweep waits for it, and a refusal here is told to it. Absent, none.
+   */
+  readsHold?: { held(forge: Forge): boolean; refused(forge: Forge, caught: unknown): void };
   /**
    * The crewmate request running now, if any (`currentRequest`): a write asked inside one names
    * what it waits behind as the request's step, and a crewmate's write leaves the queue unrun
@@ -872,6 +878,7 @@ export class Batches {
       this.options.repos
         .list()
         .filter((repo) => repo.batch !== undefined || repo.batchAsks?.waiting.length)
+        .filter((repo) => !this.options.readsHold?.held(this.options.forgeFor(repo)))
         .map((repo) => this.pass(repo.id)),
     );
   }
@@ -894,6 +901,11 @@ export class Batches {
   }
 
   private turnFailed(repoId: string, caught: unknown): void {
+    const { readsHold } = this.options;
+    if (readsHold && allowanceResetOf(caught) !== undefined) {
+      const repo = this.options.repos.get(repoId);
+      if (repo) readsHold.refused(this.options.forgeFor(repo), caught);
+    }
     // A sign-in, the network or a busy host: the next pass reads again.
     if (!isSignInForgeFailure(caught) && !isTransientForgeFailure(caught))
       console.warn(

@@ -41,10 +41,11 @@ import {
 import { type ProjectAsk, ProjectBlocks } from "./projectBlocks";
 import { BitbucketForge } from "./providers/bitbucket/bitbucketForge";
 import { readBitbucketOpenChanges } from "./providers/bitbucket/changes";
-import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
+import { BITBUCKET_HOURLY_CALLS, bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { readDataCenterOpenChanges } from "./providers/bitbucket/dataCenterChanges";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
+import { BitbucketShared } from "./providers/bitbucket/shared";
 import { readOpenChanges } from "./providers/github/changes";
 import { GitHubForge, githubApiBaseFor } from "./providers/github/githubForge";
 import { GitHubWatchFacts } from "./providers/github/watchReads";
@@ -187,6 +188,7 @@ export function startHomeForges(options: {
     },
   });
   const watchFacts = new GitHubWatchFacts();
+  const bitbucketShared = new BitbucketShared();
   const firstReads = new FirstReads(join(paths.forgesDir, FIRST_READS_FILE));
   let onForgeHealth: (change: ForgeHealthChange) => void = () => {};
   let onForgeRenewed: (key: string) => void = () => {};
@@ -293,6 +295,15 @@ export function startHomeForges(options: {
       forgeHost,
     );
   };
+  const bitbucketHearing = (signIn: () => string | undefined, apiBaseUrl: string) =>
+    hostCalls.hearing(
+      "bitbucket",
+      signIn,
+      apiBaseUrl,
+      undefined,
+      undefined,
+      BITBUCKET_HOURLY_CALLS,
+    );
   const bitbucketForge = (location: ForgeLocation): Forge => {
     const forgeHost = location.host ?? "bitbucket.org";
     // Any address but bitbucket.org is a Bitbucket Data Center server, whose
@@ -307,11 +318,14 @@ export function startHomeForges(options: {
         forgeHost,
       );
     const apiBaseUrl = bitbucketApiBaseFor(forgeHost, forgeEndpoints);
+    const signIn = () => signInOf(location, forgeHost);
     return keyed(
       new BitbucketForge(location, {
-        fetch: hostCalls.hearing("bitbucket", () => signInOf(location, forgeHost), apiBaseUrl),
+        fetch: bitbucketHearing(signIn, apiBaseUrl),
         ...through(location, forgeHost),
         apiBaseUrl,
+        shared: bitbucketShared,
+        signIn,
       }),
       location,
       forgeHost,
@@ -471,11 +485,7 @@ export function startHomeForges(options: {
               host: forgeHost,
               token: async () => token,
               apiBaseUrl: bitbucketApiBaseFor(forgeHost, forgeEndpoints),
-              fetch: hostCalls.hearing(
-                "bitbucket",
-                () => key,
-                bitbucketApiBaseFor(forgeHost, forgeEndpoints),
-              ),
+              fetch: bitbucketHearing(() => key, bitbucketApiBaseFor(forgeHost, forgeEndpoints)),
               onSignInRejected: () => forgeSignIns.rejected(key),
             }),
     };

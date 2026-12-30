@@ -601,12 +601,16 @@ export class DshSession implements ModelSession {
     this.live = undefined;
     const turn = this.turn;
     if (turn.kind !== "running") return;
-    const failure = turn.cancel?.failure;
+    const failure = turn.cancel
+      ? turn.cancel.failure
+      : // i18n-exempt: model-facing failure text, never shown to a person
+        "The DeepSeek Harness runtime stopped.";
     if (failure !== undefined && !turn.failed) {
       turn.failed = true;
       this.emit({ type: "turn_failed", taskId: this.spec.owner, error: failure });
     }
     this.closeTurn(turn, "aborted");
+    this.settleIdle();
   }
 
   private onNotification(method: string, params: unknown): void {
@@ -791,16 +795,17 @@ export class DshSession implements ModelSession {
     };
   }
 
-  /** One DSH turn closed: its usage and closing words, then the record's end. */
+  /**
+   * One DSH turn closed: the record's end for it. The prompt's own
+   * `turn_end` and `turn_closed` wait for the session to turn idle, since a
+   * queued follow-up runs as another DSH turn of the same prompt.
+   */
   private closeTurn(
     turn: Turn,
     stop: "stop" | "error" | "aborted" | "length",
     error?: string,
   ): void {
     if (turn.kind !== "running") return;
-    const usage = turn.usage;
-    this.emit({ type: "turn_end", taskId: this.spec.owner, ...(usage ? { usage } : {}) });
-    this.emit({ type: "turn_closed", ...(turn.closing ? { text: turn.closing } : {}) });
     this.record?.end(stop, this.model, error);
     this.callNames.clear();
   }
@@ -809,8 +814,10 @@ export class DshSession implements ModelSession {
   private settleIdle(): void {
     const turn = this.turn;
     if (turn.kind !== "running") return;
-    // A turn/end should have arrived; if the runtime went idle without one, close it now.
     this.turn = { kind: "idle" };
+    const usage = turn.usage;
+    this.emit({ type: "turn_end", taskId: this.spec.owner, ...(usage ? { usage } : {}) });
+    this.emit({ type: "turn_closed", ...(turn.closing ? { text: turn.closing } : {}) });
     // The app's own record is on disk before the prompt answers, as Pi's is.
     const record = this.record;
     if (record) void record.flushed().then(() => turn.resolve());
@@ -840,6 +847,7 @@ export class DshSession implements ModelSession {
       if (!turn.failed) this.emit({ type: "turn_failed", taskId: this.spec.owner, error: message });
       this.emit({ type: "turn_end", taskId: this.spec.owner });
       this.emit({ type: "turn_closed" });
+      this.record?.end("error", this.model, message);
       turn.reject(new Error(message));
     }
   }

@@ -37,6 +37,8 @@ const logPath = ${JSON.stringify(logPath)};
 const writeLog = (entry) => writeFileSync(logPath, JSON.stringify(entry) + String.fromCharCode(10), { flag: "a" });
 writeLog({ patchPath: patchArg });
 let seq = 0;
+let busy = false;
+const followups = [];
 const send = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
 const event = (sessionId, type, data) =>
   send({ jsonrpc: "2.0", method: "session.event", params: { sessionId, event: { type, seq: ++seq, time: Date.now(), data } } });
@@ -70,6 +72,8 @@ rl.on("line", async (line) => {
     const text = message.params.contentBlocks.filter((block) => block.type === "text").map((block) => block.text).join("");
     writeLog({ query: { sessionId, text } });
     send({ jsonrpc: "2.0", id: message.id, result: { kind: "prompt", messageId: "m1" } });
+    if (busy) { followups.push(text); return; }
+    busy = true;
     status(sessionId, "running");
     event(sessionId, "turn/start", { turn: 1 });
     event(sessionId, "user/message", { id: "u1", role: "user", content: [{ type: "text", text }], source: { kind: "user" } });
@@ -96,6 +100,19 @@ rl.on("line", async (line) => {
       usage: { inputTokens: 20, outputTokens: 8 },
     });
     event(sessionId, "turn/end", { turn: 1, reason: { kind: "completed" } });
+    while (followups.length > 0) {
+      const next = followups.shift();
+      event(sessionId, "turn/start", { turn: 2 });
+      event(sessionId, "user/message", { id: "u2", role: "user", content: [{ type: "text", text: next }], source: { kind: "user" } });
+      event(sessionId, "assistant/message", {
+        turn: 2,
+        step: 1,
+        message: { id: "a3", role: "assistant", content: [{ type: "text", text: "Steered: " + next }], source: { kind: "model" } },
+        usage: { inputTokens: 3, outputTokens: 2 },
+      });
+      event(sessionId, "turn/end", { turn: 2, reason: { kind: "completed" } });
+    }
+    busy = false;
     status(sessionId, "idle");
     return;
   }
@@ -257,6 +274,29 @@ describe("the DeepSeek Harness session backend", () => {
     expect(end).toMatchObject({ toolName: "bash", isError: true });
     const record = readFileSync(session.recordPath() as string, "utf8");
     expect(record).toContain("The gate refused this command.");
+  });
+
+  it("delivers a steer as a DSH follow-up and closes the turn once", async () => {
+    const { start, events, log } = setUp();
+    const session = await start();
+    const prompt = session.prompt("First");
+    // Wait until the fake is mid-turn (it emitted its first tool call).
+    await new Promise<void>((done) => {
+      const off = session.subscribe((event) => {
+        if (event.type === "tool_start") {
+          off();
+          done();
+        }
+      });
+    });
+    await session.steer("Second", undefined, "ord-1");
+    await prompt;
+    expect(log().queries.map((query) => query.text)).toEqual(["First", "Second"]);
+    const turnEnds = events.filter((event) => event.type === "turn_end");
+    expect(turnEnds.length).toBe(1);
+    expect(turnEnds[0]).toMatchObject({ usage: { input: 33, output: 15 } });
+    const reads = events.filter((event) => event.type === "input_read");
+    expect(reads.at(-1)).toMatchObject({ order: "ord-1" });
   });
 
   it("rejects a prompt while a turn runs", async () => {

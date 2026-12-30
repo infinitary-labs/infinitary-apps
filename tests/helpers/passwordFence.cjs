@@ -8,8 +8,8 @@
  * waiting for it, while a CI runner, which has no policy, says no in silence.
  * A test's own stand-in of the same name, in its own folder, still runs.
  *
- * It holds what starts through `ChildProcess` (`spawn`, `execFile`, `exec`,
- * `fork`), not the synchronous calls or what a shell script starts.
+ * It holds a program that `spawn` or `execFile` starts itself, not one a shell
+ * starts (`exec`, `shell: true`, a script) or a synchronous call.
  * networkFence.cjs loads it, so it reaches every process that fence does.
  */
 

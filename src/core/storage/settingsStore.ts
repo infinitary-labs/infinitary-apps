@@ -62,7 +62,7 @@ import {
   servedBaselinesSchema,
 } from "@shared/modelSlots";
 import { type OfferDecline, offerDeclinesSchema } from "@shared/offerAnswers";
-import { ownColorThemesSchema } from "@shared/ownColorThemes";
+import { ownColorThemesSchema, type SavedOwnTheme } from "@shared/ownColorThemes";
 import type { OwnList, OwnListChange } from "@shared/ownList";
 import {
   type Appearance,
@@ -101,6 +101,8 @@ import {
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
+import { joinLooks, splitLooks, themeLooksSchema } from "@shared/themeLook";
+import { type VideoGenerationChoice, videoModelSchema } from "@shared/videoGeneration";
 import {
   isSearchService,
   type SearchService,
@@ -113,6 +115,7 @@ import { usageWrappedSavedSchema } from "@shared/wrappedPicture";
 import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
 import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWakes";
+import { type InterruptedRun, interruptedRunSchema } from "../orchestrator/firstmateInterrupt";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
 import { ComputerDictation } from "./computerDictation";
 import type { AppDatabase } from "./db";
@@ -165,6 +168,12 @@ const firstmatePausedSchema = z.object({
   move: z.string().optional(),
 });
 export type FirstmatePaused = z.infer<typeof firstmatePausedSchema>;
+
+const preferredSwitchesSchema = z.record(
+  z.string(),
+  z.object({ accountId: z.string(), model: z.string() }),
+);
+export type PreferredSwitches = z.infer<typeof preferredSwitchesSchema>;
 
 /** What one launch left behind for the next one to read (Step 5). */
 export const launchRecordSchema = z.object({
@@ -239,6 +248,13 @@ const savedImageGenerationSchema = z.looseObject({
   grok: z.boolean().optional(),
 });
 
+/** The `video-generation` row, kept loose so what a newer build adds stays. */
+const savedVideoGenerationSchema = z.looseObject({
+  grok: z.boolean().optional(),
+  // A model only a newer build knows reads as none chosen, and leaves the switch readable.
+  model: videoModelSchema.optional().catch(undefined),
+});
+
 /**
  * An added search service as saved under `web-search-services`: its key's
  * Secrets reference (never the key), its switch when turned off and whether
@@ -268,9 +284,12 @@ export type SavedSearchService = { service: SearchService; ref: string; refused?
 const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unknown()) });
 /** The `live-voice-key` row: the Gemini key's Secrets reference, never the key. */
 const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
+const LIVE_VOICE_KEY_ROWS = ["live-voice-key", "live-voice-openai-key"] as const;
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
+/** The `own-theme-looks` row: their looks by theme id, apart since an older build reads the themes' row strictly. */
+const ownThemeLooksRowSchema = z.strictObject({ looks: themeLooksSchema });
 
 /**
  * The `crew-labels` row's choice, Task key or Short title: Model and Off are
@@ -596,23 +615,42 @@ export class SettingsStore {
 
   /** The Secrets reference of the Gemini key kept for Live voice, when one is named. */
   getLiveVoiceKey(): string | undefined {
-    const parsed = savedLiveVoiceKeySchema.safeParse(this.get("live-voice-key"));
-    return parsed.success ? parsed.data.ref : undefined;
-  }
-
-  /**
-   * Every reference the key row names, or undefined when the row cannot be
-   * read, so Secrets forgets no key it may name.
-   */
-  readLiveVoiceKeys(): string[] | undefined {
-    if (!this.has("live-voice-key")) return [];
-    const parsed = savedLiveVoiceKeySchema.safeParse(this.get("live-voice-key"));
-    return parsed.success ? [parsed.data.ref] : undefined;
+    return this.liveVoiceKeyIn("live-voice-key");
   }
 
   setLiveVoiceKey(ref: string | undefined): void {
     if (ref) this.set("live-voice-key", { ref });
     else this.remove("live-voice-key");
+  }
+
+  /** The Secrets reference of the OpenAI key kept for Live voice, when one is named. */
+  getLiveVoiceOpenAiKey(): string | undefined {
+    return this.liveVoiceKeyIn("live-voice-openai-key");
+  }
+
+  setLiveVoiceOpenAiKey(ref: string | undefined): void {
+    if (ref) this.set("live-voice-openai-key", { ref });
+    else this.remove("live-voice-openai-key");
+  }
+
+  private liveVoiceKeyIn(row: (typeof LIVE_VOICE_KEY_ROWS)[number]): string | undefined {
+    const parsed = savedLiveVoiceKeySchema.safeParse(this.get(row));
+    return parsed.success ? parsed.data.ref : undefined;
+  }
+
+  /**
+   * Every reference the two key rows name, or undefined when either cannot
+   * be read, so Secrets forgets no key it may name.
+   */
+  readLiveVoiceKeys(): string[] | undefined {
+    const refs: string[] = [];
+    for (const row of LIVE_VOICE_KEY_ROWS) {
+      if (!this.has(row)) continue;
+      const ref = this.liveVoiceKeyIn(row);
+      if (!ref) return undefined;
+      refs.push(ref);
+    }
+    return refs;
   }
 
   /**
@@ -715,7 +753,7 @@ export class SettingsStore {
     const style = ambientStyleRowSchema.safeParse(this.get("ambient-style"));
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
     const color = colorThemeRowSchema.safeParse(this.get("color-theme"));
-    const ownThemes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
+    const ownThemes = this.ownThemes();
     const size = joinSize(appearance.size, this.get("smaller-size"));
     return foldAmbientPause({
       ...DEFAULT_APPEARANCE,
@@ -742,9 +780,7 @@ export class SettingsStore {
       ...(wrapped.success ? { usageWrapped: wrapped.data.choices } : {}),
       ...(opened.success ? { usageWrappedOpened: opened.data.on } : {}),
       ...(own.success && own.data.styles.length > 0 ? { ambientOwnStyles: own.data.styles } : {}),
-      ...(ownThemes.success && ownThemes.data.themes.length > 0
-        ? { ownColorThemes: ownThemes.data.themes }
-        : {}),
+      ...(ownThemes.length > 0 ? { ownColorThemes: ownThemes } : {}),
       // An older build that switched Dark or Light left the theme on the other base: the base wins.
       ...(color.success && color.data.base === appearance.theme
         ? { colorTheme: color.data.theme }
@@ -874,11 +910,14 @@ export class SettingsStore {
    */
   getOwnList(): OwnList {
     const styles = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
+    return { styles: styles.success ? styles.data.styles : [], themes: this.ownThemes() };
+  }
+
+  private ownThemes(): SavedOwnTheme[] {
     const themes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
-    return {
-      styles: styles.success ? styles.data.styles : [],
-      themes: themes.success ? themes.data.themes : [],
-    };
+    if (!themes.success) return [];
+    const looks = ownThemeLooksRowSchema.safeParse(this.get("own-theme-looks"));
+    return joinLooks(themes.data.themes, looks.success ? looks.data.looks : {});
   }
 
   /** Saves either half given; an empty half removes its row. */
@@ -888,8 +927,11 @@ export class SettingsStore {
       else this.set("ambient-own-styles", { styles: change.styles });
     }
     if (change.themes !== undefined) {
+      const { themes, looks } = splitLooks(change.themes);
       if (change.themes.length === 0) this.remove("own-color-themes");
-      else this.set("own-color-themes", { themes: change.themes });
+      else this.set("own-color-themes", { themes });
+      if (Object.keys(looks).length === 0) this.remove("own-theme-looks");
+      else this.set("own-theme-looks", { looks });
     }
     return this.getOwnList();
   }
@@ -1160,6 +1202,27 @@ export class SettingsStore {
     const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
     this.set("image-generation", { ...(parsed.success ? parsed.data : {}), [row]: allowed });
     return this.getImageGeneration();
+  }
+
+  /**
+   * The Video generation list's switch and model (Settings → Intelligence;
+   * docs/video-generation.md), the one writer of the choice under the key
+   * `video-generation`: what was never set is absent, which reads as on and
+   * the full model.
+   */
+  getVideoGeneration(): VideoGenerationChoice {
+    const parsed = savedVideoGenerationSchema.safeParse(this.get("video-generation"));
+    const saved = parsed.success ? parsed.data : {};
+    return {
+      ...(saved.grok !== undefined ? { grok: saved.grok } : {}),
+      ...(saved.model !== undefined ? { model: saved.model } : {}),
+    };
+  }
+
+  setVideoGeneration(change: VideoGenerationChoice): VideoGenerationChoice {
+    const saved = z.looseObject({}).safeParse(this.get("video-generation"));
+    this.set("video-generation", { ...(saved.success ? saved.data : {}), ...change });
+    return this.getVideoGeneration();
   }
 
   /**
@@ -1597,6 +1660,20 @@ export class SettingsStore {
   }
 
   /**
+   * The nearly spent preferred accounts crew work is passing over
+   * (`PreferredSwitches`, its one writer), each with the model whose pick
+   * started it. Keyed by provider and computer.
+   */
+  getPreferredSwitches(): PreferredSwitches {
+    const parsed = preferredSwitchesSchema.safeParse(this.get("preferred-switches"));
+    return parsed.success ? parsed.data : {};
+  }
+
+  setPreferredSwitches(switches: PreferredSwitches): void {
+    this.set("preferred-switches", switches);
+  }
+
+  /**
    * The bounded record of the Firstmate's recent turns a seat move carries
    * across (`seatDigest.ts`), oldest first. An unreadable record is empty.
    */
@@ -1627,6 +1704,16 @@ export class SettingsStore {
 
   setFirstmateLeftCommands(commands: readonly LeftCommand[]): void {
     this.set("firstmate-left-commands", commands);
+  }
+
+  /** What the person interrupted, until the next turn is served its line (`firstmateInterrupt.ts`). */
+  getFirstmateInterrupted(): InterruptedRun | null {
+    const parsed = interruptedRunSchema.safeParse(this.get("firstmate-interrupted"));
+    return parsed.success ? parsed.data : null;
+  }
+
+  setFirstmateInterrupted(run: InterruptedRun | null): void {
+    this.set("firstmate-interrupted", run);
   }
 
   /** The supervision session's rolling session file (design B). */

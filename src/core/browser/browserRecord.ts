@@ -20,14 +20,17 @@ import type {
   HostLoadOutcome,
 } from "../host";
 import { hideKeys } from "../keyFormats";
+import type { CertificateAsker } from "./certificateAsk";
 import type { ConnectionGuardHandle, GuardRefusal } from "./connectionGuard";
 import type { CrewmateCommands } from "./crewmateCommands";
 import { opensAnotherApp, originKey, type PageRequest, type pageBlock } from "./destinations";
 import type { PageDiagnostics } from "./diagnostics";
 import { hidePageKeys } from "./keyShapes";
 import type { OutlineOptions, RefBook } from "./outline";
+import { answerTarget } from "./pageAnswers";
 import type { PageDialogs } from "./pageDialogs";
 import type { PageNotices } from "./pageNotices";
+import type { PageFeed } from "./pagePictures";
 import type { ProjectServer } from "./projectServer";
 import type { SavedSignInGrants } from "./savedSignInGrants";
 import type { SiteAsks } from "./siteAsks";
@@ -174,6 +177,8 @@ export type Browser = {
   releasePicks?: Set<() => void>;
   /** What a page asks the captain now, while the captain holds it: one ask at a time. */
   asking?: PageAsk;
+  /** Control is on its way back to the crewmate: every ask is no. */
+  returning?: boolean;
   /**
    * While the captain holds it, what it last told a site no to: a passkey
    * request, or a move to another app (docs/task-browser.md, "A site's asks").
@@ -240,10 +245,12 @@ export type Browser = {
   keepAs?: string;
   automaticTried?: Set<string>;
   cancelIdle?: () => void;
-  /** Stops the pictures the captain watches. */
-  stopWatching?: () => void;
+  /** The page's pictures while anyone watches it. */
+  feed?: PageFeed;
   /** The project folder it serves for a page the captain opened; it closes with the browser. */
   server?: ProjectServer;
+  /** Its task's commands run in a container, whose loopback its pages reach in place of this computer's. */
+  contained?: true;
   /**
    * Started by the captain's own click on a page from the project, with no
    * crewmate's browser to take: his from the start, and Return control
@@ -278,6 +285,8 @@ export type BrowsersCore = {
   readonly max: number;
   /** No room under the limit, counting browsers still starting. */
   full(): boolean;
+  /** Whether an administrator has turned task browsers off since this was asked, even if on again by now. */
+  policyCancellation(): () => boolean;
   readonly timer: (ms: number, fn: () => void) => () => void;
   /** The last ref book a task's browsers numbered in this run, or 0. */
   lastBook(taskId: string): number;
@@ -325,7 +334,7 @@ export type BrowsersCore = {
   handBackBooks(taskId: string, browser: Browser): void;
   /** The browser goes back to its crewmate, woken once to take a fresh look. */
   handBack(taskId: string, browser: Browser, back: HandBack): void;
-  /** One command at a time per task, in the order they came. */
+  /** One command at a time per task, in the order they came but for a stop that ends the running one. */
   serial<T>(taskId: string, run: () => Promise<T>): Promise<T>;
   /** Whether a name is on the captain's private sites list, as last read. */
   listed(hostname: string): boolean;
@@ -557,6 +566,21 @@ export function bareAddress(url: string): string {
   }
 }
 
+/** Whether this computer itself serves the port, for a page the captain opened from the project. */
+export function servesPort(browser: Browser, port: number): boolean {
+  return browser.server !== undefined && Number(new URL(browser.server.origin).port) === port;
+}
+
+/**
+ * Whether an address is inside the task's container. The kept profile, which
+ * other tasks' browsers share, reaches loopback on this computer, so such a
+ * page opens only in the browser's own profile.
+ */
+export function insideOnly(browser: Browser, url: string): boolean {
+  const target = browser.contained ? answerTarget(url) : undefined;
+  return target !== undefined && !servesPort(browser, target.port);
+}
+
 /**
  * Whether the captain has handed this browser back since it opened, or it
  * runs in the kept profile: then it may hold his sign-in, and it keeps
@@ -711,4 +735,9 @@ export function heldRefusal(browser: Browser, refusal: GuardRefusal): boolean {
   if (browser.control !== "captain") return false;
   if (refusal.kind === "private") browser.heldPrivate.add(refusal.host);
   return true;
+}
+
+/** Each of a browser's pages waiting for this site ends its load, since nobody answers its question. */
+export function tellPages(browser: Browser, asker: CertificateAsker): void {
+  for (const entry of browser.pages) entry.page?.certificateAsked?.(asker);
 }

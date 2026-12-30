@@ -16,18 +16,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.getinfinitary.kit.PhoneCall
 import com.getinfinitary.kit.PhoneCallAudio
-import com.getinfinitary.kit.PhoneCallCaption
+import com.getinfinitary.kit.PhoneCallNow
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSession
 import kotlinx.coroutines.CompletableDeferred
@@ -74,8 +70,8 @@ import kotlin.math.sin
 
 // A call with the first mate as the phone draws it (docs/live-voice.md, "From a phone"; the iPhone's
 // PhoneCallViews.swift): the Call button at the message box's end, the row the box grows by, the chip over every other
-// place, and the line that says why a call ended. The accent means the call, ember only that the first mate works, and
-// red only End.
+// place, and the line that says why a call ended. A call on another device has the same row and chip, with End alone. The
+// accent means the call, ember only that the first mate works, and red only End.
 
 /** The sound a call opens; a journey puts its own in, since an emulator's microphone hears nothing a test says. */
 internal var phoneCallSound: (Context, suspend () -> Boolean) -> PhoneCallAudio = ::PhoneCallSound
@@ -111,9 +107,9 @@ internal fun offersCall(session: PhoneSession): Boolean {
 }
 
 @Composable
-private fun CallControl(icon: ImageVector, words: String, tag: String, tint: Color, modifier: Modifier = Modifier, press: () -> Unit) {
+private fun CallControl(icon: ImageVector, words: String, tag: String, tint: Color, modifier: Modifier = Modifier, enabled: Boolean = true, press: () -> Unit) {
     Box(
-        modifier.size(44.dp).clickable(role = Role.Button, onClick = press).testTag(tag).semantics { contentDescription = words },
+        modifier.size(44.dp).clickable(enabled = enabled, role = Role.Button, onClick = press).testTag(tag).semantics { contentDescription = words },
         contentAlignment = Alignment.Center,
     ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp)) }
 }
@@ -124,8 +120,10 @@ internal fun PhoneCallButton(press: () -> Unit) =
     CallControl(PhoneIcons.handset, PhoneMessages.`phoneCallStart`(), "call-start", LocalPalette.current.secondary, press = press)
 
 @Composable
-private fun PhoneCallEnd(call: PhoneCall) =
-    CallControl(PhoneIcons.handsetOff, PhoneMessages.`phoneCallEnd`(), "call-end", LocalPalette.current.danger, press = call::hangUp)
+private fun PhoneCallEnd(enabled: Boolean = true, press: () -> Unit) = CallControl(
+    PhoneIcons.handsetOff, PhoneMessages.`phoneCallEnd`(), "call-end",
+    if (enabled) LocalPalette.current.danger else LocalPalette.current.muted, enabled = enabled, press = press,
+)
 
 /** Filled while muted, and read as on, so its name stays Mute. */
 @Composable
@@ -162,7 +160,7 @@ private fun PhoneCallTimer(call: PhoneCall, liveAt: Long?, modifier: Modifier = 
 }
 
 /** The levels as drawn: up fast, down slowly, kept across frames. */
-private class PhoneCallLevels {
+internal class PhoneCallLevels {
     var captain = 0.0; private set
     var mate = 0.0; private set
     fun step(call: PhoneCall) { captain = ease(captain, call.captainLevel); mate = ease(mate, call.mateLevel) }
@@ -171,7 +169,7 @@ private class PhoneCallLevels {
 
 /** The clock each drawn frame reads, 0 and standing while the phone's animations are off. */
 @Composable
-private fun callFrames(step: () -> Unit): () -> Long {
+internal fun callFrames(step: () -> Unit): () -> Long {
     val moves = remember { ValueAnimator.areAnimatorsEnabled() }
     var now by remember { mutableLongStateOf(0L) }
     if (moves) LaunchedEffect(Unit) { while (true) withInfiniteAnimationFrameMillis { step(); now = it } }
@@ -243,7 +241,7 @@ internal fun PhoneCallRow(call: PhoneCall, modifier: Modifier = Modifier) {
         modifier.height(44.dp).testTag("call-row").semantics { contentDescription = PhoneMessages.`phoneCallControls`() },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        PhoneCallEnd(call)
+        PhoneCallEnd(press = call::hangUp)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             when {
                 shown.stage == PhoneCall.Stage.Connecting -> RowWords(PhoneMessages.`phoneCallConnecting`())
@@ -256,9 +254,10 @@ internal fun PhoneCallRow(call: PhoneCall, modifier: Modifier = Modifier) {
     }
 }
 
+/** What a call's row says in the place of its waveform. A long device name gives way in the middle, so that it is on a call still reads. */
 @Composable
-private fun RowWords(words: String) =
-    Text(words, style = PhoneFonts.caption, color = LocalPalette.current.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("call-words"))
+private fun RowWords(words: String, modifier: Modifier = Modifier, color: Color = LocalPalette.current.muted) =
+    Text(words, style = PhoneFonts.caption, color = color, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = modifier.testTag("call-words"))
 
 /** The call wherever the message box is out of sight: another tab, a maximized card, or a card being typed in. */
 @Composable
@@ -286,7 +285,45 @@ internal fun PhoneCallChip(call: PhoneCall, modifier: Modifier = Modifier) {
         PhoneCallTimer(call, shown.liveAt)
         if (word != null) Text(word, style = PhoneFonts.caption, color = palette.secondary, maxLines = 1, softWrap = false) else ChipBars(call)
         PhoneCallMute(call, shown.muted)
-        PhoneCallEnd(call)
+        PhoneCallEnd(press = call::hangUp)
+    }
+}
+
+/** Which device it is on, such as "Studio is on a call". */
+private val PhoneCallNow.Call.words: String
+    get() = device?.let { PhoneMessages.`phoneCallOtherDevice`(`device` = it) } ?: PhoneMessages.`phoneCallOtherDeviceUnnamed`()
+
+/** End, on the call of another device: off while the computer takes no change from this phone. */
+@Composable
+private fun PhoneOtherCallEnd(session: PhoneSession) {
+    val off by session.changesOff.collectAsState()
+    PhoneCallEnd(enabled = off == null, press = session.call::endElsewhere)
+}
+
+/** The message box's row while the call is on another of the captain's devices: End, and which device it is on. */
+@Composable
+internal fun PhoneOtherCallRow(other: PhoneCallNow.Call, session: PhoneSession, modifier: Modifier = Modifier) {
+    Row(
+        modifier.height(44.dp).testTag("other-call-row").semantics { contentDescription = other.words },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        PhoneOtherCallEnd(session)
+        RowWords(other.words, Modifier.weight(1f).padding(end = PhoneTheme.space2))
+    }
+}
+
+/** That call wherever the message box is out of sight. */
+@Composable
+internal fun PhoneOtherCallChip(other: PhoneCallNow.Call, session: PhoneSession, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    Row(
+        modifier.background(palette.surface, CircleShape).border(1.dp, palette.accent.copy(alpha = 0.5f), CircleShape)
+            .padding(start = PhoneTheme.space4).testTag("other-call-chip").semantics { contentDescription = other.words },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(8.dp).background(palette.accent, CircleShape))
+        RowWords(other.words, Modifier.weight(1f, fill = false), palette.secondary)
+        PhoneOtherCallEnd(session)
     }
 }
 
@@ -308,50 +345,13 @@ private fun ChipBars(call: PhoneCall) {
     }
 }
 
-/** The voice mark before words the captain said on a call. */
-@Composable
-internal fun PhoneSpokenMark() {
-    val words = PhoneMessages.`phoneCallSpoken`()
-    Icon(PhoneIcons.spoken, contentDescription = words, tint = LocalPalette.current.muted, modifier = Modifier.size(12.dp).testTag("spoken-mark"))
-}
-
-/**
- * What is being said on the call, drawn as the newest round until the round it became takes its place
- * (`PhoneCallCaptions`).
- */
-@Composable
-internal fun PhoneCallCaptionLines(caption: PhoneCallCaption, working: Boolean) {
-    val palette = LocalPalette.current
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (caption.you.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(Modifier.fillMaxWidth(0.75f), contentAlignment = Alignment.CenterEnd) {
-                Row(
-                    Modifier.background(palette.raised, RoundedCornerShape(16.dp)).padding(horizontal = PhoneTheme.space3, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    PhoneSpokenMark()
-                    Text(caption.you, style = PhoneFonts.subheadline.ownDirectionFromLeading(), color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag("call-caption-you"))
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).background(if (working) palette.hot else palette.accent, CircleShape))
-            Spacer(Modifier.width(PhoneTheme.space2))
-            // The newest words stay in sight as the reply grows past the line.
-            Text(caption.mate.ifEmpty { if (working) PhoneMessages.`phoneComposerWorking`() else "" }, style = PhoneFonts.subheadline.ownDirectionFromLeading(),
-                color = if (caption.mate.isEmpty()) palette.muted else palette.secondary, maxLines = 1, overflow = TextOverflow.StartEllipsis,
-                modifier = Modifier.testTag("call-caption-mate"))
-        }
-    }
-}
-
 /**
  * The line under the message box after a call that ended without the captain, or could not start, with the one thing to
- * do about it. It stays until they dismiss it, call again or send a message.
+ * do about it. It stays until they dismiss it, call again or send a message. `onDevice` is the device whose call is on,
+ * where the home names one.
  */
 @Composable
-internal fun PhoneCallNotice(problem: PhoneCall.Problem, computer: String, again: () -> Unit, dismiss: () -> Unit) {
+internal fun PhoneCallNotice(problem: PhoneCall.Problem, computer: String, onDevice: String?, again: () -> Unit, dismiss: () -> Unit) {
     val context = LocalContext.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         Text(
@@ -359,8 +359,9 @@ internal fun PhoneCallNotice(problem: PhoneCall.Problem, computer: String, again
                 PhoneCall.Problem.Dropped -> PhoneMessages.`phoneCallDropped`()
                 PhoneCall.Problem.NotStarted -> PhoneMessages.`phoneCallNotStarted`()
                 PhoneCall.Problem.Unavailable -> PhoneMessages.`phoneCallUnavailable`(`computer` = computer)
+                PhoneCall.Problem.Limited -> PhoneMessages.`phoneCallLimited`(`computer` = computer)
                 PhoneCall.Problem.NoModel -> PhoneMessages.`phoneCallNoModel`(`computer` = computer)
-                PhoneCall.Problem.Busy -> PhoneMessages.`phoneCallBusy`()
+                PhoneCall.Problem.Busy -> onDevice?.let { PhoneMessages.`phoneCallBusyOn`(`device` = it) } ?: PhoneMessages.`phoneCallBusy`()
                 PhoneCall.Problem.Microphone -> PhoneMessages.`phoneCallMicrophoneOff`()
                 PhoneCall.Problem.Left -> PhoneMessages.`phoneCallLeft`()
             },

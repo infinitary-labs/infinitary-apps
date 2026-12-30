@@ -1,5 +1,4 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import { HERE } from "@shared/deviceNames";
 import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
@@ -111,9 +110,12 @@ function YourPanelsRow() {
           <Switch
             aria-label={YOUR_PANELS_WORDS.title}
             checked={panels?.enabled ?? true}
-            disabled={!panels || save.saving}
+            disabled={!panels}
             onChange={(checked) => {
-              void save.save(() => window.infinitary.settings.setPanels(checked));
+              void save.save(
+                () => window.infinitary.settings.setPanels(checked),
+                () => ({ enabled: checked, offReason: checked ? null : ("captain" as const) }),
+              );
             }}
           />
         </div>
@@ -169,7 +171,7 @@ export const FIRSTMATE_SELECT_STYLE = {
   fontSize: "var(--text-sm)",
   color: "var(--fg-1)",
   background: "var(--bg-2)",
-  border: "1px solid var(--line-1)",
+  border: "1px solid var(--field-line, var(--line-1))",
   borderRadius: "var(--radius-m)",
   padding: "var(--space-2) var(--space-3)",
   maxWidth: "calc(var(--space-9) * 3)",
@@ -370,7 +372,10 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
 
   const choose = (model: PiModelRefView | null) => {
     void save
-      .save(async () => ({ model: await window.infinitary.settings.setFirstmateModel(model) }))
+      .save(
+        async () => ({ model: await window.infinitary.settings.setFirstmateModel(model) }),
+        () => ({ model }),
+      )
       .then((saved) => {
         if (!saved) return;
         // A model chosen by name is kept now, so it joins the listed choices.
@@ -384,7 +389,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
       chosen={chosen}
       available={available}
       byName={byName}
-      disabled={!save.value || save.saving}
+      disabled={!save.value}
       onChange={choose}
     />
   );
@@ -422,11 +427,14 @@ function DictationRow({ remote }: { remote: boolean }) {
   });
   const write = useCallback(
     (next: DictationSettings) => {
-      void save.save(async () => {
-        const saved = await window.infinitary.settings.setDictation(next);
-        useShellStore.getState().applyDictation(saved);
-        return saved;
-      });
+      void save.save(
+        async () => {
+          const saved = await window.infinitary.settings.setDictation(next);
+          useShellStore.getState().applyDictation(saved);
+          return saved;
+        },
+        () => next,
+      );
     },
     [save.save],
   );
@@ -469,7 +477,7 @@ function DictationRow({ remote }: { remote: boolean }) {
             })
           : remote
             ? m.settingsGeneralDictationOnView()
-            : m.settingsGeneralDictationDescription({ place: HERE.this })
+            : m.settingsGeneralDictationDescription({ place: m.placeThisComputer() })
       }
       control={
         <div
@@ -479,7 +487,7 @@ function DictationRow({ remote }: { remote: boolean }) {
             variant="secondary"
             size="sm"
             aria-label={m.settingsGeneralDictationKey()}
-            disabled={!dictation?.enabled || save.saving}
+            disabled={!dictation?.enabled}
             onClick={() => useShellStore.setState({ pickingDictationKey: true })}
           >
             {picking ? (
@@ -494,7 +502,7 @@ function DictationRow({ remote }: { remote: boolean }) {
           <Switch
             aria-label={m.settingsGeneralDictation()}
             checked={dictation?.enabled ?? true}
-            disabled={!dictation || save.saving}
+            disabled={!dictation}
             onChange={(enabled) => dictation && write({ ...dictation, enabled })}
           />
         </div>
@@ -557,11 +565,14 @@ function HomeLoginRow({ computer }: { computer: string }) {
   }, [login.refresh]);
   const platform = login.value?.platform;
   const change = (enabled: boolean) =>
-    login.save(async () => {
-      const actual = await window.infinitary.presence.setHomeLogin(enabled).catch(() => null);
-      if (actual?.startAtLogin !== enabled) throw new Error(m.settingsSaveFailed());
-      return actual;
-    });
+    login.save(
+      async () => {
+        const actual = await window.infinitary.presence.setHomeLogin(enabled).catch(() => null);
+        if (actual?.startAtLogin !== enabled) throw new Error(m.settingsSaveFailed());
+        return actual;
+      },
+      (now) => ({ ...now, startAtLogin: enabled }),
+    );
   return (
     <SettingRow
       id="start-at-login"
@@ -578,7 +589,7 @@ function HomeLoginRow({ computer }: { computer: string }) {
         <Switch
           aria-label={m.settingsGeneralStartAtLogin()}
           checked={login.value?.startAtLogin ?? false}
-          disabled={!login.value || login.saving}
+          disabled={!login.value}
           onChange={(enabled) => void change(enabled)}
         />
       }
@@ -613,7 +624,6 @@ export function GeneralTab() {
   // main (login item with the OS, dock visibility persisted).
   const presenceSave = useSettingSave(() => window.infinitary.presence.get());
   const notificationSave = useSettingSave(() => window.infinitary.settings.getNotifications());
-  const [presenceField, setPresenceField] = useState<keyof PresenceSettings>("startAtLogin");
   const presence = presenceSave.value;
   const notifications = notificationSave.value;
   const [purgeArmed, setPurgeArmed] = useState(false);
@@ -645,17 +655,23 @@ export function GeneralTab() {
   }, []);
 
   const saveNotifications = (enabled: boolean) => {
-    void notificationSave.save(() => window.infinitary.settings.setNotifications(enabled));
+    void notificationSave.save(
+      () => window.infinitary.settings.setNotifications(enabled),
+      () => enabled,
+    );
   };
 
-  const savePresence = (next: PresenceSettings, field: keyof PresenceSettings) => {
-    setPresenceField(field);
-    void presenceSave.save(async () => {
-      // Another window can change startup while General stays open here. A Dock press
-      // must not put back the login setting this window first read.
-      const current = await window.infinitary.presence.get();
-      return window.infinitary.presence.set({ ...current, [field]: next[field] });
-    });
+  const savePresence = (field: keyof PresenceSettings, on: boolean) => {
+    void presenceSave.save(
+      async () => {
+        // Another window can change startup while General stays open here. A Dock press
+        // must not put back the login setting this window first read.
+        const current = await window.infinitary.presence.get();
+        return window.infinitary.presence.set({ ...current, [field]: on });
+      },
+      (now) => ({ ...now, [field]: on }),
+      field,
+    );
   };
 
   const purge = () => {
@@ -692,16 +708,14 @@ export function GeneralTab() {
         {!remote && (
           <SettingRow
             id="start-at-login"
-            error={presenceField === "startAtLogin" ? presenceSave.error : null}
+            error={presenceSave.errors?.startAtLogin ?? presenceSave.error}
             title={m.settingsGeneralStartAtLogin()}
             description={byCommand ? m.settingsCommandStartAtLogin() : null}
             control={
               <Switch
                 checked={presence?.startAtLogin ?? false}
-                disabled={!presence || presenceSave.saving}
-                onChange={(checked) =>
-                  presence && savePresence({ ...presence, startAtLogin: checked }, "startAtLogin")
-                }
+                disabled={!presence}
+                onChange={(checked) => savePresence("startAtLogin", checked)}
               />
             }
           />
@@ -710,16 +724,14 @@ export function GeneralTab() {
         {!remote && thisDesktop().dock && (
           <SettingRow
             id="show-in-dock"
-            error={presenceField === "showInDock" ? presenceSave.error : null}
+            error={presenceSave.errors?.showInDock}
             title={m.settingsGeneralShowInDock()}
             description={null}
             control={
               <Switch
                 checked={presence?.showInDock ?? true}
-                disabled={!presence || presenceSave.saving}
-                onChange={(checked) =>
-                  presence && savePresence({ ...presence, showInDock: checked }, "showInDock")
-                }
+                disabled={!presence}
+                onChange={(checked) => savePresence("showInDock", checked)}
               />
             }
           />
@@ -733,13 +745,13 @@ export function GeneralTab() {
           control={
             <Switch
               checked={notifications ?? true}
-              disabled={notifications === null || notificationSave.saving}
+              disabled={notifications === null}
               onChange={saveNotifications}
             />
           }
         />
         <PrivateDetailsRow />
-        <DictationRow remote={remote} />
+        {!thisDesktop().inBrowser && <DictationRow remote={remote} />}
         <SettingGroup>
           <CrewActionsRow />
           <HooksRow />

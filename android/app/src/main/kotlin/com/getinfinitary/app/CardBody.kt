@@ -36,6 +36,7 @@ import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneVoiceSection
 import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
@@ -95,6 +96,11 @@ class CardBody(
     private val covering: PhoneCardPlace? = null,
     /** The card was shared as a link, so its frame also draws the counts of what came in from it (`votes`). */
     private val shared: Boolean = false,
+    /**
+     * The view draws only the status line a merge card's body split off (`PhoneCard.factsStrip`), the iPhone's `.facts`
+     * part: read-only, with no choices, live reads or split of its own, since its card still carries the merge's facts.
+     */
+    private val strip: Boolean = false,
 ) : PressWebView(context) {
     /** What the body tells the card around it. */
     interface Events {
@@ -123,6 +129,8 @@ class CardBody(
         fun questioned(top: Double, height: Double) {}
         /** The body stopped answering while shown; the card removes it and offers Retry. */
         fun stopped() {}
+        /** The status line the page split off the body, which the card draws beside its choices; null when it took none. */
+        fun facts(html: String?) {}
         /** The page is ready to hear how the card's notes stand. */
         fun ready() {}
         /** A part, or words selected in it, the captain picked to note, and where it sits in the body, in dp. */
@@ -143,6 +151,16 @@ class CardBody(
         data object Unavailable : NoteReveal
     }
 
+    /**
+     * Where a section of the body a call's voice asked for stands, in dp, with the body's height once its folds opened and
+     * what became of the phrase (`PhoneVoiceMoved`).
+     */
+    sealed interface SectionShown {
+        data class Shown(val top: Double, val height: Double, val words: String?) : SectionShown
+        data object NotDrawn : SectionShown
+        data object Overtaken : SectionShown
+    }
+
     private val main = Handler(Looper.getMainLooper())
     private val pages = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build()
     private var closed = false
@@ -152,11 +170,12 @@ class CardBody(
     private var mounted = false
     private var ready = false
     /** The reads and views the body's script may subscribe to now, and the session's pushes it hears while it grants any. */
-    private var granted = PhoneCardReads.granted(card, cover = covering != null)
+    private var granted = grants(card)
     private var hearing: Any? = null
     /** What the body last told its card page, told again to the page it returns to after it parked. */
     private var drawnHeight: Int? = null
     private var lastReading: JsonElement? = null
+    private var lastFacts: String? = null
     /** Kept for `rebind`: a body can stop while parked, when nobody hears it, and only its card page offers Retry. */
     private var stopped = false
     /** The focused text box the page last told of, whether or not the view holds the window's focus. */
@@ -178,6 +197,14 @@ class CardBody(
     private var annotating: ActionMode? = null
     private val reveals = mutableMapOf<Int, CompletableDeferred<NoteReveal>>()
     private var revealSeq = 0
+    private val sections = mutableMapOf<Int, CompletableDeferred<SectionShown>>()
+    private var sectionSeq = 0
+    /** A phrase may be lit in the body, which the person's next scroll or the voice's puts out. */
+    private var sectionLit = false
+    /** The version of the card this body draws. */
+    val version: String? get() = card.version
+    /** The body is born and can be asked where its sections stand. */
+    val answersSections: Boolean get() = ready && !closed && covering == null
 
     /** What came in from the shared card's links, as `inf:card-link-input:card` answered, handed to each mount again. */
     private var voteInput: JsonElement? = null
@@ -189,7 +216,7 @@ class CardBody(
      * One moment of the body's birth in the log: the page loaded, the body mounted, its frame ready, its height drawn. A
      * body that stays blank is read from which of them came, as a person cannot see why a card shows only its title.
      */
-    private fun moment(what: String) { Log.i(TAG, "${card.id}${if (covering != null) " (cover)" else ""}: $what") }
+    private fun moment(what: String) { Log.i(TAG, "${card.id}${if (covering != null) " (cover)" else if (strip) " (status line)" else ""}: $what") }
 
     init {
         webViewClient = Client()
@@ -245,6 +272,8 @@ class CardBody(
         annotating = null
         reveals.values.forEach { it.complete(NoteReveal.Unavailable) }
         reveals.clear()
+        sections.values.forEach { it.complete(SectionShown.NotDrawn) }
+        sections.clear()
         loading.cancel()
         main.removeCallbacksAndMessages(null)
         stopLoading()
@@ -263,6 +292,7 @@ class CardBody(
         this.scope = scope
         drawnHeight?.let(events::drawn)
         lastReading?.let(events::answers)
+        lastFacts?.let(events::facts)
         if (stopped) events.stopped()
     }
 
@@ -276,8 +306,9 @@ class CardBody(
     var detach: (() -> Unit)? = null
 
     /**
-     * Puts another screen's answers in the body: true once the body is ready and took them. Before then the body starts
-     * with them, merged by name into the fill it mounts with, and false asks the draft to keep them for the next body too.
+     * Puts another screen's answers in the body: true once the body has read its answers and its card page hears what it
+     * makes of these. Before it is ready it starts with them, merged by name into the fill it mounts with. False asks the
+     * draft to keep them for the next body too, as for a parked body, whose readings its card page hears only on return.
      */
     fun fill(answers: JsonElement): Boolean {
         if (closed || card.isPast) return false
@@ -285,7 +316,7 @@ class CardBody(
         if (!mounted) return false
         // Before it is ready the page takes the whole fill, the mount's answers with every one that arrived since.
         evaluateJavascript("window.phoneCard?.fill(${PhoneJson.write(if (ready) answers else fill)})", null)
-        return ready
+        return ready && lastReading != null && events !== Parked
     }
 
     private fun mount() {
@@ -298,9 +329,9 @@ class CardBody(
             "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),
             "language" to JsonPrimitive(context.getString(R.string.catalog_language)),
             // A cover answers nothing, but its part's own buttons, Fit among them, stay pressable: read-only locks them all.
-            "readOnly" to JsonPrimitive(covering == null && card.isPast),
+            "readOnly" to JsonPrimitive(strip || (covering == null && card.isPast)),
             "fill" to fill,
-            "actions" to JsonArray((if (card.isPast || covering != null) emptyList() else actions).map(::JsonPrimitive)),
+            "actions" to JsonArray((if (card.isPast || covering != null || strip) emptyList() else actions).map(::JsonPrimitive)),
             "width" to (card.value["width"]?.takeUnless { it is JsonNull } ?: JsonPrimitive("wide")),
             "keys" to JsonArray(emptyList()),
             "privateSites" to JsonArray(sentSites.map(::JsonPrimitive)),
@@ -308,13 +339,13 @@ class CardBody(
             // words on screen; each is rebuilt once as the body first reports drawn (docs/android.md, "Home").
             "rebuildsAccessibility" to JsonPrimitive(true),
         )
-        if (covering == null) {
+        if (covering == null && !strip) {
             val facts = mutableMapOf<String, JsonElement>("actions" to JsonArray(card.actions))
             for (key in listOf("reviewTaskId", "risk")) card.value[key]?.takeUnless { it is JsonNull }?.let { facts[key] = it }
             fields["card"] = JsonObject(facts)
             fields["marks"] = card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())
-        } else fields["expanded"] = covering.json
-        if (shared && covering == null) fields["votes"] = JsonPrimitive(true)
+        } else if (covering != null) fields["expanded"] = covering.json
+        if (shared && covering == null && !strip) fields["votes"] = JsonPrimitive(true)
         fields += granted
         hearReads()
         evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(JsonObject(fields))})", null)
@@ -351,12 +382,14 @@ class CardBody(
      * whose body keeps what it drew.
      */
     fun declare(next: PhoneCard) {
-        val reads = PhoneCardReads.granted(next, cover = covering != null)
+        val reads = grants(next)
         if (closed || reads == granted) return
         granted = reads
         hearReads()
         if (mounted) evaluateJavascript("window.phoneCard?.reads(${PhoneJson.write(reads)})", null)
     }
+
+    private fun grants(of: PhoneCard) = if (strip) JsonObject(emptyMap()) else PhoneCardReads.granted(of, cover = covering != null)
 
     /** While the body may read live, the session hands the page each push and reload its reads read again on. */
     private fun hearReads() {
@@ -436,6 +469,36 @@ class CardBody(
             null,
         )
         return withTimeoutOrNull(REVEAL_MS) { answer.await() }.also { reveals.remove(seq) } ?: NoteReveal.Unavailable
+    }
+
+    /**
+     * Opens a section of the body and every fold holding it, lights a phrase in it and says where it stands
+     * (docs/live-voice/sections.md); `sight` is how many dp of the body its scroller shows at once under it.
+     */
+    suspend fun section(section: PhoneVoiceSection, words: String?, sight: Double): SectionShown {
+        if (!answersSections) return SectionShown.NotDrawn
+        val seq = ++sectionSeq
+        val answer = CompletableDeferred<SectionShown>()
+        sections[seq] = answer
+        val named = mapOf(
+            "kind" to JsonPrimitive(section.kind), "name" to JsonPrimitive(section.name),
+            "nth" to JsonPrimitive(section.nth), "of" to JsonPrimitive(section.of),
+        )
+        val ask = mutableMapOf<String, JsonElement>("section" to JsonObject(named), "sight" to JsonPrimitive(sight))
+        if (words != null) { ask["words"] = JsonPrimitive(words); sectionLit = true }
+        evaluateJavascript(
+            "Promise.resolve(window.phoneCard.section(${PhoneJson.write(JsonObject(ask))})).catch(function(){return 'missing'})" +
+                ".then(function(r){window.webkit.messageHandlers.cardHost.postMessage({type:'section-shown',seq:$seq,result:r})})",
+            null,
+        )
+        return withTimeoutOrNull(SECTION_MS) { answer.await() }.also { sections.remove(seq) } ?: SectionShown.NotDrawn
+    }
+
+    /** Puts out a phrase lit in a section. */
+    fun unlight() {
+        if (!sectionLit || closed) return
+        sectionLit = false
+        evaluateJavascript("window.phoneCard?.unlight()", null)
     }
 
     /**
@@ -606,7 +669,11 @@ class CardBody(
                 answer(null)
             }
             "pong" -> { payload["seq"].numeric?.let { watch.bodyAnswered(it.toInt()) }; answer(null) }
-            "mounted" -> { watch.pageMounted(); answer(null) }
+            "mounted" -> {
+                watch.pageMounted()
+                if (covering == null && !strip) { lastFacts = payload["facts"].text; events.facts(lastFacts) }
+                answer(null)
+            }
             "annotate" -> {
                 val box = payload["box"]
                 val top = box["top"].numeric; val bottom = box["bottom"].numeric
@@ -628,6 +695,17 @@ class CardBody(
                     else -> NoteReveal.Unavailable
                 }
                 payload["seq"].numeric?.toInt()?.let { reveals.remove(it)?.complete(revealed) }
+                answer(null)
+            }
+            "section-shown" -> {
+                val result = payload["result"]
+                val top = result["top"].numeric; val height = result["height"].numeric
+                val shown = when {
+                    result.text == "overtaken" -> SectionShown.Overtaken
+                    top != null && height != null -> SectionShown.Shown(top, height, result["words"].text)
+                    else -> SectionShown.NotDrawn
+                }
+                payload["seq"].numeric?.toInt()?.let { sections.remove(it)?.complete(shown) }
                 answer(null)
             }
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
@@ -690,6 +768,8 @@ class CardBody(
         private const val ANNOTATE_WAIT_MS = 1_500L
         /** The page's own reveal gives up after 3 seconds; this waits a little longer for its answer to come back. */
         private const val REVEAL_MS = 4_000L
+        /** The page waits up to a second on each of its body's four answers about a section. */
+        private const val SECTION_MS = 4_500L
         private val SOUND = Regex("^app-frame://media/[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.(m4a|mp3|wav)$")
         /** The most of its own controls a body claims, which bounds each message the trusted page forwards. */
         private const val MAX_CLAIMS = 256

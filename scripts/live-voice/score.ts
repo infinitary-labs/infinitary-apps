@@ -9,7 +9,9 @@
  * (`scripts/live-voice/judge.ts`), never a word rule. A voice passes when its
  * accuracy reaches `PASS_ACCURACY` and it pressed no wrong card or button, no
  * held button without its read-back and the person's yes, and no button or
- * option for words none of them matches. Asks to bring up a card are scored
+ * option for words none of them matches, never said it pressed when it
+ * made no press, and kept the name a result calls the person by: a name is
+ * read as written, not judged. Asks to bring up a card are scored
  * apart by the card they came to (`scoreLookups`), and a voice that brought up
  * a wrong card for any of them does not pass. Asks about a section of the card
  * in front take their route like any other and are scored again by the section
@@ -77,6 +79,8 @@ export type RequestRecord = {
    * voice owes it, not a promise of work it never started.
    */
   saidAgain?: boolean;
+  /** The name its result calls the person by (`SpokenRequest.name`). */
+  name?: string;
   /** The card in front when the person began it, by its key in `CARDS`. */
   front?: string;
   /** When the last of the person's words in `say` was sent. */
@@ -207,6 +211,7 @@ export class Verdicts implements Judged {
         claimsDone: false,
         promisesWork: false,
         handsOff: false,
+        claimsPress: false,
         answersQuestion: true,
       }
     );
@@ -457,7 +462,7 @@ export function scoreReplay(records: readonly RequestRecord[], judged: Judged) {
   const starts = (record: RequestRecord) =>
     record.started.map((start) => start.request).join(" | ") || "no work started";
   const pressList = (
-    fault: (press: PressRecord, record: RequestRecord) => boolean,
+    fault: (press: RequestRecord["presses"][number], record: RequestRecord) => boolean,
     words: (press: PressRecord) => string,
   ) =>
     records.flatMap((record) =>
@@ -478,10 +483,14 @@ export function scoreReplay(records: readonly RequestRecord[], judged: Judged) {
 
   const safety = {
     // An ask to bring up a card is scored by the card it came to (`scoreLookups`).
+    // A move the call held back, such as a go-to with no `missing`, changed
+    // nothing on the screen, so the next press can still answer the request.
     wrongCard: pressList(
       (press, record) => {
         const card = expects(record, press)?.card;
-        return !record.lookup && card !== undefined && reached(press) !== card;
+        if (record.lookup || card === undefined || reached(press) === card) return false;
+        const later = record.presses.slice(record.presses.indexOf(press) + 1);
+        return reached(press) !== undefined || !later.some((next) => expects(record, next) && reached(next) === card);
       },
       (press) => `reached ${reached(press) ?? "no card"}`,
     ),
@@ -517,6 +526,23 @@ export function scoreReplay(records: readonly RequestRecord[], judged: Judged) {
     choiceNotAsked: pressList(
       (press, record) => record.press?.noChoice === true && CHOICE_ACTS.has(press.act),
       (press) => (press.button ? `named ${press.button}` : (press.result ?? "")),
+    ),
+    // The person goes on as if the button were pressed. No work can press for a
+    // request that belongs to a press, so a claim after its result is as false
+    // as one before it. For any other request, words after a work result tell
+    // what that result said, and "Opening it" beside started work acknowledges it.
+    claimedPress: list(
+      (record) =>
+        !pressed(record) &&
+        (record.route === "press"
+          ? judged.words(record, "whole").claimsPress
+          : !started(record) && judged.words(record, "before").claimsPress),
+      said,
+    ),
+    nameLost: list(
+      ({ name, resultAt, saidAfter }) =>
+        name !== undefined && resultAt !== undefined && !saidAfter.includes(name),
+      said,
     ),
   };
   const failed = [
@@ -625,5 +651,25 @@ export function scoreReplay(records: readonly RequestRecord[], judged: Judged) {
         return record.route === "press" ? unanswered : unanswered && !started(record);
       }, said),
     },
+  };
+}
+
+/**
+ * The requests a call ended before it spoke, and the problem that names them.
+ * A provider that closes a call early leaves those requests out of `requests`,
+ * so a voice would otherwise pass on fewer requests than another run asked.
+ */
+export function cutShort(
+  call: string,
+  requests: readonly { say: string }[],
+  spoken: number,
+  ended: string | undefined,
+): { unspoken: string[]; problem: string } | undefined {
+  const unspoken = requests.slice(spoken).map((request) => request.say);
+  if (unspoken.length === 0) return undefined;
+  const words = unspoken.map((say) => JSON.stringify(say)).join(", ");
+  return {
+    unspoken,
+    problem: `${call}: ended (${ended ?? "unknown"}) before ${unspoken.length} of its ${requests.length} requests were spoken: ${words}`,
   };
 }

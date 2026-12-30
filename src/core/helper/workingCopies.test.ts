@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -17,15 +18,16 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { bundleRef, takeBundle } from "../workspace/bundles";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import * as gitModule from "../workspace/git";
-import { git } from "../workspace/git";
+import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { packWork } from "../workspace/workMove";
 import {
   keptRefFor,
   keptRefsFor,
+  OLDER_SEEDED_REF,
   SEEDED_REF,
   WorkspaceService,
 } from "../workspace/workspaceService";
-import { WorkingCopies } from "./workingCopies";
+import { RuntimeNotReady, WorkingCopies } from "./workingCopies";
 
 /**
  * The working copies a computer that runs work keeps for its home
@@ -169,6 +171,13 @@ async function seedFrom(
     if (sent.outcome === "ready") return sha;
   }
   throw new Error("The workspace did not arrive whole.");
+}
+
+/** The files a merge card lists for the task's branch, read where its working copy is. */
+async function filesOf(copies: WorkingCopies, task: string) {
+  const none = undefined;
+  const read = await copies.revision(task, none, none, none, none, none, none, true);
+  return read.fileStats ?? [];
 }
 
 describe("the working copies a computer that runs work keeps", () => {
@@ -363,6 +372,39 @@ describe("the working copies a computer that runs work keeps", () => {
     const again = await copies.prepare("t-one", { origin });
     expect(again).toEqual({ dir: first.dir, branch: "fm/task-t-one", cloned: false });
     expect(copies.list()).toEqual(["t-one", "t-two"]);
+  });
+
+  // INF-18976's goal: "A missing runtime refuses the start, says what passes and never falls back
+  // to a working copy", on every computer that runs work.
+  it("makes nothing for a task whose container runtime is not ready, and a clone of its own once it is", async () => {
+    const { origin } = await project();
+    const dataDir = scratchDir("infinitary-copies-computer-");
+    let state: "stopped" | "ready" = "stopped";
+    const copies = new WorkingCopies(dataDir, {
+      pool: false,
+      runtimeFact: async (runtime) => ({ runtime, state }),
+    });
+    const prepare = () =>
+      copies.prepare(
+        "t-one",
+        { origin },
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        "podman",
+      );
+    const refused = await prepare().catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(RuntimeNotReady);
+    expect((refused as RuntimeNotReady).fact).toEqual({ runtime: "podman", state: "stopped" });
+    expect(copies.list()).toEqual([]);
+    state = "ready";
+    const made = await prepare();
+    expect(lstatSync(join(made.dir, ".git")).isDirectory()).toBe(true);
+    // A task in a working copy beside it still shares the project's one clone.
+    const beside = await copies.prepare("t-two", { origin });
+    expect(lstatSync(join(beside.dir, ".git")).isFile()).toBe(true);
   });
 
   // A task saved a stand-in name with a plain `git config` in its working
@@ -1183,6 +1225,70 @@ describe("the working copies a computer that runs work keeps", () => {
     // The computer's own local workspace lives nowhere else.
     expect(await copies.status("t-local")).toMatchObject({ present: true, origin: null });
   });
+
+  // #3354: a review of a task with no project here failed with "no merge base", as this computer's
+  // own branch shares no history with the workspace commit the home sent. It is to list the task's
+  // own changes. Every state this computer's own workspace can be in, under both names the commit is
+  // kept by, before and after the home sends a newer one and the task takes that in.
+  const ownWorkspaces = [
+    "made here first",
+    "behind the home's",
+    "level with it",
+    "past it",
+  ] as const;
+  it.each(
+    ownWorkspaces.flatMap((own) =>
+      [SEEDED_REF, OLDER_SEEDED_REF].map((name) => [own, name] as const),
+    ),
+  )(
+    "reads only the changes of a task with no project where the workspace here is %s and %s names what the home sent",
+    async (own, name) => {
+      const home = await homeWorkspace("sha1");
+      const first = await git(home, ["rev-parse", "HEAD"]);
+      writeFileSync(join(home, "notes.md"), "the home's notes\n");
+      const sent = await commitAll(home, "docs: the home's notes");
+      const { dataDir, copies } = computer();
+      const here = join(dataDir, "default-workspace");
+      if (own === "made here first") {
+        await keeperIn(dataDir).ensureDefaultRepo();
+        await git(here, ["commit", "--quiet", "--amend", "--no-edit"], {
+          env: { GIT_COMMITTER_DATE: "2026-01-02T03:04:05Z" },
+        });
+      } else {
+        if (own === "past it") {
+          writeFileSync(join(home, "merged.md"), "another task's work\n");
+          await commitAll(home, "docs: another task's work");
+        }
+        await git(dataDir, ["clone", "--quiet", home, here]);
+        await git(here, ["remote", "remove", "origin"]);
+        if (own === "behind the home's") await git(here, ["reset", "--quiet", "--hard", first]);
+      }
+      const start = own === "past it" ? undefined : await seedFrom(home, copies, "t-notes");
+      const base = await git(home, ["rev-parse", "HEAD"]);
+      const { dir } = await copies.prepare("t-notes", undefined, start);
+      expect(await git(dir, ["rev-parse", "HEAD"])).toBe(base);
+      if (name !== SEEDED_REF && start) await git(here, ["update-ref", "-d", SEEDED_REF]);
+      await git(here, ["update-ref", name, sent]);
+
+      const readsItsOwn = async (from: string) => {
+        const read = await copies.revision("t-notes");
+        expect(read.changedFiles).toEqual(["list.md"]);
+        expect(read.changeLines).toMatchObject({ base: from, added: 1, deleted: 0 });
+        expect((await filesOf(copies, "t-notes")).map((file) => file.path)).toEqual(["list.md"]);
+      };
+      writeFileSync(join(dir, "list.md"), "- milk\n");
+      await commitAll(dir, "docs: the list");
+      await readsItsOwn(base);
+
+      writeFileSync(join(home, "later.md"), "the home moved on\n");
+      const later = await commitAll(home, "docs: the home moved on");
+      await seedFrom(home, copies, "t-later");
+      await readsItsOwn(base);
+
+      await git(dir, [...APP_GIT_IDENTITY, "merge", "--quiet", "--no-edit", later]);
+      await readsItsOwn(later);
+    },
+  );
 
   // INF-15853: a computer that runs work made its default workspace in its
   // own git's object format, so when the home's git makes the other one the

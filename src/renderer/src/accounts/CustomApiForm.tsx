@@ -28,9 +28,9 @@ import {
 } from "./customApiFailures";
 import "./customApi.css";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
-import { HERE } from "@shared/deviceNames";
 import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { fewNames } from "@shared/namedList";
 import { BUDGET_PERIOD_WORDS, typedBudgetUsd } from "../settings/BudgetSheet";
 import { FirstmateChoice } from "./CustomApiFirstmate";
 import { CustomApiFormHeaders, useCustomApiHeaders } from "./CustomApiFormHeaders";
@@ -808,10 +808,11 @@ export function CustomApiForm({
           const counts = budgetCounts(view.models);
           if (counts === "unpriced")
             found.budget = m.settingsBudgetNeedsPrices({
-              models: view.models
-                .filter((model) => model.unpriced)
-                .map((model) => model.name ?? model.id)
-                .join(", "),
+              models: fewNames(
+                view.models
+                  .filter((model) => model.unpriced)
+                  .map((model) => model.name ?? model.id),
+              ),
             });
           else if (counts === "free") found.budget = m.settingsBudgetAllFree();
           if (found.budget) return stop();
@@ -1075,7 +1076,7 @@ export function CustomApiForm({
                       {approved("exception")
                         ? ` · ${CUSTOM_EXCEPTION_WORDS.line}`
                         : network
-                          ? ` · ${customNetworkLabel(network, who)}`
+                          ? ` · ${customNetworkLabel(network, place?.who)}`
                           : ""}
                     </>
                   ) : (
@@ -1225,7 +1226,7 @@ export function CustomApiForm({
                 />
                 {place && (
                   <span className="fm-custom-hint">
-                    {m.accountsCustomApiKeyGoesTo({ who, here: HERE.This })}
+                    {m.accountsCustomApiKeyGoesTo({ who, here: m.placeThisComputerLead() })}
                   </span>
                 )}
               </>

@@ -31,7 +31,8 @@ import {
   stopRunAgent,
 } from "./runAgent";
 import { RUN_FORCE_DIR } from "./runForce";
-import { wantedBy } from "./serviceLifecycle";
+import { type LaunchctlResult, wantedBy } from "./serviceLifecycle";
+import { stopRequested } from "./unaskedStop";
 import {
   RUN_RECORD_FILE,
   RUN_STOP_FILE,
@@ -206,6 +207,7 @@ function mac(
     unitsDir: "/nowhere",
     launcher: LAUNCHER,
     env: { INFINITARY_USER_DATA_DIR: "/tmp/a & b" },
+    proxy: {},
     launchctl: async (args) => {
       asked.push([...args]);
       if (args[0] === "bootstrap" && answers.bootstrap === false)
@@ -246,6 +248,7 @@ function linux(answers: { session?: boolean; stop?: StopAnswer; job?: number } =
     unitsDir,
     launcher: { executable: "/usr/bin/infinitary", args: [] },
     env: {},
+    proxy: {},
     configHome: "/nowhere",
     runtime: () => "systemd",
     systemctl: async (args) => {
@@ -526,6 +529,72 @@ function heldLaunchd(starts: "at-load" | "when-asked" | "never") {
   );
   return { context: { ...context, launchctl }, asked, job };
 }
+
+// The spec of a stop signal nobody asked for (docs/run.md): "Every stop the app asks for writes that
+// request first: Settings' Stop [...] and stopRunAgent."
+describe("the request a run its agent started reads before its service manager's stop", () => {
+  const RUN = { pid: 4242, startedAt: "2026-10-25T17:00:00.000Z" };
+  for (const [name, made, stops, replaces] of [
+    ["launchd", mac, "bootout", "bootout"],
+    ["systemd", linux, "stop", "restart"],
+  ] as const) {
+    it.each([
+      { asks: "names the agent's run", agent: true, written: true },
+      { asks: "leaves a run started by hand alone", agent: false, written: false },
+    ])(`with ${name}: $asks`, async ({ agent, written }) => {
+      const { context } = made();
+      await startRunAgent(context);
+      writeFileSync(join(context.dataDir, RUN_RECORD_FILE), JSON.stringify({ ...RUN, agent }));
+      const atStop: boolean[] = [];
+      const heard =
+        (ask: (args: readonly string[]) => Promise<LaunchctlResult>) =>
+        async (args: readonly string[]) => {
+          if (args.includes(stops)) atStop.push(stopRequested(context.dataDir, RUN));
+          return ask(args);
+        };
+      const asked =
+        "launchctl" in context
+          ? { ...context, launchctl: heard(context.launchctl) }
+          : { ...context, systemctl: heard(context.systemctl) };
+      await stopRunAgent(asked as RunAgentContext, { forget: false });
+      expect(atStop).toEqual([written]);
+    });
+
+    it(`with ${name}: names the agent's run before a start replaces it`, async () => {
+      const { context } = made();
+      writeFileSync(
+        join(context.dataDir, RUN_RECORD_FILE),
+        JSON.stringify({ ...RUN, agent: true }),
+      );
+      const atReplace: boolean[] = [];
+      const heard =
+        (ask: (args: readonly string[]) => Promise<LaunchctlResult>) =>
+        async (args: readonly string[]) => {
+          if (args.includes(replaces)) atReplace.push(stopRequested(context.dataDir, RUN));
+          return ask(args);
+        };
+      const asked =
+        "launchctl" in context
+          ? { ...context, launchctl: heard(context.launchctl) }
+          : { ...context, systemctl: heard(context.systemctl) };
+      await startRunAgent(asked as RunAgentContext);
+      expect(atReplace).toEqual([true]);
+    });
+  }
+});
+
+describe("a start where this user's systemd cannot be asked", () => {
+  // The review of the stop nobody asked for: the run going there would read the request, end with 0 and stay down.
+  it("asks no run to stop", async () => {
+    const { context } = linux({ session: false });
+    writeFileSync(
+      join(context.dataDir, RUN_RECORD_FILE),
+      JSON.stringify({ ...NAMED, agent: true }),
+    );
+    await startRunAgent(context);
+    expect(stopRequested(context.dataDir, NAMED)).toBe(false);
+  });
+});
 
 describe("a Mac agent launchd took and did not start", () => {
   it("answers running once the start at load comes, asking nothing more", async () => {
@@ -832,6 +901,7 @@ function windows(answers: { create?: boolean; remove?: boolean } = {}) {
     unitsDir: "/nowhere",
     launcher: { executable: "C:\\Program Files\\Infinitary\\Infinitary.exe", args: [] },
     env: {},
+    proxy: {},
     account: "DESKTOP-7Q2\\ada",
     processes: programs.processes,
     schtasks: Object.assign(

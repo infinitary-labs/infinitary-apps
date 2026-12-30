@@ -25,7 +25,7 @@ export type MainBranchReading =
   | {
       kind: "failed";
       problem?: string;
-      /** The host's allowance is spent until this time (epoch ms); no read before it (INF-2149). */
+      /** The host's rate limit resets at this time (epoch ms); no read before it (INF-2149). */
       retryAt?: number;
     };
 
@@ -44,7 +44,7 @@ export class MainCheckWatcher {
   private readonly reading = new Set<string>();
   /** Hosts that cannot read a default branch's checks: the close remains the resume. */
   private readonly unsupported = new Set<string>();
-  /** A failed read waits out the check watch's slow pause before the next try. */
+  /** A failed read waits two minutes (`CHECK_WATCH_SLOW_MS`) before the next try. */
   private readonly retryAfter = new Map<string, number>();
 
   constructor(private readonly host: MainCheckWakeHost) {}

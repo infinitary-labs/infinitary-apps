@@ -2,9 +2,10 @@ import { needsOwnSettings, opensSettings, takesTaskBrowser } from "@shared/cardS
 import type { CardAction } from "@shared/cards";
 import type { ComposerNotice } from "@shared/composer";
 import type { JoinOutcome, ThisMac } from "@shared/devices";
-import { formatDate, formatTime } from "@shared/i18n/format";
+import { formatDate, formatNumber, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { HERE } from "../../../shared/deviceNames";
+import { type ReturnRefusal, SIGN_IN_ADDRESS_MAX } from "@shared/signInAddress";
+import { HERE, hereWords } from "../../../shared/deviceNames";
 
 /**
  * The words an app controlling Firstmate on another Mac says (design skill
@@ -33,10 +34,11 @@ export function showsSection(
 
 /**
  * Where the first mate lives, as a sentence in its Settings names it: this
- * computer, or that computer by its name from one that controls it.
+ * computer in the window's language (`hereWords`), or that computer by its
+ * name from one that controls it.
  */
 export function firstMatePlace(thisMac: ThisMac | null): { this: string; This: string } {
-  return isView(thisMac) ? { this: thisMac.name, This: thisMac.name } : HERE;
+  return isView(thisMac) ? { this: thisMac.name, This: thisMac.name } : hereWords();
 }
 
 /**
@@ -124,6 +126,17 @@ export function googleUpdateThereWords(mac: ViewMac): string {
  */
 export const RETURN_PASTE_WORDS = {
   lead: (name: string) => m.viewReturnPasteLead({ name }),
+  /** While this computer still listens for the browser, which may yet end on a page that did not work. */
+  get stuck() {
+    return m.viewReturnPasteStuck();
+  },
+  /** Why the first mate's computer did not take what the browser brought back. */
+  notTaken: (mac: ViewMac, why: ReturnRefusal) =>
+    why === "older-there"
+      ? m.viewReturnOlderThere({ mac: mac.name })
+      : why === "too-long"
+        ? m.viewReturnTooLong({ max: formatNumber(SIGN_IN_ADDRESS_MAX) })
+        : m.viewReturnNotTaken({ mac: mac.name }),
   label: (name: string) => m.viewReturnPasteLabel({ name }),
   get placeholder() {
     return m.viewReturnPastePlaceholder();
@@ -303,7 +316,12 @@ export function topLine(
 /** The one line under the top bar that says why changes are off, or null while they are on. */
 export function pillWords(mac: ViewMac): string | null {
   // Refused because its Can control your first mate is off (docs/devices.md, "What a computer can do").
-  if (mac.controlOff) return m.viewPillControlOff({ name: mac.name });
+  if (mac.controlOff) {
+    if (mac.takesWork) return m.viewPillControlOff({ name: mac.name });
+    return mac.workSetup?.state === "starting"
+      ? m.viewPillWorkStarting({ name: mac.name })
+      : m.viewPillNoControl({ name: mac.name });
+  }
   if (mac.contact === "lost")
     return `Changes are off until ${mac.name} is back. It may be asleep, or on another network.`;
   if (mac.contact === "closed")

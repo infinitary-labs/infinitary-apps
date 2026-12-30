@@ -124,6 +124,11 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/windows": `<!doctype html><title>Windows</title><style>button{display:block}</style><button onclick="window.open('/second')">Second page</button><button onclick="window.open('/check', 'sized', 'width=600,height=500')">Sized popup</button><button onclick="document.getElementById('said').textContent = 'answered ' + confirm('Go on?')">Confirm</button><p id="said"></p><p id="size"></p><script>document.getElementById("size").textContent = "screen " + screen.width + " by " + screen.height</script>`,
   "/webgl": `<!doctype html><title>WebGL</title><p id="said"></p><script>document.getElementById("said").textContent = "webgl " + ["webgl", "webgl2"].map((kind) => document.createElement("canvas").getContext(kind) !== null).join(" ")</script>`,
   "/clip": `<!doctype html><title>Clip</title><style>body{margin:0}button,textarea{display:block;width:300px;height:60px}</style><textarea aria-label="Notes"></textarea><button onclick="navigator.clipboard.writeText('from the button').then(() => { this.textContent = 'Copied' })">Copy the link</button><button onclick="const canvas = document.createElement('canvas'); canvas.width = 7; canvas.height = 5; canvas.toBlob((png) => navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]))">Copy the chart</button><button onclick="navigator.clipboard.read().then(async ([item]) => { await new Promise((later) => setTimeout(later, 200)); document.getElementById('read').textContent = 'read ' + (await (await item.getType('text/plain')).text()) }).catch((error) => { document.getElementById('read').textContent = 'read ' + error })">Paste for me</button><button onclick="navigator.clipboard.readText().then((words) => navigator.clipboard.writeText(words.toUpperCase()))">Capitalize my words</button><p id="pasted"></p><p id="read"></p><script>addEventListener("paste", (event) => { const data = event.clipboardData; document.getElementById("pasted").textContent = "pasted " + [...data.types].sort().join(" ") + ": " + data.getData("text/plain") + " " + data.getData("text/html").includes("<b>") })</script>`,
+  // A site whose service worker answers its pages, as Google Chat's does.
+  "/worker-answers": `<!doctype html><title>Worker</title><p id="said">waiting</p><script>
+const say = () => { if (navigator.serviceWorker.controller) document.getElementById("said").textContent = "the worker answers"; };
+navigator.serviceWorker.addEventListener("controllerchange", say);
+navigator.serviceWorker.register("/answers.js").then(say);</script>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
   "/new-tab": `<!doctype html><title>New tab</title><a id="to" href="/sent">Sent</a><button onclick="document.getElementById('to').dispatchEvent(new MouseEvent('click', { metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }))">New tab</button>`,
   "/audit": `<!doctype html><title>Audit</title><iframe src="/second"></iframe>`,
@@ -135,10 +140,16 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/form-popup": `<!doctype html><title>Form popup</title><form method="post" action="/sent" target="_blank"><input name="confirmation" value="draft"><button>Send</button></form>`,
   "/asks": `<!doctype html><title>Asks</title><button id="notify" onclick="Notification.requestPermission().then((a) => { document.getElementById('said').textContent = 'answer ' + a + ', now ' + Notification.permission })">Notify</button><p id="said"></p>`,
   "/rules-frames": `<!doctype html><title>Rules</title><img src="/blocked/logo.png"><iframe src="/blocked/frame"></iframe>`,
+  "/rules-hop": `<!doctype html><title>Hop</title><img src="/hop-elsewhere">`,
   "/cookie": `<!doctype html><title>Cookie</title><script>document.cookie = "club=member; path=/"</script>`,
   "/stored": `<!doctype html><title>Stored</title><script>localStorage.setItem("session", "sam")</script>`,
   "/long": `<!doctype html><title>Long</title><style>body{margin:0} .band{height:1000px;border-bottom:4px solid #000}</style><div class="band" style="background:#e5484d">top</div>${Array.from({ length: 11 }, (_, at) => `<div class="band">band ${at}</div>`).join("")}<div role="button" aria-label="Green" style="width:300px;height:120px;background:#30a46c"></div>`,
   "/ticking": `<!doctype html><title>Ticking</title><p id="tick"></p><script>let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();</script>`,
+  // A page that rests once drawn and counts every resize it hears.
+  "/rests": `<!doctype html><title>Rests</title><h1>Resting</h1><script>window.resizes = 0; addEventListener("resize", () => { window.resizes += 1; }); window.ratios = [devicePixelRatio]; matchMedia("(resolution: 2dppx)").addEventListener("change", () => window.ratios.push(devicePixelRatio));</script>`,
+  // A field in a closed shadow root, and one in a frame of the page's own site.
+  "/fields": `<!doctype html><title>Fields</title><div id="host"></div><iframe src="/code-field"></iframe><p id="note" contenteditable>note</p><script>window.shut = document.getElementById("host").attachShadow({ mode: "closed" }); window.shut.innerHTML = '<input type="email" name="work-email" value="sam@example.com">';</script>`,
+  "/code-field": `<!doctype html><title>Code</title><input id="code" autocomplete="one-time-code" value="314159">`,
   // How many times this window loaded it, so a page brought back whole is told from a new one.
   "/loads": `<!doctype html><title>Loads</title><p id="n"></p><script>const n = Number(sessionStorage.getItem("n") ?? 0) + 1; sessionStorage.setItem("n", String(n)); document.getElementById("n").textContent = "load " + n</script>`,
   "/show": `<!doctype html><title>Show</title><p id="v"></p><script>document.getElementById("v").textContent = "stored " + localStorage.getItem("session")</script>`,
@@ -200,6 +211,69 @@ ${PROBE}`,
   "/app-form": `<!doctype html><title>App form</title><form method="post" action="/app-sent"><button>Send</button></form>`,
 };
 
+/** Every kind of page storage a site's page can fill, as `storesAt` names them in what a page says it holds. */
+export const PAGE_STORAGE = "localStorage indexedDB caches files";
+
+/**
+ * A page that keeps something in each kind of page storage, or only looks,
+ * with a frame of each of `frames` doing the same, `depth` frames deep.
+ */
+export const storesAt = (
+  host: string,
+  act: "keeps" | "looks",
+  frames: readonly string[] = [],
+  depth = 1,
+): string => `http://${host}:${site.port}/stores?act=${act}&depth=${depth}&frames=${frames}`;
+
+/** Each document of such a page tells the site what it holds, under its host and those of the pages around it. */
+function storesPage(query: URLSearchParams): string {
+  const frames = (query.get("frames") ?? "").split(",").filter(Boolean);
+  const depth = Number(query.get("depth"));
+  const act = query.get("act") === "keeps" ? "keeps" : "looks";
+  const visit = Number(query.get("visit"));
+  return `<!doctype html><title>Stores</title><script type="module">
+const files = () => navigator.storage.getDirectory();
+const kinds = {
+  localStorage: [() => localStorage.setItem("session", "sam"), () => localStorage.getItem("session")],
+  indexedDB: [() => new Promise((done, failed) => { const ask = indexedDB.open("session"); ask.onsuccess = () => { ask.result.close(); done(); }; ask.onerror = failed; }), async () => (await indexedDB.databases()).length],
+  caches: [() => caches.open("session"), () => caches.has("session")],
+  files: [async () => (await files()).getFileHandle("session", { create: true }), async () => { for await (const name of (await files()).keys()) return name; }],
+};
+if (${act === "keeps"}) for (const [keep] of Object.values(kinds)) await keep();
+const holds = [];
+for (const [name, [, held]] of Object.entries(kinds)) if (await held()) holds.push(name);
+const hosts = [location.origin, ...location.ancestorOrigins].map((origin) => new URL(origin).hostname);
+await fetch("/holds?" + new URLSearchParams({ visit: "${visit}", where: hosts.join(" in "), what: holds.join(" ") }));
+</script>${depth > 0 ? frames.map((host) => `<iframe src="${`${storesAt(host, act, frames, depth - 1)}&visit=${visit}`.replaceAll("&", "&amp;")}"></iframe>`).join("") : ""}`;
+}
+
+let visits = 0;
+
+/**
+ * What every document of such a page said it holds, once all `count` have:
+ * "frame in page" to the kinds. Each visit has a number of its own, since a
+ * page opened before it can still be telling the site what it held.
+ */
+export async function holdings(
+  open: (url: string) => Promise<unknown>,
+  url: string,
+  count: number,
+): Promise<Record<string, string>> {
+  visits += 1;
+  const visit = `/holds?visit=${visits}&`;
+  await open(`${url}&visit=${visits}`);
+  return until(() => {
+    const said = seen.filter(({ path }) => path.startsWith(visit));
+    if (said.length < count) return undefined;
+    return Object.fromEntries(
+      said.map(({ path }) => {
+        const query = new URL(path, url).searchParams;
+        return [query.get("where") ?? "", query.get("what") ?? ""];
+      }),
+    );
+  });
+}
+
 function serve(request: IncomingMessage, response: ServerResponse): void {
   const path = (request.url ?? "/").replace(/^https?:\/\/[^/]+/, "");
   seen.push({ path, headers: request.headers });
@@ -210,6 +284,12 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   }
   if (path === "/audit-hop") {
     response.writeHead(302, { location: "/sent" });
+    response.end();
+    return;
+  }
+  // A picture of this site that redirects to another one.
+  if (path === "/hop-elsewhere") {
+    response.writeHead(302, { location: `http://localhost:${site.port}/hopped` });
     response.end();
     return;
   }
@@ -232,6 +312,38 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     response.end(`<!doctype html><title>App sent</title><iframe src="${APP}"></iframe>`);
     return;
   }
+  // The site's other name in a frame, another site to Chrome, which signs in
+  // there with a cookie that outlives the browser and is kept for that page
+  // alone, or only reads its account.
+  if (path === "/embeds-sign-in" || path === "/embeds-account") {
+    const embedded =
+      request.headers.host === `localhost:${site.port}`
+        ? `http://127.0.0.1:${site.port}`
+        : `http://localhost:${site.port}`;
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(
+      `<!doctype html><title>Embeds</title><iframe src="${embedded}${path.replace("embeds-", "embedded-")}"></iframe>`,
+    );
+    return;
+  }
+  if (path === "/embedded-sign-in" || path === "/embedded-account") {
+    response.writeHead(200, {
+      "content-type": "text/html",
+      ...(path === "/embedded-sign-in"
+        ? {
+            "set-cookie":
+              "sid=sam; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=None; Partitioned",
+          }
+        : {}),
+    });
+    response.end("<!doctype html><title>Embedded</title><p>embedded</p>");
+    return;
+  }
+  if (path.startsWith("/stores?")) {
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(storesPage(new URL(path, local("/")).searchParams));
+    return;
+  }
   if (path === "/sent") {
     response.writeHead(200, { "content-type": "text/html" });
     response.end("<title>Sent</title><p>sent</p>");
@@ -241,6 +353,13 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   if (path === "/kept-an-hour") {
     response.writeHead(200, { "content-type": "text/html", "cache-control": "max-age=3600" });
     response.end("<!doctype html><title>Account</title><p>your account</p>");
+    return;
+  }
+  if (path === "/answers.js") {
+    response.writeHead(200, { "content-type": "text/javascript" });
+    response.end(
+      `addEventListener("activate", (event) => event.waitUntil(clients.claim())); addEventListener("fetch", (event) => event.respondWith(fetch(event.request)));`,
+    );
     return;
   }
   if (path.endsWith(".png")) {
@@ -262,6 +381,9 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     // A copy button on the page and one in a frame from another site.
     "/copies": `<!doctype html><title>Copies</title><style>body{margin:0}button{display:block;width:300px;height:60px}iframe{border:0;width:400px;height:160px}</style>${copiesNothing("Copy on the page")}<iframe src="http://localhost:${site.port}/copies-frame"></iframe>`,
     "/copies-frame": `<!doctype html><title>Frame</title><style>body{margin:0}button{display:block;width:300px;height:60px}</style>${copiesNothing("Copy in the frame")}`,
+    // A sign-in's password field in a frame from another site, 100 points down the page.
+    "/signs-in": `<!doctype html><title>Sign in</title><style>body{margin:0}iframe{display:block;margin-top:100px;border:0;width:400px;height:200px}</style><iframe src="http://localhost:${site.port}/password-field"></iframe>`,
+    "/password-field": `<!doctype html><title>Password</title><style>body{margin:0}input{display:block;box-sizing:border-box;border:0;padding:0;margin:20px 0 0 30px;width:200px;height:40px}</style><input id="secret" type="password" name="account-secret" aria-label="Your vault password">`,
     "/nest-inner": `<!doctype html><title>Inner</title><script>
 fetch("http://127.0.0.1:${site.port}/refused-nested").catch(() => undefined);
 new Worker(URL.createObjectURL(new Blob(['fetch("http://127.0.0.1:${site.port}/refused-worker").catch(() => undefined)'], { type: "text/javascript" })));
@@ -351,6 +473,7 @@ export function engine(
   kept?: { kept: true },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
+  env: () => NodeJS.ProcessEnv = chromiumTempEnv,
 ): ChromeEngine {
   const made = createChromeEngine({
     ...kept,
@@ -362,7 +485,7 @@ export function engine(
     downloadsDir: join(dir, "downloads"),
     // What Chrome leaves in its own temporary folder goes with the run's
     // Chromium folder (tests/helpers/browserChromiumTemp.ts).
-    env: chromiumTempEnv,
+    env,
     clipboard: NO_CLIPBOARD,
     log: () => undefined,
   });
@@ -445,6 +568,7 @@ export async function opening(
       port: guard.port,
       username: guard.username,
       password: guard.password,
+      checkSignIn: guard.checkSignIn,
     },
     allow: ({ url }) => {
       // As the core does, an address the browser cannot load itself is refused.

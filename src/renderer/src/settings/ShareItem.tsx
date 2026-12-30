@@ -1,9 +1,10 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { ShareItem, ShareStart } from "@shared/listingShare";
+import type { ShareAskKind, ShareItem, ShareStart } from "@shared/listingShare";
 import { useCallback, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
 import { isView } from "../devices/viewWords";
+import { shareRefusal } from "./communityWords";
 
 /**
  * Share on a row of the captain's own panels and runbooks (docs/listing-share.md,
@@ -13,48 +14,44 @@ import { isView } from "../devices/viewWords";
  */
 
 const keyOf = ({ kind, id }: ShareItem) => `${kind}:${id}`;
+const pressOf = (item: ShareItem, ask: ShareAskKind) => `${ask}:${keyOf(item)}`;
 
 type ShareLine = { words: string; failed: boolean };
 
-function lineOf(answer: ShareStart): ShareLine {
-  if (answer.started)
-    return {
-      words: answer.already ? m.listingShareAlready() : m.listingShareStarted(),
-      failed: false,
-    };
-  if (answer.why === "runbook-off")
-    return {
-      words: m.listingShareRunbookOff({ runbook: m.settingsRunbookShareName() }),
-      failed: true,
-    };
+function lineOf(answer: ShareStart, ask: ShareAskKind): ShareLine {
+  if (!answer.started) return { words: shareRefusal(answer, ask), failed: true };
   return {
-    words: answer.why === "not-yours" ? m.listingShareNotYours() : m.listingShareFailed(),
-    failed: true,
+    words: answer.already ? m.listingShareAlready() : m.listingShareStarted(),
+    failed: false,
   };
 }
 
-/** Whether the first mate this window works with starts a share, and each row's press and line. */
+/** Whether the first mate this window works with starts a share, and each row's press, a share or a take back, and line. */
 export function useShare() {
   const thisMac = useShellStore((s) => s.thisMac);
   const offered = !isView(thisMac) || thisMac.sharesListings === true;
   const [pending, setPending] = useState<string | null>(null);
   const [lines, setLines] = useState<ReadonlyMap<string, ShareLine>>(new Map());
-  const share = useCallback(async (item: ShareItem) => {
+  const share = useCallback(async (item: ShareItem, ask: ShareAskKind = "share") => {
     const key = keyOf(item);
-    setPending(key);
+    const press = pressOf(item, ask);
+    setPending(press);
     let line: ShareLine;
     try {
-      line = lineOf(await window.infinitary.settings.share(item));
+      const { kind, id } = item;
+      // A first mate from before Take back refuses a request that names an ask.
+      const request = ask === "share" ? { kind, id } : { kind, id, ask };
+      line = lineOf(await window.infinitary.settings.share(request), ask);
     } catch {
-      line = { words: m.listingShareFailed(), failed: true };
+      line = { words: shareRefusal(null, ask), failed: true };
     }
     setLines((was) => new Map(was).set(key, line));
-    setPending((now) => (now === key ? null : now));
+    setPending((now) => (now === press ? null : now));
   }, []);
   return {
     offered,
     share,
-    pending: (item: ShareItem) => pending === keyOf(item),
+    pending: (item: ShareItem, ask: ShareAskKind = "share") => pending === pressOf(item, ask),
     busy: pending !== null,
     line: (item: ShareItem) => lines.get(keyOf(item)),
   };

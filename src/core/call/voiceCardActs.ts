@@ -13,6 +13,7 @@ import { opensSettings, takesTaskBrowser } from "@shared/cardShellClicks";
 import type { Card, CardAction, ShellEffect } from "@shared/cards";
 import { cardVersionOf } from "@shared/cardVersion";
 import type { FrameAnswer } from "@shared/plugins/bridge";
+import { asksSecondRead } from "@shared/reviewAdvice";
 import type { VoiceCardAct } from "@shared/voiceMoves";
 import type { CardClickHolds } from "../orchestrator/automaticChoice";
 import { clickOnlyForVoice } from "../orchestrator/voiceClickOnly";
@@ -77,7 +78,7 @@ const CHOICE_KINDS = new Set(["radio", "checkbox", "select"]);
 
 /**
  * A button only the captain's own click presses: one with an effect the host
- * runs, a care, a soft hold it passes, a critique, a put-off or a draft-bound
+ * runs, a care, a soft hold it passes, a critique, an advice, a put-off or a draft-bound
  * send. Each is the host's own, so no author or script makes one pressable.
  */
 export function heldForClick(action: CardAction): boolean {
@@ -85,7 +86,7 @@ export function heldForClick(action: CardAction): boolean {
     action.effect ||
       action.care ||
       action.passes ||
-      action.critique ||
+      asksSecondRead(action) ||
       action.until ||
       action.sendDraft,
   );
@@ -120,26 +121,23 @@ export function voiceHoldOf(
   fromPhone = false,
 ): VoiceHold | undefined {
   if (clickOnlyForVoice(action, holds.skippingReviews, answers)) return "click";
-  if (fromPhone && leftToTheComputer(action)) return "click";
+  if (fromPhone && (takesTaskBrowser(action) || leftToTheComputer(action))) return "click";
   return heldForVoice(action, holds) ? "yes" : undefined;
 }
 
 /**
  * A button a phone's own tap leaves to the first mate's computer, so a call
  * from a phone leaves it there too (docs/live-voice.md, "From a phone"):
- * Settings and the other doors that open on the computer, a task's browser
- * the captain takes over there, and a Secrets decision, which asks for the
- * computer's own confirmation. A phone's tap sends a few Secrets choices
- * that hand nothing out, such as a bring's Don't bring; the voice leaves
- * those to the tap as well.
+ * Settings and the other doors that open on the computer, and a Secrets
+ * decision, which asks for the computer's own confirmation. A phone's tap
+ * sends a few Secrets choices that hand nothing out, such as a bring's Don't
+ * bring; the voice leaves those to the tap as well. A task's browser is not
+ * one: the phone takes it over, but only by a tap, since the phone checks it
+ * is the captain first.
  */
 export function leftToTheComputer(action: Pick<CardAction, "effect">): boolean {
   const effect = action.effect;
-  return (
-    opensSettings(action) ||
-    takesTaskBrowser(action) ||
-    (effect?.kind === "host" && effect.op === "secrets-decision")
-  );
+  return opensSettings(action) || (effect?.kind === "host" && effect.op === "secrets-decision");
 }
 
 function refused(refusal: string): VoiceCardActResult {

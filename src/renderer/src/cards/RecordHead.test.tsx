@@ -139,6 +139,16 @@ describe("the goal and the fold under it", () => {
     ).toBe(undefined);
   });
 
+  // INF-17646's plan, part followup-priority: a normal filing asks the first mate for no verdict,
+  // so once started its record does not say they have yet to give one.
+  it("leaves the first mate's line out of a started filing with no verdict", () => {
+    const html = goal(
+      task({ filing: { why: "The names repeat the date", originKey: "FI3-1", verdict: null } }),
+    );
+    expect(textOf(find(html, "data-record-filed-why"))).toBe("The names repeat the date");
+    expect(find(html, "data-record-filed-verdict")).toBeUndefined();
+  });
+
   it("keeps the first mate's declared plan-skip reason in the fold", () => {
     const html = goal(task({ skippedPlanBecause: "One title; inspect it" }));
     expect(textOf(find(html, "data-record-plan-skip"))).toBe("One title; inspect it");
@@ -170,12 +180,31 @@ describe("the head above the goal", () => {
     };
     const html = renderToStaticMarkup(
       <RecordAttention
-        detail={task({ status: "open", activity: null, filing })}
+        detail={task({ status: "open", activity: null, filing, crewFiling: { state: "unread" } })}
         onOpenChange={() => {}}
       />,
     );
     expect(textOf(find(html, "data-record-why"))).toBe(filing.why);
     expect(textOf(find(html, "data-record-verdict"))).toBe("Your first mate has not said yet.");
+  });
+
+  // INF-17646's plan, part followup-priority: nobody asks the first mate to
+  // judge a normal filing, so its record does not say they have yet to.
+  it("leaves the first mate's line out of a filing that waits for the captain's Start with no verdict", () => {
+    const filing = { why: "The names repeat the date", originKey: "FI3-1", verdict: null };
+    const html = renderToStaticMarkup(
+      <RecordAttention
+        detail={task({
+          status: "open",
+          activity: null,
+          filing,
+          crewFiling: { state: "yours" },
+        })}
+        onOpenChange={() => {}}
+      />,
+    );
+    expect(textOf(find(html, "data-record-why"))).toBe(filing.why);
+    expect(find(html, "data-record-verdict")).toBeUndefined();
   });
 
   it("puts a failure's sentence first and says nothing when nothing needs saying", () => {
@@ -191,6 +220,35 @@ describe("the head above the goal", () => {
     expect(renderToStaticMarkup(<RecordAttention detail={task()} onOpenChange={() => {}} />)).toBe(
       "",
     );
+  });
+
+  // The ask: a long Waiting on line shows a few and a press for the rest, on a failure's reason
+  // too, and the rows of facts under it say no more (docs/named-lists.md).
+  it("offers the rest of a long wait where the wait is said, and shortens the facts' keys", () => {
+    const blockedBy = [31, 32, 33, 34, 35].map((at) => `DEMO-${at}`);
+    const draw = (patch: Partial<TaskDetail>) =>
+      renderToStaticMarkup(
+        <RecordAttention detail={task({ blockedBy, ...patch })} onOpenChange={() => {}} />,
+      );
+    const title = find(draw({}), "data-record-attention-title");
+    expect(textOf(title)).toBe("Waiting on DEMO-31, DEMO-32, DEMO-33 and 2 moreShow all 5");
+    const waits = blockedBy.map((key) => ({
+      id: `dependency:${key}`,
+      kind: "dependency" as const,
+      label: key,
+      taskKeys: [key],
+      since: now - 60_000,
+    }));
+    const failed = draw({ activity: "interrupted", problem: "The connection dropped.", waits });
+    expect(textOf(find(failed, "data-record-attention-title"))).toBe("Work was interrupted");
+    expect(textOf(find(failed, "data-record-attention-guidance"))).toBe(
+      "The connection dropped. Waiting on DEMO-31, DEMO-32, DEMO-33 and 2 moreShow all 5",
+    );
+    const facts = renderToStaticMarkup(
+      <RecordRelations detail={task({ blockedBy })} parentKey={undefined} />,
+    );
+    expect(facts).toContain("DEMO-33");
+    expect(facts).not.toContain("DEMO-34");
   });
 
   // INF-3169's plan, piece 3: "the facts on the record" - each delivery fact

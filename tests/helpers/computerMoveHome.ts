@@ -82,11 +82,14 @@ export function computerMoveHome() {
   async function startedHere(
     options: {
       moveIn?: "fail" | "fail-after-copy" | "wait";
+      prepareReturnedFiles?: CrewSupervisorOptions["prepareReturnedFiles"];
       bootFails?: boolean;
       /** Runs while a conversation opens there, before that computer answers. */
       opening?: () => void;
       install?: () => Promise<DependencyInstall>;
       retire?: () => Promise<void>;
+      /** Ends the container a task leaves here (`LeftoverPrograms.leave`); absent, it had none. */
+      leave?: NonNullable<CrewSupervisorOptions["leftovers"]>["leave"];
       browser?: { current: TaskBrowserFact | undefined; withCaptain?: boolean };
       crewmates?: FakeCrewmate[];
       /** Whether a command the task started still runs, as the home's job list and lines read it. */
@@ -147,7 +150,10 @@ export function computerMoveHome() {
         const work = join(thereOf(machine), "work");
         await git(root, ["clone", "--quiet", h.repo.path, work]);
         await git(work, ["checkout", "--quiet", "-B", input.branch, input.head]);
-        await unpackWork(work, input.pack, { evidence: join(thereOf(machine), "evidence") });
+        await unpackWork(work, input.pack, {
+          evidence: join(thereOf(machine), "evidence"),
+          handover: join(thereOf(machine), "handover"),
+        });
         copied.resolve();
         // A computer that holds the work but has not answered yet.
         if (options.moveIn === "wait") await arrive.promise;
@@ -248,10 +254,26 @@ export function computerMoveHome() {
     const h0 = setup(crewmate, {
       realWorkspace: true,
       machines,
+      ...(options.prepareReturnedFiles
+        ? { prepareReturnedFiles: options.prepareReturnedFiles }
+        : {}),
       ...(options.crewmates ? { crewmates: options.crewmates } : {}),
       ...(options.jobs ? { hasRunningJobs: () => options.jobs?.running === true } : {}),
       ...(options.moveChangedLine ? { moveChangedLine: options.moveChangedLine } : {}),
       ...(options.accounts ? { accounts: options.accounts } : {}),
+      ...(options.leave
+        ? {
+            leftovers: { begin: async () => {}, settled: async () => {}, leave: options.leave },
+            environments: {
+              fact: async (runtime) => ({ runtime, state: "ready" as const }),
+              open: async ({ runtime }) => ({
+                runtime,
+                enter: "/unused",
+                size: { cpus: 2, memoryMiB: 4096 },
+              }),
+            },
+          }
+        : {}),
       ...(browser
         ? {
             browsers: {
@@ -275,7 +297,11 @@ export function computerMoveHome() {
     await git(repo.path, [...author, "commit", "--quiet", "-m", "chore: start"]);
     const remote = join(scratchDir("infinitary-move-origin-"), "origin.git");
     await git(dirname(remote), ["init", "--bare", "--initial-branch=main", remote]);
-    h0.repos.configure(repo.id, { origin: remote, delivery: "direct-pr" });
+    h0.repos.configure(repo.id, {
+      origin: remote,
+      delivery: "direct-pr",
+      ...(options.leave ? { runsIn: "docker" as const } : {}),
+    });
     const h = {
       ...h0,
       crewmate,

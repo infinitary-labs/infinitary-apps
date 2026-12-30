@@ -46,7 +46,9 @@ describe("public CI admission", () => {
       const jobs = jobsOf(path);
       return Object.keys(jobs).filter((name) => {
         const job = jobs[name];
-        if (job?.needs) return false;
+        // On a pull request the list job is skipped, not queued: its
+        // browser dependants start without a list or any upstream runner.
+        if (job?.needs && name !== "browser-tests") return false;
         return !job?.if || workflowValue(job.if, { github, inputs: { sweep: false } });
       });
     });
@@ -167,6 +169,7 @@ describe("public CI admission", () => {
     for (const id of BRANCH_CHECK) runner(`ci.yml:${id}`, ci[id], { sweep: false });
     runner("docs-site.yml:build-and-check", docs["build-and-check"], {});
     runner("contributors.yml:paths", contributors.paths, {});
+    runner("contributors.yml:android-paths", contributors["android-paths"], {});
     const calls = Object.entries(contributors).filter(([, job]) => job.uses);
     expect(calls.map(([id, job]) => `${id} ${job.uses}`)).toEqual([
       "sweep ./.github/workflows/verify.yml",

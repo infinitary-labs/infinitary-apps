@@ -17,6 +17,12 @@ the client or on Linux the keeper above it (`docs/helper/leftover-parent.md`),
 as its task's process root and releases the root on process exit.
 The resource observer never signals that process; the existing session lifecycle still owns close and cancellation.
 The client's stderr goes to the existing host log callback.
+A client the system refuses to start for want of room is a passing shortage: its error event names `EAGAIN`, `ENOMEM`, `EMFILE` or `ENFILE`, with no pid.
+The hook keeps that code (`ClaudeClientExit.startShortage`), since the SDK's wrapped error may not.
+The session then ends the prompt with `ClientStartShortage`.
+No model read it, so a crewmate's turn takes the honest retry with its task open (`docs/inbox.md`).
+Its Activity line says the computer had no room to start the crewmate's program.
+A missing or refused program (`ENOENT`, `EACCES`) keeps its own handling.
 The SDK's custom-process contract delivers plain process exit, unlike its default local adapter's bounded stderr-close delay and built-in stderr tail in exit errors, so a client's exit error carries its code but no stderr tail; diagnostics remain in the host log.
 Task attribution and its limitations are owned by `docs/helper.md`, "Running tasks’ resource use".
 
@@ -30,10 +36,38 @@ When the app cannot be told within the program's wait, the command still runs.
 The command's shell runs the person's start-up files first, which may set another search path (nix-darwin's `/etc/zshenv` does), and the client's command sets its own again from the client's shell snapshot.
 The client stops writing that snapshot after 10 s, before its search path line, when start-up files run slowly, as when many sessions start at once after the app restarts.
 So on a Mac or Linux the session also hands its client its search path in `INFINITARY_CREW_SHELL_PATH`, which start-up files leave alone, and the program sets it ahead of the command, after which a whole snapshot sets its own.
+The program also takes the person's token command out of the command's environment, since only the client needs it ("Access a company set up"); with a prefix of the person's own, it stays in.
+The program gives a shell command an empty input:
+when a command holds a heredoc,
+the client leaves the shell's input open and never writes to it,
+so a program that reads it,
+such as a bare `cat > /dev/null`,
+would never end,
+while a heredoc still feeds its own program.
 With a prefix, the client also runs its command-line tool servers and command hooks through it; a crewmate's session declares neither (`settingSources: []`, `strictMcpConfig: true`, and its hooks are the app's own in-process callbacks), and those would run in the client's group, which neither they nor the client leads, so the channel would keep none of them.
+Those read what the client writes to them,
+so the program leaves the input of a start that carries `CLAUDE_PROJECT_DIR` as it is:
+the client sets that variable on each hook and tool server and on no shell command.
+A client whose own environment holds the variable passes it on to its shell commands, which then keep the open input.
+For a task whose commands run in a container,
+`CLAUDE_CODE_SHELL` is a program that runs each command inside it,
+where the client's shell snapshot is not,
+so the image's own search path stands (`docs/worker-environments.md`,
+"What is inside and what stays out").
 On Windows the client runs every command in Git Bash, so the app sets only the prefix, and the program runs the command in Git Bash's bash; the app makes the program lead a Windows job in place of a process group (`docs/heavy-runs.md`, "On Windows").
 A prefix the person set for their own client stays theirs, so a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
-`claudeSession.test.ts` (and its record, upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings and a person's own prefix kept, `captainCommands.test.ts` a program left running from a shell started the client's way, refused after the shell ended, and `claudeCrewShell.integration.test.ts` a command started the client's way with a cut snapshot, in a zsh or bash whose start-up file sets the system's folders, running on the client's search path.
+`claudeSession.test.ts` (and its record,
+upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings and a person's own prefix kept,
+`captainCommands.test.ts` a program left running from a shell started the client's way,
+refused after the shell ended,
+and `claudeCrewShell.integration.test.ts` a command started the client's way with a cut snapshot,
+in a zsh or bash whose start-up file sets the system's folders,
+running on the client's search path,
+one running without the person's token command,
+and the input each kind of start gets,
+a hook's,
+a tool server's and `--exec`'s kept,
+on Windows too in the Windows check's tests job.
 
 The client keeps its own scratch,
 a folder per session with its background commands' output and its scratchpad,
@@ -44,6 +78,60 @@ and never removes it;
 A crewmate's session names its task's temporary folder there (`SessionSpec.scratch`, set by `crewmateSessionSpec` at the home and by `SessionHost` on a computer that runs work), so the task's close removes the scratch with that folder (`docs/task-retention.md`, "A task's temporary folder").
 The variable reaches the commands the client runs too, so a Claude client a command starts keeps its scratch there as well.
 `claudeCrewScratch.integration.test.ts` holds it on the real client.
+
+## A working copy inside its environment
+
+A task's working copy can be inside its environment with no folder shared (`docs/worker-environments.md`, "The copy inside"), while the client, its conversation and its sign-in stay on the computer.
+The client's own file and command tools would then work on the wrong side, so such a crewmate's session changes four things (`claudeSessionOptions`):
+
+- **The calls go inside.**
+  The Agent SDK's `toolAliases` has the client run each Read,
+  Edit,
+  Write and Bash call through a tool of the app's in-process server `inside` (`CLAUDE_INSIDE_ALIASES`),
+  in the session and in its helper agents.
+  Claude is still served the client's own definitions of the four.
+- **The app's tools answer as the client's** (`ClaudeInsideTools`).
+  They work over the driver's exec stream, and keep what the client would have:
+  a file is changed only after a read of it as it is, by the same agent;
+  an edit's text must be there once, or everywhere with `replace_all`;
+  a picture comes as a picture and a notebook as its cells;
+  and a command starts in the folder the one before it left the shell in.
+  The app's own command runner runs the commands, so one still going after two minutes becomes a job the app reports on, as a Pi crewmate's does.
+  A helper agent hears of no job, so its command keeps the whole time limit it asked for.
+- **Every other tool that works on the computer is refused by name** (`claudeInsideGate`), with what to use in its place: search, notebook edits, Monitor and an agent with `isolation` among them.
+  NotebookEdit is taken away whole, since the client answers it before any hook.
+  The list names what may run, so a tool a later client adds is refused until someone has read what it does.
+- **Hooks and permission questions hear the client's names.**
+  The client gives them the name of the tool that runs the call, `mcp__inside__Bash`; `asClientHook` and `asClientPrompt` turn it back before the safe stop, the action gate and the hooks read it.
+
+Read alone also opens a few files on the computer,
+which the client names to Claude or writes for it:
+the staged skills,
+the conversation's own folder and scratch,
+and this session's long command outputs.
+Nothing can write them.
+
+For a call it sends on, the client skips a managed policy's rules with content, and its hooks hear the app's tool name (measured on 2.1.234 and 2.1.358),
+so a session does not open under a policy that has any (`docs/harness-policies.md`).
+A session in a working copy, or in a container that shares its folder, keeps the client's own tools with none of this.
+
+What differs from the client's own tools:
+
+- A PDF is refused with how to turn it into text or pictures, since the client saves a tool's PDF as a file on the computer.
+- A file longer than one answer comes as a page and says where the next begins.
+- After a restart of the app, a file has to be read again before a change, and the shell starts in the working copy.
+- An edit of a file that changed since its read is refused, where the client makes it if the words are still there once and adds a note.
+- In a file whose lines do not all end alike,
+  an edit leaves every line it does not touch as it is,
+  where 2.1.234 gives the whole file one ending and 2.1.358 may change the ending of a line it touches.
+- An edit whose words match only once a `\uXXXX` escape is read as its character is refused as not found, where the client finds them.
+- A script that comes with a skill is on the computer, so it can be read there and not run.
+- After the first failed call of each tool, the client adds that tool's parameters and an offer to load it (measured on 2.1.358).
+  That client serves these tools only on request; 2.1.234 lists them beside its own, so each one's description names the client's tool to call.
+
+`claudeInsideTools.integration.test.ts` runs the same calls on the real client with its own tools and with these, and compares every answer and file;
+`claudeInsideCalls.bounded.test.ts` checks that each redirected call is judged as the client's own in every mode;
+and `tests/containers/claude-inside-container.spec.ts` is the journey in a real container.
 
 ## Notes
 
@@ -92,7 +180,15 @@ Keychain reads name its exact item and accept only Claude Code's own item names 
 On a first mate's Mac, paired and unattended reads use only a login the app already holds and can still match to the store.
 Otherwise the installed client reads the allowance when the folder is free (`docs/quota.md`).
 Who is signed in and which plan come from the client's own status of that folder.
-The person's own `~/.claude` still supplies their instructions, skills, plugins and company setup: the app reads those from `~/.claude` itself and serves them, sessions run with `settingSources: []`, and access and company settings are read from `~/.claude/settings.json`, whichever folder holds the login.
+The person's own `~/.claude` still supplies their instructions,
+skills,
+plugins and company setup:
+the app reads those from `~/.claude` itself and serves them,
+sessions run with `settingSources: []`,
+and access,
+network,
+privacy and company settings are read from `~/.claude/settings.json`,
+whichever folder holds the login.
 
 Each account must be the person's own subscription: Anthropic's terms let a person use their own Claude plan through Claude Code, not share one (`docs/architecture.md` §16.1).
 
@@ -127,10 +223,15 @@ A sign-in there that lapsed raises the same sign-in-again card as this Mac's, fr
 
 ### Moving work between Claude accounts
 
-New tasks join the existing account pick by themselves (`docs/quota.md`): the Prefer for crew work pin, the first mate's account last, the allowance band, spend priority, then the least recently used.
+New tasks join the existing account pick by themselves (`docs/quota.md`):
+the Prefer for crew work pin unless it has 10% or less left and another account may take over,
+the first mate's account last unless it has more than 15% left and every other one has 10% or less,
+the allowance band,
+spend priority,
+then the least recently used.
 Only an account that stopped serving moves work by itself; spend priority, the allowance band and the pin never start a move, and nothing moves back when the old account resets.
 The first mate moves by itself when its own account cannot serve it (run out, signed out, refused, client missing) or runs on credits: at an idle boundary it moves to the account of its provider on All projects with the most room, then one with no reading, then one serving on credits (`FirstmateSeat.climbLadder`, `Flagship.sibling`), never to one a spent allowance still holds.
-What the cut-off turn read and anything else held for the old account is due at once on the new one (`InboxStore.endOutage`), and the move leaves one feed line.
+What the cut-off turn read and anything else held for the old account is due at once on the new one (`LaneHolds.endOutage`), and the move leaves one feed line.
 Crew work moves by itself when a spent allowance cuts its Claude account off (`no_headroom`): each started task still bound to it moves between turns, with its conversation, to the Claude account with the most room that serves its model and allows its project (`ClaudeRunoutMoves`, `AccountSelector.runOutTarget`, `TaskMoves.switchAccount`; on a computer that runs work, among that computer's own accounts, "On a computer that runs work" above), and its timeline and the feed say so; a task mid-turn moves once its turn ends, and a task whose work is crossing to another computer (`docs/helper.md`, "The work crossing") is tried again at the next sync once the work has crossed.
 What waited for the spent account's reset goes to the other account at once; a word the cut-off turn already put in the conversation it carries goes as the short retry line, never a second copy (`docs/inbox.md`, "The honest retry").
 When no account its project allows has room, the task waits, and the first mate's card ("Move waiting Claude work to …?") offers only an account with room that the waiting tasks' projects allow and lists the work it moves in two counted groups, the tasks whose lane holds a turn waiting to run (`CrewFacts.servesTurn`), stopped until the reset, then the idle tasks that move along with the click; the captain's click moves each listed task still idle on the spent account to that account on the same model, and a card raised by an earlier version, whose Move carries no task list, moves nothing and says the offer is outdated.
@@ -160,10 +261,16 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   WinGet's folders are WinGet's `Links` folder and the package's own folder `Packages\Anthropic.ClaudeCode_<source>`, under `%LOCALAPPDATA%\Microsoft\WinGet` for the person's own install and under `%ProgramFiles%\WinGet` for one with `--scope machine`; WinGet also saves the one it uses to Windows' saved `Path`, and checking them by name finds a WinGet install even where no saved `Path` is read: when Windows will not build it, or in a run whose settings file names its folders (#2133).
   On Windows a client in any other folder that only Windows' saved `Path` names is found while Infinitary runs, since the search path the locator reads merges the saved `Path`, read again at most every two seconds (`hostEnv.ts`, `docs/windows.md`, "Programs installed while the app runs").
   `checkClaudeClient` reads `claude --version` and holds it to the SDK's co-released client version, read off the SDK's own `manifest.json`; a missing or too-old client is stamped on the account's health as `client_missing` / `client_outdated` with the one sentence the row and the chip show (`src/shared/claudeClient.ts`) - the credential is still never a sign-out, but the account serves no model and a spawn refuses.
+  The version is remembered per build of the client file,
+  and one below the floor is read again at each check,
+  since a version manager's shim (such as Volta's) keeps its own file when the client behind it is updated:
+  an update made in the terminal is seen at the next check,
+  without a restart (`claudeClientVersion`).
   `INFINITARY_CLAUDE_CLI` overrides the path (a missing override path is "no client", never a fallback); `tests/e2e/launch.ts` gives EVERY e2e run `tests/e2e/mockClaudeClient.ts` unless the spec names its own, so a developer's real client is never spawned by a test.
   A spec that asks for `claudeTurns` gets the stub's turn mode: a session that runs turns goes to the SDK's own co-released client from `node_modules`, boxed into the run's throwaway HOME with a dummy key and the mock provider's address (`docs/e2e-contracts.md` "Claude turns").
   That copy is the test harness's, never the app's.
-  `verify.yml` installs today's native client and runs `claudeToolSurface.test.ts` against it; on a runner with no client that test lets the SDK spawn its own copy.
+  `verify.yml` installs today's native client and runs `claudeToolSurface.test.ts` and `claudeTurnFreed.integration.test.ts` against it;
+  with no client the first lets the SDK spawn its own copy and the second skips.
   **The client TRUNCATES a tool description at 2,048 characters**.
   It also transliterates non-ASCII in one.
   A tool's schema reaches the model whole, nested descriptions and limits included, because the app serves its tools from its own copy of the MCP server (`claudeToolServer`, `src/core/claude/claudeTaskTools.ts`), never from the SDK's `createSdkMcpServer`.
@@ -171,10 +278,23 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Until INF-744 a Claude seat was therefore served no integer, minimum, maximum, pattern, item count, length or nested description, a loss the audit had read as the client's.
   The list serves each tool's own JSON Schema, the one Pi serves, and a call is still checked against the zod `zodOf` builds from it.
   A parameter a zod schema owns is served without its lengths, item counts and closed flag (`zodParameter`, `docs/orchestrator-contract.md`), on both runtimes alike, and the tool's own parse refuses past them.
-  `CLAUDE_TOOL_DESCRIPTION_CAP` and `claudeToolSurface.test.ts` are the guard - every app description under the cap (the census reads the first mate's live set through `claudeToolsOf`: `FIRSTMATE_TOOLS` in `src/core/session/tools.ts` names the whole live set, beside every crewmate tool), and what the real client sends equal to the source - each description, and each tool's schema whole - captured against a local stub with a dummy key, for a crewmate's server and for the first mate's set on the same in-process server shape.
-  A rule that must reach a Claude crewmate or the first mate on Claude lives in the description or a TOP-LEVEL parameter, never only a nested one, because no app tool describes a nested parameter (contract v4.59, below).
-  Since contract v4.13 (W1 S2) the first mate's capture holds every parameter description the source declares to the served request, so a rule left only in a nested description fails it: `spawn_crewmate`'s `shape` and `start_after` rules ride each group's own description under the field's name, and `constraints[]`' ride the array's.
-  Since contract v4.59 no app tool describes a nested parameter at all: `emit_card`'s nested words were a restatement for Pi, and the test names where each nested field's rule is served instead - `CARD_MECHANICS` or its top-level parameter's description, such as `actions` or `asks_again`.
+  `CLAUDE_TOOL_DESCRIPTION_CAP` and `claudeToolSurface.test.ts` are the guard - every app description under the cap (the census reads the first mate's live set through `claudeToolsOf`:
+  `FIRSTMATE_TOOLS` in `src/core/session/tools.ts` names the whole live set,
+  beside every crewmate tool and the command tools that run them),
+  and what the real client sends equal to the source - each description,
+  and each tool's schema whole - captured against a local stub with a dummy key,
+  for each seat's command tool and the first mate's `read_more` beside it.
+  What a command's `--help --full` says of the tool it runs is `appToolHelp.test.ts`'s and `tests/app-tool-command-help.test.ts`'s.
+  A rule that must reach the first mate lives in the description or a TOP-LEVEL parameter,
+  never only a nested one,
+  because none of its tools describes a nested parameter (contract v4.59, below).
+  So a rule left only in a nested description of its tools fails the check at their source:
+  `spawn_crewmate`'s `shape` and `start_after` rules ride each group's own description under the field's name,
+  and `constraints[]`' ride the array's.
+  Since contract v4.59 none of the first mate's tools describes a nested parameter at all:
+  `emit_card`'s nested words were a restatement for Pi,
+  and the test names where each nested field's rule is served instead - `CARD_MECHANICS` or its top-level parameter's description,
+  such as `actions` or `asks_again`.
   A fixed choice is one string with an `enum` (`stringEnum`), which `zodOf` reads as the same closed set.
   A two-member union with null carries that same typed value as nullable, preserving its validation on both runtimes.
   A union of plain values of different types, such as one id or a list of ids (`emit_card`'s `ask_id`), carries each member with its own validation; a union of objects carries only as one discriminated by `kind`.
@@ -211,7 +331,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `prepare_change` shares this spec: on a paired computer, `inf:work:prepare-change` transfers inspected media to the home behind `CHANGE_PRESENTATIONS_SINCE` (`docs/forge.md`, "Saved change stories").
   The task's browser is no tool: the client's own shell carries the task's command, `infinitary-browser-axi`, in its environment (`docs/axi-commands.md`).
   Under a Claude Code policy whose sandbox lets no command out, the client attaches the spec with one more tool, `app_command`, which carries the shell's task commands to the app, since the sandbox keeps the shell from reaching it (`sandboxedCrewSpec`, `docs/axi-commands.md`, "Under a sandbox policy").
-  While the Claude runtime's switch is on, the spec serves none of the bridged app tools and the shell carries them as commands instead (`docs/axi-commands.md`, "The switch"); it is on for crewmates in alpha and release builds, and for the first mate on Claude, which is served its command tool in their place ("The first mate's commands" there), in alpha and release builds too.
+  The spec serves none of the bridged app tools:
+  the shell carries them as commands (`docs/axi-commands.md`,
+  "Served as commands"),
+  and the first mate on Claude is served its command tool in their place ("The first mate's commands" there).
   `crewmateTaskTools.test.ts` holds both runtimes to the spec by what they serve and do, and shows that a new entry reaches both and the pin; `claudeToolSurface.test.ts` still captures what the real client sends.
   The transport rules above still bind every entry: the description under the cap, ASCII only, and a rule a Claude crewmate must see in the description or a top-level parameter's description.
   The first mate's live set is on the same spec: `FIRSTMATE_TOOLS` names the whole set, and `claudeToolsOf` generates a Claude seat's set from the very list the Pi seat is served (the Claude seat below serves exactly that list).
@@ -288,12 +411,28 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A recorded session with no contract stamped before its first prompt started under one nothing vouches for, and starts over too.
     The integration test holds all four on the installed client (the SDK's own on a machine without one): the reopen, the unchanged resume, the change found at open, and a reworded tool found at open.
   - **Tool names** arrive as `mcp__infinitary__<name>`; the seat reports the bare name, as the Pi seat does.
-    Served instructions name the app's tools bare, so a model sometimes calls one by that name, and the client refuses it with its own "No such tool available".
-    A Claude crewmate's backend note (`crewmateBackendNote`, `src/core/pi/piResources.ts`) names its output tools in full and says that every short name in its instructions is called as `mcp__infinitary__<name>` (INF-3060).
-    The same note says, in both forms, that a command the crewmate started in the background wakes it when it ends, so it keeps working or ends its turn and never waits on it with sleep, `pgrep` or an until-loop, the rule Pi's note gives its bash: the client's own text suggests such a loop, and two copies of one `pgrep -f` loop match each other's shells and never end.
-    While the Claude runtime's switch serves the app's tools as commands, the same note names its outputs as commands run in its shell and leaves out the long-name sentence, since no app tool is served (`docs/axi-commands.md`, "The switch").
-    The first mate on Claude reads the same sentence after its prompt (`buildFirstmateSystemPrompt("claude")`, INF-3718); its prompt on every other backend is unchanged, and the seat's contract stamp carries the served prompt's sha.
-    Every Claude session that serves the app's tools (the seat, a crewmate, a one-shot) carries a `PostToolBatch` hook (`claudeToolNameHint`, `src/core/claude/claudeTaskTools.ts`) that adds the full name to that same result, so the next call is the right one (`claudeToolNames.integration.test.ts`).
+    A saved direction or an older message may still name an app tool that runs as a command,
+    so a model sometimes calls one by that name,
+    and the client refuses it with its own "No such tool available".
+    A Claude crewmate's backend note (`crewmateBackendNote`,
+    `src/core/pi/piResources.ts`) says that a command the crewmate started in the background wakes it when it ends,
+    so it keeps working or ends its turn and never waits on it with sleep,
+    `pgrep` or an until-loop,
+    the rule Pi's note gives its bash:
+    the client's own text suggests such a loop,
+    and two copies of one `pgrep -f` loop match each other's shells and never end.
+    The same note names its outputs as commands run in its shell (`docs/axi-commands.md`, "Served as commands").
+    The first mate on Claude reads the full names of its two tools after its prompt (`buildFirstmateSystemPrompt("claude")`,
+    INF-3718);
+    its prompt on every other backend is unchanged,
+    and the seat's contract stamp carries the served prompt's sha.
+    Every Claude session that serves the app's tools (the seat,
+    a crewmate,
+    a one-shot) carries a `PostToolBatch` hook (`claudeToolNameHint`,
+    `src/core/claude/claudeTaskTools.ts`) that adds the full name,
+    or the command the tool runs as,
+    to that same result,
+    so the next call is the right one (`claudeToolNames.integration.test.ts`).
   - **The runaway bounds ride the one clock**, kept by the one watcher both backends share (`src/core/session/bounds.ts`, its own `session-bounds` registration): the 300-second per-inference bound (restarted at every request - the session says `request_started` at each `message_start` - and at the last tool's end, stopped while a tool runs) and the 20-minute turn backstop cut the turn with `abort(failure)`, which interrupts the client and fails the turn with the bound's sentence.
     Once the interrupted result lands, both clocks start again: a steer the client still holds is answered in a turn of its own under its own bounds, and a bound that fires on that turn is reported as the first was.
     The session's own `claude-sessions` registration keeps the client's hygiene:
@@ -320,6 +459,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A model list read (`docs/model-lists.md`, "Where "served" comes from") takes a client lease of its own (`tryClientLease`) that never waits: it runs beside the first mate's and crewmates' clients, refuses only while a sign-in, sign-out or renewal holds the store's slot, and holds the store until its client has exited.
     A sign-in or sign-out claims the slot, then stops every list read on the store and waits for each one's client to exit before it rewrites the store; the idle renewal defers beside a list read as beside any client.
     An attach can outlive its prompt (the bounds give up on a prompt whose attach still waits behind a sign-in), so after each wait it checks that its prompt is still the open one and spawns nothing otherwise - no orphaned client holds the store behind a later attach, a detach or a dispose.
+    A session asked to close while its client is still starting starts none,
+    and hands a client already there no prompt:
+    the prompt is refused as on an ended session,
+    and `closed()` resolves once the lease is back.
     Each new client also starts the normalizer over: its usage counts from zero, and nothing the last client pushed classifies its first turn.
     `detach()` (on the session contract) ends the client at an idle boundary - after the open prompt settles, never mid-turn - and resolves once the store is free; the next prompt reattaches and resumes.
     The agent calls it while the seat is paused on a cut-off, and before a sign-in or sign-out rewrites the bound account's store (`AccountVault`'s `holdSeat` → `FirstmateAgent.holdSeatFor`, which also keeps the seat off that account until the rewrite ends; `docs/architecture.md` §16.8).
@@ -327,7 +470,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   - **The record.**
     The client writes its transcript on its own schedule (at `idle` its file can still be empty; the rest lands a moment later, and on exit).
     The session copies it into the app's store (`SessionRecordStore`, `src/core/storage/sessionRecordStore.ts`; the seat's is `userData/firstmate/claude/<id>.jsonl`, byte for byte, never spliced when the client's file stops extending the copy) at every boundary where it can grow: idle, reattach, exit, each host tick while its client is attached, and a copy order's refresh from the home (`docs/helper.md`, "The record's copy").
-    A pass reads only what the copy gained (the tail it compares is read in place), and the copy's parsed entries are kept and extended rather than re-read at each turn.
+    A pass reads only what the copy gained (the tail it compares is read in place), and the copy's entries are kept and extended rather than re-read at each turn.
+    It is read 4 MB at a time,
+    and each entry is held as its ids and its place in the file,
+    never its words:
+    the chain's hash reads each line back once,
+    so a copy of any length opens.
+    Each entry's ids and place stay held, so the memory kept grows with the number of entries.
     Passes run on the copy thread (`src/core/storage/sessionCopyThread.ts`), one at a time, so no copy holds the main thread: an ask while a pass of the same copy waits to start joins it, each ask is answered by a pass that started after it, and a copy written again whole or removed since it was measured is measured again.
     The seat's turn close is the one pass the main thread waits for, at most `COPY_WAIT_MS` (`servedState`), since it reads where its prompt landed at once.
     The thread is handed the passes nobody waits for one at a time, in the order asked, so that pass runs behind one other at most, never behind every crewmate's copy asked before it.
@@ -362,7 +511,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
     Accepted because each goes only to Anthropic, the provider the person signed in to, or to the gateway their own or their organization's Claude Code settings name ("Access a company set up"), which already holds all of it from the login and the request itself, as Claude Code sends it there too; none of it is a credential; and none of it asks the first mate to do anything.
     The switches that would remove it cannot be used: `--bare` (`CLAUDE_CODE_SIMPLE`) is the documented mode that trims them, but it never reads the OAuth login, and the app serves only the person's own login (F14).
-    `excludeDynamicSections` moves the working directory rather than removing it and applies only to the preset prompt, which the seat does not use.
+    `excludeDynamicSections` moves the working directory rather than removing it and applies only to the preset prompt,
+    which the seat does not use;
+    a crewmate's session sets it,
+    so its prompt is the same bytes for every task (`docs/orchestrator-contract.md`,
+    "The start-up text is the same for every task").
     `claudeToolSurface.test.ts` holds the set on the client the product runs (`verify.yml` points it at today's native install): the seat's session on the boxed client, with a made-up account email and a quiet run of tool calls, may carry only the attachment types above, `environment` only the fields above and `session_context` only the email, so a client that adds one fails there instead of reaching the first mate unseen.
   - **Hermetic runs** box the SDK's co-released client with the e2e stub's turn mode and `credential: "subscription"` (a dummy subscription token, with which the client pushes plan readings a key never gets) against a local stub of the Messages API (`tests/helpers/anthropicDialect.ts`): a 401 classifies `signed_out`, a 429 with `rejected` unified headers `no_headroom` with its reset (the client pushes the `rejected` reading before it reports the error), a 403 organisation refusal (`oauth_org_not_allowed`) `refused`.
     `claudeFirstmateSeat.live.test.ts` runs the same seat on the machine's own login, only with `INFINITARY_CLAUDE_SEAT_LIVE=1`, never in CI, and never starts a sign-in.
@@ -376,23 +529,48 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Each staged link names the skill folder's real location, and the gate before each Skill call refuses a project skill whose `SKILL.md` leads outside the working copy by then (`claudeSkillHooksGate`).
   Under an administrator's `disableRepositorySkills` ([managed policy](managed-policy.md)) it stages no `project` plugin, and the AGENTS.md or CLAUDE.md still reads in.
   Every coding session passes the client's attribution setting with empty text, `settings: { attribution: { commit: "", pr: "" } }` (`CLAUDE_CODING_SETTINGS`), so the client never tells the model to end a commit message with a `Co-Authored-By` trailer or a pull request description with a "Generated with Claude Code" line (the captain, 2026-10-15: "disable commit and PR author attribution for all claude crewmates in infinitary (it's a claude setting)").
-  It rides the client's flag settings layer, which `settingSources: []` leaves on, so the person's own Claude settings stay unread, but for the token command, address and gateway headers below ("Access a company set up").
+  It rides the client's flag settings layer,
+  which `settingSources: []` leaves on,
+  so the person's own Claude settings stay unread,
+  but for their company access ("Access a company set up"),
+  the proxy and certificate authority ("A proxy and certificate authority") and their privacy choices ("What a person turned off") below.
   `claudeAttribution.integration.test.ts` holds it on the client the product would run, with a control that serves both lines once the setting is taken out.
   Every coding session also sets the client's documented `BASH_MAX_TIMEOUT_MS` to 3 days (`CLAUDE_CODING_ENV`; the captain, 2026-11-04: "change highest to 3 days, not 24 which is too much"), over any value the host's shell has.
   The client counts a command's limit from its start, so a heavy run waiting in its computer's line ([heavy runs](heavy-runs.md)) spends its limit while it waits, and left to its default the client stops a background command after 2 hours at most.
   The client honors a command's own limit up to that ceiling, so a heavy run started with a 3-day limit outlives its wait; one started without a limit still gets the 30-minute background default.
+  The served words tell a Claude crewmate to start a heavy run with the client's own `run_in_background` and that limit,
+  so messages reach it while the run waits ([heavy runs](heavy-runs.md),
+  "Asking and running").
   `BASH_DEFAULT_TIMEOUT_MS` stays the client's own, since it is also the 2-minute limit of every ordinary command started without one.
-  A foreground command the app moves to the client's background (`ClaudeRollingSession.backgroundCommands`,
+  No command of its own holds a crewmate's turn for more than two minutes on a client from 2.1.354:
+  the app hands each coding session the client's documented `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` (`CLAUDE_TURN_FREED_ENV`),
+  and the client moves a foreground command still running then to its background.
+  The command keeps running and is announced when it ends,
+  the turn goes on,
+  and a message sent meanwhile is read (outside request #1246).
+  A moved command keeps the rest of a time limit longer than 30 minutes that it asked for,
+  so a 3-day run keeps its 3 days,
+  and any other gets 30 minutes from the move.
+  A helper agent's commands never move this way.
+  `claudeFreesTurn` reads the version the client gives at each attach and holds back the setting from older clients and from one that names no version,
+  whose commands hold the turn as before.
+  Measured on published clients:
+  every one tried from 2.1.285 to 2.1.353 leaves a moved command 30 minutes whatever it asked for,
+  which would stop a heavy run,
+  and an older one never moves a loop (before 2.1.260) or a command that starts with `sleep` (before 2.1.349).
+  On those clients the heavy-run nudge asks for a move of its own (`ClaudeRollingSession.backgroundCommands`,
   the SDK's `backgroundTasks` for that one call;
   [heavy runs](heavy-runs.md),
-  "A run past its ask") outlives its own limit and the ceiling:
-  measured on 2.1.234 and 2.1.358,
-  a 12-second command with a 6-second limit,
-  moved after 4 seconds,
-  ran to its end,
-  and so it did on 2.1.358 with the ceiling at 8 seconds,
-  where a command started in the background stopped at its 6.
-  `claudeCommandTimeLimit.integration.test.ts` holds it on the client the product would run: the Bash tool the client serves states a 3-day ceiling, for background commands too where the client has a background limit, beside the client's own background default, and a control serves the client's own ceilings once the setting is taken out.
+  "A run past its ask").
+  A command moved that way ignores its own limit and the ceiling,
+  and a client with a background limit (from 2.1.285) stops it 30 minutes after the move.
+  `claudeTurnFreed.integration.test.ts` holds the client's own move on the client the product would run,
+  when it is one that gets the setting.
+  `claudeCommandTimeLimit.integration.test.ts` holds the 3-day ceiling on the client the product would run:
+  the Bash tool the client serves states a 3-day ceiling,
+  for background commands too where the client has a background limit,
+  beside the client's own background default,
+  and a control serves the client's own ceilings once the setting is taken out.
   Of the client's own tools a crewmate is sent only a kept list whole: Bash, Read, Edit, Write, Skill, ToolSearch and Agent (`claudeClientTools.ts`).
   Workflow, ScheduleWakeup, ReportFindings and ListAgents are removed through the query's `disallowedTools`, and so is WebSearch when the session's spec sets `providerSearch: false` (Claude's row of the Web search list off, `docs/web-search.md`): the app's programs replace Workflow, the report tool's check-back replaces ScheduleWakeup, the app has no review view for ReportFindings, and ListAgents' messages between sessions would bypass the task record.
   Every other client tool, a future one included, goes by name only: each attach stages the app's own plugin, `infinitary-tools`, whose hooks module answers the client's `tool.describe` with `isDeferred` for each client tool off the kept list, and the client's ToolSearch loads one when the crewmate asks for it.
@@ -407,12 +585,24 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A session whose staged skills declare hooks at the attach, or whose tools plugin could not be staged, carries `disableAllHooks: true` and is sent every client tool whole; otherwise a `PreToolUse` gate on the query refuses a Skill call whose SKILL.md declares hooks by then, and, while any staged skill declares hooks, a Skill call it cannot match to a staged skill, since the installed client reads an edited skill again mid-session (`claudeSkillHooksGate`, `claudeProjectResources.integration.test.ts`).
   The app's own hooks on the query run either way (measured on the installed 2.1.319 and the SDK's own client), which the full-name hint above relies on.
   The safe stop before an update (`stopSafely`; `docs/alpha.md`, "Saving work before an update") is a `PreToolUse` hook on the query (`toolGate`) that refuses each call the client asks about once the stop stands; with the client's hooks off it still waits for each call the client says it began, and cuts the turn once none runs.
+  The client can start its loop again within that turn after the cut,
+  as it does to tell its model a background task ended,
+  and each such start (`init`) is cut too,
+  so the save never waits on that request (`claudeSession.integration.test.ts`).
   With Global instructions and skills on, each fresh conversation also reads the home's global instructions, from this Mac's home folder on the home or the copy kept on a computer that runs work, and stages its personal skills as a second local plugin named `personal`; project names win, settings sources stay empty, no hook a skill declares runs and strict MCP stays on (`docs/personal-resources.md`).
   Each turned-on Claude Code plugin with a skill to serve is staged as a local plugin of its own under its own name, with a manifest the app writes, links to its skill folders and its other own files, and none of its hooks, MCP servers, agents, commands or other parts, so the client lists `<plugin>:<skill>` and a skill's `${CLAUDE_PLUGIN_ROOT}` reaches the files it names (`docs/personal-resources.md`, "Claude Code plugins").
   The client resumes a session on the prompt it recorded at its start, so a project instruction file changed mid-task reaches a Claude crewmate's next fresh session, while the skills are staged afresh at every attach.
   An attach under a session id whose client already took a prompt, such as a waiting client's reattach ("A waiting client lets go" below), serves the instructions that id opened with; one whose start failed first reads them anew.
   Every session of a task records into one folder and two can be open at once, so each session stages its project, personal and runbook skills in a folder of its own under it, `staged/<id>`, held until the session retires (`src/core/session/stagingFolders.ts`, INF-2054).
   The next claim removes every folder no open session holds, and a stage that fails costs its skills and a line in the log, never the attach.
+  When the runbook skills fail to stage,
+  such as in a folder another account owns or on a full disk,
+  the crewmate's instructions say why and what clears it,
+  since its runbook text still names those skills,
+  and the task's timeline says it once for each reason (`runbookSkillsUnstagedText`,
+  `src/core/orchestrator/unstagedRunbookSkills.ts`);
+  a computer that runs work says it in the conversation's state (`runbook-skills-unstaged.md`).
+  Pi and Antigravity fail the open in that case instead.
   A crewmate session opened again from its record (`renewPersonalIfChanged` at open, never at an idle reattach) whose personal resource digests or opt-in changed renews its conversation through the existing renewal seam, keeping the old record, so it never resumes with stale personal instructions.
   So does a crewmate reopened by a build whose crewmate prompt, or the description of a tool it had, changed, and one recorded before crewmates were stamped, so it never runs this build's tools under an earlier build's words.
   So does one whose task gained or lost a tool, since the client would serve the tool list it recorded, offering the lost tool and never the new one (`claudeCrewContract.integration.test.ts`).
@@ -486,7 +676,23 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `createClaudeSessionFactory` (`src/core/claude/session.ts`) is Claude's `SessionFactory` on the one session contract (`src/core/session/`), and for the question it serves the one-shot shape: the question's session (`questionSessionSpec`), the adapted decision model's session for a Claude-served model (`docs/decision-models.md`).
   A machine with only Claude signed in classifies work on it.
   Since the contract's step 3 it also serves the rolling shape, the seat's (above), and since step 5 the crewmate's coding session on that same rolling shape (above); a one-shot spec that asks for the coding built-ins is refused.
-  It stands on the same core and makes ONE query, its options one pinned function read off the spec (`claudeSessionOptions`): the account's own login folder, or the token command, address and gateway headers set up for Claude Code as flag settings ("Access a company set up"), and nothing ambient (`claudeEnvFor`), `settingSources: []`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` and `CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1`, the question's instruction as the only system prompt the app supplies (the client adds its identity line and a date reminder), `tools: []` and `strictMcpConfig`, the allow rule `mcp__infinitary`, `maxTurns: 1`, `effort: "low"` from its thinking level, `persistSession: false` (no transcript), partial messages, the bound model.
+  It stands on the same core and makes ONE query,
+  its options one pinned function read off the spec (`claudeSessionOptions`):
+  the account's own login folder,
+  or the token command,
+  address and gateway headers set up for Claude Code ("Access a company set up"),
+  the person's proxy and certificate authority ("A proxy and certificate authority") and their privacy choices ("What a person turned off"),
+  and nothing ambient (`claudeEnvFor`),
+  `settingSources: []`,
+  `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` and `CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1`,
+  the question's instruction as the only system prompt the app supplies (the client adds its identity line and a date reminder),
+  `tools: []` and `strictMcpConfig`,
+  the allow rule `mcp__infinitary`,
+  `maxTurns: 1`,
+  `effort: "low"` from its thinking level,
+  `persistSession: false` (no transcript),
+  partial messages,
+  the bound model.
   The question preset leaves Claude's output allowance to its client, and a one-shot clears an ambient `CLAUDE_CODE_MAX_OUTPUT_TOKENS` before applying any explicit request bound.
   Claude counts hidden thinking inside output, so Pi's 64-token answer cap can stop Sonnet 5.5 before any text exists even with `thinking: { type: "disabled" }` requested (INF-1451).
   There is no universal off switch: [Anthropic's thinking reference](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) says Sonnet 5.5 uses `between_tools` to skip thinking without tools, while Opus 5.5 and Fable 5.2 cannot disable thinking; the installed client's supported modes do not include `between_tools`.
@@ -589,7 +795,10 @@ A file that cannot be written leaves the answer whole, since the call has alread
 The first mate’s tools never go through it: it has no file tools.
 Two of the client’s remote switches can still save a shorter result: a limit it sets for a tool by name, and a per-message budget that saves the largest results of one message’s parallel calls once together they pass 200,000 characters.
 The `tasks` tool serves a by-key read as an overview that names each long field, read by field and offset, instead of compressing it (`docs/task-record.md`, “By-key closing resolution”); it never drops distinct content.
-A list, or a by-key record with no field over 1,000 characters, whose original heading and indented JSON fit 50,000 characters stays byte-for-byte unchanged on every provider.
+A list,
+or a crewmate's read of a by-key record with no field over 1,000 characters,
+whose original heading and indented JSON fit one page stays byte-for-byte unchanged on every provider;
+the first mate's overview says each fact once instead.
 That page size remains independent of the first mate’s larger Claude cap.
 It is `ANSWER_WHOLE_MAX_CHARACTERS` itself, so a full page reaches a crewmate’s model whole and never goes to a file.
 Every page of the original accepted-plan fixture and the larger INF-91 design record must fit that unconditional band (`tests/account-eval-accepted-plan.test.ts` and `taskTools.test.ts`, with the verified client limit in `tests/helpers/claudeMcpLimit.ts`).
@@ -623,7 +832,12 @@ The client starts in whatever mode it accepts without an error and says so only 
 - A crewmate under a policy that allows auto mode runs in it: the client's own reviewer decides each command and edit under the company's rules, and an action it holds for a person's yes goes to the action gate as a held call, which runs only on the captain's yes on a consent card naming it.
 - The first mate's seat and the question's one-shots call only the app's tools, so they stay in ask-first mode with the allow rule `mcp__infinitary` (`CLAUDE_TOOL_SERVER_RULE`, `claudeSessionOptions.ts`).
   A policy that also sets `allowManagedPermissionRulesOnly` ignores that rule, so they ask for auto mode instead, where the reviewer lets the app's tools run; with auto mode off too, the app's tools are refused.
-- The rolling session compares the `permissionMode` of the init message, and of each status message that reports a new mode, with the mode it asked for (`notePermissionMode`, `claudeRollingSession.ts`; `claudeModeVerdict`, `claudePermissionMode.ts`).
+- The rolling session compares the `permissionMode` of the init message,
+  and of each status message that reports a new mode,
+  with the mode it asked for (`notePermissionMode`,
+  `claudeSessionMode.ts`;
+  `claudeModeVerdict`,
+  `claudePermissionMode.ts`).
 - A session that asked for bypass and whose client runs in another mode met a policy the read before its start did not hold: the client's first fetch of its organization's settings, which happens as it starts and turns bypass off in a running client, or settings it applies and keeps no copy of, such as ones that wait for a person's consent in a run with no person to ask.
   Every later client of that session asks for the mode a policy turning bypass off allows, from its next prompt.
   A crewmate's client has no prompt answerer, since it asked for bypass, so the session moves it to auto mode at once (`setPermissionMode`, with the review rules as `autoMode` flag settings) and the turn goes on.
@@ -652,11 +866,65 @@ The person's own tier is their user settings file; a project's settings stay unr
 Infinitary never runs the command and never sees what it prints: the client does both.
 
 The organization's tier needs nothing from the app, because the client reads it in every session whatever `settingSources` says.
-Of the person's own settings the token command, the address and a gateway's custom headers (below) reach a session, as the app's own flag settings (`accessSettings` on the session deps, laid under the app's other flag settings), read again each time a client starts, and `settingSources` stays empty.
-Two other parts of that file are read: a company's usage reporting setup, its `env` reporting keys and its `otelHeadersHelper`, which the app runs itself and passes on through its receiver (`docs/usage.md`, "A company's Claude Code setup"); and, when its `env` turns Amazon Bedrock on, the Bedrock address, region and profile an Amazon Bedrock sign-in starts from, and whether it skips AWS auth, never a key (`readClaudeBedrockSetup`, `docs/subscriptions-tab.md`, "Amazon Bedrock"); everything else in that file stays out.
-The organization's tier ranks above flag settings in the client, so where it sets any of these keys, its own wins.
+Of the person's own settings the token command,
+the address and a gateway's custom headers (below) reach a session (`accessSettings` on the session deps),
+read again each time a client starts,
+and `settingSources` stays empty.
+All three go in the client's environment (`carriedAccess`):
+the address and headers under Claude Code's own names,
+and the command as `INFINITARY_CLAUDE_TOKEN_COMMAND`,
+with one flag setting,
+`apiKeyHelper: eval "$INFINITARY_CLAUDE_TOKEN_COMMAND"`,
+that runs it from there.
+The client runs a token command through `sh -c` in its own environment,
+so the person's command keeps its quotes, variables and pipes (`claudeAccess.integration.test.ts`),
+and the app's crew shell runs a crewmate's own commands without the variable ("A crewmate's shell").
+On Windows that flag setting is the command itself,
+since `cmd.exe` expands variables once,
+so those a command names would stay as written if it came out of another.
+One key that is no part of the access goes with them as a flag setting,
+the person's `skipWebFetchPreflight` ([below](#what-a-person-turned-off)).
+The client's own configuration file (`.claude.json`) can hold environment variables too,
+which it lays over the environment it was started with and under its flag settings.
+So where that file sets another address or other headers than the person did,
+or cannot be read,
+their address and headers are flag settings as well (`accessForClient`),
+and requests keep going where the person's settings send them, with their headers.
+That client takes its flag settings from a file named by its path (`handedSettings`, `src/core/claude/claudeSettingsFile.ts`):
+mode 0600 in a folder of its own in the temporary folder,
+written just before the client starts and removed once it has ended;
+one that an app left when it stopped first is removed at the next such start.
+The client reads the file once, at its start:
+on 2.1.234 and 2.1.358, a session whose file was removed or rewritten after its first turn kept its address and headers, renewed its token and took a live settings change.
+`claudeAccess.test.ts` holds when a client gets the file, over what the configuration file can hold and where the client keeps it, and when the file goes,
+`claudeSettingsFile.test.ts` what the file holds, its mode and the removal of one left behind,
+and `claudeAccess.integration.test.ts` what reaches the gateway from a crewmate's session, a question and the read that lists an account's models, on the client the product would run.
+Four other parts of the person's own settings file are read:
+the proxy and certificate authority ([below](#a-proxy-and-certificate-authority));
+the switches that turn off what Claude Code sends home ([below](#what-a-person-turned-off));
+a company's usage reporting setup,
+its `env` reporting keys and its `otelHeadersHelper`,
+which the app runs itself and passes on through its receiver (`docs/usage.md`,
+"A company's Claude Code setup");
+and,
+when its `env` turns Amazon Bedrock on,
+the Bedrock address,
+region and profile an Amazon Bedrock sign-in starts from,
+and whether it skips AWS auth,
+never a key (`readClaudeBedrockSetup`,
+`docs/subscriptions-tab.md`,
+"Amazon Bedrock");
+everything else in that file stays out.
+The organization's tier ranks above flag settings and the environment in the client, so where it sets any of these keys, its own wins.
 An address alone, with no token command, also reaches sessions, as it reaches Claude Code.
-So do the custom headers a gateway asks for (`env.ANTHROPIC_CUSTOM_HEADERS`, such as a team id), from the person's settings file or, where it sets none, their login shell, whose one-time ask (`src/core/userBin.ts`) prints that key beside the reporting keys and nothing else; `claudeAccess.integration.test.ts` holds that the header reaches the gateway from each.
+So do the custom headers a gateway asks for (`env.ANTHROPIC_CUSTOM_HEADERS`,
+such as a team id),
+from the person's settings file or,
+where it sets none,
+their login shell,
+whose one-time ask (`src/core/userBin.ts`) prints that key beside the reporting keys and the privacy switches ([below](#what-a-person-turned-off)),
+and nothing else;
+`claudeAccess.integration.test.ts` holds that the header reaches the gateway from each.
 
 When either tier sets a token command, the account's access is that command (`ClaudeAuthBackend`, `src/core/claude/claudeAuth.ts`), ahead of any subscription sign-in in the store:
 
@@ -673,3 +941,119 @@ When neither tier sets a token command but one names an address, the subscriptio
 A computer with neither behaves as before.
 
 A company's Claude Code usage reporting set up in the person's own settings file or shell reaches its collector through the app's local receiver, never from the client directly (`docs/usage.md`, "A company's Claude Code setup").
+
+## A proxy and certificate authority
+
+A person whose network goes through a proxy sets it in the `env` of their own Claude Code settings file, with the certificate authority the proxy signs with.
+Every client the app starts carries them (`src/core/claude/claudePersonEnv.ts`):
+the first mate's,
+each crewmate's and each one-shot question's,
+on the home and on a computer that runs work,
+and the client's sign-in,
+status,
+sign-out,
+model list,
+allowance, renewal and version runs,
+and the one its installer starts.
+Seven keys are read, from the person's tier alone: `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`, each in either case, and `NODE_EXTRA_CA_CERTS`.
+They are read again each time a client starts, and a file that cannot be read sets none.
+Each computer reads its own person's file, so a proxy set on the home does not reach a computer that runs work.
+
+- **They ride the client's environment.**
+- **They are laid over the environment as Claude Code lays its settings file**:
+  an empty value turns off one the app was started with,
+  and on Windows,
+  where a variable has one value whatever its case,
+  every other spelling is removed.
+  An organization's managed settings still win, since the client lays them over its environment.
+- **Loopback stays direct.**
+  When the settings file sets a proxy or `NO_PROXY`, `127.0.0.1`, `localhost` and `::1` join the no-proxy list, so a crewmate's commands that honor it reach servers on this computer directly.
+  The client's usage reports reached the app's own receiver with or without this (measured on 2.1.234).
+- **No proxy address is logged or shown.**
+  The client quotes an address it cannot parse whole on its error stream,
+  so `withoutProxyAddresses` replaces it with `[proxy address]` before that text reaches a log,
+  a renewal's record or a failed sign-in's words.
+- **They are not part of the account's access**: a changed proxy is no new sign-in, and the row says nothing about it.
+
+A crewmate's commands inherit the client's environment, so they see these variables, as commands Claude Code runs do.
+The app's own requests, such as an allowance it reads itself, do not use them.
+Client certificates, an `ALL_PROXY` in the settings file and a proxy set only in a login shell are not read.
+An `ALL_PROXY` the app was started with reaches a client in its environment (`docs/helper/carried-proxy.md`), and `withoutProxyAddresses` hides its address too.
+The release's disabled node-options fuse strips `NODE_EXTRA_CA_CERTS` from the app's own environment as it starts,
+so a certificate authority set only where the app was launched does not reach a client,
+while one in the settings file does.
+
+`claudeNetwork.integration.test.ts` holds this on the client the product would run,
+with a provider reachable only through a stand-in proxy and signed by an authority no computer trusts;
+`claudeNetwork.bounded.test.ts` holds the merge over every pair of its listed environments and settings files,
+on macOS and Windows.
+
+## What a person turned off
+
+Claude Code sends usage metrics to Anthropic and to third-party logging infrastructure,
+and error reports to a third-party error tracking service,
+as its [data usage page](https://code.claude.com/docs/en/data-usage) says;
+it also reads feature flags and makes other requests of its own, unless its person turns them off.
+Its client reads each such choice as a switch in its environment.
+`settingSources: []` keeps the person's settings file, and so its `env`, out of every client the app starts,
+so the app carries the switches itself, on the same path as the proxy above (`claudePersonEnv.ts`):
+each client named there gets them.
+
+- **Which switches.**
+  Every opt-out that page names,
+  with the older names the client still reads (`CLAUDE_PRIVACY_KEYS`,
+  `src/core/claude/claudePrivacyKeys.ts`):
+  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `DISABLE_TELEMETRY`, `DO_NOT_TRACK`, `DISABLE_ERROR_REPORTING`,
+  `CLAUDE_CODE_DISABLE_FEATURE_FLAGS` (once `DISABLE_GROWTHBOOK`),
+  `DISABLE_FEEDBACK_COMMAND` (once `DISABLE_BUG_COMMAND`),
+  `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY` and `CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL`.
+  A value is carried as written and never read:
+  the client takes most of them as set whatever they say, `0` included, while `DO_NOT_TRACK` must say yes.
+- **Where they are read.**
+  The `env` of the person's settings file wins, then their login shell, then the environment the app was started from, as in a terminal; an empty value in one turns off the one below it.
+  The shell matters where the app opens from the Dock, without the shell's variables:
+  its one-time ask (`captureLoginPath`, `src/core/hostEnv.ts`) prints these keys beside the reporting keys.
+  Every client start waits for that answer, and asks where nothing has yet,
+  as a computer that runs work does when it reads its sign-ins at its start.
+  The file is read again each time a client starts, the shell once while the app runs.
+  An organization's managed settings still win, since the client lays them over its environment.
+- **When the shell does not answer.**
+  The ask has 3 seconds (`SHELL_LOOKUP_TIMEOUT_MS`, `src/core/userBin.ts`).
+  A shell whose interactive start takes longer is read by its login files alone,
+  which leave out `.zshrc`,
+  so a switch exported only there is not carried until the app starts again;
+  a shell that answers neither way carries none.
+  The settings file has no such limit, so it is the sure place for a choice, and the user guide says so.
+- **Whose choice counts on a computer that runs work.**
+  That computer's own: its person's settings file and login shell there, never the home's.
+- **Nothing is turned off for a person who chose nothing.**
+  A client then starts with none of the switches.
+- **Live spend stays.**
+  Under `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` the client still reports each call's cost to the app's receiver on the same computer (`docs/usage.md`, "Claude calls during a turn"),
+  and its requests off the computer are the same with that receiver as without (measured on 2.1.234 and 2.1.358 with every request held at a local proxy).
+- **What `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` costs its person here.**
+  The client then skips requests the app's own reads rest on (measured on 2.1.358 with every request held on the same computer):
+  - its model list holds the models it knows by itself, without one Anthropic serves to that account alone;
+  - its plan-usage read (`askClaudeUsage`) answers with no allowance,
+    so there is no fresh reading where only the client may read it ([quota](quota.md));
+  - a saved sign-in refused before its expiry is not renewed by that read, only by the next turn a session runs on the account;
+    an expired one is still renewed by the read.
+
+  Turns, the version check and the read of the sign-in's status work the same either way.
+  Signing in was not measured with it.
+- **The check of each site Claude reads.**
+  Before its page reader opens a page, the client sends the site's name to `api.anthropic.com`, to check it against Anthropic's list of unsafe sites;
+  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` leaves that check on.
+  Its opt-out, `skipWebFetchPreflight`, is a settings key with no variable,
+  so a person's `true` in their own settings file goes with the client's flag settings (`carriedAccess`, `src/core/claude/claudeAccess.ts`).
+  It is a safety check, so whoever turned it off for Claude Code reads pages without it here too,
+  which the captain chose over keeping it on for them (2026-12-29).
+
+A crewmate's commands inherit these switches with the client's environment, as commands Claude Code runs do.
+
+`claudeNetwork.integration.test.ts` holds this on the client the product would run,
+from the settings file and from the shell alone,
+on a computer that runs work before anything there asks the shell,
+and with neither set,
+and that the client asks about a site only where the person did not turn that off;
+`claudePrivacy.bounded.test.ts` holds which of the three places wins, for every switch.

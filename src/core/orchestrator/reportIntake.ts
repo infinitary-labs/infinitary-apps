@@ -8,6 +8,7 @@ import {
   type ResponseCard,
 } from "@shared/crewResponses";
 import type { CrewStopOwner } from "@shared/crewStopOwners";
+import { reportSummary } from "@shared/feed";
 import { STANDING_WORDS_FROM } from "@shared/holds";
 import {
   checkApproval,
@@ -30,7 +31,7 @@ import { savedShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/ta
 import { cutText } from "@shared/textCut";
 import type { WebReadAsk } from "@shared/writeAsk";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
-import { appTool, keepAppToolMentions } from "../axi/appToolWords";
+import { appTool } from "../axi/appToolWords";
 import { crewmateCardPicturesDir } from "../paths";
 import {
   verifyKeptValidationEvidence,
@@ -40,13 +41,14 @@ import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import type { FollowupInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
+import { firstmateReadsFiling, readerFiled } from "../tasks/filingPriority";
 import { type BranchPublication, retiredCheckAsks } from "../tasks/liveValidation";
 import { DELIVERED_ASK_LIMIT, deliveredAsk, type WholeAsks } from "../tasks/reportEntry";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { resultRefusal } from "../tasks/taskResult";
 import { TaskService } from "../tasks/taskService";
 import type { ReportDeclaration } from "../tasks/taskTurns";
-import { crewmateAnswerAsk } from "./answerDelivery";
+import { CREWMATE_ANSWER_ASK } from "./answerDelivery";
 import type { AskEnding } from "./askEnding";
 import { cardEmitter, crewmateCardId } from "./cardEmit";
 import { lineWriterWords } from "./cardMutationText";
@@ -61,9 +63,10 @@ import { repeatedFixes } from "./repeatedFixes";
 import { implausibleReport } from "./reportPlausibility";
 import type { ReportSortResult } from "./reportSort";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
-import { isCaptainWord } from "./reviewHistory";
+import { besidesPermissions, isCaptainWord } from "./reviewHistory";
 import { planOpen, savedPlanText } from "./savedPlan";
 import { carryTakenOverReview } from "./takeoverCarry";
+import { stackAsks } from "./validationQuestion";
 import { retireCheckQuestions } from "./validationQuestionRetire";
 
 /** Why a page a reader waited to open retired when its report declared its work finished. */
@@ -151,9 +154,9 @@ export class ReportIntake {
    * do itself. The record files it as an on-request task of its own,
    * discovered-from the crewmate's task but never a child of it: a row, a
    * link, and one feed line - never a card and never a wake of its own
-   * (cards/tasks/agents P0, WI-4). The Firstmate hears about it with the
-   * report that ends this turn and triages it there, deciding whether the
-   * follow-up runs now, later, or not at all. Only `blocks_me` holds the
+   * (cards/tasks/agents P0, WI-4). A high one, or a reader's, wakes the
+   * Firstmate with the report that ends this turn, who triages it there; a
+   * normal one waits in the backlog (`filingPriority.ts`). Only `blocks_me` holds the
    * origin up, and then the origin's settle says which task and why.
    */
   fileFollowup(task: TaskRuntime, input: FollowupInput): string {
@@ -180,7 +183,7 @@ export class ReportIntake {
     // An unsafe data reader's goal and why may carry words anyone can write:
     // the record keeps them between marks, so neither the first mate nor a
     // builder later started from this brief takes them as an instruction.
-    const reader = origin.shape?.unsafe_data_reader === true;
+    const reader = readerFiled(origin);
     const at = Date.now();
     const keptGoal = reader ? readerDataLine(goal, at) : goal;
     const keptWhy = reader ? readerDataAnswer(why, at) : why;
@@ -191,29 +194,29 @@ export class ReportIntake {
       ...(shortTitle ? { shortTitle } : {}),
       goal: keptGoal,
       why: keptWhy,
-      // Another task's crewmate reads it, in words known only once its conversation opens.
-      prompt: keepAppToolMentions(() =>
-        renderFollowupBrief(
-          {
-            goal: keptGoal,
-            why: reader ? `${keptWhy}\n${fencedListReminder(READER_DATA_LABEL)}` : why,
-            filedBy: task.crewmate,
-            originTitle: origin.title,
-            originKey: origin.key,
-          },
-          delivery,
-          personal ? this.host.personalFacts() : undefined,
-        ),
+      prompt: renderFollowupBrief(
+        {
+          goal: keptGoal,
+          why: reader ? `${keptWhy}\n${fencedListReminder(READER_DATA_LABEL)}` : why,
+          filedBy: task.crewmate,
+          originTitle: origin.title,
+          originKey: origin.key,
+        },
+        delivery,
+        personal ? this.host.personalFacts() : undefined,
       ),
       ...(input.blocksMe ? { blocksOrigin: true } : {}),
+      ...(input.priority ? { priority: input.priority } : {}),
       ...(input.testFailure ? { testFailure: true } : {}),
       ...(input.testPath ? { testPath: input.testPath } : {}),
       ...(input.markers?.length ? { markers: input.markers } : {}),
     });
     if (filed.duplicate) {
-      return `Already filed as ${filed.record.key} "${filed.record.title}" for ${input.testPath?.trim()}. Name that key in your report; do not file another.`;
+      // i18n-exempt: the tool's answer to the crewmate, never shown to a person
+      return `Already filed as ${filed.record.key} "${filed.record.title}" for ${input.testPath?.trim()}. Name that key in your report; do not file another.${(input.priority === "high" || input.blocksMe) && !firstmateReadsFiling(filed.record.priority, origin) ? " It is not at high priority: if yours meets the test for high, ask with needs_firstmate to raise it." : ""}`;
     }
     const record = filed.record;
+    const read = firstmateReadsFiling(record.priority, origin);
     this.options.broadcastEvent({
       type: "firstmate_note",
       text: `Task ${origin.title} follow-up filed: ${record.key} ${title}${input.blocksMe ? `; ${origin.title} must wait` : ""}`,
@@ -224,8 +227,11 @@ export class ReportIntake {
       key: record.key,
       title: reader ? readerDataLine(title, at) : title,
       blocks: Boolean(input.blocksMe),
+      priority: record.priority,
+      read,
     });
-    return `Filed follow-up ${record.key} "${title}", discovered from your task${input.blocksMe ? " and blocking it: your task cannot land until this one closes" : " and not holding it up"}. The first mate hears about it with your report and decides when it runs; keep going on your own task.`;
+    // i18n-exempt: the tool's answer to the crewmate, never shown to a person
+    return `Filed follow-up ${record.key} "${title}", discovered from your task${input.blocksMe ? " and blocking it: your task cannot land until this one closes" : " and not holding it up"}. ${read ? "The first mate hears about it with your report and decides when it runs" : "It waits in the backlog at normal priority, and the first mate is not woken for it"}; keep going on your own task.`;
   }
 
   verifyValidationEvidence(taskId: string): void {
@@ -290,9 +296,13 @@ export class ReportIntake {
    * A Careful builder's report reads the version its branch holds commits
    * of its own at, for the sort at the turn's end (INF-7116 fix 3); any
    * other task reads nothing and the report stays synchronous. A version
-   * that cannot be read is no fact, never a refused report.
+   * that cannot be read is no fact, never a refused report. `at` is when
+   * the report it is read for was made.
    */
-  noteCommittedVersion(task: TaskRuntime): Promise<void> | undefined {
+  noteCommittedVersion(
+    task: Pick<TaskRuntime, "id" | "committed">,
+    at = Date.now(),
+  ): Promise<void> | undefined {
     const record = this.options.tasks.get(task.id);
     if (
       !record ||
@@ -304,7 +314,7 @@ export class ReportIntake {
     }
     return this.committedVersion(record).then(
       (head) => {
-        if (head) task.committed = { head, at: Date.now() };
+        if (head) task.committed = { head, at };
         else delete task.committed;
       },
       () => {
@@ -497,8 +507,8 @@ export class ReportIntake {
       );
     }
     // #2120: an auto-fix finding the builder already got at this version,
-    // with no answer or reply of the captain's since, is not sent again; the
-    // reviewer asks the captain or drops it.
+    // with no answer or reply of the captain's since (the reviewer's own
+    // permissions aside), is not sent again; the reviewer asks the captain or drops it.
     if (input.kind === "review" && builder && assigned) {
       const repeated = repeatedFixes({
         validation: builder.delivery?.liveValidation,
@@ -507,7 +517,8 @@ export class ReportIntake {
         revision: assigned.revision,
         stateRevision: assigned.stateRevision ?? 0,
         review: input,
-        answeredAt: this.options.tasks.timeline(task.id).findLast(isCaptainWord)?.at,
+        answeredAt: besidesPermissions(this.options.tasks.timeline(task.id)).findLast(isCaptainWord)
+          ?.at,
         sent: (once) => this.options.inbox.woken(builder.id, once),
       });
       if (repeated.length)
@@ -524,7 +535,11 @@ export class ReportIntake {
       head,
       ...(builder
         ? { reviewer: task.id, assignment: record.delivery?.validationAssignment }
-        : { allowances: kept, publication: await this.publishedFrom(current) }),
+        : {
+            allowances: kept,
+            asks: stackAsks(this.host.cards),
+            publication: await this.publishedFrom(current),
+          }),
     });
     if (currentHead !== undefined)
       this.options.tasks.delivery.recordChangeEvidence(owner.id, { validationHead: currentHead });
@@ -576,7 +591,7 @@ export class ReportIntake {
     // message reports finished with no card answering it, so its crewmate
     // is asked once for that card; a second finished report is its reason.
     if (declaration?.finished && this.host.askEnding.crewmateStep(task.id).length > 0) {
-      throw new Error(crewmateAnswerAsk());
+      throw new Error(CREWMATE_ANSWER_ASK);
     }
     const heldSummary = summary?.replace(/\s+/g, " ").trim();
     const { linked, responseReceipts } = this.options.tasks.atomic(
@@ -600,14 +615,21 @@ export class ReportIntake {
       }),
       () => {},
     );
-    task.explicitReport = report;
-    task.explicitSummary = summary?.replace(/\s+/g, " ").trim() || undefined;
+    // A later report in one turn joins the earlier ones, in the order sent: a
+    // correction sent after a full report must not leave the outcome and the
+    // reports field with the correction alone (INF-20745). Only the words
+    // join; the summary, declarations and result are the newest call's.
+    const earlier = task.explicitReport;
+    const joined = earlier !== undefined && earlier !== report;
+    task.explicitReport = joined ? `${earlier}\n\n${report}` : report;
+    task.explicitSummary = heldSummary || (joined ? reportSummary(report) : undefined);
     task.explicitDeclared = declaration;
     task.explicitHeard = this.host.verdictHeard(task.id);
     task.explicitCall = this.options.tasks.turns.reportCallsMade(task.id);
     this.host.noteTaskActivity(task);
     if (responseReceipts.length) this.host.pokeInbox();
     const receipt = ["Reported."];
+    if (joined) receipt.push(JOINED_REPORT_RECEIPT);
     const cut = wholeAsksReceipt(
       declaration?.whole,
       this.options.tasks.get(task.id)?.key || task.id,
@@ -1222,6 +1244,11 @@ export function wholeAsksReceipt(
 function declaresBesideValidation(declaration: Omit<ReportDeclaration, "validation">): boolean {
   return Object.values(declaration).some((value) => value !== undefined);
 }
+
+/** What a second report call in one turn is told it adds to (`recordExplicitReport`). */
+// i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+export const JOINED_REPORT_RECEIPT =
+  "Your earlier report in this turn stays before this one in your task's outcome and its reports field; the summary, declarations and result are this report's, and a further report in this turn adds to both.";
 
 /** A report's words, trimmed, or a refusal with the fix. */
 function reportWords(text: string): string {

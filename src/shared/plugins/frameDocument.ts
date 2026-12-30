@@ -15,7 +15,8 @@ import {
   cardNoteCopied,
   cardNoteCopy,
 } from "../i18n/messages.generated";
-import { PANEL_READ_NAMES, personalIdSchema } from "../personal/manifest";
+import { PANEL_READ_NAMES } from "../personal/panelReadNames";
+import { personalIdSchema } from "../personal/storeRequest";
 import { sqlViewNameSchema } from "../sql";
 import {
   FRAME_COMPARE_WORDS_ATTRIBUTE,
@@ -25,7 +26,7 @@ import {
 } from "./bridge";
 import { BUILTIN_FRAME_PANELS, FRAME_LIB_BOOT, frameLibUrl } from "./frameLib";
 import { FRAME_BRIDGE_SCRIPT } from "./frameScript";
-import { PANEL_NAME_PATTERN, panelCardIdSchema } from "./panelCards";
+import { PANEL_NAME_PATTERN, panelCardIdSchema } from "./panelCardEmit";
 
 /**
  * The frame document (phase 1's template/data split, docs/ui-plugins.md).
@@ -201,6 +202,12 @@ export const panelFrameConfigSchema = z.strictObject({
    * mount alone. Absent, `invoke` rejects at once.
    */
   server: z.boolean().optional(),
+  /**
+   * The window hands its sound down to the document (FRAME_ALLOW_WITH_SOUND):
+   * the runtime loads the panel's module only once the window's first view
+   * state is here, which its press comes ahead of (`pressForSound`).
+   */
+  sound: z.literal(true).optional(),
 });
 export type PanelFrameConfig = z.infer<typeof panelFrameConfigSchema>;
 

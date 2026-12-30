@@ -90,14 +90,21 @@ export class CrewmatePrograms {
         });
         tasks.note(filed.id, started, {
           news: true,
-          ...(run ? { data: { [RUN_NOTE_KEY]: run } } : {}),
+          data: { originId: origin.id, ...(run ? { [RUN_NOTE_KEY]: run } : {}) },
           actor: "crewmate",
           feed: false,
           about: [origin.id],
         });
       },
     );
-    task.filedThisTurn.push({ key: keyOf(program), title, blocks: false, program: true });
+    task.filedThisTurn.push({
+      key: keyOf(program),
+      title,
+      blocks: false,
+      priority: program.priority,
+      read: false,
+      program: true,
+    });
     // The sweep starts it now, as it starts any when-ready task whose gates are clear.
     this.core.intake.graphChanged();
     return programStartedAnswer(keyOf(program), title);

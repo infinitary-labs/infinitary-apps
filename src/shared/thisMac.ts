@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { commandNoticeSchema } from "./commandNotice";
+import { RETURN_REFUSALS } from "./signInAddress";
 import { deviceWorkSetupSchema } from "./workSetup";
 
 /**
@@ -140,6 +141,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     controlOff: z.literal(true).optional(),
     /**
+     * With `controlOff`: this computer's work runs and heard from the first
+     * mate there that it may take work, so the window says it does
+     * (docs/view.md, "A computer that cannot control").
+     */
+    takesWork: z.literal(true).optional(),
+    /**
      * While `readOnly`, the first mate there still hears this Mac's
      * plain-text messages (the `messages-while-reading` contract change), so
      * the message box stays on (docs/view.md, "Two versions apart").
@@ -264,11 +271,17 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     browserNeedsUpdateThere: z.literal(true).optional(),
     /**
-     * The first mate there is too old to answer Settings, Community's lists
-     * (the `community-lists` contract change), so they say to update
+     * The first mate there is too old to answer Settings, Community's Find
+     * (the `community-find` contract change), so it says to update
      * Infinitary there (docs/personal-panels.md, "In Community").
      */
     communityNeedsUpdateThere: z.literal(true).optional(),
+    /**
+     * The first mate there is too old to answer Community's Added and Mine
+     * (the `community-tabs` contract change), so those two tabs say to
+     * update Infinitary there.
+     */
+    communityTabsNeedUpdateThere: z.literal(true).optional(),
     /**
      * The first mate there cannot take a sign-in's return from this computer
      * (the `sign-in-return` contract change), so a sign-in whose page comes
@@ -279,9 +292,16 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     /**
      * A sign-in there waits for its page's return from this computer, by the
      * return's id: `caught` while this computer listens for the browser, and
-     * false when it could not, so Settings asks for the address instead.
+     * false when it could not, so Settings asks for the address instead;
+     * `refused` says why what the browser brought back was not taken there.
      */
-    signInReturn: z.strictObject({ id: z.string().min(1).max(64), caught: z.boolean() }).optional(),
+    signInReturn: z
+      .strictObject({
+        id: z.string().min(1).max(64),
+        caught: z.boolean(),
+        refused: z.enum(RETURN_REFUSALS).optional(),
+      })
+      .optional(),
     /**
      * The first mate there does not answer a view its computers, phones
      * and Knowledge (the `devices-from-a-view` contract change), so Devices
@@ -315,7 +335,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * This Mac's own work half is not running, or has not reached the first
      * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
      * window's notice says so with Try again. Absent while it runs and is
-     * in reach, or is still being set up.
+     * in reach. With `controlOff` this Mac's own work folder says it, since
+     * the first mate's list does not come.
      */
     workSetup: deviceWorkSetupSchema.optional(),
     /**

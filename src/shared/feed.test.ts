@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { runsOnDoneSaid } from "./actions";
 import type { FmEvent } from "./events";
-import { changesFeed, FEED_EVENT_TYPES, feedLineFrom, feedRelativeAge, feedRunOf } from "./feed";
+import { feedLineFrom, feedRelativeAge } from "./feed";
+import { changesFeed, FEED_EVENT_TYPES, feedRunOf } from "./feedRule";
+import { FIRSTMATE_SESSION_ID } from "./firstmateSession";
 import { setCurrentLanguage } from "./i18n/current";
 import { englishOf, said } from "./i18n/said";
-import { FIRSTMATE_SESSION_ID } from "./observe";
 import type { RepoView } from "./repos";
 
 /**
@@ -266,6 +267,7 @@ describe("whether an event changes Activity", () => {
     { type: "device_reset_removal", deviceId: "air", name: "MacBook Air", outcome: "stayed" },
     { type: "device_signed_in", deviceId: "air", who: "Sam", provider: "Claude" },
     { type: "device_signed_out", deviceId: "air", who: "Sam", provider: "Claude" },
+    { type: "stop_unasked", held: false },
     {
       type: "server_silent",
       outcome: "woken",

@@ -4,7 +4,12 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { hereAs } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
-import { allowanceProviderOf, type QuotaProviderView, savedResetsNow } from "@shared/quota";
+import {
+  allowanceProviderOf,
+  learnsCredits,
+  type QuotaProviderView,
+  savedResetsNow,
+} from "@shared/quota";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { SpendLine } from "../accounts/AccountSpend";
@@ -12,7 +17,7 @@ import { rowSaysMonth } from "../accounts/accountSpendWords";
 import { menuItemForUseOn, type UseOnOffer, UseOnPanel, UseOnTag } from "../accounts/UseOnPanel";
 import { PrivateText } from "../app/PrivateText";
 import type { RowMenuItem } from "../design";
-import { Button, Input, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
+import { Button, Input, NamesFold, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useRestLabel } from "../design/core/restLabel";
 import { useHereAs } from "../devices/useFirstMatePlace";
@@ -67,7 +72,11 @@ export function keepGoingItem(
   updateOff?: string,
 ): RowMenuItem {
   const provider = allowanceProviderOf(account.providerId);
-  const off = !account.keepGoingOnCredits && quotaRow?.credits?.state === "off";
+  // A learned state is one refusal's word, which only another try can change.
+  const off =
+    !account.keepGoingOnCredits &&
+    quotaRow?.credits?.state === "off" &&
+    !(provider && learnsCredits(provider));
   return {
     id: "keep-going",
     label: m.settingsSubscriptionsMenuKeepGoing(),
@@ -689,6 +698,9 @@ export function AccountRow({
                 <div key={detail} className="fm-subs-model-check-detail">
                   {detail}
                 </div>
+              ))}
+              {modelCheck.lists?.map(({ label, names }) => (
+                <NamesFold key={label} label={label} names={names} />
               ))}
             </>
           )}

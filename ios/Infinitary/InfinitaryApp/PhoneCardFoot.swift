@@ -122,20 +122,26 @@ extension PhoneCardPane {
             }
             .modifier(showsWhole(back: back))
         } else {
-            ordinaryChoices
+            ordinaryChoices(back: back)
         }
     }
 
     /// A question is taller than the choices it replaces, so in the face's scroller it opens with its buttons in view.
     /// Keyed to the question's own height, never the card's: a fold opened or a body still growing while the question
     /// waits must not move what the captain reads, and a question on the thread's back must not move the face behind it.
+    /// The card losing room is the one other change that brings it back (PhoneQuestionHold).
     func showsWhole(back: Bool) -> PhoneLaidOut {
-        PhoneLaidOut { if !back { questionLaidOut += 1 } }
+        PhoneLaidOut { if !back { questionMoves += 1 } }
     }
 
-    @ViewBuilder var ordinaryChoices: some View {
+    @ViewBuilder func ordinaryChoices(back: Bool) -> some View {
             // INF-2794: every live note's one button, Done or Got it, where a decision's default sits.
             if card.actions.isEmpty, !card.isPast, let noteDone = card.noteDone {
+                if sendsAnswers && unsentPicks > 0 {
+                    Text(PhoneMessages.cardEndedUnsentPicks(count: unsentPicks))
+                        .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("card-unsent-picks")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 PhoneChoiceRow {
                     Button { if !endsTypingInstead() { pressNote() } } label: {
                         HStack(spacing: 6) {
@@ -143,15 +149,22 @@ extension PhoneCardPane {
                             if pending == Self.noteDoneID { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                         }
                     }
-                    .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
+                    .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : sendsAnswers ? .secondary : .primary))
                     .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
                     .accessibilityHint(rest(noteDone.rest))
                     .accessibilityIdentifier("note-done")
+                    if sendsAnswers {
+                        Button { if !endsTypingInstead() { sendReply(answers: true) } } label: { Text(PhoneMessages.cardEndedSendAnswers()) }
+                            .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
+                            .disabled(host.changing || !session.canChange || !host.cardReady)
+                            .accessibilityIdentifier("card-send-answers")
+                    }
                 }
             }
             if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
                 approvalFoot(use, secrets)
             } else if !card.actions.isEmpty {
+                if broughtOver > 0 { broughtOverLine }
                 PhoneChoiceRow {
                     // The Mac's Chat on a card with a masked field: the reply is typed on the thread's back, never beside it.
                     if takesReply && !showsBack && PhoneSecretAsk.of(card) != nil {
@@ -166,19 +179,60 @@ extension PhoneCardPane {
                     }
                     ForEach(Array(footerOrder.filter { !savesFromBack($0) }.enumerated()), id: \.offset) { _, action in
                         let lit = armed(action)
-                        Button { if !endsTypingInstead() { choose(action) } } label: {
-                            HStack(spacing: 6) {
-                                Text(card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback())
-                                if pending != nil && pending == action["id"].text { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
+                        if !card.isPast, session.cardDrafts.takesReviewModels, PhoneReviewModels.offers(action) {
+                            reviewChoice(action, armed: lit, keys: shown && back == showsBack)
+                        } else {
+                            Button { if !endsTypingInstead() { choose(action) } } label: {
+                                HStack(spacing: 6) {
+                                    Text(card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback())
+                                    if pending != nil && pending == action["id"].text { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
+                                }
                             }
+                            .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
+                            .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
+                            .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
+                            .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                         }
-                        .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
-                        .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
-                        .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
-                        .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                     }
                 }
             }
+    }
+
+    /// The picks the card started with from an ended card that asked the same, and the one press that clears them
+    /// (docs/ios.md, "Unsent picks on the phone").
+    var broughtOverLine: some View {
+        HStack(spacing: PhoneTheme.space2) {
+            Text(PhoneMessages.cardBroughtOver(count: broughtOver))
+                .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("card-brought-over")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { if !endsTypingInstead() { session.cardDrafts.clearBroughtOver(card.id) } } label: {
+                Text(PhoneMessages.cardBroughtOverClear()).font(PhoneFont.callout)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).foregroundStyle(PhoneTheme.accent)
+            .disabled(host.changing || !host.cardReady || carry.holds)
+            .accessibilityLabel(PhoneMessages.commandCardsClearBroughtOver())
+            .accessibilityIdentifier("card-brought-over-clear")
+        }
+    }
+
+    /// The model picked on a review button, which the button shows and its press carries.
+    func reviewPick(_ action: PhoneJSON) -> PhoneReviewPick? {
+        PhoneReviewModels.pick(session.cardDrafts.reviewModels[card.id], for: action, homeTakes: session.cardDrafts.takesReviewModels)
+    }
+
+    /// Critique, Advise or Review carefully with its model menu, on a computer that reads a pick (docs/ios.md, "The review
+    /// button's model menu"). `keys` says the side is the one showing, whose button the keyboard's chord opens.
+    func reviewChoice(_ action: PhoneJSON, armed: Bool, keys: Bool) -> some View {
+        let id = action["id"].text ?? ""
+        return PhoneReviewSplit(
+            id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(),
+            kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
+            pick: reviewPick(action),
+            read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
+            choose: { session.cardDrafts.pick(card.id, reviewModel: $0) },
+            press: { if !endsTypingInstead() { choose(action) } })
+            .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
     }
 
     /// The Mac's count of the picks, as a stepper through the frame's reachable questions (docs/keyboard.md, "Moving between a
@@ -303,7 +357,7 @@ extension PhoneCardPane {
                     .pastesPhotos(when: !host.changing) { pictures in Task { await pastePhotos(pictures) } }
                     .tabReachesPhotos(photos, $look) { replyFocus = nil }
                 // INF-3746: the message box's own 32-point send circle, in a 44-point touch area.
-                Button(action: sendReply) {
+                Button { sendReply() } label: {
                     Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(PhoneTheme.onAccent)
                         .frame(width: 32, height: 32)
@@ -323,19 +377,21 @@ extension PhoneCardPane {
     /// refuse it, and one it cannot make here says where (docs/secrets.md, "Remote decisions"). INF-1109, the captain:
     /// "right now it's not even clear what secrets are being requested", so each is named as the computer's card names
     /// it (`named`, INF-1690's plan). A title already naming one or two ("the X secret", "the X and Y secrets") keeps the
-    /// names, rather than the foot saying them twice beside a three-line title; otherwise the foot names every secret.
+    /// names, rather than the foot saying them twice beside a three-line title; otherwise the foot names every secret. A home
+    /// that draws the Allow menu names the title's secrets on its actions instead (`yes.named`).
     /// A choice only the computer makes is a small link beside the note, so the choices made here keep one row.
     func approvalFoot(_ use: PhoneApprovals.Use, _ secrets: PhoneSecrets) -> some View {
         let names = use.secrets.map(use.named)
         let phrases = names.count == 1 ? ["the \(names[0]) secret to "] // i18n-exempt: matched in the computer's own title, not shown
             : names.count == 2 ? ["the \(names[0]) and \(names[1]) secrets to ", "the \(names[1]) and \(names[0]) secrets to "] // i18n-exempt: matched in the computer's own title, not shown
             : []
-        let titleNames = phrases.contains { card.title.contains($0) }
+        let titled = card.actions.lazy.map { $0["yes"]["named"].list.compactMap(\.text) }.first { !$0.isEmpty } ?? []
+        let titleNames = Set(titled) == Set(names) || phrases.contains { card.title.contains($0) }
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             ForEach(titleNames ? [] : use.secrets, id: \.ref) { secret in
-                let name = Text(secret.label).font(PhoneFont.headline).foregroundStyle(PhoneTheme.text)
-                let detail = Text(use.detail(secret).joined(separator: " · ")).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
-                Text("\(name)  \(detail)")
+                let said = PhoneWords.row([secret.label, PhoneWords.row(use.detail(secret)).joined()], between: "  ")
+                (Text(said[0]).font(PhoneFont.headline).foregroundStyle(PhoneTheme.text)
+                    + Text(said[1]).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary))
                     .accessibilityLabel(use.named(secret)).accessibilityIdentifier("approval-secret-\(secret.ref)")
             }
             let choices = footerOrder.map { ($0, secrets.choice($0["id"].text, for: use)) }, computer = session.mac.name, choose = { (action: PhoneJSON, choice: PhoneSecrets.Choice) in
@@ -384,7 +440,7 @@ extension PhoneCardPane {
             .foregroundStyle(attention ? PhoneTheme.danger : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
             .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
             .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
-            .fixedSize().accessibilityIdentifier("card-kind")
+            .lineLimit(1).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("card-kind")
     }
     var ending: String {
         let end = card.endingForWords

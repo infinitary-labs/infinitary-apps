@@ -74,8 +74,9 @@ import type { SettingsStore } from "../storage/settingsStore";
 import { prepared } from "../storage/statements";
 import { branchWhereProjectLives } from "./branchWhereProjectLives";
 import { cloneProject } from "./clone";
+import { writeFirstCommit } from "./firstCommit";
 import { FolderArrivals } from "./folderArrivals";
-import { APP_GIT_IDENTITY, git, isGitRepo } from "./git";
+import { git, isGitRepo } from "./git";
 import { HELD, heldFoldersWords, pathKindWithin } from "./heldReads";
 import { RepoAccounts } from "./repoAccounts";
 import { forgetBatch, readBatch, saveBatchText } from "./repoBatches";
@@ -182,6 +183,8 @@ export type RepoRegistryOptions = {
    * (`Runbooks.offers`); absent, the deliveries follow the host alone.
    */
   batchesOffered?: () => boolean;
+  /** How long a new project's first commit waits on the person's signer; a local merge's limit when absent. */
+  signingWaitMs?: number;
 };
 
 export type { RepoSetupResult, RepoSetupSpec } from "@shared/repos";
@@ -610,7 +613,7 @@ export class RepoRegistry {
     const target = join(parent, repoName);
     const folder = await this.arrivals.copy(there, target);
     this.linkFromFleetRoot(parent, repoName);
-    const createdInitialCommit = await this.ensureInitialCommit(target);
+    const firstCommit = await this.ensureInitialCommit(target);
     const repo = await this.insertReading({
       name: repoName,
       path: target,
@@ -623,7 +626,7 @@ export class RepoRegistry {
       repo,
       created: true,
       copiedFrom: { computer: there.source.name, folder },
-      ...(createdInitialCommit ? { createdInitialCommit } : {}),
+      ...firstCommit,
     };
   }
 
@@ -942,6 +945,11 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET merge_notes = ? WHERE id = ?")
             .run(changes.mergeNotes ? 1 : 0, id);
+        if (changes.runsIn !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET runs_in = ? WHERE id = ?")
+            .run(changes.runsIn, id);
         // An account belongs to its host: a project that moves to another host leaves its own
         // behind and takes the one chosen for the new host with the move, if any.
         const account =
@@ -1145,7 +1153,9 @@ export class RepoRegistry {
       // The captain's pause holds with nothing in line, so the next approval waits too.
       !normalized.paused;
     const json = empty ? null : JSON.stringify(batchRecordSchema.parse(normalized));
-    if (json === (repo.batch ? JSON.stringify(repo.batch) : null)) return repo;
+    // The saved record, never the row's: the row reads a filed repair the record may still lack.
+    const { batch: saved } = readBatch(this.db, id);
+    if (json === (saved ? JSON.stringify(saved) : null)) return repo;
     saveBatchText(this.db, id, json);
     this.projection?.delete(id);
     const next = this.get(id) as RepoView;
@@ -1154,14 +1164,14 @@ export class RepoRegistry {
   }
 
   /**
-   * A project's saved batch controls (docs/forge.md, "Batch controls"), written by `Batches`
-   * alone and apart from its batch record, which a running pass saves whole. The batch
-   * listeners hear a change.
+   * A project's saved batch controls (docs/forge.md, "Batch controls") and the repair filed for
+   * its held batch, written by `Batches` alone and apart from its batch record, which a running
+   * pass saves whole. The batch listeners hear a change.
    */
   recordBatchAsks(id: string, asks: BatchAsks): void {
     const repo = this.get(id);
     if (!repo) return;
-    const empty = asks.waiting.length === 0 && !asks.failed;
+    const empty = asks.waiting.length === 0 && !asks.failed && !asks.repair;
     const json = empty ? null : JSON.stringify(batchAsksSchema.parse(asks));
     if (json === (repo.batchAsks ? JSON.stringify(repo.batchAsks) : null)) return;
     // i18n-exempt: SQL, never shown
@@ -1402,7 +1412,7 @@ export class RepoRegistry {
     if (left) {
       const index = join(this.fleetRoot, left.name);
       if (left.path !== index) linkFolder(left.path, index);
-      const createdInitialCommit = await this.ensureInitialCommit(left.path);
+      const firstCommit = await this.ensureInitialCommit(left.path);
       const repo = await this.insertReading({
         name: left.name,
         path: left.path,
@@ -1416,7 +1426,7 @@ export class RepoRegistry {
         repo,
         created: true,
         leftFolder: left.path,
-        ...(createdInitialCommit ? { createdInitialCommit } : {}),
+        ...firstCommit,
       };
     }
     const repoName = this.uniqueName(name ?? nameFromOrigin(origin), parent);
@@ -1426,7 +1436,7 @@ export class RepoRegistry {
     );
     this.linkFromFleetRoot(parent, repoName);
     // An empty remote's answer here: seed it like init so task worktrees can branch.
-    const createdInitialCommit = cloned.empty && (await this.ensureInitialCommit(target));
+    const firstCommit = cloned.empty ? await this.ensureInitialCommit(target) : {};
     const repo = await this.insertReading({
       name: repoName,
       path: target,
@@ -1436,7 +1446,7 @@ export class RepoRegistry {
       ...place,
       account: into.account,
     });
-    return { repo, created: true, ...(createdInitialCommit ? { createdInitialCommit } : {}) };
+    return { repo, created: true, ...firstCommit };
   }
 
   private async init(nameRaw: string, into: Into): Promise<RepoSetupResult> {
@@ -1454,7 +1464,7 @@ export class RepoRegistry {
     const target = join(parent, name);
     await git(parent, ["init", "-b", "main", name]);
     this.linkFromFleetRoot(parent, name);
-    const createdInitialCommit = await this.ensureInitialCommit(target);
+    const firstCommit = await this.ensureInitialCommit(target);
     const repo = this.insert({
       name,
       path: target,
@@ -1463,7 +1473,7 @@ export class RepoRegistry {
       delivery: "local-only",
       ...place,
     });
-    return { repo, created: true, ...(createdInitialCommit ? { createdInitialCommit } : {}) };
+    return { repo, created: true, ...firstCommit };
   }
 
   private async adopt(
@@ -1489,7 +1499,7 @@ export class RepoRegistry {
 
     const initializedGit = !(await isGitRepo(path));
     if (initializedGit) await git(path, ["init", "-b", "main"]);
-    const createdInitialCommit = await this.ensureInitialCommit(path);
+    const firstCommit = await this.ensureInitialCommit(path);
     const origin = await git(path, ["config", "--get", "remote.origin.url"])
       .then((url) => url || null)
       .catch(() => null);
@@ -1510,7 +1520,7 @@ export class RepoRegistry {
       repo,
       created: true,
       ...(initializedGit ? { initializedGit } : {}),
-      ...(createdInitialCommit ? { createdInitialCommit } : {}),
+      ...firstCommit,
       ...(left ? { leftFolder: left } : {}),
     };
   }
@@ -1629,24 +1639,18 @@ export class RepoRegistry {
     return { ...repo, forgeAccount: account };
   }
 
-  /** Seed history for worktrees without including or consuming the person's staged files. */
-  private async ensureInitialCommit(dir: string): Promise<boolean> {
-    try {
-      await git(dir, ["rev-parse", "--verify", "HEAD"]);
-      return false;
-    } catch {
-      await git(dir, [
-        ...APP_GIT_IDENTITY,
-        "commit",
-        // --allow-empty permits an empty commit but still includes the index.
-        // --only with no paths ignores it, including when HEAD is unborn.
-        "--only",
-        "--allow-empty",
-        "-m",
-        "initialize fleet project",
-      ]);
-      return true;
-    }
+  /** The first commit `writeFirstCommit` wrote, as a setup's answer says it. */
+  private async ensureInitialCommit(
+    dir: string,
+  ): Promise<Pick<RepoSetupResult, "createdInitialCommit" | "firstCommitNotSigned">> {
+    const first = await writeFirstCommit(dir, this.options.signingWaitMs);
+    if (!first.created) return {};
+    return {
+      createdInitialCommit: true,
+      ...(first.notSigned
+        ? { firstCommitNotSigned: { unanswered: first.notSigned.unanswered } }
+        : {}),
+    };
   }
 
   /**

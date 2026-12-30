@@ -18,11 +18,14 @@ import {
   UNCOMPARED_WAIT,
 } from "@shared/placement";
 import type { Reasoning } from "@shared/reasoning";
+import type { RepoView } from "@shared/repos";
 import { type HostStamp, stampOnto, type WorkShape } from "@shared/routingPolicy";
+import type { RunsIn } from "@shared/runsIn";
 import type { MoveEnding, StayHold, StayTaker } from "@shared/workStay";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { keptWorkSaid } from "../workspace/workspaceRefs";
 import { TaskGraphRefusal } from "./taskGraph";
+import { runsInOf } from "./taskRunsIn";
 import { TaskService } from "./taskService";
 import { type TaskWriter, withShapeKey } from "./taskWriter";
 
@@ -838,7 +841,8 @@ export class TaskPlacement {
       if (
         current?.kind === wait.kind &&
         current.words === wait.words &&
-        JSON.stringify(current.said) === JSON.stringify(wait.said)
+        JSON.stringify(current.said) === JSON.stringify(wait.said) &&
+        JSON.stringify(current.start_now) === JSON.stringify(wait.start_now)
       )
         return;
       this.writer.patch(id, {
@@ -955,7 +959,11 @@ export class TaskPlacement {
         actor: "host",
         kind: "note",
         text: wait.words,
-        ...(wait.said ? { data: { said: wait.said } } : {}),
+        data: {
+          ...(wait.said ? { said: wait.said } : {}),
+          // A wait that queues the task says when its start was asked for (`requestHolds`).
+          ...(record.startPolicy === "on-request" ? { startAsked: true, journal: true } : {}),
+        },
         feed: false,
       });
     })();
@@ -1019,6 +1027,22 @@ export class TaskPlacement {
       if (record.placement && record.placement.snapshot.computerId !== deviceId)
         throw new TaskGraphRefusal("A committed task stays on the computer it chose.");
       this.writer.patch(id, { deviceId, updatedAt: this.writer.now() });
+    })();
+  }
+
+  /**
+   * Where a starting task's commands run, saved with it: once it began it
+   * keeps this answer, whatever its project says by then, since its folder
+   * and its container were made for that one. A queued task's claim settled
+   * it already (`TaskStarts.claimForDispatch`); this settles any other start.
+   */
+  settleRunsIn(id: string, repo: Partial<Pick<RepoView, "kind" | "runsIn">> | undefined): RunsIn {
+    return this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      const runsIn = runsInOf(record, repo);
+      if (runsIn !== (record.runsIn ?? null))
+        this.writer.patch(id, { runsIn, updatedAt: this.writer.now() });
+      return runsIn;
     })();
   }
 

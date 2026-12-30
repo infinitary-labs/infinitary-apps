@@ -24,6 +24,8 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | action (an integration action) | действие | |
 | administrative template (Windows) | административный шаблон | Windows' own Russian word; the Group Policy editor's folder is «Административные шаблоны». |
 | administrator password | Пароль администратора | The account password for sudo, not a password to sign in over SSH. |
+| advice (on a review's findings) | совет | The Advise button: "Посоветовать". |
+| adviser (the model an Advise press asks) | советник | On its finding card's Advice block. |
 | agent plugins | плагины агента | Only the plugins turned on in the person's coding agent; a panel stays "панель". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | агент на базе ИИ | "ИИ-агенты" for AI agents in general. |
 | alias (another name a knowledge entry is found by) | синоним | "Другие названия: …" for "Also found as"; "псевдоним" reads as a pen name. |
@@ -58,6 +60,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | branch | ветка | Feminine; "main branch" is "основная ветка". |
 | brief (a crewmate's) | постановка задачи | Kept apart from "задание", a job. |
 | bring up to date | обновить, привести в актуальное состояние | Replaces rebase and conflict; "расходится с более новой работой" says what happened. |
+| browser (a web browser paired with the first mate) | браузер | The button that pairs one is «Управлять из веб-браузера», the feature's one name. |
 | built in place | собрано прямо в папке | Says where the work happened without "in place" jargon. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | отметка кеша | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail stays Gmail. |
@@ -71,6 +74,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | captain | капитан | The word a ship's crew uses; masculine default, see the register. |
 | card | карточка | |
 | certificate | сертификат | "Сертификат ЦС" for an organization certificate. |
+| certificate log (public, where certificates are recorded) | журнал сертификатов | "публичные журналы сертификатов". |
 | Chat (card button) | Чат | Pages name it as the button shows. |
 | CI's queue (where a check run waits) | очередь своей CI | As the app says it: «ждёт в очереди своей CI»; CI is feminine. |
 | claim (recorded claim) | утверждение | "Записанное утверждение" |
@@ -136,6 +140,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | folder picker (the computer's own) | окно выбора папки | What Work in a folder on my computer opens. |
 | font (Settings → Appearance) | шрифт | |
 | forget (a computer, on the phone) | забыть | Pairs with "Покинуть" for Leave. |
+| forward (another computer's connection passed on) | перенаправление | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | фрейм | In the administrator guide's section on the crew's browser. |
 | From your projects (Settings, Runbooks group) | Из ваших проектов | Runbooks a repository keeps in its own `.infinitary/runbooks` folder; as the docs site's section names the group. |
 | Full access | Полный доступ | a Crew actions mode |
@@ -201,10 +206,13 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | message box | поле сообщения | |
 | microphone | микрофон | Masculine. |
 | middle half (Usage, Cost per task) | средняя половина | The band between the quarter and three-quarter marks of a week's tasks. |
+| Mine (Community's tab, and the mark on the person's own item) | Мои | What the person made, whether or not it is shared; the mark on one item in Find is "Моё". |
 | model | модель | |
 | Models (Settings section) | Модели | |
 | Models board | Доска моделей | The board of models under Интеллект in Settings. |
+| Most added (an order of Community's Find) | Чаще всего добавляют | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | монтирование | "предел монтирований" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | смонтирован | A disk or folder attached inside another folder. |
 | move (a task or a project to another computer) | перенос / перенести | |
 | Move to a computer (the button on a task's record) | Перенести на компьютер | Opens the picker beside Перенести на; its confirm button is Перенести. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Перенести без этого | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -215,6 +223,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | По запросу / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word; On demand is the level the person asks for. |
 | on pace / empty (allowance verdicts) | в норме / исчерпан | "исчерпан через 2 ч", "исчерпан сейчас". |
 | Only this time (secrets approval button) | Только в этот раз | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Порядок | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | вне досягаемости | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Исключение | An exception your words make to a hold. |
 | packages (software an update installs) | зависимости | "Пакет" names a batch; Infinitary's Ubuntu package is "пакет Infinitary для Ubuntu". |
@@ -238,6 +247,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | practice version (of the next batch) | пробная версия |  |
 | preset (keyboard) | набор | "Набор сочетаний клавиш" where the sentence needs it. |
 | priority: urgent / high / normal / low (a task's) | Срочно / Высокий / Обычный / Низкий | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
+| private window (a browser's) | приватное окно | "не в приватном окне". |
 | project | проект | |
 | project files (a repository's .infinitary folder) | файлы проекта | The docs site page and glossary entry; the folder name stays `.infinitary`. |
 | Projects (Settings section) | Проекты | |
@@ -293,6 +303,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | session (a provider's allowance window, such as Claude's five hours) | сеанс | "лимит на сеанс"; never сессия, and never for a conversation. |
 | Settings | Настройки | Plural, so "Настройки открыты". |
 | Sharing (Settings section) | Общий доступ | As macOS Russian names Sharing. |
+| sign (a commit), signing key | подписать, ключ для подписи | "подписанные коммиты". |
 | sign-in / sign in | вход / войти | "войти снова". |
 | skills (an agent's) | навыки | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | бюджет расходов | «Бюджет» alone on the button, the row and the task's facts; the menu item says «Бюджет расходов» and the command «Задать бюджет расходов»; the crew «распределяет работу» (paces) within it. Kept apart from «лимит» (a plan's allowance). |
@@ -311,6 +322,9 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | tablet | планшет | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | тег | Git's own word, as Russian developer tools say it; "тег достигнут" for work a tag holds. |
 | tag (a project's name for a kind of task) | метка | As GitHub's Russian docs name labels; tagging a task is "пометить меткой", and a task "носит" its tags. |
+| tailnet (a person's Tailscale network) | ваша сеть Tailscale | Never "tailnet", as the Tailscale rows already say. |
+| Take back (a listing the person shared) | Отозвать | Ends the listing only; copies people added stay, so it never reads as deleting. |
+| Take control / Return control (a task's browser) | Взять управление / Вернуть управление | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | Take over (become your first mate's computer) | Принять роль | The button; "взять работу на себя" or "подхватить" in a sentence. |
 | task | задача | Feminine. |
 | task board | доска задач | "Доска" alone for the board itself. |
@@ -326,8 +340,9 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | the checks passed | проверки пройдены | |
 | the project's host | хостинг проекта | |
 | the record (a task's record) | журнал, журнал задачи | A record of every task. |
+| Theme look: corners, lines, glow, quiet text, scroll bar | углы, линии, свечение, второстепенный текст, полоса прокрутки | What a person's own theme sets beside its colors. |
 | Theme: Device / Dark / Light | Тема: Как на устройстве / Тёмная / Светлая | Kept apart from "Оформление" (Appearance). |
-| this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills stands where the nominative or accusative reads ("её держит {computer}", "перейдёт на {to}", "покинет {from}"), never after "на компьютере" or "с", since a computer's name fills the same blank. |
+| this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). A blank it fills stands where the nominative or accusative reads ("её держит {computer}", "перейдёт на {to}", "покинет {from}"), never after "на компьютере" or "с", and after "на" only as a goal, never as where something is ("Выполняется на {computer}" becomes "Её запускает {computer}"); a blank that leads a sentence holds "Этот компьютер", since a computer's name fills the same blank. |
 | This phone, This iPad (the phone's Settings side) | Этот телефон; Этот iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's replies) | переписка | Kept apart from "ветка", a branch. |
 | time zone | часовой пояс | As Settings → Automation names it; «в поясе {zone}» for times in a zone. |
@@ -341,6 +356,8 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | пользователь | "как {user}"; "Работает как {user}" for running as that user. |
 | version (replaces SHA, hash) | версия | |
+| video generation, video (Settings > Intelligence list) | создание видео, видео | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | виртуальная машина | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | голос, голосование | "голоса", "голосов"; to vote is "проголосовать". |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |

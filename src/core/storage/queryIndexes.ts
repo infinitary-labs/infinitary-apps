@@ -12,8 +12,7 @@ import { RUN_EVENT, RUN_NUMBER, RUN_RULE } from "./runTasks";
 export { hasQueryIndex, indexedBy };
 
 import { savedWorkNote } from "./savedWork";
-import { UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
-import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
+import { OUTSIDE_ASK, UNFILED_CHAIN, UNRESOLVED_SEND, UNTOLD_PRESS } from "./taskDeliveryStore";
 import { ORIGIN_EVENT, START_GO_LINE, STEER_READS } from "./taskEventStore";
 import { EVERY_STATUS, everyTask, MISSING_INVARIANTS } from "./taskInvariants";
 import { STOP_LINE } from "./taskStopLine";
@@ -58,7 +57,15 @@ export type PendingQueryIndexes = {
 
 const WARM_CHUNK_ROWS = 25_000;
 
-const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
+/**
+ * Dropped by this build where an older one made them. The two timeline
+ * indexes became tables filled in steps (taskEventSets.ts).
+ */
+const OBSOLETE_QUERY_INDEXES = [
+  "task_contracts_issue",
+  "task_events_compaction",
+  "task_events_outside",
+] as const;
 
 /**
  * An optional query index adds no saved-data format or migration version.
@@ -158,6 +165,11 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * pass (`ChangeStore.recordedAt`), instead of reading every version of
  * the project once for each card.
  *
+ * The outside index holds only the kept calls with words from outside in
+ * them, which the pass that replaces those past their days reads each hour
+ * (`rewriteOutsideAsks`). The timeline's own such lines, and the lines
+ * compaction may fold, are sets of their own (taskEventSets.ts).
+ *
  * The reader index holds only the unsafe data readers, which each agent's
  * query over the record's views reads to know whose words to hold
  * (`TaskOwnedShapeStore.readerTasks`), instead of every task's contract.
@@ -233,11 +245,6 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_references_name",
     table: "task_references",
     sql: "CREATE INDEX task_references_name ON task_references (kind, upper(trim(ref)))",
-  },
-  {
-    name: "task_events_compaction",
-    table: "task_events",
-    sql: `CREATE INDEX task_events_compaction ON task_events (task_id, at) WHERE ${COMPACTION_CANDIDATE}`,
   },
   {
     name: "task_events_actor_at",
@@ -345,6 +352,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     sql: `CREATE INDEX task_events_saved_work ON task_events (id) WHERE ${savedWorkNote()}`,
   },
   {
+    name: "task_permissions_outside",
+    table: "task_permissions",
+    sql: `CREATE INDEX task_permissions_outside ON task_permissions (task_id) WHERE ${OUTSIDE_ASK}`,
+  },
+  {
     name: "task_permissions_unresolved_send",
     table: "task_permissions",
     sql: `CREATE INDEX task_permissions_unresolved_send ON task_permissions ((${UNRESOLVED_SEND}), task_id) WHERE (${UNRESOLVED_SEND}) = 1`,
@@ -353,6 +365,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_permissions_unfiled_chain",
     table: "task_permissions",
     sql: `CREATE INDEX task_permissions_unfiled_chain ON task_permissions ((${UNFILED_CHAIN}), task_id) WHERE (${UNFILED_CHAIN}) = 1`,
+  },
+  {
+    name: "task_permissions_untold_press",
+    table: "task_permissions",
+    sql: `CREATE INDEX task_permissions_untold_press ON task_permissions ((${UNTOLD_PRESS}), task_id) WHERE (${UNTOLD_PRESS}) = 1`,
   },
   {
     name: "tasks_specification",
@@ -463,6 +480,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_placement_requests_away_copies",
     table: "task_placement_requests",
     sql: "CREATE INDEX task_placement_requests_away_copies ON task_placement_requests (json_type(value_json, '$.away_copies'))",
+  },
+  {
+    name: "task_placement_requests_line_places",
+    table: "task_placement_requests",
+    sql: "CREATE INDEX task_placement_requests_line_places ON task_placement_requests (json_type(value_json, '$.line_places'))",
   },
   {
     name: "change_versions_head",

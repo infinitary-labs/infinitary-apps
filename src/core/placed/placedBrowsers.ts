@@ -30,6 +30,7 @@ import { askedFromAView, askingView, askingViewLists } from "../askedFromAView";
 import { browserPolicyRefusal, browserPolicyResult } from "../browser/browserPolicy";
 import { siteNamed } from "../browser/browserRecord";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
+import { type BrowserWatchWants, PLAIN_WATCH, togetherWants } from "../browser/pagePictures";
 import type { PrivateSites } from "../browser/privateSites";
 import { offeredSignIn } from "../browser/savedSignInGrants";
 import type {
@@ -95,6 +96,8 @@ const TYPED_ADDRESS = contractChange("browser-typed-address");
 const OVER_HTTP = contractChange("browser-open-over-http");
 /** A page's dialog the captain answers there (`browser-page-dialogs.md`). */
 const PAGE_DIALOGS = contractChange("browser-page-dialogs");
+/** A small view's paced pictures, made there. */
+const PACED_PICTURES = contractChange("paced-browser-pictures");
 
 export type PlacedBrowsersOptions = {
   devices: Pick<WorkDevices, "ask" | "onWorkDevice" | "version">;
@@ -149,12 +152,25 @@ export type AuditCrossed = {
   sentTo: string | undefined;
 };
 
+type WatchOrder = Omit<BrowserOrderRequest<"inf:task-browser:watch">[0], "task">;
+
+function sameOrder(a: WatchOrder | undefined, b: WatchOrder | undefined): boolean {
+  return (
+    a?.watching === b?.watching &&
+    a?.plain === b?.plain &&
+    a?.paced?.everyMs === b?.paced?.everyMs &&
+    a?.paced?.still === b?.paced?.still
+  );
+}
+
 /** One task's browser there, as this Mac last heard it. */
 type Heard = { deviceId: string; fact: TaskBrowserFact; unstarted?: true };
 
 export class PlacedBrowsers implements PlacedBrowserSink {
   private readonly facts = new Map<string, Heard>();
-  private readonly watchers = new Map<string, Set<BrowserFrameSink>>();
+  /** The computers that asked for the private sites list in this run. */
+  private readonly sitesAsked = new Set<string>();
+  private readonly watchers = new Map<string, Map<BrowserFrameSink, BrowserWatchWants>>();
   private readonly policyOrders = new Map<string, Promise<void>>();
   /** Tasks whose crewmate's turn that computer was last told runs. */
   private readonly turning = new Set<string>();
@@ -620,8 +636,10 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     return undefined;
   }
 
+  /** The list as that task's computer asks for it, which takes every later change too (`holdsSites`). */
   privateSiteList(taskId: string): string[] {
     const device = this.options.deviceOf(taskId);
+    if (device) this.sitesAsked.add(device);
     return this.disabledFor(taskId) || (device && this.workerPolicyUnknown(device))
       ? []
       : (this.options.privateSites?.list() ?? []);
@@ -644,9 +662,20 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     return !this.options.taskDisabled?.(taskId) && this.facts.get(taskId)?.unstarted === true;
   }
 
-  heardFrame(task: string, frame: InvokeRequest<"inf:work:browser-frame">[0]["frame"]): void {
+  heardFrame(
+    task: string,
+    frame: InvokeRequest<"inf:work:browser-frame">[0]["frame"],
+    paced?: true,
+  ): void {
     if (this.options.taskDisabled?.(task)) return;
-    for (const sink of this.watchers.get(task) ?? []) sink(frame);
+    const deviceId = this.options.deviceOf(task);
+    // A computer without the change sends its stream alone, which each watch with options paces itself.
+    const streamOnly =
+      !deviceId || !listsChange(this.options.devices.version(deviceId)?.changes, PACED_PICTURES);
+    for (const [sink, wants] of this.watchers.get(task) ?? []) {
+      if (paced ? wants.paced : wants.plain) sink(frame, paced);
+      else if (streamOnly && wants.paced) sink(frame, true);
+    }
   }
 
   heardEvent(
@@ -716,30 +745,49 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     return fact?.state === "open" && fact.control !== undefined;
   }
 
-  watch(taskId: string, sink: BrowserFrameSink): () => void {
-    let sinks = this.watchers.get(taskId);
-    if (!sinks) {
-      sinks = new Set();
-      this.watchers.set(taskId, sinks);
-    }
-    const first = sinks.size === 0;
-    sinks.add(sink);
-    if (first) this.tell(taskId, "inf:task-browser:watch", { watching: true });
+  watch(
+    taskId: string,
+    sink: BrowserFrameSink,
+    wants: BrowserWatchWants = PLAIN_WATCH,
+  ): () => void {
+    const sinks = this.watchers.get(taskId) ?? new Map<BrowserFrameSink, BrowserWatchWants>();
+    this.watchers.set(taskId, sinks);
+    const before = this.watchOrder(taskId);
+    sinks.set(sink, wants);
+    // A watch with options asks each time, so a resting page is sent to it too.
+    if (wants.paced || !sameOrder(before, this.watchOrder(taskId))) this.tellWatch(taskId);
     let watching = true;
     return () => {
       if (!watching) return;
       watching = false;
       const current = this.watchers.get(taskId);
-      current?.delete(sink);
+      const before = this.watchOrder(taskId);
+      if (!current?.delete(sink)) return;
       // A maximized view that goes gives the page back its own size.
       if (this.sizes.get(taskId)?.sink === sink) {
         this.sizes.delete(taskId);
         this.tell(taskId, "inf:task-browser:size", { size: null });
       }
-      if (current && current.size > 0) return;
+      if (current.size > 0) {
+        if (!sameOrder(before, this.watchOrder(taskId))) this.tellWatch(taskId);
+        return;
+      }
       this.watchers.delete(taskId);
       this.tell(taskId, "inf:task-browser:watch", { watching: false });
     };
+  }
+
+  /** What every view here that watches the task wants of its page together, or nothing with none. */
+  private watchOrder(taskId: string): WatchOrder | undefined {
+    const sinks = this.watchers.get(taskId);
+    if (!sinks || sinks.size === 0) return undefined;
+    const { plain, paced } = togetherWants(sinks.values());
+    return { watching: true, ...(paced ? { paced, ...(plain ? { plain } : {}) } : {}) };
+  }
+
+  private tellWatch(taskId: string): void {
+    const order = this.watchOrder(taskId);
+    if (order) this.tell(taskId, "inf:task-browser:watch", order);
   }
 
   sizeView(taskId: string, sink: BrowserFrameSink, size: TaskBrowserSize | null): void {
@@ -1058,33 +1106,35 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   }
 
   /**
-   * The captain changed the private sites list: each computer with an open
-   * browser takes it at once (`inf:task-browser:private-sites`), and one
+   * The captain changed the private sites list: each computer that holds it
+   * hears the new one at once (`inf:task-browser:private-sites`), and one
    * out of reach takes it when it is heard from again (`reached`); one that
-   * opens later reads it then.
+   * opens its first browser later reads it then.
    */
   privateSitesChanged(sites: readonly string[]): void {
-    if (this.options.homeDisabled?.()) return;
-    const devices = new Set<string>();
-    for (const [task, { deviceId, fact }] of this.facts)
-      if (fact.state === "open" && !this.disabledFor(task) && !this.workerPolicyUnknown(deviceId))
-        devices.add(deviceId);
-    for (const deviceId of devices) this.lendSites(deviceId, sites);
+    const devices = new Set(this.sitesAsked);
+    for (const { deviceId } of this.facts.values()) devices.add(deviceId);
+    for (const deviceId of devices) if (this.holdsSites(deviceId)) this.lendSites(deviceId, sites);
   }
 
   private lendCurrentSites(deviceId: string): void {
-    if (
-      !this.options.privateSites ||
-      this.disabledOn(deviceId) ||
-      this.workerPolicyUnknown(deviceId)
-    )
-      return;
-    if (
+    if (this.options.privateSites && this.holdsSites(deviceId))
+      this.lendSites(deviceId, this.options.privateSites.list());
+  }
+
+  /**
+   * Whether a computer holds the private sites list: one of its task browsers
+   * is open, or it asked for the list, since a browser starting on that answer
+   * is not heard open yet.
+   */
+  private holdsSites(deviceId: string): boolean {
+    if (this.disabledOn(deviceId) || this.workerPolicyUnknown(deviceId)) return false;
+    return (
+      this.sitesAsked.has(deviceId) ||
       [...this.facts.values()].some(
         ({ deviceId: on, fact }) => on === deviceId && fact.state === "open",
       )
-    )
-      this.lendSites(deviceId, this.options.privateSites.list());
+    );
   }
 
   private lendSites(deviceId: string, sites: readonly string[]): void {
@@ -1213,7 +1263,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     this.lendCurrentSites(deviceId);
     for (const task of this.watchers.keys()) {
       if (this.options.deviceOf(task) !== deviceId) continue;
-      this.tell(task, "inf:task-browser:watch", { watching: true });
+      this.tellWatch(task);
       const size = this.sizes.get(task);
       if (size) this.tell(task, "inf:task-browser:size", { size: size.size });
     }
@@ -1380,10 +1430,10 @@ export class HomeBrowsers {
       : this.local.withCaptain(taskId);
   }
 
-  watch(taskId: string, sink: BrowserFrameSink): () => void {
+  watch(taskId: string, sink: BrowserFrameSink, wants?: BrowserWatchWants): () => void {
     return this.there.holds(taskId)
-      ? this.there.watch(taskId, sink)
-      : this.local.watch(taskId, sink);
+      ? this.there.watch(taskId, sink, wants)
+      : this.local.watch(taskId, sink, wants);
   }
 
   sizeView(taskId: string, sink: BrowserFrameSink, size: TaskBrowserSize | null): void {

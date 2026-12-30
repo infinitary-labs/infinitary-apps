@@ -11,24 +11,25 @@ import type { OffPanel, PanelRemoveAnswer } from "@shared/personal/panelRemoval"
 import type { ComputerDirected } from "@shared/placement";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { RuntimeFact } from "@shared/runsIn";
 import type { SavedResetResult } from "@shared/savedResets";
-import type {
-  UsageQuery,
-  UsageReporting,
-  UsageSummary,
-  UsageTaskCosts,
-  UsageTaskCostsQuery,
-  UsageTasks,
-  UsageTasksQuery,
-} from "@shared/usage";
+import type { UnaskedStop } from "@shared/unaskedStop";
+import type { UsageReporting, UsageSummary, UsageTaskCosts, UsageTasks } from "@shared/usage";
 import type {
   UsageConnectionSave,
   UsageConnectionSaved,
   UsageConnectionView,
 } from "@shared/usageConnection";
-import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
+import type {
+  UsageQuery,
+  UsageTaskCostsQuery,
+  UsageTasksQuery,
+  UsageWrappedQuery,
+} from "@shared/usageReadArgs";
+import type { UsageWrapped, UsageWrappedRefusal } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
+import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
 import type { Calls } from "./call/calls";
 import type { LiveVoiceModels } from "./call/liveVoiceModels";
 import type { VoiceSamples } from "./call/voiceSamples";
@@ -123,7 +124,9 @@ import type { TaskProtocol } from "./tasks/taskProtocol";
 import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
-import type { UpdateChecker } from "./update/updateChecker";
+import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
+import type { UnsentWords } from "./update/unsentWords";
+import type { HomeVideos } from "./video/homeVideos";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
 import type { ProjectSetups } from "./workspace/projectSetups";
@@ -136,6 +139,8 @@ export type CoreServiceOptions = {
   paused?: boolean;
   /** Called once the saved data is accepted, before anything starts; it may throw to start nothing. */
   accepted?: () => void;
+  /** The stop signal nobody asked for that ended the last run here (docs/run.md, "A stop nobody asked for"). */
+  unaskedStop?: UnaskedStop;
   progress?: (step: import("@shared/startStep").StartStep) => void;
   policy?: ManagedPolicyOwner;
 };
@@ -159,6 +164,8 @@ export type CoreServices = {
    * through the stores that own it.
    */
   recordDatabase: AppDatabase;
+  /** Resolves once everything the app saved before it is asked is on the disk (`OnDisk`). */
+  onDisk: () => Promise<void>;
   /** A card's files for the captain, read a piece at a time for a window's Save (docs/card-authoring.md). */
   cardFiles: CardFileReads;
   /** Each open card's unsent draft, which every window follows (docs/card-authoring.md, "Unsent picks follow you"). */
@@ -167,6 +174,8 @@ export type CoreServices = {
   captainPlaces: CaptainPlaces;
   /** Whether someone is at a computer that shows this first mate, which holds a phone's pushes (docs/phone-push.md). */
   someoneHere: SomeoneHere;
+  /** The words an update of this program waits for (docs/alpha.md, "Words not yet sent"). */
+  unsentWords: UnsentWords;
   auth: PiAuthService;
   vault: AccountVault;
   flagship: Flagship;
@@ -207,8 +216,10 @@ export type CoreServices = {
   stopWorkPresentation: () => void;
   /** Ends the start's reads ahead (`startReadsAhead`), settling once their copy of the record is closed. */
   stopStartReads: () => Promise<void>;
-  /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). */
-  stopGitRoute: () => void;
+  /** Ends every question to a container app as the quit begins, so none starts while the rest lets go; `stopGitRoute` waits for those still finishing. */
+  stopContainerAsks: () => void;
+  /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). Settles once no question to a container app runs. */
+  stopGitRoute: () => Promise<void>;
   corrections?: ReturnType<typeof startCorrections>;
   /** Automatic tagging and Check existing tasks (docs/task-tags.md). */
   tagging?: ReturnType<typeof startTaskTagger>;
@@ -242,6 +253,8 @@ export type CoreServices = {
     taskCosts: (query: UsageTaskCostsQuery) => Promise<UsageTaskCosts>;
     /** Usage's Wrapped numbers for a period (docs/usage.md, "Wrapped"). */
     wrapped: (query: UsageWrappedQuery) => Promise<UsageWrapped>;
+    /** Why the last read of a period failed, until one is read. */
+    wrappedRefusal: (query: UsageWrappedQuery) => UsageWrappedRefusal;
     /** Settings → Usage's line naming where usage is reported (docs/usage-report.md). */
     reporting: () => Promise<UsageReporting>;
     /** The reporting connection the person adds in Settings → Intelligence (docs/usage-report.md). */
@@ -280,8 +293,10 @@ export type CoreServices = {
   listings: CommunityLists;
   /** Starts, or finds, the task that prepares one of the captain's own panels or runbooks for others (`inf:settings:share`). */
   startShare: (
-    item: import("@shared/listingShare").ShareItem,
+    item: import("@shared/listingShare").ShareRequest,
   ) => Promise<import("@shared/listingShare").ShareStart>;
+  /** The captain's own panels and runbooks with how each stands in the public list (`inf:settings:listings:mine`). */
+  madeItems: () => Promise<import("@shared/listingShare").MineItem[]>;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**
@@ -356,6 +371,8 @@ export type CoreServices = {
    * (docs/devices.md, "Joining by a command"): for this Mac's own window.
    */
   inviteDevice: (request: DeviceInviteRequest) => Promise<DeviceInvite>;
+  /** The browsers the captain pairs, and what the browser door serves (docs/browser-door.md). */
+  pairedBrowsers: HomeBrowserDoor;
   /**
    * The app a command on another Mac gets from this one, or null when this
    * copy cannot send itself (docs/devices.md, "Getting Infinitary from this Mac").
@@ -403,6 +420,11 @@ export type CoreServices = {
   stopCrewWatch: () => void;
   /** What a window shows and does about the questions macOS asks on each Mac (docs/macos-privacy.md). */
   macQuestions: MacQuestions;
+  /** How the container apps of the home (null) or a computer that runs work are now (docs/worker-environments.md). */
+  containerApps: (
+    deviceId: string | null,
+    guests?: { guests: true },
+  ) => Promise<RuntimeFact[] | null>;
   /** The freeze recorder (docs/freeze-recorder.md); null outside an alpha build. Stopped at dispose. */
   freezeRecorder: FreezeRecorder | null;
   /**
@@ -452,6 +474,8 @@ export type CoreServices = {
   calls: Calls;
   /** The crew's pictures from a Codex plan and the Image generation list (docs/image-generation.md). */
   images: HomeImages;
+  /** The crew's videos from a Grok subscription and the Video generation list (docs/video-generation.md). */
+  videos: HomeVideos;
   /** This computer's administrator policy (docs/managed-policy.md). */
   policy: ManagedPolicyOwner;
   /** The yes at this computer before another device controls its first mate (docs/managed-policy.md, "A yes on this computer"). */
@@ -475,7 +499,7 @@ export type CoreServices = {
   /** The home's forge wiring, for its project lists and the read of the person's star on the project. */
   homeForges: Pick<
     import("./forge/homeForges").HomeForges,
-    "projects" | "projectsListed" | "readStar"
+    "projects" | "projectsListed" | "projectBlock" | "readStar"
   >;
   /** The code-host account a project at an origin is added with (`HomeForges.accountToAdd`). */
   forgeAccountToAdd: (origin: string) => Promise<import("./forge/homeForges").AccountToAdd>;
@@ -562,6 +586,6 @@ export type CoreServices = {
   activity: ActivityStore;
   /** Knowledge (docs/knowledge.md); present in every home, absent only in a helper or test. */
   knowledge?: KnowledgeService;
-  updateChecker: UpdateChecker;
+  updateChecker: HomeUpdateChecker;
   adminSteps: HomeAdminSteps;
 };

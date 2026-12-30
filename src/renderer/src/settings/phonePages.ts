@@ -1,6 +1,6 @@
 import type { AccountView } from "@shared/accounts";
 import type { AddedItem } from "@shared/addedItems";
-import { addedStateLine } from "@shared/addedItemWords";
+import { addedFromLine, addedStateLine } from "@shared/addedItemWords";
 import type {
   AutomationList,
   AutomationRule,
@@ -9,7 +9,8 @@ import type {
 } from "@shared/automation";
 import {
   automationDateWords,
-  automationEventWords,
+  automationEventFactOf,
+  automationEventWhen,
   automationLooksFailingWords,
   automationNextWords,
   automationRuleTitle,
@@ -24,6 +25,7 @@ import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
+import { joinedRow } from "@shared/i18n/direction";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
@@ -34,13 +36,8 @@ import type { ProjectRunbookView, RunbookView } from "@shared/runbooks";
 import { runbookName, runbooksSummary } from "@shared/runbookWords";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import type { ProjectView } from "@shared/tasks";
-import {
-  DEFAULT_USAGE_QUERY,
-  type UsagePeriod,
-  type UsageSummary,
-  type UsageUnit,
-  usageValue,
-} from "@shared/usage";
+import { DEFAULT_USAGE_QUERY, type UsageSummary, type UsageUnit, usageValue } from "@shared/usage";
+import type { UsagePeriod } from "@shared/usageReadArgs";
 import {
   AUTONOMY_SWITCH_NAME,
   AUTONOMY_WORDS,
@@ -82,6 +79,7 @@ import {
   oneActiveSeats,
   saysNotActive,
 } from "./oneActiveGroup";
+import { communityPage } from "./phoneCommunityPage";
 import { projectAccountNames } from "./projectAccountsWords";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import { projectEntries } from "./projectGroups";
@@ -276,7 +274,8 @@ function accountRow(
     id: account.id,
     provider,
     name: account.label,
-    sub: view.sub,
+    // The plan or email that opens it is Latin where the words after it are the phone's language.
+    sub: joinedRow(view.sub.split(" · ")),
     dot: view.dot,
     dotLabel: view.dotLabel,
     marks: [
@@ -484,7 +483,7 @@ export type PhoneAutomation = {
 };
 
 function ruleWhen(rule: AutomationRule): string {
-  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
+  return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule);
 }
 
 function runsNext(rule: AutomationRule): boolean {
@@ -604,7 +603,7 @@ function listenedOf(
   const event = integration?.events?.find((one) => one.name === spec.event);
   if (!integration || !event) return undefined;
   return {
-    when: rule.when ?? automationEventWords(event.label, integration.name),
+    when: automationEventWhen(rule.event ?? automationEventFactOf(integration, event)),
     every: event.every,
     ...(event.filters ? { filters: event.filters } : {}),
   };
@@ -638,7 +637,10 @@ function pendingFacts(rule: AutomationRule): PhoneFact[] {
   return [
     {
       term: m.projectFilesAfter(),
-      value: `${pending.name || automationRuleTitle(pending)} · ${automationWhenWords(pending.spec)}`,
+      value: joinedRow([
+        pending.name || automationRuleTitle(pending),
+        automationWhenWords(pending.spec),
+      ]),
     },
     { term: m.settingsAutomationPrompt(), value: pending.prompt, prompt: true as const },
   ];
@@ -1013,7 +1015,10 @@ export function projectsPage(input: {
         groupOf.set(repo.id, {
           id: entry.project.id,
           name: entry.project.name,
-          line: `${entry.project.key} · ${m.settingsProjectsRepositoryCount({ count: entry.repos.length })}`,
+          line: joinedRow([
+            entry.project.key,
+            m.settingsProjectsRepositoryCount({ count: entry.repos.length }),
+          ]),
         });
   const projectOf = new Map<string, string>();
   for (const entry of entries)
@@ -1237,7 +1242,7 @@ function addedLines(
 ): Pick<PhoneRunbook, "from" | "notes" | "error" | "presses"> {
   const line = addedStateLine(added);
   return {
-    from: m.settingsAddedFrom(added),
+    from: addedFromLine(added),
     ...(line ? (added.stopped ? { error: line } : { notes: [line] }) : {}),
     presses: [
       ...(added.stopped
@@ -1344,6 +1349,7 @@ export const PHONE_PAGES = {
   usage: usagePage,
   projects: projectsPage,
   runbooks: runbooksPage,
+  community: communityPage,
 } as const;
 
 export type PhonePageName = keyof typeof PHONE_PAGES;

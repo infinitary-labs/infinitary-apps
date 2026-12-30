@@ -263,12 +263,21 @@ export type GitHubStub = {
     number: number,
     failure: { status: number; message: string } | undefined,
   ) => void;
+  /**
+   * INF-19750: GitHub leaves every reading of pull request N by its number unanswered, so a
+   * batch pass that asked goes on running, until `release`. `waiting` counts the readings asked.
+   */
+  holdPullReads: (number: number) => { waiting: () => number; release: () => void };
   /** Every failed-job rerun GitHub accepted, `POST /path`, in order. */
   reruns: () => string[];
   /** Every check run's workflow run (`setChecks` `run`) the app cancelled, in order. */
   cancelledCheckRuns: () => number[];
-  /** A completed measurement workflow on this exact disposable project version. */
-  serveWorkflowEvidence: (headSha: string) => void;
+  /**
+   * A completed measurement workflow on this exact disposable project version, or with
+   * `running` one still running on the default branch, with run 11 running beside it on
+   * the branch `running.ownBranch` names when GitHub is asked for it.
+   */
+  serveWorkflowEvidence: (headSha: string, running?: { ownBranch: () => string }) => void;
   /** GitHub no longer accepts the sign-in: every API request answers 401. */
   rejectSignIn: () => void;
   acceptSignIn: () => void;
@@ -305,6 +314,13 @@ export type GitHubStub = {
    * the account cannot see. The account `setProjects` lists answers every other token.
    */
   addAccount: (account: StubAccount) => void;
+  /**
+   * Organizations that limit which apps open their projects and have not approved the app:
+   * GitHub answers a read of their projects 404, as for a project that does not exist, and names
+   * the restriction on a read of the person's membership there. It limits apps alone, so a token
+   * in `except`, such as GitHub CLI's own sign-in, is answered as ever.
+   */
+  limitApps: (organizations: readonly string[], except?: readonly string[]) => void;
   /** Every API request GitHub took a sign-in on, `METHOD /path` (query dropped), with the token it carried. */
   signedRequests: () => { request: string; token: string }[];
   /** The person's open changes `forge.changes` reads, beside any the app opened. */
@@ -326,6 +342,8 @@ export type GitHubStub = {
   onPutIn: (apply: (sha: string) => void) => void;
   /** Every pull request the app opened here, in the order opened, as GitHub holds each now. */
   pulls: () => StubOpenedPull[];
+  /** The checks one pushed commit answers with, over `setChecks`. */
+  setCommitChecks: (sha: string, runs: StubCheckRun[]) => void;
   /**
    * The check runs on the head of each pull request the app opens from now
    * on, in place of every head's (`setChecks`): a batch pull request whose

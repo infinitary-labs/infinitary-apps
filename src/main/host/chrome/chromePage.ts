@@ -1,9 +1,11 @@
 import { BROWSER_SCHEMES, makerDecides, opensAnotherApp } from "@core/browser/destinations";
 import {
+  CLIENT_CERTIFICATE_REFUSED,
   FORM_RESEND,
   type HostBrowserCookies,
   type HostBrowserOpen,
   type HostBrowserPage,
+  type HostBrowserProxy,
   type HostBrowserViewport,
   type HostLoadOutcome,
   type HostPageEvents,
@@ -27,6 +29,7 @@ import {
   streamCapture,
   withinCapture,
 } from "../pageProtocol";
+import { besideStill, stillDone } from "../pageStill";
 import type { CdpPipe } from "./cdpPipe";
 import { PageFrameIds } from "./pageFrameIds";
 import { RequestMakers } from "./requestMakers";
@@ -101,13 +104,15 @@ function resolved(location: string, base: string): string {
  * A paused request's headers as `Fetch.continueRequest` takes them, with the
  * organization's added (`HostBrowserOpen.headers`), each replacing one of the
  * same name in any case. Chrome attaches cookies after this stage, so they
- * are never among the headers replaced.
+ * are never among the headers replaced. `Referer` is left for Chrome to
+ * send: one named here goes on whole when the request is redirected to
+ * another site, past the page's referrer policy.
  */
-function withHeaders(
+export function withHeaders(
   sent: Record<string, string>,
   added: readonly { name: string; value: string }[],
 ): { name: string; value: string }[] {
-  const names = new Set(added.map((header) => header.name.toLowerCase()));
+  const names = new Set(["referer", ...added.map((header) => header.name.toLowerCase())]);
   return [
     ...Object.entries(sent)
       .filter(([name]) => !names.has(name.toLowerCase()))
@@ -116,9 +121,37 @@ function withHeaders(
   ];
 }
 
+/** Whether a secure address leads to a host and port as a `CONNECT` names them. */
+function leadsTo(address: string, asker: { host: string; port: number }): boolean {
+  const url = URL.parse(address);
+  return (
+    url?.protocol === "https:" &&
+    url.hostname.replace(/^\[(.*)\]$/, "$1") === asker.host &&
+    Number(url.port || 443) === asker.port
+  );
+}
+
 function outcomeOf(wait: LoadWait): HostLoadOutcome {
   const code = wait.certificate ?? wait.failed;
   return code ? { ok: false, code } : { ok: true };
+}
+
+const challengeOf = (params: Record<string, unknown>): { source?: string; origin?: string } =>
+  params.authChallenge as { source?: string; origin?: string };
+
+/**
+ * Chrome's answer to a sign-in challenge (`Fetch.authRequired`): the guard's
+ * own sign-in for the guard alone, so no site, and no proxy an organization's
+ * policy puts in the guard's place, is given it.
+ */
+export function challengeAnswer(
+  params: Record<string, unknown>,
+  proxy: HostBrowserProxy,
+): Record<string, string> {
+  const { source, origin } = challengeOf(params);
+  return source === "Proxy" && origin === `http://${proxy.host}:${proxy.port}`
+    ? { response: "ProvideCredentials", username: proxy.username, password: proxy.password }
+    : { response: "CancelAuth" };
 }
 
 export type ChromePageInput = {
@@ -128,6 +161,8 @@ export type ChromePageInput = {
   events: HostPageEvents;
   /** The browser's policy, proxy and refusals: its first page's open. */
   open: HostBrowserOpen;
+  /** What Chrome's browser session knows a paused call the core let on by (`computerCalls.ts`). */
+  mark?: (params: Record<string, unknown>) => { name: string; value: string }[];
   viewport: HostBrowserViewport;
   cookies: HostBrowserCookies;
   clipboard: PageClipboard;
@@ -177,7 +212,7 @@ export type ChromePage = {
 type LoadWait = {
   resolve: (outcome: HostLoadOutcome) => void;
   failed?: string;
-  /** A certificate that did not verify ended the load: Chrome then calls it aborted. */
+  /** A certificate, one that did not verify or one a site asked for, ended the load: Chrome then calls it aborted. */
   certificate?: string;
 };
 
@@ -236,6 +271,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const makers = new RequestMakers(targetId);
   const documents = new Set<string>();
   const requestUrls = new Map<string, string>();
+  /** Every request with no answer yet, of the page and each frame and worker under it, by its session and id. */
+  const unanswered = new Map<string, { url: string; from: string }>();
   const loadWaits = new Set<LoadWait>();
   const watchAgain = (): void => {
     if (state.watcher) screencast(send, state);
@@ -312,12 +349,13 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     }
     if (asked.topLevel) documentMethod = request.method;
     const added = open.headers?.(request.url) ?? [];
+    const set = [...added, ...(input.mark?.(params) ?? [])];
     void pipe
       .send(
         "Fetch.continueRequest",
-        added.length === 0
+        set.length === 0
           ? { requestId }
-          : { requestId, headers: withHeaders(request.headers ?? {}, added) },
+          : { requestId, headers: withHeaders(request.headers ?? {}, set) },
         from,
       )
       .catch(() => undefined);
@@ -460,24 +498,19 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
    */
   const authRequired = (params: Record<string, unknown>, from: string): void => {
     const requestId = String(params.requestId);
-    const challenge = params.authChallenge as { source?: string; origin?: string };
     const request = params.request as { url: string };
-    const proxy = open.proxy;
-    const guard =
-      challenge.source === "Proxy" && challenge.origin === `http://${proxy.host}:${proxy.port}`;
     void pipe
       .send(
         "Fetch.continueWithAuth",
         {
           requestId,
-          authChallengeResponse: guard
-            ? { response: "ProvideCredentials", username: proxy.username, password: proxy.password }
-            : { response: "CancelAuth" },
+          authChallengeResponse: challengeAnswer(params, open.proxy),
         },
         from,
       )
       .catch(() => undefined);
-    if (challenge.source === "Server") open.onRefused({ kind: "sign-in-box", url: request.url });
+    if (challengeOf(params).source === "Server")
+      open.onRefused({ kind: "sign-in-box", url: request.url });
   };
 
   /**
@@ -528,6 +561,38 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       from,
     );
 
+  const followRequest = (method: string, params: Record<string, unknown>, from: string): void => {
+    const key = `${from} ${String(params.requestId)}`;
+    if (method === "Network.requestWillBeSent") {
+      unanswered.set(key, { url: String((params.request as { url?: string }).url), from });
+    } else if (
+      method === "Network.responseReceived" ||
+      method === "Network.loadingFinished" ||
+      method === "Network.loadingFailed"
+    ) {
+      unanswered.delete(key);
+    } else if (method === "Target.detachedFromTarget") {
+      for (const [held, request] of unanswered) {
+        if (request.from === params.sessionId) unanswered.delete(held);
+      }
+    }
+  };
+
+  /**
+   * Chrome asks in its own window, where nobody answers, and the page answers
+   * nothing until it is asked no more: ending the page's loads takes the
+   * question away, with whatever else the page was still loading.
+   */
+  const certificateAsked = (asker: { host: string; port: number }): void => {
+    const waiting = [...unanswered.values()].find(({ url: at }) => leadsTo(at, asker));
+    if (closed || !waiting) return;
+    if ([...documents].some((id) => leadsTo(requestUrls.get(id) ?? "", asker))) {
+      for (const wait of loadWaits) wait.certificate = CLIENT_CERTIFICATE_REFUSED;
+    }
+    open.onRefused({ kind: "client-certificate", url: waiting.url });
+    void send("Page.stopLoading").catch(() => undefined);
+  };
+
   const message = (method: string, params: Record<string, unknown>, from: string): void => {
     if (method === "Fetch.requestPaused") {
       paused(params, from);
@@ -542,6 +607,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       return;
     }
     const frame = from === sessionId ? undefined : from;
+    followRequest(method, params, from);
     frames.onEvent(method, params);
     makers.onEvent(method, params, from);
     // A frame's or worker's own requests are told only so their maker is known.
@@ -800,17 +866,22 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       await send("Page.reload");
       return done;
     },
+    certificateAsked,
     settle: async () => {
       if (closed || !loading) return;
       await nextLoad(SETTLE_MS);
     },
     ...commands,
     capture: (options) =>
-      withinCapture((signal) =>
-        input.pictureFromStream
-          ? streamCapture(send, state, commands.box, options, signal)
-          : commands.capture(options),
+      besideStill(state, () =>
+        withinCapture((signal) =>
+          input.pictureFromStream
+            ? streamCapture(send, state, commands.box, options, signal)
+            : commands.capture(options),
+        ),
       ),
+    // Where the browser may never answer a screenshot of a hidden window, nothing asks for one.
+    still: async () => (input.pictureFromStream ? undefined : commands.still()),
     // Chrome drops a pointer event that reaches a new document before its
     // first frame, so pointer input waits for the page to draw.
     click: async (point) => {
@@ -849,6 +920,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       };
     },
     resize: async (next) => {
+      const still = stillDone(state);
+      if (still) await still;
       if (closed) return;
       if (next.width === state.size.width && next.height === state.size.height) return;
       // Chrome's own bars take part of its window, so the page is sized, never the window.

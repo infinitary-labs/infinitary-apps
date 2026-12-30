@@ -1,21 +1,18 @@
+import { applyTaskBoardDelta } from "@shared/boardDelta";
 import { computerPresenceOf } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
 import { currentLanguage } from "@shared/i18n/current";
 import { wordedLine } from "@shared/i18n/said";
 import { wordedActivity, wordedCardEndings, wordedRunsOn } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
+import { panelQuotaSnapshot } from "@shared/panelQuota";
+import { panelComputerResources } from "@shared/panelResources";
 import type { PanelFeedLine } from "@shared/personal/contracts";
-import { panelQuotaSnapshot, type QuotaSnapshotView } from "@shared/quota";
-import { type ComputerResourcesView, panelComputerResources } from "@shared/resources";
-import {
-  applyTaskBoardDelta,
-  type ProjectView,
-  type TaskBoard,
-  type TaskBoardDelta,
-  type TaskDetail,
-  type TaskView,
-} from "@shared/tasks";
+import type { QuotaSnapshotView } from "@shared/quota";
+import type { ComputerResourcesView } from "@shared/resources";
+import type { ProjectView, TaskBoard, TaskBoardDelta, TaskDetail, TaskView } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
+import { windowSeen } from "../../ambient/windowSeen";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
 import { ReadRound } from "./oneTime";
@@ -50,12 +47,17 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
     window.infinitary.devices.homeMove.onProgress(listener),
   // Settings -> Devices subscribes directly to where each copy stands.
   "inf:standby:views": (_channel, listener) => window.infinitary.devices.standby.onViews(listener),
+  // Settings -> Devices subscribes directly to the paired browsers.
+  "inf:browsers": (_channel, listener) => window.infinitary.devices.browsers.onBrowsers(listener),
   "inf:quota": (_channel, listener) => window.infinitary.quota.onSnapshot(listener),
   // Settings -> General subscribes directly to the administrator policy.
   "inf:policy": (_channel, listener) => window.infinitary.policy.onChange(listener),
   "inf:policy:worker": (_channel, listener) => window.infinitary.policy.onWorkerChange(listener),
   "inf:models:changed": (_channel, listener) =>
     window.infinitary.models.onChanged(() => listener({ ok: true })),
+  // The turn a window can interrupt: the store subscribes directly.
+  "inf:firstmate:turn": (_channel, listener) =>
+    window.infinitary.conversation.onTurn((turn) => listener({ turn })),
   "inf:cards": (_channel, listener) => window.infinitary.cards.onCards(listener),
   // One card's thread (cards-as-threads phase 1): no read names it - the
   // card layer subscribes directly, because a thread belongs to the card
@@ -81,6 +83,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:browser:frame": (_channel, listener) => window.infinitary.browser.onFrame(listener),
   // A call's speech goes to the window that started it (docs/live-voice.md): no read names it.
   "inf:call:live": (_channel, listener) => window.infinitary.voice.onCall(listener),
+  // Which call is on, on any device: the call's own follower subscribes directly.
+  "inf:call:now": (_channel, listener) => window.infinitary.voice.onCallNow(listener),
   // The app's own panels a phone draws (docs/view.md, "The app's own panels
   // on the phone"): a window draws them from its own build, so none hears it.
   "inf:plugins:app-panels": () => () => {},
@@ -94,6 +98,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // The captain acted on a phone: the window's main process reads whether
   // this computer was touched just before (src/main/attendance.ts); no page hears.
   "inf:window:captain-on-phone": () => () => {},
+  // A save the disk did not confirm: the message box's line subscribes directly.
+  "inf:save:unconfirmed": (_channel, listener) =>
+    window.infinitary.app.onSaveUnconfirmed(() => listener({})),
   // A paired view started this computer's update: the update notice subscribes directly.
   "inf:update:asked": (_channel, listener) => window.infinitary.update.onAsked(listener),
   // The yes at this computer: its sheet subscribes directly.
@@ -311,6 +318,7 @@ export function firstmateReadApi(): ReadApi {
     onPush: (channel, listener) => PUSHES[channel](channel, listener),
     onResync,
     onRetryFailed,
+    seen: windowSeen,
   };
 }
 

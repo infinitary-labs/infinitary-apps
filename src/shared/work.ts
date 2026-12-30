@@ -12,6 +12,7 @@ import {
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { unremovedMountsSchema } from "./folderMounts";
 import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
@@ -26,6 +27,7 @@ import {
 import { privateSiteSchema } from "./privateSites";
 import { persistentAskSchema, persistentSelectionSchema, reasoningSchema } from "./reasoning";
 import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
+import { containerRuntimeSchema } from "./runsIn";
 import { outsideDueSchema } from "./savedOutsideData";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
@@ -38,6 +40,7 @@ import {
   taskBrowserHandleSchema,
 } from "./taskBrowser";
 import { toolObservationSchema } from "./toolCompletion";
+import { runbookSkillsUnstagedSchema } from "./unstagedRunbookSkills";
 import {
   searchServiceSchema,
   serviceSearchOutcomeSchema,
@@ -69,6 +72,8 @@ export {
 export { CHECKED_FILES_MAX_PER_ORDER } from "./workCopyOrders";
 export { placedSecretsSchema } from "./workSecrets";
 export { HANDOVER_FILE_NAME, type HandoverFile, handoverFileSchema } from "./workTools";
+
+import { videoGenerationChoiceSchema } from "./videoGeneration";
 
 /**
  * A crewmate's conversation held on a computer that runs work (piece 8,
@@ -141,8 +146,8 @@ export function worktreesDirOf(dataDir: string): string {
 /**
  * Where a computer keeps one task's conversation, under the folder its
  * roster names (`tasksDir`), and its working copy, under the folder the
- * roster names for those (`worktreesDir`). The home writes the crewmate's
- * instructions with these paths, so the crewmate reads the folders it
+ * roster names for those (`worktreesDir`). The home names these paths in
+ * the crewmate's messages, so the crewmate reads the folders it
  * actually has. Both sides are Macs, so the separator is a slash.
  */
 export function placedTaskFolders(tasksDir: string, task: string, worktreesDir?: string) {
@@ -234,14 +239,17 @@ export const placedStateSchema = z.object({
   personal: personalVersionSchema.optional(),
   /** What the conversation opened without of the working copy's own files (`project-files-skipped.md`). */
   skippedProjectFiles: z.array(skippedProjectFileSchema).optional(),
+  /** Why it opened without its runbook skills (`runbook-skills-unstaged.md`). */
+  runbookSkillsUnstaged: runbookSkillsUnstagedSchema.optional(),
 });
 export type PlacedState = z.infer<typeof placedStateSchema>;
 
 /**
  * What the home opens a conversation with. The binding crosses as a
  * description, and the computer resolves it with its own sign-ins; the
- * instructions are the home's, written with the computer's folders; `tools`
- * names the crewmate tools to bind, each to callbacks that ask the home.
+ * instructions are the home's and name none of the task's folders, which the
+ * crewmate's messages do; `tools` names the crewmate tools to bind, each to
+ * callbacks that ask the home.
  */
 export const placedSpecSchema = z.object({
   /** Home build identity only; each computer resolves its own source path. */
@@ -310,8 +318,10 @@ export const placedSpecSchema = z.object({
   /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
-   * (docs/axi-commands.md, "The switch"). The home sends it only to a
-   * computer that lists `app-tool-commands` and supports a task channel.
+   * (docs/axi-commands.md). The home sends it only to a computer that lists
+   * `app-tool-commands` and supports a task channel, and every open names
+   * this or `appCommandTool`: a computer refuses one that names neither, as
+   * a home on an older version may send.
    */
   appCommands: z.boolean().optional(),
   /**
@@ -329,6 +339,13 @@ export const placedSpecSchema = z.object({
    * that lists `fenced-reader.md`, and keeps a reader at the home otherwise.
    */
   fenced: z.literal(true).optional(),
+  /**
+   * The container runtime the task's commands run in there
+   * (`SessionSpec.runsIn`). The home sends it only to a computer that lists
+   * `project-runs-in`, and that computer refuses the open where it cannot
+   * hold one: neither side falls back to a working copy.
+   */
+  runsIn: containerRuntimeSchema.optional(),
   /** The conversation to reopen, as the computer named it in an earlier state. */
   resume: z.string().min(1).max(4096).optional(),
   /** The provider's retries before a turn fails. */
@@ -644,6 +661,26 @@ export const workRequests = {
     response: doneSchema,
   },
   /**
+   * The home's Video generation switch and model, asked before each
+   * `generate_video` request the computer sends beside the crewmate
+   * (`video-generation.md`).
+   */
+  "inf:work:video-choice": {
+    effect: "read",
+    request: asked({}),
+    response: videoGenerationChoiceSchema.required(),
+  },
+  /** What a video the computer made beside the crewmate cost, booked at the home as a picture's is. */
+  "inf:work:video-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256),
+      model: modelRefSchema,
+      usage: usageSchema,
+    }),
+    response: doneSchema,
+  },
+  /**
    * One crewmate call the computer's runtime cannot pass on its own under a
    * mode other than Full access, asked before it runs (`action-gate.md`):
    * the home decides it with the captain's yes and its reviewer, uses up a
@@ -680,6 +717,8 @@ export const workRequests = {
         action: z.string(),
         input: z.unknown(),
         reason: z.string().optional(),
+        /** The task's own waiting ask this call takes the place of (`integration-call-replaces.md`). */
+        replaces: z.string().optional(),
       }),
     }),
     response: integrationAnswerSchema,
@@ -918,7 +957,12 @@ export const workRequests = {
     request: z.tuple([
       z.object({
         task: placedTaskIdSchema,
-        frame: taskBrowserFrameSchema.omit({ taskId: true }),
+        frame: taskBrowserFrameSchema.omit({ taskId: true, sharp: true }).extend({
+          /** The same picture at two pixels per point, once the page rested. */
+          still: taskBrowserFrameSchema.shape.data.optional(),
+        }),
+        /** For the views that watch with options (`paced-browser-pictures`), never the others. */
+        paced: z.literal(true).optional(),
       }),
     ]),
     response: doneSchema,
@@ -1255,6 +1299,8 @@ export const workOrders = {
    * Removes leftovers only, after the home checks age and live dependencies.
    * With `keep` (`kept-files-there.md`) it moves them into that computer's
    * kept-files folder instead, and `keptFiles` and `keptBytes` say what moved.
+   * `mounts` (`mounted-folders-stay.md`) says why some of them stay: that
+   * answer is not final, so the home asks again.
    */
   "inf:session:clean-files": {
     effect: "change",
@@ -1264,6 +1310,7 @@ export const workOrders = {
       bytes: z.number().nonnegative(),
       keptFiles: z.array(z.string()).optional(),
       keptBytes: z.number().nonnegative().optional(),
+      mounts: unremovedMountsSchema.optional(),
     }),
   },
   /**

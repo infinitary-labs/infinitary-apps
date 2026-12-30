@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -54,6 +55,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -126,10 +128,16 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
+
+/** How long a card the computer raised for this phone may take to arrive among its cards, in milliseconds. */
+private const val RAISED_CARD_WAIT_MS = 10_000L
 
 /**
  * The workspace's tabs, in the strip's order; Ctrl or Meta with 1 to 4 reaches each from a keyboard. Panels shows only
@@ -211,6 +219,8 @@ fun PhoneWorkspace(
     // A record a crewmate's summary opened on a compact window's Home: it covers the window, as the iPhone's sheet over
     // the scene does, and closing it goes back to the scene. A wide window opens it in the sidebar instead.
     var sceneRecord by rememberSaveable { mutableStateOf<String?>(null) }
+    // The task's browser a card opened over the app.
+    var browser by rememberSaveable(stateSaver = PhoneBrowserOpening.Saved) { mutableStateOf<PhoneBrowserOpening?>(null) }
     // The task whose record is on screen, which a related key may have moved from `record`; null while no record shows.
     // Only a send and a call read it, outside composition, so a record opening or closing recomposes nothing here.
     var recordTask by remember { mutableStateOf<String?>(null) }
@@ -338,6 +348,7 @@ fun PhoneWorkspace(
     val pastStage = remember(past) { past?.let(::listOf) }
     val homeStage = pastStage ?: stage
     // A call's voice runs its window moves on this window's stack (docs/live-voice.md, "From a phone").
+    var homeCleared by remember { mutableIntStateOf(0) }
     val voiceMover = remember(session) { PhoneVoiceMover(session, scope) }
     SideEffect {
         voiceMover.stage = homeStage
@@ -346,7 +357,14 @@ fun PhoneWorkspace(
         voiceMover.focus = focus
         voiceMover.maximized = maximizedChoice
         voiceMover.maximize = foldPrefs::maximize
-        voiceMover.home = { sheet = PhoneSheet.None; sceneRecord = null; tab = PhoneTab.Home }
+        voiceMover.home = { forCard ->
+            sheet = PhoneSheet.None
+            sceneRecord = null
+            homeCleared++
+            // With another card brought forward the tile's card is let go, or the Conversation would come back over the new one.
+            if (forCard) { record = null; conversation.letGo() }
+            tab = PhoneTab.Home
+        }
         voiceMover.openRecord = { id -> tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id; sceneRecord = null }
     }
     DisposableEffect(voiceMover) {
@@ -441,10 +459,11 @@ fun PhoneWorkspace(
                 // Show all projects has no key on the Mac or the iPhone, where a menu lists it; Android has no menu bar,
                 // so its shortcut list gives it the Focus chord with Alt, as the next new card's chord adds Alt to Next.
                 PhoneKeyCommand.ShowAllProjects -> (focus.focus != null).also { if (it) focus.choose(null) }
-                // Calls the first mate while the message box shows, and ends the call from anywhere, as ⌥⌘C does on the
-                // desktop and the iPad.
+                // Calls the first mate while the message box shows, and ends the call from anywhere, one on another device
+                // too, as ⌥⌘C does on the desktop and the iPad.
                 PhoneKeyCommand.Call -> event.nativeKeyEvent.repeatCount == 0 && when {
                     call.on -> { session.call.hangUp(); true }
+                    call.elsewhere != null -> session.canChange.also { if (it) session.call.endElsewhere() }
                     homeUp && offersCall -> { dial(); true }
                     else -> false
                 }
@@ -535,8 +554,8 @@ fun PhoneWorkspace(
         val compact = maxWidth < PhoneLayout.REGULAR_WIDTH.dp || onItsSide
         // The answer alone is read here: the pill's width changes as "N new" comes with a new card, and read in the
         // composition it laid all of Home out again for it (docs/android/ui-thread.md).
-        val rowFits by remember(chrome, contentWidth, call.on) {
-            derivedStateOf { chrome.pillWidth + PhoneTheme.space2.value + (if (call.on) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value }
+        val rowFits by remember(chrome, contentWidth, call.onAnywhere) {
+            derivedStateOf { chrome.pillWidth + PhoneTheme.space2.value + (if (call.onAnywhere) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value }
         }
         val beside = onHome && !wide && compact && rowFits && pages is PhonePages.Pages.Column && homeStage.isNotEmpty() && !maximized
             && !PhonePages.composerOnTop(pages, room, choices)
@@ -544,7 +563,7 @@ fun PhoneWorkspace(
         val keyboardMoving = imeUp || ime.getBottom(density) > 0
         SideEffect {
             chrome.beside = beside
-            chrome.boxLeast = if (call.on) CALL_BOX_LEAST else BOX_LEAST
+            chrome.boxLeast = if (call.onAnywhere) CALL_BOX_LEAST else BOX_LEAST
             chrome.keyboardUp = keyboardMoving
             chrome.panelsReadable = shown == PhoneTab.Panels && !wide && compact
             chrome.haze = haze
@@ -557,10 +576,11 @@ fun PhoneWorkspace(
         LaunchedEffect(chrome.composerFocused) { if (chrome.composerFocused) chrome.showAll() }
         // A new card starts at its top, with the chrome shown.
         LaunchedEffect(inView?.id) { chrome.change { cardChanged() } }
-        // A live call's row in the box and its chip under the bar say the call is on, so a call holds them (docs/live-voice.md).
-        LaunchedEffect(call.on) {
-            chrome.change { pin(PhoneChrome.Pin.Call, call.on) }
-            chrome.panels { pin(PhoneChrome.Pin.Call, call.on) }
+        // A call's row in the box and its chip under the bar say the call is on, so a call holds them, one on another
+        // device too (docs/live-voice.md).
+        LaunchedEffect(call.onAnywhere) {
+            chrome.change { pin(PhoneChrome.Pin.Call, call.onAnywhere) }
+            chrome.panels { pin(PhoneChrome.Pin.Call, call.onAnywhere) }
         }
         LaunchedEffect(assistive) {
             chrome.change { pin(PhoneChrome.Pin.Assistive, assistive) }
@@ -621,7 +641,7 @@ fun PhoneWorkspace(
         // The same object for as long as the workspace shows, since every card's page reads it.
         val openScene by rememberUpdatedState<(String) -> Unit> { id -> openFromScene(id) }
         val cardOpeners = remember(session, focus, draft) {
-            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote)
+            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote, browser = { browser = it })
         }
         fun openConversation() { conversation.afresh(); sheet = PhoneSheet.Conversation }
 
@@ -637,7 +657,7 @@ fun PhoneWorkspace(
                 PhoneTab.Tasks -> panes.SaveableStateProvider(PhoneTab.Tasks.name) {
                     TasksPane(session, focus, findAsked, { findAsked = false }, ::openTask, modifier)
                 }
-                PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier)
+                PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier, homeCleared)
                 PhoneTab.Panels -> PanelsColumn(panels, modifier, readingRoom = TOP_BAR * barFolded + if (barStepsAside) underBar else 0.dp)
                 PhoneTab.Home -> {}
             }
@@ -654,8 +674,10 @@ fun PhoneWorkspace(
             Column(Modifier.fillMaxWidth().stepAside(barAside || barStepsAside).onSizeChanged { underBar = with(density) { it.height.toDp() } }) {
                 SideEffect { if (!barStepsAside) chrome.topLift = (TOP_BAR + underBar).value }
                 // The call's own row is in the message box; wherever that is out of sight, the chip stands for it.
-                if (call.on && (!homeShown || maximized || homeWaits || cardTyping)) {
-                    PhoneCallChip(session.call, Modifier.align(Alignment.CenterHorizontally).padding(bottom = PhoneTheme.space2))
+                if (!homeShown || maximized || homeWaits || cardTyping) {
+                    val place = Modifier.align(Alignment.CenterHorizontally).padding(bottom = PhoneTheme.space2)
+                    if (call.on) PhoneCallChip(session.call, place)
+                    else call.elsewhere?.let { PhoneOtherCallChip(it, session, place.padding(horizontal = PhoneTheme.space4)) }
                 }
                 // The sample says so on the same line, with Leave the sample beside it.
                 if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }
@@ -830,9 +852,23 @@ fun PhoneWorkspace(
         }
     }
 
+    browser?.let { opening -> PhoneBrowserScreen(opening, session) { browser = null } }
+
     when (sheet) {
         PhoneSheet.None -> {}
-        PhoneSheet.Settings -> SettingsSheet(home, session, appearance, google, frosted, opening = settingsAt, onClose = { sheet = PhoneSheet.None; settingsAt = null })
+        PhoneSheet.Settings -> SettingsSheet(
+            home, session, appearance, google, frosted, opening = settingsAt,
+            openCard = { id ->
+                sheet = PhoneSheet.None
+                settingsAt = null
+                // The answer that names a card just raised can come before the card does.
+                scope.launch {
+                    withTimeoutOrNull(RAISED_CARD_WAIT_MS) { session.cards.first { cards -> cards.any { it.id == id } } }
+                    openCardOnHome(id, session, focus, scope)
+                }
+            },
+            onClose = { sheet = PhoneSheet.None; settingsAt = null },
+        )
         PhoneSheet.Computer -> ComputerSheet(home, session, frosted, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Filter -> FilterSheet(session, focus, frosted, filterFromKeys, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Conversation -> ConversationSheet(
@@ -880,38 +916,50 @@ internal fun NewCardNotice(notice: PhoneNotice, haze: HazeState, frosted: Boolea
 }
 
 /**
- * The bar's strip: Home, Tasks and Activity as Material 3's connected button group, each an icon with its name read
- * aloud, the lit one filled with the accent. The icons keep the bar's own size at every text size.
+ * The bar's strip: Home, Tasks, Activity and Panels as Material 3's connected button group, each an icon with its name
+ * read aloud, the lit one filled with the accent. The icons keep the bar's own size at every text size.
+ *
+ * Each tab is [TAB_WIDTH] wide where the bar has room and otherwise an equal share of what the side buttons leave: four
+ * fixed-width tabs overflow a 320 dp phone's bar, where the last one was squeezed to half and lost its icon. The tabs
+ * carry no side padding, since Material's 16 dp a side left a narrowed tab too little room to draw its icon.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun TabStrip(tabs: List<PhoneTab>, selected: PhoneTab, haze: HazeState, frosted: Boolean, over: OverScene?, pick: (PhoneTab) -> Unit) {
+internal fun TabStrip(tabs: List<PhoneTab>, selected: PhoneTab, haze: HazeState, frosted: Boolean, over: OverScene?, pick: (PhoneTab) -> Unit) {
     val palette = LocalPalette.current
-    Row(
-        Modifier.floating(haze, RoundedCornerShape(24.dp), palette, frosted, over).padding(4.dp).testTag("phone-tabs")
-            .semantics { contentDescription = PhoneMessages.`phoneWorkspaceTabs`() },
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        tabs.forEachIndexed { index, tab ->
-            ToggleButton(
-                checked = selected == tab,
-                onCheckedChange = { pick(tab) },
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    tabs.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                colors = ToggleButtonDefaults.colors(
-                    containerColor = palette.raised.copy(alpha = 0f), contentColor = palette.secondary,
-                    checkedContainerColor = palette.accent, checkedContentColor = palette.onAccent,
-                ),
-                modifier = Modifier.width(56.dp).height(40.dp).testTag(tab.tag).semantics { contentDescription = tab.title },
-            ) {
-                Icon(tab.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+    BoxWithConstraints {
+        val gap = ButtonGroupDefaults.ConnectedSpaceBetween
+        val tabWidth = minOf(TAB_WIDTH, (maxWidth - TAB_STRIP_INSET * 2 - gap * (tabs.size - 1)) / tabs.size)
+        Row(
+            Modifier.floating(haze, RoundedCornerShape(24.dp), palette, frosted, over).padding(TAB_STRIP_INSET).testTag("phone-tabs")
+                .semantics { contentDescription = PhoneMessages.`phoneWorkspaceTabs`() },
+            horizontalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            tabs.forEachIndexed { index, tab ->
+                ToggleButton(
+                    checked = selected == tab,
+                    onCheckedChange = { pick(tab) },
+                    shapes = when (index) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        tabs.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                    colors = ToggleButtonDefaults.colors(
+                        containerColor = palette.raised.copy(alpha = 0f), contentColor = palette.secondary,
+                        checkedContainerColor = palette.accent, checkedContentColor = palette.onAccent,
+                    ),
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.width(tabWidth).height(40.dp).testTag(tab.tag).semantics { contentDescription = tab.title },
+                ) {
+                    Icon(tab.icon, contentDescription = null, modifier = Modifier.size(20.dp).testTag("${tab.tag}-icon"))
+                }
             }
         }
     }
 }
+
+private val TAB_WIDTH = 56.dp
+private val TAB_STRIP_INSET = 4.dp
 
 /**
  * A task's record over the list it was opened from. Predictive back draws the record following the gesture and closes

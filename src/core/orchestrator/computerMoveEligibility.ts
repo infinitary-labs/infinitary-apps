@@ -38,6 +38,7 @@ import { defaultTaskBranch } from "../workspace/taskBranches";
 import { checkedOutHead } from "./checkedOutHead";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { liveAdviceUnder } from "./intakeAdvice";
 import { type MovePath, waitsFor } from "./moveCrossing";
 import { readsBuilder } from "./reviewCopy";
 import { describeStatus } from "./settleService";
@@ -508,20 +509,30 @@ export class ComputerMoveEligibility {
   /**
    * What each open review of the task waits for before it closes (#1112):
    * one still reading finishes; one whose last report asked the first mate
-   * waits for its answer; and a code pass kept for the proof read waits for
+   * waits for its answer, unless it found something to fix, which the host
+   * hands on beside the ask; and a code pass kept for the proof read waits for
    * the builder's live validation (docs/delivery-rigor.md, "A pass goes
    * directly to the builder"), which the builder runs while its move waits.
    */
   private reviewWaits(taskId: string): Said[] {
+    const hasFindings = this.options.tasks.get(taskId)?.delivery?.reviewVerdict === "findings";
     const waits = this.options.tasks.graph
       .children(taskId)
-      .filter((child) => child.shape?.kind === "review" && !TaskService.isClosed(child))
+      .flatMap((child) =>
+        child.shape?.kind === "review"
+          ? [child, ...liveAdviceUnder(this.options.tasks, child.id)]
+          : [],
+      )
+      .filter((child) => !TaskService.isClosed(child))
       .map((review) => {
         if (!readsBuilder(review)) return REVIEW_FINISHES;
         const runtime = this.host.runtime(review.id);
         if (runtime && (runtime.turn.busy || runtime.session?.isStreaming() === true))
           return REVIEW_FINISHES;
-        if (this.options.tasks.lastReportEntries(review.id).at(-1)?.declared.needsFirstmate)
+        if (
+          !hasFindings &&
+          this.options.tasks.lastReportEntries(review.id).at(-1)?.declared.needsFirstmate
+        )
           return "crewmateMoveReviewAsksFirstmate";
         const assigned = review.delivery?.headSha;
         if (assigned && review.delivery?.passedHead === assigned)

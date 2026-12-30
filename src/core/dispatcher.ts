@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
+import type { Card } from "@shared/cards";
 import { isCustomApiProvider } from "@shared/customApi";
 import { computerPresenceOf } from "@shared/devices";
 import { isFeedbackRequest } from "@shared/feedback";
@@ -62,6 +63,11 @@ import { dictationHandlers } from "./dispatcher/dictationHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
+import {
+  answerBrowserFrames,
+  answerBrowserPush,
+  pairedBrowserHandlers,
+} from "./dispatcher/pairedBrowserHandlers";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
 import { saveFollowingFolder } from "./dispatcher/projectFolder";
 import { projectHandlers } from "./dispatcher/projectHandlers";
@@ -70,7 +76,7 @@ import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { starHandlers } from "./dispatcher/starHandlers";
 import type { CoreEventSink } from "./events";
-import { SignInRequiredError, signInRefusal } from "./forge";
+import { blockedProjectError, SignInRequiredError, signInRefusal } from "./forge";
 import {
   configureWithAccount,
   setupWithAccount,
@@ -82,6 +88,7 @@ import { setAsideHandlers } from "./homeMove/setAsideHome";
 import type { HostCapabilities } from "./host";
 import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
+import { withPlaceQuestion } from "./orchestrator/placeQuestion";
 import { projectFilterOf } from "./orchestrator/projectFilter";
 import { removeOverflowFiles } from "./overflow";
 import type { OwnWindow } from "./ownWindow";
@@ -103,6 +110,8 @@ import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
 import { homeViewWindows, pickerAt, type ViewWindows } from "./viewWindows";
+import { firstCommitNotSignedLine } from "./workspace/firstCommit";
+import { projectRefused } from "./workspace/forgeAuth";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
@@ -173,6 +182,8 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // open, and holds the crew's saved work while it installs an update.
   "inf:own-window:here",
   "inf:update:hold",
+  // It says whether it holds words not yet sent, on that same connection.
+  "inf:own-window:unsent-words",
   // A Copy value's value goes to the window that was asked to write it, alone.
   "inf:own-window:secret-copy",
   // A window in a program of its own, named by its connection, says whether it is in front
@@ -186,6 +197,12 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   "inf:call:moved",
   "inf:call:output",
   "inf:call:end",
+  // A paired browser's frames are its own: its key, and the mounts it made (docs/browser-door.md, "Frames").
+  "inf:browsers:frame-mount",
+  "inf:browsers:frame-unmount",
+  // Its notifications too: the subscription is the asking browser's (docs/browser-door.md, "Notifications").
+  "inf:browsers:push-key",
+  "inf:browsers:push",
 ]);
 
 /** A request that names the window asking it, asked by something that is not a window. */
@@ -236,6 +253,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     card: T,
   ): T =>
     card.taskId && services.browserDisabled?.(card.taskId) ? withoutBrowserAttachment(card) : card;
+  /** An open card as the captain's screens draw it. */
+  const drawn = (card: Card): Card =>
+    withPlaceQuestion(withoutDisabledBrowser(card), services.tasks);
   const browserViews = new BrowserViews(() => services.browsers);
   const customApiFile = () => {
     if (!options.customApiFile) throw new Error("This computer reads no connection file.");
@@ -409,7 +429,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:last-turn": () => services.tasks.capture.lastTurn(),
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
     "inf:pictures:sent": (owner, number) => services.tasks.capture.sentPicture(owner, number),
-    "inf:conversation:state": () => ({ busy: services.firstmate.isBusy() }),
+    "inf:conversation:state": () => ({
+      busy: services.firstmate.isBusy(),
+      turn: services.firstmate.stop.offer.read(),
+    }),
+    "inf:firstmate:interrupt": async ({ turnId }) => ({
+      outcome: await services.firstmate.stop.interrupt(turnId),
+    }),
+    "inf:firstmate:try-again": ({ askId }) => ({
+      outcome: services.firstmate.stop.tryAgain(askId) ? "trying" : "gone",
+    }),
     "inf:task:abort": async (taskId) => {
       await services.supervisor.sessions.abort(taskId);
       return { ok: true as const };
@@ -470,6 +499,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const result = await setupWithAccount(services, spec);
         if (result.repo.kind === "personal")
           throw new Error("Your personal workspace is already managed and cannot be added here.");
+        if (result.firstCommitNotSigned)
+          services.broadcastEvent({
+            type: "firstmate_note",
+            ...firstCommitNotSignedLine(result.repo.name, result.firstCommitNotSigned),
+          });
         if (result.created) {
           await services.projectContributions.discover(result.repo.id).catch((error: unknown) => {
             services.broadcastEvent({
@@ -517,6 +551,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
                 context: `${where.name ?? "This project"} could not be cloned. Sign in, then try again.`,
               }),
             );
+          if (projectRefused(spec.origin, caught, services.forges.knownHosts())) {
+            const block = await services.homeForges.projectBlock(spec.origin, {
+              ...(spec.forgeAccount ? { account: spec.forgeAccount } : {}),
+            });
+            if (block) throw blockedProjectError(block, where.name ?? "This project");
+          }
         }
         throw caught;
       }
@@ -642,6 +682,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Every build offers them on the Mac where Firstmate lives, + A phone
     // included (docs/devices.md, "Settings -> Devices").
     "inf:devices:shown": () => ({ shown: true }),
+    ...pairedBrowserHandlers(services),
     "inf:devices:stop": (linkId) => {
       services.devices.stop(linkId);
       return { ok: true as const };
@@ -747,10 +788,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:custom:recheck": (deviceId, accountId) =>
       signInActions["inf:accounts:custom:recheck"](accountId, deviceId),
 
-    "inf:cards:list": () => services.supervisor.cards.ended.stack().map(withoutDisabledBrowser),
+    "inf:cards:list": () => services.supervisor.cards.ended.stack().map(drawn),
     "inf:cards:places": () => {
       const { places, rows } = services.supervisor.cards.places();
-      return { places, rows: rows.map(withoutDisabledBrowser) };
+      return { places, rows: rows.map(drawn) };
     },
 
     // INF-2553: a captain's choice or close goes out to every view before its
@@ -781,13 +822,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     "inf:cards:show": (cardId) => {
       const { cards } = services.supervisor;
-      if (cards.has(cardId)) cards.showOpenCard(cardId);
+      const aside = cards.ended.get(cardId)?.minimized === true;
+      if (cards.has(cardId) || aside) cards.showOpenCard(cardId);
       const open = cards.shown(cardId);
-      if (open) return open;
+      if (open) return withPlaceQuestion(open, services.tasks);
       const past = cards.past(cardId);
       if (!past) throw new Error(`No card ${cardId}. Read its id from the task record.`);
-      services.broadcastEvent({ type: "past_card_shown", cardId });
-      return past;
+      if (!aside) services.broadcastEvent({ type: "past_card_shown", cardId });
+      return withPlaceQuestion(past, services.tasks);
     },
     // Pointing, as show-card does (primitives/app-actions.md): the window
     // opens the record or the Settings page, and nothing is stored.
@@ -851,7 +893,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     "inf:cards:file": (cardId, fileId, offset) => services.cardFiles.piece(cardId, fileId, offset),
-    "inf:cards:past": (cardId) => services.supervisor.cards.past(cardId) ?? null,
+    "inf:cards:past": (cardId) => {
+      const past = services.supervisor.cards.past(cardId);
+      return past ? withPlaceQuestion(past, services.tasks) : null;
+    },
     "inf:cards:show-past": (cardId) => {
       const past = services.supervisor.cards.past(cardId);
       if (!past)
@@ -859,7 +904,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           `No closed card ${cardId}. Read the card id from the task's closing resolution (tasks by key); a card still on the stage is already shown.`,
         );
       services.broadcastEvent({ type: "past_card_shown", cardId });
-      return past;
+      return withPlaceQuestion(past, services.tasks);
     },
 
     // What's new (docs/release-notes.md "Reading a note again"): the notes the
@@ -888,7 +933,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     ...starHandlers(services),
 
     "inf:settings:listings:get": (fresh) => services.listings.view(fresh),
+    "inf:settings:listings:find": (ask) => services.listings.find(ask),
     "inf:settings:listings:look": (id) => services.listings.look(id),
+    "inf:settings:listings:picture": (ask) => services.listings.picture(ask),
     "inf:settings:listings:add": (id) => services.listings.add(id),
 
     "inf:cards:seen": (cardId, offerId) => {
@@ -966,8 +1013,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       request.kind === "personal"
         ? services.runbooks.personalFolder()
         : services.runbooks.view(request.id, host.temporaryDir?.() ?? tmpdir()),
-    // Both name the window that asks, which only its own connection does (`answerViewer`).
+    // Each names the window that asks, which only its own connection does (`answerViewer`).
     "inf:own-window:here": refuse(OWN_WINDOW_ONLY),
+    "inf:own-window:unsent-words": refuse(OWN_WINDOW_ONLY),
     "inf:update:hold": refuse(OWN_WINDOW_ONLY),
     "inf:own-window:secret-copy": refuse(OWN_WINDOW_ONLY),
     "inf:window:front": refuse(WINDOW_ONLY),
@@ -977,7 +1025,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:call:card": refuse(CALL_WINDOW_ONLY),
     "inf:call:moved": refuse(CALL_WINDOW_ONLY),
     "inf:call:output": refuse(CALL_WINDOW_ONLY),
-    "inf:call:end": refuse(CALL_WINDOW_ONLY),
+    // The first mate's own end; a window's comes with its viewer (`answerViewer`).
+    "inf:call:end": (callId) => {
+      services.calls.end(callId);
+      return { ok: true };
+    },
     ...localYesHandlers(services),
 
     "inf:update:check": () => services.updateChecker.checkNow(),
@@ -1091,6 +1143,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:tasks:crewmate:picture": (taskId, ref) =>
       services.taskProtocol.crewmatePicture(taskId, ref),
 
+    "inf:tasks:secret": (taskId, ask) =>
+      services.taskProtocol.secret(taskId, ask, services.crewLive.writing(taskId)),
+
     "inf:tasks:search": (query, read) => services.taskProtocol.search(query, read),
     "inf:tasks:keys": (keys) => services.taskProtocol.byKeys(keys),
     "inf:tasks:asks": () => services.askBoard.read(),
@@ -1185,6 +1240,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:card-links:preview": (cardId, choices, look) =>
       services.cardLinks.preview(cardId, choices, look),
+
+    "inf:card-links:post": (cardId, choices, look) =>
+      services.cardLinks.post(cardId, choices, look),
+
+    "inf:card-links:post-switch": (on) => services.cardLinks.postSwitch(on),
 
     "inf:card-links:create": (cardId, choices, look) =>
       services.cardLinks.create(cardId, choices, look),
@@ -1341,7 +1401,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:live-voice:sample": (pick) => services.voiceSamples.hear(pick),
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),
     "inf:live-voice:key:remove": () => services.liveVoice.removeKey(),
+    "inf:live-voice:openai-key:set": (key) => services.liveVoice.setOpenAiKey(key),
+    "inf:live-voice:openai-key:remove": () => services.liveVoice.removeOpenAiKey(),
     "inf:call:shown": () => ({ shown: true }),
+    "inf:call:now": () => services.calls.now,
 
     "inf:decisions:use:set": (request) => {
       const view = services.decisions.setUse(request);
@@ -1431,6 +1494,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:usage:tasks": (query) => services.usage.tasks(query),
     "inf:usage:task-costs": (query) => services.usage.taskCosts(query),
     "inf:usage:wrapped": (query) => services.usage.wrapped(query),
+    "inf:usage:wrapped-refusal": (query) => services.usage.wrappedRefusal(query),
     "inf:usage:reporting": () => services.usage.reporting(),
 
     "inf:plugins:fetch": (call) => services.pluginFetch(call),
@@ -1505,15 +1569,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     rawArgs: unknown,
     viewer: BrowserViewer,
   ): Promise<unknown> => {
-    if (channel === "inf:browser:watch") {
-      const [taskId] = parseInvokeRequest("inf:browser:watch", rawArgs);
-      return browserViews.watch(viewer, taskId);
-    }
-    if (channel === "inf:browser:unwatch") {
-      const [taskId] = parseInvokeRequest("inf:browser:unwatch", rawArgs);
-      browserViews.unwatch(viewer, taskId);
-      return { ok: true };
-    }
+    if (channel === "inf:browsers:frame-mount" || channel === "inf:browsers:frame-unmount")
+      return answerBrowserFrames(services, channel, rawArgs, viewer);
+    if (channel === "inf:browsers:push-key" || channel === "inf:browsers:push")
+      return answerBrowserPush(services, channel, rawArgs, viewer);
+    const watched = browserViews.answer(channel, rawArgs, viewer);
+    if (watched) return watched;
     if (channel === "inf:own-window:here") {
       parseInvokeRequest("inf:own-window:here", rawArgs);
       if (ownWindow) {
@@ -1525,6 +1586,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           () => {},
         );
       }
+      return { ok: true };
+    }
+    if (channel === "inf:own-window:unsent-words") {
+      const [holds] = parseInvokeRequest("inf:own-window:unsent-words", rawArgs);
+      services.unsentWords.hear(viewer, holds);
       return { ok: true };
     }
     if (channel === "inf:own-window:secret-copy") {
@@ -1546,6 +1612,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         onGone: (listener) => viewer.onGone(listener),
         ...callCapabilities(viewer.changes),
         phone: viewer.phone === true,
+        device: viewer.device,
       });
     }
     if (channel === "inf:call:audio") {
@@ -1650,6 +1717,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     const lines = catalogLines(channel, actor ?? { kind: "captain" });
     if (invokeContract[channel].effect !== "change" || lines.length === 0)
       return dispatch(channel, rawArgs, actor);
+    // The microphone stays open until a call ends, so its end waits behind no Settings write.
+    if (channel === "inf:call:end") return dispatch(channel, rawArgs, actor);
     // A sign-in waits on a person for minutes, and nothing in line may hold
     // its first step: it runs at once, in no queue (`waitsOnPerson`).
     if (lines.every((name) => ACTIONS[name].waitsOnPerson))

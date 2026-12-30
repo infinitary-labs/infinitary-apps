@@ -14,11 +14,14 @@ import com.getinfinitary.app.phoneCallSound
 import com.getinfinitary.kit.PhoneCallAudio
 import com.getinfinitary.kit.PhoneCallOpening
 import com.getinfinitary.kit.PhoneCallOutput
+import com.getinfinitary.kit.PhoneCallPlayback
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneMessages
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.regex.Pattern
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -60,12 +63,8 @@ class CallJourney : TalkJourney() {
         requireAbsent(START, "One call at a time: the Call button is gone while one is on")
         callReads("The voice knows the card in front and hears the phone") { it.opened == 1 && cardInFront(JOIN_CARD) in it.instructions && it.loud > 0 }
 
-        // What is said shows as the newest lines above the box.
-        home("call-heard", body = "Which card needs me first?")
-        requireWords(By.res("call-caption-you"), "Which card needs me first?", "The captain's words on the call")
-        home("call-say", body = "The harbour card does.")
-        requireWords(By.res("call-caption-mate"), "The harbour card does.", "The first mate's words on the call")
-        appearances("call-live", By.res("call-row"), "the call's row")
+        callTurnFills()
+        callVoiceIsCut()
 
         // Another card in front is the one the voice knows now.
         showCard(other)
@@ -73,29 +72,157 @@ class CallJourney : TalkJourney() {
 
         voiceGoesTo(JOIN_CARD)
         voiceGoesTo(other)
+        voiceShowsASection()
+        voiceGoesTo(other)
 
         muteAndOpen()
         callElsewhere()
 
-        // A request said aloud becomes a message marked as spoken.
-        home("call-ask", body = "Name it North Harbour")
-        // The spoken round takes the caption's place, and beside the other card's pager it shows only over a focused box.
-        focusMessageBox()
-        requireWords(By.res("last-turn-you"), "Name it North Harbour", "The spoken request as the last turn", 30_000)
-        requireVisible(By.res("spoken-mark").desc(PhoneMessages.`phoneCallSpoken`()), "the mark that it was spoken")
-        picture("call-spoken-message")
+        callPresses(other)
+        callAsksTwice()
 
         // End closes the phone's sound and the voice, and says nothing about it.
         tap(By.res("call-end"))
         callIsOver()
         requireAbsent(By.res("call-problem"), "Ending a call is no problem to report")
         callReads("The voice is closed") { it.closed == 1 }
+        callIsRemembered()
 
         callEndsItself()
         callFromKeys()
         callFromAnEmptyHome()
         callThroughThePhonesOwnSound()
     }
+
+    /**
+     * INF-15922's approved plan, "one bubble and one line per exchange": the bubble opens with the spoken mark, fills as the
+     * words are written out, keeps the words added after the first part and settles to the whole request, and its line says
+     * Working and then the answer. The request and the answer are on the computer's record by then, and add no round.
+     */
+    private fun callTurnFills() {
+        home("call-takes", body = "turn-1")
+        requireVisible(By.res("spoken-mark").desc(PhoneMessages.`phoneCallSpoken`()), "the mark that the captain is heard")
+        requireWords(YOU, "", "The bubble before a word is written")
+        picture("call-turn-heard")
+        writes("Show me the necks", "turn-1")
+        requireWords(YOU, "Show me the necks", "The words as they arrive")
+        writes("Show me the next.", "turn-1", settled = true)
+        requireWords(YOU, "Show me the next.", "The words corrected in place")
+        home("call-ask", body = "Show me the next.")
+        requireWords(LINE, PhoneMessages.`phoneComposerWorking`(), "The line while the request waits")
+        firstMateHolds()
+        writes("important card", "turn-2", settled = true)
+        requireWords(YOU, "Show me the next. important card", "The words added before the answer")
+        picture("call-turn-added")
+        home("call-finish", body = "Show me the next important card.")
+        requireWords(YOU, "Show me the next important card.", "The whole request alone")
+        home("call-answer")
+        requireWords(LINE, "The next important card is in front of you.", "The answer on the same line", 45_000)
+        requireWords(YOU, "Show me the next important card.", "The same bubble under the answer")
+        picture("call-turn-answered")
+    }
+
+    /**
+     * The same plan: while words arrive a line keeps its newest in sight, and the voice's words show as they are heard and
+     * stop at the last one played when the captain cuts in.
+     */
+    private fun callVoiceIsCut() {
+        val long = "And is there anything about the harbour, the release or the footer that I should look at before lunch today?"
+        home("call-talk-over")
+        writes(long, "turn-3")
+        requireWords(YOU, long, "A sentence wider than its bubble")
+        appearances("call-turn-arriving", By.res("call-row"), "the call's row")
+        writes(long, "turn-3", settled = true)
+        val reply = "All calm here. Three tasks are running, two are done since breakfast, and nothing waits on you but the release card."
+        says(reply, seconds = 8)
+        val line = { requireVisible(LINE, "the first mate's line").text.orEmpty() }
+        requireSoon("The voice's words never showed") { line().startsWith("All calm here.") }
+        home("call-talk-over")
+        // The words stand still once the phone heard of the cut: two looks a second apart read the same.
+        var before: String? = null
+        val cut = CardNodes.observe(10_000, line, 1_000) { now -> (now == before).also { before = now } }
+        requireThat(reply.startsWith(cut) && cut.length < reply.length, "The line stops where the captain cut in: $cut")
+        appearances("call-live", By.res("call-row"), "the call's row")
+    }
+
+    /** The plan's rule 9: "the pressed button's row sits under the bubble that asked for it", in the one round a card up leaves. */
+    private fun callPresses(card: String) {
+        writes("Use it, please.", "turn-4", settled = true)
+        requireWords(YOU, "Use it, please.", "The words that ask for the press")
+        home("call-press", body = "ok")
+        requireVisible(By.res("last-turn-press-card").hasDescendant(By.text(card)), "the pressed card's row", 20_000)
+        requireWords(By.res("last-turn-press-you"), PhoneMessages.`shellConversationChose`("Use it"), "The pressed button")
+        requireWords(YOU, "Use it, please.", "The bubble that asked for it")
+        picture("call-turn-press")
+    }
+
+    /** Two requests said before the first was answered stand in one bubble, which becomes the recorded message as it is. */
+    private fun callAsksTwice() {
+        // Words said while the pressed turn is open join its bubble, and only the home knows when it closed.
+        callReads("The pressed turn takes no more words") { !it.turnOpen }
+        writes("Name it North Harbour", "turn-5", settled = true)
+        home("call-ask", body = "Name it North Harbour")
+        requireWords(LINE, PhoneMessages.`phoneComposerWorking`(), "The line while the first request waits")
+        home("call-ask", body = "and tell the crew")
+        requireWords(YOU, TWICE, "Both requests in one bubble")
+        firstMateHolds()
+        home("call-answer")
+        requireWords(LINE, "It is North Harbour, and the crew knows.", "The one answer", 45_000)
+        requireVisible(By.res("spoken-mark").desc(PhoneMessages.`phoneCallSpoken`()), "the mark that it was spoken")
+        picture("call-spoken-message")
+    }
+
+    /** The plan's rule 8: after the call too, on the strip and in the Conversation, a turn's spoken messages are one bubble. */
+    private fun callIsRemembered() {
+        focusMessageBox()
+        requireWords(YOU, TWICE, "The turn after its call")
+        requireWords(LINE, "It is North Harbour, and the crew knows.", "Its answer after its call")
+        tap(LINE)
+        // A selector takes its words once, so each look needs its own.
+        fun bubble(words: String) = By.res("conversation-you").text(words)
+        requireVisible(bubble(TWICE), "the turn as one bubble in the Conversation", 20_000)
+        picture("call-conversation")
+        for (part in listOf("Name it North Harbour", "and tell the crew", "Show me the next.")) requireAbsent(bubble(part), "$part stands beside the one bubble of its turn")
+        device.pressBack()
+        requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation never closed")
+    }
+
+    /**
+     * "A phone whose home sends no turn snapshots keeps today's captions": what was heard in the bubble, what is said on the
+     * line, until the recorded round takes their place; words written after the request they became are not drawn again.
+     */
+    private fun callThroughAnOlderHome() {
+        writes("Which card needs me first?", "turn-1", settled = true)
+        requireWords(YOU, "Which card needs me first?", "The captain's words on the call")
+        says("The harbour card does.")
+        requireWords(LINE, "The harbour card does.", "The first mate's words on the call")
+        picture("call-older-home")
+        home("call-ask", body = "Name it North Harbour")
+        // The recorded round took the caption's place, so beside a card it waits for the box's focus.
+        focusMessageBox()
+        requireWords(YOU, "Name it North Harbour", "The spoken request as the last turn", 30_000)
+        // Words are late only while their request is unanswered; after its answer they are something new.
+        firstMateHolds()
+        writes("Name it North Harbour, please", "turn-2", settled = true)
+        callState()
+        requireWords(YOU, "Name it North Harbour", "The request once its words were written late")
+        home("call-ask", body = "and tell the crew")
+        home("call-answer")
+        requireWords(LINE, "It is North Harbour, and the crew knows.", "The recorded answer", 45_000)
+    }
+
+    /** The provider writes out what the captain said in `item`; until it is `settled` the words may still change. */
+    private fun writes(words: String, item: String, settled: Boolean = false) {
+        home(if (settled) "call-heard" else "call-writes", body = JSONObject(mapOf("words" to words, "item" to item)).toString())
+    }
+
+    private fun says(words: String, seconds: Int? = null) {
+        home("call-say", body = JSONObject(listOfNotNull("words" to words, seconds?.let { "seconds" to it }).toMap()).toString())
+    }
+
+    /** The first mate's turn holds the request, so what is said next reaches it before its answer. */
+    private fun firstMateHolds() =
+        requireSoon("The first mate never read the request", 45_000) { home("call-held", method = "GET").getInt("held") == 1 }
 
     /** Android's own question: refused, the line says where to allow it and nothing reaches the voice; then allowed. */
     private fun microphoneRefusedThenAllowed() {
@@ -166,8 +293,11 @@ class CallJourney : TalkJourney() {
      * connection.
      */
     private fun callEndsItself() {
+        home("call-without-turns")
         tap(START)
         callIsOn()
+        callThroughAnOlderHome()
+        home("call-with-turns")
         home("call-hang-up")
         callProblem(PhoneMessages.`phoneCallDropped`())
         picture("call-dropped")
@@ -212,9 +342,14 @@ class CallJourney : TalkJourney() {
         tap(START)
         callIsOn()
         requireCharacter("listening", 20_000)
+        writes("Never mind", "turn-1", settled = true)
+        requireWords(YOU, "Never mind", "Small talk on the call")
         appearances("call-home", By.res("call-row"), "the call's row")
         tap(By.res("call-end"))
         callIsOver()
+        // The plan's rules 8 and 10: words no request took are on no record, so they stay to be read and then go.
+        requireWords(YOU, "Never mind", "Small talk once the call ended")
+        requireThat(waitForGone(By.res("last-turn-you").text("Never mind"), 30_000), "Small talk never left")
         requireCharacter("idle", 20_000)
         callReads("The voice is closed") { it.opened == 6 && it.closed == 6 }
     }
@@ -225,8 +360,8 @@ class CallJourney : TalkJourney() {
         val before = callState()
         tap(START)
         callIsOn()
-        home("call-say", body = "Aye.")
-        requireWords(By.res("call-caption-mate"), "Aye.", "The first mate's words on the call")
+        says("Aye.")
+        requireWords(LINE, "Aye.", "The first mate's words on the call")
         callReads("The phone's own microphone is sent") { it.pieces >= before.pieces + 10 }
         tap(By.res("call-end"))
         callIsOver()
@@ -248,12 +383,12 @@ class CallJourney : TalkJourney() {
         }
     }
 
-    private class CallState(val opened: Int, val closed: Int, val pieces: Int, val loud: Int, val instructions: String, val pressed: String) {
-        override fun toString() = "opened $opened, closed $closed, pieces $pieces, loud $loud, pressed: $pressed, told:\n$instructions"
+    private class CallState(val opened: Int, val closed: Int, val pieces: Int, val loud: Int, val instructions: String, val pressed: String, val turnOpen: Boolean) {
+        override fun toString() = "opened $opened, closed $closed, pieces $pieces, loud $loud, turn open $turnOpen, pressed: $pressed, told:\n$instructions"
     }
 
     private fun callState(): CallState = home("call-state", method = "GET")
-        .let { CallState(it.getInt("opened"), it.getInt("closed"), it.getInt("pieces"), it.getInt("loud"), it.getString("instructions"), it.getString("pressed")) }
+        .let { CallState(it.getInt("opened"), it.getInt("closed"), it.getInt("pieces"), it.getInt("loud"), it.getString("instructions"), it.getString("pressed"), it.getBoolean("turnOpen")) }
 
     /**
      * SCR-2865's approved plan, part voice-picks-card: the card the voice picks from the cards list comes to the front of
@@ -267,6 +402,52 @@ class CallJourney : TalkJourney() {
         }
     }
 
+    /**
+     * INF-16689's approved plan, part section-moves-phones, from the ask to "scroll more precisely to a specific section of a
+     * card": the storage format, inside a closed fold in another closed fold far down the card, comes to the top of the card
+     * with no touch, both folds open, and the voice hears that the words it named are lit there. The same words also open the
+     * card, outside every section, so a card that went to the first match would still show its start.
+     */
+    private fun voiceShowsASection() {
+        val plan = home("call-plan-card").getString("title")
+        callReads("The cards list names the plan") { "\"$plan\"" in it.instructions }
+        voiceGoesTo(plan)
+        val rows = By.text("One row per marker, kept beside the chapter it stands in.")
+        requireAbsent(rows, "The storage format starts folded away")
+        callReads("The voice reads the plan by section") { "folded section \"Storage format\"" in it.instructions }
+        storageFormatComesUp(rows)
+        picture("call-section-light")
+        // Android makes the window, and the card's page in it, again for each new look, its folds closed.
+        night(true)
+        requireVisible(PLAN_LINE, "the plan, drawn again in dark")
+        storageFormatComesUp(rows)
+        picture("call-section-dark")
+        night(false)
+        requireVisible(By.res("call-row"), "the call's row, back in light")
+        // With another tab open no card is in front: a minus puts nothing aside, and the voice goes to the card, which brings
+        // Home forward, before it shows the section. A wide window always shows Home.
+        if (isWide()) return
+        requireVisible(PLAN_LINE, "the plan, drawn again in light")
+        tab("tasks")
+        callReads("The voice hears that no card is in front") { cardInFront(plan) !in it.instructions }
+        home("call-minimize")
+        callReads("A minus from Tasks is refused") { "No card is in front" in it.pressed }
+        requireVisible(By.res("tab-tasks").checked(true), "Tasks, still open after a refused move")
+        voiceGoesTo(plan)
+        storageFormatComesUp(rows)
+        requireVisible(By.res("tab-home").checked(true), "Home, forward again")
+    }
+
+    private fun storageFormatComesUp(rows: BySelector) {
+        home("call-show-section", body = "Storage format")
+        callReads("The voice hears the section is in view with its words lit") {
+            "the section \"Storage format\" of the card in front is in view. The words you named are lit there." in it.pressed
+        }
+        requireVisible(rows, "the storage format's words")
+        val top = requireVisible(By.text("Storage format"), "the section's name").visibleBounds.top
+        requireThat(top < device.displayHeight / 2, "The section stands at $top of ${device.displayHeight}, not at the top of the card")
+    }
+
     /** Reads the computer's side of the call once a second until it holds. */
     private fun callReads(what: String, holds: (CallState) -> Boolean) {
         val state = CardNodes.observe(20_000, ::callState, 1_000, holds)
@@ -276,7 +457,7 @@ class CallJourney : TalkJourney() {
     /** The captain's speech as one steady tone, and a loudspeaker that plays to nobody; the microphone's question is Android's own. */
     private class Tone(private val ask: suspend () -> Boolean) : PhoneCallAudio {
         private val main = Handler(Looper.getMainLooper())
-        private var playedOutAt = 0L
+        private val playback = PhoneCallPlayback()
 
         override suspend fun allowed() = ask()
         override suspend fun start(hear: (FloatArray) -> Unit, lost: () -> Unit, played: (PhoneCallOutput) -> Unit) {
@@ -286,12 +467,11 @@ class CallJourney : TalkJourney() {
                 override fun run() { main.postDelayed(this, 100); hear(piece) }
             })
         }
-        override fun play(pcm: ByteArray) {
-            playedOutAt = maxOf(playedOutAt, SystemClock.elapsedRealtime()) + pcm.size / 2 * 1000L / PhoneContract.callAudioOutRate
-        }
-        override fun cut() { playedOutAt = 0 }
-        override fun stop() { main.removeCallbacksAndMessages(null); playedOutAt = 0 }
-        override val speaking get() = SystemClock.elapsedRealtime() < playedOutAt
+        override fun play(pcm: ByteArray, reply: String?) = playback.play(pcm, reply, SystemClock.elapsedRealtime())
+        override fun played(reply: String) = playback.played(reply, SystemClock.elapsedRealtime())
+        override fun cut() = playback.cut(SystemClock.elapsedRealtime())
+        override fun stop() { main.removeCallbacksAndMessages(null); playback.clear() }
+        override val speaking get() = playback.speaking(SystemClock.elapsedRealtime())
         override val level get() = if (speaking) 0.5 else 0.0
     }
 
@@ -299,9 +479,15 @@ class CallJourney : TalkJourney() {
         const val CTRL_ALT = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
         const val ALLOW = "com.android.permissioncontroller:id/permission_allow_foreground_only_button"
         const val DENY = "com.android.permissioncontroller:id/permission_deny_button"
+        /** The newest round's bubble words and its line. */
+        val YOU: BySelector = By.res("last-turn-you")
+        val LINE: BySelector = By.res("last-turn-reply")
+        const val TWICE = "Name it North Harbour and tell the crew"
         val START: BySelector = By.res("call-start")
         val MUTE: BySelector = By.res("call-mute")
         val CHIP: BySelector = By.res("call-chip")
+        /** Any line of the plan (`tests/helpers/planCard.ts`), wherever its card stands. */
+        val PLAN_LINE: BySelector = By.text(Pattern.compile("(The|Each|Sharing a) marker .*|One row per marker, .*"))
     }
 }
 

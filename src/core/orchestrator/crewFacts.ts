@@ -3,6 +3,7 @@ import { isRepairAssessment } from "@shared/checkRepair";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import type { ResponseRequest } from "@shared/crewResponses";
 import { HERE } from "@shared/deviceNames";
+import { formatDurationShort } from "@shared/durationWords";
 import type { CrewCounts } from "@shared/events";
 import { forgePlace } from "@shared/forge";
 import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
@@ -12,7 +13,6 @@ import type { LocalYesRefusalShape } from "@shared/localYes";
 import type { SpentHold } from "@shared/modelSwitch";
 import { isHostAssessment, isPlanCritique } from "@shared/planCritique";
 import type { RoundLines } from "@shared/provenance";
-import { formatDurationShort } from "@shared/quotaSignals";
 import {
   autonomyForRecord,
   deliveryForRecord,
@@ -20,6 +20,7 @@ import {
   type RepoDelivery,
   RUNS_ON_THIS_MAC,
 } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import { SESSION_ORDER_ROOM } from "@shared/sessionOrders";
 import { cutText } from "@shared/textCut";
 import { roundLinesWords } from "@shared/vocabulary";
@@ -30,8 +31,9 @@ import { LOCAL_MACHINE_ID } from "../session/session";
 import { INBOX_ATTEMPT_MAX, INBOX_PENDING_LIMIT, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
-import { crewFilingStateOf, hasStartQueueWait, queueWaitOf } from "../tasks/queueWait";
+import { hasStartQueueWait } from "../tasks/queueWait";
 import { servedHoldWords } from "../tasks/servedHold";
+import { startQueueWait } from "../tasks/startQueueWait";
 import { liveGate } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { crewTally } from "../tasks/workPresentation";
@@ -48,6 +50,7 @@ import type { AccountServeability } from "./idleLadder";
 import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
 import { crewJob } from "./jobWakes";
+import { type NewerMessages, newerMessagesOf } from "./keepsOpen";
 import { coveringApproval, keptMergeRestsNow } from "./mergeAuthorization";
 import { foldPriorityNotices, isPriorityNotice, withoutOlderNotices } from "./priorityNotice";
 import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
@@ -262,7 +265,12 @@ export class CrewFacts {
   private readonly lineSince = new Map<string, { hold: string; since: number }>();
   private readonly sendBounds = new Map<string, number>();
 
-  constructor(private readonly core: CrewCore) {}
+  /** The messages that keep an answered task open, for its cards. */
+  readonly newerMessages: NewerMessages;
+
+  constructor(private readonly core: CrewCore) {
+    this.newerMessages = newerMessagesOf(core);
+  }
 
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
     // Beside the backlog's hold: a resting builder's notices go to its timeline, never to a turn.
@@ -421,6 +429,20 @@ export class CrewFacts {
             this.core.tasks.get(taskId)?.turn.carriesUnread(row.id) === true,
         ),
     ];
+  }
+
+  /** The task's last turn was stopped, before its model took it or while it ran, and no model request came since. */
+  stopped(taskId: string): boolean {
+    if (this.core.tasks.get(taskId)?.turn.stage === "stopped") return true;
+    // A turn stopped while it ran rests as idle, so only its timeline tells the stop from an
+    // ordinary end.
+    const { cacheReadings, tasks } = this.core.options;
+    const last = cacheReadings?.(taskId, 1)[0];
+    // A row saved before the app kept request starts, or whose start it did not hear, holds none.
+    const since = last ? (last.requestStartedAt ?? last.at) : 0;
+    return tasks
+      .eventsOfKindBetween(taskId, "interrupted", since, this.core.now())
+      .some((event) => event.data?.effect === "aborted-turn");
   }
 
   /**
@@ -836,6 +858,9 @@ export class CrewFacts {
       const builder = this.core.options.tasks.get(record.parentId);
       // i18n-exempt: served to the first mate in the crew facts, like the lines beside it
       if (isPlanCritique(shape)) return `critiques ${builder?.key || record.parentId}'s plan card`;
+      // i18n-exempt: served to the first mate in the crew facts, like the lines beside it
+      if (isReviewAdvice(shape))
+        return `advises on the findings of ${builder?.key || record.parentId}`;
       return isRepairAssessment(shape)
         ? `assesses ${builder?.key || record.parentId}'s repair`
         : `reviews ${builder?.key || record.parentId}${sizeAt(record.delivery?.headSha, record.delivery?.reviewLines)}`;
@@ -998,21 +1023,7 @@ export class CrewFacts {
       const queueWait =
         starting || !hasStartQueueWait(record)
           ? undefined
-          : inLanguage(SOURCE_LANGUAGE, () =>
-              queueWaitOf(
-                record,
-                start?.queueWaits ?? [],
-                this.core.options.tasks.graph.linksTo(record.id),
-                this.core.options.tasks.graph.children(record.id),
-                this.core.options.tasks.graph.awaitsFirstmateGo(record),
-                this.core.options.tasks.graph.awaitingTag(record),
-                crewFilingStateOf(
-                  record,
-                  this.core.options.tasks.crewFilingOrigin(record.id) !== undefined,
-                  () => this.core.options.tasks.starts.stoppedByCaptain(record),
-                ),
-              ),
-            );
+          : inLanguage(SOURCE_LANGUAGE, () => startQueueWait(this.core.options.tasks, record));
       // A stop its crew declared (#357) names who, why and until, and what a start rests on.
       const stop = this.core.options.tasks.starts.crewStopOf(record);
       const dependency = start?.blockers.length ? blockedText(start.blockers) : undefined;

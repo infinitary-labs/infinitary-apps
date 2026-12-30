@@ -1,7 +1,9 @@
 import { sentPicturesOf } from "@shared/attachments";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
   type Card,
+  type CardAction,
   type CardAnswer,
   type CardMessage,
   type CardMessageWho,
@@ -15,8 +17,8 @@ import {
   cardOfferPayloadSchema,
   cardSchema,
   cardWord,
+  discardsAsk,
   isMergeDecision,
-  mergeEffectOf,
   oneMergeEffect,
   type PastCard,
   type PastEnding,
@@ -40,7 +42,13 @@ import {
   OFFER_OBSERVATION,
   observationOf,
 } from "./cardEvidenceStore";
-import { type CardRowEnded, type CardRowEnding, declaredChoice, rowEnding } from "./cardRowEnding";
+import {
+  type CardRowEnded,
+  type CardRowEnding,
+  closingActionId,
+  declaredChoice,
+  rowEnding,
+} from "./cardRowEnding";
 import {
   attachmentOf,
   type CardRevision,
@@ -177,6 +185,9 @@ export type ResolutionHead = {
   offerId?: string;
 };
 
+/** Where a page of resolutions stopped: its last card, in their newest-first order. */
+export type ResolutionCursor = { resolvedAt: number; cardId: string };
+
 type ResolvedRow = Row & {
   chosen_action: string;
   resolved_at: number;
@@ -200,7 +211,7 @@ function fromRow(row: Row): Card | undefined {
     ...(row.model_effort ? { modelEffort: row.model_effort } : {}),
     ...(row.place ? { place: row.place } : {}),
     body: row.body,
-    actions: oneMergeEffect(JSON.parse(row.actions_json)),
+    actions: discardsAsk(oneMergeEffect(JSON.parse(row.actions_json))),
     status: row.status,
     createdAt: row.created_at,
     ...(row.pictures_json ? { pictures: JSON.parse(row.pictures_json) } : {}),
@@ -231,6 +242,9 @@ function fromRow(row: Row): Card | undefined {
 function refOf(row: Row): DuplicateCardRef {
   return { id: row.id, title: row.title, resolved: row.resolved_at !== null };
 }
+
+/** A closed card with what each choice did, which `PastCard` leaves out so no window can run it. */
+export type AgentPastCard = Omit<PastCard, "actions"> & { actions: CardAction[] };
 
 export class CardStore {
   private readonly threads: CardThreadStore;
@@ -423,6 +437,12 @@ export class CardStore {
       .run(ended ? JSON.stringify(ended) : null, cardId);
   }
 
+  /** Puts an ended card aside or brings it back: its row is resolved, so no revision writes it whole (`upsert`). */
+  moveEnded(cardId: string, aside: boolean): void {
+    // i18n-exempt: SQL, never shown
+    prepared(this.db, "UPDATE cards SET minimized = ? WHERE id = ?").run(aside ? 1 : null, cardId);
+  }
+
   /**
    * The put-off a captain's click left on a closed card (INF-3846 piece 3),
    * kept until the card is raised again; `undefined` clears it.
@@ -563,13 +583,33 @@ export class CardStore {
    * (the first mate's context build, INF-3957).
    */
   resolutionHeadsSince(since: number): ResolutionHead[] {
+    return this.resolutionHeadsPage(since, null, Number.MAX_SAFE_INTEGER).heads;
+  }
+
+  /**
+   * The next `limit` cards of `resolutionHeadsSince`, past `after`, and where
+   * the page after them starts, or null once no card is left. A card resolved
+   * after the first page was read is newer than every later page, so it moves
+   * none of them.
+   */
+  resolutionHeadsPage(
+    since: number,
+    after: ResolutionCursor | null,
+    limit: number,
+  ): { heads: ResolutionHead[]; next: ResolutionCursor | null } {
     const rows = this.db
       .prepare(
         `SELECT id, task_id, actions_json, chosen_action, resolved_how, resolved_by, resolved_at FROM cards
-         WHERE resolved_at IS NOT NULL AND resolved_at >= ? AND chosen_action IS NOT NULL
-         ORDER BY resolved_at DESC, id`,
+         WHERE resolved_at >= @since AND resolved_at <= @through
+           AND (resolved_at < @through OR id > @past) AND chosen_action IS NOT NULL
+         ORDER BY resolved_at DESC, id LIMIT @limit`,
       )
-      .all(since) as {
+      .all({
+        since,
+        through: after?.resolvedAt ?? Number.MAX_SAFE_INTEGER,
+        past: after?.cardId ?? "",
+        limit,
+      }) as {
       id: string;
       task_id: string | null;
       actions_json: string;
@@ -584,7 +624,7 @@ export class CardStore {
       `SELECT json_extract(payload_json, '$.actions') AS actions FROM card_observations
        WHERE id = ? AND card_id = ? AND kind = 'offer' AND json_valid(payload_json)`,
     );
-    return rows.flatMap((row) => {
+    const heads = rows.flatMap((row): ResolutionHead[] => {
       let actions: Card["actions"];
       let ending: CardRowEnding;
       let offerId: string | null | undefined;
@@ -617,6 +657,9 @@ export class CardStore {
         },
       ];
     });
+    // From the rows, never the heads: a card whose row reads as no resolution still ends its page.
+    const last = rows.length < limit ? undefined : rows[rows.length - 1];
+    return { heads, next: last ? { resolvedAt: last.resolved_at, cardId: last.id } : null };
   }
 
   /**
@@ -671,10 +714,7 @@ export class CardStore {
       ? cardAnswersSchema.safeParse(JSON.parse(row.answers_json))
       : undefined;
     const ending = rowEnding(row, card.actions);
-    // The app's own choice (Decision cards) reads as the action it chose;
-    // every other row keeps its spelling, an agent's `script:` mark included.
-    const host = ending.how === "chose" && ending.by === "host";
-    const action = host ? ending.choice : row.chosen_action;
+    const action = closingActionId(ending, row.chosen_action);
     const closing = closingAction(
       actions ?? (prepared(this.db, ACTION_OBSERVATIONS).all(card.id) as ObservationRow[]),
       action,
@@ -692,7 +732,7 @@ export class CardStore {
       action,
       ending,
       resolvedAt: row.resolved_at,
-      ...(host ? { by: "host" as const } : {}),
+      ...(ending.how === "chose" && ending.by === "host" ? { by: "host" as const } : {}),
       ...(carried ? { carried } : {}),
       ...(offer?.kind === "offer" ? { offer: offer.payload } : {}),
       ...(answers?.success && answers.data.length > 0 ? { answers: answers.data } : {}),
@@ -810,11 +850,16 @@ export class CardStore {
    * comes, newest first; `offered`, the card the plan's own offer names, comes
    * alone when it is one of them. A single card answered in words never comes
    * this way, so a prototype the captain chose still wins over a later note.
+   *
+   * `permission` names the cards that asked a permission of their own
+   * crewmate's (`asksPermission`): none comes, even when it is all there is,
+   * so no builder reads a yes that was never given to it.
    */
   answersForTask(
     taskId: string,
     answered?: (card: Card, ending: CardRowEnding) => boolean,
     offered?: string,
+    permission?: (card: Card) => boolean,
   ): Card[] {
     const rows = this.db
       .prepare(
@@ -824,7 +869,7 @@ export class CardStore {
     const cards = rows.flatMap((row) => {
       const card = fromRow(row);
       const { chosen_action: chosen } = row;
-      if (!card) return [];
+      if (!card || permission?.(card)) return [];
       const ending =
         chosen === null ? undefined : rowEnding({ ...row, chosen_action: chosen }, card.actions);
       return [{ card, ending, choice: ending && declaredChoice(ending, card.actions) }];
@@ -974,6 +1019,14 @@ export class CardStore {
    * card, oldest first.
    */
   past(cardId: string, evidence?: readonly CardObservation[]): PastCard | undefined {
+    const past = this.pastForAgent(cardId, evidence);
+    return (
+      past && { ...past, actions: past.actions.map(({ effect: _effect, ...action }) => action) }
+    );
+  }
+
+  /** `past` before it takes off the choices' effects: for an agent's read, never a window's. */
+  pastForAgent(cardId: string, evidence?: readonly CardObservation[]): AgentPastCard | undefined {
     const row = this.row(cardId) as
       | (Row & { chosen_action: string | null; answers_json: string | null })
       | undefined;
@@ -1063,7 +1116,7 @@ export class CardStore {
       ...(model ? { model } : {}),
       ...((offer ?? card).modelEffort ? { modelEffort: (offer ?? card).modelEffort } : {}),
       body: withPictureSizes(offer?.body ?? card.body, offer ? offer.pictures : card.pictures),
-      actions: actions.map(({ effect: _effect, ...action }) => action),
+      actions,
       ...((offer?.width ?? card.width) ? { width: offer?.width ?? card.width } : {}),
       ...(risk ? { risk } : {}),
       ...(requiredActions !== undefined ? { requiredActions } : {}),
@@ -1193,6 +1246,10 @@ export class CardStore {
 
   messagesForTask(taskId: string, upTo = Number.MAX_SAFE_INTEGER): CardMessage[] {
     return this.threads.messagesForTask(taskId, upTo);
+  }
+
+  captainRepliedOn(taskId: string, by: number): boolean {
+    return this.threads.captainRepliedOn(taskId, by);
   }
 
   messageById(id: number): CardMessage | undefined {
@@ -1331,6 +1388,10 @@ export class CardStore {
 
   lastSeenOffer(cardId: string, lifecycleId: string, except?: string): string | undefined {
     return this.evidence.lastSeenOffer(cardId, lifecycleId, except);
+  }
+
+  writtenAt(cardId: string, lifecycleId: string, offerId: string): number | undefined {
+    return this.evidence.writtenAt(cardId, lifecycleId, offerId);
   }
 
   seenCards(taskId: string): { cardId: string; at: number }[] {

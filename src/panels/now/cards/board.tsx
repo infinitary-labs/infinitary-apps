@@ -1,5 +1,6 @@
 import type {
   PanelDropReview,
+  PanelFoundTask,
   PanelProps,
   PanelReads,
   PanelTaskAsks,
@@ -13,11 +14,14 @@ import {
   Button,
   DROP_WORDS,
   focusWithRing,
+  NamedLines,
+  namedLinesText,
   nowGroupOf,
   RowMenu,
   type RowMenuItem,
   TaskPriorityMark,
   TaskStatusMark,
+  taskMatchLine,
   taskPriorityLabelPart,
   taskStatusLabel,
   taskStatusOf,
@@ -56,6 +60,7 @@ import {
   boardPinText,
   dropAskOf,
   moveContextOf,
+  stopLinesOf,
 } from "../boardMoves";
 import { BoardPager, focusWhenAble, pageRangeWords } from "../boardParts";
 import { BoardTagChips, BoardTagTable } from "../boardTags";
@@ -286,7 +291,7 @@ type PendingMove = BoardAsk & {
 type LiveLine = { text: string; tone: "said" | "refused" };
 
 /** What Find's words found earlier: the answer once it came, or that none came. */
-type Found = { query: string; tasks: PanelTaskRow[] | null; failed: boolean };
+type Found = { query: string; tasks: PanelFoundTask[] | null; failed: boolean };
 
 /** Where the focused tile was: a live change that takes it away puts focus on the nearest one. */
 type FocusedAt = { taskId: string; key: string; lane: BoardLane; index: number };
@@ -302,6 +307,7 @@ function signatureOf(task: PanelTaskRow): string {
     task.children,
     task.waitingCardId,
     task.captainWait ?? false,
+    task.queueWait?.startNow ?? null,
     task.startedAt,
     task.updatedAt,
   ]);
@@ -862,12 +868,15 @@ export default function TaskBoardCard({
         // effects its record lists, and the app checks them again.
         if (move.op === "drop-task") {
           const detail = await readDetail(reads, task.id);
-          const reviewed = dropAskOf(task.key, detail?.dropEffects);
+          const reviewed = dropAskOf(task.key, detail?.dropEffects, detail?.openQuestions);
           if (reviewed.kind === "refused") {
             refused(task.id, reviewed.text);
             return;
           }
-          asking = { ...asking, sentence: reviewed.sentence, review: reviewed.review };
+          asking = { ...asking, lines: reviewed.lines, review: reviewed.review };
+        } else if (move.op === "stop-task") {
+          const detail = await readDetail(reads, task.id);
+          asking = { ...asking, lines: stopLinesOf(task.key, detail?.openQuestions) };
         }
         setPending(asking);
         say(
@@ -881,14 +890,16 @@ export default function TaskBoardCard({
   };
 
   const askedOn = pending ? `${pending.taskId}:${pending.target}` : null;
-  useEffect(() => {
-    if (!askedOn) return;
-    requestAnimationFrame(() =>
+  const showAsked = useCallback(
+    () =>
       rootRef.current
         ?.querySelector("[data-board-pending]")
         ?.scrollIntoView({ block: "nearest", inline: "nearest" }),
-    );
-  }, [askedOn]);
+    [],
+  );
+  useEffect(() => {
+    if (askedOn) requestAnimationFrame(showAsked);
+  }, [askedOn, showAsked]);
 
   const cancelPending = () => {
     if (!pending) return;
@@ -950,7 +961,7 @@ export default function TaskBoardCard({
       }
       const move = boardMoveOf(task, from, over, moveContextOf(task));
       say(
-        move.kind === "ask" ? move.sentence : move.text,
+        move.kind === "ask" ? namedLinesText(move.lines) : move.text,
         move.kind === "refused" ? "refused" : "said",
       );
     },
@@ -1090,7 +1101,7 @@ export default function TaskBoardCard({
       };
     });
 
-  const face = (task: PanelTaskRow, word: string, tileLane: BoardLane, row = false) => {
+  const face = (task: PanelFoundTask, word: string, tileLane: BoardLane, row = false) => {
     const reading = taskStatusOf(task);
     const status = tileStatusOf(task, tileLane, reading);
     const wait = showsKanbanWait(task, tileLane, row);
@@ -1102,6 +1113,7 @@ export default function TaskBoardCard({
         }),
       status.reason,
     ].filter(Boolean);
+    const match = taskMatchLine(task.match);
     return (
       <>
         <span className="fm-board-tile-head">
@@ -1145,6 +1157,12 @@ export default function TaskBoardCard({
               {task.queueWait.line}
             </span>
           )}
+        {match && (
+          <span id={`match-${task.id}`} className="fm-board-tile-match" data-board-match="">
+            {`${match.place} · `}
+            <bdi>{match.snippet}</bdi>
+          </span>
+        )}
         {!row && task.crewFiling?.verdict && (
           // The first mate's verdict on a crew filing left for Start: a kanban
           // tile only, so list rows stay one line. Cut to one line here, it reads
@@ -1208,6 +1226,7 @@ export default function TaskBoardCard({
             [
               waits ? `wait-${task.id}` : "",
               !row && task.crewFiling?.verdict ? `verdict-${task.id}` : "",
+              taskMatchLine(task.match) ? `match-${task.id}` : "",
             ]
               .filter(Boolean)
               .join(" ") || undefined
@@ -1275,7 +1294,9 @@ export default function TaskBoardCard({
         )}
         {asking && (
           <div className="fm-board-confirm" data-board-confirm={asking.op}>
-            <p className="fm-board-confirm-text">{asking.sentence}</p>
+            <div className="fm-board-confirm-text" data-board-confirm-text="">
+              <NamedLines lines={asking.lines} scroll onOpened={showAsked} />
+            </div>
             <div className="fm-board-confirm-acts">
               <span data-board-confirm-act="cancel">
                 <Button

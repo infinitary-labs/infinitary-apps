@@ -1,4 +1,4 @@
-import { mergeEffectOf } from "@shared/cards";
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import { cardWords } from "@shared/cardWords";
 import { decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import { deliveryFactsOf } from "@shared/deliveryFacts";
@@ -10,11 +10,13 @@ import { personalReadOf } from "@shared/personalSet";
 import { failureProblemSaid } from "@shared/plainProblem";
 import { isAllowanceProvider, servedProviderOf } from "@shared/quota";
 import { type Reasoning, reasoningSchema } from "@shared/reasoning";
+import { isUnstartedWork } from "@shared/recordBarRule";
 import { type TaskHold, taskHoldWords } from "@shared/taskHold";
 import { planOf } from "@shared/taskPlan";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
-import { isUnstartedWork, type TaskDetail, type TaskEventView } from "@shared/tasks";
-import { renderKeptAppToolMentions } from "../axi/appToolWords";
+import type { TaskDetail, TaskEventView } from "@shared/tasks";
+import { renderSavedAppToolMentions } from "../axi/appToolWords";
+import { openQuestionsOf } from "../orchestrator/lostQuestions";
 import { withoutReaderMarksIn } from "../orchestrator/readerData";
 import { sameFilesOf } from "../orchestrator/reviewCarry";
 import { withoutFirstmateHint } from "../overflow";
@@ -26,6 +28,7 @@ import type { Parts } from "../turnParts";
 import { carriedOnNote, closingNoteOf } from "./closingNote";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
+import { reportSecretMarks } from "./hiddenSecrets";
 import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
 import { type ConcernedEventView, condenseActivity } from "./recordActivity";
 import { gateFacts, liveGate, liveGates } from "./taskHolds";
@@ -167,7 +170,7 @@ export function* taskDetailParts(
     ? yield* options.cards.observationsForTask(id)
     : undefined;
   yield;
-  const time = options.time?.(record, timeline, evidence);
+  const clocks = options.time?.(record, timeline, evidence);
   yield;
   const hold = holdOf(record);
   const cards = options.cards.forTask
@@ -236,6 +239,12 @@ export function* taskDetailParts(
   // Every pull request on the task, from the changes its record keeps,
   // listed only on the record's read (INF-2490).
   const pullRequests = taskPullRequestsOf(tasks.changesFor(id), finishingChange(options, record));
+  const openQuestions = TaskService.isClosed(record)
+    ? []
+    : openQuestionsOf(options.cards, id, tasks).map(({ card }) => ({
+        id: card.id,
+        title: card.title,
+      }));
   // The record keeps a reader's words marked for the agents that read it; the person reads them bare.
   // The row leaves the goal and most of the delivery to this read (`board-rows-slim`).
   const delivery = deliveryViewOf(record.delivery);
@@ -243,6 +252,8 @@ export function* taskDetailParts(
   const history = options.timeline
     ? yield* options.timeline.historyParts(id, evidence, { own: timeline, concerning })
     : undefined;
+  yield;
+  const hiddenInReports = reportSecretMarks(timeline);
   yield;
   const activityLog = condenseActivity(events, modelLabel, {
     cardTitle,
@@ -290,8 +301,7 @@ export function* taskDetailParts(
     // The basis as the record names it, its verdict derived now.
     basis: tasks.graph.basisOf(record),
     skippedPlanBecause: record.shape?.skipped_plan_because ?? null,
-    // A brief kept for its reader's words reads here as tools.
-    brief: renderKeptAppToolMentions(record.prompt, "tools"),
+    brief: renderSavedAppToolMentions(record.prompt),
     outcome: readableOutcome(record, timeline),
     modelLabel: record.model ? modelLabel(record.model) : null,
     ...(modelReason ? { modelReason } : {}),
@@ -299,8 +309,9 @@ export function* taskDetailParts(
     ...(reasoning ? { reasoning } : {}),
     cards,
     events,
+    ...(hiddenInReports.length > 0 ? { hiddenInReports } : {}),
     ...(history ? { timeline: history } : {}),
-    ...(time ? { time } : {}),
+    ...clocks,
     activityLog,
     said,
     plan: planOf(timeline),
@@ -326,6 +337,7 @@ export function* taskDetailParts(
       ];
     }),
     ...(isUnstartedWork(record) ? { dropEffects: tasks.dropEffects(id) } : {}),
+    ...(openQuestions.length ? { openQuestions } : {}),
     ...(browser ? { browser } : {}),
     ...(options.browserDisabled?.(id) ? { browserDisabled: true as const } : {}),
   };

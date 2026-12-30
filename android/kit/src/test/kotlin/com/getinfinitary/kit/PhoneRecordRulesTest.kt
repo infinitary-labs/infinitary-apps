@@ -70,6 +70,8 @@ class PhoneRecordRulesTest {
             val wantAttention = reading["attention"]?.takeUnless { it.isNull }
             assertEquals("$name: what needs attention", wantAttention["title"].text, attention?.title)
             assertEquals("$name: its guidance", wantAttention["guidance"].text, attention?.guidance)
+            assertEquals("$name: everything it waits on, where the sentence leaves some out",
+                wantAttention?.let { said -> said["rows"].list.map { it.text } }, attention?.rows)
             assertEquals("$name: where it sits and its tone",
                 wantAttention["urgent"].bool to wantAttention["danger"].bool, attention?.urgent to attention?.danger)
             assertEquals("$name: how it closed", reading["closed"].text, PhoneRecord.closedLine(task)?.words(now))
@@ -80,7 +82,9 @@ class PhoneRecordRulesTest {
             if (end != null && end != PhoneRecord.End.dismissQuestion) {
                 val refusal = PhoneRecord.dropRefusal(task, end)
                 assertEquals("$name: why it cannot be dropped", drop["refusal"].text, refusal)
-                assertEquals("$name: Drop task's question", drop["question"].text, if (refusal == null) PhoneRecord.dropQuestion(task, end) else null)
+                assertEquals("$name: Drop task's question",
+                    drop["question"]?.takeUnless { it.isNull }?.list?.map { PhoneNamedLine(it["text"].text!!, it["rows"].list.map { row -> row.text!! }) },
+                    if (refusal == null) PhoneRecord.dropQuestion(task, end) else null)
             } else {
                 assertNull("$name: no Drop task", drop)
             }
@@ -103,13 +107,20 @@ class PhoneRecordRulesTest {
 
         val row = recorded["cases"].list.first { it["name"].text == "working, its time read" }["row"]!!
         val time = PhoneTask.read(row).timeRead!!
-        val sent = row["time"]["lanes"].list
+        val sent = row["splitTime"]["lanes"].list
         assertEquals(sent.map { it["lane"].text }, time.lanes.map { it.lane.raw })
         assertEquals(sent.map { it["totalMs"].numeric }, time.lanes.map { it.totalMs })
         val working = time.lanes.first { it.lane == PhoneTaskTime.Lane.working }
         assertEquals("a 40-minute turn fills 40 of the whole's 90 minutes", listOf(40.0 / 90), working.spans.map { time.place(it).second })
         assertEquals(Triple("", "1h 30m", " from created to now, still open"), time.wholeWords)
         assertEquals("Working, 40m", PhoneTaskTime.laneRead(working))
+
+        // Why it waited before its start (outside request #1840): a computer on an older app sends that wait in one lane.
+        val waits = setOf(PhoneTaskTime.Lane.waitingOnWork, PhoneTaskTime.Lane.waitingForStart, PhoneTaskTime.Lane.waitingInLine)
+        fun before(time: PhoneTaskTime) = time.lanes.filter { it.lane in waits }.map { PhoneTaskTime.laneRead(it) }
+        assertEquals(listOf("Waiting on other work, 5m", "Waiting for Start, 8m", "Waiting in line, 12m"), before(time))
+        val older = recorded["cases"].list.first { it["name"].text == "working, its time read from an older computer" }["row"]!!
+        assertEquals(listOf("Waiting in line, 20m"), before(PhoneTask.read(older).timeRead!!))
     }
 
     /**
@@ -122,6 +133,30 @@ class PhoneRecordRulesTest {
         fun missing(on: String) = "Mac Studio cannot get INF-10918's work: its starting ref refs/infinitary/kept/525d77ca is missing on $on."
         val sent = JsonObject(row + (json(mapOf("startNotice" to mapOf("reason" to missing("this computer")))) as JsonObject))
         assertEquals("Could not start. ${missing("MacBook Pro")}", PhoneRecord.startNotice(PhoneTask.read(sent, "MacBook Pro")))
+    }
+
+    /**
+     * INF-17786: where a task runs reads in the app's language from the facts the computer sends beside its words, and the
+     * computer's own this computer names that computer, never the phone that reads it. The words beside the facts are
+     * German to see which of the two it read; an older computer's words with no facts stay as sent.
+     */
+    @Test fun whereATaskRunsReadsFromItsFactsAndNamesTheComputer() {
+        val row = recorded["cases"].list.first { it["name"].text == "could not start" }["row"] as JsonObject
+        fun runsOn(runsOn: Map<String, Any>, home: String?) =
+            PhoneTask.read(JsonObject(row + (json(mapOf("runsOn" to runsOn)) as JsonObject)), home).runsOn
+        val automatic = runsOn(mapOf(
+            "label" to "Automatisch", "labelSaid" to mapOf("m" to "recordRunsOnAutomatic"), "source" to "project",
+            "reason" to "Dein erster Offizier wählt einen Computer, wenn diese Aufgabe startet. Sie bleibt dort.",
+            "reasonSaid" to mapOf("m" to "recordRunsOnAutomaticReason"),
+        ), "MacBook Pro")
+        assertEquals("Automatic", automatic?.label)
+        assertEquals("Your first mate chooses a computer when this task starts. It stays there.", automatic?.reason)
+        val here = mapOf("label" to "This computer", "labelSaid" to mapOf("m" to "recordRunsOnThisComputer"), "source" to "task")
+        assertEquals("MacBook Pro", runsOn(here, "MacBook Pro")?.label)
+        assertEquals("This computer", runsOn(here, null)?.label)
+        val older = runsOn(mapOf("label" to "Automatisch", "source" to "project", "reason" to "Wartet."), "MacBook Pro")
+        assertEquals("Automatisch", older?.label)
+        assertEquals("Wartet.", older?.reason)
     }
 
     /**
@@ -138,12 +173,12 @@ class PhoneRecordRulesTest {
     @Test fun aTimeThePhoneCannotReadLeavesOutOnlyTheTab() {
         val row = recorded["cases"].list.first { it["name"].text == "working, its time read" }["row"] as JsonObject
         fun task(patch: Map<String, Any?>): PhoneTask = PhoneTask.read(JsonObject(row + (json(patch) as JsonObject)))
-        val unreadable = task(mapOf("time" to mapOf("from" to "yesterday")))
+        val unreadable = task(mapOf("time" to mapOf("from" to "yesterday"), "splitTime" to mapOf("from" to "yesterday")))
         assertNull(unreadable.timeRead)
         assertEquals(listOf("info", "cards", "activity", "crewmate"), PhoneRecord.tabs(unreadable, files = 0).map { it.id })
-        val time = row["time"] as JsonObject
+        val time = row["splitTime"] as JsonObject
         val lanes = time["lanes"].list + json(mapOf("lane" to "a-lane-from-a-newer-app", "spans" to emptyList<Any>(), "totalMs" to 0))
-        val newer = task(mapOf("time" to JsonObject(time + ("lanes" to JsonArray(lanes))))).timeRead!!
+        val newer = task(mapOf("splitTime" to JsonObject(time + ("lanes" to JsonArray(lanes))))).timeRead!!
         assertEquals(PhoneTaskTime.Lane.entries.toList(), newer.lanes.map { it.lane })
     }
 
@@ -218,5 +253,24 @@ class PhoneRecordRulesTest {
         val answering = task(mapOf("updatedAt" to JsonPrimitive(updated + 60_000), "activity" to "running"))
         assertNotEquals(PhoneRecord.browserLineRead(taken), PhoneRecord.browserLineRead(answering))
         assertEquals(PhoneRecord.browserLineRead(taken), PhoneRecord.browserLineRead(task(mapOf("updatedAt" to JsonPrimitive(updated + 60_000)))))
+    }
+
+    /**
+     * INF-17646's plan, part followup-priority: nobody asks the first mate to judge a normal filing, so its record does
+     * not say they have yet to, as the Mac's does not (`RecordAttention`).
+     */
+    @Test fun aFilingTheFirstMateOwesNoReadingSaysNothingOfTheirVerdict() {
+        val row = recorded["cases"].list.first { it["name"].text == "a filing not yet started" }["row"] as JsonObject
+        fun task(patch: Map<String, Any?>): PhoneTask = PhoneTask.read(JsonObject(row + (json(patch) as JsonObject)))
+        assertNull(PhoneRecord.filingVerdict(task(mapOf("crewFiling" to mapOf("state" to "yours")))))
+        val pending = PhoneMessages.phoneRecordFirstMatePending()
+        assertEquals(pending, PhoneRecord.filingVerdict(task(mapOf("crewFiling" to mapOf("state" to "unread")))))
+        // A filing carries no state once it starts, is stopped or is queued, and nobody owes it a reading then.
+        assertNull(PhoneRecord.filingVerdict(task(mapOf("status" to "active"))))
+        val judged = task(mapOf(
+            "crewFiling" to mapOf("state" to "yours", "verdict" to "Worth a look"),
+            "filing" to mapOf("why" to "The reef moved.", "originKey" to "INF-2990", "verdict" to "Worth a look"),
+        ))
+        assertEquals(PhoneMessages.phoneRecordFirstMateVerdict(verdict = "Worth a look"), PhoneRecord.filingVerdict(judged))
     }
 }

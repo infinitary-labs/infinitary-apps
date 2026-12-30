@@ -52,6 +52,8 @@ export type JobExit = {
    * client while Infinitary ran on (`CrewSupervisor`, `SessionHost`).
    */
   interrupted?: "quit" | "crash" | "client";
+  /** With `quit`: a stop signal nobody asked for ended Infinitary, which this command may have sent (`UnaskedStopNotice`). */
+  unasked?: true;
   /** Its owner stopped it by its id (`JobManager.stopOwned`): it exited, on that stop's signal. */
   stopped?: "owner";
   /** The file its output is in, on the computer that ran it, when its client named one. */
@@ -129,7 +131,11 @@ export function withJobStop<Load extends object>(
 }
 
 export type BashOutcome =
-  | { kind: "done"; exitCode: number | null; output: string }
+  /**
+   * `file` holds the whole output when it was longer than what it gives, and
+   * `marked` what the line of the caller's `mark` said.
+   */
+  | { kind: "done"; exitCode: number | null; output: string; file?: string; marked?: string }
   | { kind: "job"; jobId: string; tail: string };
 
 /** The captain's synchronous cap (R2, round-2 decision): 3 seconds. */
@@ -283,9 +289,18 @@ export class JobManager {
   run(input: {
     ownerId: string;
     command: string;
+    /** What the shell runs for it, where that is more than the command its records and its owner name. */
+    script?: string;
+    /**
+     * A word that begins a line `script` prints for the caller alone, after a
+     * newline of its own. The line is no output: no answer, row or file has it.
+     */
+    mark?: string;
     cwd: string;
     background?: boolean;
     capMs?: number;
+    /** Ends the command while it is still inside its limit; a job goes on. */
+    signal?: AbortSignal;
     /** What the session's shell carries beyond the host's environment (`SessionSpec.shell`). */
     shell?: TaskShell;
     /**
@@ -293,7 +308,13 @@ export class JobManager {
      * its owner's stop by id included; a job its task's end or the app's
      * quit stopped never calls it.
      */
-    jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
+    jobEnded?: (end: {
+      jobId: string;
+      exitCode: number | null;
+      durationMs: number;
+      /** Where the whole output is, when it was longer than what the exit tells. */
+      file?: string;
+    }) => void;
   }): Promise<BashOutcome> {
     const id = randomUUID().slice(0, 8);
     // The shell's own id, which a task command passes on (`answering`).
@@ -327,10 +348,12 @@ export class JobManager {
       }),
       input.shell,
     );
-    const bash = gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH);
+    const bash =
+      input.shell?.enter ??
+      (gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH));
     if (!bash) return Promise.resolve({ kind: "done", exitCode: 127, output: NO_BASH });
     const sh = gitBash ?? "/bin/sh";
-    const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.command];
+    const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.script ?? input.command];
     const qos =
       this.options.belowUi === false ? { file: sh, args: shell } : atUtilityQos(sh, shell);
     // On Linux the system's out-of-memory killer picks it before the app, and it
@@ -384,11 +407,21 @@ export class JobManager {
       ...(command.kept ? { kept: true } : {}),
       output: { text: "", truncated: false },
     };
+    let marked: string | undefined;
+    const takeMarked = () => {
+      const lead = `\n${input.mark} `;
+      const at = job.output.text.lastIndexOf(lead);
+      const end = at < 0 ? -1 : job.output.text.indexOf("\n", at + 1);
+      if (end < 0) return;
+      marked = job.output.text.slice(at + lead.length, end);
+      job.output.text = job.output.text.slice(0, at) + job.output.text.slice(end + 1);
+    };
     const append = (chunk: Buffer) => {
       // Nobody hears an ended owner's command, and a purge has removed the
       // overflow files: its last output would write one again.
       if (job.stoppedBy === "owner") return;
       job.output.text += chunk.toString("utf8");
+      if (input.mark) takeMarked();
       if (job.output.text.length > OUTPUT_CAP) {
         // The live buffer only ever holds the tail (memory, not information,
         // is the constraint here); what falls off the front is not lost -
@@ -412,6 +445,13 @@ export class JobManager {
       let becameJob = false;
       let exited = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
+      const file = () =>
+        job.output.overflowFile === undefined ? {} : { file: job.output.overflowFile };
+      const abandon = () => {
+        if (becameJob || exited) return;
+        if (timer) clearTimeout(timer);
+        void this.endInLimit(job);
+      };
 
       const becomeJob = () => {
         this.limited.delete(shellId);
@@ -429,6 +469,7 @@ export class JobManager {
       });
       child.on("close", (code, signal) => {
         exited = true;
+        input.signal?.removeEventListener("abort", abandon);
         this.limited.delete(shellId);
         if (timer) clearTimeout(timer);
         this.jobs.delete(id);
@@ -452,7 +493,13 @@ export class JobManager {
             },
           });
         if (!becameJob) {
-          resolve({ kind: "done", exitCode: code, output: renderOutput(job.output) });
+          resolve({
+            kind: "done",
+            exitCode: code,
+            output: renderOutput(job.output),
+            ...file(),
+            ...(marked === undefined ? {} : { marked }),
+          });
           return;
         }
         if (job.stoppedBy === "owner" || job.stoppedBy === "quit") return;
@@ -467,7 +514,7 @@ export class JobManager {
           tail: renderOutput(job.output),
           ...(job.stoppedBy === "asked" ? { stopped: "owner" as const } : {}),
         });
-        input.jobEnded?.({ jobId: id, exitCode: code, durationMs });
+        input.jobEnded?.({ jobId: id, exitCode: code, durationMs, ...file() });
       });
 
       if (input.background) {
@@ -483,6 +530,8 @@ export class JobManager {
           if (limited.answering) timer = setTimeout(becomeJob, cap);
           else becomeJob();
         }, cap);
+        if (input.signal?.aborted) abandon();
+        else input.signal?.addEventListener("abort", abandon, { once: true });
       }
     });
   }
@@ -844,10 +893,7 @@ function renderOutput(output: { text: string; truncated: boolean; overflowFile?:
  * a long tail spills to an overflow file.
  */
 export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
-  const command =
-    exit.command.length > COMMAND_EXCERPT
-      ? `${cutText(exit.command, COMMAND_EXCERPT)}...`
-      : exit.command;
+  const command = commandExcerpt(exit.command);
   return {
     facts: {
       kind: "job-exit",
@@ -858,6 +904,7 @@ export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
       durationMs: exit.durationMs,
       ...(exit.tail ? { tail: capWithOverflow(exit.tail, "job-exit-tail", { keep: "tail" }) } : {}),
       ...(exit.interrupted ? { interrupted: exit.interrupted } : {}),
+      ...(exit.unasked ? { unasked: exit.unasked } : {}),
       ...(exit.stopped ? { stopped: exit.stopped } : {}),
       ...(exit.output ? { output: exit.output } : {}),
       ...(exit.outcome ? { outcome: exit.outcome } : {}),
@@ -865,6 +912,11 @@ export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
       ...(exit.paused ? { paused: exit.paused } : {}),
     },
   };
+}
+
+/** A job's command as a wake names it. */
+export function commandExcerpt(command: string): string {
+  return command.length > COMMAND_EXCERPT ? `${cutText(command, COMMAND_EXCERPT)}...` : command;
 }
 
 /**

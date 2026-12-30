@@ -7,7 +7,7 @@ import {
   NAMED_SECONDS,
 } from "../../../../../tests/helpers/githubRateLimitAnswers";
 import { seedDelivery } from "../../../../../tests/helpers/taskDelivery";
-import { RUN_WATCH_TICK_MS, RunWatcher } from "../../../orchestrator/runWatch";
+import { RunWatcher } from "../../../orchestrator/runWatch";
 import { type ListenedEvent, Scheduler } from "../../../orchestrator/scheduler";
 import { InboxStore } from "../../../storage/inboxStore";
 import { ScheduleStore } from "../../../storage/scheduleStore";
@@ -32,11 +32,11 @@ import { GitHubForge } from "./githubForge";
  * GitHub client. The run watch: every sequence of up to four answers, each
  * an answer or one of GitHub's five refusals. Looks: two rules on one
  * sign-in through every sequence of up to three rounds, each look an
- * answer, the recorded secondary-limit refusal or a spent allowance, with
+ * answer, the recorded secondary-limit refusal or a primary rate limit refusal, with
  * either look of a round settling first.
  */
 
-const TICK = RUN_WATCH_TICK_MS;
+const TICK = 60_000;
 const START = Date.parse("2026-12-20T10:00:00Z");
 const REPO = "kunchenguid/infinitary";
 /** The two rules' repositories, both read through one GitHub sign-in. */
@@ -184,6 +184,7 @@ async function lookCase(sequence: readonly Answer[], laterFirst: boolean) {
     integration: "github",
     connection: "github-sign-in",
     name: "GitHub",
+    kind: "github",
     event: "workflow_run_failed",
     label: "A workflow run fails",
     every: 2,

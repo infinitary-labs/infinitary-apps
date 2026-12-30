@@ -30,14 +30,16 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         public let words: String?
         /// The captain took the message back before any turn read it (`PhoneLastTurn.Reply.withdrawn`).
         public let withdrawn: Bool?
+        /// The captain interrupted the turn that read it (`PhoneLastTurn.Reply.interrupted`).
+        public let interrupted: Bool?
         public init(_ reply: PhoneLastTurn.Reply) {
             text = reply.text; problem = reply.problem; eligibility = reply.eligibility; words = reply.words
-            withdrawn = reply.withdrawn
+            withdrawn = reply.withdrawn; interrupted = reply.interrupted
         }
-        /// The line as the phone shows it: its own words for a message withdrawn unread.
-        public var shown: String { withdrawn == true ? PhoneMessages.shellLastTurnRevertedUnread() : text }
+        /// The line as the phone shows it: its own words for a message withdrawn unread or interrupted.
+        public var shown: String { PhoneLastTurn.Reply.line(text, withdrawn: withdrawn, interrupted: interrupted) }
         /// The whole reply as the Conversation shows it.
-        public var whole: String { withdrawn == true ? shown : words ?? text }
+        public var whole: String { withdrawn == true || interrupted == true ? shown : words ?? text }
     }
 
     /// Unique and ordered with `at`; the page cursor names it.
@@ -46,7 +48,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     public let at: Double
     public let kind: Kind
     /// The captain's words, or for a choice the button's words.
-    public let you: String
+    public private(set) var you: String
     public let card: Card?
     /// The first mate's reply line: a message's, or a line typed under its own card's.
     public internal(set) var reply: Reply?
@@ -60,7 +62,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     /// The words of the message this one replaced, which the captain took back to send it.
     public let replaces: String?
     /// The message's id and when the computer accepted it, from the last turn, which a take back names; nil on a round
-    /// the last turn does not hold, or from an older computer.
+    /// the last turn does not hold, or from an older computer. A page names a message an interrupt set aside itself.
     public internal(set) var askId: String?
     public internal(set) var sentAt: Double?
     /// What the captain sent beside their words (`sent-pictures`, `sent-files`): the pictures, read one by one, and the
@@ -70,6 +72,8 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     public let words: String?
     /// Said on a call with the first mate, not typed (docs/live-voice.md).
     public let spoken: Bool
+    /// The call's turn it was said in (docs/live-voice.md, "Turns"); nil from an older computer.
+    public let callTurn: String?
 
     /// The captain's words as the phone shows them: what they typed, never a file's preview the first mate read.
     public var shown: String { words ?? you }
@@ -79,7 +83,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         return files.first?.shownName ?? PhoneMessages.phoneComposerPictureOnly()
     }
 
-    private enum Keys: String, CodingKey { case id, at, kind, you, label, card, reply, answer, through, takenBack, replaces, sent, files, words, spoken }
+    private enum Keys: String, CodingKey { case id, at, kind, you, label, card, reply, answer, through, takenBack, replaces, sent, files, words, spoken, callTurn, askId }
 
     public init(from decoder: Decoder) throws {
         let keys = try decoder.container(keyedBy: Keys.self)
@@ -95,12 +99,13 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         typedAsMessage = kind == .reply && keys.contains(.reply)
         takenBack = try keys.decodeIfPresent(Bool.self, forKey: .takenBack) ?? false
         replaces = try keys.decodeIfPresent(String.self, forKey: .replaces)
-        askId = nil; sentAt = nil
+        askId = try keys.decodeIfPresent(String.self, forKey: .askId); sentAt = nil
         // A shape this phone does not know is left out, as the Mac's view leaves it, never a round lost.
         sent = (try? keys.decodeIfPresent(PhoneSentPictures.self, forKey: .sent)).flatMap { $0 }
         files = (try? keys.decodeIfPresent([PhoneSentFile].self, forKey: .files)).flatMap { $0 } ?? []
         words = try keys.decodeIfPresent(String.self, forKey: .words)
         spoken = keys.contains(.spoken)
+        callTurn = try keys.decodeIfPresent(String.self, forKey: .callTurn)
     }
 
     /// A message the phone holds before the computer read it: the last turn's.
@@ -109,6 +114,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         reply = round.reply.map(Reply.init); answer = nil; through = false; typedAsMessage = false
         takenBack = round.takenBack == true; replaces = nil; askId = round.askId; sentAt = round.sentAt
         sent = nil; files = round.files ?? []; words = round.words; spoken = round.spoken == true
+        callTurn = round.callTurn
     }
 
     /// The same round with what the last turn holds of it: the reply line, which a live reply reaches first, the id and
@@ -118,6 +124,13 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         round.reply = held.reply.map(Reply.init)
         round.askId = held.askId; round.sentAt = held.sentAt
         if held.takenBack == true { round.takenBack = true }
+        return round
+    }
+
+    /// The same round saying `you` and answered by `reply`: one turn's messages as one.
+    func saying(_ you: String, reply: Reply?) -> PhoneConversationRound {
+        var round = self
+        round.you = you; round.reply = reply
         return round
     }
 
@@ -247,5 +260,24 @@ public enum PhoneConversation {
         cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && $0.value["ended"] == .null
             && !PhoneProjectFocus.holdsBack($0, focus: focus, board: board) }
             .sorted { ($0.value["createdAt"].numeric ?? 0) > ($1.value["createdAt"].numeric ?? 0) }
+    }
+}
+
+/// What the phone draws of its calls' turns, beside the rounds the home recorded.
+extension ReadOnlySession {
+    /// INF-6366: the newest recorded rounds the strip draws from, newest first.
+    public var stripRounds: [PhoneConversationRound] {
+        PhoneConversation.strip(turn: lastTurn, page: stripPage, readAt: stripReadAt, count: PhoneConversation.roundsRead)
+    }
+
+    /// The strip's rounds, newest first, each turn of a call as one (docs/live-voice/the-words.md).
+    public var strip: [PhoneShownRound] { PhoneConversation.strip(stripRounds, turns: call.turns) }
+
+    /// The strip above a message box at rest beside a card.
+    public var stripBesideCard: [PhoneShownRound] { PhoneConversation.besideCard(stripRounds, turns: call.turns, onCall: call.on) }
+
+    /// The newest moment the record holds, as far as this phone knows: what a turn that opens now stands after.
+    var recordedUntil: Double {
+        ([lastTurn?.sentAt, lastTurn?.previous?.sentAt].compactMap(\.self) + (stripPage ?? []).map(\.at)).max() ?? 0
     }
 }

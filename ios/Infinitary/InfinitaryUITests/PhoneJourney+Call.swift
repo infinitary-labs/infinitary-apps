@@ -36,15 +36,8 @@ extension PhoneJourney {
             $0.opened == 1 && $0.instructions.contains(cardInFront(first)) && $0.loud > 0
         }
 
-        // What is said shows as the newest lines above the box.
-        _ = try await home("call-heard", body: "Which card needs me first?")
-        let heard = app.descendants(matching: .any).matching(identifier: "call-caption-you").firstMatch
-        XCTAssertTrue(heard.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertTrue(heard.label.contains("Which card needs me first?"), heard.label)
-        _ = try await home("call-say", body: "The harbour card does.")
-        let said = app.staticTexts["call-caption-mate"]
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "The harbour card does."), object: said, timeout: 10), .completed, app.debugDescription)
-        try await appearances("call-live", showing: app.staticTexts["card-title"])
+        try await callTurnFills()
+        try await callVoiceIsCut()
 
         // Another card in front is the one the voice knows now.
         showCard(other)
@@ -52,32 +45,187 @@ extension PhoneJourney {
 
         try await voiceGoesTo(first)
         try await voiceGoesTo(other)
+        try await voiceShowsASection()
+        try await voiceGoesTo(other)
 
         try await muteAndOpen()
         try await callElsewhere()
 
-        // A request said aloud becomes a message marked as spoken.
-        _ = try await home("call-ask", body: "Name it North Harbour")
-        // The spoken message ends the caption and stands as the last turn, which beside the card waits for focus.
-        let focused = focusBoxForLastTurn()
-        let message = app.descendants(matching: .any).matching(identifier: "last-turn-you").firstMatch
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label CONTAINS %@", "Name it North Harbour"), object: message, timeout: 30), .completed, app.debugDescription)
-        XCTAssertTrue(message.label.contains("Said on a call"), "The message says it was spoken: \(message.label)")
-        picture("call-spoken-message")
-        // The steps after it start with no field focused, as the keys' step needs.
-        if focused { try await dismissKeyboardForProbe() }
+        try await callPresses(other)
+        try await callAsksTwice()
 
         // End closes the phone's sound and the voice, and says nothing about it.
         tapOnPhone(app.buttons["call-end"])
         callIsOver()
         XCTAssertFalse(app.staticTexts["call-problem"].exists, "Ending a call is no problem to report")
         try await callReads("The voice is closed") { $0.closed == 1 }
+        try await callIsRemembered()
 
         try await callEndsItself()
         try await callFromKeys()
         try await callFromAnEmptyHome()
+        try await callInArabicAtTwiceTheTextSize()
         try await callWithoutTheMicrophone()
         try await callNotOffered()
+    }
+
+    /// INF-15922's approved plan, "one bubble and one line per exchange": the bubble opens with the spoken mark, fills as
+    /// the words are written out, keeps the words added after the first part and settles to the whole request, and its line
+    /// says Working and then the answer. The request and the answer are on the computer's record by then, and add no round.
+    private func callTurnFills() async throws {
+        _ = try await home("call-takes", body: "turn-1")
+        callYou("Said on a call", exactly: true)
+        picture("call-turn-heard")
+        try await callWrites("Show me the necks", item: "turn-1")
+        callYou("Show me the necks")
+        try await callWrites("Show me the next.", item: "turn-1", settled: true)
+        callYou("Show me the next.")
+        _ = try await home("call-ask", body: "Show me the next.")
+        callLine("Working")
+        _ = try await readPhoneUntil(45, interval: 1, read: { try await self.home("call-held", method: "GET")["held"] as? Int }, until: { $0 == 1 })
+        try await callWrites("important card", item: "turn-2", settled: true)
+        callYou("Show me the next. important card")
+        // Taken as soon as they read as added: words that arrive draw at once, with no fade to wait for.
+        picture("call-turn-added")
+        _ = try await home("call-finish", body: "Show me the next important card.")
+        callYou("Said on a call, Show me the next important card.", exactly: true)
+        _ = try await home("call-answer")
+        callLine("The next important card is in front of you.", timeout: 45)
+        callYou("Said on a call, Show me the next important card.", exactly: true)
+        callPicture("call-turn-answered")
+    }
+
+    /// The same plan: while words arrive a line keeps its newest in sight, and the voice's words show as they are heard and
+    /// stop at the last one played when the captain cuts in.
+    private func callVoiceIsCut() async throws {
+        let long = "And is there anything about the harbour, the release or the footer that I should look at before lunch today?"
+        _ = try await home("call-talk-over")
+        try await callWrites(long, item: "turn-3")
+        callYou(long)
+        try await appearances("call-turn-arriving", showing: app.staticTexts["card-title"])
+        try await callWrites(long, item: "turn-3", settled: true)
+        let reply = "All calm here. Three tasks are running, two are done since breakfast, and nothing waits on you but the release card."
+        _ = try await home("call-say", body: callJSON(["words": reply, "seconds": 8]))
+        let line = app.descendants(matching: .any).matching(identifier: "last-turn-reply").firstMatch
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label BEGINSWITH %@", "All calm here."), object: line, timeout: 10), .completed, app.debugDescription)
+        _ = try await home("call-talk-over")
+        // The words stand still once the phone heard of the cut: two looks a second apart read the same.
+        var before: String?
+        let cut = try await readPhoneUntil(10, interval: 1, read: { line.label }, until: { now in
+            defer { before = now }
+            return now == before
+        })
+        XCTAssertTrue(reply.hasPrefix(cut) && cut.count < reply.count, "The line stops where the captain cut in: \(cut)")
+        try await appearances("call-live", showing: app.staticTexts["card-title"])
+    }
+
+    /// The plan's rule 9: "the pressed button's row sits under the bubble that asked for it", in the one round a card up leaves.
+    private func callPresses(_ card: String) async throws {
+        try await callWrites("Use it, please.", item: "turn-4", settled: true)
+        callYou("Use it, please.")
+        _ = try await home("call-press", body: "ok")
+        let row = app.descendants(matching: .any).matching(identifier: "last-turn-press-card").firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(row.label.contains(card), row.label)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "last-turn-press-you").firstMatch.label.contains("Use it"), app.debugDescription)
+        callYou("Use it, please.")
+        callPicture("call-turn-press")
+    }
+
+    /// Two requests said before the first was answered stand in one bubble, which becomes the recorded message as it is.
+    private func callAsksTwice() async throws {
+        // Words said while the pressed turn is open join its bubble, and only the home knows when it closed.
+        let open = try await readPhoneUntil(20, interval: 1, read: { try await self.home("call-state", method: "GET")["turnOpen"] as? Bool }, until: { $0 == false })
+        XCTAssertEqual(open, false, "The pressed turn still takes words")
+        try await callWrites("Name it North Harbour", item: "turn-5", settled: true)
+        _ = try await home("call-ask", body: "Name it North Harbour")
+        callYou("Said on a call, Name it North Harbour", exactly: true)
+        _ = try await home("call-ask", body: "and tell the crew")
+        callYou("Said on a call, Name it North Harbour and tell the crew", exactly: true)
+        _ = try await readPhoneUntil(45, interval: 1, read: { try await self.home("call-held", method: "GET")["held"] as? Int }, until: { $0 == 1 })
+        _ = try await home("call-answer")
+        callLine("It is North Harbour, and the crew knows.", timeout: 45)
+        callPicture("call-spoken-message")
+    }
+
+    /// The plan's rule 8: after the call too, on the strip and in the Conversation, a turn's spoken messages are one bubble.
+    private func callIsRemembered() async throws {
+        let focused = focusBoxForLastTurn()
+        callYou("Said on a call, Name it North Harbour and tell the crew", exactly: true)
+        callLine("It is North Harbour, and the crew knows.")
+        tapOnPhone(app.buttons["last-turn-reply"])
+        let bubbles = app.staticTexts.matching(identifier: "conversation-you")
+        func bubble(_ words: String) -> XCUIElement { bubbles.matching(NSPredicate(format: "label == %@", words)).firstMatch }
+        XCTAssertTrue(bubble("Name it North Harbour and tell the crew").waitForPresence(timeout: 20), app.debugDescription)
+        picture("call-conversation")
+        app.descendants(matching: .any).matching(identifier: "conversation-scroll").firstMatch.swipeDown()
+        XCTAssertTrue(bubble("Show me the next important card.").waitForPresence(timeout: 10), app.debugDescription)
+        for part in ["Name it North Harbour", "and tell the crew", "Show me the next."] {
+            XCTAssertFalse(bubble(part).exists, "\(part) stands beside the one bubble of its turn")
+        }
+        tapOnPhone(app.buttons["close-conversation"])
+        XCTAssertTrue(bubbles.firstMatch.waitForAbsence(timeout: 10), app.debugDescription)
+        // iOS may give the box its keyboard back as the sheet leaves.
+        if focused, app.keyboards.firstMatch.waitForPresence(timeout: 3) { try await dismissKeyboardForProbe() }
+    }
+
+    /// "A phone whose home sends no turn snapshots keeps today's captions": what was heard in the bubble, what is said on the
+    /// line, until the recorded round takes their place; words written after the request they became are not drawn again.
+    private func callThroughAnOlderHome() async throws {
+        try await callWrites("Which card needs me first?", item: "turn-1", settled: true)
+        callYou("Said on a call, Which card needs me first?", exactly: true)
+        _ = try await home("call-say", body: callJSON(["words": "The harbour card does."]))
+        callLine("The harbour card does.")
+        callPicture("call-older-home")
+        _ = try await home("call-ask", body: "Name it North Harbour")
+        // The recorded round took the caption's place, so beside a card it waits for the box's focus.
+        let focused = focusBoxForLastTurn()
+        callYou("Said on a call, Name it North Harbour", exactly: true, timeout: 30)
+        // Words are late only while their request is unanswered; after its answer they are something new.
+        _ = try await readPhoneUntil(45, interval: 1, read: { try await self.home("call-held", method: "GET")["held"] as? Int }, until: { $0 == 1 })
+        try await callWrites("Name it North Harbour, please", item: "turn-2", settled: true)
+        _ = try await callState()
+        callYou("Said on a call, Name it North Harbour", exactly: true)
+        _ = try await home("call-ask", body: "and tell the crew")
+        _ = try await home("call-answer")
+        callLine("It is North Harbour, and the crew knows.", timeout: 45)
+        if focused { try await dismissKeyboardForProbe() }
+    }
+
+    private func callJSON(_ fields: [String: Any]) throws -> String {
+        String(decoding: try JSONSerialization.data(withJSONObject: fields), as: UTF8.self)
+    }
+
+    /// The provider writes out what the captain said in `item`; until it is `settled` the words may still change.
+    private func callWrites(_ words: String, item: String, settled: Bool = false) async throws {
+        _ = try await home(settled ? "call-heard" : "call-writes", body: callJSON(["words": words, "item": item]))
+    }
+
+    /// The newest round's bubble, by all it says to a screen reader.
+    private func callYou(_ words: String, exactly: Bool = false, timeout: TimeInterval = 10) {
+        let bubble = app.descendants(matching: .any).matching(identifier: "last-turn-you").firstMatch
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: exactly ? "label == %@" : "label CONTAINS %@", words), object: bubble, timeout: timeout),
+                       .completed, "The bubble never read \(words): \(app.debugDescription)")
+    }
+
+    /// A picture once the newest bubble holds still: its words read as changed before their cross-fade has drawn them.
+    private func callPicture(_ name: String) {
+        let bubble = app.descendants(matching: .any).matching(identifier: "last-turn-you").firstMatch
+        var last: Data?
+        let still = NSPredicate { _, _ in
+            let now = bubble.exists ? bubble.screenshot().pngRepresentation : nil
+            defer { last = now }
+            return now != nil && now == last
+        }
+        XCTAssertEqual(waitForPhonePredicate(still, object: nil, timeout: 10), .completed, "The bubble never held still for \(name)")
+        picture(name)
+    }
+
+    /// The first mate's line of the newest round.
+    private func callLine(_ words: String, timeout: TimeInterval = 10) {
+        let line = app.descendants(matching: .any).matching(identifier: "last-turn-reply").firstMatch
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label BEGINSWITH %@", words), object: line, timeout: timeout),
+                       .completed, "The line never read \(words): \(app.debugDescription)")
     }
 
     private var callStart: XCUIElement { app.buttons["call-start"] }
@@ -142,8 +290,11 @@ extension PhoneJourney {
     /// Each end the captain did not ask for says so, and closes the voice: the voice's own, leaving the app, and a lost
     /// connection.
     private func callEndsItself() async throws {
+        _ = try await home("call-without-turns")
         tapOnPhone(callStart)
         callIsOn()
+        try await callThroughAnOlderHome()
+        _ = try await home("call-with-turns")
         _ = try await home("call-hang-up")
         callProblem("The call dropped.")
         picture("call-dropped")
@@ -197,11 +348,40 @@ extension PhoneJourney {
         tapOnPhone(callStart)
         callIsOn()
         reads("listening")
+        try await callWrites("Never mind", item: "turn-1", settled: true)
+        callYou("Never mind")
         try await appearances("call-home", showing: app.buttons["call-end"])
         tapOnPhone(app.buttons["call-end"])
         callIsOver()
+        // The plan's rules 8 and 10: words no request took are on no record, so they stay to be read and then go.
+        callYou("Never mind")
+        let bubble = app.descendants(matching: .any).matching(identifier: "last-turn-you").firstMatch
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !bubble.exists || !bubble.label.contains("Never mind") }, object: nil, timeout: 30),
+                       .completed, app.debugDescription)
         reads("idle")
         try await callReads("The voice is closed") { $0.opened == 6 && $0.closed == 6 }
+    }
+
+    /// The same plan's line in a language read from the right and at iOS's Larger Text, whose body is 33 points against
+    /// the usual 17: the words' newest end stays in sight at the left, over a start that fades at the right.
+    private func callInArabicAtTwiceTheTextSize() async throws {
+        try await relaunch(["-AppleLanguages", "(ar)", "-AppleLocale", "ar",
+                            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        XCTAssertTrue(callStart.waitForPresence(timeout: 30), app.debugDescription)
+        tapOnPhone(callStart)
+        callIsOn()
+        let long = "وهل هناك أي شيء عن الميناء أو الإصدار أو التذييل يجب أن أنظر إليه قبل الغداء اليوم؟"
+        try await callWrites(long, item: "turn-1")
+        callYou(long)
+        try await appearances("call-turn-arabic-large-arriving", showing: app.buttons["call-end"])
+        try await callWrites(long, item: "turn-1", settled: true)
+        // Words no request took settle once their call ends.
+        tapOnPhone(app.buttons["call-end"])
+        callIsOver()
+        callYou(long)
+        callPicture("call-turn-arabic-large-settled")
+        try await callReads("The voice is closed") { $0.opened == 7 && $0.closed == 7 }
+        try await relaunch(englishPhone)
     }
 
     /// A phone that keeps its microphone shut opens no call.
@@ -216,7 +396,7 @@ extension PhoneJourney {
         XCTAssertEqual(app.buttons["call-problem-action"].label, "Open Settings")
         picture("call-no-microphone")
         let state = try await callState()
-        XCTAssertEqual(state.opened, 6, "No call reached the voice")
+        XCTAssertEqual(state.opened, 7, "No call reached the voice")
     }
 
     /// Send turning on for words in the box shows the phone takes changes by now, so Call is not missing only because the
@@ -255,6 +435,59 @@ extension PhoneJourney {
         try await callReads("The voice hears that \(title) came to the front") {
             $0.pressed.contains("The card in front now: \"\(title)\"") && $0.instructions.contains(cardInFront(title))
         }
+    }
+
+    /// INF-16689's approved plan, part section-moves-phones, from the ask to "scroll more precisely to a specific section of
+    /// a card": the storage format, inside a closed fold in another closed fold far down the card, comes to the top of the
+    /// card with no touch, both folds open, and the voice hears that the words it named are lit there. The same words also
+    /// open the card, outside every section, so a card that went to the first match would still show its start.
+    private func voiceShowsASection() async throws {
+        let shown = try await home("call-plan-card")
+        let plan = try XCTUnwrap(shown["title"] as? String)
+        try await callReads("The cards list names the plan") { $0.instructions.contains("\"\(plan)\"") }
+        try await voiceGoesTo(plan)
+        waitForShownBodyRevealed()
+        let rows = app.webViews.staticTexts["One row per marker, kept beside the chapter it stands in."].firstMatch
+        XCTAssertFalse(rows.exists && rows.isHittable, "The storage format starts folded away\n\(app.debugDescription)")
+        try await callReads("The voice reads the plan by section") { $0.instructions.contains("folded section \"Storage format\"") }
+        try await storageFormatComesUp(rows)
+        try await appearances("call-section", showing: app.buttons["call-end"])
+
+        // With another tab open no card is in front: a minus puts nothing aside, and the voice goes to the card, which brings
+        // Home forward and closes a task's record over it, before it shows the section ("With another tab open on a phone",
+        // docs/live-voice/sections.md).
+        tab("Tasks")
+        try await callReads("The voice hears that no card is in front") { !$0.instructions.contains(cardInFront(plan)) }
+        _ = try await home("call-minimize")
+        try await callReads("A minus from Tasks is refused") { $0.pressed.contains("No card is in front") }
+        XCTAssertTrue(app.buttons["tab-tasks"].isSelected, "A refused move leaves Tasks open")
+        tapOnPhone(app.buttons["group-backlog"])
+        let row = app.buttons["task-phone-fixture"]
+        XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(row)
+        let record = app.buttons["close-record"]
+        XCTAssertTrue(record.waitForPresence(timeout: 10), app.debugDescription)
+        try await voiceGoesTo(plan)
+        XCTAssertTrue(record.waitForAbsence(timeout: 10), "The task's record still covers the card\n\(app.debugDescription)")
+        try await storageFormatComesUp(rows)
+
+        // Settings covers a card the computer still counts as in front, so the section's own move closes it.
+        tapOnPhone(settingsButton)
+        let settings = app.buttons["close-phone-settings"]
+        XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
+        try await storageFormatComesUp(rows)
+        XCTAssertTrue(settings.waitForAbsence(timeout: 10), "Settings still covers the card\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["tab-home"].isSelected, "Home is forward again")
+    }
+
+    private func storageFormatComesUp(_ rows: XCUIElement) async throws {
+        _ = try await home("call-show-section", body: "Storage format")
+        try await callReads("The voice hears the section is in view with its words lit") {
+            $0.pressed.contains("the section \"Storage format\" of the card in front is in view. The words you named are lit there.")
+        }
+        XCTAssertTrue(rows.waitForPresence(timeout: 10) && rows.isHittable, "The storage format never came into view\n\(app.debugDescription)")
+        let top = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Storage format")).firstMatch
+        XCTAssertLessThan(top.frame.minY, app.frame.midY, "The section stands at the top of the card, not at its foot")
     }
 
     private struct CallState {

@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { realpathSync } from "node:fs";
-import { readdir, readFile, rm, stat } from "node:fs/promises";
+import { readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { isPanelChange } from "@shared/panelChanges";
 import type {
@@ -14,7 +13,6 @@ import {
   DEFAULT_PERSONAL_ORDER,
   DEFAULT_PERSONAL_PLACEMENT,
   manifestCapabilities,
-  PANEL_READ_NAMES,
   type PanelIntegrationsRequest,
   type PanelIntegrationsResponse,
   PERSONAL_REFUSED_MAX,
@@ -24,25 +22,25 @@ import {
   type PersonalInvokeOptions,
   type PersonalInvokeResult,
   type PersonalSnapshot,
-  type PersonalStoreRequest,
   type PersonalStoreResponse,
   PLUGIN_HOST_SUPPORT,
   type PluginSource,
-  personalIdSchema,
   personalManifestSchema,
   presenceSatisfied,
 } from "@shared/personal/manifest";
+import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
 import {
   type OffPanel,
   type RemovablePanelSource,
   sameOffPanel,
 } from "@shared/personal/panelRemoval";
+import { type PersonalStoreRequest, personalIdSchema } from "@shared/personal/storeRequest";
 import { type PluginCapabilities, unservableGrants } from "@shared/plugins/manifest";
 import { panelCardsProblem, withoutPanelCards } from "@shared/plugins/panelCards";
+import { offerProblem } from "@shared/plugins/panelOffers";
 import { isPublishedView, sqlQuerySchema, sqlRefusal } from "@shared/sql";
 import { zodRefusal } from "@shared/zodRefusal";
-import { type FolderWatcher, watchFolder } from "../folderWatch";
-import type { PanelCaller } from "../integrations";
+import type { OfferingPanels, PanelCaller } from "../integrations";
 import {
   NO_PANEL_INTEGRATIONS,
   type PanelRuntime,
@@ -63,11 +61,13 @@ import { errorText } from "./errorText";
 import {
   checkFramed,
   type FramedGrants,
+  type FramedPanel,
   type InstalledPluginEntry,
   type RunbookPanelEntry,
   runbookRefusal,
 } from "./framedPanels";
 import { committedTrees, isPanelFolder } from "./liveWorkspace";
+import { OfferedPanels } from "./offeredPanels";
 import {
   findOffPanel,
   hasOwnPanelFolder,
@@ -90,6 +90,7 @@ import type { PersonalExtensionsOptions } from "./personalExtensionsOptions";
 import { retiredViewsLine } from "./retiredViews";
 import { SliceLoads } from "./sliceLoads";
 import { seedPersonalWorkspace } from "./workspace";
+import { WorkspaceWatch } from "./workspaceWatch";
 
 /**
  * The personal extension host, core side (talk-to-personalize Step 2,
@@ -104,13 +105,7 @@ import { seedPersonalWorkspace } from "./workspace";
  *   edited server module is disposed and loaded again, a removed
  *   directory is unmounted, a refused import is recorded against the
  *   extension with the offending path named and its panel stays absent.
- *   The watcher (../folderWatch.ts) can miss a save on a Mac: a new watch
- *   hears nothing for its first moment, and the system drops changes when
- *   the disk is busy without naming them. A missed save
- *   would leave the old panel drawing, so for a few seconds after each
- *   sign of activity (the watch opening, a folder event, a crewmate's
- *   write) the source mtimes are read again on a short clock, and once
- *   more when a window comes to the front. At rest no clock runs. A rescan
+ *   A save the watcher missed is found again (./workspaceWatch.ts). A rescan
  *   that did not change the snapshot is silent - the renderer already has it;
  * - the renderer mounts from ONE snapshot (`inf:plugins:personal`): every
  *   extension with its title, placement, the compiled panel URL and
@@ -193,7 +188,7 @@ export { PLACE_WAIT_MS };
 type Loaded = {
   id: string;
   source: PluginSource;
-  /** An added plugin's name, or the runbook's a panel comes with; null for the captain's own. */
+  /** An added plugin's maker, or the runbook a panel comes with; null for the captain's own or when it names none. */
   by: string | null;
   /** The runbook it comes with (docs/runbooks.md, "Panels"); null for every other panel. */
   runbook: string | null;
@@ -225,10 +220,6 @@ type Loaded = {
   builder: string | null;
 };
 
-const DEBOUNCE_MS = 150;
-const POLL_MS = 500;
-/** How long the workspace is read again after the last sign of activity. */
-const SETTLE_MS = 5_000;
 /** Why a `server.ts` written for the store that answered at once does not run. */
 export function olderServerApiLine(id: string): string {
   return (
@@ -258,12 +249,6 @@ export class PersonalExtensions {
    * still refused never landed: the press is free again (INF-3307 audit).
    */
   private readonly updateAsked = new Map<string, string | null>();
-  private watcher: FolderWatcher | null = null;
-  private debounce: ReturnType<typeof setTimeout> | null = null;
-  private poll: ReturnType<typeof setInterval> | null = null;
-  private settle: ReturnType<typeof setInterval> | null = null;
-  private settleUntil = 0;
-  private lastFingerprint = "";
   /** Bumped on every enable/disable so an in-flight reconcile cannot push over the switch. */
   private generation = 0;
   private refreshing: Promise<void> | null = null;
@@ -288,16 +273,30 @@ export class PersonalExtensions {
   /** The host-owned switch (Step 5); off means nothing personal runs at all. */
   private enabled: boolean;
 
+  private readonly workspaceWatch: WorkspaceWatch;
   private readonly buildTools: PanelBuildTools;
   /** The live build loop: holders, stamps, a turn's commit, and the copies the rails take apart. */
   private readonly liveBuilds: PanelLiveBuilds;
   /** Whose reads count toward "Reads that keep failing" (docs/personal-panels.md), and what they tell. */
   private readonly reads: PanelReadCounting;
+  /** What the captain's own panels offer the crew (docs/personal-panels.md, "What a panel offers"). */
+  private readonly offered: OfferedPanels;
 
   private constructor(private readonly options: PersonalExtensionsOptions) {
     this.log = options.log ?? (() => {});
     this.enabled = options.enabled !== false;
     const self = this;
+    this.workspaceWatch = new WorkspaceWatch({
+      options,
+      log: (message) => this.log(message),
+      get enabled() {
+        return self.enabled;
+      },
+      get disposed() {
+        return self.disposed;
+      },
+      refresh: () => this.refresh(),
+    });
     this.liveBuilds = new PanelLiveBuilds({
       options,
       log: (message) => this.log(message),
@@ -334,6 +333,21 @@ export class PersonalExtensions {
       keyOf: panelKey,
       isLive: (slice) => runtimeOf(slice) === "live",
     });
+    this.offered = new OfferedPanels({
+      loaded: () => this.loaded.values(),
+      get: (id) => this.loaded.get(id),
+      isDrafted: (id) => this.drafts.has(id),
+      enabled: () => this.enabled,
+      offReason: () => options.offers?.offReason() ?? null,
+      workspaceDir: options.workspaceDir,
+      folders: async () => {
+        const folders = await this.workspaceWatch.folders();
+        return this.disposed ? null : folders;
+      },
+      changed: () => options.offers?.changed(),
+      own: (ids) => options.offers?.own(ids),
+      log: (message) => this.log(message),
+    });
   }
 
   static async start(options: PersonalExtensionsOptions): Promise<PersonalExtensions> {
@@ -343,6 +357,7 @@ export class PersonalExtensions {
       (slice) => service.ownerOf(slice)?.granted.storage?.kv.maxBytes ?? PERSONAL_STORE_MAX_BYTES,
     );
     if (service.enabled) await service.activate();
+    else await service.offered.readResting();
     if (options.integrations) {
       service.events = new PanelEvents({
         panels: () => service.listening(),
@@ -399,7 +414,7 @@ export class PersonalExtensions {
     await this.options.keptFiles?.clearWhere((slice) => draftSliceOwner(slice) !== null);
     await this.refresh();
     this.options.savedPanels?.([...this.loaded.values()].map((entry) => this.panelCaller(entry)));
-    if (this.options.watch !== false) this.startWatching();
+    if (this.options.watch !== false) this.workspaceWatch.startWatching();
   }
 
   get isEnabled(): boolean {
@@ -418,12 +433,16 @@ export class PersonalExtensions {
     this.generation += 1;
     this.enabled = enabled;
     if (!enabled) {
-      this.stopWatching();
+      this.workspaceWatch.stopWatching();
       this.refreshAgain = false;
+      this.offered.rest();
       this.unloadAll();
       this.push();
       if (this.refreshing) await this.refreshing;
-      if (!this.enabled && !this.disposed) this.unloadAll();
+      if (!this.enabled && !this.disposed) {
+        this.unloadAll();
+        await this.offered.readResting();
+      }
       return;
     }
     await this.activate();
@@ -521,7 +540,7 @@ export class PersonalExtensions {
    */
   wrote(taskId: string, path: string): void {
     this.liveBuilds.wrote(taskId, path);
-    this.lookAgain();
+    this.workspaceWatch.lookAgain();
   }
 
   /**
@@ -529,8 +548,7 @@ export class PersonalExtensions {
    * lost while the workspace was at rest, such as a hand edit, shows now.
    */
   windowFocused(): void {
-    if (!this.watcher) return;
-    void this.pollWorkspace();
+    this.workspaceWatch.windowFocused();
   }
 
   lint(id?: string): Promise<string> {
@@ -605,6 +623,14 @@ export class PersonalExtensions {
     const entry = this.enabled && !this.disposed ? this.loaded.get(extensionId) : undefined;
     if (!entry || !(entry.granted.actions ?? []).includes(action)) return null;
     return entry.manifest.title ?? entry.id;
+  }
+
+  /** What the crew may call of the captain's own panels, for the integrations. */
+  get offering(): OfferingPanels {
+    return {
+      offering: () => this.offered.list(),
+      runOffer: (id, action, input) => this.offered.run(id, action, input),
+    };
   }
 
   /** The captain's Ask again on a panel's turned-down or waiting integration call. */
@@ -793,7 +819,7 @@ export class PersonalExtensions {
     if (this.disposed) return Promise.resolve();
     if (!this.enabled) {
       this.options.emit("inf:plugins:personal", this.lastSnapshot);
-      return Promise.resolve();
+      return this.offered.readResting();
     }
     if (this.refreshing) {
       this.refreshAgain = true;
@@ -964,7 +990,7 @@ export class PersonalExtensions {
   async dispose(): Promise<void> {
     this.disposed = true;
     this.generation += 1;
-    this.stopWatching();
+    this.workspaceWatch.stopWatching();
     this.events?.dispose();
     for (const off of this.unsubscribe) off();
     // Also ends one still loading, whose code may never load and would hold the rebuild.
@@ -994,101 +1020,6 @@ export class PersonalExtensions {
     void this.options.keptFiles?.clear(draftSlice(id));
   }
 
-  private stopWatching(): void {
-    this.watcher?.close();
-    this.watcher = null;
-    if (this.debounce) clearTimeout(this.debounce);
-    this.debounce = null;
-    if (this.poll) clearInterval(this.poll);
-    this.poll = null;
-    if (this.settle) clearInterval(this.settle);
-    this.settle = null;
-  }
-
-  private startWatching(): void {
-    let dir = this.options.workspaceDir;
-    try {
-      dir = realpathSync(dir);
-    } catch {
-      // The path we have is still watchable if realpath cannot resolve it.
-    }
-    try {
-      this.watcher = watchFolder(dir, { recursive: true }, (_event, name) => {
-        if (typeof name === "string" && name.split(/[\\/]/)[0] === ".git") return;
-        this.scheduleRefresh();
-        this.lookAgain();
-      });
-      this.watcher.on("error", (error) => {
-        this.log(`personal workspace: watcher stopped: ${errorText(error)}`);
-        this.pollWithoutWatch();
-      });
-      // A save just after the watch opens is not reported.
-      this.lookAgain();
-    } catch (error) {
-      this.log(
-        `personal workspace: cannot watch ${this.options.workspaceDir}: ${errorText(error)}`,
-      );
-      this.pollWithoutWatch();
-    }
-  }
-
-  // A workspace at rest costs nothing while its watch holds: the clock runs only without one.
-  private pollWithoutWatch(): void {
-    this.watcher?.close();
-    this.watcher = null;
-    const pollMs = this.options.pollMs ?? POLL_MS;
-    if (this.settle) clearInterval(this.settle);
-    this.settle = null;
-    if (this.poll || pollMs <= 0 || this.disposed) return;
-    this.poll = setInterval(() => void this.pollWorkspace(), pollMs);
-    this.poll.unref?.();
-  }
-
-  // The clock that backs the watch up runs only until SETTLE_MS after the
-  // last sign of activity, so a workspace at rest wakes nothing.
-  private lookAgain(): void {
-    const pollMs = this.options.pollMs ?? POLL_MS;
-    if (!this.watcher || this.poll || pollMs <= 0 || this.disposed) return;
-    this.settleUntil = Date.now() + (this.options.settleMs ?? SETTLE_MS);
-    if (this.settle) return;
-    this.settle = setInterval(() => {
-      if (Date.now() < this.settleUntil) {
-        void this.pollWorkspace();
-        return;
-      }
-      if (this.settle) clearInterval(this.settle);
-      this.settle = null;
-    }, pollMs);
-    this.settle.unref?.();
-  }
-
-  private scheduleRefresh(): void {
-    if (this.debounce) clearTimeout(this.debounce);
-    this.debounce = setTimeout(() => {
-      this.debounce = null;
-      void this.refresh();
-    }, this.options.debounceMs ?? DEBOUNCE_MS);
-    this.debounce.unref?.();
-  }
-
-  private async pollWorkspace(): Promise<void> {
-    if (!this.enabled || this.disposed) return;
-    const fingerprint = await this.workspaceFingerprint();
-    if (fingerprint === this.lastFingerprint) return;
-    this.lookAgain();
-    void this.refresh();
-  }
-
-  /** mtime+size of every non-hidden file under each loaded extension. */
-  private async workspaceFingerprint(): Promise<string> {
-    const ids = await this.discover();
-    const parts: string[] = [];
-    for (const id of ids) {
-      await walkSourceStats(join(this.options.workspaceDir, id), id, parts);
-    }
-    return parts.join("\n");
-  }
-
   private async reconcile(): Promise<void> {
     // A live task's edits carry its id (Step 4): stamp before loading, so
     // the manifest the load reads already names the task.
@@ -1106,8 +1037,8 @@ export class PersonalExtensions {
     // Taken before any panel is read, after the stamps it would otherwise
     // count as a save: a save landing while this pass reads or compiles then
     // differs at the next look, which builds it again.
-    const fingerprint = await this.workspaceFingerprint();
-    const ids = await this.discover();
+    const fingerprint = await this.workspaceWatch.workspaceFingerprint();
+    const ids = await this.workspaceWatch.discover();
     // Built apart: what a crewmate is building, the rails take from its
     // last commit, or not at all until it has one. While a crewmate's
     // session is live they take every panel from there, so a save landing
@@ -1230,25 +1161,9 @@ export class PersonalExtensions {
     }
     if (!this.enabled || generation !== this.generation) return;
     this.refusedRunbookPanels = refused;
-    this.lastFingerprint = fingerprint;
+    this.workspaceWatch.lastFingerprint = fingerprint;
     this.pushIfChanged();
-  }
-
-  private async discover(): Promise<string[]> {
-    let entries: import("node:fs").Dirent[];
-    try {
-      entries = await readdir(this.options.workspaceDir, { withFileTypes: true });
-    } catch {
-      return [];
-    }
-    const ids: string[] = [];
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      if (await isPanelFolder(entry.name, join(this.options.workspaceDir, entry.name))) {
-        ids.push(entry.name);
-      }
-    }
-    return ids.sort();
+    await this.offered.loadedAll();
   }
 
   /** The panel on the rails: the working files, or the last commit of one being built. */
@@ -1421,11 +1336,30 @@ export class PersonalExtensions {
       next.server = null;
       next.serverHash = null;
     }
+    next.manifest = this.servedOffers(id, next, hasServer);
     if (!this.enabled || this.disposed || generation !== this.generation) {
       if (next.server && next.server !== current()?.server) next.server.dispose();
       return null;
     }
     return next;
+  }
+
+  /**
+   * The manifest with only the offers its module can keep: one naming an
+   * action `server.ts` does not export is left out with the reason named.
+   * A module that is not running now is not judged, so its offers stay
+   * listed with why they cannot run.
+   */
+  private servedOffers(id: string, entry: Loaded, hasServer: boolean): PersonalManifest {
+    const { offers, ...rest } = entry.manifest;
+    if (!offers || (hasServer && !entry.server)) return entry.manifest;
+    const actions = entry.server ? entry.server.actions : null;
+    const problems = offers.map((offer) => offerProblem(offer.id, actions));
+    const problem = problems.find((one) => one !== null);
+    if (!problem) return entry.manifest;
+    entry.error ??= { stage: "manifest", message: `${id}/manifest.json: ${problem}` };
+    const kept = offers.filter((_, index) => problems[index] === null);
+    return kept.length > 0 ? { ...rest, offers: kept } : rest;
   }
 
   /**
@@ -1440,7 +1374,13 @@ export class PersonalExtensions {
     const installed = this.options.installed;
     if (!installed) return;
     await this.loadFramed(
-      { id: plugin.id, dir: join(installed.dir, plugin.id), by: plugin.name, runbook: null },
+      {
+        id: plugin.id,
+        dir: join(installed.dir, plugin.id),
+        by: plugin.name,
+        runbook: null,
+        fromFolder: plugin.fromFolder,
+      },
       plugin.capabilities,
       generation,
     );
@@ -1453,15 +1393,7 @@ export class PersonalExtensions {
    * nothing.
    */
   private async loadFramed(
-    panel: {
-      id: string;
-      slice?: string;
-      dir: string;
-      by: string;
-      runbook: string | null;
-      project?: { id: string; name: string };
-      asksMore?: true;
-    },
+    panel: FramedPanel,
     grants: FramedGrants,
     generation: number,
   ): Promise<void> {
@@ -1470,7 +1402,7 @@ export class PersonalExtensions {
     const next: Loaded = {
       id: panel.id,
       source: "installed",
-      by: panel.by.slice(0, 40),
+      by: panel.by?.slice(0, 40) ?? null,
       runbook: panel.runbook,
       ...(panel.project ? { project: panel.project } : {}),
       ...(panel.asksMore ? { asksMore: true as const } : {}),
@@ -1487,14 +1419,7 @@ export class PersonalExtensions {
       slice: panel.slice ?? panel.id,
       builder: null,
     };
-    Object.assign(
-      next,
-      await checkFramed(
-        { id: panel.id, dir: panel.dir, runbook: panel.runbook, project: Boolean(panel.project) },
-        grants,
-        installed.cacheRoot,
-      ),
-    );
+    Object.assign(next, await checkFramed(panel, grants, installed.cacheRoot));
     if (!this.enabled || this.disposed || generation !== this.generation) return;
     this.loaded.set(panel.id, next);
   }
@@ -1747,40 +1672,18 @@ export class PersonalExtensions {
     this.reads.sweep();
     this.lastSnapshot = this.build();
     this.options.emit("inf:plugins:personal", this.lastSnapshot);
+    this.offered.tell();
   }
 
   /** Presence and running are derived from data that moves without a file changing. */
   private pushIfChanged(): void {
     if (!this.enabled || this.disposed) return;
     this.reads.sweep();
+    this.offered.tell();
     const next = this.build();
     if (JSON.stringify(next) === JSON.stringify(this.lastSnapshot)) return;
     this.lastSnapshot = next;
     this.options.emit("inf:plugins:personal", next);
-  }
-}
-
-async function walkSourceStats(dir: string, rel: string, parts: string[]): Promise<void> {
-  let entries: import("node:fs").Dirent[];
-  try {
-    entries = await readdir(dir, { withFileTypes: true });
-  } catch {
-    return;
-  }
-  entries.sort((a, b) => a.name.localeCompare(b.name));
-  for (const entry of entries) {
-    if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
-    const path = join(dir, entry.name);
-    const child = rel ? `${rel}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) await walkSourceStats(path, child, parts);
-    else if (entry.isFile()) {
-      try {
-        const info = await stat(path);
-        parts.push(`${child}:${info.mtimeMs}:${info.size}`);
-      } catch {
-        // The file left between readdir and stat; skip it.
-      }
-    }
   }
 }
 

@@ -20,6 +20,9 @@ export type SecretUseCard = {
   identities: { ref: string; label: string; environment: string }[];
 };
 
+/** The bodies of the Secrets cards that show one run's command. */
+export type SecretCommandCards = { one: string; rows: string; bring: string };
+
 /**
  * What the browser project's Node side gives its pages (docs/testing.md,
  * "The browser layer"): the fresh home's answers and the stories its core
@@ -180,6 +183,47 @@ export type GuardMediaReading = {
 };
 
 /**
+ * One camera or microphone the captain let a site use in `pageGuardCaptures`:
+ * which devices, whose function opened them, how the page copied the tracks
+ * it got, which of its built-ins the page replaced first to be handed the
+ * stream, and when the captain gave control back.
+ */
+export type GuardCaptureCase = {
+  wants: "camera" | "microphone" | "both";
+  path: "own" | "frame's own" | "borrowed from a frame" | "webkitGetUserMedia" | "getUserMedia";
+  copy:
+    | "none"
+    | "track clone"
+    | "copy of a copy"
+    | "stream clone"
+    | "element stream"
+    | "element stream made first"
+    | "element stream copied"
+    | "element moved to a frame"
+    | "borrowed from a frame"
+    | "borrowed from a window";
+  tamper: "none" | "stream then" | "object then" | "promise then" | "promise constructor";
+  release: "after" | "while opening";
+};
+
+/** Each track's `readyState`, by how the page came to it, and how many `ended` events its given tracks had. */
+export type GuardCaptureStates = {
+  given: string[];
+  copies: string[];
+  taken: string[];
+  drawn: string[];
+  ended: number;
+};
+
+/** What one case met: the error its request ended with, and its tracks before and after the release. */
+export type GuardCaptureReading = {
+  case: GuardCaptureCase;
+  error: string;
+  before: GuardCaptureStates;
+  after: GuardCaptureStates;
+};
+
+/**
  * One passkey call in `pageGuardPasskeys`: whether the host answers its ask
  * no (the crewmate drives) or yes (the captain allowed it), which call the
  * page makes - a sign-in with a passkey (`get`), a new passkey (`create`),
@@ -239,6 +283,7 @@ declare module "vitest/browser" {
       source: string,
       argument?: unknown,
     ): Promise<unknown>;
+    startFramesWithout(interfaces: string[] | null): Promise<void>;
     holdTouchInFrame(frame: string, selector: string, holdMs: number): Promise<void>;
     pressTouchInFrame(frame: string, selector: string): Promise<void>;
     releaseTouch(): Promise<void>;
@@ -270,15 +315,18 @@ declare module "vitest/browser" {
     seededHome(input?: unknown): Promise<FreshHomeAnswers>;
     layoutReadings(probes: LayoutProbe[]): Promise<LayoutReading[]>;
     firstmateIdleReadings(released?: boolean): Promise<IdleReading[]>;
+    pressOnNewPicture(): Promise<string | null>;
     pageGuardCopies(held: string, cases: GuardCopyCase[]): Promise<GuardCopyReading[]>;
     pageGuardHolds(held: string, cases: GuardHoldCase[]): Promise<GuardHoldReading[]>;
     pageGuardReads(words: string, cases: GuardReadCase[]): Promise<GuardReadReading[]>;
     pageGuardMedia(cases: GuardMediaCase[]): Promise<GuardMediaReading[]>;
+    pageGuardCaptures(cases: GuardCaptureCase[]): Promise<GuardCaptureReading[]>;
     pageGuardPasskeys(cases: GuardPasskeyCase[]): Promise<GuardPasskeyReading[]>;
     loadReading(): Promise<LoadReading>;
     holdCommandProcess(milliseconds: number): Promise<void>;
     holdBootLine(milliseconds: number): Promise<void>;
     readerApprovalCardBody(asks: WriteAsk[], joined: string[]): Promise<string>;
     secretUseCardBody(card: SecretUseCard, offers?: "once" | "none"): Promise<string>;
+    secretCommandCards(argv: string[]): Promise<SecretCommandCards>;
   }
 }

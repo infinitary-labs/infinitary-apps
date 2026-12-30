@@ -4,17 +4,14 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { hostPlatform } from "../../src/core/platform";
 import { secretsAllowWords } from "../../src/shared/captainAllowances";
-import {
-  SECRET_DEVICE_WORDS,
-  SECRET_ROWS_WORDS,
-  SECRETS_WORDS,
-  secretRowField,
-} from "../../src/shared/secrets";
+import { SECRET_DEVICE_WORDS, SECRET_ROWS_WORDS, secretRowField } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
+import { pressAllow } from "./allowMenu";
 import { cardBody } from "./frames";
 import type { LaunchedApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { regionShot, windowShot } from "./pictures";
+import { joinByLink } from "./replacedPage";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { clickInBody, shownCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
@@ -87,9 +84,7 @@ test("an approving Mac's window allows a shared card's ticked rows with one pres
       env: { INFINITARY_DEVICE_NAME: AIR },
     });
     const win = air;
-    await win.page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(win.page, invite.link);
     await expect(win.page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
       "in-reach",
@@ -154,7 +149,7 @@ test("an approving Mac's window allows a shared card's ticked rows with one pres
       await clickInBody(box);
       await expect(box).not.toBeChecked();
       await regionShot(shownEntry(win.page), test.info().outputPath("window-shared-card.png"));
-      await pressKey(card.getByRole("button", { name: SECRETS_WORDS.once, exact: true }), "Enter");
+      await pressAllow(card, "once");
       await expect
         .poll(runs, { timeout: 30_000 })
         .toEqual(TASKS.slice(0, 6).map((_, i) => `--run-${i}`));

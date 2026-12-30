@@ -33,8 +33,9 @@ struct PhoneRecordRulesTests {
     /// card that names it.
     private struct Files: Decodable { let files: [Item]; let pictures: [Item]; let recordings: [Item]; let sounds: [Item]; let count: Int }
     private struct Item: Decodable, Equatable { var id: String? = nil; var src: String? = nil; let card: String }
-    private struct Attention: Decodable { let title: String; let guidance: String; let urgent: Bool; let danger: Bool }
-    private struct Drop: Decodable { let refusal: String?; let question: String? }
+    private struct Attention: Decodable { let title: String; let guidance: String; let urgent: Bool; let danger: Bool; let rows: [String] }
+    private struct Drop: Decodable { let refusal: String?; let question: [Line]? }
+    private struct Line: Decodable, Equatable { let text: String; let rows: [String] }
 
     private func fixture() throws -> Fixture {
         let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
@@ -78,6 +79,7 @@ struct PhoneRecordRulesTests {
             let attention = PhoneRecord.attention(task, now: recorded.now)
             #expect(attention?.title == reading.attention?.title, "\(name): what needs attention")
             #expect(attention?.guidance == reading.attention?.guidance, "\(name): its guidance")
+            #expect(attention?.rows == reading.attention?.rows, "\(name): everything it waits on, where the sentence leaves some out")
             #expect(attention?.urgent == reading.attention?.urgent && attention?.danger == reading.attention?.danger,
                     "\(name): where it sits and its tone")
             #expect(PhoneRecord.closedLine(task)?.words(now: recorded.now) == reading.closed, "\(name): how it closed")
@@ -86,7 +88,7 @@ struct PhoneRecordRulesTests {
             if let end = bar?.end, end != .dismissQuestion {
                 let refusal = PhoneRecord.dropRefusal(task, end: end)
                 #expect(refusal == reading.drop?.refusal, "\(name): why it cannot be dropped")
-                #expect((refusal == nil ? PhoneRecord.dropQuestion(task, end: end) : nil) == reading.drop?.question,
+                #expect((refusal == nil ? PhoneRecord.dropQuestion(task, end: end).map { Line(text: $0.text, rows: $0.rows) } : nil) == reading.drop?.question,
                         "\(name): Drop task's question")
             } else {
                 #expect(reading.drop == nil, "\(name): no Drop task")
@@ -170,13 +172,21 @@ struct PhoneRecordRulesTests {
         let recorded = try fixture()
         let reading = try #require(recorded.cases.first { $0.name == "working, its time read" })
         let time = try #require(reading.row.timeRead)
-        let sent = try #require(reading.row.time)
+        let sent = try #require(reading.row.splitTime)
         #expect(time.lanes.map(\.lane.rawValue) == sent["lanes"].list.map { $0["lane"].text ?? "" })
         #expect(time.lanes.map(\.totalMs) == sent["lanes"].list.map { $0["totalMs"].numeric ?? -1 })
         let working = try #require(time.lanes.first { $0.lane == .working })
         #expect(working.spans.map { time.place($0).width } == [40.0 / 90], "a 40-minute turn fills 40 of the whole's 90 minutes")
         #expect(time.wholeWords.length == "1h 30m" && time.wholeWords.after == " from created to now, still open")
         #expect(PhoneTaskTime.laneRead(working) == "Working, 40m")
+
+        // Why it waited before its start (outside request #1840): a computer on an older app sends that wait in one lane.
+        let before = { (time: PhoneTaskTime) in
+            time.lanes.filter { [.waitingOnWork, .waitingForStart, .waitingInLine].contains($0.lane) }.map(PhoneTaskTime.laneRead)
+        }
+        #expect(before(time) == ["Waiting on other work, 5m", "Waiting for Start, 8m", "Waiting in line, 12m"])
+        let older = try #require(recorded.cases.first { $0.name == "working, its time read from an older computer" }?.row.timeRead)
+        #expect(before(older) == ["Waiting in line, 20m"])
     }
 
     /// A time the phone cannot read leaves out the Timeline tab and keeps the record; a lane it does not know is left out.
@@ -188,13 +198,13 @@ struct PhoneRecordRulesTests {
         let task = { (patch: [String: Any]) throws -> PhoneTask in
             try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row.merging(patch) { $1 }))
         }
-        let unreadable = try task(["time": ["from": "yesterday"]])
+        let unreadable = try task(["time": ["from": "yesterday"], "splitTime": ["from": "yesterday"]])
         #expect(unreadable.timeRead == nil)
         #expect(PhoneRecord.tabs(unreadable).map(\.id) == ["info", "cards", "activity", "crewmate"])
-        var time = try #require(row["time"] as? [String: Any])
+        var time = try #require(row["splitTime"] as? [String: Any])
         let lanes = try #require(time["lanes"] as? [[String: Any]])
         time["lanes"] = lanes + [["lane": "a-lane-from-a-newer-app", "spans": [[String: Any]](), "totalMs": 0]]
-        let newer = try #require(try task(["time": time]).timeRead)
+        let newer = try #require(try task(["splitTime": time]).timeRead)
         #expect(newer.lanes.map(\.lane) == PhoneTaskTime.Lane.allCases)
     }
 
@@ -227,6 +237,33 @@ struct PhoneRecordRulesTests {
         let sent = try JSONSerialization.data(withJSONObject: row.merging(["startNotice": ["reason": missing("this computer")]]) { $1 })
         let task = try PhoneWords.decoder(home: "MacBook Pro").decode(PhoneTask.self, from: sent)
         #expect(PhoneRecord.startNotice(task) == "Could not start. \(missing("MacBook Pro"))")
+    }
+
+    /// INF-17786: where a task runs reads in the phone's language from the facts the computer sends beside its words,
+    /// and the computer's own this computer names that computer, never the phone that reads it. The words beside the
+    /// facts are German to see which of the two it read; an older computer's words with no facts stay as sent.
+    @Test func whereATaskRunsReadsFromItsFactsAndNamesTheComputer() throws {
+        let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
+        let recorded = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let cases = try #require(recorded["cases"] as? [[String: Any]])
+        let row = try #require(cases.first { $0["name"] as? String == "could not start" }?["row"] as? [String: Any])
+        let runsOn = { (runsOn: [String: Any], home: String?) throws -> PhoneTask.RunsOn? in
+            let sent = try JSONSerialization.data(withJSONObject: row.merging(["runsOn": runsOn]) { $1 })
+            return try PhoneWords.decoder(home: home).decode(PhoneTask.self, from: sent).runsOn
+        }
+        let automatic = try runsOn([
+            "label": "Automatisch", "labelSaid": ["m": "recordRunsOnAutomatic"], "source": "project",
+            "reason": "Dein erster Offizier wählt einen Computer, wenn diese Aufgabe startet. Sie bleibt dort.",
+            "reasonSaid": ["m": "recordRunsOnAutomaticReason"],
+        ], "MacBook Pro")
+        #expect(automatic?.label == "Automatic")
+        #expect(automatic?.reason == "Your first mate chooses a computer when this task starts. It stays there.")
+        let here = ["label": "This computer", "labelSaid": ["m": "recordRunsOnThisComputer"], "source": "task"] as [String: Any]
+        #expect(try runsOn(here, "MacBook Pro")?.label == "MacBook Pro")
+        #expect(try runsOn(here, nil)?.label == "This computer")
+        let older = try runsOn(["label": "Automatisch", "source": "project", "reason": "Wartet."], "MacBook Pro")
+        #expect(older?.label == "Automatisch")
+        #expect(older?.reason == "Wartet.")
     }
 
     /// INF-14793: a failed or interrupted task's newest problem is the computer's own words, so where it says this
@@ -263,5 +300,23 @@ struct PhoneRecordRulesTests {
         let answering = try task(["updatedAt": updated + 60_000, "activity": "running"])
         #expect(PhoneRecord.browserLineRead(taken) != PhoneRecord.browserLineRead(answering))
         #expect(PhoneRecord.browserLineRead(taken) == PhoneRecord.browserLineRead(try task(["updatedAt": updated + 60_000])))
+    }
+
+    /// INF-17646's plan, part followup-priority: nobody asks the first mate to judge a normal filing, so its record
+    /// does not say they have yet to, as the Mac's does not (`RecordAttention`).
+    @Test func aFilingTheFirstMateOwesNoReadingSaysNothingOfTheirVerdict() throws {
+        let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
+        let recorded = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let cases = try #require(recorded["cases"] as? [[String: Any]])
+        let row = try #require(cases.first { $0["name"] as? String == "a filing not yet started" }?["row"] as? [String: Any])
+        let task = { (patch: [String: Any]) throws -> PhoneTask in
+            try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row.merging(patch) { $1 }))
+        }
+        #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "yours"]])) == nil)
+        #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "unread"]])) == PhoneMessages.phoneRecordFirstMatePending())
+        // A filing carries no state once it starts, is stopped or is queued, and nobody owes it a reading then.
+        #expect(PhoneRecord.filingVerdict(try task(["status": "active"])) == nil)
+        let judged = try task(["crewFiling": ["state": "yours", "verdict": "Worth a look"], "filing": ["why": "The reef moved.", "originKey": "INF-2990", "verdict": "Worth a look"]])
+        #expect(PhoneRecord.filingVerdict(judged) == PhoneMessages.phoneRecordFirstMateVerdict(verdict: "Worth a look"))
     }
 }

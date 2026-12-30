@@ -1,7 +1,10 @@
 import { type AbilityChoice, type DeviceAbility, grantOf } from "@shared/deviceAbilities";
 import {
+  browserFirewallWords,
   type DeviceAddresses,
+  type DeviceFirewall,
   type DeviceInvite,
+  type FirewallWords,
   firewallWords,
   type HomeFirewall,
   LINK_SAY,
@@ -25,6 +28,7 @@ import {
 } from "./devicesWords";
 import { tailnetStanding } from "./deviceTailnet";
 import { PhoneCode } from "./PhoneCode";
+import { PressedButton, pendingWhile, usePressed } from "./PressedButton";
 import { SectionLabel, SettingError, SettingRow } from "./settingRows";
 
 /**
@@ -45,27 +49,36 @@ export function panelForAnotherComputer(panel: LinkPanel | null): boolean {
   return panel?.state === "open" && panel.make !== "user-command";
 }
 
+/** What the line says of what the home's look found at each port, or null when it found nothing. */
+function foundWords(
+  firewall: HomeFirewall | undefined,
+  browsers: DeviceFirewall | undefined,
+): (FirewallWords & { name: HomeFirewall["name"] }) | null {
+  if (firewall) return { name: firewall.name, ...firewallWords(firewall, browsers) };
+  return browsers ? { name: browsers.name, ...browserFirewallWords(browsers) } : null;
+}
+
 /**
- * A home's firewall that may keep its other computers out (design
- * skill `components/devices/DevicesTab`, "A home's firewall"): two
- * lines in `--warn`, and the way to let them in.
+ * A home's firewall that may keep its other computers out, or browsers on
+ * other devices, or both (design skill `components/devices/DevicesTab`, "A
+ * home's firewall"): two lines in `--warn`, and the one way to let them in.
+ * Nothing where neither is kept out.
  */
 export function FirewallLine({
   firewall,
+  browsers,
   under = "panel",
 }: {
-  firewall: HomeFirewall;
+  firewall?: HomeFirewall | undefined;
+  browsers?: DeviceFirewall | undefined;
   under?: "panel" | "address";
 }) {
   const here = useHereAs();
-  const { lines, way } = firewallWords(firewall);
+  const found = foundWords(firewall, browsers);
+  if (!found) return null;
+  const { name, lines, way } = found;
   return (
-    <div
-      className="fm-devices-firewall"
-      data-device-firewall={firewall.name}
-      data-under={under}
-      role="note"
-    >
+    <div className="fm-devices-firewall" data-device-firewall={name} data-under={under} role="note">
       <div className="fm-devices-firewall-say">{here(lines.join(" "))}</div>
       <code className="fm-devices-firewall-way">{way}</code>
     </div>
@@ -193,22 +206,22 @@ export function WaysSection({
           <div className="fm-devices-ways-foot">
             <p>{WAYS_WORDS.foot}</p>
             <div className="fm-devices-ways-actions">
-              <Button
+              <PressedButton
                 size="sm"
                 variant="secondary"
-                disabled={busy === "link"}
+                busy={busy === "link"}
                 onClick={() => onCopyWay("link")}
               >
                 {WAYS_WORDS.copyLink}
-              </Button>
-              <Button
+              </PressedButton>
+              <PressedButton
                 size="sm"
                 variant="secondary"
-                disabled={busy === "link"}
+                busy={busy === "link"}
                 onClick={() => onCopyWay("command")}
               >
                 {WAYS_WORDS.copyCommand}
-              </Button>
+              </PressedButton>
             </div>
           </div>
         </div>
@@ -254,6 +267,9 @@ export function TailscaleWayRow({
    */
   standing?: { text: string; warn: boolean } | undefined;
 }) {
+  const [tryingAgain, tryAgain] = usePressed(busy);
+  const [signingOut, signOut] = usePressed(busy);
+  const turning = busy && !tryingAgain && !signingOut;
   const running = tailscale.enabled && tailscale.state === "running";
   // With no sign-in link, Tailscale's last sign-in error says why none came
   // (docs/devices.md, "Built-in Tailscale"); a link is the way on either way.
@@ -371,7 +387,16 @@ export function TailscaleWayRow({
         {signIn === "unreachable" && onToggle && (
           <span className="fm-devices-tailscale-actions" data-tailscale-try-again="">
             {/* Turning it on again restarts the helper, which tries Tailscale's sign-in service at once. */}
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => onToggle(true)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              {...pendingWhile(tryingAgain)}
+              disabled={busy}
+              onClick={() => {
+                tryAgain();
+                onToggle(true);
+              }}
+            >
               {m.settingsDevicesTryAgain()}
             </Button>
           </span>
@@ -394,7 +419,16 @@ export function TailscaleWayRow({
         )}
         {running && onLogout && (
           <span className="fm-devices-tailscale-actions" data-tailscale-sign-out="">
-            <Button size="sm" variant="ghost" disabled={busy} onClick={onLogout}>
+            <Button
+              size="sm"
+              variant="ghost"
+              {...pendingWhile(signingOut)}
+              disabled={busy}
+              onClick={() => {
+                signOut();
+                onLogout();
+              }}
+            >
               {m.settingsDevicesTailscaleSignOut()}
             </Button>
           </span>
@@ -402,7 +436,9 @@ export function TailscaleWayRow({
       </span>
       <Switch
         checked={tailscale.enabled}
-        disabled={busy || (!tailscale.enabled && !tailscale.available)}
+        disabled={!tailscale.enabled && !tailscale.available}
+        off={busy && !turning}
+        pending={turning}
         aria-label={switchLabel ?? m.settingsDevicesTailscaleSwitchLabel()}
         onChange={(checked) => onToggle?.(checked)}
       />
@@ -552,14 +588,14 @@ export function LinkPanelView({
               : m.settingsDevicesExpiredComputerReady()}
           </div>
         </div>
-        <Button
+        <PressedButton
           variant="secondary"
           size="sm"
-          disabled={busy === "link"}
+          busy={busy === "link"}
           onClick={() => onMake(panel.make, panel.can ? grantOf(panel.can) : undefined)}
         >
           {m.settingsDevicesMakeNewOne()}
-        </Button>
+        </PressedButton>
       </div>
     );
   if (panel.state === "app" || panel.make === "phone")
@@ -653,7 +689,12 @@ function PhonePanel({
           <>
             <PhoneStores />
             <div className="fm-devices-panel-foot">
-              <Button size="sm" disabled={busy === "link"} onClick={() => onPhoneStep("join")}>
+              {/* The step above it asks for the same link. */}
+              <Button
+                size="sm"
+                {...pendingWhile(busy === "link")}
+                onClick={() => onPhoneStep("join")}
+              >
                 {m.settingsDevicesPanelPhoneHaveApp()}
               </Button>
               <Button variant="ghost" size="sm" onClick={onDone}>

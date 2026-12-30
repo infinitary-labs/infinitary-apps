@@ -24,14 +24,17 @@ import { AxiChannel, type TaskShell } from "../axi/channel";
 import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
+import { HomeAnswers } from "../browser/homeAnswers";
 import { keptPagesIn } from "../browser/keptPages";
+import { type BrowserWatchWants, type PagePicture, PLAIN_WATCH } from "../browser/pagePictures";
 import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
 import { WebSignIns } from "../browser/webSignIns";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { writePrivate } from "../devices/identity";
+import type { TaskEnvironments } from "../environments/taskEnvironments";
 import type { TaskFiles } from "../files/taskFiles";
-import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
 import type { JobStop } from "../jobs/jobManager";
 import type { LoadLine, TaskLoad } from "../placed/loadLine";
@@ -39,6 +42,7 @@ import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { keepsThere, taskStopsCommand } from "../tasks/taskStops";
+import { taskCloneAt } from "../workspace/taskCloneFile";
 
 /**
  * The browsers of the tasks a computer that runs work holds
@@ -90,6 +94,8 @@ export type ComputerBrowsersOptions = {
   /** This computer's folder for the tasks' keys, emptied when the channel opens and closes. */
   keysDir: string;
   load?: LoadLine;
+  /** The containers of this computer's tasks, where their pages are served. */
+  environments?: Pick<TaskEnvironments, "enterOf" | "loopback">;
   /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
   stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
@@ -176,11 +182,12 @@ export class ComputerBrowsers {
   private readonly watching = new Map<string, Watching>();
   /** A fact being told per task, and whether it changed again meanwhile. */
   private readonly telling = new Map<string, { again: boolean }>();
-  /** A picture being sent per task, and the newest one that came meanwhile. */
-  private readonly sending = new Map<string, { next?: HostBrowserFrame }>();
+  /** A picture being sent per kind and task, and the newest one that came meanwhile. */
+  private readonly sending = new Map<string, { next?: PagePicture }>();
   private closed = false;
   private homeKeyRead = false;
   private homeKeyHeld: HomeKey | undefined;
+  private readonly homeKeyAnswers = new HomeAnswers();
   private readonly unsubscribePolicy: (() => void) | undefined;
   private readonly unsubscribeShell: (() => void) | undefined;
   readonly browsers: TaskBrowsers;
@@ -200,6 +207,7 @@ export class ComputerBrowsers {
       max: taskBrowserLimit(options.size ?? thisComputerSize()),
       disabled,
       installedOnly: (task) => this.installedOnly(task),
+      inside: async (task) => options.environments?.loopback(task),
       // The organization's browser rules here are the strictest of this
       // computer's own and its home's (docs/managed-policy.md).
       rules: () =>
@@ -268,7 +276,11 @@ export class ComputerBrowsers {
       ...(options.taskFolder
         ? {
             kept: keptPagesIn(options.taskFolder),
-            starts: new PageStarts({ folderOf: options.taskFolder }),
+            starts: new PageStarts({
+              folderOf: options.taskFolder,
+              enterOf: (task) => options.environments?.enterOf(task),
+              inside: async (task) => options.environments?.loopback(task),
+            }),
           }
         : {}),
       ...(options.signInsDir ? { signIns: new WebSignIns(options.signInsDir) } : {}),
@@ -344,16 +356,25 @@ export class ComputerBrowsers {
       this.keepHomeKey({ installedOnly: false, rules: null });
       return false;
     }
-    const said = await this.options
-      .tell("inf:work:browser-policy", [{ task }])
-      .then((answer) => workRequests["inf:work:browser-policy"].response.parse(answer))
-      .catch(() => undefined);
-    if (!said) return undefined;
-    const rules = listsChange(changes, HOME_BROWSER_RULES)
-      ? (said.rules ?? UNKNOWN_HOME_BROWSER_RULES)
-      : null;
-    this.keepHomeKey({ installedOnly: said.installedOnly, rules });
-    return said.installedOnly;
+    try {
+      await this.homeKeyAnswers.newest(
+        task,
+        async () =>
+          workRequests["inf:work:browser-policy"].response.parse(
+            await this.options.tell("inf:work:browser-policy", [{ task }]),
+          ),
+        (said) =>
+          this.keepHomeKey({
+            installedOnly: said.installedOnly,
+            rules: listsChange(changes, HOME_BROWSER_RULES)
+              ? (said.rules ?? UNKNOWN_HOME_BROWSER_RULES)
+              : null,
+          }),
+      );
+    } catch {
+      return undefined;
+    }
+    return this.homeKey()?.installedOnly;
   }
 
   /**
@@ -370,11 +391,15 @@ export class ComputerBrowsers {
   }
 
   /**
-   * The home's policy changed: asked again for an open task, so its browser
-   * keys hold here without waiting for the next browser to open.
+   * The home's policy changed: asked again for an open task, or else for the
+   * one last asked for, whose browser may be starting on the answer before the
+   * change, so its browser keys hold here without waiting for the next open.
    */
   private async homePolicyChanged(): Promise<void> {
-    const task = [...this.known].find((each) => this.browsers.fact(each)?.state === "open");
+    this.homeKeyAnswers.changed();
+    const task =
+      [...this.known].find((each) => this.browsers.fact(each)?.state === "open") ??
+      this.homeKeyAnswers.askedFor;
     if (task === undefined) return;
     if ((await this.askHome(task)) !== undefined) this.policyChanged();
   }
@@ -488,6 +513,7 @@ export class ComputerBrowsers {
               Date.now,
               this.options.leftBehind,
               keepsThere(tools.keeps),
+              Boolean(taskCloneAt(this.options.workingCopy?.(task) ?? "")),
             ),
           }
         : {}),
@@ -562,8 +588,10 @@ export class ComputerBrowsers {
           ),
         };
       case "inf:task-browser:watch": {
-        const [{ task, watching }] = request as BrowserOrderRequest<"inf:task-browser:watch">;
-        if (watching && !this.disabled()) this.watch(task);
+        const [{ task, watching, paced, plain }] =
+          request as BrowserOrderRequest<"inf:task-browser:watch">;
+        if (watching && !this.disabled())
+          this.watch(task, paced ? { plain: plain === true, paced } : PLAIN_WATCH);
         else this.unwatch(task);
         return { ok: true };
       }
@@ -666,10 +694,11 @@ export class ComputerBrowsers {
     }
   }
 
-  private watch(task: string): void {
-    if (this.watching.has(task)) return;
-    const sink: BrowserFrameSink = (frame) => this.sendFrame(task, frame);
-    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink) });
+  private watch(task: string, wants: BrowserWatchWants): void {
+    // The same sink keeps the room a view gave the page when what they want changes.
+    const sink: BrowserFrameSink =
+      this.watching.get(task)?.sink ?? ((picture, paced) => this.sendFrame(task, picture, paced));
+    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink, wants) });
   }
 
   private unwatch(task: string): void {
@@ -680,27 +709,29 @@ export class ComputerBrowsers {
   }
 
   /**
-   * One picture home, while the captain watches: one at a time per task,
+   * One picture home, while the captain watches: one at a time per task and
+   * kind, so the stream never takes the place of a paced picture,
    * and only the newest of those that came meanwhile, so a slow connection
    * shows the page as it is now rather than as it was.
    */
-  private sendFrame(task: string, frame: HostBrowserFrame): void {
-    const sending = this.sending.get(task);
+  private sendFrame(task: string, frame: PagePicture, paced?: true): void {
+    const slot = `${paced ? "paced" : "plain"} ${task}`;
+    const sending = this.sending.get(slot);
     if (sending) {
       sending.next = frame;
       return;
     }
-    const state: { next?: HostBrowserFrame } = {};
-    this.sending.set(task, state);
-    const send = (picture: HostBrowserFrame): void => {
+    const state: { next?: PagePicture } = {};
+    this.sending.set(slot, state);
+    const send = (picture: PagePicture): void => {
       void this.options
-        .tell("inf:work:browser-frame", [{ task, frame: picture }])
+        .tell("inf:work:browser-frame", [{ task, frame: picture, ...(paced ? { paced } : {}) }])
         .catch(() => undefined)
         .finally(() => {
           const next = state.next;
           state.next = undefined;
           if (next && this.watching.has(task)) send(next);
-          else this.sending.delete(task);
+          else this.sending.delete(slot);
         });
     };
     send(frame);

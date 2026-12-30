@@ -162,8 +162,28 @@ A computer with no crew keeps no seat, so the others close up; its first crewmat
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
 The machine name sits 20 px under the cluster's edge and follows its seat.
 
-**The crew layer is the window.**
-With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `crewCanvas.ts`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
+**The crew layer is as large as its drawing.**
+With one computer or several,
+the two crew canvases are centered on the first mate and as large as what the frame draws,
+in steps of 32 px and never under 320 px a side (`drawnBox` in `canvasFit.ts`):
+macOS blends the see-through window's changed pixels with the desktop again on every frame,
+a clear canvas's included.
+They grow in the frame that needs more room and shrink, to the most needed meanwhile, after two seconds of needing less (`CanvasFit`).
+A warp,
+the supernova or a meteor fidget takes at least 832 px of width and 960 px of height,
+and the stage's height where that is more;
+the storm's light trails up to 480 px above the first mate,
+past the window's own height in all but tall windows.
+A drawing that reaches further from its point than `drawnBox` counts is cut off,
+so it grows that reach with it;
+`canvasFit.property.test.ts` paints made-up crews and every effect and fails on any ink outside.
+The stage around them stays the window's width,
+and its height less the room the activity line and the input keep (`sceneBox` in `crewCanvas.ts`),
+never smaller than the home formation's 560 px square or than the scene reaches;
+a crewmate's name fits that width.
+The canvases lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
+What they draw past the formation is no box's overflow (`contain: layout` around each canvas, `CrewOrbit.tsx`),
+so nothing around them can scroll to it.
 At rest the scene keeps clear of each rail that reserves room from it (below); a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
 A rail's empty space is stage: only its panels, the create-your-own-panel slot and More take the pointer (`design/styles.css`), so a crewmate under the space above collapsed headers at a rail's foot opens its summary and its task as anywhere else (`tests/browser/crew-under-rail.test.tsx`).
 No box holds a crewmate in (captain, INF-5726: "why can't we just let the crewmates render anywhere without being bounded? two computers' animations can totally overlap"): a companion's circle and a task's moons keep their formation-scaled radii wherever they ride, so they may pass beyond the window's edge, under the top bar or the input, or over another computer's cluster or the first mate, and no cluster's seat moves apart for them.
@@ -493,7 +513,7 @@ Empty rosters show no names.
 
 A label fades in by opacity alone over `--dur-med` with `--ease-out` each time it shows: a model assigned while its crewmate orbits, a reroute's new name, the return from two orbits to one, a choice other than Off picked, and every time the stage is drawn again (at launch and back from Settings).
 Under reduced motion it keeps an even `--dur-fade`, like the state word; hiding is immediate (captain, FI3-843: "a quick fade in - consistent with our other transitions").
-Labels narrow at the canvas edge and ellipsize, never shrink the type.
+Labels narrow at the stage's edge and ellipsize, never shrink the type.
 The formation’s fit is countered for the text so it remains 11 px even at the minimum window height.
 A label is part of its crewmate: pointing at it, or focusing it from the keyboard, opens that crewmate's summary - which carries the complete model name and title - and pauses the stage like pointing at the crewmate itself; a click or Enter opens its task record, and Esc lets it go.
 The separate full-name plate under the formation is gone (captain, FI3-398: "fold it in").
@@ -584,7 +604,7 @@ Once the record's read answers, the whole projection is that read's, the same on
 | DIFFICULTY (strip) | how hard the task is, the level its routing asked for, as the `SlotBadge` Settings → Models draws it (On demand, Hard, Normal, Simple); the served level when the record cannot say; absent before routing | the routing decision's `asked` (`modelReason`), else `tasks.board` `tier`, the level the crewmate's solid shows |
 | PULL REQUEST, REVIEW (strip) | the pull request (or branch) by its label as plain text, then its checks as the merge card's dot and one state with how long they have run or took (`running for 11m`, `passed in 14m`), and on a second row a review's verdict; absent until the task has a change or a checks reading, except that a task with no change shows the newest run it started by hand and the app watched in a CHECKS cell (`docs/forge.md`, "The checks cell's time") | `tasks.board` `delivery`, the state through `currentCheckState` (`not read for this version` for a reading of an earlier version) |
 | PRIORITY (strip) | the record's word for a priority other than normal (Urgent, High, Low), first on the strip's second row before a review; absent at normal | `tasks.board` `priority`, through `taskPriorityWords` (`src/shared/taskFacts.ts`) |
-| Reasoning, footnote, check counts, watch schedules (record only) | the reasoning its session opened at, why it is lower than its level asks, every check state's count, a refusal's reason and each watch's next read; the summary never shows them (INF-2528) | `tasks.detail` `reasoning` (`docs/routing.md` "Reasoning effort"), `delivery`, `waits` |
+| Reasoning, footnote, check counts, named watches (record only) | the reasoning its session opened at, why it is lower than its level asks, every check state's count, a refusal's reason and each named watch; the summary never shows them (INF-2528) | `tasks.detail` `reasoning` (`docs/routing.md` "Reasoning effort"), `delivery`, `waits` |
 | Why this model (record only) | a disclosure under the strip drawing the steps that chose the model, kind then difficulty then model, with the allowance bars of the models weighed at that level and why each other model did not take the work; the summary never shows it (INF-1714, INF-11730) | `tasks.detail` `modelReason` and `modelChoice` (`docs/routing.md` "Why this model on the task record") |
 
 The status, the task title, the project, the tags and the first mate's verdict wrap in full.

@@ -22,16 +22,23 @@ export const MAC_UNIT_FILES = [
   "src/core/freeze/readyTime.integration.test.ts",
   // The kernel's memory answers beside the vm_stat and sysctl they replace.
   "src/main/host/macMemoryNative.integration.test.ts",
+  // The kernel's answer for which file a program runs once an install moved it away.
+  "src/main/installedCopy.integration.test.ts",
   // The kernel's physical footprint of a real program, and a heavy run's peak read from it.
   "src/core/placed/processResources.integration.test.ts",
   "src/core/placed/loadPeak.integration.test.ts",
   // The graphics driver's entries beside the ioreg that prints them.
   "src/core/placed/macGraphics.integration.test.ts",
+  // The graphics program, which only a Mac builds, over CoreFoundation's own values.
+  "src/core/placed/macGraphics.test.ts",
   // APFS cloning and macOS filesystem behavior.
   "src/core/folderMove/copy.test.ts",
   "src/core/folderMove/move.test.ts",
   "tests/install-clones.test.ts",
+  "tests/copy-record.integration.test.ts",
   "src/core/tasks/restingTaskFiles.integration.test.ts",
+  // lsof's own fields for whether a stand-in virtual machine writes outside a task's folders.
+  "src/core/tasks/leftoverPrograms.integration.test.ts",
   "src/core/workspace/sharedFiles.integration.test.ts",
   "src/core/workspace/sharedFiles.bounded.test.ts",
   "src/core/standby/keeperClones.integration.test.ts",
@@ -45,6 +52,7 @@ export const MAC_UNIT_FILES = [
   "src/core/workspace/worktreeSeeds.integration.test.ts",
   "src/core/devices/relay.test.ts",
   "src/core/devices/remoteLogin.test.ts",
+  "src/core/devices/macDownloadSources.integration.test.ts",
   "src/core/devices/remoteLoginDownload.test.ts",
   "src/core/devices/remoteLoginForward.test.ts",
   "src/core/devices/remoteLoginFound.test.ts",
@@ -65,6 +73,8 @@ export const MAC_UNIT_FILES = [
   "src/core/placed/loadLine.integration.test.ts",
   // The heavy-run wrapper's fork, whose group race only macOS has, under its own bash 3.2.
   "src/core/placed/loadWrapper.integration.test.ts",
+  // A waiting run the system refuses a process: bash 3.2 ends at once, where Linux's tries again first.
+  "src/core/placed/loadRefusedStart.integration.test.ts",
   // The disk floor reads native descriptors and process stops.
   "src/core/placed/diskBrake.integration.test.ts",
   // The guard's reading, wake and end of a server macOS paused (task_suspend, pid_suspend).

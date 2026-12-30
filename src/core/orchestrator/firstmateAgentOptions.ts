@@ -2,6 +2,7 @@ import type { ActionActor, ActionName } from "@shared/actions";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnFailureReason, TurnTrigger } from "@shared/diagnostics";
 import type { FmEvent, FmUsage } from "@shared/events";
+import type { FirstmateTurnView } from "@shared/firstmateTurn";
 import type { ForgeSignInState } from "@shared/forges";
 import type { ModelSlotsView } from "@shared/modelSlots";
 import type { ModelsCatalogView, QuotaSnapshotView, Slot } from "@shared/quota";
@@ -29,6 +30,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import type { Flagship } from "./flagship";
+import type { LetWait } from "./heartbeatHandoffs";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ReportHold } from "./routineWakes";
 
@@ -40,18 +42,17 @@ export type FirstmateAgentOptions = {
    */
   step?: StepRunner;
   /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which each of its tools' answers waits for; absent, none waits.
+   */
+  onDisk?: () => Promise<void>;
+  /**
    * Run the answer check on an event-loop turn of its own (`runOnOwnTurn`) once
    * its wait ends; absent, it runs from the wait's own timer.
    */
   ownTurn?: (run: () => void) => () => void;
   /** Live running app versions; null means not known, never the available update. */
   computerVersions?: () => RunningComputerVersion[];
-  /**
-   * Whether a runtime's first mate is served its tools as commands, the
-   * switch its crewmates follow (docs/axi-commands.md, "The switch"), read
-   * at each attachment; absent serves tools.
-   */
-  appToolCommands?: (backend: string) => boolean;
   /** The home's system (`host.app.platform`), whose settings an offered card names; a Mac's unless named. */
   platform?: string;
   /** The window's installed keys (`HostCapabilities.installedKeys`), for the `keyboard.keys` read. */
@@ -118,6 +119,12 @@ export type FirstmateAgentOptions = {
   localOrchestrator?: LocalOrchestratorSeat;
   availableModels: () => { provider: string; id: string }[];
   /**
+   * Whether nothing but a key set on the computer could ever have served a
+   * provider (`onlyComputerKeyServed`, modelRuntime.ts), so a pick saved on it
+   * was never the person's. Omitted means every saved pick is theirs (tests).
+   */
+  onlyComputerKeyServed?: (providerId: string) => boolean;
+  /**
    * The listed part of that pool (docs/model-lists.md): what the fallbacks
    * that fall through every slot may pick when nothing else answers, so an
    * unslotted catalog's first id - an old model nobody chose - never
@@ -133,7 +140,7 @@ export type FirstmateAgentOptions = {
   offeredModels?: () => Pick<ModelSlotsView, "models" | "byName">;
   /**
    * Whether routing stands on the person's own placements
-   * (`ModelSlots.routable().rung`) or a fallback rung when nothing placed is
+   * (`ModelSlots.routable().rung`), waits for one, or stands on a fallback rung when nothing placed is
    * available; omitted reads as placed (tests).
    */
   routingRung?: () => RoutingRung;
@@ -162,10 +169,15 @@ export type FirstmateAgentOptions = {
    * says how much is saved, never a saved word; absent, its tools and context are exactly as before.
    */
   knowledge?: KnowledgeService;
-  /** The agents' read-only query over the record's views, served as `infinitary-task-axi sql` where the seat serves commands. */
+  /** The agents' read-only query over the record's views, served as `infinitary-task-axi sql`. */
   agentSql?: import("../sql/agentSql").AgentSql;
   /** The cron-prompt scheduler (R3); absent = no scheduling tools. */
   scheduler?: import("./scheduler").Scheduler;
+  /**
+   * Saves the heartbeat rows the first mate lets wait. Asked each time the tools are built, and
+   * undefined while no Heartbeat runbook is on, when no row ever comes: no let_wait then.
+   */
+  letRowsWait?: () => ((waits: LetWait[]) => string) | undefined;
   /** Injectable project lookup (G-2); defaults to the real disk locator. */
   locateProject?: (name: string) => string | Promise<string>;
   /**
@@ -199,6 +211,8 @@ export type FirstmateAgentOptions = {
    */
   secretAsks?: SecretAskReach;
   broadcastEvent: (event: FmEvent) => void;
+  /** The turn a window can interrupt reads differently, null once none runs. Absent in tests of anything else. */
+  turnTold?: (turn: FirstmateTurnView | null) => void;
   /** Synchronous acceptance witness; applies to main input and card-thread turns alike. */
   onCaptainTurnAccepted?: () => void;
   correctionCase?: (request: CorrectionCaseRequest) => Promise<unknown>;
@@ -280,10 +294,11 @@ export type FirstmateAgentOptions = {
   /**
    * Records a task the first mate started with spawn_crewmate's
    * `repairs_batch` as the repair of its project's held batch
-   * (docs/forge.md, "A held batch"); answers why not in words, or nothing.
+   * (docs/forge.md, "A held batch"), saved before it answers, so it commits
+   * with the task's row; answers why not in words, or nothing.
    * Absent = nothing is recorded.
    */
-  markBatchRepair?: (taskId: string) => Promise<string | undefined>;
+  markBatchRepair?: (taskId: string) => string | undefined;
   /**
    * Talk-to-personalize Step 1: the preferences writer and the personal
    * surfaces behind the `personalize` tool and the context block's "your

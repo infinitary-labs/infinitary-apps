@@ -14,12 +14,19 @@ A wait in that line is worded in two places:
   Scheduled start or Waiting for your decision (`taskWait*` messages in `src/core/tasks/taskWaits.ts`),
   in the language it speaks,
   as it words a queued task's wait.
+  An allowance wait names the provider,
+  the plan or the level it waits for,
+  such as Claude allowance,
+  Hard model allowance or Normal model that reads pictures (`taskWaitAllowance*` and `taskWaitLevelModel*`),
+  the level by its own label in that language (`levelWord`).
 - `taskWaitText` (`src/shared/taskWaits.ts`) words its next event and when it was recorded from the `taskWaitNext*`,
   `taskWaitDue*` and `taskWaitLine*` messages,
   which read as the phone's `phoneRecordWait*` messages do.
 
+More waits than a sentence names read as three tasks and how many more,
+with each list it cut opening whole, a row to a wait, under it (`waitsLine`, `docs/named-lists.md`).
+
 A failed task's problem (`problem`,
 `problemOf` in `src/core/tasks/taskDetail.ts`) reads in the language the core speaks where its line is a catalog message,
 such as Something went wrong - your first mate is told;
-a line the problem rules still type in English stays English,
-as does an allowance wait's label.
+a line the problem rules still type in English stays English.

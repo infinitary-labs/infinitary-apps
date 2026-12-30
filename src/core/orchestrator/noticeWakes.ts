@@ -18,6 +18,7 @@ import {
 } from "@shared/captainAllowances";
 import { HERE } from "@shared/deviceNames";
 import type { DiskGrowth, DiskPause } from "@shared/diskResources";
+import { formatDurationShort } from "@shared/durationWords";
 import {
   directionOverrideEndedWords,
   directionOverrideWords,
@@ -28,10 +29,11 @@ import {
 import { type LeftoversReport, leftoversKept, leftoversParts } from "@shared/leftoverPrograms";
 import type { PanelFailingRead } from "@shared/personal/manifest";
 import type { PlanCritiqueFinding } from "@shared/planCritique";
-import { formatDurationShort } from "@shared/quotaSignals";
 import type { FseventsdReading } from "@shared/resources";
+import type { AdvisedQuestion } from "@shared/reviewAdvice";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import { appTool, seatTool } from "../axi/appToolWords";
+import type { StayingCopy } from "../computers/copyClose";
 import type { CorrectionInput, CorrectionReview } from "../decisions/correctionTypes";
 import type { ForgeReadiness } from "../forge";
 import type { FreezeLine } from "../freeze/freezeRecorder";
@@ -54,6 +56,7 @@ import type {
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
 import { critiqueFindingsWords } from "./planCritiqueWords";
 import { readerSavedAnswer } from "./readerData";
+import { reviewAdviceWords } from "./reviewAdviceWords";
 import type { SeatPauseClass } from "./seat";
 import type { SeatDigestTurn } from "./seatDigest";
 import type { KindWords, WakeFacts, WakeKeyedTask } from "./wakes";
@@ -405,6 +408,24 @@ export type NoticeFacts =
     }
   | {
       /**
+       * A closed task's working copy is still there after its close
+       * answered (`tellCopyStays`): its work could not be saved, so nothing
+       * was deleted, its work is saved and the copy could not be removed, or
+       * something is, or may be, mounted in it.
+       */
+      kind: "closed-copy-stays";
+      task: WakeKeyedTask;
+      why: StayingCopy["why"];
+      reason: string;
+      /** With `mounts`, whether that computer's mounts were read. */
+      mounts?: StayingCopy["mounts"];
+      /** The computer that runs work holding it, as Devices names it; absent for the home's own. */
+      computer?: string;
+      /** The copy's folder, on the home. */
+      folder?: string;
+    }
+  | {
+      /**
        * The task left a computer that runs work while still open, as a move
        * off it does, and the close of its conversation there ran its stops,
        * ended programs or left a kept job running (docs/leftover-programs.md,
@@ -485,6 +506,22 @@ export type NoticeFacts =
       earlier: boolean;
       verdict: "clear" | "findings";
       findings: PlanCritiqueFinding[];
+      model?: string;
+      words?: string;
+    }
+  | {
+      /**
+       * The advice on a reviewer's Review finding card, told to that reviewer
+       * once (docs/delivery-rigor.md "Advising on review findings"): the
+       * adviser's typed answers, the model it ran on, the words the captain
+       * sent with the press, and whether it read an earlier version than the
+       * card shows.
+       */
+      kind: "review-advice";
+      task: { id: string; key: string; title: string };
+      cardId: string;
+      earlier: boolean;
+      questions: AdvisedQuestion[];
       model?: string;
       words?: string;
     }
@@ -911,7 +948,7 @@ export const BATCH_NO_CHECKS_OPENING =
 
 function renderBatchNoChecks(facts: Extract<WakeFacts, { kind: "batch-no-checks" }>): string {
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `${BATCH_NO_CHECKS_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, has waited ${formatDurationShort(facts.waitedMs)} since the app pushed it, and nothing counts its empty reading as no checks, so it never merges as it stands. A change's absentChecks declaration covers only its own pushed branch: the batch pull request runs the project's pull request checks. Offer the captain on one card the way that fits what you can find out: 1. if the project's pull requests run no checks, the captain turns off Require pull request checks for it (${seatTool("app_change")}'s project-settings requireChecks false, on their words), and the batch merges at the app's next look; 2. if a change's crewmate holds evidence that the project's pull requests run none, steer it to declare that with check_change absentChecks project true; 3. if the project's pull request checks exist and the host never started them, as in a host outage, stop the batch with ${seatTool("app_change")}'s project-batch-control stop once the host runs again, which closes this pull request and puts its changes back in line, then start-now. You hear this once for this version.`;
+  return `${BATCH_NO_CHECKS_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, has waited ${formatDurationShort(facts.waitedMs)} since the app pushed it, and nothing counts its empty reading as no checks, so it never merges as it stands. A change's absentChecks declaration covers only its own pushed branch: the batch pull request runs the project's pull request checks. Offer the captain on one card the way that fits what you can find out: 1. if the project's pull requests run no checks, the captain turns off Require pull request checks for it (${seatTool("app_change")}'s project-settings requireChecks false, on their words), and the batch merges at the app's next look; 2. if a change's crewmate holds evidence that the project's pull requests run none, steer it to declare that with ${appTool("check_change")} absentChecks project true; 3. if the project's pull request checks exist and the host never started them, as in a host outage, stop the batch with ${seatTool("app_change")}'s project-batch-control stop once the host runs again, which closes this pull request and puts its changes back in line, then start-now. You hear this once for this version.`;
 }
 
 export const BATCH_START_FAILED_OPENING = "[fm-op] your start-now started no batch in project";
@@ -1008,6 +1045,8 @@ function renderSeatMovedHead(facts: Extract<WakeFacts, { kind: "seat-moved" }>):
       turn.tools.length > 0 ? `you used ${turn.tools.join(", ")}` : "you used no tool",
       ...(turn.said ? [`you said "${turn.said}"`] : []),
       ...(turn.failed ? ["the turn failed"] : []),
+      // i18n-exempt: a wake served to the first mate, not shown to a person
+      ...(turn.interrupted ? ["the captain interrupted the turn"] : []),
     ];
     return `- ${parts.join("; ")}`;
   });
@@ -1121,11 +1160,12 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "batch-start-failed": (facts) => renderBatchStartFailed(facts),
   "batch-unmerged": (facts) => renderBatchUnmerged(facts),
   "away-copy-kept": (facts) => awayCopyKeptWords(facts),
+  "closed-copy-stays": (facts) => closedCopyStaysWords(facts),
   "computer-move-ended": (facts) => moveEndedWords(facts),
   "left-computer-leftovers": (facts) => leftComputerWords(facts),
   "work-handed-over": ({ running }) =>
     // i18n-exempt: a notice served to a crewmate, never shown to a person
-    `Your first mate moved to the computer your task already ran on and took over the work that computer ran for it. Your conversation reopened here as it was. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your instructions name now. Paths in your earlier messages that name your task's folders name the old ones, so use the ones your instructions name now. ${running ? "Your turn was under way when the work was handed over, and it stopped where nothing was lost: read your task's record, then carry on from where it stopped." : "Keep working without restarting; this notice changes nothing else."}`,
+    `Your first mate moved to the computer your task already ran on and took over the work that computer ran for it. Your conversation reopened here as it was. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your messages name now. Paths in your earlier messages that name your task's folders name the old ones, so use the ones your messages name now. ${running ? "Your turn was under way when the work was handed over, and it stopped where nothing was lost: read your task's record, then carry on from where it stopped." : "Keep working without restarting; this notice changes nothing else."}`,
   "task-policies-changed": (facts) =>
     `Current policies for ${facts.task.key || facts.task.id}: ${JSON.stringify(facts.policies)}. These replace earlier delivery/care/merging instructions, not scope. Keep working without restarting; never start queued work from this notice. Before the next push or merge, perform any validation/review the new care requires. Retain published work, the existing pull request, evidence, repair counts and all unrelated holds. A lower care removes only policy-owned requirements. Explicit self-merging permission can release an already-ready result: the first mate rechecks every requirement and uses the existing settle path, without another approval click. It grants no permission past other decisions, explicit withdrawal holds, dependencies, caps or failed checks. Ask-first cancels unsent merges; a merge already sent cannot be stopped. Read the current record before acting.${facts.guidance?.length ? `\n\n${POLICY_GUIDANCE_HEADING}\n\n${facts.guidance.join("\n\n")}` : ""}`,
   "review-from-card": ({ review, undone }) =>
@@ -1134,6 +1174,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       ? `The captain pressed Review carefully on your merge card, and the app started review ${review.key} of your committed version ${review.head.slice(0, 7)}${review.offered ? `, newer than ${review.offered.slice(0, 7)} on that card` : ""}${review.uncommitted ? "; edits you have not committed are not in it" : ""}. Do not ask the first mate to start a review of this version: its findings and verdict reach you as any review's do.`
       : `The captain pressed Review carefully on your merge card, and the app could not start its review: ${undone?.trim() || "no reason was given."} The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.`,
   "plan-critique-findings": (facts) => critiqueFindingsWords(facts),
+  "review-advice": (facts) => reviewAdviceWords(facts),
   "task-override-changed": ({ override, withdrawn, directionChanged }) => {
     const direction = override.direction;
     if (withdrawn)
@@ -1250,6 +1291,37 @@ function awayCopyKeptWords(facts: Extract<NoticeFacts, { kind: "away-copy-kept" 
       ? `What it held that never merged - its later commits and its uncommitted edits, saved as one commit ${facts.kept.sha.slice(0, 7)} - is in your project's repository at ${facts.kept.ref}. Compare it with your working copy (git diff HEAD ${facts.kept.ref}) and take what your task still needs; nothing of it is applied for you.`
       : `What it held that never merged - its later commits and its uncommitted edits, saved as one commit ${facts.kept.sha.slice(0, 7)} - is kept at ${facts.kept.ref} in your project on the computer the first mate lives on, which your working copy cannot reach. If your task still needs it, report that with needs_firstmate, naming the ref.`;
   return `${facts.computer}, which your task moved off while it was out of reach, is back. Its conversation there is closed, so it no longer runs your task. ${copy}. ${held} Keep working without restarting; this notice changes nothing else.`;
+}
+
+/**
+ * What the first mate is told of a closed task's working copy that stays.
+ * Discarding a closed task's copy again removes it with whatever it holds, so
+ * a copy whose work is not saved goes only on the captain's yes.
+ */
+function closedCopyStaysWords(facts: Extract<NoticeFacts, { kind: "closed-copy-stays" }>): string {
+  const { task, computer, folder } = facts;
+  const where = computer ? ` on ${computer}` : folder ? `, at ${folder}` : "";
+  // i18n-exempt: operational guidance served only to the first mate's model
+  const again = computer ? `the next time ${computer} is back` : "at its next start";
+  const stays = `[fm-op] ${task.key} "${task.title}" is closed, and its working copy stays${where}`;
+  if (facts.why === "mounts") {
+    const held =
+      facts.mounts === "unknown"
+        ? // i18n-exempt: operational guidance served only to the first mate's model
+          "the app could not read what is mounted there, so a disk or another folder may be mounted in it"
+        : // i18n-exempt: operational guidance served only to the first mate's model
+          "a disk or another folder is mounted in it";
+    // i18n-exempt: operational guidance served only to the first mate's model
+    return `${stays}: ${held}, and deleting the copy could delete the files there. Nothing in the copy was deleted, and ${seatTool("settle_task")} discard on ${task.key} is refused for the same reason. The app never unmounts anything; it tries again ${again}, and the copy goes once nothing is mounted in it.`;
+  }
+  const words =
+    facts.why === "unsaved"
+      ? // i18n-exempt: operational guidance served only to the first mate's model
+        `its work could not be saved first, so nothing was deleted, and the app tries again ${again}. ${seatTool("settle_task")} discard on ${task.key} removes the copy with that work in it, so ask the captain on one card before you do that`
+      : // i18n-exempt: operational guidance served only to the first mate's model
+        `nothing it held is lost, but the copy itself could not be removed. The app tries again ${again}; ${seatTool("settle_task")} discard on ${task.key} tries sooner`;
+  // i18n-exempt: operational guidance served only to the first mate's model
+  return `${stays}: ${words}. The reason given: ${facts.reason}`;
 }
 
 /**

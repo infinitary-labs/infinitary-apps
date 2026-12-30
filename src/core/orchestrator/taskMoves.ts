@@ -27,6 +27,7 @@ import { ModelReroutes, type ModelWaitCause } from "./modelReroutes";
 import { moveAccount } from "./moveAccount";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./moveErrors";
 import { repairShape } from "./repairLane";
+import { reviewAvoids } from "./reviewAvoids";
 import { describeStatus } from "./settleService";
 import {
   askOf,
@@ -322,11 +323,9 @@ export class TaskMoves {
     const pool = await this.poolWhere(taskId);
     const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
     const shape = this.host.queuedShape(record);
-    const builder = shape.kind === "review" ? shape.basis : undefined;
-    const avoidProvider = builder ? router.servedProvider(builder) : undefined;
     return router.prepare({
       ...(pool ? { pool } : {}),
-      ...(avoidProvider ? { avoidProvider } : {}),
+      ...reviewAvoids(router, { shape, parentId: record.parentId }),
       images,
     });
   }
@@ -1046,7 +1045,7 @@ export class TaskMoves {
       const prepared = router ? await router.inOrder(move) : await move();
       if (!prepared) return;
       this.host.clearSignInCard(taskId);
-      this.options.inbox.movedProvider(taskId, { keepCrashHold: ask.keepCrashHold === true });
+      this.options.inbox.holds.movedProvider(taskId, { keepCrashHold: ask.keepCrashHold === true });
       const resumed = await this.host.resumeTask(taskId, "switch-reopen", prepared);
       if (this.carrying.has(taskId)) this.host.carryOn(resumed);
       else if (deliver) this.host.deliverPendingToTask(resumed);

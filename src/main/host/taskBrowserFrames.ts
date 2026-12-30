@@ -183,10 +183,11 @@ export class PageFrames {
   ) {}
 
   /**
-   * A protocol event: a frame target attached or went away. A target that
-   * is not a frame is let go at once; a frame runs once it is prepared, and
-   * unless `holdUnprepared`, whether or not that worked, so a page never
-   * waits on it.
+   * A protocol event: a frame target attached or went away. Every target it
+   * is told of is a frame: the built-in engine attaches to nothing else
+   * (`ProtocolPage.framesOnly`), and Chrome's page keeps its workers to
+   * itself. A frame runs once it is prepared, and unless `holdUnprepared`,
+   * whether or not that worked, so a page never waits on it.
    */
   async onEvent(
     method: string,
@@ -195,13 +196,8 @@ export class PageFrames {
   ): Promise<void> {
     if (method === "Target.attachedToTarget") {
       const sessionId = String(params.sessionId ?? "");
-      const info = params.targetInfo as { type?: string; targetId?: string } | undefined;
-      if (!sessionId) return;
-      if (info?.type !== "iframe" || !info.targetId) {
-        await this.send("Runtime.runIfWaitingForDebugger", {}, sessionId).catch(() => undefined);
-        await this.send("Target.detachFromTarget", { sessionId }, from).catch(() => undefined);
-        return;
-      }
+      const info = params.targetInfo as { targetId?: string } | undefined;
+      if (!sessionId || !info?.targetId) return;
       const frame: FrameTarget = {
         sessionId,
         frameId: info.targetId,
@@ -222,11 +218,14 @@ export class PageFrames {
     }
     if (method === "Target.detachedFromTarget") {
       const gone = String(params.sessionId ?? "");
-      for (const frame of [...this.bySession.values()]) {
-        if (frame.sessionId === gone || this.chainOf(frame).some((up) => up.sessionId === gone)) {
-          this.bySession.delete(frame.sessionId);
-          this.byPlace.delete(frame.place);
-        }
+      // All found before any is dropped: a frame inside is known by the one that holds it.
+      const left = [...this.bySession.values()].filter(
+        (frame) =>
+          frame.sessionId === gone || this.chainOf(frame).some((up) => up.sessionId === gone),
+      );
+      for (const frame of left) {
+        this.bySession.delete(frame.sessionId);
+        this.byPlace.delete(frame.place);
       }
     }
   }
@@ -234,6 +233,13 @@ export class PageFrames {
   /** The sessions of the frames from other sites attached now. */
   sessions(): string[] {
     return [...this.bySession.keys()];
+  }
+
+  /** The session of a frame from another site held by a session's document, or none for a frame it shares. */
+  sessionOf(frameId: string, parent: string | undefined): string | undefined {
+    for (const frame of this.bySession.values())
+      if (frame.frameId === frameId && frame.parent === parent) return frame.sessionId;
+    return undefined;
   }
 
   /**

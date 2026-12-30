@@ -4,6 +4,13 @@ import { writePrivate } from "../devices/identity";
 import { windowsRunHolds } from "../placed/windowsProcesses";
 import { hostPlatformProfile } from "../platform";
 import { bootPlist, bootUnit, launchctlOf, runAgentEnv, type ServiceManager } from "./background";
+import {
+  CARRIED_PROXY_FILE,
+  type CarriedProxy,
+  forgetCarriedProxy,
+  holdCarriedProxy,
+  keepCarriedProxy,
+} from "./carriedProxy";
 import { holderAlive, processAlive } from "./lock";
 import { endRunByForce, type RunPipes, runPipeSeen, samePipes, wakeRun } from "./runForce";
 import {
@@ -20,6 +27,7 @@ import {
 import {
   RUN_RECORD_FILE,
   type RunInstance,
+  readJsonFile,
   readRunTask,
   registerRunTask,
   removeRunTask,
@@ -70,8 +78,10 @@ export type RunAgentContext = {
   /** Where this user's own systemd reads their services (Linux). */
   unitsDir: string;
   launcher: Launcher;
-  /** What the run carries of the window's environment: a development run's stand-ins alone. */
+  /** What the agent's own definition sets of the window's environment: a development run's stand-ins alone. */
   env: Readonly<Record<string, string>>;
+  /** The proxy its starter was started with (`carriedProxy`), kept for the run as it is started. */
+  proxy: CarriedProxy;
   /**
    * Whether a process runs, the system's own unless a test stands in, how
    * long a force stop waits for its run to end (`endRunByForce`), and how a
@@ -270,6 +280,7 @@ export async function refreshRunAgentUnit(context: RunAgentContext): Promise<boo
  * `start-at-boot` gave it.
  */
 export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> {
+  await keepCarriedProxy(context.dataDir, context.proxy);
   if ("schtasks" in context) {
     // Registered anew, so it runs the program this window is, keeping the
     // settings file and sign-in trigger the task in place had.
@@ -282,6 +293,7 @@ export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> 
     const atLogin = existsSync(loginAgentFile(context));
     const file = atLogin ? loginAgentFile(context) : sessionAgentFile(context);
     writeMacAgent(context, file);
+    askAgentRunStop(context.dataDir);
     // A run that ended stays loaded: launchd reads the file again only once it is let go.
     const loaded = await launchdOf(context).load({ label: context.label, file }, (facts) =>
       writeMacStart(context.dataDir, facts),
@@ -292,7 +304,11 @@ export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> 
     return loaded;
   }
   // A run going under an earlier unit stops first, as a Mac's load lets the job go first.
-  return await systemdOf(context).load(context.label, () => ensureUnit(context));
+  // It is asked only once systemd can start one in its place.
+  return await systemdOf(context).load(context.label, () => {
+    ensureUnit(context);
+    askAgentRunStop(context.dataDir);
+  });
 }
 
 /**
@@ -350,10 +366,37 @@ export function setRunAgentAtLogin(context: RunAgentContext, enabled: boolean): 
 export function forgetRunAgentFiles(
   context: Pick<RunAgentContext, "label" | "dataDir" | "homeDir" | "unitsDir">,
 ): void {
-  rmSync(loginAgentFile(context), { force: true });
-  rmSync(sessionAgentFile(context), { force: true });
-  rmSync(wantedBy(unitFile(context)), { force: true });
-  rmSync(unitFile(context), { force: true });
+  for (const file of [
+    loginAgentFile(context),
+    sessionAgentFile(context),
+    wantedBy(unitFile(context)),
+    unitFile(context),
+    join(context.dataDir, CARRIED_PROXY_FILE),
+  ])
+    rmSync(file, { force: true });
+}
+
+/**
+ * Tells the run the agent started that the stop its service manager is about
+ * to send is the app's own: a signal with no request makes a run end with a
+ * failure (docs/run.md, "A stop nobody asked for"), which would count and be
+ * told as another program's. Only a run marked as the agent's is asked; one
+ * started by hand reads the same file and would stop. Where the request
+ * cannot be written the service manager is still asked, and never restarts
+ * what it stops itself.
+ */
+export function askAgentRunStop(dataDir: string): void {
+  const record = readJsonFile(join(dataDir, RUN_RECORD_FILE)) as {
+    pid?: unknown;
+    startedAt?: unknown;
+    agent?: unknown;
+  } | null;
+  if (
+    record?.agent === true &&
+    typeof record.pid === "number" &&
+    typeof record.startedAt === "string"
+  )
+    requestRunStop(dataDir, new Date(), { pid: record.pid, startedAt: record.startedAt });
 }
 
 /**
@@ -373,13 +416,16 @@ export function forgetRunAgentFiles(
  * unless the service manager or Task Scheduler says it holds no such job, or the job is stopped,
  * which is let go quietly; any other stop answers as it always has. A
  * force stop answers what it did (`endAgentRun`), and only `ended` lets the
- * window starting here retire the job.
+ * window starting here retire the job. With `replacing`, an update takes this
+ * copy's place, and the new copy's start keeps the run's proxy.
  */
 export async function stopRunAgent(
   context: RunAgentContext,
-  options: { forget: boolean; force?: RunInstance; run?: RunInstance | null },
+  options: { forget: boolean; force?: RunInstance; run?: RunInstance | null; replacing?: true },
 ): Promise<AgentRunEnd | undefined> {
   if (options.force) return await endAgentRun(context, options.force);
+  if (options.replacing) await holdCarriedProxy(context.dataDir);
+  if (options.forget) await forgetCarriedProxy(context.dataDir);
   if ("schtasks" in context) {
     // Task Scheduler's own end of a task ends its program with no clean stop,
     // so the run is asked to stop itself, as a signal asks it elsewhere. A
@@ -396,6 +442,7 @@ export async function stopRunAgent(
   // caller needs stopped: a refusal is reported to it. An ordinary stop of a run leaves the job to
   // its own rules.
   const checked = options.forget || options.run === null;
+  askAgentRunStop(context.dataDir);
   if ("launchctl" in context) {
     if (options.forget) {
       rmSync(loginAgentFile(context), { force: true });

@@ -10,8 +10,8 @@ description: 大副保留的長期指引、你告訴它的關於你自己的事�
 - 個人背景：你告訴大副的關於你自己的事。
 - 保存的來源：你請船員保留的文章和網頁，以及它們的內容。
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="876" height="493" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="876" height="493" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="1047" height="589" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="1047" height="589" />
 
 ## 給一項長期指引 {#give-a-standing-direction}
 

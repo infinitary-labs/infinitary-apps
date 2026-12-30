@@ -10,8 +10,8 @@ description: التوجيهات الدائمة التي يحتفظ بها نائ
 - السياق الشخصي: ما تخبر به نائب القبطان عن نفسك.
 - المصادر المحفوظة: المقالات والصفحات التي طلبت من طاقمك الاحتفاظ بها، مع ما تقوله.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="بطاقة المعرفة على تبويب التوجيهات: أربعة توجيهات بكلماتك أنت، واحد لـ«في كل مكان» وواحد لنائب القبطان فقط وواحد لكل من مشروعي harbor وwebsite، مع تحديد توجيه إصدار Harbor." width="876" height="493" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="بطاقة المعرفة على تبويب التوجيهات: أربعة توجيهات بكلماتك أنت، واحد لـ«في كل مكان» وواحد لنائب القبطان فقط وواحد لكل من مشروعي harbor وwebsite، مع تحديد توجيه إصدار Harbor." width="876" height="493" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="بطاقة المعرفة على تبويب التوجيهات: أربعة توجيهات بكلماتك أنت، واحد لـ«في كل مكان» وواحد لنائب القبطان فقط وواحد لكل من مشروعي harbor وwebsite، مع تحديد توجيه إصدار Harbor." width="1047" height="589" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="بطاقة المعرفة على تبويب التوجيهات: أربعة توجيهات بكلماتك أنت، واحد لـ«في كل مكان» وواحد لنائب القبطان فقط وواحد لكل من مشروعي harbor وwebsite، مع تحديد توجيه إصدار Harbor." width="1047" height="589" />
 
 ## إعطاء توجيه دائم {#give-a-standing-direction}
 

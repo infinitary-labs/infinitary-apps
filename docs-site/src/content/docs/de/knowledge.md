@@ -10,8 +10,8 @@ Es umfasst drei Arten von Inhalten:
 - Persönlicher Kontext: was du deinem ersten Offizier über dich erzählst.
 - Gespeicherte Quellen: Artikel und Seiten, die deine Crew für dich aufbewahren soll, samt dem, was darin steht.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="876" height="493" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="876" height="493" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="1047" height="589" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="1047" height="589" />
 
 ## Eine dauerhafte Vorgabe machen {#give-a-standing-direction}
 

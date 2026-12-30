@@ -10,8 +10,8 @@ Ele guarda três tipos de coisa:
 - Contexto pessoal: o que você conta ao seu imediato sobre você.
 - Fontes salvas: artigos e páginas que você pediu para sua tripulação guardar, com o que eles dizem.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="876" height="493" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="876" height="493" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1047" height="589" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1047" height="589" />
 
 ## Dar uma diretriz permanente {#give-a-standing-direction}
 

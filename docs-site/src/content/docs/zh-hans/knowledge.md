@@ -10,8 +10,8 @@ description: 你的大副保存的长期指引、你告诉它的关于你自己�
 - 个人背景：你告诉大副的关于你自己的事。
 - 保存的来源：你让船员保存的文章和网页，以及它们的内容。
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="“知识”卡片的“指引”标签页：四条用你自己的话写下的指引，一条适用于所有地方，一条仅限大副，另外两条分别适用于 harbor 和 website 项目；Harbor 发布指引已选中。" width="876" height="493" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="“知识”卡片的“指引”标签页：四条用你自己的话写下的指引，一条适用于所有地方，一条仅限大副，另外两条分别适用于 harbor 和 website 项目；Harbor 发布指引已选中。" width="876" height="493" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="“知识”卡片的“指引”标签页：四条用你自己的话写下的指引，一条适用于所有地方，一条仅限大副，另外两条分别适用于 harbor 和 website 项目；Harbor 发布指引已选中。" width="1047" height="589" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="“知识”卡片的“指引”标签页：四条用你自己的话写下的指引，一条适用于所有地方，一条仅限大副，另外两条分别适用于 harbor 和 website 项目；Harbor 发布指引已选中。" width="1047" height="589" />
 
 ## 给出长期指引 {#give-a-standing-direction}
 

@@ -76,11 +76,18 @@ const legCard = (leg: string) => `Which buoy marks ${leg}?`;
 
 type Two = Awaited<ReturnType<typeof harbour>>;
 
-/** Each of `legs` is a task whose question was put aside at the first mate's computer. */
-async function harbour(legs: readonly string[], link?: LinkSpeed) {
+/**
+ * Each of `legs` is a task whose question was put aside at the first mate's
+ * computer. `voice` signs that computer in to the voice stand-in's
+ * subscription, which its crew would then work on too.
+ */
+async function harbour(
+  legs: readonly string[],
+  { link, voice: calls = false }: { link?: LinkSpeed; voice?: boolean } = {},
+) {
   const userDataDir = scratchDir("infinitary-last-presses-");
   const { repoDir } = seedRepo(userDataDir);
-  seedGrokVoicePicked(userDataDir);
+  if (calls) seedGrokVoicePicked(userDataDir);
   seedPersonalWorkspace(userDataDir, PANEL_SOURCE, PANEL);
   const db = openDatabase(userDataDir);
   const keys = new Map<string, string>();
@@ -358,10 +365,9 @@ test("a share switch and a removed note are drawn before the link carries them, 
 });
 
 test("a press only the first mate's computer can judge reads as working before the link carries it", async () => {
-  test.setTimeout(300_000);
-  const two = await harbour([]);
+  test.setTimeout(240_000);
+  const two = await harbour([], { voice: true });
   const { page, link } = two;
-  const site = await servePage();
   try {
     await test.step("a button inside a panel marks its panel, and its count waits for the answer", async () => {
       await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible({ timeout: 30_000 });
@@ -398,31 +404,48 @@ test("a press only the first mate's computer can judge reads as working before t
       await expect(page.locator(CALL)).toHaveCount(0);
       await expect(two.home.page.locator("[data-call-row]")).toHaveCount(0);
     });
+  } finally {
+    await two.close();
+  }
+});
 
-    await test.step("Reload, Stop and Open again in a task's browser each read as working", async () => {
-      const browser = await holdBrowser(two, site.url);
-      link.hold("to the home");
-      await reload(browser).click();
-      await expect(working(browser)).toBeVisible();
-      link.release();
+test("Reload, Close page and Open again in a task's browser read as working before the link carries them", async () => {
+  test.setTimeout(240_000);
+  const two = await harbour([]);
+  const { page, link } = two;
+  const site = await servePage();
+  try {
+    const browser = await holdBrowser(two, site.url);
+    link.hold("to the home");
+    await reload(browser).click();
+    await expect(working(browser)).toBeVisible();
+    link.release();
+    await expect(working(browser)).toHaveCount(0);
+
+    const stop = await openStop(page, browser);
+    link.hold("to the home");
+    await stop.click();
+    await expect(working(browser)).toBeVisible();
+    await expect(browser.view).toHaveAttribute("data-browser-state", "captain");
+    link.release();
+    await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
+
+    link.hold("to the home");
+    await openAgain(browser).click();
+    await expect(browser.view.locator("[data-browser-open-again]")).toContainText(
+      m.uiButtonPending(),
+    );
+    await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
+    link.release();
+    await expect(browser.view).toHaveAttribute("data-browser-state", "captain");
+
+    await two.without(async () => {
+      await outOfReach(page);
+      const off = reload(browser);
+      await expect(off).toHaveAccessibleName(new RegExp(HOME_NAME));
+      await expect(off).toHaveAttribute("aria-disabled", "true");
+      await pressKey(off, "Enter");
       await expect(working(browser)).toHaveCount(0);
-
-      const stop = await openStop(page, browser);
-      link.hold("to the home");
-      await stop.click();
-      await expect(working(browser)).toBeVisible();
-      await expect(browser.view).toHaveAttribute("data-browser-state", "captain");
-      link.release();
-      await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
-
-      link.hold("to the home");
-      await openAgain(browser).click();
-      await expect(browser.view.locator("[data-browser-open-again]")).toContainText(
-        m.uiButtonPending(),
-      );
-      await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
-      link.release();
-      await expect(browser.view).not.toHaveAttribute("data-browser-state", "stopped");
     });
   } finally {
     await two.close();
@@ -462,21 +485,12 @@ test("out of reach, the last presses are refused where they are made and nothing
 /** The approved plan's figure: each press drawn within 100 ms at 190 ms and 2% loss, by mouse and by keyboard. */
 const PRESS_BUDGET_MS = 100;
 const ROUNDS = 3;
+const DISTANT: LinkSpeed = { roundTripMs: 190, loss: 0.02 };
 
-test("the last presses are drawn within a tenth of a second on a distant link", {
-  tag: PERF_TAG,
-}, async () => {
-  test.setTimeout(600_000);
-  const rounds = Array.from({ length: ROUNDS }, (_, index) => index);
-  const two = await harbour(
-    rounds.map((round) => `leg-${round}`),
-    { roundTripMs: 190, loss: 0.02 },
-  );
-  const { page, key } = two;
-  const site = await servePage();
-  const atPress: number[] = [];
-  const asWorking: number[] = [];
-  const time = async (
+/** Times one press into `times`, and leaves its own figure on the test under `name`. */
+const timing =
+  (page: Page) =>
+  async (
     times: number[],
     name: string,
     drawn: Parameters<typeof drawnAfter>[1],
@@ -485,8 +499,22 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
   ) => {
     const ms = await drawnAfter(page.locator(":root"), drawn, press, "press", pressed);
     times.push(ms);
-    test.info().annotations.push({ type: name, description: `${ms.toFixed(1)} ms` });
+    console.log(`[press] ${name}: ${ms.toFixed(1)} ms`);
   };
+
+test("the last presses are drawn within a tenth of a second on a distant link", {
+  tag: PERF_TAG,
+}, async () => {
+  test.setTimeout(600_000);
+  const rounds = Array.from({ length: ROUNDS }, (_, index) => index);
+  const two = await harbour(
+    rounds.map((round) => `leg-${round}`),
+    { link: DISTANT, voice: true },
+  );
+  const { page, key } = two;
+  const atPress: number[] = [];
+  const asWorking: number[] = [];
+  const time = timing(page);
   try {
     for (const round of rounds) {
       const leg = `leg-${round}`;
@@ -521,8 +549,7 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
     await closeShare(page);
 
     const reader = await shareViewer(two.share.address, url, "Ana");
-    const ids = [];
-    for (const round of rounds) ids.push(await reader.note(`${NOTE} ${round}`));
+    for (const round of rounds) await reader.note(`${NOTE} ${round}`);
     await openNotes(page, ROUNDS);
     for (const round of rounds) {
       const id = await notes(page).first().getAttribute("data-link-note");
@@ -562,9 +589,26 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
       await expect(page.locator(CALL)).toHaveCount(0);
     }
 
+    measured("last press shown at the press, at 190 ms and 2% loss", atPress, PRESS_BUDGET_MS);
+    measured("last press reading as working, at 190 ms and 2% loss", asWorking, PRESS_BUDGET_MS);
+  } finally {
+    await two.close();
+  }
+});
+
+test("a task browser's buttons read as working within a tenth of a second on a distant link", {
+  tag: PERF_TAG,
+}, async () => {
+  test.setTimeout(400_000);
+  const two = await harbour([], { link: DISTANT });
+  const { page } = two;
+  const site = await servePage();
+  const asWorking: number[] = [];
+  const time = timing(page);
+  try {
     const browser = await holdBrowser(two, site.url);
     const mark = { selector: `${SHOWN_ENTRY} [data-task-browser] [data-working]` };
-    for (const round of rounds) {
+    for (const round of Array(ROUNDS).keys()) {
       await time(asWorking, "browser reload", mark, () =>
         round === 1 ? pressKey(reload(browser), "Enter") : reload(browser).click(),
       );
@@ -581,8 +625,7 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
     );
     await expect(browser.view).not.toHaveAttribute("data-browser-state", "stopped");
 
-    measured("last press shown at the press, at 190 ms and 2% loss", atPress, PRESS_BUDGET_MS);
-    measured("last press reading as working, at 190 ms and 2% loss", asWorking, PRESS_BUDGET_MS);
+    measured("browser button reading as working, at 190 ms", asWorking, PRESS_BUDGET_MS);
   } finally {
     await two.close();
     site.close();

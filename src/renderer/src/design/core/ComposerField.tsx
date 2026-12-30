@@ -8,6 +8,7 @@ import {
   normalizeLineEndings,
   shouldChip,
 } from "@shared/composer";
+import { sendKeyOf } from "@shared/keymap";
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { revealCaretSoon } from "./composerCaret";
@@ -35,7 +36,7 @@ import {
 } from "./composerKeys";
 import { isComposing, keyPress } from "./composing";
 import { thisDesktop } from "./desktop";
-import { installedBindings } from "./installedKeys";
+import { installedBindings, installedKeymap } from "./installedKeys";
 
 export type ImageAttachment = {
   id: string;
@@ -576,6 +577,7 @@ export function ComposerField({
         inFence: isInsideOpenFence(field.value, field.selectionStart),
         recording: recording || held,
         repeat: e.repeat,
+        send: sendKeyOf(installedKeymap().saved),
       });
       if (action === "newline") {
         asOwnEdit(field, "line", () => typeAtCaret(field, "\n"));

@@ -1,0 +1,11 @@
+reviewed ar/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed de/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed es/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed fr/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed ja/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed ko/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed pt-br/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed ru/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed vi/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed zh-hans/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914
+reviewed zh-hant/the-first-mate.md #talking-to-your-first-mate read=f5b74bb03758fa24 lines=731db914

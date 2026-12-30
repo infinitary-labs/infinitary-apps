@@ -4,6 +4,7 @@ import { type CardNote, markNumbers, noteLabel, placeKey } from "@shared/cardNot
 import { notePart } from "@shared/cardNoteTargets";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { limitBand } from "@shared/composer";
+import { enterAction, sendKeyName } from "@shared/enterKeys";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,7 +15,9 @@ import { VoiceNotice } from "../app/VoiceNotice";
 import { Button, IconButton } from "../design";
 import { useMarkLook } from "../design/cards/PictureMarks";
 import { ComposerCount } from "../design/core/ComposerField";
+import { isComposing } from "../design/core/composing";
 import { thisDesktop } from "../design/core/desktop";
+import { useSendKey } from "../design/core/installedKeys";
 import { DictationMark } from "../design/voice/VoiceInput";
 import {
   focusPointAt,
@@ -372,6 +375,7 @@ export function AnnotationPopover({
       ),
   );
   const [height, setHeight] = useState(240);
+  const chosen = useSendKey();
   useLayoutEffect(() => {
     field.current?.focus();
     if (pop.current) setHeight(pop.current.getBoundingClientRect().height);
@@ -412,7 +416,17 @@ export function AnnotationPopover({
   const queuedAt = notes.findIndex((n) => sameNote(n, pick.note));
   const mark =
     queuedAt >= 0 ? numbers[queuedAt] : numbers.filter((n) => n !== undefined).length + 1;
-  const sendKey = thisDesktop().mac ? "⌘Enter" : "Ctrl+Enter";
+  // Cmd or Ctrl + Enter queues and sends whatever the send key is.
+  const sendKey = sendKeyName("ctrl-enter", thisDesktop().keys);
+  const keysLine =
+    chosen === "enter"
+      ? m.cardAnnotationKeys({ sendKey })
+      : chosen === "ctrl-enter"
+        ? m.cardAnnotationKeysLine({ sendKey })
+        : m.cardAnnotationKeysChosen({
+            queueKey: sendKeyName(chosen, thisDesktop().keys),
+            sendKey,
+          });
   const left = Math.max(8, Math.min(pick.box.left, innerWidth - 328));
   const top = Math.max(8, Math.min(pick.box.bottom + 8, innerHeight - height - 8));
   return createPortal(
@@ -428,14 +442,25 @@ export function AnnotationPopover({
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
         if (dictation.keyDown(event)) return;
-        // Enter in the comment queues; on a focused button it presses that button.
-        if (event.key === "Enter" && !event.shiftKey) {
+        // The send key in the comment queues; on a focused button Enter presses that button.
+        if (event.key === "Enter") {
           event.stopPropagation();
-          if (event.target === field.current) {
-            event.preventDefault();
-            // While the comment records, Enter sends nothing, as in every field that records.
-            if (!dictation.recording) queue(event.metaKey || event.ctrlKey);
-          }
+          if (event.target !== field.current) return;
+          event.preventDefault();
+          const action = enterAction({
+            shift: event.shiftKey,
+            // With Enter as the send key, Alt + Enter queues a note too.
+            alt: chosen !== "enter" && event.altKey,
+            meta: event.metaKey,
+            ctrl: event.ctrlKey,
+            composing: isComposing(event),
+            inFence: false,
+            recording: dictation.recording,
+            repeat: event.repeat,
+            send: chosen,
+          });
+          if (action === "send") queue(event.metaKey || event.ctrlKey);
+          else if (action === "newline") document.execCommand("insertText", false, "\n");
         }
         if (event.key === "Escape") {
           event.preventDefault();
@@ -495,13 +520,7 @@ export function AnnotationPopover({
         onAccept={() => useShellStore.getState().acceptRecording()}
       />
       <p className="inf-annotation-hint" role="status">
-        <span>
-          {over
-            ? m.composerTooLongShorten()
-            : hint
-              ? m.cardNoteDiscardHint()
-              : m.cardAnnotationKeys({ sendKey })}
-        </span>
+        <span>{over ? m.composerTooLongShorten() : hint ? m.cardNoteDiscardHint() : keysLine}</span>
         <ComposerCount length={pick.note.comment.length} max={CARD_REPLY_MAX_CHARS} />
       </p>
       <VoiceNotice width="100%" field={dictation.field} />

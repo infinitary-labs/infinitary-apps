@@ -89,6 +89,8 @@
     "other": "Запустится, как только будут слиты и задачи {keys}"
   },
   "cardAnnotationKeys": "Enter — в очередь · {sendKey} — в очередь и отправить · Esc закрывает пустое поле",
+  "cardAnnotationKeysChosen": "{queueKey} — в очередь · {sendKey} — в очередь и отправить · Esc закрывает пустое поле",
+  "cardAnnotationKeysLine": "Enter добавляет строку · {sendKey} — в очередь и отправить · Esc закрывает пустое поле",
   "cardAnswerDone": "Готово",
   "cardAnswerDoneRest": "Готово · закрывает задачу {key} как отвеченную; ответ остаётся в её журнале",
   "cardAnswersChanged": "{counted} · изменено: {changed}",

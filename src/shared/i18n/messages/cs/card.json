@@ -89,6 +89,8 @@
     "other": "Spustí se, až se sloučí i {keys}"
   },
   "cardAnnotationKeys": "Enter zařadí · {sendKey} zařadí a odešle · Esc zavře prázdné pole",
+  "cardAnnotationKeysChosen": "{queueKey} zařadí · {sendKey} zařadí a odešle · Esc zavře prázdné pole",
+  "cardAnnotationKeysLine": "Enter přidá řádek · {sendKey} zařadí a odešle · Esc zavře prázdné pole",
   "cardAnswerDone": "Hotovo",
   "cardAnswerDoneRest": "Hotovo · uzavře úkol {key} jako zodpovězený; odpověď zůstane v jeho záznamu",
   "cardAnswersChanged": "{counted} · změněno: {changed}",

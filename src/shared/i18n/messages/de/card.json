@@ -87,6 +87,8 @@
     "other": "Startet, sobald auch {keys} zusammengeführt werden"
   },
   "cardAnnotationKeys": "Enter merkt vor · {sendKey} merkt vor und sendet · Esc schließt, wenn leer",
+  "cardAnnotationKeysChosen": "{queueKey} merkt vor · {sendKey} merkt vor und sendet · Esc schließt, wenn leer",
+  "cardAnnotationKeysLine": "Enter fügt eine Zeile ein · {sendKey} merkt vor und sendet · Esc schließt, wenn leer",
   "cardAnswerDone": "Fertig",
   "cardAnswerDoneRest": "Fertig · schließt {key} als beantwortet; die Antwort bleibt im Protokoll",
   "cardAnswersChanged": "{counted} · {changed} geändert",

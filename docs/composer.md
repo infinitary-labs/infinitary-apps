@@ -27,14 +27,17 @@ One pure function decides every Enter, `enterAction`, and the field calls `preve
 - an input method's Enter (`isComposing`, or keyCode 229) is `ignore` - it neither sends nor adds a line (the Korean 2-Set trap: a guard that only skips the send lets the textarea insert one);
 - Enter while recording, or while the field's host holds it read-only (a reply that is sending), is `ignore`;
 - Cmd or Ctrl + Enter always sends;
-- Shift or Option + Enter adds a line;
-- inside an open ``` code block Enter adds a line;
-- otherwise Enter sends;
+- with Ctrl+Enter or Alt+Enter chosen as the send key, every other Enter adds a line, except that Alt (Option) + Enter without Shift sends where it is the chosen key, inside a code block too;
+- with Enter as the send key, the default:
+  - Shift or Option + Enter adds a line;
+  - inside an open ``` code block Enter adds a line;
+  - otherwise Enter sends;
 - a held Enter sends once: its repeats are `ignore`, so an Enter held on a card's button that closes the card never sends the message focus goes back to (`docs/keyboard.md`, "Cards and frames"), while a held Shift+Enter adds a line per repeat.
 
 An Enter keydown cannot tell left Option from right.
 The chosen dictation key starts recording (`dictationKey.ts`, "Voice"), and Enter while recording is `ignore`.
-Otherwise Option+Enter adds a line and Command/Control+Enter sends, including while dictation is off.
+So while Option+Enter is the send key and right Option is the dictation key, the Send key row says to press left Option.
+Otherwise Option+Enter and Command/Control+Enter do what the send key says, including while dictation is off.
 
 `isInsideOpenFence(text, caret)` counts the lines before the caret that open with ``` (indentation allowed), the caret's own line up to the caret; an odd count is inside. `~~~` and a ``` in the middle of a line are not fences.
 It is typed state, never a guess about the words.
@@ -48,7 +51,12 @@ Page Up and Page Down scroll the shown card body a screen from either field with
 With no eligible body, `ComposerField` leaves the key to the platform; the thread and panel-owned pages never take it from the field.
 Keyboard settings can change the message-field commands’ keys (`docs/keyboard.md`, "Cards and frames").
 Tab is never captured.
-There is no setting for the Enter key (the captain chose none).
+The send key is one of three choices in Settings → Keyboard (`docs/keyboard.md`, "What is saved"): Enter, the default, Ctrl+Enter (⌘Enter on a Mac) or Alt+Enter.
+No other key can be recorded for it.
+The message box, a card's reply, a task's Crewmate tab and a card note's comment follow it; in a note's comment the send key queues the note, and Cmd or Ctrl + Enter queues and sends.
+With Ctrl+Enter as the send key, that press queues and sends, so Queue is the way to queue a note without sending it.
+The hint under the message box and the key on Chat show the chosen key.
+A card body's questions, a panel's and Settings' own fields, a shared card's page and the iPhone, iPad and Android apps keep their own Enter.
 
 ### Shell keys
 
@@ -79,7 +87,7 @@ Each message field keeps its own undo history (`composerHistory.ts`), and Cmd+Z 
 
 - A run is the typing since the caret last moved: moving the caret, a click, or typing over a selection starts a new one.
   Deleting with Delete or Ctrl+H runs on the same way, apart from the typing around it.
-- A line the field adds (Shift+Enter, Option+Enter, Enter in a code block) ends its line's run, so Cmd+Z takes back one line at a time, its line break with it.
+- A line the field adds (any Enter that adds one) ends its line's run, so Cmd+Z takes back one line at a time, its line break with it.
 - Every other edit is a step of its own: a paste, a cut, a drop, file paths, Option+Delete, and each shell key's removal or Ctrl+Y.
 - Cmd+Z restores the words and the selection from before the step; Cmd+Shift+Z goes forward again until the next edit.
 - A draft replaced from outside (sent, recalled, a transcript) starts a new history, so a sent message never comes back through Cmd+Z; Up brings it back.
@@ -540,9 +548,14 @@ A right ⌘ press there stays the app's, as every ⌘ shortcut does, and records
 
 `lastSent` holds the last turn sent - words, pastes and pictures - in memory only, never persisted.
 Up in an empty field restores it with the caret at the end.
-When the turn restored is the newest message and it may still be taken back (above, "Taking back"), the draft is marked: Replaces your last message stands over the field in `--fg-3`, and the hint reads ⏎ replaces · Esc sends as new.
-Enter sends the draft as that message's replacement (`replaces` on the turn), which takes it back first.
-Esc drops the mark and keeps the draft, so Enter sends it as a new message; a second Esc does what Esc did before.
+When the turn restored is the newest message and it may still be taken back (above,
+"Taking back"),
+the draft is marked:
+Replaces your last message stands over the field in `--fg-3`,
+and the hint reads ⏎ replaces · Esc sends as new,
+with the send key in ⏎'s place.
+The send key sends the draft as that message's replacement (`replaces` on the turn), which takes it back first.
+Esc drops the mark and keeps the draft, so the send key sends it as a new message; a second Esc does what Esc did before.
 The mark stays while the draft is edited, even once the minute ends, and goes with a send or an emptied field; Up marks nothing past the minute, for a send the core refused, or on a view whose changes are off.
 A send the core did not take puts everything back in an empty composer; if the captain has started a new draft, that draft is never overwritten, and the unsent turn waits in `lastSent` for Up.
 

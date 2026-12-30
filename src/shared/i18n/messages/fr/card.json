@@ -88,6 +88,8 @@
     "other": "Démarre dès que {keys} seront aussi fusionnées"
   },
   "cardAnnotationKeys": "Enter met en file · {sendKey} met en file et envoie · Esc ferme si vide",
+  "cardAnnotationKeysChosen": "{queueKey} met en file · {sendKey} met en file et envoie · Esc ferme si vide",
+  "cardAnnotationKeysLine": "Enter ajoute une ligne · {sendKey} met en file et envoie · Esc ferme si vide",
   "cardAnswerDone": "Terminé",
   "cardAnswerDoneRest": "Terminé · clôt {key} comme traitée ; la réponse reste dans sa fiche",
   "cardAnswersChanged": "{counted} · {changed} modifiées",

@@ -65,7 +65,12 @@ The slot is narrower than the card, so its buttons wrap as one row, the default 
 Only a default with a menu, such as an approval card's Allow, may leave Chat the line below, where the two do not fit side by side (`withFooterEnd`).
 A card with a secret's masked fields keeps its buttons under them instead (`EntryView.chatFirst`), so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
 With no buttons under the thread's field, Chat sits alone at the right edge of a row under it, as on a card with no buttons, and so it does in a request docked beside a task's browser page.
-The field is the card's one place to write (`docs/card-authoring.md`, "The card's one field"): Enter or Chat sends its words as the reply, and words left in it when the captain clicks a button go with that choice instead.
+The field is the card's one place to write (`docs/card-authoring.md`,
+"The card's one field"):
+the send key (Enter unless changed,
+`docs/composer.md`,
+"Keys") or Chat sends its words as the reply,
+and words left in it when the captain clicks a button go with that choice instead.
 The author's answer redraws it at the close-out - see "When a card reaches the stage".
 A refused reply moves nothing and keeps the draft.
 
@@ -1051,7 +1056,7 @@ Point at turns off once it has picked a part or words, on the keyboard as with t
 The host draws the popover outside the authored frame, with the excerpt, an optional comment, Cancel and Queue.
 A whole table row's excerpt is each cell's words apart, joined by a middle dot, as `Browser tests · Linux · Failed`, never the row's own text, which runs its cells together; the host finds the row's place from those words, or from the run-together text a view a version behind sends (`annotationWords` in `src/shared/plugins/frameAnnotationScript.ts`, `rowWords` in `src/shared/cardNoteWhere.ts`).
 The popover stays below modal views, keeping its draft while the picture viewer or command search covers it.
-Enter in the comment field queues the note, and Command+Enter queues and sends all queued notes (Ctrl+Enter on Linux).
+The send key in the comment field (Enter unless changed, `docs/composer.md`, "Keys") queues the note, and Command+Enter queues and sends all queued notes (Ctrl+Enter on Linux).
 Escape closes an empty popover; with a comment it explains that Cancel discards it.
 The dictation key records into the comment while it has focus, at its caret, with the mark row and microphone lines under it; Esc while it records abandons the recording and keeps the comment (`docs/composer.md`, "Where the words go").
 Typing stops at the comment's 4,000 characters; dictated words past them stay whole, the count and the too-long words show in the hint row, and Queue, Enter and a press outside queue nothing until it is trimmed.

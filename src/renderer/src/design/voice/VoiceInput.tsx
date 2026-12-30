@@ -36,8 +36,9 @@ import {
   PendingFileChips,
   useFileDrop,
 } from "../core/FileControls";
-import { fixedKeys } from "../core/fixedKeys";
+import { fixedKeys, sendKeyHint } from "../core/fixedKeys";
 import { IconButton } from "../core/IconButton";
+import { useSendKey } from "../core/installedKeys";
 import { KeyCap } from "../core/KeyCap";
 import { TypingMark } from "../core/TypingMark";
 import { focusWithRing } from "../focus";
@@ -290,6 +291,7 @@ function firstWords(text: string): string {
 }
 
 function HintLine({ id, hint }: { id: string; hint: ComposerHint }) {
+  const sendKey = useSendKey();
   return (
     <span
       id={id}
@@ -306,7 +308,7 @@ function HintLine({ id, hint }: { id: string; hint: ComposerHint }) {
         color: hint === "too-long" ? "var(--fg-2)" : "var(--fg-3)",
       }}
     >
-      {composerHint(hint, thisDesktop().keys).map((part, i) =>
+      {composerHint(hint, thisDesktop().keys, sendKey).map((part, i) =>
         "key" in part ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
           <KeyCap key={i}>{part.key}</KeyCap>
@@ -627,6 +629,7 @@ export function VoiceInput({
   const [focus, setFocus] = useState(false);
   const [wrapped, setWrapped] = useState(false);
   const [inFence, setInFence] = useState(false);
+  const sendKey = useSendKey();
   const inputId = useId();
   const hintId = useId();
   const markId = useId();
@@ -705,7 +708,7 @@ export function VoiceInput({
     <IconButton
       label={m.uiVoiceSubmit()}
       tone="accent"
-      {...fixedKeys("Enter")}
+      {...sendKeyHint(sendKey, thisDesktop().keys)}
       aria-disabled={over || undefined}
       onClick={() => {
         if (!over) onSubmit?.();

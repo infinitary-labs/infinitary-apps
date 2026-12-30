@@ -279,6 +279,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   },
   {
     section: "keyboard",
+    item: "keyboard-send-key",
+    title: m.settingsKeyboardSendKey,
+    words: m.settingsPlaceWordsKeyboardSendKey,
+  },
+  {
+    section: "keyboard",
     item: "keyboard-prefix",
     title: m.settingsKeyboardPrefix,
     drawnOn: "tmux",

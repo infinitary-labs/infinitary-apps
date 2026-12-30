@@ -43,6 +43,8 @@ A few things help:
   Click it, or press Tab to reach it and Enter, to see it larger; the arrow keys go through the rest, and Esc closes it.
   A picture whose saved copy is gone says so.
 
+Enter sends a message, and Shift+Enter adds a line. To write new lines with Enter alone, open **Settings**, then **Keyboard**, and set **Send key** to Ctrl+Enter (⌘Enter on a Mac) or Alt+Enter (⌥Enter). Every other Enter then adds a line, and Ctrl+Enter always sends. Card replies, a task's **Crewmate** tab and note comments follow the same key.
+
 ### Take back a message
 
 For one minute after you send a message, a revert icon sits beside it above the message box.

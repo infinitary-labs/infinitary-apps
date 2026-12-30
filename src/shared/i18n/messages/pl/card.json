@@ -89,6 +89,8 @@
     "other": "Ruszy, gdy scalone zostaną też zadania {keys}"
   },
   "cardAnnotationKeys": "Enter dodaje do kolejki · {sendKey} dodaje do kolejki i wysyła · Esc zamyka, gdy pole jest puste",
+  "cardAnnotationKeysChosen": "{queueKey} dodaje do kolejki · {sendKey} dodaje do kolejki i wysyła · Esc zamyka, gdy pole jest puste",
+  "cardAnnotationKeysLine": "Enter dodaje wiersz · {sendKey} dodaje do kolejki i wysyła · Esc zamyka, gdy pole jest puste",
   "cardAnswerDone": "Gotowe",
   "cardAnswerDoneRest": "Gotowe · zamyka zadanie {key} jako zakończone odpowiedzią; odpowiedź zostaje w jego dzienniku",
   "cardAnswersChanged": "{counted} · zmieniono: {changed}",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SendKey } from "./enterKeys";
 import * as m from "./i18n/messages.generated.ts";
 import {
   type AnyCommandId,
@@ -75,7 +76,8 @@ const savedKeymapV1Schema = z.strictObject({ version: z.literal(1), keys: change
  * the keys that replace the preset's. An empty list is a command with no
  * key at all, which is not the same as a command missing here, which keeps
  * the preset's keys. Every other preset's changes are kept beside them
- * (`kept`, by preset), so picking that preset again brings them back. An id
+ * (`kept`, by preset), so picking that preset again brings them back, and so
+ * is a chosen send key, under its own entry (`withSendKey`). An id
  * this version does not know is kept as it was saved and runs nothing
  * (`unknownCommands`); so is a preset it does not know in `kept`.
  * `prefix` is tmux's prefix when a person changed it from ⌃B: one key that
@@ -154,6 +156,38 @@ export function readSavedKeymap(
   return parsed.success
     ? { saved: { ...parsed.data, keys: carriedOver(parsed.data.keys) }, unreadable: false }
     : { saved: DEFAULT_SAVED_KEYMAP, unreadable: true };
+}
+
+// The send key sits among the presets' kept changes because every build that
+// reads version 2 keeps an entry it does not know there, while a new field
+// would make an older build call the whole value unreadable.
+const SEND_KEY_ENTRY = "send-key";
+const SEND_COMMAND = "message.send";
+
+/** The chord that sends a message: ⌘ where a Mac's chosen key is Ctrl+Enter. */
+export function sendChord(send: SendKey, system: KeySystem = "mac"): KeyChord {
+  if (send === "alt-enter") return { key: "Enter", alt: true };
+  if (send === "ctrl-enter")
+    return system === "mac" ? { key: "Enter", meta: true } : { key: "Enter", ctrl: true };
+  return { key: "Enter" };
+}
+
+export function sendKeyOf(saved: SavedKeymap): SendKey {
+  const chord = saved.kept[SEND_KEY_ENTRY]?.[SEND_COMMAND]?.[0];
+  if (chord?.key !== "Enter") return "enter";
+  return chord.alt ? "alt-enter" : chord.ctrl ? "ctrl-enter" : "enter";
+}
+
+export function withSendKey(saved: SavedKeymap, send: SendKey): SavedKeymap {
+  const { [SEND_KEY_ENTRY]: _was, ...kept } = saved.kept;
+  return {
+    ...saved,
+    kept:
+      send === "enter"
+        ? kept
+        : // Saved as Ctrl on every system, so the value reads the same wherever it is kept.
+          { ...kept, [SEND_KEY_ENTRY]: { [SEND_COMMAND]: [sendChord(send, "ctrl")] } },
+  };
 }
 
 /**
@@ -997,7 +1031,7 @@ export function withAllCatalogKeys(
   saved: SavedKeymap,
   panels: readonly PanelCommand[] = [],
 ): SavedKeymap {
-  const { prefix, ...rest } = saved;
+  const { prefix, ...rest } = withSendKey(saved, "enter");
   return {
     ...rest,
     ...(prefix && saved.preset !== "tmux" ? { prefix } : {}),

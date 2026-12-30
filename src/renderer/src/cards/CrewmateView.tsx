@@ -37,6 +37,8 @@ import {
   PendingFileChips,
   useFileDrop,
 } from "../design/core/FileControls";
+import { sendKeyHint } from "../design/core/fixedKeys";
+import { useSendKey } from "../design/core/installedKeys";
 import { standsAtEnd } from "../design/core/windowedRows";
 import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -272,6 +274,7 @@ const Composer = memo(function Composer({
   const setRefusal = (why: string) =>
     useShellStore.setState((s) => ({ replyErrors: { ...s.replyErrors, [pageNotes]: why } }));
   const [focus, setFocus] = useState(false);
+  const sendKey = useSendKey();
   const field = useRef<HTMLTextAreaElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const text = draft.trim();
@@ -550,7 +553,7 @@ const Composer = memo(function Composer({
           )}
           <span className="to" data-crew-sends="">
             {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo} ·{" "}
-            <KeyCap>{thisDesktop().mac ? "↩" : "Enter"}</KeyCap>
+            <KeyCap>{sendKeyHint(sendKey, thisDesktop().keys).keys}</KeyCap>
           </span>
         </div>
       </div>

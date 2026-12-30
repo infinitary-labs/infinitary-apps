@@ -86,6 +86,8 @@
     "other": "等 {keys} 也合并后开始"
   },
   "cardAnnotationKeys": "Enter 加入队列 · {sendKey} 加入队列并发送 · 为空时按 Esc 关闭",
+  "cardAnnotationKeysChosen": "{queueKey} 加入队列 · {sendKey} 加入队列并发送 · 为空时按 Esc 关闭",
+  "cardAnnotationKeysLine": "Enter 换行 · {sendKey} 加入队列并发送 · 为空时按 Esc 关闭",
   "cardAnswerDone": "完成",
   "cardAnswerDoneRest": "完成 · 将 {key} 关闭为已回答；回答会保留在它的记录中",
   "cardAnswersChanged": "{counted} · 已改 {changed}",

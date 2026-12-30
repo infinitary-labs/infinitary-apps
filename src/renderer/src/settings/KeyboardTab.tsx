@@ -1,6 +1,8 @@
 import type { CardOverlay, CardOverlayRefusal } from "@shared/cardOverlay";
 import { callMuteKey, overlayKeyAllowed } from "@shared/cardOverlay";
 import { SYSTEM_WORDS } from "@shared/deviceNames";
+import { dictationKeyCap } from "@shared/dictation";
+import { SEND_KEYS, type SendKey, sendKeyName } from "@shared/enterKeys";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type AnyCommandId,
@@ -27,12 +29,14 @@ import {
   type SavedKeymap,
   SCOPE_WORDS,
   sameBinding,
+  sendKeyOf,
   unknownCommands,
   withAllCatalogKeys,
   withCatalogKeys,
   withKeys,
   withPrefix,
   withPreset,
+  withSendKey,
 } from "@shared/keymap";
 import {
   PRESET_LABELS,
@@ -290,8 +294,15 @@ export function KeyboardTab() {
   // The catalog's commands, then each panel's under its own (docs/keyboard.md).
   const ids = allCommandIds(panels);
   const prefix = prefixOf(snapshot.saved);
+  const dictation = useShellStore((s) => s.dictation);
+  // Right Option starts a recording as it goes down, and Enter while recording sends nothing.
+  const rightAltRecords =
+    sendKeyOf(snapshot.saved) === "alt-enter" &&
+    dictation?.enabled === true &&
+    dictation.key === "AltRight";
   const changed =
     ids.some((id) => isChanged(snapshot.saved, id)) ||
+    sendKeyOf(snapshot.saved) !== "enter" ||
     (prefix !== undefined && !sameChord(prefix, TMUX_PREFIX));
   const shown = ids.filter(
     (id) =>
@@ -387,6 +398,35 @@ export function KeyboardTab() {
               onChange={(next) => {
                 setResetArmed(false);
                 write(withPreset(snapshot.saved, next), "all");
+              }}
+            />
+          }
+        />
+      </div>
+      <div style={{ marginBottom: ROW_GAP }}>
+        <SettingRow
+          id="keyboard-send-key"
+          title={m.settingsKeyboardSendKey()}
+          description={(rightAltRecords
+            ? m.settingsKeyboardSendKeyDescriptionLeftKey
+            : m.settingsKeyboardSendKeyDescription)({
+            always: sendKeyName("ctrl-enter", thisDesktop().keys),
+            alt: sendKeyName("alt-enter", thisDesktop().keys),
+            key: dictationKeyCap("AltRight", thisDesktop().keys),
+          })}
+          control={
+            <GroupedPills<SendKey>
+              name={m.settingsKeyboardSendKey()}
+              htmlName="keyboard-send-key"
+              value={sendKeyOf(snapshot.saved)}
+              disabled={anyRecording}
+              options={SEND_KEYS.map((value) => ({
+                value,
+                label: sendKeyName(value, thisDesktop().keys),
+              }))}
+              onChange={(next) => {
+                setResetArmed(false);
+                write(withSendKey(snapshot.saved, next), "all");
               }}
             />
           }

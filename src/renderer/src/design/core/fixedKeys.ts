@@ -1,3 +1,7 @@
+import type { SendKey } from "@shared/enterKeys";
+import { chordLabel } from "@shared/keyboard";
+import { sendChord } from "@shared/keymap";
+import type { KeySystem } from "@shared/platform";
 import { thisDesktop } from "./desktop";
 
 /** A key the app holds fixed, which no command and no setting changes. */
@@ -37,3 +41,14 @@ export function fixedKeys(key: FixedKey): {
 }
 
 const KEY_ARROWS = { ArrowLeft: "←", ArrowRight: "→" } as const;
+
+/** The send button's key: the chosen send key, plain Enter as a fixed key names it. */
+export function sendKeyHint(
+  send: SendKey,
+  system: KeySystem,
+): { keys: string; "aria-keyshortcuts": string } {
+  if (send === "enter") return fixedKeys("Enter");
+  const chord = sendChord(send, system);
+  const held = chord.alt ? "Alt" : chord.meta ? "Meta" : "Control";
+  return { keys: chordLabel(chord, system), "aria-keyshortcuts": `${held}+Enter` };
+}

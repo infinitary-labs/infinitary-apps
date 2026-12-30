@@ -4,6 +4,7 @@ import {
   COMPOSER_HINTS,
   COMPOSER_NOTICE_WORDS,
   composerCount,
+  composerHint,
   composeTurnText,
   fittingHint,
   limitBand,
@@ -101,5 +102,23 @@ describe("the composer's words", () => {
 
   it("says over the limit what the refusal notice says", () => {
     expect(COMPOSER_HINTS["too-long"]).toEqual([{ words: COMPOSER_NOTICE_WORDS["too-long"] }]);
+  });
+});
+
+// Intent: the hint under the message box shows the send key a person chose.
+describe("the hint with a chosen send key", () => {
+  const line = (...args: Parameters<typeof composerHint>) =>
+    composerHint(...args)
+      .map((part) => ("key" in part ? part.key : part.words))
+      .join(" ");
+
+  it("names the chosen key for send and plain Enter for a new line", () => {
+    expect(line("keys", "mac", "ctrl-enter")).toBe("⌘⏎ send · ⏎ new line");
+    expect(line("keys", "ctrl", "alt-enter")).toBe("Alt+Enter send · Enter new line");
+  });
+
+  it("names the chosen key that sends from a code block", () => {
+    expect(line("fence", "mac", "alt-enter")).toBe("in a code block ⏎ adds a line · ⌥⏎ sends");
+    expect(line("fence", "mac", "ctrl-enter")).toBe("in a code block ⏎ adds a line · ⌘⏎ sends");
   });
 });

@@ -362,7 +362,7 @@ it.each(["older task starts", "new task starts", "another task closes", "direct 
     const { paths, workspace } = await service({ pool: false });
     const project = (await service({ pool: false })).paths.defaultWorkspaceDir;
     const moved = appPathsFor(join(scratchDir("two-moved-copies-"), "data"));
-    const ids = ["reading-offset", "meter-inventory"];
+    const ids = ["reading-offset", "meter-inventory"] as const;
     const copies = await Promise.all(
       ids.map(async (id) => {
         const { cwd, branch } = await workspace.createTaskWorktree(id, project);

@@ -9,5 +9,5 @@ and the task's next command would read its answer back instead of running.
 That covers a disk that keeps up:
 on an overloaded one the wait can take seconds,
 and a late command is still put by.
-Going past the shell's limit is safe:
-a shell whose command reached the app waits for its answer up to one limit more ([a shell's limit](../axi-commands.md#a-shells-limit)).
+A Pi shell that reaches its foreground limit becomes a background job.
+If the app command has not parked, the job exit carries its answer ([Pi guidance and app replies](pi-guidance-and-app-replies.md)).

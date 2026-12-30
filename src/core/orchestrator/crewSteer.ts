@@ -55,7 +55,7 @@ import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
-import { moveWaitingCommands } from "./waitingCommands";
+import { moveWaitingCommands, releasePiShellAfterSteer, runsPi } from "./waitingCommands";
 import {
   CAPTAIN_FILES_MISSING,
   type Crossing,
@@ -96,11 +96,6 @@ const SUPERVISION = {
   decision: null,
   cardId: null,
 } as const;
-
-function runsPi(task: TaskRuntime | undefined): boolean {
-  // Placed Pi reports client background work to the home; the registry does not identify the backend.
-  return (task?.session?.resume()?.backend ?? task?.backend) === "pi";
-}
 
 export class CrewSteer {
   /**
@@ -1459,20 +1454,7 @@ export class CrewSteer {
     } finally {
       for (const id of ids) this.steeringRows.delete(id);
     }
-    // Pi checks its steer queue as the tool returns.
-    if (task.session === session && runsPi(task)) {
-      const warned = ids.some((id) => {
-        const kind = this.core.options.inbox.get(id)?.facts?.kind;
-        return kind === "heavy-run-over-ask" || kind === "heavy-run-graphics";
-      });
-      const guided = ids.some((id) => this.captainRows.has(id));
-      if (warned || guided)
-        void moveWaitingCommands(this.core, task.id, warned ? undefined : true).catch(
-          (caught: unknown) => {
-            console.warn("[crew] Could not release a command after steering:", caught);
-          },
-        );
-    }
+    if (task.session === session) releasePiShellAfterSteer(this.core, task, ids, this.captainRows);
   }
 
   /**

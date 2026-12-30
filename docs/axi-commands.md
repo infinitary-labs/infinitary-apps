@@ -88,11 +88,7 @@ Its output goes to the app alone, never to the app's log.
 ## A shell's limit
 
 Pi waits up to 3 seconds for a shell command (`SYNC_CAP_MS`) on the home or work computer.
-A captain message or card reply gives a waiting shell up to one second without extending its deadline. A shell that starts while guidance is unread gets the same grace from its own start.
-Interrupt and heavy-run warnings can move it to the background immediately. A routine first-mate message does not move it.
-A safe stop for an update lets the admitted shell settle within its limit and records the result before ending the turn.
-An app command in a shell that moves keeps running. The job exit carries its answer with the foreground shell's output budget.
-While the operation is pending, an identical app request from the same task and working folder answers `BUSY` with the original job id.
+See [Pi guidance and app replies](axi-commands/pi-guidance-and-app-replies.md) for when the shell moves sooner and how its answer reaches Pi.
 
 The listener still honors a deadline from older launchers that send one, with 750 milliseconds left for the answer to travel back.
 When an operation parks, the command prints `running: <command>` and how to read its answer.

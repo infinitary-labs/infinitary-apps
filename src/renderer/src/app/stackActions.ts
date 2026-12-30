@@ -176,6 +176,12 @@ export type StackSlice = {
   /** Opens a row of the list: its entry comes forward in front of the list. */
   openListRow: (index: number) => void;
   /**
+   * "N new" on the resting list: opens the first new row in the pager's order,
+   * the lit row included, as a row press does, and "N new" remembers it as
+   * shown (`newCardIndex`).
+   */
+  openNewListRow: () => void;
+  /**
    * Opens or focuses one task's front stack entry, from the card `from`
    * names when it was the card's key or its Show Info (docs/task-card-tabs.md,
    * "From a card"), showing the record's `view`: Info, unless its Cards or
@@ -518,6 +524,22 @@ function asideCards(s: AsideState, held: boolean): Card[] {
   return s.cards.filter((card) => card.minimized && onStage(card) && holds(card) === held);
 }
 
+/**
+ * The list's row at `cardIndex` opened in front of it. The opened entry takes
+ * the keyboard once it is drawn, as a card pointed at from anywhere does
+ * (`focusCard`).
+ */
+function openedRow(s: ShellState, cardIndex: number): Partial<ShellState> {
+  return {
+    cardIndex,
+    listOpen: true,
+    unreadCardIds: withoutShown(s, cardIndex),
+    cardFocusRequest: s.cardFocusRequest + 1,
+    cardFocusTarget: stackOf(s)[cardIndex]?.id ?? null,
+    cardFocusPresses: pressesSoFar(),
+  };
+}
+
 export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
   return {
     cards: [],
@@ -655,16 +677,18 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set((s) => {
         const count = stackOf(s).length;
         if (count === 0) return {};
-        const cardIndex = Math.min(Math.max(0, index), count - 1);
-        // The opened entry takes the keyboard once it is drawn, as a card
-        // pointed at from anywhere does (`focusCard`).
+        return openedRow(s, Math.min(Math.max(0, index), count - 1));
+      }),
+    openNewListRow: () =>
+      set((s) => {
+        const shown = stackOf(s);
+        const at = newCardOrigin(true, s.cardIndex);
+        const cardIndex = newCardIndex(shown, at, s.unreadCardIds, s.newPass);
+        const entry = shown[cardIndex];
+        if (!entry) return {};
         return {
-          cardIndex,
-          listOpen: true,
-          unreadCardIds: withoutShown(s, cardIndex),
-          cardFocusRequest: s.cardFocusRequest + 1,
-          cardFocusTarget: stackOf(s)[cardIndex]?.id ?? null,
-          cardFocusPresses: pressesSoFar(),
+          ...openedRow(s, cardIndex),
+          newPass: newPassAfter(shown, undefined, entry, s.unreadCardIds, s.newPass),
         };
       }),
     newPass: NO_NEW_PASS,

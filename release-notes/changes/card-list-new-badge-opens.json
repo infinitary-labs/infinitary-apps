@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-list-new-badge-opens",
+      "kind": "fix",
+      "title": "\"1 new\" under the card list opens the new card",
+      "body": "In the card list, pressing the \"1 new\" badge beside the card count did nothing. It now opens the new card, as pressing its row does, even when that card's row is already selected. ⌥⇧⌘] (Ctrl+Alt+Shift+] on Linux and Windows) does the same.",
+      "area": "cards",
+      "noPicture": "The badge looks as it did; what changed is that pressing it opens the card, which a still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

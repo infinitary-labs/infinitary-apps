@@ -471,6 +471,7 @@ class CardsSwipeJourney : CardBodyJourney() {
         val words = reveal(approve, "the plan's approval").text
 
         openBuildMenu()
+        CardNodes.awaitSettled()
         picture("swipe-build-menu")
         back()
         assertTrue("Back closes the menu", waitForGone(By.res("build-menu-usual")))
@@ -503,6 +504,7 @@ class CardsSwipeJourney : CardBodyJourney() {
         val kept = waitForBuildDraft(JSONObject().put("model", modelKey).put("priority", "high").put("merging", "own").put("start", start))
         assertTrue("A pick starts nothing: $kept", kept.builds().isEmpty())
         assertTrue("A pick answers nothing: $kept", kept.isNull("chosen"))
+        CardNodes.reveal(device) { CardNodes.layout(instrumentation, "card-action-approve")?.bounds }
         picture("swipe-build-picked")
 
         tap(approve)

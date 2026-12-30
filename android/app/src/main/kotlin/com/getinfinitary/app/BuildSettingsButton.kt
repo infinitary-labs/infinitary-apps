@@ -13,6 +13,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.TimePickerDisplayMode
@@ -92,7 +93,7 @@ internal fun BuildPicksLine(picks: PhoneBuildPicks) {
     val palette = LocalPalette.current
     val spoken = PhoneWords.list(picks.words)
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3).testTag("card-build-picks").clearAndSetSemantics { text = AnnotatedString(spoken) },
+        Modifier.fillMaxWidth().padding(start = PhoneTheme.space3, end = PhoneTheme.space3, top = PhoneTheme.space2).testTag("card-build-picks").clearAndSetSemantics { text = AnnotatedString(spoken) },
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3, Alignment.End),
     ) {
         picks.words.forEach { Text(it, style = PhoneFonts.caption.ownDirection(), color = palette.accent) }
@@ -180,6 +181,13 @@ private fun StartTimeDialog(at: String, done: (String?) -> Unit) {
             PhoneButton(PhoneMessages.`buildMenuSet`(), primary = true, tag = "build-start-set") { done(PhoneFormats.clockReading(state.hour, state.minute)) }
         },
     ) {
-        if (mode == TimePickerDisplayMode.Picker) TimePicker(state) else TimeInput(state)
+        val chosen = palette.accent.copy(alpha = 0.18f)
+        val colors = TimePickerDefaults.colors(
+            clockDialColor = palette.raised, clockDialSelectedContentColor = palette.onAccent, selectorColor = palette.accent,
+            containerColor = palette.panel, periodSelectorBorderColor = palette.line,
+            periodSelectorSelectedContainerColor = chosen, periodSelectorSelectedContentColor = palette.accent,
+            timeSelectorSelectedContainerColor = chosen, timeSelectorSelectedContentColor = palette.accent,
+        )
+        if (mode == TimePickerDisplayMode.Picker) TimePicker(state, colors = colors) else TimeInput(state, colors = colors)
     }
 }

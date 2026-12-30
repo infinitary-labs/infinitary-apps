@@ -776,7 +776,9 @@ export class StandingDirections {
         else store.confirmDirection(row.id, row.revision, judged);
       }
     });
-    this.handle.changed();
+    // It runs while the app starts, before the app can announce a change or
+    // anything has read a direction, so it only lets go of what is kept here.
+    this.forget();
     return true;
   }
 

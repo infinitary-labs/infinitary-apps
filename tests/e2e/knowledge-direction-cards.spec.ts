@@ -6,6 +6,7 @@ import * as panelWords from "../../src/panels/knowledge/messages.generated";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { CONFIRMED } from "../helpers/confirmedDirections";
 import { scratchDir } from "../helpers/scratchDirs";
+import type { ScriptedArgs, ScriptedCall } from "../helpers/scriptedCalls";
 import { waitForFirstmateIdle } from "./crew";
 import { cardBody } from "./frames";
 import { focusInBrowser, inspector, OPEN_KNOWLEDGE, row, section, tab } from "./knowledgeBrowser";
@@ -25,22 +26,22 @@ const DOCS = {
 const CHECKS = { id: "nightly-checks", text: "Run the nightly checks without asking me." } as const;
 const CARDS = { id: "short-cards", text: "Keep cards to one screen." } as const;
 
+type DirectionChange = Extract<ScriptedArgs<"app_change">, { action: "direction" }>["value"];
+
 /** Runs one first mate turn that makes these direction changes, each citing the captain's message. */
 async function changeDirections(
   app: LaunchedApp,
   words: string,
-  changes: Record<string, unknown>[],
+  changes: DirectionChange[],
 ): Promise<void> {
   if (!app.mockProvider) throw new Error("This journey needs its scripted provider");
+  const calls: ScriptedCall[] = changes.map((value) => ({
+    name: "app_change",
+    args: { action: "direction", value: { ...value, from: "turn" }, evidence: words },
+  }));
   const turn = app.mockProvider.scriptFirstmateTurn(
     served({ kind: "user", origin: "captain", body: renderWake(captainTurn(words, false)) }),
-    [
-      ...changes.map((value) => ({
-        name: "app_change",
-        args: { action: "direction", value: { ...value, from: "turn" }, evidence: words },
-      })),
-      { name: "emit_card", args: { title: words, body: "<p>Noted.</p>" } },
-    ],
+    [...calls, { name: "emit_card", args: { title: words, body: "<p>Noted.</p>" } }],
   );
   await askFirstmate(app.page, words);
   await expect.poll(() => turn.outcome().state).toBe("closed");

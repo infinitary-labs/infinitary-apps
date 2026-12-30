@@ -949,7 +949,6 @@ describe("a click on a card's notification", () => {
     const first = card({ id: "first", status: "ready" });
     const asked = card({ id: "asked", status: "ready" });
     const takeNotified = vi.fn(async () => ({ cardId: "asked" as string | null, delivery: 7 }));
-    // What was in front each time the shell heard the card was opened.
     const opened: (string | undefined)[] = [];
     const openedNotified = vi.fn(async () => void opened.push(shownId()));
     vi.stubGlobal("window", {

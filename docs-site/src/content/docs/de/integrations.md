@@ -50,7 +50,7 @@ Unter [Projekte](/de/projects/#your-github-gitlab-or-bitbucket-sign-in) steht, w
 - **Bitbucket**: Du erstellst in deinem Atlassian-Konto ein API-Token und fügst es hier ein, für bitbucket.org.
   Für deinen eigenen Bitbucket-Data-Center-Server ab Version 8.19 gibst du seine Adresse ein und fügst ein HTTP-Zugriffstoken ein, das du dort erstellst, mit den Berechtigungen Project read und Repository write.
   Eine Data-Center-Zeile bietet dieselben Lese- und Schreibaktionen, auf den eigenen Pfaden des Servers, und **Für diese Aufgabe erlauben** gilt für ein Repository.
-- **Azure DevOps**: Du gibst die Adresse deiner Organisation ein und fügst ein persönliches Zugriffstoken ein, das du dort erstellst, mit den Berechtigungen Code (Read & write) und Project and Team (Read).
+- **Azure DevOps**: Du gibst die Adresse deiner Organisation ein und fügst ein persönliches Zugriffstoken ein, das du dort erstellst, mit der Berechtigung Code (Read & write).
   Jede Organisation hat ihre eigene Anmeldung, und sie gilt für Adressen mit dev.azure.com wie mit visualstudio.com.
 
 Jede Zeile außer der von Azure DevOps, die noch keine hat, hat zwei Aktionen: eine, die liest, und eine, die etwas ändert, etwa **Etwas auf GitHub ändern**.

@@ -50,7 +50,7 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
   For your own Bitbucket Data Center server, version 8.19 or newer, you enter its address and paste an HTTP access token you make on it, with Project read and Repository write permissions.
   A Data Center row offers the same read and write actions, on the server's own paths, and **Allow for this task** covers one repository.
-- **Azure DevOps**: you enter your organization's address and paste a personal access token you make on it, with the Code (Read & write) and Project and Team (Read) scopes.
+- **Azure DevOps**: you enter your organization's address and paste a personal access token you make on it, with the Code (Read & write) scope.
   Each organization has its own sign-in, and it works for both dev.azure.com and visualstudio.com addresses.
 
 Each row except Azure DevOps's, which has none yet, has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.

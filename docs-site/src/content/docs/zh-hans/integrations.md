@@ -50,7 +50,7 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
 - **Bitbucket**：你在 Atlassian 账户中生成一个 API 令牌并粘贴到这里，用于 bitbucket.org。
   对于你自己的 Bitbucket Data Center 服务器（8.19 或更新版本），你输入它的地址，并粘贴你在上面生成的 HTTP 访问令牌，令牌需要 Project read 和 Repository write 权限。
   Data Center 这一行也提供同样的读取和写入操作，使用服务器自己的路径，“**在此任务中允许**”只覆盖一个仓库。
-- **Azure DevOps**：你输入组织的地址，并粘贴你在该组织生成的个人访问令牌，令牌需要 Code (Read & write) 和 Project and Team (Read) 权限。
+- **Azure DevOps**：你输入组织的地址，并粘贴你在该组织生成的个人访问令牌，令牌需要 Code (Read & write) 权限。
   每个组织有各自的登录，dev.azure.com 和 visualstudio.com 的地址都适用。
 
 除了暂时没有操作的 Azure DevOps 行，每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。

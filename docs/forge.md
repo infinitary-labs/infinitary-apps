@@ -826,7 +826,7 @@ Azure has no binding yet, so `PlainGitForge` serves its projects and a task deli
 
 The Azure DevOps chip in Settings -> Integrations opens the key form;
 the key page is `https://dev.azure.com/<org>/_usersSettings/tokens` and the form names the scopes the token needs:
-Code (Read & write) and Project and Team (Read) (`forgeKeyScopesText`).
+Code (Read & write) alone (`forgeKeyScopesText`).
 `createAzureServer` (`providers/azure/signIn.ts`) supplies the git user `infinitary` and `GET https://dev.azure.com/<org>/_apis/connectionData?api-version=7.1-preview.1` (a preview resource:
 7.1 alone answers 400) with the token as the Basic password.
 A 401,

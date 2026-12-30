@@ -50,7 +50,7 @@ Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) com
 - **Bitbucket**: você cria um token de API na sua conta da Atlassian e o cola aqui, para o bitbucket.org.
   Para o seu próprio servidor Bitbucket Data Center, versão 8.19 ou mais recente, você informa o endereço dele e cola um token de acesso HTTP que cria nele, com as permissões Project read e Repository write.
   Uma linha do Data Center oferece as mesmas ações de leitura e escrita, nos caminhos do próprio servidor, e **Permitir nesta tarefa** vale para um repositório.
-- **Azure DevOps**: você informa o endereço da sua organização e cola um token de acesso pessoal que cria nela, com as permissões Code (Read & write) e Project and Team (Read).
+- **Azure DevOps**: você informa o endereço da sua organização e cola um token de acesso pessoal que cria nela, com a permissão Code (Read & write).
   Cada organização tem o próprio login, que vale tanto para endereços dev.azure.com quanto visualstudio.com.
 
 Cada linha, exceto a do Azure DevOps, que ainda não tem nenhuma, tem duas ações: uma que lê e outra que altera algo, como **Alterar algo no GitHub**.

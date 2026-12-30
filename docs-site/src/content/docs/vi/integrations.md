@@ -50,7 +50,7 @@ Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để bi�
 - **Bitbucket**: bạn tạo một API token trên tài khoản Atlassian của mình và dán vào đây, cho bitbucket.org.
   Với máy chủ Bitbucket Data Center của riêng bạn, phiên bản 8.19 trở lên, bạn nhập địa chỉ của nó và dán một HTTP access token bạn tạo trên đó, với quyền Project read và Repository write.
   Một hàng Data Center có cùng các thao tác đọc và ghi, trên các đường dẫn riêng của máy chủ, và **Cho phép trong tác vụ này** áp dụng cho một kho lưu trữ.
-- **Azure DevOps**: bạn nhập địa chỉ tổ chức của mình và dán một personal access token bạn tạo trên đó, với quyền Code (Read & write) và Project and Team (Read).
+- **Azure DevOps**: bạn nhập địa chỉ tổ chức của mình và dán một personal access token bạn tạo trên đó, với quyền Code (Read & write).
   Mỗi tổ chức có một lần đăng nhập riêng, dùng được cho cả địa chỉ dev.azure.com lẫn visualstudio.com.
 
 Mỗi hàng, trừ hàng Azure DevOps chưa có thao tác nào, có hai thao tác: một thao tác đọc, và một thao tác thay đổi thứ gì đó, chẳng hạn **Thay đổi điều gì đó trên GitHub**.

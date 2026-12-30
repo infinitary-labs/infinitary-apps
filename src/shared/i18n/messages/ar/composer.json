@@ -5,7 +5,7 @@
   "composerFolderNotProject": "تعذّرت إضافة هذا المجلد كمشروع.",
   "composerFolderProject": "هذا المجلد من مشاريعك بالفعل.",
   "composerHintFeedback": "{command}: أخبر صانع Infinitary بمشكلة أو فكرة",
-  "composerHintQueued": "يُرسل بعد التحويل إلى نص · {key} يبقيه هنا",
+  "composerHintQueued": "يُرسل بعد التحويل إلى نص\u2003{key} يبقيه هنا",
   "composerHintQueuedShort": "يُرسل بعد التحويل إلى نص",
   "composerHintReplaces": "يستبدل",
   "composerHintSendsAsNew": "يرسل كرسالة جديدة",

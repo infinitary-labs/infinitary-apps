@@ -141,7 +141,7 @@ Esc abandons and never clears a draft.
 
 Enter while the words come back: the message sends by itself once they are in, so nobody waits to press it (#1129).
 Submit stands at the end of the pill while the main input transcribes, in the Call button's place when nothing is typed.
-Pressed, it dims to 40% and the input says what happens next, in `--fg-3`: an empty field's hint reads "sends once transcribed · Esc keeps it here" (or the narrow form "sends once transcribed"), and a draft gets the foot row with the same words and Esc as a `KeyCap`.
+Pressed, it dims to 40% and the input says what happens next, in `--fg-3`: an empty field's hint reads "sends once transcribed Esc keeps it here" (or the narrow form "sends once transcribed"), and a draft gets the foot row with the same words and Esc as a `KeyCap`.
 Interrupt stands just before Submit there as it does before Call; an empty field too narrow for those words beside both reads "transcribing", and the dimmed Submit alone shows that the message waits.
 Esc or an edit takes the send back: the hint goes, the words still land, and Enter sends as always.
 No color and no motion mark it: it is a wait the person asked for, not news.

@@ -528,7 +528,7 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
 
 - The message box takes focus when its recording ends, not only when its words arrive, so an Enter pressed in between reaches the box and never a card's button that held focus.
 - Submit shows while the words come back even with nothing typed, and dims once the send waits.
-  An empty box says "sends once transcribed · Esc keeps it here" as its hint, or "sends once transcribed" where it is narrow; a box with a draft says it in the foot row.
+  An empty box says "sends once transcribed Esc keeps it here" as its hint, or "sends once transcribed" where it is narrow; a box with a draft says it in the foot row.
 - While the first mate can be interrupted, Interrupt stands just before Submit over the empty box's end, as it does before Call, and the hint stays centered.
   Where the hint would then run under Interrupt, it reads "transcribing", before Enter and after it; after Enter the dimmed Submit is what shows that the send waits (`queuedSendHint`).
 - One message goes, once: the draft with the words at the caret, after any file still being prepared.

@@ -329,9 +329,12 @@ function HintLine({ id, hint }: { id: string; hint: ComposerHint }) {
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
             key={i}
-            // Room after a key's own words, so the next key reads as another choice.
+            // Room after a key's own words, and after what a waiting message does, so the
+            // next key reads as another choice.
             style={
-              i > 0 && i < parts.length - 1 ? { marginInlineEnd: "var(--space-2)" } : undefined
+              (i > 0 || hint === "queued") && i < parts.length - 1
+                ? { marginInlineEnd: "var(--space-2)" }
+                : undefined
             }
           >
             {part.words}

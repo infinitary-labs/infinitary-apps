@@ -140,9 +140,16 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
 
     /**
      * Whether the captain replied last and the card's author has not answered, as the Mac's `authorOwesAnswer`
-     * (src/shared/cardStanding.ts) and the iPhone's: the turn is the author's.
+     * (src/shared/cardStanding.ts) and the iPhone's: the turn is the author's, until the computer says nobody works on
+     * the reply.
      */
-    val authorOwesAnswer: Boolean get() = awaiting == "answer"
+    val authorOwesAnswer: Boolean get() = awaiting == "answer" && !unanswered
+
+    /**
+     * The computer's mark that nobody works on the reply this card waits on, so the turn is the captain's again
+     * (docs/card-threads.md, "A reply nobody answers"). A home from before it never sends one.
+     */
+    val unanswered: Boolean get() = value["unanswered"].flag
 
     /**
      * A merge card whose Merge the computer holds behind its change, as the Mac's `mergeHeldOn` (src/shared/cardStanding.ts) and

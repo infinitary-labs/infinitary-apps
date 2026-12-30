@@ -189,7 +189,7 @@ While an accessibility service such as TalkBack is on, a body starts its WebView
 A card keeps one 48 dp bar in place,
 as the iPhone does (INF-6136,
 `CardBar`):
-its kind (Answering from the captain's reply until its author answers),
+its kind (Answering while its author has the turn on the captain's reply, `PhoneCard.authorOwesAnswer`),
 a review finding,
 the quick mark,
 its task's key,
@@ -551,7 +551,8 @@ Pressing the rounds opens the Conversation sheet:
 Everything reads the computer's pages of 30 rounds oldest first,
 with day and time marks,
 and Cards lists the cards waiting on the captain and those they answered,
-a card they replied under among the answered ones until its author answers.
+a card they replied under among the answered ones while its author has the turn (`docs/card-threads.md`,
+"A reply nobody answers").
 A card's tile opens it on Home as the iPhone's does (`docs/ios.md`, "Talk and tasks"; `ConversationKept.openOnHome`): one on the stage comes forward and one put aside comes back first, while one no longer live, answered or ended, is read again with `inf:cards:past` and stands alone as a past card; one the computer no longer keeps opens nothing.
 The sheet steps away while the card shows,
 and once Home showed it and shows it no more,

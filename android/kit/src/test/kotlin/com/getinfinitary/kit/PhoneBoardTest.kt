@@ -31,7 +31,9 @@ class PhoneBoardTest {
     )))
 
     /** [awaiting] "answer" is a card the captain replied under, which its computer keeps on the stage (`sentBackAt`). */
-    private fun card(id: String, title: String, task: String?, minimized: Boolean, awaiting: String? = null): PhoneCard {
+    private fun card(
+        id: String, title: String, task: String?, minimized: Boolean, awaiting: String? = null, unanswered: Boolean = false,
+    ): PhoneCard {
         val value = mutableMapOf<String, Any?>(
             "id" to id, "title" to title, "author" to (if (task == null) "firstmate" else "crewmate"),
             "body" to "<p>$title.</p>", "actions" to emptyList<Any>(),
@@ -40,6 +42,7 @@ class PhoneBoardTest {
         if (minimized) value["minimized"] = true
         if (awaiting != null) value["awaiting"] = awaiting
         if (awaiting == "answer") value["sentBackAt"] = 1_793_000_001_000
+        if (unanswered) value["unanswered"] = true
         return PhoneCard.read(json(value))
     }
 
@@ -257,6 +260,32 @@ class PhoneBoardTest {
         assertEquals(PhoneTaskGroup.waiting, asking.first())
         assertEquals("Waiting for your decision", asking.last())
         assertEquals(PhoneTaskGroup.queued, step("blocked", "answer").first())
+    }
+
+    /**
+     * Issue #1244: a replied card its computer marks `unanswered` has nobody working on the reply, so it asks the captain
+     * again wherever it stood: put aside with no task, on a step, or as the decision its task's row opens first.
+     */
+    @Test fun aRepliedCardNobodyWorksOnWaitsOnYouAgain() {
+        val raw = board(listOf(task("t-chart", "INF-12", "Chart the northern entrance", "active", "idle")))
+        val aside = card("c-note", "Which harbour first?", null, true, "answer", unanswered = true)
+        val parts = PhoneTaskList(raw, listOf(aside)).parts
+        assertEquals(listOf("Which harbour first?"), parts.first { it.id == "waiting" }.aside.map { it.title })
+        assertEquals(listOf("c-note"), PhoneConversation.waiting(listOf(aside)).map { it.id })
+
+        val permit = task("t-permit", "INF-31", "Sign the harbour permit", "open")
+        permit["requiredAction"] = mapOf("cardId" to "c-permit", "state" to "ready")
+        val step = card("c-permit", "Sign the harbour permit", null, false, "answer", unanswered = true)
+        assertEquals(PhoneTaskGroup.waiting, board(listOf(permit)).presenting(listOf(step)).groups["t-permit"])
+
+        val merge = row("t-harbour", status = "open", waiting = "c-merge", step = "ready")
+        val replied = mapOf("awaiting" to "answer", "sentBackAt" to 1_793_000_001_500)
+        val newer = shown("c-answer", "t-harbour", 1_793_000_002_000)
+        fun opened(extra: Map<String, Any?>) = PhoneBoard.opening(
+            merge, listOf(shown("c-merge", "t-harbour", 1_793_000_001_000, actions = true, extra = extra), newer), canChange = true,
+        )
+        assertEquals(PhoneRowOpening.showCard, opened(replied))
+        assertEquals(PhoneRowOpening.card("c-merge"), opened(replied + ("unanswered" to true)))
     }
 
     // INF-3588, the captain's report on INF-3586: a task's row should show its latest available card, and open the task

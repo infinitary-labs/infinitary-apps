@@ -21,11 +21,13 @@ struct PhoneBoardTests {
     }
 
     /// `awaiting` "answer" is a card the captain replied under, which its computer keeps on the stage (`sentBackAt`).
-    private func card(_ id: String, title: String, task: String?, minimized: Bool, awaiting: String? = nil, meta: String? = nil) throws -> PhoneCard {
+    private func card(_ id: String, title: String, task: String?, minimized: Bool, awaiting: String? = nil, unanswered: Bool = false,
+                      meta: String? = nil) throws -> PhoneCard {
         var value: [String: PhoneJSON] = [
             "id": .string(id), "title": .string(title), "author": .string(task == nil ? "firstmate" : "crewmate"),
             "body": .string("<p>\(title).</p>"), "actions": .array([]),
         ]
+        if unanswered { value["unanswered"] = .bool(true) }
         if let meta { value["meta"] = .string(meta) }
         if let task { value["taskId"] = .string(task) }
         if minimized { value["minimized"] = .bool(true) }
@@ -239,6 +241,31 @@ struct PhoneBoardTests {
         #expect(asking.attention == "Waiting for your decision")
         #expect(asking.head == "Waiting on you")
         #expect(try step("blocked", awaiting: "answer").group == .queued)
+    }
+
+    /// Issue #1244: a replied card its computer marks `unanswered` has nobody working on the reply, so it asks the captain
+    /// again wherever it stood: put aside with no task, on a step, or as the decision its task's row opens first.
+    @Test func aRepliedCardNobodyWorksOnWaitsOnYouAgain() throws {
+        let raw = try board([task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle")])
+        let aside = try card("c-note", title: "Which harbour first?", task: nil, minimized: true, awaiting: "answer", unanswered: true)
+        let parts = PhoneTaskList(board: raw, cards: [aside]).parts
+        #expect(parts.first { $0.id == "waiting" }?.aside.map(\.title) == ["Which harbour first?"])
+        #expect(PhoneConversation.waiting([aside]).map(\.id) == ["c-note"])
+
+        var permit = task("t-permit", key: "INF-31", title: "Sign the harbour permit", status: "open")
+        permit["requiredAction"] = ["cardId": "c-permit", "state": "ready"]
+        let step = try card("c-permit", title: "Sign the harbour permit", task: nil, minimized: false, awaiting: "answer", unanswered: true, meta: "Waiting on you")
+        #expect(try board([permit]).presenting([step]).groups["t-permit"] == .waiting)
+        #expect(step.headLine == "Waiting on you")
+
+        let merge = try row("t-harbour", status: "open", waiting: "c-merge", step: "ready")
+        let replied: [String: PhoneJSON] = ["awaiting": .string("answer"), "sentBackAt": .number(1_793_000_001_500)]
+        let newer = try shown("c-answer", task: "t-harbour", at: 1_793_000_002_000)
+        let answering = try shown("c-merge", task: "t-harbour", at: 1_793_000_001_000, actions: true, extra: replied)
+        #expect(PhoneBoard.opening(merge, in: [answering, newer], canChange: true) == .showCard)
+        let asking = try shown("c-merge", task: "t-harbour", at: 1_793_000_001_000, actions: true,
+                               extra: replied.merging(["unanswered": .bool(true)]) { _, new in new })
+        #expect(PhoneBoard.opening(merge, in: [asking, newer], canChange: true) == .card("c-merge"))
     }
 
     // INF-3588, the captain's report on INF-3586: a task's row should show its latest available card, and open the task

@@ -659,7 +659,7 @@ public struct PhoneBoard: Decodable, Sendable {
                 && (card.awaiting == nil || card.sentBackAt != nil) && (!card.minimized || back.contains(card.id))
         }
         let waiting = task.waitingCardId != nil && (task.status == "open" || task.status == "active")
-            ? stack.first { $0.awaiting == nil && !$0.actions.isEmpty } : nil
+            ? stack.first { ($0.awaiting == nil || $0.unanswered) && !$0.actions.isEmpty } : nil
         if waiting == nil, task.status == "open", canChange,
            let state = task.requiredAction?.state, state == "ready" || state == "deferred" {
             return .showCard

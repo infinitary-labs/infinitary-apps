@@ -264,8 +264,11 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
     /// Minimized on the Mac: still open, but off its stack.
     public var minimized: Bool { value["minimized"] == .bool(true) }
     /// Whether the captain replied last and the card's author has not answered, as the Mac's `authorOwesAnswer`
-    /// (src/shared/cardStanding.ts): the turn is the author's.
-    public var authorOwesAnswer: Bool { awaiting == "answer" }
+    /// (src/shared/cardStanding.ts): the turn is the author's, until the computer says nobody works on the reply.
+    public var authorOwesAnswer: Bool { awaiting == "answer" && !unanswered }
+    /// The computer's mark that nobody works on the reply this card waits on, so the turn is the captain's again
+    /// (docs/card-threads.md, "A reply nobody answers"). A home from before it never sends one.
+    public var unanswered: Bool { value["unanswered"] == .bool(true) }
     /// The first mate's line in the head: the task a core from before INF-2714 names, or a step's "Waiting on you", which
     /// leaves once the captain replied under it, as on the Mac's card (`StackedCard`).
     public var headLine: String? {

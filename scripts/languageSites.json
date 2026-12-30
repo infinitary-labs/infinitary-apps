@@ -482,6 +482,7 @@
           "ar-XB home/record-move-words",
           "ar-XB home/record-read-again",
           "ar-XB home/task-browser-hide-page",
+          "ar-XB home/task-browser-working",
           "ar-XB home/top-bar-pill-room",
           "en-XA home/animation-loop-beat",
           "en-XA home/board-drop-question",
@@ -513,6 +514,7 @@
           "en-XA home/record-move-words",
           "en-XA home/record-read-again",
           "en-XA home/task-browser-hide-page",
+          "en-XA home/task-browser-working",
           "en-XA home/top-bar-pill-room",
           "pl home/animation-loop-beat",
           "pl home/board-drop-question",
@@ -545,6 +547,7 @@
           "pl home/record-move-words",
           "pl home/record-read-again",
           "pl home/task-browser-hide-page",
+          "pl home/task-browser-working",
           "pl home/top-bar-pill-room"
         ],
         "issues": [

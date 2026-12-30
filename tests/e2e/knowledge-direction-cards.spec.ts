@@ -48,8 +48,8 @@ const changeDirections = (app: LaunchedApp, words: string, changes: DirectionCha
         name: "app_change",
         args: {
           action: "direction",
-          // A pause cites nothing: the first mate may always make one.
-          value: value.op === "pause" ? value : { from: "turn", ...value },
+          // A pause and a resume take no citation: one is always the first mate's to make, the other never.
+          value: value.op === "pause" || value.op === "resume" ? value : { from: "turn", ...value },
           evidence: words,
         },
       }),

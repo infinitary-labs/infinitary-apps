@@ -28,6 +28,20 @@ describe("the pixels the browser draws for a point", () => {
     ).toBe(2);
   });
 
+  it("uses the visual viewport's fractional widths where the layout one is rounded up", () => {
+    // A 1281-point window at 125% page zoom on a 2x screen: 2562 device pixels
+    // over 1024.8 points is 2.5 to the point; the layout viewport's whole 1025
+    // would give 1.9996 and a picture a pixel short.
+    expect(
+      pixelsPerPoint({
+        visualViewport: { clientWidth: 2562 },
+        cssVisualViewport: { clientWidth: 1024.8, zoom: 1.25 },
+        layoutViewport: { clientWidth: 2562 },
+        cssLayoutViewport: { clientWidth: 1025 },
+      }),
+    ).toBe(2);
+  });
+
   it("is 1 when the browser has told nothing", () => {
     expect(pixelsPerPoint({})).toBe(1);
   });

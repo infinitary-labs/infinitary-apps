@@ -716,7 +716,9 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     async (scale) => {
       const downloads = scratchDir("chrome-downloads-");
       const { open, recorded } = await opening({ downloads });
-      const page = await engine(undefined, undefined, undefined, undefined, scale).open(open);
+      const page = await engine(undefined, undefined, undefined, undefined, undefined, scale).open(
+        open,
+      );
       await page.load(`http://${PUBLIC_NAME}:${site.port}/build-top`);
       await until(() => textOf(page, "Build inner"));
       await captainPress(page, "Build inner");
@@ -739,7 +741,9 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     "drops a draggable button in %s from another site at %ix",
     async (_where, path, scale) => {
       const { open } = await opening();
-      const page = await engine(undefined, undefined, undefined, undefined, scale).open(open);
+      const page = await engine(undefined, undefined, undefined, undefined, undefined, scale).open(
+        open,
+      );
       await page.load(`http://${PUBLIC_NAME}:${site.port}${path}`);
       await until(() => textOf(page, "Drop here"));
       const source = await targetNamed(page, "Drag me", "button");

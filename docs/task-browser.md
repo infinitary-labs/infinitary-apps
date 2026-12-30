@@ -350,21 +350,27 @@ Chrome's protocol asks the core about each worker's requests, so that engine att
 Each element inside such a frame gets a number of its own for the core, its frame's place and the browser's own number in one (`PageFrames.targetOf`), so the core's actions stay the same for every element.
 A frame element's box is measured in its frame and moved by where the frame sits on the page, cut to the part of the frame the page shows; a click lands at that point through the page's own input, and typing goes to the element the frame focused.
 
-The built-in engine's browser finds the frame under a click itself, except on a page drawn offscreen ("The page itself"), where it leaves every pointer input in the page's own document.
-Chrome laid out at one pixel per point misroutes a click aimed at a frame inside another site's frame to the outer frame on a 2x screen (issue 2623).
-So the host finds the frame under every pointer event on an offscreen page,
-and on a Google Chrome or Microsoft Edge page only over such a nested frame,
-two frames deep,
-which it does on every screen since the page cannot tell the screen's scale (`inputThroughFrames`,
-`src/main/host/offscreenInput.ts`).
-The input goes on that frame's own session, at the same place inside the frame.
-Every other Chrome and Edge event stays on the page's own session, the only one Chrome reports the start of a `draggable` drag through.
-A press whose click closes its own frame landed, so an input to a frame that ended resolves as sent in both engines.
+A Google Chrome or Microsoft Edge page is laid out at the screen's own scale (`layOut`,
+`state.screenScale`),
+not pinned to one pixel per point:
+pinned to 1 on a 2x screen,
+Chrome sends a click aimed at a frame inside another site's frame to the outer frame (issue 2623).
+An ordinary screenshot and the capped stream are turned back into one pixel per point,
+a sharp still into two,
+and the snapshot boxes of a frame from another site into points (`pixelsPerPoint`,
+`boxesInPoints`,
+`src/main/host/screenScale.ts`).
+Every pointer event goes on the page's own session as before,
+the only one Chrome reports the start of a `draggable` drag through.
+The built-in engine stays pinned to one pixel per point.
+
+The browser finds the frame under a click itself, except on a page drawn offscreen ("The page itself"), where it leaves every pointer input in the page's own document.
+There the host finds the frame and sends the input on that frame's own session, at the same place inside the frame (`inputThroughFrames`, `src/main/host/offscreenInput.ts`).
 It asks the browser what the page shows at that point, so whatever covers a frame takes the click.
 It reads the frame's own four corners, so a moved, turned or scaled frame gets the point the page shows there (`PageFrames.at`).
 A drag stays with the frame its press landed in until the release, as a real mouse's does, and inputs reach the page in the order they were given.
 A page tilted in depth with a CSS perspective is the one placement it does not follow exactly.
-On an offscreen page, and on a Chrome or Edge page for a frame nested in another site's frame, the browser runs its own drag and drop (`draggable`) only on the page itself.
+On an offscreen page the browser runs its own drag and drop (`draggable`) only on the page itself.
 Inside such a frame, and into or out of one, nothing is dropped, while a drag a site follows from the pointer's own events works in both.
 
 ## A passkey request

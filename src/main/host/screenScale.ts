@@ -2,22 +2,36 @@
 export type LayoutMetrics = {
   layoutViewport?: { clientWidth: number };
   cssLayoutViewport?: { clientWidth: number };
+  visualViewport?: { clientWidth: number };
   /** Its `zoom` is the page zoom of the browser's own window, such as Chrome's 125%. */
-  cssVisualViewport?: { zoom?: number };
+  cssVisualViewport?: { clientWidth?: number; zoom?: number };
 };
 
 /**
  * The device pixels the browser draws for one point of the page: the screen's
  * scale, which a page laid out at the screen's own scale (`state.screenScale`)
  * keeps, so a screenshot's `clip.scale` is divided by it to give one pixel per
- * point. The deprecated layout viewport is in device pixels and the css one in
- * points; the browser's page zoom is left out, since the window's size is not
- * zoomed either. It is 1 when the browser has told nothing.
+ * point. The visual viewport's two widths are fractional and measure the
+ * same window; the layout viewport's css width is rounded up to whole points,
+ * so it only serves when the visual one is missing. Those widths are in device
+ * pixels and in points; the browser's page zoom is left out, since the
+ * window's size is not zoomed either. It is 1 when the browser has told nothing.
  */
 export function pixelsPerPoint(metrics: LayoutMetrics): number {
-  const device = metrics.layoutViewport?.clientWidth;
-  const points = metrics.cssLayoutViewport?.clientWidth;
-  return (device && points ? device / points : 1) / (metrics.cssVisualViewport?.zoom || 1);
+  const zoom = metrics.cssVisualViewport?.zoom || 1;
+  const visual = ratioOf(
+    metrics.visualViewport?.clientWidth,
+    metrics.cssVisualViewport?.clientWidth,
+  );
+  const layout = ratioOf(
+    metrics.layoutViewport?.clientWidth,
+    metrics.cssLayoutViewport?.clientWidth,
+  );
+  return (visual ?? layout ?? 1) / zoom;
+}
+
+function ratioOf(device: number | undefined, points: number | undefined): number | undefined {
+  return device && points ? device / points : undefined;
 }
 
 /**

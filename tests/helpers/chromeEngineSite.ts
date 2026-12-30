@@ -480,11 +480,13 @@ export function engine(
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
   env: () => NodeJS.ProcessEnv = chromiumTempEnv,
+  scaleFactor?: number,
 ): ChromeEngine {
   const made = createChromeEngine({
     ...kept,
     ...(claims ? { claims } : {}),
     ...(ownBrowser ? { ownBrowser } : {}),
+    ...(scaleFactor ? { scaleFactor } : {}),
     executable: () => chrome,
     platform: process.platform,
     profileDir: join(dir, "profile"),

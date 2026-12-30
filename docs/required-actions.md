@@ -388,7 +388,10 @@ Bringing a put-off step's card forward by its id,
 the first mate's `show-card` included,
 puts it up again with its choices,
 as Show the card does (`CardRequiredActions.presentPutOffStep`);
-every other closed card opens read-only.
+every other closed card opens read-only,
+but for an ended one put aside,
+which comes back as it stands (`docs/card-authoring.md`,
+"What you left on a card that ended").
 
 ## Correcting the words
 

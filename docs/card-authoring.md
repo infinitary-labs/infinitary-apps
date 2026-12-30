@@ -2705,5 +2705,7 @@ an open card returns,
 and a closed card opens read-only,
 except a step the captain put off,
 whose card goes up again (`docs/required-actions.md`,
-"A step's way back").
+"A step's way back"),
+and an ended card put aside,
+which comes back as it stands ("What you left on a card that ended").
 The first mate has no action that puts a card aside.

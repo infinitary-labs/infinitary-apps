@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "./scratchDirs";
@@ -57,12 +57,14 @@ describe.skipIf(process.platform === "win32")("the password fence", () => {
     expect(await run(name, args, env)).toBe("stand-in");
   });
 
-  // Linux alone has a system pkexec for a bare name to find.
-  it.runIf(process.platform === "linux")(
+  // A bare name is refused only where the computer has the program, and a
+  // Linux computer can have polkit's pkcheck without pkexec.
+  it.runIf(existsSync("/usr/bin/pkcheck"))(
     "refuses a bare name the search path finds among the system's programs",
     async () => {
       const env = { ...process.env, PATH: "/usr/bin" };
-      await expect(run("pkexec", ["--version"], env)).rejects.toThrow(REFUSED);
+      const args = [...UNKNOWN_ACTION, "--allow-user-interaction"];
+      await expect(run("pkcheck", args, env)).rejects.toThrow(REFUSED);
     },
   );
 });

@@ -10,10 +10,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.TimePickerDisplayMode
@@ -182,12 +182,12 @@ private fun StartTimeDialog(at: String, done: (String?) -> Unit) {
         },
     ) {
         val chosen = palette.accent.copy(alpha = 0.18f)
-        val colors = TimePickerDefaults.colors(
-            clockDialColor = palette.raised, clockDialSelectedContentColor = palette.onAccent, selectorColor = palette.accent,
-            containerColor = palette.panel, periodSelectorBorderColor = palette.line,
-            periodSelectorSelectedContainerColor = chosen, periodSelectorSelectedContentColor = palette.accent,
-            timeSelectorSelectedContainerColor = chosen, timeSelectorSelectedContentColor = palette.accent,
+        // The app's scheme names no container colors, so the picked hour and half of the day would show Material's own.
+        val scheme = MaterialTheme.colorScheme.copy(
+            primaryContainer = chosen, onPrimaryContainer = palette.accent, tertiaryContainer = chosen, onTertiaryContainer = palette.accent,
         )
-        if (mode == TimePickerDisplayMode.Picker) TimePicker(state, colors = colors) else TimeInput(state, colors = colors)
+        MaterialTheme(colorScheme = scheme) {
+            if (mode == TimePickerDisplayMode.Picker) TimePicker(state) else TimeInput(state)
+        }
     }
 }

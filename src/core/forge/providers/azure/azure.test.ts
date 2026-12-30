@@ -168,7 +168,6 @@ describe("Azure DevOps sign-in by personal access token", () => {
 const tooLarge = () => new Response(JSON.stringify({ value: [], note: "é".repeat(200 * 1024) }));
 
 describe("Azure DevOps projects", () => {
-  // A real organization of 26 projects and 60 repositories was cut by the per-project call budget.
   it("lists every project's repositories in one call, however many projects there are", async () => {
     let calls = 0;
     const fetcher = responder((path) => {
@@ -177,7 +176,7 @@ describe("Azure DevOps projects", () => {
       return Response.json({
         value: Array.from({ length: 60 }, (_, index) =>
           repository(
-            `Project ${index % 26}`,
+            `Project ${index % 40}`,
             `repo${index}`,
             index === 7 ? { isDisabled: true } : {},
           ),
@@ -188,6 +187,9 @@ describe("Azure DevOps projects", () => {
     expect(calls).toBe(1);
     expect(listed.complete).toBe(true);
     expect(listed.projects).toHaveLength(59);
+    expect(
+      new Set(listed.projects.map((project) => project.fullName.split("/")[0])).size,
+    ).toBeGreaterThan(30);
     expect(listed.projects[0]).toMatchObject({
       fullName: "Project 0/repo0",
       cloneUrl: "https://dev.azure.com/contoso/Project%200/_git/repo0",
@@ -251,8 +253,7 @@ describe("Azure DevOps projects", () => {
       if (path === "/_apis/projects?$top=100&$skip=0")
         return Response.json({ value: [{ name: "Huge" }, { name: "Platform" }] });
       // Two-byte letters: more than the cap in bytes, fewer characters than it.
-      if (path === "/Huge/_apis/git/repositories")
-        return new Response(JSON.stringify({ value: [], note: "é".repeat(200 * 1024) }));
+      if (path === "/Huge/_apis/git/repositories") return tooLarge();
       return Response.json({ value: [repository("Platform", "api")] });
     });
     const listed = await projectsWith(fetcher).listProjectsPaged();

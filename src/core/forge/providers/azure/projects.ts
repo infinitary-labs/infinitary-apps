@@ -10,7 +10,7 @@ type Repository = {
   project?: { name?: unknown; visibility?: unknown; lastUpdateTime?: unknown };
 };
 
-/** Calls one listing makes: the organization's projects, a hundred at a time, then each project's repositories. */
+/** Calls the project-by-project fallback makes: the organization's projects, a hundred at a time, then each project's repositories. */
 const MAX_CALLS = 30;
 const PROJECTS_PER_PAGE = 100;
 

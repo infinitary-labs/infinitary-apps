@@ -9,10 +9,10 @@ import { join } from "node:path";
 
 /**
  * A local stand-in for one Azure DevOps organization's REST API (`docs/forge.md`,
- * "Azure DevOps sign-in and projects"): the connection data, project and
- * repository answers the app reads, in the shapes of REST API 7.1, behind
- * the Basic sign-in Azure DevOps asks for. A key it does not hold is
- * refused with its sign-in page, status 203, as Azure DevOps refuses one.
+ * "Azure DevOps sign-in and projects"): the connection data and the
+ * organization's repository list the app reads, in the shapes of REST API 7.1,
+ * behind the Basic sign-in Azure DevOps asks for. A key it does not hold is
+ * refused with status 401, as Azure DevOps answers once the app asks it not to redirect.
  * The app finds it through `INFINITARY_AZURE_DEVOPS_API_URL`, which only an
  * unpackaged app reads. Nothing here reaches dev.azure.com.
  */
@@ -82,18 +82,6 @@ export async function startAzureStub() {
             project: { name: project, visibility: "private" },
           })),
         ),
-      });
-    if (route === "_apis/projects")
-      return send(200, { value: Object.keys(AZURE_PROJECTS).map((name) => ({ name })) });
-    const repositories = /^([^/]+)\/_apis\/git\/repositories$/.exec(route);
-    const names = repositories ? AZURE_PROJECTS[repositories[1] as string] : undefined;
-    if (repositories && names)
-      return send(200, {
-        value: names.map((name) => ({
-          name,
-          isDisabled: false,
-          project: { name: repositories[1], visibility: "private" },
-        })),
       });
     send(404);
   });

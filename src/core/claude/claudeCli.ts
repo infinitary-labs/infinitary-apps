@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { accessSync, constants, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { withoutAwsEnvironment } from "@shared/awsEnvironment";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { settingFrom } from "@shared/envSettings";
@@ -202,6 +202,35 @@ export function resolveClaudeExecutable(
   return found;
 }
 
+/**
+ * Every client the local setup choice can mean, the one a terminal runs
+ * first: the login shell's own search order, the rest of the host search
+ * path, then the known homes. The ordinary lookup tries those homes first
+ * (`knownClaudeHomes`), which would pass over a company's launcher the
+ * person's shell puts ahead of `~/.local/bin`. It neither reads nor sets the
+ * ordinary lookup's remembered client, so each choice keeps its own answer.
+ * Each path is absolute: a session starts its client in the project's folder,
+ * where a relative one would name another program than the one checked.
+ */
+export function localClaudeExecutables(
+  env: NodeJS.ProcessEnv = hostEnv(),
+  options: ResolveClaudeOptions = {},
+): string[] {
+  const override = settingFrom(env, "CLAUDE_CLI")?.trim();
+  if (override) {
+    const named = spawnableExecutable(override);
+    return named === undefined ? [] : [resolve(named)];
+  }
+  const folders = [
+    ...(loginPathCapture()?.entries ?? []),
+    ...(env.PATH ?? "").split(delimiter),
+    ...(options.homes ?? knownClaudeHomes(env)),
+  ].filter(Boolean);
+  const clients = folders.flatMap(clientsIn);
+  if (shellFound !== undefined) clients.push(shellFound);
+  return [...new Set(clients.map((path) => resolve(path)))].filter(isExecutable);
+}
+
 function findOnPath(env: NodeJS.ProcessEnv): string | undefined {
   for (const entry of (env.PATH ?? "").split(delimiter)) {
     if (!entry) continue;
@@ -375,6 +404,8 @@ export type ClaudeClientCheck =
   | { state: "outdated"; executable: string; version: string; floor: string };
 
 export type CheckClaudeClientOptions = ResolveClaudeOptions & {
+  /** Check only the command the account connected, even when another is available. */
+  executable?: string;
   /** The floor to hold the client to; production reads the SDK's manifest. */
   floor?: string;
   /** How to read a version; production spawns `claude --version`. */
@@ -392,9 +423,11 @@ export async function checkClaudeClient(
   options: CheckClaudeClientOptions = {},
 ): Promise<ClaudeClientCheck> {
   const executable =
-    options.homes === undefined
-      ? await primeClaudeExecutable(env)
-      : resolveClaudeExecutable(env, { homes: options.homes });
+    options.executable !== undefined
+      ? spawnableExecutable(options.executable)
+      : options.homes === undefined
+        ? await primeClaudeExecutable(env)
+        : resolveClaudeExecutable(env, { homes: options.homes });
   if (executable === undefined) return { state: "missing" };
   const floor = options.floor ?? claudeClientFloor();
   const version = await claudeClientVersion(executable, options.read, floor);
@@ -490,6 +523,8 @@ export type RunClaude = (
   args: string[],
   configDir: string,
   options?: {
+    /** Keep a status check and the read it authorizes on the same client. */
+    executable?: string;
     timeoutMs?: number;
     onStdout?: (chunk: string) => void;
     /**
@@ -519,7 +554,7 @@ export const NO_BROWSER = "/usr/bin/true";
  * so no PTY is needed on the happy path.
  */
 export const runClaude: RunClaude = async (args, configDir, options = {}) => {
-  const executable = resolveClaudeExecutable();
+  const executable = options.executable ?? resolveClaudeExecutable();
   if (!executable) throw new Error(CLAUDE_CLIENT_MISSING_TEXT);
   const clientEnv = withClaudeNetwork(
     claudeEnvFor(hostEnv(), configDir),

@@ -412,7 +412,12 @@ export function SubscriptionsTab() {
     },
     [],
   );
-  const startAdd = (provider: ProviderView, type: "oauth" | "api_key", host?: string) => {
+  const startAdd = (
+    provider: ProviderView,
+    type: "oauth" | "api_key",
+    host?: string,
+    localClaude?: true,
+  ) => {
     setBusyProvider(provider.id);
     setSignInEnded(null);
     setEnterpriseHost(host);
@@ -422,7 +427,7 @@ export function SubscriptionsTab() {
         window.infinitary.accounts.add(
           provider.id,
           type,
-          host ? { enterpriseHost: host } : undefined,
+          localClaude ? { localClaude } : host ? { enterpriseHost: host } : undefined,
         ),
       ),
     )
@@ -431,7 +436,7 @@ export function SubscriptionsTab() {
         void window.infinitary.app.controlWindow("front").catch(() => {});
         // Invite a rename right away ("Personal", "Work #2" are editable),
         // unless the sign-in named the account itself.
-        if (!added.identity && !pendingAccountUseQuestions().has(added.id))
+        if (!added.localClaude && !added.identity && !pendingAccountUseQuestions().has(added.id))
           setInviteRename(added.id);
       })
       .catch((caught) => ended(provider.id, undefined, caught))
@@ -667,9 +672,9 @@ export function SubscriptionsTab() {
     });
   const actions: AccountActions = {
     signIn: async (account, options) => signIn(account, options),
-    add: async (provider, type) => {
+    add: async (provider, type, localClaude) => {
       setSignInEnded(null);
-      startAdd(provider, type);
+      startAdd(provider, type, undefined, localClaude);
     },
     answer: (_flow, value) => answerPrompt(value),
     cancel: (flow) => (flow.prompt ? answerPrompt(null) : cancelSignIn()),

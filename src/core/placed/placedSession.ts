@@ -21,6 +21,7 @@ import { crewmateResume } from "../orchestrator/crewSession";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import {
   type ControlProfile,
+  ConversationGoneError,
   type ModelSession,
   type SessionBackend,
   type SessionCompaction,
@@ -723,6 +724,7 @@ export class PlacedSession implements ModelSession {
     const knownFailure = event.failure?.error ?? this.heardFailure;
     if (event.failure && this.heardFailure !== event.failure.error) this.emit(event.failure);
     this.heardFailure = undefined;
+    const before = this.state.sessionId;
     if (event.state) this.hold(event.state);
     // What the turn there never took in, then the steers that came after it ended.
     this.undelivered = [...event.undelivered, ...this.undelivered];
@@ -750,7 +752,9 @@ export class PlacedSession implements ModelSession {
           event.leftOut
             ? new UseOnRefusal(this.link.task)
             : event.unstarted
-              ? new StoppedBeforeStartError()
+              ? this.state.sessionId !== before
+                ? new ConversationGoneError(error as string)
+                : new StoppedBeforeStartError()
               : new Error(error),
         );
         return;

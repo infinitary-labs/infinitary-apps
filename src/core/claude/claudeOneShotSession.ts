@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
+import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import type { FmUsage } from "@shared/events";
 import type { ModelSession, SessionEvent, SessionSpec } from "../session/session";
 import type { ClientClaudeAccess } from "./claudeAccess";
@@ -11,15 +11,15 @@ import { claudeModelName } from "./claudeModels";
 import { withoutProxyAddresses } from "./claudeNetwork";
 import { claudeRequestedMode } from "./claudePermissionMode";
 import {
+  type BoundClaudeSessionDeps,
   CLAUDE_CONTROL_PROFILE,
   CLAUDE_MODEL_PROVIDER,
   ClaudeQueryCore,
-  type ClaudeSessionDeps,
   configDirFor,
   MessageQueue,
   userMessage,
 } from "./claudeQueryCore";
-import { claudeSessionOptions } from "./claudeSessionOptions";
+import { claudeSessionOptions, startQuery } from "./claudeSessionOptions";
 import { type HandedSettings, handedSettings } from "./claudeSettingsFile";
 
 /**
@@ -55,11 +55,13 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     private readonly spec: SessionSpec,
     private readonly accountId: string,
     private readonly env: NodeJS.ProcessEnv,
-    private readonly deps: ClaudeSessionDeps,
+    private readonly deps: BoundClaudeSessionDeps,
     /** Hands the account's store back; the lease ignores a second call. */
     private readonly releaseLease: () => void,
     /** The person's own token command, address and gateway headers, read as the session opened. */
     private readonly access?: ClientClaudeAccess,
+    /** The local command passes its own `--settings` (`LocalClaudeSetup.ownSettings`). */
+    private readonly ownSettings = false,
   ) {
     super(spec.owner);
   }
@@ -101,6 +103,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     const input = new MessageQueue();
     const exit = new ClaudeClientExit();
     let query: Query;
+    let ready: Promise<void> | undefined;
     try {
       const configDir = configDirFor(this.deps, this.accountId);
       const policy = await readClaudeWorkSettings(this.deps.resolveWorkSettings, configDir);
@@ -108,7 +111,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
         spec: this.spec,
         env: this.env,
         configDir,
-        executable: resolveClaudeExecutable(this.env),
+        executable: this.deps.localExecutable ?? resolveClaudeExecutable(this.env),
         stderr: (data) => this.deps.log?.(withoutProxyAddresses(this.env)(data).trimEnd()),
         exit,
         ...(this.access ? { access: this.access } : {}),
@@ -118,7 +121,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
       // Abort and dispose settle the turn and return the lease while settings are pending.
       if (!this.turn) return void this.flags.remove();
       options.settings = this.flags.settings;
-      query = (this.deps.query ?? sdkQuery)({ prompt: input, options });
+      ({ query, ready } = startQuery(this.deps, input, options, this.ownSettings));
     } catch (caught) {
       if (this.turn) {
         this.release();
@@ -128,8 +131,16 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     }
     this.query = query;
     this.input = input;
-    input.push(userMessage(text));
+    if (!ready) input.push(userMessage(text));
     void this.pumpQuery(query, exit);
+    try {
+      await ready;
+    } catch (caught) {
+      this.rejectTurn(caught);
+      query.close();
+      return;
+    }
+    if (ready) input.push(userMessage(text));
   }
 
   steer(): Promise<void> {

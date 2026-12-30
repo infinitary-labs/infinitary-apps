@@ -94,6 +94,12 @@ export type SessionSidecarRecord =
       at: number;
       from: string;
       lines: number;
+    }
+  | {
+      kind: "transcript";
+      at: number;
+      /** The file the client said it keeps the session in, outside the folder its account runs in. */
+      path: string;
     };
 
 /** A session id is a file name here, so only the client's own id shape is accepted. */

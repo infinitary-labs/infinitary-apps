@@ -233,6 +233,7 @@ export const signInChannels = {
       z
         .strictObject({
           enterpriseHost: z.string().min(1).max(253).optional(),
+          localClaude: z.literal(true).optional(),
           deviceId: DEVICE,
         })
         .optional(),

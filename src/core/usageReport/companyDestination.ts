@@ -1,3 +1,7 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { isLocalClaudeAccount } from "@shared/accounts";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { UsageReporting } from "@shared/usage";
 import {
   type ResolveClaudeSettings,
@@ -40,6 +44,20 @@ export function hostnameOf(address: string): string {
 /** The company setup is read again at most this often, as the reporter asks on every heard event. */
 const SETUP_REREAD_MS = 60_000;
 
+/**
+ * A computer with a local Claude setup leaves the terminal identity to its
+ * command. The work computer can start reporting before its vault loads.
+ * Check account directory names before reading the email and again when a
+ * batch uses a cached value, without opening any account or sign-in file.
+ */
+export function mayReportClaudeEmail(dataDir: string): boolean {
+  try {
+    return !readdirSync(join(dataDir, "accounts", CLAUDE_PROVIDER_ID)).some(isLocalClaudeAccount);
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ENOENT";
+  }
+}
+
 export type CompanyDestinationDeps = {
   env(): NodeJS.ProcessEnv;
   /**
@@ -51,6 +69,8 @@ export type CompanyDestinationDeps = {
   read(env: NodeJS.ProcessEnv): Promise<ClaudeCompanyReporting | undefined>;
   /** The person's own Claude Code login's email, which Claude's records carry as `user.email`. */
   email(env: NodeJS.ProcessEnv): Promise<string | undefined>;
+  /** Whether the current terminal identity can be included in this computer's reports. */
+  mayReportEmail?(): boolean;
   /** When a send's answer came, for the collector's run of failures; the clock by default. */
   now?(): number;
   /**
@@ -114,13 +134,17 @@ export function companyDestination(deps: CompanyDestinationDeps): {
               (await deps.costReportingAllowed().catch(() => false))
             ? await deps.read(env).catch(() => undefined)
             : undefined;
-      const email = setup ? await deps.email(env).catch(() => undefined) : undefined;
+      const allowed = deps.mayReportEmail ?? (() => true);
+      const email = setup && allowed() ? await deps.email(env).catch(() => undefined) : undefined;
+      const current = () => (email && allowed() ? email : undefined);
       held = setup
-        ? toDestination(setup, deps.env, email, deps.now ?? Date.now, managed !== undefined)
+        ? toDestination(setup, deps.env, current, deps.now ?? Date.now, managed !== undefined)
         : [];
       const kept = held[0];
       managedHeld =
-        managed && kept ? { ...kept, toolDetails: toolDetailsOn(managed.clientEnv) } : null;
+        managed && kept
+          ? Object.assign(kept, { toolDetails: toolDetailsOn(managed.clientEnv) })
+          : null;
       ownSetup = managed === undefined ? setup : undefined;
     })().finally(() => {
       reading = undefined;
@@ -165,7 +189,7 @@ export function companyDestination(deps: CompanyDestinationDeps): {
 function toDestination(
   setup: ClaudeCompanyReporting,
   env: () => NodeJS.ProcessEnv,
-  email: string | undefined,
+  currentEmail: () => string | undefined,
   now: () => number,
   kept: boolean,
 ): UsageReportDestination[] {
@@ -198,7 +222,10 @@ function toDestination(
         ...parseOtlpHeaders(setup.clientEnv.OTEL_RESOURCE_ATTRIBUTES),
         ...(serviceName ? { "service.name": serviceName } : {}),
       },
-      ...(email ? { person: { "user.email": email } } : {}),
+      get person() {
+        const email = currentEmail();
+        return email ? { "user.email": email } : undefined;
+      },
       // The report's answers count toward the collector's run of failures
       // beside the forward's, so a collector that keeps refusing warns in
       // Settings → Usage even while no Claude work runs.
@@ -218,8 +245,9 @@ function toDestination(
  */
 export function companyUsageDestinations(
   options: Pick<CompanyDestinationDeps, "managedOnly" | "keptRefusal"> & {
+    dataDir: string;
     managedSettings?: string;
-  } = {},
+  },
 ): ReturnType<typeof companyDestination> {
   const resolve = options.managedSettings
     ? resolvePlacedClaudePolicyFixture(options.managedSettings)
@@ -230,6 +258,7 @@ export function companyUsageDestinations(
     costReportingAllowed: () => claudeCostReportingAllowed(),
     read: (env) => readClaudeCompanyReporting(env),
     email: (env) => claudeLoginEmail(defaultClaudeConfigDir(env), env),
+    mayReportEmail: () => mayReportClaudeEmail(options.dataDir),
     ...(options.managedOnly ? { managedOnly: true as const } : {}),
     ...(options.keptRefusal ? { keptRefusal: options.keptRefusal } : {}),
   });

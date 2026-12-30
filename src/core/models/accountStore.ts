@@ -230,10 +230,8 @@ export function createAccountStore(
   served = new ServedModels({
     readers: {
       [CLAUDE_PROVIDER_ID]: claudeListReader({
-        configDir: ({ accountId }) => {
-          const binding = vault.binding(accountId);
-          return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
-        },
+        configDir: claudeConfigDir,
+        bindingOf: ({ accountId }) => vault.binding(accountId),
         ...claudeList,
       }),
       ...(antigravityOffers ? { [ANTIGRAVITY_PROVIDER_ID]: antigravityOffers.reader() } : {}),

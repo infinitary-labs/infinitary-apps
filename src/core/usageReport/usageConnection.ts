@@ -41,7 +41,12 @@ import { canonical, sha256 } from "../secrets/custody";
 import type { KeyPlace, KeyPlaceTarget } from "../secrets/keyPlaces";
 import type { HomeUsageFacts } from "../storage/homeUsage";
 import { collectorFailureOf, computerRoots } from "../trustedRoots";
-import { type CompanyHosts, type companyUsageDestinations, hostnameOf } from "./companyDestination";
+import {
+  type CompanyHosts,
+  type companyUsageDestinations,
+  hostnameOf,
+  mayReportClaudeEmail,
+} from "./companyDestination";
 import { otlpProtobuf } from "./otlpProtobuf";
 import { appSessionWords } from "./sessionWords";
 import type { UsageReportDestination } from "./usageReporter";
@@ -320,7 +325,11 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     // Kept headers never leave Secrets: `post` sends through the broker.
     headers: () => Promise.resolve({}),
     resource: {},
-    ...personOf(deps.email?.()),
+    get person() {
+      const email =
+        deps.email && mayReportClaudeEmail(dirname(deps.file)) ? deps.email() : undefined;
+      return email ? { "user.email": email } : undefined;
+    },
     ...(connection.words ? { words: true as const } : {}),
     ...(connection.format === "claude-code" ? { claudeFromLedger: true as const } : {}),
     post: (signal, body) => {
@@ -588,10 +597,6 @@ function headerPlace(at: {
 }
 
 const sameName = (one: string, other: string) => one.toLowerCase() === other.toLowerCase();
-
-function personOf(email: string | undefined): Pick<UsageReportDestination, "person"> {
-  return email ? { person: { "user.email": email } } : {};
-}
 
 /** The top-level array of each signal's OTLP/HTTP JSON request. */
 const OTLP_ARRAY: Record<OtlpSignal, string> = {
@@ -897,7 +902,7 @@ export function usageReportRoutes<Task>(
   } = { locked: () => false, subscribe: () => () => undefined },
 ) {
   const words = appSessionWords(paths, taskOf, transcriptOf);
-  const email = claudeEmail();
+  const email = claudeEmail(paths.userData);
   let connection: UsageConnection | undefined;
   policy.subscribe(() => connection?.policyChanged());
   const reads: Pick<CoreServices["usage"], "reporting" | "connection"> = {
@@ -970,10 +975,11 @@ export function withinQuit(sends: Promise<unknown>): Promise<void> {
  * again at most once a minute in the background, so a destination built
  * synchronously can carry it.
  */
-function claudeEmail(): { current(): string | undefined } {
+function claudeEmail(dataDir: string): { current(): string | undefined } {
   let held: string | undefined;
   let readAt = Date.now();
   const reread = () => {
+    if (!mayReportClaudeEmail(dataDir)) return;
     const env = hostEnv();
     void claudeLoginEmail(defaultClaudeConfigDir(env), env)
       .then((found) => {

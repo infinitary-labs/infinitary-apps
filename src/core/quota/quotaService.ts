@@ -9,7 +9,7 @@ import type { AppDatabase } from "../storage/db";
 import { QuotaSnapshotStore } from "../storage/quotaSnapshotStore";
 import { markCredits } from "./catalog";
 import type { QuotaFetchResult } from "./fetchQuota";
-import { CLAUDE_ACCESS_REASON } from "./outcome";
+import { CLAUDE_ACCESS_REASON, LOCAL_CLAUDE_UNMETERED } from "./outcome";
 
 /**
  * The quota sensor (decision D-7): fetch usage windows from first-party
@@ -211,15 +211,10 @@ export class QuotaService {
  * Last-known-good is the default, not the exception.
  *
  * Any reading that did not establish a new one keeps the previous windows and
- * says how old they are. The single exception is `auth_required`, which by
- * construction reaches this point only after a delegated renewal failed to fix
- * a vendor rejection - the one state that is evidence the credential itself is
- * finished, and so the only one that may clear a card - beside a Claude
- * account now on access set up for Claude Code, whose allowance is not
- * measured at all. Not knowing (a timeout,
- * a rate limit, an unreadable store, a renewal that could not run) never
- * throws away a real reading. Keyed per account, so one account's failure can
- * never borrow a sibling's windows.
+ * says how old they are. Two exceptions clear the card: `auth_required`
+ * after a vendor rejection that renewal could not fix, and Claude Code
+ * access for which the app deliberately skips usage. Keyed per account,
+ * so one account's failure can never borrow a sibling's windows.
  */
 export function mergeStaleProviders(
   next: QuotaSnapshotView,
@@ -235,10 +230,11 @@ export function mergeStaleProviders(
     providers: next.providers.map((provider) => {
       if (provider.status === "ok" || provider.status === "auth_required") return provider;
       if (provider.windows.length > 0) return provider;
-      // A Claude account now on access set up for Claude Code is not
-      // measured by decision, not for want of a reading: the subscription's
-      // last windows are no longer its allowance.
-      if (provider.reason === CLAUDE_ACCESS_REASON) return provider;
+      // Claude Code can switch away from a personal subscription between
+      // reads. Its old windows no longer describe the current account.
+      if (provider.reason === CLAUDE_ACCESS_REASON || provider.reason === LOCAL_CLAUDE_UNMETERED) {
+        return provider;
+      }
       const last = prior.get(keyOf(provider));
       if (!last || last.windows.length === 0) return provider;
       const windows = last.windows.filter((window) => stillApplies(window, now));

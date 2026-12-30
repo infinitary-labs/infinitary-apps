@@ -19,6 +19,7 @@ import { installClient, missingClients } from "../accounts/clientSetup";
 import type { AccountVault } from "../pi/accountVault";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { customTokenConnectionsWithoutReader } from "../quota/readerless";
+import { needsClaudeBinding } from "../routing/accountPolicy";
 import type { AccountChange, Computer, SignInBridge, SignInsNow } from "./computers";
 import type { ComputerCopiesSide } from "./copies";
 import type { ComputerFoldersSide } from "./folders";
@@ -204,16 +205,11 @@ async function addHere(
   options: HomeComputerOptions,
   providerId: string,
   type: "oauth" | "api_key",
-  addOptions: { enterpriseHost?: string },
+  addOptions: { localClaude?: true; enterpriseHost?: string },
   bridge: SignInBridge,
 ) {
   const record = await bridge.stoppable((authBridge) =>
-    options.vault.add(
-      providerId,
-      type,
-      authBridge,
-      addOptions.enterpriseHost ? { enterpriseHost: addOptions.enterpriseHost } : {},
-    ),
+    options.vault.add(providerId, type, authBridge, addOptions),
   );
   const views = await options.vault.views();
   const added = views.find((view) => view.id === record.id);
@@ -346,10 +342,13 @@ async function removeHere(options: HomeComputerOptions, accountId: string): Prom
     });
   }
   modelsChanged(upkeep);
-  // A removed flagship un-pins; the agent re-derives at the next idle
-  // boundary and announces the move.
-  if (!custom && upkeep.settings.getFirstmateAccount() === accountId)
-    upkeep.settings.setFirstmateAccount(null);
+  // A removed flagship un-pins for the next idle boundary unless that
+  // would allow a restart to switch into or out of the local Claude setup.
+  if (!custom && upkeep.settings.getFirstmateAccount() === accountId) {
+    const claude = removed?.providerId === CLAUDE_PROVIDER_ID;
+    if (!claude || !needsClaudeBinding(accountId, vault.list(CLAUDE_PROVIDER_ID)))
+      upkeep.settings.setFirstmateAccount(null);
+  }
   void options.firstRun().reconcile();
 }
 

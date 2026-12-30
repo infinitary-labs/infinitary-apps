@@ -35839,6 +35839,10 @@
                               ]
                             }
                           },
+                          "localClaude": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "unavailable": {
                             "type": "object",
                             "properties": {
@@ -35998,6 +36002,10 @@
                               "own-folder",
                               "terminal"
                             ]
+                          },
+                          "localClaude": {
+                            "type": "boolean",
+                            "const": true
                           },
                           "antigravityLogin": {
                             "type": "string",
@@ -62360,6 +62368,10 @@
                 ]
               }
             },
+            "localClaude": {
+              "type": "boolean",
+              "const": true
+            },
             "unavailable": {
               "type": "object",
               "properties": {
@@ -68603,6 +68615,10 @@
                 "terminal"
               ]
             },
+            "localClaude": {
+              "type": "boolean",
+              "const": true
+            },
             "antigravityLogin": {
               "type": "string",
               "enum": [
@@ -68727,6 +68743,10 @@
                 "minLength": 1,
                 "maxLength": 253
               },
+              "localClaude": {
+                "type": "boolean",
+                "const": true
+              },
               "deviceId": {
                 "type": "string",
                 "minLength": 1,
@@ -68834,6 +68854,10 @@
                   "own-folder",
                   "terminal"
                 ]
+              },
+              "localClaude": {
+                "type": "boolean",
+                "const": true
               },
               "antigravityLogin": {
                 "type": "string",
@@ -69071,6 +69095,10 @@
                   "own-folder",
                   "terminal"
                 ]
+              },
+              "localClaude": {
+                "type": "boolean",
+                "const": true
               },
               "antigravityLogin": {
                 "type": "string",
@@ -205475,6 +205503,10 @@
                         ]
                       }
                     },
+                    "localClaude": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "unavailable": {
                       "type": "object",
                       "properties": {
@@ -205634,6 +205666,10 @@
                         "own-folder",
                         "terminal"
                       ]
+                    },
+                    "localClaude": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "antigravityLogin": {
                       "type": "string",
@@ -229744,6 +229780,10 @@
                               ]
                             }
                           },
+                          "localClaude": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "unavailable": {
                             "type": "object",
                             "properties": {
@@ -229903,6 +229943,10 @@
                               "own-folder",
                               "terminal"
                             ]
+                          },
+                          "localClaude": {
+                            "type": "boolean",
+                            "const": true
                           },
                           "antigravityLogin": {
                             "type": "string",
@@ -232946,6 +232990,10 @@
                               ]
                             }
                           },
+                          "localClaude": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "unavailable": {
                             "type": "object",
                             "properties": {
@@ -233105,6 +233153,10 @@
                               "own-folder",
                               "terminal"
                             ]
+                          },
+                          "localClaude": {
+                            "type": "boolean",
+                            "const": true
                           },
                           "antigravityLogin": {
                             "type": "string",
@@ -239582,6 +239634,10 @@
                       ]
                     }
                   },
+                  "localClaude": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "unavailable": {
                     "type": "object",
                     "properties": {
@@ -239741,6 +239797,10 @@
                       "own-folder",
                       "terminal"
                     ]
+                  },
+                  "localClaude": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "antigravityLogin": {
                     "type": "string",
@@ -241137,6 +241197,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 253
+                },
+                "localClaude": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "another": {
                   "type": "boolean",

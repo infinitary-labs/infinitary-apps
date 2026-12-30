@@ -88,6 +88,39 @@ const snapshot = (
 });
 
 describe("Flagship", () => {
+  it("keeps the first mate on its chosen Claude setup across a refusal and removal", async () => {
+    const providerId = "anthropic-claude";
+    const local = "acct_localclaude_00000001";
+    const own = "acct_personal";
+    const settings = settingsOf(local);
+    const accounts: FakeAccount[] = [
+      { id: local, providerId, label: "Local", enabled: true, via: "local-claude" },
+      { id: own, providerId, label: "Personal", enabled: true, via: "own-folder" },
+    ];
+    const flagship = new Flagship({
+      vault: vaultOf(accounts),
+      settings,
+      quota: { latest: () => undefined },
+      baseRuntime,
+    });
+    expect(await flagship.resolveBinding(providerId)).toEqual({
+      backend: "claude",
+      accountId: local,
+    });
+    expect(flagship.sibling(own)).toBeUndefined();
+    expect(flagship.sibling(local)).toBeUndefined();
+    const account = accounts[0];
+    if (!account) throw new Error("missing local account");
+    account.withheld = "refused";
+    account.cutOff = { class: "refused" };
+    expect(flagship.resolveAccountId(providerId)).toBe(local);
+    accounts.shift();
+    expect(flagship.resolveAccountId(providerId)).toBeUndefined();
+    expect(settings.getFirstmateAccount()).toBe(local);
+    settings.setFirstmateAccount(own);
+    expect(flagship.resolveAccountId(providerId)).toBe(own);
+  });
+
   it("keeps the persisted pin while it is healthy", async () => {
     const settings = settingsOf("acct_pin");
     const flagship = new Flagship({

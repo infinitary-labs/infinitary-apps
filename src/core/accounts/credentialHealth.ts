@@ -78,6 +78,8 @@ export type CredentialHealth = {
   sentThrough?: string;
   /** Which login a Claude subscription uses: its own folder's, or the Terminal's (`AccountView.claudeLogin`). */
   claudeLogin?: "own-folder" | "terminal";
+  /** The installed Claude command owns this account’s sign-in and routing. */
+  localClaude?: true;
   /** Which login an Antigravity account uses: its own folder's, or the Terminal's (`AccountView.antigravityLogin`). */
   antigravityLogin?: "own-folder" | "terminal";
   /**

@@ -1,3 +1,4 @@
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
@@ -59,6 +60,35 @@ function pool(
 }
 
 describe("AccountSelector", () => {
+  it.each([
+    ["acct_localclaude_00000001", "acct_personal"],
+    ["acct_personal", "acct_localclaude_00000001"],
+  ])("never substitutes a different Claude setup for %s", async (from, to) => {
+    const provider = CLAUDE_PROVIDER_ID;
+    const model = "claude-opus-5-5";
+    const db = openInMemoryDatabase();
+    db.prepare(
+      "INSERT INTO decisions (kind, task_id, provider, model, bucket, reasons_json, at) VALUES ('routing', ?, ?, ?, ?, ?, ?)",
+    ).run("task", provider, model, "medium", "[]", Date.now());
+    const rows = [from, to].map((id) => ({ id, providerId: provider, enabled: true, label: id }));
+    const selector = new AccountSelector({
+      pool: { ...pool([]), list: () => rows },
+      quota: { latest: () => undefined },
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(db),
+    });
+    expect(selector.runOutTarget(provider, from, model, null)).toBeUndefined();
+    expect(
+      (await selector.pickForSpawn("task", provider, { model, passing: [from] })).accountId,
+    ).toBeUndefined();
+    expect(selector.roomElsewhere(provider, from, null)).toBe(to);
+    rows.shift();
+    expect(await selector.reselectForResume("task", from)).toMatchObject({
+      changed: true,
+      waitForAccount: true,
+    });
+  });
+
   // INF-5438 round 6 finding 9: a wait for a model compares what a pick reads
   // of each account - here one account's window for one model, spent and
   // then recovered - so the wait ends when that account can serve again.

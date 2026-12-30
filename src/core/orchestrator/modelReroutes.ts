@@ -3,6 +3,8 @@ import { englishOf, type Said, said } from "@shared/i18n/said";
 import { offeringKey } from "@shared/modelSlots";
 import type { PlacementWait } from "@shared/placement";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
+import { parseAccountKey } from "../placed/placedAccounts";
+import { canSubstituteAccount } from "../routing/accountPolicy";
 import type { ComputerPool, ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -320,6 +322,10 @@ export class ModelReroutes {
       const avoids = reviewAvoids(router, { shape, parentId: record.parentId });
       const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
       const custom = isCustomApiProvider(from.provider);
+      // An automatic model change must respect the same account boundary as a resume.
+      const thereKey = there && this.options.machines?.accountOf?.(there, taskId);
+      const heldThere = thereKey ? parseAccountKey(thereKey)?.accountId : undefined;
+      const previous = asking.ownMove ? undefined : there ? heldThere : record.accountId;
       // Each model there is ranked on the account that would serve it now,
       // passing over one whose allowance there is spent or that failed to
       // open it, so a preview and its binding name the same account.
@@ -393,7 +399,7 @@ export class ModelReroutes {
         const serves = pool
           ? binding !== undefined
           : servesHere() && (accountId === undefined || failed?.has(pair(accountId)) !== true);
-        if (!serves) {
+        if (!serves || !canSubstituteAccount(previous, pool ? binding : accountId)) {
           passed.add(offeringKey(to));
           found = look();
           continue;
@@ -429,7 +435,7 @@ export class ModelReroutes {
             const onModel =
               opened.model !== undefined && offeringKey(opened.model) === offeringKey(to);
             const eligible = pool ? serving?.servesNow(opened.account, to) === true : servesHere();
-            if (!onModel || !eligible) {
+            if (!onModel || !eligible || !canSubstituteAccount(binding, served)) {
               // The pair is passed over - the whole model only when no
               // account was asked for it - and the rest routing would pick,
               // a sibling account on the same model first, are tried before

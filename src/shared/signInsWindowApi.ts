@@ -84,17 +84,17 @@ export type SignInsApi = {
       (
         providerId: string,
         type: "oauth" | "api_key",
-        options?: { enterpriseHost?: string },
+        options?: { localClaude?: true; enterpriseHost?: string },
       ): Promise<AccountView>;
       (
         providerId: string,
         type: "oauth" | "api_key",
-        options: { enterpriseHost?: string; deviceId: string },
+        options: { localClaude?: true; enterpriseHost?: string; deviceId: string },
       ): Promise<{ signInId: string }>;
       (
         providerId: string,
         type: "oauth" | "api_key",
-        options?: { enterpriseHost?: string; deviceId?: string },
+        options?: { localClaude?: true; enterpriseHost?: string; deviceId?: string },
       ): Promise<AccountView | { signInId: string }>;
     };
     /**

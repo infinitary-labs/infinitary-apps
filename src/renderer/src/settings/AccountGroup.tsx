@@ -52,7 +52,7 @@ import { SettingError } from "./settingRows";
  */
 export type AccountActions = {
   signIn: (account: AccountView, options?: { another: true }) => Promise<unknown>;
-  add: (provider: ProviderView, type: "oauth" | "api_key") => Promise<unknown>;
+  add: (provider: ProviderView, type: "oauth" | "api_key", localClaude?: true) => Promise<unknown>;
   answer: (flow: SignInView, value: string) => void;
   cancel: (flow: SignInView) => void;
   /** Leaves an ended step. */
@@ -242,14 +242,17 @@ export function AccountGroup({
     setRefusal(null);
     void actions.signIn(account, options).catch((caught: unknown) => refused(account.id, caught));
   };
-  const add = (provider: ProviderView, type: "oauth" | "api_key") => {
+  const add = (provider: ProviderView, type: "oauth" | "api_key", localClaude?: true) => {
     setChoice(null);
     setRefusal(null);
-    void actions.add(provider, type).catch((caught: unknown) => refused(provider.id, caught));
+    void actions
+      .add(provider, type, localClaude)
+      .catch((caught: unknown) => refused(provider.id, caught));
   };
   // A provider that signs in either way asks which first (the same choice
   // the first-launch gate offers); one way goes at once.
-  const connect = (provider: ProviderView) => {
+  const connect = (provider: ProviderView, localClaude?: true) => {
+    if (localClaude) return add(provider, "oauth", true);
     if (asksFirst(provider)) {
       setChoice(provider);
       return;

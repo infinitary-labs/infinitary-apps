@@ -103,7 +103,7 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
         signIns.start(
           deviceId,
           providerId,
-          type,
+          addOptions.localClaude ? "local-claude" : type,
           undefined,
           addOptions.enterpriseHost,
           addOptions.connectedAtHome,

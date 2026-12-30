@@ -16,7 +16,7 @@ import type {
 } from "./auth";
 import { buildModelsCatalog } from "./catalog";
 import { type QuotaHttp, QuotaTransportError } from "./http";
-import { CREDENTIAL_UNAVAILABLE, type ProviderOutcome } from "./outcome";
+import { CREDENTIAL_UNAVAILABLE, LOCAL_CLAUDE_UNMETERED, type ProviderOutcome } from "./outcome";
 import { fetchClaudeQuota } from "./providers/claude";
 import { fetchCodexQuota } from "./providers/codex";
 import { fetchCopilotQuota } from "./providers/copilot";
@@ -282,7 +282,12 @@ async function fetchOneAccount(
   } catch {
     managed = undefined;
   }
-  if (!managed) return view(auth.unresolved?.(accountId) ?? CREDENTIAL_UNAVAILABLE);
+  if (!managed) {
+    const outcome = auth.unresolved?.(accountId) ?? CREDENTIAL_UNAVAILABLE;
+    // A missing local command invalidates its last answer even if it returns before the next poll.
+    if (outcome.reason === LOCAL_CLAUDE_UNMETERED) claude.asks.delete(accountId);
+    return view(outcome);
+  }
   if (managed.account) base.accountLabel = managed.account;
 
   // Resolve the store before using a cached allowance or a hold: the current

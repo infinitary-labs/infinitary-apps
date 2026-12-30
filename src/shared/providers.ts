@@ -49,6 +49,8 @@ export const providerViewSchema = z.object({
   tier: z.enum(["subscription", "key", "escape_hatch"]),
   /** Auth methods Pi offers for this provider. */
   authTypes: z.array(z.enum(["oauth", "api_key"])),
+  /** This computer supports connecting its local Claude setup. */
+  localClaude: z.literal(true).optional(),
   /**
    * Why there is no way in right now, when the provider's backend has a
    * sentence for it and `authTypes` is empty: `note` is the short line on the

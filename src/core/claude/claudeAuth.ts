@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
-import type { MachineLoginOutcome } from "@shared/accounts";
+import { isLocalClaudeAccount, type MachineLoginOutcome } from "@shared/accounts";
 import { CLAUDE_ACCESS_IN_USE_TEXT, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeChipInstallNote } from "@shared/claudeClient";
 import { HERE } from "@shared/deviceNames";
@@ -19,6 +20,7 @@ import {
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/credentialHealth";
 import { askedFromAView } from "../askedFromAView";
 import { absentKeychain, type HostKeychain } from "../host";
+import { captureLoginPath } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { type ClaudeAccess, type ClaudeAccessRead, readClaudeAccess } from "./claudeAccess";
 import {
@@ -29,12 +31,19 @@ import {
   claudeClientIssueText,
   LOGIN_IDLE_MS,
   LOGIN_TIMEOUT_MS,
+  localClaudeExecutables,
   NO_BROWSER,
   pasteCodeLink,
   type RunClaude,
   resolveClaudeExecutable,
   runClaude,
 } from "./claudeCli";
+import {
+  LocalClaudeSettingsUnsupported,
+  type ReadLocalClaudeSetup,
+  readLocalClaudeSetup,
+  runLocalClaudeStatus,
+} from "./claudeLocalSetup";
 import {
   type ClaudeStoreRead,
   claudeCredentialStamp,
@@ -62,7 +71,7 @@ import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
 import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";
 
 /**
- * The Claude account backend (account-broker phase 7). Each Claude account
+ * The Claude account backend (account-broker phase 7). By default an account
  * signs in through Claude Code's own browser sign-in into a Claude Code
  * config folder of its own in the person's home folder, beside the
  * terminal's `~/.claude` (`ownFolderFor`), and its client runs there through
@@ -74,6 +83,10 @@ import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";
  * (`~/.claude` + the bare Keychain item) until its next sign-in moves it
  * into a folder of its own. The same Claude login cannot back two accounts
  * (`refuseRepeatedLogin`).
+ *
+ * A person can instead connect the local command as it stands. The command
+ * owns its login and routing. Its account records only which command to use,
+ * so losing a wrapper cannot silently move work to a different install.
  *
  * The client those runs spawn is the one installed on the machine (F14):
  * Infinitary ships none. A missing or too-old client is a fact about the
@@ -100,6 +113,33 @@ import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";
  * login; an account without one runs in the terminal's own `~/.claude`.
  */
 export const CLAUDE_FOLDER_FILE = "claude-folder.json";
+
+export const LOCAL_CLAUDE_FILE = "local-claude";
+
+/** Pin the command's location across restarts without recording a personal path. */
+function commandDigest(executable: string): string {
+  return createHash("sha256").update(executable).digest("hex");
+}
+
+/**
+ * The connected command, found again among this computer's clients by its
+ * pinned location. A lost or unreadable marker, or a command no longer
+ * there, must never fall back to another client or the terminal store.
+ */
+export function readLocalClaudeBinding(
+  accountDir: string,
+  clients: () => readonly string[] = localClaudeExecutables,
+): Extract<AccountBinding, { via: "local-claude" }> | undefined {
+  if (!isLocalClaudeAccount(basename(accountDir))) return undefined;
+  let digest: string;
+  try {
+    digest = readFileSync(join(accountDir, LOCAL_CLAUDE_FILE), "utf8");
+  } catch {
+    return { via: "local-claude" };
+  }
+  const executable = clients().find((client) => commandDigest(client) === digest);
+  return executable !== undefined ? { via: "local-claude", executable } : { via: "local-claude" };
+}
 
 /**
  * Where an account's own Claude Code folder goes: beside the terminal's
@@ -268,6 +308,12 @@ export type ClaudeAuthBackendOptions = {
    * absent, nothing is recorded.
    */
   renewalRecord?: string;
+  /**
+   * How the local command signs in (`claudeLocalSetup.ts`). Injectable for
+   * tests; a test that injects `available` and not this gets a command with
+   * no settings of its own, so no unit test spawns the developer's client.
+   */
+  localSetup?: ReadLocalClaudeSetup;
   /** How long a started `claude auth login` may go without printing its link; production `LOGIN_IDLE_MS`. */
   loginIdleMs?: number;
 };
@@ -275,8 +321,15 @@ export type ClaudeAuthBackendOptions = {
 export class ClaudeAuthBackend implements AccountBackend {
   readonly id = "claude" as const;
   private readonly run: RunClaude;
-  private readonly available: () => boolean;
-  private readonly client: () => Promise<ClaudeClientCheck>;
+  private readonly executable: () => string | undefined;
+  private readonly client: (executable?: string) => Promise<ClaudeClientCheck>;
+  /** The clients the local setup choice can mean, the terminal's own first. */
+  private readonly localClients: () => readonly string[];
+  /** Resolves once the login shell's search path is known, which `localClients` follows. */
+  private readonly searchPathKnown: () => Promise<unknown>;
+  private readonly localSetup: ReadLocalClaudeSetup;
+  /** A busy store can keep the last refusal to measure, never permission to read usage. */
+  private localSignIn?: { accountId: string; status: LocalClaudeStatus; fresh: boolean };
   private readonly readStore: NonNullable<ClaudeAuthBackendOptions["readStore"]>;
   private readonly configDir: () => string;
   private readonly pasteCode: boolean;
@@ -288,7 +341,18 @@ export class ClaudeAuthBackend implements AccountBackend {
   constructor(options: ClaudeAuthBackendOptions = {}) {
     const keychain = options.keychain ?? absentKeychain;
     this.run = options.run ?? runClaude;
-    this.available = options.available ?? (() => resolveClaudeExecutable() !== undefined);
+    this.executable = options.available
+      ? () => (options.available?.() ? "injected" : undefined)
+      : resolveClaudeExecutable;
+    this.localClients = options.available
+      ? () => (options.available?.() ? ["injected"] : [])
+      : localClaudeExecutables;
+    this.searchPathKnown = options.available ? async () => {} : () => captureLoginPath();
+    this.localSetup =
+      options.localSetup ??
+      (options.available
+        ? async () => ({ access: {}, ownSettings: false, env: {} })
+        : readLocalClaudeSetup);
     // An injected `available` is a test's stand-in for the client PROBE, not
     // for the install: with it and no `client`, the client counts as fine so
     // no unit test ever spawns the developer's real Claude Code. The product
@@ -297,7 +361,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       options.client ??
       (options.available
         ? async () => ({ state: "ready", executable: "injected" })
-        : () => checkClaudeClient());
+        : (executable) => checkClaudeClient(undefined, { executable }));
     this.readStore =
       options.readStore ??
       ((dir, readOptions) => readClaudeStore(dir, { ...readOptions, keychain }));
@@ -335,12 +399,12 @@ export class ClaudeAuthBackend implements AccountBackend {
    * bill.
    */
   authTypes(): ("oauth" | "api_key")[] {
-    return this.available() ? ["oauth"] : [];
+    return this.executable() ? ["oauth"] : [];
   }
 
   /** No client on this Mac (F14): the chip stays, disabled, and says so. */
   unavailable(): { note: string; detail: string } | undefined {
-    return this.available()
+    return this.executable()
       ? undefined
       : { note: claudeChipInstallNote(), detail: CLAUDE_CLIENT_MISSING_TEXT };
   }
@@ -377,13 +441,34 @@ export class ClaudeAuthBackend implements AccountBackend {
     });
     // No client, no account: the sentence says what to do (F14). An
     // existing machine login changes nothing here - nothing could run it.
-    const issue = claudeClientIssueText(await this.client());
-    if (issue) throw new Error(issue);
+    if (request.localClaude || isLocalClaudeAccount(request.accountId))
+      await this.searchPathKnown();
+    const local =
+      request.localClaude && !request.again
+        ? undefined
+        : readLocalClaudeBinding(request.dir, this.localClients);
+    if (
+      (local && !local.executable) ||
+      (request.localClaude && !isLocalClaudeAccount(request.accountId))
+    ) {
+      throw new Error(m.accountsClaudeLocalChanged());
+    }
+    const client = await this.client(
+      request.localClaude && !local ? this.localClients()[0] : local?.executable,
+    );
+    if (client.state !== "ready") throw new Error(claudeClientIssueText(client));
+    if (local || request.localClaude) {
+      await this.connectLocal(request, client.executable, !local);
+      return;
+    }
     // The access an organization or the person set up for Claude Code is
     // what the client signs in with: nothing to sign in to here, no browser,
     // on Connect and on the row's Try again alike.
     const access = await this.access();
     if (access) {
+      if (request.relatedAccounts?.some((other) => isLocalClaudeAccount(other.accountId))) {
+        throw new Error(m.accountsClaudeAlreadyConnected());
+      }
       request.bridge.notify({
         providerId: request.providerId,
         accountId: request.accountId,
@@ -400,6 +485,44 @@ export class ClaudeAuthBackend implements AccountBackend {
     mkdirSync(own, { recursive: true, mode: 0o700 });
     await this.signInto(request, own, false);
     await this.refuseRepeatedLogin(request, own, false);
+  }
+
+  /** The local command can only be connected once. A legacy terminal row shares its store. */
+  private async connectLocal(
+    request: AccountLoginRequest,
+    executable: string,
+    fresh: boolean,
+  ): Promise<void> {
+    if (
+      request.relatedAccounts?.some(
+        (other) =>
+          isLocalClaudeAccount(other.accountId) ||
+          !readOwnFolder(other.dir) ||
+          readMadeLogin(join(other.dir, MADE_LOGIN_FILE)),
+      )
+    ) {
+      throw new Error(m.accountsClaudeAlreadyConnected());
+    }
+    const dir = this.configDir();
+    const status = await runExclusiveStoreTask(dir, () => {
+      if (request.bridge.signal?.aborted) throw new Error("Sign in cancelled");
+      return this.localStatus(dir, executable);
+    });
+    if (request.bridge.signal?.aborted) throw new Error("Sign in cancelled");
+    if (status.state === "signed-out") throw new Error(m.accountsClaudeLocalSignedOut());
+    if (status.state === "unsupported") throw new Error(m.accountsClaudeLocalSettings());
+    if (fresh) {
+      try {
+        await writeFile(join(request.dir, LOCAL_CLAUDE_FILE), commandDigest(executable), {
+          flag: "wx",
+          mode: 0o600,
+        });
+      } catch {
+        throw new Error(m.accountsClaudeLocalChanged());
+      }
+    }
+    // Both add and sign-in immediately ask for health to update the vault's cache.
+    this.localSignIn = { accountId: request.accountId, status, fresh: true };
   }
 
   /** The vendor's own sign-in into `dir`: a pasted code where work runs, else the browser here. */
@@ -422,7 +545,7 @@ export class ClaudeAuthBackend implements AccountBackend {
    */
   private async signInIntoOwnFolder(request: AccountLoginRequest): Promise<void> {
     const folder = ownFolderFor(this.configDir(), request.accountId);
-    mkdirSync(folder, { recursive: true, mode: 0o700 });
+    await mkdir(folder, { recursive: true, mode: 0o700 });
     try {
       await this.signInto(request, folder, true);
       if (request.formerLogin !== undefined) {
@@ -434,7 +557,7 @@ export class ClaudeAuthBackend implements AccountBackend {
         if (login !== request.formerLogin) throw new Error(m.accountsClaudeNotThisAccount());
       }
       await this.refuseRepeatedLogin(request, folder, true);
-      writeFileSync(
+      await writeFile(
         join(request.dir, CLAUDE_FOLDER_FILE),
         `${JSON.stringify({ version: 1, configDir: folder })}\n`,
         { mode: 0o600 },
@@ -467,6 +590,7 @@ export class ClaudeAuthBackend implements AccountBackend {
     );
     if (login === undefined) return;
     for (const other of request.relatedAccounts ?? []) {
+      if (isLocalClaudeAccount(other.accountId)) continue;
       const theirs = this.folderOf(other);
       if (theirs === folder) continue;
       const read = await this.readStore(theirs).catch(
@@ -814,6 +938,10 @@ export class ClaudeAuthBackend implements AccountBackend {
    * `claude auth logout` over it would sign them out of Claude Code.
    */
   async logout(account: AccountRef): Promise<LogoutOutcome> {
+    if (isLocalClaudeAccount(account.accountId)) {
+      this.localSignIn = undefined;
+      return { login: "kept" };
+    }
     const own = readOwnFolder(account.dir);
     if (own) await mirrorBeforeLogout(own);
     const made = await this.signOutMadeLogin(join(account.dir, MADE_LOGIN_FILE));
@@ -868,7 +996,9 @@ export class ClaudeAuthBackend implements AccountBackend {
    * one recovery seam for every provider.
    */
   async renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome> {
-    if (reason !== "vendor_rejected") return { outcome: "unsupported" };
+    if (reason !== "vendor_rejected" || isLocalClaudeAccount(account.accountId)) {
+      return { outcome: "unsupported" };
+    }
     const started = Date.now();
     const { step, ...outcome } = await this.renewOnce(account);
     await this.recordRenewal(account, outcome, step, Date.now() - started);
@@ -947,12 +1077,23 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   /**
-   * Health reads the account's store, never a refreshing client status poll.
+   * Only the local command answers for itself. Other accounts read their store.
    * Its modification-date cache follows the live client's writes. Saved expiry
    * remains advisory; only an absent store is unsigned, unreadable is degraded.
    */
   async health(account: AccountRef): Promise<CredentialHealth> {
-    const client = await this.client();
+    if (isLocalClaudeAccount(account.accountId)) await this.searchPathKnown();
+    const local = readLocalClaudeBinding(account.dir, this.localClients);
+    if (local && !local.executable) {
+      return {
+        localClaude: true,
+        state: "degraded",
+        reason: "client_missing",
+        detail: m.accountsClaudeLocalChanged(),
+      };
+    }
+    const client = await this.client(local?.executable);
+    if (local) return this.localHealth(account, client);
     const version = client.state === "missing" ? undefined : client.version;
     const { access, gateway } = await this.readAccess();
     // A token command set up for Claude Code is what the client signs in
@@ -976,6 +1117,53 @@ export class ClaudeAuthBackend implements AccountBackend {
     }
     const detail = claudeClientIssueText(client);
     return { ...health, state: "degraded", reason: issue, ...(detail ? { detail } : {}) };
+  }
+
+  private localStatus(dir: string, executable: string): Promise<LocalClaudeStatus> {
+    return readLocalClaudeStatus(dir, executable, this.run, () =>
+      this.localSetup({ executable, configDir: dir }),
+    );
+  }
+
+  private async localHealth(
+    account: AccountRef,
+    client: ClaudeClientCheck,
+  ): Promise<CredentialHealth> {
+    if (client.state !== "ready") {
+      return {
+        localClaude: true,
+        state: "degraded",
+        reason: claudeClientIssueReason(client),
+        detail: claudeClientIssueText(client),
+      };
+    }
+    const { accountId } = account;
+    const previous = this.localSignIn?.accountId === accountId ? this.localSignIn : undefined;
+    let state = previous?.status.state ?? "unknown";
+    if (previous?.fresh) previous.fresh = false;
+    else {
+      const dir = this.configDir();
+      const check = await tryExclusiveStoreTask(dir, () =>
+        this.localStatus(dir, client.executable),
+      );
+      if (check.ran) {
+        state = check.value.state;
+        this.localSignIn = { accountId, status: check.value, fresh: false };
+      }
+    }
+    if (state === "signed-out") return { localClaude: true, state: "unsigned" };
+    if (state === "unsupported") {
+      return {
+        localClaude: true,
+        state: "degraded",
+        reason: "client_missing",
+        detail: m.accountsClaudeLocalSettings(),
+      };
+    }
+    if (state === "unknown") {
+      return { localClaude: true, state: "degraded", reason: "unknown" };
+    }
+    return { localClaude: true, state: "healthy" };
   }
 
   /**
@@ -1040,6 +1228,14 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   binding(account: AccountRef): AccountBinding {
+    const local = readLocalClaudeBinding(account.dir, this.localClients);
+    if (local) {
+      if (!local.executable || this.localSignIn?.accountId !== account.accountId) return local;
+      const last = this.localSignIn.status;
+      return last.state !== "signed-in" || !last.personalSubscription
+        ? { ...local, unmetered: true }
+        : local;
+    }
     const own = readOwnFolder(account.dir);
     return own === undefined ? { via: "default-login" } : { via: "own-folder", configDir: own };
   }
@@ -1049,12 +1245,7 @@ export function parseStatus(stdout: string): AccountStatus {
   return parseJsonStatus(stdout) ?? { connected: false };
 }
 
-/**
- * The same read, keeping the one distinction `status` turns on: `undefined`
- * means the client did not give us an answer at all, which is not the same
- * claim as "this store is signed out".
- */
-function parseJsonStatus(stdout: string): AccountStatus | undefined {
+function statusRecord(stdout: string): Record<string, unknown> | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(stdout);
@@ -1063,7 +1254,48 @@ function parseJsonStatus(stdout: string): AccountStatus | undefined {
   }
   if (!parsed || typeof parsed !== "object") return undefined;
   const record = parsed as Record<string, unknown>;
-  if (typeof record.loggedIn !== "boolean") return undefined;
+  return typeof record.loggedIn === "boolean" ? record : undefined;
+}
+
+export type LocalClaudeStatus =
+  | { state: "signed-in"; personalSubscription: boolean }
+  | { state: "signed-out" | "unsupported" | "unknown" };
+
+/** Keep only the facts needed to connect and decide whether to ask the client for usage. */
+export async function readLocalClaudeStatus(
+  dir: string,
+  executable: string,
+  run: RunClaude = runClaude,
+  readSetup = () => readLocalClaudeSetup({ executable, configDir: dir }),
+): Promise<LocalClaudeStatus> {
+  try {
+    const setup = await readSetup();
+    const { code, stdout } = await runLocalClaudeStatus(run, dir, executable, setup);
+    const status = statusRecord(stdout);
+    if (!status || (code !== 0 && code !== 1)) return { state: "unknown" };
+    if (!status.loggedIn) return { state: "signed-out" };
+    if (code !== 0) return { state: "unknown" };
+    const plan = status.subscriptionType;
+    return {
+      state: "signed-in",
+      personalSubscription:
+        status.authMethod === "claude.ai" &&
+        status.apiProvider === "firstParty" &&
+        (plan === "pro" || plan === "max" || plan === "ultra"),
+    };
+  } catch (caught) {
+    return { state: caught instanceof LocalClaudeSettingsUnsupported ? "unsupported" : "unknown" };
+  }
+}
+
+/**
+ * The same read, keeping the one distinction `status` turns on: `undefined`
+ * means the client did not give us an answer at all, which is not the same
+ * claim as "this store is signed out".
+ */
+function parseJsonStatus(stdout: string): AccountStatus | undefined {
+  const record = statusRecord(stdout);
+  if (!record) return undefined;
   if (!record.loggedIn) return { connected: false };
   const email = typeof record.email === "string" ? record.email : undefined;
   const subscription =

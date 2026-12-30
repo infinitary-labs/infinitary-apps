@@ -28,7 +28,16 @@ Jedes Konto hat eine Bezeichnung, damit du ein privates von einem Arbeitskonto u
 Nennt die Anmeldung das Konto nicht, öffnet sich ein Namensfeld, in das du einen Namen tippen kannst.
 Um ihn später zu ändern, öffne das Menü des Kontos und wähl **Umbenennen**.
 
-Ein Claude-Konto ist anders.
+Wenn du Claude bereits im Terminal nutzt, wähle auf dem Computer, der deine Aufgaben ausführt, **Lokale Claude-Einrichtung verwenden**.
+Infinitary nutzt den Befehl `claude` dieses Computers zum Prüfen der Anmeldung und für Sitzungen, auch wenn deine Organisation dafür ein eigenes Skript bereitstellt.
+Sind mehrere installiert, nutzt es den Befehl, den dein Terminal ausführt.
+Ein eigenes Skript kann Umgebungsvariablen setzen, einen eigenen Claude-Ordner angeben oder vor deinen Argumenten eigene `--settings` übergeben.
+Ein Token-Befehl, eine Adresse und Anfrage-Header in `~/.claude/settings.json` funktionieren ebenfalls, ein API-Schlüssel oder eine andere Anmeldung gehört dagegen in das Skript, nicht in diese Datei.
+Wenn du abgemeldet bist, melde dich dort an und versuche es erneut.
+Infinitary fragt die Limits nur ab, wenn der Befehl einen persönlichen Pro-, Max- oder Ultra-Tarif bestätigt.
+Beim Trennen bleibst du im Terminal angemeldet, und Aufgaben wechseln nie automatisch zwischen dieser Einrichtung und einem separaten Claude-Konto.
+
+Die folgenden Regeln für Claude gelten für separate Konten, die du über **Claude** hinzufügst.
 Jedes meldet sich über die eigene Anmeldung von Claude Code in deinem Browser an, in einem eigenen Claude-Code-Ordner in deinem Benutzerordner neben dem von Claude Code, daher kannst du mehrere hinzufügen.
 Seine Zeile zeigt, wer angemeldet ist und mit welchem Tarif, und es hat kein **Umbenennen**.
 Seine Zeile sagt auch, welche Anmeldung es nutzt: eine nur für Infinitary oder die Claude-Anmeldung deines Terminals.

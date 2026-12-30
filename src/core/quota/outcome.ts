@@ -43,6 +43,9 @@ export const CREDENTIAL_UNAVAILABLE: ProviderOutcome = {
 
 export { CLAUDE_ACCESS_REASON };
 
+/** The local client did not confirm a personal subscription. */
+export const LOCAL_CLAUDE_UNMETERED = "local_claude_unmetered";
+
 /**
  * A Claude account on access an organization or the person set up for
  * Claude Code: the limits are the gateway's, and Infinitary reads none of

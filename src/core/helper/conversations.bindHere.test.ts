@@ -90,6 +90,26 @@ async function here(left: number[], pinned?: number) {
 }
 
 describe("binding Claude work on a computer that runs work", () => {
+  it("never reopens a removed local setup on a personal account or the terminal login", async () => {
+    const local = { backend: "claude" as const, accountId: "acct_localclaude_00000001" };
+    const { accounts } = await here([90]);
+    await expect(bindHere(local, accounts, OPUS)).rejects.toThrow("no sign-in");
+    await expect(bindHere(local, undefined, OPUS)).rejects.toThrow("no sign-in");
+  });
+
+  it("does not use the terminal login when the only local setup is disabled", async () => {
+    const { accounts } = await here([]);
+    const local = await accounts.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, {
+      localClaude: true,
+    });
+    await expect(bindHere({ backend: "claude" }, accounts, OPUS)).resolves.toEqual({
+      backend: "claude",
+      accountId: local.id,
+    });
+    accounts.vault.setEnabled(local.id, false);
+    await expect(bindHere({ backend: "claude" }, accounts, OPUS)).rejects.toThrow("no sign-in");
+  });
+
   it("passes over a spent first account there when the account the home named is gone", async () => {
     const { ids, accounts } = await here([0, 60]);
     const binding = await bindHere(

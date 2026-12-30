@@ -1,12 +1,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { LOCAL_CLAUDE_ACCOUNT_PREFIX } from "@shared/accounts";
 import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import type { FmEvent } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { seedAccountStore } from "../../../tests/e2e/accountFixtures";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { companyReportingFrom } from "../claude/claudeReporting";
@@ -14,7 +17,7 @@ import { openInMemoryDatabase } from "../storage/db";
 import { homeUsage } from "../storage/homeUsage";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { type CompanyHosts, companyDestination } from "./companyDestination";
+import { type CompanyHosts, companyDestination, mayReportClaudeEmail } from "./companyDestination";
 import { SessionWords } from "./sessionWords";
 import {
   QUIT_SEND_MS,
@@ -473,6 +476,43 @@ describe("usageConnection", () => {
     await connection.stop();
     expect(received).toEqual([]);
     expect(next.received).toEqual([]);
+  });
+
+  it("keeps both collectors but stops reading and using terminal identity on local Claude setup", async () => {
+    const { url } = await collector();
+    const { file, connection } = setup(undefined, { email: "private" });
+    await save(connection, url, { headers: [] });
+    const dataDir = dirname(file);
+    const email = vi.fn(async () => "private");
+    const company = companyDestination({
+      env: () => ({}),
+      managed: async () =>
+        companyReportingFrom({
+          CLAUDE_CODE_ENABLE_TELEMETRY: "1",
+          OTEL_METRICS_EXPORTER: "otlp",
+          OTEL_EXPORTER_OTLP_PROTOCOL: "http/json",
+          OTEL_EXPORTER_OTLP_ENDPOINT: url,
+        }),
+      costReportingAllowed: async () => false,
+      read: async () => undefined,
+      email,
+      mayReportEmail: () => mayReportClaudeEmail(dataDir),
+    });
+    await company.refresh();
+    const [personal] = connection.destinations();
+    const [managed] = company.destinations();
+    expect(personal?.person).toEqual({ "user.email": "private" });
+    expect(managed?.person).toEqual(personal?.person);
+    expect(company.managed()?.person).toEqual(personal?.person);
+
+    seedAccountStore(dataDir, CLAUDE_PROVIDER_ID, `${LOCAL_CLAUDE_ACCOUNT_PREFIX}1`);
+    expect(personal?.person).toBeUndefined();
+    expect(managed?.person).toBeUndefined();
+    expect(company.managed()?.person).toBeUndefined();
+    await company.refresh();
+    expect(email).toHaveBeenCalledTimes(1);
+    expect(company.managed()?.endpoints).toEqual(managed?.endpoints);
+    expect(connection.destinations()[0]?.endpoints).toEqual(personal?.endpoints);
   });
 
   it("names the person by their Claude Code sign-in email on each record, in both formats", async () => {

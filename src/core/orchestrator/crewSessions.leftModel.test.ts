@@ -233,6 +233,23 @@ it("words the reroute's whole line where a custom connection's long model names 
   db.close();
 });
 
+it("waits when a model leaves every level and only the local Claude setup can replace it", async () => {
+  const routing = realRouting([sol, opus]);
+  const crewmate = fakeCrewmate({ model: sol });
+  const h = setup(crewmate, { realRouter: routing.make });
+  const taskId = await startedOnSol(h, crewmate);
+  h.tasks.placement.setAccountId(taskId, "acct_personal");
+  routing.takeSolOffEveryLevel(opus);
+  const accounts: AccountAttachment = {
+    selectForSpawn: () => "acct_localclaude_00000001",
+    reselectForResume: () => ({ changed: false }),
+    labelOf: () => "Local",
+  };
+  expect(await relaunchAndSteer(h, taskId, opus, accounts)).toBeUndefined();
+  expect(routedModels(h, taskId)).toEqual([sol.id]);
+  expect(waitNotes(h, taskId)).toHaveLength(1);
+});
+
 it("routes to another provider's model with the account the selector picks, recorded once", async () => {
   const routing = realRouting([sol, opus]);
   const crewmate = fakeCrewmate({ model: sol });

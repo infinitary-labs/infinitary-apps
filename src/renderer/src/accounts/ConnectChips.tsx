@@ -95,6 +95,7 @@ function ConnectedAccount({
  */
 function ProviderChip({
   providerId,
+  localClaude,
   name,
   reason,
   busy,
@@ -102,6 +103,7 @@ function ProviderChip({
   children,
 }: {
   providerId: string;
+  localClaude?: true;
   name: string;
   /** Why the chip cannot be pressed; absent while it can. */
   reason: string | undefined;
@@ -114,7 +116,8 @@ function ProviderChip({
     <button
       type="button"
       className="fm-connect-chip"
-      data-connect-provider={providerId}
+      data-connect-provider={localClaude ? undefined : providerId}
+      data-connect-local-claude={localClaude}
       aria-label={name}
       title={reason === undefined ? name : undefined}
       aria-description={reason !== undefined && reason !== name ? reason : undefined}
@@ -156,7 +159,7 @@ export type ProviderChipsProps = {
   busyProviderId: string | null;
   /** Stops provider sign-in starts only; custom connection management stays available. */
   signInOff?: string;
-  onConnect: (provider: ProviderView) => void;
+  onConnect: (provider: ProviderView, localClaude?: true) => void;
   /**
    * `foot`: the Intelligence tab's row, where accounts are listed above and
    * a connected provider's chip offers another account. `stage`: the
@@ -273,8 +276,9 @@ export function ProviderChips({
     // Each Claude and Antigravity account here, and on a newer work computer,
     // keeps its login in a folder of its own (`docs/claude-client.md`,
     // `docs/antigravity-client.md`); a newer work computer names which login
-    // each row uses (`claudeLogin` / `antigravityLogin`), and an older one
-    // never does, so its rows tell them apart.
+    // each row uses (`claudeLogin` / `antigravityLogin`) or that it is the
+    // local setup (`localClaude`), and an older one never does, so its rows
+    // tell them apart.
     // A provider kept to one account on its program's own sign-in
     // (`ProviderView.oneAccount`, Antigravity on agy's sign-in) adds no
     // second, here or there.
@@ -286,7 +290,9 @@ export function ProviderChips({
         place === "there" &&
         (provider.id === CLAUDE_PROVIDER_ID
           ? !accounts.some(
-              (row) => row.providerId === CLAUDE_PROVIDER_ID && row.claudeLogin !== undefined,
+              (row) =>
+                row.providerId === CLAUDE_PROVIDER_ID &&
+                (row.claudeLogin !== undefined || row.localClaude),
             )
           : !accounts.some(
               (row) =>
@@ -353,6 +359,29 @@ export function ProviderChips({
         )}
       </ProviderChip>
     );
+    if (
+      provider.id === CLAUDE_PROVIDER_ID &&
+      provider.localClaude &&
+      !reason &&
+      !accounts.some((row) => row.localClaude || row.claudeLogin === "terminal")
+    ) {
+      return (
+        <Fragment key={provider.id}>
+          {chipElement}
+          <ProviderChip
+            providerId={provider.id}
+            localClaude
+            name={m.accountsClaudeLocalConnect()}
+            reason={signInOff}
+            busy={busy}
+            onConnect={() => onConnect(provider, true)}
+          >
+            {plusIcon}
+            <span>{m.accountsClaudeLocalConnect()}</span>
+          </ProviderChip>
+        </Fragment>
+      );
+    }
     if (setupClient)
       return (
         <Fragment key={provider.id}>

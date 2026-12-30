@@ -12,7 +12,7 @@ import type {
   SessionSidecarRecord,
 } from "../storage/sessionRecordStore";
 import { cutCopyOf } from "./claudeCutCopy";
-import type { ClaudeTranscriptLookup } from "./claudeTranscript";
+import { ClaudeTranscriptLookup } from "./claudeTranscript";
 import { chainTo, PrefixDigest, type PrefixFingerprint } from "./prefixDigest";
 
 /** A message a rolling session pushed to its client, and whether a turn took it in. */
@@ -58,6 +58,29 @@ export class ClaudeSessionRecord {
   /** Read the client's transcripts in another folder from now on. */
   follow(transcripts: ClaudeTranscriptLookup): void {
     this.transcripts = transcripts;
+  }
+
+  /**
+   * The client named the file it keeps a session in. A local command can run
+   * in a configuration folder of its own, which only the client knows: the
+   * session is read there from now on, and the file is stamped so the next
+   * open resumes from it.
+   */
+  keptAt(sessionId: string, path: string, cwd: string): void {
+    if (this.transcripts.read(sessionId) === path) return;
+    const transcripts = ClaudeTranscriptLookup.at(path, sessionId, cwd);
+    if (!transcripts) {
+      // i18n-exempt: a log line, not shown
+      this.note(`the client keeps session ${sessionId} in a folder laid out another way`);
+      return;
+    }
+    this.follow(transcripts);
+    void this.store
+      .stamp(sessionId, { kind: "transcript", at: this.clock.now(), path })
+      .catch((error: unknown) =>
+        // i18n-exempt: a log line, not shown
+        this.note(`the transcript stamp was not written: ${String(error)}`),
+      );
   }
 
   /** Where the client keeps a session's transcript, or null when it has none. */

@@ -1,5 +1,5 @@
 import { usedOn } from "@shared/accountUseOn";
-import { isOneActiveProvider } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { CREW_NEAR_FLOOR_PERCENT, compareRunOutRoom } from "@shared/quotaSignals";
 import {
@@ -9,7 +9,13 @@ import {
   spentScopes,
 } from "../quota/catalog";
 import type { DecisionStore } from "../storage/decisionStore";
-import { type AccountCandidate, isExhausted, selectAccount } from "./accountPolicy";
+import {
+  type AccountCandidate,
+  canSubstituteAccount,
+  isExhausted,
+  needsClaudeBinding,
+  selectAccount,
+} from "./accountPolicy";
 import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
 import type { CrewPick } from "./preferredSwitches";
 
@@ -183,9 +189,12 @@ export class AccountSelector {
     taskId: string,
     piProviderId: string,
     crew?: { model: string; passing?: readonly string[] },
+    fromAccountId?: string,
   ): Promise<{ accountId?: string; record(): void; selected(): void }> {
     const placed = await this.preparePlaced();
-    const decision = this.readFacts(() => this.decide(piProviderId, crew, placed, taskId));
+    const decision = this.readFacts(() =>
+      this.decide(piProviderId, crew, placed, taskId, fromAccountId),
+    );
     if (!decision) return { record: () => {}, selected: () => {} };
     const as = this.options.recordAs;
     const key = (accountId: string) => (as ? as.key(accountId) : accountId);
@@ -281,6 +290,7 @@ export class AccountSelector {
     accountId?: string;
     changed: boolean;
     leftOut?: true;
+    waitForAccount?: true;
     record?(): void;
     selected?(): void;
   }> {
@@ -288,13 +298,24 @@ export class AccountSelector {
     if (accountId && ran.keeps) return { accountId, changed: false };
     // With no account left to bind, Use on is the cause only when an account
     // that is on would serve the model but leaves the project out.
-    const leftOut = (provider: string, model?: string) =>
-      this.readFacts(() => this.servesProject(provider, taskId, model))
-        ? {}
-        : { leftOut: true as const };
+    const noAccount = (provider?: string, model?: string) =>
+      this.readFacts(() => {
+        if (provider && !this.servesProject(provider, taskId, model))
+          return { leftOut: true as const };
+        // An unbound reopen could pick a different login on the work computer.
+        if (
+          accountId &&
+          needsClaudeBinding(
+            accountId,
+            provider === CLAUDE_PROVIDER_ID ? this.options.pool.list(provider) : [],
+          )
+        )
+          return { waitForAccount: true as const };
+        return {};
+      });
     const latest = this.options.decisions.latestRouting(taskId);
     if (!latest?.provider)
-      return { changed: Boolean(accountId), ...(ran.providerId ? leftOut(ran.providerId) : {}) };
+      return { changed: Boolean(accountId), ...noAccount(ran.providerId ?? model?.provider) };
     // A sibling serves the model the resume asks for: a conversation that kept
     // its level resumes on that, not on a later routing row's.
     const routed = model
@@ -304,11 +325,12 @@ export class AccountSelector {
       taskId,
       routed.provider,
       routed.model ? { model: routed.model } : undefined,
+      accountId ?? undefined,
     );
     return {
       ...(pick.accountId
         ? { accountId: pick.accountId }
-        : leftOut(routed.provider, routed.model ?? undefined)),
+        : noAccount(routed.provider, routed.model ?? undefined)),
       changed: pick.accountId !== (accountId ?? undefined),
       record: pick.record,
       selected: pick.selected,
@@ -392,9 +414,20 @@ export class AccountSelector {
     // Undefined would rank it by the provider's whole reading, a left-out
     // account's room among it.
     const all = this.options.pool.list(piProviderId);
-    if (all.every((account) => this.allows(account.id, project))) return undefined;
+    const from = passing?.[0] ?? this.options.pool.pinnedAccount(piProviderId);
+    if (
+      all.every(
+        (account) => this.allows(account.id, project) && canSubstituteAccount(from, account.id),
+      )
+    )
+      return undefined;
     return this.candidatesFor(piProviderId, model, placed, project)
-      .filter((row) => row.enabled && !passing?.includes(row.accountId))
+      .filter(
+        (row) =>
+          row.enabled &&
+          !passing?.includes(row.accountId) &&
+          canSubstituteAccount(from, row.accountId),
+      )
       .sort(compareRunOutRoom)[0]?.accountId;
   }
 
@@ -446,14 +479,17 @@ export class AccountSelector {
     crew: { model?: string; passing?: readonly string[] } | undefined,
     placed: PlacedWorkData | undefined,
     taskId?: string,
+    fromAccountId?: string,
   ) {
     const project = this.projectOf(taskId);
+    const pinned = this.options.pool.pinnedAccount(piProviderId);
+    const from = fromAccountId ?? crew?.passing?.[0] ?? pinned;
     // An account that already failed to open the model is passed over.
     const candidatesBy = (heldModel: "spent" | "as-read") =>
       this.candidatesFor(piProviderId, crew?.model, placed, project, heldModel).filter(
-        (row) => !crew?.passing?.includes(row.accountId),
+        (row) =>
+          !crew?.passing?.includes(row.accountId) && canSubstituteAccount(from, row.accountId),
       );
-    const pinned = this.options.pool.pinnedAccount(piProviderId);
     const flagship = this.options.flagshipAccountId();
     const pickFrom = (candidates: AccountCandidate[]) => ({
       ...selectAccount({
@@ -524,6 +560,7 @@ export class AccountSelector {
     const candidates = this.candidatesFor(piProviderId, model, undefined, project, "spent").filter(
       (row) =>
         row.accountId !== fromAccountId &&
+        canSubstituteAccount(fromAccountId, row.accountId) &&
         row.enabled &&
         row.connected !== false &&
         row.withheld === undefined &&

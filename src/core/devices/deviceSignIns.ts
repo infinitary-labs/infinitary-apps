@@ -108,6 +108,7 @@ const SIGN_IN_ENTERPRISE_HOST = contractChange("computer-sign-in-enterprise-host
 
 /** A computer that signs an account in with another of its provider's on `inf:sign-ins:start` (`computer-sign-in-another.md`). */
 const SIGN_IN_ANOTHER = contractChange("computer-sign-in-another");
+const LOCAL_CLAUDE = contractChange("local-claude-setup");
 
 type Running = DeviceSignInFlow & {
   /** The person's word for a project host ("GitHub"). */
@@ -349,7 +350,7 @@ export class DeviceSignIns {
   async start(
     deviceId: string,
     providerId: string,
-    type: "oauth" | "api_key",
+    type: "oauth" | "api_key" | "local-claude",
     accountId?: string,
     enterpriseHost?: string,
     connectedAtHome = false,
@@ -397,13 +398,18 @@ export class DeviceSignIns {
               ?.signIns?.accounts.some((account) => account.providerId === providerId)))
       )
         throw new Error(m.accountsConnectAntigravityAgySignIn({ here: words.who }));
+      if (
+        type === "local-claude" &&
+        !listsChange(this.options.work.version(deviceId)?.changes, LOCAL_CLAUDE)
+      )
+        throw new Error(m.accountsClaudeLocalUpdate());
       if (another && !listsChange(this.options.work.version(deviceId)?.changes, SIGN_IN_ANOTHER))
         throw new Error(m.settingsDevicesSignInsAnotherUpdate({ here: words.who }));
       await this.options.work.ask(deviceId, "inf:sign-ins:start", [
         {
           signInId,
           providerId,
-          type,
+          ...(type === "local-claude" ? { type: "oauth", localClaude: true } : { type }),
           ...(accountId ? { accountId } : {}),
           ...(enterpriseHost ? { enterpriseHost } : {}),
           ...(another ? { another } : {}),

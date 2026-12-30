@@ -95,7 +95,8 @@ function computerActions(
   return {
     signIn: (account, options) =>
       window.infinitary.accounts.signIn(account.id, { ...options, deviceId }),
-    add: (provider, type) => window.infinitary.accounts.add(provider.id, type, { deviceId }),
+    add: (provider, type, localClaude) =>
+      window.infinitary.accounts.add(provider.id, type, { deviceId, localClaude }),
     answer: (flow, value) => {
       const own = flowOf(flow);
       if (!own?.prompt) return;

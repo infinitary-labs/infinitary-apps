@@ -26,7 +26,10 @@ A destination may send its own way (`post`), as the person's connection does thr
 With no destination, the reporter keeps nothing and sends nothing.
 
 The company's Claude Code reporting setup (`docs/usage.md`, "A company's Claude Code setup") is one destination in Claude Code's format.
-It takes the setup's per-signal protocols, addresses, time limits (`OTEL_EXPORTER_OTLP_TIMEOUT` and its signal forms, ten seconds by default) and certificate files, its headers (the header command's included, through `companyHeaders`), its `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`, and the email of the person's own Claude Code login (`claudeLoginEmail`).
+It takes the setup's per-signal protocols, addresses, time limits (`OTEL_EXPORTER_OTLP_TIMEOUT` and its signal forms, ten seconds by default) and certificate files.
+It also uses the setup's headers (the header command's included, through `companyHeaders`), `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`.
+When a local Claude setup is connected, Infinitary skips reading the terminal sign-in email and omits even a cached email from new reports on that computer (`mayReportClaudeEmail`).
+This applies to both destinations and the managed heartbeat and errors, leaving the collector's configured attributes and the client's own reporting intact.
 An administrator's managed setup comes first (`readManagedReporting`): Claude's own client reports there itself, and every other provider's calls go there too, from the managed tier's reporting keys laid over the launch environment and its own header command; a managed policy helper, whose answer is never known here, leaves it out.
 Otherwise the person's own setup is the destination only where the receiver passes Claude's records on to it.
 The setup is read again at most once a minute, when the reporter asks.
@@ -61,7 +64,8 @@ since nothing passes Claude's records on to it;
 those rows have no line or commit counts,
 and carry as `effort` the level the app runs Claude's client at for a call on the turn's own model,
 as Claude's own records name it.
-Each record carries the person's Claude Code sign-in email as `user.email`, in either format, when this computer has one, so a tool's per-person view counts their work; the email is read again every minute.
+Without a local Claude setup, both formats include the terminal sign-in email as `user.email` when available, so a tool's per-person view counts their work.
+The app reads that email again at most once a minute.
 Prompts and replies go only when the person turns on the connection's switch ("Prompts and replies").
 
 When the company setup (`companyDestination`) already sends to the same host, over whichever protocol it names, the connection sends nothing there, so a tool never counts the same work twice.
@@ -119,7 +123,7 @@ Both are written from the same ledger rows, so every number equals Settings → 
   and for a custom connection's model the provider name stated on its line (`docs/custom-api.md`),
   else `anthropic` or `openai` from its protocol,
   never the connection's `fm-custom-` id.
-  Each also carries `user.email` from the person's own Claude Code login when there is one, as Claude's records do, so a per-person panel counts that person's other work too.
+  The same rule for the terminal sign-in email applies to these records.
 - **The standard format**, OpenTelemetry's conventions for AI calls at version 1.37.0, pinned on every scope's schema address because those names are still marked in development.
   All work, Claude's included: `gen_ai.client.token.usage` as a histogram by `gen_ai.token.type`, provider and model, and `infinitary.cost.usage` in estimated US dollars, since the conventions define no cost.
   `gen_ai.provider.name` names a custom connection's model by the same provider name as Claude Code's `provider`, never the connection's `fm-custom-` id.

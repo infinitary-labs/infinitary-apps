@@ -111,6 +111,29 @@ describe("a computer's sign-ins view", () => {
       signIns.dispose();
     }
   });
+  it("refuses a local Claude connection before an older computer can start browser sign-in", async () => {
+    const ask = vi.fn(async () => ({ ok: true }));
+    const signIns = new DeviceSignIns({
+      devices: () => [MINI],
+      work: {
+        ask,
+        onWorkDevice: () => () => {},
+        inReach: () => true,
+        version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes: [] }),
+      },
+      emit: () => {},
+      broadcastEvent: () => {},
+    });
+    try {
+      await expect(signIns.start(MINI.id, "anthropic-claude", "local-claude")).rejects.toThrow(
+        m.accountsClaudeLocalUpdate(),
+      );
+      expect(ask).not.toHaveBeenCalled();
+    } finally {
+      signIns.dispose();
+    }
+  });
+
   // INF-8894's approved plan, part 2: an older computer would drop a custom
   // connection's allowance reader and save the connection without it.
   it("forwards an allowance reader only to a computer listing that change", async () => {

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "local-claude-status",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Use your local Claude setup",
+      "body": "Choose Use local Claude setup on first launch or in Settings → Intelligence to use the sign-in you already have on the computer running your work. Disconnecting leaves that sign-in in place.",
+      "picture": {
+        "dark": "local-claude-status-dark.webp",
+        "light": "local-claude-status-light.webp",
+        "alt": "Use local Claude setup beside Claude on the first launch screen"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

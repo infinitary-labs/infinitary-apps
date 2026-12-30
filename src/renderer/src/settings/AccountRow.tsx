@@ -400,6 +400,7 @@ export function AccountRow({
   if (
     account.providerId === CLAUDE_PROVIDER_ID &&
     !account.access &&
+    !account.localClaude &&
     place !== undefined &&
     account.claudeLogin !== "own-folder"
   ) {

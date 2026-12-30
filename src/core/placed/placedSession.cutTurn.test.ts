@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
-import type { SessionEvent } from "../session/session";
+import { ConversationGoneError, type SessionEvent } from "../session/session";
 import { PlacedSession, type PlacedSessionLink } from "./placedSession";
 
 const QUIT = "The other computer quit before this turn finished, so its messages go again.";
@@ -84,6 +84,28 @@ describe("a turn held on a computer that runs work, cut there", () => {
     expect(events.filter((event) => event.type === "turn_failed")).toEqual([
       { type: "turn_failed", taskId: "t-1", error: QUIT, cut: true, unexpected: true },
     ]);
+  });
+
+  // #1682 second review, fault 2, for a local Claude account of that computer's.
+  it("says the conversation is gone when that computer's session moved to a new one instead", async () => {
+    const { placed, answered } = await promptedThere();
+    const refused = expect(answered).rejects.toThrow(ConversationGoneError);
+    await placed.take({
+      type: "turn_ended",
+      turn: 1,
+      outcome: "failed",
+      unstarted: true,
+      error: "Claude could not reopen this conversation.",
+      orderId: "prompt:suite",
+      undelivered: [],
+      state: {
+        sessionId: "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a",
+        backend: "pi",
+        controlProfile: CLAUDE_CONTROL_PROFILE,
+        streaming: false,
+      },
+    });
+    await refused;
   });
 
   it("stays a failed turn when its end never arrived", async () => {

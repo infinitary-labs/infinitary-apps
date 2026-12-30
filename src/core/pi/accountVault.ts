@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import {
   chmodSync,
   existsSync,
@@ -48,6 +47,8 @@ import {
   type AccountStatus,
   accountViewStatusFields,
   type LogoutOutcome,
+  newAccountId,
+  signInLabel,
   statusFromHealth,
 } from "../accounts/accountBackend";
 import {
@@ -292,8 +293,7 @@ export class AccountVault {
       ...(account.useOn ? { useOn: [...account.useOn] } : {}),
       createdAt: account.createdAt,
       ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
-      ...(status ? accountViewStatusFields(status) : {}),
-      ...(status?.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
+      ...accountViewStatusFields(account.id, status),
       ...(cutOff
         ? {
             cutOff: {
@@ -317,7 +317,7 @@ export class AccountVault {
     providerId: string,
     type: "oauth" | "api_key",
     bridge: AuthInteractionBridge,
-    options: { enterpriseHost?: string } = {},
+    options: { enterpriseHost?: string; localClaude?: true } = {},
   ): Promise<AccountRecord> {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
@@ -337,7 +337,7 @@ export class AccountVault {
     let id: string | undefined;
     try {
       backend = this.requireBackend(providerId);
-      id = `acct_${randomBytes(4).toString("hex")}`;
+      id = newAccountId(providerId, type, options);
       const dir = this.storeDir(providerId, id);
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       const ref: AccountRef = { providerId, accountId: id, dir };
@@ -346,6 +346,7 @@ export class AccountVault {
         type,
         bridge,
         ...(enterpriseHost ? { enterpriseHost } : {}),
+        ...(options.localClaude ? { localClaude: true } : {}),
         ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
       const record: AccountRecord = {
@@ -1724,8 +1725,7 @@ export class AccountVault {
         this.lastStatus.set(ref.accountId, statusFromHealth(health));
         this.healthReadAt.set(ref.accountId, Date.now());
         this.statusReadAt.set(ref.accountId, Date.now());
-        // Claude on access set up for Claude Code is named for the access.
-        return health.access ? CLAUDE_ACCESS_ACCOUNT_LABEL : health.identity?.label;
+        return signInLabel(health);
       })
       .catch(() => undefined);
     if (identity) return cutText(identity, 64);

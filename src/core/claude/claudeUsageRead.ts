@@ -1,4 +1,5 @@
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
+import type { ClientClaudeAccess } from "./claudeAccess";
 import {
   ClaudeClientMissing,
   type IdleClaudeQueryFactory,
@@ -36,6 +37,7 @@ export type ClaudeUsageQuery = Pick<Query, typeof CLAUDE_USAGE_READ | "close">;
 export const USAGE_READ_TIMEOUT_MS = 90_000;
 
 export async function askClaudeUsage(options: {
+  executable?: string;
   /** The account's own folder; absent, the machine's default login. */
   configDir?: string;
   cwd?: string;
@@ -44,6 +46,8 @@ export async function askClaudeUsage(options: {
   utilityQos?: boolean;
   /** Absent, the person's own settings file is read (`claudeIdleQuery.ts`). */
   network?: () => Promise<ClaudeNetwork>;
+  /** A local setup's own access settings, as its sessions are handed them (`claudeLocalSetup.ts`). */
+  settings?: ClientClaudeAccess;
   env?: NodeJS.ProcessEnv;
   output?: (text: string) => void;
 }): Promise<{

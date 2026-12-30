@@ -8,7 +8,8 @@ type Size = { width: number; height: number };
  * starts where the page is scrolled to, never at the document's top: a clip at
  * 0,0 of a scrolled page photographs the rows above the view as blank
  * (INF-2375). A whole page starts at the top. Its scale gives one pixel per
- * point on a page laid out at the screen's own scale (`screenScale`).
+ * point on a page laid out at the screen's own scale (`screenScale`). The
+ * caller places its target before reading `metrics`, as measuring it may scroll the page.
  */
 export function captureClip(input: {
   /** The target's box in the view, or none for a whole page from its top. */

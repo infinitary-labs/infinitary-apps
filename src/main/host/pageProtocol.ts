@@ -37,7 +37,7 @@ import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
 import { POINTER_BUTTONS } from "./pointerArrival";
-import { boxesInPoints, type LayoutMetrics, pixelsPerPoint } from "./screenScale";
+import { boxesInPoints, type LayoutMetrics, pixelsPerPointOnce } from "./screenScale";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
@@ -349,7 +349,7 @@ export type ProtocolState = {
   strayUntil?: number;
   /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
   streamHeld?: boolean;
-  /** Whether the page is laid out at the screen's own scale (`layOut`), not pinned to one pixel per point. */
+  /** Whether the page is laid out at the screen's own scale (`layOut`). */
   screenScale?: boolean;
   /** Called at the first picture of the stream asked for after a still. */
   shown?: () => void;
@@ -795,10 +795,9 @@ export async function prepareProtocolPage(
 
 /**
  * The page is laid out at its own size whatever shows it, at one pixel per
- * point, or at the screen's own scale (`state.screenScale`): pinned to 1 on a
- * 2x screen, Chrome sends a click aimed at a frame nested in another site's
- * frame to the outer one (issue 2623). A scale of 0 keeps the screen's, so a
- * picture is taken at the reciprocal of `pixelsPerPoint`.
+ * point or, with `state.screenScale`, at the screen's scale (0 keeps it): at 1 on
+ * a 2x screen Chrome sends a click aimed at a nested cross-site frame to the
+ * outer one (issue 2623). A picture is then taken at the reciprocal of `pixelsPerPoint`.
  */
 export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknown> {
   return send("Emulation.setDeviceMetricsOverride", {
@@ -1269,11 +1268,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     nodes: async () => {
       if (!page.alive()) return [];
       // The screen's scale, read once per outline and only for a frame from another site.
-      let perPoint: Promise<number> | undefined;
-      const scale = () => {
-        perPoint ??= send<LayoutMetrics>("Page.getLayoutMetrics").then(pixelsPerPoint);
-        return perPoint;
-      };
+      const scale = pixelsPerPointOnce(() => send<LayoutMetrics>("Page.getLayoutMetrics"));
       // The page's own document and each frame's, beneath its frame's node;
       // only the page's own elements are placed on its window, and a
       // frame's read as where their frame is.
@@ -1434,7 +1429,6 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       return value ?? { kind: "not-a-list" };
     },
     capture: async ({ fullPage, target }) => {
-      // The target is placed first, as measuring it may scroll the page.
       const wholeFrom = target === undefined && fullPage;
       const box = wholeFrom
         ? undefined

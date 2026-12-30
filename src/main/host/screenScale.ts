@@ -28,6 +28,15 @@ export function pixelsPerPoint(metrics: LayoutMetrics): number {
   return ratio === undefined ? 1 : ratio / (metrics.cssVisualViewport?.zoom || 1);
 }
 
+/** `pixelsPerPoint` of one reading the first time it is asked, and that answer after. */
+export function pixelsPerPointOnce(read: () => Promise<LayoutMetrics>): () => Promise<number> {
+  let perPoint: Promise<number> | undefined;
+  return () => {
+    perPoint ??= read().then(pixelsPerPoint);
+    return perPoint;
+  };
+}
+
 function ratioOf(device: number | undefined, points: number | undefined): number | undefined {
   return device && points ? device / points : undefined;
 }

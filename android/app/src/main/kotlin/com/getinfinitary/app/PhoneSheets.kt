@@ -31,6 +31,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
@@ -82,13 +83,15 @@ fun PhoneSheet(
             when {
                 event.type != KeyEventType.KeyDown -> false
                 onKey(event, itself.value) -> true
-                event.key == Key.Escape -> { onClose(); true }
                 // From the sheet itself an arrow has nothing beside it to move to, so either arrow enters the sheet at its first stop.
                 itself.value && (event.key == Key.DirectionDown || event.key == Key.DirectionUp) ->
                     inside.value?.moveFocus(FocusDirection.Next) == true
                 onEnter != null && itself.value && (event.key == Key.Enter || event.key == Key.Spacebar) -> { onEnter(); true }
                 else -> false
             }
+        // Escape is heard after the content, so a field with words takes it to clear them before the sheet closes.
+        }.onKeyEvent { event ->
+            (event.type == KeyEventType.KeyDown && event.key == Key.Escape).also { if (it) onClose() }
         }.onFocusChanged { itself.value = it.isFocused; holds.value = it.hasFocus }.focusRequester(focus).focusable(),
     ) {
         // The sheet's window takes the keys, but Compose hands a key only to a focused node: until something in the

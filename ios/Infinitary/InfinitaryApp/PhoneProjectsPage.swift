@@ -83,6 +83,8 @@ struct PhoneProjectsView: View {
                     if words.isEmpty { searching = false } else { words = "" }
                     return .handled
                 }
+                // Tab leaves the field for the page's stops, which take the keys again.
+                .onKeyPress(.tab) { searching = false; return .handled }
                 .accessibilityIdentifier("project-search")
             if !words.isEmpty {
                 Button { words = "" } label: {

@@ -408,6 +408,57 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         assertEquals("inf:settings:runbooks:remove [\"standup-notes\"]", asked.first())
     }
 
+    private fun longProjectList(): PhoneProjectsPage {
+        fun project(name: String, key: String) = PhoneProjectsPage.Project(
+            id = name, name = name, line = "", personal = false,
+            delivery = PhoneProjectsPage.Delivery(title = "", description = "", value = "pr", choices = emptyList()),
+            asks = PhoneProjectsPage.Asks(title = "", label = "", description = "", fixed = false, asksFirst = true),
+            rigor = PhoneProjectsPage.Rigor(title = "", description = "", value = "standard", choices = emptyList()),
+            notes = emptyList(), terms = listOf(name, key),
+        )
+        return PhoneProjectsPage(
+            summary = "",
+            projects = listOf(
+                project("atlas", "ATL"), project("beacon", "BCN"), project("cedar", "CDR"), project("delta", "DLT"),
+                project("ember", "EMB"), project("fjord", "FJD"), project("grove", "GRV"), project("harbor-ledger", "HBL"),
+                project("juniper", "JNP"),
+            ),
+            foot = "",
+            search = PhoneProjectsPage.Search("Search by name or key", "No project matches", "Clear"),
+        )
+    }
+
+    /**
+     * The release note's "Escape clears the words", in the sheet Settings draws its pages in, whose own Escape goes back
+     * a page: typed words take the first press, and the sheet the next.
+     */
+    @Test fun escapeClearsProjectSearchBeforeTheSheetGoesBack() {
+        val page = longProjectList()
+        var back = 0
+        compose.setContent {
+            PhoneLook(dark = false) {
+                var words by remember { mutableStateOf("") }
+                PhoneSheet(frosted = false, onClose = { back++ }, tall = true) { ProjectsPage(page, words, { words = it }) {} }
+            }
+        }
+        compose.onNodeWithTag("project-search").performClick()
+        compose.onNodeWithTag("project-search").performTextInput("hbl")
+        compose.onNodeWithTag("project-atlas").assertDoesNotExist()
+        fun escape() {
+            val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            compose.runOnUiThread {
+                for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                    sheet.dispatchKeyEvent(android.view.KeyEvent(action, android.view.KeyEvent.KEYCODE_ESCAPE))
+            }
+            compose.waitForIdle()
+        }
+        escape()
+        compose.onNodeWithTag("project-atlas").assertExists()
+        assertEquals(0, back)
+        escape()
+        assertEquals(1, back)
+    }
+
     /**
      * https://github.com/infinitary-labs/infinitary-apps/issues/3631: the Projects page narrows its rows to the ones the
      * typed words are in. Fixture: nine projects in the shape the Settings script answers for a list that long, one with
@@ -418,23 +469,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
 
     @OptIn(ExperimentalTestApi::class)
     private fun searchProjects(look: String, dark: Boolean = false) {
-        fun project(name: String, key: String) = PhoneProjectsPage.Project(
-            id = name, name = name, line = "", personal = false,
-            delivery = PhoneProjectsPage.Delivery(title = "", description = "", value = "pr", choices = emptyList()),
-            asks = PhoneProjectsPage.Asks(title = "", label = "", description = "", fixed = false, asksFirst = true),
-            rigor = PhoneProjectsPage.Rigor(title = "", description = "", value = "standard", choices = emptyList()),
-            notes = emptyList(), terms = listOf(name, key),
-        )
-        val page = PhoneProjectsPage(
-            summary = "",
-            projects = listOf(
-                project("atlas", "ATL"), project("beacon", "BCN"), project("cedar", "CDR"), project("delta", "DLT"),
-                project("ember", "EMB"), project("fjord", "FJD"), project("grove", "GRV"), project("harbor-ledger", "HBL"),
-                project("juniper", "JNP"),
-            ),
-            foot = "",
-            search = PhoneProjectsPage.Search("Search by name or key", "No project matches", "Clear"),
-        )
+        val page = longProjectList()
         compose.setContent {
             PhoneLook(dark = dark) {
                 var words by remember { mutableStateOf("") }

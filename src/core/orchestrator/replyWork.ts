@@ -48,20 +48,22 @@ export class ReplyWork {
   }
 
   /**
-   * Every reply since the last answered one counts: the card waits as long as
-   * work for any of them runs. A newest reply saved with no message of its own
-   * says nothing here, but for one a crewmate took and closed its task on.
+   * Every reply the card still owes an answer counts (`CardStore.linesOwed`):
+   * it waits as long as work for any of them runs. A newest reply saved with no
+   * message of its own says nothing here, but for one a crewmate took and
+   * closed its task on.
    */
   private leftByFirstmate(card: Card): boolean {
     const { tasks, cardStore, inbox } = this.core.options;
     const newest = cardStore.newestCaptainMessage(card.id)?.id;
-    const replies = tasks.capture.repliesWaiting(card.id);
+    const replies = tasks.capture.typedAt(card.id, cardStore.linesOwed(card.id, card.lifecycleId));
     if (!replies.some((ask) => ask.typedUnder?.line === newest))
       return newest !== undefined && cardAnswerer(card) === "crewmate";
     const setAside = setAsideAsks(inbox.allFor(FIRSTMATE_RECIPIENT));
-    return !replies.some(
-      (ask) =>
-        !setAside.includes(ask.id) && this.ending.inHand(ask, (taskId) => this.atWork(taskId)),
+    const seen = new Set<string>();
+    const atWork = (taskId: string) => this.atWork(taskId, seen);
+    return !replies.some((ask) =>
+      this.ending.inHand(ask, { stopped: setAside.includes(ask.id), atWork }),
     );
   }
 
@@ -77,20 +79,26 @@ export class ReplyWork {
     return stopped > reply.at && !this.busy(record) && this.leftToRest(record);
   }
 
-  /** Whether a task moves without the captain; `path` ends a wait that comes back on itself. */
-  private atWork(taskId: string, path: ReadonlySet<string> = new Set()): boolean {
+  /**
+   * Whether a task moves without the captain. The first one found at work ends
+   * the whole reading, so a task already in `seen` has nobody on it, or is
+   * being read and the wait came back on itself: each task is read once,
+   * however many wait on it.
+   */
+  private atWork(taskId: string, seen: Set<string>): boolean {
     const { tasks } = this.core.options;
+    if (seen.has(taskId)) return false;
+    seen.add(taskId);
     const record = tasks.get(taskId);
-    if (!record || TaskService.isClosed(record) || path.has(taskId)) return false;
-    const on = new Set([...path, taskId]);
+    if (!record || TaskService.isClosed(record)) return false;
     const parts = tasks.graph.openChildren(taskId);
-    if (parts.some((part) => !TaskService.isDeliveryChild(part) && this.atWork(part.id, on)))
+    if (parts.some((part) => !TaskService.isDeliveryChild(part) && this.atWork(part.id, seen)))
       return true;
-    return record.status === "open" ? this.starts(record, on) : this.moves(record, on);
+    return record.status === "open" ? this.starts(record, seen) : this.moves(record, seen);
   }
 
   /** Open work that starts by itself, or whose start already happened: work on request only sits in the backlog. */
-  private starts(record: TaskRecord, path: ReadonlySet<string>): boolean {
+  private starts(record: TaskRecord, seen: Set<string>): boolean {
     const { starts, graph } = this.core.options.tasks;
     if (starts.startAttemptOf(record.id)) return true;
     if (assignedToFirstmate(record) && starts.handedToFirstmate(record.id)) return true;
@@ -99,10 +107,10 @@ export class ReplyWork {
     // A gate with no time waits for an outside event, which nobody here works on.
     if (continuation) return continuation.until !== undefined;
     if (allowance || graph.flagsOf(record).ready) return true;
-    return graph.waitingOn(record.id).some((task) => this.atWork(task.id, path));
+    return graph.waitingOn(record.id).some((task) => this.atWork(task.id, seen));
   }
 
-  private moves(record: TaskRecord, path: ReadonlySet<string>): boolean {
+  private moves(record: TaskRecord, seen: Set<string>): boolean {
     if (this.busy(record)) return true;
     if (this.leftToRest(record)) return false;
     const posture = this.core.postures.workPosture(record);
@@ -112,7 +120,7 @@ export class ReplyWork {
     if (posture.reason !== "dependency") return true;
     const { ladder } = this.core;
     const waits = [...ladder.unstartedWaits(record), ...ladder.underwayWaits(record)];
-    return waits.length === 0 || waits.some((task) => this.atWork(task.id, path));
+    return waits.length === 0 || waits.some((task) => this.atWork(task.id, seen));
   }
 
   /** Its crewmate runs, or news of it is with the first mate, whose turn may still act on it. */

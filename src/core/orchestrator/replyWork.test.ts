@@ -66,10 +66,75 @@ describe("a reply under the first mate's own card", () => {
     const sent = () => f.cards().find((card) => card.id === cardId);
     /** Whose turn the last stack sent out says it is. */
     const turn = (whose: string) => vi.waitFor(() => expect(turnOf(sent())).toBe(whose));
-    const askId = () => f.tasks.capture.repliesWaiting(cardId).at(-1)?.id;
+    /** The same, once everything already under way has had a minute to move the card. */
+    const stays = async (whose: string) => {
+      await vi.advanceTimersByTimeAsync(60_000);
+      await tick();
+      await turn(whose);
+    };
+    const askId = () => f.tasks.capture.listAsks().at(-1)?.id;
     const tool = (name: string, args: Record<string, unknown>) =>
       toolsOf(f.specs).get(name)?.execute(name, args);
-    return { ...f, f, cardId, reply, sent, turn, askId, tool };
+    const working = async () => {
+      await vi.waitFor(() => expect(f.crewSpecs).toHaveLength(1));
+      await tick();
+    };
+    const startsWork = async () => {
+      await tool("spawn_crewmate", {
+        title: "Try both on a phone",
+        goal: "Say which reads first on a phone",
+        user_words: "Can you ask a crewmate to try both on a phone first?",
+        ask_id: askId(),
+      });
+      await working();
+    };
+    const asksCrewmate = async () => {
+      seedTask(f.tasks, {
+        id: "chips",
+        title: "Draw the chips",
+        status: "idle",
+        sessionFile: "/tmp/chips.jsonl",
+      });
+      await tool("steer_crewmate", {
+        task_id: "chips",
+        message: "Did the chips ever read first on a phone?",
+      });
+      await working();
+    };
+    const toBacklog = (title: string) => {
+      const work = f.tasks.list().find((task) => task.title === title);
+      expect(work?.status).toBe("active");
+      const moved = f.supervisor.hostOps.moveToBacklog(work?.id ?? "", {
+        actor: "captain",
+        via: "task-card",
+        decision: null,
+      });
+      expect(moved.ok).toBe(true);
+    };
+    const stop = async () => {
+      f.session.abort = async (failure?: string) => {
+        f.session.emitTurnFailed(failure ?? "Request was aborted.");
+        f.session.resolveNextPrompt();
+      };
+      await f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "");
+    };
+    const tryAgain = () => f.agent.stop.tryAgain(askId() ?? "");
+    return {
+      ...f,
+      f,
+      cardId,
+      reply,
+      sent,
+      turn,
+      stays,
+      askId,
+      tool,
+      startsWork,
+      asksCrewmate,
+      toBacklog,
+      stop,
+      tryAgain,
+    };
   }
 
   it("asks again once the first mate's turn ends on words that answer nothing, and stops once it is answered", async () => {
@@ -95,25 +160,11 @@ describe("a reply under the first mate's own card", () => {
 
   it("stays the first mate's while work the reply started runs, however long, and asks again once that work rests in the backlog", async () => {
     const h = await replied();
-    await h.tool("spawn_crewmate", {
-      title: "Try both on a phone",
-      goal: "Say which reads first on a phone",
-      user_words: "Can you ask a crewmate to try both on a phone first?",
-      ask_id: h.askId(),
-    });
+    await h.startsWork();
     await finish(h.f, "A crewmate is on it.");
-    const work = h.tasks.list().find((task) => task.title === "Try both on a phone");
-    expect(work?.status).toBe("active");
     await vi.advanceTimersByTimeAsync(6 * 3_600_000);
-    await tick();
-    await h.turn("its author's");
-
-    const moved = h.supervisor.hostOps.moveToBacklog(work?.id ?? "", {
-      actor: "captain",
-      via: "task-card",
-      decision: null,
-    });
-    expect(moved.ok).toBe(true);
+    await h.stays("its author's");
+    h.toBacklog("Try both on a phone");
     await h.turn("the captain's");
   });
 
@@ -139,15 +190,103 @@ describe("a reply under the first mate's own card", () => {
 
   it("asks again when the captain stops the first mate's turn on it, and is the first mate's again on Try again", async () => {
     const h = await replied();
-    const askId = h.askId() ?? "";
-    h.session.abort = async (failure?: string) => {
-      h.session.emitTurnFailed(failure ?? "Request was aborted.");
-      h.session.resolveNextPrompt();
-    };
-    await h.agent.stop.interrupt(h.agent.stop.interruptible()?.id ?? "");
+    await h.stop();
     await h.turn("the captain's");
-    expect(h.agent.stop.tryAgain(askId)).toBe(true);
+    expect(h.tryAgain()).toBe(true);
     await h.turn("its author's");
+  });
+
+  // Stop ends the first mate's turn, never the crewmate it had already put on the reply.
+  it.each([
+    ["it started", "startsWork", "Try both on a phone", false],
+    ["it asked a question", "asksCrewmate", "Draw the chips", false],
+    ["it started, once the captain pressed Try again", "startsWork", "Try both on a phone", true],
+  ] as const)(
+    "stays the first mate's after the captain stops its turn while a crewmate %s works on, and asks again once that rests",
+    async (_, puts, title, again) => {
+      const h = await replied();
+      await h[puts]();
+      await h.stop();
+      if (again) {
+        const served = h.session.prompts.length;
+        expect(h.tryAgain()).toBe(true);
+        await drained(h.session, served + 1);
+        await finish(h.f, "A crewmate is on it.");
+      }
+      await h.stays("its author's");
+      h.toBacklog(title);
+      await h.turn("the captain's");
+    },
+  );
+
+  it("asks again when only the work of a reply on an earlier opening of the card runs on", async () => {
+    const h = await replied();
+    await h.startsWork();
+    await h.tool("close_card", { card_id: h.cardId, reason: "The phone check decides it." });
+    await finish(h.f, "A crewmate is on it.");
+    h.supervisor.addFirstmateCard({
+      id: h.cardId,
+      title: "Lead with the caption after all?",
+      body: "<p>The phone check runs on.</p>",
+      actions: [
+        { id: "caption", label: "Lead with the caption", default: true },
+        { id: "chips", label: "Lead with the chips" },
+      ],
+    });
+    await h.turn("the captain's");
+    await h.reply("Which would you pick?");
+    await h.turn("its author's");
+    await finish(h.f, "I will look into it.");
+    await h.stays("the captain's");
+  });
+
+  // A /feedback line asks the card's author nothing (docs/feedback.md).
+  it("asks again when only the work of a feedback request typed under the card runs", async () => {
+    const h = await replied();
+    await finish(h.f, "I will look into it.");
+    await h.turn("the captain's");
+    await h.reply("/feedback The chips are hard to tap");
+    await h.startsWork();
+    await finish(h.f, "I started the report.");
+    await h.stays("the captain's");
+  });
+
+  it("leaves a card its reply took off the stage with its author, since the captain cannot reach it", async () => {
+    const h = await replied();
+    await finish(h.f, "I will look into it.");
+    await h.turn("the captain's");
+    const card = h.supervisor.cards.get(h.cardId) as Card;
+    expect(h.supervisor.cards.replyUnanswered(card)).toBe(true);
+    // A card an older version sent away on a reply carries no stamp (`onStage`).
+    const { sentBackAt: _stamp, ...offStage } = card;
+    expect(h.supervisor.cards.replyUnanswered(offStage)).toBe(false);
+  });
+
+  it("reads each task once, however many waits lead to it", async () => {
+    const h = await replied();
+    const waits = Array.from({ length: 8 }, (_, step) => [`${step}-a`, `${step}-b`]);
+    for (const [step, ids] of waits.entries())
+      for (const id of ids)
+        seedTask(h.tasks, {
+          id,
+          title: `Caption step ${id}`,
+          status: "queued",
+          startPolicy: step === 0 ? "on-request" : "when-ready",
+          blockedBy: waits[step - 1] ?? [],
+        });
+    await h.tool("create_task", {
+      title: "Try both on a phone",
+      goal: "Say which reads first on a phone",
+      blocked_by: waits.at(-1),
+      start_policy: "when-ready",
+      ask_id: h.askId(),
+    });
+    await finish(h.f, "I filed it.");
+    await h.turn("the captain's");
+    const read = vi.spyOn(h.tasks.graph, "openChildren");
+    h.supervisor.cards.taskSnapshot();
+    const steps = read.mock.calls.map(([id]) => id).filter((id) => waits.flat().includes(id));
+    expect(steps.sort()).toEqual(waits.flat());
   });
 });
 
@@ -234,7 +373,17 @@ describe("a reply under a crewmate's card", () => {
     const cardId = h.cards().find((card) => card.taskId === taskId)?.id ?? "";
     h.supervisor.cardActions.replyToCard(cardId, "How long does it take?");
     await settle();
-    return { ...h, taskId, turn, endTurn };
+    const toBacklog = async () => {
+      clock.now += minutes(1);
+      const moved = h.supervisor.hostOps.moveToBacklog(taskId, {
+        actor: "captain",
+        via: "task-card",
+        decision: null,
+      });
+      expect(moved.ok).toBe(true);
+      await settle();
+    };
+    return { ...h, taskId, cardId, turn, endTurn, toBacklog };
   }
 
   it("asks again once its task goes back to the backlog with no answer", async () => {
@@ -242,15 +391,32 @@ describe("a reply under a crewmate's card", () => {
     expect(h.turn()).toBe("its author's");
     await h.endTurn();
     expect(h.turn()).toBe("its author's");
-    clock.now += minutes(1);
-    const moved = h.supervisor.hostOps.moveToBacklog(h.taskId, {
-      actor: "captain",
-      via: "task-card",
-      decision: null,
-    });
-    expect(moved.ok).toBe(true);
-    await settle();
+    await h.toBacklog();
     expect(h.turn()).toBe("the captain's");
+  });
+
+  it("asks again in the version the captain replied under, on every list of cards, while a revision that answers nothing is held", async () => {
+    const h = await replied();
+    h.specs.at(-1)?.onCard?.({
+      id: h.cardId,
+      title: "Run the six-minute Windows check on your runner?",
+      body: "<p>The check runs on your Windows runner for about six minutes.</p>",
+      actions: [
+        { id: "run", label: "Run it", default: true },
+        { id: "wait", label: "Not now" },
+      ],
+      reply: "Timing it on the runner first.",
+      interim: true,
+    });
+    await h.endTurn();
+    await h.toBacklog();
+    const { cards } = h.supervisor;
+    for (const list of [cards.snapshot(), cards.taskSnapshot()])
+      expect(list.find((card) => card.id === h.cardId)).toMatchObject({
+        title: "Run the Windows check on your runner?",
+        awaiting: "answer",
+        unanswered: true,
+      });
   });
 
   it("asks again once the app's reminders to its crewmate and first mate ran out", async () => {

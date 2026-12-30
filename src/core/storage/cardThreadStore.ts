@@ -132,17 +132,45 @@ export class CardThreadStore {
    * is passed over, read from the words the captain typed.
    */
   newestCaptainMessage(cardId: string): CardMessage | undefined {
+    for (const row of this.askingLines(cardId, 0)) return messageOf(row);
+    return undefined;
+  }
+
+  /** The captain's lines after `after` that ask the author something, newest first. */
+  private *askingLines(cardId: string, after: number): Generator<MessageRow> {
     const rows = this.db
       .prepare(
         `SELECT ${MESSAGE_COLUMNS}, COALESCE(m.captain_text, m.text) AS typed FROM card_messages m
-         WHERE m.card_id = ? AND m.who = 'captain' ORDER BY m.id DESC`,
+         WHERE m.card_id = ? AND m.who = 'captain' AND m.id > ? ORDER BY m.id DESC`,
       )
-      .iterate(cardId) as IterableIterator<MessageRow & { typed: string }>;
-    for (const row of rows) {
-      if (isFeedbackRequest(row.typed)) continue;
-      return messageOf(row);
-    }
-    return undefined;
+      .iterate(cardId, after) as IterableIterator<MessageRow & { typed: string }>;
+    for (const row of rows) if (!isFeedbackRequest(row.typed)) yield row;
+  }
+
+  /**
+   * The ids of the captain's lines the author still owes an answer: those
+   * that ask it something on this opening of the card, after the last one a
+   * line there answers by name. A line from an earlier opening owes nothing
+   * once the card is reopened under its id. A card saved before openings
+   * were has no `lifecycleId`, and all its lines count.
+   */
+  linesOwed(cardId: string, lifecycleId: string | undefined): number[] {
+    const { answered } = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT COALESCE(MAX(answers_message), 0) AS answered FROM card_messages WHERE card_id = ?",
+    ).get(cardId) as { answered: number };
+    const lines = [...this.askingLines(cardId, answered)].map((row) => row.id);
+    if (lifecycleId === undefined || lines.length === 0) return lines;
+    const here = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT message_id FROM card_observations
+       WHERE card_id = ? AND lifecycle_id = ? AND kind = 'message_ref' AND message_id > ?`,
+    )
+      .pluck()
+      .all(cardId, lifecycleId, answered) as number[];
+    return lines.filter((line) => here.includes(line));
   }
 
   /** A contribution's saved result by its operation identity (major 15). */

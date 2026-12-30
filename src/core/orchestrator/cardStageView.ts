@@ -87,7 +87,7 @@ export class CardStageView {
         // Corner words and Done belong to the public view, not graph-free task flags;
         // Decline and the app's button lines join after the change marks, which
         // compare the author's versions.
-        ...withFollows(withAppDecline(this.evidence.withChanges(this.onTheStage(staged)))),
+        ...withFollows(withAppDecline(this.evidence.withChanges(this.drawn(staged)))),
         ...this.evidence.updateState(staged),
         seen: staged.lifecycleId
           ? this.host.cardStore.lastSeenOffer(staged.id, staged.lifecycleId) !== undefined
@@ -110,7 +110,7 @@ export class CardStageView {
   seenUpdate(cardId: string, lifecycleId: string, updateId: string): void {
     if (this.ended.noteRead(cardId, lifecycleId, updateId)) return;
     const card = this.cards.get(cardId);
-    const shown = card && this.onTheStage(card);
+    const shown = card && this.drawn(this.stageVersion(card));
     if (
       !shown ||
       shown.lifecycleId !== lifecycleId ||
@@ -151,7 +151,7 @@ export class CardStageView {
    */
   seen(cardId: string, offerId: string): void {
     const card = this.cards.get(cardId);
-    const shown = card && this.onTheStage(card);
+    const shown = card && this.drawn(this.stageVersion(card));
     if (!shown?.lifecycleId || shown.offerId !== offerId || !onStage(shown)) return;
     this.evidence.noteSeen(shown, shown.lifecycleId, offerId);
     this.keepSeenMerge(shown, offerId);
@@ -177,14 +177,13 @@ export class CardStageView {
   }
 
   /**
-   * The card as the stage shows it: the version on it while a newer write
-   * waits, under the head's own hold (what it awaits, where it was sent),
-   * and still aside while its author's answer to that waits on its turn end.
+   * A card with the words and Done its version is drawn with. It takes the
+   * version `stageVersion` picked: picking again here would put back what the
+   * stage kept, without the marks `standing` added.
    */
-  private onTheStage(card: Card): Card {
-    const shown = this.stageVersion(card);
+  private drawn(shown: Card): Card {
     const kind = cardPresentation(shown);
-    const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
+    const record = shown.taskId ? this.host.tasks.get(shown.taskId) : undefined;
     const answer = record && this.answerNoteForTask(record.id)?.id === shown.id;
     const held = answer && this.ops.holdingAnswer(record.id, shown) !== undefined;
     const noteDone = held ? heldAnswerDone() : noteDoneOf(record?.key, answer === true);
@@ -230,6 +229,11 @@ export class CardStageView {
       : undefined;
   }
 
+  /**
+   * The card as the stage shows it: the version on it while a newer write
+   * waits, under the head's own hold (what it awaits, where it was sent),
+   * and still aside while its author's answer to that waits on its turn end.
+   */
   stageVersion(card: Card): Card {
     return stagedVersion(card, this.stage.of(card));
   }
@@ -240,6 +244,6 @@ export class CardStageView {
    */
   shown(id: string): Card | undefined {
     const card = this.cards.get(id);
-    return card && withAppDecline(this.onTheStage(card));
+    return card && withAppDecline(this.drawn(this.stageVersion(card)));
   }
 }

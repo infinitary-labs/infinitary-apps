@@ -268,13 +268,17 @@ as the phones' cards do.
 No clock of its own and no model decides it:
 
 - **The first mate's answer** (`firstmateAnswers`).
-  Each message typed under the card since the last one a line there answered (`AskStore.listTypedWaiting`) is read,
-  and the card stays the first mate's while any is in hand (`AskEnding.inHand`):
+  Each message typed under the card that it still owes an answer (`CardStore.linesOwed`) is read:
+  those on its current opening since the last one a line there answered,
+  a `/feedback` line passed over (`docs/feedback.md`).
+  The card stays the first mate's while any is in hand (`AskEnding.inHand`):
   its turn on the message runs or has not been judged,
   the app's one more ask is out,
   a command or a requested answer of it is open,
   or a task the message waits on is at work.
-  A message the captain's Stop set aside is in nobody's hand until Try again.
+  The captain's Stop ends the first mate's turn on a message until Try again,
+  but nothing that turn had started:
+  a command, a requested answer or a task at work still keeps the card with it.
 - **A task at work** moves without the captain:
   its crewmate runs,
   news of it waits with the first mate,
@@ -286,6 +290,8 @@ No clock of its own and no model decides it:
   The card stays the crewmate's until it has stopped after the reply and its task went to the backlog or its reminders ran out.
 
 The mark is computed on each snapshot (`CardStageView.standing`) and never saved, so work that starts again takes the card back.
+It goes on the version the stage shows, so a revision held for its author's turn end leaves it in place,
+and a card off the stage never carries it, since the captain cannot reach that card.
 `StackOrder` pushes the stack when it moves: after a task write, or once a message's delivery or ending was read again (`CardService.messagesMoved`).
 
 The card then reads its own kind again, lists under Waiting on you and counts there; it keeps its place, its version and its thread, and one the captain put aside stays aside.

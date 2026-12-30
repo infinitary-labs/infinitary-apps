@@ -20,6 +20,7 @@ import {
   type CardThread,
   cardPresentation,
   cardWord,
+  onStage,
   type PastCard,
 } from "@shared/cards";
 import type { CardEnded } from "@shared/endedCard";
@@ -1159,10 +1160,11 @@ export class CardService {
   /**
    * Whether a card still owes the captain an answer that nobody works on any
    * more, so it asks them again (docs/card-threads.md, "A reply nobody answers").
-   * Until the reading is bound, every reply counts as worked on.
+   * A card its reply took off the stage (`onStage`) asks nothing the captain can
+   * reach. Until the reading is bound, every reply counts as worked on.
    */
   replyUnanswered(card: Card): boolean {
-    if (card.awaiting !== "answer") return false;
+    if (card.awaiting !== "answer" || !onStage(card)) return false;
     const answerer = this.threads.firstmateAnswers(card) ? "firstmate" : "crewmate";
     return this.replyWork?.unanswered(card, answerer) === true;
   }

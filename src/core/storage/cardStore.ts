@@ -1289,6 +1289,10 @@ export class CardStore {
     return this.threads.newestCaptainMessage(cardId);
   }
 
+  linesOwed(cardId: string, lifecycleId: string | undefined): number[] {
+    return this.threads.linesOwed(cardId, lifecycleId);
+  }
+
   contribution(operationId: string): { cardId: string; result: unknown } | undefined {
     return this.threads.contribution(operationId);
   }

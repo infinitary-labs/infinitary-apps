@@ -40,7 +40,15 @@ import {
   WORK_POSTURE_MARKER,
   WORK_POSTURE_QUIET_MARKER,
 } from "./scenarios/backgroundPosture";
-import { cardLeave, cardReply, pager, showCard, shownCard, stageAtRest } from "./stack";
+import {
+  cardLeave,
+  cardReply,
+  pager,
+  SHOWN_ENTRY,
+  showCard,
+  shownCard,
+  stageAtRest,
+} from "./stack";
 import { boardCard, boardEntry, boardsOnStage, hideBoard, pressInBoard } from "./taskBoard";
 import { focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
@@ -775,11 +783,9 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
 });
 
 /**
- * The captain's ask, "when I click on the waiting on you, working, idle
- * icons, the cards would pull up": each count opens its own list of the
- * tasks it counts, under All projects and under one project, from the
- * keyboard and the pointer, and a row opens that task's record. The name and
- * the arrow still open the project row.
+ * A second crewmate in the website project makes the project scopes
+ * observable: infinitary alone holds all three statuses, so a list that
+ * ignored the focus would show the website crewmate.
  */
 test("each status count in the pill opens its own list of tasks, and a row opens that task's record", async () => {
   test.setTimeout(240_000);
@@ -810,11 +816,19 @@ test("each status count in the pill opens its own list of tasks, and a row opens
     await page.keyboard.press("Enter");
   };
   const byPointer = (which: string) => count(page, which).click();
+  const pictures = process.env.FM_COUNT_PICTURES;
+  const snap = async (name: string, region: Locator) => {
+    if (!pictures) return;
+    mkdirSync(pictures, { recursive: true });
+    await stageAtRest(page);
+    await regionShot(region, join(pictures, `${name}.png`));
+  };
   // A waiting step opens the decision it waits on; every other row opens its task's record.
-  const opensCard = async (title: string) => {
+  const opensCard = async (title: string, name: string) => {
     await pressInBoard(row(title));
     if (title === CHOICE_TITLE) await expect(shownCard(page, CHOICE_CARD_TITLE)).toBeVisible();
     else await expect(recordCard(page)).toContainText(title);
+    await snap(`opened-${name}`, page.locator(SHOWN_ENTRY));
   };
   const lists = [
     { which: "waiting", view: "waiting", tabs: 1 },
@@ -863,7 +877,7 @@ test("each status count in the pill opens its own list of tasks, and a row opens
     for (const { which, view } of lists) {
       await byPointer(which);
       await listHolds(view, everywhere[which]);
-      await opensCard(everywhere[which][0] as string);
+      await opensCard(everywhere[which][0] as string, `all-${which}`);
     }
 
     // The picker keeps one named button, with the arrow a pointer-only second target.
@@ -881,6 +895,7 @@ test("each status count in the pill opens its own list of tasks, and a row opens
       await open();
       await expect(projectRow()).toBeVisible();
       await expect(boardsOnStage(page)).toHaveCount(0);
+      if (open === opens[0]) await snap("picker-row", projectRow());
       await page.keyboard.press("Escape");
       await expect(projectRow()).toHaveCount(0);
     }
@@ -899,16 +914,14 @@ test("each status count in the pill opens its own list of tasks, and a row opens
     for (const { which, view, tabs } of lists) {
       await byKeyboard(which, tabs);
       await listHolds(view, focused[which]);
-      await opensCard(focused[which][0] as string);
+      await opensCard(focused[which][0] as string, `infinitary-${which}`);
     }
     for (const { which, view } of lists) {
       await byPointer(which);
       await listHolds(view, focused[which]);
     }
 
-    const pictures = process.env.FM_COUNT_PICTURES;
     if (pictures) {
-      mkdirSync(pictures, { recursive: true });
       const sizes = [
         ["roomy", { width: 1440, height: 900 }],
         ["minimum", await minimumWindowSize(app)],
@@ -917,10 +930,10 @@ test("each status count in the pill opens its own list of tasks, and a row opens
         await resizeWindow(app, page, window);
         for (const { which } of lists) {
           await byPointer(which);
-          await page.mouse.move(2, 2);
-          await stageAtRest(page);
-          await regionShot(whole(page), join(pictures, `${size}-pill.png`));
-          await regionShot(boardCard(page), join(pictures, `${size}-${which}.png`));
+          await snap(`${size}-pill`, whole(page));
+          // A focused row draws its summary over the rows below it; focus in the pill takes it away.
+          await focusOn(pill(page));
+          await snap(`${size}-${which}`, boardCard(page));
         }
       }
     }

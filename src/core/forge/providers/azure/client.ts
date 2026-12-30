@@ -26,7 +26,6 @@ export type AzureOptions = {
   token: () => Promise<string | undefined>;
   apiBaseUrl: string;
   fetch?: typeof fetch;
-  onSignInRejected?: () => void;
 };
 
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -79,7 +78,6 @@ export class AzureClient {
       const message = caught instanceof Error ? caught.message : String(caught);
       throw new ForgeError("transient", `could not reach ${this.place}: ${message}`);
     }
-    if (response.status === 401 || response.status === 203) this.options.onSignInRejected?.();
     if (!response.ok || response.status === 203)
       throw new ForgeError(
         failureOf(response.status),
@@ -94,8 +92,8 @@ export class AzureClient {
   }
 }
 
-/** An answer past `API_RESPONSE_MAX_BYTES`, which the app does not read; a listing counts its project as not read. */
-export class AnswerTooLarge extends ForgeError {
+/** An answer past `API_RESPONSE_MAX_BYTES`, which the app does not read: the sign-in takes it for no Azure DevOps answer. */
+class AnswerTooLarge extends ForgeError {
   constructor(place: string) {
     // i18n-exempt: a reason for the sign-in log, never shown to a person
     super("refused", `${place}'s answer is too large to read.`);

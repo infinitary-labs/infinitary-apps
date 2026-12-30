@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
+import { computerForgesOf } from "../../../computers/signInsReport";
 import { ForgeSignInStore, ForgeSignIns } from "../../signIns";
 import { azureApiBaseFor } from "./client";
 import { AZURE_GIT_USER, createAzureServer } from "./signIn";
@@ -83,6 +84,9 @@ describe("Azure DevOps sign-in by personal access token", () => {
       user: connectionData.authenticatedUser.id,
     });
     expect(JSON.stringify(signIns.view())).not.toContain(KEY);
+    // A computer reports its Azure DevOps host, so its row shows the sign-in made there; a window's Add project, which lists repositories an organization does not offer here, draws no button for it.
+    expect(computerForgesOf(signIns.view()).hosts.map((entry) => entry.host)).toContain(HOST);
+    expect(signIns.windowView().hosts.map((entry) => entry.host)).not.toContain(HOST);
     expect(readFileSync(join(store.root, "health.log"), "utf8")).not.toContain(KEY);
     const restarted = new ForgeSignIns(options);
     expect(await restarted.token(HOST)).toBe(KEY);
@@ -106,6 +110,16 @@ describe("Azure DevOps sign-in by personal access token", () => {
         key: KEY,
       }),
     ).toEqual({ ok: false, problem: "refused", host: HOST });
+    expect(store.read(HOST)).toBeUndefined();
+  });
+
+  it("does not take an answer past the byte cap for Azure DevOps's, keeping nothing", async () => {
+    // Two-byte letters: more bytes than the cap, fewer characters.
+    const tooLarge = () => new Response(JSON.stringify({ note: "é".repeat(200 * 1024) }));
+    const { store, signIns } = service(responder(tooLarge));
+    expect(
+      await signIns.signInWithKey({ kind: "azure", address: "dev.azure.com/contoso", key: KEY }),
+    ).toEqual({ ok: false, problem: "not-server", host: HOST });
     expect(store.read(HOST)).toBeUndefined();
   });
 
@@ -141,6 +155,3 @@ describe("Azure DevOps sign-in by personal access token", () => {
     expect(azureApiBaseFor(HOST, { packaged: true, env })).toBe(BASE);
   });
 });
-
-// An organization's whole repository list past the byte cap: two-byte letters, more bytes than the cap, fewer characters.
-const tooLarge = () => new Response(JSON.stringify({ value: [], note: "é".repeat(200 * 1024) }));

@@ -931,7 +931,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:forges:projects": (host) => services.homeForges.projects(host),
     "inf:forges:projects-listed": (host) => services.homeForges.projectsListed(host),
 
-    "inf:forges:list": () => services.forges.view(),
+    "inf:forges:list": () => services.forges.windowView(),
 
     "inf:forges:changes": () => services.forgeChanges(),
 

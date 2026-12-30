@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createReadStream, lstatSync } from "node:fs";
 import { PassThrough, pipeline, Readable } from "node:stream";
-import { type ForgeKind, forgeOf } from "@shared/forge";
+import { type ForgeKind, forgeOf, isRepository } from "@shared/forge";
 import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
 import { servedNumber } from "@shared/i18n/format";
@@ -90,7 +90,7 @@ import {
   sentOnYesLine,
   sentOnYesWords,
 } from "./keptWriteYes";
-import { isOrigin, repositoryInPath, routeWorkingBranches } from "./protectedBranches";
+import { repositoryInPath, routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
 import { KIND_REST, SentWrites, startsAnyRun, startsRun } from "./sentWrites";
 
@@ -1022,7 +1022,9 @@ export class GithubGatewayService {
     // A task's own empty project keeps the refusal, however the write names it: a write there can go
     // with no yes, and a commit made on the host shares no history with its clone's (docs/fleet.md).
     const own = (named: { owner: string; name: string } | undefined) =>
-      route.own || (!!named && isOrigin(origin, forge.host ?? GITHUB_HOST, named));
+      route.own ||
+      (!!named &&
+        isRepository(origin ?? undefined, forge.host ?? GITHUB_HOST, `${named.owner}/${named.name}`));
     if (repositoryId === undefined) {
       const working = routeWorkingBranches(repos, route.path, tasks);
       const named = repositoryInPath(route.path);

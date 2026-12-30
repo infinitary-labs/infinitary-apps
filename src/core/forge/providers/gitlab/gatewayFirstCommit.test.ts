@@ -65,13 +65,13 @@ async function fixture() {
     now: () => 1234,
     sleep: async () => {},
   });
-  const add = (file: string) =>
+  const add = (project: string, file: string) =>
     service
       .write(
         "task-1",
         {
           method: "POST",
-          path: `/projects/group%2Ffield-notes/repository/files/${file}`,
+          path: `/projects/${project}/repository/files/${file}`,
           body: JSON.stringify({ branch: "main", commit_message: "docs: add", content: "# Notes" }),
         },
         { host: "gitlab.com" },
@@ -82,9 +82,12 @@ async function fixture() {
 }
 
 // The same first commit as GitHub's (../github/gatewayFirstCommit.test.ts), on GitLab.
-it("adds the first file of a GitLab project with no commit, and no later one to its default branch", async () => {
+it.each([
+  ["path", "group%2Ffield-notes"],
+  ["number", "42"],
+])("adds the first file of a GitLab project with no commit, named by its %s, and no later one to its default branch", async (_, project) => {
   const f = await fixture();
-  await f.add("README.md");
-  expect(await f.add("PRD.md")).toContain(MERGE_WRITE_REFUSAL);
-  expect(f.sent).toEqual(["POST /api/v4/projects/group%2Ffield-notes/repository/files/README.md"]);
+  await f.add(project, "README.md");
+  expect(await f.add(project, "PRD.md")).toContain(MERGE_WRITE_REFUSAL);
+  expect(f.sent).toEqual([`POST /api/v4/projects/${project}/repository/files/README.md`]);
 });

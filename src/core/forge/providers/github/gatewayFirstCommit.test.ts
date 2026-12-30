@@ -36,24 +36,21 @@ async function connection(task = "task-2", options?: Parameters<typeof fixture>[
 // default branch use the merge card").
 describe("a connection's write into another repository", () => {
   it.each([
-    ["a task with no project", "task-2"],
-    ["a task in another project", "task-1"],
+    ["a task with no project", "task-2", "/repos/octo/notes"],
+    ["a task in another project", "task-1", "/repos/octo/notes"],
+    ["a task in another project naming it by id", "task-1", "/repositories/7"],
   ])(
     "adds the first file of a repository with no commit for %s, and no later one to its default branch",
-    async (_, task) => {
+    async (_, task, repo) => {
       const f = await connection(task);
-      await f.write("PUT", "/repos/octo/notes/contents/README.md", README);
-      expect(await f.write("PUT", "/repos/octo/notes/contents/PRD.md", README)).toContain(
+      const later = `${repo}/contents/PRD.md`;
+      await f.write("PUT", `${repo}/contents/README.md`, README);
+      expect(await f.write("PUT", later, README)).toContain(MERGE_WRITE_REFUSAL);
+      expect(await f.write("PUT", later, { ...README, branch: "main" })).toContain(
         MERGE_WRITE_REFUSAL,
       );
-      expect(
-        await f.write("PUT", "/repos/octo/notes/contents/PRD.md", { ...README, branch: "main" }),
-      ).toContain(MERGE_WRITE_REFUSAL);
-      await f.write("PUT", "/repos/octo/notes/contents/PRD.md", { ...README, branch: "draft" });
-      expect(f.sent()).toEqual([
-        "PUT /repos/octo/notes/contents/README.md",
-        "PUT /repos/octo/notes/contents/PRD.md",
-      ]);
+      await f.write("PUT", later, { ...README, branch: "draft" });
+      expect(f.sent()).toEqual([`PUT ${repo}/contents/README.md`, `PUT ${later}`]);
     },
   );
 

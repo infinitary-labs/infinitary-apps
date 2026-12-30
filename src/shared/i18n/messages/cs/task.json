@@ -218,6 +218,7 @@
   "taskNoteStepPutOff": "Tento krok byl odložen tlačítkem „Teď ne“. {back}.",
   "taskNoteStepPutOffNothing": "Tento krok byl odložen tlačítkem „Teď ne“. Nic není nastaveno, aby jeho kartu vrátilo; znovu ji zobrazí „Zobrazit kartu“ u tohoto úkolu.",
   "taskOverrideDirectionGone": "Vaše zásada d:{direction} už neplatí, takže tento úkol znovu zadržují: {holds}.",
+  "taskOverrideDirectionPaused": "Vaše zásada d:{direction} je pozastavená nebo nepotvrzená vaším kliknutím, takže tento úkol znovu zadržují: {holds}.",
   "taskOverrideDirectionRevised": "Vaše zásada d:{direction} má novou revizi, takže tento úkol znovu zadržují: {holds}.",
   "taskOverrideDirectionTask": "Díky vaší zásadě d:{direction} už tento úkol po zbytek jeho trvání nezadržují: {holds}. Platí to, dokud zásada nedostane novou revizi nebo nebude vyřazena: „{words}“",
   "taskOverrideDirectionVersion": "Díky vaší zásadě d:{direction} už tuto verzi nezadržují: {holds}. Platí to, dokud zásada nedostane novou revizi nebo nebude vyřazena: „{words}“",

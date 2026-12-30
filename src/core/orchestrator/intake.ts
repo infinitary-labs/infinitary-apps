@@ -130,8 +130,8 @@ export type TaskIntakeHost = {
   ): Promise<void>;
   /**
    * Whether a standing direction could set new work's merging as it starts
-   * in this project: the merge decision use is on and a direction heard from
-   * the captain is served to its crew (`CaptainOverrides.startDirectionServed`).
+   * in this project: the merge decision use is on and a direction the
+   * captain confirmed is served to its crew (`CaptainOverrides.startDirectionServed`).
    */
   directionCanSetMerging(repoId: string): boolean;
   /** A started task the first mate's answer did not wait for; a failure wakes it. */
@@ -295,7 +295,7 @@ export class TaskIntake {
      * What the first mate's spawn said of its merging beside autonomy_ask:
      * `project` when it left merging to the project on purpose, `unsaid`
      * when it said nothing, which a project change started now is refused
-     * for while a heard direction could set it (`directionCanSetMerging`).
+     * for while a confirmed direction could set it (`directionCanSetMerging`).
      * The app's own starts pass none.
      */
     merging?: "project" | "unsaid";

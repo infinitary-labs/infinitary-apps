@@ -1625,7 +1625,7 @@ const AUTONOMY_APPROVAL =
 // i18n-exempt: kept-approval guidance served to the first mate
 export const KEPT_APPROVAL_WORDS = {
   direction:
-    "The app approved the offered version under one heard standing direction. It merges only while that direction and version still stand, after every hold clears.",
+    "The app approved the offered version under one confirmed standing direction. It merges only while that direction and version still stand, after every hold clears.",
   captain:
     "The captain's merge approval is KEPT: the host merges by itself once the gates pass, so do not ask the captain to merge again or to put up a new card.",
   autonomy: `${AUTONOMY_APPROVAL} The approval is kept: the host merges by itself once the gates pass.`,

@@ -33,7 +33,7 @@ import { heldMerges } from "@shared/mergeHeld";
 import { pastCardEndingSaid } from "@shared/pastCard";
 import { type KeptPutOff, keptPutOffSchema } from "@shared/putOff";
 import type { TaskCardRow } from "@shared/tasks";
-import { type MarkedThrough, markedThroughOf } from "@shared/through";
+import { type MarkedThrough, markedThroughOf, THROUGH_THE_VOICE } from "@shared/through";
 import { throughNow } from "../askedFromTheCommand";
 import { atOnce, type Parts } from "../turnParts";
 import {
@@ -708,6 +708,14 @@ export class CardStore {
       if (resolution) byCard.set(row.id, resolution);
     }
     return byCard;
+  }
+
+  /** Whether a call's voice made the choice that closed the card; undefined for a card still open or unknown. */
+  resolvedByVoice(cardId: string): boolean | undefined {
+    const row = this.db
+      .prepare("SELECT resolved_through FROM cards WHERE id = ? AND resolved_at IS NOT NULL")
+      .get(cardId) as { resolved_through: string | null } | undefined;
+    return row && row.resolved_through === THROUGH_THE_VOICE;
   }
 
   private resolutionOfRow(

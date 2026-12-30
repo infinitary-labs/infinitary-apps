@@ -140,6 +140,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Graphics chip | Grafikchip | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
 | guest (an anonymous viewer of a shared card) | Gast | "Gast 3". |
+| guidance (a direction you have not confirmed) | Orientierung | "als Orientierung"; approves nothing. |
 | guidance (words held for a crewmate) | Hinweise |  |
 | hand-over folder | Übergabeordner |  |
 | harness (the program the crew runs in, which enforces its rules) | Laufumgebung | Feminine; "Infinitary ist seine eigene Laufumgebung". |

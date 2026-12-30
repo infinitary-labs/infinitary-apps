@@ -1,0 +1,324 @@
+import { mergeEffectOf, settleEffectOf } from "@shared/cardActionEffects";
+import { anythingElseOf, type CardAnswer } from "@shared/cardAnswers";
+import { type DomNode, ELEMENT_TYPES, textOf } from "@shared/cardHeadings";
+import type { CardAction } from "@shared/cards";
+import { hookValue } from "@shared/codeNames";
+import * as m from "@shared/i18n/messages.generated";
+import { parseDocument } from "htmlparser2";
+import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
+import { escapeCardText } from "./cardText";
+
+/**
+ * A card that offers its words as the person's standing direction
+ * (docs/card-authoring.md, "Old and new wording"): the author marks the
+ * figure's reach and the choice that accepts it, the app draws under it what
+ * that choice does, and a click counts as the person's yes only when the
+ * version they saw carries the app's line under exactly the saved words.
+ */
+
+type Node = DomNode & {
+  attribs?: Record<string, string>;
+  children?: Node[];
+  startIndex?: number | null;
+  endIndex?: number | null;
+};
+type Action = Pick<CardAction, "id" | "label" | "declines" | "until" | "effect">;
+
+/** The reaches that are no project, as a figure's `data-inf-reach` names them. */
+export const REACH_EVERYWHERE = "everywhere";
+export const REACH_FIRST_MATE = "first-mate";
+const STRIP = "direction";
+
+const tagOf = (node: Node | undefined) => node?.name?.toLowerCase() ?? "";
+const isElement = (node: Node) => ELEMENT_TYPES.has(node.type);
+const spaced = (words: string) => words.replace(/\s+/g, " ").trim();
+
+function parsed(body: string): Node[] {
+  return parseDocument(body, {
+    decodeEntities: true,
+    withStartIndices: true,
+    withEndIndices: true,
+  }).children as unknown as Node[];
+}
+
+function* elements(nodes: readonly Node[]): Generator<Node> {
+  for (const node of nodes) {
+    if (!isElement(node)) continue;
+    yield node;
+    yield* elements(node.children ?? []);
+  }
+}
+
+/** Whether something on the element could keep its words from the person's eyes. */
+const mayHide = (node: Node) =>
+  ["hidden", "style", "inert"].some((name) => node.attribs?.[name] !== undefined) ||
+  ["details", "template", "noscript", "dialog"].includes(tagOf(node));
+
+type Offered = {
+  figure: Node;
+  /** The element after the figure, which is the app's own line on a drawn card. */
+  next: Node | undefined;
+  reach: string;
+  accept: string | undefined;
+  before: string | undefined;
+  after: string;
+};
+
+/** The figures that offer their words as a direction, in plain sight and plain text. */
+function offeredIn(nodes: readonly Node[]): Offered[] {
+  const all = [...elements(nodes)];
+  // A script or a style sheet can change what the person sees after the app drew the card.
+  if (all.some((node) => ["script", "style", "link"].includes(tagOf(node)))) return [];
+  const found: Offered[] = [];
+  const walk = (level: readonly Node[]): void => {
+    const shown = level.filter(isElement);
+    for (const [index, node] of shown.entries()) {
+      if (mayHide(node)) continue;
+      const reach = spaced(hookValue(node.attribs, "reach") ?? "");
+      if (tagOf(node) !== "figure" || hookValue(node.attribs, "wording") === undefined || !reach) {
+        walk(node.children ?? []);
+        continue;
+      }
+      const quotes = (node.children ?? []).filter(isElement);
+      const words = (side: "before" | "after"): string | undefined => {
+        const marked = quotes.filter((quote) => hookValue(quote.attribs, side) !== undefined);
+        const [quote] = marked;
+        if (marked.length !== 1 || !quote || tagOf(quote) !== "blockquote" || mayHide(quote))
+          return undefined;
+        if ((quote.children ?? []).some(isElement)) return undefined;
+        return spaced(textOf(quote)) || undefined;
+      };
+      const after = words("after");
+      const before = words("before");
+      if (!after || quotes.length !== (before === undefined ? 1 : 2)) continue;
+      const accept = spaced(hookValue(node.attribs, "accept") ?? "") || undefined;
+      found.push({ figure: node, next: shown[index + 1], reach, accept, before, after });
+    }
+  };
+  walk(nodes);
+  return found;
+}
+
+/** A button that can be a yes to words: no decline, put-off, merge or discard. */
+const saysYes = (action: Action) =>
+  !action.declines && !action.until && !mergeEffectOf(action) && !settleEffectOf(action);
+
+/** The choice that accepts a figure's words: a button, or one option of a question on the card. */
+type Accepts = { label: string; value: string; question?: string };
+
+function acceptsOf(
+  nodes: readonly Node[],
+  actions: readonly Action[],
+  accept: string | undefined,
+): Accepts | undefined {
+  const yes = actions.filter(saysYes);
+  if (accept === undefined) {
+    const [only] = yes;
+    return only && yes.length === 1 ? { label: only.label, value: only.id } : undefined;
+  }
+  const button = yes.find((action) => action.id === accept);
+  if (button) return { label: button.label, value: button.id };
+  if (actions.some((action) => action.id === accept)) return undefined;
+  const all = [...elements(nodes)];
+  const options = all.filter(
+    (node) =>
+      tagOf(node) === "input" &&
+      ["radio", "checkbox"].includes(node.attribs?.type?.toLowerCase() ?? "") &&
+      node.attribs?.value === accept,
+  );
+  const [option] = options;
+  const question = option?.attribs?.name;
+  // An option already picked would make the author's own choice the person's yes.
+  if (!option || options.length !== 1 || !question || option.attribs?.checked !== undefined)
+    return undefined;
+  const id = option.attribs?.id;
+  const named = all.find(
+    (node) =>
+      tagOf(node) === "label" &&
+      ((id !== undefined && node.attribs?.for === id) ||
+        [...elements(node.children ?? [])].includes(option)),
+  );
+  const label = named ? spaced(textOf(named)) : "";
+  return label ? { label, value: accept, question } : undefined;
+}
+
+function reachWords(reach: string): string {
+  if (reach === REACH_EVERYWHERE) return m.cardDirectionReachEverywhere();
+  if (reach === REACH_FIRST_MATE) return m.cardDirectionReachFirstMate();
+  return m.cardDirectionReachProject({ project: reach });
+}
+
+function strip({ reach }: Offered, { label, value, question }: Accepts): string {
+  const attrs = [
+    `data-inf-call="${STRIP}"`,
+    `data-inf-reach="${escapeCardText(reach)}"`,
+    `data-inf-accept="${escapeCardText(value)}"`,
+    ...(question === undefined ? [] : [`data-inf-question="${escapeCardText(question)}"`]),
+  ].join(" ");
+  return [
+    `<section class="inf-call" ${attrs}>`,
+    `<p>${escapeCardText(m.cardDirectionStrip({ choice: label, reach: reachWords(reach) }))}</p>`,
+    "</section>",
+  ].join("");
+}
+
+const isStrip = (node: Node | undefined) => hookValue(node?.attribs, "call") === STRIP;
+
+/**
+ * The body with the app's line under each figure whose words a click makes
+ * the person's yes. Any such line an author wrote is taken out first, so the
+ * only ones on a card are the app's own.
+ */
+export function withDirectionMarks(body: string, actions: readonly Action[]): string {
+  let clean = body;
+  for (;;) {
+    const forged = clean.includes(STRIP) ? [...elements(parsed(clean))].find(isStrip) : undefined;
+    if (!forged) break;
+    clean = clean.slice(0, forged.startIndex ?? 0) + clean.slice((forged.endIndex ?? 0) + 1);
+  }
+  if (!clean.includes("reach")) return clean;
+  const nodes = parsed(clean);
+  let drawn = clean;
+  for (const offered of offeredIn(nodes).reverse()) {
+    const accepts = acceptsOf(nodes, actions, offered.accept);
+    if (!accepts) continue;
+    const end = (offered.figure.endIndex ?? 0) + 1;
+    drawn = `${drawn.slice(0, end)}${strip(offered, accepts)}${drawn.slice(end)}`;
+  }
+  return drawn;
+}
+
+/** Why a figure that names a reach can be drawn with no line under it, in the words its author fixes it by. */
+export function directionMarksProblem(
+  body: string,
+  actions: readonly Action[],
+): string | undefined {
+  if (!body.includes("reach")) return undefined;
+  const nodes = parsed(body);
+  const marked = [...elements(nodes)].filter(
+    (node) =>
+      hookValue(node.attribs, "wording") !== undefined &&
+      hookValue(node.attribs, "reach") !== undefined,
+  );
+  if (marked.length === 0) return undefined;
+  const offered = offeredIn(nodes);
+  // i18n-exempt: refusals served to the authoring model alone, which stay English
+  if (offered.length !== marked.length)
+    return "a <figure data-inf-wording data-inf-reach> offers its words as the captain's standing direction, so they must see them as written: put the whole new wording in one plain-text <blockquote data-inf-after>, the wording in force in one <blockquote data-inf-before> when there is one and nothing else in the figure, outside any fold or hidden element, on a card with no script or style of its own; or drop data-inf-reach.";
+  if (offered.some((entry) => !acceptsOf(nodes, actions, entry.accept)))
+    return "a <figure data-inf-wording data-inf-reach> names no choice that accepts it: give it data-inf-accept with the id of the button that says yes, or the value of one labelled option that starts unpicked. Only a card with one choice that is neither a no, a put-off, a merge nor a discard may leave data-inf-accept out.";
+  return undefined;
+}
+
+/** What a Keep on an offer card saves: the words, reach and end it showed, over the revision it showed. */
+export type KeptWords = {
+  directionId: string;
+  text: string;
+  scope: string;
+  /** The revision whose words the card showed as the ones in force; absent for a new direction. */
+  revision?: number;
+  until?: string;
+};
+
+/** What a click must have been shown for its direction to stand as the person's yes. */
+export type ShownWords = {
+  text: string;
+  /** The saved reach as a card names it (`reachName`). */
+  reach: string;
+  /** The words in force, when the direction already has the person's yes. */
+  before?: string;
+};
+
+/** A saved scope as a card's `data-inf-reach` names it; undefined where a project's name reads as another reach. */
+export function reachName(scope: string, name: string): string | undefined {
+  if (scope === EVERYWHERE_SCOPE) return REACH_EVERYWHERE;
+  if (scope === PRIVATE_SCOPE) return REACH_FIRST_MATE;
+  const shown = spaced(name);
+  return shown === REACH_EVERYWHERE || shown === REACH_FIRST_MATE ? undefined : shown;
+}
+
+/**
+ * Whether a closed card showed these exact words and reach, and the choice
+ * that closed it is the one the app's line named. Words written in with the
+ * click may change what the yes means, so such a click is none.
+ */
+export function clickAccepts(
+  card: { body: string; actions: readonly Action[]; answers: readonly CardAnswer[] },
+  actionId: string,
+  shown: ShownWords,
+): boolean {
+  const pressed = card.actions.find((action) => action.id === actionId);
+  if (!pressed || !saysYes(pressed) || anythingElseOf(card.answers)) return false;
+  return offeredIn(parsed(card.body)).some((offered) => {
+    const line = offered.next;
+    if (!line || !isStrip(line) || mayHide(line)) return false;
+    if (spaced(hookValue(line.attribs, "reach") ?? "") !== offered.reach) return false;
+    if (offered.reach !== shown.reach || offered.after !== spaced(shown.text)) return false;
+    if (shown.before !== undefined && offered.before !== spaced(shown.before)) return false;
+    const accept = hookValue(line.attribs, "accept");
+    const question = hookValue(line.attribs, "question");
+    if (question === undefined) return accept === actionId;
+    const answer = card.answers.find((entry) => entry.name === question);
+    return Boolean(
+      answer && !answer.skipped && !answer.written && accept && answer.values.includes(accept),
+    );
+  });
+}
+
+/** The text of a body in plain sight, with the option whose label each piece lies in. */
+function* sightedText(
+  nodes: readonly Node[],
+  option?: string,
+): Generator<{ text: string; option: string | undefined }> {
+  for (const node of nodes) {
+    if (!isElement(node)) {
+      if (node.type === "text") yield { text: textOf(node), option };
+      continue;
+    }
+    if (mayHide(node) || ["script", "style"].includes(tagOf(node))) continue;
+    const box =
+      tagOf(node) === "label"
+        ? [...elements(node.children ?? [])].find((inner) => tagOf(inner) === "input")
+        : undefined;
+    yield* sightedText(node.children ?? [], box?.attribs?.value ?? option);
+  }
+}
+
+/**
+ * Whether a card closed before figures named their reach was a clear yes to a
+ * direction's exact words: they stood in plain sight, the person pressed its
+ * one yes (or a Keep of an offer that `offers` several reaches), wrote nothing
+ * beside it, and ticked them where they stood in a list. Anything else is unsure.
+ */
+export function cardShowed(
+  card: { body: string; actions: readonly Action[]; answers: readonly CardAnswer[] },
+  actionId: string,
+  { id, text }: { id: string; text: string },
+  offers = false,
+): boolean {
+  const yes = card.actions.filter(saysYes);
+  if (!yes.some((action) => action.id === actionId) || (yes.length > 1 && !offers)) return false;
+  if (anythingElseOf(card.answers)) return false;
+  // Compared with no spacing at all, since markup inside a sentence breaks its text anywhere.
+  const bare = (value: string) => value.replace(/\s+/g, "");
+  const words = bare(text);
+  const picked = card.answers.filter((answer) => !answer.skipped).flatMap((each) => each.values);
+  const nodes = parsed(card.body);
+  // A card that listed directions by id said yes only to the ones ticked.
+  const listed = [...elements(nodes)].flatMap((node) =>
+    tagOf(node) === "input" && node.attribs?.value?.startsWith("d:") ? [node.attribs.value] : [],
+  );
+  if (listed.length > 0 && !picked.includes(`d:${id}`)) return false;
+  const parts = [...sightedText(nodes)];
+  const sides = new Set(parts.map((part) => part.option));
+  return [...sides].some(
+    (side) =>
+      (side === undefined || picked.includes(side)) &&
+      bare(
+        parts
+          .filter((part) => part.option === side)
+          .map((part) => part.text)
+          .join(""),
+      ).includes(words),
+  );
+}

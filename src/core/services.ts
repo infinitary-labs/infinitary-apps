@@ -37,6 +37,8 @@ import { homeSharedCopies } from "./listings/homeSharedCopies";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
+import { DirectionCards } from "./orchestrator/directionCards";
+import { confirmEarlierDirections } from "./orchestrator/directionsUpgrade";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
@@ -147,6 +149,7 @@ async function buildServices(
   });
   const { saved: onDisk } = new OnDisk(() => [db, knowledge.openConnection()]);
   const inbox = openHomeInbox({ db, now: ticker.now, standIns });
+  confirmEarlierDirections({ directions: knowledge.directions, inbox, cards: cardStore });
   // This run's note, and what reads how the run before it ended.
   const work = startHomeWork({
     host,
@@ -813,6 +816,17 @@ async function buildServices(
       late.awakeBackgroundMoved = started.backgroundMoved;
     },
   });
+  const directionCards = new DirectionCards({
+    directions: knowledge.directions,
+    taskOpen: (id) => ["open", "active"].includes(tasks.get(id)?.status ?? ""),
+    cards: {
+      open: () => supervisor.cards.snapshot(),
+      past: (id) => supervisor.cards.past(id),
+      raise: (card) => supervisor.cards.hostCards.raiseHostCard(card),
+      withdraw: (id, reason) => supervisor.cards.hostCards.withdrawHostCard(id, reason),
+    },
+  });
+  supervisor.hostOps.setDirectionCards(directionCards);
   sweepAtBoot({ supervisor, workspace, now: ticker.now, version: host.app.version });
   void sweepHomeContainers({ environments, tasks, homeData: paths.userData });
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).
@@ -951,6 +965,7 @@ async function buildServices(
     projectSetups,
     projectChanges,
     settingPress,
+    directionCards,
   });
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
@@ -998,7 +1013,10 @@ async function buildServices(
     ...(host.linkPreview ? { drawer: host.linkPreview } : {}),
     ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
   });
-  supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
+  supervisor.cards.setAnsweredListener((card, said) => {
+    void cardLinks.answered(card.id, said);
+    if (directionCards.owns(card.id)) queueMicrotask(() => directionCards.sync());
+  });
   const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   const terminalSteps = startTerminalSteps({
     ...terminalStepsUse,
@@ -1135,6 +1153,7 @@ async function buildServices(
     projectSetups,
     projectContributions,
     projectChanges,
+    directionCards,
     settingPress,
     teamQueueLeft,
     ...ownBatches,

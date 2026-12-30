@@ -252,6 +252,7 @@
   "taskNoteStepPutOff": "أجّلتَ هذه الخطوة بـ«ليس الآن». {back}.",
   "taskNoteStepPutOffNothing": "أجّلتَ هذه الخطوة بـ«ليس الآن». لم يُضبط شيء لإعادة بطاقتها؛ «عرض البطاقة» في هذه المهمة يعيدها.",
   "taskOverrideDirectionGone": "لم يعد توجيهك d:{direction} قائمًا، فتوقّف عن تجاوز {holds} في هذه المهمة.",
+  "taskOverrideDirectionPaused": "توجيهك d:{direction} متوقف مؤقتًا أو غير مؤكّد بنقرتك، فتوقّف عن تجاوز {holds} في هذه المهمة.",
   "taskOverrideDirectionRevised": "صار لتوجيهك d:{direction} تعديل جديد، فتوقّف عن تجاوز {holds} في هذه المهمة.",
   "taskOverrideDirectionTask": "يتجاوز توجيهك d:{direction} {holds} طوال ما تبقّى من هذه المهمة، إلى أن يُعدَّل أو يُستبعَد: «{words}»",
   "taskOverrideDirectionVersion": "يتجاوز توجيهك d:{direction} {holds} في هذه النسخة، إلى أن يُعدَّل أو يُستبعَد: «{words}»",

@@ -27,6 +27,7 @@ import { cutText } from "@shared/textCut";
 import { tradeoffProblem } from "@shared/tradeoffChart";
 import { ElementType, parseDocument } from "htmlparser2";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
+import { directionMarksProblem } from "../orchestrator/directionClicks";
 import { languageCompletionHeadings } from "../prompts/captainLanguage";
 import type { EmittedCard } from "./cardTool";
 
@@ -921,6 +922,10 @@ export function lintCardShape(card: ShapedCard): string | undefined {
   // A product fact: no figure text under 11 px, in a preview too.
   const figureRefusal = figureTypeRefusal(card.body);
   if (figureRefusal) return figureRefusal;
+  // A product fact: a figure whose words a click makes the captain's standing
+  // direction is drawn with the app's line only from its structure.
+  const direction = directionMarksProblem(card.body, card.actions);
+  if (direction) return direction;
   const unpaired = unpairedCompare(card.body);
   if (unpaired !== undefined) return unpairedCompareRefusal(unpaired);
   // A named control is a question on every card, whatever its shape

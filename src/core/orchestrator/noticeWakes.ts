@@ -738,7 +738,7 @@ export type NoticeFacts =
       /**
        * The standing directions saved before heard marks were kept, by `d:`
        * id, which the captain is asked once to confirm on one card
-       * (`directionsToConfirm.ts`).
+       * before the app's own card asked (`directionsUpgrade.ts`); kept so a saved one still renders.
        */
       kind: "directions-to-confirm";
       directions: string[];
@@ -1151,7 +1151,7 @@ function renderDirectionsToConfirm(
   facts: Extract<WakeFacts, { kind: "directions-to-confirm" }>,
 ): string {
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: ${facts.directions.join(", ")}. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each by its whole d: id, with its exact wording and project, as a checkbox whose value is that id, none ticked, asking which are the captain's own. This card is an exception to the card rule against quoting a direction: its words are what the captain confirms. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.`;
+  return `[fm-op] These standing directions were saved before the captain's click was needed: ${facts.directions.join(", ")}. The app asks the captain about them itself on one card, so raise none; until they click, each is guidance and no yes.`;
 }
 
 // i18n-exempt: typed operational guidance served to the first mate.
@@ -1186,9 +1186,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     facts.saved
       ? `A verified direction awaits your affected-work judgment. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}, then guide only affected running task ids, or an empty list: any running task may be affected by an everywhere direction, only its project's by a project one, and none by a First mate only one. Do not offer or save it again.`
       : facts.retry
-        ? `The captain's chosen instruction is still not saved after your turn on it. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so the revision is heard from the captain. If it cannot, use ${seatTool("correction_case")} ignore with a reply telling the captain why it was not kept. The app does not ask again.`
+        ? `The captain's chosen instruction is still not saved after your turn on it. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so that click confirms the revision. If it cannot, use ${seatTool("correction_case")} ignore with a reply telling the captain why it was not kept. The app does not ask again.`
         : facts.selected
-          ? `The captain requested this instruction. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. Read before retrying an uncertain write. If it is not kept, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so the revision is heard from the captain. No second choice is needed. Do not say kept before verified readback; keep failures pending. Then declare affected work with guide.`
+          ? `The captain clicked to keep this instruction. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. Read before retrying an uncertain write. If it is not kept, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so that click confirms the revision. No second choice is needed. Do not say kept before verified readback; keep failures pending. Then declare affected work with guide.`
           : [
               `A decision model flagged one possible lasting correction. Source: ${facts.source.key}; input: ${facts.inputId}.`,
               "Only this flagged case needs consideration; the flag is not permission to save or start work. The original author handles the current correction normally.",
@@ -1199,8 +1199,8 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
               // i18n-exempt: wake guidance served only to the first mate's model
               "When the correction changes what a kept direction in inspect's keptDirections says, offer its whole new wording with that directionId and expectedRevision, on the same card, instead of a second rule beside it; add a separate rule only when the captain asks for one. When the captain replies on the offer card asking to change a kept direction instead, offer again with its directionId, expectedRevision, reply and answersMessage.",
               "Keep the offer separate from the original task's approval and merge. Reuse an unresolved offer. A declined offer stays declined without new evidence. A correction with no project may be offered for everywhere or First mate only; never invent a project.",
-              `After Keep, use the existing ${seatTool("app_change")} direction writer with the offered stable identifier, exact wording, scope at the reach of the Keep the captain pressed (inspect's offer.projectId once pressed), until when offered, and from set to the offer's cardId so the revision is heard from the captain. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.`,
-              `Explicit requests to keep a rule retain your existing authority and require no extra confirmation. Tell only running crewmates whose work the saved change affects; use ${seatTool("correction_case")} guide with their ids after saving. Saving grants no other permission.`,
+              `After Keep, use the existing ${seatTool("app_change")} direction writer with the offered stable identifier, exact wording, scope at the reach of the Keep the captain pressed (inspect's offer.projectId once pressed), until when offered, and from set to the offer's cardId so that click confirms the revision. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.`,
+              `Only the captain's click on the offer card keeps it, never words they write: leave the card up when they ask in words, and tell them that click keeps it. Tell only running crewmates whose work the saved change affects; use ${seatTool("correction_case")} guide with their ids after saving. Saving grants no other permission.`,
             ].join("\n"),
   // i18n-exempt: typed operational wake served to the first mate, not a person.
   "fseventsd-high-footprint": (facts) =>

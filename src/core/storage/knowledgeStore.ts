@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
+  type KnowledgeDirectionConfirmed,
   type KnowledgeDirectionHeard,
   type KnowledgeDirectionUntil,
   knowledgeDirectionHeardSchema,
@@ -221,6 +222,44 @@ const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE direction_heard ADD COLUMN heard_at INTEGER;
   `,
+  // The person's click on a revision's exact words, which alone makes it
+  // their yes, and when the first mate paused it; what a direction waits on
+  // their click for, one ask at a time; and the words they left as guidance,
+  // which are not asked about again; and each click an agent cited, so one
+  // click gives one yes and never a second after the first was paused or ended.
+  // i18n-exempt: SQL, never shown to a person
+  `
+  CREATE TABLE direction_confirmed (
+    id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    by TEXT NOT NULL CHECK (by IN ('card', 'window')),
+    card TEXT,
+    title TEXT,
+    at INTEGER NOT NULL,
+    paused_at INTEGER,
+    PRIMARY KEY (id, revision)
+  );
+  CREATE TABLE direction_waiting (
+    id TEXT PRIMARY KEY,
+    revision INTEGER NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('confirm', 'change', 'retire', 'resume')),
+    change TEXT NOT NULL,
+    card TEXT NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE TABLE direction_left (
+    id TEXT NOT NULL,
+    words TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    PRIMARY KEY (id, words)
+  );
+  CREATE TABLE direction_clicks (
+    card TEXT NOT NULL,
+    clicked_at INTEGER NOT NULL,
+    words TEXT NOT NULL,
+    PRIMARY KEY (card, clicked_at, words)
+  );
+  `,
 ];
 
 export const KNOWLEDGE_DB_FILE = "knowledge.db";
@@ -251,6 +290,27 @@ export type DirectionRevision = {
   at: number;
   heard: DirectionMark;
   until?: KnowledgeDirectionUntil;
+  confirmed?: KnowledgeDirectionConfirmed;
+};
+/** The words, reach and end a waiting change would save; `scope` and `text` only on a `change`. */
+export type DirectionAsk = {
+  kind: "confirm" | "change" | "retire" | "resume";
+  text?: string;
+  scope?: string;
+  until?: KnowledgeDirectionUntil;
+  reason: string;
+};
+/** A direction's one waiting ask: the revision it was asked of and the card that asks. */
+export type DirectionWaiting = DirectionAsk & { revision: number; card: string; at: number };
+/** A current direction with every mark its current revision carries. */
+export type MarkedDirection = DirectionRow & {
+  heard: DirectionMark;
+  /** When the captain gave the heard words, where the record kept it. */
+  heardAt?: number;
+  until?: KnowledgeDirectionUntil;
+  confirmed?: KnowledgeDirectionConfirmed;
+  paused?: number;
+  waiting?: DirectionWaiting;
 };
 
 export type KnowledgeKind = "concept" | "finding";
@@ -536,36 +596,47 @@ export class KnowledgeStore {
 
   /**
    * The current directions, each with its current revision's heard mark, when
-   * the marked words were given and the task whose finish retires it, when it
-   * names one.
+   * the marked words were given, the
+   * task whose finish retires it, the person's click on it and what it
+   * waits on their click for.
    */
-  directions(): (DirectionRow & {
-    heard: DirectionMark;
-    heardAt?: number;
-    until?: KnowledgeDirectionUntil;
-  })[] {
+  directions(): MarkedDirection[] {
     return this.db
       .prepare(`SELECT d.id, d.scope, d.text, d.origin, d.revision, d.retired,
       d.created_at AS createdAt, d.updated_at AS updatedAt,
       h.revision AS marked, h.heard AS heard, h.heard_at AS heardAt,
-      u.task_id AS untilTask, u.task_key AS untilKey
+      u.task_id AS untilTask, u.task_key AS untilKey,
+      c.by AS confirmedBy, c.card AS confirmedCard, c.title AS confirmedTitle,
+      c.at AS confirmedAt, c.paused_at AS pausedAt,
+      w.revision AS askedOf, w.kind AS askKind, w.change AS askChange, w.card AS askCard, w.at AS askedAt
       FROM directions d LEFT JOIN direction_heard h ON h.id = d.id AND h.revision = d.revision
       LEFT JOIN direction_until u ON u.id = d.id AND u.revision = d.revision
+      LEFT JOIN direction_confirmed c ON c.id = d.id AND c.revision = d.revision
+      LEFT JOIN direction_waiting w ON w.id = d.id
       ORDER BY d.created_at, d.id`)
       .all()
-      .map((row) => {
-        const { marked, heard, heardAt, retired, untilTask, untilKey, ...entry } = row as Omit<
-          DirectionRow,
-          "retired"
-        > &
+      .map((found) => {
+        const row = found as Omit<DirectionRow, "retired"> &
           MarkColumns &
-          UntilColumns & { retired: number; heardAt: number | null };
+          UntilColumns &
+          ConfirmedColumns &
+          AskColumns & { retired: number; heardAt: number | null };
+        const { id, scope, text, origin, revision, createdAt, updatedAt } = row;
         return {
-          ...entry,
-          retired: Boolean(retired),
-          heard: markOf({ marked, heard }),
-          ...(heardAt === null ? {} : { heardAt }),
-          ...untilOf({ untilTask, untilKey }),
+          id,
+          scope,
+          text,
+          origin,
+          revision,
+          createdAt,
+          updatedAt,
+          retired: Boolean(row.retired),
+          heard: markOf(row),
+          ...(row.heardAt === null ? {} : { heardAt: row.heardAt }),
+          ...untilOf(row),
+          ...confirmedOf(row),
+          ...(row.pausedAt === null ? {} : { paused: row.pausedAt }),
+          ...askOf(row),
         };
       });
   }
@@ -573,24 +644,90 @@ export class KnowledgeStore {
   directionHistory(id: string): DirectionRevision[] {
     return this.db
       .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
-      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey
+      h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
+      c.by AS confirmedBy, c.card AS confirmedCard, c.title AS confirmedTitle, c.at AS confirmedAt
       FROM direction_history r LEFT JOIN direction_heard h ON h.id = r.id AND h.revision = r.revision
       LEFT JOIN direction_until u ON u.id = r.id AND u.revision = r.revision
+      LEFT JOIN direction_confirmed c ON c.id = r.id AND c.revision = r.revision
       WHERE r.id = ? ORDER BY r.revision DESC`)
       .all(id)
-      .map((row) => {
-        const { marked, heard, untilTask, untilKey, ...revision } = row as Omit<
-          DirectionRevision,
-          "heard" | "until"
-        > &
+      .map((found) => {
+        const row = found as Omit<DirectionRevision, "heard" | "until" | "confirmed"> &
           MarkColumns &
-          UntilColumns;
+          UntilColumns &
+          ConfirmedColumns;
+        const { revision, text, origin, scope, op, evidence, at } = row;
         return {
-          ...revision,
-          heard: markOf({ marked, heard }),
-          ...untilOf({ untilTask, untilKey }),
+          revision,
+          text,
+          origin,
+          scope,
+          op,
+          evidence,
+          at,
+          heard: markOf(row),
+          ...untilOf(row),
+          ...confirmedOf(row),
         };
       });
+  }
+
+  /** Mark a direction's revision as the person's yes, or its paused yes as resumed. */
+  confirmDirection(id: string, revision: number, by: KnowledgeDirectionConfirmed): void {
+    this.db
+      .prepare(`INSERT INTO direction_confirmed VALUES (?, ?, ?, ?, ?, ?, NULL)
+      ON CONFLICT(id, revision) DO UPDATE SET by=excluded.by, card=excluded.card,
+      title=excluded.title, at=excluded.at, paused_at=NULL`)
+      .run(id, revision, by.from, by.card ?? null, by.title ?? null, by.at);
+  }
+
+  /** Take a cited click for these words, once: false when it already gave its yes. */
+  takeClick(card: string, clickedAt: number, words: string): boolean {
+    return (
+      this.db
+        .prepare("INSERT OR IGNORE INTO direction_clicks VALUES (?, ?, ?)")
+        .run(card, clickedAt, words).changes === 1
+    );
+  }
+
+  clickTaken(card: string, clickedAt: number, words: string): boolean {
+    return (
+      this.db
+        .prepare("SELECT 1 FROM direction_clicks WHERE card = ? AND clicked_at = ? AND words = ?")
+        .get(card, clickedAt, words) !== undefined
+    );
+  }
+
+  pauseDirection(id: string, revision: number, at: number): void {
+    this.db
+      .prepare(
+        "UPDATE direction_confirmed SET paused_at = ? WHERE id = ? AND revision = ? AND paused_at IS NULL",
+      )
+      .run(at, id, revision);
+  }
+
+  /** The one ask a direction waits on, replacing any earlier one; absent takes it down. */
+  askDirection(id: string, ask?: DirectionWaiting): void {
+    if (!ask) {
+      this.db.prepare("DELETE FROM direction_waiting WHERE id = ?").run(id);
+      return;
+    }
+    const { kind, revision, card, at, ...change } = ask;
+    this.db
+      .prepare("INSERT OR REPLACE INTO direction_waiting VALUES (?, ?, ?, ?, ?, ?)")
+      .run(id, revision, kind, JSON.stringify(change), card, at);
+  }
+
+  /** The person left these words as guidance: the same words are not asked about again. */
+  leaveDirection(id: string, words: string, at: number): void {
+    this.db.prepare("INSERT OR IGNORE INTO direction_left VALUES (?, ?, ?)").run(id, words, at);
+  }
+
+  leftDirection(id: string, words: string): boolean {
+    return (
+      this.db.prepare("SELECT 1 FROM direction_left WHERE id = ? AND words = ?").get(id, words) !==
+      undefined
+    );
   }
 
   /**
@@ -1130,6 +1267,48 @@ type UntilColumns = { untilTask: string | null; untilKey: string | null };
 
 function untilOf({ untilTask, untilKey }: UntilColumns): { until?: KnowledgeDirectionUntil } {
   return untilTask && untilKey ? { until: { taskId: untilTask, key: untilKey } } : {};
+}
+
+type ConfirmedColumns = {
+  confirmedBy: "card" | "window" | null;
+  confirmedCard: string | null;
+  confirmedTitle: string | null;
+  confirmedAt: number;
+  pausedAt: number | null;
+};
+
+function confirmedOf(row: ConfirmedColumns): { confirmed?: KnowledgeDirectionConfirmed } {
+  if (row.confirmedBy === null) return {};
+  return {
+    confirmed: {
+      from: row.confirmedBy,
+      ...(row.confirmedCard === null ? {} : { card: row.confirmedCard }),
+      ...(row.confirmedTitle === null ? {} : { title: row.confirmedTitle }),
+      at: row.confirmedAt,
+    },
+  };
+}
+
+type AskColumns = {
+  askedOf: number | null;
+  askKind: DirectionAsk["kind"];
+  askChange: string;
+  askCard: string;
+  askedAt: number;
+};
+
+function askOf(row: AskColumns): { waiting?: DirectionWaiting } {
+  if (row.askedOf === null) return {};
+  const change = JSON.parse(row.askChange) as Omit<DirectionAsk, "kind">;
+  return {
+    waiting: {
+      ...change,
+      kind: row.askKind,
+      revision: row.askedOf,
+      card: row.askCard,
+      at: row.askedAt,
+    },
+  };
 }
 
 /** A revision's mark as the join reads it: no row is no mark, a null column is unheard. */

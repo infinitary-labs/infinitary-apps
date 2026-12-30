@@ -137,6 +137,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Graphics chip | 图形芯片 | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | 组策略 | Microsoft's own Simplified Chinese name. |
 | guest (an anonymous viewer of a shared card) | 访客 | “访客 3”. |
+| guidance (a direction you have not confirmed) | 参考 | Approves nothing. |
 | guidance (words held for a crewmate) | 引导 |  |
 | hand-over folder | 交接文件夹 |  |
 | harness (what the first mate and crew run in) | 运行环境 | Infinitary itself, as against the programs it runs models through. |

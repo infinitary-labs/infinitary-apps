@@ -1,8 +1,9 @@
 import type { AlreadyAllowed, CaptainAllowance, ServedAllowance } from "@shared/captainAllowances";
 import { type HoldOverride, STANDING_WORDS_FROM, standingOverride } from "@shared/holds";
+import { standsAsYes } from "@shared/knowledge";
 import type { ValidationAllowance } from "@shared/liveValidation";
 import type { IntegrationAllowance } from "@shared/writeAsk";
-import type { StandingDirections } from "../knowledge/directions";
+import type { StandingDirectionRow, StandingDirections } from "../knowledge/directions";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "./taskService";
 
@@ -129,18 +130,27 @@ export function inheritedOverride(
 }
 
 /**
+ * When the captain gave a direction their yes: the click that confirmed it. A
+ * cited click can be saved long after it was made, so its own time is the
+ * cited words'; `confirmed.at` is then only when it was saved.
+ */
+function givenAt(row: StandingDirectionRow): number {
+  const { confirmed, heard, heardAt, updatedAt } = row;
+  if (confirmed && confirmed.card !== heard?.card) return confirmed.at;
+  return heardAt ?? confirmed?.at ?? updatedAt;
+}
+
+/**
  * Every consent source a validation request may rest
  * on (INF-4446): each kept yes by its card, the captain's standing
  * override by `standing` while it stands at `head`, the version under
  * validation, given when it was recorded, and each direction the task's
  * crew reads - its project's and every everywhere one, a task with no
  * project included (#395, the captain's pick "a yes in every project, like
- * a project direction", and on its review "count a heard one as yes") - whose
- * current revision was heard from the captain (docs/knowledge.md, "Heard
- * from the captain"). One the first mate saved on its own judgment, or
- * from before heard marks were kept, is no yes until the captain is heard.
- * A direction, and an override resting on one, carries when its words were
- * given, or when it was saved where the record kept no such time.
+ * a project direction") - that stands as their yes: its current words and
+ * reach confirmed by their click, and not paused (`standsAsYes`). A
+ * direction, and an override resting on one, carries when that yes was given
+ * (`givenAt`).
  */
 export function keptYeses(
   tasks: AllowedReaderTasks,
@@ -157,15 +167,13 @@ export function keptYeses(
     ? crewDirections.find((row) => row.id === cited.id && row.revision === cited.revision)
     : undefined;
   return [
-    ...crewDirections
-      .filter((row) => row.origin === "captain-turn" && row.heard)
-      .map((row) => ({
-        card: `d:${row.id}`,
-        words: row.text,
-        at: row.updatedAt,
-        heardAt: row.heardAt ?? row.updatedAt,
-        revision: row.revision,
-      })),
+    ...crewDirections.filter(standsAsYes).map((row) => ({
+      card: `d:${row.id}`,
+      words: row.text,
+      at: row.updatedAt,
+      heardAt: givenAt(row),
+      revision: row.revision,
+    })),
     ...alreadyAllowed(tasks, record, head).allowances,
     ...(override
       ? [
@@ -173,7 +181,7 @@ export function keptYeses(
             card: STANDING_WORDS_FROM,
             words: override.words,
             at: override.at,
-            ...(cited ? { heardAt: restsOn?.heardAt ?? restsOn?.updatedAt ?? override.at } : {}),
+            ...(cited ? { heardAt: restsOn ? givenAt(restsOn) : override.at } : {}),
           },
         ]
       : []),

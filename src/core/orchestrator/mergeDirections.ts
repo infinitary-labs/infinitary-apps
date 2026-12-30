@@ -195,7 +195,7 @@ export type MergeRecheck =
   | { ends: string; newerVersion?: true }
   | "again";
 
-/** Only a direction heard from the person themself permits a merge (docs/decision-models.md). */
+/** Only a direction that stands as the person's yes permits a merge (`mergeDirectionOf`, docs/decision-models.md). */
 const permitsMerges = (d: MergeDirection): boolean =>
   Boolean(d.heard) && d.origin === "captain-turn";
 

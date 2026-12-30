@@ -131,6 +131,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Graphics chip | 그래픽 칩 | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |
 | guest (an anonymous viewer of a shared card) | 게스트 | "게스트 3". |
+| guidance (a direction you have not confirmed) | 참고용 | Approves nothing. |
 | guidance (words held for a crewmate) | 안내 |  |
 | hand-over folder | 전달 폴더 |  |
 | harness (what the first mate and crew run in) | 하네스 | The administrator guide's word, as Claude Code and Codex docs say it in Korean. |

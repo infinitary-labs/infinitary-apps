@@ -47,7 +47,12 @@ A contributing project's origin fetches the original project and pushes task bra
 Its app-authored project-change card owns fork creation consent and the imported-fork destination choice, including an existing project whose prepared tasks keep their original targets.
 Target project in Settings changes a previously selected destination once existing code working copies finish.
 Task-owned native remotes bind prepared task branches independently of the shared folder, including a new, pooled or moved copy.
-The host's `git worktree` commands and task-remote configuration writes run one at a time per canonical common Git directory, so concurrent starts and pool maintenance never read another command's unfinished administrative files.
+A linked copy starts only when both Git links lead to and from the intended project's Git entry,
+with a matching ownership mark or the app's compatible unmarked path (`chosenCopies.ts`,
+`worktreePlace.ts`).
+A branch name alone is not evidence of the project or copy.
+The host's `git worktree` commands and task-remote configuration and ownership writes run one at a time per canonical common Git directory,
+so they do not write over another command's unfinished administrative files.
 Linked checkouts and aliases share that queue; unrelated repositories and ordinary Git commands do not wait on it, and a failed command releases it without a retry.
 A fetch the app makes starts none of Git's automatic cleanup, because the fetch's time limit would stop it partway and leave a lock file that fails every later one (`git` in `src/core/workspace/git.ts`).
 The app runs that cleanup itself after each fetch that ends well: one at a time per canonical common Git directory, with no time limit, and with nothing waiting on it (`GitCleanups` in `src/core/workspace/gitCleanup.ts`).

@@ -614,6 +614,16 @@ which would keep `git worktree prune` from forgetting a copy discarded after a f
 and any other such copy is refused as having edits;
 the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch,
 even on reuse.
+Before adopting a linked worktree, the app checks that the two Git links agree and lead to the intended repository.
+A broken link does not make the folder empty: the start refuses it before pruning and leaves the files alone.
+Newly acquired and recognized older copies get `infinitary-copy.json` in their own Git entry, outside the files a crewmate edits.
+It names the task, the copy's real path and the app data folder, and takes its place as a whole file.
+A mark that disagrees or cannot be read refuses startup; a matching mark does not override the branch, edits or interrupted-checkout checks.
+An unmarked copy in the task's managed folder on its own branch can still start; the app cannot tell a hand-made copy that meets those conditions from an older one.
+The same rules hold on a computer that runs work and for a move's rehearsal.
+The pool clears the mark before parking and before handing a slot out, refuses an occupied destination, and checks that the slot itself arrived before startup uses it.
+A first-mate handover of a working copy omits the service's mark when it links the copy to the home project; the first start that uses it again can mark it for the home ([saved-data compatibility](saved-data/task-copy-ownership.md)).
+None of these checks changes the folder where task copies go.
 `tests/helpers/stopPoints.ts` enumerates each operation's restart boundaries, including the hand-over journal's writes, the files in a reply or steer and the purge's session boundaries; `gitStops.ts` pauses a start or clone before a Git write without unwinding into error cleanup.
 Idle slots are bounded per repository, in total and by age, and boot finishes any return a quit interrupted.
 A tree the pool cannot give is **cloned where the disk clones** (APFS on a Mac; `src/core/workspace/worktreeSeeds.ts`, issue #276) from one clean detached checkout per repository kept in `userData/worktree-seeds/<repo key>`, so its tracked files share blocks with that checkout until either side changes one; a clone git does not read clean falls back to `git worktree add`.

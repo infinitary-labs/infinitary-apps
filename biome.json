@@ -917,6 +917,7 @@
         "!tests/phone-files.test.ts",
         "!tests/phone-worked-out.test.ts",
         "!tests/docs-site-languages-merges.test.ts",
+        "!src/core/workspace/chosenCopies.start.integration.test.ts",
         "!src/core/workspace/worktreePool.test.ts",
         "!src/core/workspace/worktreeSeeds.integration.test.ts",
         "!src/core/workspace/sharedFiles.integration.test.ts",

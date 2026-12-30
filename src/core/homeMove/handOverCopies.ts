@@ -2,6 +2,7 @@ import { copyFileSync, cpSync, existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { kindAt, walk } from "../files/noFollow";
+import { COPY_MARK_FILES } from "../workspace/copyPlaces";
 import { git } from "../workspace/git";
 import { gitPath } from "../workspace/linkFiles";
 import { localFetch } from "../workspace/localFetch";
@@ -173,7 +174,9 @@ async function relink(
   journal.made(own);
   cpSync(admin, own, {
     recursive: true,
-    filter: (from) => !["gitdir", "commondir", "locked"].includes(basename(from)) || from === admin,
+    filter: (from) =>
+      from === admin ||
+      !["gitdir", "commondir", "locked", ...COPY_MARK_FILES].includes(basename(from)),
   });
   journal.write(join(own, "gitdir"), `${gitPath(join(copy, ".git"))}\n`);
   journal.write(join(own, "commondir"), "../..\n");

@@ -1,0 +1,73 @@
+import { realpath } from "node:fs/promises";
+import { join } from "node:path";
+import { saidPart } from "@shared/i18n/said";
+import { SaidError } from "@shared/i18n/saidError";
+import { kindAt } from "../files/noFollow";
+import { copyMarkOf, type LinkedCopy, linkedCopyAt, writeCopyMark } from "./copyPlaces";
+import { gitFolderOf, withWorktreeFiles } from "./git";
+import { taskCloneAt } from "./taskCloneFile";
+import { pathExists, repositoryOf, worktreeAdmin } from "./worktreeLink";
+
+export type TaskCopyClaim = { repo: string; cwd: string; taskId: string; dataDir: string };
+
+export type CopyOwnership =
+  | { kind: "vacant" | "plain" | "other" | "clone" }
+  | { kind: "stranded"; repository: string }
+  | { kind: "linked"; copy: LinkedCopy; data: string; mark: "missing" | "current" };
+
+/** Admits a copy's ownership only; branch, edits and interrupted checkout recovery still decide its use. */
+export async function copyOwnership(claim: TaskCopyClaim): Promise<CopyOwnership> {
+  const { repo, cwd, taskId, dataDir } = claim;
+  const at = await kindAt(cwd);
+  if (!at) return { kind: "vacant" };
+  if (at !== "folder") return { kind: "other" };
+  const gitFile = await kindAt(join(cwd, ".git"));
+  if (!gitFile) return { kind: "plain" };
+  if (gitFile === "folder") {
+    const clone = taskCloneAt(cwd);
+    if (clone?.taskId === taskId && (await canonical(clone.repoDir)) === (await realpath(repo)))
+      return { kind: "clone" };
+    return { kind: "other" };
+  }
+  if (gitFile !== "file") return { kind: "other" };
+  const admin = await worktreeAdmin(cwd);
+  if (admin && !(await pathExists(repositoryOf(admin))))
+    return { kind: "stranded", repository: repositoryOf(admin) };
+  const copy = await linkedCopyAt(cwd, await gitFolderOf(repo));
+  if (!copy) return { kind: "other" };
+  const data = await realpath(dataDir);
+  const mark = await copyMarkOf(copy, { task: taskId, path: copy.path, data });
+  if (mark === "other") return { kind: "other" };
+  if (mark === "missing") {
+    const [managed, handedOver] = await Promise.all([
+      canonical(join(dataDir, "worktrees")),
+      canonical(join(dataDir, "work", "worktrees")),
+    ]);
+    if (![managed, handedOver].some((parent) => parent && join(parent, taskId) === copy.path))
+      return { kind: "other" };
+  }
+  return { kind: "linked", copy, data, mark };
+}
+
+export function refuseUnconfirmedCopy(): never {
+  throw new SaidError(saidPart("projectsCopyUnconfirmed"));
+}
+
+/** Re-read ownership under the Git file queue before persisting a receipt for an admitted copy. */
+export async function markTaskCopy(claim: TaskCopyClaim): Promise<void> {
+  await withWorktreeFiles(claim.repo, "mark-task-copy", async () => {
+    const reading = await copyOwnership(claim);
+    if (reading.kind === "clone") return;
+    if (reading.kind !== "linked") refuseUnconfirmedCopy();
+    if (reading.mark === "missing")
+      await writeCopyMark(reading.copy, {
+        task: claim.taskId,
+        path: reading.copy.path,
+        data: reading.data,
+      });
+  });
+}
+
+function canonical(path: string): Promise<string | null> {
+  return realpath(path).catch(() => null);
+}

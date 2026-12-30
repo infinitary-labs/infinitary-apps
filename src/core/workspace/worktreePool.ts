@@ -3,6 +3,9 @@ import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { access, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
+import { kindAt } from "../files/noFollow";
+import { refuseUnconfirmedCopy } from "./chosenCopies";
+import { forgetCopyMark, linkedCopyAt } from "./copyPlaces";
 import { git } from "./git";
 import { linkOutOf } from "./linkOut";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
@@ -95,7 +98,7 @@ export class WorktreePool {
   acquire(repoDir: string, target: string): Promise<boolean> {
     return this.serial(async () => {
       const common = await commonDir(repoDir).catch(() => null);
-      if (!common) return false;
+      if (!common || (await kindAt(target))) return false;
       const key = repoKey(common);
       const now = Date.now();
       for (const slot of this.idleSlots(key)) {
@@ -107,17 +110,25 @@ export class WorktreePool {
           await this.retire(slot.dir);
           continue;
         }
+        const linked = await linkedCopyAt(slot.dir, common);
+        if (!linked) {
+          await this.retire(slot.dir);
+          continue;
+        }
         try {
           await mkdir(dirname(target), { recursive: true });
-          // Before the move: a quit between the two leaves a marked slot here,
-          // which the next acquire marks again.
+          await forgetCopyMark(linked);
           await git(slot.dir, ["update-ref", HANDOVER_REF, "HEAD"]);
+          // Git moves a worktree *into* an existing directory instead of refusing it.
+          if (await kindAt(target)) return false;
           await git(repoDir, ["worktree", "move", slot.dir, target]);
-          return true;
         } catch (caught) {
           console.warn(`[worktree-pool] could not take ${slot.dir}:`, caught);
           if (existsSync(slot.dir)) await this.retire(slot.dir);
+          continue;
         }
+        if ((await linkedCopyAt(target, common))?.entry !== linked.entry) refuseUnconfirmedCopy();
+        return true;
       }
       return false;
     });
@@ -135,11 +146,13 @@ export class WorktreePool {
     return this.serial(async () => {
       try {
         const common = await commonDir(repoDir);
-        await assertCheckoutOf(cwd, common);
+        const linked = await linkedCopyAt(cwd, common);
+        if (!linked) return false;
         const staging = join(this.poolDir, repoKey(common), `${RETURNING_PREFIX}${slotId()}`);
         // Detaching keeps every file as it is; it only frees the branch.
         await git(cwd, ["checkout", "--quiet", "--detach"]);
         await mkdir(dirname(staging), { recursive: true });
+        await forgetCopyMark(linked);
         await git(repoDir, ["worktree", "move", cwd, staging]);
         this.inBackground(this.finishReturn(staging));
         return true;

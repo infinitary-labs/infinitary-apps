@@ -1,0 +1,397 @@
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { rm } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { SaidError } from "@shared/i18n/saidError";
+import { expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { service } from "../../../tests/helpers/workspaceServices";
+import decisions from "../../../tests/proofs/task-copy-ownership/cases.generated.json";
+import { WorkingCopies } from "../helper/workingCopies";
+import { handOverCopy } from "../homeMove/handOverCopies";
+import { HandOverJournal } from "../homeMove/handOverJournal";
+import { appPathsFor } from "../paths";
+import { copyOwnership, type TaskCopyClaim } from "./chosenCopies";
+import * as gitCommands from "./git";
+import { git } from "./git";
+import { defaultTaskBranch } from "./taskBranches";
+import { WorkspaceService } from "./workspaceService";
+import { WorktreePool } from "./worktreePool";
+
+const task = "meter-adjustment";
+const markName = "infinitary-copy.json";
+const writingName = `${markName}.writing`;
+
+const entryOf = (cwd: string) => git(cwd, ["rev-parse", "--absolute-git-dir"]);
+
+async function replay(name: keyof typeof decisions, claim: TaskCopyClaim) {
+  const read = await copyOwnership(claim);
+  const actual =
+    read.kind === "linked"
+      ? read.mark === "current"
+        ? "linkedAdmitted"
+        : "linkedUnmarked"
+      : read.kind === "vacant" || read.kind === "plain"
+        ? read.kind
+        : "refuse";
+  expect(actual, name).toBe(decisions[name]);
+}
+
+const fixtureEdit = "Use the current reading before applying the offset.\n";
+
+async function addLegacyCopy(repo: string, cwd: string) {
+  mkdirSync(dirname(cwd), { recursive: true });
+  await git(repo, ["worktree", "add", "-b", defaultTaskBranch(task), cwd]);
+  writeFileSync(join(cwd, "meter-notes.txt"), fixtureEdit);
+  return git(cwd, ["rev-parse", "--absolute-git-dir"]);
+}
+
+it("marks an acquired task copy in its own Git entry without changing the default folder", async () => {
+  const { workspace, paths } = await service({ pool: false });
+  const repo = paths.defaultWorkspaceDir;
+  const original = await git(repo, ["rev-parse", "HEAD"]);
+  const cwd = join(paths.worktreesDir, task);
+  const claim = { repo, cwd, taskId: task, dataDir: paths.userData };
+  await replay("vacant", claim);
+  await expect(workspace.createTaskWorktree(task)).resolves.toMatchObject({ cwd });
+  await replay("marked", claim);
+  const entry = await git(cwd, ["rev-parse", "--absolute-git-dir"]);
+  expect(JSON.parse(readFileSync(join(entry, markName), "utf8"))).toEqual({
+    task,
+    path: realpathSync(cwd),
+    data: realpathSync(paths.userData),
+  });
+  expect(await git(cwd, ["status", "--porcelain"])).toBe("");
+  expect(await git(cwd, ["rev-parse", "HEAD"])).toBe(original);
+});
+
+it("keeps pre-mark working files and recognizes the same linked copy on a retry", async () => {
+  const { workspace, paths } = await service({ pool: false });
+  const cwd = join(paths.worktreesDir, task);
+  const entry = await addLegacyCopy(paths.defaultWorkspaceDir, cwd);
+  await replay("legacy", {
+    repo: paths.defaultWorkspaceDir,
+    cwd,
+    taskId: task,
+    dataDir: paths.userData,
+  });
+  await expect(workspace.createTaskWorktree(task)).resolves.toMatchObject({ cwd });
+  expect(await git(cwd, ["rev-parse", "--absolute-git-dir"])).toBe(entry);
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(JSON.parse(readFileSync(join(entry, markName), "utf8"))).toMatchObject({ task });
+});
+
+it("refuses a linked copy from another project even when its folder and branch match", async () => {
+  const { workspace, paths } = await service({ pool: false });
+  const foreign = await service({ pool: false });
+  const cwd = join(paths.worktreesDir, task);
+  const entry = await addLegacyCopy(foreign.paths.defaultWorkspaceDir, cwd);
+  await replay("foreign", {
+    repo: paths.defaultWorkspaceDir,
+    cwd,
+    taskId: task,
+    dataDir: paths.userData,
+  });
+  const input = await git(cwd, ["status", "--porcelain"]);
+  const attempt = await workspace.createTaskWorktree(task).then(
+    () => "started",
+    () => "refused",
+  );
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(await git(cwd, ["rev-parse", "--absolute-git-dir"])).toBe(entry);
+  expect(await git(cwd, ["status", "--porcelain"])).toBe(input);
+  expect(() => readFileSync(join(entry, markName))).toThrow(/ENOENT/);
+  expect(attempt).toBe("refused");
+});
+
+it.each(["task", "path", "data", "malformed"] as const)(
+  "refuses the existing copy with a %s mark mismatch instead of replacing the mark",
+  async (wrong) => {
+    const { workspace, paths } = await service({ pool: false });
+    const cwd = join(paths.worktreesDir, task);
+    const entry = await addLegacyCopy(paths.defaultWorkspaceDir, cwd);
+    const claim = { task, path: realpathSync(cwd), data: realpathSync(paths.userData) };
+    const others = {
+      task: "meter-calibration",
+      path: join(paths.worktreesDir, "meter-calibration"),
+      data: dirname(realpathSync(paths.userData)),
+    };
+    const bytes =
+      wrong === "malformed" ? '{"task":' : JSON.stringify({ ...claim, [wrong]: others[wrong] });
+    const mark = join(entry, markName);
+    writeFileSync(mark, bytes);
+    await replay("wrongMark", {
+      repo: paths.defaultWorkspaceDir,
+      cwd,
+      taskId: task,
+      dataDir: paths.userData,
+    });
+    const attempt = await workspace.createTaskWorktree(task).then(
+      () => "started",
+      () => "refused",
+    );
+    expect(readFileSync(mark, "utf8")).toBe(bytes);
+    expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+    expect(attempt).toBe("refused");
+  },
+);
+
+it("does not take a linked checkout whose Git entry points back to a different path", async () => {
+  const { workspace, paths } = await service({ pool: false });
+  const cwd = join(paths.worktreesDir, task);
+  const entry = await addLegacyCopy(paths.defaultWorkspaceDir, cwd);
+  const backLink = join(entry, "gitdir");
+  const changedBackLink = `${join(paths.worktreesDir, "meter-inspection", ".git")}\n`;
+  writeFileSync(backLink, changedBackLink);
+  await replay("brokenLink", {
+    repo: paths.defaultWorkspaceDir,
+    cwd,
+    taskId: task,
+    dataDir: paths.userData,
+  });
+  const attempt = await workspace.createTaskWorktree(task).then(
+    () => "started",
+    () => "refused",
+  );
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(readFileSync(backLink, "utf8")).toBe(changedBackLink);
+  expect(attempt).toBe("refused");
+});
+
+it("can recover an unmarked same-project checkout on the task branch at the managed path", async () => {
+  const { workspace, paths } = await service({ pool: false });
+  const cwd = join(paths.worktreesDir, task);
+  const repo = paths.defaultWorkspaceDir;
+  const entry = await addLegacyCopy(repo, cwd);
+  const receipt = JSON.stringify({
+    task,
+    path: realpathSync(cwd),
+    data: realpathSync(paths.userData),
+  });
+  const mark = join(entry, markName);
+  writeFileSync(mark, receipt);
+  const parked = join(paths.userData, "parked-meter-work");
+  await git(repo, ["worktree", "move", cwd, parked]);
+  await git(repo, ["worktree", "add", "--force", cwd, defaultTaskBranch(task)]);
+  const replacement = await git(cwd, ["rev-parse", "--absolute-git-dir"]);
+  const foreignNote = "Independent meter reading; leave this note with its own worktree.\n";
+  writeFileSync(join(cwd, "meter-notes.txt"), foreignNote);
+  await expect(workspace.createTaskWorktree(task)).resolves.toMatchObject({ cwd });
+  expect(readFileSync(join(parked, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(foreignNote);
+  expect(readFileSync(mark, "utf8")).toBe(receipt);
+  expect(JSON.parse(readFileSync(join(replacement, markName), "utf8"))).toMatchObject({ task });
+});
+
+it("preserves the edit in a stranded linked worktree but clears an ordinary leftover folder", async () => {
+  const { paths, workspace } = await service({ pool: false });
+  const cwd = join(paths.worktreesDir, task);
+  const entry = await addLegacyCopy(paths.defaultWorkspaceDir, cwd);
+  rmSync(entry, { recursive: true });
+  const pointer = readFileSync(join(cwd, ".git"), "utf8");
+  await expect(workspace.createTaskWorktree(task)).rejects.toBeInstanceOf(SaidError);
+  expect(readFileSync(join(cwd, ".git"), "utf8")).toBe(pointer);
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+
+  const plain = join(paths.worktreesDir, "empty-start");
+  mkdirSync(plain);
+  writeFileSync(join(plain, "interrupted-start.txt"), "A leftover start marker.\n");
+  await replay("plain", {
+    repo: paths.defaultWorkspaceDir,
+    cwd: plain,
+    taskId: "empty-start",
+    dataDir: paths.userData,
+  });
+  await expect(workspace.createTaskWorktree("empty-start")).resolves.toMatchObject({ cwd: plain });
+  expect(existsSync(join(plain, "interrupted-start.txt"))).toBe(false);
+});
+
+it("reuses an untorn mark through a data-directory alias and recovers a pending mark write", async () => {
+  const { paths, workspace } = await service({ pool: false });
+  const cwd = join(paths.worktreesDir, task);
+  const entry = await addLegacyCopy(paths.defaultWorkspaceDir, cwd);
+  const working = join(entry, writingName);
+  writeFileSync(working, '{"task":');
+  await workspace.createTaskWorktree(task);
+  expect(existsSync(working)).toBe(false);
+  const bytes = readFileSync(join(entry, markName), "utf8");
+  const alias = join(scratchDir("copy-data-alias-"), "data");
+  symlinkSync(paths.userData, alias, process.platform === "win32" ? "junction" : "dir");
+  const alternate = new WorkspaceService(appPathsFor(alias), { pool: false });
+  await expect(alternate.createTaskWorktree(task)).resolves.toMatchObject({
+    cwd: join(alias, "worktrees", task),
+  });
+  expect(readFileSync(join(entry, markName), "utf8")).toBe(bytes);
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+});
+
+it("refuses another project's linked copy both on move rehearsal and on landing", async () => {
+  const { paths, workspace } = await service({ pool: false });
+  const foreign = await service({ pool: false });
+  const cwd = join(paths.worktreesDir, task);
+  await addLegacyCopy(foreign.paths.defaultWorkspaceDir, cwd);
+  const repo = paths.defaultWorkspaceDir;
+  const branch = defaultTaskBranch(task);
+  const head = await git(repo, ["rev-parse", "HEAD"]);
+  const noHead = await workspace.rehearseMovingWorktree(task, repo, undefined, branch);
+  const knownHead = await workspace.rehearseMovingWorktree(task, repo, head, branch);
+  expect(noHead).toMatchObject({ refused: { kind: "path" } });
+  expect(knownHead).toMatchObject({ refused: { kind: "path" } });
+  await expect(workspace.createTaskWorktree(task, repo, { headSha: head })).rejects.toBeInstanceOf(
+    SaidError,
+  );
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+});
+
+async function parkCopy() {
+  const { paths, workspace } = await service({ pool: false });
+  const pool = new WorktreePool(paths.worktreePoolDir, (dir) =>
+    rm(dir, { force: true, recursive: true }),
+  );
+  const repo = paths.defaultWorkspaceDir;
+  const first = await workspace.createTaskWorktree(task);
+  const entry = await entryOf(first.cwd);
+  const file = join(entry, markName);
+  const pending = join(entry, writingName);
+  const receipt = JSON.stringify({
+    task,
+    path: realpathSync(first.cwd),
+    data: realpathSync(paths.userData),
+  });
+  writeFileSync(file, receipt);
+  writeFileSync(pending, "interrupted marker write");
+  expect(await pool.park(first.cwd, repo)).toBe(true);
+  await pool.settled();
+  expect(pool.idle()).toHaveLength(1);
+  return { paths, workspace, pool, repo, entry, file, pending, receipt };
+}
+
+it("parks an unmarked slot so a later task does not inherit the finished task's ownership", async () => {
+  const { file, pending } = await parkCopy();
+  expect(existsSync(file)).toBe(false);
+  expect(existsSync(pending)).toBe(false);
+});
+
+it("hands out an unmarked slot even when a leftover mark was on it, and a cut start can take it back", async () => {
+  const { paths, workspace, pool, repo, entry, file, pending, receipt } = await parkCopy();
+  writeFileSync(file, receipt);
+  writeFileSync(pending, "interrupted marker write");
+  const next = "meter-inspection";
+  const target = join(paths.worktreesDir, next);
+  expect(await pool.acquire(repo, target)).toBe(true);
+  expect(await entryOf(target)).toBe(entry);
+  await replay("poolArrival", { repo, cwd: target, taskId: next, dataDir: paths.userData });
+  expect(existsSync(file)).toBe(false);
+  expect(existsSync(pending)).toBe(false);
+  await expect(workspace.createTaskWorktree(next)).resolves.toMatchObject({
+    cwd: target,
+    acquired: { source: "pool" },
+  });
+  expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ task: next });
+});
+
+it("does not move a warm slot into a folder that already stands at the target", async () => {
+  const { paths, pool, repo } = await parkCopy();
+  const idle = pool.idle();
+  const target = join(paths.worktreesDir, "meter-inspection");
+  mkdirSync(target);
+  writeFileSync(join(target, "meter-notes.txt"), fixtureEdit);
+  expect(await pool.acquire(repo, target)).toBe(false);
+  expect(pool.idle()).toEqual(idle);
+  expect(readFileSync(join(target, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+});
+
+it("leaves the work service's mark behind when the first mate takes over its working copy", async () => {
+  const { paths, workspace } = await service({ pool: false });
+  const workPaths = appPathsFor(join(paths.userData, "work"));
+  const clone = join(workPaths.userData, "project");
+  mkdirSync(workPaths.userData);
+  await git(workPaths.userData, ["clone", "--quiet", paths.defaultWorkspaceDir, clone]);
+  const helper = new WorkspaceService(workPaths, { pool: false });
+  const { cwd } = await helper.createTaskWorktree(task, clone);
+  const from = await entryOf(cwd);
+  writeFileSync(
+    join(from, markName),
+    JSON.stringify({ task, path: realpathSync(cwd), data: realpathSync(workPaths.userData) }),
+  );
+  writeFileSync(join(from, writingName), '{"task":');
+  writeFileSync(join(cwd, "meter-notes.txt"), fixtureEdit);
+  const aside = join(paths.userData, "handover-aside");
+  const project = paths.defaultWorkspaceDir;
+  await expect(
+    handOverCopy(
+      { copy: cwd, project, task, aside, pack: join(aside, "work.pack") },
+      new HandOverJournal([], () => undefined, aside),
+      () => undefined,
+    ),
+  ).resolves.toBe("linked");
+  const to = await entryOf(cwd);
+  expect(to).not.toBe(from);
+  expect(existsSync(join(to, markName))).toBe(false);
+  expect(existsSync(join(to, writingName))).toBe(false);
+  await replay("handover", { repo: project, cwd, taskId: task, dataDir: paths.userData });
+  const headSha = await git(cwd, ["rev-parse", "HEAD"]);
+  // Passing only the existing path is how a review refresh on the receiving home finds it.
+  await expect(workspace.createTaskWorktree(task, project, { headSha, copy: cwd })).rejects.toThrow(
+    /has edits/,
+  );
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  rmSync(join(cwd, "meter-notes.txt"));
+  await expect(
+    workspace.createTaskWorktree(task, project, { headSha, copy: cwd }),
+  ).resolves.toMatchObject({ cwd });
+  expect(JSON.parse(readFileSync(join(to, markName), "utf8"))).toMatchObject({
+    task,
+    data: realpathSync(paths.userData),
+  });
+});
+
+it("refuses the helper's fast retry before it changes the replacement project's remotes", async () => {
+  const { paths } = await service({ pool: false });
+  const foreign = await service({ pool: false });
+  const data = scratchDir("copy-work-service-");
+  const copies = new WorkingCopies(data, { pool: false });
+  const project = { origin: paths.defaultWorkspaceDir };
+  const { dir } = await copies.prepare(task, project);
+  const common = await git(dir, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+  await git(common, ["worktree", "move", dir, join(data, "original-copy")]);
+  const foreignEntry = await addLegacyCopy(foreign.paths.defaultWorkspaceDir, dir);
+  const config = join(foreign.paths.defaultWorkspaceDir, ".git", "config");
+  const original = readFileSync(config, "utf8");
+  await expect(copies.prepare(task, project)).rejects.toBeInstanceOf(SaidError);
+  expect(readFileSync(config, "utf8")).toBe(original);
+  expect(existsSync(join(foreignEntry, markName))).toBe(false);
+  expect(readFileSync(join(dir, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+});
+
+it("does not hand out the path when the slot that arrived there has been swapped", async () => {
+  const { paths, pool, repo } = await parkCopy();
+  const other = await service({ pool: false });
+  const target = join(paths.worktreesDir, "meter-inspection");
+  const aside = join(paths.userData, "previous-pool-copy");
+  const runGit = gitCommands.git;
+  // Put the competing move immediately after Git's real move, before acquisition returns.
+  const swap = vi.spyOn(gitCommands, "git").mockImplementation(async (dir, args, options) => {
+    const answer = await runGit(dir, args, options);
+    if (args[0] === "worktree" && args[1] === "move" && args[3] === target) {
+      await runGit(repo, ["worktree", "move", target, aside]);
+      await runGit(other.paths.defaultWorkspaceDir, ["worktree", "add", "--detach", target]);
+      writeFileSync(join(target, "meter-notes.txt"), fixtureEdit);
+    }
+    return answer;
+  });
+  try {
+    await expect(pool.acquire(repo, target)).rejects.toBeInstanceOf(SaidError);
+    expect(readFileSync(join(target, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+    expect(await entryOf(target)).not.toBe(await entryOf(aside));
+  } finally {
+    swap.mockRestore();
+  }
+});

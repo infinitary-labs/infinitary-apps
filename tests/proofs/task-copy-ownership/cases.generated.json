@@ -1,0 +1,11 @@
+{
+  "vacant": "vacant",
+  "plain": "plain",
+  "foreign": "refuse",
+  "brokenLink": "refuse",
+  "wrongMark": "refuse",
+  "legacy": "linkedUnmarked",
+  "marked": "linkedAdmitted",
+  "poolArrival": "linkedUnmarked",
+  "handover": "linkedUnmarked"
+}

@@ -39,6 +39,7 @@ import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
 import { writeArtifact } from "../workspace/artifacts";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { changeFileStats } from "../workspace/changeFileStats";
+import { markTaskCopy } from "../workspace/chosenCopies";
 import { cloneProject, objectFormatOf, originAnswers } from "../workspace/clone";
 import { copyKeeper } from "../workspace/copyKeeper";
 import {
@@ -476,6 +477,12 @@ export class WorkingCopies {
         const existing = await this.workspaceOf(task);
         const fits = !runsIn || (existing && taskCloneAt(existing.cwd));
         if (existing?.branch && fits && (!branch || branch === existing.branch)) {
+          await markTaskCopy({
+            repo: join(this.reposDir, cloneKey(project.origin)),
+            cwd: existing.cwd,
+            taskId: checked(task),
+            dataDir: dirname(this.worktreesDir),
+          });
           const read = (key: string) => git(existing.cwd, ["config", "--get", key]).catch(() => "");
           const routed = async () => {
             const fetch = (await read(`branch.${existing.branch}.remote`)) || "origin";

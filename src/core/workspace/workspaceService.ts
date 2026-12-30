@@ -29,6 +29,7 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
+import { copyOwnership, markTaskCopy, refuseUnconfirmedCopy } from "./chosenCopies";
 import { CLONE_SETTINGS_FOLDER } from "./cloneSettings";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
@@ -99,10 +100,9 @@ import {
   OLDER_SEEDED_REF,
   SEEDED_REF,
 } from "./workspaceRefs";
-import { isMatchingWorktree, pruneWorktrees, worktreePlace } from "./worktreePlace";
+import { pruneWorktrees, startableWorktreePlace, worktreePlace } from "./worktreePlace";
 import {
   clearCutMarks,
-  copyToTakeBack,
   dropHandoverMark,
   finishIndex,
   WorktreePool,
@@ -800,6 +800,7 @@ export class WorkspaceService {
     const at = startAt && "headSha" in startAt ? startAt : undefined;
     const repo = repoDir ?? (await this.ensureDefaultRepo());
     const cwd = at?.copy || join(this.paths.worktreesDir, taskId);
+    const claim = { repo, cwd, taskId, dataDir: dirname(this.paths.worktreesDir) };
     const own = resolve(cwd) === resolve(this.paths.worktreesDir, taskId);
     const ownClone = this.options.ownClone?.(taskId) === true;
     const { branch, mayExist } = await branchForWorktree(
@@ -810,26 +811,18 @@ export class WorkspaceService {
       own ? cwd : undefined,
     );
     await mkdir(this.paths.worktreesDir, { recursive: true });
-    await git(repo, ["worktree", "prune"]);
-    await syncTaskClone(cwd);
+    if (taskCloneAt(cwd) && (await copyOwnership(claim)).kind === "clone") await syncTaskClone(cwd);
     if (at && (await resolveCommit(repo, at.headSha)) !== at.headSha)
       throw new Error(`The assigned commit ${at.headSha} is not in this repository.`);
-    const place = await worktreePlace(repo, cwd, branch, at, own);
-    if (place.refused === "edits")
-      throw new Error("The working copy has edits; nothing was replaced.");
-    if (place.refused === "commits")
-      throw new Error("The working copy has other commits; nothing was replaced.");
-    if (place.refused === "stranded")
-      throw new Error(
-        m.projectsFolderCopyStranded({ copy: cwd, folder: dirname(place.repository) }),
-      );
-    if (place.refused === "other")
-      throw new Error(`Worktree path ${cwd} exists but is not on ${branch}; refuse to reuse it.`);
+    const place = await startableWorktreePlace(claim, branch, at, own);
+    // A broken backlink can make prune forget a checkout that still has unsaved files.
+    await git(repo, ["worktree", "prune"]);
     // A start cut short before its project was set to containers left a worktree, which no container can hold.
     const standing = place.place === "reuse" && ownClone && !taskCloneAt(cwd);
     if (standing && (await git(cwd, ["status", "--porcelain"])))
       throw new Error("The working copy has edits; nothing was replaced.");
     if (place.place === "reuse" && !standing) {
+      await markTaskCopy(claim);
       if (place.moveTo) await giveToClone(cwd, [place.moveTo]);
       // Only an idle copy still at its assigned base may move. A checkout reads
       // a file whose details git saved are stale, as a resting pass leaves every
@@ -887,6 +880,7 @@ export class WorkspaceService {
         leftover ?? (this.pool && (await this.pool.acquire(repo, cwd)) ? "pool" : null);
       let switched = false;
       if (arrived) {
+        if ((await copyOwnership(claim)).kind !== "linked") refuseUnconfirmedCopy();
         try {
           if (unindexed) await finishIndex(cwd);
           await git(cwd, ["checkout", "--quiet", ...checkout]);
@@ -904,6 +898,7 @@ export class WorkspaceService {
       // A cloned copy is still a new one, as computers that run work report it (`workCopyOrders.ts`).
       let cloned = false;
       if (!switched && base.sha && (await this.seeds?.addDetached(repo, cwd, base.sha))) {
+        if ((await copyOwnership(claim)).kind !== "linked") refuseUnconfirmedCopy();
         try {
           await git(cwd, ["checkout", "--quiet", ...checkout]);
           cloned = true;
@@ -915,6 +910,7 @@ export class WorkspaceService {
       }
       if (switched) await dropHandoverMark(cwd);
       else if (!cloned) await git(repo, ["worktree", "add", ...add]);
+      await markTaskCopy(claim);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
       return {
@@ -966,15 +962,13 @@ export class WorkspaceService {
         },
       };
     }
-    // Without `head`, a copy already on the task's branch is the landing's to read.
-    const place = head
-      ? await worktreePlace(repoDir, cwd, named, { headSha: head }, true)
-      : existsSync(cwd) &&
-          !(await isMatchingWorktree(cwd, named)) &&
-          !(await copyToTakeBack(cwd, repoDir))
-        ? { refused: "other" }
-        : {};
-    if ("refused" in place) return pathTaken;
+    const place = await worktreePlace(
+      { repo: repoDir, cwd, taskId, dataDir: dirname(this.paths.worktreesDir) },
+      named,
+      head ? { headSha: head } : undefined,
+      true,
+    );
+    if (place.refused || place.place === "clear") return pathTaken;
     if (!(await branchExists(repoDir, named))) return {};
     const reading = await leftoverBranchReading(repoDir, taskId, named, head);
     if ("refused" in reading) return { refused: { kind: "branch", ...saidLine(reading.refused) } };

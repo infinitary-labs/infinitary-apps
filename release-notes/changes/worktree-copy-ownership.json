@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "worktree-copy-ownership",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Tasks leave the wrong working copy alone",
+      "body": "A task could start in a different project's copy if it was in the right folder and had the same branch name. The app now checks that the copy belongs to the task. If it cannot tell, it stops the start and leaves the files in place. The folder for task copies has not changed.",
+      "noPicture": "The existing task record shows the start refusal; there is no new screen or control.",
+      "noDocsSite": "No setting or ordinary task-start step changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

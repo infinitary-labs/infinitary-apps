@@ -1,12 +1,12 @@
 import type { DictationSettings } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
+import { DictatedDraft, type DraftTarget } from "../voice/dictatedDraft";
 import { type DictationField, focusedDictationField } from "../voice/dictationFields";
 import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess";
 import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
 import { voiceController } from "../voice/voiceController";
-import { insertVoiceTranscript } from "../voice/voiceInput";
 import { releaseWhisper } from "../voice/whisperClient";
-import { mainInputHeld, transcribeFailedWords, transcribeRecording } from "./composer";
+import { finishRecording, mainInputHeld, transcribeFailedWords } from "./composer";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 
 /**
@@ -19,7 +19,7 @@ export const VOICE_MODEL_DOWNLOAD_FAILED = m.shellVoiceDownloadFailed();
 /** Hold-to-talk: the saved dictation choice, the recording and its transcript (docs/composer.md, "Voice"). */
 export type VoiceSlice = {
   recording: boolean;
-  /** Words of the latest recording are already in its field, so its draft is there to be read. */
+  /** Words of the latest recording are in its field, so its draft is there to be read. */
   voiceWordsIn: boolean;
   /** The saved choice; no capture or key interception until it is read. */
   dictation: DictationSettings | null;
@@ -66,15 +66,16 @@ export type VoiceSlice = {
   abandonRecording: () => void;
   /**
    * A field leaving the page: if the dictation key writes into it, its
-   * recording, its words still coming back and its voice lines go to the
+   * recording, its words still to come and its voice lines go to the
    * main message instead, so nothing said is lost.
    */
   dropVoiceField: (field: DictationField) => void;
 };
 
 export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
-  // What takes each landed piece of the open recording back out, oldest first.
-  let landed: Array<() => void> = [];
+  const main = mainDraft(set, get);
+  /** The latest recording's words in their draft. */
+  let dictated: DictatedDraft | null = null;
   return {
     recording: false,
     voiceWordsIn: false,
@@ -163,7 +164,8 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         // A line about microphone access stays until a hold works.
         voiceNotice: s.voiceNotice?.kind === "mic" ? s.voiceNotice : null,
       }));
-      landed = [];
+      const draft = new DictatedDraft(voiceField ?? main);
+      dictated = draft;
       const generation = get().voiceGeneration;
       const current = () => generation === get().voiceGeneration && get().dictation?.enabled;
       const stopWith = (voiceNotice: ShellState["voiceNotice"]) =>
@@ -180,10 +182,8 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         if (access === "not-determined") set({ voiceNotice: { kind: "mic", line: "asking" } });
         try {
           await voiceController.start({
-            onPiece: (text) => {
-              if (!current()) return;
-              landed.push(insertWords(set, get, text));
-              set({ voiceWordsIn: true });
+            onWords: (piece, words) => {
+              if (current()) set({ voiceWordsIn: draft.put(piece, words) });
             },
             onPieceFailed: (error) => {
               if (current())
@@ -216,30 +216,26 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     },
     acceptRecording: (held = false) => {
       if (!get().recording) return;
-      transcribeRecording(set, get, held, (text) => {
-        if (text) insertWords(set, get, text);
+      const draft = dictated;
+      finishRecording(set, get, held, () => {
+        if (get().voiceWordsIn) draft?.focus();
       });
     },
     abandonRecording: () => {
       if (!get().recording) return;
       voiceController.abandon();
       set({ recording: false });
-      // Newest first, so each finds the draft as it left it.
-      for (const takeBack of landed.splice(0).reverse()) takeBack();
+      dictated?.takeBack();
     },
     dropVoiceField: (field) => {
+      dictated?.move(field, main);
       if (get().voiceField === field) set({ voiceField: null });
     },
   };
 }
 
-/**
- * Puts dictated words at the caret of the field the recording writes into.
- * The return takes them out again, unless the draft changed since.
- */
-function insertWords(set: ShellSet, get: ShellGet, text: string): () => void {
-  const field = get().voiceField;
-  if (field) return field.insert(text);
+/** The main message as a draft for dictated words. */
+function mainDraft(set: ShellSet, get: ShellGet): DraftTarget {
   const show = (inputText: string, caret: number, yields: boolean) =>
     set((s) => ({
       inputText,
@@ -248,10 +244,13 @@ function insertWords(set: ShellSet, get: ShellGet, text: string): () => void {
       focusCaret: { request: s.focusRequest + 1, at: caret },
       focusYields: yields ? s.focusRequest + 1 : null,
     }));
-  const before = { text: get().inputText, caret: get().inputCaret };
-  const next = insertVoiceTranscript(before.text, before.caret, text);
-  show(next.text, next.caret, false);
-  return () => {
-    if (get().inputText === next.text) show(before.text, before.caret ?? before.text.length, true);
+  const read = () => ({ text: get().inputText, caret: get().inputCaret });
+  return {
+    read,
+    write: (text, caret) => show(text, caret, true),
+    focus: () => {
+      const { text, caret } = read();
+      show(text, caret ?? text.length, false);
+    },
   };
 }

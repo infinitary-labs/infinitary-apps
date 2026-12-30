@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PIECE_SECONDS, RECORDING_LIMIT_SECONDS, RecordingPieces } from "./recordingPieces";
+import {
+  BEHIND_CUTS,
+  FIRST_WORDS_CUTS,
+  PIECE_SECONDS,
+  RECORDING_LIMIT_SECONDS,
+  RecordingPieces,
+} from "./recordingPieces";
 
 // INF-12338's answer: a recording keeps listening past two minutes in
 // pieces, each ending in a pause where it can, and only a much longer guard
@@ -24,10 +30,10 @@ function secondsUntilVerdict(
   pieces: RecordingPieces,
   frameAt: (seconds: number, index: number) => Float32Array,
   maxSeconds: number,
-  behind = false,
+  cuts = FIRST_WORDS_CUTS,
 ): { seconds: number; verdict: string } | null {
   for (let index = 0; index * FRAME < maxSeconds * RATE; index++) {
-    const verdict = pieces.frame(frameAt((index * FRAME) / RATE, index), behind);
+    const verdict = pieces.frame(frameAt((index * FRAME) / RATE, index), cuts);
     if (verdict !== "listen") return { seconds: ((index + 1) * FRAME) / RATE, verdict };
   }
   return null;
@@ -90,7 +96,7 @@ describe("a recording's pieces", () => {
   it("while an earlier piece is still being transcribed, ends one at the first pause past 100 seconds, not mid-word at two minutes", () => {
     const pieces = new RecordingPieces(RATE);
     pieces.begin(0);
-    const first = secondsUntilVerdict(pieces, breathing, 200, true);
+    const first = secondsUntilVerdict(pieces, breathing, 200, BEHIND_CUTS);
     expect(first?.verdict).toBe("piece");
     // The breath at 105 s, once 150 ms of it has passed; the one at 95 s is too early.
     expect(first?.seconds).toBeGreaterThan(105.15);
@@ -104,7 +110,7 @@ describe("a recording's pieces", () => {
     const verdicts: string[] = [];
     let limitAt = 0;
     for (let index = 0; index * FRAME < 1300 * RATE; index++) {
-      const verdict = pieces.frame(speech(index), false);
+      const verdict = pieces.frame(speech(index), FIRST_WORDS_CUTS);
       if (verdict === "listen") continue;
       verdicts.push(verdict);
       if (verdict === "limit") limitAt = ((index + 1) * FRAME) / RATE;

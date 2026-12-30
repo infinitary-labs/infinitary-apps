@@ -11,6 +11,7 @@ vi.mock("./prepareClip", () => ({
 }));
 
 import { MicRecorder } from "./micRecorder";
+import { BEHIND_CUTS, FIRST_WORDS_CUTS } from "./recordingPieces";
 
 /** The capture worklet's port of the latest recording, which a test sends frames through. */
 let port: { onmessage: ((event: { data: Float32Array }) => void) | null };
@@ -77,12 +78,12 @@ it("reuses a no-output context and loaded worklet, but releases the mic on every
 it("hands out a piece at a pause a few seconds in, and holds the next back while that one is transcribed", async () => {
   stubAudio();
   const recorder = new MicRecorder();
-  let behind = false;
+  let cuts = FIRST_WORDS_CUTS;
   const onPiece = vi.fn(() => {
-    behind = true;
+    cuts = BEHIND_CUTS;
   });
   recorder.onPiece = onPiece;
-  recorder.isBehind = () => behind;
+  recorder.cuts = () => cuts;
   await recorder.start();
   recorder.beginCapture();
   /** Six seconds of talk at the microphone's 48 kHz, then a 0.3 s breath. */
@@ -98,7 +99,7 @@ it("hands out a piece at a pause a few seconds in, and holds the next back while
   expect(onPiece).toHaveBeenCalledTimes(1);
   sentence();
   expect(onPiece).toHaveBeenCalledTimes(1);
-  behind = false;
+  cuts = FIRST_WORDS_CUTS;
   sentence();
   expect(onPiece).toHaveBeenCalledTimes(2);
   recorder.stop();

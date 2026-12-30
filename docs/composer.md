@@ -504,29 +504,35 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
   The draft stands dimmed until the recording's first words are in it (`voiceWordsIn`), then at full strength, so they can be read while more come.
   From an empty field the text row folds away, so the pill is the one-row waveform it always was.
 - The field reports its caret (`onSelect`, blur) into `inputCaret`.
-  `insertVoiceTranscript(draft, caret, transcript)` puts the transcript there, with a space before it only when the character before is not a space, an opening bracket or the start, and a space after it only when the next character is not a space or closing punctuation.
-  The caret lands after it, scrolled into view, through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
+  A recording's words stand in one place in the draft (`DictatedDraft`, `src/renderer/src/voice/dictatedDraft.ts`), which starts at the caret and grows with each piece.
+  `insertVoiceTranscript(draft, caret, transcript)` writes them,
+  with a space before them only when the character before is not a space,
+  an opening bracket or the start,
+  and a space after them only when the next character is not a space or closing punctuation.
+  The caret lands after them, scrolled into view, through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
   Words landing while the recording goes on place the caret the same way and leave the focus where it is.
-  A submit from the recording inserts the same way, then sends.
+- Typing before or after the words moves their place along.
+  Words the person edits are theirs, and later ones go in at the caret.
+- A submit from the recording, or in the moment its last words are still coming, waits for them and sends.
 - Typing still holds the listening state; Esc abandons a recording, takes out every word it put in, and never clears what was there before.
 
 ### Talking for a long time
 
 A recording has no practical length limit: it is read in pieces of at most two minutes while the microphone stays open (`RecordingPieces`, `src/renderer/src/voice/recordingPieces.ts`).
-From 5 seconds into a piece, the piece ends at the first pause of 250 ms, so its words show while the person is still talking (`LIVE_CUTS`).
+From 5 seconds into a piece, the piece ends at the first pause of 250 ms, so its words show while the person is still talking (`FIRST_WORDS_CUTS`).
 A shorter gap can fall inside a phrase or a word, and a cut there makes wrong words on both sides, so a 150 ms pause ends a piece only from 15 seconds in, for someone who takes no breath.
 While an earlier piece is still being transcribed,
 a piece ends at the first pause of 150 ms from 100 seconds in (`BEHIND_CUTS`),
 so a slow computer puts words in less often instead of falling further behind the voice.
 A piece with no pause ends at two minutes.
-The PCM worker hands the piece over and keeps capturing (`cut`), and each piece's words go in at the caret as soon as they come back, in the order they were spoken, while listening goes on.
+The PCM worker hands the piece over and keeps capturing (`cut`), and each piece's words go in as soon as they come back, in the order they were spoken, while listening goes on.
 So the wait after the stop is that of the last piece alone, and a submit from the recording sends every piece's words.
 Each piece is decoded in the language Whisper hears in its first 30 seconds, so a talk that changes language changes with it from the next piece.
 A piece that cannot be transcribed says so under the field, and listening goes on.
 A recording guard ends a recording left on by mistake after 20 minutes, about the main message's 20,000 characters at 150 words a minute: the last piece's words still land, and a line under the field says it stopped, with Close.
 In tap mode the next press of the key is the stop the person meant, so it opens nothing and drops nothing; a hold that runs into the guard ends at its release, and the press after either starts talking again.
 Abandoning a recording, or a newer one replacing it, drops its pieces still coming back.
-Abandoning also takes the words already put in back out, newest first, unless the draft changed since they landed.
+Abandoning also takes the words already put in back out, except those the person has edited since.
 
 ### Where the words go
 
@@ -544,7 +550,7 @@ with no submit (`DictationMark`,
 "transcribing what you said" takes that row while the words come back.
 Microphone lines and voice errors draw under the field that records (`VoiceNotice`'s `field`), and the main message keeps its own pill and hint.
 Enter in a field that records sends nothing, and Esc there abandons the recording and keeps the draft, before the field's own Escape.
-A field that leaves the page before its words come back hands the recording, its words and its lines to the main message, so nothing said is lost.
+A field that leaves the page while its words come in keeps those it has, and hands the recording, the words still to come and its lines to the main message, so nothing said is lost.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).

@@ -3,7 +3,6 @@ import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { flushSync } from "react-dom";
 import { revealCaretSoon } from "../design/core/composerCaret";
 import { type DictationField, offerDictationField } from "../voice/dictationFields";
-import { insertVoiceTranscript } from "../voice/voiceInput";
 import { isDictationKey } from "./dictationKey";
 import { useShellStore } from "./store";
 
@@ -29,7 +28,7 @@ export type DictationFieldState = {
  * composer.md, "Voice"): with focus in it, a recording writes its words at
  * the field's caret through `write`, the field keeps the focus and the
  * caret goes after them. `read` is the field's draft as it stands then.
- * A field that leaves the page before its words come back hands them to
+ * A field that leaves the page while its words come in hands the rest to
  * the main message.
  */
 export function useDictationField(
@@ -42,24 +41,17 @@ export function useDictationField(
   const field = useMemo<DictationField>(
     () => ({
       element: () => element.current,
-      insert: (words) => {
+      read: () => ({
+        text: latest.current.read(),
+        caret: element.current?.selectionStart ?? null,
+      }),
+      write: (text, caret) => {
+        flushSync(() => latest.current.write(text));
         const own = element.current;
-        const before = { text: latest.current.read(), caret: own?.selectionStart ?? null };
-        const next = insertVoiceTranscript(before.text, before.caret, words);
-        const show = (text: string, caret: number) => {
-          flushSync(() => latest.current.write(text));
-          own?.setSelectionRange(caret, caret);
-          if (own) revealCaretSoon(own);
-        };
-        show(next.text, next.caret);
-        // Words land every few seconds while the person talks: only the last
-        // ones bring back a focus they moved.
-        if (!useShellStore.getState().recording) own?.focus();
-        return () => {
-          if (latest.current.read() !== next.text) return;
-          show(before.text, before.caret ?? before.text.length);
-        };
+        own?.setSelectionRange(caret, caret);
+        if (own) revealCaretSoon(own);
       },
+      focus: () => element.current?.focus(),
     }),
     [element],
   );

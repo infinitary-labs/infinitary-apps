@@ -53,9 +53,9 @@ test("pieces land one after another mid-draft, readable and in view, and Escape 
 
   await startTalking();
   await expect.poll(() => getComputedStyle(box).opacity).toBe("0.55");
-  listening?.onPiece("first the notes,");
+  listening?.onWords(0, "first the notes,");
   await expect.poll(() => box.selectionEnd).toBe("Plan the release: first the notes,".length);
-  listening?.onPiece("then the build.");
+  listening?.onWords(1, "then the build.");
   await expect
     .poll(() => box.value)
     .toBe("Plan the release: first the notes, then the build. then rest.");
@@ -71,7 +71,8 @@ test("pieces land one after another mid-draft, readable and in view, and Escape 
   await startTalking();
   for (let piece = 0; piece < 12; piece++) {
     const before = box.value.length;
-    listening?.onPiece(
+    listening?.onWords(
+      piece,
       "The English forwarded to the French baskets of flowers to greet the arrival of the young princess.",
     );
     await expect.poll(() => box.value.length).toBeGreaterThan(before);
@@ -113,7 +114,7 @@ test("a field that records leaves the focus where the person moved it, and only 
   await startTalking();
   await expect.poll(() => reply.dataset.dimmed).toBe("true");
   elsewhere.focus();
-  listening?.onPiece("once the notes are in.");
+  listening?.onWords(0, "once the notes are in.");
   await expect.poll(() => reply.value).toBe("Looks good once the notes are in. ");
   expect(document.activeElement).toBe(elsewhere);
   await expect.poll(() => reply.dataset.dimmed).toBe("false");
@@ -125,7 +126,9 @@ test("a field that records leaves the focus where the person moved it, and only 
   reply.setSelectionRange(10, 10);
   await startTalking();
   elsewhere.focus();
-  vi.spyOn(voiceController, "finish").mockResolvedValueOnce("to me.");
+  vi.spyOn(voiceController, "finish").mockImplementationOnce(async () =>
+    listening?.onWords(0, "to me."),
+  );
   useShellStore.getState().acceptRecording();
   await expect.poll(() => reply.value).toBe("Looks good to me. ");
   expect(document.activeElement).toBe(reply);

@@ -20,7 +20,6 @@ import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake
 import type { ImageAttachment } from "../design";
 import { changesOff, changesOffWords, isView, messagesWhileReading } from "../devices/viewWords";
 import { voiceController } from "../voice/voiceController";
-import { insertVoiceTranscript } from "../voice/voiceInput";
 import { messageProjectFilter } from "./projectFocus";
 import { isHeldEntry, shownEntry } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
@@ -228,6 +227,13 @@ export function recordingIntoMain(s: Pick<ShellState, "recording" | "voiceField"
   return s.recording && s.voiceField === null;
 }
 
+/** The same, or its last words are still on their way here. */
+function dictatingIntoMain(
+  s: Pick<ShellState, "recording" | "transcribing" | "voiceField">,
+): boolean {
+  return (s.recording || s.transcribing) && s.voiceField === null;
+}
+
 /**
  * Whether this window's messages take a whole set of pictures: always where
  * the first mate lives, and from a view once its home lists the change.
@@ -280,22 +286,23 @@ export function takePictures(
 }
 
 /**
- * Ends the recording and transcribes it. `use` gets the words only while
- * dictation is on and this recording is still the current one; a failure
- * says so under the input, and the transcript is never left pending.
+ * Ends the recording and waits for its last words. `then` runs once every
+ * word is in its draft, while dictation is on and this recording is still
+ * the current one; a failure says so under the input instead, and the
+ * recording is never left pending.
  */
-export function transcribeRecording(
+export function finishRecording(
   set: ShellSet,
   get: ShellGet,
   held: boolean,
-  use: (text: string | null, current: () => boolean) => unknown,
+  then: (current: () => boolean) => unknown,
 ): void {
   const generation = get().voiceGeneration;
   const current = () => generation === get().voiceGeneration;
   set({ recording: false, transcribing: true });
   void voiceController
     .finish(held)
-    .then((text) => (get().dictation?.enabled && current() ? use(text, current) : undefined))
+    .then(() => (get().dictation?.enabled && current() ? then(current) : undefined))
     .catch((error: unknown) => {
       if (!get().dictation?.enabled || !current()) return;
       set({
@@ -626,13 +633,13 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           },
         );
       };
-      if (recordingIntoMain(get())) {
-        transcribeRecording(set, get, false, async (text, current) => {
+      // The last piece is still being read for a moment after the release,
+      // so a send in that moment waits for its words.
+      if (dictatingIntoMain(get())) {
+        finishRecording(set, get, false, async (current) => {
           // A voice send still waits for every file to be ready.
           await whenPrepared(MAIN_FILES_KEY);
-          if (!current()) return;
-          const { inputText, inputCaret } = get();
-          return sendTurn(insertVoiceTranscript(inputText, inputCaret, text || "").text);
+          if (current()) return sendTurn(get().inputText);
         });
         return;
       }

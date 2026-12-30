@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { RecognizerError } from "@shared/voiceRecognizer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { offerDictationField } from "../voice/dictationFields";
-import { voiceController } from "../voice/voiceController";
+import { type Listening, voiceController } from "../voice/voiceController";
 import { TRANSCRIBE_FAILED } from "./composer";
 import { useShellStore } from "./store";
 import { resetShell, settle } from "./storeTestKit";
@@ -96,7 +96,9 @@ describe('the voice model\'s download (docs/composer.md, "Voice")', () => {
 
 describe('a recording that ends (docs/composer.md, "Voice")', () => {
   let finish: ReturnType<typeof vi.spyOn>;
-  let transcribed: { resolve: (text: string | null) => void; reject: (error: Error) => void };
+  let listening: Listening;
+  /** Every word of the released recording is in, or its last piece has none. */
+  let transcribed: { resolve: () => void; reject: (error: Error) => void };
   let send: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -107,10 +109,12 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
         conversation: { send },
       },
     });
-    vi.spyOn(voiceController, "start").mockResolvedValue(undefined);
+    vi.spyOn(voiceController, "start").mockImplementation(async (opened) => {
+      listening = opened;
+    });
     finish = vi.spyOn(voiceController, "finish").mockImplementation(
       () =>
-        new Promise<string | null>((resolve, reject) => {
+        new Promise<void>((resolve, reject) => {
           transcribed = { resolve, reject };
         }),
     );
@@ -125,6 +129,12 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     expect(state().recording).toBe(true);
   };
 
+  /** The recording's words come in, and they are all of them. */
+  const say = (words: string) => {
+    listening.onWords(0, words);
+    transcribed.resolve();
+  };
+
   it("puts a released recording's words at the caret and gives the box focus", async () => {
     useShellStore.setState({ inputText: "Fix the  please", inputCaret: 8, focusRequest: 4 });
     await record();
@@ -132,16 +142,17 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     state().acceptRecording(true);
     expect(finish).toHaveBeenCalledWith(true);
     expect(state()).toMatchObject({ recording: false, transcribing: true });
-    transcribed.resolve("reply row");
+    say("reply row");
     await settle();
 
     expect(state()).toMatchObject({
       transcribing: false,
       inputText: "Fix the reply row please",
       inputCaret: 17,
-      focusRequest: 5,
-      focusCaret: { request: 5, at: 17 },
+      focusCaret: { request: state().focusRequest, at: 17 },
+      focusYields: null,
     });
+    expect(state().focusRequest).toBeGreaterThan(4);
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -153,7 +164,7 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     expect(holdsUnsentWords(state())).toBe(true);
     state().acceptRecording();
     expect(holdsUnsentWords(state())).toBe(true);
-    transcribed.resolve("fix the reply row");
+    say("fix the reply row");
     await settle();
     expect(state()).toMatchObject({ transcribing: false, inputText: "fix the reply row " });
     expect(holdsUnsentWords(state())).toBe(true);
@@ -218,10 +229,11 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
   it("drops the words of a recording that a newer one replaced", async () => {
     await record();
     state().acceptRecording();
-    const first = transcribed;
+    const first = { listening, transcribed };
     await record();
 
-    first.resolve("old words");
+    first.listening.onWords(0, "old words");
+    first.transcribed.resolve();
     await settle();
 
     expect(state()).toMatchObject({ recording: true, inputText: "" });
@@ -232,11 +244,12 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
   it("stops saying Transcribing once a newer recording replaces one, even when that one is abandoned", async () => {
     await record();
     state().acceptRecording();
-    const first = transcribed;
+    const first = { listening, transcribed };
     await record();
 
     state().abandonRecording();
-    first.resolve("old words");
+    first.listening.onWords(0, "old words");
+    first.transcribed.resolve();
     await settle();
 
     expect(state()).toMatchObject({ recording: false, transcribing: false, inputText: "" });
@@ -259,11 +272,27 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
 
     state().submit();
     expect(state()).toMatchObject({ recording: false, transcribing: true });
-    transcribed.resolve("the failing check");
+    say("the failing check");
     await settle();
 
     expect(send).toHaveBeenCalledWith("Look at the failing check");
     expect(state()).toMatchObject({ transcribing: false, inputText: "" });
+  });
+
+  // #2389: the message shows a recording's words before the last of them are
+  // in, so Return pressed right after the release must not leave without those.
+  it("holds a send pressed right after the release until the last words are in", async () => {
+    await record();
+    listening.onWords(0, "look at the");
+    state().acceptRecording(true);
+    state().submit();
+    await settle();
+    expect(send).not.toHaveBeenCalled();
+
+    listening.onWords(1, "failing check");
+    transcribed.resolve();
+    await settle();
+    expect(send).toHaveBeenCalledExactlyOnceWith("look at the failing check");
   });
 
   it("sends nothing when a recording sent straight away cannot be transcribed", async () => {
@@ -287,25 +316,37 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
 // field has focus, and the main message when none does (docs/composer.md,
 // "Where the words go"). A card's reply stands for every such field here.
 describe("a recording into the field that has focus", () => {
-  let transcribed: { resolve: (text: string | null) => void };
-  const reply = { tagName: "TEXTAREA" };
-  const insert = vi.fn();
+  let listening: Listening;
+  let transcribed: { resolve: () => void };
+  const element = { tagName: "TEXTAREA" };
+  const reply = { text: "", focused: 0 };
   let withdraw: () => void;
 
   beforeEach(() => {
     vi.stubGlobal("window", {
       infinitary: { voice: { micAccess: async () => ({ access: "granted" }) } },
     });
-    vi.stubGlobal("document", { activeElement: reply });
-    vi.spyOn(voiceController, "start").mockResolvedValue(undefined);
+    vi.stubGlobal("document", { activeElement: element });
+    vi.spyOn(voiceController, "start").mockImplementation(async (opened) => {
+      listening = opened;
+    });
     vi.spyOn(voiceController, "finish").mockImplementation(
       () =>
-        new Promise<string | null>((resolve) => {
+        new Promise<void>((resolve) => {
           transcribed = { resolve };
         }),
     );
-    insert.mockReset();
-    withdraw = offerDictationField({ element: () => reply as unknown as HTMLElement, insert });
+    Object.assign(reply, { text: "", focused: 0 });
+    withdraw = offerDictationField({
+      element: () => element as unknown as HTMLElement,
+      read: () => ({ text: reply.text, caret: reply.text.length }),
+      write: (text) => {
+        reply.text = text;
+      },
+      focus: () => {
+        reply.focused++;
+      },
+    });
     useShellStore.setState({
       ...READY,
       inputText: "Fix the build",
@@ -321,11 +362,15 @@ describe("a recording into the field that has focus", () => {
     await settle();
     // Focus moving on mid-recording leaves the words where the press began.
     vi.stubGlobal("document", { activeElement: null });
+    listening.onWords(0, "ship it once");
+    expect(reply).toEqual({ text: "ship it once ", focused: 0 });
     state().acceptRecording(true);
-    transcribed.resolve("ship it once checks pass");
+    listening.onWords(1, "checks pass");
+    transcribed.resolve();
     await settle();
 
-    expect(insert).toHaveBeenCalledWith("ship it once checks pass");
+    // Only the last word brings the focus back.
+    expect(reply).toEqual({ text: "ship it once checks pass ", focused: 1 });
     expect(state()).toMatchObject({
       transcribing: false,
       inputText: "Fix the build",
@@ -339,14 +384,16 @@ describe("a recording into the field that has focus", () => {
     state().acceptRecording(true);
     const field = state().voiceField;
     if (field) state().dropVoiceField(field);
-    transcribed.resolve("and the docs");
+    listening.onWords(0, "and the docs");
+    transcribed.resolve();
     await settle();
 
-    expect(insert).not.toHaveBeenCalled();
+    expect(reply.text).toBe("");
     expect(state()).toMatchObject({
       voiceField: null,
       inputText: "Fix the build and the docs ",
-      focusRequest: 3,
+      focusYields: null,
     });
+    expect(state().focusRequest).toBeGreaterThan(2);
   });
 });

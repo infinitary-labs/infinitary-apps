@@ -22,7 +22,7 @@ describe('microphone access lines under the input (docs/composer.md, "Voice")', 
           opening = { resolve, reject };
         }),
     );
-    vi.spyOn(voiceController, "finish").mockResolvedValue(null);
+    vi.spyOn(voiceController, "finish").mockResolvedValue(undefined);
     vi.spyOn(voiceController, "abandon").mockImplementation(() => {});
     useShellStore.setState({
       view: "home",

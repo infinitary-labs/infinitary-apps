@@ -1,3 +1,5 @@
+import type { DraftTarget } from "./dictatedDraft";
+
 /**
  * The fields besides the main message that the dictation key can write into
  * (docs/composer.md, "Voice"): a card's reply, a note's comment and the
@@ -5,15 +7,7 @@
  * and the one with focus takes the next recording. The voice store holds
  * whichever field that was and names none of them.
  */
-export type DictationField = {
-  element: () => HTMLElement | null;
-  /**
-   * Puts the words at the field's caret and the caret after them, in view;
-   * once the recording has ended, the field takes the focus too. The return
-   * takes the words out again, unless the draft changed since.
-   */
-  insert: (words: string) => () => void;
-};
+export type DictationField = DraftTarget & { element: () => HTMLElement | null };
 
 const offered = new Set<DictationField>();
 

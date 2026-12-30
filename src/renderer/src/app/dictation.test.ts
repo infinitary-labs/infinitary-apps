@@ -45,8 +45,8 @@ describe("dictation off", () => {
     const send = vi.fn();
     vi.stubGlobal("window", { infinitary: { conversation: { send } } });
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    let resolve!: (text: string) => void;
-    const pending = new Promise<string>((done) => {
+    let resolve!: () => void;
+    const pending = new Promise<void>((done) => {
       resolve = done;
     });
     vi.spyOn(voiceController, "finish").mockReturnValueOnce(pending);
@@ -58,7 +58,7 @@ describe("dictation off", () => {
     useShellStore.getState().submit();
     useShellStore.getState().applyDictation({ enabled: false, key: "AltRight" });
     useShellStore.getState().applyDictation({ enabled: true, key: "AltRight" });
-    resolve("discard me");
+    resolve();
     await pending;
     await Promise.resolve();
     expect(send).not.toHaveBeenCalled();

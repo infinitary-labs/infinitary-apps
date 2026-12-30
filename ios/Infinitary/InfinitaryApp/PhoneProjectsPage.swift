@@ -80,7 +80,7 @@ struct PhoneProjectsView: View {
                 .focused($searching).submitLabel(.search)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .onKeyPress(.escape) {
-                    if words.isEmpty { searching = false } else { words = "" }
+                    if words.isEmpty { back() } else { words = "" }
                     return .handled
                 }
                 // Tab leaves the field for the page's stops, which take the keys again.

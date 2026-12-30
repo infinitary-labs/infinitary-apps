@@ -33,6 +33,7 @@ export {
 } from "@shared/dependencyVisual";
 export { fewNames, type NamedLine, namedLine, namedLinesText } from "@shared/namedList";
 export {
+  countedAs,
   countsAsWorking,
   NOW_GROUP_LABELS,
   NOW_GROUP_TITLES,

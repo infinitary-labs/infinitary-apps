@@ -66,11 +66,13 @@ import { BoardPager, focusWhenAble, pageRangeWords } from "../boardParts";
 import { BoardTagChips, BoardTagTable } from "../boardTags";
 import {
   BOARD_COLUMN_PAGE,
+  BOARD_COUNT_PAGES,
   BOARD_EMPTY_WORDS,
   BOARD_FOCUS_COLUMNS,
   BOARD_LANE_LABELS,
   BOARD_LIST_PAGE,
   BOARD_WAITING_SHOWN,
+  type BoardCount,
   type BoardEarlier,
   type BoardLane,
   type BoardNavLayout,
@@ -78,14 +80,19 @@ import {
   type BoardTile,
   type BoardView,
   boardChipsOf,
+  boardCountedOf,
+  boardCountOfAsk,
   boardEarlierOf,
   boardNavMove,
+  boardPageKeyOf,
   boardPageOf,
   boardTagChipsOf,
   boardTagRowsOf,
   boardTilesOf,
   failedInBacklog,
   newInBacklog,
+  ownedBy,
+  type BoardPageKey as PageKey,
   type TilePoint,
   tileStatusOf,
 } from "../boardTiles";
@@ -141,6 +148,8 @@ type Place = {
   /** The board's own pressed tag, apart from the Tasks panel's; null is All tags. */
   tagId: string | null;
   view: BoardView;
+  /** The project pill's count whose tasks Waiting on you's or Working's list shows, whatever Find or the tag say; any other view lets go of it. Null on the ordinary board. */
+  count: BoardCount | null;
   /** Each lane's page, from 0, as its view last showed it. */
   pages: Partial<Record<PageKey, number>>;
   /** The tinted tile: the turn's hint while the board is shown. */
@@ -155,6 +164,7 @@ const VIEWS: readonly BoardView[] = [
   "backlog",
   "landed",
   "waiting",
+  "working",
   "dropped",
   "earlier",
   "tags",
@@ -170,19 +180,13 @@ const LANES: readonly BoardLane[] = [
   "earlier",
 ];
 
-/**
- * Where a lane's page is kept: by its lane, but the Board's Backlog column
- * apart from the Backlog list, whose pages are four times as long.
- */
-type PageKey = BoardLane | "board-backlog" | "asks";
-const PAGE_KEYS: readonly PageKey[] = [...LANES, "board-backlog", "asks"];
-const pageKeyOf = (view: BoardView, lane: BoardLane): PageKey =>
-  view === "board" && lane === "backlog" ? "board-backlog" : lane;
+const PAGE_KEYS: readonly PageKey[] = [...LANES, "board-backlog", "asks", ...BOARD_COUNT_PAGES];
 
 const FRESH: Place = {
   query: "",
   tagId: null,
   view: "board",
+  count: null,
   pages: {},
   selectedTaskId: null,
   scroll: { top: 0, left: 0 },
@@ -204,6 +208,7 @@ function placeOf(kept: StoreValue): Place {
     query: typeof k.query === "string" ? k.query : "",
     tagId: typeof k.tagId === "string" ? k.tagId : null,
     view: VIEWS.includes(k.view as BoardView) ? (k.view as BoardView) : "board",
+    count: k.count === "waiting" || k.count === "now" || k.count === "idle" ? k.count : null,
     pages,
     selectedTaskId: typeof k.selectedTaskId === "string" ? k.selectedTaskId : null,
     scroll: {
@@ -215,7 +220,17 @@ function placeOf(kept: StoreValue): Place {
 }
 
 /** Where a key that put the board up asks focus to go, and which view it opens. */
-type FocusAsk = "tiles" | "find" | "dropped" | "menu" | "backlog" | "done" | "tags" | "asks";
+type FocusAsk =
+  | "tiles"
+  | "find"
+  | "dropped"
+  | "menu"
+  | "backlog"
+  | "done"
+  | "tags"
+  | "waiting"
+  | "working"
+  | "asks";
 
 const ASKS: readonly FocusAsk[] = [
   "tiles",
@@ -225,6 +240,8 @@ const ASKS: readonly FocusAsk[] = [
   "backlog",
   "done",
   "tags",
+  "waiting",
+  "working",
   "asks",
 ];
 /** The view a key's ask opens; the others keep the view the board is on. */
@@ -233,6 +250,8 @@ const ASK_VIEWS: Partial<Record<FocusAsk, BoardView>> = {
   backlog: "backlog",
   done: "landed",
   tags: "tags",
+  waiting: "waiting",
+  working: "working",
   asks: "asks",
 };
 
@@ -285,7 +304,12 @@ type PendingMove = BoardAsk & {
   /** The task as it stood when it asked: a live change to it cancels the move. */
   signature: string;
   busy: boolean;
+  /** The count list it began in, or null on the ordinary board: it shows only there. */
+  count: BoardCount | null;
+  attempt: number;
 };
+
+const owned = ownedBy<PendingMove>;
 
 /** The live line: the last move's effect or refusal, announced once. */
 type LiveLine = { text: string; tone: "said" | "refused" };
@@ -340,7 +364,8 @@ export default function TaskBoardCard({
   const rootRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const findRef = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<PendingMove | null>(null);
+  const [pendingAny, setPending] = useState<PendingMove | null>(null);
+  const asks = useRef(0);
   const [live, setLive] = useState<LiveLine>({ text: "", tone: "said" });
   const [found, setFound] = useState<Found | null>(null);
   /** A task an accepted move is carrying elsewhere: focus follows its tile there. */
@@ -456,6 +481,13 @@ export default function TaskBoardCard({
     (place.view === "asks" && !asksRead)
       ? "board"
       : place.view;
+  const counted: BoardCount | null =
+    place.count &&
+    (view === "waiting") === (place.count === "waiting") &&
+    (view === "waiting" || view === "working")
+      ? place.count
+      : null;
+  const pending = pendingAny?.count === counted ? pendingAny : null;
   const listed = useMemo(() => {
     if (!board) return new Map<BoardLane, BoardTile[]>();
     const lanes = boardTilesOf(board, {
@@ -464,8 +496,13 @@ export default function TaskBoardCard({
       tag: view === "tags" ? null : heldTag,
     });
     lanes.set("earlier", earlier?.tiles ?? []);
+    if (counted)
+      lanes.set(
+        view === "waiting" ? "waiting" : "working",
+        boardCountedOf(board, counted, projectId),
+      );
     return lanes;
-  }, [board, place.query, projectId, heldTag, view, earlier]);
+  }, [board, place.query, projectId, heldTag, view, counted, earlier]);
   const columnsOfView: readonly BoardLane[] = useMemo(
     () =>
       view === "board" ? BOARD_FOCUS_COLUMNS : view === "tags" || view === "asks" ? [] : [view],
@@ -483,7 +520,7 @@ export default function TaskBoardCard({
   // A move asking on its tile draws that tile in the column it landed on,
   // when this view draws that column; otherwise it asks where it is.
   const tiles = useMemo(() => {
-    if (!pending) return listed;
+    if (!pending || counted) return listed;
     // A confirmed Start is Starting, which the board lists under Queued.
     const to = pending.held ? "queued" : pending.target;
     if (to === pending.from || to === "drop" || !columnsOfView.includes(to)) return listed;
@@ -505,7 +542,7 @@ export default function TaskBoardCard({
     there.splice(at < 0 ? there.length : at, 0, { ...moving, depth: 0 });
     moved.set(to, there);
     return moved;
-  }, [listed, pending, columnsOfView]);
+  }, [listed, pending, columnsOfView, counted]);
   const lane = (name: BoardLane) => tiles.get(name) ?? [];
   const projectName = (task: PanelTaskRow) =>
     board?.projects.find((project) => project.id === task.projectId)?.name ?? "";
@@ -514,7 +551,7 @@ export default function TaskBoardCard({
   // its own list), then its lanes, a page each. A lane turns to the page
   // that holds a move asking on it.
   const band =
-    view === "waiting" || view === "tags" || view === "asks"
+    view === "waiting" || view === "tags" || view === "asks" || counted
       ? []
       : lane("waiting").slice(0, BOARD_WAITING_SHOWN);
   const drawn: DrawnLane[] = columnsOfView.map((name) => {
@@ -522,7 +559,9 @@ export default function TaskBoardCard({
     const whole = lane(name);
     const asking = pending ? whole.findIndex((tile) => tile.task.id === pending.taskId) : -1;
     const page =
-      asking >= 0 ? Math.floor(asking / size) : (place.pages[pageKeyOf(view, name)] ?? 0);
+      asking >= 0
+        ? Math.floor(asking / size)
+        : (place.pages[boardPageKeyOf(view, name, counted)] ?? 0);
     return { lane: name, page: boardPageOf(whole, page, size), size };
   });
   /** A lane's tiles the keys walk: the whole lane, its other pages too. */
@@ -594,12 +633,12 @@ export default function TaskBoardCard({
       `[data-board-more="${CSS.escape(taskId)}"] button`,
     ) ?? null;
 
-  const showView = (next: BoardView) => {
+  const showView = (next: BoardView, count: BoardCount | null = null) => {
     focusedAt.current = null;
     follow.current = null;
     // Opening By tag lets go of the board's tag: its table counts every tag.
     if (next === "tags") patch({ view: next, tagId: null, pages: {} });
-    else if (next !== place.view) patch({ view: next });
+    else if (next !== place.view || count !== place.count) patch({ view: next, count });
   };
   /** A press on a tag chip, or a By tag row: the Board view with that tag, or All tags. */
   const pressTag = (tagId: string | null, view: BoardView = place.view) => {
@@ -610,7 +649,7 @@ export default function TaskBoardCard({
   const setPage = (name: BoardLane, page: number) => {
     focusedAt.current = null;
     follow.current = null;
-    patch({ pages: { ...place.pages, [pageKeyOf(view, name)]: page } });
+    patch({ pages: { ...place.pages, [boardPageKeyOf(view, name, counted)]: page } });
   };
 
   const say = (text: string, tone: LiveLine["tone"] = "said") => setLive({ text, tone });
@@ -627,7 +666,7 @@ export default function TaskBoardCard({
       if (index < 0) continue;
       const page = Math.floor(index / entry.size);
       if (page !== entry.page.page) {
-        patch({ pages: { ...place.pages, [pageKeyOf(view, entry.lane)]: page } });
+        patch({ pages: { ...place.pages, [boardPageKeyOf(view, entry.lane, counted)]: page } });
       }
       break;
     }
@@ -675,7 +714,7 @@ export default function TaskBoardCard({
     keepPlace.current();
     if (!ask) return;
     const opens = ASK_VIEWS[ask];
-    if (opens) showView(opens);
+    if (opens) showView(opens, boardCountOfAsk(ask, card?.data));
     setAsked(ask);
   }, [board, revision, ask]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: an ask is answered against the tiles as drawn
@@ -698,6 +737,8 @@ export default function TaskBoardCard({
     const landing = rows.some((row) => row.task.id === selected)
       ? selected
       : (rows[0]?.task.id ?? stop);
+    // A count list has no Find: the key returns to the board, where Find works.
+    if (asked === "find" && counted) showView("board");
     const target =
       asked === "find" || !landing ? () => findRef.current : () => tileOf(landing as string);
     focusWhenAble(target);
@@ -790,7 +831,7 @@ export default function TaskBoardCard({
     if (!pending || pending.busy || pending.held || !board) return;
     const task = board.tasks.find((row) => row.id === pending.taskId);
     if (task && signatureOf(task) === pending.signature) return;
-    setPending(null);
+    setPending(owned(pending.attempt, null));
     say(m.nowPanelBoardMoveChanged({ key: pending.key }), "refused");
     const next = nearestTo({ taskId: pending.taskId, lane: pending.from, index: pending.index });
     if (next) turnTo(next);
@@ -814,15 +855,16 @@ export default function TaskBoardCard({
       return caught instanceof Error ? caught.message : String(caught);
     }
   };
-  const accepted = (task: PanelTaskRow, from: BoardLane, text: string) => {
+  const accepted = (task: PanelTaskRow, from: BoardLane, text: string, focus = true) => {
+    if (!focus) return say(text);
     const index = lane(from).findIndex((tile) => tile.task.id === task.id);
     follow.current = { taskId: task.id, from, index: Math.max(0, index) };
     setFollowed((n) => n + 1);
     say(text);
   };
-  const refused = (taskId: string, text: string) => {
+  const refused = (taskId: string, text: string, focus = true) => {
     say(text, "refused");
-    backTo(taskId);
+    if (focus) backTo(taskId);
   };
 
   /** A tile dropped on a lane or the tray, or the menu entry that does the same. */
@@ -853,6 +895,8 @@ export default function TaskBoardCard({
       case "ask": {
         let asking: PendingMove = {
           ...move,
+          count: counted,
+          attempt: ++asks.current,
           taskId: task.id,
           key: task.key,
           from,
@@ -870,7 +914,7 @@ export default function TaskBoardCard({
           const detail = await readDetail(reads, task.id);
           const reviewed = dropAskOf(task.key, detail?.dropEffects, detail?.openQuestions);
           if (reviewed.kind === "refused") {
-            refused(task.id, reviewed.text);
+            refused(task.id, reviewed.text, asks.current === asking.attempt);
             return;
           }
           asking = { ...asking, lines: reviewed.lines, review: reviewed.review };
@@ -878,6 +922,7 @@ export default function TaskBoardCard({
           const detail = await readDetail(reads, task.id);
           asking = { ...asking, lines: stopLinesOf(task.key, detail?.openQuestions) };
         }
+        if (asks.current !== asking.attempt) return;
         setPending(asking);
         say(
           move.op === "drop-task" || move.op === "stop-task"
@@ -903,7 +948,7 @@ export default function TaskBoardCard({
 
   const cancelPending = () => {
     if (!pending) return;
-    setPending(null);
+    setPending(owned(pending.attempt, null));
     say(BOARD_SAID.moveCancelled);
     backTo(pending.taskId);
   };
@@ -911,20 +956,21 @@ export default function TaskBoardCard({
     if (!pending || pending.busy) return;
     const task = board?.tasks.find((row) => row.id === pending.taskId);
     if (!task) return;
-    setPending({ ...pending, busy: true });
+    const current = () => asks.current === pending.attempt;
+    setPending(owned(pending.attempt, { ...pending, busy: true }));
     const why = await run(task, pending.op, pending.review);
     if (why) {
-      setPending(null);
-      refused(task.id, why);
+      setPending(owned(pending.attempt, null));
+      refused(task.id, why, current());
       return;
     }
     if (pending.op === "start-task") {
-      setPending({ ...pending, busy: true, held: true });
-      accepted(task, pending.from, boardDoneText(task.key, pending.op));
+      setPending(owned(pending.attempt, { ...pending, busy: true, held: true }));
+      accepted(task, pending.from, boardDoneText(task.key, pending.op), current());
       return;
     }
-    setPending(null);
-    accepted(task, pending.from, boardDoneText(task.key, pending.op));
+    setPending(owned(pending.attempt, null));
+    accepted(task, pending.from, boardDoneText(task.key, pending.op), current());
   };
   // A held Start stays in Queued until the shared board agrees, or the attempt fails.
   useEffect(() => {
@@ -936,7 +982,7 @@ export default function TaskBoardCard({
         })
       | undefined;
     if (!task) {
-      setPending(null);
+      setPending(owned(pending.attempt, null));
       return;
     }
     if (
@@ -946,7 +992,7 @@ export default function TaskBoardCard({
       nowGroupOf(task) === "working" ||
       task.status === "active"
     ) {
-      setPending(null);
+      setPending(owned(pending.attempt, null));
     }
   }, [board, pending]);
 
@@ -1005,7 +1051,7 @@ export default function TaskBoardCard({
       cancelPending();
       return;
     }
-    if (place.query) {
+    if (place.query && !counted) {
       event.preventDefault();
       patch({ query: "", pages: {} });
     }
@@ -1331,9 +1377,14 @@ export default function TaskBoardCard({
   };
 
   const failed = failedInBacklog(tiles);
+  const idleList = (name: BoardLane) => counted === "idle" && name === "working";
+  const laneLabel = (name: BoardLane) =>
+    idleList(name) ? m.nowPanelBoardLaneIdle() : BOARD_LANE_LABELS[name];
+  const idleWord = m.nowPanelBoardLaneIdle().replace(/^./, (c) => c.toUpperCase());
+  const laneWord = (name: BoardLane) => (idleList(name) ? idleWord : laneName(name));
   const laneHead = (name: BoardLane, extra?: ReactNode) => (
     <div className="fm-board-lane-head" data-board-lane-head={name}>
-      <span className="fm-board-lane-label">{BOARD_LANE_LABELS[name]}</span>
+      <span className="fm-board-lane-label">{laneLabel(name)}</span>
       <span className="fm-board-n" data-board-count={name}>
         {lane(name).length}
       </span>
@@ -1347,12 +1398,12 @@ export default function TaskBoardCard({
   );
   const empty = (name: BoardLane) => (
     <div className="fm-board-empty" data-board-empty={name}>
-      {BOARD_EMPTY_WORDS[name]}
+      {idleList(name) ? m.nowPanelBoardEmptyIdle() : BOARD_EMPTY_WORDS[name]}
     </div>
   );
   const range = pageRangeWords;
   const pager = (name: BoardLane, at: BoardPage) => (
-    <BoardPager name={name} lane={laneName(name)} at={at} onTurn={(page) => setPage(name, page)} />
+    <BoardPager name={name} lane={laneWord(name)} at={at} onTurn={(page) => setPage(name, page)} />
   );
 
   const fresh = newInBacklog(tiles);
@@ -1398,7 +1449,7 @@ export default function TaskBoardCard({
         key={name}
         className="fm-board-list"
         data-board-list={name}
-        aria-label={m.nowPanelBoardListLabel({ lane: laneName(name), count: at.total })}
+        aria-label={m.nowPanelBoardListLabel({ lane: laneWord(name), count: at.total })}
       >
         <div className="fm-board-list-head">
           {laneHead(
@@ -1495,7 +1546,7 @@ export default function TaskBoardCard({
           {viewTab("landed", m.nowPanelBoardViewLanded(), String(lane("landed").length))}
           {asksRead && viewTab("asks", m.nowPanelBoardViewAsks(), String(askRows.length))}
           {tagRows.length > 0 && viewTab("tags", m.nowPanelGroupByTag())}
-          {typed && viewTab("earlier", m.nowPanelBoardViewEarlier(), earlierCount)}
+          {typed && !counted && viewTab("earlier", m.nowPanelBoardViewEarlier(), earlierCount)}
           {viewTab("dropped", laneName("dropped"), String(lane("dropped").length))}
         </nav>
         <div className="fm-board-narrowing">
@@ -1516,31 +1567,33 @@ export default function TaskBoardCard({
               ))}
             </div>
           )}
-          <span className="fm-board-find-field">
-            <input
-              ref={findRef}
-              type="search"
-              className="fm-board-find"
-              data-board-find=""
-              placeholder={m.nowPanelBoardFindPlaceholder()}
-              aria-label={m.nowPanelBoardFindLabel()}
-              aria-keyshortcuts={findKey?.["aria-keyshortcuts"]}
-              autoComplete="off"
-              value={place.query}
-              onChange={(event) => patch({ query: event.currentTarget.value, pages: {} })}
-              onKeyDown={(event) => {
-                if (event.key !== "ArrowDown" || event.nativeEvent.isComposing || !stop) return;
-                event.preventDefault();
-                tileOf(stop)?.focus();
-              }}
-            />
-            {/* The key that brings the caret here, at the empty field's far end as
+          {!counted && (
+            <span className="fm-board-find-field">
+              <input
+                ref={findRef}
+                type="search"
+                className="fm-board-find"
+                data-board-find=""
+                placeholder={m.nowPanelBoardFindPlaceholder()}
+                aria-label={m.nowPanelBoardFindLabel()}
+                aria-keyshortcuts={findKey?.["aria-keyshortcuts"]}
+                autoComplete="off"
+                value={place.query}
+                onChange={(event) => patch({ query: event.currentTarget.value, pages: {} })}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowDown" || event.nativeEvent.isComposing || !stop) return;
+                  event.preventDefault();
+                  tileOf(stop)?.focus();
+                }}
+              />
+              {/* The key that brings the caret here, at the empty field's far end as
                 the placeholder is; the stylesheet lets it go once Find has focus or words. */}
-            {findKey && <CommandKey target="find" drawn={findKey.keys} />}
-          </span>
+              {findKey && <CommandKey target="find" drawn={findKey.keys} />}
+            </span>
+          )}
         </div>
       </div>
-      {view !== "tags" && (
+      {view !== "tags" && !counted && (
         <BoardTagChips chips={tagChips} held={heldTag} onPress={(tagId) => pressTag(tagId)} />
       )}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between the tiles inside */}
@@ -1559,7 +1612,7 @@ export default function TaskBoardCard({
           letGoIfMoved();
         }}
       >
-        {view !== "waiting" && view !== "tags" && view !== "asks" && (
+        {view !== "waiting" && view !== "tags" && view !== "asks" && !counted && (
           <>
             <div
               className="fm-board-lane fm-board-band"

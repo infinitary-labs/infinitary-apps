@@ -40,6 +40,7 @@
   "nowPanelBoardEmptyBacklog": "Không có gì trong kho chờ",
   "nowPanelBoardEmptyDropped": "Không có gì bị bỏ qua tuần này",
   "nowPanelBoardEmptyEarlier": "Không có tác vụ cũ hơn nào khớp",
+  "nowPanelBoardEmptyIdle": "Không có gì đang nghỉ",
   "nowPanelBoardEmptyLanded": "Không có gì xong trong tuần này",
   "nowPanelBoardEmptyQueued": "Không có gì đang xếp hàng",
   "nowPanelBoardEmptyWaiting": "Không có gì đang chờ bạn",
@@ -50,6 +51,7 @@
   "nowPanelBoardLandedAsks": "Ô đã thả và sẽ hỏi lại một lần. Hủy để trả về chỗ cũ.",
   "nowPanelBoardLaneDropped": "đã bỏ qua · 7 ng",
   "nowPanelBoardLaneEarlier": "kết quả cũ hơn",
+  "nowPanelBoardLaneIdle": "đang nghỉ",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "other": "{lane}, {count} tác vụ"

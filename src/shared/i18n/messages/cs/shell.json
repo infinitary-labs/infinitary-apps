@@ -129,6 +129,9 @@
   "shellNextKeysThen": "potom",
   "shellProjectAll": "Všechny projekty",
   "shellProjectCloseRow": "Zavřít řádek projektů",
+  "shellProjectCountIdle": "Zobrazit {count} nečinných",
+  "shellProjectCountWaiting": "Zobrazit {count} čekajících na vás",
+  "shellProjectCountWorking": "Zobrazit {count} pracujících",
   "shellProjectFocusPill": "Zaměřit se na projekt: {words}",
   "shellProjectFocusRow": "Zaměřit se na projekt",
   "shellProjectMoreCount": {

@@ -17,7 +17,7 @@ import { seedDelivery } from "../helpers/taskDelivery";
 import { emberCrew, waitForFirstmateIdle } from "./crew";
 import { askFirstmate, conversation, conversationView, yourBubble } from "./lastTurn";
 import { launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { minimumWindowSize, resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { rowMenu } from "./panelRowMenu";
@@ -32,6 +32,7 @@ import {
   dockSummaryParts,
   expandDock,
   nowFrame,
+  recordCard,
 } from "./rails";
 import { readSavedData } from "./savedData";
 import {
@@ -39,8 +40,17 @@ import {
   WORK_POSTURE_MARKER,
   WORK_POSTURE_QUIET_MARKER,
 } from "./scenarios/backgroundPosture";
-import { cardLeave, cardReply, pager, showCard, shownCard, stageAtRest } from "./stack";
-import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
+import {
+  cardLeave,
+  cardReply,
+  pager,
+  SHOWN_ENTRY,
+  showCard,
+  shownCard,
+  stageAtRest,
+} from "./stack";
+import { boardCard, boardEntry, boardsOnStage, hideBoard, pressInBoard } from "./taskBoard";
+import { focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
  * Focusing the window on one project from the top bar (INF-1091, the
@@ -242,6 +252,7 @@ function crewLight(page: Page, taskId: string): Promise<number> {
 }
 
 const pill = (page: Page): Locator => page.locator("[data-project-focus-pill]");
+const whole = (page: Page): Locator => page.locator("[data-topbar] [data-project-focus-whole]");
 const row = (page: Page): Locator => page.locator("[data-project-focus-row]");
 const option = (page: Page, key: string): Locator =>
   page.locator(`[data-project-focus-option="${key}"]`);
@@ -617,6 +628,11 @@ test("with one project and an idle workspace the top bar shows no pill, and a wo
  * In infinitary: a crewmate waiting on its checks, one with nothing
  * continuing, and one whose decision waits on the captain.
  */
+const CHECKS_TITLE = "Check the harbour map";
+const RESTED_TITLE = "Draw the harbour map";
+const CHOICE_TITLE = "Choose the harbour map";
+const CHOICE_CARD_TITLE = "Which map should we use?";
+
 function seedSplit(userDataDir: string): void {
   const db = openDatabase(userDataDir);
   const now = Date.now();
@@ -635,9 +651,9 @@ function seedSplit(userDataDir: string): void {
   seedHostedOrigins(db, userDataDir);
   const tasks = new TaskService({ db, strict: true });
   for (const [id, title] of [
-    ["checks", "Check the harbour map"],
-    ["rested", "Draw the harbour map"],
-    ["choice", "Choose the harbour map"],
+    ["checks", CHECKS_TITLE],
+    ["rested", RESTED_TITLE],
+    ["choice", CHOICE_TITLE],
   ] as const) {
     const worktreeDir = join(userDataDir, "worktrees", id);
     mkdirSync(worktreeDir, { recursive: true });
@@ -656,7 +672,7 @@ function seedSplit(userDataDir: string): void {
     id: "card-choice",
     taskId: "choice",
     author: "crewmate",
-    title: "Which map should we use?",
+    title: CHOICE_CARD_TITLE,
     meta: "crewmate",
     body: "<p>Choose the map.</p>",
     priority: 50,
@@ -671,7 +687,7 @@ function seedSplit(userDataDir: string): void {
 }
 
 const count = (page: Page, which: string): Locator =>
-  pill(page).locator(`[data-pf-count="${which}"]`);
+  whole(page).locator(`[data-pf-count="${which}"]`);
 
 test("the pill and the collapsed Tasks summary count crew working now apart from idle Working, as the stage paints them", async () => {
   // INF-9261's plan, the captain's "Split by color: ember counts crew
@@ -717,7 +733,7 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     const pictures = process.env.FM_SPLIT_PICTURES;
     if (pictures) {
       mkdirSync(pictures, { recursive: true });
-      await regionShot(pill(page), join(pictures, "pill-folded.png"));
+      await regionShot(whole(page), join(pictures, "pill-folded.png"));
       await regionShot(dockSummary(page, "now"), join(pictures, "tasks-summary.png"));
       await pressWindowKey(app, "p", ["meta", "shift"]);
       await expect(row(page)).toBeVisible();
@@ -759,9 +775,170 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await page.keyboard.press("Escape");
     await expect(row(page)).toHaveCount(0);
     if (process.env.FM_SPLIT_HERO)
-      await heroShot(app, page, { region: pill(page), name: "project-pill-split-counts" });
+      await heroShot(app, page, { region: whole(page), name: "project-pill-split-counts" });
   } finally {
     if (jobDir) writeFileSync(join(jobDir, ".posture-release"), "done");
+    await launched.close();
+  }
+});
+
+/**
+ * A second crewmate in the website project makes the project scopes
+ * observable: infinitary alone holds all three statuses, so a list that
+ * ignored the focus would show the website crewmate.
+ */
+test("each status count in the pill opens its own list of tasks, and a row opens that task's record", async () => {
+  test.setTimeout(240_000);
+  const userDataDir = scratchDir("infinitary-project-focus-counts-");
+  seedSplit(userDataDir);
+  const launched = await launchApp({
+    userDataDir,
+    scenarios: [backgroundPosture],
+    withMockProvider: true,
+  });
+  const { app, page } = launched;
+  const jobDirs: string[] = [];
+  const jobTitle = (project: string) => `${project} ${WORK_POSTURE_MARKER}`;
+  const rows = (): Locator => boardEntry(page).locator("[data-board-tile]");
+  const row = (title: string): Locator => rows().filter({ hasText: title });
+  const projectRow = (): Locator => page.locator("[data-project-focus-row]");
+  const listHolds = async (view: string, titles: string[]) => {
+    await expect(boardEntry(page)).toHaveAttribute("data-board-view", view);
+    await expect(rows()).toHaveCount(titles.length);
+    for (const title of titles) await expect(row(title)).toHaveCount(1);
+  };
+  // Tab from the name reaches the counts in order, each a stop of its own.
+  const byKeyboard = async (which: string, tabs: number) => {
+    await stageAtRest(page);
+    await focusOn(pill(page));
+    for (let step = 0; step < tabs; step += 1) await page.keyboard.press("Tab");
+    await expect(count(page, which)).toBeFocused();
+    await page.keyboard.press("Enter");
+  };
+  const byPointer = (which: string) => count(page, which).click();
+  const pictures = process.env.FM_COUNT_PICTURES;
+  const snap = async (name: string, region: Locator) => {
+    if (!pictures) return;
+    mkdirSync(pictures, { recursive: true });
+    await stageAtRest(page);
+    await regionShot(region, join(pictures, `${name}.png`));
+  };
+  // A waiting step opens the decision it waits on; every other row opens its task's record.
+  const opensCard = async (title: string, name: string) => {
+    await pressInBoard(row(title));
+    if (title === CHOICE_TITLE) await expect(shownCard(page, CHOICE_CARD_TITLE)).toBeVisible();
+    else await expect(recordCard(page)).toContainText(title);
+    await snap(`opened-${name}`, page.locator(SHOWN_ENTRY));
+  };
+  const lists = [
+    { which: "waiting", view: "waiting", tabs: 1 },
+    { which: "working", view: "working", tabs: 2 },
+    { which: "idle", view: "working", tabs: 3 },
+  ] as const;
+  try {
+    await resizeWindow(app, page, { width: 1440, height: 900 });
+    for (const project of ["infinitary", "website"]) {
+      const input = promptInput(page);
+      await input.fill(`${SPAWN_PROMPT_MARKER} ${jobTitle(project)} ${WORK_POSTURE_QUIET_MARKER}`);
+      await pressKey(input, "Enter");
+      const job = async () =>
+        (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find((task) =>
+          task.title.includes(jobTitle(project)),
+        );
+      await expect
+        .poll(async () => (await job())?.workPosture, { timeout: 30_000 })
+        .toEqual({ state: "active", reason: "job" });
+      const jobId = (await job())?.id;
+      jobDirs.push(
+        readSavedData(
+          userDataDir,
+          (db) =>
+            (
+              db.prepare("SELECT worktree_dir AS dir FROM tasks WHERE id = ?").get(jobId) as {
+                dir: string;
+              }
+            ).dir,
+        ),
+      );
+      await waitForFirstmateIdle(page);
+    }
+    const working = { infinitary: [jobTitle("infinitary")], website: [jobTitle("website")] };
+    const idle = [CHECKS_TITLE, RESTED_TITLE];
+
+    // All projects: each count by the pointer, exact rows, and a record from each list.
+    await expect(count(page, "waiting")).toHaveText("1");
+    await expect(count(page, "working")).toHaveText("2");
+    await expect(count(page, "idle")).toHaveText("2");
+    const everywhere = {
+      waiting: [CHOICE_TITLE],
+      working: [...working.infinitary, ...working.website],
+      idle,
+    };
+    for (const { which, view } of lists) {
+      await byPointer(which);
+      await listHolds(view, everywhere[which]);
+      await opensCard(everywhere[which][0] as string, `all-${which}`);
+    }
+
+    // The picker keeps one named button, with the arrow a pointer-only second target.
+    await byPointer("waiting");
+    await hideBoard(page).click();
+    await expect(boardsOnStage(page)).toHaveCount(0);
+    await expect(whole(page).getByRole("button")).toHaveCount(4);
+    await expect(whole(page).locator('button[tabindex="-1"]')).toHaveCount(1);
+    const opens = [
+      () => pill(page).click(),
+      () => pressKey(pill(page), "Enter"),
+      () => whole(page).locator('button[tabindex="-1"]').click(),
+    ];
+    for (const open of opens) {
+      await open();
+      await expect(projectRow()).toBeVisible();
+      await expect(boardsOnStage(page)).toHaveCount(0);
+      if (open === opens[0]) await snap("picker-row", projectRow());
+      await page.keyboard.press("Escape");
+      await expect(projectRow()).toHaveCount(0);
+    }
+
+    // One project: every list holds that project's tasks of its status and nothing else.
+    await pressKey(pill(page), "Enter");
+    await pressKey(option(page, "INF"), "Enter");
+    await expect(count(page, "waiting")).toHaveText("1");
+    await expect(count(page, "working")).toHaveText("1");
+    await expect(count(page, "idle")).toHaveText("2");
+    const focused = {
+      waiting: [CHOICE_TITLE],
+      working: working.infinitary,
+      idle,
+    };
+    for (const { which, view, tabs } of lists) {
+      await byKeyboard(which, tabs);
+      await listHolds(view, focused[which]);
+      await opensCard(focused[which][0] as string, `infinitary-${which}`);
+    }
+    for (const { which, view } of lists) {
+      await byPointer(which);
+      await listHolds(view, focused[which]);
+    }
+
+    if (pictures) {
+      const sizes = [
+        ["roomy", { width: 1440, height: 900 }],
+        ["minimum", await minimumWindowSize(app)],
+      ] as const;
+      for (const [size, window] of sizes) {
+        await resizeWindow(app, page, window);
+        for (const { which } of lists) {
+          await byPointer(which);
+          await snap(`${size}-pill`, whole(page));
+          // A focused row draws its summary over the rows below it; focus in the pill takes it away.
+          await focusOn(pill(page));
+          await snap(`${size}-${which}`, boardCard(page));
+        }
+      }
+    }
+  } finally {
+    for (const dir of jobDirs) writeFileSync(join(dir, ".posture-release"), "done");
     await launched.close();
   }
 });

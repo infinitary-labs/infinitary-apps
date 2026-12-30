@@ -177,8 +177,9 @@ Uma tarefa já iniciada fica onde está quando você muda isso.
 ## Focar em um projeto {#focus-on-one-project}
 
 Com dois projetos ou mais, a barra do topo mostra uma pílula de projeto.
-Pressione-a, ou pressione ⇧⌘P (Ctrl+Shift+P no Linux e no Windows), para abrir uma fileira com seus projetos.
+Pressione o nome ou a seta, ou pressione ⇧⌘P (Ctrl+Shift+P no Linux e no Windows), para abrir uma fileira com seus projetos.
 Cada pílula conta as tarefas que aguardam você, a tripulação trabalhando agora e as tarefas ociosas em Trabalhando, como uma que aguarda suas verificações.
+Pressione um número para abrir o quadro de tarefas na lista desse status para o projeto em foco; cada tarefa abre ali seu cartão ou seu registro.
 Escolha um projeto para focar a janela nele.
 
 Enquanto um projeto está em foco:

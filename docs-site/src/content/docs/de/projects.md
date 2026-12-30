@@ -177,8 +177,9 @@ Eine bereits gestartete Aufgabe bleibt, wo sie ist, wenn du das änderst.
 ## Auf ein Projekt konzentrieren {#focus-on-one-project}
 
 Bei zwei oder mehr Projekten zeigt die obere Leiste eine Projektauswahl.
-Drück darauf oder drück ⇧⌘P (Ctrl+Shift+P unter Linux und Windows), um eine Reihe deiner Projekte zu öffnen.
+Drück auf den Namen oder den Pfeil oder drück ⇧⌘P (Ctrl+Shift+P unter Linux und Windows), um eine Reihe deiner Projekte zu öffnen.
 Jede Auswahl zählt die Aufgaben, die auf dich warten, die Crew, die gerade arbeitet, und die Aufgaben, die unter „In Arbeit“ im Leerlauf sind, etwa eine, die auf ihre Prüfungen wartet.
+Drück auf eine Zahl, um die Aufgabentafel auf der Liste dieses Status für das fokussierte Projekt zu öffnen; jede Aufgabe öffnet dort ihre Karte oder ihren Eintrag.
 Wähl ein Projekt, um das Fenster darauf zu konzentrieren.
 
 Solange ein Projekt im Fokus ist:

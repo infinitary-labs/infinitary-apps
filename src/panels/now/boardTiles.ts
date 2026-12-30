@@ -1,6 +1,7 @@
 import type { PanelFoundTask, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
   closedPastWeek,
+  countedAs,
   NOW_GROUP_LABELS,
   type NowGroup,
   nowGroupOf,
@@ -73,10 +74,66 @@ export type BoardView =
   | "backlog"
   | "landed"
   | "waiting"
+  | "working"
   | "dropped"
   | "earlier"
   | "tags"
   | "asks";
+
+/**
+ * A state write that lands only while the slot still holds the ask numbered `owner`: a late
+ * reply of an older ask neither replaces nor clears the newer confirmation, and the board
+ * says its result without moving focus off that confirmation.
+ */
+export const ownedBy =
+  <T extends { attempt: number }>(owner: number, next: T | null) =>
+  (now: T | null): T | null =>
+    now?.attempt === owner ? next : now;
+
+/** Which of the project pill's three counts a list shows the tasks of. */
+export type BoardCount = "waiting" | "now" | "idle";
+
+export const BOARD_COUNT_PAGES = ["count-waiting", "count-now", "count-idle"] as const;
+export type BoardPageKey =
+  | BoardLane
+  | "board-backlog"
+  | "asks"
+  | (typeof BOARD_COUNT_PAGES)[number];
+
+/** Where a lane's page is kept: a pill count's list apart from the ordinary board's lane of its name, and Board's Backlog column apart from the Backlog list. */
+export const boardPageKeyOf = (
+  view: BoardView,
+  lane: BoardLane,
+  count: BoardCount | null = null,
+): BoardPageKey =>
+  count ? `count-${count}` : view === "board" && lane === "backlog" ? "board-backlog" : lane;
+
+/** The pill count an ask names: `waiting`, or the `light` of a `working` ask. */
+export function boardCountOfAsk(ask: string, data: unknown): BoardCount | null {
+  if (ask === "waiting") return "waiting";
+  const light = (data as { light?: unknown } | null)?.light;
+  return ask === "working" && (light === "now" || light === "idle") ? light : null;
+}
+
+/**
+ * The tasks one of the pill's counts counts, by the pill's own rule
+ * (`countedAs`) and nothing else: no Find words, tag, folding of a program's
+ * parts or age cutoff of the ordinary board, so a nonzero count never opens
+ * an empty or partial list. Narrowed to one project, or every project.
+ */
+export function boardCountedOf(
+  board: PanelTaskBoard,
+  count: BoardCount,
+  projectId: string | null,
+): BoardTile[] {
+  const counted = count === "now" ? "working" : count;
+  return board.tasks
+    .filter(
+      (task) => (projectId === null || task.projectId === projectId) && countedAs(task) === counted,
+    )
+    .sort((a, b) => a.priority - b.priority || a.createdAt - b.createdAt)
+    .map((task) => ({ task, depth: 0, word: tileWordOf(task, null) }));
+}
 
 /** How many tiles a Board column shows at once: a display batch, never a work-in-progress limit. */
 export const BOARD_COLUMN_PAGE = 5;

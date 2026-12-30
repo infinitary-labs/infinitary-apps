@@ -44,6 +44,7 @@
   "nowPanelBoardEmptyBacklog": "Rien dans la réserve",
   "nowPanelBoardEmptyDropped": "Rien d’écarté cette semaine",
   "nowPanelBoardEmptyEarlier": "Aucune tâche plus ancienne ne correspond",
+  "nowPanelBoardEmptyIdle": "Rien au repos",
   "nowPanelBoardEmptyLanded": "Rien de terminé cette semaine",
   "nowPanelBoardEmptyQueued": "Rien en attente",
   "nowPanelBoardEmptyWaiting": "Rien ne vous attend",
@@ -54,6 +55,7 @@
   "nowPanelBoardLandedAsks": "La vignette a été déposée et demande une fois. Annuler la remet en place.",
   "nowPanelBoardLaneDropped": "écartées · 7 j",
   "nowPanelBoardLaneEarlier": "résultats plus anciens",
+  "nowPanelBoardLaneIdle": "au repos",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} tâche",

@@ -25,6 +25,7 @@ The same folder added from elsewhere does everything below under its own id (`te
 
 Open task board is an icon button in the Tasks header, after Search tasks and Group tasks and before the chevron while the panel is expanded, and beside the collapsed panel's counts while it is collapsed.
 A press puts the board up at the front of the stack, or brings the open board forward; focus stays where it was.
+The top bar's project pill opens it on a list too: its waiting on you, working and idle counts each ask for their own (`docs/project-focus.md`).
 Its command, `panel:now/board` (⌘B), and command search do the same and also give the board the keyboard's focus, on its tiles' stop.
 There is only ever one board: the card's name, `board`, is its id, so a second press revises the open one.
 
@@ -89,11 +90,17 @@ only when two or more projects have tiles),
 and Find (a task's key or title,
 for this board alone).
 When they do not all fit, the chips and Find take a second row together.
-The chip and Find narrow every lane before it is paged, and every count is the whole narrowed lane's, never only the tiles drawn.
+On the ordinary views the chip and Find narrow every lane before it is paged (the pill's count lists set Find and tags aside,
+below),
+and every count is the whole narrowed lane's,
+never only the tiles drawn.
 
 Under that row, while one project's tags apply (the pressed project, or the only project with tags; `docs/task-tags.md`), sits the tag row in the chips' look: All tags, each tag alphabetically with its count, even at 0, then No tag (`boardTagChipsOf`).
 A count is how many tiles of Waiting on you and the four lanes pressing it would show, after the project chip and Find.
-The pressed tag narrows every view as the chip and Find do; it is the board's own, apart from the Tasks panel's, and stays until All tags lets go of it or the project chip moves to a project that lacks it.
+The pressed tag narrows every ordinary view as the chip and Find do;
+it is the board's own,
+apart from the Tasks panel's,
+and stays until All tags lets go of it or the project chip moves to a project that lacks it.
 The row is one Tab stop: ← and → move along it, Home and End go to its ends, and Enter or Space presses.
 
 ### The views
@@ -108,7 +115,10 @@ By tag while one project's tags apply,
 Earlier matches with its count only while Find has words,
 and Dropped · 7d with its count last.
 The pressed one is the view shown; Board opens first.
-Every view but By tag and Your asks draws Waiting on you above it, at most three of its tasks as one-line rows, and Show all N when there are more, which opens Waiting on you as a list of its own.
+Every ordinary view but By tag and Your asks draws Waiting on you above it (a count list never does),
+at most three of its tasks as one-line rows,
+and Show all N when there are more,
+which opens Waiting on you as a list of its own.
 
 - **Board**: the work not yet done in three columns, Backlog, Queued and Working, five tiles a page.
   Each column shows its range ("6–10 of 12") and Previous and Next in its foot once it has a second page; the Backlog view opens the whole backlog as a list.
@@ -116,7 +126,11 @@ Every view but By tag and Your asks draws Waiting on you above it, at most three
   Five is a page, never a limit on how much work runs.
 - **Backlog**,
   **Done · 7d**,
-  Waiting on you's own list,
+  Waiting on you's own list (Show all N),
+  and, apart from the ordinary views, the three lists the project pill's counts open: Waiting on you, Working and Idle (`boardCountedOf`, crew working now and idle for the last two):
+  every task that count counts for the focused project,
+  with no program folding, no Waiting on you band, no age cutoff, no pending move and no Stop confirmation carried over from the ordinary board,
+  its own pages, and Find and the tag chips set aside until the board is shown again (the Find command shows it),
   **Dropped · 7d** and **Earlier matches**:
   one lane as a list,
   twenty one-line rows a page - the key,

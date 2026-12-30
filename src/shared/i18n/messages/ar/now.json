@@ -50,6 +50,7 @@
   "nowPanelBoardEmptyBacklog": "لا شيء في المهام المؤجلة",
   "nowPanelBoardEmptyDropped": "لم يُسقط شيء هذا الأسبوع",
   "nowPanelBoardEmptyEarlier": "لا توجد مهام أقدم مطابقة",
+  "nowPanelBoardEmptyIdle": "لا شيء خامل",
   "nowPanelBoardEmptyLanded": "لم يكتمل شيء هذا الأسبوع",
   "nowPanelBoardEmptyQueued": "لا شيء في قائمة الانتظار",
   "nowPanelBoardEmptyWaiting": "لا شيء بانتظارك",
@@ -60,6 +61,7 @@
   "nowPanelBoardLandedAsks": "أُفلتت البطاقة وتسأل مرة واحدة. الإلغاء يعيدها.",
   "nowPanelBoardLaneDropped": "أُسقطت · 7 أيام",
   "nowPanelBoardLaneEarlier": "نتائج بحث أقدم",
+  "nowPanelBoardLaneIdle": "خامل",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "zero": "{lane}، {count} مهمة",

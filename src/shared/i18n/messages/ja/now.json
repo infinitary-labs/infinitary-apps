@@ -40,6 +40,7 @@
   "nowPanelBoardEmptyBacklog": "バックログは空です",
   "nowPanelBoardEmptyDropped": "今週取りやめたものはありません",
   "nowPanelBoardEmptyEarlier": "一致する以前のタスクはありません",
+  "nowPanelBoardEmptyIdle": "アイドルのものはありません",
   "nowPanelBoardEmptyLanded": "今週完了したものはありません",
   "nowPanelBoardEmptyQueued": "待機中のものはありません",
   "nowPanelBoardEmptyWaiting": "あなたを待っているものはありません",
@@ -50,6 +51,7 @@
   "nowPanelBoardLandedAsks": "タイルをドロップしました。一度だけ確認します。キャンセルすると元に戻ります。",
   "nowPanelBoardLaneDropped": "取りやめ · 7日",
   "nowPanelBoardLaneEarlier": "以前の該当タスク",
+  "nowPanelBoardLaneIdle": "アイドル",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "other": "{lane}、{count}件のタスク"

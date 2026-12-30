@@ -11,6 +11,7 @@ import {
   type BoardLane,
   type BoardTile,
   boardChipsOf,
+  boardCountedOf,
   boardEarlierOf,
   boardLaneOf,
   boardNavMove,
@@ -919,5 +920,77 @@ describe("the Working column's resting tiles (INF-7344)", () => {
       "FI3-2",
       "FI3-1",
     ]);
+  });
+});
+
+// The captain's ask (SCR-454): each count on the top bar's project pill opens its
+// own list. The board lists Working's tiles by the pill's two marks.
+describe("the lists the project pill's counts open", () => {
+  const posture = (state: "active" | "idle", reason: string, rest: object = {}) =>
+    ({ workPosture: { state, reason, ...rest } }) as object;
+  const mixed = (projectId: string) => [
+    task({
+      id: `${projectId}-turn`,
+      key: `${projectId}-1`,
+      projectId,
+      status: "active",
+      activity: "running",
+      ...posture("active", "turn"),
+    }),
+    task({
+      id: `${projectId}-checks`,
+      key: `${projectId}-2`,
+      projectId,
+      status: "active",
+      activity: "idle",
+      ...posture("idle", "checks"),
+    }),
+    task({
+      id: `${projectId}-off`,
+      key: `${projectId}-3`,
+      projectId,
+      status: "active",
+      activity: "idle",
+      ...posture("idle", "captain", { putOff: "word" }),
+    }),
+    task({ id: `${projectId}-ask`, key: `${projectId}-4`, projectId, waitingCardId: "card-1" }),
+  ];
+  const tasks = [...mixed("a"), ...mixed("b")];
+  const projects = [project({ id: "a", key: "A" }), project({ id: "b", key: "B" })];
+
+  const keysOf = (count: "waiting" | "now" | "idle", projectId: string | null) =>
+    boardCountedOf(board(tasks, projects), count, projectId).map((tile) => tile.task.key);
+
+  it("lists working, idle and waiting tasks apart, each task in one list", () => {
+    expect(keysOf("now", null)).toEqual(["a-1", "b-1"]);
+    expect(keysOf("idle", null)).toEqual(["a-2", "b-2"]);
+    expect(keysOf("waiting", null)).toEqual(["a-4", "b-4"]);
+  });
+
+  it("lists only the focused project's tasks in each", () => {
+    expect(keysOf("now", "b")).toEqual(["b-1"]);
+    expect(keysOf("idle", "b")).toEqual(["b-2"]);
+    expect(keysOf("waiting", "b")).toEqual(["b-4"]);
+  });
+
+  it("lists every task the pill counts, a program's part included", () => {
+    const part = task({
+      id: "part",
+      key: "a-5",
+      projectId: "a",
+      parentId: "a-program",
+      status: "active",
+      activity: "running",
+      ...posture("active", "turn"),
+    });
+    const program = task({ id: "a-program", key: "a-6", projectId: "a", program: true } as never);
+    const all = board([...tasks, program, part], projects);
+    // The ordinary board folds a program's parts away; the count still counts them.
+    expect(
+      boardTilesOf(all, noFilter)
+        .get("working")
+        ?.map((tile) => tile.task.key),
+    ).not.toContain("a-5");
+    expect(boardCountedOf(all, "now", "a").map((tile) => tile.task.key)).toContain("a-5");
   });
 });

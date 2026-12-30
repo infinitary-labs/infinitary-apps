@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "project-pill-counts-open-board",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Press a count on the top bar's project pill to list those tasks",
+      "body": "Pressing the waiting on you, working or idle count on the project pill now opens the task board on that status's own list for the focused project, where each task opens its card or record. Pressing the project's name still opens the row of projects.",
+      "noPicture": "The counts look the same; the press opens the task board, which has its own picture.",
+      "provenance": {
+        "origin": "change"
+      },
+      "docsSite": ["projects"]
+    }
+  ],
+  "exclusions": []
+}

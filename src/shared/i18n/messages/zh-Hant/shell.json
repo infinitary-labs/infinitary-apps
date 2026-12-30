@@ -123,6 +123,9 @@
   "shellNextKeysThen": "接著",
   "shellProjectAll": "所有專案",
   "shellProjectCloseRow": "關閉專案列",
+  "shellProjectCountIdle": "檢視 {count} 項閒置任務",
+  "shellProjectCountWaiting": "檢視 {count} 項等你處理的任務",
+  "shellProjectCountWorking": "檢視 {count} 項進行中的任務",
   "shellProjectFocusPill": "聚焦在一個專案：{words}",
   "shellProjectFocusRow": "聚焦在一個專案",
   "shellProjectMoreCount": {

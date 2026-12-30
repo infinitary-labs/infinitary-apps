@@ -177,8 +177,9 @@ Tác vụ đã bắt đầu vẫn ở nguyên chỗ khi bạn thay đổi mục 
 ## Tập trung vào một dự án {#focus-on-one-project}
 
 Khi có từ hai dự án trở lên, thanh trên cùng hiển thị một nút dự án.
-Nhấn vào nút đó, hoặc nhấn ⇧⌘P (Ctrl+Shift+P trên Linux và Windows), để mở một hàng gồm các dự án của bạn.
+Nhấn vào tên hoặc mũi tên, hoặc nhấn ⇧⌘P (Ctrl+Shift+P trên Linux và Windows), để mở một hàng gồm các dự án của bạn.
 Mỗi nút đếm số tác vụ đang chờ bạn, số thủy thủ đang làm việc và số tác vụ đang nghỉ dưới Đang làm, chẳng hạn một tác vụ đang chờ các kiểm tra của nó.
+Nhấn một con số để mở bảng tác vụ ở danh sách của trạng thái đó cho dự án đang tập trung; mỗi tác vụ mở thẻ hoặc bản ghi của nó ở đó.
 Chọn một dự án để tập trung cửa sổ vào dự án đó.
 
 Trong khi một dự án đang được tập trung:

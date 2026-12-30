@@ -123,6 +123,9 @@
   "shellNextKeysThen": "続けて",
   "shellProjectAll": "すべてのプロジェクト",
   "shellProjectCloseRow": "プロジェクトの列を閉じる",
+  "shellProjectCountIdle": "アイドルの{count}件を表示",
+  "shellProjectCountWaiting": "あなた待ちの{count}件を表示",
+  "shellProjectCountWorking": "作業中の{count}件を表示",
   "shellProjectFocusPill": "プロジェクトに絞り込む：{words}",
   "shellProjectFocusRow": "プロジェクトに絞り込む",
   "shellProjectMoreCount": {

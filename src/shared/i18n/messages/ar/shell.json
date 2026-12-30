@@ -133,6 +133,9 @@
   "shellNextKeysThen": "ثم",
   "shellProjectAll": "كل المشاريع",
   "shellProjectCloseRow": "إغلاق صف المشاريع",
+  "shellProjectCountIdle": "عرض {count} خاملة",
+  "shellProjectCountWaiting": "عرض {count} بانتظارك",
+  "shellProjectCountWorking": "عرض {count} قيد العمل",
   "shellProjectFocusPill": "التركيز على مشروع: {words}",
   "shellProjectFocusRow": "التركيز على مشروع",
   "shellProjectMoreCount": {

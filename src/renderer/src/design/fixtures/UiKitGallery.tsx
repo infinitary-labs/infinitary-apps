@@ -114,6 +114,7 @@ export const HELPER_EXPORTS: readonly string[] = [
   "focusWithRing",
   "nowGroupOf",
   "nowGroupsOf",
+  "countedAs",
   "countsAsWorking",
   "WORKING_RESTS",
   "WORKING_REST_TITLES",

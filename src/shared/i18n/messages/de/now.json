@@ -42,6 +42,7 @@
   "nowPanelBoardEmptyBacklog": "Nichts im Backlog",
   "nowPanelBoardEmptyDropped": "Diese Woche nichts aufgegeben",
   "nowPanelBoardEmptyEarlier": "Keine früheren Aufgaben passen",
+  "nowPanelBoardEmptyIdle": "Nichts im Leerlauf",
   "nowPanelBoardEmptyLanded": "Diese Woche nichts fertig",
   "nowPanelBoardEmptyQueued": "Nichts eingereiht",
   "nowPanelBoardEmptyWaiting": "Nichts wartet auf dich",
@@ -52,6 +53,7 @@
   "nowPanelBoardLandedAsks": "Die Kachel wurde abgelegt und fragt einmal. Abbrechen bringt sie zurück.",
   "nowPanelBoardLaneDropped": "aufgegeben · 7 T.",
   "nowPanelBoardLaneEarlier": "frühere Treffer",
+  "nowPanelBoardLaneIdle": "im Leerlauf",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} Aufgabe",

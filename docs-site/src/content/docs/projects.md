@@ -177,8 +177,9 @@ A task that has started stays where it is when you change this.
 ## Focus on one project
 
 With two projects or more, the top bar shows a project pill.
-Press it, or press ⇧⌘P (Ctrl+Shift+P on Linux and Windows), to open a row of your projects.
+Press its name or arrow, or press ⇧⌘P (Ctrl+Shift+P on Linux and Windows), to open a row of your projects.
 Each pill counts the tasks that wait on you, the crew working now and the tasks that sit idle under Working, such as one waiting for its checks.
+Press a count to open the task board on that status's own list, for the focused project, where each task opens its card or record.
 Pick a project to focus the window on it.
 
 While a project is in focus:

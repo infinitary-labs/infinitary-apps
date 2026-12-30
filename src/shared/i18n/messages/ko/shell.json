@@ -123,6 +123,9 @@
   "shellNextKeysThen": "그다음",
   "shellProjectAll": "모든 프로젝트",
   "shellProjectCloseRow": "프로젝트 줄 닫기",
+  "shellProjectCountIdle": "유휴 {count}개 보기",
+  "shellProjectCountWaiting": "내 응답을 기다리는 {count}개 보기",
+  "shellProjectCountWorking": "작업 중인 {count}개 보기",
   "shellProjectFocusPill": "프로젝트에 집중: {words}",
   "shellProjectFocusRow": "프로젝트에 집중",
   "shellProjectMoreCount": {

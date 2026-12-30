@@ -46,6 +46,7 @@
   "nowPanelBoardEmptyBacklog": "V backlogu nic není",
   "nowPanelBoardEmptyDropped": "Tento týden nebylo nic vzdáno",
   "nowPanelBoardEmptyEarlier": "Žádné odpovídající starší úkoly",
+  "nowPanelBoardEmptyIdle": "Nic nečinného",
   "nowPanelBoardEmptyLanded": "Tento týden nebylo nic dokončeno",
   "nowPanelBoardEmptyQueued": "Ve frontě nic není",
   "nowPanelBoardEmptyWaiting": "Nic na vás nečeká",
@@ -56,6 +57,7 @@
   "nowPanelBoardLandedAsks": "Dlaždice je na místě a jednou se zeptá. „Zrušit“ ji vrátí zpět.",
   "nowPanelBoardLaneDropped": "vzdáno · 7 d",
   "nowPanelBoardLaneEarlier": "starší shody",
+  "nowPanelBoardLaneIdle": "nečinné",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} úkol",

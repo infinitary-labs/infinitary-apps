@@ -46,6 +46,7 @@
   "nowPanelBoardEmptyBacklog": "В бэклоге пусто",
   "nowPanelBoardEmptyDropped": "На этой неделе ничего не снято",
   "nowPanelBoardEmptyEarlier": "Нет подходящих более ранних задач",
+  "nowPanelBoardEmptyIdle": "Простаивающих нет",
   "nowPanelBoardEmptyLanded": "На этой неделе ничего не завершено",
   "nowPanelBoardEmptyQueued": "В очереди пусто",
   "nowPanelBoardEmptyWaiting": "Вас ничего не ждёт",
@@ -56,6 +57,7 @@
   "nowPanelBoardLandedAsks": "Плитка опущена и спросит один раз. «Отменить» вернёт её.",
   "nowPanelBoardLaneDropped": "снято · 7 д",
   "nowPanelBoardLaneEarlier": "более ранние совпадения",
+  "nowPanelBoardLaneIdle": "простаивает",
   "nowPanelBoardListLabel": {
     "plural": "count",
     "one": "{lane}, {count} задача",

@@ -279,7 +279,7 @@ describe("what a change that cites none of the turn's words is told first", () =
   });
 
   it("names the clicked card as the citation that confirms when it showed these words, and that citation does", async () => {
-    const h = setup({ silent: true });
+    const h = setup({ silent: true, crewKnowledge: true });
     const knowledge = h.knowledge as KnowledgeService;
     bindDirections(h.agent, knowledge);
     const text = "Run checks on self-hosted and hosted runners without asking.";

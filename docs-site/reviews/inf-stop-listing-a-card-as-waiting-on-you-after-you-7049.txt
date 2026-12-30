@@ -42,3 +42,14 @@ reviewed ru/cards-and-decisions.md #putting-a-card-aside read=395b6b39459e3de5 l
 reviewed vi/cards-and-decisions.md #putting-a-card-aside read=395b6b39459e3de5 lines=bcd135eb,22c061e5,053ab79b,749d011a,aa906d0d,efb74f83,d9d732f4,636bb7b4
 reviewed zh-hans/cards-and-decisions.md #putting-a-card-aside read=395b6b39459e3de5 lines=bcd135eb,22c061e5,053ab79b,749d011a,aa906d0d,efb74f83,d9d732f4,636bb7b4
 reviewed zh-hant/cards-and-decisions.md #putting-a-card-aside read=395b6b39459e3de5 lines=bcd135eb,22c061e5,053ab79b,749d011a,aa906d0d,efb74f83,d9d732f4,636bb7b4
+reviewed ar/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed de/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed es/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed fr/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed ja/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed ko/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed pt-br/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed ru/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed vi/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed zh-hans/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4
+reviewed zh-hant/cards-and-decisions.md #putting-a-card-aside read=ceea2785adbe22a9 lines=bcd135eb,22c061e5,053ab79b,749d011a,7e5812c2,36fc22cf,efb74f83,d9d732f4,636bb7b4

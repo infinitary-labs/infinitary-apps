@@ -221,7 +221,8 @@ Khi đang tập trung vào một dự án, **Đặt mọi thẻ sang một bên 
 Để đưa một thẻ trở lại, hãy nhấp vào tác vụ của nó trong Tác vụ.
 Thuyền phó của bạn chỉ đặt một thẻ sang một bên khi bạn yêu cầu, và có thể đưa một thẻ hoặc mọi thẻ trở lại.
 Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng.
-Thẻ đã đóng trở lại ở chế độ chỉ đọc, trừ một bước bạn đã chọn **Để sau**, vì thẻ đó trở lại cùng các lựa chọn để hỏi lại.
+Thẻ đã đóng trở lại ở chế độ chỉ đọc, với hai ngoại lệ.
+Một bước bạn đã chọn **Để sau** trở lại cùng các lựa chọn để hỏi lại.
 Thẻ bạn đã đặt sang một bên mà kết thúc khi vẫn còn các lựa chọn hoặc lời bạn chưa gửi sẽ trở lại, được đánh dấu là đã kết thúc và vẫn giữ chúng trên thẻ, để bạn có thể gửi đi hoặc đóng thẻ.
 Khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
 Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cùng thẻ đó.

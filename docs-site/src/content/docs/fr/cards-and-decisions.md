@@ -221,7 +221,8 @@ Quand un projet est sélectionné, **Mettre toutes les cartes de côté ou les r
 Pour ramener une carte, cliquez sur sa tâche dans Tâches.
 Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
 Vous pouvez désigner la carte avec vos propres mots, même une carte fermée.
-Une carte fermée revient en lecture seule, sauf une étape laissée avec **Pas maintenant**, qui revient avec ses choix pour poser de nouveau la question.
+Une carte fermée revient en lecture seule, à deux exceptions près.
+Une étape laissée avec **Pas maintenant** revient avec ses choix pour poser de nouveau la question.
 Une carte que vous aviez mise de côté et qui s’est terminée avec des choix ou des mots non envoyés revient marquée comme terminée, en les gardant pour que vous puissiez les envoyer ou la fermer.
 Quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
 Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -867,6 +868,25 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("project-filter").performClick()
         assertTrue("Harbour guide works now, so it comes before Website", top("p-gui") < top("p-web"))
         picture("filter-busy-first")
+    }
+
+    /** The review of issue #889's change: a project archived while Filter is open keeps its row, so none moves, and cannot be picked. */
+    @Test fun aProjectArchivedWhileFilterIsOpenKeepsItsRowOff() {
+        val board = projectFocus["board"]!!
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
+        val session = inReach(computer)
+        compose.onNodeWithTag("project-filter").performClick()
+        val opened = compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y
+        val archived = board["projects"].list.map { if (it["id"].text == "p-har") JsonObject(it.jsonObject + ("archived" to JsonPrimitive(true))) else it }
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:tasks", "payload" to JsonObject(board.jsonObject + ("projects" to JsonArray(archived))))
+        until { session.taskBoard.value?.projects?.single { it.id == "p-har" }?.archived == true }
+        compose.onNodeWithTag("filter-p-har").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
+        assertEquals(opened, compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y)
+        picture("filter-archived-while-open")
+        compose.onNodeWithTag("filter-p-web").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("focus-row").assert(hasAnyDescendant(hasText("Website")))
     }
 
     /**

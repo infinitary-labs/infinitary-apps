@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import { offersProject } from "@shared/projectFocus";
 import { projectFocus, usePillsWhileOpen, useProjectFocus } from "../app/projectFocus";
 import { CHECK } from "./icons";
 import { projectCounts } from "./PhoneBar";
@@ -13,7 +14,9 @@ export function PhoneFilter() {
   const setFilterOpen = usePhoneStore((s) => s.setFilterOpen);
   const close = () => setFilterOpen(false);
   if (!pills) return null;
+  const gone = (id: string | null) => id !== null && !offersProject(live, id);
   const pick = (id: string | null) => {
+    if (gone(id)) return;
     projectFocus.pick(id);
     close();
   };
@@ -37,6 +40,7 @@ export function PhoneFilter() {
             type="button"
             role="radio"
             aria-checked={row.id === focus}
+            aria-disabled={gone(row.id) || undefined}
             className="phone-row"
             data-phone-project={row.id ?? "all"}
             onClick={() => pick(row.id)}

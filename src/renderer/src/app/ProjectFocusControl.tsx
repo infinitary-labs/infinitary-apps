@@ -1,6 +1,6 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { elsewhereWords, type ProjectPill } from "@shared/projectFocus";
+import { elsewhereWords, offersProject, type ProjectPill } from "@shared/projectFocus";
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconButton } from "../design";
@@ -26,7 +26,8 @@ import { projectFocus, usePillsWhileOpen, useProjectFocus } from "./projectFocus
  * projects), and a quiet tail says how many tasks wait on the captain in
  * other projects, which opens the row. A row too wide for the bar's room
  * ends in a +N pill that lists the rest. The row and that list keep the pills
- * they opened with until the row folds (`usePillsWhileOpen`).
+ * they opened with until the row folds (`usePillsWhileOpen`); a project that
+ * went meanwhile keeps its place, off.
  */
 
 /** The bar's room the row may take, in the bar's own coordinates. */
@@ -110,6 +111,7 @@ type Item = CountsOf & { id: string; name: string; key?: string };
 
 function OptionPill({
   item,
+  gone,
   checked,
   stop,
   keep,
@@ -118,6 +120,8 @@ function OptionPill({
   setRef,
 }: {
   item: Item;
+  /** Archived or removed since the row opened: its pill keeps its place and cannot be picked. */
+  gone: boolean;
   checked: boolean;
   stop: boolean;
   /** The pill a pick or a fold keeps in sight while the others fold into it. */
@@ -144,6 +148,7 @@ function OptionPill({
       role="radio"
       className="fm-pf-pill fm-pf-slide"
       aria-checked={checked ? "true" : "false"}
+      aria-disabled={gone ? "true" : undefined}
       aria-label={wordsOf(item.name, item)}
       tabIndex={stop ? 0 : -1}
       data-project-focus-option={item.key ?? "all"}
@@ -158,20 +163,22 @@ function OptionPill({
       // enter: the row opens under the pointer that pressed the folded pill,
       // and the browser reports that pill entered with no movement, which
       // dimmed every crewmate on a still click (INF-1292).
-      onPointerMove={() => projectFocus.setRest(item.id)}
+      onPointerMove={() => projectFocus.setRest(gone ? null : item.id)}
       onPointerLeave={(event) => {
         rest.onPointerLeave(event);
         projectFocus.setRest(null);
       }}
       onFocus={(event) => {
         rest.onFocus(event);
-        projectFocus.setRest(item.id);
+        projectFocus.setRest(gone ? null : item.id);
       }}
       onBlur={(event) => {
         rest.onBlur(event);
         projectFocus.setRest(null);
       }}
-      onClick={() => onPick(item.id)}
+      onClick={() => {
+        if (!gone) onPick(item.id);
+      }}
     >
       {item.name}
       <Counts waiting={item.waiting} working={item.working} idle={item.idle} />
@@ -187,7 +194,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   const openKeys = useCommandKeys("project-focus.open");
   const clearKeys = useCommandKeys("project-focus.clear");
   const [phase, setPhase] = useState<Phase>("closed");
-  const pills = usePillsWhileOpen(state.pills, state.open || phase !== "closed");
+  const pills = usePillsWhileOpen(state.pills, state.open, phase !== "closed");
   const [placement, setPlacement] = useState<Placement | null>(null);
   const [stop, setStop] = useState<string>("all");
   const [menu, setMenu] = useState(false);
@@ -461,6 +468,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
             <OptionPill
               key={item.id}
               item={item}
+              gone={item.id !== "all" && !offersProject(state.pills, item.id)}
               checked={(focus ?? "all") === item.id}
               stop={stop === item.id}
               keep={keep === item.id}
@@ -506,6 +514,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       {menu && hidden.length > 0 && (
         <MoreMenu
           projects={hidden}
+          offers={(id) => offersProject(state.pills, id)}
           focus={focus}
           at={moreRef.current?.offsetLeft ?? 0}
           onPick={pick}
@@ -565,11 +574,13 @@ function SummaryPill({
 
 function MoreMenu({
   projects,
+  offers,
   focus,
   at,
   onPick,
 }: {
   projects: readonly ProjectPill[];
+  offers: (id: string) => boolean;
   focus: string | null;
   at: number;
   onPick: (id: string) => void;
@@ -611,8 +622,11 @@ function MoreMenu({
           role="menuitemradio"
           className="fm-pf-item"
           aria-checked={focus === project.id ? "true" : "false"}
+          aria-disabled={offers(project.id) ? undefined : "true"}
           data-project-focus-option={project.key}
-          onClick={() => onPick(project.id)}
+          onClick={() => {
+            if (offers(project.id)) onPick(project.id);
+          }}
         >
           {project.name}
           <span style={{ display: "inline-flex", gap: 6 }}>

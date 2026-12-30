@@ -607,6 +607,10 @@ html[data-phone-reading] [data-stage-entry="shown"] [data-card-head-words] > [da
 button.phone-row:active {
   background: var(--bg-2);
 }
+button.phone-row[aria-disabled="true"] {
+  background: transparent;
+  opacity: 0.4;
+}
 .phone-row:focus-visible {
   outline-offset: -2px;
 }

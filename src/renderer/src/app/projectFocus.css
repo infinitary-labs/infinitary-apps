@@ -39,7 +39,7 @@
     color var(--dur-fast);
 }
 
-.fm-pf-pill:hover {
+.fm-pf-pill:not([aria-disabled="true"]):hover {
   background: var(--bg-3);
 }
 
@@ -100,6 +100,13 @@
 /* Measured before it is drawn: the row as wide as every pill. */
 [data-project-focus="measuring"] {
   visibility: hidden;
+}
+
+/* A project that went while its list is open: its place stays, so the others do not move. */
+.fm-pf-pill[aria-disabled="true"],
+.fm-pf-item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /*
@@ -173,7 +180,7 @@
   text-align: start;
 }
 
-.fm-pf-item:hover {
+.fm-pf-item:not([aria-disabled="true"]):hover {
   background: var(--bg-3);
 }
 

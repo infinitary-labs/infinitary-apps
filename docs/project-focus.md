@@ -33,6 +33,8 @@ an open row,
 its +N menu,
 and an open Filter sheet on a phone keep the order and the counts they opened with until they close,
 so no pill moves under a press (`usePillsWhileOpen`).
+A project archived or removed while a list is open keeps its place there, dimmed, and cannot be picked (`offersProject`).
+Opening the row again while it still folds takes the order as it is then.
 The counts hold with the order because a count that comes or goes changes its pill's width and shifts every pill after it.
 A project of several repositories gets one pill, which counts and focuses the tasks of every repository in it.
 Scratch (the project with no repository) and the app's own workspace, personal, get one only while each has a task the Tasks panel lists (the captain's answer to INF-1292).
@@ -237,7 +239,10 @@ Before the board is read at launch the saved focus holds, so a restart never sho
   moving onto a pill lighting its project (INF-1292),
   and Esc from the message box folding the row that click opened (INF-1294);
   `tests/browser/project-focus-order.test.tsx` holds every pill still while the board changes under the open row,
-  and the new order to the next opening;
+  the new order to the next opening,
+  even one made while the row still folds,
+  and an archived project's pill and menu item in their place and off;
+  `tests/browser/phone-filter-order.test.tsx` holds the same of Filter's rows on a paired browser's phone layout;
   `tasks-search.spec.ts` and `task-board.spec.ts` cover the chips as the one focus;
   the phone's `project-filter` part (`testProjectFilter`) picks a project from Filter on an iPhone and an iPad,
   narrows Tasks,

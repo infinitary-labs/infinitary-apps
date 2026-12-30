@@ -145,6 +145,16 @@ export function projectSummaryOf(
   };
 }
 
+/**
+ * Whether `id` can still be picked, by the pills as they are now. An open list
+ * draws the pills it opened with, so it may still show a project that was
+ * archived or removed meanwhile; a pick of that one would be saved and take
+ * the focus by surprise if the project came back.
+ */
+export function offersProject(pills: ProjectPills | null, id: string): boolean {
+  return pills?.projects.some((project) => project.id === id) ?? false;
+}
+
 /** The pill shows only while there is a choice: two projects or more. */
 export function pillShown(pills: ProjectPills): boolean {
   return pills.projects.length >= 2;

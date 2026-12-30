@@ -147,16 +147,23 @@ export function useProjectFocus(): ProjectFocusState {
 }
 
 /**
- * The pills an open list draws: the ones it opened with until it closes, so no
- * pill moves or resizes under a pointer about to press it (issue #889). The
+ * The pills an open list draws: the ones it opened with until it has closed, so
+ * no pill moves or resizes under a pointer about to press it (issue #889). The
  * counts are held with the order: a count that comes or goes changes a pill's
- * width and shifts every pill after it.
+ * width and shifts every pill after it. `closing` keeps them while the list
+ * plays its way shut; opening it again then takes the pills as they are now.
  */
-export function usePillsWhileOpen(live: ProjectPills | null, open: boolean): ProjectPills | null {
+export function usePillsWhileOpen(
+  live: ProjectPills | null,
+  open: boolean,
+  closing = false,
+): ProjectPills | null {
   const [held, setHeld] = useState<ProjectPills | null>(null);
-  if (open && held === null && live !== null) setHeld(live);
-  if (!open && held !== null) setHeld(null);
-  return (open ? held : null) ?? live;
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) setWasOpen(open);
+  if (open && (!wasOpen || held === null) && held !== live) setHeld(live);
+  if (!open && !closing && held !== null) setHeld(null);
+  return held ?? live;
 }
 
 /** The focus that holds now, read as it changes; null is All projects. */

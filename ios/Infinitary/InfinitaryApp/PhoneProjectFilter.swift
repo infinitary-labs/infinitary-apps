@@ -32,7 +32,7 @@ struct PhoneFilterButton: View {
 /// Sections stack in one scroller, so a Tags section can join under Project.
 /// On a keyboard it opens with focus on the checked row: the arrows move, Return or Space picks and Escape closes.
 /// The rows stay as they were when the sheet opened: tasks start and stop at any moment, and a project that moved forward
-/// then would slide another row under the finger.
+/// then would slide another row under the finger. A project archived or removed meanwhile keeps its row, off.
 struct PhoneFilterSheet: View {
     let session: ReadOnlySession
     @Environment(\.dismiss) private var dismiss
@@ -102,6 +102,8 @@ struct PhoneFilterSheet: View {
             }
         }
         .buttonStyle(PhoneRowStyle())
+        // Inside focusable, so a row that turns off keeps its focus: without it the arrows and Escape would reach nothing.
+        .disabled(!offered(id))
         .accessibilityLabel(title).accessibilityValue(line)
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityIdentifier("project-filter-\(id)")
@@ -112,7 +114,10 @@ struct PhoneFilterSheet: View {
         .onPlainKey(.upArrow) { focusedRow = step(order, from: id, by: -1) }
     }
 
+    private func offered(_ id: String) -> Bool { id == Self.allRow || session.projectPills.offers(id) }
+
     private func pick(_ id: String) {
+        guard offered(id) else { return }
         session.savedProjectFocus = id == Self.allRow ? nil : id
         dismiss()
     }

@@ -26,6 +26,8 @@ public enum PhoneProjectFocus {
         public let idle: Int
         /// The Mac's `pillShown`: the Filter button shows only while there is a choice, two projects or more.
         public var shown: Bool { projects.count >= 2 }
+        /// The Mac's `offersProject`: whether a project an open Filter still draws can be picked, by the pills as they are now.
+        public func offers(_ project: String) -> Bool { projects.contains { $0.id == project } }
         /// Before the board is read: no project, and nothing waiting, working or idle.
         public static let none = Pills(projects: [], waiting: 0, working: 0, idle: 0)
     }

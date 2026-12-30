@@ -19,6 +19,9 @@ object PhoneProjectFocus {
         /** The Mac's `pillShown`: the Filter button shows only while there is a choice, two projects or more. */
         val shown: Boolean get() = projects.size >= 2
 
+        /** The Mac's `offersProject`: whether a project an open Filter still draws can be picked, by the pills as they are now. */
+        fun offers(project: String): Boolean = projects.any { it.id == project }
+
         companion object {
             /** Before the board is read: no project, and nothing waiting, working or idle. */
             val none = Pills(emptyList(), 0, 0, 0)

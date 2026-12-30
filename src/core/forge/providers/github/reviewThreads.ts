@@ -6,8 +6,11 @@ import {
   threadNodeId,
 } from "@shared/reviewThreads";
 import { z } from "zod";
+import type { ForgeApiResponse } from "../../api";
 import { ForgeError, ForgeWriteError, isSignInForgeFailure } from "../../forge";
+import { answerFailureOf } from "./failures";
 
+// i18n-exempt: GraphQL field selection, not display text
 const THREAD_FIELDS = "id isResolved viewerCanResolve viewerCanUnresolve";
 const LIST_THREADS = `query ReviewThreads($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
@@ -27,6 +30,33 @@ const THREAD_MUTATIONS = {
   resolve: "resolveReviewThread",
   unresolve: "unresolveReviewThread",
 } as const;
+
+const graphEnvelope = z.object({
+  data: z.unknown(),
+  errors: z.array(z.object({ type: z.string().optional() })).optional(),
+});
+
+export function reviewThreadGraphqlData(answer: ForgeApiResponse, place: string): unknown {
+  if (answer.status !== 200) throw answerFailureOf(answer, "POST", "/graphql", place);
+  let envelope: unknown;
+  try {
+    envelope = JSON.parse(answer.body);
+  } catch {
+    throw new ForgeError("refused", "GitHub did not return a JSON review thread response.");
+  }
+  const parsed = graphEnvelope.safeParse(envelope);
+  if (!parsed.success || !parsed.data.data || parsed.data.errors?.length) {
+    if (parsed.success && parsed.data.errors?.some(({ type }) => type === "RATE_LIMITED"))
+      throw answerFailureOf({ ...answer, status: 429 }, "POST", "/graphql", place);
+    if (
+      parsed.success &&
+      parsed.data.errors?.some(({ type }) => type === "FORBIDDEN" || type === "UNAUTHORIZED")
+    )
+      throw new ForgeError("permission", "GitHub refused access to the review thread.");
+    throw new ForgeError("refused", "GitHub did not return a complete review thread response.");
+  }
+  return parsed.data.data;
+}
 
 const reading = z.object({ id: threadNodeId, isResolved: z.boolean() });
 const permissions = reading.extend({

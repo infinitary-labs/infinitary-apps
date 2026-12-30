@@ -1,6 +1,7 @@
 package com.getinfinitary.app
 
 import android.os.Build
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusable
@@ -67,6 +68,7 @@ fun PhoneSheet(
     val holds = remember { mutableStateOf(false) }
     // The sheet is a window of its own, so only its content reads the focus manager that moves among its stops.
     val inside = remember { mutableStateOf<FocusManager?>(null) }
+    val host = remember { mutableStateOf<View?>(null) }
     val closing = rememberCoroutineScope()
     fun close() { closing.launch { state.hide() }.invokeOnCompletion { onClose() } }
     ModalBottomSheet(
@@ -83,6 +85,11 @@ fun PhoneSheet(
             when {
                 event.type != KeyEventType.KeyDown -> false
                 onKey(event, itself.value) -> true
+                // A web view with the focus takes every key it forwards to its page, so Escape would never come back up
+                // to the sheet from there; `findFocus` answers the sheet's own view while a Compose field holds it.
+                event.key == Key.Escape && host.value?.let { view -> view.findFocus().let { it != null && it !== view } } == true -> {
+                    onClose(); true
+                }
                 // From the sheet itself an arrow has nothing beside it to move to, so either arrow enters the sheet at its first stop.
                 itself.value && (event.key == Key.DirectionDown || event.key == Key.DirectionUp) ->
                     inside.value?.moveFocus(FocusDirection.Next) == true
@@ -104,7 +111,8 @@ fun PhoneSheet(
         PhoneMotion.Signal(state) { !state.isAnimationRunning }
         val window = LocalWindowInfo.current
         val focusManager = LocalFocusManager.current
-        SideEffect { inside.value = focusManager }
+        val view = LocalView.current
+        SideEffect { inside.value = focusManager; host.value = view }
         LaunchedEffect(focus, window.isWindowFocused, holds.value) { if (!holds.value) runCatching { focus.requestFocus() } }
         // A half-open sheet stays where it is as the keyboard rises over it, and Compose scrolls a focused field only
         // within the sheet, so a field there, such as Your computer's address, would sit under the keyboard. The sheet

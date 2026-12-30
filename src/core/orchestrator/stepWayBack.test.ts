@@ -1,8 +1,13 @@
+import type { FmEvent } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
 import type { RequiredAction } from "@shared/requiredActions";
 import { describe, expect, it } from "vitest";
 import { fakeCrewmate, fakeCrewTimersEachTest, setup } from "../../../tests/helpers/crewHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { CoreServices } from "../coreServices";
+import { CaptainPlaces } from "../devices/captainPlaces";
+import { createCoreDispatcher } from "../dispatcher";
+import type { HostCapabilities } from "../host";
 import { seedTask } from "../tasks/seedTask";
 import { stepWayBack } from "../tasks/stepWaits";
 import { TaskGraph } from "../tasks/taskGraph";
@@ -169,22 +174,43 @@ describe("a step's way back (bounded check, INF-14081 part step-way-back)", () =
   });
 
   // Issue #734: a step left with Not now waits on the captain again once its card is shown, such
-  // as by a schedule, which has only the closed card's id. It opened read-only and asked nothing.
+  // as by a schedule, which has only the closed card's id. The request a window, a phone and
+  // `show-card` send runs here through the real dispatcher.
   it("puts a put-off step's card up again when it is shown by its id, and no finished step's", async () => {
     const f = await shownStep();
-    const { cards } = f.h.supervisor;
-    f.h.supervisor.cardActions.act(f.cardId, "defer");
+    const { supervisor, tasks } = f.h;
+    const shown: FmEvent[] = [];
+    const dispatch = createCoreDispatcher({
+      services: {
+        supervisor,
+        tasks,
+        broadcastEvent: (event: FmEvent) => shown.push(event),
+        captainPlaces: new CaptainPlaces({ devices: () => [], now: () => Date.now() }),
+      } as unknown as CoreServices,
+      host: { app: { version: "0.0.0-test", platform: "darwin" } } as unknown as HostCapabilities,
+      emit: () => {},
+    });
+    const choices = ["confirm", "defer", "failed"];
+    const offered = (card: { actions: { id: string }[] } | undefined) =>
+      card?.actions.map((action) => action.id).sort();
+    supervisor.cardActions.act(f.cardId, "defer");
     expect(f.card()).toBeUndefined();
-    cards.presentPutOffStep(f.cardId);
-    expect(f.card()?.actions.map((action) => action.id)).toEqual(
-      expect.arrayContaining(["defer", "confirm"]),
-    );
+    expect(askingDecision(f.record())).toBeNull();
+
+    expect(await dispatch("inf:cards:show", [f.cardId])).toMatchObject({ id: f.cardId });
+    expect(f.card()?.id).toBe(f.cardId);
+    expect(offered(f.card())).toEqual(choices);
     expect(f.record().delivery?.captainAction?.state).toBe("ready");
     expect(askingDecision(f.record())).not.toBeNull();
-    f.h.supervisor.cardActions.act(f.cardId, "confirm");
+    expect(shown.filter((event) => event.type === "past_card_shown")).toEqual([]);
+
+    supervisor.cardActions.act(f.cardId, "confirm");
     expect(f.record().status).toBe("done");
-    cards.presentPutOffStep(f.cardId);
+    await dispatch("inf:cards:show", [f.cardId]);
     expect(f.card()).toBeUndefined();
+    expect(shown.filter((event) => event.type === "past_card_shown")).toEqual([
+      { type: "past_card_shown", cardId: f.cardId },
+    ]);
   });
 
   it("names what brings the card back, in the order the waits hold it", async () => {

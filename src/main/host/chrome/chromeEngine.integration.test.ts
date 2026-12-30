@@ -747,6 +747,9 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       await press(page, "Build inner");
       await until(() => recorded.downloads[0]);
       expect(recorded.downloads.map((outcome) => outcome.state)).toEqual(["completed"]);
+      expect(readFileSync(join(downloads, "inner.json"), "utf8")).toBe(
+        '{"type":"service_account"}',
+      );
       page.close();
     },
   );
@@ -780,8 +783,9 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     const { open } = await opening();
     const held = await kept.open(open);
     held.allowCopies();
+    await held.load(local("/copies"));
     for (let reload = 1; reload <= 10; reload++) {
-      await held.load(local("/copies"));
+      expect(await held.reload()).toMatchObject({ ok: true });
       await until(() => textOf(held, "Copy in the frame never pressed"));
       await captainPress(held, "Copy in the frame");
       expect(

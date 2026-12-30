@@ -371,10 +371,9 @@ it("leaves a card's unticked rules as guidance in the same step as the ticked on
   );
 
   expect(knowledge.directions.waiting()).toEqual([]);
-  expect(knowledge.directions.read({ id: "small" })).toMatchObject({
-    state: "ready",
-    direction: { revision: 1, confirmed: undefined },
-  });
+  const small = knowledge.directions.read({ id: "small" });
+  expect(small).toMatchObject({ state: "ready", direction: { revision: 1 } });
+  expect(small).not.toHaveProperty("direction.confirmed");
 });
 
 describe("directions across a project's repositories", () => {

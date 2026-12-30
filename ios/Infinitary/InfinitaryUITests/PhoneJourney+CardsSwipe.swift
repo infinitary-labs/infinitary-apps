@@ -588,7 +588,7 @@ extension PhoneJourney {
 
         openBuildMenu(.chevron)
         picture("swipe-build-menu")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+        tapOnPhone(app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)), steady: usual)
         XCTAssertTrue(usual.waitForAbsence(timeout: 10), "A tap outside must close the menu: \(app.debugDescription)")
         XCTAssertFalse(buildPicks.exists, "Closing the menu must pick nothing")
 

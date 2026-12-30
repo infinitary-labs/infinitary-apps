@@ -1154,7 +1154,7 @@ with an older computer it is a plain button and approves with the usual settings
 - A start time is picked on the system's own wheel in a sheet, which Set keeps and Cancel leaves alone.
   The computer reads the clock time in the phone's time zone.
 - A pick starts nothing and never changes the button's words: the picks stand in one line above the buttons (`card-build-picks`) until Usual settings clears them.
-  The card scrolls to its end as a pick on this screen makes that line grow, so the button stays whole.
+  The card scrolls to its end after a pick on this screen, so the longer line leaves the button whole.
   They are a part of the card's draft, as a review button's model is.
 - The press carries them as `buildSettings` beside the answers, only on the button they were picked for.
   With an iPad's keyboard ⌥⌘1 opens the shown card's menu.

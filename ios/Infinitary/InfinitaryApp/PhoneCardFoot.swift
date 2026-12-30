@@ -170,11 +170,12 @@ extension PhoneCardPane {
             } else if !card.actions.isEmpty {
                 if broughtOver > 0 { broughtOverLine }
                 if let picks = footerOrder.lazy.compactMap(buildPicks).first {
-                    PhoneBuildPicksLine(picks: picks).modifier(PhoneLaidOut {
+                    PhoneBuildPicksLine(picks: picks).onChange(of: picks, initial: true) {
                         guard buildPicked, !back else { return }
                         buildPicked = false
-                        questionMoves += 1
-                    })
+                        // The change comes before the line's new height, which the scroll to the card's end must hold.
+                        DispatchQueue.main.async { questionMoves += 1 }
+                    }
                 }
                 PhoneChoiceRow {
                     // The Mac's Chat on a card with a masked field: the reply is typed on the thread's back, never beside it.
@@ -265,8 +266,10 @@ extension PhoneCardPane {
             picks: picks,
             read: { try await session.ask(.buildMenu, [.string(card.id), .string(id), picks?.computer.map { .string($0) } ?? .null]) },
             choose: {
+                let before = buildPicks(action)
                 session.cardDrafts.pick(card.id, build: $0, actionID: id)
-                buildPicked = buildPicks(action) != nil
+                let now = buildPicks(action)
+                buildPicked = now != nil && now != before && !showsBack
             },
             press: { if !endsTypingInstead() { choose(action) } })
             .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)

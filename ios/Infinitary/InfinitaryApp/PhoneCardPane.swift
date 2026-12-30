@@ -125,8 +125,8 @@ struct PhoneCardPane: View {
     /// Counts each time a question on the card's face, or the line of picks, is to be shown at the card's end: laid out
     /// (showsWhole), or a question brought back (keepQuestion).
     @State var questionMoves = 0
-    /// A setting was picked on this screen and the line naming it is not laid out yet: the line's growth then shows the
-    /// card's end, where a pick kept from before or made on another screen leaves the card where it is read.
+    /// A setting was just picked on this screen and the line does not name it yet: the line then shows the card's end as
+    /// its picks change, where a pick kept from before or made on another screen leaves the card where it is read.
     @State var buildPicked = false
     /// When that question is brought back (PhoneQuestionHold); an object, so a scroll's readings draw nothing.
     @State var questionHold = PhoneQuestionPlace()

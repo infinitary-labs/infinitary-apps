@@ -54,6 +54,13 @@ Infinitary 仍会显示 Claude 工作的费用：Claude Code 只把它报告给�
 在设置 → **智能** 中关闭 **视频生成**，就不会发送任何内容。
 请参阅[视频生成](/zh-hans/subscriptions-and-quota/#video-generation)。
 
+## 云沙盒中的代码 {#code-in-a-cloud-sandbox}
+
+让项目的命令在云沙盒中运行时，项目的代码、任务的文件和命令会发送到你允许的服务商：E2B、boat.dev 或 Agent37。
+它们只会进入你在那里的账户，而且只在你为这个项目允许之后才会发送。
+你的登录信息留在你的电脑上，机密只会在你允许的那次运行中进入沙盒。
+请参阅[云沙盒](/zh-hans/projects/#cloud-sandboxes)。
+
 ## 你的项目留在它们所在的地方 {#your-projects-go-where-they-live}
 
 船员在你电脑上的项目工作副本中工作。
@@ -182,7 +189,7 @@ Infinitary 每天读取一次大家共享的面板和操作手册的公开列表
 
 ## 使用摄像头或麦克风的卡片 {#a-card-that-uses-your-camera-or-microphone}
 
-卡片通过你允许的摄像头或麦克风看到或听到的内容，会留在那台电脑上，直到你在卡片里按下某处。
+卡片通过你允许的摄像头或麦克风看到或听到的内容，会留在那台电脑或手机上，直到你在卡片里按下某处。
 按下时，其中的一小部分可能会随你的回答一起发送，例如得分、一个动作或一小段声音。
 它会发送给编写这张卡片的大副或船员，因此也会发送给他们思考时使用的服务商。
 请参阅[使用摄像头或麦克风的卡片](/zh-hans/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone)。

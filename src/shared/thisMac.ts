@@ -176,6 +176,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     homeSettings: z.literal(true).optional(),
     /** The first mate there starts sharing a panel or runbook (`inf:settings:share`, docs/listing-share.md). */
     sharesListings: z.literal(true).optional(),
+    /** The first mate there says how an item and its shared copy stand (`inf:settings:listings:copies`). */
+    linksCopies: z.literal(true).optional(),
     /** The home checks the steps this computer can run over its own SSH. */
     adminSteps: z.literal(true).optional(),
     /**
@@ -243,6 +245,7 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     seenUpdates: z.literal(true).optional(),
     cardDrafts: z.literal(true).optional(),
     reviewModelMenu: z.literal(true).optional(),
+    buildMenu: z.literal(true).optional(),
     heardAt: z.number().int().nonnegative().nullable(),
     caughtUp: z.number().int().nonnegative(),
     /**

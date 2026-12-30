@@ -79,6 +79,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | claim (recorded claim) | twierdzenie | "Zapisane twierdzenie" |
 | clipboard | schowek | Where Copy value puts a secret's value. |
 | clone | sklonować | "Sklonowano", never "skopiowano". |
+| cloud sandbox (a provider's, where a task's commands run) | piaskownica w chmurze | Feminine, plural "piaskownice w chmurze". |
 | code host (where a project's repositories live, such as GitHub) | hosting kodu | Masculine; matches "hosting projektu". |
 | code owners | właściciele kodu | The project's own reviewers for a path, as GitHub names them. |
 | collection | kolekcja | |
@@ -99,6 +100,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | crew labels (the words under each crewmate in the crew animation) | podpisy załogi | Kept apart from "etykieta", a tag; "Co pokazuje podpis każdego członka załogi". |
 | Crew use (a secret's label for Always allowed or Asks you) | Użycie przez załogę | |
 | crewmate | członek załogi | Masculine, plural "członkowie załogi"; "załogant" is sailing slang. |
+| critic (the model a Critique press asks) | krytyk | On its plan card's Critique block. |
 | critique (a plan's) | krytyka |  |
 | custom API | własne API | A connection to a model server the person adds; "Dodaj własne API". |
 | decision / note (card kinds) | decyzja / notatka | |
@@ -355,6 +357,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | waiting on others (sub-line under Working) | czeka na innych | |
 | Waiting on you (board lane) | Czeka na ciebie | |
 | watch (on a crewmate's change while its checks run) | obserwowanie, obserwować | "Obserwowanie kończy się". |
+| web address (where a browser opens the first mate) | adres internetowy | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | wyszukiwanie w sieci | Exa Free keeps its own name. |
 | Website sign-ins | Logowania na stronach | |
 | where the project lives | gdzie znajduje się projekt | "tam, gdzie znajduje się projekt". |

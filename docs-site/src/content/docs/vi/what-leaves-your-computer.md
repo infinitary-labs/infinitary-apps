@@ -54,6 +54,13 @@ Không có gì khác từ dự án của bạn đi kèm.
 Tắt **Tạo video** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
 Xem [Tạo video](/vi/subscriptions-and-quota/#video-generation).
 
+## Mã trong sandbox đám mây {#code-in-a-cloud-sandbox}
+
+Khi bạn để các lệnh của một dự án chạy trong sandbox đám mây, mã của dự án, các tệp của tác vụ và các lệnh đến nhà cung cấp bạn đã cho phép: E2B, boat.dev hoặc Agent37.
+Chúng đến tài khoản của chính bạn ở đó, và chỉ sau khi bạn cho phép điều này cho dự án ấy.
+Các lần đăng nhập của bạn ở lại trên máy tính của bạn, và một bí mật chỉ vào sandbox cho một lần chạy bạn cho phép.
+Xem [Sandbox đám mây](/vi/projects/#cloud-sandboxes).
+
 ## Dự án của bạn đến nơi lưu trữ dự án {#your-projects-go-where-they-live}
 
 Thủy thủ làm việc trong một bản sao làm việc của dự án trên máy tính của bạn.
@@ -181,7 +188,7 @@ Mỗi máy tính có phím đọc chính tả, công tắc và mô hình giọng
 
 ## Thẻ dùng camera hoặc micro của bạn {#a-card-that-uses-your-camera-or-microphone}
 
-Những gì thẻ thấy hoặc nghe qua camera hoặc micro bạn đã cho phép vẫn ở trên máy tính đó cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
+Những gì thẻ thấy hoặc nghe qua camera hoặc micro bạn đã cho phép vẫn ở trên máy tính hoặc điện thoại đó cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
 Một lần nhấn có thể gửi đi một phần nhỏ trong đó cùng với câu trả lời của bạn, chẳng hạn điểm số, một chuyển động hoặc một khoảnh khắc âm thanh.
 Phần đó đến thuyền phó hoặc thủy thủ đã viết thẻ, và vì thế đến nhà cung cấp mà họ dùng để suy nghĩ.
 Xem [Thẻ dùng camera hoặc micro của bạn](/vi/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

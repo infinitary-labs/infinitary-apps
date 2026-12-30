@@ -12,11 +12,12 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   // The approved plan for what an adviser concluded (docs/delivery-rigor.md,
-  // "Advising on review findings"): the reason is in view, at most 30 words.
+  // "Advising on review findings"): the reason is in view, at most 30 words. A
+  // critic's finding on a plan card keeps the same length.
   "src/core/orchestrator/outcomeBlock.ts": {
     REASON_WORDS_MAX: {
       rests: "consent",
-      way: "an adviser's longer reason shows its first sentence on the card, and the rest opens under Why, and what it checked",
+      way: "an adviser's longer reason, or a critic's longer finding, shows its first sentence on the card, and the rest opens in the block's fold",
     },
   },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may
@@ -194,6 +195,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/diskWarning.ts": {
     ONSET_DIAGNOSIS_LIMIT: record("tell the first warning even if a volume stops returning diagnosis"),
     MAX_SAMPLE_GAP: record("a gap longer than ordinary fresh resource observations restarts the confirmed quiet stretch"),
+  },
+  "src/core/placed/taskSpace.ts": {
+    TASK_SPACE_LIMIT_MS: physical("stop measuring tasks' folders on a slow disk; the tasks measured so far are named and the rest counted as unmeasured"),
   },
   "src/core/placed/diskVolumes.ts": {
     VOLUME_PROVEN_LIMIT: physical("bound the threads blocked volumes can hold; one thread reads each volume"),
@@ -586,10 +590,14 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_PAGES: physical("listing says some were not read; a pasted link or workspace/name is looked up"),
   },
   "src/core/forge/providers/github/githubForge.ts": {
-    MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
     MAX_CHECK_PAGES: physical("one pending item stands for the rest; never reads green, no way past"),
-    MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
     MAX_PULL_FILE_PAGES: physical("GitHub lists no more; who the click asks reads unknown, never no one"),
+  },
+  "src/core/forge/providers/github/mergeRules.ts": {
+    MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
+  },
+  "src/core/forge/providers/github/projects.ts": {
+    MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
   },
   "src/core/forge/providers/gitlab/attachments.ts": {
     RESPONSE_LIMIT: physical("upload said uncertain; a deliberate retry after the orphan is checked"),
@@ -1120,6 +1128,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/workspace/worktreeSeeds.ts": {
     MAX_IDLE_AGE_MS: physical(
       "the kept checkout is retired; the next new copy of that project checks it out again",
+    ),
+  },
+  "src/core/listings/ownCopy.ts": {
+    CHANGE_WORDS_MAX: physical(
+      "a line of what changed keeps the first 240 characters of a task's headline or a commit's first line; the task or the commit the line opens holds the whole",
     ),
   },
   "src/core/listings/shareGitHub.ts": {

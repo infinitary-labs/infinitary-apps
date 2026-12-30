@@ -71,6 +71,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | claim (a recorded relationship) | nhận định | "Đã ghi nhận nhận định". |
 | clipboard | bộ nhớ tạm | Where Copy value puts a secret's value. |
 | clone | sao chép kho (clone) | "đã clone", never "sao chép tệp". |
+| cloud sandbox (a provider's, where a task's commands run) | sandbox đám mây | "sandbox" alone once it is clear. |
 | code host (where a project's repositories live, such as GitHub) | máy chủ mã nguồn | Matches "máy chủ dự án". |
 | collector (an organization's OpenTelemetry collector) | bộ thu thập | "bộ thu thập OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | tìm kiếm lệnh | |
@@ -92,6 +93,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Crew use (a secret's label for Always allowed or Asks you) | Quyền dùng của thủy thủ đoàn | |
 | crew's browser (a task's own browser) | trình duyệt của thủy thủ đoàn | |
 | crewmate | thủy thủ | Pairs directly with thuyền trưởng, thuyền phó and thủy thủ đoàn. |
+| critic (the model a Critique press asks) | người phản biện | On its plan card's Critique block. |
 | critique (a plan's) | phản biện |  |
 | custom API | API tùy chỉnh | |
 | decision model | mô hình quyết định |  |
@@ -317,7 +319,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Take back (a listing the person shared) | Rút lại | Ends the listing only; copies people added stay, so it never reads as deleting. |
 | Take control / Return control (browser) | Tiếp quản / Trả lại quyền điều khiển | |
 | task | tác vụ | |
-| task board / its lanes | bảng tác vụ / Đang chờ bạn, Kho chờ, Đang xếp hàng, Đang làm, Xong · 7 ng | |
+| task board / its lanes | bảng tác vụ / Đang chờ bạn, Kho chờ, Đang xếp hàng, Đang làm, Xong, 7 ngày qua | |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Kho chờ / Đang xếp hàng / Đang khởi chạy / Đang làm / Đang nghỉ / Bị gián đoạn / Đang chờ bạn / Xong / Đã bỏ qua | The word beside a task's status mark, on the desktop and the phone alike. |
 | tenant (a Microsoft Entra tenant) | đối tượng thuê | Microsoft's own Vietnamese word ("hạn chế đối tượng thuê"); in the administrator guide's section on the crew's browser. |
 | terminal | cửa sổ dòng lệnh | "Terminal" stays as written when it names the macOS app. |
@@ -354,6 +356,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | waiting on others (sub-line under Working) | đang chờ người khác | |
 | warm working copy | bản sao làm việc đã chuẩn bị sẵn |  |
 | watch (on a crewmate's change while its checks run) | theo dõi | "Việc theo dõi kết thúc". |
+| web address (where a browser opens the first mate) | địa chỉ web | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | tìm kiếm trên web | Exa Free keeps its own name. |
 | where the project lives | nơi lưu trữ dự án | |
 | widget (Home Screen) | tiện ích | iOS's own word; Home Screen is "Màn hình chính". |

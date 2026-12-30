@@ -54,6 +54,13 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 설정 → **지능**에서 **동영상 생성**을 끄면 아무것도 가지 않아요.
 [동영상 생성](/ko/subscriptions-and-quota/#video-generation)을 보세요.
 
+## 클라우드 샌드박스의 코드 {#code-in-a-cloud-sandbox}
+
+프로젝트의 명령을 클라우드 샌드박스에서 실행하면 그 코드와 작업의 파일, 명령이 내가 허용한 제공자인 E2B, boat.dev 또는 Agent37로 가요.
+그곳에 있는 내 계정으로 가고, 그 프로젝트에 허용한 뒤에만 가요.
+로그인은 내 컴퓨터에 남고, 비밀 정보는 내가 허용한 실행에만 샌드박스로 들어가요.
+[클라우드 샌드박스](/ko/projects/#cloud-sandboxes)를 보세요.
+
 ## 프로젝트는 프로젝트가 있는 곳으로 가요 {#your-projects-go-where-they-live}
 
 선원은 컴퓨터에 있는 프로젝트의 작업 사본에서 일해요.
@@ -189,7 +196,7 @@ Infinitary는 사람들이 공유하는 패널과 런북의 공개 목록인 Git
 
 ## 카메라나 마이크를 사용하는 카드 {#a-card-that-uses-your-camera-or-microphone}
 
-허용한 카메라나 마이크로 카드가 보거나 들은 내용은 카드 안에서 무언가를 누를 때까지 그 컴퓨터에 머물러요.
+허용한 카메라나 마이크로 카드가 보거나 들은 내용은 카드 안에서 무언가를 누를 때까지 그 컴퓨터나 휴대전화에 머물러요.
 누르면 점수, 움직임, 짧은 소리처럼 그중 일부가 답변과 함께 전송될 수 있어요.
 그 내용은 카드를 쓴 일등항해사나 선원에게 가고, 이어서 그들이 생각할 때 쓰는 제공자에게도 가요.
 [카메라나 마이크를 사용하는 카드](/ko/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone)를 보세요.

@@ -54,6 +54,13 @@ Infinitary 仍會顯示 Claude 工作的費用：Claude Code 只把它回報給�
 在設定 → **智慧等級** 中關閉 **影片生成**，就不會傳送任何內容。
 請看 [影片生成](/zh-hant/subscriptions-and-quota/#video-generation)。
 
+## 雲端沙盒中的程式碼 {#code-in-a-cloud-sandbox}
+
+讓專案的指令在雲端沙盒中執行時，專案的程式碼、任務的檔案和指令會傳送到你允許的供應商：E2B、boat.dev 或 Agent37。
+它們只會進入你在那裡的帳號，而且只在你為這個專案允許之後才會傳送。
+你的登入資訊留在你的電腦上，機密只會在你允許的那次執行中進入沙盒。
+請看 [雲端沙盒](/zh-hant/projects/#cloud-sandboxes)。
+
 ## 你的專案會送到它所在的地方 {#your-projects-go-where-they-live}
 
 船員在你電腦上的專案工作副本裡工作。
@@ -182,7 +189,7 @@ Infinitary 每天讀取一次大家共享的面板和作業手冊的公開清單
 
 ## 使用攝影機或麥克風的卡片 {#a-card-that-uses-your-camera-or-microphone}
 
-卡片透過你允許的攝影機或麥克風看到或聽到的內容，會留在那台電腦上，直到你在卡片裡按下某處。
+卡片透過你允許的攝影機或麥克風看到或聽到的內容，會留在那台電腦或手機上，直到你在卡片裡按下某處。
 按下時，其中一小部分可能會隨你的回答一起傳送，例如分數、一個動作或一小段聲音。
 它會送到撰寫這張卡片的大副或船員，因此也會送到他們思考時使用的供應商。
 請看 [使用攝影機或麥克風的卡片](/zh-hant/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone)。

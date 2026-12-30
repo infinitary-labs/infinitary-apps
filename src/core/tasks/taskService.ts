@@ -313,7 +313,10 @@ export type TaskServiceOptions = {
   repos?: {
     get(
       id: string,
-    ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn">>) | undefined;
+    ):
+      | (PolicyRepo &
+          Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn" | "batchBranch">>)
+      | undefined;
   };
   now?: () => number;
   /**
@@ -648,6 +651,12 @@ export class TaskService {
 
   listLive(): TaskRecord[] {
     return this.writer.store.listByStatus("open", "active");
+  }
+
+  /** The tasks, closed ones included, that ever kept a share for the captain's click. */
+  withShareAsks(): TaskRecord[] {
+    const { store } = this.writer;
+    return store.delivery.shareAskTaskIds().flatMap((id) => store.get(id) ?? []);
   }
 
   /** Unacknowledged external eligibility removals, including tasks that already closed. */
@@ -1266,7 +1275,9 @@ export class TaskService {
   }
 
   /** A repository by id, as the project settings hold it now. */
-  repoOf(repoId: string): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin">>) | undefined {
+  repoOf(
+    repoId: string,
+  ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "batchBranch">>) | undefined {
     return this.options.repos?.get(repoId);
   }
 

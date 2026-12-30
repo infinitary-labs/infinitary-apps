@@ -54,6 +54,13 @@ Nichts anderes aus deinem Projekt geht mit.
 Schalte **Videoerzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
 Siehe [Videoerzeugung](/de/subscriptions-and-quota/#video-generation).
 
+## Code in einer Cloud-Sandbox {#code-in-a-cloud-sandbox}
+
+Wenn du die Befehle eines Projekts in einer Cloud-Sandbox laufen lässt, gehen sein Code, die Dateien der Aufgabe und die Befehle an den Anbieter, den du erlaubt hast: E2B, boat.dev oder Agent37.
+Sie gehen in dein eigenes Konto dort, und erst, nachdem du es für dieses Projekt erlaubt hast.
+Deine Anmeldungen bleiben auf deinem Computer, und ein Geheimnis kommt nur für einen Lauf in eine Sandbox, den du erlaubst.
+Siehe [Cloud-Sandboxes](/de/projects/#cloud-sandboxes).
+
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
 Ein Crewmitglied arbeitet in einer Arbeitskopie deines Projekts auf deinem Computer.
@@ -181,7 +188,7 @@ Jeder Computer hat seine eigene Diktattaste, seinen eigenen Schalter und sein ei
 
 ## Eine Karte, die deine Kamera oder dein Mikrofon verwendet {#a-card-that-uses-your-camera-or-microphone}
 
-Was eine Karte über eine Kamera oder ein Mikrofon sieht oder hört, die du erlaubt hast, bleibt auf diesem Computer, bis du etwas in der Karte drückst.
+Was eine Karte über eine Kamera oder ein Mikrofon sieht oder hört, die du erlaubt hast, bleibt auf diesem Computer oder Telefon, bis du etwas in der Karte drückst.
 Ein Druck kann ein wenig davon als Teil deiner Antwort senden, etwa einen Punktestand, eine Bewegung oder einen Moment Ton.
 Es geht an deinen ersten Offizier oder das Crewmitglied, das die Karte geschrieben hat, und damit an den Anbieter, über den sie denken.
 Siehe [Eine Karte, die deine Kamera oder dein Mikrofon verwendet](/de/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

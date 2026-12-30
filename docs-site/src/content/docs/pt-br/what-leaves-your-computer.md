@@ -54,6 +54,13 @@ Nada mais do seu projeto vai junto.
 Desligue **Geração de vídeos** em Ajustes → **Inteligência** e nada sai.
 Veja [Geração de vídeos](/pt-br/subscriptions-and-quota/#video-generation).
 
+## O código em um sandbox na nuvem {#code-in-a-cloud-sandbox}
+
+Quando você deixa os comandos de um projeto rodarem em um sandbox na nuvem, o código dele, os arquivos da tarefa e os comandos vão para o provedor que você permitiu: E2B, boat.dev ou Agent37.
+Eles vão para a sua própria conta lá, e só depois que você permite isso para aquele projeto.
+Seus logins ficam no seu computador, e um segredo só entra em um sandbox para uma execução que você permite.
+Veja [Sandboxes na nuvem](/pt-br/projects/#cloud-sandboxes).
+
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 
 Um tripulante trabalha em uma cópia de trabalho do seu projeto no seu computador.
@@ -181,7 +188,7 @@ Cada computador tem sua própria tecla de ditado, seu próprio botão para ativ�
 
 ## Um cartão que usa sua câmera ou seu microfone {#a-card-that-uses-your-camera-or-microphone}
 
-O que um cartão vê ou ouve por uma câmera ou um microfone que você permitiu fica naquele computador até você pressionar algo no cartão.
+O que um cartão vê ou ouve por uma câmera ou um microfone que você permitiu fica naquele computador ou celular até você pressionar algo no cartão.
 Ao pressionar, um pouco disso pode ser enviado como parte da sua resposta, como uma pontuação, um movimento ou um instante de som.
 Isso vai para o seu imediato ou para o tripulante que escreveu o cartão e, portanto, para o provedor por meio do qual eles pensam.
 Veja [Um cartão que usa sua câmera ou seu microfone](/pt-br/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

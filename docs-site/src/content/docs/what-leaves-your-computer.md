@@ -54,6 +54,13 @@ Nothing else from your project goes with them.
 Turn **Video generation** off in Settings → **Intelligence** and nothing goes.
 See [Video generation](/subscriptions-and-quota/#video-generation).
 
+## Code in a cloud sandbox
+
+When you let a project's commands run in a cloud sandbox, its code, the task's files and the commands go to the provider you allowed: E2B, boat.dev or Agent37.
+They go to your own account there, and only after you allow it for that project.
+Your sign-ins stay on your computer, and a secret goes into a sandbox only for a run you allow.
+See [Cloud sandboxes](/projects/#cloud-sandboxes).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.
@@ -181,7 +188,7 @@ Each computer has its own dictation key, switch and speech model.
 
 ## A card that uses your camera or microphone
 
-What a card sees or hears through a camera or microphone you allowed stays on that computer until you press something in the card.
+What a card sees or hears through a camera or microphone you allowed stays on that computer or phone until you press something in the card.
 A press can send a little of it as part of your answer, such as a score, a movement or a moment of sound.
 It goes to your first mate or the crewmate who wrote the card, and so to the provider they think through.
 See [A card that uses your camera or microphone](/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

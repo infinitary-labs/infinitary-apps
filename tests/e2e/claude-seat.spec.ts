@@ -79,6 +79,7 @@ const test = base.extend<{ seat: ClaudeSeatApp }>({
         ),
         contentType: "application/json",
       });
+      // oxlint-disable-next-line react/rules-of-hooks -- Playwright's fixture callback, not React.use.
       await use({ ...launched, mockProvider });
       await testInfo.attach("claude-seat-result", {
         body: JSON.stringify(await seatState(launched.page), null, 2),

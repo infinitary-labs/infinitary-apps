@@ -165,6 +165,7 @@ async function run(
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [mode, ...paths] = process.argv.slice(2);
+  if (!mode) throw new Error("An Oxc mode is required");
   const runner = await openModuleRunner();
   try {
     const host = await runner.import<{ hostEnv: typeof hostEnv }>("/src/core/hostEnv.ts");

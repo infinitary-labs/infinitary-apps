@@ -70,7 +70,8 @@ export async function copyMarkOf(copy: LinkedCopy, expected: CopyMark) {
 
 export type RelocatedCopy = { entry: string; mark: CopyMark };
 
-export const RELOCATION_PRUNE_LOCK = "Infinitary: protecting a relocated task copy during prune.\n";
+// Git persists this token so the next prune can recognize only an app-owned lock left by a stop.
+export const RELOCATION_PRUNE_LOCK = "infinitary:relocation-prune:v1\n";
 
 async function relocatedCopies(entries: readonly string[]): Promise<RelocatedCopy[]> {
   const waiting: RelocatedCopy[] = [];

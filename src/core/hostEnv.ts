@@ -374,7 +374,9 @@ function routedAddresses(
 
 /** Every routed host's entries; the origins are read once, and only when an Azure organization is routed. */
 function routeEntries(endpoint: string, hosts: readonly string[]): string[] {
-  const origins = hosts.some((host) => azureOrganizationOf(host)) ? gitRoute?.origins?.() : undefined;
+  const origins = hosts.some((host) => azureOrganizationOf(host))
+    ? gitRoute?.origins?.()
+    : undefined;
   return hosts.flatMap((host) =>
     routedAddresses(host, origins).map((address) =>
       configEntry(`url.${endpoint}/forge/${host}/.insteadOf`, address),

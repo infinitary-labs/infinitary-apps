@@ -594,9 +594,13 @@ extension PhoneJourney {
 
         pickBuildSetting("priority", "priority:high", picturing: "swipe-build-priority")
         waitForBuildPicks("High priority")
-        let card = app.descendants(matching: .any)["card-frame"].firstMatch
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in approve.frame.maxY <= card.frame.maxY }, object: nil, timeout: 10), .completed,
-                       "The line of picks must leave the approval whole on the card: \(approve.frame) in \(card.frame)")
+        // A card that pins its foot is named card-frame; one that scrolls whole is card-scroll.
+        let whole = { [app] in
+            let frame = app.descendants(matching: .any)["card-frame"].firstMatch
+            return approve.frame.maxY <= (frame.exists ? frame : app.scrollViews["card-scroll"].firstMatch).frame.maxY
+        }
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in whole() }, object: nil, timeout: 10), .completed,
+                       "The line of picks must leave the approval whole on the card: \(app.debugDescription)")
         try await waitForBuildDraft(["priority": "high"])
         openStartTime()
         setStartTime()

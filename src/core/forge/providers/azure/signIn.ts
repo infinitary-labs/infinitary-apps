@@ -40,6 +40,10 @@ export function createAzureServer(options: {
  * user. An address that names no organization, or an answer that is not
  * Azure DevOps's connection data, reads as not this kind of server.
  */
+/** connectionData is a preview resource: Azure DevOps answers a plain 7.1 with 400. */
+const CONNECTION_DATA_VERSION = "7.1-preview.1";
+const ANONYMOUS_USER = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+
 async function whoAmI(
   host: string,
   token: string,
@@ -55,10 +59,12 @@ async function whoAmI(
   try {
     const data = await client.get<{
       authenticatedUser?: { id?: unknown; providerDisplayName?: unknown };
-    } | null>("/_apis/connectionData");
+    } | null>("/_apis/connectionData", CONNECTION_DATA_VERSION);
     const user = data?.authenticatedUser;
     const name =
       typeof user?.providerDisplayName === "string" ? user.providerDisplayName.trim() : "";
+    // An organization that allows public projects answers a token it does not accept with this user.
+    if (user?.id === ANONYMOUS_USER) return { state: "rejected", status: 401 };
     if (!name || typeof user?.id !== "string")
       // i18n-exempt: a reason for the sign-in log, never shown to a person
       return { state: "unavailable", reason: "not Azure DevOps", status: 200 };

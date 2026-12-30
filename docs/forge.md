@@ -825,10 +825,18 @@ Azure has no binding yet, so `PlainGitForge` serves its projects and a task deli
 The Azure DevOps chip in Settings -> Integrations opens the key form;
 the key page is `https://dev.azure.com/<org>/_usersSettings/tokens` and the form names the scopes the token needs:
 Code (Read & write) and Project and Team (Read) (`forgeKeyScopesText`).
-`createAzureServer` (`providers/azure/signIn.ts`) supplies the git user `infinitary` and `GET https://dev.azure.com/<org>/_apis/connectionData?api-version=7.1` with the token as the Basic password.
-A 401, or the 203 page Azure answers a refused token with, is a refusal; an organization that answers with no signed-in user is not Azure DevOps's.
+`createAzureServer` (`providers/azure/signIn.ts`) supplies the git user `infinitary` and `GET https://dev.azure.com/<org>/_apis/connectionData?api-version=7.1-preview.1` (a preview resource:
+7.1 alone answers 400) with the token as the Basic password.
+A 401,
+or the 203 page Azure answers a refused token with,
+is a refusal;
+an organization that answers with no signed-in user is not Azure DevOps's,
+and one that answers with its anonymous user (all-`a` id,
+as an organization with public projects does for a refused key) refuses the key.
 `INFINITARY_AZURE_DEVOPS_API_URL` replaces `https://dev.azure.com` in an unpackaged development or test run only.
-`AzureClient` sends the key only to that API, refuses redirects and types each failure the way the other kinds do.
+`AzureClient` sends the key only to that API,
+sends `X-TFS-FedAuthRedirect: Suppress` so a private organization answers a refused key with 401 rather than a redirect to its sign-in page,
+refuses redirects and types each failure the way the other kinds do.
 
 `AzureProjects` (`providers/azure/projects.ts`) reads `/_apis/projects` page by page,
 then each project's `/_apis/git/repositories`,

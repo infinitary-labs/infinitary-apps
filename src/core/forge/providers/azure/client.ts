@@ -51,10 +51,11 @@ export class AzureClient {
     this.place = forgePlace({ kind: "azure", host }) ?? host;
   }
 
-  async get<T>(path: string): Promise<T> {
+  /** `version` is for a preview resource such as connectionData, which answers 400 to a plain 7.1. */
+  async get<T>(path: string, version: string = AZURE_API_VERSION): Promise<T> {
     const token = await this.options.token();
     if (!token) throw new ForgeError("sign-in", notSignedInText(this.place, this.host), true);
-    const joined = `${path}${path.includes("?") ? "&" : "?"}api-version=${AZURE_API_VERSION}`;
+    const joined = `${path}${path.includes("?") ? "&" : "?"}api-version=${version}`;
     let response: Response;
     try {
       response = await fetchWithin(
@@ -68,6 +69,8 @@ export class AzureClient {
             // i18n-exempt: an HTTP header value
             Authorization: `Basic ${Buffer.from(`:${token}`).toString("base64")}`,
             Accept: "application/json",
+            // i18n-exempt: an HTTP header; without it a private organization answers a refused token with a 302 to its sign-in page, which reads as unreachable
+            "X-TFS-FedAuthRedirect": "Suppress",
           },
           redirect: "error",
         },

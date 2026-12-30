@@ -41,8 +41,12 @@ function responder(reply: (path: string) => Response) {
       `Basic ${Buffer.from(`:${KEY}`).toString("base64")}`,
     );
     expect(init?.redirect).toBe("error");
+    expect(new Headers(init?.headers).get("X-TFS-FedAuthRedirect")).toBe("Suppress");
     const url = new URL(String(input));
-    expect(url.searchParams.get("api-version")).toBe("7.1");
+    // connectionData is a preview resource: the real service answers 400 to a plain 7.1.
+    const preview = url.pathname.endsWith("/_apis/connectionData");
+    if (url.searchParams.get("api-version") !== (preview ? "7.1-preview.1" : "7.1"))
+      return new Response(null, { status: 400 });
     url.searchParams.delete("api-version");
     return reply(decodeURIComponent(url.pathname.replace(/^\/contoso/, "") + url.search));
   });
@@ -106,6 +110,25 @@ describe("Azure DevOps sign-in by personal access token", () => {
     expect(await restarted.token(HOST)).toBe(KEY);
     expect(restarted.gitHosts()).toContain(HOST);
     expect(restarted.nameOf(HOST)).toBe("dev.azure.com/contoso");
+  });
+
+  // The service's own answer, found against a public organization: a refused key reads as its anonymous user.
+  it("refuses a key an organization with public projects answers with its anonymous user, keeping nothing", async () => {
+    const anonymous = {
+      authenticatedUser: {
+        id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        providerDisplayName: "Anonymous",
+      },
+    };
+    const { store, signIns } = service(responder(() => Response.json(anonymous)));
+    expect(
+      await signIns.signInWithKey({
+        kind: "azure",
+        address: "https://dev.azure.com/contoso",
+        key: KEY,
+      }),
+    ).toEqual({ ok: false, problem: "refused", host: HOST });
+    expect(store.read(HOST)).toBeUndefined();
   });
 
   it("says unreachable, not Azure DevOps and no organization, and keeps nothing for each", async () => {

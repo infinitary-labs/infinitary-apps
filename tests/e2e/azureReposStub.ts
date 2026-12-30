@@ -60,18 +60,19 @@ export async function startAzureStub() {
       (request.headers.authorization ?? "").replace(/^Basic /, ""),
       "base64",
     ).toString();
-    if (sent !== `:${AZURE_KEY}`) {
-      response.writeHead(203, { "Content-Type": "text/html" });
-      return response.end("<html>Sign in to Azure DevOps</html>");
-    }
+    // A private organization refuses a wrong key with 401 once the redirect is suppressed.
+    if (sent !== `:${AZURE_KEY}`) return send(401);
     const route = path.map(decodeURIComponent).join("/");
-    if (route === "_apis/connectionData")
+    if (route === "_apis/connectionData") {
+      // The real service answers a non-preview version of this resource with 400.
+      if (url.searchParams.get("api-version") !== "7.1-preview.1") return send(400);
       return send(200, {
         authenticatedUser: {
           id: "3b1c0f0a-5d6e-4f70-9a11-0c2d4e6f8a10",
           providerDisplayName: AZURE_LOGIN,
         },
       });
+    }
     if (route === "_apis/projects")
       return send(200, { value: Object.keys(AZURE_PROJECTS).map((name) => ({ name })) });
     const repositories = /^([^/]+)\/_apis\/git\/repositories$/.exec(route);

@@ -356,7 +356,6 @@ describe("a recording heard live", () => {
     say(0.5);
     answers.shift()?.({ none: "no-model" });
     await flush();
-    say(0.5);
     await release(true, clipOf(1.5));
     expect(opened.onNoLiveModel).toHaveBeenCalledOnce();
   });

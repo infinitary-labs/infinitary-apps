@@ -14,7 +14,6 @@ import { FEATURE_BANDS, SpeechFeatures } from "./speechFeatures";
 /** What the live recognizer uses of onnxruntime-node. */
 export type LiveTensor = { data: unknown; dims: readonly number[] };
 export type LiveSession = {
-  inputNames: readonly string[];
   outputNames: readonly string[];
   run: (feeds: Record<string, LiveTensor>) => Promise<Record<string, LiveTensor>>;
 };

@@ -21,32 +21,9 @@ import {
 
 const BLANK = 13_087;
 /** The lines of the model's token table that the reading uses. */
-const TOKENS = [
-  "▁ 2",
-  ". 4",
-  "t 34",
-  "o 46",
-  "l 66",
-  "d 71",
-  "n 113",
-  "g 119",
-  "on 128",
-  "er 130",
-  "I 179",
-  "la 284",
-  "▁by 305",
-  "▁A 309",
-  "▁her 452",
-  "▁B 538",
-  "ck 550",
-  "▁was 590",
-  "wo 1739",
-  "▁H 2777",
-  "▁birth 2921",
-  "<en-US> 2947",
-  "day 2974",
-  `<blk> ${BLANK}`,
-].join("\n");
+const TOKENS =
+  "▁ 2, . 4, t 34, o 46, l 66, d 71, n 113, g 119, on 128, er 130, I 179, la 284, " +
+  `▁by 305, ▁A 309, ▁her 452, ▁B 538, ck 550, ▁was 590, wo 1739, ▁H 2777, ▁birth 2921, <en-US> 2947, day 2974, <blk> ${BLANK}`;
 /** The tokens each of the encoder's 20 passes over the reading gave, four steps to a pass, a blank ending each step. */
 const _ = BLANK;
 const PASSES = [
@@ -116,7 +93,6 @@ function playback() {
       create: async (path: string) => {
         const name = Object.keys(networks).find((network) => path.includes(network)) ?? "";
         return {
-          inputNames: [],
           outputNames: ["outputs", "prednet_lengths", "states", "162"],
           run: async (given: Record<string, LiveTensor>) => networks[name]?.(given) ?? {},
         };
@@ -128,7 +104,7 @@ function playback() {
 
 function modelFolder(): string {
   const dir = scratchDir("infinitary-live-model-");
-  writeFileSync(join(dir, "tokens.txt"), `${TOKENS}\n`);
+  writeFileSync(join(dir, "tokens.txt"), `${TOKENS.replaceAll(", ", "\n")}\n`);
   return dir;
 }
 

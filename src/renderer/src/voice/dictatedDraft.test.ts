@@ -66,17 +66,7 @@ describe("dictated words in a draft", () => {
     expect(draft.text).toBe("Concord returned to its place amidst the tents. Next");
   });
 
-  it("stay as the person edited them, whatever Whisper makes of them later", () => {
-    const { draft, target, type } = field("");
-    const dictated = new DictatedDraft(target);
-    dictated.hear(0, HEARD);
-    type("amid the tents", "among the tents");
-    dictated.close();
-    dictated.put(0, READ);
-    expect(draft.text).toBe("concord returned to its place among the tents ");
-  });
-
-  it("stay as the person edited them while the recording goes on, and new words go in at the caret", () => {
+  it("stay as the person edited them, whatever Whisper makes of them, and new words go in at the caret", () => {
     const { draft, target, type } = field("");
     const dictated = new DictatedDraft(target);
     dictated.hear(0, HEARD);

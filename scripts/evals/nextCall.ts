@@ -13,6 +13,7 @@ import { appCommandsNote, CLAUDE_TASK_COMMAND_DESCRIPTION_LINE, type HeldAppTool
 import { appTool, BRIDGED_APP_TOOL_NAMES, type BridgedAppToolName } from "../../src/core/axi/appToolWords.ts";
 import { parseAxiArguments } from "../../src/core/axi/cli.ts";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools.ts";
+import { CLAUDE_LEFT_RUNNING_RULE } from "../../src/core/pi/piResources.ts";
 import type { BoundTool } from "../../src/core/session/tools.ts";
 import { validateToolArgs } from "../../src/core/session/toolArgs.ts";
 import { commandShell } from "./commandShell.ts";
@@ -456,19 +457,31 @@ const TOOL_NAMES_RULE = new RegExp(
 /** The sentence the Claude note's outputs sentence ends with, after which its commands form adds a line. */
 const OUTPUTS_END = "a turn's final text is read as a report only when you made none.";
 
+/** The sentence a recorded Claude note ends with before its rule for full tool names. */
+const NOTE_END = "never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.";
+
 /**
  * A recorded Claude note as the app serves it now: its outputs named as commands, followed by the line that
- * a bash call running only the app's tool commands needs no description, and its rule for full
- * tool names gone.
+ * a bash call running only the app's tool commands needs no description, its rule on what a wait ends
+ * at its end, and its rule for full tool names gone.
  */
 function commandsNote(text: string): string {
   const start = text.indexOf(TOOLS_OUTPUTS);
-  const end = start < 0 ? -1 : text.indexOf(OUTPUTS_END, start) + OUTPUTS_END.length;
   const described =
-    start < 0 || end < OUTPUTS_END.length
+    start < 0
       ? text
-      : `${text.slice(0, end)} ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE}${text.slice(end)}`;
+      : withSentenceAfter(
+          withSentenceAfter(text, start, OUTPUTS_END, CLAUDE_TASK_COMMAND_DESCRIPTION_LINE),
+          start,
+          NOTE_END,
+          CLAUDE_LEFT_RUNNING_RULE,
+        );
   return described.replaceAll(TOOLS_OUTPUTS, COMMANDS_OUTPUTS).replace(TOOL_NAMES_RULE, "");
+}
+
+function withSentenceAfter(text: string, from: number, end: string, sentence: string): string {
+  const at = text.indexOf(end, from);
+  return at < 0 ? text : `${text.slice(0, at + end.length)} ${sentence}${text.slice(at + end.length)}`;
 }
 
 /**

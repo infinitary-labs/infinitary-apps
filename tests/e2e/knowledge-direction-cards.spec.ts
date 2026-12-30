@@ -328,8 +328,7 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
       await expect(confirmedLine(page)).toHaveText(
         panelWords.knowledgePanelConfirmedCard({ title }),
       );
-      // The captain's ruling "Hide the machinery" (docs/principles.md): one
-      // card that both heard and confirmed a rule is named once.
+      // One card that both heard and confirmed a rule is named once.
       await expect(inspector(page).locator("[data-knowledge-direction-heard]")).toHaveCount(0);
       await pressKey(section(page, "history"), "Enter");
       const first = inspector(page).locator('[data-knowledge-direction-revision="1"]');

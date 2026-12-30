@@ -90,11 +90,17 @@ only when two or more projects have tiles),
 and Find (a task's key or title,
 for this board alone).
 When they do not all fit, the chips and Find take a second row together.
-On the ordinary views the chip and Find narrow every lane before it is paged (the pill's count lists set Find and tags aside, below), and every count is the whole narrowed lane's, never only the tiles drawn.
+On the ordinary views the chip and Find narrow every lane before it is paged (the pill's count lists set Find and tags aside,
+below),
+and every count is the whole narrowed lane's,
+never only the tiles drawn.
 
 Under that row, while one project's tags apply (the pressed project, or the only project with tags; `docs/task-tags.md`), sits the tag row in the chips' look: All tags, each tag alphabetically with its count, even at 0, then No tag (`boardTagChipsOf`).
 A count is how many tiles of Waiting on you and the four lanes pressing it would show, after the project chip and Find.
-The pressed tag narrows every ordinary view as the chip and Find do; it is the board's own, apart from the Tasks panel's, and stays until All tags lets go of it or the project chip moves to a project that lacks it.
+The pressed tag narrows every ordinary view as the chip and Find do;
+it is the board's own,
+apart from the Tasks panel's,
+and stays until All tags lets go of it or the project chip moves to a project that lacks it.
 The row is one Tab stop: ← and → move along it, Home and End go to its ends, and Enter or Space presses.
 
 ### The views
@@ -109,7 +115,10 @@ By tag while one project's tags apply,
 Earlier matches with its count only while Find has words,
 and Dropped · 7d with its count last.
 The pressed one is the view shown; Board opens first.
-Every ordinary view but By tag and Your asks draws Waiting on you above it (a count list never does), at most three of its tasks as one-line rows, and Show all N when there are more, which opens Waiting on you as a list of its own.
+Every ordinary view but By tag and Your asks draws Waiting on you above it (a count list never does),
+at most three of its tasks as one-line rows,
+and Show all N when there are more,
+which opens Waiting on you as a list of its own.
 
 - **Board**: the work not yet done in three columns, Backlog, Queued and Working, five tiles a page.
   Each column shows its range ("6–10 of 12") and Previous and Next in its foot once it has a second page; the Backlog view opens the whole backlog as a list.

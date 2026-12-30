@@ -67,7 +67,10 @@ it("refuses repeats of a Pi job until delivery without losing its structured rep
     pages: async () => ({ text: "One page is open." }),
   };
   const ownerId = "task-reading-guide";
-  const provider = await startCodexStandIn(() => ({ text: "I read the contribution guide." }));
+  const provider = await startCodexStandIn(() => ({
+    text: "I read the contribution guide.",
+    stop: "complete",
+  }));
   const model = { provider: "fm-codex-standin", id: "gpt-6.1-sol" };
   const run = (command: string, owner = ownerId, dir = cwd) =>
     jobs.run({

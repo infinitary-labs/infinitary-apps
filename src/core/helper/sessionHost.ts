@@ -723,10 +723,11 @@ export class SessionHost {
       return { turn };
     }
     const join = listsChange(this.options.homeChanges?.(), JOINED_CREW_PROMPT);
-    const prompt = join && session.promptOrJoin ? session.promptOrJoin : session.prompt;
-    const prompting = jobReplies?.length
-      ? prompt.call(session, text, images, orderId, jobReplies)
-      : prompt.call(session, text, images, orderId);
+    const args: Parameters<ModelSession["prompt"]> = jobReplies?.length
+      ? [text, images, orderId, jobReplies]
+      : [text, images, orderId];
+    const prompting =
+      join && session.promptOrJoin ? session.promptOrJoin(...args) : session.prompt(...args);
     held.turnOver = prompting.then(
       (read) =>
         this.endAfterCompletions(held, () =>

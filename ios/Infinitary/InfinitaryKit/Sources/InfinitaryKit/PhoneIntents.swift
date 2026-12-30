@@ -167,9 +167,10 @@ public struct PhoneIntentLedger: Sendable {
 
     public private(set) var intents: [PhoneIntent] = []
     private var lastID = 0
-    /// The newest snapshot of each part while something is pending, and of each open record: one press ending by its answer lets the next on its
-    /// target be read against the same words of the home's.
-    private var heard: [Part: (snapshot: PhoneSnapshot, welcome: Int)] = [:]
+    /// The newest snapshot of each part while something is pending, and of the board and each open record: one press ending
+    /// by its answer lets the next on its target be read against the same words of the home's. `after` is the last press
+    /// made before it came.
+    private var heard: [Part: (snapshot: PhoneSnapshot, welcome: Int, after: Int)] = [:]
     /// The records on screen. The board's push and a record's own reading come apart, so a task change stays drawn until
     /// both show it; the reading of a record that is not on screen speaks once and is not kept.
     private var records: [String: Int] = [:]
@@ -217,7 +218,7 @@ public struct PhoneIntentLedger: Sendable {
         case let .heard(snapshot, welcome):
             let part = Self.part(snapshot)
             guard !intents.isEmpty || onScreen(part) else { return [] }
-            heard[part] = (snapshot, welcome)
+            heard[part] = (snapshot, welcome, lastID)
             if case .record = part, !onScreen(part) { passing = part }
         case let .recordClosed(task):
             records[task] = records[task].flatMap { $0 > 1 ? $0 - 1 : nil }
@@ -238,10 +239,14 @@ public struct PhoneIntentLedger: Sendable {
         return ended
     }
 
-    /// An open record, whose last reading is kept with nothing pending too: a press made on it later stays drawn until
-    /// that record shows it, whatever its row shows first.
+    /// The board and an open record, whose last reading is kept with nothing pending too: a press made on a task later
+    /// stays drawn until its row and that record both show it, whichever does first.
     private func onScreen(_ part: Part) -> Bool {
-        if case let .record(task) = part { records[task] != nil } else { false }
+        switch part {
+        case .board: true
+        case let .record(task): records[task] != nil
+        default: false
+        }
     }
 
     /// Whether one press ended, or stopped being drawn.
@@ -269,26 +274,27 @@ public struct PhoneIntentLedger: Sendable {
     }
 
     private func end(of intent: PhoneIntent, at index: Int) -> PhoneIntentEnd? {
-        let said = said(of: intent.kind)
+        let said = said(of: intent)
         switch Self.together(intent.kind, said.map(\.says)) {
         case .holds: return .held
         case .void: return .void
         case .lacks:
             if intent.due { return .waited }
-            guard case .unknown(let lost) = intent.state,
-                  said.contains(where: { $0.says == .lacks && $0.welcome > lost }) else { return nil }
-            // The place stands as a later press there asked, so what came of this one is past telling.
-            return later(than: index).contains { holds($0.kind) } ? .void : .unconfirmed
+            guard case .unknown(let lost) = intent.state else { return nil }
+            let missing = Set(said.filter { $0.says == .lacks && $0.welcome > lost }.map(\.part))
+            if missing.isEmpty { return nil }
+            // A reading without it stands as a later press there asked, so what came of this one is past telling.
+            return later(than: index).contains { self.said(of: $0).contains { $0.says == .holds && missing.contains($0.part) } } ? .void : .unconfirmed
         }
     }
 
     /// Whether the line counted for a lost press is its own, or a later one's; nil while neither is told.
     private func ownLine(at index: Int) -> PhoneIntentEnd? {
         guard case .unknown(let lost) = intents[index].state,
-              let read = said(of: intents[index].kind).first(where: { $0.says == .holds && $0.welcome > lost })?.welcome
+              let read = said(of: intents[index]).first(where: { $0.says == .holds && $0.welcome > lost })?.welcome
         else { return nil }
         let later = later(than: index)
-        if later.allSatisfy({ holds($0.kind) }) { return .held }
+        if later.allSatisfy(holds) { return .held }
         // One made before the reading and missing from it is the line the reading counts, so this one is not there.
         if later.contains(where: { $0.state == .accepted && ($0.due || read > ($0.acceptedAt ?? .max)) }) { return .unconfirmed }
         return later.allSatisfy { if case .unknown(let lost) = $0.state { read > lost } else { false } } ? .held : nil
@@ -299,10 +305,14 @@ public struct PhoneIntentLedger: Sendable {
         intents[(index + 1)...].filter { !$0.counted && $0.target == intents[index].target }
     }
 
-    private func holds(_ kind: PhoneIntent.Kind) -> Bool { Self.together(kind, said(of: kind).map(\.says)) == .holds }
+    private func holds(_ intent: PhoneIntent) -> Bool { Self.together(intent.kind, said(of: intent).map(\.says)) == .holds }
 
-    private func said(of kind: PhoneIntent.Kind) -> [(says: PhoneIntentEvidence, welcome: Int)] {
-        heard.values.compactMap { part in Self.evidence(kind, part.snapshot).map { ($0, part.welcome) } }
+    /// A reading from before the press cannot say what came of it: a closed task's row is already gone from the board, and
+    /// a row older than two presses can look as the second one asked.
+    private func said(of intent: PhoneIntent) -> [(part: Part, says: PhoneIntentEvidence, welcome: Int)] {
+        heard.compactMap { part, read in
+            Self.evidence(intent.kind, read.snapshot).map { (part, read.after < intent.id ? .lacks : $0, read.welcome) }
+        }
     }
 
     /// What the parts that speak of one change say together. A task shows on its row and its record, each read on its own,

@@ -143,7 +143,6 @@ fun ConversationKept.openOnHome(id: String, session: PhoneSession, focus: Projec
 fun openCardOnHome(id: String, session: PhoneSession, focus: ProjectFocus, scope: CoroutineScope, before: () -> Unit = {}) {
     fun show() { before(); session.show(id) }
     if (session.cards.value.any { it.id == id && it.comesForward(session.taskBoard.value) }) {
-        if (!session.canChange) return
         scope.launch {
             if (attempt { session.bringForward(id) }.isSuccess) { focus.letThrough(id); show() }
         }
@@ -152,7 +151,11 @@ fun openCardOnHome(id: String, session: PhoneSession, focus: ProjectFocus, scope
     // The stage's own rule (`onStage`): a card awaiting its author is off the stage unless it was sent back.
     val live = session.cards.value.firstOrNull { it.id == id && !it.isPast && (it.awaiting == null || it.sentBackAt != null) }
     if (live != null) {
-        if (live.minimized) scope.launch { attempt { session.bringBack(id) } }
+        if (live.minimized) {
+            scope.launch { attempt { session.bringBack(id) } }
+            // Out of reach the session refuses that in words, which show where the person pressed.
+            if (!session.canChange) return
+        }
         focus.letThrough(id)
         show()
         return
@@ -177,6 +180,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
     val busy by session.firstmateBusy.collectAsState()
     val cards by session.cards.collectAsState()
     val bringing by session.bringing.collectAsState()
+    val notice by session.changeNotice.collectAsState()
     val revision by session.conversationRevision.collectAsState()
     val turn = remember(lastTurnJson) { lastTurnJson?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
 
@@ -260,10 +264,17 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
                     ) { Text(label, style = PhoneFonts.subheadline) }
                 }
             }
-            if (kept.cards) {
-                CardsView(cards, focus, shown, bringing, openCard)
-            } else {
-                Everything(session, PhoneConversation.shown(shown, turns), partial, more, read || turn == null, busy, ::readEarlier, openCard)
+            Box(Modifier.weight(1f)) {
+                if (kept.cards) {
+                    CardsView(cards, focus, shown, bringing, openCard)
+                } else {
+                    Everything(session, PhoneConversation.shown(shown, turns), partial, more, read || turn == null, busy, ::readEarlier, openCard)
+                }
+            }
+            // Home's own notice is under this sheet, so why a tile's card did not come is said here.
+            notice?.let {
+                Text(it.words, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space5, vertical = PhoneTheme.space3).testTag("conversation-change-notice"))
             }
         }
     }

@@ -436,7 +436,7 @@ struct PhoneTaskRecord: View {
                                  : PhoneMessages.phoneRecordCardEnded(age: PhoneTaskFacts.relativeAge(card.at, now: max(now, card.at)), ending: card.ending ?? PhoneMessages.phoneRecordCardClosed()))
                                 .font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                         }.padding(.vertical, PhoneTheme.space3).frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).disabled(!session.canChange && card.state == "open" && card.minimized == true)
+                    }.buttonStyle(.plain)
                         .accessibilityIdentifier("record-card-\(card.id)")
                         .overlay(alignment: .bottom) { Rectangle().fill(PhoneTheme.line).frame(height: 1) }
                 }
@@ -447,7 +447,6 @@ struct PhoneTaskRecord: View {
     private func show(_ card: PhoneTask.CardRow) {
         // A card away for its critique or advice is open but off the stack: the computer brings it forward first.
         if card.state == "open", session.cards.first(where: { $0.id == card.id })?.comesForward(on: session.board) == true {
-            guard session.canChange else { return }
             Task {
                 guard (try? await session.bringForward(card.id)) != nil else { return }
                 messageContext.restoring = card.id
@@ -457,8 +456,9 @@ struct PhoneTaskRecord: View {
         }
         if card.state == "open" {
             if card.minimized == true {
-                guard session.canChange else { return }
                 Task { try? await session.change(.bringBack(card: card.id), .minimize, [.string(card.id), .bool(false)]) }
+                // Out of reach the session refuses that in words, which show in this record.
+                guard session.canChange else { return }
             }
             messageContext.restoring = card.id
             leave()

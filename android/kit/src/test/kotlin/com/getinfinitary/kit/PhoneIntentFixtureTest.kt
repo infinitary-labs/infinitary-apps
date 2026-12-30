@@ -120,8 +120,8 @@ class PhoneIntentFixtureTest {
         }
     }
 
-    private fun board(task: JsonElement): PhoneBoard =
-        PhoneBoard.read(json(mapOf("seq" to 41, "tasks" to emptyList<Any>(), "projects" to emptyList<Any>()))).copy(tasks = listOf(PhoneTask.read(task)))
+    private fun board(vararg tasks: JsonElement): PhoneBoard =
+        PhoneBoard.read(json(mapOf("seq" to 41, "tasks" to emptyList<Any>(), "projects" to emptyList<Any>()))).copy(tasks = tasks.map(PhoneTask::read))
 
     @Test fun drawsACrewmatesLinesAsTheWindowDoes() {
         val crew = table["crew"]
@@ -183,6 +183,7 @@ class PhoneIntentFixtureTest {
             "lines" to step["lines"].list.mapIndexed { place, words -> mapOf("id" to "s-$place", "kind" to "sent", "from" to "captain", "text" to words.text) },
         ))))
         step["turn"] != null -> PhoneSnapshot.Turn(step["turn"])
+        step["board"]["without"] != null -> PhoneSnapshot.Board(board())
         step["board"] != null -> PhoneSnapshot.Board(board(PhoneIntentFixture.of(table["tasks"]["home"], step["board"])))
         else -> PhoneSnapshot.Task(PhoneIntentFixture.of(table["tasks"]["home"], step["record"]))
     }

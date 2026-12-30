@@ -96,8 +96,8 @@ class TasksRestJourney : Journey() {
 
     /**
      * INF-20467's plan: a card away for its critique comes forward only on the computer's word. Its row in the record shows
-     * that working at the tap and a refusal ends it with its words; Show the card from the task's row shows working, moves
-     * nothing while the computer holds it, and then Home shows the card.
+     * that working at the tap and a refusal ends it with its words, as out of reach does; Show the card from the task's row
+     * shows working, moves nothing while the computer holds it, and then Home shows the card.
      */
     private fun bringThePlanForward() {
         val away = home("tasks-rest-away-plan")
@@ -119,7 +119,17 @@ class TasksRestJourney : Journey() {
         }
         requireVisible(By.text(refusal), "why the card did not come")
         if (!waitForGone(working)) fail("A refusal left the row working\n${dump()}")
+        // The captain's answer for a drop: "Refuse it at the press, with words. Nothing lands late." The row stays pressable.
+        home("offline")
+        requireVisible(By.res("show-card").enabled(false), "The record never took the lost connection", REACH_MS)
+        tap(held)
+        requireVisible(By.res("task-change-notice").text("Test Mac mini is out of reach. Nothing will be sent later."), "why the card did not come out of reach")
+        requireVisible(held, "A card refused out of reach leaves the record open")
+        picture("record-card-out-of-reach")
+        home("online")
+        requireVisible(By.res("show-card").enabled(true), "The record never came back in reach", OUT_OF_REACH_MS)
         tap(By.res("record-back"))
+        requireVisible(row, "Back in reach, the press made out of reach brings nothing forward")
         whileHeld("inf:task:run", press = { tap(row) }) {
             requireVisible(working, "The task's row shows its card is being brought")
             requireAbsent(By.res("card-title").text(away.getString("title")), "No card shows before the computer answers")

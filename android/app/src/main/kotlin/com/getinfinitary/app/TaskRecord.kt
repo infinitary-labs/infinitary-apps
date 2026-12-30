@@ -262,10 +262,14 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
         val live = liveCards.firstOrNull { it.id == id }
         // A card away for its critique or advice is open but off the stack: the computer brings it forward first.
         if (live?.comesForward(session.taskBoard.value) == true) {
-            if (session.canChange) scope.launch { if (attempt { session.bringForward(id) }.isSuccess) session.show(id) }
+            scope.launch { if (attempt { session.bringForward(id) }.isSuccess) session.show(id) }
             return
         }
-        if (live?.minimized == true) scope.launch { attempt { session.bringBack(id) } }
+        if (live?.minimized == true) {
+            scope.launch { attempt { session.bringBack(id) } }
+            // Out of reach the session refuses that in words, which show in this record.
+            if (!session.canChange) return
+        }
         session.show(id)
     }
 

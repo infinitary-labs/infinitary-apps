@@ -13,7 +13,7 @@ import org.junit.Test
 class PhonePressOrdersTest {
     /** Bounded check, on the real ledger: every order in which presses are made, taken or refused, answered, shown and cut off by one drop. */
     @Test fun everyOrderKeepsTheRules() {
-        val lines = listOf(listOf(Move.Reply, Move.Reply), listOf(Move.Steer, Move.Steer), listOf(Move.Send, Move.Send), listOf(Move.Reply, Move.Reply, Move.Reply))
+        val lines = listOf(Move.Reply, Move.Steer, Move.Send).map { listOf(it, it) } + listOf(Move.Reply, Move.Steer).map { listOf(it, it, it) }
         val tasks = listOf(listOf(Move.Queue, Move.Unqueue), listOf(Move.Unqueue, Move.Queue), listOf(Move.Pin, Move.Unpin), listOf(Move.Unpin, Move.Pin), listOf(Move.Queue, Move.Pin))
         for (script in lines + tasks) {
             val found = PhonePressOrders.everyOrder(script)

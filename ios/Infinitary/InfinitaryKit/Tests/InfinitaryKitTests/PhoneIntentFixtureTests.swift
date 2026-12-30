@@ -132,9 +132,9 @@ struct PhoneIntentFixtureTests {
         }
     }
 
-    private func board(_ task: PhoneTask) throws -> PhoneBoard {
+    private func board(_ tasks: PhoneTask...) throws -> PhoneBoard {
         var board: PhoneBoard = try Table.read(.object(["seq": .number(41), "tasks": .array([]), "projects": .array([])]))
-        board.tasks = [task]
+        board.tasks = tasks
         return board
     }
 
@@ -195,6 +195,7 @@ struct PhoneIntentFixtureTests {
             return .crew(try Table.read(.object(["taskId": step["crew"], "earlier": .number(0), "lines": .array(lines)])))
         }
         if step["turn"] != .null { return .turn(try Table.read(step["turn"])) }
+        if step["board"]["without"] != .null { return .board(try board()) }
         if step["board"] != .null { return .board(try board(Table.read(Table.of(table["tasks"]["home"], step["board"])))) }
         return .task(try Table.read(Table.of(table["tasks"]["home"], step["record"])))
     }

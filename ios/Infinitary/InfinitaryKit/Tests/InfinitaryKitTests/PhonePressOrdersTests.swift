@@ -11,7 +11,7 @@ import Testing
 /// 1. A press is drawn at the tap.
 /// 2. A press the computer made is never said to have been taken back, a replayed push included.
 /// 3. A refused press ends as refused, whatever line came after it.
-/// 4. A task press stays drawn on the row and on the open record until both show it.
+/// 4. A task press stays drawn on the row and on the open record until both show it, whichever is read first.
 /// 5. Every press ends, and one whose answer was lost and that was never made says so.
 ///
 /// Not reached: two drops, three messages at once, whose last turn holds only two, and, of two lines both lost, which one

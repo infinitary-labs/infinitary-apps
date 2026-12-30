@@ -313,7 +313,7 @@
     ]
   },
   "settles": {
-    "about": "What becomes of presses as their answers and the home's readings arrive (stepLedger in src/renderer/src/app/pressLedger.ts; `PhoneIntentLedger` on the phones), one step at a time. `pending` names the presses drawn after a step and `told` those said to have been taken back by then. A reading is a `push`, one asked for `after` every answer before it, on a phone's next connection, or a list that connection's welcome `replayed`, which says nothing against a lost press. A thread, transcript or turn holds the person's words alone.",
+    "about": "What becomes of presses as their answers and the home's readings arrive (stepLedger in src/renderer/src/app/pressLedger.ts; `PhoneIntentLedger` on the phones), one step at a time. `pending` names the presses drawn after a step and `told` those said to have been taken back by then. A reading is a `push`, one asked for `after` every answer before it, on a phone's next connection, or a list that connection's welcome `replayed`, which says nothing against a lost press. A thread, transcript or turn holds the person's words alone, and a board `without` a task has no row for it.",
     "cases": [
       {
         "name": "a list that shows a close ends it before its answer",
@@ -524,6 +524,26 @@
           {"do": "accept", "press": "start"},
           {"do": "see", "read": "push", "board": {"of": "t-chart", "with": {"startAttempt": {"phase": "preparing", "since": 1791210000000}}}, "pending": ["start"]},
           {"do": "see", "read": "push", "record": {"of": "t-chart", "with": {"startAttempt": {"phase": "preparing", "since": 1791210000000}}}, "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a press on a row read before it stays drawn until that row shows it, the record first",
+        "steps": [
+          {"do": "open", "task": "t-chart"},
+          {"do": "see", "read": "push", "board": {"of": "t-chart", "with": {}}},
+          {"do": "press", "press": "start", "intent": {"task": "t-chart", "kind": "start", "move": "start-task"}},
+          {"do": "accept", "press": "start"},
+          {"do": "see", "read": "push", "record": {"of": "t-chart", "with": {"startAttempt": {"phase": "preparing", "since": 1791210000000}}}, "pending": ["start"]},
+          {"do": "see", "read": "push", "board": {"of": "t-chart", "with": {"startAttempt": {"phase": "preparing", "since": 1791210000000}}}, "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a pin on a task the board already left out is drawn at the tap",
+        "steps": [
+          {"do": "see", "read": "push", "board": {"without": "t-chart"}},
+          {"do": "press", "press": "pin", "intent": {"task": "t-chart", "kind": "pin", "on": true}, "pending": ["pin"]},
+          {"do": "accept", "press": "pin", "pending": ["pin"]},
+          {"do": "wait", "press": "pin", "pending": [], "told": []}
         ]
       },
       {

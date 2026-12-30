@@ -2212,7 +2212,7 @@ so while an earlier line's answer is out and a later one waits behind it,
 one more line may be either's:
 the earlier is drawn no more,
 and nothing is said of it until its own answer comes or a reading tells the two apart.
-A refusal takes the change back: the card returns to its place in the stack, the draft returns, and a short notice where the captain is says the computer's words, a pill at the top of the tab or a line at the record's foot, leaving after eight seconds or on a tap.
+A refusal takes the change back: the card returns to its place in the stack, the draft returns, and a short notice where the captain is says the computer's words, a pill at the top of the tab or a line at the foot of the record or the Conversation, leaving after eight seconds or on a tap.
 A change the computer made,
 though its disk did not confirm the save (`unconfirmed`,
 `docs/connection.md`,

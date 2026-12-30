@@ -106,6 +106,13 @@ struct PhoneConversationSheet: View {
                 case .everything: everything
                 case .cards: cards
                 }
+                // Home's own notice is under this sheet, so why a tile's card did not come is said here.
+                if let notice = session.changeNotice {
+                    Text(notice.words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, PhoneTheme.space5).padding(.vertical, PhoneTheme.space3)
+                        .accessibilityIdentifier("conversation-change-notice")
+                }
             }
             .phoneTitle(PhoneMessages.shellConversationHeading())
             .toolbar { ToolbarItem(placement: .confirmationAction) {

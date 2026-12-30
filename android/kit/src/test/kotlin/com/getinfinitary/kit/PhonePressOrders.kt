@@ -42,9 +42,9 @@ internal class EveryOrder<World, Step>(
 /**
  * The computer and the connection to it, as the ledger's bounded check drives them. It takes presses in the order they
  * were sent and may refuse any; its pushes land in the order it sent them, and the newer of two that wait may land alone;
- * an answer lands before or after any push. A drop loses the answers under way and the presses not taken. The welcome
- * after it replays the pushes that waited, and the phone then reads the target again. The iPhone's `PhonePressOrders.swift`
- * is the same.
+ * a task's record is read on its own, so it may land before the row's; an answer lands before or after any push. A drop
+ * loses the answers under way and the presses not taken. The welcome after it replays the pushes that waited, and the
+ * phone then reads the target again. The iPhone's `PhonePressOrders.swift` is the same.
  */
 internal class PhonePressOrders(private val script: List<Move>) {
     enum class Move { Reply, Steer, Send, Queue, Unqueue, Pin, Unpin }
@@ -53,6 +53,7 @@ internal class PhonePressOrders(private val script: List<Move>) {
         data object Take : Step
         data object Refuse : Step
         data object Land : Step
+        data object LandRecord : Step
         data object LandNewest : Step
         data class Answer(val id: Int) : Step
         data object Drop : Step
@@ -69,7 +70,7 @@ internal class PhonePressOrders(private val script: List<Move>) {
     /** What the computer holds: the captain's lines, by press, and one task. */
     private data class Holding(val lines: List<Int> = emptyList(), val policy: String = "on-request", val pinned: Boolean = false)
     /** A task shows on its row and on its open record, which come apart. */
-    private class Push(val holding: Holding, val record: Boolean)
+    private class Push(val holding: Holding, val record: Boolean, val replayed: Boolean = false)
 
     private val ledger = PhoneIntentLedger()
     private val pressed = mutableListOf<Pressed>()
@@ -82,14 +83,15 @@ internal class PhonePressOrders(private val script: List<Move>) {
     private var linked = true
     private var dropped = false
     private var welcome = 1
-    /** How many of the pushes that wait are replayed ones. */
-    private var replayed = 0
 
     private val isTask get() = !isLine(script[0])
 
     init {
         ledger.recordOpened("t")
-        if (isTask) step(PhoneIntentLedger.Event.Heard(PhoneSnapshot.Task(json(record)), welcome))
+        if (isTask) {
+            step(PhoneIntentLedger.Event.Heard(snapshot(Push(row, record = false)), welcome))
+            step(PhoneIntentLedger.Event.Heard(snapshot(Push(record, record = true)), welcome))
+        }
     }
 
     // What the computer writes
@@ -136,6 +138,9 @@ internal class PhonePressOrders(private val script: List<Move>) {
         if (isTask) pushes += Push(home, record = true)
     }
 
+    /** The oldest reading of the record that waits, or -1. */
+    private val nextRecord get() = pushes.indexOfFirst { it.record }
+
     // The phone
 
     /** The lines the phone draws, the computer's and its own, by their words. */
@@ -178,7 +183,8 @@ internal class PhonePressOrders(private val script: List<Move>) {
         if (pressed.size < script.size && (isLine(script[pressed.size]) || !shows(script[pressed.size]))) steps += Step.Press
         if (going.isNotEmpty()) { steps += Step.Take; steps += Step.Refuse }
         if (pushes.isNotEmpty()) steps += Step.Land
-        if (replayed == 0 && pushes.size > (if (isTask) 2 else 1)) steps += Step.LandNewest
+        if (nextRecord > 0) steps += Step.LandRecord
+        if (pushes.none { it.replayed } && pushes.groupBy { it.record }.values.any { it.size > 1 }) steps += Step.LandNewest
         answers.forEach { steps += Step.Answer(it.first) }
         if (!dropped && (going.isNotEmpty() || answers.isNotEmpty())) steps += Step.Drop
         if (steps.isEmpty()) ledger.intents.firstOrNull { it.state == PhoneIntent.State.Accepted && !it.due }?.let { steps += Step.Wait(it.id) }
@@ -198,9 +204,9 @@ internal class PhonePressOrders(private val script: List<Move>) {
         })
     }
 
-    private fun land(push: Push, replayed: Boolean) {
+    private fun land(push: Push) {
         if (push.record) record = push.holding else row = push.holding
-        step(PhoneIntentLedger.Event.Heard(snapshot(push), if (replayed) PhoneIntentLedger.REPLAYED else welcome))
+        step(PhoneIntentLedger.Event.Heard(snapshot(push), if (push.replayed) PhoneIntentLedger.REPLAYED else welcome))
     }
 
     /** Takes one step, and answers what broke a rule on the way. */
@@ -227,15 +233,12 @@ internal class PhonePressOrders(private val script: List<Move>) {
                 answers += id to true; tell()
             }
             Step.Refuse -> answers += going.removeFirst() to false
-            Step.Land -> {
-                val was = replayed > 0
-                if (was) replayed -= 1
-                land(pushes.removeFirst(), was)
-            }
+            Step.Land -> land(pushes.removeFirst())
+            Step.LandRecord -> land(pushes.removeAt(nextRecord))
             Step.LandNewest -> {
-                val last = pushes.takeLast(if (isTask) 2 else 1)
+                val last = listOfNotNull(pushes.lastOrNull { !it.record }, pushes.lastOrNull { it.record })
                 pushes.clear()
-                last.forEach { land(it, replayed = false) }
+                last.forEach(::land)
             }
             is Step.Answer -> {
                 val answer = answers.first { it.first == next.id }
@@ -248,7 +251,11 @@ internal class PhonePressOrders(private val script: List<Move>) {
                 answers.clear(); going.clear()
                 lost.forEach { hear(it, Heard.Lost) }
             }
-            Step.Back -> { linked = true; welcome += 1; replayed = pushes.size; tell() }
+            Step.Back -> {
+                linked = true; welcome += 1
+                pushes.indices.forEach { pushes[it] = pushes[it].let { push -> Push(push.holding, push.record, replayed = true) } }
+                tell()
+            }
             is Step.Wait -> step(PhoneIntentLedger.Event.Waited(next.id))
         }
         return broken()

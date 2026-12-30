@@ -3,19 +3,19 @@ import Foundation
 
 /// The computer and the connection to it, as the ledger's bounded check drives them. It takes presses in the order they
 /// were sent and may refuse any; its pushes land in the order it sent them, and the newer of two that wait may land alone;
-/// an answer lands before or after any push. A drop loses the answers under way and the presses not taken. The welcome
+/// a task's record is read on its own, so it may land before the row's; an answer lands before or after any push. A drop loses the answers under way and the presses not taken. The welcome
 /// after it replays the pushes that waited, and the phone then reads the target again. Android's `PhonePressOrders.kt` is
 /// the same.
 struct PhonePressOrders {
     enum Move: String, CaseIterable, Sendable { case reply, steer, send, queue, unqueue, pin, unpin }
-    enum Step: Equatable { case press, take, refuse, land, landNewest, answer(Int), drop, back, wait(Int) }
+    enum Step: Equatable { case press, take, refuse, land, landRecord, landNewest, answer(Int), drop, back, wait(Int) }
     enum Heard { case accepted, refused, lost }
     struct Pressed { let id: Int; let move: Move; var made = false; var heard: Heard?; var end: PhoneIntentEnd? }
 
     /// What the computer holds: the captain's lines, by press, and one task.
     struct Holding { var lines: [Int] = []; var policy = "on-request"; var pinned = false }
     /// A task shows on its row and on its open record, which come apart.
-    private struct Push { let holding: Holding; let record: Bool; var fresh = false }
+    private struct Push { let holding: Holding; let record: Bool; var replayed = false }
 
     let script: [Move]
     var ledger = PhoneIntentLedger()
@@ -27,8 +27,6 @@ struct PhonePressOrders {
     private var going: [Int] = []
     private var answers: [(id: Int, yes: Bool)] = []
     private var linked = true, dropped = false, welcome = 1
-    /// How many of the pushes that wait are replayed ones.
-    private var replayed = 0
 
     init(_ script: [Move]) {
         self.script = script
@@ -36,7 +34,10 @@ struct PhonePressOrders {
         if script.first == .unqueue { home.policy = "when-ready" }
         row = home; record = home
         ledger.recordOpened("t")
-        if isTask { step(.heard(.task(Self.task(record)), welcome: welcome)) }
+        if isTask {
+            step(.heard(.board(Self.board(row)), welcome: welcome))
+            step(.heard(.task(Self.task(record)), welcome: welcome))
+        }
     }
 
     private static func isLine(_ move: Move) -> Bool { [.reply, .steer, .send].contains(move) }
@@ -91,10 +92,13 @@ struct PhonePressOrders {
 
     private var isTask: Bool { !Self.isLine(script[0]) }
 
-    private mutating func tell(fresh: Bool = false) {
-        pushes.append(Push(holding: home, record: false, fresh: fresh))
-        if isTask { pushes.append(Push(holding: home, record: true, fresh: fresh)) }
+    private mutating func tell() {
+        pushes.append(Push(holding: home, record: false))
+        if isTask { pushes.append(Push(holding: home, record: true)) }
     }
+
+    /// The oldest reading of the record that waits.
+    private var nextRecord: Int? { pushes.firstIndex(where: \.record) }
 
     // MARK: - The phone
 
@@ -150,7 +154,10 @@ struct PhonePressOrders {
         if pressed.count < script.count, Self.isLine(script[pressed.count]) || !shows(script[pressed.count]) { steps.append(.press) }
         if !going.isEmpty { steps += [.take, .refuse] }
         if !pushes.isEmpty { steps.append(.land) }
-        if replayed == 0, pushes.count > (isTask ? 2 : 1) { steps.append(.landNewest) }
+        if let next = nextRecord, next > 0 { steps.append(.landRecord) }
+        if !pushes.contains(where: \.replayed), [true, false].contains(where: { one in pushes.filter { $0.record == one }.count > 1 }) {
+            steps.append(.landNewest)
+        }
         steps += answers.map { .answer($0.id) }
         if !dropped, !going.isEmpty || !answers.isEmpty { steps.append(.drop) }
         if steps.isEmpty, let waiting = ledger.intents.first(where: { $0.state == .accepted && !$0.due }) { steps.append(.wait(waiting.id)) }
@@ -172,9 +179,9 @@ struct PhonePressOrders {
         }
     }
 
-    private mutating func land(_ push: Push, replayed: Bool) {
+    private mutating func land(_ push: Push) {
         if push.record { record = push.holding } else { row = push.holding }
-        step(.heard(snapshot(push), welcome: replayed ? .min : welcome))
+        step(.heard(snapshot(push), welcome: push.replayed ? .min : welcome))
     }
 
     /// Takes one step, and answers what broke a rule on the way.
@@ -197,14 +204,12 @@ struct PhonePressOrders {
             }
             answers.append((id, true)); tell()
         case .refuse: answers.append((going.removeFirst(), false))
-        case .land:
-            let was = replayed > 0
-            if was { replayed -= 1 }
-            land(pushes.removeFirst(), replayed: was)
+        case .land: land(pushes.removeFirst())
+        case .landRecord: land(pushes.remove(at: nextRecord!))
         case .landNewest:
-            let last = pushes.suffix(isTask ? 2 : 1)
+            let last = [pushes.last { !$0.record }, pushes.last { $0.record }].compactMap { $0 }
             pushes = []
-            for push in last { land(push, replayed: false) }
+            for push in last { land(push) }
         case .answer(let id):
             let answer = answers.remove(at: answers.firstIndex { $0.id == id }!)
             hear(id, answer.yes ? .accepted : .refused)
@@ -214,8 +219,9 @@ struct PhonePressOrders {
             answers = []; going = []
             for id in lost { hear(id, .lost) }
         case .back:
-            linked = true; welcome += 1; replayed = pushes.count
-            tell(fresh: true)
+            linked = true; welcome += 1
+            for at in pushes.indices { pushes[at].replayed = true }
+            tell()
         case .wait(let id): step(.waited(id))
         }
         return broken()

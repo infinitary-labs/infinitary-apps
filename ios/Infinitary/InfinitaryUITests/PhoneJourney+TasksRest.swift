@@ -114,7 +114,7 @@ extension PhoneJourney {
     }
 
     /// INF-20467's plan: a card away for its critique comes forward only on the computer's word. Its row in the record
-    /// shows that working at the tap and a refusal ends it with its words; Show the card from the task's row shows working,
+    /// shows that working at the tap and a refusal ends it with its words, as out of reach does; Show the card from the task's row shows working,
     /// moves nothing while the computer holds it, and then Home shows the card.
     private func bringThePlanForward() async throws {
         let away = try await home("tasks-rest-away-plan")
@@ -138,8 +138,18 @@ extension PhoneJourney {
         })
         XCTAssertTrue(app.staticTexts[refusal].waitForPresence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.buttons["close-record"].exists, "A refused card leaves the record open")
+        // The captain's answer for a drop: "Refuse it at the press, with words. Nothing lands late." The row stays pressable.
+        _ = try await home("offline")
+        offline(app.buttons["show-card"], app.debugDescription)
+        tapOnPhone(held)
+        XCTAssertTrue(app.staticTexts["Test Mac mini is out of reach. Nothing will be sent later."].waitForPresence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["close-record"].exists, "A card refused out of reach leaves the record open")
+        picture("record-card-out-of-reach")
+        _ = try await home("online")
+        offline(app.buttons["show-card"], enabled: true, app.debugDescription)
         tapOnPhone(app.buttons["close-record"])
         XCTAssertTrue(held.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(row.exists, "Back in reach, the press made out of reach brings nothing forward")
         try await whileHeld("inf:task:run", press: { tapOnPhone(row) }, shows: {
             waitUntilWorking(row, "The task's row shows its card is being brought")
             XCTAssertFalse(cardHeading(title).exists, "No card shows before the computer answers")

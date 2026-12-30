@@ -35,7 +35,7 @@ type Seen = {
   crew?: string;
   lines?: string[];
   turn?: LastTurn;
-  board?: Entry;
+  board?: Entry | { without: string };
   record?: Entry;
 };
 const fixture = JSON.parse(
@@ -117,6 +117,10 @@ class Window {
     if (seen.turn) {
       this.lists = { ...this.lists, turn: seen.turn };
       return "turn";
+    }
+    if (seen.board && "without" in seen.board) {
+      this.rows.delete(seen.board.without);
+      return { task: seen.board.without };
     }
     const entry = seen.board ?? seen.record;
     if (!entry) throw new Error("A reading that shows nothing");

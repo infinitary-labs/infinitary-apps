@@ -239,8 +239,9 @@ class PhoneIntentLedger {
         data class Crew(val task: String) : Part
     }
 
-    private class Heard(val snapshot: PhoneSnapshot, val welcome: Int)
-    private class Said(val says: IntentEvidence, val welcome: Int)
+    /** [after] is the last press made before the snapshot came. */
+    private class Heard(val snapshot: PhoneSnapshot, val welcome: Int, val after: Int)
+    private class Said(val part: Part, val says: IntentEvidence, val welcome: Int)
 
     var intents: List<PhoneIntent> = emptyList()
         private set
@@ -250,8 +251,8 @@ class PhoneIntentLedger {
     private var lastId = 0
 
     /**
-     * The newest snapshot of each part while something is pending, and of each open record: one press ending by its answer lets the next on its
-     * target be read against the same words of the home's.
+     * The newest snapshot of each part while something is pending, and of the board and each open record: one press ending
+     * by its answer lets the next on its target be read against the same words of the home's.
      */
     private val heard = LinkedHashMap<Part, Heard>()
 
@@ -297,7 +298,7 @@ class PhoneIntentLedger {
             is Event.Heard -> {
                 val part = part(event.snapshot)
                 if (intents.isEmpty() && !onScreen(part)) return ended
-                heard[part] = Heard(event.snapshot, event.welcome)
+                heard[part] = Heard(event.snapshot, event.welcome, lastId)
                 if (part is Part.Record && !onScreen(part)) passing = part
             }
             is Event.RecordClosed -> {
@@ -326,10 +327,10 @@ class PhoneIntentLedger {
     }
 
     /**
-     * An open record, whose last reading is kept with nothing pending too: a press made on it later stays drawn until
-     * that record shows it, whatever its row shows first.
+     * The board and an open record, whose last reading is kept with nothing pending too: a press made on a task later
+     * stays drawn until its row and that record both show it, whichever does first.
      */
-    private fun onScreen(part: Part): Boolean = part is Part.Record && part.task in records
+    private fun onScreen(part: Part): Boolean = part is Part.Board || part is Part.Record && part.task in records
 
     /** Whether one press ended, or stopped being drawn. */
     private fun settleOne(ended: MutableList<Ended>): Boolean {
@@ -353,16 +354,18 @@ class PhoneIntentLedger {
     }
 
     private fun end(intent: PhoneIntent, index: Int): IntentEnd? {
-        val said = said(intent.kind)
-        return when (together(intent.kind, said)) {
+        val read = said(intent)
+        return when (together(intent.kind, read)) {
             IntentEvidence.Holds -> IntentEnd.Held
             IntentEvidence.Void -> IntentEnd.Void
             IntentEvidence.Lacks -> {
                 if (intent.due) return IntentEnd.Waited
                 val state = intent.state as? PhoneIntent.State.Unknown ?: return null
-                if (said.none { it.says == IntentEvidence.Lacks && it.welcome > state.welcome }) return null
-                // The place stands as a later press there asked, so what came of this one is past telling.
-                if (later(index).any { holds(it.kind) }) IntentEnd.Void else IntentEnd.Unconfirmed
+                val missing = read.filter { it.says == IntentEvidence.Lacks && it.welcome > state.welcome }.map { it.part }
+                if (missing.isEmpty()) return null
+                // A reading without it stands as a later press there asked, so what came of this one is past telling.
+                val passed = later(index).any { next -> said(next).any { it.says == IntentEvidence.Holds && it.part in missing } }
+                if (passed) IntentEnd.Void else IntentEnd.Unconfirmed
             }
         }
     }
@@ -370,9 +373,9 @@ class PhoneIntentLedger {
     /** Whether the line counted for a lost press is its own, or a later one's; null while neither is told. */
     private fun ownLine(index: Int): IntentEnd? {
         val lost = intents[index].state as? PhoneIntent.State.Unknown ?: return null
-        val read = said(intents[index].kind).firstOrNull { it.says == IntentEvidence.Holds && it.welcome > lost.welcome }?.welcome ?: return null
+        val read = said(intents[index]).firstOrNull { it.says == IntentEvidence.Holds && it.welcome > lost.welcome }?.welcome ?: return null
         val later = later(index)
-        if (later.all { holds(it.kind) }) return IntentEnd.Held
+        if (later.all(::holds)) return IntentEnd.Held
         // One made before the reading and missing from it is the line the reading counts, so this one is not there.
         if (later.any { it.state == PhoneIntent.State.Accepted && (it.due || read > (it.acceptedAt ?: Int.MAX_VALUE)) }) return IntentEnd.Unconfirmed
         return IntentEnd.Held.takeIf { later.all { one -> (one.state as? PhoneIntent.State.Unknown)?.let { read > it.welcome } == true } }
@@ -381,10 +384,15 @@ class PhoneIntentLedger {
     /** The later presses drawn on the same target. */
     private fun later(index: Int): List<PhoneIntent> = intents.drop(index + 1).filter { !it.counted && it.target == intents[index].target }
 
-    private fun holds(kind: PhoneIntent.Kind): Boolean = together(kind, said(kind)) == IntentEvidence.Holds
+    private fun holds(intent: PhoneIntent): Boolean = together(intent.kind, said(intent)) == IntentEvidence.Holds
 
-    private fun said(kind: PhoneIntent.Kind): List<Said> =
-        heard.values.mapNotNull { part -> evidence(kind, part.snapshot)?.let { Said(it, part.welcome) } }
+    /**
+     * A reading from before the press cannot say what came of it: a closed task's row is already gone from the board, and a
+     * row older than two presses can look as the second one asked.
+     */
+    private fun said(intent: PhoneIntent): List<Said> = heard.mapNotNull { (part, read) ->
+        evidence(intent.kind, read.snapshot)?.let { Said(part, if (read.after < intent.id) IntentEvidence.Lacks else it, read.welcome) }
+    }
 
     /**
      * What the parts that speak of one change say together. A task shows on its row and its record, each read on its own,

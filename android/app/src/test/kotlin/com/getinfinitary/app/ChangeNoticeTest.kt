@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * INF-20509's ask: what the computer refused is said for the iPhone's eight seconds (docs/ios.md, "Changes show at the
- * tap"), where Android said it for four. Data: the iPhone kit's Home fixture cards.
+ * tap"). Data: the iPhone kit's Home fixture cards.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

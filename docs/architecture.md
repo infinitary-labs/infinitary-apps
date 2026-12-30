@@ -634,7 +634,9 @@ It names the task, the copy's real path and the app data folder, and takes its p
 A mark that disagrees or cannot be read refuses startup; a matching mark does not override the branch, edits or interrupted-checkout checks.
 An unmarked copy in the task's managed folder on its own branch can still start; the app cannot tell a hand-made copy that meets those conditions from an older one.
 An older review's recorded copy can also start on its own branch outside the managed folder.
-If the app data moves and its old path is gone, startup can repair the same marked copy's Git links and update its mark at the corresponding managed path.
+If the app data moves and its old path is gone, a retried start can repair the same marked copy's Git links and update its mark at the corresponding managed path.
+A task whose start already finished still uses the copy path saved in its record.
+Reconnecting the Git links does not update that path.
 A work computer checks ownership when it prepares a task's copy again, including when the project's address changes but the clone stays.
 A move's rehearsal uses the same check where it reads a path through `worktreePlace`.
 The pool clears the mark before parking and before handing a slot out, refuses an occupied destination, and checks that the slot itself arrived before startup uses it.

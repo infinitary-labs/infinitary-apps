@@ -236,10 +236,10 @@ describe("Subscriptions rowView: which login a Claude row uses", () => {
   it("names an own folder's login and the Terminal's after the plan and email", () => {
     const own = { ...account, plan: "Max", identity: "alex@example.com" };
     expect(rowView({ ...own, claudeLogin: "own-folder" }, undefined, 0).sub).toBe(
-      "Max · alex@example.com · signed in for Infinitary only",
+      "Max\u2003alex@example.com\u2003signed in for Infinitary only",
     );
     expect(rowView({ ...own, claudeLogin: "terminal" }, undefined, 0).sub).toBe(
-      "Max · alex@example.com · the Claude sign-in your terminal uses",
+      "Max\u2003alex@example.com\u2003the Claude sign-in your terminal uses",
     );
   });
 
@@ -254,9 +254,9 @@ describe("Subscriptions rowView: which login a Claude row uses", () => {
       plan: "Max",
       claudeLogin: "own-folder",
     };
-    expect(rowView(claude, undefined, 0).sub).toBe("Max · signed in for Infinitary only");
+    expect(rowView(claude, undefined, 0).sub).toBe("Max\u2003signed in for Infinitary only");
     expect(rowView({ ...claude, label: "Work" }, undefined, 0).sub).toBe(
-      "Max · alex@example.com · signed in for Infinitary only",
+      "Max\u2003alex@example.com\u2003signed in for Infinitary only",
     );
   });
 });
@@ -286,7 +286,7 @@ describe("Subscriptions rowView: Claude first-run", () => {
 });
 
 describe("Subscriptions rowView: pending first read vs no reader", () => {
-  const NO_READER = "API key set · Infinitary doesn't read the allowance for this provider.";
+  const NO_READER = "API key set, Infinitary doesn't read the allowance for this provider.";
 
   it("a sensed provider with no snapshot row yet is reading, never the no-reader sentence", () => {
     for (const providerId of ["openai-codex", "xai", "anthropic-claude"] as const) {
@@ -317,7 +317,7 @@ describe("Subscriptions rowView: pending first read vs no reader", () => {
     const view = rowView(openrouter, undefined, Date.now());
     expect(view.kind).toBe("no_row");
     expect(view.stateText).toBe(NO_READER);
-    expect(view.dotLabel).toBe("API key set · no allowance reading");
+    expect(view.dotLabel).toBe("API key set, no allowance reading");
   });
 
   it("a failed first read leaves pending and uses the sensor's own status", () => {
@@ -494,11 +494,11 @@ describe("Subscriptions rowView: scope forecasts", () => {
 
   it("still warns of exhaustion before reset and an already empty model scope", () => {
     expect(view([{ ...modelWindow, percentRemaining: 10 }]).verdict).toEqual({
-      text: `empty in 3m · ${resets}`,
+      text: `empty in 3m\u2003${resets}`,
       tone: "danger",
     });
     expect(view([{ ...modelWindow, percentRemaining: 0 }]).verdict).toEqual({
-      text: `empty now · ${resets}`,
+      text: `empty now\u2003${resets}`,
       tone: "danger",
     });
   });
@@ -542,11 +542,11 @@ describe("Subscriptions rowView: scope forecasts", () => {
   it("selects the lowest model scope without ignoring its other bounds", () => {
     const lower = { ...modelWindow, id: "model:fable", percentRemaining: 10 };
     expect(view([modelWindow, lower]).verdict).toEqual({
-      text: `empty in 3m · ${resets}`,
+      text: `empty in 3m\u2003${resets}`,
       tone: "danger",
     });
     expect(view([lower, modelWindow]).verdict).toEqual({
-      text: `empty in 3m · ${resets}`,
+      text: `empty in 3m\u2003${resets}`,
       tone: "danger",
     });
     const unread = { id: "model:fable:1h", label: "Fable" };
@@ -589,10 +589,10 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
   it("ends an empty in or empty now verdict with the limiting window's reset", () => {
     vi.stubEnv("TZ", "America/New_York");
     expect(verdict([{ ...weekly, percentRemaining: 30 }])).toBe(
-      "empty in 1d 14h · resets Thu 5:00 PM EST",
+      "empty in 1d 14h\u2003resets Thu 5:00 PM EST",
     );
     expect(verdict([{ ...weekly, percentRemaining: 0 }])).toBe(
-      "empty now · resets Thu 5:00 PM EST",
+      "empty now\u2003resets Thu 5:00 PM EST",
     );
     // The session runs out first, so its reset is the one named.
     const session = {
@@ -603,7 +603,7 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
       windowSeconds: 18_000,
     };
     expect(verdict([{ ...weekly, percentRemaining: 30 }, session])).toBe(
-      "empty in 45m · resets Mon 12:00 PM EST",
+      "empty in 45m\u2003resets Mon 12:00 PM EST",
     );
   });
 
@@ -614,7 +614,7 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
     expect(verdict([{ ...ending, percentRemaining: 100 }])).toBe("on pace ✓");
     expect(verdict([{ ...ending, percentRemaining: 10.5 }])).toBe("on pace ✓");
     expect(verdict([{ ...ending, percentRemaining: 10 }])).toBe(
-      "on pace ✓ · resets Mon 11:00 AM EST",
+      "on pace ✓\u2003resets Mon 11:00 AM EST",
     );
   });
 
@@ -644,7 +644,7 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
       [session, spent],
       [spent, session],
     ])
-      expect(verdict(windows)).toBe("empty now · resets Thu 5:00 PM EST");
+      expect(verdict(windows)).toBe("empty now\u2003resets Thu 5:00 PM EST");
     // A reset already past says nothing of the next one, so the session's alone would be too early.
     expect(verdict([session, { ...spent, resetsAtMs: now - hour }])).toBe("empty now");
     // The weekly reset is unknown, so the session's alone would say too early a time.
@@ -686,12 +686,12 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
       return [plain(view.verdict?.text), view.meters[0]?.resetText];
     };
     vi.stubEnv("TZ", "America/New_York");
-    expect(shown()).toEqual(["empty now · resets Thu 8:00 PM EST", "resets Thu"]);
+    expect(shown()).toEqual(["empty now\u2003resets Thu 8:00 PM EST", "resets Thu"]);
     // The same row after its viewer travels.
     vi.stubEnv("TZ", "America/Los_Angeles");
-    expect(shown()).toEqual(["empty now · resets Thu 5:00 PM PST", "resets Thu"]);
+    expect(shown()).toEqual(["empty now\u2003resets Thu 5:00 PM PST", "resets Thu"]);
     vi.stubEnv("TZ", "UTC");
-    expect(shown()).toEqual(["empty now · resets Fri 1:00 AM UTC", "resets Fri"]);
+    expect(shown()).toEqual(["empty now\u2003resets Fri 1:00 AM UTC", "resets Fri"]);
   });
 
   it("names the zone in force at the reset, and the date a week or more away", () => {
@@ -840,7 +840,9 @@ describe("Subscriptions rowView: Claude access set up for Claude Code", () => {
       undefined,
       Date.now(),
     );
-    expect(view.sub).toBe(`Max · kun@example.com · ${CLAUDE_GATEWAY_LABEL["claude-settings"]}`);
+    expect(view.sub).toBe(
+      `Max\u2003kun@example.com\u2003${CLAUDE_GATEWAY_LABEL["claude-settings"]}`,
+    );
   });
 
   it("names the person's own Claude Code settings when the access is theirs", () => {
@@ -897,7 +899,7 @@ describe("Subscriptions rowView: an allowance reader on Claude Code access", () 
     expect(view.meters.map((meter) => [meter.label, meter.percent])).toEqual([["weekly", 62]]);
     // The age stays on one line: its spaces do not break.
     expect(view.sub).toBe(
-      `${CLAUDE_ACCESS_LABEL["claude-settings"]} · ${m.settingsSubscriptionsAsOfMinutes({ minutes: "3" }).replaceAll(" ", "\u00a0")}`,
+      `${CLAUDE_ACCESS_LABEL["claude-settings"]}\u2003${m.settingsSubscriptionsAsOfMinutes({ minutes: "3" }).replaceAll(" ", "\u00a0")}`,
     );
     expect(view.reader).toBe(true);
   });
@@ -940,10 +942,10 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
       rowView(account, reading("claude", { state: "available", usedPercent: 12, inUse: true }), now)
         .credits,
     ).toBe(
-      `${m.settingsSubscriptionsCreditsClaudeInUseUsed({ percent: formatNumber(12) })} · ${where("claude.ai")}`,
+      `${m.settingsSubscriptionsCreditsClaudeInUseUsed({ percent: formatNumber(12) })}\u2003${where("claude.ai")}`,
     );
     expect(rowView(account, reading("claude", { state: "off" }), now).credits).toBe(
-      `${m.settingsSubscriptionsCreditsClaudeOff()} · ${where("claude.ai")}`,
+      `${m.settingsSubscriptionsCreditsClaudeOff()}\u2003${where("claude.ai")}`,
     );
     const codex = { ...account, providerId: "openai-codex" };
     expect(
@@ -952,7 +954,7 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
     ).toBe(
       `${m.settingsSubscriptionsCreditsCodexBalance({
         balance: formatNumber(32684.7473575, { maximumFractionDigits: 2 }),
-      })} · ${where("chatgpt.com")}`,
+      })}\u2003${where("chatgpt.com")}`,
     );
   });
 
@@ -962,7 +964,7 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
     expect(
       rowView(keepsGoing, reading("claude", { state: "available", usedPercent: 12 }), now).credits,
     ).toBe(
-      `${m.settingsSubscriptionsCreditsClaudeAvailableUsed({ percent: formatNumber(12) })} · ${m.settingsSubscriptionsCreditsKeepsGoing()}`,
+      `${m.settingsSubscriptionsCreditsClaudeAvailableUsed({ percent: formatNumber(12) })}\u2003${m.settingsSubscriptionsCreditsKeepsGoing()}`,
     );
   });
 
@@ -1002,22 +1004,22 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
 
     it("says nothing with the switch off and nothing known, and that it is not known with it on", () => {
       expect(line(go, undefined)).toBeUndefined();
-      expect(line(on, undefined)).toBe("Use balance not known yet · keeps going on credits");
+      expect(line(on, undefined)).toBe("Use balance not known yet\u2003keeps going on credits");
       expect(line(on, { state: "available", inUse: true })).toBe(
-        "Answering on your OpenCode balance now · keeps going on credits",
+        "Answering on your OpenCode balance now\u2003keeps going on credits",
       );
     });
 
     it("says what a refusal said and where to change it, and to press Refresh while the switch is on", () => {
-      expect(line(go, { state: "off" })).toBe("Use balance off · change it on opencode.ai");
+      expect(line(go, { state: "off" })).toBe("Use balance off\u2003change it on opencode.ai");
       expect(line(go, { state: "spent" })).toBe(
-        "OpenCode balance or budget used up · change it on opencode.ai",
+        "OpenCode balance or budget used up\u2003change it on opencode.ai",
       );
       expect(line(on, { state: "off" })).toBe(
-        "Use balance off · change it on opencode.ai, then press Refresh",
+        "Use balance off\u2003change it on opencode.ai, then press Refresh",
       );
       expect(line(on, { state: "spent" })).toBe(
-        "OpenCode balance or budget used up · change it on opencode.ai, then press Refresh",
+        "OpenCode balance or budget used up\u2003change it on opencode.ai, then press Refresh",
       );
     });
 

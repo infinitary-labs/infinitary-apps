@@ -5,6 +5,11 @@ The Projects list box holds one line per project, each a button the width of the
 A project of several names itself in the UI font, followed by its task key and how many repositories it holds: "Harbor Ledger  HBL · 2 repositories".
 A project of one names itself in mono, as its repository is named.
 No line opens in place.
+Once there are more than eight lines, a search field, "Search by name or key" (`core/Input.prompt.md`), sits between the section label and the box: it keeps the lines whose repository name, project name or task key holds the words, in any case, and a project of several keeps its one line when any of its repositories matches.
+Words that match nothing leave "No project matches" in the box, above Add project.
+The words stay while a project's page is open, and are cleared when a project is added.
+Escape in the field clears them; with none typed, Escape leaves Settings as it does elsewhere.
+The phones draw the same field over their list, with the same threshold and matching.
 Pressing a line, or Enter or Space on it, opens its page with focus on Back.
 One Add project button stays at the foot of the list box and opens the choices and the projects folder's line in place (`AddProject.prompt.md`, `ProjectsFolder.prompt.md`).
 

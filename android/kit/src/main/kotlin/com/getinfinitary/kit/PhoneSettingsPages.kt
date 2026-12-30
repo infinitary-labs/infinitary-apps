@@ -230,9 +230,13 @@ data class PhoneUsagePage(
 data class PhoneProjectsPage(
     val summary: String,
     val projects: List<Project>,
+    val search: Search? = null,
     val empty: String? = null,
     val foot: String,
 ) {
+    /** The list's search, offered on a long list as on the computer. */
+    @Serializable data class Search(val label: String, val noMatch: String, val clear: String)
+
     @Serializable
     data class Delivery(val title: String, val description: String, val fixed: String? = null, val value: String, val choices: List<PhoneChoice>)
     @Serializable
@@ -265,6 +269,8 @@ data class PhoneProjectsPage(
         val name: String,
         val group: Group? = null,
         val line: String,
+        /** What the list's search finds it by; absent while the list offers no search, and from an older computer. */
+        val terms: List<String>? = null,
         val path: String? = null,
         val personal: Boolean,
         val delivery: Delivery,
@@ -275,6 +281,13 @@ data class PhoneProjectsPage(
         val cost: Cost? = null,
         val notes: List<Note>,
     )
+
+    /** The projects the list shows for the typed words, by the computer's own rule (`settings/projectSearch.ts`). */
+    fun found(words: String): List<Project> {
+        val typed = words.trim()
+        if (search == null || typed.isEmpty()) return projects
+        return projects.filter { project -> project.terms.orEmpty().any { it.contains(typed, ignoreCase = true) } }
+    }
 }
 
 /** Settings → Runbooks. */

@@ -284,6 +284,12 @@ public struct PhoneUsagePage: Decodable, Sendable, Equatable {
 
 /// Settings → Projects as the script answers it.
 public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
+    /// The list's search, offered on a long list as on the computer.
+    public struct Search: Decodable, Sendable, Equatable {
+        public let label: String
+        public let noMatch: String
+        public let clear: String
+    }
     public struct Delivery: Decodable, Sendable, Equatable {
         public let title: String
         public let description: String
@@ -344,6 +350,8 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let name: String
         public let group: Group?
         public let line: String
+        /// What the list's search finds it by; absent while the list offers no search, and from an older computer.
+        public let terms: [String]?
         public let path: String?
         public let personal: Bool
         public let delivery: Delivery
@@ -356,8 +364,16 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
     }
     public let summary: String
     public let projects: [Project]
+    public let search: Search?
     public let empty: String?
     public let foot: String
+
+    /// The projects the list shows for the typed words, by the computer's own rule (`settings/projectSearch.ts`).
+    public func found(_ words: String) -> [Project] {
+        let words = words.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard search != nil, !words.isEmpty else { return projects }
+        return projects.filter { project in (project.terms ?? []).contains { $0.lowercased().contains(words) } }
+    }
 }
 
 /// Settings → Runbooks as the script answers it.

@@ -208,6 +208,18 @@
   background: none;
   color: var(--fg-3);
 }
+.phone-find {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--field-line, var(--line-2));
+  border-radius: var(--radius-m);
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--text-md);
+}
 .phone-amount {
   display: flex;
   align-items: center;

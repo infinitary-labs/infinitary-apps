@@ -83,6 +83,7 @@ import { communityPage } from "./phoneCommunityPage";
 import { projectAccountNames } from "./projectAccountsWords";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import { projectEntries } from "./projectGroups";
+import { projectSearchOffered, projectSearchTerms } from "./projectSearch";
 import {
   batchNoHostWords,
   fileSettingWords,
@@ -921,6 +922,8 @@ export type PhoneProject = {
   group?: { id: string; name: string; line: string };
   /** How the project differs from a new one, in the row's own words; empty for none. */
   line: string;
+  /** What the list's search finds it by; absent while the list offers no search, and from an older home. */
+  terms?: string[];
   path?: string;
   personal: boolean;
   delivery: {
@@ -975,6 +978,8 @@ export type PhoneProject = {
 export type PhoneProjects = {
   summary: string;
   projects: PhoneProject[];
+  /** The list's search, offered on a long list as on the computer; absent from an older home. */
+  search?: { label: string; noMatch: string; clear: string };
   empty?: string;
   foot: string;
 };
@@ -1020,6 +1025,12 @@ export function projectsPage(input: {
             m.settingsProjectsRepositoryCount({ count: entry.repos.length }),
           ]),
         });
+  const searchOffered = projectSearchOffered(entries);
+  const termsOf = new Map<string, string[]>();
+  if (searchOffered)
+    for (const entry of entries)
+      for (const repo of entry.kind === "one" ? [entry.repo] : entry.repos)
+        termsOf.set(repo.id, projectSearchTerms(entry, repo));
   const projectOf = new Map<string, string>();
   for (const entry of entries)
     for (const repo of entry.kind === "one" ? [entry.repo] : entry.repos)
@@ -1046,6 +1057,7 @@ export function projectsPage(input: {
       name: repo.name,
       ...(group ? { group } : {}),
       line: words.join(" · "),
+      ...(searchOffered ? { terms: termsOf.get(repo.id) ?? [] } : {}),
       ...(!personal && folder !== null && words.includes(PROJECT_ROW_WORDS.linked)
         ? { path: repo.path }
         : {}),
@@ -1146,6 +1158,15 @@ export function projectsPage(input: {
     projects,
     ...(repos.every((repo) => repo.kind === "personal")
       ? { empty: PHONE_SETTINGS_WORDS.noProjects(home) }
+      : {}),
+    ...(searchOffered
+      ? {
+          search: {
+            label: m.projectsPickerSearch(),
+            noMatch: m.projectsPickerNoMatch(),
+            clear: m.projectsPickerClear(),
+          },
+        }
       : {}),
     foot: PHONE_SETTINGS_WORDS.projectsThere(home),
   };

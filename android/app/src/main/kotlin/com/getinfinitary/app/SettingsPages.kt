@@ -58,6 +58,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -636,22 +637,40 @@ private fun Daily(daily: PhoneUsagePage.Daily) {
 }
 
 /** The projects the Settings row counts, a project of several repositories in a list of its own, then the personal workspace. */
-private fun projectGroups(page: PhoneProjectsPage): List<List<PhoneProjectsPage.Project>> {
+private fun projectGroups(found: List<PhoneProjectsPage.Project>): List<List<PhoneProjectsPage.Project>> {
     val lists = mutableListOf<MutableList<PhoneProjectsPage.Project>>()
-    for (project in page.projects.filter { !it.personal }) {
+    for (project in found.filter { !it.personal }) {
         val last = lists.lastOrNull()?.lastOrNull()
         if (last != null && last.group?.id == project.group?.id) lists.last() += project else lists += mutableListOf(project)
     }
-    return (lists + listOf(page.projects.filter { it.personal })).filter { it.isNotEmpty() }
+    return (lists + listOf(found.filter { it.personal })).filter { it.isNotEmpty() }
 }
 
 /** Settings → Projects: each project with how it differs from a new one. Adding or removing one stays on the computer. */
 @Composable
-internal fun ProjectsPage(page: PhoneProjectsPage, open: (String) -> Unit) {
+internal fun ProjectsPage(page: PhoneProjectsPage, words: String, onWords: (String) -> Unit, open: (String) -> Unit) {
     val palette = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4)) {
         page.empty?.let { NoteLine(it, palette.muted, tag = "projects-empty") }
-        for (group in projectGroups(page)) {
+        val found = page.found(words)
+        page.search?.let { search ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PhoneField(
+                    words, onWords, search.label, Modifier.weight(1f).onPreviewKeyEvent { event ->
+                        // With words typed Escape clears them, before the sheet's own Escape goes back a page.
+                        if (event.key != Key.Escape || words.isEmpty()) return@onPreviewKeyEvent false
+                        if (event.type == KeyEventType.KeyUp) onWords("")
+                        true
+                    },
+                    tag = "project-search", singleLine = true,
+                )
+                if (words.isNotEmpty()) IconButton(onClick = { onWords("") }, modifier = Modifier.testTag("clear-project-search")) {
+                    Icon(PhoneIcons.close, contentDescription = search.clear, tint = palette.muted, modifier = Modifier.size(16.dp))
+                }
+            }
+            if (found.isEmpty()) NoteLine(search.noMatch, palette.muted, tag = "projects-no-match")
+        }
+        for (group in projectGroups(found)) {
             Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 group.first().group?.let { named ->
                     Column(Modifier.testTag("project-group-${named.id}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {

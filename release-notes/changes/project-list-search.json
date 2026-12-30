@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "project-list-search",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Search your project list",
+      "body": "When Settings → Projects holds more than eight lines, a search field above the list narrows it by repository name, project name or project key. Escape clears the words. The paired browser and the iPhone, iPad and Android apps have the same search.",
+      "picture": {
+        "dark": "project-list-search-dark.webp",
+        "light": "project-list-search-light.webp",
+        "alt": "Settings, Projects with harbor typed in the search field above the list, which shows only harbor-ledger and harbor-api."
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

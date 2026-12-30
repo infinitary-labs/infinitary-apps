@@ -6,7 +6,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -20,6 +30,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.getinfinitary.kit.ApprovalKey
 import com.getinfinitary.kit.ApprovalKeys
 import com.getinfinitary.kit.JoinedMac
@@ -318,7 +330,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
                     Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4),
                     verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
                 ) {
-                    ProjectsPage(projects) {}
+                    ProjectsPage(projects, "", {}) {}
                     AutomationPage(automation, settings, changes = true, open = {}, review = {})
                 }
             }
@@ -394,6 +406,58 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("runbook-remove-confirm").performClick()
         until { asked.isNotEmpty() }
         assertEquals("inf:settings:runbooks:remove [\"standup-notes\"]", asked.first())
+    }
+
+    /**
+     * https://github.com/infinitary-labs/infinitary-apps/issues/3631: the Projects page narrows its rows to the ones the
+     * typed words are in. Fixture: nine projects in the shape the Settings script answers for a list that long, one with
+     * the key HBL.
+     */
+    @Test fun projectSearchNarrowsTheRows() = searchProjects("light")
+    @Test @Config(qualifiers = "+night") fun projectSearchInDark() = searchProjects("dark", dark = true)
+
+    @OptIn(ExperimentalTestApi::class)
+    private fun searchProjects(look: String, dark: Boolean = false) {
+        fun project(name: String, key: String) = PhoneProjectsPage.Project(
+            id = name, name = name, line = "", personal = false,
+            delivery = PhoneProjectsPage.Delivery(title = "", description = "", value = "pr", choices = emptyList()),
+            asks = PhoneProjectsPage.Asks(title = "", label = "", description = "", fixed = false, asksFirst = true),
+            rigor = PhoneProjectsPage.Rigor(title = "", description = "", value = "standard", choices = emptyList()),
+            notes = emptyList(), terms = listOf(name, key),
+        )
+        val page = PhoneProjectsPage(
+            summary = "",
+            projects = listOf(
+                project("atlas", "ATL"), project("beacon", "BCN"), project("cedar", "CDR"), project("delta", "DLT"),
+                project("ember", "EMB"), project("fjord", "FJD"), project("grove", "GRV"), project("harbor-ledger", "HBL"),
+                project("juniper", "JNP"),
+            ),
+            foot = "",
+            search = PhoneProjectsPage.Search("Search by name or key", "No project matches", "Clear"),
+        )
+        compose.setContent {
+            PhoneLook(dark = dark) {
+                var words by remember { mutableStateOf("") }
+                Column(
+                    Modifier.fillMaxSize().background(LocalPalette.current.panel).verticalScroll(rememberScrollState())
+                        .padding(PhoneTheme.space4),
+                ) { ProjectsPage(page, words, { words = it }) {} }
+            }
+        }
+        picture("settings-project-list-$look")
+        compose.onNodeWithTag("project-search").performTextInput("hbl")
+        compose.onNodeWithTag("project-harbor-ledger").assertIsDisplayed()
+        compose.onNodeWithTag("project-atlas").assertDoesNotExist()
+        picture("settings-project-found-$look")
+        compose.onNodeWithTag("project-search").performTextReplacement("quartz")
+        compose.onNodeWithTag("projects-no-match").assertTextEquals("No project matches")
+        picture("settings-project-none-$look")
+        compose.onNodeWithTag("project-search").performKeyInput { pressKey(Key.Escape) }
+        compose.onNodeWithTag("project-atlas").assertExists()
+        compose.onNodeWithTag("project-search").performTextReplacement("hbl")
+        compose.onNodeWithTag("clear-project-search").performClick()
+        compose.onNodeWithTag("project-atlas").assertExists()
+        compose.onNodeWithTag("projects-no-match").assertDoesNotExist()
     }
 
     @Test fun pageArrowsPointRightInEnglish() = pageArrowsPoint(

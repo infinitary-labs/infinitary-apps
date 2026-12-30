@@ -75,3 +75,14 @@ reviewed ru/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc
 reviewed vi/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
 reviewed zh-hans/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
 reviewed zh-hant/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed ar/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed de/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed es/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed fr/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed ja/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed ko/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed pt-br/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed ru/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed vi/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed zh-hans/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5
+reviewed zh-hant/knowledge.md start read=a7f91922789291be lines=c2fef924,956fc71e,cfcfb335,af392cf5

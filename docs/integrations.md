@@ -1509,6 +1509,11 @@ log,
 the old name's last run and the folders it warned about,
 `inf:integrations:remove`),
 and the command is off until it is turned on again.
+Copies an Automation rule already delivered stay in its runs.
+Because `Inbox.binding()` declares `localRemove: true`,
+a local read or write failure during deletion propagates out of `IntegrationsService.remove` instead of clearing settings,
+pause state or the connection reference;
+only `ENOENT` treats `events.jsonl` or `inbox-request-ids.jsonl` as absent.
 A development or test run may name the link's folder with `INFINITARY_INBOX_LINK_DIR`, so nothing touches the real `/usr/local/bin`.
 The inbox has no replies to a sender, attachments, voice, phone or network door, and no bundled bridge.
 
@@ -1592,7 +1597,8 @@ and,
 while the inbox is kept,
 Delete Infinitary Inbox notes,
 armed and run the same way,
-which deletes its key and log while keeping hashed request ids beside the folder so retries are not recorded twice.
+which deletes its key and log while keeping a checksum,
+event ID and time beside the folder for each past request ID so retries are not recorded twice (copies already delivered by an automation stay in its runs).
 Delete Google content shows whether or not Google is connected, since what the agents read can outlive a connection removed by an earlier version.
 Settings -> Projects holds no sign-in.
 A card's `open` effect that names `projects` with a forge host in `signIn` lands on this tab (`openedSection`), so older cards and the host's "Sign in to GitHub again" card still arrive where the sign-in lives, and so does one with `forgeSignInOn`, which starts that computer's own sign-in under its row; one naming GitHub by its kind, `signIn: "github"`, starts github.com's code sign-in as `github.com` does (`integrationSignIn`), and the card tool refuses a `sign_in` that names no sign-in; one with `signIn: "google"` lands here and opens the setup or notice for the first Google row, as that row's Sign in again does, or for a first account when none is connected, and the notice's accept opens Google's page.

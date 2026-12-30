@@ -651,6 +651,12 @@ export type IntegrationBinding = {
    * leaves it forgotten here.
    */
   remove: (id: string) => void | Promise<void>;
+  /**
+   * Removing deletes only local files (no remote sign-out to best-effort past):
+   * a failure stops `IntegrationsService.remove` before clearing settings or
+   * references, so a paused connection is never left active with its files intact.
+   */
+  localRemove?: true;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */
   prepare?: (id: string) => Promise<void>;
   /**

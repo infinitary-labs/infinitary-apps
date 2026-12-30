@@ -1131,10 +1131,10 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /**
    * Forget the connection's sign-in and its settings, and for a kind that
-   * keeps words from outside, what agents read through it. The binding first
-   * tells the place to forget it where it can (Google's revocation), and
-   * the row goes whatever the place answered, unless the binding refuses
-   * because work of the person's would be lost with it.
+   * keeps words from outside, what agents read through it. Remote sign-out is
+   * best-effort, unless the binding refuses (`IntegrationRefusal`) or is a
+   * `localRemove` binding, which propagates failures and keeps settings, pause
+   * and connection intact.
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
@@ -1149,7 +1149,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
-      if (error instanceof IntegrationRefusal) throw error;
+      if (error instanceof IntegrationRefusal || row.binding.localRemove) throw error;
       console.warn(
         `[integrations] ${id} could not be signed out where it lives; forgetting it here: ${error instanceof Error ? error.message : String(error)}`,
       );

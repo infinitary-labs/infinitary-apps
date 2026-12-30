@@ -352,6 +352,7 @@ export class Inbox {
       // Turning it on has nothing to wait for: no browser, no place to ask.
       signIn: async () => this.turnOn(),
       check: async () => {},
+      localRemove: true,
       remove: () => this.delete(),
       call: async () => ({
         text: `The inbox has no actions: an event arrives through ${INFINITARY_COMMAND} note, and a rule listens to it.`,
@@ -520,7 +521,7 @@ export class Inbox {
   }
 
   private lines(): Line[] {
-    const text = this.readOptional(this.path("events.jsonl"));
+    const text = this.readIfPresent(this.path("events.jsonl"));
     if (text === undefined) return [];
     return text.split("\n").flatMap((raw) => {
       if (!raw.trim()) return [];
@@ -543,7 +544,7 @@ export class Inbox {
   }
 
   private deletedRequests(
-    text = this.readOptional(this.deletedRequestsPath()),
+    text = this.readIfPresent(this.deletedRequestsPath()),
   ): Map<string, DeletedRequestLine> {
     const seen = new Map<string, DeletedRequestLine>();
     if (text === undefined) return seen;
@@ -576,7 +577,7 @@ export class Inbox {
   /** Flush request-id digests before deleting the folder so an interrupted delete loses none. */
   private keepDeletedRequestIds(): void {
     const target = this.deletedRequestsPath();
-    const current = this.readOptional(target);
+    const current = this.readIfPresent(target);
     const existing = this.deletedRequests(current);
     const added: DeletedRequestLine[] = [];
     for (const line of this.lines()) {
@@ -588,31 +589,43 @@ export class Inbox {
       added.push(entry);
     }
     if (added.length === 0) return;
-    this.folder(dirname(this.options.dir));
-    const prefix =
-      current !== undefined && current.length > 0 && !current.endsWith("\n") ? "\n" : "";
+    this.folder(dirname(this.options.dir), false);
     this.appendPrivate(
       target,
-      `${prefix}${added.map((entry) => `${JSON.stringify(entry)}\n`).join("")}`,
+      added.map((entry) => `${JSON.stringify(entry)}\n`).join(""),
+      current,
     );
+  }
+
+  /** Only a genuinely missing file reads as absent; real I/O or permission errors propagate. */
+  private readIfPresent(path: string): string | undefined {
+    try {
+      return readFileSync(path, "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") return undefined;
+      throw error;
+    }
   }
 
   private readOptional(path: string): string | undefined {
     try {
-      return readFileSync(path, "utf8");
+      return this.readIfPresent(path);
     } catch {
       return undefined;
     }
   }
 
-  private appendPrivate(path: string, data: string): void {
-    appendFileSync(path, data, { mode: 0o600 });
+  private appendPrivate(path: string, data: string, current = this.readIfPresent(path)): void {
+    // Isolate any torn trailing line from a prior crash before appending new JSON lines.
+    const prefix =
+      current !== undefined && current.length > 0 && !current.endsWith("\n") ? "\n" : "";
+    appendFileSync(path, `${prefix}${data}`, { mode: 0o600 });
     chmodSync(path, 0o600);
   }
 
-  private folder(dir = this.options.dir): void {
+  private folder(dir = this.options.dir, tighten = true): void {
     mkdirSync(dir, { recursive: true, mode: 0o700 });
-    chmodSync(dir, 0o700);
+    if (tighten) chmodSync(dir, 0o700);
   }
 
   private path(name: string): string {

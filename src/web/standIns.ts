@@ -487,6 +487,8 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:composer:keep":
     "Only words a card overlay hands back are kept, and a browser has no overlay: inf:composer:take-kept answers null there.",
   "inf:window:fence": "The bridge answers it once every push before it was handed on.",
+  "inf:window:solid":
+    "Only a page marked see-through asks it, and a browser's page is never marked so.",
   "inf:devices:first-mates":
     "Refused, so the window keeps no first mates list: no switcher, Your first mates or Add another first mate.",
   "inf:devices:join":

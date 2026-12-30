@@ -66,6 +66,7 @@ import { readAdminStep, runAdminStep } from "../view/adminSteps";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import type { VoiceHelper } from "../voice/voiceHelper";
 import { controlWindow, windowState } from "../windowControls";
+import { setWindowSolid } from "../windowMaterial";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
@@ -491,6 +492,12 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:window:browser-menu", rendererSource, (event) => showBrowserMenu(event.sender));
   // The card's Copy beside Annotate: the asking window's own copy command.
   handleInvoke("inf:window:copy", rendererSource, (event) => copyInWindow(event.sender));
+  // Window wash at 100%, or Reduce transparency (../windowMaterial.ts).
+  handleInvoke("inf:window:solid", rendererSource, (event, solid) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) setWindowSolid(win, solid);
+    return { ok: true as const };
+  });
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };

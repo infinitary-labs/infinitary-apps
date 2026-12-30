@@ -484,6 +484,8 @@ describe("ipc contract", () => {
       "inf:window:parked",
       // Whether someone is at this computer, for the ambient music (src/main/presence.ts).
       "inf:window:presence",
+      // The Mac window's see-through material taken away under a page that covers it (docs/translucent-window.md, "Truly solid").
+      "inf:window:solid",
       "inf:window:state",
     ]);
     const corePush = new Set<string>(CORE_PUSH_CHANNELS);

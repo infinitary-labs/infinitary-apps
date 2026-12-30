@@ -174,6 +174,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       reset: () => invoke("inf:app:reset"),
       controlWindow: (control) => invoke("inf:window:control", control),
       windowState: () => invoke("inf:window:state"),
+      solidWindow: (solid) => invoke("inf:window:solid", solid),
       browserMenu: () => invoke("inf:window:browser-menu"),
       copy: () => invoke("inf:window:copy"),
       onWindowState: (listener) => subscribe("inf:window:state", listener),

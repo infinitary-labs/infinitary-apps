@@ -377,6 +377,16 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // The page paints itself fully opaque, so the asking window's see-through
+  // material can go, or is about to let the desktop through again and needs it
+  // back first (docs/translucent-window.md, "Truly solid"). Answered once the
+  // window switched.
+  "inf:window:solid": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
+  },
   "inf:window:state": {
     effect: "read",
     surface: "host",

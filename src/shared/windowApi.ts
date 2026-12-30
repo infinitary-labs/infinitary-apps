@@ -328,6 +328,8 @@ export type FirstmateApi = SignInsApi & {
     /** One of the window's own buttons where the app draws them; answers the window's state after it. */
     controlWindow: (control: WindowControl) => Promise<WindowState>;
     windowState: () => Promise<WindowState>;
+    /** Takes a see-through window's material away under a page that covers it, or puts it back; answers once done. */
+    solidWindow: (solid: boolean) => Promise<{ ok: true }>;
     /**
      * The window's own Copy, Paste and Select all, for a right click a task's
      * page left to the browser: the pick, or null when none. Paste pastes

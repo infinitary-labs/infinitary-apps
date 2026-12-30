@@ -480,6 +480,8 @@ describe("ipc contract", () => {
       "inf:window:fence",
       // How long this computer went untouched, for a card's seen report (src/main/presence.ts).
       "inf:window:idle",
+      // INF-21934's approved plan: whether the window is parked past a display's edge.
+      "inf:window:parked",
       // Whether someone is at this computer, for the ambient music (src/main/presence.ts).
       "inf:window:presence",
       "inf:window:state",
@@ -513,6 +515,8 @@ describe("ipc contract", () => {
       "inf:composer:hand-back",
       "inf:composer:kept",
       "inf:window:state",
+      // INF-21934's approved plan: the window parked past a display's edge, or back.
+      "inf:window:parked",
       "inf:window:presence",
       // INF-17658's approved plan: a card's capture ended by the computer locking, sleeping or another window.
       "inf:capture:ended",

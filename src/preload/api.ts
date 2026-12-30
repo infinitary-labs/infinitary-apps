@@ -177,6 +177,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       browserMenu: () => invoke("inf:window:browser-menu"),
       copy: () => invoke("inf:window:copy"),
       onWindowState: (listener) => subscribe("inf:window:state", listener),
+      windowParked: () => invoke("inf:window:parked"),
+      onWindowParked: (listener) => subscribe("inf:window:parked", listener),
       onSaveUnconfirmed: (listener) => subscribe("inf:save:unconfirmed", () => listener()),
       presence: () => invoke("inf:window:presence"),
       onPresence: (listener) => subscribe("inf:window:presence", listener),

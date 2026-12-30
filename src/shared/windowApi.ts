@@ -50,6 +50,7 @@ import type { ChangeEvent } from "./changePresses";
 import type {
   Idle,
   OpenExternalResult,
+  ParkedWindow,
   Presence,
   WindowControl,
   WindowState,
@@ -336,6 +337,9 @@ export type FirstmateApi = SignInsApi & {
     /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
     copy: () => Promise<{ ok: true }>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
+    /** Whether no display shows more of this window than a thin strip, and each change to it. */
+    windowParked: () => Promise<ParkedWindow>;
+    onWindowParked: (listener: (parked: ParkedWindow) => void) => () => void;
     /**
      * A change is made, but the first mate's disk did not confirm its save: one this window asked,
      * or work a card's press started, whichever window or phone pressed it.

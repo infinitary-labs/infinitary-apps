@@ -34,6 +34,7 @@ import {
   clipboard,
   dialog,
   type OpenDialogOptions,
+  screen,
   shell as systemShell,
   type WebContents,
 } from "electron";
@@ -55,6 +56,7 @@ import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { onPageLeft } from "../pageLeft";
+import { parkedWindow } from "../parkedWindow";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
@@ -492,6 +494,13 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };
+  });
+  // Whether the asking window is parked past a display's edge (../parkedWindow.ts).
+  handleInvoke("inf:window:parked", rendererSource, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    return win
+      ? parkedWindow(win, screen, app.commandLine.getSwitchValue("ozone-platform"))
+      : { parked: false };
   });
   // Whether someone is at this computer, for the ambient music (../presence.ts).
   handleInvoke("inf:window:presence", rendererSource, () => presenceWatch().presence());

@@ -378,6 +378,8 @@ const ANSWERS: Record<string, Answer> = {
     return ok;
   },
   "inf:window:state": () => ({ maximized: false }),
+  // A browser tab stands in no window of the app's, and its browser hides the page itself.
+  "inf:window:parked": () => ({ parked: false }),
   "inf:window:presence": () => ({ away: false, watched: false }),
   "inf:window:idle": () => ({ seconds: 0 }),
 

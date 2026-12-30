@@ -755,7 +755,8 @@ Persistence:
   The settings and the request handler are one module (`src/shared/voiceRecognizer.ts`), so wherever the model runs it runs the same files the same way.
 - **Language**: each recording, or each piece of a long one, is decoded in the language Whisper hears in its first 30 s, never a language the app picks.
   The library, transformers.js, has no language detection and decodes in English when it is named no language, which turned other languages into an English translation (INF-608).
-  So the handler runs Whisper's own detection first: one decoder step after `<|startoftranscript|>`, limited to the language tokens, which costs one more encoder pass per recording.
+  So the handler runs Whisper's own detection first: one decoder step after `<|startoftranscript|>`, limited to the language tokens.
+  Detection and transcription both start by encoding the same 30 s, about 1.5 s of work on an M4, so the handler answers the second from the first's pass (`encodeOnce`).
   The transcription's prompt then carries the language token itself, so a language the library has no name for, such as Cantonese (`<|yue|>`), decodes too.
 - **The voice helper** (captain's choice on FI3-1054: fix in place first, then a helper process): where ONNX Runtime's native build (`onnxruntime-node`) can use the graphics card, the model runs in an Electron utility process of its own (`src/main/voice/voiceHelper.ts`, entry `voiceHelperEntry.ts`) on the graphics provider that build lists.
   So the model's graphics work never runs on the GPU process's main thread, which composites and presents every window frame, and its memory stays out of the window and the GPU process.

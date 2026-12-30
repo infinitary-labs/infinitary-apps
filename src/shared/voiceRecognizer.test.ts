@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createRecognizerHandler,
+  type EncoderSession,
   type NextTokenScores,
   RECOGNIZER_IDLE_MS,
   RecognizerClient,
@@ -41,18 +42,26 @@ const MANDARIN_READINGS = { "<|zh|>": 17.64, "<|en|>": 10.89, "<|ja|>": 9.81, "<
  * A Whisper pipeline whose words come from `transcribe` and whose model
  * answers each request greedily from `readings` after the request's own
  * logits processors, as transformers.js's `generate` does. `heard` keeps
- * each request: how much audio it read, its prompt and its length.
+ * each request: how much audio it read, its prompt and its length, and
+ * `encode` is the encoder beneath both, whose answer names the sound it read.
  */
 function whisperHearing(
   transcribe: (audio: Float32Array, options: WhisperTranscribeOptions) => Promise<unknown>,
   readings: Partial<Record<keyof typeof PINNED_TOKENS.lang_to_id, number>> = MANDARIN_READINGS,
 ) {
   const heard: Array<{ samples: number; prompt: number[]; steps: number }> = [];
+  const encode = vi.fn<EncoderSession["run"]>(async ({ input_features }) => ({
+    last_hidden_state: input_features.data[0],
+  }));
   const asr: Transcriber = Object.assign(transcribe, {
     processor: async (audio: Float32Array) => ({ input_features: audio }),
     model: {
+      sessions: { model: { run: encode } },
       generation_config: PINNED_TOKENS,
       generate: async (request: Parameters<Transcriber["model"]["generate"]>[0]) => {
+        await asr.model.sessions.model.run({
+          input_features: { data: request.inputs as Float32Array },
+        });
         heard.push({
           samples: (request.inputs as Float32Array).length,
           prompt: request.decoder_input_ids,
@@ -75,7 +84,7 @@ function whisperHearing(
       },
     },
   });
-  return { asr, heard };
+  return { asr, heard, encode };
 }
 
 /**
@@ -320,6 +329,32 @@ describe("createRecognizerHandler", () => {
     );
     await handle({ id: 1, type: "init" });
     expect(log.mock.calls).toEqual([["The warm-up pass failed: shader compile failed"]]);
+  });
+
+  // Found while measuring #2389 in the app: a second encoder pass over the same
+  // sound was 1.5 s of every wait for Whisper.
+  it("encodes each window of a recording once, the first for both its language and its words", async () => {
+    const window = WHISPER_TRANSCRIBE_OPTIONS.chunk_length_s * WHISPER_SAMPLE_RATE;
+    const said = [0.25, 0.5, 0.75];
+    const recording = new Float32Array(said.length * window);
+    said.forEach((sound, at) => {
+      recording.fill(sound, at * window, (at + 1) * window);
+    });
+    const whisper = whisperHearing(async (audio) => {
+      const heard: unknown[] = [];
+      for (let at = 0; at < audio.length; at += window) {
+        const { last_hidden_state } = await whisper.asr.model.sessions.model.run({
+          input_features: { data: audio.slice(at, at + window) },
+        });
+        heard.push(last_hidden_state);
+      }
+      return { text: heard.join(" ") };
+    });
+    const handle = createRecognizerHandler(async () => whisper.asr);
+    await expect(handle(transcribe(1, recording))).resolves.toMatchObject({
+      text: "0.25 0.5 0.75",
+    });
+    expect(whisper.encode).toHaveBeenCalledTimes(said.length);
   });
 
   it("decodes a recording in the language Whisper hears in it, not the library's English (INF-608)", async () => {

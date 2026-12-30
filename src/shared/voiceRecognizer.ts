@@ -169,6 +169,14 @@ export type WhisperTokens = {
 /** One row of next-token scores per sequence, as a logits processor sees them. */
 export type NextTokenScores = { [row: number]: { data: Float32Array } | undefined };
 
+/** Whisper's encoder: features of one 30 s window in, what the decoder reads of them out. */
+export type EncoderSession = {
+  run: (
+    feeds: { input_features: { data: Float32Array } },
+    ...options: unknown[]
+  ) => Promise<Record<string, unknown>>;
+};
+
 /**
  * A loaded transformers.js speech pipeline, as far as the recognizer uses
  * it: audio in, its output out, and the processor and model beneath it.
@@ -178,6 +186,8 @@ export type Transcriber = {
   /** Log-mel features of up to one 30 s window, as the model reads them. */
   processor: (audio: Float32Array) => Promise<{ input_features: unknown }>;
   model: {
+    /** The model's parts as ONNX Runtime holds them; `model` is the encoder. */
+    sessions: { model: EncoderSession };
     generation_config: WhisperTokens | null;
     generate: (request: {
       inputs: unknown;
@@ -237,6 +247,28 @@ async function languagePrompt(asr: Transcriber, audio: Float32Array): Promise<nu
   return languages.has(heard) ? [tokens.decoder_start_token_id, heard, transcribe] : null;
 }
 
+/**
+ * Has the encoder answer the same window twice in a row from one pass. A
+ * recording's language and its words are two requests to transformers.js
+ * that both start by encoding its first 30 s, and that pass is most of a
+ * short recording's wait (1.5 s of it on an M4 MacBook Air).
+ */
+function encodeOnce(asr: Transcriber): Transcriber {
+  const session = asr.model.sessions.model;
+  const encode = session.run.bind(session);
+  let last: { features: Float32Array; encoded: Record<string, unknown> } | null = null;
+  session.run = async (feeds, ...options) => {
+    const features = feeds.input_features.data;
+    const again = last?.features.every((value, i) => value === features[i]) ? last.encoded : null;
+    last = null;
+    const encoded = again ?? (await encode(feeds, ...options));
+    if (!again) last = { features, encoded };
+    // The library wraps the tensors it is handed in place, so each request gets its own record.
+    return { ...encoded };
+  };
+  return asr;
+}
+
 /** Words from `audio`, decoded in the language Whisper hears in it. */
 async function recognize(asr: Transcriber, audio: Float32Array): Promise<unknown> {
   const prompt = await languagePrompt(asr, audio);
@@ -272,7 +304,7 @@ export function createRecognizerHandler(
     loading ??= load().then(
       (loaded) => {
         if (!loaded) loading = null;
-        return loaded;
+        return loaded && encodeOnce(loaded);
       },
       (error: unknown) => {
         loading = null;

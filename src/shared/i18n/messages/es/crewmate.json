@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "{runtime} no está instalado en {computer}, y los comandos de esta tarea se ejecutan dentro. Instálalo ahí y vuelve a iniciar la tarea.",
   "crewmateContainerMissingHere": "{runtime} no está instalado en esta computadora, y los comandos de esta tarea se ejecutan dentro. Instálalo y vuelve a iniciar la tarea.",
   "crewmateContainerNoAntigravity": "Antigravity ejecuta sus comandos en la propia computadora, y los comandos de esta tarea se ejecutan en un contenedor. Elige otro modelo para ella.",
+  "crewmateContainerNoDsh": "DeepSeek Harness ejecuta sus comandos en la propia computadora, y los comandos de esta tarea se ejecutan en un contenedor. Elige otro modelo para ella.",
   "crewmateContainerStopped": "{runtime} no está en marcha en {computer}, y los comandos de esta tarea se ejecutan dentro. Inícialo ahí y vuelve a intentar la tarea.",
   "crewmateContainerStoppedHere": "{runtime} no está en marcha en esta computadora, y los comandos de esta tarea se ejecutan dentro. Inícialo y vuelve a intentar la tarea.",
   "crewmateContainerUnread": "Git no puede leer {names} dentro del contenedor de esta tarea, así que el contenedor se conserva con lo que contiene.",

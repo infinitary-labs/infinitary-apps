@@ -126,6 +126,9 @@ type DshEvent = {
 };
 
 /** The session's deps: the host's bash runner, a launch override and a clock. */
+/** The efforts an Infinitary thinking level names on a DSH route. */
+type DshEffort = "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
+
 export type DshSessionDeps = {
   /** The host's event-driven bash (the job manager's `run`). */
   runBash?: (input: {
@@ -140,6 +143,8 @@ export type DshSessionDeps = {
   launch?: (env: NodeJS.ProcessEnv) => Promise<{ command: string; args: string[] }>;
   /** Where a generated patch file is written; a fresh temp folder otherwise. */
   patchDir?: string;
+  /** The environment the DSH runtime starts with; the host's own otherwise. */
+  env?: () => NodeJS.ProcessEnv;
   log?: (line: string) => void;
   now?: () => number;
   /** How long a stopped runtime may take to exit before SIGKILL. */
@@ -170,7 +175,7 @@ type Live = {
   patchDir: string;
   patchPath: string;
   /** The effort the runtime was initialized with. */
-  effort: string | undefined;
+  effort: DshEffort | undefined;
   /** What the runtime's patch served as the prompt and instructions sha. */
   promptSha: string;
   offs: (() => void)[];
@@ -187,7 +192,7 @@ export class DshSession implements ModelSession {
   private readonly shells: ShellCalls;
   private record: DshRecord | undefined;
   private instructions: ServedInstructions | undefined;
-  private wantedEffort: string | undefined;
+  private wantedEffort: DshEffort | undefined;
   private readonly held: string[] = [];
   /** The order each pending input text carries, by its sha256. */
   private readonly orders = new Map<string, string>();
@@ -195,6 +200,8 @@ export class DshSession implements ModelSession {
   private readonly callNames = new Map<string, string>();
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
   private readonly model: { provider: string; id: string } | undefined;
+  /** The effort the live runtime serves, or undefined when DSH keeps its own default. */
+  private servedEffort: DshEffort | undefined;
 
   private constructor(
     private readonly spec: SessionSpec,
@@ -331,9 +338,9 @@ export class DshSession implements ModelSession {
   }
 
   reasoning(): ReturnType<ModelSession["reasoning"]> {
-    return this.model
-      ? { level: this.spec.thinking.level === "off" ? "off" : this.spec.thinking.level }
-      : undefined;
+    if (!this.model) return undefined;
+    const level = this.servedEffort ?? (this.spec.thinking.level === "off" ? "off" : "default");
+    return { level };
   }
 
   serveInstructions(instructions: ServedInstructions): void {
@@ -438,7 +445,7 @@ export class DshSession implements ModelSession {
       dshPatchText({ prompt: this.promptText(), server: address }),
       "utf8",
     );
-    const env = hostEnv();
+    const env = this.deps.env?.() ?? hostEnv();
     const command = this.deps.launch ? await this.deps.launch(env) : await dshSdkCommand(env);
     const connection = new DshSdkConnection(
       command.command,
@@ -461,17 +468,29 @@ export class DshSession implements ModelSession {
       offs,
     };
     try {
-      await connection.request("initialize", {
-        cwd: spec.cwd,
-        provider: route.provider,
-        model: route.id,
-        ...(effort ? { reasoningEffort: effort } : {}),
-        ...(spec.bounds?.request?.maxOutputTokens
-          ? { maxTokens: spec.bounds.request.maxOutputTokens }
-          : {}),
-        approvalRequests: true,
-        capabilities: { userQuestions: true },
-      });
+      const initialize = (withEffort: DshEffort | undefined) =>
+        connection.request("initialize", {
+          cwd: spec.cwd,
+          provider: route.provider,
+          model: route.id,
+          ...(withEffort ? { reasoningEffort: withEffort } : {}),
+          ...(spec.bounds?.request?.maxOutputTokens
+            ? { maxTokens: spec.bounds.request.maxOutputTokens }
+            : {}),
+          approvalRequests: true,
+          capabilities: { userQuestions: true },
+        });
+      try {
+        await initialize(effort);
+        this.servedEffort = effort;
+      } catch (error) {
+        // A model the DSH profile declares no reasoning levels for refuses an
+        // effort outright; the runtime's own default then serves the turn.
+        if (!effort || !/reasoning effort/i.test(error instanceof Error ? error.message : ""))
+          throw error;
+        await initialize(undefined);
+        this.servedEffort = undefined;
+      }
       if (resume) {
         await connection.request("session/resume", { sessionId: this.id });
       }
@@ -857,9 +876,18 @@ function boundCodingTool(tool: DshCodingTool): BoundTool {
 }
 
 /** Map DSH's reasoning effort for an Infinitary thinking level. */
-function dshEffortOf(level: string | undefined): string | undefined {
-  if (!level || level === "off" || level === "default") return undefined;
-  return level;
+function dshEffortOf(level: string | undefined): DshEffort | undefined {
+  if (
+    level === "minimal" ||
+    level === "low" ||
+    level === "medium" ||
+    level === "high" ||
+    level === "xhigh" ||
+    level === "max"
+  ) {
+    return level;
+  }
+  return undefined;
 }
 
 function parseArgs(raw: unknown): Record<string, unknown> {

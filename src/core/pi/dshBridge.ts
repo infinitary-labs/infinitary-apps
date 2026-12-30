@@ -274,7 +274,10 @@ export async function dshSdkCommand(
   args: string[];
 }> {
   const explicit = env.DSH_BIN ?? env.DSH_COMMAND;
-  const profileArgs = ["--profile", env.DSH_PROFILE ?? "sdk"];
+  // `DSH_PROFILE` is the person's DSH app profile (`web`), never the SDK
+  // runtime's: the SDK runtime has its own profile (`sdk`), and a web
+  // profile has no `sdk-jsonrpc-server` entry at all.
+  const profileArgs = ["--profile", env.DSH_SDK_PROFILE ?? "sdk"];
   const patch = env.DSH_PATCH;
   const patchArgs = patch ? ["--patch", patch] : [];
   if (explicit) return { command: explicit, args: [...profileArgs, ...patchArgs] };

@@ -1,4 +1,4 @@
-import { providerEntersContainers } from "@shared/providers";
+import { backendForProvider, providerEntersContainers } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { type ContainerRuntime, RUNTIME_NAMES, type RuntimeFact } from "@shared/runsIn";
 import { RUNTIMES } from "../../../worker-environments/drivers/container/runtimes.ts";
@@ -45,7 +45,13 @@ export async function refuseUncontained(
   environments: { fact: (runtime: ContainerRuntime) => Promise<RuntimeFact> } | undefined,
 ): Promise<void> {
   if (provider && !providerEntersContainers(servedProviderOf(provider)))
-    throw new SaidError(saidPart("crewmateContainerNoAntigravity"));
+    throw new SaidError(
+      saidPart(
+        backendForProvider(servedProviderOf(provider)) === "dsh"
+          ? "crewmateContainerNoDsh"
+          : "crewmateContainerNoAntigravity",
+      ),
+    );
   const refused = environments && runtimeRefusal(await environments.fact(runtime), null);
   if (refused) throw new SaidError(refused);
 }

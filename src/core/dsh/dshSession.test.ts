@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import { Type } from "typebox";
@@ -27,7 +27,7 @@ function fakeDshScript(logPath: string): string {
     script,
     `
 import readline from "node:readline";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const argv = process.argv.slice(2);
 const patchArg = argv[argv.indexOf("--patch") + 1];
 const patch = readFileSync(patchArg, "utf8");
@@ -72,18 +72,21 @@ rl.on("line", async (line) => {
     status(sessionId, "running");
     event(sessionId, "turn/start", { turn: log.queries.length });
     event(sessionId, "user/message", { id: "u1", role: "user", content: [{ type: "text", text }], source: { kind: "user" } });
+    const bash = text.startsWith("BASH");
+    const toolName = bash ? "bash" : "note_progress";
+    const toolArgs = bash ? { command: "echo hi" } : { text: "hello" };
     event(sessionId, "assistant/message", {
       turn: log.queries.length,
       step: 1,
-      message: { id: "a1", role: "assistant", content: [{ type: "text", text: "Calling a tool." }], source: { kind: "model" } },
+      message: { id: "a1", role: "assistant", content: [{ type: "text", text: "Calling a tool." }, { type: "tool-call", id: "c1", name: "mcp__infinitary__" + toolName, arguments: JSON.stringify(toolArgs) }], source: { kind: "model" } },
       usage: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 2, cacheWriteTokens: 1, reasoningTokens: 1 },
     });
-    event(sessionId, "tool/call", { turn: log.queries.length, step: 1, callId: "c1", name: "mcp__infinitary__note_progress", arguments: JSON.stringify({ text: "hello" }) });
-    const called = await mcp("note_progress", { text: "hello" });
+    event(sessionId, "tool/call", { turn: log.queries.length, step: 1, callId: "c1", name: "mcp__infinitary__" + toolName, arguments: JSON.stringify(toolArgs) });
+    const called = await mcp(toolName, toolArgs);
     event(sessionId, "tool/result", {
       turn: log.queries.length,
       step: 1,
-      message: { id: "t1", role: "tool", toolCallId: "c1", content: [{ type: "text", text: called.answered?.content?.[0]?.text ?? "" }], source: { kind: "tool", callId: "c1" } },
+      message: { id: "t1", role: "tool", toolCallId: "c1", content: [{ type: "text", text: called.answered?.content?.[0]?.text ?? "" }], isError: called.answered?.isError === true, source: { kind: "tool", callId: "c1" } },
     });
     event(sessionId, "assistant/message", {
       turn: log.queries.length,
@@ -128,10 +131,11 @@ function setUp(
     actionGate?: ActionGateAsk;
     builtins?: "coding" | "none";
     fenced?: true;
+    cwd?: string;
   } = {},
 ) {
   const home = scratchDir("dsh-session-");
-  const cwd = join(home, "project");
+  const cwd = options.cwd ?? join(home, "project");
   const recordDir = join(home, "record");
   const logPath = join(home, "dsh-log.json");
   const script = fakeDshScript(logPath);
@@ -157,7 +161,7 @@ function setUp(
     ...base,
     builtins: options.builtins ?? "coding",
     ...(options.fenced ? { fenced: true } : {}),
-    ...(options.approval ? { approval: () => options.approval! } : {}),
+    ...(options.approval ? { approval: () => options.approval ?? { mode: "full" as const } } : {}),
     ...(options.actionGate ? { actionGate: options.actionGate } : {}),
   };
   const start = async (next: SessionSpec = spec) => {
@@ -217,19 +221,27 @@ describe("the DeepSeek Harness session backend", () => {
     expect(recordDir).toBeTruthy();
   });
 
-  it("gates a bridged coding call through the action gate and hooks", async () => {
+  it("gates a bridged coding call through the action gate", async () => {
     const asked: GateAction[] = [];
     const actionGate: ActionGateAsk = async (action): Promise<GateVerdict> => {
       asked.push(action);
-      return { run: action.tool === "read", step: "ask", key: action.key };
+      return action.tool === "bash" && action.key !== undefined
+        ? { run: false, step: "ask", key: action.key, text: "The gate refused this command." }
+        : { run: true, step: "pass", key: action.key ?? "k" };
     };
-    const { start } = setUp({ actionGate });
+    const home = scratchDir("dsh-gate-");
+    const cwd = join(home, "project");
+    mkdirSync(cwd, { recursive: true });
+    writeFileSync(join(cwd, "note.txt"), "secret contents");
+    const { start, events } = setUp({ actionGate, cwd, approval: { mode: "ask" } });
     const session = await start();
-    await session.prompt("Read a file");
-    // The fake called note_progress (an app tool, passing as the app's), not a coding tool; the
-    // gate was asked for it when it does not pass first-step.
-    expect(session.isStreaming()).toBe(false);
-    expect(asked.length).toBeGreaterThanOrEqual(0);
+    await session.prompt("BASH it");
+    // The coding bash call went through the gate; the refusal reached DSH as the tool's error.
+    expect(asked.some((action) => action.tool === "bash")).toBe(true);
+    const end = events.find((event) => event.type === "tool_end");
+    expect(end).toMatchObject({ toolName: "bash", isError: true });
+    const record = readFileSync(session.recordPath() as string, "utf8");
+    expect(record).toContain("The gate refused this command.");
   });
 
   it("rejects a prompt while a turn runs", async () => {

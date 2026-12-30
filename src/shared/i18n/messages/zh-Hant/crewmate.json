@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "{computer} 上沒有安裝 {runtime}，而這個任務的指令要在其中執行。請在那台電腦上安裝，然後重新開始任務。",
   "crewmateContainerMissingHere": "這台電腦上沒有安裝 {runtime}，而這個任務的指令要在其中執行。請安裝，然後重新開始任務。",
   "crewmateContainerNoAntigravity": "Antigravity 直接在電腦上執行指令，而這個任務的指令要在容器中執行。請為它選擇其他模型。",
+  "crewmateContainerNoDsh": "DeepSeek Harness 直接在電腦上執行命令，而這個任務的命令要在容器中執行。請為它選擇其他模型。",
   "crewmateContainerStopped": "{computer} 上的 {runtime} 沒有執行，而這個任務的指令要在其中執行。請在那台電腦上啟動它，然後重試任務。",
   "crewmateContainerStoppedHere": "這台電腦上的 {runtime} 沒有執行，而這個任務的指令要在其中執行。請啟動它，然後重試任務。",
   "crewmateContainerUnread": "此任務容器中的 Git 無法讀取 {names}，因此容器會連同其中的內容一起保留。",

@@ -7,6 +7,7 @@ import {
   createWriteToolDefinition,
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
+import type { TSchema } from "typebox";
 import type { BashOutcome } from "../jobs/jobManager";
 import { createEventBashTool } from "./bashTool";
 
@@ -56,7 +57,7 @@ export type DshBashRunner = (
   callId: string,
 ) => Promise<BashOutcome>;
 
-type LooseTool = ToolDefinition<never, unknown, unknown>;
+type LooseTool = ToolDefinition<TSchema, unknown, unknown>;
 
 const wrap = (tool: LooseTool): DshCodingTool => ({
   name: tool.name,
@@ -100,12 +101,12 @@ export function dshCodingTools(
     stoppable?: boolean;
   },
 ): DshCodingTool[] {
-  const read = wrap(createReadToolDefinition(cwd));
-  const edit = wrap(createEditToolDefinition(cwd));
-  const write = wrap(createWriteToolDefinition(cwd));
-  const grep = wrap(createGrepToolDefinition(cwd));
-  const find = wrap(createFindToolDefinition(cwd));
-  const ls = wrap(createLsToolDefinition(cwd));
+  const read = wrap(createReadToolDefinition(cwd) as unknown as LooseTool);
+  const edit = wrap(createEditToolDefinition(cwd) as unknown as LooseTool);
+  const write = wrap(createWriteToolDefinition(cwd) as unknown as LooseTool);
+  const grep = wrap(createGrepToolDefinition(cwd) as unknown as LooseTool);
+  const find = wrap(createFindToolDefinition(cwd) as unknown as LooseTool);
+  const ls = wrap(createLsToolDefinition(cwd) as unknown as LooseTool);
   if (options.fenced) return [read, grep, find, ls];
   const tools = [read, edit, write, grep, find, ls];
   if (!options.runBash) return tools;

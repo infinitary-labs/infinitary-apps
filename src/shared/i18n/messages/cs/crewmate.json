@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "Na počítači {computer} není nainstalován {runtime}, ve kterém běží příkazy tohoto úkolu. Nainstalujte ho tam a pak úkol spusťte znovu.",
   "crewmateContainerMissingHere": "Na tomto počítači není nainstalován {runtime}, ve kterém běží příkazy tohoto úkolu. Nainstalujte ho a pak úkol spusťte znovu.",
   "crewmateContainerNoAntigravity": "Antigravity spouští své příkazy přímo na počítači, ale příkazy tohoto úkolu běží v kontejneru. Vyberte pro něj jiný model.",
+  "crewmateContainerNoDsh": "DeepSeek Harness spouští své příkazy přímo na počítači, ale příkazy tohoto úkolu běží v kontejneru. Vyberte pro něj jiný model.",
   "crewmateContainerStopped": "Na počítači {computer} neběží {runtime}, ve kterém běží příkazy tohoto úkolu. Spusťte ho tam a pak zkuste úkol znovu.",
   "crewmateContainerStoppedHere": "Na tomto počítači neběží {runtime}, ve kterém běží příkazy tohoto úkolu. Spusťte ho a pak zkuste úkol znovu.",
   "crewmateContainerUnread": "Git v kontejneru tohoto úkolu nemůže přečíst {names}, a proto kontejner zůstává i s tím, co v něm je.",

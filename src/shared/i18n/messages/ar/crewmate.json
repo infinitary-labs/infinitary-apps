@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "{runtime} غير مثبت على {computer}، وأوامر هذه المهمة تعمل داخله. ثبّته هناك، ثم ابدأ المهمة من جديد.",
   "crewmateContainerMissingHere": "{runtime} غير مثبت على هذا الحاسوب، وأوامر هذه المهمة تعمل داخله. ثبّته، ثم ابدأ المهمة من جديد.",
   "crewmateContainerNoAntigravity": "يشغّل Antigravity أوامره على الحاسوب نفسه، وأوامر هذه المهمة تعمل داخل حاوية. اختر لها نموذجًا آخر.",
+  "crewmateContainerNoDsh": "يشغّل DeepSeek Harness أوامره على الكمبيوتر نفسه، وأوامر هذه المهمة تعمل في حاوية. اختر نموذجًا آخر لها.",
   "crewmateContainerStopped": "{runtime} لا يعمل على {computer}، وأوامر هذه المهمة تعمل داخله. شغّله هناك، ثم جرّب المهمة من جديد.",
   "crewmateContainerStoppedHere": "{runtime} لا يعمل على هذا الحاسوب، وأوامر هذه المهمة تعمل داخله. شغّله، ثم جرّب المهمة من جديد.",
   "crewmateContainerUnread": "لا يستطيع Git داخل حاوية هذه المهمة قراءة {names}، لذلك تبقى الحاوية بما فيها.",

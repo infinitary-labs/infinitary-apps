@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "{runtime} chưa được cài trên {computer}, mà các lệnh của tác vụ này chạy trong đó. Hãy cài ở đó rồi bắt đầu lại tác vụ.",
   "crewmateContainerMissingHere": "{runtime} chưa được cài trên máy tính này, mà các lệnh của tác vụ này chạy trong đó. Hãy cài rồi bắt đầu lại tác vụ.",
   "crewmateContainerNoAntigravity": "Antigravity chạy lệnh ngay trên máy tính, còn các lệnh của tác vụ này chạy trong container. Hãy chọn mô hình khác cho tác vụ.",
+  "crewmateContainerNoDsh": "DeepSeek Harness chạy lệnh trên chính máy tính, còn lệnh của nhiệm vụ này chạy trong một container. Hãy chọn mô hình khác cho nó.",
   "crewmateContainerStopped": "{runtime} không chạy trên {computer}, mà các lệnh của tác vụ này chạy trong đó. Hãy mở nó ở đó rồi thử lại tác vụ.",
   "crewmateContainerStoppedHere": "{runtime} không chạy trên máy tính này, mà các lệnh của tác vụ này chạy trong đó. Hãy mở nó rồi thử lại tác vụ.",
   "crewmateContainerUnread": "Git trong container của tác vụ này không đọc được {names}, nên container được giữ lại cùng những gì bên trong.",

@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "{computer} に {runtime} がインストールされていません。このタスクのコマンドはその中で実行されます。インストールしてから、タスクをもう一度開始してください。",
   "crewmateContainerMissingHere": "このコンピューターに {runtime} がインストールされていません。このタスクのコマンドはその中で実行されます。インストールしてから、タスクをもう一度開始してください。",
   "crewmateContainerNoAntigravity": "Antigravity はコマンドをコンピューター上で直接実行しますが、このタスクのコマンドはコンテナの中で実行されます。別のモデルを選んでください。",
+  "crewmateContainerNoDsh": "DeepSeek Harness はコマンドをコンピューター上で直接実行しますが、このタスクのコマンドはコンテナ内で実行されます。このタスクには別のモデルを選んでください。",
   "crewmateContainerStopped": "{computer} で {runtime} が動いていません。このタスクのコマンドはその中で実行されます。起動してから、タスクをもう一度試してください。",
   "crewmateContainerStoppedHere": "このコンピューターで {runtime} が動いていません。このタスクのコマンドはその中で実行されます。起動してから、タスクをもう一度試してください。",
   "crewmateContainerUnread": "このタスクのコンテナ内の Git が {names} を読み取れないため、コンテナは中身ごと残ります。",

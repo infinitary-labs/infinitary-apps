@@ -33,6 +33,8 @@ export async function containedOpen(
   // Its own program runs its commands, so no container could hold them.
   if (spec.binding.backend === "antigravity")
     throw new SaidError(saidPart("crewmateContainerNoAntigravity"));
+  // The DSH runtime is the computer's own program: its commands run there.
+  if (spec.binding.backend === "dsh") throw new SaidError(saidPart("crewmateContainerNoDsh"));
   // A runtime makes a missing shared folder itself, as root on some computers.
   for (const folder of folders) await mkdir(folder, { recursive: true, mode: 0o700 });
   const { enter, inside } = await environments

@@ -143,5 +143,5 @@ export function dshPatchText(input: DshPatchInput): string {
     // i18n-exempt: generated DSH profile patch YAML, never shown to a person
     "  disabled: true",
   ]);
-  return [...header, ...prompt, ...server, ...disabled, ...(input.extra ?? [])].join("\n") + "\n";
+  return `${[...header, ...prompt, ...server, ...disabled, ...(input.extra ?? [])].join("\n")}\n`;
 }

@@ -112,8 +112,13 @@ it("resolves the DSH command from DSH_BIN and the default profile", async () => 
     args: ["--profile", "sdk"],
   });
   expect(
-    (await dshSdkCommand({ DSH_BIN: "/opt/dsh", DSH_PROFILE: "sdk-preset" } as never)).args,
+    (await dshSdkCommand({ DSH_BIN: "/opt/dsh", DSH_SDK_PROFILE: "sdk-preset" } as never)).args,
   ).toEqual(["--profile", "sdk-preset"]);
+  // The person's own DSH app profile (`web`) is not the SDK runtime's profile.
+  expect((await dshSdkCommand({ DSH_BIN: "/opt/dsh", DSH_PROFILE: "web" } as never)).args).toEqual([
+    "--profile",
+    "sdk",
+  ]);
   expect(
     (await dshSdkCommand({ DSH_BIN: "/opt/dsh", DSH_PATCH: "/tmp/patch.yml" } as never)).args,
   ).toEqual(["--profile", "sdk", "--patch", "/tmp/patch.yml"]);

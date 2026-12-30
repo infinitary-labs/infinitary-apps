@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "dsh-session-backend",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Crewmates and the first mate can run on DeepSeek Harness",
+      "body": "Choose a DeepSeek Harness model for a task and its crewmate now runs on your computer's DeepSeek Harness runtime, with the same task tools, approvals, review rules and timeline. The first mate's conversation can run on DeepSeek Harness too, and a DeepSeek Harness model is listed in the model pickers wherever a model can be chosen. Its commands run on your computer itself, so a task whose commands run in a container cannot use it.",
+      "noPicture": "This adds a model to the existing pickers and runs the same task view; no screen looks different.",
+      "noDocsSite": "No docs site page describes model providers for crewmates yet; the provider list lives in the app's Settings.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

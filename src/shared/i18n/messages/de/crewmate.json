@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "{runtime} ist auf {computer} nicht installiert, und die Befehle dieser Aufgabe laufen darin. Installiere es dort und starte die Aufgabe dann erneut.",
   "crewmateContainerMissingHere": "{runtime} ist auf diesem Computer nicht installiert, und die Befehle dieser Aufgabe laufen darin. Installiere es und starte die Aufgabe dann erneut.",
   "crewmateContainerNoAntigravity": "Antigravity führt seine Befehle auf dem Computer selbst aus, und die Befehle dieser Aufgabe laufen in einem Container. Wähle ein anderes Modell dafür.",
+  "crewmateContainerNoDsh": "DeepSeek Harness führt seine Befehle auf dem Rechner selbst aus, und die Befehle dieser Aufgabe laufen in einem Container. Wähle ein anderes Modell für sie.",
   "crewmateContainerStopped": "{runtime} läuft auf {computer} nicht, und die Befehle dieser Aufgabe laufen darin. Starte es dort und versuche die Aufgabe dann erneut.",
   "crewmateContainerStoppedHere": "{runtime} läuft auf diesem Computer nicht, und die Befehle dieser Aufgabe laufen darin. Starte es und versuche die Aufgabe dann erneut.",
   "crewmateContainerUnread": "Git im Container dieser Aufgabe kann {names} nicht lesen, deshalb bleibt der Container mit seinem Inhalt bestehen.",

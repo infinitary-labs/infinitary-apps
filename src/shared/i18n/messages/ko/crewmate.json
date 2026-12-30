@@ -18,6 +18,7 @@
   "crewmateContainerMissing": "{computer}에 {runtime}이(가) 설치되어 있지 않아요. 이 작업의 명령은 그 안에서 실행돼요. 설치한 다음 작업을 다시 시작하세요.",
   "crewmateContainerMissingHere": "이 컴퓨터에 {runtime}이(가) 설치되어 있지 않아요. 이 작업의 명령은 그 안에서 실행돼요. 설치한 다음 작업을 다시 시작하세요.",
   "crewmateContainerNoAntigravity": "Antigravity는 명령을 컴퓨터에서 직접 실행하는데, 이 작업의 명령은 컨테이너 안에서 실행돼요. 다른 모델을 선택하세요.",
+  "crewmateContainerNoDsh": "DeepSeek Harness는 명령을 컴퓨터 자체에서 실행하지만 이 작업의 명령은 컨테이너에서 실행됩니다. 이 작업에는 다른 모델을 선택하세요.",
   "crewmateContainerStopped": "{computer}에서 {runtime}이(가) 실행 중이 아니에요. 이 작업의 명령은 그 안에서 실행돼요. 실행한 다음 작업을 다시 시도하세요.",
   "crewmateContainerStoppedHere": "이 컴퓨터에서 {runtime}이(가) 실행 중이 아니에요. 이 작업의 명령은 그 안에서 실행돼요. 실행한 다음 작업을 다시 시도하세요.",
   "crewmateContainerUnread": "이 작업의 컨테이너 안에 있는 Git이 다음을 읽을 수 없어 컨테이너를 내용과 함께 그대로 둬요: {names}",

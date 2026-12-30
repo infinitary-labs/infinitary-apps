@@ -648,7 +648,8 @@ export function providerFencesReaders(id: string): boolean {
  * program runs its own on the computer, so such a task never routes there.
  */
 export function providerEntersContainers(id: string): boolean {
-  return backendForProvider(id) !== "antigravity";
+  const backend = backendForProvider(id);
+  return backend !== "antigravity" && backend !== "dsh";
 }
 
 /** Providers whose accounts ride Pi's in-process runtime. */

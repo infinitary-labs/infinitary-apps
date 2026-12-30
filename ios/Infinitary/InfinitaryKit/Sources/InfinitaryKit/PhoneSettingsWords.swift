@@ -372,7 +372,9 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
     public func found(_ words: String) -> [Project] {
         let words = words.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard search != nil, !words.isEmpty else { return projects }
-        return projects.filter { project in (project.terms ?? []).contains { $0.lowercased().contains(words) } }
+        // Code unit by code unit, as the computer matches: Swift's own `contains` compares whole characters, so "i" would
+        // miss "İstanbul", which the computer finds.
+        return projects.filter { project in (project.terms ?? []).contains { $0.lowercased().range(of: words, options: .literal) != nil } }
     }
 }
 

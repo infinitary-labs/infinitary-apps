@@ -55,10 +55,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -647,9 +647,16 @@ private fun projectGroups(found: List<PhoneProjectsPage.Project>): List<List<Pho
     return (lists + listOf(found.filter { it.personal })).filter { it.isNotEmpty() }
 }
 
+/**
+ * Escape in the Projects search with words typed clears them. The field cannot take the key itself: the sheet hears it
+ * ahead of its content and goes back a page, so the sheet asks here first.
+ */
+internal fun clearsProjectSearch(event: KeyEvent, searching: Boolean, words: String, onWords: (String) -> Unit): Boolean =
+    (searching && words.isNotEmpty() && event.key == Key.Escape).also { if (it) onWords("") }
+
 /** Settings → Projects: each project with how it differs from a new one. Adding or removing one stays on the computer. */
 @Composable
-internal fun ProjectsPage(page: PhoneProjectsPage, words: String, onWords: (String) -> Unit, open: (String) -> Unit) {
+internal fun ProjectsPage(page: PhoneProjectsPage, words: String, onWords: (String) -> Unit, onSearching: (Boolean) -> Unit = {}, open: (String) -> Unit) {
     val palette = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4)) {
         page.empty?.let { NoteLine(it, palette.muted, tag = "projects-empty") }
@@ -657,12 +664,7 @@ internal fun ProjectsPage(page: PhoneProjectsPage, words: String, onWords: (Stri
         page.search?.let { search ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PhoneField(
-                    words, onWords, search.label, Modifier.weight(1f).onPreviewKeyEvent { event ->
-                        // With words typed Escape clears them, before the sheet's own Escape goes back a page.
-                        if (event.key != Key.Escape || words.isEmpty()) return@onPreviewKeyEvent false
-                        if (event.type == KeyEventType.KeyUp) onWords("")
-                        true
-                    },
+                    words, onWords, search.label, Modifier.weight(1f).onFocusChanged { onSearching(it.isFocused) },
                     tag = "project-search", singleLine = true,
                 )
                 if (words.isNotEmpty()) IconButton(onClick = { onWords("") }, modifier = Modifier.testTag("clear-project-search")) {

@@ -13,10 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -438,7 +434,11 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.setContent {
             PhoneLook(dark = false) {
                 var words by remember { mutableStateOf("") }
-                PhoneSheet(frosted = false, onClose = { back++ }, tall = true) { ProjectsPage(page, words, { words = it }) {} }
+                var searching by remember { mutableStateOf(false) }
+                PhoneSheet(
+                    frosted = false, onClose = { back++ }, tall = true,
+                    onKey = { event, _ -> clearsProjectSearch(event, searching, words) { words = it } },
+                ) { ProjectsPage(page, words, { words = it }, { searching = it }) {} }
             }
         }
         compose.onNodeWithTag("project-search").performClick()
@@ -467,7 +467,6 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
     @Test fun projectSearchNarrowsTheRows() = searchProjects("light")
     @Test @Config(qualifiers = "+night") fun projectSearchInDark() = searchProjects("dark", dark = true)
 
-    @OptIn(ExperimentalTestApi::class)
     private fun searchProjects(look: String, dark: Boolean = false) {
         val page = longProjectList()
         compose.setContent {
@@ -487,8 +486,6 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("project-search").performTextReplacement("quartz")
         compose.onNodeWithTag("projects-no-match").assertTextEquals("No project matches")
         picture("settings-project-none-$look")
-        compose.onNodeWithTag("project-search").performKeyInput { pressKey(Key.Escape) }
-        compose.onNodeWithTag("project-atlas").assertExists()
         compose.onNodeWithTag("project-search").performTextReplacement("hbl")
         compose.onNodeWithTag("clear-project-search").performClick()
         compose.onNodeWithTag("project-atlas").assertExists()

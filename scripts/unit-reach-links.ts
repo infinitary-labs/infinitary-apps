@@ -420,10 +420,12 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   },
   // A placed computer's working copy is published through the delivery that
   // tests/helpers/placedHome.ts builds: an address guard refused its stand-in.
+  // The same delivery watches a run the crewmate there reads.
   {
     owns: (path) =>
       path === "src/core/orchestrator/changePublication.ts" ||
-      path === "src/core/orchestrator/changeContext.ts",
+      path === "src/core/orchestrator/changeContext.ts" ||
+      path === "src/core/orchestrator/workflowEvidence.ts",
     readers: ["src/core/placed/placedWorkingCopies.test.ts"],
   },
   // Entry folders a test loads by listing them (scripts/entries.ts), which the

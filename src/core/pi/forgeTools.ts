@@ -541,7 +541,7 @@ export const READ_WORKFLOW_TOOL = crewmateTool({
   description: [
     "Read project CI evidence via the app's sign-in. runId alone reads name, state, version, link, attempt and latest-attempt jobs/failures.",
     "List several finished runs, then read them in one call (runId).",
-    "A short read watches a running run (up to 3h, 5 runs/task), waking on first failure and completion; end your turn, never sleep or loop (already-read results send no wake).",
+    "A short read watches a running run of your own (your branches, or a run you started or reran; up to 3h, 5 runs/task), waking on first failure and completion; end your turn, never sleep or loop (already-read results send no wake). Any other run is watched only with watch true, when your work waits for it.",
     "jobId alone reads run/version, steps and numbered log lines from offset, up to limit and 20,000 chars; save keeps the whole log. Logs >8 MiB are refused.",
     `Find runs via ${appTool("github_read")}: GitHub GET /repos/{owner}/{repo}/actions/runs?head_sha=<full commit id> (untouched main for baseline), GitLab GET /projects/{id}/pipelines?sha=<full commit id>, Bitbucket GET /repositories/{workspace}/{repo_slug}/pipelines?sort=-created_on (match target.commit.hash).`,
     "Bitbucket DC has no runs/logs: read build status links.",
@@ -580,6 +580,9 @@ export const READ_WORKFLOW_TOOL = crewmateTool({
         description:
           "1-based log line to start from, default 1; nextOffset continues. Needs jobId, as limit does.",
       }),
+    ),
+    watch: Type.Optional(
+      Type.Boolean({ description: "With runId alone: watch a run that is not your own" }),
     ),
     // The call template shows this as --limit's placeholder (64 characters at most), so a
     // session sees the cap before its first log read rather than in a refusal.

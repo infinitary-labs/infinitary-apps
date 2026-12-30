@@ -1544,7 +1544,9 @@ The home's own working copies and each computer's that runs work go by the same 
   A crewmate there calls `read_workflow` as one here does (`inf:work:read-workflow`),
   and the home reads the run through the project's own forge:
   with `runId` alone the short read,
-  whose run watch wakes the crewmate there (`docs/forge.md`,
+  whose run watch of the task's own run,
+  or of another with `watch`,
+  wakes the crewmate there (`docs/forge.md`,
   "The run watch"),
   with several `runId`s each one's short read (`runIds`,
   which a home without `read-many-runs` is not asked),

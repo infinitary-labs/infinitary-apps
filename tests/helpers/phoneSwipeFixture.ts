@@ -44,7 +44,7 @@ async function signInOnce(core: Core): Promise<void> {
  * One model at the level a review button's menu lists it under, and a record of each press's pick as it reaches the
  * computer's own handler, which then takes the press as ever. Answers the words and rows a phone's menu shows.
  */
-async function reviewMenu(core: Core): Promise<Record<string, string>> {
+export async function reviewMenu(core: Core): Promise<Record<string, string>> {
   await signInOnce(core);
   const key = `${SIGNED_IN_PROVIDER}/${MOCK_MODEL_ID}`;
   const { slots } = core.services;

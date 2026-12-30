@@ -386,7 +386,7 @@ extension PhoneCardPane {
             if let picked = reviewPick(action) { value["reviewModel"] = picked.sent }
             let args: [PhoneJSON] = [
                 .string(card.id), action["id"], .string("chrome"),
-                .object(value),
+                PhoneBuildMenu.carry(.object(value), buildPicks(action)),
                 card.submission(reading: reading, fresh: snapshot.fresh),
             ]
             return PhoneSwipePreparedSend(

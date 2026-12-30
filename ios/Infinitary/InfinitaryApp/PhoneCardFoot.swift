@@ -169,6 +169,7 @@ extension PhoneCardPane {
                 approvalFoot(use, secrets)
             } else if !card.actions.isEmpty {
                 if broughtOver > 0 { broughtOverLine }
+                if let picks = footerOrder.lazy.compactMap(buildPicks).first { PhoneBuildPicksLine(picks: picks) }
                 PhoneChoiceRow {
                     // The Mac's Chat on a card with a masked field: the reply is typed on the thread's back, never beside it.
                     if takesReply && !showsBack && PhoneSecretAsk.of(card) != nil {
@@ -185,6 +186,8 @@ extension PhoneCardPane {
                         let lit = armed(action)
                         if !card.isPast, session.cardDrafts.takesReviewModels, PhoneReviewModels.offers(action) {
                             reviewChoice(action, armed: lit, keys: shown && back == showsBack)
+                        } else if !card.isPast, session.cardDrafts.takesBuildSettings, PhoneBuildMenu.offers(action) {
+                            buildChoice(action, armed: lit, keys: shown && back == showsBack)
                         } else {
                             Button { if !endsTypingInstead() { choose(action) } } label: {
                                 HStack(spacing: 6) {
@@ -236,6 +239,26 @@ extension PhoneCardPane {
             pick: reviewPick(action),
             read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
             choose: { session.cardDrafts.pick(card.id, reviewModel: $0) },
+            press: { if !endsTypingInstead() { choose(action) } })
+            .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
+    }
+
+    /// The settings picked on a ready plan's approval, which the line above the buttons names and the press carries.
+    func buildPicks(_ action: PhoneJSON) -> PhoneBuildPicks? {
+        PhoneBuildMenu.picks(session.cardDrafts.buildSettings[card.id], for: action, homeTakes: session.cardDrafts.takesBuildSettings)
+    }
+
+    /// A ready plan's approval with its settings menu, on a computer that reads the picks (docs/ios.md, "The approval's
+    /// settings menu"). `keys` as `reviewChoice` takes it.
+    func buildChoice(_ action: PhoneJSON, armed: Bool, keys: Bool) -> some View {
+        let id = action["id"].text ?? ""
+        let picks = buildPicks(action)
+        return PhoneBuildSplit(
+            id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
+            kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
+            picks: picks,
+            read: { try await session.ask(.buildMenu, [.string(card.id), .string(id), picks?.computer.map { .string($0) } ?? .null]) },
+            choose: { session.cardDrafts.pick(card.id, build: $0, actionID: id) },
             press: { if !endsTypingInstead() { choose(action) } })
             .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
     }

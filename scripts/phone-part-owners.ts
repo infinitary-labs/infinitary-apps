@@ -84,8 +84,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhonePagerControls.swift",
     // The model menu on a card's review buttons, which every card's foot draws (PhoneCardFoot.swift) and every card's
     // draft keeps (PhoneCardDrafts.swift).
+    "ios/Infinitary/InfinitaryApp/PhoneMenuSplit.swift",
     "ios/Infinitary/InfinitaryApp/PhoneReviewSplit.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneReviewModels.swift",
+    // The settings menu on a ready plan card's approval, drawn, kept and sent the same way.
+    "ios/Infinitary/InfinitaryApp/PhoneBuildSplit.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBuildMenu.swift",
     // Whose pull request a card is about, on the head's first line under the bar, and the question before Review
     // carefully on it (PhoneCardParts.swift, PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTheirs.swift",
@@ -280,6 +284,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   // The cards-run part's automation run card on the test home.
   { parts: ["cards-run"], files: ["tests/helpers/phoneRunCard.ts"] },
+  // The plan whose approval has a settings menu, in the swipe part.
+  { parts: ["cards-swipe"], files: ["tests/helpers/phoneBuildPlan.ts"] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/CardRuntime/sha256.ts",

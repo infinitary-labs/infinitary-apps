@@ -110,6 +110,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneBuildMenu
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDirection
 import com.getinfinitary.kit.PhoneCardDraw
@@ -628,6 +629,8 @@ internal fun CardPage(
     val queuedNotes by drafts.notes.collectPart(card.id) { it[card.id].orEmpty() }
     val reviewModel by drafts.reviewModels.collectPart(card.id) { it[card.id] }
     val takesReviewModels by drafts.takesReviewModels.collectAsState()
+    val buildSettings by drafts.buildSettings.collectPart(card.id) { it[card.id] }
+    val takesBuildSettings by drafts.takesBuildSettings.collectAsState()
     val unsentPicks by drafts.unsentPicks.collectPart(card.id) { it[card.id] }
     val broughtOver by drafts.broughtOver.collectPart(card.id) { it[card.id].orEmpty() }
     // An ended card keeps what the person entered until they send or close it: Send my answers leads while anything waits.
@@ -1075,7 +1078,10 @@ internal fun CardPage(
         // The field's photos and queued notes go in the same press, beside its answers (`choice-attachments`).
         val answers = answers()
         val args = listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"),
-            PhoneReviewModels.carry(held.value(answers), PhoneReviewModels.pick(drafts.reviewModels.value[card.id], action, drafts.takesReviewModels.value)), submission())
+            PhoneBuildMenu.carry(
+                PhoneReviewModels.carry(held.value(answers), PhoneReviewModels.pick(drafts.reviewModels.value[card.id], action, drafts.takesReviewModels.value)),
+                PhoneBuildMenu.picks(drafts.buildSettings.value[card.id], action, drafts.takesBuildSettings.value),
+            ), submission())
         return Choice(PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), held, replyNow(), args,
             PhoneRefusedPress.message(answers, reading["questions"].list, held.notes, replyNow()))
     }
@@ -1377,6 +1383,17 @@ internal fun CardPage(
                     read = { session.read(PhoneCardRequest.`reviewModels`.raw, listOf(JsonPrimitive(card.id), JsonPrimitive(it))) },
                     choose = { if (replyTyping) keyboardDown(); drafts.pick(card.id, it) },
                 ) else null,
+                build = if (takesBuildSettings) {
+                    val picks = { action: JsonElement -> PhoneBuildMenu.picks(buildSettings, action, takesBuildSettings) }
+                    BuildSettingsChoices(
+                        picks = picks,
+                        read = { id ->
+                            val computer = card.actions.firstNotNullOfOrNull(picks)?.computer
+                            session.read(PhoneCardRequest.`buildMenu`.raw, listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive(computer)))
+                        },
+                        choose = { id, change -> if (replyTyping) keyboardDown(); drafts.pick(card.id, id, change) },
+                    )
+                } else null,
             )
         }
     }
@@ -1688,6 +1705,8 @@ internal fun CardChoices(
     armed: String? = null,
     /** The model menu of Critique, Advise and Review carefully, on a computer that reads a pick. */
     review: ReviewModelChoices? = null,
+    /** The settings menu of a ready plan's approval, on a computer that reads the picks. */
+    build: BuildSettingsChoices? = null,
 ) {
     val actions = card.actions.filterNot(omitted)
     val noteLabel = card.noteDoneLabel.takeIf { card.actions.isEmpty() && !card.isPast }
@@ -1701,6 +1720,7 @@ internal fun CardChoices(
         )
     }
     if (broughtOver > 0 && actions.isNotEmpty() && !card.isPast) BroughtOver(broughtOver, clearsBroughtOver, onClearBroughtOver)
+    if (build != null && !card.isPast) actions.firstNotNullOfOrNull(build.picks)?.let { BuildPicksLine(it) }
     // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
@@ -1723,6 +1743,15 @@ internal fun CardChoices(
                 val id = action["id"].text.orEmpty()
                 ReviewModelButton(
                     id, label, review, review.pick(action),
+                    primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
+                    enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
+                ) { onChoose(action) }
+                continue
+            }
+            if (build != null && !card.isPast && PhoneBuildMenu.offers(action)) {
+                val id = action["id"].text.orEmpty()
+                BuildSettingsButton(
+                    id, label, build, build.picks(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
                     enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
                 ) { onChoose(action) }

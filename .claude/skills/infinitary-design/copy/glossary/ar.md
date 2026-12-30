@@ -130,6 +130,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | folder picker (the computer's own) | نافذة اختيار المجلد | What Work in a folder on my computer opens; plainer than a word for picker. |
 | font (Settings → Appearance) | خط | |
 | form (a dialog to fill in) | استمارة | Never "نموذج", which names a model. |
+| forward (another computer's connection passed on) | إعادة التوجيه | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | إطار | Plural "إطارات"; in the administrator guide's section on the crew's browser. |
 | Full access | وصول كامل | a Crew actions mode |
 | gate (the checks work passes before it merges) | بوابة | As in "بوابة الجودة", the usual Arabic for a quality gate. |
@@ -199,6 +200,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Models board | جدول النماذج | Not "لوحة", which names a panel. |
 | Most added (an order of Community's Find) | الأكثر إضافة | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | نقطة ربط | Plural "نقاط الربط"; FUSE's limit is "حدّه من نقاط الربط". |
+| mounted (a disk or folder, inside another folder) | مربوط | "مربوط" for a disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | النقل إلى حاسوب | Opens the picker beside النقل إلى; its confirm button is نقل. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | النقل بدونه | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | ليس الآن | |
@@ -339,6 +341,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | user (another user account on this computer) | مستخدم | "as {user}" is "باسم {user}", as in "التشغيل باسم مستخدم آخر". |
 | version | نسخة | Said in place of SHA or head. |
 | video generation, video (Settings > Intelligence list) | إنشاء الفيديو، مقطع فيديو | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | جهاز افتراضي | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | صوت، التصويت | A vote is "صوت" (plural أصوات); voting is "التصويت". |
 | waiting on others (sub-line under Working) | بانتظار الآخرين | |
 | Waiting on you (board lane) | بانتظارك | |

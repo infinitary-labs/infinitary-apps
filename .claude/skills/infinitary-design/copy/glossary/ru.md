@@ -140,6 +140,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | folder picker (the computer's own) | окно выбора папки | What Work in a folder on my computer opens. |
 | font (Settings → Appearance) | шрифт | |
 | forget (a computer, on the phone) | забыть | Pairs with "Покинуть" for Leave. |
+| forward (another computer's connection passed on) | перенаправление | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | фрейм | In the administrator guide's section on the crew's browser. |
 | From your projects (Settings, Runbooks group) | Из ваших проектов | Runbooks a repository keeps in its own `.infinitary/runbooks` folder; as the docs site's section names the group. |
 | Full access | Полный доступ | a Crew actions mode |
@@ -211,6 +212,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Models board | Доска моделей | The board of models under Интеллект in Settings. |
 | Most added (an order of Community's Find) | Чаще всего добавляют | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | монтирование | "предел монтирований" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | смонтирован | A disk or folder attached inside another folder. |
 | move (a task or a project to another computer) | перенос / перенести | |
 | Move to a computer (the button on a task's record) | Перенести на компьютер | Opens the picker beside Перенести на; its confirm button is Перенести. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Перенести без этого | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -355,6 +357,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | user (another user account on this computer) | пользователь | "как {user}"; "Работает как {user}" for running as that user. |
 | version (replaces SHA, hash) | версия | |
 | video generation, video (Settings > Intelligence list) | создание видео, видео | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | виртуальная машина | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | голос, голосование | "голоса", "голосов"; to vote is "проголосовать". |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |

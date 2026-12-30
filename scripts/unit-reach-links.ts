@@ -123,6 +123,43 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
     ],
   },
+  // These start a task browser through taskBrowsers.ts and reach what only its owners import
+  // through both files, one import past the two hops (docs/testing/task-browser-owners.md).
+  {
+    owns: (path) =>
+      path === "src/core/browser/engineRefusal.ts" ||
+      path === "src/core/browser/googleRefusal.ts" ||
+      path === "src/core/browser/projectServer.ts" ||
+      path === "src/core/browser/webSignIns.ts",
+    readers: [
+      "src/core/axi/crewCommandTool.integration.test.ts",
+      "src/core/browser/homeTaskBrowsers.test.ts",
+      "src/core/browser/taskBrowsers.handoff.test.ts",
+      "src/core/browser/taskBrowsers.limitWake.test.ts",
+      "src/core/browser/taskBrowsers.reading.test.ts",
+      "src/core/browser/taskBrowsers.signInSites.test.ts",
+      "src/core/browser/taskBrowsers.starts.test.ts",
+      "src/core/browser/taskBrowsers.view.test.ts",
+      "src/core/helper/browsers.starts.integration.test.ts",
+      "src/core/helper/browsers.test.ts",
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/taskBrowserPictures.windows.integration.test.ts",
+      "src/main/host/taskBrowserPolicy.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/shared/deviceNames.ts",
+    readers: [
+      "src/core/browser/taskBrowsers.limitWake.test.ts",
+      "src/core/browser/taskBrowsers.reading.test.ts",
+      "src/core/browser/taskBrowsers.signInSites.test.ts",
+      "src/core/browser/taskBrowsers.starts.test.ts",
+      "src/core/browser/taskBrowsers.view.test.ts",
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
+      "src/main/host/taskBrowserPolicy.test.ts",
+    ],
+  },
   {
     owns: (path) => path === "src/core/workspace/managedCheckout.ts",
     readers: [
@@ -233,6 +270,12 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) =>
       path === "tests/helpers/reachTimings.json" || path === "tests/helpers/shardTimings.json",
     readers: ["tests/unit-repeats.test.ts"],
+  },
+  // The selector's owner cases prove the links that read what a module imports, but the reader of
+  // those imports is a third import away from them.
+  {
+    owns: (path) => path === "scripts/module-imports.ts",
+    readers: ["tests/unit-reach-owners.test.ts"],
   },
   // INF-7820's audit, the captain's pick "Four reach rows": a renamed job failed cut-stop.test.ts
   // in the merge batch, and these tests hold the same job-name assertions through
@@ -414,10 +457,12 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   },
   // A placed computer's working copy is published through the delivery that
   // tests/helpers/placedHome.ts builds: an address guard refused its stand-in.
+  // The same delivery watches a run the crewmate there reads.
   {
     owns: (path) =>
       path === "src/core/orchestrator/changePublication.ts" ||
-      path === "src/core/orchestrator/changeContext.ts",
+      path === "src/core/orchestrator/changeContext.ts" ||
+      path === "src/core/orchestrator/workflowEvidence.ts",
     readers: ["src/core/placed/placedWorkingCopies.test.ts"],
   },
   // Entry folders a test loads by listing them (scripts/entries.ts), which the
@@ -1178,6 +1223,16 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/starts.queued.test.ts",
     ],
   },
+  // The queued half of a start is one import further from the tests that read starts.ts
+  // (docs/testing/queued-starts-reach.md).
+  {
+    owns: (path, root) => moduleImports(root, QUEUED_STARTS).has(path),
+    readers: [
+      "src/core/orchestrator/starts.settle.test.ts",
+      "src/core/routing/router.test.ts",
+      "tests/replay-captain-session.test.ts",
+    ],
+  },
   // The automatic decision tests reach the decision owner through the crew harness.
   {
     owns: (path) => path === "src/core/orchestrator/cardDecisionActions.ts",
@@ -1475,6 +1530,7 @@ const ACTION_CATALOG = "src/shared/actions.ts";
 const APP_TOOL_COMMANDS = "src/core/axi/appToolCommands.ts";
 const PLACED_SESSION = "src/core/placed/placedSession.ts";
 const PI_STUB_RUNTIME = "tests/helpers/piStubRuntime.ts";
+const QUEUED_STARTS = "src/core/orchestrator/queuedStarts.ts";
 const CORE_INDEX = "src/core/index.ts";
 
 const AXI_PROCESS_ENTRY = "src/core/axi/axiProcess.ts";

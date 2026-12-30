@@ -206,6 +206,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Models board | Tablica modeli | The board of models under Inteligencja in Settings. |
 | Most added (an order of Community's Find) | Najczęściej dodawane | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | zamontowanie | "limit zamontowań" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | zamontowany | A disk or folder attached inside another folder. |
 | move (a task or a project to another computer) | przeniesienie / przenieść | |
 | Move to a computer (the button on a task's record) | Przenieś na komputer | Opens the picker beside Przenieś na; its confirm button is Przenieś. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Przenieś bez tego | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
@@ -349,6 +350,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | user (another user account on this computer) | użytkownik | "jako {user}"; "Działa jako {user}" for running as that user. |
 | version (replaces SHA, hash) | wersja | |
 | video generation, video (Settings > Intelligence list) | generowanie filmów, film | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | maszyna wirtualna | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | głos, głosowanie | "głosy", "głosów"; to vote is "zagłosować". |
 | waiting on others (sub-line under Working) | czeka na innych | |
 | Waiting on you (board lane) | Czeka na ciebie | |

@@ -130,6 +130,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | folder picker (the computer's own) | Ordnerauswahl | What Work in a folder on my computer opens: "die Ordnerauswahl deines Computers". |
 | font (Settings → Appearance) | Schrift | |
 | forget (a computer, on the phone) | vergessen | Pairs with "Verlassen" for Leave. |
+| forward (another computer's connection passed on) | Weiterleitung | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | Frame | Masculine, plural "Frames", as German web docs say it; in the administrator guide's section on the crew's browser. |
 | Full access | Voller Zugriff | a Crew actions mode |
 | gate (what work passes before it merges) | Kontrolle | Kept apart from "Überprüfungen" and "Review". |
@@ -194,6 +195,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Models board | Modelltafel | The board of models under Intelligenz in the settings. |
 | Most added (an order of Community's Find) | Am häufigsten hinzugefügt | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | Mount | Masculine, plural "Mounts"; the Linux word, kept. |
+| mounted (a disk or folder, inside another folder) | eingebunden | A disk or folder attached inside another folder: "dort ist ein Datenträger eingebunden". |
 | Move to a computer (the button on a task's record) | Auf Computer verschieben | Opens the picker beside Verschieben auf; its confirm button is Verschieben. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Ohne das verschieben | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Not now | Nicht jetzt | |
@@ -327,6 +329,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | user (another user account on this computer) | Benutzer | "as {user}" is "als {user}"; "Läuft als {user}" for running as that user. |
 | version (replaces SHA, hash) | Version | |
 | video generation, video (Settings > Intelligence list) | Videoerzeugung, Video | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | virtuelle Maschine | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | Stimme, abstimmen | Voting is "die Abstimmung". |
 | waiting on others (sub-line under Working) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |

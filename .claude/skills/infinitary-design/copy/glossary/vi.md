@@ -131,6 +131,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | folder picker | trình chọn thư mục | The system window for choosing a folder. |
 | font (Settings → Appearance) | phông chữ | |
 | forget (a computer, on the phone) | Quên | Pairs with "Rời khỏi" for Leave. |
+| forward (another computer's connection passed on) | chuyển tiếp | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | khung | In the administrator guide's section on the crew's browser. |
 | From your projects (Settings, Runbooks group) | Từ các dự án của bạn | Runbooks a repository keeps in its own `.infinitary/runbooks` folder. |
 | Full access | Toàn quyền | a Crew actions mode |
@@ -194,6 +195,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | model | mô hình | |
 | Most added (an order of Community's Find) | Được thêm nhiều nhất | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | điểm gắn kết | |
+| mounted (a disk or folder, inside another folder) | được gắn kết | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | Chuyển sang một máy tính | Opens the picker beside Chuyển sang; its confirm button is Chuyển. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Chuyển mà không có phần đó | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute / End call (a call's controls) | Tắt tiếng / Bật tiếng / Kết thúc cuộc gọi | The buttons a call shows by the message box. |
@@ -347,6 +349,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | người dùng | "as {user}" is "dưới tên người dùng {user}". |
 | video generation, video (Settings > Intelligence list) | tạo video, video | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | máy ảo | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | phiếu, bình chọn | A vote is "phiếu"; voting is "bình chọn". |
 | waiting on others (sub-line under Working) | đang chờ người khác | |
 | warm working copy | bản sao làm việc đã chuẩn bị sẵn |  |

@@ -127,6 +127,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | folder picker | フォルダの選択画面 | The system window for choosing a folder, as the app's own message names it. |
 | font (Settings → Appearance) | フォント | |
 | forget (a computer, on the phone) | 登録を解除 | Kept apart from 削除 (Remove) and 離脱 (Leave). |
+| forward (another computer's connection passed on) | 転送 | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | フレーム | In the administrator guide's section on the crew's browser. |
 | From your projects (Settings → Runbooks group) | プロジェクトから | The group of runbooks a repository keeps in its .infinitary/runbooks folder; 「プロジェクトから：{project}」 for one project. |
 | Full access | フルアクセス | a Crew actions mode |
@@ -193,6 +194,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Most added (an order of Community's Find) | 追加が多い順 | How often people added an item, never how good it is. |
 | Motion (macOS's Accessibility page, macOS 26 and later) | 視差効果 | macOS's own Japanese name for the page, used only in the path to Reduce motion; never モーション. |
 | mount (a FUSE file system's, on Linux) | マウント | |
+| mounted (a disk or folder, inside another folder) | マウントされている | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | コンピューターへ移す | Opens the picker beside 移動先; its confirm button is 移す. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | それなしで移す | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | ミュート / ミュートを解除 | The call controls; 「ミュート中」 while muted. |
@@ -329,6 +331,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | user (another user account on this computer) | ユーザー | "as {user}" is 「{user} として」, as in 「別のユーザーとして実行」. |
 | version (for a SHA) | バージョン | Never ハッシュ or SHA in a sentence. |
 | video generation, video (Settings > Intelligence list) | 動画生成、動画 | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | 仮想マシン | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票 with no space: 「{count}票」. |
 | waiting on others (sub-line under Working) | 他の人待ち | |
 | watch (on a crewmate's change while its checks run) | 見守り | 「見守りが終わる」. |

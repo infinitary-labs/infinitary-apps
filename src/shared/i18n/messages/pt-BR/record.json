@@ -364,8 +364,40 @@
   "recordDeliveryPullRequest": "Solicitação de pull",
   "recordDropCancel": "Cancelar",
   "recordDropOpenCard": "O cartão “{title}” dela ainda aguarda sua resposta e some junto com ela.",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "one": "Os {count} cartões dela ({titles}) ainda aguardam sua resposta e somem junto com ela.",
+    "many": "Os {count} cartões dela ({titles}) ainda aguardam sua resposta e somem junto com ela.",
+    "other": "Os {count} cartões dela ({titles}) ainda aguardam sua resposta e somem junto com ela."
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "one": "A parte {keys} dela continua planejada.",
+    "many": "As {count} partes dela ({keys}) continuam planejadas.",
+    "other": "As {count} partes dela ({keys}) continuam planejadas."
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "one": "A parte {keys} dela já começou e continua trabalhando.",
+    "many": "As {count} partes dela que começaram ({keys}) continuam trabalhando.",
+    "other": "As {count} partes dela que começaram ({keys}) continuam trabalhando."
+  },
   "recordDropReviewStale": "Esta tarefa mudou. Revise-a de novo antes de abandoná-la.",
+  "recordDropStarted": "Abandonar {key}? Isso encerra a tarefa e guarda uma cópia do trabalho inacabado dela.",
   "recordDropTask": "Abandonar tarefa",
+  "recordDropUnderway": {
+    "plural": "count",
+    "one": "{keys} já está trabalhando e não vai ser parada.",
+    "many": "{count} tarefas já estão trabalhando ({keys}) e não vão ser paradas.",
+    "other": "{count} tarefas já estão trabalhando ({keys}) e não vão ser paradas."
+  },
+  "recordDropUnstarted": "Abandonar {key}? Ela não vai iniciar e não há trabalho inacabado para guardar. O registro dela continua.",
+  "recordDropWaiting": {
+    "plural": "count",
+    "one": "{keys} ainda aguarda este trabalho. Abandonar esta tarefa não vai iniciá-la.",
+    "many": "{count} tarefas ainda aguardam este trabalho ({keys}). Abandonar esta tarefa não vai iniciá-las.",
+    "other": "{count} tarefas ainda aguardam este trabalho ({keys}). Abandonar esta tarefa não vai iniciá-las."
+  },
   "recordEffortKeep": "Manter {running}",
   "recordEffortKeepCurrent": "Manter o raciocínio atual",
   "recordEffortNow": "Mudar agora",
@@ -398,6 +430,7 @@
     "many": "mais {count}",
     "other": "mais {count}"
   },
+  "recordFolderHoldsMount": "{folder} fica onde está, porque ainda pode haver um disco ou uma pasta montados ali.",
   "recordFromCommand": "{words} Pelo {command}.",
   "recordFromCommandStop": "{words}. Pelo {command}.",
   "recordFromPanel": "{words} Pelo painel {panel}.",
@@ -482,6 +515,8 @@
     "other": "conhecimento {count}"
   },
   "recordMoreValidation": "validação ao vivo",
+  "recordMountsStill": "ainda há um disco ou uma pasta montados ali",
+  "recordMountsUnread": "o app não conseguiu saber se há um disco ou uma pasta montados ali",
   "recordMoveCancel": "Cancelar mudança",
   "recordMoveCancelling": "Cancelando a mudança: ela fica em {computer} quando {computer} confirmar. As mensagens para ela esperam até lá.",
   "recordMoveCancellingHere": "Cancelando a mudança: ela fica neste computador quando este computador confirmar. As mensagens para ela esperam até lá.",
@@ -528,6 +563,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} voltou: parou de rodar esta tarefa, e a cópia de trabalho que ficou lá continua lá; o que ela tinha sem mesclar está salvo {here} em {ref}",
   "recordNoteAwayCopyRemovedNothing": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; ela não tinha nada sem mesclar",
   "recordNoteAwayCopyRemovedSaved": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; o que ela tinha sem mesclar continua salvo {here} em {ref}",
+  "recordNoteCopyKeptMounts": "cópia de trabalho mantida: {why}",
   "recordNoteCrewAnotherComputer": "outro computador",
   "recordNoteCrewAnsweredAskAgain": "respondeu a {tool} com “pergunte de novo” pelo tripulante: estava sem resposta havia {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -597,6 +633,7 @@
   "recordNoteCrewRunWatchStartedUnnamed": "Começou a acompanhar a Execução {run} (execução {run}).",
   "recordNoteCrewRunWatchStopped": "Parou de acompanhar {name} (execução {run}).",
   "recordNoteCrewRunWatchStoppedRead": "Parou de acompanhar {name} (execução {run}): o tripulante leu o resultado.",
+  "recordNoteCrewRunbookSkillsUnstaged": "Esta conversa foi aberta sem as habilidades dos seus manuais, porque o Infinitary não conseguiu gravá-las na pasta de dados dele: {reason}. Permita a gravação nessa pasta ou libere espaço em disco; as habilidades são gravadas de novo sempre que a conversa é aberta.",
   "recordNoteCrewSpeedConfirmed": "{lead}. O provedor confirmou {confirmed}.",
   "recordNoteCrewSpeedRequested": "Velocidade da tripulação: {speed} solicitada",
   "recordNoteCrewSpeedRequestedOn": "{model}: velocidade {speed} solicitada",
@@ -670,6 +707,7 @@
   "recordNoteHostOverrideForTask": "Suas palavras liberam {holds} pelo resto desta tarefa: “{words}”",
   "recordNoteHostOverrideForVersion": "Suas palavras liberam {holds} nesta versão: “{words}”",
   "recordNoteHostOverrideTakenBack": "Você retirou suas palavras sobre {holds}: isso volta a reter a tarefa.",
+  "recordNoteHostProgramAskLevels": "nenhum modelo dos seus níveis está disponível, então a pergunta ficou sem resposta",
   "recordNoteHostProgramAsked": "perguntou: {prompt}",
   "recordNoteHostProgramBound": "retido no limite de {bound} partes",
   "recordNoteMergeApprovedApp": "O app aprovou mesclar {change} em {head}, porque esta tarefa mescla por conta própria.",
@@ -830,6 +868,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Seu imediato moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra. {why}",
   "recordNoteTaskBacklogYou": "Você moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra.",
   "recordNoteTaskBacklogYouWhy": "Você moveu esta tarefa iniciada de volta para o Backlog. O trabalho dela fica guardado, e ela aguarda sua palavra. {why}",
+  "recordNoteTaskCachesMounts": "caches de build mantidos: {why}",
   "recordNoteTaskCaptainStop": "Seu imediato registrou que você pediu para esta tarefa esperar. Ela continua parada até iniciar de novo.",
   "recordNoteTaskConfirmationCorrected": "O capitão corrigiu a confirmação anterior. Isso não desfaz o trabalho que já seguiu adiante.",
   "recordNoteTaskConversationFolded": "a conversa dela foi recolhida em um resumo",
@@ -885,6 +924,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "um programa ({pid}) continua rodando",
   "recordNoteTaskLeftoversAtClose": "Sobras no encerramento: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "No encerramento: {part}.",
+  "recordNoteTaskLeftoversMounts": "arquivos restantes mantidos: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "arquivos restantes removidos: {count} coisa que o tripulante deixou, {size}",
@@ -1022,6 +1062,8 @@
   "recordReviewPassedNewer": "aprovada em uma versão mais recente",
   "recordReviewSameFilesCovers": "Ela também cobre {head}, a versão oferecida: os arquivos são os mesmos.",
   "recordReviewSameFilesHere": "mesmos arquivos desta versão",
+  "recordRunsOnAutomatic": "Automático",
+  "recordRunsOnAutomaticReason": "Seu imediato escolhe um computador quando esta tarefa começa. Ela continua lá.",
   "recordRunsOnThisComputer": "Este computador",
   "recordShowCard": "Mostrar o cartão",
   "recordShowEarlier": {

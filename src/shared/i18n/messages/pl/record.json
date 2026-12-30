@@ -372,8 +372,45 @@
   "recordDeliveryPullRequest": "Pull request",
   "recordDropCancel": "Anuluj",
   "recordDropOpenCard": "Karta „{title}” tego zadania nadal czeka na twoją odpowiedź i zniknie razem z nim.",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "one": "Karty tego zadania, razem {count} ({titles}), nadal czekają na twoją odpowiedź i znikną razem z nim.",
+    "few": "Karty tego zadania, razem {count} ({titles}), nadal czekają na twoją odpowiedź i znikną razem z nim.",
+    "many": "Karty tego zadania, razem {count} ({titles}), nadal czekają na twoją odpowiedź i znikną razem z nim.",
+    "other": "Karty tego zadania, razem {count} ({titles}), nadal czekają na twoją odpowiedź i znikną razem z nim."
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "one": "Jego część {keys} pozostaje zaplanowana.",
+    "few": "Jego {count} części ({keys}) pozostają zaplanowane.",
+    "many": "Jego {count} części ({keys}) pozostaje zaplanowanych.",
+    "other": "Jego {count} części ({keys}) pozostaje zaplanowane."
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "one": "Jego część {keys} jest już uruchomiona i pracuje dalej.",
+    "few": "Jego {count} uruchomione części ({keys}) pracują dalej.",
+    "many": "Jego {count} uruchomionych części ({keys}) pracuje dalej.",
+    "other": "Jego {count} uruchomionej części ({keys}) pracuje dalej."
+  },
   "recordDropReviewStale": "To zadanie się zmieniło. Przejrzyj je ponownie, zanim je porzucisz.",
+  "recordDropStarted": "Porzucić zadanie {key}? Zadanie zostanie zakończone, a kopia jego niedokończonej pracy zostanie zachowana.",
   "recordDropTask": "Porzuć zadanie",
+  "recordDropUnderway": {
+    "plural": "count",
+    "one": "Zadanie {keys} już pracuje i nie zostanie zatrzymane.",
+    "few": "{count} zadania już pracują ({keys}) i nie zostaną zatrzymane.",
+    "many": "{count} zadań już pracuje ({keys}) i nie zostanie zatrzymanych.",
+    "other": "{count} zadania już pracuje ({keys}) i nie zostanie zatrzymane."
+  },
+  "recordDropUnstarted": "Porzucić zadanie {key}? Nie zostanie uruchomione i nie ma niedokończonej pracy do zachowania. Jego dziennik pozostanie.",
+  "recordDropWaiting": {
+    "plural": "count",
+    "one": "Zadanie {keys} nadal czeka na tę pracę. Porzucenie tego zadania go nie uruchomi.",
+    "few": "{count} zadania nadal czekają na tę pracę ({keys}). Porzucenie tego zadania ich nie uruchomi.",
+    "many": "{count} zadań nadal czeka na tę pracę ({keys}). Porzucenie tego zadania ich nie uruchomi.",
+    "other": "{count} zadania nadal czeka na tę pracę ({keys}). Porzucenie tego zadania ich nie uruchomi."
+  },
   "recordEffortKeep": "Zostaw {running}",
   "recordEffortKeepCurrent": "Zostaw obecne rozumowanie",
   "recordEffortNow": "Zmień teraz",
@@ -407,6 +444,7 @@
     "many": "jeszcze {count}",
     "other": "jeszcze {count}"
   },
+  "recordFolderHoldsMount": "{folder} pozostaje na miejscu, bo może tam być jeszcze zamontowany dysk lub folder.",
   "recordFromCommand": "{words} Przez polecenie {command}.",
   "recordFromCommandStop": "{words}. Przez polecenie {command}.",
   "recordFromPanel": "{words} Z panelu {panel}.",
@@ -494,6 +532,8 @@
     "other": "wiedza {count}"
   },
   "recordMoreValidation": "sprawdzenie na żywo",
+  "recordMountsStill": "jest tam jeszcze zamontowany dysk lub folder",
+  "recordMountsUnread": "aplikacja nie mogła ustalić, czy jest tam zamontowany dysk lub folder",
   "recordMoveCancel": "Anuluj przeniesienie",
   "recordMoveCancelling": "Anulowanie przeniesienia: zadanie zostaje na komputerze {computer}, gdy tylko {computer} to potwierdzi. Do tego czasu wiadomości do niego czekają.",
   "recordMoveCancellingHere": "Anulowanie przeniesienia: zadanie zostaje na tym komputerze, gdy tylko ten komputer to potwierdzi. Do tego czasu wiadomości do niego czekają.",
@@ -542,6 +582,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} wrócił: nie wykonuje już tego zadania, a pozostawiona tam kopia robocza zostaje na miejscu; to, czego w niej nigdy nie scalono, zapisano {here} w {ref}",
   "recordNoteAwayCopyRemovedNothing": "Kopia robocza, którą to zadanie zostawiło na {computer}, została tam usunięta; nie było w niej nic niescalonego",
   "recordNoteAwayCopyRemovedSaved": "Kopia robocza, którą to zadanie zostawiło na {computer}, została tam usunięta; to, czego w niej nigdy nie scalono, pozostaje zapisane {here} w {ref}",
+  "recordNoteCopyKeptMounts": "zachowano kopię roboczą: {why}",
   "recordNoteCrewAnotherComputer": "inny komputer",
   "recordNoteCrewAnsweredAskAgain": "na wywołanie {tool} odpowiedziano członkowi załogi „zapytaj ponownie”: przez {waited} nie było odpowiedzi",
   "recordNoteCrewAnsweringAgain": {
@@ -614,6 +655,7 @@
   "recordNoteCrewRunWatchStartedUnnamed": "Rozpoczęto obserwowanie przebiegu {run} (przebieg {run}).",
   "recordNoteCrewRunWatchStopped": "Zakończono obserwowanie workflow {name} (przebieg {run}).",
   "recordNoteCrewRunWatchStoppedRead": "Zakończono obserwowanie workflow {name} (przebieg {run}): członek załogi odczytał jego wynik.",
+  "recordNoteCrewRunbookSkillsUnstaged": "Ta rozmowa otworzyła się bez umiejętności swoich procedur, ponieważ Infinitary nie mógł zapisać ich w swoim folderze danych: {reason}. Zezwól na zapis w tym folderze lub zwolnij miejsce na dysku; umiejętności są zapisywane od nowa przy każdym otwarciu rozmowy.",
   "recordNoteCrewSpeedConfirmed": "{lead}. Dostawca potwierdził: {confirmed}.",
   "recordNoteCrewSpeedRequested": "Szybkość załogi: poproszono o {speed}",
   "recordNoteCrewSpeedRequestedOn": "{model}: poproszono o {speed}",
@@ -689,6 +731,7 @@
   "recordNoteHostOverrideForTask": "Twoje słowa do końca tego zadania pomijają blokady: {holds} – „{words}”",
   "recordNoteHostOverrideForVersion": "Twoje słowa dla tej wersji pomijają blokady: {holds} – „{words}”",
   "recordNoteHostOverrideTakenBack": "Wycofano twoje słowa dotyczące blokad: {holds} – znów obowiązują.",
+  "recordNoteHostProgramAskLevels": "żaden model na twoich poziomach nie jest dostępny, więc pytanie pozostało bez odpowiedzi",
   "recordNoteHostProgramAsked": "zapytano: {prompt}",
   "recordNoteHostProgramBound": "zatrzymano na limicie {bound} części",
   "recordNoteMergeApprovedApp": "Aplikacja zatwierdziła scalenie {change} w wersji {head}, bo to zadanie scala samodzielnie.",
@@ -851,6 +894,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "Twój pierwszy oficer przeniósł to uruchomione zadanie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie. {why}",
   "recordNoteTaskBacklogYou": "Uruchomione zadanie przeniesione przez ciebie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie.",
   "recordNoteTaskBacklogYouWhy": "Uruchomione zadanie przeniesione przez ciebie z powrotem do backlogu. Jego praca jest zachowana, a zadanie czeka na twoje polecenie. {why}",
+  "recordNoteTaskCachesMounts": "zachowano pamięci podręczne kompilacji: {why}",
   "recordNoteTaskCaptainStop": "Twój pierwszy oficer zapisał twoją prośbę, aby to zadanie poczekało. Pozostaje zatrzymane, dopóki nie zostanie ponownie uruchomione.",
   "recordNoteTaskConfirmationCorrected": "Twoja poprawka wcześniejszego potwierdzenia. Nie cofa ona pracy, która już poszła dalej.",
   "recordNoteTaskConversationFolded": "rozmowę zwinięto do podsumowania",
@@ -908,6 +952,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "program ({pid}) nadal działa",
   "recordNoteTaskLeftoversAtClose": "Pozostałości przy zamknięciu: {part}.",
   "recordNoteTaskLeftoversAtCloseKept": "Przy zamknięciu: {part}.",
+  "recordNoteTaskLeftoversMounts": "zachowano pozostałe pliki: {why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "one": "usunięto pozostałe pliki: {count} rzecz pozostawiona przez członka załogi, {size}",
@@ -1056,6 +1101,8 @@
   "recordReviewPassedNewer": "zaliczona w nowszej wersji",
   "recordReviewSameFilesCovers": "Obejmuje też {head}, czyli proponowaną wersję: pliki są te same.",
   "recordReviewSameFilesHere": "te same pliki co w tej wersji",
+  "recordRunsOnAutomatic": "Automatycznie",
+  "recordRunsOnAutomaticReason": "Twój pierwszy oficer wybierze komputer, gdy to zadanie się uruchomi. Zadanie tam zostanie.",
   "recordRunsOnThisComputer": "Ten komputer",
   "recordShowCard": "Pokaż kartę",
   "recordShowEarlier": {

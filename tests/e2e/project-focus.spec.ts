@@ -813,6 +813,15 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await expect(count(page, "working")).toHaveCount(0);
     await openCount("idle", "working", 2);
     await expect(listed("working")).toHaveCount(2);
+    await hideBoard(page).click();
+    await openCount("waiting", "waiting", 1);
+    await expect(listed("waiting")).toHaveCount(1);
+    await expect(listed("waiting")).toContainText(CHOICE_TITLE);
+    await hideBoard(page).click();
+    // The arrow is a pointer-only second target for the name's picker.
+    await whole(page).locator('button[tabindex="-1"]').click();
+    await expect(row(page)).toBeVisible();
+    await expect(boardEntry(page)).toHaveCount(0);
   } finally {
     if (jobDir) writeFileSync(join(jobDir, ".posture-release"), "done");
     await launched.close();

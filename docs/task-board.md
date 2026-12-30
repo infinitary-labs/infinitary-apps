@@ -117,16 +117,12 @@ Every view but By tag and Your asks draws Waiting on you above it, at most three
   Five is a page, never a limit on how much work runs.
 - **Backlog**,
   **Done · 7d**,
-  Waiting on you's own list,
-  Working's own list,
-  and the two lists the project pill's Working counts open (crew working now,
-  and idle;
-  `boardCountedOf`:
+  Waiting on you's own list (Show all N, or the project pill's waiting count),
+  and the Working and Idle lists that only the project pill's counts open
+  (crew working now, and idle; `boardCountedOf`):
   every task that count counts for the focused project,
-  with no Find,
-  tag or program folding,
-  no Waiting on you band and no age cutoff,
-  paged on its own),
+  with no program folding, no Waiting on you band, no age cutoff, no pending move and no Stop confirmation carried over from the ordinary board,
+  its own pages, and Find and the tag chips set aside until the board is shown again (the Find command shows it),
   **Dropped · 7d** and **Earlier matches**:
   one lane as a list,
   twenty one-line rows a page - the key,

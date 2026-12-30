@@ -46,7 +46,7 @@ test("the bar's left part stops short of the project pill at the smallest window
   bridge.answer("inf:devices:this-mac", CONTROLLING);
   await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
   await openWindow(bridge);
-  await expect.poll(() => box("[data-project-focus-pill]")).not.toBeNull();
+  await expect.poll(() => box("[data-project-focus-whole]")).not.toBeNull();
   await expect.poll(() => box("[data-remote-control]")).not.toBeNull();
 
   // Section: Not now folds the work notice into the bar, beside the other computer's name.
@@ -60,7 +60,7 @@ test("the bar's left part stops short of the project pill at the smallest window
   await expect
     .poll(() => {
       const start = box("[data-topbar-start]");
-      const pill = box("[data-project-focus-pill]");
+      const pill = box("[data-project-focus-whole]");
       return start && pill ? pill.left - start.right : null;
     })
     .toBeGreaterThanOrEqual(0);

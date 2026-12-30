@@ -724,6 +724,12 @@ export default function TaskBoardCard({
     if (opens) showView(opens, countAskOf(ask, card?.data ?? null));
     setAsked(ask);
   }, [board, revision, ask]);
+  // A move the ordinary board asked to confirm ends when a count list takes the view, so
+  // the matching task opens from its row there; a count row's own ask starts after this.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only entering or leaving a count list ends it
+  useEffect(() => {
+    setPending((now) => (now && !now.busy && !now.held ? null : now));
+  }, [counted]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: an ask is answered against the tiles as drawn
   useEffect(() => {
     if (!asked) return;
@@ -744,6 +750,8 @@ export default function TaskBoardCard({
     const landing = rows.some((row) => row.task.id === selected)
       ? selected
       : (rows[0]?.task.id ?? stop);
+    // A count list has no Find: the key returns to the board, where Find works.
+    if (asked === "find" && counted) showView("board");
     const target =
       asked === "find" || !landing ? () => findRef.current : () => tileOf(landing as string);
     focusWhenAble(target);
@@ -1049,7 +1057,7 @@ export default function TaskBoardCard({
       cancelPending();
       return;
     }
-    if (place.query) {
+    if (place.query && !counted) {
       event.preventDefault();
       patch({ query: "", pages: {} });
     }
@@ -1548,7 +1556,7 @@ export default function TaskBoardCard({
           {viewTab("landed", m.nowPanelBoardViewLanded(), String(lane("landed").length))}
           {asksRead && viewTab("asks", m.nowPanelBoardViewAsks(), String(askRows.length))}
           {tagRows.length > 0 && viewTab("tags", m.nowPanelGroupByTag())}
-          {typed && viewTab("earlier", m.nowPanelBoardViewEarlier(), earlierCount)}
+          {typed && !counted && viewTab("earlier", m.nowPanelBoardViewEarlier(), earlierCount)}
           {viewTab("dropped", laneName("dropped"), String(lane("dropped").length))}
         </nav>
         <div className="fm-board-narrowing">
@@ -1569,31 +1577,33 @@ export default function TaskBoardCard({
               ))}
             </div>
           )}
-          <span className="fm-board-find-field">
-            <input
-              ref={findRef}
-              type="search"
-              className="fm-board-find"
-              data-board-find=""
-              placeholder={m.nowPanelBoardFindPlaceholder()}
-              aria-label={m.nowPanelBoardFindLabel()}
-              aria-keyshortcuts={findKey?.["aria-keyshortcuts"]}
-              autoComplete="off"
-              value={place.query}
-              onChange={(event) => patch({ query: event.currentTarget.value, pages: {} })}
-              onKeyDown={(event) => {
-                if (event.key !== "ArrowDown" || event.nativeEvent.isComposing || !stop) return;
-                event.preventDefault();
-                tileOf(stop)?.focus();
-              }}
-            />
-            {/* The key that brings the caret here, at the empty field's far end as
+          {!counted && (
+            <span className="fm-board-find-field">
+              <input
+                ref={findRef}
+                type="search"
+                className="fm-board-find"
+                data-board-find=""
+                placeholder={m.nowPanelBoardFindPlaceholder()}
+                aria-label={m.nowPanelBoardFindLabel()}
+                aria-keyshortcuts={findKey?.["aria-keyshortcuts"]}
+                autoComplete="off"
+                value={place.query}
+                onChange={(event) => patch({ query: event.currentTarget.value, pages: {} })}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowDown" || event.nativeEvent.isComposing || !stop) return;
+                  event.preventDefault();
+                  tileOf(stop)?.focus();
+                }}
+              />
+              {/* The key that brings the caret here, at the empty field's far end as
                 the placeholder is; the stylesheet lets it go once Find has focus or words. */}
-            {findKey && <CommandKey target="find" drawn={findKey.keys} />}
-          </span>
+              {findKey && <CommandKey target="find" drawn={findKey.keys} />}
+            </span>
+          )}
         </div>
       </div>
-      {view !== "tags" && (
+      {view !== "tags" && !counted && (
         <BoardTagChips chips={tagChips} held={heldTag} onPress={(tagId) => pressTag(tagId)} />
       )}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between the tiles inside */}

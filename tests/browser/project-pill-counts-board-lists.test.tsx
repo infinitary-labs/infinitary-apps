@@ -32,7 +32,6 @@ const WORK = [
   { id: "web-run", title: "Refresh the pricing page", repoId: "repo-web", state: "running" },
   { id: "web-idle", title: "Resize the hero picture", repoId: "repo-web" },
 ];
-const SEEDED = new Set(WORK.map((task) => task.id));
 
 let mounted: { host: HTMLElement; style: HTMLStyleElement; root: Root } | null = null;
 
@@ -112,7 +111,14 @@ async function listed(host: HTMLElement, lane: string, label: string) {
   const ids = [...host.querySelectorAll(`[data-board-list="${lane}"] [data-board-tile]`)]
     .map((tile) => tile.getAttribute("data-board-tile") ?? "")
     .sort();
-  return { ids, band: host.querySelector('[data-board-lane="waiting"].fm-board-band') !== null };
+  const steps = [...host.querySelectorAll(`[data-board-list="${lane}"] [data-board-tile]`)]
+    .map((tile) => /^([A-Z]+)-\d+/.exec(tile.textContent ?? "")?.[1] ?? "")
+    .sort();
+  return {
+    ids,
+    steps,
+    band: host.querySelector('[data-board-lane="waiting"].fm-board-band') !== null,
+  };
 }
 
 test("each ask the pill sends lists only its own status, across projects and in one", async () => {
@@ -123,21 +129,25 @@ test("each ask the pill sends lists only its own status, across projects and in 
 
   // Section: all projects. Working and Idle draw no Waiting band above them.
   view.show({ focus: "working", light: "now" }, null);
-  expect(await listed(view.host, "working", "working")).toEqual({
+  expect(await listed(view.host, "working", "working")).toMatchObject({
     ids: ["inf-run", "web-run"],
     band: false,
   });
+  // Find and the tag chips step aside: neither narrows a count list.
+  expect(view.host.querySelector("[data-board-find]")).toBeNull();
   view.show({ focus: "working", light: "idle" }, null);
-  expect(await listed(view.host, "working", "idle")).toEqual({
+  expect(await listed(view.host, "working", "idle")).toMatchObject({
     ids: ["inf-idle", "web-idle"],
     band: false,
   });
   view.show({ focus: "waiting" }, null);
   const waiting = await listed(view.host, "waiting", "waiting on you");
-  expect(waiting.ids).toHaveLength(2);
-  expect(waiting.ids.filter((id) => SEEDED.has(id))).toEqual([]);
+  // The seeded home sets one captain step aside in each project: INF's and WEB's.
+  expect(waiting.steps).toEqual(["INF", "WEB"]);
 
   // Section: one project's focus narrows each list to its own tasks.
+  view.show({ focus: "waiting" }, web);
+  expect((await listed(view.host, "waiting", "waiting on you")).steps).toEqual(["WEB"]);
   view.show({ focus: "working", light: "now" }, web);
   expect((await listed(view.host, "working", "working")).ids).toEqual(["web-run"]);
   view.show({ focus: "working", light: "idle" }, web);

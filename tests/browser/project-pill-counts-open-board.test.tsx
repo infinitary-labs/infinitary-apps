@@ -63,7 +63,11 @@ const COUNT = (kind: string) => `[data-project-focus-pill] ~ [data-pf-count="${k
 async function press(kind: "waiting" | "working" | "idle", how: "pointer" | "keyboard") {
   if (how === "pointer") await userEvent.click(part(COUNT(kind)));
   else {
-    document.querySelector<HTMLElement>(COUNT(kind))?.focus();
+    // Tab from the name reaches the counts in order; the arrow is no stop of its own.
+    document.querySelector<HTMLElement>("[data-project-focus-pill]")?.focus();
+    for (let step = 0; step < ["waiting", "working", "idle"].indexOf(kind) + 1; step += 1)
+      await userEvent.tab();
+    expect(document.activeElement?.getAttribute("data-pf-count")).toBe(kind);
     await userEvent.keyboard("{Enter}");
   }
   await expect.poll(() => asked()).not.toBeNull();

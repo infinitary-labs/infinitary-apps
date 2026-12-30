@@ -242,7 +242,6 @@ function crewLight(page: Page, taskId: string): Promise<number> {
 }
 
 const pill = (page: Page): Locator => page.locator("[data-project-focus-pill]");
-// The folded pill's name, its counts and its arrow are separate buttons inside one outline.
 const whole = (page: Page): Locator => page.locator("[data-topbar] [data-project-focus-whole]");
 const row = (page: Page): Locator => page.locator("[data-project-focus-row]");
 const option = (page: Page, key: string): Locator =>

@@ -18,7 +18,7 @@ import { projectFocus, useProjectFocus } from "./projectFocus";
  * components/core/ProjectFocus.prompt.md). At rest one pill sits centred in
  * the bar: All projects, or the focused project's name, with the Tasks
  * panel's waiting, working and idle marks and a right-pointing arrow, because the
- * projects open to the right of All projects. Pressing its name or arrow opens the row,
+ * projects open to the right of All projects. Pressing its name opens the row (the arrow is a second pointer target for it),
  * centred on the bar: All projects, then one pill per project, each gliding
  * out from where the pill was so the row fans out both ways, and at its end
  * the same arrow turned back, which folds the row again. Esc, a
@@ -608,7 +608,7 @@ function SummaryPill({
         type="button"
         className="fm-pf-part fm-pf-go"
         tabIndex={-1}
-        aria-label={m.shellProjectFocusPill({ words })}
+        aria-hidden="true"
         onClick={onOpen}
       >
         {arrow(false)}

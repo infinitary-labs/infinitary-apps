@@ -140,6 +140,7 @@
   border-inline-start: 1px solid var(--line-1);
   background: var(--bg-1);
   overflow-x: hidden;
+  overflow-wrap: break-word;
 }
 
 .fm-kb[data-narrow] .fm-kb-inspector {

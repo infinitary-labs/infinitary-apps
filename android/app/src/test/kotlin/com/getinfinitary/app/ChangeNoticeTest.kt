@@ -1,8 +1,9 @@
 package com.getinfinitary.app
 
 import android.app.Application
-import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.StandInComputer
@@ -41,7 +42,7 @@ class ChangeNoticeTest : PhoneScreenFixture() {
         compose.mainClock.autoAdvance = false
         computer.frame("t" to "result", "id" to sent()!!["id"].whole, "ok" to false, "error" to "The chart was already approved.")
         assertTrue("The refusal is said", frames(200) { showing("change-notice") })
-        compose.onNodeWithTag("change-notice").assertTextContains("The chart was already approved.", substring = true)
+        compose.onNode(hasTestTag("change-notice") and hasAnyDescendant(hasText("The chart was already approved."))).assertExists()
         compose.mainClock.advanceTimeBy(7_500)
         assertTrue("Still said after seven and a half seconds", showing("change-notice"))
         compose.mainClock.advanceTimeBy(600)

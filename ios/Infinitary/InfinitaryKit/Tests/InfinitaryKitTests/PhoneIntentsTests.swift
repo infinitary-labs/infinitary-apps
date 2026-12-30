@@ -151,7 +151,7 @@ struct PhoneIntentsTests {
         _ = ledger.saw(.thread(card: "c-chart", both), welcome: 1)
         #expect(ledger.drawn.isEmpty)
         // The lines are only counted, so the first is told apart from the second by its own answer.
-        #expect(ledger.step(.accepted(id: 1, welcome: 1)).map(\.end) == [.held])
+        #expect(ledger.step(.accepted(1, welcome: 1)).map(\.end) == [.held])
         #expect(ledger.isEmpty)
     }
 

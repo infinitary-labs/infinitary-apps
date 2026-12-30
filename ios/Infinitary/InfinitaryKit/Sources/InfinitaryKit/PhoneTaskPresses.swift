@@ -71,7 +71,7 @@ enum PhoneTaskPresses {
         task.flags = PhoneTask.Flags(blocked: false, held: false, needsYou: false)
         task.startNotice = nil; task.queueWait = nil
         task.waits = []; task.waitChain = nil; task.blockedBy = []; task.blockedSince = nil
-        task.backlogSince = nil; task.captainWait = nil
+        task.backlogSince = nil; task.savedPlan = nil; task.captainWait = nil
         task.answerNoteId = nil; task.answerSince = nil
         task.crewFiling = nil; task.filingNew = nil
     }
@@ -96,7 +96,7 @@ enum PhoneTaskPresses {
         let offered: [String: Bool] = [
             "answer-done": task.answerNoteId != nil,
             "dismiss-question": false,
-            "start-task": !held && (bar?.next == .start || bar?.next == .tryAgain) && bar?.blocked == false,
+            "start-task": !held && bar?.next?.move == "start-task" && bar?.blocked == false,
             "start-again": bar?.next == .startAgain,
             "start-anyway": !held && bar?.next == .startAnyway,
             "stop-task": bar?.end == .stopTask,

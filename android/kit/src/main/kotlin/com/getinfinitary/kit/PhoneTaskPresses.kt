@@ -68,7 +68,7 @@ internal object PhoneTaskPresses {
         status = status, closedReason = reason, closedAt = at, activity = null,
         flags = PhoneTask.Flags(blocked = false, held = false, needsYou = false),
         startNotice = null, queueWait = null, waits = emptyList(), waitChain = null, blockedBy = emptyList(), blockedSince = null,
-        backlogSince = null, captainWait = null, answerNoteId = null, answerSince = null, crewFiling = null, filingNew = null,
+        backlogSince = null, savedPlan = null, captainWait = null, answerNoteId = null, answerSince = null, crewFiling = null, filingNew = null,
     )
 
     /** What unstarted work still waits on once its wait for Start or its failed start is over: other work, or a time. */
@@ -93,7 +93,7 @@ internal object PhoneTaskPresses {
         val offered = mapOf(
             "answer-done" to (task.answerNoteId != null),
             "dismiss-question" to false,
-            "start-task" to (!held && (bar?.next == PhoneRecord.Next.start || bar?.next == PhoneRecord.Next.tryAgain) && !bar.blocked),
+            "start-task" to (!held && bar?.next?.move == "start-task" && bar?.blocked == false),
             "start-again" to (bar?.next == PhoneRecord.Next.startAgain),
             "start-anyway" to (!held && bar?.next == PhoneRecord.Next.startAnyway),
             "stop-task" to (bar?.end == PhoneRecord.End.stopTask),

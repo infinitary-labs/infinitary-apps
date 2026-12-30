@@ -17,8 +17,8 @@ import {
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { relaunchInstalledCopy } from "../appImageRestart";
 import { electronAwakePort } from "../awakeHold";
-import { noteNoticedCard, openNotified } from "../notifiedCard";
 import { createLinkPreviewDrawer } from "../linkPreview/draw";
+import { noteNoticedCard, openNotified } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { needsLinger } from "../startAtBootContext";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";

@@ -43,7 +43,7 @@ class PhoneBuildMenuTest {
             listOf(Value("model", Change.Model("anthropic-claude/claude-opus-5-6", "Opus 5.6"), "anthropic-claude/claude-opus-5-6", "Opus 5.6")),
             listOf(Value("priority", Change.PriorityTo(Priority.Urgent), "urgent", "Urgent"), Value("priority", Change.PriorityTo(Priority.High), "high", "High priority"),
                 Value("priority", Change.PriorityTo(Priority.Low), "low", "Low priority")),
-            listOf(Value("merging", Change.MergingTo(Merging.Own), "own", "Merges on its own"), Value("merging", Change.MergingTo(Merging.Asks), "asks", "Asks you first")),
+            listOf(Value("merging", Change.MergingTo(Merging.Own), "own", "Merges on its own"), Value("merging", Change.MergingTo(Merging.Asks), "asks", "Asks first")),
         )
         val combinations = rows.fold(listOf(emptyList<Value>())) { all, values -> all.flatMap { picked -> listOf(picked) + values.map { picked + it } } }
         val value = json(mapOf("answers" to emptyList<Any>()))
@@ -103,7 +103,7 @@ class PhoneBuildMenuTest {
         }
         assertEquals(listOf("Automatic", "MacBook Pro", "Mac mini"), usual[0].choices.map { it.title })
         assertEquals(PhoneBuildMenu.Does.AsksTime("03:00"), usual[1].choices.last().does)
-        assertEquals(listOf(null, "Hardest", "Hard"), usual[2].choices.map { it.side })
+        assertEquals(listOf(null, "On demand", "Hard"), usual[2].choices.map { it.side })
         assertEquals(listOf(true, true, false), usual[2].choices.map { it.enabled })
         assertEquals("Its allowance is used up", usual[2].choices.last().detail)
         assertEquals(listOf("Normal", "Urgent", "High", "Low"), usual[3].choices.map { it.title })

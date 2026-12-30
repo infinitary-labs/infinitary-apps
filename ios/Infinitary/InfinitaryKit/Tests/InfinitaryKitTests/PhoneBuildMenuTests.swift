@@ -28,7 +28,7 @@ struct PhoneBuildMenuTests {
             ("model", [(.model(key: "anthropic-claude/claude-opus-5-6", name: "Opus 5.6"), .string("anthropic-claude/claude-opus-5-6"), "Opus 5.6")]),
             ("priority", [(.priority(.urgent), .string("urgent"), "Urgent"), (.priority(.high), .string("high"), "High priority"),
                           (.priority(.low), .string("low"), "Low priority")]),
-            ("merging", [(.merging(.own), .string("own"), "Merges on its own"), (.merging(.asks), .string("asks"), "Asks you first")]),
+            ("merging", [(.merging(.own), .string("own"), "Merges on its own"), (.merging(.asks), .string("asks"), "Asks first")]),
         ]
         var combinations: [[(key: String, value: Value)]] = [[]]
         for row in rows { combinations = combinations.flatMap { picked in [picked] + row.values.map { picked + [(row.key, $0)] } } }
@@ -92,7 +92,7 @@ struct PhoneBuildMenuTests {
         #expect(usual.allSatisfy { !$0.picked && $0.choices.first?.title == $0.value && $0.choices.filter(\.chosen).map(\.title) == [$0.value] })
         #expect(usual[0].choices.map(\.title) == ["Automatic", "MacBook Pro", "Mac mini"])
         #expect(usual[1].choices.last?.does == .asksTime("03:00"))
-        #expect(usual[2].choices.map(\.side) == [nil, "Hardest", "Hard"])
+        #expect(usual[2].choices.map(\.side) == [nil, "On demand", "Hard"])
         #expect(usual[2].choices.map(\.enabled) == [true, true, false])
         #expect(usual[2].choices.last?.detail == "Its allowance is used up")
         #expect(usual[3].choices.map(\.title) == ["Normal", "Urgent", "High", "Low"])

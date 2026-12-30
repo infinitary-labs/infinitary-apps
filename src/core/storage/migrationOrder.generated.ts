@@ -16,6 +16,8 @@ import { migration as placeQuestionsStep } from "./migration-steps/place-questio
 import { migration as projectRunsInStep } from "./migration-steps/project-runs-in";
 import { migration as cardLinkPreviewStep } from "./migration-steps/card-link-preview";
 import { migration as endedCardDraftsStep } from "./migration-steps/ended-card-drafts";
+import { migration as ownLevelsStep } from "./migration-steps/own-levels";
+import { migration as projectBatchBranchStep } from "./migration-steps/project-batch-branch";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -34,4 +36,6 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   projectRunsInStep,
   cardLinkPreviewStep,
   endedCardDraftsStep,
+  ownLevelsStep,
+  projectBatchBranchStep,
 ];

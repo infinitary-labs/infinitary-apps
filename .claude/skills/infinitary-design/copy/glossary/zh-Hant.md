@@ -88,6 +88,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | crew sections (a runbook's) | 船員章節 | What a runbook tells its crewmates. |
 | Crew use (a secret's label for Always allowed or Asks you) | 船員使用 | |
 | crewmate | 船員 | Same word as crew; context and the 位 counter carry the singular. |
+| critic (the model a Critique press asks) | 評審者 | On its plan card's Critique block. |
 | critique (a plan's) | 評審 |  |
 | custom API (a connection the person adds) | 自訂 API | Taiwan writes 自訂, not 自定義; a saved one is a 連線, and Disconnect is 中斷連線. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 決定卡片 / 問我 / 推薦預設 / 自動決定 | |
@@ -124,6 +125,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | folder picker (the computer's own) | 資料夾選擇器 | What Work in a folder on my computer opens; as the file picker is 檔案選擇器. |
 | font (Settings → Appearance) | 字體 | |
 | forget (a computer, on the phone) | 忘記 | As Apple's 忘記此網路; Leave stays 退出. |
+| forward (another computer's connection passed on) | 轉送 | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | 框架 | In the administrator guide's section on the crew's browser. |
 | From your projects (Settings, Runbooks group) | 來自你的專案 | Runbooks a repository keeps in its own `.infinitary/runbooks` folder. |
 | Full access | 完整存取 | a Crew actions mode |
@@ -189,6 +191,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | model | 模型 | Standard. |
 | Most added (an order of Community's Find) | 新增最多 | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | 掛載 | |
+| mounted (a disk or folder, inside another folder) | 掛載著 | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | 移到另一台電腦 | Opens the picker beside 移到; its confirm button is 移動. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | 不帶它移動 | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute (on a call) | 靜音 / 取消靜音 | The call controls; 已靜音 while muted. |
@@ -341,10 +344,12 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 使用者 | "as {user}" is 以 {user} 身分, as in 以另一位使用者身分執行. |
 | video generation, video (Settings > Intelligence list) | 影片生成，影片 | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | 虛擬機器 | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票: 「{count} 票」. |
 | waiting on others (sub-line under Working) | 等待他人 | |
 | warm working copy | 預先準備好的工作副本 |  |
 | watch (on a crewmate's change while its checks run) | 關注 | 「結束關注」. |
+| web address (where a browser opens the first mate) | 網址 | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | 網頁搜尋 | Exa Free keeps its own name. |
 | where the project lives | 專案所在處 | Used for the host in general; a named host follows 在, as in 在 GitHub 合併. |
 | workflow run (GitHub Actions) | 工作流程執行 | 「工作流程執行失敗」; the workflow itself is 工作流程. |

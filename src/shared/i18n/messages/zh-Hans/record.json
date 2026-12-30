@@ -348,8 +348,30 @@
   "recordDeliveryPullRequest": "拉取请求",
   "recordDropCancel": "取消",
   "recordDropOpenCard": "它的卡片“{title}”仍在等你回答，会随任务一起消失。",
+  "recordDropOpenCards": {
+    "plural": "count",
+    "other": "它的 {count} 张卡片（{titles}）仍在等你回答，会随任务一起消失。"
+  },
+  "recordDropPartsPlanned": {
+    "plural": "count",
+    "other": "它的 {count} 个部分（{keys}）保持已计划状态。"
+  },
+  "recordDropPartsStarted": {
+    "plural": "count",
+    "other": "它已开始的 {count} 个部分（{keys}）会继续工作。"
+  },
   "recordDropReviewStale": "此任务已有变化。放弃前请再审查一次。",
+  "recordDropStarted": "放弃 {key}？这会结束任务，并保留它未完成工作的副本。",
   "recordDropTask": "放弃任务",
+  "recordDropUnderway": {
+    "plural": "count",
+    "other": "{count} 个任务已在工作（{keys}），不会被停止。"
+  },
+  "recordDropUnstarted": "放弃 {key}？它不会开始，也没有未完成的工作需要保留。它的记录会保留。",
+  "recordDropWaiting": {
+    "plural": "count",
+    "other": "{count} 个任务仍在等待这项工作（{keys}）。放弃这个任务不会让它们开始。"
+  },
   "recordEffortKeep": "保留 {running}",
   "recordEffortKeepCurrent": "保留当前推理",
   "recordEffortNow": "立即更改",
@@ -380,6 +402,7 @@
     "plural": "count",
     "other": "还有 {count} 项"
   },
+  "recordFolderHoldsMount": "{folder} 保留在原处，因为其中可能仍挂载着磁盘或文件夹。",
   "recordFromCommand": "{words}（来自 {command}）",
   "recordFromCommandStop": "{words}（来自 {command}）",
   "recordFromPanel": "{words}（来自 {panel} 面板）",
@@ -458,6 +481,8 @@
     "other": "知识 {count}"
   },
   "recordMoreValidation": "实测验证",
+  "recordMountsStill": "其中仍挂载着磁盘或文件夹",
+  "recordMountsUnread": "应用无法确定其中是否挂载着磁盘或文件夹",
   "recordMoveCancel": "取消移动",
   "recordMoveCancelling": "正在取消移动：{computer} 确认后，它留在 {computer}。在此之前，发给它的消息会等待。",
   "recordMoveCancellingHere": "正在取消移动：这台电脑确认后，它留在这台电脑。在此之前，发给它的消息会等待。",
@@ -500,6 +525,7 @@
   "recordNoteAwayCopyBackSaved": "{computer} 已恢复：它已停止运行这个任务，留在那里的工作副本仍保留在那里；其中从未合并的内容已{here}保存到 {ref}",
   "recordNoteAwayCopyRemovedNothing": "这个任务留在 {computer} 上的工作副本已在那里删除；其中没有从未合并的内容",
   "recordNoteAwayCopyRemovedSaved": "这个任务留在 {computer} 上的工作副本已在那里删除；其中从未合并的内容仍{here}保存在 {ref}",
+  "recordNoteCopyKeptMounts": "工作副本已保留：{why}",
   "recordNoteCrewAnotherComputer": "另一台电脑",
   "recordNoteCrewAnsweredAskAgain": "已代船员以“再问一次”答复 {tool}：它在 {waited} 内都没有答案",
   "recordNoteCrewAnsweringAgain": {
@@ -563,6 +589,7 @@
   "recordNoteCrewRunWatchStartedUnnamed": "已开始关注运行 {run}（运行 {run}）。",
   "recordNoteCrewRunWatchStopped": "已停止关注 {name}（运行 {run}）。",
   "recordNoteCrewRunWatchStoppedRead": "已停止关注 {name}（运行 {run}）：船员已读取它的结果。",
+  "recordNoteCrewRunbookSkillsUnstaged": "这个对话打开时缺少它的操作手册技能，因为 Infinitary 无法把它们写入自己的数据文件夹：{reason}。请让该文件夹可写，或腾出一些磁盘空间；每次对话打开时都会重新写入这些技能。",
   "recordNoteCrewSpeedConfirmed": "{lead}。服务商确认为 {confirmed}。",
   "recordNoteCrewSpeedRequested": "船员速度：已请求 {speed}",
   "recordNoteCrewSpeedRequestedOn": "{model}：已请求 {speed}",
@@ -632,6 +659,7 @@
   "recordNoteHostOverrideForTask": "你的话让这个任务在余下的时间里越过{holds}的暂缓：“{words}”",
   "recordNoteHostOverrideForVersion": "你的话让这个版本越过{holds}的暂缓：“{words}”",
   "recordNoteHostOverrideTakenBack": "你收回了越过{holds}的话：这些暂缓重新生效。",
+  "recordNoteHostProgramAskLevels": "你的级别中没有可用的模型，因此提问没有得到回答",
   "recordNoteHostProgramAsked": "已提问：{prompt}",
   "recordNoteHostProgramBound": "已在 {bound} 个部分的上限处暂缓",
   "recordNoteMergeApprovedApp": "应用已批准合并 {change}（版本 {head}），因为此任务会自动合并。",
@@ -788,6 +816,7 @@
   "recordNoteTaskBacklogFirstmateWhy": "你的大副把这个已开始的任务移回了待办列表。它的工作已保留，正在等你发话。{why}",
   "recordNoteTaskBacklogYou": "你把这个已开始的任务移回了待办列表。它的工作已保留，正在等你发话。",
   "recordNoteTaskBacklogYouWhy": "你把这个已开始的任务移回了待办列表。它的工作已保留，正在等你发话。{why}",
+  "recordNoteTaskCachesMounts": "构建缓存已保留：{why}",
   "recordNoteTaskCaptainStop": "你的大副记录了你要求这个任务等待。在它重新开始之前，它会保持停止。",
   "recordNoteTaskConfirmationCorrected": "船长更正了之前的确认。这不会撤销已经继续进行的工作。",
   "recordNoteTaskConversationFolded": "它的对话已折叠成一份摘要",
@@ -839,6 +868,7 @@
   "recordNoteTaskLeftoverUnnamedProgramSurvived": "一个程序（{pid}）仍在运行",
   "recordNoteTaskLeftoversAtClose": "关闭时的残留：{part}。",
   "recordNoteTaskLeftoversAtCloseKept": "关闭时：{part}。",
+  "recordNoteTaskLeftoversMounts": "剩余文件已保留：{why}",
   "recordNoteTaskLeftoversRemoved": {
     "plural": "count",
     "other": "已移除剩余文件：船员留下的 {count} 项，{size}"
@@ -874,7 +904,7 @@
   "recordNoteTaskUpdatedFrom": "已更新：{changes}，依据 {direction}",
   "recordNoteTaskValidation": "实测验证：{kind}",
   "recordNoteTaskValidationAnswered": "船长回答了一个实测验证请求",
-  "recordNoteTaskValidationConsent": "实测验证：{kind} · {consent}",
+  "recordNoteTaskValidationConsent": "实测验证：{kind}\u2003{consent}",
   "recordNoteTaskValidationDecision": "决定",
   "recordNoteTaskValidationEffectState": "效果状态",
   "recordNoteTaskValidationPlan": "计划",
@@ -954,11 +984,13 @@
   "recordReviewPassedNewer": "已在更新的版本中通过",
   "recordReviewSameFilesCovers": "它也涵盖待合并的版本 {head}：文件相同。",
   "recordReviewSameFilesHere": "与此版本文件相同",
+  "recordRunsOnAutomatic": "自动",
+  "recordRunsOnAutomaticReason": "这个任务开始时，你的大副会选择一台电脑。任务会留在那里。",
   "recordRunsOnThisComputer": "这台电脑",
   "recordShowCard": "显示卡片",
   "recordShowEarlier": {
     "plural": "count",
-    "other": "显示更早的 · {count}"
+    "other": "显示更早的\u2003{count}"
   },
   "recordSourceGone": "这个历史来源已不可用。",
   "recordStart": "开始",
@@ -989,7 +1021,7 @@
   "recordToldCrewmate": "你告诉船员：{words}",
   "recordToldCrewmateSomething": "你对船员说了些什么。",
   "recordTryAgain": "重试",
-  "recordUndated": "无日期 · {summary}",
+  "recordUndated": "无日期\u2003{summary}",
   "recordUnlinkedBlockedBy": "不再被“{title}”阻挡",
   "recordUnlinkedDiscoveredFrom": "“{title}”不再是后续任务",
   "recordUnlinkedRelated": "不再与“{title}”相关",
@@ -997,7 +1029,7 @@
   "recordUnreadable": "无法读取此记录。",
   "recordUseConcept": "概念",
   "recordUseCurrentRevision": "使用了修订 {revision}，即当前修订",
-  "recordUseEarlierRevision": "使用了修订 {revision} · 当前修订 {current}",
+  "recordUseEarlierRevision": "使用了修订 {revision}，当前修订 {current}",
   "recordUseFinding": "发现",
   "recordUseRetired": "之后已停用",
   "recordUsesMore": {

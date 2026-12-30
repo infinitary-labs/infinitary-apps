@@ -55,7 +55,12 @@ import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
-import { moveWaitingCommands, releasePiShellAfterSteer, runsPi } from "./waitingCommands";
+import {
+  moveWaitingCommands,
+  piJobReplies,
+  releasePiShellAfterSteer,
+  runsPi,
+} from "./waitingCommands";
 import {
   CAPTAIN_FILES_MISSING,
   type Crossing,
@@ -1440,7 +1445,9 @@ export class CrewSteer {
     task.handedInputs = [...(task.handedInputs ?? []), input];
     for (const id of ids) this.steeringRows.add(id);
     try {
-      if (images) await session.steer(text, images, order);
+      const replies = piJobReplies(this.core, task, ids);
+      if (replies.length) await session.steer(text, images, order, replies);
+      else if (images) await session.steer(text, images, order);
       else if (order) await session.steer(text, undefined, order);
       else await session.steer(text);
     } catch (caught) {

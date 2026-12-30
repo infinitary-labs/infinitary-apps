@@ -373,8 +373,13 @@ export class PlacedSession implements ModelSession {
     );
   }
 
-  async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
-    await this.steerThere(text, images, order, false);
+  async steer(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
+    await this.steerThere(text, images, order, false, jobReplies);
   }
 
   /**
@@ -390,6 +395,7 @@ export class PlacedSession implements ModelSession {
     images: SessionImage[] | undefined,
     order: string | undefined,
     first: boolean,
+    jobReplies?: readonly string[],
   ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_TEXT);
     const [args] = promptOrderArgs(
@@ -399,13 +405,20 @@ export class PlacedSession implements ModelSession {
       images,
       undefined,
     );
+    const replies = this.link.takesJobReplies?.() ? jobReplies : undefined;
     let keep = () => {};
     const keeping = new Promise<"kept">((resolve) => {
       keep = () => resolve("kept");
     });
     const asked = this.send(
       "inf:session:steer",
-      [{ ...args, ...(first ? { first: true as const } : {}) }],
+      [
+        {
+          ...args,
+          ...(first ? { first: true as const } : {}),
+          ...(replies?.length ? { jobReplies: replies } : {}),
+        },
+      ],
       keep,
     ).then(({ delivered }) => {
       // No turn ran there to take them: the words are left over, newest

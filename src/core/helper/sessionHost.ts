@@ -493,6 +493,8 @@ export class SessionHost {
           // The app's own input goes ahead of the steers still queued
           // (`steer-first.md`), where this session can put it there.
           if (steer.first && session.steerFirst) await session.steerFirst(steer.text, steer.images);
+          else if (steer.jobReplies?.length)
+            await session.steer(steer.text, steer.images, steer.orderId, steer.jobReplies);
           else await session.steer(steer.text, steer.images, steer.orderId);
           answer = { delivered: true };
         }

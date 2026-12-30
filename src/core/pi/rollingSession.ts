@@ -155,10 +155,14 @@ export class PiRollingSession implements ModelSession {
   }> = [];
   private readonly servedPrefix: ServedPrefix;
   private servedPromptPending = false;
+  /** Job replies in Pi’s context that the provider has not answered yet. */
   private jobReplies: readonly string[] | undefined;
-  /** The order of the prompt open now, and of each steer queued into it not yet served, oldest first. */
   private promptOrder: string | undefined;
-  private steerOrders: Array<{ textSha256: string; order: string }> = [];
+  private steerInputs: Array<{
+    textSha256: string;
+    order?: string;
+    jobReplies?: readonly string[];
+  }> = [];
   /** The words of the prompt open now and of each steer given into it, as their owners gave them. */
   private given: string[] = [];
   private lastAssistant: AssistantMessage | undefined;
@@ -404,7 +408,7 @@ export class PiRollingSession implements ModelSession {
     const parts = toImageContents(images);
     this.promptOrder = order;
     this.jobReplies = jobReplies;
-    this.steerOrders = [];
+    this.steerInputs = [];
     this.given = [text];
     this.keptSteers = [];
     this.failure = undefined;
@@ -557,7 +561,7 @@ export class PiRollingSession implements ModelSession {
       this.lastAssistant = undefined;
       const queue = steeringQueue(this.session.agent);
       queue?.messages.unshift(...steers.map(({ message }) => this.steerAgain(message)));
-      this.steerOrders.unshift(
+      this.steerInputs.unshift(
         ...steers.flatMap(({ textSha256, order }) => (order ? [{ textSha256, order }] : [])),
       );
     }
@@ -774,14 +778,25 @@ export class PiRollingSession implements ModelSession {
     return sent === "persistent" ? { ...reasoning, persistent: true } : reasoning;
   }
 
-  async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
+  async steer(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
     refuseUnreadablePictures(this.session.model, images);
     this.given.push(text);
-    // Pi 0.99 returns the queued input disposition; callers only need the
-    // queueing to finish, not its internal placement decision.
-    await this.session.steer(text, toImageContents(images));
-    if (order) this.steerOrders.push({ textSha256: sha256(text), order });
+    // Pi can take the steer as soon as it enters the queue.
+    const queued =
+      order || jobReplies?.length ? { textSha256: sha256(text), order, jobReplies } : undefined;
+    if (queued) this.steerInputs.push(queued);
+    try {
+      await this.session.steer(text, toImageContents(images));
+    } catch (error) {
+      if (queued) this.steerInputs = this.steerInputs.filter((steer) => steer !== queued);
+      throw error;
+    }
   }
 
   async backgroundCommands(afterGuidance?: true): Promise<boolean> {
@@ -1043,7 +1058,7 @@ export class PiRollingSession implements ModelSession {
           message.stopReason !== "error" &&
           message.stopReason !== "aborted"
         ) {
-          // The provider answered this prompt, before Pi executes any calls it asked for.
+          // Release the guard before Pi executes tools requested in this answer.
           this.options.heardAppReplies?.(this.jobReplies);
           this.jobReplies = undefined;
         }
@@ -1150,9 +1165,9 @@ export class PiRollingSession implements ModelSession {
     return given ?? served;
   }
 
-  private takeSteerOrder(textSha256: string): string | undefined {
-    const at = this.steerOrders.findIndex((queued) => queued.textSha256 === textSha256);
-    return at < 0 ? undefined : this.steerOrders.splice(at, 1)[0]?.order;
+  private takeSteerInput(textSha256: string) {
+    const at = this.steerInputs.findIndex((queued) => queued.textSha256 === textSha256);
+    return at < 0 ? undefined : this.steerInputs.splice(at, 1)[0];
   }
 
   /**
@@ -1180,8 +1195,11 @@ export class PiRollingSession implements ModelSession {
       this.servedPromptPending = false;
       item.prefix = this.servedPrefix.take(this.session.messages, message);
     }
-    const order = item.prefix ? this.promptOrder : this.takeSteerOrder(item.textSha256);
+    const steer = item.prefix ? undefined : this.takeSteerInput(item.textSha256);
+    const order = item.prefix ? this.promptOrder : steer?.order;
     if (order) item.order = order;
+    if (steer?.jobReplies?.length)
+      this.jobReplies = [...(this.jobReplies ?? []), ...steer.jobReplies];
     this.served.push(item);
     queueMicrotask(() => {
       const manager = this.session.sessionManager;

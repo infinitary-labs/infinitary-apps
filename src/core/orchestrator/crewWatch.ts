@@ -383,7 +383,7 @@ export class CrewWatch {
   }
 
   /**
-   * A background job's end becomes the crewmate's next turn (`JobEnds`):
+   * A background job's end goes to the crewmate's lane (`JobEnds`):
    * its exit, a job a stop or crash of the computer running it cut off,
    * or a Claude client's background task that ended with its client. It is
    * kept once by the job's id and start, so an end told again after a lost answer or
@@ -406,12 +406,11 @@ export class CrewWatch {
   }
 
   /**
-   * A background job's result becomes the crewmate's next turn (R2), through
-   * the durable inbox: recorded on the task's lane, delivered now on an
-   * idle session, at turn end behind a streaming one, after a resume for a
-   * task a previous process left idle - and never silently dropped, because
-   * the row outlives any failed delivery and the quit itself. While the task
-   * moves, the row waits for the conversation the move opens. `result` is
+   * The durable lane keeps a job result through failed delivery and Quit.
+   * An idle or resumed session takes it in a new turn. The lane sweep can
+   * steer it into a running turn on a backend that accepts mid-turn steers.
+   * While the task moves, the row waits for the conversation the move opens.
+   * `result` is
    * the typed `job-exit` wake; the replay hands over the recorded text. A
    * wake with a once-name the lane already heard changes nothing. Answers
    * `refused` when the task ended first, after the feed line `ended`, or

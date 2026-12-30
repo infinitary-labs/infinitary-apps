@@ -54,6 +54,48 @@ it("delivers a captain steer to Pi while its command still runs on the work comp
   expect(at.runningJobs()).toBe(0);
 });
 
+// PR #3471 review: a job exit can reach Pi while its turn on another computer is still running.
+it("allows a repeat after a job reply is delivered into a running placed Pi turn", async () => {
+  const at = await world(undefined, {
+    jobs: true,
+    taskChannel: await bundleAxiProcess(),
+    leftovers: true,
+  });
+  const home = at.home();
+  const task = "review-build-cleanup";
+  const command = shellCommand("infinitary-stops-axi");
+  const resume = gate();
+  const start = api.requests.length;
+  model([
+    { tools: [{ ...command, args: { ...command.args, background: true } }] },
+    { text: "I am checking which cleanup steps are still needed.", held: resume.held },
+    { tools: [command] },
+    { text: "There are no cleanup steps." },
+  ]);
+  try {
+    await at.start(task, "Review the cleanup steps for the build.");
+    await expect.poll(() => api.requests.length).toBe(start + 2);
+    const queued = () => home.inbox.allFor(task).find(({ facts }) => facts?.kind === "job-exit");
+    await expect.poll(queued).toMatchObject({
+      deliveredAt: null,
+      facts: { kind: "job-exit", exitCode: 0, tail: expect.stringContaining("stops: 0 stops") },
+    });
+    const facts = queued()?.facts;
+    if (facts?.kind !== "job-exit") throw new Error("The work host did not queue a job exit.");
+    await home.supervisor.watch.sweepTaskLane(task, Date.now());
+    expect(at.ordered).toContain("inf:session:steer");
+    resume.open();
+    await expect.poll(() => home.tasks.get(task)?.outcome).toBe("There are no cleanup steps.");
+    expect(said(api.requests[start + 2])).toContain(`background job ${facts.jobId}`);
+    expect(shellAnswer(api.requests[start + 3])).toMatchObject({
+      exit: 0,
+      output: expect.stringContaining("stops: 0 stops"),
+    });
+  } finally {
+    resume.open();
+  }
+});
+
 // PR #3471 review: a work host keeps the guard until Pi actually hears the queued result.
 it("allows the same app command on a placed Pi session only after its job reply reaches the model", async () => {
   const at = await world(undefined, {

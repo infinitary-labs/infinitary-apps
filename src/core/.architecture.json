@@ -1360,7 +1360,7 @@
     {
       "from": "placed",
       "to": "session",
-      "why": "opens sessions there, recovers changes and carries the job-exit ids a prompt serves"
+      "why": "opens sessions there, recovers changes and carries the job-exit ids a prompt or steer serves"
     },
     {
       "from": "placed",

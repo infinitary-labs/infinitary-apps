@@ -254511,6 +254511,14 @@
                     ]
                   }
                 },
+                "jobReplies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
                 "first": {
                   "type": "boolean",
                   "const": true

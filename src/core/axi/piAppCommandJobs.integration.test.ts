@@ -34,8 +34,10 @@ async function jobChannel(cwd: string, jobs: JobManager): Promise<AxiChannel> {
   return channel;
 }
 
+const piReply = it.each(["prompt", "steer"] as const);
+
 // PR #3471 review and issue #3485: the real launcher leaves one click and one whole reply.
-it("refuses repeats of a Pi job until delivery without losing its structured reply", async () => {
+piReply("keeps the Pi job reply due until the provider answers the %s", async (delivery) => {
   const cwd = scratchDir("pi-app-command-job-");
   initOverflowDir(cwd);
   const result = deferred<JobExit>();
@@ -67,10 +69,22 @@ it("refuses repeats of a Pi job until delivery without losing its structured rep
     pages: async () => ({ text: "One page is open." }),
   };
   const ownerId = "task-reading-guide";
-  const provider = await startCodexStandIn(() => ({
-    text: "I read the contribution guide.",
-    stop: "complete",
-  }));
+  const waiting = deferred<void>();
+  const replyInContext = deferred<string>();
+  const answerFirst = deferred<void>();
+  const answerWake = deferred<void>();
+  let asked = false;
+  const provider = await startCodexStandIn(async ({ raw }) => {
+    if (delivery === "steer" && !asked) {
+      asked = true;
+      waiting.resolve();
+      await answerFirst.promise;
+    } else {
+      replyInContext.resolve(raw);
+      if (delivery === "steer") await answerWake.promise;
+    }
+    return { text: "I read the contribution guide.", stop: "complete" };
+  });
   const model = { provider: "fm-codex-standin", id: "gpt-6.1-sol" };
   const run = (command: string, owner = ownerId, dir = cwd) =>
     jobs.run({
@@ -127,8 +141,27 @@ it("refuses repeats of a Pi job until delivery without losing its structured rep
       heardAppReplies: (owner, ids) => jobs.heardAppReplies(owner, ids),
     }).open(codingSpec({ binding: { backend: "pi", runtime }, cwd, owner: ownerId, model }));
     try {
-      await session.prompt(wake, undefined, undefined, [receipt.jobId]);
-      expect(provider.requests[0]?.raw).toContain(`background job ${receipt.jobId}`);
+      if (delivery === "steer") {
+        const turn = session.prompt("Read the pending contribution guide.");
+        try {
+          await waiting.promise;
+          await session.steer(wake, undefined, "guide-ready", [receipt.jobId]);
+          answerFirst.resolve();
+          expect(await replyInContext.promise).toContain(`background job ${receipt.jobId}`);
+          expect(await run(click)).toMatchObject({
+            kind: "done",
+            exitCode: 1,
+            output: expect.stringContaining(`still due from job ${receipt.jobId}`),
+          });
+        } finally {
+          answerFirst.resolve();
+          answerWake.resolve();
+          await turn;
+        }
+      } else {
+        await session.prompt(wake, undefined, undefined, [receipt.jobId]);
+        expect(await replyInContext.promise).toContain(`background job ${receipt.jobId}`);
+      }
       expect(await run(click)).toMatchObject({ kind: "done", exitCode: 0 });
       expect(clicks).toBe(4);
     } finally {

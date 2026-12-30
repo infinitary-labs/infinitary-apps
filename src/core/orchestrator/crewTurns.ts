@@ -64,7 +64,7 @@ import { consentsClosed, filedFacts, ReportSorting } from "./reportSorting";
 import { readTurnCommits } from "./turnCommits";
 import { refusedUnread, type ToldPrompt, tellAgain } from "./unreadPrompt";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
-import { runsPi } from "./waitingCommands";
+import { piJobReplies } from "./waitingCommands";
 import {
   batchWakeKind,
   keptReportNote,
@@ -322,15 +322,7 @@ export class CrewTurns {
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
-      const pi = runsPi(task);
-      const jobReplies = () =>
-        pi
-          ? ids.flatMap((id) => {
-              const facts = this.core.options.inbox.get(id)?.facts;
-              return facts?.kind === "job-exit" ? [facts.jobId] : [];
-            })
-          : [];
-      let replies = jobReplies();
+      let replies = piJobReplies(this.core, task, ids);
       // A computer that runs work takes one frame of its link per order, this turn's context
       // included: the lane's last notices, then its last rows, that would pass it leave the
       // prompt, unspent, and go in the next one. One row always goes; a prompt still too long is
@@ -349,7 +341,7 @@ export class CrewTurns {
         ({ text: laneText, images: laneImages } = laneOf(rows));
         ({ served, lane, pending } = compose(directions, computers, timeZone, folders, assignment));
         order = laneOrder(ids);
-        replies = jobReplies();
+        replies = piJobReplies(this.core, task, ids);
       }
       // This computer is being updated: the turn never reaches its model,
       // and its rows go again once the update is over (`saveForUpdate`).

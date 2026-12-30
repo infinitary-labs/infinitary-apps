@@ -178,6 +178,9 @@ export function placedTaskFolders(tasksDir: string, task: string, worktreesDir?:
 
 const modelRefSchema = z.object({ provider: z.string().min(1), id: z.string().min(1) });
 
+/** The job-exit rows served in this input, sent only to a worker that lists `pi-job-reply-delivery`. */
+const jobRepliesSchema = z.array(z.string().min(1).max(64)).optional();
+
 const sessionImageSchema = z.object({
   mimeType: z.string().min(1).max(64),
   data: z.string().min(1).max(PICTURE_DATA_MAX_CHARS),
@@ -1240,8 +1243,7 @@ export const workOrders = {
       approval: crewApprovalSchema.optional(),
       /** The task's turned-on hooks now, for a computer that lists `personal-hooks.md`; absent is none. */
       hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
-      /** The job-exit rows this prompt serves, for a worker that lists `pi-job-reply-delivery`. */
-      jobReplies: z.array(z.string().min(1).max(64)).optional(),
+      jobReplies: jobRepliesSchema,
     }),
     response: z.object({ turn: z.number().int().positive() }),
   },
@@ -1251,6 +1253,7 @@ export const workOrders = {
     request: ordered({
       text: z.string(),
       images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
+      jobReplies: jobRepliesSchema,
       /**
        * The app's own input, ahead of the steers still queued, as
        * `ModelSession.steerFirst` (`steer-first.md`); sent only to a computer

@@ -341,8 +341,15 @@ class WatchedSession implements ModelSession {
     return this.inner.subscribe(listener);
   }
 
-  steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
-    return this.inner.steer(text, images, order);
+  steer(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
+    return jobReplies?.length
+      ? this.inner.steer(text, images, order, jobReplies)
+      : this.inner.steer(text, images, order);
   }
 
   steerFirst(text: string, images?: SessionImage[]): Promise<void> {

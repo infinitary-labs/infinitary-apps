@@ -662,8 +662,13 @@ export type ModelSession = {
     order?: string,
     jobReplies?: readonly string[],
   ): Promise<undefined | "unread">;
-  /** Into the running turn at its next step; a one-shot rejects. `order` as for `prompt`. */
-  steer(text: string, images?: SessionImage[], order?: string): Promise<void>;
+  /** Into the running turn at its next step; a one-shot rejects. `order` and `jobReplies` as for `prompt`. */
+  steer(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void>;
   /**
    * The app's own input that must reach the turn's next request, ahead of
    * the steers still queued, which keep their order: the first mate's

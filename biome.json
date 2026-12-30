@@ -849,6 +849,7 @@
         "!src/core/secrets/signedRemovals.test.ts",
         "!src/core/secrets/elsewhere.test.ts",
         "!src/core/secrets/insideRecipient.integration.test.ts",
+        "!src/core/secrets/runFolder.integration.test.ts",
         "!src/core/secrets/cloudRuns.test.ts",
         "!tests/worker-environments/execNames.integration.test.ts",
         "!src/core/secrets/bring.test.ts",

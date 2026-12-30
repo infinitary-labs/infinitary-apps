@@ -110,6 +110,7 @@ const MINUTE = 60_000;
 class Chrome {
   readonly written: Record<string, unknown>[] = [];
   readonly asked: string[] = [];
+  readonly clearedKeys: string[] = [];
   closed = false;
   exited = false;
   /** Answers held back until `release`: a cookie read, each cookie write, or the exit Browser.close asks for. */
@@ -192,6 +193,9 @@ class Chrome {
       else write();
       return;
     }
+    if (method === "Storage.clearDataForStorageKey") {
+      this.clearedKeys.push(String(params.storageKey));
+    }
     let result: object = {};
     if (method === "Browser.getVersion") result = { product: "Chrome/159.0.8154.113" };
     if (method === "Target.createTarget") {
@@ -201,7 +205,7 @@ class Chrome {
         method: "Target.attachedToTarget",
         params: {
           sessionId: `session-${targetId}`,
-          targetInfo: { targetId, type: "page", url: "about:blank" },
+          targetInfo: { targetId, type: "page", url: String(params.url ?? "about:blank") },
           waitingForDebugger: true,
         },
       });
@@ -223,7 +227,13 @@ class Chrome {
     if (at >= 0) this.jar.splice(at, 1);
     if (cookie.expires !== 1) {
       this.written.push(cookie);
-      this.jar.push({ ...cookie, domain, path: String(cookie.path) } as Cookie);
+      const session = cookie.expires === undefined;
+      this.jar.push({
+        ...cookie,
+        domain,
+        path: String(cookie.path),
+        ...(session ? { session: true, expires: -1 } : {}),
+      } as Cookie);
     }
     this.send({ id, result: {} });
   }
@@ -263,7 +273,10 @@ function kept(): ChromeEngine {
   return engine;
 }
 
-function browserOpen(installedOnly = false): HostBrowserOpen {
+function browserOpen(
+  installedOnly = false,
+  checkSignIn?: HostBrowserOpen["proxy"]["checkSignIn"],
+): HostBrowserOpen {
   const events: HostPageEvents = {
     onNavigated: () => undefined,
     onLoadFailed: () => undefined,
@@ -281,7 +294,13 @@ function browserOpen(installedOnly = false): HostBrowserOpen {
   return {
     ...events,
     viewport: { width: 800, height: 600 },
-    proxy: { host: "127.0.0.1", port: 8123, username: "user", password: "password" },
+    proxy: {
+      host: "127.0.0.1",
+      port: 8123,
+      username: "user",
+      password: "password",
+      ...(checkSignIn ? { checkSignIn } : {}),
+    },
     allow: () => true,
     onRefused: () => undefined,
     onDownload: () => undefined,
@@ -505,6 +524,61 @@ describe("the kept profile's Chrome with no browser open", () => {
     expect(started).toHaveLength(2);
     expect(started[1]?.written).toEqual([CLUB_BACK]);
   });
+
+  // PR #3096 review (comment 8210068046): main's guard sign-in check (#2235)
+  // runs after keptReady writes carried cookies back and empties the carry, so
+  // stopping that Chrome immediately must read and carry them first, under the
+  // managed key too.
+  it.each([false, true])(
+    "keeps the carried cookies when the next Chrome fails its guard sign-in check (managed=%s)",
+    async (managed) => {
+      const engine = kept();
+      await closedWith(engine, [CLUB, PRIO, CHIPS]);
+      await pass(MINUTE);
+      const declined = browserOpen(managed, () => ({
+        url: "http://guard.test/",
+        answer: () => "unanswered",
+        end: () => undefined,
+      }));
+      await expect(engine.open(declined)).rejects.toMatchObject({ reason: "sign-in-off" });
+      await pass(LOOK_MS);
+      expect(started).toHaveLength(2);
+      expect(started[1]?.written).toEqual([CLUB_BACK, PRIO_BACK, CHIPS_BACK]);
+      expect(started[1]?.closed).toBe(true);
+      await engine.open(browserOpen(managed));
+      expect(started).toHaveLength(3);
+      expect(started[2]?.written).toEqual([CLUB_BACK, PRIO_BACK, CHIPS_BACK]);
+    },
+  );
+
+  it("waits the usual minute before retrying when reading cookies fails on a declined Chrome", async () => {
+    const engine = kept();
+    await closedWith(engine, [CLUB]);
+    await pass(MINUTE);
+    const declined = browserOpen(true, () => ({
+      url: "http://guard.test/",
+      answer: () => {
+        (started[1] as Chrome).failRead = true;
+        return "unanswered";
+      },
+      end: () => undefined,
+    }));
+    await expect(engine.open(declined)).rejects.toMatchObject({ reason: "sign-in-off" });
+    const second = started[1] as Chrome;
+    await pass(LOOK_MS);
+    expect(second.closed).toBe(false);
+    const readsAfterFail = second.asked.filter((method) => method === "Storage.getCookies").length;
+    expect(readsAfterFail).toBe(1);
+    await pass(MINUTE - LOOK_MS * 2);
+    expect(second.asked.filter((method) => method === "Storage.getCookies")).toHaveLength(
+      readsAfterFail,
+    );
+    second.failRead = false;
+    await pass(LOOK_MS * 3);
+    expect(second.closed).toBe(true);
+    await engine.open(browserOpen());
+    expect(started[2]?.written).toEqual([CLUB_BACK]);
+  });
 });
 
 describe("Remove with cookies carried", () => {
@@ -551,6 +625,19 @@ describe("Remove with cookies carried", () => {
       expect(next.jar.map((cookie) => cookie.name)).toEqual(["prio"]);
     },
   );
+
+  it("clears what a removed site stored inside a page that only a carried cookie names", async () => {
+    const engine = kept();
+    await closedWith(engine, [CHIPS]);
+    await pass(MINUTE);
+    await engine.forget?.(
+      (cookies) => cookies.filter((cookie) => cookie.name === "chips"),
+      ["https://127.0.0.1"],
+      [],
+    );
+    const next = started.at(-1) as Chrome;
+    expect(next.clearedKeys).toContain("https://127.0.0.1/^0http://localhost");
+  });
 
   it("carries nothing after Remove all", async () => {
     const engine = kept();

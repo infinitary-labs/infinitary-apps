@@ -700,21 +700,32 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const idle = (state: Running): boolean =>
     state.contexts.size === 0 && opening === 0 && current === state;
 
+  const armKeptStop = (state: Running): void => {
+    clearTimeout(idleStop);
+    idleStop = setTimeout(() => void stopKept(state), options.keptIdleMs ?? KEPT_IDLE_MS);
+    idleStop.unref();
+  };
+
   /**
    * Chrome stops once no context is open or opening. The kept profile's
    * Chrome, once it started for a browser behind the kept guard, stops only
-   * once none was open for `keptIdleMs` (`stopKept`). Under the managed key it
-   * runs until the app quits or Remove all empties it: the organization's
-   * policy may clear the profile's data whenever Chrome closes
+   * once none was open for `keptIdleMs` (`stopKept`), unless no browser ever
+   * signed in to its guard, when it stops at once (under the managed key too),
+   * still carrying any session cookies first. Under the managed key it
+   * otherwise runs until the app quits or Remove all empties it: the
+   * organization's policy may clear the profile's data whenever Chrome closes
    * (`ClearBrowsingDataOnExitList`).
    */
   const stopIfIdle = (state: Running): void => {
     if (!idle(state)) return;
     if (options.kept && !options.fresh && state.proxy !== NOWHERE_PROXY) {
+      if (state.signedIn === false) {
+        clearTimeout(idleStop);
+        void stopKept(state);
+        return;
+      }
       if (state.managed) return;
-      clearTimeout(idleStop);
-      idleStop = setTimeout(() => void stopKept(state), options.keptIdleMs ?? KEPT_IDLE_MS);
-      idleStop.unref();
+      armKeptStop(state);
       return;
     }
     current = undefined;
@@ -723,12 +734,13 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   };
 
   /**
-   * The kept profile's Chrome, idle for its wait, stops. A sign-in a site keeps
-   * only in a cookie for the browser's session lives in that Chrome's memory
-   * and would go with it, as the built-in engine's kept partition keeps it
-   * while the app runs: each such cookie is read first and carried to the
-   * next start. A read that fails leaves Chrome running for another wait; an
-   * open or a Remove that came meanwhile keeps it running.
+   * The kept profile's Chrome, idle for its wait (or declined before any
+   * browser signed in to its guard), stops. A sign-in a site keeps only in a
+   * cookie for the browser's session lives in that Chrome's memory and would
+   * go with it, as the built-in engine's kept partition keeps it while the app
+   * runs: each such cookie is read first and carried to the next start. A read
+   * that fails leaves Chrome running for another wait; an open or a Remove
+   * that came meanwhile keeps it running.
    */
   const stopKept = async (state: Running): Promise<void> => {
     idleStop = undefined;
@@ -741,7 +753,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     } catch (error) {
       if (!idle(state)) return;
       options.log(`[task-browser] ${name} kept running: its cookies could not be read: ${error}`);
-      stopIfIdle(state);
+      armKeptStop(state);
       return;
     }
     if (!idle(state)) return;

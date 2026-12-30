@@ -261,7 +261,6 @@
 .phone-summary > small {
   flex: none;
   color: var(--fg-3);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
 
@@ -364,8 +363,10 @@
   grid-template-columns: 64px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--space-3);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+.phone-meter-figure {
+  font-family: var(--font-mono);
 }
 .phone-meter > span:first-child {
   color: var(--fg-3);
@@ -451,7 +452,6 @@
 .phone-days-ends {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
 }
 
 /* Automation */

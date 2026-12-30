@@ -217,7 +217,7 @@ export function ProjectsPicker({
               data-projects-picker-count=""
               aria-live="polite"
               style={{
-                fontFamily: "var(--font-mono)",
+                fontFamily: "var(--font-ui)",
                 fontSize: 11,
                 color: "var(--fg-3)",
                 whiteSpace: "nowrap",
@@ -332,7 +332,7 @@ export function ProjectsPicker({
 }
 
 const TAG: React.CSSProperties = {
-  fontFamily: "var(--font-mono)",
+  fontFamily: "var(--font-ui)",
   fontSize: 11,
   color: "var(--fg-3)",
   border: "1px solid var(--line-1)",

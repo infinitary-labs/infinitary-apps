@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { resetCrewGroups } from "../crewGroups";
+import { sweepLeftovers } from "./leftoverPrograms";
 import {
   handOverStops,
   readStops,
@@ -61,6 +63,23 @@ describe("the groups a carried-on task leaves to its successor", () => {
     takeKeeps(b);
     expect(readStops(b)).toMatchObject({ stops: [], groups: ["a1"] });
     expect(takeGroups(b)).toEqual(["a1"]);
+    expect(existsSync(stopsFile(b))).toBe(false);
+  });
+
+  // The review of issue #3422's fix: a file left with these ids alone moves on with a first mate as if stops were left.
+  it("leave no file behind at a close where the groups are off", async () => {
+    resetCrewGroups();
+    const { a, b } = folders();
+    command(a).add({ ...STOP, command: "true" });
+    handOverStops(a, b, "a1");
+    expect(readStops(b).groups).toEqual(["a1"]);
+    const report = await sweepLeftovers({
+      taskId: "b2",
+      taskFolder: b,
+      folders: [],
+      keeps: "keep",
+    });
+    expect(report.stops).toEqual([{ label: STOP.label, outcome: "ran" }]);
     expect(existsSync(stopsFile(b))).toBe(false);
   });
 });

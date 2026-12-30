@@ -319,8 +319,9 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
 /** Ends what is left in the task's own Linux group and in those of the tasks it carried on; nothing where the groups are off. */
 async function sweepGroups(input: LeftoverSweep): ReturnType<typeof endSlicePrograms> {
   const groups = await settledCrewGroups();
-  if (!input.taskId || groups.kind !== "on") return { programs: [], unread: false };
+  // Taken with the groups off too: what is left in the stops file reads as a stop left behind.
   const carried = takeGroups(input.taskFolder);
+  if (!input.taskId || groups.kind !== "on") return { programs: [], unread: false };
   return endSlicePrograms(
     [input.taskId, ...carried].map((task) => groupFolder(groups.crewFolder, task)),
     input.folders,

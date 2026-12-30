@@ -6,7 +6,7 @@ the ids of the tasks this one carries on whose Linux groups its close ends with 
 `docs/leftover-programs.md`,
 "A task carried on by another").
 A file without it means none.
-A close that ends those groups takes the ids once, and a file with no stop, keep or group left goes.
+The close takes the ids once, also where the groups are off, and a file with no stop, keep or group left goes.
 An older build ignores the field and drops it at its next write of the file,
 so the programs of the earlier task run on there.
 The format revision stays at 1.

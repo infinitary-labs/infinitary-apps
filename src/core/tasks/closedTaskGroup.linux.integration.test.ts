@@ -185,8 +185,8 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
       platform: "linux",
       uid: userInfo().uid,
       env: { ...hostEnv(), XDG_RUNTIME_DIR: runtimeDir },
-      read: (path) =>
-        path === "/proc/meminfo" ? "MemTotal: 4000000 kB\n" : readFileSync(path, "utf8"),
+      // A computer's own root group has no memory.max, where a container's has one.
+      read: (path) => (existsSync(path) ? readFileSync(path, "utf8") : undefined),
       exists: existsSync,
       // Each step takes the time of a real call, and changes no unit of an Infinitary running here.
       run: async (_file, args) => {

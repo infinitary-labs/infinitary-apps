@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { DRAFT_OPEN_WORDS } from "../../../src/core/orchestrator/changePublication";
+import { DRAFT_OPEN_WORDS } from "../../../src/core/orchestrator/contributionDraft";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { isTaskRequest, sinceLastUser } from "../providerRequest";

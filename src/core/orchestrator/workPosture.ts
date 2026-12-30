@@ -85,8 +85,9 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
   // When the app leaves a draft to the person (an asked draft, or one returned
   // to draft after the app marked that version ready), the next step is theirs;
   // an unasked prerequisite draft stays with the maintainers until ready.
-  const maintainers = facts.checksWatched && waitingForMaintainers(record.delivery);
-  const contributionDraft = facts.checksWatched && contributionDraftOpen(record.delivery);
+  const maintainers = facts.checksWatched && waitingForMaintainers(record.delivery, record.branch);
+  const contributionDraft =
+    facts.checksWatched && contributionDraftOpen(record.delivery, record.branch);
   if (maintainers && checksRunning(record))
     return { state: "active", reason: "checks", maintainers: true };
   if (contributionDraft && checksRunning(record))

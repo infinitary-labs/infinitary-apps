@@ -1,3 +1,5 @@
+import { CONTRIBUTION_WORDS } from "@shared/contributions";
+import { said, saidMark } from "@shared/i18n/said";
 import { describe, expect, it, vi } from "vitest";
 import {
   approvePrerequisitePublication,
@@ -8,7 +10,9 @@ import { storyFixture } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { type ForgeChange, ForgeError } from "../forge";
 import { git } from "../workspace/git";
-import { DRAFT_OPEN_WORDS } from "./changePublication";
+import { DRAFT_OPEN_WORDS } from "./contributionDraft";
+import { contributionStatusLine } from "./settleWords";
+import { deriveWorkPosture } from "./workPosture";
 
 // This file chains real git and is not about the utility-QoS clamp (tests/helpers/unclampedQos.ts).
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -38,14 +42,38 @@ describe("an upstream contribution asked for as a draft", () => {
     },
     destination: "upstream" as const,
   };
+  const idleFacts = {
+    threadAwaitingAuthor: false,
+    decisionCardOpen: false,
+    captainGateOwed: false,
+    deliverable: false,
+    jobsRunning: false,
+    pendingSettle: false,
+    timedWait: false,
+    checksWatched: true,
+    accountHeld: false,
+    waitsOnUnstarted: false,
+    turnRunning: false,
+    liveJobs: false,
+    clientJobs: undefined,
+    observable: true,
+    blocked: false,
+  };
   async function contribution(opened: ForgeChange | null, routed = true) {
     const forge = new DraftForge();
     forge.change = opened;
+    if (routed) {
+      forge.opened = { ...forge.opened, url: "https://github.com/examples/project/pull/42" };
+    }
     const harness = setup({ forge });
     await insertDirectPrTask(harness.tasks, harness.repos, {
       shape: { kind: "fix", rigor: "reviewed", rigor_ask: "reviewed" },
     });
-    if (routed) seedDelivery(harness.tasks, "ab12cd34", { contribution: route });
+    if (routed) {
+      const task = harness.tasks.get("ab12cd34");
+      if (task?.repoId) harness.repos.configure(task.repoId, { origin: route.upstream.origin });
+      seedDelivery(harness.tasks, "ab12cd34", { contribution: route });
+    }
     return { ...harness, forge };
   }
   const writes = (forge: FakeForge) =>
@@ -53,15 +81,15 @@ describe("an upstream contribution asked for as a draft", () => {
 
   it("opens the contribution's new pull request as a draft and says the app keeps it one", async () => {
     const { forge, tasks, service } = await contribution(null);
-    const said = await service.publication.open("ab12cd34", {
+    const answer = await service.publication.open("ab12cd34", {
       title: "fix: keep the prompt open",
       body: "The story.",
       draft: true,
     });
-    expect(said).toContain("Opened pull request #42");
-    expect(said).toContain(DRAFT_OPEN_WORDS.kept);
+    expect(answer).toContain("Opened pull request #42");
+    expect(answer).toContain(DRAFT_OPEN_WORDS.kept);
     expect(forge.drafts).toEqual([true]);
-    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBe(true);
+    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toEqual(["fm/task-ab12cd34"]);
     expect(tasks.get("ab12cd34")?.delivery?.contributionState).toEqual({
       number: 42,
       state: "open",
@@ -109,18 +137,18 @@ describe("an upstream contribution asked for as a draft", () => {
     }));
     const opening = forge.openChange.bind(forge);
     forge.openChange = async (input) => {
-      expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBe(true);
+      expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toEqual(["fm/task-ab12cd34"]);
       await opening(input);
       throw new ForgeError("transient", "The host answer was lost after opening");
     };
-    const said = await service.publication.open("ab12cd34", {
+    const answer = await service.publication.open("ab12cd34", {
       title: "fix: ship it",
       presentation: 1,
       draft: true,
     });
-    expect(said).not.toContain(DRAFT_OPEN_WORDS.kept);
+    expect(answer).not.toContain(DRAFT_OPEN_WORDS.kept);
     expect(forge.drafts).toEqual([true]);
-    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBe(true);
+    expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toEqual(["fm/task-ab12cd34"]);
   });
 
   it("leaves askedDraft unset on a refused preflight and clears stale askedDraft on a brand-new ready opening", async () => {
@@ -134,7 +162,7 @@ describe("an upstream contribution asked for as a draft", () => {
     expect(refused).not.toContain("Opened");
     expect(tasks.get("ab12cd34")?.delivery?.askedDraft).toBeUndefined();
     // A stale askedDraft from an earlier closed draft is cleared when a new PR opens without draft.
-    seedDelivery(tasks, "ab12cd34", { askedDraft: true });
+    seedDelivery(tasks, "ab12cd34", { askedDraft: ["fm/task-ab12cd34"] });
     const opened = await service.publication.open("ab12cd34", {
       title: "fix: open ready",
       body: "The story.",
@@ -158,7 +186,7 @@ describe("an upstream contribution asked for as a draft", () => {
       "-m",
       "fix: keep the prompt open",
     ]);
-    await git(task.repoDir, ["branch", task.branch]);
+    await git(task.repoDir, ["checkout", "-b", task.branch]);
     const head = await git(task.repoDir, ["rev-parse", task.branch]);
     forge.opened = { ...forge.opened, headSha: head };
     seedDelivery(tasks, task.id, { reviewVerdict: "pass", reviewSha: head });
@@ -196,15 +224,16 @@ describe("an upstream contribution asked for as a draft", () => {
       "-m",
       "fix: keep the prompt open",
     ]);
-    await git(task.repoDir, ["branch", task.branch]);
+    await git(task.repoDir, ["checkout", "-b", task.branch]);
     const head = await git(task.repoDir, ["rev-parse", task.branch]);
     forge.opened = { ...forge.opened, headSha: head };
     seedDelivery(tasks, task.id, { reviewVerdict: "pass", reviewSha: head });
     approvePrerequisitePublication(tasks, task.id, head);
-    await service.publication.open(task.id, {
+    const opened = await service.publication.open(task.id, {
       title: "fix: keep the prompt open",
       body: "The story.",
     });
+    expect(opened).toContain("Opened pull request #42");
     expect(tasks.get(task.id)?.delivery?.askedDraft).toBeUndefined();
     const published = tasks.get(task.id)?.delivery?.liveValidation?.permissions ?? [];
     seedDelivery(tasks, task.id, {
@@ -212,6 +241,141 @@ describe("an upstream contribution asked for as a draft", () => {
     });
     await service.checkTool.checkForCrew(task.id);
     expect(forge.calls.filter((call) => call.startsWith("markReady"))).toHaveLength(1);
-    expect(forge.change?.draft).toBe(false);
+    expect((forge.change as ForgeChange | null)?.draft).toBe(false);
+  });
+
+  it("saves askedDraft for another branch without holding back the task's own prerequisite draft", async () => {
+    const { forge, tasks, service } = await contribution(null);
+    const task = tasks.get("ab12cd34");
+    if (!task?.branch) throw new Error("The seeded task has no branch.");
+    await git(task.repoDir, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@localhost",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "fix: keep the prompt open",
+    ]);
+    const otherBranch = "contrib/named-for-upstream";
+    await git(task.repoDir, ["checkout", "-b", task.branch]);
+    await git(task.repoDir, ["branch", otherBranch]);
+    const head = await git(task.repoDir, ["rev-parse", otherBranch]);
+    forge.opened = { ...forge.opened, headSha: head };
+    const answer = await service.publication.open(task.id, {
+      branch: otherBranch,
+      title: "fix: open from another branch",
+      body: "The story.",
+      draft: true,
+    });
+    expect(answer).toContain(DRAFT_OPEN_WORDS.kept);
+    const afterOther = tasks.get(task.id);
+    if (!afterOther) throw new Error("The task record was lost.");
+    expect(afterOther.delivery?.askedDraft).toEqual([otherBranch]);
+    expect(afterOther.delivery?.checkTarget?.branch).toBe(otherBranch);
+    seedDelivery(tasks, task.id, {
+      checks: {
+        headSha: head,
+        prNumber: 42,
+        items: [{ name: "test", state: "success" }],
+        complete: true,
+        absenceDeclared: false,
+      },
+    });
+    const afterOtherSettled = tasks.get(task.id);
+    if (!afterOtherSettled) throw new Error("The task record was lost.");
+    expect(deriveWorkPosture(afterOtherSettled, () => idleFacts)).toEqual({
+      state: "idle",
+      reason: "captain",
+      contributionDraft: true,
+    });
+    expect(contributionStatusLine(afterOtherSettled)).toContain(
+      saidMark(said("taskPostureContributionDraft"), "strong"),
+    );
+
+    // The task's own branch still opens an unasked prerequisite draft that reads as waiting for
+    // maintainers and graduates automatically once proof and review pass.
+    forge.change = null;
+    forge.opened = {
+      number: 43,
+      url: "https://github.com/examples/project/pull/43",
+      headSha: head,
+    };
+    seedDelivery(tasks, task.id, { reviewVerdict: "pass", reviewSha: head });
+    approvePrerequisitePublication(tasks, task.id, head);
+    await service.publication.open(task.id, {
+      branch: task.branch,
+      title: "fix: own prerequisite draft",
+      body: "The story.",
+    });
+    const ownDraft = tasks.get(task.id);
+    if (!ownDraft) throw new Error("The task record was lost.");
+    expect(ownDraft.delivery?.askedDraft).toEqual([otherBranch]);
+    expect(ownDraft.delivery?.checkTarget).toBeUndefined();
+    seedDelivery(tasks, task.id, {
+      checks: {
+        headSha: head,
+        prNumber: 43,
+        items: [{ name: "test", state: "success" }],
+        complete: true,
+        absenceDeclared: false,
+      },
+    });
+    const ownDraftSettled = tasks.get(task.id);
+    if (!ownDraftSettled) throw new Error("The task record was lost.");
+    expect(deriveWorkPosture(ownDraftSettled, () => idleFacts)).toEqual({
+      state: "idle",
+      reason: "checks",
+      maintainers: true,
+    });
+    expect(contributionStatusLine(ownDraftSettled)).toContain(CONTRIBUTION_WORDS.waiting);
+    const published = ownDraftSettled.delivery?.liveValidation?.permissions ?? [];
+    seedDelivery(tasks, task.id, {
+      liveValidation: { ...noSurfaceProof(head), permissions: published },
+    });
+    await service.checkTool.checkForCrew(task.id);
+    expect(forge.calls.filter((call) => call.startsWith("markReady"))).toHaveLength(1);
+    expect((forge.change as ForgeChange | null)?.draft).toBe(false);
+  });
+
+  it("saves askedDraft when updating an already-open draft without a saved story", async () => {
+    const { tasks, service } = await contribution({
+      number: 44,
+      url: "https://github.com/examples/project/pull/44",
+      branch: "fm/task-ab12cd34",
+      headSha: "feedbeef",
+      title: "fix: already open draft",
+      body: "Old description.",
+      draft: true,
+    });
+    const answer = await service.publication.open("ab12cd34", {
+      title: "fix: already open draft",
+      body: "New description.",
+      draft: true,
+    });
+    expect(answer).toContain(DRAFT_OPEN_WORDS.kept);
+    const updated = tasks.get("ab12cd34");
+    if (!updated) throw new Error("The task record was lost.");
+    expect(updated.delivery?.askedDraft).toEqual(["fm/task-ab12cd34"]);
+    seedDelivery(tasks, "ab12cd34", {
+      checks: {
+        headSha: "feedbeef",
+        prNumber: 44,
+        items: [{ name: "test", state: "success" }],
+        complete: true,
+        absenceDeclared: false,
+      },
+    });
+    const updatedSettled = tasks.get("ab12cd34");
+    if (!updatedSettled) throw new Error("The task record was lost.");
+    expect(deriveWorkPosture(updatedSettled, () => idleFacts)).toEqual({
+      state: "idle",
+      reason: "captain",
+      contributionDraft: true,
+    });
+    expect(contributionStatusLine(updatedSettled)).toContain(
+      saidMark(said("taskPostureContributionDraft"), "strong"),
+    );
   });
 });

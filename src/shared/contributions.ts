@@ -82,7 +82,8 @@ type ContributionDraftDelivery = {
   contributionState?: ContributionState;
   prNumber?: number;
   headSha?: string;
-  askedDraft?: true;
+  askedDraft?: string[];
+  checkTarget?: { branch?: string };
   validationReadiness?: {
     head: string;
     number: number;
@@ -90,14 +91,23 @@ type ContributionDraftDelivery = {
   };
 };
 
+/** True when the crewmate asked to open or keep this branch's upstream contribution as a draft. */
+export function askedDraftForBranch(
+  delivery: { askedDraft?: string[] } | null | undefined,
+  branch: string | null | undefined,
+): boolean {
+  return Boolean(branch && delivery?.askedDraft?.includes(branch));
+}
+
 export function waitingForMaintainers(
   delivery: ContributionDraftDelivery | null | undefined,
+  taskBranch?: string | null,
 ): boolean {
   return (
     contributesUpstream(delivery?.contribution) &&
     delivery?.contributionState?.state === "open" &&
     delivery.contributionState.number === delivery.prNumber &&
-    !contributionDraftOpen(delivery)
+    !contributionDraftOpen(delivery, taskBranch)
   );
 }
 
@@ -110,6 +120,7 @@ export function waitingForMaintainers(
  */
 export function contributionDraftOpen(
   delivery: ContributionDraftDelivery | null | undefined,
+  taskBranch?: string | null,
 ): boolean {
   if (
     !contributesUpstream(delivery?.contribution) ||
@@ -118,7 +129,8 @@ export function contributionDraftOpen(
     delivery.contributionState.number !== delivery.prNumber
   )
     return false;
-  if (delivery.askedDraft === true) return true;
+  const branch = delivery.checkTarget?.branch ?? taskBranch;
+  if (askedDraftForBranch(delivery, branch)) return true;
   const readiness = delivery.validationReadiness;
   return (
     readiness?.state === "ready" &&

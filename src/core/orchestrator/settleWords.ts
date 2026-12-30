@@ -390,7 +390,7 @@ export function contributionStatusLine(record: TaskRecord): string {
     record.delivery?.ci === "merged" || record.closedReason === "merged"
       ? "merged"
       : (record.delivery?.contributionState?.state ?? "open");
-  const draft = state === "open" && contributionDraftOpen(record.delivery);
+  const draft = state === "open" && contributionDraftOpen(record.delivery, record.branch);
   const heading = draft
     ? saidMark(said("taskPostureContributionDraft"), "strong")
     : `<strong>${

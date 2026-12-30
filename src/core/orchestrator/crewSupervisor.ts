@@ -1017,8 +1017,8 @@ export class CrewSupervisor {
             checksWatched: (record: TaskRecord) =>
               checksFollowed(record.delivery) !== undefined ||
               (record.delivery?.runWatches?.length ?? 0) > 0 ||
-              waitingForMaintainers(record.delivery) ||
-              contributionDraftOpen(record.delivery),
+              waitingForMaintainers(record.delivery, record.branch) ||
+              contributionDraftOpen(record.delivery, record.branch),
           }
         : {}),
       browserWithCaptain: (taskId) => options.browsers?.withCaptain(taskId) === true,

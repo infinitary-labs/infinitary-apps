@@ -1108,7 +1108,7 @@ describe("approved once-per-project contribution consent", () => {
       commentsWatched: () => true,
     });
     await delivery.checks.readWatched(task.id);
-    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(true);
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery, task.branch)).toBe(true);
     await delivery.checks.readWatched(task.id);
     expect(steer).not.toHaveBeenCalled();
     pull = { ...pull, updatedAt: "2026-11-10T20:01:00Z" };
@@ -1126,7 +1126,7 @@ describe("approved once-per-project contribution consent", () => {
     pull = { ...pull, readiness: "draft", updatedAt: "2026-11-10T20:02:15Z" };
     await delivery.checks.readWatched(task.id);
     expect(tasks.get(task.id)?.delivery?.contributionState?.draft).toBe(true);
-    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(true);
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery, task.branch)).toBe(true);
     const unaskedDraft = tasks.get(task.id);
     if (!unaskedDraft) throw new Error("The contribution record was lost");
     expect(contributionStatusLine(unaskedDraft)).toContain(CONTRIBUTION_WORDS.waiting);
@@ -1135,18 +1135,19 @@ describe("approved once-per-project contribution consent", () => {
       headSha: change.headSha,
       validationReadiness: { head: change.headSha, number: change.number, state: "ready" },
     });
-    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(false);
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery, task.branch)).toBe(false);
     const returnedDraft = tasks.get(task.id);
     if (!returnedDraft) throw new Error("The contribution record was lost");
     expect(contributionStatusLine(returnedDraft)).toContain(
       saidMark(said("taskPostureContributionDraft"), "strong"),
     );
     // An asked draft also belongs to the person until marked ready on the host.
+    if (!task.branch) throw new Error("The contribution task has no branch");
     tasks.delivery.recordChangeEvidence(task.id, {
       validationReadiness: undefined,
-      askedDraft: true,
+      askedDraft: [task.branch],
     });
-    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(false);
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery, task.branch)).toBe(false);
     const drafted = tasks.get(task.id);
     if (!drafted) throw new Error("The contribution record was lost");
     expect(contributionStatusLine(drafted)).toContain(
@@ -1155,14 +1156,14 @@ describe("approved once-per-project contribution consent", () => {
     pull = { ...pull, readiness: "clean", updatedAt: "2026-11-10T20:02:45Z" };
     await delivery.checks.readWatched(task.id);
     expect(tasks.get(task.id)?.delivery?.contributionState?.draft).toBeUndefined();
-    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(true);
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery, task.branch)).toBe(true);
     const readied = tasks.get(task.id);
     if (!readied) throw new Error("The contribution record was lost");
     expect(contributionStatusLine(readied)).toContain(CONTRIBUTION_WORDS.waiting);
     pull = { ...pull, state: "closed", merged: true };
     await delivery.checks.readWatched(task.id);
     expect(tasks.get(task.id)?.delivery?.contributionState?.state).toBe("merged");
-    expect(waitingForMaintainers(tasks.get(task.id)?.delivery)).toBe(false);
+    expect(waitingForMaintainers(tasks.get(task.id)?.delivery, task.branch)).toBe(false);
     const merged = tasks.get(task.id);
     if (!merged) throw new Error("The contribution record was lost");
     expect(contributionStatusLine(merged)).toContain(CONTRIBUTION_WORDS.merged);

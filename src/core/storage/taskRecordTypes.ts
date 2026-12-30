@@ -611,12 +611,12 @@ export type TaskDelivery = {
    */
   reviewDraft?: import("@shared/pullReview").ReviewDraft;
   /**
-   * The crewmate was asked to open this upstream contribution as a draft
-   * (`open_change` draft), recorded before the opening request is sent so a
-   * lost answer loses nothing: the app never marks it ready, even where a
-   * prerequisite publication's proof would.
+   * Branches whose upstream contribution the crewmate asked to open or keep as
+   * a draft (`open_change` draft), recorded before the host request is sent so
+   * a lost answer loses nothing: the app never marks those drafts ready, even
+   * where a prerequisite publication's proof would.
    */
-  askedDraft?: true;
+  askedDraft?: string[];
   /** Publication, not a branch lookup, establishes ownership of a review-only handoff. */
   ownPublishedPull?: { origin: string; branch: string; number: number; head: string; url: string };
   draftHandoff?: {

@@ -51,6 +51,12 @@ import {
   storyAudience,
 } from "./changePublicationWords";
 import { ChangeRequestPublication, OPEN_STEPS } from "./changeRequestPublication";
+import {
+  DRAFT_OPEN_WORDS,
+  draftOpenAnswer,
+  recordAskedDraft,
+  recordOpenedContributionState,
+} from "./contributionDraft";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { goesElsewhere, openElsewhereWords } from "./otherBranch";
@@ -166,19 +172,6 @@ export const LOCAL_BRANCH_WORDS = {
     `No merge card was shown${passed ? ", and the story words you passed were not saved" : ""}. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
 } as const;
 
-/** What open_change answers about draft, which opens an upstream contribution's new pull request as a draft. */
-export const DRAFT_OPEN_WORDS = {
-  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
-  contributionOnly:
-    "Nothing was sent: draft applies only to a new pull request that this task's upstream contribution opens from its fork. In the task's own project, the app opens a draft when the project's merges need a review.",
-  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
-  alreadyReady: (label: string) =>
-    `Nothing was sent: ${label} is already open and ready for review, and draft applies only when a pull request opens. Call again without draft to update it.`,
-  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
-  kept: "It is a draft, and the app never marks it ready.",
-  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
-  hostReady: "The host reports it ready for review, not a draft.",
-} as const;
 function reconciledMessage(forge: Forge, change: ForgeChange): string {
   return `Recorded the squash message for ${changeWords(forge, change)} at the current reading. No public text or merge approval changed.`;
 }
@@ -1172,20 +1165,15 @@ export class ChangePublication extends ChangeRequestPublication {
             reviewDraft: { number: opened.number, draft: opened.draft === true },
           });
       };
-      // Save the person's draft request right before opening the task's own
-      // branch so a lost answer keeps prerequisite readiness off it, while a
-      // refused preflight leaves state untouched and a brand-new ready opening
-      // clears any stale flag.
-      const recordAskedDraft = () => {
-        if (!own) return;
-        if (input.draft && !input.recovery?.squash)
-          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: true });
-        else if (!existing && !input.draft)
-          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: undefined });
-      };
+      const keepAskedDraft = () =>
+        recordAskedDraft(this.options.tasks, taskId, branch, {
+          draft: input.draft,
+          existing: Boolean(existing),
+          squash: Boolean(input.recovery?.squash),
+        });
       const beforePublish = (head: string) => {
         if (validationHead) beginPublication(head);
-        recordAskedDraft();
+        keepAskedDraft();
       };
       let change: ForgeChange;
       let described = "";
@@ -1239,10 +1227,11 @@ export class ChangePublication extends ChangeRequestPublication {
           .filter(Boolean)
           .join(" ");
       } else if (existing) {
+        keepAskedDraft();
         ({ change, said: described } = await this.redescribe(forge, branch, existing, input));
       } else {
         beginPublication(validationHead ?? "");
-        recordAskedDraft();
+        keepAskedDraft();
         change = await forge.openChange({
           branch,
           title: input.title,
@@ -1309,34 +1298,13 @@ export class ChangePublication extends ChangeRequestPublication {
         });
       else if (!own) await this.selectOpened(record, forge, change, base);
       this.checks.noteChange(record.id, { change, forge });
-      const upstream = contributesUpstream(current.delivery?.contribution);
-      if (upstream && change.number !== undefined) {
-        const before = this.options.tasks.get(record.id)?.delivery?.contributionState;
-        const draft = change.draft === true;
-        if (
-          before?.number !== change.number ||
-          before.state !== "open" ||
-          (before.draft === true) !== draft
-        )
-          this.options.tasks.delivery.recordChangeEvidence(record.id, {
-            contributionState: {
-              number: change.number,
-              state: "open",
-              ...(draft ? { draft: true } : {}),
-              ...(before?.number === change.number && before.updatedAt
-                ? { updatedAt: before.updatedAt }
-                : {}),
-            },
-          });
-      }
+      recordOpenedContributionState(this.options.tasks, record.id, change);
       if (credit)
         this.options.tasks.delivery.recordChangeEvidence(taskId, { contributionCredit: credit });
-      const askedDraft = this.options.tasks.get(taskId)?.delivery?.askedDraft === true;
       const next = [
         credit?.uncredited ? uncreditedCommitWords(credit) : "",
-        input.draft && !change.draft ? DRAFT_OPEN_WORDS.hostReady : "",
-        (input.draft || askedDraft) && change.draft ? DRAFT_OPEN_WORDS.kept : "",
-        upstream
+        ...draftOpenAnswer(this.options.tasks, taskId, branch, change, input.draft),
+        contributesUpstream(current.delivery?.contribution)
           ? CONTRIBUTION_DELIVERY_WORDS
           : `Read its checks with ${appTool("check_change")}. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.`,
         this.readiness.readinessProblem(taskId, change),

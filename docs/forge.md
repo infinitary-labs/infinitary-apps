@@ -225,7 +225,10 @@ GitHub and Bitbucket compare a fork's owner and name without case (`contribution
 Branch-head and open-change reads retain that source identity rather than confusing an identically named upstream branch.
 When the person asks for a draft,
 `open_change` `draft` opens the contribution's new request as one (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) through the same saved-story publisher.
-The task saves that a draft was requested (`delivery.askedDraft`) before the opening request is sent, so a lost answer loses nothing.
+The task saves the branch for which a draft was requested (`delivery.askedDraft`,
+whichever branch `open_change` opens or updates with `draft`,
+including another branch named with `branch` or checked out) before talking to the host,
+so a lost answer loses nothing and a draft on another branch never holds back the task's own prerequisite draft.
 No check reading,
 republication or prerequisite readiness marks an asked draft ready,
 so it leaves draft only when a person marks it ready on the host;
@@ -6607,7 +6610,7 @@ On a saved-story host it uses the existing publisher and attachment barrier, car
 The publisher rechecks and consumes that authority after its preflight and before any upload; a failed preflight leaves the permission unused.
 Ordinary Careful publication likewise rechecks the current proof and code clearance after that asynchronous preflight.
 Once current proof and independent review pass, the host-owned `markReady` operation uses GitHub GraphQL, removes GitLab's `Draft: ` prefix or sends Bitbucket's `draft: false`; the agent-facing REST-only gateway never gains GraphQL access.
-A contribution's request the crewmate opened as a draft on the person's ask (`delivery.askedDraft`, "Contributing through an owned fork") is never marked ready this way.
+A contribution's request whose branch the crewmate asked to open or keep as a draft (`delivery.askedDraft`, "Contributing through an owned fork") is never marked ready this way.
 The host persists an unknown readiness outcome before sending and reconciles a later ready reading without another write.
 A later still-draft reading settles that readiness attempt as not applied and permits another idempotent request, never concurrently with an outstanding attempt.
 Readiness failures remain on the task record and in tool feedback without preventing check readings.

@@ -32,10 +32,10 @@ const base = {
   observable: true,
   blocked: false,
 };
-function record() {
+function record(branch = "fm/task-t") {
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db });
-  seedTask(tasks, { id: "t", title: "Work", status: "idle", worktreeDir: "/scratch" });
+  seedTask(tasks, { id: "t", title: "Work", status: "idle", worktreeDir: "/scratch", branch });
   const record = tasks.get("t");
   if (!record) throw new Error("missing fixture task");
   return { db, tasks, record };
@@ -147,7 +147,7 @@ describe("rests on someone outside or on the captain's put-off", () => {
     watched: {
       readonly runWatches?: readonly RunWatch[];
       draft?: boolean;
-      askedDraft?: true;
+      askedDraft?: string[];
       validationReadiness?: {
         head: string;
         number: number;
@@ -174,7 +174,7 @@ describe("rests on someone outside or on the captain's put-off", () => {
         state: "open",
         ...(watched.draft ? { draft: true } : {}),
       },
-      ...(watched.askedDraft ? { askedDraft: true } : {}),
+      ...(watched.askedDraft ? { askedDraft: watched.askedDraft } : {}),
       ...(watched.validationReadiness ? { validationReadiness: watched.validationReadiness } : {}),
       ...(state
         ? {
@@ -217,7 +217,7 @@ describe("rests on someone outside or on the captain's put-off", () => {
   ] as const)(
     "reads an asked draft contribution whose check is %s as %s with reason %s instead of maintainers",
     (state, at, reason) => {
-      const fixture = contribution(state, {}, { draft: true, askedDraft: true });
+      const fixture = contribution(state, {}, { draft: true, askedDraft: ["fm/task-t"] });
       try {
         expect(deriveWorkPosture(fixture.record, () => ({ ...base, checksWatched: true }))).toEqual(
           {

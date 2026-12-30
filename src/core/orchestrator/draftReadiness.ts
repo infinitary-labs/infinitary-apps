@@ -1,3 +1,4 @@
+import { askedDraftForBranch } from "@shared/contributions";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import { acceptedValidation, runWithCarried } from "@shared/liveValidation";
 import { type Forge, type ForgeChange, ForgeError, whichIs } from "../forge";
@@ -31,7 +32,7 @@ export class DraftReadiness {
     if (
       change.number === undefined ||
       this.readinessInFlight.has(taskId) ||
-      this.options.tasks.get(taskId)?.delivery?.askedDraft
+      askedDraftForBranch(this.options.tasks.get(taskId)?.delivery, change.branch)
     )
       return change;
     this.readinessInFlight.add(taskId);
@@ -39,7 +40,7 @@ export class DraftReadiness {
       const task = this.options.tasks.get(taskId);
       return (
         task?.branch === change.branch &&
-        !task.delivery?.askedDraft &&
+        !askedDraftForBranch(task.delivery, change.branch) &&
         reviewCoversHead(task.delivery, change.headSha) &&
         acceptedValidation(
           task.delivery?.liveValidation,

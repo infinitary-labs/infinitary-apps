@@ -805,6 +805,7 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await pressKey(pill(page), "Enter");
     await expect(row(page)).toBeVisible();
     await expect(boardEntry(page)).toHaveCount(0);
+    await shot("name-row");
     await page.keyboard.press("Escape");
     // One focus narrows every list to it: infinitary holds the waiting and idle tasks, none working.
     await pressKey(pill(page), "Enter");

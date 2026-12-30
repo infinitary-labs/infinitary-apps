@@ -281,6 +281,10 @@ function directionDone(v: Record<string, unknown>): SaidPart {
       ? saidPart("knowledgeDirectionPausedAskedChange", { from, text })
       : saidPart("knowledgeDirectionAskedChange", { from, text });
   }
+  const saved = () =>
+    v.confirmed
+      ? saidPart("knowledgeDirectionSavedYes", { text })
+      : saidPart("knowledgeDirectionSavedGuidance", { text });
   switch (v.op) {
     case "pause":
       return saidPart("knowledgeDirectionPaused", { text });
@@ -293,10 +297,10 @@ function directionDone(v: Record<string, unknown>): SaidPart {
         ? saidPart("knowledgeDirectionRetiredYes", { text })
         : saidPart("knowledgeDirectionRetiredGuidance", { text });
     case "add":
-      return v.confirmed
-        ? saidPart("knowledgeDirectionSavedYes", { text })
-        : saidPart("knowledgeDirectionSavedGuidance", { text });
+      return saved();
   }
+  // The same words, reach and end saved again, as when only where they were heard is new.
+  if (!reworded && !v.moved) return saved();
   if (!reworded)
     return v.confirmed
       ? saidPart("knowledgeDirectionMovedYes", { text })

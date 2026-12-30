@@ -710,6 +710,10 @@ export function createCatalogDispatch({
                 // While a change waits, the direction keeps its old words and the ask holds the new ones.
                 text: waits && op === "revise" ? (waiting?.text ?? row.text) : row.text,
                 ...(was && op === "revise" ? { from: was.text } : {}),
+                moved:
+                  waits === true ||
+                  was?.scope !== row.scope ||
+                  was?.until?.taskId !== row.until?.taskId,
                 confirmed: standsAsYes(row),
                 wasConfirmed: was?.confirmed === true,
                 paused: row.paused !== undefined && was?.paused !== true,

@@ -708,11 +708,12 @@ export class StandingDirections {
   }
 
   private was(row: MarkedDirection): NonNullable<KnowledgeDirectionChanged["was"]> {
-    const { text, scope, scopeName } = this.row(row);
+    const { text, scope, scopeName, until } = this.row(row);
     return {
       text,
       scope,
       scopeName,
+      ...(until ? { until } : {}),
       confirmed: row.confirmed !== undefined,
       paused: row.paused !== undefined,
     };

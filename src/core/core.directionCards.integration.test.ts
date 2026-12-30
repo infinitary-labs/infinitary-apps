@@ -110,6 +110,8 @@ it("saves cited rules as guidance, asks about a turn's rules on one card and con
   await firstmate({ op: "revise", id: "patches", text: PATCHES, reason }, again);
   expect((await direction("patches")).waiting).toBeUndefined();
   expect(card("app-directions-later")).toBeUndefined();
+  const unmoved = (await activity()).filter((line) => line.includes("Changed where or how long"));
+  expect(unmoved).toEqual([]);
   await firstmate({ op: "revise", id: "patches", text: PATCHES_AND_DOCS, reason }, again);
   const { no } = await cardUp("app-directions-later");
   press("app-directions-later", no.id);

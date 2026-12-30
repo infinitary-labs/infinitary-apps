@@ -604,6 +604,12 @@ describe("what a direction change answers", () => {
     expect(line({ op: "revise", text, from, confirmed: true })).toBe(
       `Changed a standing direction as you confirmed, from “${from}” to “${text}”`,
     );
+    expect(line({ op: "revise", text, from: text, moved: true })).toBe(
+      `Changed where or how long a standing direction you have not confirmed applies: “${text}”`,
+    );
+    expect(line({ op: "revise", text, from: text, moved: false })).toBe(
+      `Saved a standing direction as guidance, which approves nothing: “${text}”`,
+    );
     expect(line({ op: "retire", text, waits: true })).toBe(
       `Asked you to retire a standing direction, which stays in force until you click: “${text}”`,
     );

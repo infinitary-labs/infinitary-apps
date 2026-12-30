@@ -174,7 +174,12 @@ test("a standing direction is confirmed, changed and retired only by the captain
       await expect.poll(() => focusInBrowser(page)).toBe("graph");
       await pressKey(tab(page, "directions"), "Enter");
       await pressKey(row(page, DOCS.id), "Enter");
-      await expect.poll(() => focusInBrowser(page)).toBe("section:overview");
+      // The opened direction takes the keyboard on its section, or on Back where the card is narrow.
+      await expect
+        .poll(() =>
+          inspector(page).evaluate((root) => root.contains(root.ownerDocument.activeElement)),
+        )
+        .toBe(true);
       await expect(
         inspector(page).locator(
           "[data-knowledge-section-body] [data-knowledge-direction-confirmed]",

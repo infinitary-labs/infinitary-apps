@@ -6,6 +6,10 @@ import { ForgeError } from "./forge";
 /** Raw API writes never substitute for the version-pinned merge card. */
 export const MERGE_WRITE_REFUSAL = `Merging or moving or deleting the default branch requires the merge card. Prepare a review with ${appTool("check_change")} pull, then ask on your merge card; ${appTool("github_write")} cannot send it. ${fixedHoldWords("recorded-path")}`;
 
+/** A blank branch names none, so its write is judged as one on the default branch. */
+const namedBranch = (given: unknown) =>
+  typeof given === "string" && given.trim() ? given : undefined;
+
 type WriteGrammar = {
   /** A merge, or a branch update the merge card owns. */
   merges: (rest: string) => boolean;
@@ -49,8 +53,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
         return undefined;
       }
       // GitHub's contents writes take branch from JSON, not a query parameter.
-      if (/^contents(?:\/|$)/.test(rest))
-        return typeof data.branch === "string" ? data.branch : await readDefault();
+      if (/^contents(?:\/|$)/.test(rest)) return namedBranch(data.branch) ?? (await readDefault());
       return undefined;
     },
   },
@@ -64,8 +67,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
       method === "POST" && /^repository\/(?:commits|files\/.+)$/.test(rest),
     branchOf: async ({ rest, data, query, readDefault, protectedNames, refuse }) => {
       // GitLab reads each field from the body, and from the query string when the body has none.
-      const given = "branch" in data ? data.branch : query.get("branch");
-      const branch = typeof given === "string" && given.trim() ? given : undefined;
+      const branch = namedBranch("branch" in data ? data.branch : query.get("branch"));
       if (rest === "" && query.has("default_branch")) refuse();
       // The field a comment's `/merge` needs, which merges or joins a merge train.
       const mergesByComment = "merge_request_diff_head_sha";
@@ -93,8 +95,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
       if (rest === "refs/branches" && typeof data.name === "string") return data.name;
       // A commit through `src` lands on the branch it names, or the main branch.
       if (rest === "src") {
-        const branchInput = data.branch ?? query.get("branch");
-        return typeof branchInput === "string" ? branchInput : await readDefault();
+        return namedBranch(data.branch ?? query.get("branch")) ?? (await readDefault());
       }
       return undefined;
     },
@@ -115,8 +116,7 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
         return typeof data.name === "string" ? data.name : refuse();
       // A commit through `browse` lands on the branch it names, or the main branch.
       if (/^api\/browse(?:\/|$)/.test(rest)) {
-        const branchInput = data.branch ?? query.get("branch");
-        return typeof branchInput === "string" ? branchInput : await readDefault();
+        return namedBranch(data.branch ?? query.get("branch")) ?? (await readDefault());
       }
       return undefined;
     },

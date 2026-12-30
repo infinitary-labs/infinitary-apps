@@ -4,7 +4,7 @@
       "id": "first-commit-new-repository",
       "kind": "fix",
       "title": "A new, empty repository can get its first file",
-      "body": "After your yes, a crewmate or the first mate can add the first file to a GitHub or GitLab repository that has no commit, such as one just created. Writes through a connection are now checked against the repository they name, so writing to a side branch there works too. The default branch of a repository that already has commits stays behind your merge card.",
+      "body": "Through a connection, and after your yes, a crewmate or the first mate can now add the first file to a GitHub or GitLab repository that has no commit, such as one just created. On GitHub and Bitbucket, a write through a connection is now checked against the repository it names, so writing to a side branch there works too. Through a connection, the default branch of a repository that already has commits stays behind your merge card.",
       "area": "projects",
       "noPicture": "Nothing on screen changes; a write that was refused now asks or goes as other writes do.",
       "noDocsSite": "No docs site page covers what a write through a connection may change.",

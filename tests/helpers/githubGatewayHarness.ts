@@ -595,7 +595,7 @@ export async function fixture(
     } else if (url.pathname === "/repos/octo/notes" && req.method === "GET") {
       json(repository("notes", "private"));
     } else if (url.pathname === "/repos/octo/notes/commits") {
-      // GitHub's answer for a public repository with no commit, read on Dec 31.
+      // GitHub's answer for a public repository with no commit.
       if (notesCommitted) json([{ sha: HEAD }]);
       else
         json(

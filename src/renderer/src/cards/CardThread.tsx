@@ -287,11 +287,11 @@ export function ChatButton({
       icon={naming ? undefined : chatIcon}
       keys={naming ? undefined : asking ? questionSendKeyLabel(thisDesktop().keys) : sendCap}
       disabled={sending}
-      // Past a reply's limit nothing leaves: Chat is off, as Enter is.
+      // Past a reply's limit nothing leaves: Chat is off, as the send key is.
       off={over}
       style={lit && !naming ? { background: "var(--accent-dim)", color: "var(--fg-1)" } : undefined}
       onClick={(event) => {
-        // The caret goes to the field either way, as a send by Enter leaves it.
+        // The caret goes to the field either way, as a send by the send key leaves it.
         if (focusField) focusField();
         else fieldIn(event.currentTarget, cardId)?.focus();
         if (lit) void sendReply(cardId, collect);
@@ -353,10 +353,10 @@ const REPLY_LINE_CAP = 5;
 /**
  * The captain's own input under a card, its one field (INF-924): the
  * composer's field (`ComposerField`) at `--text-sm`, with its keys and its
- * count against a reply's limit. Enter, or Chat, sends the words as a reply
+ * count against a reply's limit. The send key, or Chat, sends the words as a reply
  * to the card's author and never resolves anything; a click on any of the
  * card's choices carries them with it instead (`withAnythingElse`). The
- * field keeps the focus through a send, by Enter or by Chat.
+ * field keeps the focus through a send, by the send key or by Chat.
  */
 export function ReplyRow({
   cardId,

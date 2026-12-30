@@ -1,0 +1,251 @@
+/**
+ * Isolated fault and read-cost regressions for the inbox log (#3219):
+ * chmod failures must fail before writing payload bytes so no unacknowledged
+ * record or missing wake can occur, permissions stay 0600, strict reads remain
+ * ENOENT-only, and appending notes or handled batches avoids full-file re-reads.
+ */
+import * as fs from "node:fs";
+import { appendFileSync, chmodSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+
+const hooks = vi.hoisted(() => ({
+  realChmod: undefined as typeof fs.chmodSync | undefined,
+  realRead: undefined as typeof fs.readFileSync | undefined,
+}));
+
+// Observe real filesystem reads and inject chmod failures on isolated scratch files only.
+vi.mock("node:fs", async (load) => {
+  const actual = await load<typeof import("node:fs")>();
+  hooks.realChmod = actual.chmodSync;
+  hooks.realRead = actual.readFileSync;
+  return {
+    ...actual,
+    readFileSync: vi.fn(actual.readFileSync),
+    chmodSync: vi.fn(actual.chmodSync),
+  };
+});
+
+// Another test file in the same worker may have loaded ./inbox before this mock registered.
+vi.resetModules();
+const { Inbox } = await import("./inbox");
+
+afterAll(() => {
+  vi.resetModules();
+});
+
+afterEach(() => {
+  if (hooks.realChmod) vi.mocked(fs.chmodSync).mockImplementation(hooks.realChmod);
+  if (hooks.realRead) vi.mocked(fs.readFileSync).mockImplementation(hooks.realRead);
+  vi.mocked(fs.chmodSync).mockClear();
+  vi.mocked(fs.readFileSync).mockClear();
+});
+
+function makeInbox() {
+  const root = scratchDir("inbox-faults-");
+  const dir = join(root, "integrations", "inbox");
+  let clock = Date.UTC(2026, 9, 24, 17, 0);
+  let wakes = 0;
+  const open = () => {
+    const inbox = new Inbox({
+      dir,
+      dataDir: root,
+      defaultDataDir: root,
+      command: join(root, "infinitary-axi"),
+      linkDir: join(root, "bin"),
+      now: () => ++clock,
+    });
+    inbox.wakeThrough({
+      dropped: () => {
+        wakes += 1;
+      },
+      listening: () => 1,
+      added: () => {},
+    });
+    return inbox;
+  };
+  const inbox = open();
+  inbox.turnOn();
+  return {
+    root,
+    dir,
+    logPath: join(dir, "events.jsonl"),
+    ledgerPath: join(root, "integrations", "inbox-request-ids.jsonl"),
+    inbox,
+    open,
+    wakes: () => wakes,
+  };
+}
+
+describe("inbox fault consistency and read cost", () => {
+  // A chmodSync error must fail before appending payload bytes so note() never leaves an
+  // unacknowledged record on disk whose retry returns duplicate with no immediate wake (#3219).
+  it("fails before writing payload when chmod fails, avoiding unacknowledged records and preserving 0600 mode", () => {
+    const { logPath, inbox, wakes } = makeInbox();
+    const failLogChmod = () => {
+      vi.mocked(fs.chmodSync).mockImplementation((file, mode) => {
+        if (String(file) === logPath)
+          throw Object.assign(new Error("EIO on chmod"), { code: "EIO" });
+        return hooks.realChmod!(file, mode);
+      });
+    };
+    const restoreChmod = () => {
+      vi.mocked(fs.chmodSync).mockImplementation(hooks.realChmod!);
+    };
+
+    // Fresh inbox (events.jsonl does not exist yet): chmod failure writes no event and wakes 0 times.
+    failLogChmod();
+    expect(() =>
+      inbox.door.note({ text: "Synthetic first note", requestId: "chmod-fresh-1" }),
+    ).toThrow("EIO");
+    restoreChmod();
+
+    expect(wakes()).toBe(0);
+    expect(inbox.door.receipts(0).receipts).toEqual([]);
+
+    const first = inbox.door.note({ text: "Synthetic first note", requestId: "chmod-fresh-1" });
+    expect(first).toMatchObject({ recorded: true });
+    expect(first.duplicate).toBeUndefined();
+    expect(wakes()).toBe(1);
+    expect(inbox.door.receipts(0).receipts).toHaveLength(1);
+    expect(statSync(logPath).mode & 0o777).toBe(0o600);
+
+    // Existing log loosened to 0644: chmod failure still writes no second event; recovery tightens back to 0600.
+    chmodSync(logPath, 0o644);
+    failLogChmod();
+    expect(() =>
+      inbox.door.note({ text: "Synthetic second note", requestId: "chmod-existing-2" }),
+    ).toThrow("EIO");
+    restoreChmod();
+
+    expect(wakes()).toBe(1);
+    expect(inbox.door.receipts(0).receipts).toHaveLength(1);
+
+    const second = inbox.door.note({
+      text: "Synthetic second note",
+      requestId: "chmod-existing-2",
+    });
+    expect(second).toMatchObject({ recorded: true });
+    expect(second.duplicate).toBeUndefined();
+    expect(wakes()).toBe(2);
+    expect(inbox.door.receipts(0).receipts).toHaveLength(2);
+    expect(statSync(logPath).mode & 0o777).toBe(0o600);
+
+    // Direct Inbox.handled() still propagates chmod errors without appending a partial receipt.
+    failLogChmod();
+    expect(() => inbox.handled([first.event], Date.UTC(2026, 9, 24, 17, 5))).toThrow("EIO");
+    restoreChmod();
+    expect(inbox.door.receipts(0).receipts.filter((row) => row.state === "handled")).toEqual([]);
+
+    inbox.handled([first.event], Date.UTC(2026, 9, 24, 17, 5));
+    expect(inbox.door.receipts(0).receipts.filter((row) => row.state === "handled")).toHaveLength(
+      1,
+    );
+  });
+
+  // Appending a note or a batch of handled receipts must reuse the initial log read instead of
+  // re-reading events.jsonl per append, while preserving torn-line separation (#3219).
+  it("reads events.jsonl once per note or 100-item handled batch and preserves torn-line separation", () => {
+    const { logPath, ledgerPath, inbox, open } = makeInbox();
+    const seed = inbox.door.note({ text: "seed", requestId: "seed-0" });
+    const baseItem = JSON.parse(hooks.realRead!(logPath, "utf8").trim()) as Record<string, unknown>;
+    const count = 1000;
+    const rows = Array.from({ length: count }, (_, index) => ({
+      ...baseItem,
+      seq: index + 1,
+      id: `ev-${(index + 1).toString(16).padStart(12, "0")}`,
+      request_id: `synthetic-req-${String(index).padStart(5, "0")}`,
+      text: "T".repeat(900),
+    }));
+    writeFileSync(logPath, `${rows.map((row) => JSON.stringify(row)).join("\n")}\n`, {
+      mode: 0o600,
+    });
+    expect(seed.recorded).toBe(true);
+
+    const measure = <T>(fn: () => T) => {
+      const readSpy = vi.mocked(fs.readFileSync);
+      readSpy.mockClear();
+      const result = fn();
+      let activeReads = 0;
+      let activeBytes = 0;
+      let ledgerReads = 0;
+      for (let i = 0; i < readSpy.mock.calls.length; i++) {
+        const target = String(readSpy.mock.calls[i]?.[0] ?? "");
+        const returned = readSpy.mock.results[i];
+        const size =
+          returned?.type === "return" && typeof returned.value === "string"
+            ? Buffer.byteLength(returned.value)
+            : 0;
+        if (target === logPath && returned?.type === "return") {
+          activeReads += 1;
+          activeBytes += size;
+        } else if (target === ledgerPath && returned?.type === "return") {
+          ledgerReads += 1;
+        }
+      }
+      return { result, activeReads, activeBytes, ledgerReads };
+    };
+
+    const unique = measure(() =>
+      inbox.door.note({ text: "New unique note", requestId: "cost-unique" }),
+    );
+    expect(unique.result.recorded).toBe(true);
+    expect(unique.activeReads).toBe(1);
+
+    const activeDup = measure(() =>
+      inbox.door.note({ text: "Duplicate note", requestId: "cost-unique" }),
+    );
+    expect(activeDup.result.duplicate).toBe(true);
+    expect(activeDup.activeReads).toBe(1);
+    expect(activeDup.ledgerReads).toBe(0);
+
+    const noId = measure(() => inbox.door.note({ text: "Plain note without request id" }));
+    expect(noId.result.recorded).toBe(true);
+    expect(noId.activeReads).toBe(1);
+    expect(noId.ledgerReads).toBe(0);
+
+    const batchIds = rows.slice(0, 100).map((row) => row.id);
+    const batch = measure(() => inbox.handled(batchIds, Date.UTC(2026, 9, 24, 17, 10)));
+    expect(batch.activeReads).toBe(1);
+    expect(batch.ledgerReads).toBe(0);
+    expect(inbox.door.receipts(count + 2).receipts).toHaveLength(100);
+
+    // Torn trailing fragment in active events.jsonl: single read still isolates both handled batch and note.
+    appendFileSync(logPath, '{"seq":9999,"ty', { mode: 0o600 });
+    const tornHandled = measure(() =>
+      inbox.handled([rows[100]!.id, rows[101]!.id], Date.UTC(2026, 9, 24, 17, 11)),
+    );
+    expect(tornHandled.activeReads).toBe(1);
+    const handledAfterTorn = inbox.door
+      .receipts(count + 102)
+      .receipts.filter((row) => row.state === "handled");
+    expect(handledAfterTorn.map((row) => row.event)).toEqual([rows[100]!.id, rows[101]!.id]);
+
+    appendFileSync(logPath, '{"seq":10000,"unterminated', { mode: 0o600 });
+    const tornNote = measure(() =>
+      inbox.door.note({ text: "After torn tail", requestId: "cost-after-torn" }),
+    );
+    expect(tornNote.result.recorded).toBe(true);
+    expect(tornNote.activeReads).toBe(1);
+    expect(
+      inbox.door.receipts(count + 104).receipts.some((row) => row.event === tornNote.result.event),
+    ).toBe(true);
+
+    // Delete and reopen: torn-tail note is preserved and recognized as duplicate via retained ledger.
+    inbox.delete();
+    const reopened = open();
+    reopened.turnOn();
+    const afterDeleteDup = measure(() =>
+      reopened.door.note({ text: "Retry after delete", requestId: "cost-after-torn" }),
+    );
+    expect(afterDeleteDup.result).toMatchObject({
+      event: tornNote.result.event,
+      at: tornNote.result.at,
+      recorded: false,
+      duplicate: true,
+    });
+    expect(afterDeleteDup.activeReads).toBe(0);
+    expect(afterDeleteDup.ledgerReads).toBe(1);
+  });
+});

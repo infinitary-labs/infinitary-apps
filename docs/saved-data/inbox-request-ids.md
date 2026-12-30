@@ -6,7 +6,9 @@ Each line holds `{ "sha256": "<hex>", "id": "<event id>", "at": <epoch ms> }` an
 A line already recorded by `sha256` is not appended again,
 and a malformed or truncated line (from an interrupted write) is ignored while a later append to either `events.jsonl` or `inbox-request-ids.jsonl` inserts a newline first if the file did not end with one.
 Only `ENOENT` (a genuinely missing file) reads as empty for `events.jsonl` and `inbox-request-ids.jsonl`;
-any real I/O or permission error propagates instead of confirming acceptance or deleting the only copy of `events.jsonl`.
+any real I/O or permission error propagates instead of confirming acceptance or deleting the only copy of `events.jsonl`,
+file mode `0600` is enforced before appending payload bytes,
+and a receipt-recording error inside `Scheduler.noteDecision` is warned separately without skipping later acknowledged runs or one-time rule retirement.
 `Inbox.binding()` declares `localRemove: true`,
 so a local deletion failure propagates out of `IntegrationsService.remove` and leaves pause state,
 connection reference,

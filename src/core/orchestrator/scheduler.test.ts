@@ -1,6 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import type { DecisionRecord } from "@shared/provenance";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { type ScheduleSpec, ScheduleStore } from "../storage/scheduleStore";
@@ -650,5 +650,125 @@ describe("Scheduler (R3)", () => {
     ticker.tick();
     expect(fired).toHaveLength(2);
     expect(() => ticker.register("schedules", TICK_PERIOD_MS, () => {})).not.toThrow();
+  });
+
+  // A receipt-recording failure for one event integration must be logged separately
+  // without leaving subsequent acknowledged runs waiting or skipping one-time retirement (#3219).
+  it("reports a single integration handled error without skipping later acknowledged runs or retirement", () => {
+    const db = openInMemoryDatabase();
+    const store = new ScheduleStore(db);
+    const inbox = new InboxStore(db);
+    const events: FmEvent[] = [];
+    const at = Date.UTC(2026, 9, 24, 17, 0);
+    const scheduler = new Scheduler({
+      store,
+      notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+      inbox,
+      broadcastEvent: (event) => events.push(event),
+      now: () => at,
+      handled: (integration) => {
+        if (integration === "inbox")
+          throw Object.assign(new Error("EACCES: permission denied, open events.jsonl"), {
+            code: "EACCES",
+          });
+      },
+    });
+    const inboxRuleId = "sched-inbox-fault";
+    const everyRuleId = "sched-every-sibling";
+    const onceRuleId = "sched-once-retire";
+    store.insert({
+      id: inboxRuleId,
+      spec: { kind: "event", integration: "inbox", event: "event_arrived" },
+      prompt: "Handle inbox note",
+      nextFire: at,
+      createdAt: at,
+      state: "enabled",
+      revision: 1,
+    });
+    store.insert({
+      id: everyRuleId,
+      spec: { kind: "every", minutes: 30 },
+      prompt: "Routine check",
+      nextFire: at,
+      createdAt: at,
+      state: "enabled",
+      revision: 1,
+    });
+    store.insert({
+      id: onceRuleId,
+      spec: { kind: "once", at },
+      prompt: "One-time reminder",
+      nextFire: at,
+      createdAt: at,
+      state: "enabled",
+      revision: 1,
+    });
+    expect(
+      store.recordFire(
+        {
+          scheduleId: inboxRuleId,
+          revision: 1,
+          plannedAt: at,
+          firedAt: at,
+          catchUp: false,
+          missed: 0,
+          prompt: "Handle inbox note",
+          events: [{ id: "ev-synthetic-1", summary: "Synthetic note" }],
+        },
+        { state: "enabled", nextFire: at + 60_000 },
+        at,
+        () => 101,
+      ),
+    ).toBeTruthy();
+    expect(
+      store.recordFire(
+        {
+          scheduleId: everyRuleId,
+          revision: 1,
+          plannedAt: at,
+          firedAt: at,
+          catchUp: false,
+          missed: 0,
+          prompt: "Routine check",
+        },
+        { state: "enabled", nextFire: at + 30 * 60_000 },
+        at,
+        () => 102,
+      ),
+    ).toBeTruthy();
+    expect(
+      store.recordFire(
+        {
+          scheduleId: onceRuleId,
+          revision: 1,
+          plannedAt: at,
+          firedAt: at,
+          catchUp: false,
+          missed: 0,
+          prompt: "One-time reminder",
+        },
+        { state: "completed", nextFire: at },
+        at,
+        () => 103,
+      ),
+    ).toBeTruthy();
+    expect(store.waiting()).toHaveLength(3);
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(() => scheduler.noteDecision(handledTurn(at + 10, [101, 102, 103], []))).not.toThrow();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]?.[0]).toContain(inboxRuleId);
+      expect(warn.mock.calls[0]?.[0]).toContain("inbox");
+      expect(warn.mock.calls[0]?.[0]).toContain("EACCES");
+    } finally {
+      warn.mockRestore();
+    }
+
+    expect(store.runByInbox(101)?.delivery).toBe("handled");
+    expect(store.runByInbox(102)?.delivery).toBe("handled");
+    expect(store.waiting()).toHaveLength(0);
+    expect(store.get(onceRuleId)).toBeUndefined();
+    expect(events.some((event) => event.type === "firstmate_note")).toBe(true);
   });
 });

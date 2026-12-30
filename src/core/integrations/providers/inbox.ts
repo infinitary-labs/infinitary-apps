@@ -274,16 +274,18 @@ export class Inbox {
   /** A first mate turn handled the delivery that carried these events. */
   handled(ids: readonly string[], at: number): void {
     if (!this.kept) return;
-    const lines = this.lines();
+    const { lines, needsNewline } = this.readLog();
     const recorded = new Set(lines.flatMap((line) => (line.type === "event" ? [line.id] : [])));
     const done = new Set(lines.flatMap((line) => (line.type === "handled" ? [line.id] : [])));
     let seq = lines.at(-1)?.seq ?? 0;
+    const added: HandledLine[] = [];
     for (const id of ids) {
       if (!recorded.has(id) || done.has(id)) continue;
       done.add(id);
       seq += 1;
-      this.append({ seq, type: "handled", id, at });
+      added.push({ seq, type: "handled", id, at });
     }
+    if (added.length > 0) this.append(added, needsNewline);
   }
 
   readonly door: InboxDoor = {
@@ -395,7 +397,7 @@ export class Inbox {
         throw new Error(
           `The ${name} is one word of letters, digits and . _ : @ / + -, at most 128.`,
         );
-    const lines = this.lines();
+    const { lines, needsNewline } = this.readLog();
     const listening = this.wake.listening();
     const earlier =
       input.requestId === undefined
@@ -419,7 +421,7 @@ export class Inbox {
       ...(input.requestId !== undefined ? { request_id: input.requestId } : {}),
       ...(input.source !== undefined ? { source: input.source } : {}),
     };
-    this.append(event);
+    this.append([event], needsNewline);
     // A bridge expects its answer in seconds: the rules look now, not at the next minute.
     this.wake.dropped();
     return { event: event.id, recorded: true, at: new Date(event.at).toISOString(), listening };
@@ -520,10 +522,10 @@ export class Inbox {
     return header === AXI_KEY_HEADER && key && /^[0-9a-f]{64}$/.test(key) ? key : undefined;
   }
 
-  private lines(): Line[] {
+  private readLog(): { lines: Line[]; needsNewline: boolean } {
     const text = this.readIfPresent(this.path("events.jsonl"));
-    if (text === undefined) return [];
-    return text.split("\n").flatMap((raw) => {
+    if (text === undefined) return { lines: [], needsNewline: false };
+    const lines = text.split("\n").flatMap((raw) => {
       if (!raw.trim()) return [];
       try {
         return [JSON.parse(raw) as Line];
@@ -532,11 +534,20 @@ export class Inbox {
         return [];
       }
     });
+    return { lines, needsNewline: text.length > 0 && !text.endsWith("\n") };
   }
 
-  private append(line: Line): void {
+  private lines(): Line[] {
+    return this.readLog().lines;
+  }
+
+  private append(lines: readonly Line[], needsNewline: boolean): void {
     this.folder();
-    this.appendPrivate(this.path("events.jsonl"), `${JSON.stringify(line)}\n`);
+    this.appendPrivate(
+      this.path("events.jsonl"),
+      lines.map((line) => `${JSON.stringify(line)}\n`).join(""),
+      needsNewline,
+    );
   }
 
   private deletedRequestsPath(): string {
@@ -593,7 +604,7 @@ export class Inbox {
     this.appendPrivate(
       target,
       added.map((entry) => `${JSON.stringify(entry)}\n`).join(""),
-      current,
+      current !== undefined && current.length > 0 && !current.endsWith("\n"),
     );
   }
 
@@ -615,12 +626,16 @@ export class Inbox {
     }
   }
 
-  private appendPrivate(path: string, data: string, current = this.readIfPresent(path)): void {
+  private appendPrivate(path: string, data: string, needsNewline: boolean): void {
     // Isolate any torn trailing line from a prior crash before appending new JSON lines.
-    const prefix =
-      current !== undefined && current.length > 0 && !current.endsWith("\n") ? "\n" : "";
-    appendFileSync(path, `${prefix}${data}`, { mode: 0o600 });
-    chmodSync(path, 0o600);
+    // Open for append with an empty write first so read-only files fail before chmod,
+    // then enforce 0600 before writing payload bytes so a chmod error never leaves an
+    // unacknowledged record on disk.
+    const prefix = needsNewline ? "\n" : "";
+    for (const chunk of ["", `${prefix}${data}`]) {
+      appendFileSync(path, chunk, { mode: 0o600 });
+      if (chunk === "") chmodSync(path, 0o600);
+    }
   }
 
   private folder(dir = this.options.dir, tighten = true): void {

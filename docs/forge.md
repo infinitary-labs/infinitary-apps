@@ -4618,7 +4618,7 @@ The separate capability grants no permission to reply, change another task's pul
 A review task watching another pull request and a task whose change is on a batch pull request do not get write access to those threads through this tool.
 The built-in Pull request comments runbook does not resolve threads.
 Use a personal runbook to opt in.
-Resolve a thread only after replying, when the task's instructions call for it and the concern is fixed or settled.
+Resolve a thread only when your task's instructions call for it, after you fix the concern and reply.
 
 ## A main failure's wake
 

@@ -102,6 +102,7 @@ export async function home(options: {
   builds?: FarBuilds;
   idleTimeoutMs?: number;
   sendTimeoutMs?: number;
+  stillSavingMs?: number;
   /** This app's version, the copy an update sends. */
   version?: string;
   /** The port a first mate answers at on the other computer, which a test's own stands in for. */
@@ -136,6 +137,7 @@ export async function home(options: {
     builds: options.builds,
     idleTimeoutMs: options.idleTimeoutMs,
     sendTimeoutMs: options.sendTimeoutMs,
+    stillSavingMs: options.stillSavingMs,
     ...(options.version ? { version: options.version } : {}),
     ...(options.farConnectionPort ? { farConnectionPort: options.farConnectionPort } : {}),
     listening: async () => {

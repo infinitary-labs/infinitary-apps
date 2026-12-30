@@ -909,7 +909,7 @@ Persistence:
   progress) into `userData/models/`;
   download starts on first voice use with progress + consent,
   or on a captain-requested catalog action.
-  Dictation is ready once Whisper is there; a computer that has it without the live model is offered that one download after a recording, once a run of the window.
+  Dictation is ready once Whisper is there; a computer that has it without the live model is offered that one download after a recording, once a run of the window and again if it fails.
   Progress counts the bytes received against each file's size pinned beside the revision (`ModelFile`), so it moves with the download whether or not the host sends a content-length.
   It goes out once per 0.1% of the download and at each file's end.
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.

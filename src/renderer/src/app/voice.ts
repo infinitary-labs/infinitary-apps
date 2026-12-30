@@ -204,11 +204,13 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         .then(() => {
           set({ voiceModelReady: true, voiceNotice: null });
         })
-        .catch(() => {
-          if (!get().dictation?.enabled) return;
-          set({
-            voiceNotice: { kind: "error", message: m.shellVoiceDownloadFailed() },
-          });
+        .catch(async () => {
+          if (get().dictation?.enabled)
+            set({ voiceNotice: { kind: "error", message: m.shellVoiceDownloadFailed() } });
+          // Whisper comes first and is all dictation needs, so the live model may be offered again.
+          liveWords = "unknown";
+          const status = await window.infinitary.voice.status().catch(() => null);
+          if (status) set({ voiceModelReady: status.modelReady });
         });
     },
     dismissVoiceNotice: () => set({ voiceNotice: null }),

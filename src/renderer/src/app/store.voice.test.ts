@@ -37,6 +37,8 @@ afterEach(() => {
 describe('the voice model\'s download (docs/composer.md, "Voice")', () => {
   let ensureModel: ReturnType<typeof vi.fn>;
   let finishDownload: { resolve: () => void; reject: (error: Error) => void };
+  /** What is on disk when the window asks. */
+  const status = vi.fn(async () => ({ modelReady: false }));
 
   beforeEach(() => {
     ensureModel = vi.fn(
@@ -45,7 +47,7 @@ describe('the voice model\'s download (docs/composer.md, "Voice")', () => {
           finishDownload = { resolve, reject };
         }),
     );
-    vi.stubGlobal("window", { infinitary: { voice: { ensureModel } } });
+    vi.stubGlobal("window", { infinitary: { voice: { ensureModel, status } } });
     useShellStore.setState({ ...READY, voiceModelReady: false });
   });
 
@@ -87,6 +89,15 @@ describe('the voice model\'s download (docs/composer.md, "Voice")', () => {
     finishDownload.reject(new Error("offline"));
     await settle();
     expect(state().voiceNotice).toEqual({ kind: "download", fraction: 0 });
+  });
+
+  // docs/architecture.md section 8: "Dictation is ready once Whisper is there."
+  it("lets the person dictate when only the live model's part of the download failed", async () => {
+    state().startVoiceDownload();
+    status.mockResolvedValueOnce({ modelReady: true });
+    finishDownload.reject(new Error("Could not download encoder.int8.onnx (HTTP 404)."));
+    await settle();
+    expect(state()).toMatchObject({ voiceModelReady: true, voiceNotice: { kind: "error" } });
   });
 
   it("downloads nothing while dictation is off", () => {
@@ -322,23 +333,42 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     expect(state().inputText).toBe("");
   });
 
-  // Someone who downloaded dictation before the live model has only Whisper on disk.
-  it("offers the live model's download once, after a recording that had to do without it", async () => {
+  it("leaves the box empty after a send straight from the recording, whatever Whisper hears later", async () => {
+    finish.mockReturnValue(Promise.resolve());
     await record();
-    listening.onNoLiveModel();
-    expect(state().voiceNotice).toBeNull();
-    state().acceptRecording(true);
-    say("fix the reply row");
+    listening.onHeard(0, "fix the reply row");
+    state().submit();
     await settle();
-    expect(state().voiceNotice).toEqual({ kind: "consent", asks: "live-words" });
+    expect(send).toHaveBeenCalledExactlyOnceWith("fix the reply row");
+    listening.onWords(1, "right?");
+    expect(state().inputText).toBe("");
+  });
 
-    state().dismissVoiceNotice();
-    await record();
-    listening.onNoLiveModel();
-    state().acceptRecording(true);
-    say("fix the reply row");
-    await settle();
+  // Someone who downloaded dictation before the live model has only Whisper on disk.
+  it("offers the live model's download once, after a recording that had to do without it, and again if it fails", async () => {
+    const dictate = async () => {
+      state().dismissVoiceNotice();
+      await record();
+      listening.onNoLiveModel();
+      expect(state().voiceNotice).toBeNull();
+      state().acceptRecording(true);
+      say("fix the reply row");
+      await settle();
+    };
+    await dictate();
+    expect(state().voiceNotice).toEqual({ kind: "consent", asks: "live-words" });
+    await dictate();
     expect(state().voiceNotice).toBeNull();
+
+    // Its line says to try again, so the way to do that comes back.
+    Object.assign(window.infinitary.voice, {
+      ensureModel: () => Promise.reject(new Error("offline")),
+      status: async () => ({ modelReady: true }),
+    });
+    state().startVoiceDownload();
+    await settle();
+    await dictate();
+    expect(state().voiceNotice).toEqual({ kind: "consent", asks: "live-words" });
   });
 
   it("keeps the live model's download on show while the person dictates on", async () => {

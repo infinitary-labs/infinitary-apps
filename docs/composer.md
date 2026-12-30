@@ -522,7 +522,7 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
   It does not wait for Whisper, so a message sent within about 2 seconds of the stop goes out with the live words Whisper had not yet corrected.
 - Typing still holds the listening state; Esc abandons a recording, takes out every word it put in, and never clears what was there before.
 - The first use asks before the download, and names its size: 2.3 GB for both models, or 1.6 GB on a computer whose window transcribes, which has no live words (`VOICE_DOWNLOAD_GB`).
-  A computer that already has Whisper is offered the live model's 0.7 GB after a recording, once a run of the window; until then its words come a piece at a time.
+  A computer that already has Whisper is offered the live model's 0.7 GB after a recording, once a run of the window and again if that download fails; until then its words come a piece at a time.
 
 ### Talking for a long time
 

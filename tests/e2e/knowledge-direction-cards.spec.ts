@@ -34,7 +34,7 @@ const DOCS = {
 } as const;
 const CHECKS = {
   id: "nightly-checks",
-  text: "Run HARBOR_NIGHTLY_CHECKS_ON_EVERY_SUPPORTED_PLATFORM_AND_THE_REPORT_AFTER_THEM without asking me.",
+  text: "Run HARBOR_NIGHTLY_CHECKS_ON_EVERY_SUPPORTED_PLATFORM_AND_THE_REPORT_AFTER_THEM_WITH_A_SUMMARY_OF_WHAT_CHANGED_SINCE_THE_LAST_ONE without asking me.",
 } as const;
 const CARDS = { id: "short-cards", text: "Keep cards to one screen." } as const;
 
@@ -102,7 +102,12 @@ async function openDirection({ app, page }: LaunchedApp, id: string): Promise<vo
 const confirmedLine = (page: Page) =>
   inspector(page).locator("[data-knowledge-section-body] [data-knowledge-direction-confirmed]");
 
-/** Even in the smallest window the card shows a long name whole: it never scrolls sideways, so what ran past its edge would be out of sight. */
+/**
+ * Even in the smallest window the card shows a long name whole: it never
+ * scrolls sideways, so what ran past its edge would be out of sight. The docks
+ * fold there to leave the card its usual 800px, so a name proves this only
+ * when it is wider than that.
+ */
 async function showsWhole({ app, page }: LaunchedApp, title: string): Promise<void> {
   const before = await resizeWindow(app, page, await minimumWindowSize(app));
   await showCard(page, title);
@@ -308,7 +313,7 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
   try {
     await waitForFirstmateIdle(page);
     const tags =
-      "Tag harbor releases with RELEASED_FOR_EVERY_SUPPORTED_PLATFORM_IN_THE_YEAR_AND_MONTH_IT_SHIPPED.";
+      "Tag harbor releases with RELEASED_FOR_EVERY_SUPPORTED_PLATFORM_IN_THE_YEAR_AND_MONTH_IT_SHIPPED_WITH_A_SUMMARY_OF_WHAT_CHANGED_SINCE_THE_LAST_ONE.";
 
     await test.step("the choice the line names makes the words a yes, and Knowledge says so", async () => {
       const { title, saved } = await offered("tags", tags, keep);

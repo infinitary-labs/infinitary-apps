@@ -530,9 +530,12 @@
   "cardFileNotSaved": "Soubor {name} se neuložil. Uložte ho znovu.",
   "cardFileOpen": "Otevřít",
   "cardFileOpenFailed": "Nepodařilo se otevřít. Zkuste to znovu.",
+  "cardFileOpenNamed": "Otevřít {name}",
   "cardFileRevealed": "Soubor {name} se nepodařilo otevřít. Zobrazuje se ve své složce.",
   "cardFileSave": "Uložit",
+  "cardFileSaveNamed": "Uložit {name}",
   "cardFileSaved": "uloženo ve složce Stažené soubory jako {savedAs}",
+  "cardFileSavedHere": "uloženo ve složce Stažené soubory",
   "cardFileSaving": "Ukládá se",
   "cardFileView": "Zobrazit",
   "cardFilesAll": {

@@ -470,9 +470,12 @@
   "cardFileNotSaved": "{name} chưa được lưu. Hãy lưu lại.",
   "cardFileOpen": "Mở",
   "cardFileOpenFailed": "Không thể mở. Hãy thử lại.",
+  "cardFileOpenNamed": "Mở {name}",
   "cardFileRevealed": "Không thể mở {name}. Đang hiển thị tệp trong thư mục chứa nó.",
   "cardFileSave": "Lưu",
+  "cardFileSaveNamed": "Lưu {name}",
   "cardFileSaved": "đã lưu trong thư mục Downloads với tên {savedAs}",
+  "cardFileSavedHere": "đã lưu trong thư mục Downloads",
   "cardFileSaving": "Đang lưu",
   "cardFileView": "Xem",
   "cardFilesAll": {

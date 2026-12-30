@@ -2,7 +2,11 @@ import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { CARD_FILE_WORDS, cardFilesAllWords } from "../../src/renderer/src/cards/cardFileWords";
+import {
+  CARD_FILE_WORDS,
+  cardFileSaveNamedWords,
+  cardFilesAllWords,
+} from "../../src/renderer/src/cards/cardFileWords";
 import { FIELD_KEEPS } from "../../src/renderer/src/cards/footerLift";
 import { fakeBridge } from "./bridge";
 import { ACTIONS, BODY, box, FILES, frames, part, shown, TASK_TITLE, TITLE } from "./cardBodyRoom";
@@ -109,9 +113,16 @@ test("the issue's card gives its words the room: folded files, one-row asked lin
   expect(files.querySelectorAll("[data-card-file]")).toHaveLength(0);
   const count = files.querySelector("[data-card-files-count-line]") as HTMLElement;
   expect(count.textContent).toContain(cardFilesAllWords(FILES.length));
-  for (const file of FILES) expect(count.textContent).toContain(file.name);
-  const buttons = [...files.querySelectorAll("button")].map((b) => b.textContent?.trim());
-  expect(buttons).toEqual([CARD_FILE_WORDS.showAll, CARD_FILE_WORDS.saveAll]);
+  // Each file's name is its own Save (#3361), before Show all and Save all.
+  const buttons = [...files.querySelectorAll("button")];
+  expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+    ...FILES.map((file) => file.name),
+    CARD_FILE_WORDS.showAll,
+    CARD_FILE_WORDS.saveAll,
+  ]);
+  expect(buttons.slice(0, FILES.length).map((b) => b.getAttribute("aria-label"))).toEqual(
+    FILES.map((file) => cardFileSaveNamedWords(file.name)),
+  );
 
   // Section: beside the choices the count and Decline would need a second row, so they stand beside the field.
   const lifted = footer();

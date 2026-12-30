@@ -510,9 +510,12 @@
   "cardFileNotSaved": "{name} n’a pas été enregistré. Enregistrez-le à nouveau.",
   "cardFileOpen": "Ouvrir",
   "cardFileOpenFailed": "Impossible d’ouvrir. Réessayez.",
+  "cardFileOpenNamed": "Ouvrir {name}",
   "cardFileRevealed": "Impossible d’ouvrir {name}. Il est affiché dans son dossier.",
   "cardFileSave": "Enregistrer",
+  "cardFileSaveNamed": "Enregistrer {name}",
   "cardFileSaved": "enregistré dans Téléchargements sous le nom {savedAs}",
+  "cardFileSavedHere": "enregistré dans Téléchargements",
   "cardFileSaving": "Enregistrement",
   "cardFileView": "Voir",
   "cardFilesAll": {

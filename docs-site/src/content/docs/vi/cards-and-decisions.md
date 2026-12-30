@@ -303,7 +303,7 @@ Các chỉ dẫn cố định của bạn có thể nêu các điểm này để
 **Tệp để lưu.**
 Một thay đổi có thể mang theo tệp để bạn giữ, chẳng hạn một tài liệu mà nó sửa hoặc một bức ảnh được tạo từ nó.
 Mỗi tệp có một hàng với **Lưu**, và không gì đến được máy tính của bạn cho đến khi bạn nhấn nút đó.
-Khi lời của thẻ cần thêm chỗ, từ hai tệp trở lên được gấp lại thành một hàng nêu tên chúng, với **Hiện tất cả** và **Lưu tất cả**.
+Khi lời của thẻ cần thêm chỗ, từ hai tệp trở lên được gấp lại thành một hàng, trong đó tên mỗi tệp là một nút để lưu tệp đó, với **Hiện tất cả** và **Lưu tất cả**.
 Một tệp PDF, bản ghi, ảnh hoặc âm thanh còn có **Xem**, mở tệp trong trình xem riêng của ứng dụng phủ lên cửa sổ: lật trang hoặc phóng to PDF bằng các phím mũi tên và + hoặc -, phát bản ghi bằng phím Space, lưu từ đó, và nhấn Esc để đóng.
 Một tệp trong thay đổi lấy từ phiên bản đang được đề xuất, và hàng của nó cho biết khi tệp được tạo từ một phiên bản trước đó.
 

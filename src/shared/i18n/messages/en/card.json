@@ -490,9 +490,12 @@
   "cardFileNotSaved": "{name} was not saved. Save it again.",
   "cardFileOpen": "Open",
   "cardFileOpenFailed": "Could not open. Try again.",
+  "cardFileOpenNamed": "Open {name}",
   "cardFileRevealed": "Could not open {name}. Showing it in its folder.",
   "cardFileSave": "Save",
+  "cardFileSaveNamed": "Save {name}",
   "cardFileSaved": "saved in Downloads as {savedAs}",
+  "cardFileSavedHere": "saved in Downloads",
   "cardFileSaving": "Saving",
   "cardFileView": "View",
   "cardFilesAll": {

@@ -428,7 +428,11 @@ The pieces land in a hidden part file, checked against the card's size and sha25
 A save never writes over a file: a file of the same content already under the name is the saved file, and one with other content keeps its name while the save takes `name (2).ext` and on.
 The home reads its own copy from the file's id alone, never from the recorded path, and a copy on a computer that runs work through the file orders (`CardFileReads`, `src/core/files/cardFileReads.ts`; `docs/files.md`, "Files on a card").
 The row reads "saved in Downloads as" the name it took, and the same focused button becomes Open.
-A failed Save shows why in the words of the refusal without the window's transport wrapping (`readableRequest`, `src/preload/readableRequest.ts`).
+A failed Save shows why in the words of the refusal without the window's transport wrapping (`readableRequest`,
+`src/preload/readableRequest.ts`),
+on a named row the words stand in the count's place, as `saved in Downloads` does after a save, with the names after them,
+and the refused file's button carries the same words as its note.
+A named row's Save that its line clips is out of Tab order, with Show all the next stop; its title lists every file's name.
 The window's host records destinations on this computer and remembers them across restarts; Open passes only the card and file IDs (`inf:cards:open-saved-file`).
 Open uses the system's opener on the recorded path, not the kept copy, so edits open too.
 If the file is gone, Open forgets it and the row says to save again; if the system cannot open the file, the host asks it to select the file in its folder instead.
@@ -443,7 +447,21 @@ The file draws in a frame of its own whose bytes come through `inf:cards:file`, 
 
 A card with one to four files draws a row for each; one with five or more folds (INF-4427): the first three in the crewmate's order, then one counting row reading how many more files there are and their total size, with Show all and Save all, so the folded strip is never taller than four rows.
 Show all opens every row in a list that scrolls after six rows, and the counting row stays below it, counting every file, with Show fewer and Save all; the toggle keeps the focus.
-In a card whose body would scroll with those rows whole, two or more files fold further, to the counting row alone (#627): it reads every file's count and total size, then the files' names in mono as one list in the app's language, cut with an ellipsis and whole on hover, with Show all and Save all; Show all opens every row as above and Show fewer folds back to the one row, and one file keeps its own row.
+In a card whose body would scroll with those rows whole,
+two or more files fold further,
+to the counting row alone (#627):
+it reads every file's count and total size,
+then each file's name in mono as that file's own Save with the download glyph,
+on the same one line so the row is no taller (#3361),
+with Show all and Save all;
+Show all opens every row as above and Show fewer folds back to the one row,
+and one file keeps its own row.
+A file's Save on that row saves that file alone,
+as a row's Save does:
+the row's line then reads saved in Downloads in the count's place,
+or why it was not saved after the names,
+the button says the name the file took on rest,
+and the same focused button opens the saved file.
 The card decides from what the middle's title, asked line and body content need against the room the middle would have with the rows whole and the card grown to its cap (`useBodyWouldScroll`, `CardFiles.tsx`); folded, that room leaves out what the whole rows took, so folding never gives back the room that would unfold it, and the layout cannot loop.
 It decides again when the window, the body or its revision changes, and a list the captain opened stays open until they fold it.
 The fold is display only: a crewmate may still hand any number of files, and a revision's new list folds again from its own count.

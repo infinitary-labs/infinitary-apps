@@ -510,9 +510,12 @@
   "cardFileNotSaved": "{name} não foi salvo. Salve novamente.",
   "cardFileOpen": "Abrir",
   "cardFileOpenFailed": "Não foi possível abrir. Tente novamente.",
+  "cardFileOpenNamed": "Abrir {name}",
   "cardFileRevealed": "Não foi possível abrir {name}. O arquivo está selecionado na pasta.",
   "cardFileSave": "Salvar",
+  "cardFileSaveNamed": "Salvar {name}",
   "cardFileSaved": "salvo em Downloads como {savedAs}",
+  "cardFileSavedHere": "salvo em Downloads",
   "cardFileSaving": "Salvando",
   "cardFileView": "Ver",
   "cardFilesAll": {

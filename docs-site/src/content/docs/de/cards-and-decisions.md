@@ -303,7 +303,7 @@ Deine dauerhaften Vorgaben können diese Bewertungen nennen, um die [Sorgfalt](/
 **Dateien zum Sichern.**
 Eine Änderung kann dir Dateien zum Behalten mitbringen, etwa ein Dokument, das sie bearbeitet, oder ein daraus erstelltes Bild.
 Jede hat eine Zeile mit **Sichern**, und nichts erreicht deinen Computer, bevor du darauf drückst.
-Brauchen die Worte der Karte den Platz, klappen zwei oder mehr Dateien zu einer Zeile ein, die sie nennt, mit **Alle anzeigen** und **Alle sichern**.
+Brauchen die Worte der Karte den Platz, klappen zwei oder mehr Dateien zu einer Zeile ein, in der jeder Dateiname ein eigener Knopf ist, der die Datei sichert, mit **Alle anzeigen** und **Alle sichern**.
 Ein PDF, eine Aufnahme, ein Bild oder ein Ton hat außerdem **Ansehen**, das die Datei im eigenen Betrachter der App über dem Fenster öffnet: Blättere oder zoome in einem PDF mit den Pfeiltasten und + oder -, spiel eine Aufnahme mit der Leertaste ab, sichere sie von dort und drück Esc zum Schließen.
 Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sagt, wenn eine Datei aus einer früheren Version erstellt wurde.
 

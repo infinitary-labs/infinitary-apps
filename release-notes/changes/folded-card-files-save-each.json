@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "folded-card-files-save-each",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Each file on a long card has its own Save again",
+      "body": "When a card's words need the room, its files fold into one row. That row offered only Show all and Save all, so a single file could not be saved from it at a glance. Each file's name in the row is now its own button: press it to save that file to Downloads, and press it again to open it.",
+      "picture": {
+        "dark": "folded-card-files-save-each-dark.webp",
+        "light": "folded-card-files-save-each-light.webp",
+        "alt": "A long card whose files fold into one row: after FILE and 3 files, each file's name is its own small outlined button with a download mark, before Show all and Save all."
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

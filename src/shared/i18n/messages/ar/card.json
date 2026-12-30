@@ -570,9 +570,12 @@
   "cardFileNotSaved": "لم يُحفظ {name}. احفظه مرة أخرى.",
   "cardFileOpen": "فتح",
   "cardFileOpenFailed": "تعذر الفتح. حاول مرة أخرى.",
+  "cardFileOpenNamed": "فتح {name}",
   "cardFileRevealed": "تعذر فتح {name}. يُعرض الآن في مجلده.",
   "cardFileSave": "حفظ",
+  "cardFileSaveNamed": "حفظ {name}",
   "cardFileSaved": "حُفظ في التنزيلات باسم {savedAs}",
+  "cardFileSavedHere": "حُفظ في التنزيلات",
   "cardFileSaving": "جارٍ الحفظ",
   "cardFileView": "عرض",
   "cardFilesAll": {

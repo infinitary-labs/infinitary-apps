@@ -470,9 +470,12 @@
   "cardFileNotSaved": "{name} は保存されませんでした。もう一度保存してください。",
   "cardFileOpen": "開く",
   "cardFileOpenFailed": "開けませんでした。もう一度お試しください。",
+  "cardFileOpenNamed": "{name} を開く",
   "cardFileRevealed": "{name} を開けませんでした。フォルダ内に表示します。",
   "cardFileSave": "保存",
+  "cardFileSaveNamed": "{name} を保存",
   "cardFileSaved": "「ダウンロード」に {savedAs} として保存しました",
+  "cardFileSavedHere": "「ダウンロード」に保存しました",
   "cardFileSaving": "保存中",
   "cardFileView": "表示",
   "cardFilesAll": {

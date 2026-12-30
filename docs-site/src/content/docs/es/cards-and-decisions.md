@@ -303,7 +303,7 @@ Tus directrices permanentes pueden nombrar estas calificaciones para fijar el [C
 **Archivos para guardar.**
 Un cambio puede traerte archivos para conservar, como un documento que edita o una imagen hecha a partir de él.
 Cada uno tiene una fila con **Guardar**, y nada llega a tu computadora hasta que lo pulsas.
-Cuando las palabras de la tarjeta necesitan el espacio, dos o más archivos se pliegan en una sola fila que los nombra, con **Mostrar todo** y **Guardar todo**.
+Cuando las palabras de la tarjeta necesitan el espacio, dos o más archivos se pliegan en una sola fila donde el nombre de cada archivo es su propio botón para guardarlo, con **Mostrar todo** y **Guardar todo**.
 Un PDF, una grabación, una imagen o un sonido tiene además **Ver**, que lo abre en el visor propio de la app sobre la ventana: pasa páginas o haz zoom en un PDF con las flechas y + o -, reproduce una grabación con Espacio, guárdalo desde ahí y pulsa Esc para cerrar.
 Un archivo del cambio sale de la versión que se ofrece, y la fila indica cuándo un archivo se hizo a partir de una versión anterior.
 

@@ -530,9 +530,12 @@
   "cardFileNotSaved": "Nie zapisano pliku {name}. Zapisz go ponownie.",
   "cardFileOpen": "Otwórz",
   "cardFileOpenFailed": "Nie udało się otworzyć. Spróbuj ponownie.",
+  "cardFileOpenNamed": "Otwórz {name}",
   "cardFileRevealed": "Nie udało się otworzyć pliku {name}. Pokazuję go w jego folderze.",
   "cardFileSave": "Zapisz",
+  "cardFileSaveNamed": "Zapisz {name}",
   "cardFileSaved": "zapisany w folderze Pobrane jako {savedAs}",
+  "cardFileSavedHere": "zapisany w folderze Pobrane",
   "cardFileSaving": "Zapisywanie",
   "cardFileView": "Zobacz",
   "cardFilesAll": {

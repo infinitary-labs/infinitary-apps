@@ -303,7 +303,7 @@ Your standing directions can name these ratings to set a task's [Rigor](/tasks-a
 **Files to save.**
 A change can bring files for you to keep, such as a document it edits or a picture made from it.
 Each has a row with **Save**, and nothing reaches your computer until you press it.
-When the card's words need the room, two or more files fold to one row that names them, with **Show all** and **Save all**.
+When the card's words need the room, two or more files fold to one row where each file's name is its own button that saves it, with **Show all** and **Save all**.
 A PDF, a recording, a picture or a sound also has **View**, which opens it in the app's own viewer over the window: page or zoom a PDF with the arrow keys and + or -, play a recording with Space, save it from there, and press Esc to close.
 A file in the change comes from the version on offer, and the row says when a file was made from an earlier version.
 

@@ -490,9 +490,12 @@
   "cardFileNotSaved": "{name} wurde nicht gesichert. Sichere die Datei erneut.",
   "cardFileOpen": "Öffnen",
   "cardFileOpenFailed": "Konnte nicht geöffnet werden. Versuche es erneut.",
+  "cardFileOpenNamed": "{name} öffnen",
   "cardFileRevealed": "{name} konnte nicht geöffnet werden und wird im Ordner angezeigt.",
   "cardFileSave": "Sichern",
+  "cardFileSaveNamed": "{name} sichern",
   "cardFileSaved": "in „Downloads“ als {savedAs} gesichert",
+  "cardFileSavedHere": "in „Downloads“ gesichert",
   "cardFileSaving": "Wird gesichert",
   "cardFileView": "Ansehen",
   "cardFilesAll": {

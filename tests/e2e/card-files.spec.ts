@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import {
+  chmodSync,
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -15,8 +17,11 @@ import {
   CARD_FILE_WORDS,
   cardFileInFolderWords,
   cardFileMissingWords,
+  cardFileOpenNamedWords,
   cardFileRevealedWords,
+  cardFileSavedHereWords,
   cardFileSavedWords,
+  cardFileSaveNamedWords,
   cardFilesMoreWords,
   cardFilesSavedAllWords,
 } from "../../src/renderer/src/cards/cardFileWords";
@@ -29,13 +34,20 @@ import { promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
 import {
   CARD_FILE_LETTER,
+  CARD_FILES_LONG_PROMPT_MARKER,
+  CARD_FILES_LONG_TITLE,
   CARD_FILES_PACK,
   CARD_FILES_PACK_PROMPT_MARKER,
   CARD_FILES_PACK_TITLE,
   CARD_FILES_PROMPT_MARKER,
+  CARD_FILES_SIXTEEN,
+  CARD_FILES_SIXTEEN_PROMPT_MARKER,
+  CARD_FILES_SIXTEEN_TITLE,
   CARD_FILES_TITLE,
   cardFiles,
+  cardFilesLong,
   cardFilesPack,
+  cardFilesSixteen,
 } from "./scenarios/cardFiles";
 import { crewCardReady, putAwayAndRestore, showCard, shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
@@ -281,6 +293,178 @@ test("saves and opens files from a closed past card by keys", async () => {
     ).toEqual([named]);
     expect(readdirSync(folder).sort()).toEqual(CARD_FILES_PACK.map((file) => file.name).sort());
   } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * #3361: a long card's words scroll, so its files fold into the named row,
+ * where each file's name is its own Save. Pressing one file's Save saves that
+ * file alone into Downloads, then its Open opens it.
+ */
+test("on a long card, one file's own Save saves that file alone into Downloads and opens it, by keys", async () => {
+  const launched = await launchApp({ scenarios: [cardFilesLong], withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    await recordOpens(launched);
+    const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_FILES_LONG_PROMPT_MARKER}`);
+    await input.press("Enter");
+    await crewCardReady(page, CARD_FILES_LONG_TITLE);
+    const card = shownCard(page, CARD_FILES_LONG_TITLE);
+    await expect(card.locator('[data-card-files="named"]')).toBeVisible();
+    const before = new Set(existsSync(downloads) ? readdirSync(downloads) : []);
+
+    const [letter] = CARD_FILES_PACK;
+    // The button's name turns to Open once saved, so it is found by its file's id on the row.
+    const save = card.locator("[data-card-files-name]").first();
+    await expect(save).toHaveAccessibleName(cardFileSaveNamedWords(letter.name));
+    await focusOn(save, { focusVisible: true });
+    await pressKey(save, "Enter");
+    await expect(save).toHaveAttribute("data-card-file-state", "saved");
+    // The row reads the saved line where the count was, ahead of the names.
+    const countLine = card.locator("[data-card-files-count-line]");
+    await expect
+      .poll(async () =>
+        ((await countLine.textContent()) ?? "").trimStart().startsWith(cardFileSavedHereWords()),
+      )
+      .toBe(true);
+    const made = readdirSync(downloads).filter((name) => !before.has(name));
+    expect(made).toEqual([letter.name]);
+    expect(sha256(readFileSync(join(downloads, letter.name)))).toBe(sha256(letter.bytes));
+
+    const open = card.getByRole("button", {
+      name: cardFileOpenNamedWords(letter.name),
+      exact: true,
+    });
+    await pressKey(open, "Enter");
+    await expect.poll(() => opens(launched)).toEqual([realpathSync(join(downloads, letter.name))]);
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * #3361: on the named row, Save all still saves every file into one new
+ * folder in Downloads named for the task, while each file keeps its own Save.
+ */
+test("on a long card, Save all beside each file's own Save saves every file into one new folder, by keys", async () => {
+  const launched = await launchApp({ scenarios: [cardFilesLong], withMockProvider: true });
+  try {
+    const { app, page, userDataDir } = launched;
+    await recordOpens(launched);
+    const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_FILES_LONG_PROMPT_MARKER}`);
+    await input.press("Enter");
+    await crewCardReady(page, CARD_FILES_LONG_TITLE);
+    const card = shownCard(page, CARD_FILES_LONG_TITLE);
+    await expect(card.locator('[data-card-files="named"]')).toBeVisible();
+    const named = card.locator("[data-card-files-name]");
+    await expect(named).toHaveCount(CARD_FILES_PACK.length);
+    const before = new Set(existsSync(downloads) ? readdirSync(downloads) : []);
+
+    const count = card.locator("[data-card-files-count]");
+    await expect(card.locator("[data-card-key]")).toBeVisible();
+    const saveAll = count.getByRole("button", { name: CARD_FILE_WORDS.saveAll, exact: true });
+    await focusOn(saveAll, { focusVisible: true });
+    await pressKey(saveAll, "Enter");
+    await expect(count).toHaveAttribute("data-card-files-save-state", "saved");
+
+    const taskId = cardFileTask((await named.first().getAttribute("data-card-files-name")) ?? "");
+    const taskTitle = readSavedData(
+      userDataDir,
+      (db) => new TaskStore(db).get(taskId ?? "")?.title,
+    );
+    const folderName = downloadsFolderName(taskTitle ?? "");
+    const made = readdirSync(downloads).filter((name) => !before.has(name));
+    expect(made).toEqual([folderName]);
+    const folder = join(downloads, folderName);
+    expect(readdirSync(folder).sort()).toEqual(CARD_FILES_PACK.map((file) => file.name).sort());
+    for (const file of CARD_FILES_PACK)
+      expect(sha256(readFileSync(join(folder, file.name)))).toBe(sha256(file.bytes));
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * #3361: sixteen files on a long card clip their names on the named row, so
+ * the Saves the row clips leave Tab order, and its title lists every name.
+ */
+test("on a long card whose sixteen names clip, the clipped Saves leave Tab order and the title lists every name", async () => {
+  const launched = await launchApp({ scenarios: [cardFilesSixteen], withMockProvider: true });
+  try {
+    const { page } = launched;
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_FILES_SIXTEEN_PROMPT_MARKER}`);
+    await input.press("Enter");
+    await crewCardReady(page, CARD_FILES_SIXTEEN_TITLE);
+    const card = shownCard(page, CARD_FILES_SIXTEEN_TITLE);
+    await expect(card.locator('[data-card-files="named"]')).toBeVisible();
+    const named = card.locator("[data-card-files-name]");
+    await expect(named).toHaveCount(CARD_FILES_SIXTEEN.length);
+    await expect
+      .poll(async () => {
+        const tabs = await named.evaluateAll((saves) =>
+          saves.map((save) => (save as HTMLElement).tabIndex),
+        );
+        return tabs.filter((tab) => tab === -1).length;
+      })
+      .toBeGreaterThan(0);
+    const line = card.locator("[data-card-files-count-line]");
+    await expect(line).toHaveAttribute("title", new RegExp(CARD_FILES_SIXTEEN.at(-1)?.name ?? ""));
+    // Show all and Save all sit beside the clipped Saves and stay Tab stops.
+    const count = card.locator("[data-card-files-count]");
+    for (const name of [CARD_FILE_WORDS.showAll, CARD_FILE_WORDS.saveAll]) {
+      const control = count.getByRole("button", { name, exact: true });
+      await expect(control).toBeVisible();
+      expect(await control.evaluate((el) => (el as HTMLElement).tabIndex)).not.toBe(-1);
+    }
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * #3361: a file Save the desktop app refuses says why on its own button, and
+ * the file is not in Downloads. The Downloads folder is made read-only for the run.
+ */
+test("on a long card, a file Save refused by the desktop app says so on its button and saves nothing", async () => {
+  const launched = await launchApp({ scenarios: [cardFilesLong], withMockProvider: true });
+  let downloads = "";
+  try {
+    const { app, page } = launched;
+    await recordOpens(launched);
+    downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${CARD_FILES_LONG_PROMPT_MARKER}`);
+    await input.press("Enter");
+    await crewCardReady(page, CARD_FILES_LONG_TITLE);
+    const card = shownCard(page, CARD_FILES_LONG_TITLE);
+    await expect(card.locator('[data-card-files="named"]')).toBeVisible();
+    const [letter] = CARD_FILES_PACK;
+    const save = card.getByRole("button", {
+      name: cardFileSaveNamedWords(letter.name),
+      exact: true,
+    });
+    // The first Save creates Downloads, so a fresh home has no folder to make read-only yet.
+    mkdirSync(downloads, { recursive: true });
+    chmodSync(downloads, 0o555);
+    await focusOn(save, { focusVisible: true });
+    await pressKey(save, "Enter");
+    await expect(save).toHaveAttribute("data-card-file-state", "refused");
+    // The reason stands in the count's place, ahead of the names, and the refused button carries it as its note.
+    const reason = (await save.getAttribute("aria-description")) ?? "";
+    expect(reason).not.toBe("");
+    const countLine = card.locator("[data-card-files-count-line]");
+    await expect
+      .poll(async () => ((await countLine.textContent()) ?? "").trimStart().startsWith(reason))
+      .toBe(true);
+    expect(readdirSync(downloads)).not.toContain(letter.name);
+  } finally {
+    if (downloads) chmodSync(downloads, 0o755);
     await launched.close();
   }
 });

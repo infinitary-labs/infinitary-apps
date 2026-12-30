@@ -470,9 +470,12 @@
   "cardFileNotSaved": "{name}이(가) 저장되지 않았습니다. 다시 저장하세요.",
   "cardFileOpen": "열기",
   "cardFileOpenFailed": "열 수 없습니다. 다시 시도하세요.",
+  "cardFileOpenNamed": "{name} 열기",
   "cardFileRevealed": "{name} 파일을 열 수 없어 폴더에 표시합니다.",
   "cardFileSave": "저장",
+  "cardFileSaveNamed": "{name} 저장",
   "cardFileSaved": "다운로드에 {savedAs}(으)로 저장됨",
+  "cardFileSavedHere": "다운로드에 저장됨",
   "cardFileSaving": "저장 중",
   "cardFileView": "보기",
   "cardFilesAll": {

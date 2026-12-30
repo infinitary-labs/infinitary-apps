@@ -470,9 +470,12 @@
   "cardFileNotSaved": "{name} 未儲存。請再儲存一次。",
   "cardFileOpen": "開啟",
   "cardFileOpenFailed": "無法開啟。請再試一次。",
+  "cardFileOpenNamed": "開啟 {name}",
   "cardFileRevealed": "無法開啟 {name}。已在所在檔案夾中顯示。",
   "cardFileSave": "儲存",
+  "cardFileSaveNamed": "儲存 {name}",
   "cardFileSaved": "已儲存到「下載」，名稱為 {savedAs}",
+  "cardFileSavedHere": "已儲存到「下載」",
   "cardFileSaving": "正在儲存",
   "cardFileView": "檢視",
   "cardFilesAll": {

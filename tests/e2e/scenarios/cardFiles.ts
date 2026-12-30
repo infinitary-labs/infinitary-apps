@@ -120,3 +120,62 @@ export const cardFilesPack: Scenario =
       };
     return undefined;
   };
+
+/**
+ * A card whose words run past its body's height, so its files fold into the
+ * named row, where each file's name is its own Save (#3361). The note is long
+ * on purpose: short words draw the counting row instead.
+ */
+const LONG_CARD_NOTE = Array.from(
+  { length: 30 },
+  (_, at) =>
+    `<p>Note ${at + 1}: the boiler has been off since Monday, and the flat is cold again each morning before work.</p>`,
+).join("");
+
+/** Marker prompt: the repair pack again, under the long note (#3361, named row). */
+export const CARD_FILES_LONG_PROMPT_MARKER = "hand me the repair pack under a long note";
+export const CARD_FILES_LONG_TITLE = "The repair pack for the landlord needs a long note";
+
+/** Marker prompt: sixteen papers under the long note, so the named row clips names (#3361). */
+export const CARD_FILES_SIXTEEN_PROMPT_MARKER = "hand me sixteen papers under a long note";
+export const CARD_FILES_SIXTEEN_TITLE = "Sixteen papers for the landlord need a long note";
+export const CARD_FILES_SIXTEEN = Array.from({ length: 16 }, (_, at) => {
+  const name = `paper-${String(at + 1).padStart(2, "0")}-with-a-long-name-for-the-landlord.txt`;
+  return { path: `shots/${name}`, name, bytes: Buffer.from(`Paper ${at + 1}\n`) };
+});
+
+/** A crewmate writes these files, then shows a card with the long note naming them. */
+const foldedUnderLongNote =
+  (
+    marker: string,
+    title: string,
+    files: ReadonlyArray<{ path: string; bytes: Buffer }>,
+  ): Scenario =>
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (isFirstmate || !wantsStream || !body.includes(marker)) return undefined;
+    if (!calledTool(body, "bash")) return { calls: writeFilesCalls(files) };
+    if (shellJobsRunning(body)) return { text: "The papers are still being written." };
+    if (!calledTool(body, "emit_card"))
+      return {
+        calls: [
+          {
+            name: "emit_card",
+            args: { title, body: LONG_CARD_NOTE, files: files.map((file) => file.path) },
+          },
+        ],
+      };
+    return undefined;
+  };
+
+export const cardFilesLong: Scenario = foldedUnderLongNote(
+  CARD_FILES_LONG_PROMPT_MARKER,
+  CARD_FILES_LONG_TITLE,
+  CARD_FILES_PACK,
+);
+
+export const cardFilesSixteen: Scenario = foldedUnderLongNote(
+  CARD_FILES_SIXTEEN_PROMPT_MARKER,
+  CARD_FILES_SIXTEEN_TITLE,
+  CARD_FILES_SIXTEEN,
+);

@@ -530,9 +530,12 @@
   "cardFileNotSaved": "Файл {name} не сохранён. Сохраните его снова.",
   "cardFileOpen": "Открыть",
   "cardFileOpenFailed": "Не удалось открыть. Попробуйте снова.",
+  "cardFileOpenNamed": "Открыть {name}",
   "cardFileRevealed": "Не удалось открыть файл {name}. Показываем его в папке.",
   "cardFileSave": "Сохранить",
+  "cardFileSaveNamed": "Сохранить {name}",
   "cardFileSaved": "сохранён в «Загрузках» как {savedAs}",
+  "cardFileSavedHere": "сохранён в «Загрузках»",
   "cardFileSaving": "Сохранение",
   "cardFileView": "Просмотреть",
   "cardFilesAll": {

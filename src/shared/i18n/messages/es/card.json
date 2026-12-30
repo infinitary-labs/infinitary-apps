@@ -510,9 +510,12 @@
   "cardFileNotSaved": "{name} no se guardó. Guárdalo de nuevo.",
   "cardFileOpen": "Abrir",
   "cardFileOpenFailed": "No se pudo abrir. Inténtalo de nuevo.",
+  "cardFileOpenNamed": "Abrir {name}",
   "cardFileRevealed": "No se pudo abrir {name}. Se muestra en su carpeta.",
   "cardFileSave": "Guardar",
+  "cardFileSaveNamed": "Guardar {name}",
   "cardFileSaved": "guardado en Descargas como {savedAs}",
+  "cardFileSavedHere": "guardado en Descargas",
   "cardFileSaving": "Guardando",
   "cardFileView": "Ver",
   "cardFilesAll": {

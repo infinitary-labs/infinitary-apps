@@ -2243,6 +2243,8 @@ Its rows and words come from the same script as the pages above (`phoneCommunity
 
 - **Find** asks the computer's one search (`inf:settings:listings:find`), 20 rows an ask, one kind at a time once a kind is picked.
   It asks only once the side opens, since the first ask reaches the public list on GitHub from the computer.
+  Order under the search opens on Newest and takes the computer's other orders, and while words are typed Best match takes Newest's place.
+  Panels are tiles of their pictures, two across on an iPhone and more on an iPad, or one where the text is set large; a panel with no picture shows its name in the picture's place.
   Add sends `inf:settings:listings:add`, and the computer raises the consent card every add raises.
 - **Added** lists what the person added, with Update, Turn back on for one that was stopped, and Remove, which asks first.
 - **Mine** lists what the person made and how it is shared (`docs/listing-share.md`, "Mine"), with Share, Share new version and Take back.
@@ -2250,15 +2252,27 @@ Its rows and words come from the same script as the pages above (`phoneCommunity
   The side is read again as the board's work changes while it shows.
 
 A press that raises a card closes Settings on that card on Home, unless the person left the page first.
-A press the computer refuses says why on its row.
-An item's files, license, repository and report stay in a computer's window.
+A press the computer refuses says why on its row, and on the item's page.
+
+A shared item opens on its own page over the side it was opened from, which Back names and returns to with its words and place kept (`PhoneCommunityItemPage.swift`, `phoneCommunityItem.ts`).
+It holds what the desktop page holds (`docs/personal-panels.md`, "An item's page"), Report included: the app stores ask for a report on content other people made.
+A skill, card part or file opens over the page as plain text that never runs, and another item by the same person opens in the page's place.
+Report and the repository open in the phone's browser.
+
+The computer reads every page and picture (`inf:settings:listings:look`,
+`inf:settings:listings:picture`) and hands over a picture only once its fingerprint is the one listed,
+so a phone never asks GitHub or the add counter.
+An add from a phone is that computer's own, which counts it once.
+A picture is asked for as its tile comes into view, in the phone's theme alone, and the 60 read last are kept until the phone changes computer.
+A late answer never covers a newer one or an item opened since.
 
 A computer without `community-find` in its welcome is never asked for Find, nor one without `community-tabs` for Added and Mine; each side then says to update that computer in place of its rows.
+Without `community-item-pages` an item's page keeps what its row said and says to update that computer in place of what is in it, and without `listed-pictures` every panel shows its name.
 Out of reach the rows last read stay under a line that says why nothing can be changed,
 and a phone the computer lets only read shows them with every press off;
 neither sends one (`PhoneCommunityTests`).
 The links are fixed addresses the phone opens in its own browser, so they need no computer and show on the sample too.
-The settings-community part of the phone check drives the page on the same home as the settings-pages part.
+The settings-community part of the phone check drives the three sides and the settings-items part Find's orders and the item pages, both on the same home as the settings-pages part.
 The GitHub row reads the star (`inf:star:get`) and a press there records nothing, as What's new's ask on a phone records nothing (`docs/release-notes.md`, "The star ask").
 
 ## Installing on a phone
@@ -2662,6 +2676,8 @@ INF-3563),
 `settings-community` (Settings' Community with Find,
 Added and Mine,
 INF-19239),
+`settings-items` (Find's orders and a shared item's own page,
+INF-19745),
 `panels` (the Panels tab from a fixture panel on the test home's real core,
 then that panel's title-row buttons,
 its cards on Home and its taps that open a task,

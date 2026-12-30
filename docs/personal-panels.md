@@ -742,7 +742,7 @@ It names the order too, and reading on keeps that order whatever the next questi
 A key typed is answered from the list as last read; opening the page, Try again and a closed share task ask for the newest first, and the first mate's read when the kept one is a day old.
 Nothing counts or keeps what is searched for.
 
-The phone apps ask the same search (`docs/ios.md`, "Community").
+The phone apps ask the same search, and the same computer for an item's page and pictures (`docs/ios.md`, "Community").
 Windows and phone apps from before it still get the whole list over `inf:settings:listings:get`.
 
 ### How many adds

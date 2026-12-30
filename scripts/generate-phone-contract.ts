@@ -59,6 +59,9 @@ const requests = {
   // `inf:star:opened`, so its visits record nothing.
   listingFind: "inf:settings:listings:find", listingAdd: "inf:settings:listings:add", star: "inf:star:get",
   listingsMine: "inf:settings:listings:mine", share: "inf:settings:share",
+  // INF-19745's plan, part phone-pages: a shared item's own page and its panel's picture, which the computer reads from
+  // GitHub and checks for the phone.
+  listingLook: "inf:settings:listings:look", listingPicture: "inf:settings:listings:picture",
   addedPanels: "inf:settings:added-panels:get", addedPanelRemove: "inf:settings:added-panels:remove",
   // INF-4012's direction 1: the computer's own update, read and started from the phone on any major (src/shared/homeUpdate.ts).
   homeUpdate: "inf:home-update:status", homeUpdateInstall: "inf:home-update:install", homeUpdateLater: "inf:home-update:later",
@@ -298,9 +301,11 @@ try {
   const automationPreviewRuleChange = "automation-preview-rule";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationPreviewRuleChange}.md`))) throw new Error(`No contract change ${automationPreviewRuleChange}`);
   // The phone finds shared runbooks and panels, and adds one, only through a home that lists the first; it reads what the
-  // person added and made, and changes either, only through one that lists the second.
+  // person added and made, and changes either, only through one that lists the second; it asks for an item's page only a
+  // home that lists the third, and for a panel's picture only one that lists the fourth.
   const communityFindChange = "community-find", communityTabsChange = "community-tabs";
-  for (const change of [communityFindChange, communityTabsChange])
+  const communityItemPagesChange = "community-item-pages", listedPicturesChange = "listed-pictures";
+  for (const change of [communityFindChange, communityTabsChange, communityItemPagesChange, listedPicturesChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   // The phone lists it, so its home sends the rules a repository's own files declare, with Apply (docs/project-files.md).
   const projectFileRulesChange = "project-file-rules";
@@ -507,6 +512,8 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let automationPreviewRule = ${JSON.stringify(automationPreviewRuleChange)}
     public static let communityFind = ${JSON.stringify(communityFindChange)}
     public static let communityTabs = ${JSON.stringify(communityTabsChange)}
+    public static let communityItemPages = ${JSON.stringify(communityItemPagesChange)}
+    public static let listedPictures = ${JSON.stringify(listedPicturesChange)}
     public static let projectFileRules = ${JSON.stringify(projectFileRulesChange)}
     public static let integrationUseOn = ${JSON.stringify(integrationUseOnChange)}
     public static let sentPictures = ${JSON.stringify(sentPicturesChange)}
@@ -797,6 +804,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,
+      communityItemPages: communityItemPagesChange, listedPictures: listedPicturesChange,
       projectFileRules: projectFileRulesChange, integrationUseOn: integrationUseOnChange,
       sentPictures: sentPicturesChange, sentFiles: sentFilesChange,
       pictureSets: pictureSetsChange, crewmateTabFiles: crewmateTabFilesChange,

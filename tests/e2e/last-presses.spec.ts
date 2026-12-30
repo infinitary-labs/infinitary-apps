@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { VoiceStandIn } from "../../src/core/call/voiceStandIn";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
@@ -236,6 +236,13 @@ async function servePage() {
   };
 }
 
+/** Takes the page of a browser nobody drives. */
+async function takeControl(view: Locator) {
+  await expect(view).toHaveAttribute("data-browser-state", "nobody", { timeout: 30_000 });
+  await view.getByRole("button", { name: TAKE_CONTROL_LABEL }).click();
+  await expect(view).toHaveAttribute("data-browser-state", "captain");
+}
+
 /** Has a crewmate open `url`, then shows its browser here with the person holding the page. */
 async function holdBrowser(two: Two, url: string) {
   const { home, page } = two;
@@ -253,9 +260,7 @@ async function holdBrowser(two: Two, url: string) {
   await openRecord(page, made.key, made.id);
   await taskFact(recordCard(page), "browser").locator("[data-browser-open]").click();
   const view = browserView(page, made.id);
-  await expect(view).toHaveAttribute("data-browser-state", "nobody", { timeout: 30_000 });
-  await view.getByRole("button", { name: TAKE_CONTROL_LABEL }).click();
-  await expect(view).toHaveAttribute("data-browser-state", "captain");
+  await takeControl(view);
   return { id: made.id, view };
 }
 type Browser = Awaited<ReturnType<typeof holdBrowser>>;
@@ -437,7 +442,7 @@ test("Reload, Close page and Open again in a task's browser read as working befo
     );
     await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
     link.release();
-    await expect(browser.view).toHaveAttribute("data-browser-state", "captain");
+    await takeControl(browser.view);
 
     await two.without(async () => {
       await outOfReach(page);

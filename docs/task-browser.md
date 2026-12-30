@@ -1336,7 +1336,10 @@ A crewmate may save the command that starts its page with `open <url> --start '<
 `--start` for any other address is refused in words, and nothing is kept.
 The host keeps the command, the folder the command's shell was in, the page's origin and the wait in one owner-only file, `page-start.json`, in the task's own folder on the computer that runs its browser, beside its kept page; one for each task, the newest replacing the last, removed at the task's close, and never part of a card or of a fact a view or phone reads.
 At that open, if the address answers, the start is only kept; if nothing answers, the host runs it at once and opens the page once it answers, and the answer says which happened.
-That wait for the build is outside the task's command queue, so the captain's moves and other commands still answer within 30 seconds. The open joins the queue when the build answers. If Pi stops waiting in the foreground, the original job carries the open's reply, including when the build takes more than a minute. Older launchers that send a shell deadline park the reply for a later browser command instead.
+That wait for the build is outside the task's command queue, so the captain's moves and other commands still answer within 30 seconds.
+The open joins the queue when the build answers.
+If Pi stops waiting in the foreground, the original job carries the open's reply, including when the build takes more than a minute.
+Older launchers that send a shell deadline park the reply for a later browser command instead.
 The host runs it with the person's environment (`hostEnv`), below the window's priority (`atUtilityQos`), in the kept folder, in a process group of its own that counts to the task, with its output in `temp/page-start.log` in the task's folder.
 On Windows the start also leads a Windows job of its own outside the crew job (`docs/windows.md`, "Task programs under one memory ceiling").
 It is not a crewmate's job: its exit wakes nobody by itself, and it is no proof of life for the idle ladder.
@@ -2840,7 +2843,9 @@ The same journey then has the captain take the page again,
 tick `Hide this page from the crewmate` by keys and return it,
 and the crewmate reads that the page was kept from it and nothing the page says.
 The third journey in `tests/e2e/task-browser-handoff.spec.ts` has the captain sign in on a page whose sign-in returns to a program on the same computer the crewmate never opened: the program is reached once, with the code, and loads its own part, the sign-in page's hidden request to it never arrives, nothing is marked blocked, and Return control's first look reads the signed-in program.
-In `tests/e2e/task-browser-return-kept.spec.ts`, a snapshot reaches the browser while Take control reopens a slow sign-in page. Its Pi shell moves to the background and the job returns the refusal that the captain holds the page. After Return control, the bare browser command reads the page as it is now (`docs/axi-commands.md`, "A shell's limit").
+In `tests/e2e/task-browser-return-kept.spec.ts`, a snapshot reaches the browser while Take control reopens a slow sign-in page.
+Its Pi shell moves to the background and the job returns the refusal that the captain holds the page.
+After Return control, the bare browser command reads the page as it is now (`docs/axi-commands.md`, "A shell's limit").
 `destinations.test.ts` holds the rule: a top-level move to a server on this Mac goes through and names its origin, that page's own requests to the origin go through, and any other page's request to it, or the page's to another server, is refused.
 `taskBrowsers.handoff.test.ts` holds the same against the stand-in page, and that a page resting on a refused address is marked blocked while the captain holds it, its title reads as the host and port to the captain and as its shown address to the crewmate, the first look after the return names the refusal and the remedy, and the mark is gone once the page leaves that address.
 A journey in `tests/e2e/task-browser.spec.ts` has one task's browser keep its own visits on a page this Mac serves, while a second task's page is refused that server's data and picture, its request to take over that server's site is refused with nothing paused, its own redirects to a public name that leads to this Mac and to a private address are refused, and its own open of the first task's page starts with none of that task's site data.

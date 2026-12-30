@@ -23,7 +23,8 @@ its own.
 The app ends the process, and the next command starts another, when:
 
 - it had nothing to run for five minutes (`IDLE_END_MS`);
-- it left a command unanswered for a minute, since what held that one up may hold the next. When an owned Pi command waits on an app operation, the operation has its own deadline and the worker gets a fresh budget to format the reply;
+- it left a command unanswered for a minute, since what held that one up may hold the next.
+  When an owned Pi command waits on an app operation, the operation has its own deadline and the worker gets a fresh budget to format the reply;
 - it already runs 16 commands (`COMMANDS_AT_ONCE`), since a process keeps over half the memory its threads held at their most;
 - the app quits.
 

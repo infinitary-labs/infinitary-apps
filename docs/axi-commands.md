@@ -90,7 +90,7 @@ Its output goes to the app alone, never to the app's log.
 Pi waits up to 3 seconds for a shell command (`SYNC_CAP_MS`) on the home or work computer.
 See [Pi guidance and app replies](axi-commands/pi-guidance-and-app-replies.md) for when the shell moves sooner and how its answer reaches Pi.
 
-The listener also honors a deadline from an older launcher, with 750 milliseconds left for the answer to travel back. The lookup below applies to parked replies, not to commands whose result arrives with a Pi job.
+The listener also honors a deadline from an older launcher, with 750 milliseconds left for the answer to travel back.
 When an operation parks, the command prints `running: <command>` and how to read its answer.
 The next command of that tool reads the finished answer under `earlier:` without running, or refuses with `BUSY` if the answer is still running.
 The browser’s `stop` is an exception: it ends an open or a read and drops their parked answers, but reads a finished action or picture back first.
@@ -199,8 +199,8 @@ The crewmate waits for the existing `write-answered` outcome instead of authorin
 `ask-ahead '<json list>'` asks the captain once for the calls a job needs before it makes them: one to eight rows, each `{"name", "action", "input", "reason"}`, its input an example in the action's own shape (`docs/integrations.md`, "Asking ahead").
 Nothing runs; it prints each row's state (asking, allowed, same or refused) under a note saying what waits on the app's card, and a list that is not JSON, not a list or malformed exits 2.
 A task on this Mac is granted it whenever the host has a command process, and a task on a computer that runs work where the home says it reaches them (`docs/integrations.md`, "On a computer that runs work").
-A Pi job carries the integration command's reply. An older launcher that sends a shell deadline can park it for a later command instead.
-On a work computer, a call has its own wait for the home. A call not yet sent when that wait ends is never sent later.
+A Pi job carries the integration command's reply, while an older launcher that sends a shell deadline can park it for a later command.
+On a work computer, a call not yet sent when the wait for the home ends is never sent later.
 
 ## The files command
 
@@ -209,8 +209,7 @@ The bare command names the computers, `ls <computer>:<folder>` lists a folder on
 A missing or extra target, or one with no computer before its path, exits 2 before reaching the app.
 Every decision stays the home's `FileRouter`: a refused path, a computer out of reach and a task that is not running each print its words as an error with exit 1 (`REFUSED`).
 A copy's help tells the crewmate to read it where it is and never to print, quote or paste its content.
-A Pi job carries the original copy's reply when it finishes. A copy that parks on the lookup path instead is read back by a later files command, which says "this command was not run".
-On a computer that runs work, a call waits on this Mac at most until 750 milliseconds before the command would be given up, as the integrations command's does.
+A Pi job carries the original copy's reply, while a parked reply is read back by a later files command that says "this command was not run".
 
 ## The feedback command
 

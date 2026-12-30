@@ -10,7 +10,6 @@ import {
   type HostLoadOutcome,
   type HostPageEvents,
 } from "@core/host";
-import { inputThroughFrames } from "../offscreenInput";
 import {
   type AskGrants,
   endAsks,
@@ -30,9 +29,8 @@ import {
   streamCapture,
   withinCapture,
 } from "../pageProtocol";
-import { besideStill, isInput, stillDone } from "../pageStill";
-import type { SessionSend } from "../taskBrowserFrames";
-import { type CdpPipe, SESSION_GONE } from "./cdpPipe";
+import { besideStill, stillDone } from "../pageStill";
+import type { CdpPipe } from "./cdpPipe";
 import { PageFrameIds } from "./pageFrameIds";
 import { RequestMakers } from "./requestMakers";
 
@@ -218,9 +216,6 @@ type LoadWait = {
   certificate?: string;
 };
 
-/** A frame inside a frame from another site: two frames deep from the page. */
-const NESTED_FRAME = 2;
-
 /**
  * Make a page Chrome has attached and holds before its first document
  * runs: hear its requests and prepare it as every engine does. The engine
@@ -230,30 +225,12 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const { pipe, sessionId, targetId, events, open } = input;
   // No session is the page's own document, as on the built-in engine; a
   // frame from another site is reached through its own.
-  const reach: SessionSend = async <T = Record<string, unknown>>(
-    method: string,
-    params?: Record<string, unknown>,
-    to?: string,
-  ): Promise<T> => {
-    try {
-      return await pipe.send<T>(method, params ?? {}, to ?? sessionId);
-    } catch (error) {
-      // A press whose click closes its own frame landed, so it is no failure
-      // (`endingWithFrame`, as the built-in engine's frames do).
-      if (to && isInput(method) && error instanceof Error && error.message.endsWith(SESSION_GONE)) {
-        return {} as T;
-      }
-      throw error;
-    }
-  };
-  // The page is laid out at one device pixel per point, and Chrome on a 2x
-  // screen then sends a pointer event aimed at a frame nested inside another
-  // site's frame to the outer frame (issue 2623). So an event over such a
-  // frame goes on its own session. Every other event stays on the page's, the
-  // only session Chrome reports the start of a `draggable` drag through.
-  const routed = inputThroughFrames(reach, () => state.frames, NESTED_FRAME);
   const shared: ProtocolPage = {
-    sendTo: routed,
+    sendTo: <T = Record<string, unknown>>(
+      method: string,
+      params?: Record<string, unknown>,
+      to?: string,
+    ): Promise<T> => pipe.send<T>(method, params ?? {}, to ?? sessionId),
     events,
     onRefused: open.onRefused,
     allow: open.allow,
@@ -267,6 +244,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // A frame Chrome could not prepare stays held: its preparation is what
   // holds its own frames and workers for the core.
   const state = protocolState(shared, input.viewport, true);
+  state.screenScale = true;
   let closed = false;
   let url = "";
   let title = "";

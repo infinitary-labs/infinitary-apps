@@ -708,8 +708,9 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   );
 
   // Issue 2623: the person's own press takes the pointer path that moves onto
-  // the target and waits for its hover, not the crewmate's click. Run at a
-  // forced 1x and 2x so the case fails without the fix on any screen.
+  // the target and waits for its hover, not the crewmate's click. At a
+  // forced 2x it is the case that fails without the fix, and 1x is its control, so
+  // it fails on any screen.
   it.each([1, 2])(
     "takes the person's own press on a button in a frame inside a frame from another site, at %ix",
     async (scale) => {
@@ -729,18 +730,25 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   );
 
   // The review of the issue 2623 fix: a site's own drag and drop in a frame
-  // from another site works on a 1x screen as it does without the fix.
-  it("drops a draggable button in a frame from another site on a 1x screen", async () => {
-    const { open } = await opening();
-    const page = await engine(undefined, undefined, undefined, undefined, 1).open(open);
-    await page.load(`http://${PUBLIC_NAME}:${site.port}/drags-top`);
-    await until(() => textOf(page, "Drop here"));
-    const source = await targetNamed(page, "Drag me", "button");
-    const destination = await targetNamed(page, "Drop here", "button");
-    expect(await page.drag(source, destination)).toBe(true);
-    expect(await until(() => textOf(page, "Dropped here"))).toBe("Dropped here");
-    page.close();
-  });
+  // from another site, and in one nested in it, works at a 1x and a 2x screen.
+  it.each([
+    ["a frame", "/drags-top", 1],
+    ["a frame inside a frame", "/drags-nested-top", 1],
+    ["a frame inside a frame", "/drags-nested-top", 2],
+  ] as const)(
+    "drops a draggable button in %s from another site at %ix",
+    async (_where, path, scale) => {
+      const { open } = await opening();
+      const page = await engine(undefined, undefined, undefined, undefined, scale).open(open);
+      await page.load(`http://${PUBLIC_NAME}:${site.port}${path}`);
+      await until(() => textOf(page, "Drop here"));
+      const source = await targetNamed(page, "Drag me", "button");
+      const destination = await targetNamed(page, "Drop here", "button");
+      expect(await page.drag(source, destination)).toBe(true);
+      expect(await until(() => textOf(page, "Dropped here"))).toBe("Dropped here");
+      page.close();
+    },
+  );
 
   it("never reloads the answer to a form that was sent", async () => {
     const { open } = await opening();

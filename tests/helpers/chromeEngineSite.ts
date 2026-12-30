@@ -381,6 +381,9 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     // A `draggable` button dropped on another, both in a frame from another site.
     "/drags-top": `<!doctype html><title>Drags</title><style>body{margin:0}iframe{border:0;width:400px;height:200px}</style><iframe src="http://localhost:${site.port}/drags-frame"></iframe>`,
     "/drags-frame": `<!doctype html><title>Frame</title><style>body{margin:0}button{display:block;width:300px;height:60px}</style><button draggable="true" ondragstart="event.dataTransfer.setData('text/plain','a')">Drag me</button><button ondragover="event.preventDefault()" ondrop="event.preventDefault();this.textContent='Dropped here'">Drop here</button>`,
+    // The same dragging, in a third site's frame inside a second site's frame.
+    "/drags-nested-top": `<!doctype html><title>Drags</title><style>body{margin:0}iframe{border:0;width:400px;height:200px}</style><iframe src="http://localhost:${site.port}/drags-nested-middle"></iframe>`,
+    "/drags-nested-middle": `<!doctype html><title>Middle</title><style>body{margin:0}iframe{border:0;width:400px;height:150px}</style><iframe src="http://127.0.0.1:${site.port}/drags-frame"></iframe>`,
     // A copy button on the page and one in a frame from another site.
     "/copies": `<!doctype html><title>Copies</title><style>body{margin:0}button{display:block;width:300px;height:60px}iframe{border:0;width:400px;height:160px}</style>${copiesNothing("Copy on the page")}<iframe src="http://localhost:${site.port}/copies-frame"></iframe>`,
     "/copies-frame": `<!doctype html><title>Frame</title><style>body{margin:0}button{display:block;width:300px;height:60px}</style>${copiesNothing("Copy in the frame")}`,

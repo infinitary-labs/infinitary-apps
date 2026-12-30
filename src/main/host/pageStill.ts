@@ -1,5 +1,6 @@
 import type { ProtocolState } from "./pageProtocol";
 import { pointerArrives } from "./pointerArrival";
+import { type LayoutMetrics, pixelsPerPoint } from "./screenScale";
 import type { SessionSend } from "./taskBrowserFrames";
 import type { ProtocolSend } from "./wheelScroll";
 
@@ -189,9 +190,10 @@ export async function takeStill(
   const giveUp = setTimeout(lose, STILL_LOST_MS);
   const shoot = async (): Promise<string | undefined> => {
     if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
-    const { cssVisualViewport: view } = await send<{
-      cssVisualViewport: { pageX: number; pageY: number };
-    }>("Page.getLayoutMetrics");
+    const metrics = await send<
+      LayoutMetrics & { cssVisualViewport: { pageX: number; pageY: number } }
+    >("Page.getLayoutMetrics");
+    const view = metrics.cssVisualViewport;
     // One asked for now would draw the new document at the still's scale, with nothing waiting for it.
     if (lost) return undefined;
     const { data } = await send<{ data: string }>("Page.captureScreenshot", {
@@ -202,7 +204,7 @@ export async function takeStill(
         y: view.pageY,
         width: size.width,
         height: size.height,
-        scale: STILL_SCALE,
+        scale: state.screenScale ? STILL_SCALE / pixelsPerPoint(metrics) : STILL_SCALE,
       },
     });
     return data;

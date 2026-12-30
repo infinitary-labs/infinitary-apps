@@ -1132,10 +1132,32 @@ with an older computer they are plain buttons and press as Auto.
 - A pick starts nothing: it shows in the button, "Critique with" and the model's name in the accent color, and Auto clears it.
   It is a part of the card's draft beside the answers ("Unsent picks on the phone" above), so it shows on every other screen a moment later and goes with the card.
 - The press carries it as `reviewModel` beside the answers (`PhoneReviewModels.pick`), only when it was made on that button and the computer reads picks.
-- The menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
+- `PhoneMenuSplit` draws the pill for this menu and the approval's, and its menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
   With an iPad's keyboard ⌥⌘2 opens the shown card's menu.
 
 The `cards-swipe` part picks a model on each of the three buttons and reads the pick on the computer, and on the iPad opens the menu with ⌥⌘2, picks with ↓ and Return and closes it with Escape.
+
+### The approval's settings menu
+
+A ready plan's approval carries the settings menu the computer's does (`docs/task-graph.md`,
+"Settings picked at approval"),
+on Android too,
+while the computer's welcome lists `build-menu` and marks the action `builds`;
+with an older computer it is a plain button and approves with the usual settings.
+
+- `PhoneBuildSplit` draws it on the same pill as the review button's, as the card's primary button.
+  A tap on the words approves.
+  A tap on the chevron, or a long press on the words, opens the menu: Usual settings, then a row for each setting with its value now, which opens its choices.
+- The rows are read from the computer (`inf:cards:build-menu`) each time the menu opens, naming the computer picked, since a model's room is that computer's.
+  `PhoneBuildMenu` in the kit keeps, words and sends the picks.
+- A start time is picked on the system's own wheel in a sheet, which Set keeps and Cancel leaves alone.
+  The computer reads the clock time in the phone's time zone.
+- A pick starts nothing and never changes the button's words: the picks stand in one line above the buttons (`card-build-picks`) until Usual settings clears them.
+  They are a part of the card's draft, as a review button's model is.
+- The press carries them as `buildSettings` beside the answers, only on the button they were picked for.
+  With an iPad's keyboard ⌥⌘1 opens the shown card's menu.
+
+The `cards-swipe` part approves one plan with nothing picked and one with a model, a start time, a priority and merging picked, and reads both plans' builds on the computer.
 
 ### Text size
 

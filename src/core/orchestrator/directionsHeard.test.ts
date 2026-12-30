@@ -23,6 +23,7 @@ import {
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { mergeDirectionOf, mergeQuestion } from "../decisions/mergeQuestion";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { openInMemoryDatabase } from "../storage/db";
 import { keptYeses } from "../tasks/alreadyAllowed";
@@ -448,7 +449,7 @@ describe("a Keep click on a correction offer hears only its own reach", () => {
 describe("only a confirmed current revision is a yes", () => {
   const HARBOR = { id: "repo-harbor", name: "harbor", path: "/projects/harbor" };
 
-  it("hears a later revision only from its own citation, and lists only confirmed ones as kept yeses", () => {
+  it("hears a later revision only from its own citation, and lists only confirmed ones as kept yeses and as directions a merge may rest on", () => {
     const knowledge = new KnowledgeService({
       projects: { get: (id) => (id === HARBOR.id ? HARBOR : undefined), list: () => [HARBOR] },
     });
@@ -458,6 +459,11 @@ describe("only a confirmed current revision is a yes", () => {
     if (!record) throw new Error("No task.");
     const yeses = () =>
       keptYeses(tasks, record, undefined, knowledge.directions).map((y) => y.card);
+    /** The directions the merge question offers as permitting a merge. */
+    const merges = () =>
+      Object.keys(
+        mergeQuestion(knowledge.directions.applying(HARBOR.id).map(mergeDirectionOf)).criteria,
+      ).filter((choice) => choice.startsWith("merge:"));
     const add = (id: string, text: string, by = {}) =>
       knowledge.directions.change(
         { op: "add", id, scope: HARBOR.id, text, reason: "Kept.", heard: { from: "turn" } },
@@ -466,6 +472,7 @@ describe("only a confirmed current revision is a yes", () => {
     add("staging", "Run the staging check without asking.", CONFIRMED);
     add("typed-only", "Run the slow check without asking.");
     expect(yeses()).toEqual(["d:staging"]);
+    expect(merges()).toEqual(["merge:d:staging"]);
     knowledge.directions.change(
       {
         op: "revise",
@@ -488,6 +495,7 @@ describe("only a confirmed current revision is a yes", () => {
     expect(yeses()).toEqual(["d:staging"]);
     knowledge.directions.change({ op: "pause", id: "d:staging", reason: "Stop it for now." });
     expect(yeses()).toEqual([]);
+    expect(merges()).toEqual([]);
   });
 
   // Outside request #3225: a yes given before a question is no answer to it, however late it was saved.

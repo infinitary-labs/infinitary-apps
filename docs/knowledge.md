@@ -263,6 +263,7 @@ The notice refuses and decides nothing, and an action that names none of the cap
 At the first start that finds directions saved before confirmation was kept, the app judges each one once, before anything reads it as a yes (`confirmEarlierDirections`, `src/core/orchestrator/directionsUpgrade.ts`).
 One the captain made in the window keeps its yes.
 One heard from a card keeps it when the kept copy of that card shows, in plain sight, exactly the direction's words, and the captain took its one yes with nothing written beside it.
+One on a card that listed directions with a tick each keeps it when they ticked the line with its exact words, whatever else they wrote on the card.
 Every other one that was heard, and any the app is unsure of, becomes guidance and goes on one card, once, with a tick for each and none ticked.
 One the first mate had saved on its own judgment stays guidance and is not asked about.
 The pass is recorded in the inbox with no task, so no later start repeats it.

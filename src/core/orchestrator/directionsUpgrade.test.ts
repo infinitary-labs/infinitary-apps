@@ -49,8 +49,9 @@ const CLOSED: Record<string, Closed & { stays: boolean }> = {
     pressed: "keep",
     stays: true,
   },
+  // As the app draws a correction offer, whose quote keeps its line breaks.
   "offer-at-another-reach": {
-    body: quoted,
+    body: `<p>Keep this rule?</p><blockquote style="white-space:pre-wrap">${WORDS}</blockquote>`,
     actions: [ONCE, { id: "keep-other", label: "Keep everywhere" }, KEEP],
     pressed: "keep-other",
     stays: true,
@@ -67,6 +68,30 @@ const CLOSED: Record<string, Closed & { stays: boolean }> = {
     actions: [KEEP],
     pressed: "keep",
     answers: ticks("else"),
+    stays: false,
+  },
+  "ticked-with-a-note": {
+    body: `<fieldset>${box("ticked-with-a-note", WORDS)}${box("else", "Another rule.")}</fieldset>`,
+    actions: [KEEP],
+    pressed: "keep",
+    answers: [
+      ...ticks("ticked-with-a-note"),
+      { name: "anything_else", values: [], written: "Thanks for asking.", changed: true },
+    ],
+    stays: true,
+  },
+  // Its words stand on the card, but not on the line the person ticked.
+  "ticked-beside-other-words": {
+    body: `<p>${WORDS}</p><fieldset>${box("ticked-beside-other-words", "Another rule.")}</fieldset>`,
+    actions: [KEEP],
+    pressed: "keep",
+    answers: ticks("ticked-beside-other-words"),
+    stays: false,
+  },
+  "made-invisible": {
+    body: `<p>Keep the rule?</p><blockquote style="opacity:0">${WORDS}</blockquote>`,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
     stays: false,
   },
   "other-words": {

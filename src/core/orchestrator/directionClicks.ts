@@ -51,7 +51,9 @@ function* elements(nodes: readonly Node[]): Generator<Node> {
 
 /** Whether something on the element could keep its words from the person's eyes. */
 const mayHide = (node: Node) =>
-  ["hidden", "style", "inert"].some((name) => node.attribs?.[name] !== undefined) ||
+  ["hidden", "inert"].some((name) => node.attribs?.[name] !== undefined) ||
+  // The one style the app's own cards put on quoted words, which only keeps their line breaks.
+  (node.attribs?.style ?? "white-space:pre-wrap") !== "white-space:pre-wrap" ||
   ["details", "template", "noscript", "dialog"].includes(tagOf(node));
 
 type Offered = {
@@ -307,8 +309,10 @@ function* sightedText(
 /**
  * Whether a card closed before figures named their reach was a clear yes to a
  * direction's exact words: they stood in plain sight, the person pressed its
- * one yes (or a Keep of an offer that `offers` several reaches), wrote nothing
- * beside it, and ticked them where they stood in a list. Anything else is unsure.
+ * one yes (or a Keep of an offer that `offers` several reaches) and wrote
+ * nothing beside it. Where a card listed directions by id, the yes is their own
+ * tick on the line with its words, which a note on the card does not take
+ * back. Anything else is unsure.
  */
 export function cardShowed(
   card: { body: string; actions: readonly Action[]; answers: readonly CardAnswer[] },
@@ -318,7 +322,6 @@ export function cardShowed(
 ): boolean {
   const yes = card.actions.filter(saysYes);
   if (!yes.some((action) => action.id === actionId) || (yes.length > 1 && !offers)) return false;
-  if (wroteIn(card)) return false;
   // Compared with no spacing at all, since markup inside a sentence breaks its text anywhere.
   const bare = (value: string) => value.replace(/\s+/g, "");
   const words = bare(text);
@@ -328,9 +331,12 @@ export function cardShowed(
   const listed = [...elements(nodes)].flatMap((node) =>
     tagOf(node) === "input" && node.attribs?.value?.startsWith("d:") ? [node.attribs.value] : [],
   );
-  if (listed.length > 0 && !picked.includes(`d:${id}`)) return false;
+  if (listed.length > 0) {
+    if (!picked.includes(`d:${id}`)) return false;
+  } else if (wroteIn(card)) return false;
   const parts = [...sightedText(nodes)];
-  const sides = new Set(parts.map((part) => part.option));
+  const sides =
+    listed.length > 0 ? new Set([`d:${id}`]) : new Set(parts.map((part) => part.option));
   return [...sides].some(
     (side) =>
       (side === undefined || picked.includes(side)) &&

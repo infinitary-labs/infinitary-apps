@@ -1721,9 +1721,21 @@ internal fun CardChoices(
     }
     if (broughtOver > 0 && actions.isNotEmpty() && !card.isPast) BroughtOver(broughtOver, clearsBroughtOver, onClearBroughtOver)
     if (build != null && !card.isPast) actions.firstNotNullOfOrNull(build.picks)?.let { BuildPicksLine(it) }
+    val buttons = remember { BringIntoViewRequester() }
+    /**
+     * Counts the settings picked on this screen: each can lengthen the line above the buttons and push them past the
+     * card's edge, where a pick kept from before or made on another screen leaves the card where it is read.
+     */
+    var picksHere by remember(card.id) { mutableIntStateOf(0) }
+    val chrome = LocalHomeChrome.current
+    LaunchedEffect(card.id, picksHere) {
+        if (picksHere == 0) return@LaunchedEffect
+        chrome.standsForReveal()
+        buttons.bringIntoView()
+    }
     // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
+        Modifier.fillMaxWidth().bringIntoViewRequester(buttons).padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End),
     ) {
         leading?.invoke()
@@ -1750,8 +1762,9 @@ internal fun CardChoices(
             }
             if (build != null && !card.isPast && PhoneBuildMenu.offers(action)) {
                 val id = action["id"].text.orEmpty()
+                val choices = BuildSettingsChoices(build.picks, build.read) { on, change -> build.choose(on, change); picksHere += 1 }
                 BuildSettingsButton(
-                    id, label, build, build.picks(action),
+                    id, label, choices, build.picks(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
                     enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
                 ) { onChoose(action) }
@@ -1798,6 +1811,18 @@ private class CardSidesFocus {
     val back = Side()
 }
 
+/**
+ * Waits until buttons at the card's foot can scroll into view after something above them grew. While reading holds the
+ * chrome aside, the card's drawn edge stands above its scroller's own bottom, where the buttons would come into view
+ * behind the bottom row, so the chrome comes back first and its room settles.
+ */
+private suspend fun HomeChrome?.standsForReveal() {
+    this?.showAll()
+    if (this != null) snapshotFlow { hidden || fold == 0f }.first { it }
+    // The first frame lays out that room and the new height, which the scroller reads in the second.
+    repeat(2) { withFrameNanos {} }
+}
+
 @Composable
 private fun DiscardQuestion(enabled: Boolean, face: CardFacePlace?, answer: (Boolean) -> Unit) =
     ConfirmQuestion(PhoneMessages.`cardMergeDiscardConfirm`(), PhoneMessages.`cardMergeDiscard`(), danger = true,
@@ -1829,12 +1854,7 @@ private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: St
     }
     LaunchedEffect(cancel) {
         cancel.requestFocus()
-        // While reading holds the chrome aside, the card's drawn edge stands above its scroller's own bottom, where the
-        // buttons would come into view behind the bottom row, so the chrome comes back first and its room settles.
-        chrome?.showAll()
-        if (chrome != null) snapshotFlow { chrome.hidden || chrome.fold == 0f }.first { it }
-        // The first frame lays out that room and the question's height, which the scroller reads in the second.
-        repeat(2) { withFrameNanos {} }
+        chrome.standsForReveal()
         whole.bringIntoView()
         buttons.bringIntoView()
         face?.keepsInView { buttonsAt }

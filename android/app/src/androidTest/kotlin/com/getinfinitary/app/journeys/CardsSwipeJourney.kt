@@ -500,6 +500,11 @@ class CardsSwipeJourney : CardBodyJourney() {
         pickBuildSetting("priority", "priority:high")
         pickBuildSetting("merging", "merging:own")
         waitForBuildPicks("Starts at 9:30 PM, $model, High priority and Merges on its own")
+        waitFor("the line of picks leaving the approval whole on the card") {
+            val card = CardNodes.bounds(instrumentation, "card-scroll")
+            val button = CardNodes.layout(instrumentation, "card-action-approve")?.bounds
+            card != null && button != null && button.top >= card.top && button.bottom <= card.bottom
+        }
         assertEquals("A pick leaves the button's words as they are", words, reveal(approve, "the plan's approval").text)
         val start = JSONObject().put("time", "21:30").put("zone", ZoneId.systemDefault().id)
         val kept = waitForBuildDraft(JSONObject().put("model", modelKey).put("priority", "high").put("merging", "own").put("start", start))

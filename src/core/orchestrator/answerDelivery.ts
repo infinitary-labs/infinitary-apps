@@ -1,3 +1,5 @@
+import type { ActionName } from "@shared/actions";
+import { type CardPlace, shownToCaptain } from "@shared/cardPlace";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import { cutText } from "@shared/textCut";
@@ -74,6 +76,33 @@ export type DeliveryNote = DeliveryEntry extends infer E
     ? Omit<E, "at">
     : never
   : never;
+
+/**
+ * What one change the first mate made through the catalog notes for the
+ * messages its turn read: always its record entry. A card it brought forward
+ * is also the message's answer, the one the captain asked to see, so the
+ * message ends answered on it, but only a card they can see after the move:
+ * one on the stack or ended, or a closed card, which has no place and opens
+ * read-only. One that waits off the stack for a merge or its author's answer
+ * came nowhere, so the message keeps its one retry, where the first mate can
+ * say what it waits for. `placeOf` reads the card's place after the move.
+ */
+export function appChangeNotes(
+  id: string,
+  action: ActionName | undefined,
+  value: Record<string, unknown> | undefined,
+  placeOf: (cardId: string) => CardPlace | undefined,
+): DeliveryNote[] {
+  const notes: DeliveryNote[] = [
+    { outcome: "action", kind: "record", tool: "app_change", ref: id },
+  ];
+  const cardId = action === "show-card" ? value?.cardId : undefined;
+  if (typeof cardId !== "string") return notes;
+  const place = placeOf(cardId);
+  if (place === undefined || shownToCaptain(place))
+    notes.push({ outcome: "action", kind: "shown", tool: "app_change", ref: cardId });
+  return notes;
+}
 
 const ACTION_KINDS: readonly string[] = [
   "card",

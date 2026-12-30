@@ -127,7 +127,7 @@ What the first mate did is recorded where the call succeeds (a typed result, nev
 - a card closed (`close_card`), and a reaction (an emote mark in the turn's words, `src/core/orchestrator/emoteMarks.ts`);
 - a card the first mate brought forward (`app_change` show-card, an open card or a closed one), as `shown` with the card's id beside the change's own record:
   the catalog's trail names the card it showed (`catalogDispatch.ts`),
-  and `FirstmateAgent.appActionRecorded` records it only when the captain can see the card after the move,
+  and the first mate records it (`appChangeNotes` in `answerDelivery.ts`) only when the captain can see the card after the move,
   its place on the stack or ended (`shownToCaptain`),
   or a closed card,
   which has no place and comes back read-only;

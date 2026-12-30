@@ -5,7 +5,6 @@ export type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAge
 import { createHash, randomUUID } from "node:crypto";
 import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
-import { shownToCaptain } from "@shared/cardPlace";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { isFeedbackRequest } from "@shared/feedback";
 import type { LastTurnReply } from "@shared/lastTurn";
@@ -25,7 +24,7 @@ import type { MessageFile } from "../overflow";
 import { onceOnDisk } from "../session/onceOnDisk";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
-import type { DeliveryNote } from "./answerDelivery";
+import { appChangeNotes, type DeliveryNote } from "./answerDelivery";
 import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
 import { callSource } from "./askAttribution";
 import { AskCapture } from "./askCapture";
@@ -209,21 +208,12 @@ export class FirstmateAgent {
     pausing: false,
   };
 
-  /**
-   * A change the first mate made through the catalog: a direction kept tucks,
-   * the rest tick. A card it brought forward that the captain can see after
-   * the move (on the stack, ended, or closed, with no place) is also the
-   * message's answer; one still waiting off the stack leaves it its retry.
-   */
+  /** A change the first mate made through the catalog: a direction kept tucks, the rest tick. */
   appActionRecorded(id: string, action?: ActionName, value?: Record<string, unknown>): void {
     this.asks.attach(id, "app_change");
-    this.noteDelivery({ outcome: "action", kind: "record", tool: "app_change", ref: id });
-    const cardId = action === "show-card" ? value?.cardId : undefined;
-    if (typeof cardId === "string") {
-      const place = this.options.supervisor.cards.place(cardId);
-      if (place === undefined || shownToCaptain(place))
-        this.noteDelivery({ outcome: "action", kind: "shown", tool: "app_change", ref: cardId });
-    }
+    const { cards } = this.options.supervisor;
+    for (const note of appChangeNotes(id, action, value, (card) => cards.place(card)))
+      this.noteDelivery(note);
     this.replyEmote(action === "direction" && value?.op !== "retire" ? "tuck" : "tick");
   }
 

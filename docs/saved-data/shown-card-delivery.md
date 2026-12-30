@@ -1,7 +1,7 @@
 # A card brought forward in a message's delivery facts
 
 A message's `captain_asks.delivery_facts` may hold an action entry of kind `shown`:
-a card the first mate brought forward with `app_change` show-card, its id in `ref` (`FirstmateAgent.appActionRecorded`; `docs/task-capture.md`, "Answer delivery").
+a card the first mate brought forward with `app_change` show-card, its id in `ref` (`appChangeNotes` in `answerDelivery.ts`; `docs/task-capture.md`, "Answer delivery").
 It is written only for a card the captain can see after the move: one on the stack or ended, or a closed card, which has no place.
 A card that stays off the stack, waiting for its merge or its author's answer, writes no entry.
 The same facts may hold `answerReadAt`,

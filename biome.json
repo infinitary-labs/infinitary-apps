@@ -856,6 +856,7 @@
         "!src/core/secrets/settings.started.test.ts",
         "!src/core/utilityQos.test.ts",
         "!src/core/taskKeeper.integration.test.ts",
+        "!src/core/programDescriptors.integration.test.ts",
         "!src/core/taskPrograms.integration.test.ts",
         "!src/core/workspace/repoRegistry.test.ts",
         "!src/core/workspace/repoRegistry.addBack.test.ts",

@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { deferred } from "../helpers/deferred";
 import { fakeBridge } from "./bridge";
-import { seededHome, subscribed } from "./freshHome";
+import { freshHome, subscribed } from "./freshHome";
 import { openWindow } from "./window";
 
 /**
@@ -37,7 +37,7 @@ const BOOK: RunbookView = {
 test("a runbook's switch in a phone's Settings stands at its new value at the press, and goes back when refused", async () => {
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "darwin");
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
-  const bridge = fakeBridge(subscribed(await seededHome()));
+  const bridge = fakeBridge(subscribed(freshHome()));
   bridge.answer("inf:devices:this-mac", PAIRED);
   let kept = BOOK;
   bridge.answer("inf:settings:runbooks:get", () => [kept]);

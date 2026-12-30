@@ -160,6 +160,11 @@ async function harbour(
 
 const shownId = (id: string) =>
   `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${id}"]`;
+/**
+ * The shown card takes the keyboard from the Tasks panel as it arrives. A row's scripted press
+ * counts only while that panel holds it, so the next one waits for this.
+ */
+const heldByCard = (page: Page, id: string) => expect(page.locator(shownId(id))).toBeFocused();
 const asideAtHome = async (two: Two, id: string) =>
   (await two.home.page.evaluate(() => window.infinitary.cards.list())).find(
     (card) => card.id === id,
@@ -299,7 +304,7 @@ test("a Tasks row whose card is put aside shows that card before the link carrie
       expect(await asideAtHome(two, "card-leg-one")).toBe(true);
       link.release();
       await expect.poll(() => asideAtHome(two, "card-leg-one")).toBe(false);
-      await expect(page.locator(shownId("card-leg-one"))).toBeVisible();
+      await heldByCard(page, "card-leg-one");
     });
 
     await test.step("a press the drop took goes back aside with the reason, and is not made later", async () => {
@@ -530,6 +535,7 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
         () => pressRow(page, key(leg)),
         nowFrame(page).locator(":root"),
       );
+      await heldByCard(page, `card-${leg}`);
     }
 
     const url = await share(page);

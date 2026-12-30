@@ -43,6 +43,8 @@ vi.mock("node:child_process", async (load) => ({
 
 const PLATFORMS = ["linux", "darwin", "win32"] as const;
 
+const DOCKER_DESKTOP_MOUNT = String.raw`3196 80 0:172 / /Docker/host rw,noatime - 9p C:\134Program\040Files\134Docker\134Docker\134resources rw,aname=drvfs;path=C:\Program Files\Docker\Docker\resources;symlinkroot=/mnt/,cache=5,access=client,msize=65536,trans=fd,rfd=3,wfd=3`;
+
 /** What is asked about, in a task's folder at `task`. */
 const ASKED = ["task", "task/work/lab", "task/note.txt"] as const;
 
@@ -125,11 +127,27 @@ describe("whether something is mounted in a task's folder", () => {
     expect(await folderMounts(join(home, "task"))).toBe("none");
   });
 
+  it("pull request 3088: reads a Docker Desktop line with spaces in its options", async () => {
+    const { home } = laidOut();
+    const task = join(home, "task");
+    nothingMounted();
+    mounts.answer = `${mountList()}${DOCKER_DESKTOP_MOUNT}\n`;
+    expect(await folderMounts(task)).toBe("none");
+    mounts.at = [join(task, "work", "lab")];
+    mounts.answer = `${mountList()}${DOCKER_DESKTOP_MOUNT}\n`;
+    expect(await folderMounts(task)).toBe("mounted");
+  });
+
   it.each<[system: (typeof PLATFORMS)[number], answers: string, answer: () => string | Error]>([
     ["linux", "an error", () => Object.assign(new Error("permission denied"), { code: "EACCES" })],
     ["linux", "no such list", () => Object.assign(new Error("no /proc"), { code: "ENOENT" })],
     ["linux", "nothing", () => ""],
     ["linux", "a list cut inside its last line", () => mountList().slice(0, -140)],
+    [
+      "linux",
+      "a line that stops before the dash, from pull request 3088",
+      () => `${mountList()}748 731 0:47 / /dev/shm/volume\n`,
+    ],
     ["linux", "a line of another shape", () => `${mountList()}/dev/sda1 /mnt ext4 rw 0 0\n`],
     ["darwin", "an error", () => new Error("Command failed: /sbin/mount")],
     ["darwin", "nothing", () => ""],

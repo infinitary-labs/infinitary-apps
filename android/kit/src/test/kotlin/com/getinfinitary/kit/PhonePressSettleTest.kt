@@ -102,7 +102,7 @@ class PhonePressSettleTest {
         h.choose(first)
         val second = h.returns(first, seq = 1)
         // Sent before the press reached the computer, so it still holds the card.
-        second.frame("t" to "push", "seq" to 1, "channel" to PhoneContract.cards, "payload" to StandInComputer.home)
+        second.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to StandInComputer.home)
         runCurrent()
         assertEquals("Still drawn as pressed", stage - "c-chart", h.shown)
         assertNull("Not called unconfirmed by an older list", h.session.changeNotice.value)

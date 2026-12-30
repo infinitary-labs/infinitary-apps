@@ -29,6 +29,7 @@ import {
   canonical,
   clean,
   EVERYWHERE_SCOPE,
+  evenSpacing,
   type KnowledgeActor,
   MAX,
   PRIVATE_SCOPE,
@@ -124,7 +125,7 @@ export type DirectionBy = {
   confirm?: Omit<KnowledgeDirectionConfirmed, "at">;
   /** When the captain gave the cited words, where the record says; without it they count as given now. */
   heardAt?: number;
-  /** When the click an agent cites was made: it gives one yes, once. */
+  /** When the click an agent cites was made: it gives no yes once anything newer answered its words. */
   clickedAt?: number;
   /** The app's own retirement, at the end the confirmed words named. */
   host?: true;
@@ -143,12 +144,11 @@ function wordsKey(row: {
   scope: string;
   until?: KnowledgeDirectionUntil | undefined;
 }): string {
-  return canonical({ text: row.text, scope: row.scope, until: row.until?.taskId ?? null });
-}
-
-/** The words and reach one cited click was for, whichever direction saves them. */
-function clickKey(row: { text: string; scope: string }): string {
-  return canonical({ text: row.text, scope: row.scope });
+  return canonical({
+    text: evenSpacing(row.text),
+    scope: row.scope,
+    until: row.until?.taskId ?? null,
+  });
 }
 
 /**
@@ -386,7 +386,7 @@ export class StandingDirections {
           ...this.row(row),
           retired: row.retired,
           createdAt: row.createdAt,
-          history: rows.map(({ heard, until, confirmed, ...revision }) => ({
+          history: rows.map(({ heard, until, confirmed, paused: _paused, ...revision }) => ({
             ...revision,
             ...replaced(revision, history),
             ...(heard ? { heard } : {}),
@@ -472,15 +472,15 @@ export class StandingDirections {
         : kept
           ? { taskId: kept.task, key: kept.key ?? kept.task }
           : previous?.until;
-    const { card } = asked.confirm ?? {};
-    const click =
-      card !== undefined && asked.clickedAt !== undefined
-        ? ([card, asked.clickedAt, clickKey({ text, scope })] as const)
-        : undefined;
-    // A click that already gave these words their yes gives no second one: the
-    // yes it gave may have been paused, changed or ended since.
+    const { clickedAt } = asked;
+    // A click gives its words no yes once they were confirmed, paused, turned
+    // down or ended after it, whichever direction held them.
     const by: DirectionBy =
-      click && store.clickTaken(...click) ? (asked.ask ? { ask: asked.ask } : {}) : asked;
+      clickedAt !== undefined && clickedAt <= this.answeredAt(store, { text, scope })
+        ? asked.ask
+          ? { ask: asked.ask }
+          : {}
+        : asked;
     if (locked && !by.confirm && !(by.host && change.op === "retire"))
       return this.askChange(
         change.op === "retire" ? "retire" : "revise",
@@ -505,10 +505,12 @@ export class StandingDirections {
         ...(until ? { until } : {}),
         ...(heard ? { heardAt: asked.heardAt ?? at } : {}),
       });
-      if (by.confirm) {
-        if (click) store.takeClick(...click);
-        store.confirmDirection(id, next.revision, { ...by.confirm, at });
-      }
+      if (by.confirm)
+        store.confirmDirection(id, next.revision, {
+          ...by.confirm,
+          // Never before its own click, even where the clock was set back, so that click is spent.
+          at: Math.max(at, clickedAt ?? at),
+        });
       store.askDirection(
         id,
         this.confirmAsk(store, next, until, previous?.waiting, by, { reason, at }),
@@ -519,6 +521,28 @@ export class StandingDirections {
       direction: this.rowOf(store, id),
       ...(previous ? { wasHeard: Boolean(previous.heard), was: this.was(previous) } : {}),
     };
+  }
+
+  /**
+   * When these words at this reach were last confirmed, paused, turned down
+   * or ended, in any direction and in the ones an earlier build kept: a click
+   * made before then no longer says what the person wants of them.
+   */
+  private answeredAt(store: KnowledgeStore, words: { text: string; scope: string }): number {
+    const same = (row: { text: string; scope: string }) =>
+      row.scope === words.scope && evenSpacing(row.text) === evenSpacing(words.text);
+    const times = store.directions().flatMap(({ id }) => {
+      const newestFirst = store.directionHistory(id);
+      return newestFirst.flatMap((row, index) => {
+        if (!same(row)) return [];
+        const next = newestFirst[index - 1];
+        const ended = next && (next.op === "retire" || !same(next)) ? next.at : 0;
+        return [row.confirmed?.at ?? 0, row.paused ?? 0, ended];
+      });
+    });
+    for (const left of store.leftWords())
+      if (same(JSON.parse(left.words) as { text: string; scope: string })) times.push(left.at);
+    return Math.max(0, ...times);
   }
 
   /** The first yes a saved, unconfirmed revision waits for, if it waits for one. */
@@ -542,7 +566,7 @@ export class StandingDirections {
   /**
    * A change to a direction the person confirmed: nothing is saved, and the
    * app's card asks for their click. The same words, reach and end as now
-   * take a waiting change back instead.
+   * take a waiting change back instead, and with a pause are that pause alone.
    */
   private askChange(
     op: "revise" | "retire",
@@ -556,7 +580,10 @@ export class StandingDirections {
     pause: boolean,
   ): KnowledgeDirectionChanged {
     const store = this.handle.open();
-    const same = op === "revise" && wordsKey(to) === wordsKey(previous);
+    // Spacing alone may be the change, so the text is compared as it is too.
+    const same =
+      op === "revise" && to.text === previous.text && wordsKey(to) === wordsKey(previous);
+    const pausesNow = pause && previous.paused === undefined;
     const at = this.handle.now();
     const ask: DirectionAsk =
       op === "retire"
@@ -578,11 +605,11 @@ export class StandingDirections {
       );
     });
     return {
-      op,
+      op: same && pausesNow ? "pause" : op,
       direction: this.rowOf(store, previous.id),
       wasHeard: Boolean(previous.heard),
       was: this.was(previous),
-      ...(same ? { unchanged: true } : { waits: true }),
+      ...(!same ? { waits: true } : pausesNow ? {} : { unchanged: true }),
     };
   }
 
@@ -654,7 +681,9 @@ export class StandingDirections {
   /**
    * The person turned a card's ask down: a first yes they left as guidance
    * is not asked again for the same words, and a change they kept out is
-   * gone. A direction that has moved to another ask since keeps that one.
+   * gone. Either no is newer than any click made before it on those words
+   * (`answeredAt`). A direction that has moved to another ask since keeps
+   * that one.
    */
   decline(card: string, ids: readonly string[]): void {
     const store = this.handle.open();
@@ -665,7 +694,21 @@ export class StandingDirections {
     if (rows.length === 0) return;
     store.transaction(() => {
       for (const row of rows) {
-        if (row.waiting?.kind === "confirm") store.leaveDirection(row.id, wordsKey(row), at);
+        const { waiting } = row;
+        if (waiting && waiting.kind !== "retire")
+          store.leaveDirection(
+            row.id,
+            wordsKey(
+              waiting.kind === "change"
+                ? {
+                    text: waiting.text ?? row.text,
+                    scope: waiting.scope ?? row.scope,
+                    until: waiting.until,
+                  }
+                : row,
+            ),
+            at,
+          );
         store.askDirection(row.id);
       }
     });

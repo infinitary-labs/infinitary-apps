@@ -849,6 +849,8 @@ export class CaptainOverrides {
     const scope = named ?? current?.scope;
     if (!directions || !scope) return undefined;
     const at = past.ending.at;
+    // No card an agent wrote says that a confirmed direction's end would go, so the app's own asks.
+    if (until === null && current?.confirmed && current.until) return undefined;
 
     const kept = this.host.cards.keptWords(card.id, actionId);
     if (kept) {

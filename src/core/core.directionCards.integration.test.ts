@@ -188,8 +188,14 @@ it("pauses a confirmed yes at once and resumes it only by the person's click, a 
     return read instanceof Map && read.get("paused-rule")?.stands;
   };
   expect(standing()).toBe(true);
-  await firstmate({ op: "pause", id: "paused-rule", reason });
+  // The same words sent with a pause are that pause, and say so.
+  expect(
+    await firstmate({ op: "revise", id: "paused-rule", text: ASK, pause: true, reason }),
+  ).toMatchObject({ op: "pause", direction: { revision: 1, paused: expect.any(Number) } });
   expect(standing()).toBe(false);
+  expect((await activity()).join("\n")).toContain(
+    `Paused a standing direction, so it approves nothing until you resume it: “${ASK}”`,
+  );
   await firstmate({ op: "resume", id: "paused-rule", reason });
   await cardUp("app-direction-paused-rule");
   expect(standing()).toBe(false);

@@ -10,7 +10,7 @@
  * 3. A press saves exactly the words shown, or nothing.
  *
  * Bound: one direction, from none and from one already confirmed; every order
- * of up to four steps out of the thirteen below; and one card of one to four
+ * of up to four steps out of the fourteen below; and one card of one to four
  * rules with every choice of ticks. What a card says is read off its drawn
  * body, so the check never asks the code under test what it showed.
  */
@@ -33,7 +33,10 @@ const NEXT_WORDS = "Harbor patch releases go out once their checks pass.";
 const OTHER_WORDS = "Harbor releases wait for a green main check.";
 /** The words the person clicked on a card the first mate wrote, which it may cite. */
 const CITED_WORDS = "Keep harbor's main check green before any release.";
+/** The same words as someone else may space them. */
+const CITED_WORDS_SPACED = " Keep harbor's main check  green\nbefore any release. ";
 const OWN_CARD = "card-fm-harbor";
+const even = (words = "") => words.replace(/\s+/g, " ").trim();
 
 type Change = Parameters<KnowledgeService["directions"]["change"]>[0];
 type Firstmate = Extract<ActionActor, { kind: "firstmate" }>;
@@ -45,7 +48,7 @@ class Home {
   shelf: Shelf = { open: new Map(), past: new Map() };
   /** The words and reach the person's own click last made their yes; null once they have none. */
   yes: Shown | null = null;
-  /** The person's one click on the first mate's own card, until a yes has used it. */
+  /** The person's one click on the first mate's own card, until its words were confirmed, paused, turned down or ended after it. */
   clickLeft = true;
   /** A card as it was drawn before its last change, still open in a slow window. */
   stale: Card | undefined;
@@ -230,10 +233,16 @@ const STEPS: Step[] = [
   { name: "pauses", who: "first mate", run: (h) => h.firstmate({ op: "pause", id: ID, reason }) },
   { name: "resumes", who: "first mate", run: (h) => h.firstmate({ op: "resume", id: ID, reason }) },
   {
+    name: "writes the clicked words without the click",
+    who: "first mate",
+    run: (h) => h.firstmate(write(h, CITED_WORDS_SPACED), said),
+  },
+  {
     name: "cites a click on its own card",
     who: "first mate",
     run: (h) =>
-      h.firstmate(write(h, CITED_WORDS), {
+      // Said again in other spacing, they are the same words.
+      h.firstmate(write(h, h.row()?.text === CITED_WORDS ? CITED_WORDS_SPACED : CITED_WORDS), {
         heard: { from: "card", card: OWN_CARD },
         asksOn: said.asksOn,
         // That card showed the words for this one project, and the host checks the reach.
@@ -285,6 +294,22 @@ async function pressed(home: Home, card: Card | undefined): Promise<void> {
   home.yes = shown;
 }
 
+/** Whether a step answered the clicked words at the reach their card showed: the click before it is spent. */
+function answered(name: string, before: ReturnType<Home["row"]>, after: ReturnType<Home["row"]>) {
+  const clicked = (row?: { text?: string; scope?: string }) =>
+    even(row?.text) === CITED_WORDS && row?.scope === HARBOR.id;
+  const asked = before?.waiting?.kind === "change" ? { ...before, ...before.waiting } : before;
+  return (
+    (name === "presses no" &&
+      before?.waiting !== undefined &&
+      before.waiting.kind !== "retire" &&
+      clicked(asked)) ||
+    (clicked(after) && after?.confirmed !== undefined && after.confirmed !== before?.confirmed) ||
+    (clicked(after) && after?.paused !== undefined && before?.paused === undefined) ||
+    (clicked(before) && !before?.retired && (after?.retired === true || !clicked(after)))
+  );
+}
+
 const stands = (row: ReturnType<Home["row"]>) =>
   row !== undefined && !row.retired && row.confirmed !== undefined && row.paused === undefined;
 
@@ -292,12 +317,11 @@ async function step(home: Home, { name, who, run }: Step): Promise<void> {
   const before = home.row();
   await run(home);
   const after = home.row();
-  const cited = name === "cites a click on its own card" && after?.text === CITED_WORDS;
-  if (cited && stands(after) && (!stands(before) || before?.text !== CITED_WORDS)) {
-    // The person clicked these words at this reach once, and that click gives one yes.
+  const cited = name === "cites a click on its own card" && even(after?.text) === CITED_WORDS;
+  if (cited && stands(after) && (!stands(before) || after?.revision !== before?.revision)) {
+    // The person's click on these words is the newest thing they said of them.
     expect(home.clickLeft).toBe(true);
-    home.clickLeft = false;
-    home.yes = { does: "keep", text: CITED_WORDS, scope: HARBOR.id };
+    home.yes = { does: "keep", text: after?.text ?? "", scope: HARBOR.id };
   } else if (who !== "person") {
     // Rule 2: no yes from the first mate alone, and none of the person's rules reworded or ended.
     if (!stands(before)) expect(stands(after)).toBe(false);
@@ -309,6 +333,7 @@ async function step(home: Home, { name, who, run }: Step): Promise<void> {
         revision: before.revision,
       });
   }
+  if (answered(name, before, after)) home.clickLeft = false;
   if (who === "first mate" && stands(before) && !stands(after)) home.yes = null;
   // Rule 1: whatever stands is what the person's own click last said yes to.
   if (stands(after))

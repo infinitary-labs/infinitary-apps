@@ -9,12 +9,13 @@
 
 import type { CardAnswer } from "@shared/cardAnswers";
 import type { CardAction } from "@shared/cards";
-import type { KnowledgeDirectionHeard } from "@shared/knowledge";
+import { type KnowledgeDirectionHeard, standsAsYes } from "@shared/knowledge";
 import { expect, it } from "vitest";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import type { AgentPastCard } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { InboxStore } from "../storage/inboxStore";
+import { KnowledgeStore } from "../storage/knowledgeStore";
 import { UPGRADE_CARD_ID } from "./directionCardWords";
 import { confirmEarlierDirections } from "./directionsUpgrade";
 
@@ -144,9 +145,10 @@ const CLOSED: Record<string, Closed & { stays: boolean }> = {
 };
 
 function home() {
-  const knowledge = new KnowledgeService({
-    projects: { get: () => undefined, list: () => [] },
-  });
+  const store = KnowledgeStore.inMemory();
+  const open = () =>
+    new KnowledgeService({ store, projects: { get: () => undefined, list: () => [] } });
+  const knowledge = open();
   const inbox = new InboxStore(openInMemoryDatabase());
   const add = (id: string, heard?: KnowledgeDirectionHeard, text = WORDS) =>
     knowledge.directions.change({ op: "add", id, text, reason: "Kept.", ...(heard && { heard }) });
@@ -172,7 +174,7 @@ function home() {
   const run = () => confirmEarlierDirections({ directions: knowledge.directions, inbox, cards });
   const rows = () =>
     knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false });
-  return { knowledge, add, run, rows };
+  return { knowledge, open, add, run, rows };
 }
 
 it("keeps a yes only where the person clicked the exact words, and asks about the rest", () => {
@@ -215,3 +217,29 @@ it("asks once ever: a rule left as guidance, or saved later, joins no second pas
   expect(rows().map((row) => row.waiting)).toEqual([undefined, undefined]);
   expect(rows().map((row) => row.confirmed)).toEqual([undefined, undefined]);
 });
+
+// "The first mate may pause a confirmed yes at once; only a click resumes it": the
+// click the pass read the yes from is the one that yes already used.
+it.each(["the same direction", "another direction"])(
+  "a yes kept from an earlier card stays paused when that card is cited again for %s, across a restart",
+  (where) => {
+    const { knowledge, open, add, run } = home();
+    add("its-words", { from: "card", card: "card-its-words" });
+    run();
+    knowledge.directions.change({ op: "pause", id: "its-words", reason: "Stop it for now." });
+    const { directions } = open();
+    const again = { text: WORDS, reason: "They kept it before." };
+    const { direction, waits } = directions.change(
+      where === "the same direction"
+        ? { op: "revise", id: "its-words", ...again }
+        : { op: "add", id: "again", ...again },
+      { confirm: { from: "card", card: "card-its-words" }, clickedAt: CLICKED_AT },
+    );
+    expect(standsAsYes(direction)).toBe(false);
+    expect({ confirmed: direction.confirmed !== undefined, waits }).toEqual(
+      where === "the same direction"
+        ? { confirmed: true, waits: undefined }
+        : { confirmed: false, waits: undefined },
+    );
+  },
+);

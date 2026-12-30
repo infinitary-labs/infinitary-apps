@@ -315,6 +315,48 @@ describe("what a change that cites none of the turn's words is told first", () =
   });
 });
 
+describe("a cited click changes a confirmed direction only as its card showed", () => {
+  // The person's choice "Changes to a direction you confirmed: its words, reach or end".
+  it("asks on the app's card when the change also drops the task the direction ends with", async () => {
+    const h = setup({
+      silent: true,
+      seedTasks: [{ id: "t-ship", title: "Ship the check", status: "idle" }],
+    });
+    const knowledge = h.knowledge as KnowledgeService;
+    bindDirections(h.agent, knowledge);
+    const old = "Run the staging check before a merge.";
+    const text = "Run the staging and docs checks before a merge.";
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "staging",
+        text: old,
+        until: { task: "t-ship", key: "t-ship" },
+        reason: "Kept on a card.",
+      },
+      CONFIRMED,
+    );
+    const widen = card(
+      h,
+      "Add the docs check?",
+      `<figure data-inf-wording data-inf-reach="first-mate" data-inf-accept="keep"><blockquote data-inf-before>${old}</blockquote><blockquote data-inf-after>${text}</blockquote></figure>`,
+    );
+    h.supervisor.cardActions.act(widen, "keep", "chrome");
+    await tick();
+    await direction(
+      h,
+      { op: "revise", id: "d:staging", text, until: null, from: widen },
+      "The captain chose Keep it.",
+    );
+    expect(readDirection(knowledge, "staging")).toMatchObject({
+      revision: 1,
+      text: old,
+      until: { taskId: "t-ship" },
+      waiting: { kind: "change", text },
+    });
+  });
+});
+
 // INF-11646's approved plan, part keep-reach: a correction offer's Keep
 // saves at the reach its button names, so the captain's click there hears a
 // direction only at that reach. The offer's owner answers each Keep's reach.

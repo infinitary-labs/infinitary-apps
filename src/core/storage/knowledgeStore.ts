@@ -225,8 +225,7 @@ const MIGRATIONS: readonly string[] = [
   // The person's click on a revision's exact words, which alone makes it
   // their yes, and when the first mate paused it; what a direction waits on
   // their click for, one ask at a time; and the words they left as guidance,
-  // which are not asked about again; and each click an agent cited, so one
-  // click gives one yes and never a second after the first was paused or ended.
+  // which are not asked about again.
   // i18n-exempt: SQL, never shown to a person
   `
   CREATE TABLE direction_confirmed (
@@ -252,12 +251,6 @@ const MIGRATIONS: readonly string[] = [
     words TEXT NOT NULL,
     at INTEGER NOT NULL,
     PRIMARY KEY (id, words)
-  );
-  CREATE TABLE direction_clicks (
-    card TEXT NOT NULL,
-    clicked_at INTEGER NOT NULL,
-    words TEXT NOT NULL,
-    PRIMARY KEY (card, clicked_at, words)
   );
   `,
 ];
@@ -291,6 +284,7 @@ export type DirectionRevision = {
   heard: DirectionMark;
   until?: KnowledgeDirectionUntil;
   confirmed?: KnowledgeDirectionConfirmed;
+  paused?: number;
 };
 /** The words, reach and end a waiting change would save; `scope` and `text` only on a `change`. */
 export type DirectionAsk = {
@@ -650,14 +644,15 @@ export class KnowledgeStore {
         // i18n-exempt: SQL, never shown to a person
         .prepare(`SELECT r.revision, r.text, r.origin, r.scope, r.op, r.evidence, r.at,
       h.revision AS marked, h.heard AS heard, u.task_id AS untilTask, u.task_key AS untilKey,
-      c.by AS confirmedBy, c.card AS confirmedCard, c.title AS confirmedTitle, c.at AS confirmedAt
+      c.by AS confirmedBy, c.card AS confirmedCard, c.title AS confirmedTitle, c.at AS confirmedAt,
+      c.paused_at AS pausedAt
       FROM direction_history r LEFT JOIN direction_heard h ON h.id = r.id AND h.revision = r.revision
       LEFT JOIN direction_until u ON u.id = r.id AND u.revision = r.revision
       LEFT JOIN direction_confirmed c ON c.id = r.id AND c.revision = r.revision
       WHERE r.id = ? ORDER BY r.revision DESC`)
         .all(id)
         .map((found) => {
-          const row = found as Omit<DirectionRevision, "heard" | "until" | "confirmed"> &
+          const row = found as Omit<DirectionRevision, "heard" | "until" | "confirmed" | "paused"> &
             MarkColumns &
             UntilColumns &
             ConfirmedColumns;
@@ -673,6 +668,7 @@ export class KnowledgeStore {
             heard: markOf(row),
             ...untilOf(row),
             ...confirmedOf(row),
+            ...(row.pausedAt === null ? {} : { paused: row.pausedAt }),
           };
         })
     );
@@ -686,25 +682,6 @@ export class KnowledgeStore {
       ON CONFLICT(id, revision) DO UPDATE SET by=excluded.by, card=excluded.card,
       title=excluded.title, at=excluded.at, paused_at=NULL`)
       .run(id, revision, by.from, by.card ?? null, by.title ?? null, by.at);
-  }
-
-  /** Take a cited click for these words, once: false when it already gave its yes. */
-  takeClick(card: string, clickedAt: number, words: string): boolean {
-    return (
-      this.db
-        // i18n-exempt: SQL, never shown to a person
-        .prepare("INSERT OR IGNORE INTO direction_clicks VALUES (?, ?, ?)")
-        .run(card, clickedAt, words).changes === 1
-    );
-  }
-
-  clickTaken(card: string, clickedAt: number, words: string): boolean {
-    return (
-      this.db
-        // i18n-exempt: SQL, never shown to a person
-        .prepare("SELECT 1 FROM direction_clicks WHERE card = ? AND clicked_at = ? AND words = ?")
-        .get(card, clickedAt, words) !== undefined
-    );
   }
 
   pauseDirection(id: string, revision: number, at: number): void {
@@ -730,10 +707,10 @@ export class KnowledgeStore {
       .run(id, revision, kind, JSON.stringify(change), card, at);
   }
 
-  /** The person left these words as guidance: the same words are not asked about again. */
+  /** The person turned these words down: the same words are not asked about again. */
   leaveDirection(id: string, words: string, at: number): void {
     // i18n-exempt: SQL, never shown to a person
-    this.db.prepare("INSERT OR IGNORE INTO direction_left VALUES (?, ?, ?)").run(id, words, at);
+    this.db.prepare("INSERT OR REPLACE INTO direction_left VALUES (?, ?, ?)").run(id, words, at);
   }
 
   leftDirection(id: string, words: string): boolean {
@@ -742,6 +719,15 @@ export class KnowledgeStore {
       this.db.prepare("SELECT 1 FROM direction_left WHERE id = ? AND words = ?").get(id, words) !==
       undefined
     );
+  }
+
+  /** Every wording the person turned down, for any direction, and when they last did. */
+  leftWords(): { words: string; at: number }[] {
+    // i18n-exempt: SQL, never shown to a person
+    return this.db.prepare("SELECT words, at FROM direction_left").all() as {
+      words: string;
+      at: number;
+    }[];
   }
 
   /**

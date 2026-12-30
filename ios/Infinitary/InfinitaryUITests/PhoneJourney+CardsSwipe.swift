@@ -594,6 +594,9 @@ extension PhoneJourney {
 
         pickBuildSetting("priority", "priority:high", picturing: "swipe-build-priority")
         waitForBuildPicks("High priority")
+        let card = app.descendants(matching: .any)["card-frame"].firstMatch
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in approve.frame.maxY <= card.frame.maxY }, object: nil, timeout: 10), .completed,
+                       "The line of picks must leave the approval whole on the card: \(approve.frame) in \(card.frame)")
         try await waitForBuildDraft(["priority": "high"])
         openStartTime()
         setStartTime()
@@ -679,6 +682,8 @@ extension PhoneJourney {
         let start = app.buttons["build-menu-row-start"].firstMatch
         XCTAssertTrue(waitForPhonePress(start, timeout: 10), "The menu must list the settings: \(app.debugDescription)")
         waitForSteadyTarget(start)
+        // The approved plan: "Usual settings first", also when the menu opens above its button.
+        XCTAssertLessThan(app.buttons["build-menu-usual"].firstMatch.frame.minY, start.frame.minY, "Usual settings must stand first: \(app.debugDescription)")
     }
 
     private func pickBuildSetting(_ row: String, _ choice: String, opening: MenuOpening = .chevron, picturing name: String? = nil) {
@@ -703,6 +708,11 @@ extension PhoneJourney {
         let wheels = app.pickerWheels
         XCTAssertTrue(wheels.element(boundBy: 2).waitForPresence(timeout: 10), "The picker must be the system's own wheels: \(app.debugDescription)")
         for (index, value) in ["9", "30", "PM"].enumerated() { wheels.element(boundBy: index).adjust(toPickerWheelValue: value) }
+        // A wheel still turning keeps the old reading, and Set would take it.
+        let half = wheels.element(boundBy: 2)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in half.value as? String == "PM" }, object: nil, timeout: 10), .completed,
+                       "The wheel must stop at PM: \(half.value ?? "nothing")")
+        waitForSteadyTarget(half)
     }
 
     /// Waits until the line above the buttons reads exactly this.

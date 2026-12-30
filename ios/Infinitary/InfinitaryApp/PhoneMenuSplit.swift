@@ -6,6 +6,8 @@ import UIKit
 @MainActor protocol PhoneSplitMenu {
     /// Everything the menu shows before it opens; a new value builds it again.
     var drawn: AnyHashable { get }
+    /// How the rows stand when the menu opens above its button: UIKit's automatic order can turn them upside down there.
+    var order: UIContextMenuConfiguration.ElementOrder { get }
     /// Builds the menu. Its rows reach the card through `latest`, the menu as the card last drew it.
     func built(_ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu
 }
@@ -141,6 +143,7 @@ struct PhoneMenuPress: UIViewRepresentable {
             latest = next
             guard drawn != next.drawn else { return }
             drawn = next.drawn
+            preferredMenuElementOrder = next.order
             menu = next.built { [weak self] in self?.latest }
         }
     }

@@ -1148,11 +1148,13 @@ with an older computer it is a plain button and approves with the usual settings
 - `PhoneBuildSplit` draws it on the same pill as the review button's, as the card's primary button.
   A tap on the words approves.
   A tap on the chevron, or a long press on the words, opens the menu: Usual settings, then a row for each setting with its value now, which opens its choices.
+  The rows keep that order when the menu opens above its button, where UIKit would turn them upside down.
 - The rows are read from the computer (`inf:cards:build-menu`) each time the menu opens, naming the computer picked, since a model's room is that computer's.
   `PhoneBuildMenu` in the kit keeps, words and sends the picks.
 - A start time is picked on the system's own wheel in a sheet, which Set keeps and Cancel leaves alone.
   The computer reads the clock time in the phone's time zone.
 - A pick starts nothing and never changes the button's words: the picks stand in one line above the buttons (`card-build-picks`) until Usual settings clears them.
+  The card scrolls to its end as a pick on this screen makes that line grow, so the button stays whole.
   They are a part of the card's draft, as a review button's model is.
 - The press carries them as `buildSettings` beside the answers, only on the button they were picked for.
   With an iPad's keyboard ⌥⌘1 opens the shown card's menu.

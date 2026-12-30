@@ -169,7 +169,13 @@ extension PhoneCardPane {
                 approvalFoot(use, secrets)
             } else if !card.actions.isEmpty {
                 if broughtOver > 0 { broughtOverLine }
-                if let picks = footerOrder.lazy.compactMap(buildPicks).first { PhoneBuildPicksLine(picks: picks) }
+                if let picks = footerOrder.lazy.compactMap(buildPicks).first {
+                    PhoneBuildPicksLine(picks: picks).modifier(PhoneLaidOut {
+                        guard buildPicked, !back else { return }
+                        buildPicked = false
+                        questionMoves += 1
+                    })
+                }
                 PhoneChoiceRow {
                     // The Mac's Chat on a card with a masked field: the reply is typed on the thread's back, never beside it.
                     if takesReply && !showsBack && PhoneSecretAsk.of(card) != nil {
@@ -258,7 +264,10 @@ extension PhoneCardPane {
             kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
             picks: picks,
             read: { try await session.ask(.buildMenu, [.string(card.id), .string(id), picks?.computer.map { .string($0) } ?? .null]) },
-            choose: { session.cardDrafts.pick(card.id, build: $0, actionID: id) },
+            choose: {
+                session.cardDrafts.pick(card.id, build: $0, actionID: id)
+                buildPicked = buildPicks(action) != nil
+            },
             press: { if !endsTypingInstead() { choose(action) } })
             .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
     }

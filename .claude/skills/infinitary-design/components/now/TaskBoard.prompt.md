@@ -25,16 +25,16 @@ The surface is the card stack's own, as tall as a card may be, under the panel c
   When they do not all fit, the chips and Find take a second row together; no view is cut to make room.
   No count of all tasks, no key hint and no foot: each lane and view carries its own count, and the keys are the same as every list's.
   Chips are pills in mono `--text-xs`: All projects, then each project's key, shown only when two or more projects have tiles; the pressed one is `--accent-dim` with an `--accent` border.
-  Find is a small input ("Find a task") that narrows this board alone by key or title, never the panel; the chip and Find narrow every lane before it is paged.
+  Find is a small input ("Find a task") that narrows this board alone by key or title, never the panel; on the ordinary views the chip and Find narrow every lane before it is paged; a count list sets Find aside.
   While Find on task board has a key, the key sits at the empty field's far end in mono `--text-sm` `--fg-3`, as the placeholder's partner, and goes once the field has focus or words.
 - **Its tags**, under that row, inside the same hairline, only while one project's tags apply (the pressed project, or the only project with tags): All tags, each tag alphabetically with its count, then No tag, in the project chips' look; every tag shows, even at 0.
   A count is how many tiles of Waiting on you and the four lanes pressing it would show, after the project chip and Find.
-  The pressed tag narrows every view, as the chip and Find do; it is the board's own, separate from the Tasks panel's, and stays until let go (All tags, or a project that lacks it).
+  The pressed tag narrows every ordinary view, as the chip and Find do; it is the board's own, separate from the Tasks panel's, and stays until let go (All tags, or a project that lacks it).
   The row is one Tab stop named "Tags": ← and → move along it, and Enter or Space presses.
 - **The views**: Board, Backlog, Done · 7d, Your asks, By tag while one project's tags apply, Earlier matches only while Find has words, and Dropped · 7d last - text buttons in `--text-sm` `--fg-2`, each list's whole count after it in mono `--text-xs` `--fg-3` (Backlog also `· N new` for crew filings not yet opened and `· N could not start` for tasks whose start failed, Earlier matches a `+` when the search may have been cut); the pressed one is `--accent-dim` with an `--accent` border, `--fg-1`.
   Board opens first.
   Backlog, Done · 7d and Dropped · 7d show the key of the command that shows the same list after their count while it has one, as a text button's key is drawn (`Button.prompt.md`): quiet mono `--text-sm` at six tenths of the button's color; Board has no command, so no key.
-- **Waiting on you**, above every view but By tag and Your asks: its micro label and count, and Show all N at the right while more than three wait; then at most three one-line rows (as a list's rows), or "Nothing waits on you".
+- **Waiting on you**, above every ordinary view but By tag and Your asks (never above a count list): its micro label and count, and Show all N at the right while more than three wait; then at most three one-line rows (as a list's rows), or "Nothing waits on you".
   Show all N opens its own list, where these rows are not drawn again.
 - **Board**: three columns, Backlog, Queued and Working, Backlog led by the tasks that could not start, `--space-3` apart with no rule between them, since each tile has its own edge: a micro label and mono count, then a page of five tiles `--space-2` apart, or one quiet line: "Nothing in the backlog", "Nothing queued", "Nothing working".
   Over a hairline at a column's foot, once it has a second page: its range ("6–10 of 12") in mono `--text-xs` `--fg-3` and Previous and Next.

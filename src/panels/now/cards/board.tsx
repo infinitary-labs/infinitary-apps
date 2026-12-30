@@ -307,6 +307,8 @@ type PendingMove = BoardAsk & {
   /** The task as it stood when it asked: a live change to it cancels the move. */
   signature: string;
   busy: boolean;
+  /** The count list it began in, or null on the ordinary board: it shows only there. */
+  count: BoardCount | null;
 };
 
 /** The live line: the last move's effect or refusal, announced once. */
@@ -361,7 +363,7 @@ export default function TaskBoardCard({
   const rootRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const findRef = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<PendingMove | null>(null);
+  const [pendingAny, setPending] = useState<PendingMove | null>(null);
   const [live, setLive] = useState<LiveLine>({ text: "", tone: "said" });
   const [found, setFound] = useState<Found | null>(null);
   /** A task an accepted move is carrying elsewhere: focus follows its tile there. */
@@ -484,6 +486,8 @@ export default function TaskBoardCard({
     (view === "waiting" || view === "working")
       ? place.count
       : null;
+  // A confirmation belongs to the view it began in, a late reply to its ask included.
+  const pending = pendingAny?.count === counted ? pendingAny : null;
   const listed = useMemo(() => {
     if (!board) return new Map<BoardLane, BoardTile[]>();
     const lanes = boardTilesOf(board, {
@@ -894,6 +898,7 @@ export default function TaskBoardCard({
       case "ask": {
         let asking: PendingMove = {
           ...move,
+          count: counted,
           taskId: task.id,
           key: task.key,
           from,

@@ -578,9 +578,10 @@ function SummaryPill({
     },
     [ref, restRef],
   );
-  // The name, each count and the arrow are separate controls in one pill, so
-  // each is its own Tab stop (docs/keyboard.md, "A new feature"); the name's
-  // button carries the pill's words and its key.
+  // The name and each count are their own Tab stops (docs/keyboard.md, "A new
+  // feature"); the name's button carries the pill's words and its key. The arrow
+  // is a second pointer target for the name's action, hidden from the keyboard
+  // and from assistive technology, and a press on it takes no focus.
   return (
     <span
       className="fm-pf-pill fm-pf-split"
@@ -609,6 +610,7 @@ function SummaryPill({
         className="fm-pf-part fm-pf-go"
         tabIndex={-1}
         aria-hidden="true"
+        onMouseDown={(event) => event.preventDefault()}
         onClick={onOpen}
       >
         {arrow(false)}

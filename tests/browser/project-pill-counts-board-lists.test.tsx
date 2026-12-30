@@ -33,6 +33,9 @@ const WORK = [
   { id: "web-idle", title: "Resize the hero picture", repoId: "repo-web" },
 ];
 
+// The seeded captain step's title (tests/helpers/browserHomes/project-focus-still-click.ts).
+const STEP_TITLE = "Install the new version on the Mac mini";
+
 let mounted: { host: HTMLElement; style: HTMLStyleElement; root: Root } | null = null;
 
 afterEach(() => {
@@ -112,7 +115,12 @@ async function listed(host: HTMLElement, lane: string, label: string) {
     .map((tile) => tile.getAttribute("data-board-tile") ?? "")
     .sort();
   const steps = [...host.querySelectorAll(`[data-board-list="${lane}"] [data-board-tile]`)]
-    .map((tile) => /^([A-Z]+)-\d+/.exec(tile.textContent ?? "")?.[1] ?? "")
+    .map((tile) => {
+      const text = tile.textContent ?? "";
+      return text.includes(STEP_TITLE)
+        ? (/^([A-Z]+)-\d+/.exec(text)?.[1] ?? "")
+        : `not a step: ${text}`;
+    })
     .sort();
   return {
     ids,

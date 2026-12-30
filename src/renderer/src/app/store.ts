@@ -870,7 +870,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   clearPendingDeviceArrival: () => set({ pendingDeviceArrival: null }),
   clearPendingDeviceForgeSignIn: () => set({ pendingDeviceForgeSignIn: null }),
   applyEvent: (event) => {
-    // inf:cards:show on a closed card it does not put up again, or
+    // inf:cards:show on a closed card it does not bring back to the stack, or
     // inf:cards:show-past: Firstmate's pointing and the shell's own gestures
     // open the same held past-card entry.
     if (event.type === "past_card_shown") get().openPastCard(event.cardId);

@@ -222,6 +222,7 @@ To bring a card back, click its task in Tasks.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
 You can name the card in your own words, even a closed one.
 A closed card comes back read-only, except a step you left with **Not now**, which comes back with its choices so it asks again.
+A card you had put aside that ended with picks or words you have not sent comes back marked as ended, with them still on it so you can send them or close it.
 When your words fit more than one card, it asks which you mean.
 A card shown inside an automation's card moves with that card.
 

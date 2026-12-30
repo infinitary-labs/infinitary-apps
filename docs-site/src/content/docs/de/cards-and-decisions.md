@@ -222,6 +222,7 @@ Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
 Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
 Du kannst die Karte mit deinen eigenen Worten nennen, auch eine geschlossene.
 Eine geschlossene Karte kommt nur zum Lesen zurück, außer einem Schritt, den du mit **Nicht jetzt** zurückgestellt hast, der mit seinen Auswahlmöglichkeiten zurückkommt und noch einmal fragt.
+Eine Karte, die du beiseitegelegt hattest und die mit nicht gesendeten Auswahlen oder Worten endete, kommt als beendet markiert und mit ihnen noch darauf zurück, sodass du sie senden oder die Karte schließen kannst.
 Passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst.
 Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.
 

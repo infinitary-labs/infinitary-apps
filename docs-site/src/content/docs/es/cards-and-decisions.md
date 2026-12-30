@@ -222,6 +222,7 @@ Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
 Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
 Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada.
 Una tarjeta cerrada vuelve solo para leer, salvo un paso que dejaste con **Ahora no**, que vuelve con sus opciones para volver a preguntar.
+Una tarjeta que habías apartado y que terminó con opciones o palabras sin enviar vuelve marcada como terminada, y aún las conserva para que puedas enviarlas o cerrarla.
 Cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
 Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
 

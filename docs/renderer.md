@@ -444,7 +444,10 @@ so the first mate and the shell's own gestures open the same entry and live-card
 `inf:cards:show` (catalog action `show-card`) does so for a closed card,
 except the card of a step the captain put off,
 which it puts up again with its choices,
-broadcasting `open_card_shown` as for an open card it returns to the stack (`docs/card-evidence.md`,
+and an ended card put aside,
+which comes back as it stands;
+for both it broadcasts `open_card_shown`,
+as for an open card it returns to the stack (`docs/card-evidence.md`,
 "The past card").
 `inf:cards:show-past` (`window.infinitary.cards.showPast`) does so for every closed card and only reads:
 the record's Cards row takes it (`RecordCard`'s `open-card` frame action),

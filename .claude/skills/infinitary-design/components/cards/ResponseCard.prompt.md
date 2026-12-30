@@ -551,7 +551,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
 - **Turn context.**
   Only the shown entry supplies the turn hint: while a past card is shown, the captain's words reach the first mate with that card (its ending and task) as context.
 - **Doors.**
-  A task record's Cards row (`TaskRecord`), the Tasks filter's results and the first mate all open the same entry through the one shared show-card action.
+  A task record's Cards row (`TaskRecord`), the Tasks filter's results and the first mate all open the same entry; the first mate's `show-card` brings two closed cards back to the stack instead (`docs/card-evidence.md`, "The past card").
   Nothing about a past card is a new stored card or a notification; its own opening is not a feed line either, except the first mate's pointing, which leaves one.
 
 A merge card's after-merge strip ends its body, inside the body's scroller, so the captain reads it after the change's own account, just above the field and Merge, and it never takes room from the body, the field or the buttons.

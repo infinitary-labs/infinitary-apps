@@ -104,14 +104,21 @@ a crewmate's new card still waiting for its close-out and a crewmate's held edit
 "When a card reaches the stage"),
 refuses an unknown card in words,
 and for a closed card broadcasts `past_card_shown` and returns the same read.
-One closed card goes up again instead:
-the card of a step the captain put off with Not now,
-once no work holds the step (`CardRequiredActions.presentPutOffStep`;
-`docs/required-actions.md`,
-"A step's way back").
-The home saves that step as ready and puts its card back on the stack with its choices, broadcasting `open_card_shown`.
+Two cards come back to the stack instead,
+each broadcasting `open_card_shown`:
+
+- the card of a step the captain put off with Not now,
+  once no work holds the step (`CardRequiredActions.presentPutOffStep`;
+  `docs/required-actions.md`,
+  "A step's way back"):
+  the home saves the step as ready and puts its card up again with its choices;
+- an ended card put aside (`EndedCards`;
+  `docs/card-authoring.md`,
+  "What you left on a card that ended"):
+  it stays ended, and the home clears only its put-aside mark.
+
 On every other closed card `inf:cards:show` stores nothing, and on none does it run an effect.
-`inf:cards:show-past` is the history half alone: it shows any closed card read-only, a put-off step's included, and only reads.
+`inf:cards:show-past` is the history half alone: it shows any closed card read-only, those two included, and only reads.
 The first mate's call leaves one feed line and operation record; the captain's own gesture leaves none.
 What's new brings a closed release note forward the same way, broadcasting `past_card_shown` from `inf:release-notes:show` (`docs/release-notes.md` "Reading a note again").
 

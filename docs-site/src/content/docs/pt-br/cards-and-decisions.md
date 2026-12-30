@@ -222,6 +222,7 @@ Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
 Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
 Você pode citar o cartão com suas próprias palavras, até um cartão fechado.
 Um cartão fechado volta só para leitura, exceto um passo que você deixou com **Agora não**, que volta com suas opções para perguntar de novo.
+Um cartão que você tinha deixado de lado e que terminou com escolhas ou palavras não enviadas volta marcado como encerrado, ainda com elas nele, para que você possa enviá-las ou fechá-lo.
 Quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
 Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.
 

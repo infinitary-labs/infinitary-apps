@@ -459,10 +459,11 @@ export const cardChannels = {
     response: pastCardSchema.nullable(),
   },
   // Bring a closed card forward as the read-only past card on every window's
-  // stage (FI3-579 piece 4), a put-off step's included, which the
-  // Firstmate's show-card (`inf:cards:show`) puts up again instead. The one
-  // door the Cards row and the filter share: it saves nothing, raises no
-  // card and runs no effect; an open or unknown card is refused in words.
+  // stage (FI3-579 piece 4), the two included that show-card
+  // (`inf:cards:show`) brings back to the stack instead
+  // (docs/card-evidence.md, "The past card"). The one door the Cards row and
+  // the filter share: it saves nothing, raises no card and runs no effect; an
+  // open or unknown card is refused in words.
   "inf:cards:show-past": {
     effect: "change",
     surface: "core",

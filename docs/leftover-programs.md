@@ -84,14 +84,15 @@ On Linux, where the app starts each program of a task in that task's own systemd
 a program stays in the slice whatever its parent, session or folder becomes.
 So the close reads the slice and ends what is left in it (`endSlicePrograms`, `src/core/placed/taskScopes.ts`),
 a program that works outside the task's folders included.
-Without those groups,
+A close that comes while the app still finds out whether it has those groups waits for the answer.
+Without them,
 as on a Mac, on Windows or on Linux without a user systemd,
 only the folder check runs.
 
 All of it gets one end request at once,
 repeated for programs that appear meanwhile,
 and a kill after five seconds;
-the slice and each program's birth are read again right before each signal.
+the slice is read again before each round of signals, and each program's birth right before its own signal.
 Programs are chosen one by one, never by scope,
 since a Claude session keeps every command it ran in one scope.
 
@@ -126,7 +127,7 @@ Such a machine holds a task's folder from the moment a container or guest mounts
 
 - **What it is.**
   The program's name is one of the virtual machine programs and container runtimes that file lists,
-  the helpers a rootless Podman container runs on (`conmon`, `slirp4netns`) among them.
+  the helpers a rootless Podman container runs on (`conmon`, `slirp4netns`, `fuse-overlayfs`) and those beside another machine (`passt`, `swtpm`) among them.
 - **Where it writes.**
   It is the task's own,
   and ended as any holder is,

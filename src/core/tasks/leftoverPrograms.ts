@@ -14,7 +14,7 @@ import {
   type StopOutcome,
   type TaskStop,
 } from "@shared/leftoverPrograms";
-import { crewGroups, taskFolder as groupFolder } from "../crewGroups";
+import { taskFolder as groupFolder, settledCrewGroups } from "../crewGroups";
 import { gitCleanupKey, hostEnv, takeGitCreated } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
@@ -318,9 +318,9 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
 
 /** Ends what is left in the task's own Linux group and in those of the tasks it carried on; nothing where the groups are off. */
 async function sweepGroups(input: LeftoverSweep): ReturnType<typeof endSlicePrograms> {
-  const groups = crewGroups();
-  const carried = takeGroups(input.taskFolder);
+  const groups = await settledCrewGroups();
   if (!input.taskId || groups.kind !== "on") return { programs: [], unread: false };
+  const carried = takeGroups(input.taskFolder);
   return endSlicePrograms(
     [input.taskId, ...carried].map((task) => groupFolder(groups.crewFolder, task)),
     input.folders,

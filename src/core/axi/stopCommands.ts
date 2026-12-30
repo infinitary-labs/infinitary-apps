@@ -155,7 +155,7 @@ export function stopsAxi(
       },
       add: {
         usage: `add --label '<what it stops>' '<command that stops it>'`,
-        description: `Register a stop. It runs once, in the folder you ran this in, after your session ends and before your working copy and temporary folder go. On task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder. Keep disks, PID files and logs in your temp folder where allowed. Before waiting on the captain, stop what rework will not need, run its stop yourself and drop it with \`${STOPS_COMMAND} drop <id>\` (the bare command lists ids). A browser server saved with \`${BROWSER_COMMAND} open <url> --start\` needs no registered stop.`,
+        description: `Register a stop. It runs once, in the folder you ran this in, after your session ends and before your working copy and temporary folder go. On task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder and, on Linux, whatever else you started that still runs, except a kept job or a machine other work may share. Keep disks, PID files and logs in your temp folder where allowed. Before waiting on the captain, stop what rework will not need, run its stop yourself and drop it with \`${STOPS_COMMAND} drop <id>\` (the bare command lists ids). A browser server saved with \`${BROWSER_COMMAND} open <url> --start\` needs no registered stop.`,
         flags: { "--label": "value" },
         run: async (args, connection) => {
           const label = args.flags["--label"];

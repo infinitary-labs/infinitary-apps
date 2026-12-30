@@ -1,13 +1,21 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { type ChildProcess, execFile, execFileSync, spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { totalmem, userInfo } from "node:os";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { leftoversLine } from "@shared/leftoverPrograms";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTaskKeeper } from "../../../scripts/build-load-supervisor";
 import { runsOnLinux } from "../../../tests/helpers/linuxSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { crewCeiling, taskFolder as groupFolder, resetCrewGroups, taskSlice } from "../crewGroups";
+import {
+  type CrewGroups,
+  crewCeiling,
+  taskFolder as groupFolder,
+  resetCrewGroups,
+  startCrewGroups,
+  taskSlice,
+} from "../crewGroups";
 import { hostEnv } from "../hostEnv";
 import { linuxSlices } from "../placed/taskScopes";
 import { asTaskProgram, keepTaskProgramsThrough, resetTaskKeeper } from "../taskPrograms";
@@ -62,6 +70,7 @@ const ALL_LEFT = 'until [ "$(wc -l < started)" -ge "$n" ]; do sleep 0.02; done';
 describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux groups", () => {
   vi.setConfig({ testTimeout: 20_000 });
   let crewFolder = "";
+  let on: CrewGroups;
   const sessions: ChildProcess[] = [];
   const tasks: string[] = [];
   const units: string[] = [];
@@ -76,14 +85,15 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
     const manager = userctl("show", "--property=ControlGroup", "--value");
     crewFolder = join("/sys/fs/cgroup", manager, "infinitary.slice/infinitary-crew.slice");
     // Set by hand, since the app's own start would size the crew slice of an Infinitary running here.
-    resetCrewGroups({
+    on = {
       kind: "on",
       crewFolder,
       systemdRun: "/usr/bin/systemd-run",
       runtimeDir,
       oomPolicy: false,
       ...crewCeiling(totalmem()),
-    });
+    };
+    resetCrewGroups(on);
     buildTaskKeeper();
     await keepTaskProgramsThrough({
       packaged: false,
@@ -93,6 +103,7 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
   }, 30_000);
 
   afterEach(() => {
+    resetCrewGroups(on);
     for (const session of sessions.splice(0)) session.kill("SIGKILL");
     for (const task of tasks.splice(0))
       if (existsSync(groupFolder(crewFolder, task)))
@@ -164,6 +175,31 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
     const report = await task.close({ graceMs: 500 });
     expect(report.programs).toMatchObject([{ outcome: "killed", count: 1 }]);
     await expect.poll(task.left).toEqual([]);
+  });
+
+  // The review of issue #3422's fix: a close right after the app starts took "not known yet" for no groups.
+  it("ends what is left when the close comes before the app knows it has groups", async () => {
+    const task = await closedSession("leave sleep 900");
+    resetCrewGroups();
+    void startCrewGroups({
+      platform: "linux",
+      uid: userInfo().uid,
+      env: { ...hostEnv(), XDG_RUNTIME_DIR: runtimeDir },
+      read: (path) =>
+        path === "/proc/meminfo" ? "MemTotal: 4000000 kB\n" : readFileSync(path, "utf8"),
+      exists: existsSync,
+      // Each step takes the time of a real call, and changes no unit of an Infinitary running here.
+      run: async (_file, args) => {
+        const out = await promisify(execFile)(
+          "systemctl",
+          ["--user", "show", "--property=ControlGroup", "--value"],
+          { env: { ...hostEnv(), XDG_RUNTIME_DIR: runtimeDir } },
+        );
+        return { ok: true, out: args.includes("--property=ControlGroup") ? out.stdout : "" };
+      },
+    });
+    const report = await task.close();
+    expect(report.programs).toMatchObject([{ name: "sleep", outcome: "ended", count: 1 }]);
   });
 
   it("leaves another open task's run alone", async () => {

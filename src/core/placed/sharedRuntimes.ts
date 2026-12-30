@@ -48,6 +48,11 @@ const RUNTIMES = [
   "rootlessport",
   "aardvark-dns",
   "catatonit",
+  "fuse-overlayfs",
+  // What another machine runs on, started apart from it too.
+  "passt",
+  "swtpm",
+  "vboxxpcomipcd",
   // i18n-exempt: a program's own name
   "podman pause",
 ] as const;

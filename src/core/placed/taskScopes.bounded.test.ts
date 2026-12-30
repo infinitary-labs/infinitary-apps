@@ -17,8 +17,10 @@ import { endSlicePrograms, type SliceHost } from "./taskScopes";
  * Bounded check: every three programs of the kinds below, each with every
  * change below, through the real `endSlicePrograms` on a system the test
  * plays. The changes happen together, before each of the close's first
- * readings and during its first wait. Not reached: a change in the instant
- * between the last reading and the signal, which no reading can see.
+ * readings and during its first wait. Not reached: a program that leaves the
+ * group after a round's reading of it and before its own signal later in that
+ * round, since only its birth is read again there, and a change in the instant
+ * between that birth and the signal, which no reading can see.
  */
 
 const APP = 100;
@@ -35,12 +37,15 @@ type Kind = {
   writes?: string[];
   /** The least signal that ends it; none ends one the system cannot stop. */
   endsOn?: "SIGTERM" | "SIGKILL" | "none";
+  /** Its first thread ended while others run: the table lists it as exited, and it is still in the group. */
+  exited?: true;
 };
 
 const KINDS = {
   leftover: { name: "sleep" },
   "deaf leftover": { name: "bash", endsOn: "SIGKILL" },
   "leftover nothing ends": { name: "dd", endsOn: "none" },
+  "leftover whose first thread ended": { name: "java", exited: true },
   "the task's own machine": { name: "qemu-system-x86", writes: [`${LAB_FOLDER}/disk.img`] },
   "a shared machine": {
     name: "qemu-system-x86",
@@ -115,7 +120,14 @@ class System {
   ): Program {
     const pid = at.pid ?? this.numbers++;
     const started = `linux:${++this.births}`;
-    const row = { pid, parent: at.parent, group: at.group ?? pid, started, residentBytes: 0 };
+    const row = {
+      pid,
+      parent: at.parent,
+      group: at.group ?? pid,
+      started,
+      residentBytes: 0,
+      ...(kind.exited ? { exited: true } : {}),
+    };
     const program = { row, kind, name: kind.name, inside: at.inside ?? true };
     this.programs.set(pid, program);
     if (kind.group === "declared") this.declared.add(row.group);

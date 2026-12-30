@@ -161,7 +161,7 @@ export async function endSlicePrograms(
     let complete = true;
     for (const pid of inside) {
       const row = byPid.get(pid);
-      if (row?.exited) continue;
+      // One listed as exited counts: the kernel names it here only while other threads of it run.
       if (row && (await host.birth(pid)) === row.started) present.push(row);
       else complete = false;
     }

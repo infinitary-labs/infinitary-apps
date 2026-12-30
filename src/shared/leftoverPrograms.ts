@@ -7,7 +7,7 @@ import { loadDemandSchema } from "./load";
  * (docs/leftover-programs.md): the stops a crewmate registers with
  * `infinitary-stops-axi`, and the report the close keeps on the task's
  * timeline once it ran them and ended the programs still holding the task's
- * folders. The report is a typed fact other work reads (`leftoversOf`),
+ * folders or left in its Linux group. The report is a typed fact other work reads (`leftoversOf`),
  * never words to parse.
  */
 
@@ -106,7 +106,8 @@ export const stopOutcomeSchema = z.object({
 export type StopOutcome = z.infer<typeof stopOutcomeSchema>;
 
 /**
- * How one program still holding the task's folders went: it ended on the
+ * How one program that held the task's folders or was left in its Linux
+ * group went: it ended on the
  * end request, ended on the kill after the grace period, was gone before
  * either reached it, or survived both.
  */

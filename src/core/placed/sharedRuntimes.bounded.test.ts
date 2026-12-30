@@ -29,6 +29,10 @@ const RUNTIMES = [
   "conmon",
   "slirp4netns",
   "podman pause",
+  "fuse-overlayfs",
+  "passt.avx2",
+  "swtpm",
+  "VBoxXPCOMIPCD",
 ];
 const PROGRAMS = ["node", "sleep", "zsh", "tart", "docker", "com.docker.cli", "Code Helper"];
 

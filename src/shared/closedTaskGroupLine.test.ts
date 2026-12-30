@@ -37,8 +37,6 @@ describe("the line for what a close found in a task's own group", () => {
     );
   });
 
-  it("covers the app's 14 languages", () => expect(LANGUAGES).toHaveLength(14));
-
   it.each(LANGUAGES)("stays short and says both counts in %s", (tag) => {
     const parts = leftoversPartsSaid(REPORT);
     setCurrentLanguage(tag);

@@ -163,12 +163,15 @@ describe("a kept write passed by a yes that still stands", () => {
       },
       CONFIRMED,
     );
-    knowledge.directions.change({
-      op: "retire",
-      id: "d:old-replies",
-      expectedRevision: 1,
-      reason: "The captain no longer wants replies sent unseen.",
-    });
+    knowledge.directions.change(
+      {
+        op: "retire",
+        id: "d:old-replies",
+        expectedRevision: 1,
+        reason: "The captain no longer wants replies sent unseen.",
+      },
+      CONFIRMED,
+    );
     for (const allowance of ["d:own-reading", "d:old-replies"]) {
       const answer = (await writeAs("task-side-effect").run({ ...REPLY, allowance })).text;
       expect(answer).toContain(

@@ -1024,7 +1024,11 @@ export class GithubGatewayService {
     const own = (named: { owner: string; name: string } | undefined) =>
       route.own ||
       (!!named &&
-        isRepository(origin ?? undefined, forge.host ?? GITHUB_HOST, `${named.owner}/${named.name}`));
+        isRepository(
+          origin ?? undefined,
+          forge.host ?? GITHUB_HOST,
+          `${named.owner}/${named.name}`,
+        ));
     if (repositoryId === undefined) {
       const working = routeWorkingBranches(repos, route.path, tasks);
       const named = repositoryInPath(route.path);

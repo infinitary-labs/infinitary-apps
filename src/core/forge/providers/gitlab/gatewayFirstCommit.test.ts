@@ -85,9 +85,12 @@ async function fixture() {
 it.each([
   ["path", "group%2Ffield-notes"],
   ["number", "42"],
-])("adds the first file of a GitLab project with no commit, named by its %s, and no later one to its default branch", async (_, project) => {
-  const f = await fixture();
-  await f.add(project, "README.md");
-  expect(await f.add(project, "PRD.md")).toContain(MERGE_WRITE_REFUSAL);
-  expect(f.sent).toEqual([`POST /api/v4/projects/${project}/repository/files/README.md`]);
-});
+])(
+  "adds the first file of a GitLab project with no commit, named by its %s, and no later one to its default branch",
+  async (_, project) => {
+    const f = await fixture();
+    await f.add(project, "README.md");
+    expect(await f.add(project, "PRD.md")).toContain(MERGE_WRITE_REFUSAL);
+    expect(f.sent).toEqual([`POST /api/v4/projects/${project}/repository/files/README.md`]);
+  },
+);

@@ -147,6 +147,7 @@ import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
+import { UnsentWords } from "./update/unsentWords";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { sshHostName } from "./workspace/sshHostName";
 
@@ -686,6 +687,7 @@ async function buildServices(
     boardRows: () => taskProtocol.builtBoard()?.tasks ?? null,
     forgeAccounts: (at) => forges.signIns.accounts(at),
     theirStories,
+    gitCreated: gitRoute.endpoint,
     later: {
       supervisor: () => supervisor,
       firstmate: () => firstmateForSeat,
@@ -1181,6 +1183,7 @@ async function buildServices(
     holds: recordReader.available
       ? (candidates) => recordReader.retentionHolds(candidates)
       : undefined,
+    awayCopies: () => tasksWithPendingAwayCopies(db),
   });
   let firstmateForSeat: FirstmateAgent | undefined;
   const { flagship, localOrchestrator, localSeat } = await startHomeSeat({
@@ -1237,7 +1240,8 @@ async function buildServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
-  const updateChecker = startHomeUpdateChecker({ host, supervisor, policy });
+  const unsentWords = host.unsentWords ?? new UnsentWords();
+  const updateChecker = startHomeUpdateChecker({ host, supervisor, policy, words: unsentWords });
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
@@ -1317,6 +1321,12 @@ async function buildServices(
     ...homeCallCardDoors({ supervisor, drafts: cardDrafts, tasks }),
     onEvent: eventSeam.listen,
     recordUsage,
+    deviceName: (id) =>
+      id === undefined
+        ? homeName()
+        : (deviceById(id) ?? paired.pairedBrowsers.view().browsers.find((one) => one.id === id))
+            ?.name,
+    tellViews: (now) => emit("inf:call:now", now),
     standIns,
   });
   sayOnCall = (askId, words) => calls.say(askId, words);
@@ -1568,12 +1578,14 @@ async function buildServices(
   startTimings.finish();
   return {
     paths,
-    containerApps: (deviceId) =>
+    containerApps: (deviceId, guests) =>
       containerAppsOf(deviceId, {
+        guests: Boolean(guests),
         fact: (runtime) => environments.fact(runtime),
         work: workDevices,
       }),
     someoneHere,
+    unsentWords,
     recordDatabase: db,
     onDisk,
     cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),

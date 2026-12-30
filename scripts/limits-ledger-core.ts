@@ -148,6 +148,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an answer past 2 MiB is read as a failed request, which Settings shows as Google not answering; the person checks again later",
     ),
   },
+  "src/core/call/openAiVoiceKey.ts": {
+    MAX_REPLY_BYTES: physical(
+      "an answer past 2 MiB is read as OpenAI not answering, which refuses no key; the voices stay pickable and a call opens with the key",
+    ),
+  },
   // INF-11689's approved plan, part 1: a picture follows "up to 5 named reference pictures".
   "src/core/image/pictureFiles.ts": {
     MAX_REFERENCES: {
@@ -477,6 +482,10 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/devices/findHome.ts": {
     ANNOUNCED_HOMES_MAX: physical(
       "each name and address is a process; the rest go unheard this look, and the next try looks again",
+    ),
+    // avahi-browse can wait forever on a home that quit (docs/devices.md, "Finding the home again").
+    RUN_LIMIT_MS: outside(
+      "a search ends in seconds, and one that never ended kept its computer from its home; the program is stopped, what it heard is dialed and the link tries again",
     ),
   },
   "src/core/devices/publishedBuilds.ts": {

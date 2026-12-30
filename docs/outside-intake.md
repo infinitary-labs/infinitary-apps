@@ -94,6 +94,8 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | The hand-off | shared | `scripts/intake/shadow/post.mjs` | GitHub labels what the rounds then read. |
 | Reproduced on GitHub | shared | `.github/workflows/intake-lab.yml` | GitHub's machines reproduce, and the rounds' list tells what came of it. |
 | Reviewed on GitHub | GitHub only | `.github/workflows/outside-review.yml` | It describes the workflow; its two readers carry the sections above. |
+| Fixed or repeated | GitHub only | `closer` | It says when a welcomed issue or a new bug may close. |
+| Closed on GitHub | GitHub only | `scripts/intake/shadow/closing.mjs` | The rounds close no welcomed issue. |
 | Every answer that fits | GitHub only | `drafter`, `judge` | No local step names every answer. |
 | What a round never does | rounds only | | GitHub's limits are its jobs' permissions ("On GitHub"). |
 | Before a method change merges | shared | `scripts/evals/intake-shadow-replay.ts` | A change is replayed on each side that reads it. |
@@ -1648,7 +1650,7 @@ It runs every 30 minutes and after each push, reads every open outside pull requ
 | Missing | Found when |
 | --- | --- |
 | `main` | the version conflicts with `main`; the comment names the files |
-| a smaller size | it changes more than the 2,100 lines of "Which pull requests reach the review", counted the same way |
+| a smaller size | it changes more than the 2,100 lines of "Which pull requests reach the review", counted the same way, and no review asked for changes since it was accepted |
 | a release note | it adds no note or exclusion, or `main`'s check of the notes finds a problem in one it adds |
 | a language | merged with `main`, `main`'s check of the catalogs finds a language it left incomplete |
 | a commit's account | GitHub links one of its newest 100 commits to no account, or its address is one `creditable` (`src/shared/creditable.ts`) refuses |
@@ -1663,15 +1665,33 @@ Its post job, the only one that may write, reads GitHub again and leaves one com
 - the pull request is open, targets `main`, comes from another copy of the project that still exists, is labeled `accepted` and is no draft;
 - the version it read is still the newest, and neither the crew pushed it nor a maintainer approved it;
 - it is the crew's turn ("Whose turn it is"), and the author did not answer a request about this same version, which a person reads;
-- no such comment names this version yet, so a version never gets two.
+- no such comment names this version yet, so a version never gets two;
+- no review gave this version back with its run card ("The review").
 
 When a conflict is all that is left, the comment asks its author to bring `main` in.
 After the maintainer's merge click the crew still does that ("Carrying it to the merge").
 An author who answered a request about their commits' account is not asked for it again.
+
+**A pull request that adds a catalog language** is the maintainers' to keep up to date with `main` ("Carrying it to the merge").
+So the script asks its author only for what is already wrong with that language in the author's own version, never for a message or a help page `main` added, reworded or removed since.
+The new language's own help pages are translations, which the 2,100 lines do not count.
+The script runs `main`'s own checks, so it says nothing of a table in one of them that the new language adds its row to: the pull request's own checks read that row.
+
 A run writes at most 30 comments and leaves the rest to the next, half an hour later.
 
+**A review that is reading the version** does not stop the comment, since nothing on GitHub shows the script that one is under way.
+For that review's one reply, the comment does not count as the crew's:
+the reply goes out though the comment came after the author's newest act,
+and says which of the comment's requests still stand.
+
+**The size limit decides which pull requests get in**, and sends none back for growing as a review asked.
+Once a review asked an `accepted` pull request for changes, the script asks for no split, since it cannot tell which lines were asked for.
+The next review reads the version whole, and asks for a split only when lines nobody asked for took it past the limit.
+A request to split that no longer holds is taken back by that review's reply,
+or by its pass with `<!-- infinitary-triage v1 disposition=accepted -->` on the line above the pass's own.
+
 The run's artifact, `missing-basics`, holds what each version lacks and, under `ready`, the versions a review can read next:
-they lack nothing the script would ask for, no review passed them and no maintainer approved them.
+they lack nothing the script would ask for, no review passed them or gave them back with its run card, and no maintainer approved them.
 Setting `GITHUB_ASKS_BASICS` in `scripts/intake/sending.mjs` to false on `main` stops the comments, and the round asks again.
 Started by hand, it only shows what it would ask unless `dry_run` is turned off.
 
@@ -1694,7 +1714,11 @@ The pass is the last line of a comment, `<!-- infinitary-review-pass v1 sha=<ver
 Just before each start it reads GitHub again and starts the version only while all of these hold:
 
 - the pull request is open, targets `main`, comes from another copy of the project, is labeled `accepted` and is no draft;
-- the pass names its exact newest version, and no later comment from an account that can write carries a triage mark other than `accepted`;
+- the pass names its exact newest version or,
+  when the crew brought the pull request up to date,
+  the version it did so from ("A crew update",
+  below),
+  and no later comment from an account that can write carries a triage mark other than `accepted`;
 - both required checks passed on that version;
 - GitHub lists all its files, and none is or was in `.github/`;
 - no other open pull request has the same branch;
@@ -1711,19 +1735,28 @@ one GitHub still lists as `queued` whose `updated_at` is more than 24 hours old.
 GitHub can lose a run before giving it a job, and then neither starts it nor lets anyone cancel it, so waiting for its end would never stop.
 
 A version it may not start yet waits for a later look, which needs nothing from anyone.
-A new push needs a new review and a new pass.
+An author's new push needs a new review and a new pass.
 When room opens, the version whose review passed it first goes first, whatever its pull request number and whether its checks start or run again.
 One that may not go even then, such as one whose author has another version running, holds back no other.
-Passing the same version again keeps its place; a pass after a later triage mark other than `accepted`, or on a new version, joins the end of the line.
+Passing the same version again keeps its place; a pass after a later triage mark other than `accepted`, or on an author's new version, joins the end of the line.
 
 **A version that changes `.github/`** starts on the maintainer's click on the review's run card ("The review").
 
-**A crew update** that only brings the pull request up to date with `main` starts on the pass or click its reviewed version had, or after the maintainer's merge click ("Carrying it to the merge").
+**A crew update** that only brings the pull request up to date with `main` ("Carrying it to the merge") starts the same way,
+on the pass of the version it was brought up to date from (the maintainer's direction `d:d-m261wr`).
+The script follows the crew-update marks back from the newest version, up to 20 in a row,
+and each counts under the rule for a pass: alone on a comment's last line, from a person's account that can write to the project.
+Every condition above holds for an update too, so the crew approves none by hand while `GITHUB_STARTS` is true, but for the cases step 5 of that section names.
+
+An update takes the place in line of the pass it starts on, for its first start and for its reruns, even when the update is passed again itself:
+its pull request has waited since that pass, and an update sent to the end of the line would be out of date again by its turn.
+An update with no such pass, such as one whose reviewed version a click started or conflicted with `main`,
+waits until the review passes the update itself, and takes that pass's place.
 
 **A failed or cancelled run** that a pass or a click once started runs its failed jobs again with no click, up to 3 times for each run of a version (the maintainer's direction `d:d-m261wr`).
 The same workflow asks for it, once every run of the version ended, under the same limits on batches, releases, versions and authors.
 Such a version waits in one line with the new ones and takes its turn by when its review passed it;
-one with no pass of its own, such as one a click started, comes after every passed version.
+one no pass reaches, such as one a click started, comes after every passed version.
 It asks for none after a later triage mark other than `accepted`, on an older version, or while every check that failed also fails on `main` ("Once main passes").
 It also reruns a run someone cancelled by hand, so close the pull request or ask for changes to stop one for good.
 
@@ -2000,6 +2033,7 @@ While runs wait, it reads the whole change against `main` before any check runs,
 If it would ask for clear changes, it sends one `changes-requested` reply naming each change, with the intake direction's id as `allowance` ("The intake direction").
 Use the same reply and claim checks as "The send task", including `draft-check.mjs`; reread the pull request's newest version, state, labels and comments before sending.
 Send only on the reviewed version, only while the grounds still hold, and never repeat a reply.
+A request for missing basics that GitHub's script left on that version meanwhile does not hold the reply back, and a split it asks for is the review's to judge ("Missing basics").
 It reports the version, what it asked for and whether GitHub accepted the write, then waits for the author's new version with neither a pass nor a run card for the rejected one.
 If a reply needs the maintainer's own choice, such as a departure from a plan they approved, show the exact reply and recommendation on one card instead and use only its kept yes for that version.
 With no covering yes, a changed version or a failed check of the draft, do not send it.
@@ -2032,7 +2066,7 @@ Its actions are Run its checks (the default), Ask for changes and Not now.
 The maintainer's click on Run its checks is the yes for those runs: the crewmate approves each run waiting on the version the card showed (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`) and nothing else, and a newer push needs a new review and a new card.
 While a run of the project's own batch (a branch named `infinitary-batch/...`), of `main.yml` or of its alpha release (`release.yml`) is queued or in progress,
 and is no lost run ("Check starts"),
-the crewmate watches that run with `read_workflow` and approves only once it ends,
+the crewmate watches that run with `read_workflow` and `watch: true`, since the run is not its own task's (`docs/forge.md`, "The run watch"), and approves only once it ends,
 so those checks still finish first.
 It then waits for the runs: once every check passed it shows a merge card with `asks_first`; a check that fails because of the change sends the pull request back to its author ("Check starts"), and the crewmate reports that and stops.
 GitHub reruns a failed or cancelled check up to 3 times before that,
@@ -2047,6 +2081,16 @@ it approves and sends nothing,
 and reports the version it showed;
 the proposer reads that report with `tasks` and asks for no review of that same version again before the next day's first round;
 the list asks for none of a pull request whose review ended the same day.
+
+Just before it shows a run card, this one or that of "A version that conflicts with main",
+it posts one comment with `github_write`, with the intake direction's id as `allowance`,
+so the author knows that nothing waits on them and GitHub's script does not ask them for `main` while the card waits:
+the crewmate line,
+"A review of version `<first 7 characters>` is done, and nothing waits on you.
+A maintainer starts its checks, and brings `main` in if it conflicts.",
+and alone on the last two lines `<!-- infinitary-hand-back v1 sha=<version's full commit id> -->` and `<!-- infinitary-triage v1 disposition=accepted -->`.
+It holds back no later reply of the review on that version, such as after Ask for changes.
+With no covering yes for the comment, it shows the card without it.
 
 Each time the review shows a merge card,
 it asks the first mate for the pull request's waiting task with a `For the first mate: waiting task for ADDRESS, tag PATTERN` line,
@@ -2083,8 +2127,8 @@ it uses the review reply rule for a `changes-requested` reply, which also asks t
 Otherwise it takes step 1 of "Carrying it to the merge" in its working copy, pushing nothing,
 and shows the run card, which also names each file that conflicted and how the merge resolved it.
 Its first action is then Update and run its checks.
-That click is the yes for steps 2 to 5 of that section for this update,
-and for approving each run GitHub then holds on it.
+That click is the yes for steps 2 to 5 of that section for this update and for its checks.
+When no review passed the version it updates, step 5 says how those checks start.
 
 ### Carrying it to the merge
 
@@ -2099,17 +2143,32 @@ When both hold, the review's crewmate:
 
 1. Merges the current `main` into the reviewed version in its working copy, a merge and never a rebase, so the author's commits stay as they are, and resolves only what the merge needs.
    It runs nothing from the change, before or after the merge; the checks run on GitHub's machines.
-2. Posts one comment on the pull request before it pushes, through `github_write`: the crewmate line ("What a round answers"), what the update changed and why, and the hidden last line `<!-- infinitary-crew-update v1 from=<reviewed version> to=<update's version> -->` with both full commit ids.
-   The Careful review check reads that line, from an account that can write, as the crew's update and passes the author's record for the version it starts from (`docs/public-ci.md`, "The Careful review check"); the comment goes first so the run the push starts finds it.
+   It reads what the merge adds beyond the reviewed version and `main` now, since the comment in step 2 lets GitHub start the checks:
+   when that changes a check file (`docs/public-ci.md`, "Outside contributors"), a run card ("The review") comes before step 2, unless the maintainer's click already covers it.
+2. Posts one comment on the pull request before it pushes,
+   through `github_write`:
+   the crewmate line ("What a round answers"),
+   what the update changed and why,
+   and,
+   alone on the last line,
+   `<!-- infinitary-crew-update v1 from=<reviewed version> to=<update's version> -->` with both full commit ids.
+   Two scripts read that line from an account that can write:
+   the Careful review check passes the author's record for the version it starts from (`docs/public-ci.md`,
+   "The Careful review check"),
+   and the start of the checks counts that version's pass ("Check starts").
+   The comment goes first so the run the push starts finds it.
    The comment carries no triage mark, so it changes no label.
 3. Pushes the merge to the author's branch at the pull request's head repository, never with force.
 4. Reviews only the update: `check_change pull` again stores a review of the new version, and the crewmate reads what the update adds beyond the reviewed version and `main`, the files the merge resolved by hand.
 5. Reads the new version's runs.
-   A run GitHub holds for approval on the update starts with no new run card when a review's pass or the maintainer's click already allowed the checks of the reviewed version and the update changes no check file beyond what `main` holds,
-   and after their merge click when it is declared with `conflictRepair` impact `none` (below),
-   so the crewmate approves each run waiting on the update's version (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`);
-   any other change in what runs gets a new run card,
-   whose click approves its runs ("The review").
+   GitHub starts them by itself in the reviewed version's place in line ("Check starts"), so the crewmate approves none and shows no run card.
+   When no pass reaches the update, since the maintainer's click started the reviewed version or `main` conflicted with it,
+   the crewmate posts a pass for the update's own version once step 4 found nothing to change ("The review").
+   It approves runs by hand (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`) only where GitHub starts none:
+   the pull request changes `.github/` and the maintainer's click allowed the reviewed version's checks,
+   `GITHUB_STARTS` is false on `main`, or GitHub refused the start.
+   Then it approves each run waiting on the update's version, with no new run card, once every other condition of "Check starts" holds,
+   and only when a pass, a run card's click or a merge click that covers the update (below) already allowed it.
    A check that fails because of the update is the crew's to fix,
    and the fix goes out as one push that starts by the same rule;
    one that fails because of the author's change sends the pull request back to its author ("Check starts").
@@ -2364,7 +2423,14 @@ It checks each draft:
     by `release-holds.mjs` and one `github_read` ("The thank-you send task").
 - **A rerun**: the write is `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs` on a run of `ci`, `contributors` or `docs-site` for the newest version of a pull request from another copy of the project, labeled `accepted` and not `waiting on author`; that run finished with a failed job; the hidden first line of the failed-check note's comment names that version and `waits=main` (`docs/public-ci.md`, "The failed-check note"); and `main`'s newest finished run of `main.yml` that checked something concluded `success` ("What a round reads").
   A rerun answers no outside act, so the one-reply test under every write applies to replies only.
-  A batch or alpha run queued or in progress ("The review") is a wait, not a question: the send task watches that run with `read_workflow`, ends its turn, and checks and sends the rerun once the run ends, asking nothing; a rerun still unsent when the watch ends is named in its report, and the next round drafts it again.
+  A batch or alpha run queued or in progress ("The review") is a wait,
+  not a question:
+  the send task watches that run with `read_workflow` and `watch: true`,
+  ends its turn,
+  and checks and sends the rerun once the run ends,
+  asking nothing;
+  a rerun still unsent when the watch ends is named in its report,
+  and the next round drafts it again.
   A lost run is no wait ("Check starts"):
   one listed as `queued` whose `updated_at` is more than 24 hours old holds no rerun,
   so the send task reads both fields before it watches a queued run.
@@ -2904,6 +2970,7 @@ Both are on.
   It hands over every idea, every question and every reply that closes an issue, even one its gate passed.
 
 In the last two it leaves an issue labeled `pr-welcome` to the rounds with no word.
+A third setting of its own, `GITHUB_CLOSES`, is about issues a release already fixed and repeats, and is off ("Closed on GitHub").
 
 Either way, pull requests, closed items, later replies, picks, reviews and merges are the local rounds' alone,
 but for two comments that scripts with no model post on an `accepted` pull request:
@@ -2935,7 +3002,7 @@ so it hands each over with its draft and posts nothing.
    whose later replies may carry no mark to take a hand-off label off:
    a local round lists that one by itself.
    The run's token cannot see a private organization membership, so a crew account that has committed reads as `CONTRIBUTOR` there; the list reads a contributor's collaborator permission too, so its replies still count as the crew's.
-   An item GitHub left unanswered stays owed: it is read once a Pacific day for each outside act, and again only after a new one or when its batch did not finish.
+   An item GitHub left unanswered stays owed: it is read once a Pacific day for each outside act, and again only after a new one, or once more when its batch did not finish or the digest left it out.
    It starts at most 25 batches in one run, and in a day no more than what 60 full batches of 20 use of the plan; the rest wait for a later run.
    A run starts on each new issue,
    so most batches hold one or two:
@@ -2944,10 +3011,17 @@ so it hands each over with its draft and posts nothing.
    so 250 issues that each come alone fit in a day.
    The count is kept in a run artifact that names each attempt it counts.
    When it has batches to start, it installs Claude Code and checks that it starts with each role's settings, holding no token (`start-check.mjs`); a failed check fails the run there, before any batch is counted or read.
-   The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 6.
+   The run's last job,
+   which starts even when a batch failed,
+   keeps the window and the items read in a run artifact (`cursor.mjs`):
+   an item counts as read once its batch went through steps 2 to 6 and its digest was kept.
    When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
+   An item the digest left out of a finished batch is read once more in the same way, without the rest of its batch.
    A post job that failed or was stopped counts as every batch of the run not finishing, and an issue it already answered or labeled is owed nothing more.
-   After a second failure at the same outside act they are left unread until a new one or the next Pacific day, so a batch that always fails cannot use up the day's batches.
+   After a second failure at the same outside act such an item is left unread until a new one or the next Pacific day,
+   so a batch that always fails,
+   or an answer that is always refused,
+   cannot use up the day's batches.
    The window stays where it was after a manual start and after a run that left batches waiting or items to read once more, or whose post job failed, since a later window would not list them.
 2. **Read**,
    one job per batch:
@@ -2958,10 +3032,13 @@ so it hands each over with its draft and posts nothing.
    with an issue whose body is empty read from its title, labels and comments like any other,
    and each item it cannot read named with its reason;
    `digest.mjs` keeps only the digest's fields,
-   puts `[link]` in place of each link in a quoted error and cuts an error longer than 600 characters,
+   puts `[link]` in place of each link in a quoted error,
    since an error is the item's own text,
-   and leaves out an item whose other fields hold a link or whose fields break the schema,
-   which is read again after a new outside act or on the next Pacific day.
+   cuts any text past its field's limit and keeps the first 20 entries of a longer list,
+   so no length costs an issue its place,
+   and leaves out an item whose other fields hold a link, even past a cut,
+   or have a wrong type or an unknown choice;
+   a later run the same Pacific day reads such an item once more (step 1).
    The scripts, never the reader, store with each digest when the author or another outside account last acted on the item as it was read; every later step decides about that act.
 3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
    Beside each issue's draft it names every answer that fits the issue ("Every answer that fits").
@@ -3025,17 +3102,19 @@ so it hands each over with its draft and posts nothing.
    The hand-off label goes on before the comment, so a job that stops between the two leaves the issue with the local rounds; a reply GitHub refused or whose mark failed is handed over too.
    When GitHub limits a write or refuses it as forbidden, the job tries at most that issue's hand-over label, writes nothing on any later issue and fails.
 
-The four agents run Claude Code signed in by a Claude plan bought only for this,
+The agents run Claude Code signed in by a Claude plan bought only for this,
 through its token from `claude setup-token`;
 the reader and drafter use Claude Sonnet 5.5,
-the checker and the judge Claude Opus 5.5,
+the checker,
+the judge and the closer ("Closed on GitHub") Claude Opus 5.5,
 whatever models the local steps run on,
 and a request the model's checks flag ends its turn rather than going on with another model.
 The token is a secret of the `intake-agents` environment,
 which admits only `main`,
 and only the agent step of the read,
 draft,
-check and judge jobs,
+check,
+judge and close jobs,
 and of the two readers of "Reviewed on GitHub",
 names it;
 `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
@@ -3044,7 +3123,7 @@ When Claude Code gives no result, the job prints one of a few fixed reasons, nev
 An answer that is not one JSON object as written is read after a mend only when the mend changes nothing but quotation marks or one closing brace outside every string and leaves a single reading;
 otherwise the agent is asked once more within the same time cap,
 and an answer still unread fails the job with nothing stored.
-The reader has no tool; the drafter, the judge and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
+The reader has no tool; the drafter, the judge, the checker and the closer have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
 An agent's answer that holds anything shaped like a sign-in or key is refused before it is stored or printed (`token-shape.mjs`).
 Only the post job holds an issue write and only the job that starts the hand-off holds an Actions write; neither runs an agent or holds the plan's token.
 When the plan's limit stops an agent, its job fails, so its batch is read once more like any other that failed.
@@ -3087,7 +3166,7 @@ In the maintainer's words,
 "actually then i think the github reader is good".
 "The intake direction" says how to turn the replies off.
 
-A change to these agents,
+A change to these agents but the closer ("Closed on GitHub"),
 their prompts or the sections they read replays the replay set's GitHub fixtures through them,
 each agent on its own model and on the same plan token:
 `node scripts/evals/intake-shadow-replay.ts --out DIR` runs the workflow's own scripts against a stand-in GitHub built from each case and writes each case's digest,
@@ -3342,6 +3421,168 @@ and over sound ones;
 it reads the plan's token from `CLAUDE_CODE_OAUTH_TOKEN` and posts nothing.
 `tests/outside-review.bounded.test.ts` checks what may pass, what goes to the crew and what is written over every case up to its bounds.
 
+**A trial** reads versions people already answered, so its answers can be scored against theirs.
+Start `outside-review.yml` by hand on `main` with `versions`, up to 15 of them as `number@commit@first|update|reply@moment`, the moment one second before the answer it is scored against.
+Each is read as it stood then (`scripts/intake/review/trial.ts`):
+the words, labels and open issues of that moment, GitHub's edit history included,
+and `main` as it was, laid beside the checkout for both readers to open.
+A version GitHub cannot date is left out with why.
+A trial posts nothing and records nothing as read,
+whatever `GITHUB_REVIEWS` says;
+its decisions are the same artifact,
+and its reviews count in the day's 60,
+3 at once and after issue replies as ever.
+The titles of other open pull requests are today's, since dating each takes a read of its own.
+`tests/outside-review-trial.bounded.test.ts` checks that nothing else from after the moment reaches a reader.
+
+### Fixed or repeated
+
+An open issue labeled `pr-welcome`,
+and a new bug before that reply goes out,
+may already be settled in one of two ways.
+Every other welcomed issue stays open, however old it is.
+
+- **Fixed**:
+  the code no longer does what the issue describes,
+  or now does all it asks,
+  because of a commit on `main`.
+  An issue whose cause was removed is fixed by the commit that removed it.
+  A commit that only touches the area is no fix,
+  and neither its subject nor a release note proves one:
+  read the code the issue's steps reach.
+- **Repeated**:
+  an older open issue covers it,
+  so that one fix settles all of both:
+  with everything the older one asks done,
+  nothing of this one is left.
+  The older one may ask for more,
+  or reach the same fault by other steps.
+  Take it as done in full,
+  never as the narrowest fix that would answer it:
+  where both come from the same lines of code,
+  those lines are repaired for both,
+  and what it leaves open can go this one's way,
+  so only what it rules out counts against.
+  An answer it would also accept, such as "or at least", is a narrower fix.
+  When the project closed an issue as a repeat of it,
+  it covers the fault that issue reported,
+  for every later report of that fault too.
+  Judge by what this one's reporter would still meet or lack.
+  Where this one offers several ways out,
+  one of them done is enough,
+  and neither a cause that no longer troubles them nor a detail of how to do it is a part left.
+  The same screen,
+  a shared theme or a neighboring fault is no repeat,
+  and neither is the same sign with another cause.
+  A report that its author calls an idea can still repeat one called a bug.
+
+Either holds only for the whole issue:
+every separate fault it reports and everything it asks for.
+When a part is left,
+or it is not certain,
+the issue is open.
+
+### Closed on GitHub
+
+Two closers, neither seeing the other's answer, read an issue by "Fixed or repeated", and a script with no model decides.
+`GITHUB_CLOSES` in `scripts/intake/sending.mjs` is off:
+GitHub finds these issues,
+stores each decision with its reply as a run artifact,
+and closes none.
+
+**When the script says an issue may close** (`decideClosing` in `scripts/intake/shadow/closing.mjs`),
+all of these hold:
+
+- both closers found the same, `fixed` or `repeated`, for the whole issue, with nothing odd;
+- the reader named no odd sign in its digest, as for a reply ("On GitHub");
+- for `fixed`,
+  a published release holds every commit either one named,
+  each made since the issue's reported version,
+  and that version is older than the release.
+  Work that reaches people only through the iPhone app counts once the App Store offers it,
+  and work for Android waits, as for a thank-you ("Thanked on GitHub");
+- for `repeated`,
+  both named the same issue,
+  which has a lower number,
+  is still open and does not close in the same run;
+- the issue is open and labeled `pr-welcome`,
+  or is a new bug with no crew reply,
+  and carries no other label that says someone acts on it;
+- no open pull request names it, and nobody outside wrote on it after the crew's last reply or after its digest was made.
+
+**The two replies** go out word for word (`renderClosing` in `scripts/intake/draft-check.mjs`).
+Like the reply to a fix the report did not lead to,
+the first names the first stable release that holds the work,
+or while none does the first published one with the alpha sentence,
+and never says the report led to it.
+
+For a fix:
+
+> _Written by an Infinitary crewmate, an AI agent working for this project's maintainer._
+>
+> @author, thanks for writing this up. [release](release page) already covers all this issue describes, so the issue closes.[ That is an alpha release; an alpha release is usually promoted to stable within a day.] Please update, and if it still happens there or a part is missing, say so here.
+>
+> `<!-- infinitary-triage v1 disposition=answered -->`
+
+For a repeat:
+
+> _Written by an Infinitary crewmate, an AI agent working for this project's maintainer._
+>
+> @author, thanks for writing this up. An older open issue, #older, covers all this one describes, so the work goes on there and this one closes. If that issue misses a part of yours, or it still happens once that one is done, say so here.
+>
+> `<!-- infinitary-triage v1 disposition=duplicate -->`
+
+**What a closer gets.**
+`closing-facts.mjs` writes the issue's digest,
+the commits that reached `main` since the version it reports was cut or since it opened,
+whichever is earlier,
+with the files each changed,
+every open issue's digest,
+the older ones that share the most words with the issue,
+and each closed issue its digest names that the crew closed as a repeat of one still open,
+with the crew's reply that closed it, since a closed issue has no digest:
+its quoted lines, links and handles are left out.
+No file holds an issue's own words.
+A closer has Read, Glob and Grep inside the checkout, like the judge.
+
+**A new bug** is read in the run that would answer it (`intake-shadow.yml`), beside the judge.
+A bug both closers found fixed or repeated gets no first reply from GitHub:
+the gate hands it over with `needs maintainer`,
+whatever `GITHUB_CLOSES` says,
+since a welcome or a question would ask for work that is done or belongs on another issue.
+A closer that did not finish holds nothing back.
+
+**Welcomed issues** are read by `intake-closing.yml`, hourly and by hand.
+Its list (`closing-list.mjs`) takes the open welcomed issues no closer read since the newest stable release came out,
+oldest first,
+never for an alpha.
+One read before is read again only when a commit since then changed a file its last answer rests on.
+While `GITHUB_CLOSES` is off, the hourly run reads no welcomed issue:
+only a start by hand with item numbers does,
+and what it reads counts as read at the newest stable release.
+It takes at most 20 issues an hour and 100 in a Pacific day,
+starts nothing while a run that answers new issues is waiting or going (`GOES_FIRST`),
+and stops when Claude Code says the plan runs short,
+until that allowance starts anew,
+or for five hours when it does not say when;
+what it left waits for a later run.
+It never buys more.
+
+**Digests** live as long as their issue is open:
+`digest-store.mjs` carries them from run to run in an artifact each workflow renews,
+and drops a closed issue's.
+The hourly run has the reader read the open issues that have none,
+at most 100 an hour and 600 in a Pacific day.
+A digest older than its issue's newest outside comment is made anew only where a closer is about to read it:
+for a welcomed issue that is due while `GITHUB_CLOSES` is on,
+and for one a start by hand names, which the day's count leaves out.
+One the reader could not digest is read once more by itself,
+and after a second failure waits for the next Pacific day.
+When the plan runs short, the hourly run rests as it does for the closers.
+
+A change to a closer's prompt or to "Fixed or repeated" is scored on labeled issues:
+`node scripts/evals/intake-closing.ts --set DIR --out DIR` runs the closers and the script over them and prints precision, recall, F1 and accuracy.
+
 ### Every answer that fits
 
 GitHub hands over an issue when two answers fit ("What is odd"), and its words rarely show the second one: the project’s own files do.
@@ -3411,5 +3652,6 @@ An issue no answer fits gets none.
 A change to this page runs the replay cases of each step it edits, on that step's usual model, before it merges (`docs/account-evaluation.md`, "Outside intake evaluations").
 Run `node scripts/intake-replay-map.ts --base main` to list the steps, evaluation modules and case ids the edited sections require,
 and, when a GitHub agent's prompt carries an edited section,
-those agents and the cases `scripts/evals/intake-shadow-replay.ts` replays through them ("On GitHub").
+those agents and the cases `scripts/evals/intake-shadow-replay.ts` replays through them ("On GitHub"),
+or for the closer its scorer ("Closed on GitHub").
 Every token-spending run goes through the account-evaluation run sheet and the captain's go: the first run shows its sheet to set the standing ceiling, and later runs within those ceilings need no card; no token-spending run starts without that go.

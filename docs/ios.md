@@ -1939,7 +1939,10 @@ In order: Open record, Show the card while a decision waits, Continue on interru
 A Backlog row's Start, a pinned task's too when it would list in Backlog, is the Mac row's own (`rowStartOf`) in the board's Start now's place: Start, or Try again after a start that failed, whose line says it runs at once as the board's moves say theirs, or dim with the record's reason when it cannot start.
 Each move names what it does, or stays dim with the Mac's reason it cannot run, and the computer checks it again when it runs.
 As on the Mac, Pin, Unpin, Back to backlog and a Backlog row's Start run at once, Queue it runs at once or asks once when the task could start at once, and Start now and Drop task ask once.
-A never-started task's Drop task asks in the record's words, from the effects its record lists when it is pressed; every move shows at the tap but Show the card, which only the computer can answer ("Changes show at the tap").
+A never-started task's Drop task asks in the record's words,
+from the effects its record lists when it is pressed;
+every move shows at the tap but Show the card,
+which only the computer can answer ("Changes show at the tap").
 Start now on a queued task that waits for room,
 in the row's moves and as the record bar's primary button,
 is `start-anyway` (docs/task-board.md,
@@ -2177,7 +2180,13 @@ A reply joins the card's thread marked Sending… where its time will be, and th
 A message clears the box and stands as the last turn, marked Sending… until the computer has it.
 Taking a message back, by the revert icon or a replacement's send, reads it Reverted at once, and settles on the last turn that marks it taken back; a last turn without that message voids it.
 Start, Start now and Continue read Starting on the record and its row, stopping a crewmate's turn reads Stopping, and a steer shows in the transcript marked Sending… as its draft clears.
-Queue it, Back to backlog, Drop task, Pin and Unpin move the row and change the record at the tap (`PhoneTaskPresses.swift`), and the moves the task offers follow, as the Mac's own reading of it would (`taskMovesOf`, `src/shared/taskMoves.ts`).
+Queue it,
+Back to backlog,
+Drop task,
+Pin and Unpin move the row and change the record at the tap (`PhoneTaskPresses.swift`),
+and the moves the task offers follow,
+as the Mac's own reading of it would (`taskMovesOf`,
+`src/shared/taskMoves.ts`).
 A press on a task stays drawn over the board and an open record until each of them shows it.
 Pause, Resume and Pause all in Automation, and a project's choices in Projects, show at the tap over the computer's last reading of that page (`PhoneSettingDraws.swift`).
 Those presses leave one at a time in the order made, another control takes a press while one waits, and a reading that began before a press never undoes it.
@@ -2198,7 +2207,11 @@ never to the field of the question asked since (`ReadOnlySession.stands`,
 `PhoneRefusedPress`;
 `docs/card-authoring.md`,
 "The card's one field").
-A list only counts the captain's lines, so while an earlier line's answer is out and a later one waits behind it, one more line may be either's: the earlier is drawn no more, and nothing is said of it until its own answer comes or a reading tells the two apart.
+A list only counts the captain's lines,
+so while an earlier line's answer is out and a later one waits behind it,
+one more line may be either's:
+the earlier is drawn no more,
+and nothing is said of it until its own answer comes or a reading tells the two apart.
 A refusal takes the change back: the card returns to its place in the stack, the draft returns, and a short notice where the captain is says the computer's words, a pill at the top of the tab or a line at the record's foot, leaving after eight seconds or on a tap.
 A change the computer made,
 though its disk did not confirm the save (`unconfirmed`,
@@ -2220,11 +2233,18 @@ Check your computer before sending it again."
 A push the welcome replays can predate the change, so it only retires; the snapshots that can take a change back are the reads after the welcome and the pushes newer than it.
 A replayed push never stands in for the reads sent at the welcome, so those reads still settle a lost change.
 A reply, message or steer the computer refused or never took stops counting toward the later ones in its place, so each still settles on its own entry.
-Nothing is queued or sent again: a press made while the computer is out of reach is refused where it was made, in words, and a Settings press still waiting behind another when the link drops goes back the same way.
+Nothing is queued or sent again:
+a press made while the computer is out of reach is refused where it was made,
+in words,
+and a Settings press still waiting behind another when the link drops goes back the same way.
 The computer sends a choice's or close's cards to every view before it answers, so a view settles without waiting out the stack's coalescing.
-The intent table (`src/shared/intents.ts`) names each kind's prediction and evidence for every view, and its fixture (`InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneIntents.json`) holds every kind's fold and evidence and the cases that settle a ledger.
+The intent table (`src/shared/intents.ts`) names each kind's prediction and evidence for every view,
+and its fixture (`InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneIntents.json`) holds every kind's fold and evidence and the cases that settle a ledger.
 The desktop's tests, the iPhone's and Android's replay it, so the three predict and settle a press alike.
-Each phone also runs its real ledger and its Settings draws through every order of a few presses, their answers, the computer's lists and one drop of the link (`PhonePressOrdersTests`, `PhonePressOrdersTest`).
+Each phone also runs its real ledger and its Settings draws through every order of a few presses,
+their answers,
+the computer's lists and one drop of the link (`PhonePressOrdersTests`,
+`PhonePressOrdersTest`).
 The desktop window and the browser page take it through a press ledger of their own (`primitives/predicted-changes.md`).
 A native draft, last turn, task and transcript are never written to the phone’s saved connection file.
 

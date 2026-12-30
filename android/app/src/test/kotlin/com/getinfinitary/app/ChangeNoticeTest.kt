@@ -35,7 +35,7 @@ class ChangeNoticeTest : PhoneScreenFixture() {
                     listOf(JsonPrimitive("c-chart"), JsonPrimitive("approve")))
             }
         }
-        val sent = { asked(computer, PhoneCardRequest.`act`).firstOrNull() }
+        val sent = { computer.invokes.firstOrNull { it["channel"].text == PhoneCardRequest.`act`.raw } }
         until { sent() != null }
         // The screen's own clock stands still from here, so the notice ages only as far as the test says.
         compose.mainClock.autoAdvance = false

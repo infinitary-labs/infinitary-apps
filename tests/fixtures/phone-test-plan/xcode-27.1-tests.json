@@ -56,6 +56,8 @@
   "InfinitaryTests/PhonePlanDotsTests/testALongPlansEndLabelsStayClearOfTheLabelsBesideThem",
   "InfinitaryTests/PhonePlanDotsTests/testStaggeredLabelsStayClearOfTheDotsAndTheLine",
   "InfinitaryTests/PhonePlanDotsTests/testTheLabelsStayBetweenTheDotsAndTheLineBelowThem",
+  "InfinitaryTests/PhonePlanProgressTests/testTheNameStandsBesideTheCountWhileItKeepsItsFirstLetters",
+  "InfinitaryTests/PhonePlanProgressTests/testTheStepsNameNeverLosesItsFirstLetters",
   "InfinitaryTests/PhoneReopenTests/testReopenDuringAWaitDialsAtOnce",
   "InfinitaryTests/PhoneReopenTests/testReopenRedialsAKeptConnectionThatWentSilent",
   "InfinitaryTests/PhoneRoutingTests/testPinnedPreflightFallbackRefreshPersistenceAndOlderHome",

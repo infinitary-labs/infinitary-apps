@@ -1419,6 +1419,17 @@ so no label breaks and every value starts at one edge (INF-17253):
 at least the desktop's 66 points,
 and at most a third of the row,
 where a longer label ends in an ellipsis (`PhoneFactRow`).
+Progress keeps its count,
+the dot and the plan's age whole and gives the step's name the rest of its line while the name keeps at least its first four letters and an ellipsis there,
+or the whole of a shorter name;
+where it cannot,
+as at the largest text sizes,
+the name and the age take a line of their own under the count,
+so a name is never drawn through a letter,
+the age goes under the name where the name would not keep those letters beside it,
+and the skipped count goes under the count where the two do not fit side by side,
+each wrapping between its words when wider than the row (`PhonePlanProgress`,
+INF-17890).
 `PhoneTaskFacts` in the shared package ports the desktop's facts (`taskFactsOf`, its status, checks and plan), and `PhoneTaskFactsTests` replays the desktop's own readings, recorded by `scripts/generate-phone-scene.ts`.
 The sheet closes the standard way, by a tap beside it, a swipe down or Escape, with no close mark; while it is open the scene stands still where it is, and the crewmate it describes wears the desktop's corner brackets.
 A running part, a blocker, the task a review checks or a part's program shows its own summary in the same sheet, and Open task swaps the sheet for the existing native task record, or on a foldable's pages closes it and opens the record in the Tasks panel's place.

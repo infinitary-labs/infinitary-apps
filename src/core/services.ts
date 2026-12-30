@@ -983,33 +983,22 @@ async function buildServices(
   sayOnCall = (askId, words) => calls.say(askId, words);
   draftChanged = () => calls.cardsChanged();
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
+  const homeUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   // Cards shared as links (docs/card-links.md): built, sealed and sent here, whichever window asked.
   const { cardLinks, cardLinkInput } = startHomeCardLinks({
+    ...homeUse,
     db,
     paths,
     emit,
     policy,
-    tasks,
-    card: (cardId) => cardStore.get(cardId),
-    ending: (cardId) => cardStore.ending(cardId),
-    homeKey: () => devices.identity().key,
-    computerNames: () => [
-      homeName(),
-      sourceComputer,
-      ...devices.list().map((device) => device.name),
-    ],
-    version: host.app.version,
-    created: () => sharing.record({ name: "card_link_created", data: {} }),
-    ...(host.linkPreview ? { drawer: host.linkPreview } : {}),
-    ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
+    cardStore,
+    host,
+    sourceComputer,
+    sharing,
+    directionCards,
   });
-  supervisor.cards.setAnsweredListener((card, said) => {
-    void cardLinks.answered(card.id, said);
-    if (directionCards.owns(card.id)) queueMicrotask(() => directionCards.sync());
-  });
-  const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   const terminalSteps = startTerminalSteps({
-    ...terminalStepsUse,
+    ...homeUse,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
   const end = await endHomeStart({

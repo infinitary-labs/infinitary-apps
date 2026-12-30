@@ -234,6 +234,12 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "tests/helpers/reachTimings.json" || path === "tests/helpers/shardTimings.json",
     readers: ["tests/unit-repeats.test.ts"],
   },
+  // The selector's owner cases prove the links that read what a module imports, but the reader of
+  // those imports is a third import away from them.
+  {
+    owns: (path) => path === "scripts/module-imports.ts",
+    readers: ["tests/unit-reach-owners.test.ts"],
+  },
   // INF-7820's audit, the captain's pick "Four reach rows": a renamed job failed cut-stop.test.ts
   // in the merge batch, and these tests hold the same job-name assertions through
   // tests/helpers/ciJobNames.ts. Several read ci.yml or release.yml in no recorded scenario, so

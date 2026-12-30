@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-custom-api-output-limit",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate uses the output limit your custom connection asked for",
+      "body": "On a custom API connection, your first mate's turns were stopped at 8,192 output tokens even when the connection asked for more, and reasoning counted inside that limit, so a turn could end with no answer recorded. Your first mate now uses the output limit the connection asked for on custom API connections; other models keep the previous limit.",
+      "noPicture": "No screen changes: a first mate turn that used to stop early now finishes.",
+      "noDocsSite": "No docs site page describes the first mate's per-turn output limit.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

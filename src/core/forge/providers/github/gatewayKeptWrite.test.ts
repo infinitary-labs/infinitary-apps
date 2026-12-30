@@ -35,7 +35,7 @@ const REPLY = {
 
 /** The sentence every kept-write answer ends with, as the crewmate reads it. */
 const KEPT_WRITE_WAY =
-  "Soft hold kept-write: it passes when the captain clicks the button that sends it, or infinitary-forge-axi write names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override.";
+  "Soft hold kept-write: it passes when the captain clicks the button that sends it, or infinitary-forge-axi write names as its allowance a yes that still stands and covers it: a direction the task's crew is served, confirmed by the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override.";
 
 async function gateway() {
   const knowledge = new KnowledgeService({
@@ -49,7 +49,7 @@ async function gateway() {
 }
 
 describe("a kept write passed by a yes that still stands", () => {
-  it("sends a side-effect task's reply once on a heard direction, with no card, and keeps it taken naming the direction", async () => {
+  it("sends a side-effect task's reply once on a confirmed direction, with no card, and keeps it taken naming the direction", async () => {
     const { knowledge, writeAs, service, tasks, asks, sent } = await gateway();
     knowledge.directions.change(
       {
@@ -143,7 +143,7 @@ describe("a kept write passed by a yes that still stands", () => {
     expect(sent()).toEqual([]);
   });
 
-  it("refuses a direction that was not heard from the captain, or was retired, keeping and sending nothing", async () => {
+  it("refuses a direction the captain has not confirmed, or that was retired, keeping and sending nothing", async () => {
     const { knowledge, writeAs, asks, sent } = await gateway();
     knowledge.directions.change({
       op: "add",

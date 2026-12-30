@@ -1,7 +1,7 @@
 /**
  * Who reads each direction scope, and which directions count as a yes
  * (#395's approved plan, part B; docs/knowledge.md, "Collections and who
- * reads them" and "Heard from the captain"), checked on the real
+ * reads them" and "Confirmed by a click"), checked on the real
  * `StandingDirections`, `keptYeses` and `CaptainOverrides.citedDirection`
  * over every case up to the bound below.
  *
@@ -13,14 +13,14 @@
  *    Everywhere directions alone.
  * 2. A direction is a yes on a task - a kept yes and a cited override alike -
  *    exactly when the task's crewmate reads it and its current revision was
- *    heard from the captain (the captain's pick: "Yes: it is a yes in every
+ *    confirmed by the captain's click (the captain's pick: "Yes: it is a yes in every
  *    project, like a project direction", and on this change's review for a
  *    task with no project: "count a heard one as yes").
  * 3. A revise may move a direction to any scope, keeping its id and history;
  *    widening it to Everywhere needs the captain's words cited, and without
  *    them nothing is saved.
  *
- * Bound: the scopes Everywhere, First mate only and two projects; heard or
+ * Bound: the scopes Everywhere, First mate only and two projects; confirmed or
  * not; crewmates of those two projects, of a third registered before or
  * after the directions were kept, and of a task with no project; and every
  * move between the four scopes, cited or not.

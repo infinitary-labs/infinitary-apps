@@ -75,17 +75,14 @@ test("directions stay distinct from personal facts in the browser and in Firstma
   let fact = "";
   let beforeHistory: unknown;
   try {
-    knowledge.directions.change(
-      {
-        op: "add",
-        id: DIRECTION.id,
-        scope: HARBOR.id,
-        text: DIRECTION.first,
-        reason: DIRECTION.first,
-        heard: DIRECTION.heardOn,
-      },
-      CONFIRMED,
-    );
+    knowledge.directions.change({
+      op: "add",
+      id: DIRECTION.id,
+      scope: HARBOR.id,
+      text: DIRECTION.first,
+      reason: DIRECTION.first,
+      heard: DIRECTION.heardOn,
+    });
     // Forty short directions exceed the former budget once labels are rendered.
     for (let i = 0; i < 39; i += 1) {
       knowledge.directions.change({
@@ -97,13 +94,16 @@ test("directions stay distinct from personal facts in the browser and in Firstma
       });
     }
     // The direction inspected below is the newest instruction on the first page.
-    knowledge.directions.change({
-      op: "revise",
-      id: `d:${DIRECTION.id}`,
-      expectedRevision: 1,
-      text: DIRECTION.text,
-      reason: DIRECTION.evidence,
-    });
+    knowledge.directions.change(
+      {
+        op: "revise",
+        id: `d:${DIRECTION.id}`,
+        expectedRevision: 1,
+        text: DIRECTION.text,
+        reason: DIRECTION.evidence,
+      },
+      CONFIRMED,
+    );
     const concept = await knowledge.record(actor, {
       action: "publish",
       requestId: "walks-concept",
@@ -157,8 +157,14 @@ test("directions stay distinct from personal facts in the browser and in Firstma
       await pressKey(row(app.page, DIRECTION.id), "Enter");
       await expect.poll(() => focusInBrowser(app.page)).toBe("section:overview");
       await expect(inspector(app.page)).toContainText(DIRECTION.text);
-      // INF-6987's approved plan, piece P: the inspector says of each revision
-      // whether the captain's own words for it were heard, and where.
+      // The approved plan for confirming directions by a click: the inspector
+      // says of each revision whether the captain confirmed it, and where
+      // their words for it came from (INF-6987's approved plan, piece P).
+      const confirmed = (revision: string) =>
+        inspector(app.page).locator(`${revision} [data-knowledge-direction-confirmed]`);
+      await expect(confirmed("[data-knowledge-section-body]")).toHaveText(
+        panelWords.knowledgePanelConfirmedCard({ title: CONFIRMED.confirm?.title ?? "" }),
+      );
       const heard = (revision: string) =>
         inspector(app.page).locator(`${revision} [data-knowledge-direction-heard]`);
       await expect(heard("[data-knowledge-section-body]")).toHaveText(
@@ -187,6 +193,12 @@ test("directions stay distinct from personal facts in the browser and in Firstma
       );
       await expect(heard('[data-knowledge-direction-revision="2"]')).toHaveText(
         panelWords.knowledgePanelNotHeard(),
+      );
+      await expect(confirmed('[data-knowledge-direction-revision="1"]')).toHaveText(
+        panelWords.knowledgePanelNotConfirmed(),
+      );
+      await expect(confirmed('[data-knowledge-direction-revision="2"]')).toHaveText(
+        panelWords.knowledgePanelConfirmedCard({ title: CONFIRMED.confirm?.title ?? "" }),
       );
       await app.page.keyboard.press("Escape");
       await app.page.keyboard.press("Escape");

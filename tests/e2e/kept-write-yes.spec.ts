@@ -65,14 +65,14 @@ import { pressKey, runFromSearch } from "./windowKeys";
  *
  * - Promised result: a side-effect task's reply on its own project, which
  *   the app keeps for the captain's click, goes to GitHub once with no card
- *   when its crewmate names a project direction heard from the captain, and
+ *   when its crewmate names a project direction the captain confirmed, and
  *   the task's Activity quotes the words it rested on; a reply that names no
  *   yes asks on the app's approval card for the GitHub sign-in (the one
  *   consent model's part 3) and sends nothing until the captain's click,
  *   which sends it once; one
- *   that names a direction never heard from the captain is refused with
+ *   that names a direction the captain never confirmed is refused with
  *   nothing kept or sent; and an unsafe data reader's reply that names the
- *   heard direction waits on the reader's approval card, sending nothing.
+ *   confirmed direction waits on the reader's approval card, sending nothing.
  *   After the captain's one-time click sends a reply and makes nothing
  *   standing, the next reply's approval card offers Yes, and make it
  *   standing (INF-7712's approved plan, part 3), from the words the
@@ -397,8 +397,8 @@ test("under Automatic review the reviewer reads a side-effect task's reply that 
   await expect(cardBody(page, title).locator("[data-inf-ask-first]")).toHaveCount(0);
 });
 
-/** An unheard direction is no yes (INF-6987, A1 tests; piece P: a direction saved on the first mate's own judgment). */
-test("a side-effect task's reply that names a direction never heard from the captain is refused, with nothing kept or sent", async () => {
+/** An unconfirmed direction is no yes (INF-6987, A1 tests; piece P: a direction saved on the first mate's own judgment). */
+test("a side-effect task's reply that names a direction the captain never confirmed is refused, with nothing kept or sent", async () => {
   test.setTimeout(3 * 60_000);
   const userDataDir = arrange("infinitary-kept-write-unheard-", "guidance");
   const { page } = await launch(userDataDir);
@@ -417,7 +417,7 @@ test("a side-effect task's reply that names a direction never heard from the cap
 });
 
 /** The captain's pick on INF-6987's reader question: route A, a reader's writes keep the click. */
-test("an unsafe data reader's reply that names a heard direction waits on the reader's approval card and sends nothing", async () => {
+test("an unsafe data reader's reply that names a confirmed direction waits on the reader's approval card and sends nothing", async () => {
   test.setTimeout(3 * 60_000);
   const userDataDir = arrange("infinitary-kept-write-reader-", "confirmed");
   const { page } = await launch(userDataDir);
@@ -545,6 +545,7 @@ test("after the captain's click sends one reply, the next reply's approval card'
     text: STANDING_DIRECTION.text,
     scope: METERLAB.id,
     heard: { from: "card", card: cardId },
+    confirmed: { from: "card", card: cardId },
   });
 
   await send(page, SEND_ON_STANDING.ask);

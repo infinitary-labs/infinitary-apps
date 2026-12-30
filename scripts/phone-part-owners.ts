@@ -146,6 +146,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneHomeMove.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneHomeUpdate.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneIntents.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskPresses.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneLook.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSwipeToDecide.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCrewGrouping.swift",
@@ -489,6 +490,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: [...family("settings"), "join-read"], files: [
     "ios/Infinitary/InfinitaryApp/SettingsWords.generated.js",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCommunity.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingDraws.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettings.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsWords.swift",
   ] },

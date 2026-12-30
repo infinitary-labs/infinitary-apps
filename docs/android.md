@@ -392,7 +392,7 @@ a search runs or a closed task's key is pressed.
 A list resting at its top stays there when rows arrive above what it shows, as the iPhone's list does, so new work lands in view; a list scrolled away from its top keeps the rows it showed (`TasksListTopTest`).
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
-Start and Continue show at the tap and go back if the computer refuses them; every other move follows the board, and a refusal says why.
+Every move shows at the tap and goes back with the computer's words if it is refused; Start again and Show the card, which only the computer can judge, show Working… or a turning mark until the answer ("Changes show at the tap" in `docs/ios.md`).
 The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Timeline, Cards, Files, Activity and Crewmate.
 The open record reads itself again each second while the computer is in reach, and at once each time contact comes back (`PhoneSession.follow`), as the iPhone's record does: the words stay In reach through a quick reconnect, so a line saying the computer is out of reach goes as soon as it is back rather than at the next second.
 Its top row is the Mac's status pill, then the pill's reason, the priority mark of an urgent, high or low open or active task named by its word, and the key.
@@ -516,7 +516,7 @@ Only the cross on the photo's corner removes it there, a control of its own name
 The viewer's Remove from message takes the shown photo out of that box and shows the next one, or the one before at the end, and closes when none is left.
 It stays open on its photo when Android makes the window again for a turn, since the message box's photos stay too (`MessageDraft`).
 There is no larger look on the way, since touch has no hover; from a hardware keyboard the photo and its cross are each a Tab stop, the focused photo is ringed, Enter or Space opens it, and Escape closes the viewer with the focus back on the photo that opened it, or on the one shown when that one was removed.
-A message is shown at the tap and comes back into the box when the computer refuses it.
+A message is shown at the tap as the last turn, marked Sending… until the computer has it (`PhoneIntentFold.lastTurn`), and comes back into the box when the computer refuses it.
 The newest message may be taken back for its first minute by the Mac's rules, as on the iPhone (`docs/ios.md`, "Talk and tasks"; `docs/task-capture.md`, "Taking back a message"), once the computer lists `take-back-message` and while changes are on (`PhoneSession.canTakeBack`, `PhoneTakeBack` in the kit).
 While it may,
 a revert icon with no words of its own stands just left of its bubble in a 44 by 32 dp touch area,
@@ -714,6 +714,7 @@ Apply beside a project runbook's waiting change,
 and Update,
 Turn back on and Remove on an added one,
 as on the iPhone.
+Pause, Resume, Pause all and a project's choices show at the tap, as on the iPhone (`PhoneSettingDraws`).
 Every row, button, switch and choice is a keyboard stop: the arrows and Tab move among them, Enter or Space presses one, the left and right arrows step a choice, its options stacked one a line at a large text size or not, an automation's Right reaches its button, and Escape or Back goes back one page.
 `PhoneSettingsTest` checks, on a real session over a stand-in computer, that a phone that may only read or is out of reach sends no change from any page, and that each page keeps its last reading out of reach; the settings-pages journey drives the pages on a home that holds accounts, rules, usage, projects and runbooks (`tests/helpers/phoneSettings.ts`), on a phone and the tablet.
 
@@ -1205,6 +1206,13 @@ The ledger is empty.
 Every part in `PHONE_PARTS` names its Android counterpart through `ANDROID_PARTS`'s `iphone` field; `weak-link` uses a kit test instead of driving a screen.
 A new iPhone part adds its Android check in the same change.
 The parity test refuses a phase-only row or a missing counterpart.
+
+What the ledger of parts cannot see is how a press settles, which both apps keep alike by replaying one fixture (`PhoneIntentFixtureTest`, `PhoneIntentFixtureTests`; `docs/ios.md`, "Changes show at the tap"):
+an accepted change is drawn for at most 15 seconds,
+a push the welcome replays never takes a change back,
+a sighting the computer did not take says nothing,
+a notice leaves after eight seconds,
+and a sent message is folded into the last turn.
 
 The native phrase check compares generated catalog IDs used by production Swift and Kotlin and native metadata, not the full catalog bundled by both.
 Each one-sided ID has a reason in `tests/fixtures/phone-phrase-exceptions.json`.

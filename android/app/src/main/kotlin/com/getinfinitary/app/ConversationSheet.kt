@@ -176,6 +176,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
     val lastTurnJson by session.lastTurn.collectAsState()
     val busy by session.firstmateBusy.collectAsState()
     val cards by session.cards.collectAsState()
+    val bringing by session.bringing.collectAsState()
     val revision by session.conversationRevision.collectAsState()
     val turn = remember(lastTurnJson) { lastTurnJson?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
 
@@ -260,7 +261,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
                 }
             }
             if (kept.cards) {
-                CardsView(cards, focus, shown, openCard)
+                CardsView(cards, focus, shown, bringing, openCard)
             } else {
                 Everything(session, PhoneConversation.shown(shown, turns), partial, more, read || turn == null, busy, ::readEarlier, openCard)
             }
@@ -316,6 +317,8 @@ private fun CardsView(
     cards: List<com.getinfinitary.kit.PhoneCard>,
     focus: ProjectFocus,
     rounds: List<PhoneConversationRound>,
+    /** The cards the computer is bringing forward (`PhoneSession.bringing`). */
+    bringing: Set<String>,
     openCard: (String) -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -332,13 +335,13 @@ private fun CardsView(
         }
         if (waiting.isNotEmpty()) Section(PhoneMessages.`shellConversationWaitingOnYou`(), "waiting") {
             for (card in waiting) {
-                Tile(card.id, card.title, PhoneConversation.presentation(card), null, openCard)
+                Tile(card.id, card.title, PhoneConversation.presentation(card), null, bringing, openCard)
                 (card.value["createdAt"] as? JsonPrimitive)?.content?.toDoubleOrNull()?.let { Text(ConversationTime.whenAt(it), style = PhoneFonts.caption, color = palette.muted) }
             }
         }
         if (answered.isNotEmpty()) Section(PhoneMessages.`shellConversationAnswered`(), "answered") {
             for (done in answered) {
-                Tile(done.card.id, done.card.title, done.card.presentation, done.card.taskKey, openCard)
+                Tile(done.card.id, done.card.title, done.card.presentation, done.card.taskKey, bringing, openCard)
                 val act = if (done.round.kind == PhoneConversationRound.Kind.choice) PhoneMessages.`shellConversationYouChose`(`label` = done.round.you)
                 else PhoneMessages.`shellConversationYouReplied`(`words` = done.round.cue)
                 Text("$act${FACT_GAP}${ConversationTime.whenAt(done.at)}", style = PhoneFonts.caption, color = palette.muted, maxLines = 2,
@@ -403,7 +406,8 @@ private fun RoundView(session: PhoneSession, shown: PhoneShownRound, before: Pho
 
 @Composable
 private fun Recorded(session: PhoneSession, round: PhoneConversationRound, working: Boolean, openCard: (String) -> Unit) {
-    round.card?.let { Tile(it.id, it.title, it.presentation, it.taskKey, openCard) }
+    val bringing by session.bringing.collectAsState()
+    round.card?.let { Tile(it.id, it.title, it.presentation, it.taskKey, bringing, openCard) }
     // A message that sent only pictures or files shows what it sent alone, as on the Mac.
     val choice = round.kind == PhoneConversationRound.Kind.choice
     val rowsOnly = !choice && round.shown.isBlank() && (round.sent != null || round.files.isNotEmpty())
@@ -504,7 +508,7 @@ private val BUBBLE = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottom
 
 /** A card the captain acted on, drawn small: its kind's chip, its title and its task's key; a press opens it on Home. */
 @Composable
-private fun Tile(id: String, title: String, presentation: String, taskKey: String?, open: (String) -> Unit) {
+private fun Tile(id: String, title: String, presentation: String, taskKey: String?, bringing: Set<String>, open: (String) -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
     Row(
@@ -527,6 +531,7 @@ private fun Tile(id: String, title: String, presentation: String, taskKey: Strin
             Text(kind, style = PhoneFonts.caption, color = tone)
         }
         Text(title, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (id in bringing) WorkingMark()
         taskKey?.let { Text(it, style = PhoneFonts.mono, color = palette.muted) }
         Spacer(Modifier.size(0.dp))
     }

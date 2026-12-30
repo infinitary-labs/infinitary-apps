@@ -92,7 +92,7 @@ extension PhoneJourney {
         reveal(add)
         tapOnPhone(add, repeatDiscarded: false)
         XCTAssertTrue(cardHeading("Add Evening recap?").waitForAbsence(timeout: 30), app.debugDescription)
-        try await settingsHolds("shared.added.evening-recap", "true")
+        try await settingsKeeps("shared.added.evening-recap", "true")
     }
 
     func settingsUp(to element: XCUIElement) {

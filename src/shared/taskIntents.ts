@@ -8,10 +8,10 @@ import type { TaskClosedReason, TaskView } from "./tasks";
 /**
  * The tasks' half of the intent table (./intents.ts): a task as its row and
  * its record show it with a press drawn over it, and what one reading of the
- * task says of that press. Start, Done, Decline, Stop and a line to a
- * crewmate settle as the phone settles them (`ios/.../PhoneIntents.swift`),
- * except Done with a `note`: its task stays open for another card, so the
- * answer's leaving settles it, where the phone waits for the task to close;
+ * task says of that press. The presses the phones send settle as the phones
+ * settle them (`ios/.../PhoneIntents.swift`, `PhoneTaskPresses.swift`), except
+ * Done with a `note`: its task stays open for another card, so the answer's
+ * leaving settles it, where the phone waits for the task to close;
  * the fixture is `PhoneIntents.json`, its `tasks` and `crew`.
  */
 

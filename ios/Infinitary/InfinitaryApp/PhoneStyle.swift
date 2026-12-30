@@ -1,3 +1,4 @@
+import InfinitaryKit
 import SwiftUI
 
 /// INF-589 item 15: one reading column, centred, holds the card, its pager, the message box, Tasks and Activity on any width.
@@ -259,6 +260,18 @@ struct PhoneChoiceStyle: ButtonStyle {
             .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space2)
             .modifier(PhoneChoiceFace(kind: kind, chosen: chosen, armed: armed, pressed: configuration.isPressed))
     }
+}
+
+/// A pressed control whose change only the computer can judge: its words give way to the spinner in the room they hold.
+struct PhoneWorkingMark: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        content.opacity(on ? 0 : 1).overlay { if on { ProgressView().accessibilityLabel(PhoneMessages.phoneComposerWorking()) } }
+    }
+}
+
+extension View {
+    func phoneWorking(_ on: Bool) -> some View { modifier(PhoneWorkingMark(on: on)) }
 }
 
 /// A choice's drawn face, which a plain choice and a review button with its model menu (`PhoneReviewSplit`) share.

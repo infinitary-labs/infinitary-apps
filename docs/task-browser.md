@@ -2237,6 +2237,8 @@ an open during the read keeping it,
 the next Chrome starting only after the last exited,
 a cookie in a partition Chrome cannot name left out,
 a Chrome gone while the cookies are written back leaving them for the start after,
+a Chrome declined at its guard sign-in check stopping at once with its cookies carried (under the managed key too) and waiting a minute if its cookie read fails,
+Remove clearing embedded storage for a page that only a carried cookie names,
 and Remove during the next start's restore, a cookie still to write never written, and Remove all.
 `chromeEngine.integration.test.ts` also holds a page's move to another app in each of the eleven ways a page makes one - a link, a script's move, a form, a refresh tag, a timed move, a frame a script adds, the server's redirect of the page and of a frame, a frame written in the page, a new window and a link to a new tab - refused, told to the core, and leaving the page where it was and taking input; the blank page and back running once until new input and never in a loop, never when no app claims the address but on Linux, where Chrome asks anyway, and never from a form's answer, which is sent once.
 `chromeReach.integration.test.ts`,

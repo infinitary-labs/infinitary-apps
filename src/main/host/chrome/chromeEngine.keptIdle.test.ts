@@ -183,6 +183,7 @@ class Chrome {
             : { id, result: { cookies: this.jar } },
         );
       if (this.holdRead) this.held.push(answer);
+      else if (this.failRead) setImmediate(answer);
       else answer();
       return;
     }
@@ -525,10 +526,9 @@ describe("the kept profile's Chrome with no browser open", () => {
     expect(started[1]?.written).toEqual([CLUB_BACK]);
   });
 
-  // PR #3096 review (comment 8210068046): main's guard sign-in check (#2235)
-  // runs after keptReady writes carried cookies back and empties the carry, so
-  // stopping that Chrome immediately must read and carry them first, under the
-  // managed key too.
+  // The guard sign-in check runs after keptReady writes carried cookies back
+  // and empties the carry, so stopping that Chrome must read them first,
+  // under the managed key too.
   it.each([false, true])(
     "keeps the carried cookies when the next Chrome fails its guard sign-in check (managed=%s)",
     async (managed) => {

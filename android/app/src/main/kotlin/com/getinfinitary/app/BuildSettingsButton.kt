@@ -166,14 +166,15 @@ private fun StartTimeDialog(at: String, done: (String?) -> Unit) {
     val state = rememberTimePickerState(opens.hour, opens.minute)
     var mode by remember { mutableStateOf(TimePickerDisplayMode.Picker) }
     val chosen = palette.accent.copy(alpha = 0.18f)
-    // The app's scheme names no container or tint color, so the dialog and the picked hour would show Material's own.
+    // The app's scheme names no primary or tertiary container and no surface tint, so the picked hour, the picked half of
+    // the day and the dialog's own surface would show Material's.
     val scheme = MaterialTheme.colorScheme.copy(
         surfaceTint = palette.panel, primaryContainer = chosen, onPrimaryContainer = palette.accent, tertiaryContainer = chosen, onTertiaryContainer = palette.accent,
     )
     MaterialTheme(colorScheme = scheme) {
         TimePickerDialog(
             onDismissRequest = { done(null) },
-            title = { Text(PhoneMessages.`buildMenuStartTime`(), style = PhoneFonts.headline, color = palette.text) },
+            title = { Text(PhoneMessages.`buildMenuStartTime`(), style = PhoneFonts.headline, color = palette.text, modifier = Modifier.padding(bottom = PhoneTheme.space4)) },
             modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("build-start-time"),
             containerColor = palette.panel,
             modeToggleButton = {

@@ -807,7 +807,7 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     ["a frame inside a frame", "/drags-nested-top", 1],
     ["a frame inside a frame", "/drags-nested-top", 2],
   ] as const)(
-    "drops a draggable button in %s from another site at %ix",
+    "drops a draggable button in %s from another site (%s) at %sx",
     async (_where, path, scale) => {
       const { open } = await opening();
       const page = await engine(undefined, undefined, undefined, undefined, undefined, scale).open(

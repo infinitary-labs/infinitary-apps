@@ -872,6 +872,15 @@ describe("ModelSlots listing - kept models stay listed", () => {
     ];
     expect(slots.listedOf(custom)).toEqual(custom);
   });
+
+  it("lists a DeepSeek Harness model with no account to read a served list from", () => {
+    const { slots } = build([codex]);
+    const dsh = [
+      { provider: "dsh", id: "fireworks/accounts/fireworks/models/deepseek-v4p1-flash" },
+      { provider: "dsh", id: "fireworks/accounts/fireworks/models/qwen3p8-max" },
+    ];
+    expect(slots.listedOf(dsh)).toEqual(dsh);
+  });
 });
 
 describe("ModelSlots.departures - only successful reads say a model left", () => {

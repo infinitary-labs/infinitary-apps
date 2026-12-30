@@ -21,7 +21,12 @@ import {
   starterMap,
   starterSlots,
 } from "@shared/modelSlots";
-import { catalogEntry, providerServesRole, speedOfferFor } from "@shared/providers";
+import {
+  catalogEntry,
+  providerServesRole,
+  servesWithoutAccount,
+  speedOfferFor,
+} from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import type { Reasoning } from "@shared/reasoning";
@@ -299,6 +304,11 @@ export class ModelSlots {
    */
   listedOf<T extends PiModelRef>(available: readonly T[]): T[] {
     const listed = this.listedKeysOf(this.options.accounts());
+    // A provider with no account to read a served list from (DeepSeek
+    // Harness, which serves its own profile's models) lists by the same lean
+    // rule over the models it serves here.
+    const accountless = available.filter((model) => servesWithoutAccount(model.provider));
+    for (const key of listedKeysIn(accountless, this.keptKeys(this.read()))) listed.add(key);
     return available.filter(
       (model) => listed.has(offeringKey(model)) || !isTrackedProvider(model.provider),
     );

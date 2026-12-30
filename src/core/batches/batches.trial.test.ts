@@ -467,7 +467,7 @@ describe("a held batch's early run with its declared fix", () => {
 
     expect(home.heard.trialFailed).toEqual([{ task: FIX.taskId, failed: ["unit-tests"] }]);
     expect(home.heard.notes).toContainEqual(
-      BATCH_WORDS.trialFailed("meter", "#31", ["unit-tests"]),
+      BATCH_WORDS.trialFailed("meter", "#31", { checks: ["unit-tests"], notRun: [] }),
     );
     expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
     expect(home.batches.status(REPO, FIX.taskId, FIX.head)).toMatchObject({ kind: "failed" });
@@ -477,6 +477,30 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.host.merges).toEqual([]);
     expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
     expect(home.members()).toEqual(["t-parser", "t-export"]);
+    expect(home.heard.trialFailed).toHaveLength(1);
+  });
+
+  // Intent: the approved plan's rule that each check that did not pass shows as failed or as
+  // cancelled, and as failed when it did both. GitHub's reading can stop part way, and the next
+  // pass reads the rest.
+  it("corrects which checks failed once a reading that stopped part way is whole", async () => {
+    const { home } = await heldWithFix();
+    await confirm(home, FIX);
+    home.host.report([failed("unit-tests"), { name: "journeys", state: "cancelled" }]);
+    home.host.checksProblem = "GitHub could not provide all check runs: 502";
+    await home.pass();
+    const partial = repairTrialOf(home.record());
+    expect(partial?.failed).toEqual(["unit-tests", "journeys"]);
+    expect(partial).not.toHaveProperty("notRun");
+
+    home.host.checksProblem = undefined;
+    await home.pass();
+    expect(repairTrialOf(home.record())).toMatchObject({
+      failed: ["unit-tests", "journeys"],
+      notRun: ["journeys"],
+      firstFailed: "unit-tests",
+    });
+    // The fix's crewmate heard of the failed run once.
     expect(home.heard.trialFailed).toHaveLength(1);
   });
 
@@ -594,6 +618,42 @@ describe("a held batch's early run with its declared fix", () => {
       expect(home.host.merges).toEqual([]);
     },
   );
+
+  // Intent: the captain's approved plan for the outside request #1080 (INF-19800): a new title
+  // alone writes no new commit, so the early run stands, and the newest titles are the ones its
+  // pull request shows and its batch merges with.
+  it("keeps the run through new titles of a held member and of the fix, and merges its commit under them", async () => {
+    const { home, held } = await heldWithFix();
+    await confirm(home, FIX);
+    const run = repairTrialOf(home.record())?.head;
+    const pushes = home.heard.pushes.length;
+    const exportNow = { title: "Export reports as CSV", squashSubject: EXPORT.title };
+    const fixNow = { title: "Read exported dates correctly", squashSubject: FIX.title };
+
+    const { at: _exported, ...exporting } = EXPORT;
+    const { at: _fixed, ...fixing } = FIX;
+    expect(await home.batches.revise(REPO, { ...exporting, ...exportNow })).toEqual({});
+    expect(await home.batches.revise(REPO, { ...fixing, ...fixNow })).toEqual({});
+    await home.pass();
+
+    expect(repairTrialOf(home.record())?.head).toBe(run);
+    expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
+    const body = home.host.pulls.get(31)?.body;
+    expect(body).toContain(`- ${PARSER.title}\n- ${exportNow.title}\n- ${fixNow.title}`);
+    expect(body).toContain(BATCH_DESCRIPTION_WORDS.trial(fixNow.title));
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    await home.approve({ ...FIX, ...fixNow });
+    await home.pass();
+
+    expect(home.open().head).toBe(run);
+    expect(home.open().members.map((member) => member.title)).toEqual([
+      PARSER.title,
+      exportNow.title,
+      fixNow.title,
+    ]);
+    expect(home.heard.pushes).toHaveLength(pushes);
+  });
 
   // Intent: a bug being fixed: a send-back beside the fix during its early run dropped the run
   // and pushed the held version back on the branch, so the batch ran checks it had already

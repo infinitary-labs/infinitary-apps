@@ -20,6 +20,7 @@ import { runbookPanelSlice } from "@shared/runbooks";
 import { errorText } from "../personal/errorText";
 import { panelAddedLine, panelUpdatedLine } from "../personal/panelLines";
 import type { PersonalStore } from "../personal/personalStore";
+import { runbookOutline } from "../runbooks/outline";
 import { checkRunbookFiles } from "../runbooks/runbookFiles";
 import type { Runbooks } from "../runbooks/runbooks";
 import { runbookAddedLine, runbookConsentTitle, runbookRemovedLine } from "../runbooks/words";
@@ -50,6 +51,7 @@ import {
   type InstallItem,
 } from "./installTree";
 import { goneAtClick, type ListedAdd, listedAdd, notAsListed, notListedWords } from "./listedAdd";
+import type { CountedAdds } from "./listedCount";
 import type { ListingIndex } from "./listingIndex";
 import type {
   PluginInstallSource,
@@ -159,6 +161,8 @@ export type PluginInstallerOptions = {
   fetch?: PluginFetcher;
   /** The public list a listed add is resolved by; absent, none is. */
   listings?: Pick<ListingIndex, "newest" | "still">;
+  /** Which adds are counted, and the word that one finished; absent, none is. */
+  counted?: CountedAdds;
   /**
    * The home's administrator policy, whose `allowedInstallSources` says
    * where an add may come from (docs/managed-policy.md, "Install sources").
@@ -215,9 +219,19 @@ export class PluginInstaller {
     }
   }
 
+  /** The built-in runbook that adding runbook `id` turns off, undefined when none. */
+  private turnsOff(
+    id: string,
+    replaces: string | undefined,
+  ): { id: string; name: string } | undefined {
+    const books = this.options.runbooks;
+    if (!books?.addingTurnsOff(id, replaces)) return undefined;
+    return books.builtins().find((book) => book.id === replaces);
+  }
+
   /**
-   * What a listed item's own files say, for its details in Community: a
-   * runbook's files as text, a panel's reach. They are fetched and checked as
+   * What a listed item's own files say, for its page in Community: a
+   * runbook's files as text and what they hold, a panel's reach. They are fetched and checked as
    * an add's are, at the listed commit, then removed: nothing is staged,
    * recorded or asked, so it needs no place in the queue.
    */
@@ -240,9 +254,17 @@ export class PluginInstaller {
       });
       if (!("kind" in verdict) || notAsListed(request.listed, itemOf(verdict)))
         return no("unusable");
-      return verdict.kind === "panel"
-        ? { state: "panel", reach: consentSummary(verdict.checked.capabilities) }
-        : { state: "runbook", files: await readableFiles(fetched.dir) };
+      if (verdict.kind === "panel")
+        return { state: "panel", reach: consentSummary(verdict.checked.capabilities) };
+      const off = this.turnsOff(verdict.manifest.id, verdict.manifest.replaces);
+      return {
+        state: "runbook",
+        files: await readableFiles(fetched.dir),
+        inside: {
+          ...(await runbookOutline(fetched.dir, verdict.manifest)),
+          ...(off ? { turnsOff: { id: off.id, name: off.name } } : {}),
+        },
+      };
     } finally {
       await rm(workDir, { recursive: true, force: true });
     }
@@ -454,6 +476,7 @@ export class PluginInstaller {
         capabilities: checked.capabilities,
         ...(registry ? { registry } : {}),
         ...(listed ? { listing: listed.added } : {}),
+        ...this.countedOf(id, listed?.added),
         stagedAt: Date.now(),
       };
       const stagedDir = join(this.options.stagingDir, id);
@@ -558,7 +581,7 @@ export class PluginInstaller {
     if (listed && listedElsewhere(existing, listed))
       return refused("moved", notListedWords("moved", id));
     const identity = `${request.source}:${fetched.identity}`;
-    // Two listings are told apart by their repository's number alone: an address can change hands.
+    // Two listings are told apart by their repository id alone: an address can change hands.
     const sameSource = (record: PluginRecord) =>
       listed && record.listing
         ? isOfListing(record.listing, listed.added)
@@ -624,6 +647,7 @@ export class PluginInstaller {
         ...(panelGrants.length ? { panels } : {}),
         ...(registry ? { registry } : {}),
         ...(listed ? { listing: listed.added } : {}),
+        ...this.countedOf(id, listed?.added),
         stagedAt: Date.now(),
       };
       const existing = this.options.records.get(id);
@@ -642,9 +666,7 @@ export class PluginInstaller {
       await rm(dir, { recursive: true, force: true });
       await rename(fetched.dir, dir);
       this.options.records.stage(id, staged);
-      const replacement = books.addingTurnsOff(id, manifest.replaces)
-        ? books.builtins().find((book) => book.id === manifest.replaces)?.name
-        : undefined;
+      const replacement = this.turnsOff(id, manifest.replaces)?.name;
       this.options.cards.raise({
         id: consentCardId(id),
         title: words ? savedWords(words.title) : runbookConsentTitle(manifest.name),
@@ -656,6 +678,7 @@ export class PluginInstaller {
           ...(replacement ? { replacement } : {}),
           panels: panelGrants,
           ...(update ? { update } : {}),
+          ...(staged.counted ? { counted: true } : {}),
         }),
         actions: [
           {
@@ -739,6 +762,14 @@ export class PluginInstaller {
       }
     }
     await this.commit(id, staged, record);
+    // Only what the card said is counted, and only once the add is whole.
+    if (staged.counted)
+      this.options.counted?.finished({ listing, installedAt: record.installedAt });
+  }
+
+  private countedOf(id: string, listing: AddedListing | undefined): { counted?: true } {
+    const installedAt = this.options.records.get(id)?.installedAt;
+    return this.options.counted?.counts({ listing, installedAt }) ? { counted: true } : {};
   }
 
   private async commit(id: string, staged: StagedPlugin, previous?: PluginRecord): Promise<void> {
@@ -779,9 +810,7 @@ export class PluginInstaller {
         await this.options.refresh();
         return;
       }
-      const replacement = this.options.runbooks?.addingTurnsOff(id, manifest.replaces)
-        ? this.options.runbooks.builtins().find((book) => book.id === manifest.replaces)?.name
-        : undefined;
+      const replacement = this.turnsOff(id, manifest.replaces)?.name;
       this.options.broadcast({
         type: "personalized",
         text: runbookAddedLine(staged.title, staged.name ?? UNNAMED_AUTHOR, replacement),
@@ -878,7 +907,7 @@ function identityOf(record: PluginRecord): string | null {
 
 /**
  * Whether an item was added by this listing: the same id over the same
- * repository, by GitHub's number for it, since its address may change.
+ * repository, by its GitHub repository id, since its address may change.
  */
 function isOfListing(
   kept: AddedListing,
@@ -935,6 +964,7 @@ function consentCard(
     source: consentSource(staged),
     capabilities: staged.capabilities,
     ...(update ? { update } : {}),
+    ...(staged.counted ? { counted: true } : {}),
   });
   return {
     id: consentCardId(id),

@@ -9,6 +9,7 @@ Chaque problème ci-dessous commence par les mots qu’Infinitary vous affiche.
 
 Attendez tant que les étapes avancent. Après 30 secondes à la même étape ou 3 minutes au total, essayez de redémarrer. En cas d’échec, lancez votre second ici.
 Si la fenêtre signale un refus de connexion locale après le démarrage, vérifiez si votre logiciel de sécurité autorise les connexions locales d’Infinitary.
+Sur un Mac, si cette fenêtre indique que votre second n’a pas pu continuer à fonctionner en arrière-plan, appuyez sur Démarrer ici pour le lancer dans cette fenêtre. Ouvrez ensuite Réglages Système › Général › Ouverture et activez Infinitary s’il est désactivé. Il peut y figurer sous le nom Infinitary Labs, Inc.
 
 Copier les détails inclut jusqu’à 50 lignes de run.log. Signaler ce problème ouvre un brouillon à relire et à envoyer avec un compte GitHub.
 Vérifiez les données privées du journal copié avant de le partager. Le brouillon public sur GitHub ne contient pas le journal.
@@ -68,6 +69,10 @@ D’autres mots sur une tâche disent ce qui la retient :
 - « Bloquée par une autre tâche » : elle démarre une fois cette tâche terminée.
 - « En attente pendant qu’une autre tâche travaille » : ce Mac manque de mémoire et démarre une seule tâche à la fois, donc celle-ci démarre d’elle-même une fois que la tâche qui y travaille fait une pause ou se termine.
 - « Attend » suivi de quelque chose hors de l’app, comme la version d’un autre projet : une partie d’un plan approuvé démarre quand cela arrive.
+
+Une tâche en attente seulement parce qu’aucun ordinateur n’a assez de mémoire ou de processeurs libres propose **Démarrer maintenant** dans son menu et dans sa fiche.
+L’app demande une fois confirmation, en nommant l’ordinateur et ce qui lui manque, puis y démarre quand même la tâche.
+Vous pouvez aussi dire à votre second de la démarrer quand même.
 
 ## Les vérifications ont échoué sur une demande de tirage {#the-checks-failed-on-a-pull-request}
 

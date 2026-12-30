@@ -33,6 +33,8 @@ export const heldSchema = z.object({
    * Saved, since after a restart nothing the app keeps leads to a group that lived through it.
    */
   owned: z.literal(true).optional(),
+  /** It holds room for a task's open container (`holdRoom`), so its group runs no command. */
+  container: z.literal(true).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 

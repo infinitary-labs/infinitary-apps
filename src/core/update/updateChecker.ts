@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
+import type { AppFollowReason, AppFollowResult, FollowedInstallResult } from "@shared/appFollow";
 import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
@@ -32,6 +32,7 @@ import {
   readLinuxInstallation,
 } from "./linuxInstall";
 import { createMacUpdateChecker, type MacUpdateDriver } from "./macUpdates";
+import { type NixProfile, readNixProfile } from "./nixProfile";
 import {
   BUILDS_URL,
   type BuildDownload,
@@ -101,6 +102,9 @@ const DEFAULT_INTERVAL_MS = 4 * 60 * 60 * 1000;
 const PASSWORD_FREE_EVERY_MS = 30_000;
 const REQUEST_HEADERS = { "User-Agent": "infinitary" };
 
+/** What a copy already holds about its updates: the channel it follows and a newer version offered on it. */
+export type KnownUpdate = { channel: UpdateChannel; offered: string | null };
+
 export type UpdateChecker = {
   /** Returns the cached status for the installed channel, refreshing once it goes stale. */
   getStatus: () => Promise<UpdateStatus>;
@@ -145,7 +149,7 @@ export type UpdateChecker = {
    * before the app quits: false keeps the app running and answers `later`,
    * with nothing staged or, past staging, staged for the next start.
    */
-  installFollowed?: (version: string, stillWanted: () => boolean) => Promise<UpdateInstallResult>;
+  installFollowed?: (version: string, stillWanted: () => boolean) => Promise<FollowedInstallResult>;
   /** Stops following a version, so the channel's own newest is the offer again. */
   unfollow?: () => void;
   /**
@@ -154,6 +158,17 @@ export type UpdateChecker = {
    * yet - calls `ready` once, when it may follow; answers its stop.
    */
   whenFollowable?: (ready: () => void) => () => void;
+};
+
+/** An installed copy's own checker, which also says what it already holds. */
+export type InstalledUpdateChecker = UpdateChecker & {
+  /**
+   * The last answer kept for the channel followed now, with no read of the
+   * release source, so the first mate's facts can carry it every turn; null
+   * for a copy that follows no release channel. `offered` is null both when
+   * nothing is newer and before a first answer.
+   */
+  known: () => KnownUpdate | null;
 };
 
 /**
@@ -194,6 +209,12 @@ export type CreateUpdateCheckerOptions = {
    * rather than the targets file installed Macs read.
    */
   linux?: LinuxInstallation;
+  /**
+   * For a Nix package, the profile or configuration holding this copy
+   * (./nixProfile.ts), read again with each offer, since an update at a
+   * terminal changes it while this copy runs.
+   */
+  nixProfile?: () => Promise<NixProfile | null>;
   /** The published builds file; the public tap's by default. */
   buildsUrl?: string;
   /** Installs an offered Linux build (`createLinuxInstaller`); absent, nothing installs. */
@@ -321,7 +342,7 @@ function simulatedNext(currentVersion: string, channel: UpdateChannel): string {
   return `${nextPatch}-alpha.1`;
 }
 
-export function createUpdateChecker(options: CreateUpdateCheckerOptions): UpdateChecker {
+export function createUpdateChecker(options: CreateUpdateCheckerOptions): InstalledUpdateChecker {
   const tapNow = options.tap ?? (() => TAP);
   const targetsUrlFor = (tap: TapNames) => options.targetsUrl ?? targetsUrlOf(tap);
   const releasesUrlFor = (tap: TapNames) => options.releasesUrl ?? releasesUrlOf(tap);
@@ -390,7 +411,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     lastOffer.clear();
   });
 
-  const statusFor = (channel: UpdateChannel, tap: TapNames, offer: Offer | null): UpdateStatus => {
+  const statusFor = (
+    channel: UpdateChannel,
+    tap: TapNames,
+    offer: Offer | null,
+    nixProfile: NixProfile | null = null,
+  ): UpdateStatus => {
     const updateAvailable = offer ? isNewerVersion(offer.version, options.currentVersion) : false;
     const lock = locked();
     const status: UpdateStatus = {
@@ -433,7 +459,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       // A locked channel can name a version older than this copy, whose
       // command would install it: a locked Stable waits for the next one.
       upgradeCommand:
-        lock && !updateAvailable ? "" : (linuxUpdateCommand(linux, offer.download) ?? ""),
+        lock && !updateAvailable
+          ? ""
+          : (linuxUpdateCommand({ ...linux, nixProfile }, offer.download) ?? ""),
+      ...(updateAvailable && nixProfile?.tool === "configuration"
+        ? { nixConfiguration: true as const }
+        : {}),
       ...(inApp && updateAvailable && options.installLinux
         ? { install: { asksPassword: inApp.asksPassword } }
         : {}),
@@ -533,7 +564,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     const next = (async () => {
       try {
         const offer = await readOffer(channel, tap);
-        const found = statusFor(channel, tap, offer);
+        const found = statusFor(channel, tap, offer, await options.nixProfile?.());
         const status = {
           ...found,
           ...(found.updateAvailable ? {} : { notice: nothingNewerNotice(found) }),
@@ -558,6 +589,13 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       updateAvailable: true,
       releaseUrl: releasesPageFor(channel, tap),
     };
+  }
+
+  // A development run's made-up offer is left out: it names no real version.
+  function known(): KnownUpdate {
+    const channel = channelNow();
+    const good = lastGood.get(keyOf(channel, readsBuilds ? TAP : tapNow()));
+    return { channel, offered: good?.updateAvailable ? good.latestVersion : null };
   }
 
   async function getStatus(): Promise<UpdateStatus> {
@@ -866,6 +904,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   }
 
   return {
+    known,
     getStatus: async () => withPasswordFree(withUpdateWork(await getStatus(), saving)),
     // A pressed check reads again whether updates ask for a password, as it reads the release source.
     checkNow: async () => withPasswordFree(withUpdateWork(await checkNow(), saving), true),
@@ -1001,7 +1040,7 @@ export function openedOnSwitch(argv: readonly string[]): boolean {
  */
 export function createInstalledUpdateChecker(
   options: InstalledUpdateCheckerOptions,
-): UpdateChecker {
+): InstalledUpdateChecker {
   const { app } = options;
   const env = options.env ?? process.env;
   // Dev/e2e only, like the quota endpoints: a packaged app never reads
@@ -1041,12 +1080,13 @@ export function createInstalledUpdateChecker(
   const cannotUpdate =
     installation?.kind === "unknown" ? UPDATE_PROBLEMS.unknownInstallation : null;
   if (cannotUpdate) {
+    const channel = () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion);
     const status = async (): Promise<UpdateStatus> => {
       await policy?.ready;
       const lock = lockedChannel(policy?.current() ?? null);
       return {
         currentVersion,
-        channel: lock?.channel ?? resolveUpdateChannel(app.userDataDir, currentVersion),
+        channel: channel(),
         latestVersion: null,
         updateAvailable: false,
         releaseUrl: releaseSource.releasesUrl,
@@ -1056,6 +1096,7 @@ export function createInstalledUpdateChecker(
       };
     };
     return {
+      known: () => ({ channel: channel(), offered: null }),
       getStatus: status,
       checkNow: status,
       openReleasePage: async () => {
@@ -1205,6 +1246,7 @@ export function createInstalledUpdateChecker(
     ...(installation?.kind === "homebrew" ? { caskChannel: installation.channel } : {}),
     ...following,
     ...(linux ? { linux } : {}),
+    ...(linux?.package === "nix" ? { nixProfile: () => readNixProfile(resourcesDir, env) } : {}),
     ...(windows ? { windows } : {}),
     ...(windowsHandOver ? { windowsHandOverProblem: windowsHandOverProblem(windowsHandOver) } : {}),
     ...(overrides.buildsUrl ? { buildsUrl: overrides.buildsUrl } : {}),

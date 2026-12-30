@@ -9,6 +9,7 @@ Cada problema de abajo empieza con las palabras que te muestra Infinitary.
 
 Espera mientras el paso siga cambiando. Tras 30 segundos en un paso o 3 minutos en total, puedes intentar reiniciar. Si no funciona, prueba a iniciarlo aquí.
 Si la ventana indica que se rechazó la conexión local después del inicio, comprueba si el software de seguridad permite conexiones locales a Infinitary.
+En una Mac, si esta ventana dice que tu primer oficial no pudo seguir funcionando en segundo plano, presiona Iniciarlo aquí para ejecutarlo en esta ventana. Luego abre Configuración del Sistema › General › Ítems de inicio y activa Infinitary si está desactivado. Puede aparecer como Infinitary Labs, Inc.
 
 Copiar detalles incluye hasta 50 líneas de run.log. Informar de este problema abre un borrador para que lo revises y lo envíes con una cuenta de GitHub.
 Revisa los registros copiados antes de compartir datos privados. El borrador público de GitHub no incluye el registro.
@@ -68,6 +69,10 @@ Otras palabras en una tarea dicen qué la retiene:
 - «Bloqueada por otra tarea»: empieza cuando esa tarea termine.
 - «Esperando mientras otra tarea trabaja»: ese Mac tiene poca memoria y empieza una tarea a la vez, así que esta empieza por su cuenta cuando la tarea que trabaja allí haga una pausa o termine.
 - «Esperando» y algo fuera de la app, como la versión de otro proyecto: una parte de un plan aprobado empieza cuando eso llegue.
+
+Una tarea en cola que espera solo porque ninguna computadora tiene suficiente memoria o procesadores libres ofrece **Iniciar ahora** en su menú y en su registro.
+La app pregunta una vez, nombra la computadora y lo que le falta, y luego inicia la tarea allí de todos modos.
+También puedes decirle a tu primer oficial que la inicie de todos modos.
 
 ## Las comprobaciones fallaron en una solicitud de incorporación de cambios {#the-checks-failed-on-a-pull-request}
 

@@ -9,6 +9,7 @@ Each problem below starts with the words Infinitary shows you.
 
 Wait while the step changes. After 30 seconds on one step or 3 minutes in all, you can try restarting. If that fails, try Start it here.
 If this window says the local connection was refused after startup, check that your security software allows Infinitary to connect on this computer.
+On a Mac, if this window says your first mate could not keep running in the background, press Start it here to run it in this window. Then open System Settings › General › Login Items and turn Infinitary on if it is off. It may be listed as Infinitary Labs, Inc.
 
 Copy details includes up to 50 lines of run.log. Report this problem opens a draft for you to review and submit with a GitHub account.
 Check copied logs for private information before sharing. The public GitHub draft leaves out the log.
@@ -68,6 +69,10 @@ Other words on a task say what holds it:
 - "Blocked by another task": it starts once that task finishes.
 - "Waiting while another task is at work": that Mac is short on memory and starts one task at a time, so this one starts by itself once the task at work there pauses or finishes.
 - "Waiting for" and something outside the app, such as another project's release: a part of an approved plan starts once that comes.
+
+A queued task that waits only because no computer has enough memory or processors free offers **Start now** in its menu and on its record.
+It asks once, naming the computer and how short it is, then starts the task there anyway.
+You can also tell your first mate to start it anyway.
 
 ## The checks failed on a pull request
 

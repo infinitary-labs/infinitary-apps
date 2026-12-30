@@ -3,6 +3,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { awayWord } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry } from "@shared/providers";
+import { RUNTIME_NAMES } from "@shared/runsIn";
 import type { PlacedSpec, WorkOrderChannel, WorkOrderResponse } from "@shared/work";
 import { DeviceOutOfReachError } from "../connection/connection";
 import {
@@ -30,6 +31,7 @@ import type { PlacedCopies } from "./placedCopies";
 import { PlacedSession } from "./placedSession";
 import type { PlacedSessionsOptions } from "./placedSessions";
 import {
+  appCommandsRefusal,
   approvalNow,
   approvalRefusal,
   askedSpec,
@@ -51,6 +53,7 @@ import {
   reopenedSpec,
   requireGrantRefresh,
   runbooksThere,
+  runsInChange,
   sameModel,
   servesProjectRunbook,
   takesSpeed,
@@ -127,6 +130,18 @@ export class PlacedOpens {
         deviceId,
         FENCED_READER,
       );
+    if (spec.runsIn && !this.reach.listsChange(deviceId, runsInChange(spec.runsIn)))
+      throw new ComputerBehindError(
+        `${this.reach.nameOf(deviceId)} must be updated before it can run this task's commands in ${RUNTIME_NAMES[spec.runsIn]}.`,
+        deviceId,
+        runsInChange(spec.runsIn),
+      );
+    const behind = appCommandsRefusal(
+      spec,
+      { deviceId, name: this.reach.nameOf(deviceId) },
+      (change) => this.reach.listsChange(deviceId, change),
+    );
+    if (behind) throw behind;
     if (spec.runbookSkills?.length && !this.options.devices.takesCurrentWork(deviceId))
       throw new Error(
         `Update Infinitary on ${this.reach.nameOf(deviceId)} before it can receive this task's runbook skills.`,
@@ -163,6 +178,8 @@ export class PlacedOpens {
     if (spec.personalResources) await this.reach.personal?.bring(deviceId);
     const task = spec.owner;
     const placed = this.reach.load(task, deviceId);
+    // The reports it gives the conversation once open (`replays`).
+    await placed.ledgerRead;
     const refresh = this.options.browsers?.()?.legacyRefreshRequired?.(deviceId, task);
     if (refresh && placedSpec.reattach) throw new NeedsNewConversation(task);
     if (refresh)
@@ -281,6 +298,7 @@ export class PlacedOpens {
         hooks: () =>
           this.reach.listsChange(deviceId, PERSONAL_HOOKS) ? hooksNow(spec) : undefined,
         projectFilesSkipped: (files) => spec.projectFilesSkipped?.(files),
+        runbookSkillsUnstaged: (reason) => spec.runbookSkillsUnstaged?.(reason),
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.reach.listsChange(deviceId, IDLE_LET_GO),
         takesFirstSteer: () => this.reach.listsChange(deviceId, STEER_FIRST),

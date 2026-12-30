@@ -397,6 +397,30 @@ describe("a batch whose push the time limit cut", () => {
     expect(home.host.pulls.size).toBe(1);
   });
 
+  // Intent: the captain's approved plan for the outside request #1080 (INF-19800).
+  it("carries a kept push on under a story's new title, and combines again for a new commit message", async () => {
+    const { at: _approved, ...story } = PARSER;
+    const title = "Read dates with their time zone";
+    for (const [words, combines] of [
+      [{ title, squashSubject: PARSER.title }, 1],
+      [{ title }, 2],
+    ] as const) {
+      const home = setup();
+      home.cutPushes("lost", "lost", "lost");
+      await home.approve(PARSER);
+      await home.pass();
+      const kept = home.record().pushing?.head;
+      expect(kept).toBeDefined();
+      await home.batches.revise(REPO, { ...story, ...words });
+      await home.pass();
+      await home.pass();
+      expect(home.heard.combinedOn).toHaveLength(combines);
+      expect(home.open().head === kept).toBe(combines === 1);
+      expect(home.open().members.map((member) => member.title)).toEqual([title]);
+      expect(home.host.pulls.get(31)?.title).toBe(title);
+    }
+  });
+
   it("holds a new batch's kept push while new batches are paused", async () => {
     const home = setup();
     home.cutPushes("lost", "lost", "lost");

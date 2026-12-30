@@ -99,8 +99,16 @@ export function useCommunity() {
     };
   }, [tabsOlder, refreshRunbooks]);
 
+  const refreshPanels = panels.refresh;
+  /** Reads again what an add or an update from here may have changed. */
+  const changed = useCallback(
+    () => Promise.all([look(), refreshPanels(), refreshRunbooks()]),
+    [look, refreshPanels, refreshRunbooks],
+  );
+
   return {
     find,
+    changed,
     mine,
     mineFailed,
     /** The first mate's computer's name, when its Infinitary is too old for Find, or for Added and Mine. */

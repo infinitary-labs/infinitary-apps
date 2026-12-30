@@ -7,6 +7,7 @@ import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
 import type { BrowserKey } from "./browser/keys";
 import type { BrowserNode } from "./browser/outline";
+import type { LinkPreviewDrawer } from "./cardLinks/linkPreview";
 import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
 import type { FreshAuthentication } from "./secrets/approvals";
 import type { SecretCustody } from "./secrets/custody";
@@ -207,6 +208,12 @@ export type HostLoadOutcome = { ok: true; status?: number } | { ok: false; code:
  */
 export const FORM_RESEND = "form-resend";
 
+/**
+ * Chromium's own code for a load a site ended over its client certificate,
+ * which an installed browser's page answers too once its question is refused.
+ */
+export const CLIENT_CERTIFICATE_REFUSED = "ERR_BAD_SSL_CLIENT_AUTH_CERT";
+
 /** An element's place on the page, in the page's own viewport pixels. */
 export type HostBrowserBox = { x: number; y: number; width: number; height: number };
 
@@ -379,6 +386,11 @@ export type HostBrowserOpen = HostPageEvents & {
    */
   headers?: (url: string) => readonly { name: string; value: string }[];
   proxy: HostBrowserProxy;
+  /**
+   * Its connections to loopback go through `proxy` too: the browser of a task
+   * whose commands run in a container, where its own pages are served.
+   */
+  guardsLoopback?: true;
   onRefused: (refusal: HostBrowserRefusal) => void;
   /**
    * One of the browser's pages started a download (docs/task-browser.md,
@@ -433,12 +445,15 @@ export type HostKeptProfiles = {
   /**
    * In each kept profile, remove the cookies `pick` chooses from all it
    * holds, and clear the local storage, page databases and caches of each
-   * of `origins`. A profile whose engine is not on this computer is left
-   * alone.
+   * of `origins`, on its own pages and inside any other site's. `shownIn`
+   * holds the origins of the pages the profiles showed, for an engine that
+   * clears what a site kept inside another's page only by naming that page's
+   * site. A profile whose engine is not on this computer is left alone.
    */
   forget: (
     pick: (cookies: readonly HostCookie[]) => HostCookie[],
     origins: readonly string[],
+    shownIn: readonly string[],
   ) => Promise<void>;
   /**
    * Empty each kept profile: every cookie and every origin's site data,
@@ -593,6 +608,13 @@ export type HostBrowserPage = {
    */
   showWindow?: (shown: boolean) => Promise<void>;
   /**
+   * The guard heard this page's browser wait for someone to choose a client
+   * certificate for a host: a page waiting for that host stops loading and
+   * tells of the refusal (docs/task-browser.md, "Installed browser
+   * engines"). Absent on the built-in engine, which refuses it itself.
+   */
+  certificateAsked?: (asker: { host: string; port: number }) => void;
+  /**
    * Which engine draws it, on a browser's first page (docs/task-browser.md,
    * "Installed browser engines"). Absent on a second page, which is
    * always its opener's engine.
@@ -632,7 +654,10 @@ export type HostBrowserEngine =
  * a saved website sign-in is made of (docs/task-browser.md, "Saved
  * sign-ins"). `domain` is the browser's own (a leading dot for a cookie its
  * site shares with every name under it); `hostOnly` is a cookie for that
- * one name. A session cookie has no `expirationDate`.
+ * one name. A session cookie has no `expirationDate`. `partitionKey` names
+ * the page an installed browser keeps the cookie apart under, for one its
+ * site set inside another site's page: that browser finds it by nothing
+ * less. The built-in engine tells of none, and needs none to remove one.
  */
 export type HostCookie = {
   name: string;
@@ -644,6 +669,7 @@ export type HostCookie = {
   httpOnly: boolean;
   expirationDate?: number;
   sameSite: "unspecified" | "no_restriction" | "lax" | "strict";
+  partitionKey?: { topLevelSite: string; hasCrossSiteAncestor: boolean };
 };
 
 /**
@@ -886,6 +912,11 @@ export type HostCapabilities = {
    * answers no library.
    */
   readonly frameLib?: { readonly dir: string; readonly pins: FrameLibPins };
+  /**
+   * Draws a shared panel from made-up answers alone, in a hidden window of its own
+   * (docs/listing-share.md, "A panel's pictures"); absent on a host that opens no window.
+   */
+  readonly panelPreviewer?: import("./listings/panelPreview").PanelPreviewer;
   /** A screenshot of a docked panel; absent on a host with no window. */
   readonly capture?: HostPanelCapture;
   /**
@@ -901,6 +932,11 @@ export type HostCapabilities = {
    * is refused.
    */
   readonly typefaceProbe?: TypefaceProbe;
+  /**
+   * The drawer of a shared link's own preview (docs/card-links.md "Preview in posts and chats"); absent on a host that
+   * cannot draw one, where every link shows the picture all links share.
+   */
+  readonly linkPreview?: LinkPreviewDrawer;
   /**
    * Physical memory facts in bytes; absent or unreadable is unknown, never zero.
    * A Mac read awaits the system. On Windows, `gate` is this computer's heavy-run
@@ -952,8 +988,8 @@ export type HostCapabilities = {
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;
   /**
-   * Starts the process that reads the graphics chip's use on a Mac
-   * (src/core/placed/graphicsProcess.ts): a fault in those reads ends the
+   * Starts the program that reads the graphics chip's use on a Mac
+   * (src/core/placed/macGraphics.ts): a fault in those reads ends the
    * process that makes them. Absent, no reading carries graphics figures.
    */
   readonly graphicsProcess?: HostChildSpawner;
@@ -963,11 +999,11 @@ export type HostCapabilities = {
    */
   readonly awake?: import("./placed/stayAwake").AwakePort;
   /**
-   * Starts the process that runs one task command (`infinitary-browser-axi`,
-   * src/core/axi/axiProcess.ts): axi-sdk-js writes `process.exitCode`, so
-   * each command runs in a process of its own. Electron spawns a utility
-   * process; a test forks the same entry with Node. Absent, no task is
-   * given a command, and so no crewmate has a browser.
+   * Starts the process task commands (`infinitary-browser-axi`) run in, each
+   * in a thread of its own (src/core/axi/axiProcess.ts): axi-sdk-js writes
+   * `process.exitCode`, so none runs in the core's own process. Electron
+   * spawns a utility process; a test forks the same entry with Node. Absent,
+   * no task is given a command, and so no crewmate has a browser.
    */
   readonly axiProcess?: HostChildSpawner;
   /**

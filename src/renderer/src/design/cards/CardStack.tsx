@@ -27,7 +27,7 @@ const unreadDot: React.CSSProperties = {
   right: 6,
   width: 6,
   height: 6,
-  borderRadius: "var(--radius-pill)",
+  borderRadius: "50%",
   background: "var(--accent)",
   boxShadow: "0 0 0 2px var(--bg-0)",
   pointerEvents: "none",

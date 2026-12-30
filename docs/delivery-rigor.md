@@ -148,7 +148,11 @@ and a demo recording where a still cannot show it,
 taken before the first edit and after the last,
 kept in the task's evidence folder and never committed.
 Careful's live proof keeps the evidence its skill names, transcripts and logs included, since a reviewer reads it ("Careful live validation" below).
-It never combines its commits itself, since a pull request is squashed when it merges: a `git reset --soft` onto a default branch another working copy has moved keeps the older files, and merging it undoes the newer work (PR #913); the prompt's core says so at every care.
+It never combines its commits itself,
+since the merge does it where a project squashes:
+a `git reset --soft` onto a default branch another working copy has moved keeps the older files,
+and merging it undoes the newer work (PR #913);
+the prompt's core says so at every care.
 A picture the repository's own instructions keep with the change - this project's release-note hero pair (`docs/release-notes.md` "Hero pictures") - is part of the change, not evidence, and is committed where they say.
 Bulk working material goes in the task's temporary folder beside the evidence folder, which the app removes when the task closes; evidence keeps its week (`docs/task-retention.md`).
 The section then has the crewmate report under the evidence contract below.
@@ -327,6 +331,18 @@ the card's kept offer moves to the version it comes back as,
 so the captain's press is the one it offers,
 and a crewmate already idle has the card shown at once,
 since no close-out is coming to show it (`CrewmateCardMerges.restoreButtons`).
+An approval the app gave itself from the card that ends before the merge gives the card its buttons back the same way (INF-20428,
+the captain's pick "Give the buttons back,
+and say why the approval ended"):
+a direction that now forbids the merge,
+the task no longer merging on its own,
+a hold,
+or the direction no longer approving the version still on offer.
+The card loses its merging line, gets back the buttons its approved offer showed,
+ends with one muted line saying why the approval ended,
+and reads its checks again (`CrewmateCardMerges.giveBack`, which `KeptApproval.endAuthorization` calls through `appApprovalEnded`,
+and `CrewSupervisor.policiesChanged` calls when a policy edit that turns merging on its own off ended the approval itself).
+A newer version still gets a new card, and a card its crewmate already replaced stays as it is.
 Its Activity line names the hold that refused it in the reader's language, for a local merge and for one where the project lives alike (`mergeHoldSaid` and `plainProblem`'s merge hold rules, #1408).
 Any other refusal carries its reason as a fact (`PrOutcome.plainSaid`),
 and a raw failure reads as what it means for the project's host or this computer (`settleProblemSaid`),
@@ -343,9 +359,41 @@ A spawn starts its work in the same call, so it settles merging there (the capta
 A change in a project that merges on its own is never refused, since it needs no direction to merge, nor is work that merges nothing, such as an answer, folder work, the personal workspace or work with no project, nor a spawn queued for later, whose first start waits for the first mate's go on the `ready-start` wake ([Task graph](task-graph.md), "A queued task's go").
 The spawn's `direction` may also stand behind its `rigor_ask`, `delivery_ask` and `runs_on_ask`, as `update_task`'s does behind its edits, so a direction's care, such as Careful for a repair of the app's own code, is set in the same call; the batch-held wake and the refusal of an `autonomy_ask` no direction covers name `leave_merging_to_project` for a repair no direction lets merge on its own.
 The task's policy keeps the direction's id, revision and item (`autonomyDirection`, `src/shared/taskPolicies.ts`), its history names them, and its crewmate is told to declare `asks_first`, citing the direction, when the finished change falls under an exception the direction names.
-At the merge offer the app still asks the merge question, and the card waits for the captain's click, its reason on it, when the cited direction changed or was retired between the task's start and the merge card, its kept reading is missing or unsure, its risk rule is not met by the declared ratings as `mergeChoice` compares them, or the answer asks naming that direction (`startHold`, `src/core/decisions/mergeQuestion.ts`).
-Any other answer, unsure, none, an abstention or a failed call, leaves the setting to merge, and the app's approval is the task's own, never a direction approval asked again.
-The hold is read once, when the merge card goes up: a revision or retirement of the cited direction after that, or a receipt that failed to record, does not end the approval, and the task's setting merges it (the captain's answer to the careful review: "Keep merging; correct the words that promise a wait").
+At the merge offer the app still asks the merge question,
+and the card waits for the captain's click,
+its reason on it,
+when the cited direction changed or was retired between the task's start and the merge card,
+its own words were not read as permitting merges,
+another direction forbids the merge (`banHolding`),
+its kept risk reading is missing or unsure,
+its risk rule is not met by the declared ratings as `mergeChoice` compares them,
+or the answer asks naming that direction (`startHold`,
+`src/core/decisions/mergeQuestion.ts`).
+Any other answer,
+unsure,
+none,
+an abstention or a failed call,
+leaves the setting to merge unless a direction that forbids only some merges applies and the answer did not weigh it,
+and the app's approval is the task's own,
+never a direction approval asked again.
+The cited direction is read once,
+when the merge card goes up:
+a revision or retirement of it after that does not end the approval,
+and the task's setting merges it (the captain's answer to the careful review:
+"Keep merging;
+correct the words that promise a wait").
+A receipt that failed to record does not end it either, as long as the cited direction's words were read as permitting merges.
+A direction that forbids the merge, recorded or first read after that, does end it, and the card waits for the captain's click (`MergeDirections.settingHeld`).
+At an update that asks a new question of the directions' words, nothing has read them at its first start:
+the approval waits for that read, keeps its place in line,
+and goes on once the cited direction reads as permitting merges and no direction, that one included, as forbidding any.
+Where a direction forbids only some merges, which nothing has weighed against this change yet,
+or the cited direction got no reading,
+the merge question is asked again with the card's own words, up to three times while a direction stays unread,
+and the approval stands or ends on that answer (`MergeDirections.askAgain`).
+Otherwise it ends,
+naming the direction that forbids every merge or that permits none,
+or saying the task no longer merges on its own where the words were kept as unsure.
 The merging and merged lines name the direction and item; the captain's own words for one task stand over it, and a batch repair of the app's own code still runs at Careful.
 “Asks first” cancels unsent merges and kept approvals even when the displayed value already says Asks first, while a later explicit self-merging request remains possible.
 A delivery edit also invalidates approval for the previous destination, but changing delivery or care alone grants no merge permission.
@@ -364,7 +412,10 @@ The merge question reads the risk radar the crewmate declared on the offered car
 Beside it, the app asks the decision model which reading each direction's words name, such as low on every dimension to merge or high on Undo to ask, once for each direction's words, and keeps the answer (`MergeReadings`); code compares that reading with the declared levels and serves the result to the merge question beside the direction (`radarMet`, `mergeChoice`, `docs/decision-models.md`, "merge").
 A direction that lets some changes merge at a level, such as a sweep fix that merges unless any dimension is high, reads as that merge level even when it asks otherwise.
 A direction whose ask reading the declared levels meet makes the offer ask, also for a change outside any other condition its words set, since asking is the safe side of a misread.
-A merge under a direction stands only when its reading is none or met, and otherwise the answer is unsure; a reading that got no answer makes the answer unsure and the offer asks again, so the comparison can only make the answer safer.
+A merge under a direction stands only when that direction's own words were read as permitting merges and its risk reading is none or met,
+and otherwise the answer is unsure;
+a reading that got no answer makes the answer unsure and the offer asks again,
+so the comparison can only make the answer safer.
 A direction cannot pass asks-first, pending checks, review, proof or other holds.
 When a direction is added, revised or retired, or another fact the merge question read changes, while an approval the app took under a direction waits, the app asks the merge question again at the same version with the card's words it answered, rather than ending the approval (`MergeDirections.recheck`, `KeptMerge.runFront`).
 The approval stands on an answer naming a current direction heard from the captain, now recorded against the new answer; any other answer, a timeout or a failed call ends it as invalidated, in words naming each direction added, changed or no longer applying, each other fact that changed, and the new answer ("Ends" below).
@@ -372,9 +423,19 @@ Each recorded or changed direction runs every such approval at once (`KeptMerge.
 
 ### Raising care from a merge card
 
-Every merge card on a Quick or Default pull request the captain merges personally carries a Review carefully button between Discard and Merge, keyed ⌘2 (INF-562; Merge keeps ⌘1 and Discard moves to ⌘3).
-That includes a card whose merge effect declares `asks_first` on a task whose autonomy is on, since a standing direction left that merge to the captain's click (INF-11293; `reviewCarefullyOffered`, `src/core/orchestrator/crewmateCards.ts`).
-Local merges, work that merges on its own, Careful tasks and the first mate's own cards get no button.
+Every merge card on a Quick or Default pull request that waits for the captain's click carries a Review carefully button between Discard and Merge,
+keyed ⌘2 (INF-562;
+Merge keeps ⌘1 and Discard moves to ⌘3).
+What left the merge to them makes no difference:
+the project's setting,
+a crewmate's `asks_first` (INF-11293),
+the app's own reading of a standing direction,
+an answer that was unclear or never came,
+or the app's own merge that was refused (INF-21965).
+The host writes the buttons before the app knows who merges,
+so `CrewmateCards.offersCareful` (`src/core/orchestrator/crewmateCards.ts`) reads only that the merge is a pull request's and the care is below Careful.
+Once the app takes the merge, at once or after a direction it waited for was read, the card loses every button, this one included (`CrewmateCardMerges.showMerging`).
+Local merges, Careful tasks and the first mate's own cards get no button.
 A request to merge someone else's pull request carries it like the captain's own, since the crew's review of that pull request runs only on this press ("Someone else's pull request").
 The host adds it in `CrewmateCards.withCompletionActions` as an action with `care: reviewed` and no effect; the card lint does not count it among the author's two or three choices.
 The captain's click closes the card and mints no merge approval.
@@ -559,7 +620,7 @@ otherwise the reviewer question's,
 then the usual review route,
 which prefers a provider other than both the reviewer's and the builder's,
 then one other than the reviewer's (`reviewAvoids`).
-With no model to take it, nothing starts and the card's line says so.
+With no model to take it, nothing starts and the card's block says so.
 
 Its one report carries a typed verdict (`REVIEW_ADVICE_VERDICT_SCHEMA`):
 advised or blocked and,
@@ -568,36 +629,45 @@ whether the finding is correct (yes,
 partly or no) with evidence,
 the option it would pick,
 up to two new options with their size,
-and one sentence why.
+and one sentence why, which its brief caps at 30 words because the card shows it.
 A card whose body asks no question of its own is one question, `choice`, whose options are the card's buttons.
 The host records the counts, sends the advice to the reviewer once in a `review-advice` notice and closes the advice.
 The reviewer revises the same card:
 where it agrees it moves Recommended,
-adds the option with its tradeoff row,
+adds the option, under the id the adviser gave it, with its tradeoff row,
 or withdraws a wrong finding into what it settled without asking;
 where it disagrees it says why under the question;
-and a folded Advice section holds each point with what it did about it.
+and a folded section, What I did with the advice, says so for each point and repeats none of the advice, which the app shows.
 A review's passing close keeps its running advice,
 as it keeps its card;
 with no reviewer left to answer,
-the card shows the advice unchanged in a block at the body's end,
-where a new option is chosen by writing it in.
-It does so for advice on an earlier version too when no reviewer heard it (no `toldAt`), as when the reviewer closed first or its notice never reached them;
-a revision after the reviewer heard it is their answer, so the card shows only the line, which still counts what the advice said.
+the card shows the advice and says the review closed before it could answer.
 The builder's close ends the advice with the card.
 
-The card carries one Advice line once the captain pressed Advise,
-in the app's words:
-running with the model,
-done with the model and its counts (findings,
-correct ones,
-picks that differ from the recommended option,
-new options),
-done on an earlier version that no reviewer heard it for,
-or not run and why.
-The host redraws the line, the button and the unanswered advice through `redrawSecondRead`.
+Once the captain pressed Advise, the card opens with one Advice block, above everything its reviewer wrote (`adviceBlock` in `src/core/orchestrator/reviewAdviceDraw.ts`, drawn by `outcomeBlock.ts`).
+Its headline says whether the adviser agrees, picks another option, offers a new one or finds the finding wrong, and what the reviewer did about it;
+under it are its pick against the card's recommendation, its reason in its own words, whether the finding is true and what else changed on the card, with what it checked folded.
+A card with several questions gets one row for each, and past three the ones the adviser agrees on fold.
+While advice runs the block says who is reading, and when it did not run, why.
+
+The block's words come from typed facts alone (`adviceOutcome` in `reviewAdviceOutcome.ts`):
+the kept verdict, and the options and recommendations at the press (`run.asked`) against those on the card now.
+A version later than the one the reviewer was told on (`run.toldVersion`) is the reviewer's answer.
+It never reads what the reviewer wrote, and says nothing where a fact is missing, as on advice from before the press kept its options:
+once the reviewer changed the options without the adviser's new one under its id, they may have added it under a value of their own,
+so the block says neither that it was left out, nor how to write it in, nor that a recommendation moved to the added option missed the adviser's pick.
+It says agrees only when every finding is true,
+every pick is the option the card recommended at the press and recommends now,
+and no option is new (`reviewAdviceDraw.bounded.test.ts` checks every combination).
+
+The adviser's pick and the option the card recommended before are tagged on the options and on the tradeoff chart's marks.
+The block carries which options those are in a template,
+and the frame draws the tags (`tagAdvice` in `src/shared/plugins/frameTagScript.ts`),
+so they never enter the reviewer's markup or the recorded answer.
+A finding card its reviewer turns into a note, its last question withdrawn, keeps the block of finished advice and offers no Advise.
+The host redraws the block and the button through `redrawSecondRead`.
 The code-review machinery leaves the advice out, as it does a critique (`isHostAssessment`).
-The advisor's words and its answer shape are scored by the evaluation kept in `tests/review-advice-eval/`.
+The adviser's words and its answer shape are scored by the evaluation kept in `tests/review-advice-eval/`.
 
 ### Choosing the model that reviews
 
@@ -636,9 +706,13 @@ It holds on that card only.
 The press sends it as `reviewModel` on the action's value (`review-model-menu` contract change).
 A named model runs as named, with no reviewer question; a level routes at that level, where a standing direction may still prefer a model.
 A picked model the menu no longer lists as able to take the run starts nothing:
-the Critique or Advice line says it did not run on that model and why,
+the Critique line or the Advice block says it did not run on that model and why,
 and Review carefully undoes the press as any start it cannot carry out.
-A phone, and a window controlling a first mate's computer on an older version, draw no chevron and press as Auto.
+On iPhone, iPad and Android the same three buttons carry the chevron,
+and holding the button's words opens the menu too;
+the levels, picks and press are the same (`docs/ios.md`,
+"The review button's model menu").
+A window or phone controlling a first mate's computer on an older version draws no chevron and presses as Auto.
 
 ## The evidence contract
 
@@ -652,6 +726,8 @@ A Default or Careful report, and a legacy PR body, carry five headings, in this 
 | **Risk** | low, medium or high, with one sentence |
 | **Not done** | what the words asked for that this change leaves out and why; each setup the change leaves out and each captain control it leaves only on the first mate's own computer, with the reason for each (`docs/principles.md`, "A new feature works in every setup" and "A first mate's computer may be one nobody visits") |
 
+A change ended with a short story needs no report of its own: the app writes these five headings from its six fields and records them as the report (`docs/forge.md`, "The short story").
+Careful work writes its own report and keeps the full story.
 The report and the PR body are where the contract lives.
 The merge card is not a third copy of it (captain lock 3, 2026-09-19).
 Contract v4.37 gives finished code-work merge cards and notes a loose outline: **Why**, **What changed**, **Before**, **After**, in order, with no body lead; the title alone carries the answer.
@@ -775,8 +851,35 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A heading names a quality of the whole product the captain wants more of, named positively so high is better (save cost, never cost), in one or two words that would fit an unrelated change (security, not approval guarantee), as the shared card rules' tradeoff table defines it for every author; its suggestions are not a limit, and the app checks no heading.
    A small fix that wins or ties under every heading, or a finding a project rule, the approved plan or the user's words answer for that very case, is auto-fix, even against a choice the builder gave a reason for: a builder's easier, cleaner or shorter way never reopens the plan (INF-6608's plan, part 1, under the captain's careful review).
    Behavior the approved plan did not ask to change stays as it is on the default branch, so restoring it is such a fix; a general goal or plan read onto a case it did not name does not settle a finding, and a finding minor either way is an info note.
-   Every way giving something up, a winning fix of medium size or larger, undoing a choice the user made, changing what gets built beyond this change, an approval only the captain can give (one yes or no) and doubt make it ask-user, and so does an approved plan that cannot be built as written, would break a project rule or a standing direction, would lose saved data or weaken security, contradicts another part of itself, or rests on a fact that changed since its approval.
+   Every way giving something up,
+   a winning fix of medium size or larger,
+   undoing a choice the user made,
+   changing what gets built beyond this change,
+   an approval only the captain can give (one yes or no) unless it is a live check's,
+   and doubt make it ask-user,
+   and so does an approved plan that cannot be built as written,
+   would break a project rule or a standing direction,
+   would lose saved data or weaken security,
+   contradicts another part of itself,
+   or rests on a fact that changed since its approval.
    An ask-user finding on work built from an approved plan quotes the plan's nearest sentence and says why it does not settle the case, or which fact means the plan must change.
+   Whether a live check may run is never the review's question (#2277):
+   a yes on its card would stand on the review's own task,
+   so the builder would ask again,
+   and the review asks before the check's use and cost are planned.
+   A missing live check,
+   or one not run yet that lacks the captain's consent,
+   is auto-fix:
+   the finding names the check,
+   what a run uses and about what one run costs,
+   and the builder plans it and asks once on its own check card,
+   or names a yes that covers it.
+   The captain's no there settles it:
+   the builder makes the scenario supplementary with that no as the plan's reason,
+   leaves it untested,
+   names it as unproven in its story's Not done and asks for no gap,
+   and the reviewer does not raise it again.
+   A review with other questions for the captain asks those alone, so the captain reads its card and the builder's check card.
    A project rule makes a finding ask-user only when its sentence, read on the page that owns it, names that very case, and the finding quotes the sentence: a rule shortened where it is repeated, such as a test rule summarized without its "there before the change", does not reach a case its own page leaves to the crew.
    A noticeable finding settled this way says Settled without asking in its text and the reviewer's report, with what was found, what was done and why the captain was not asked; the builder lists them on its merge card as story checked facts, one line of a few words each for what was found, what was done and why, in words for a stranger (`SETTLED_FINDINGS_RULES`), where a reply that overturns one is the captain's decision.
    A settled fix carries warning or error, since the host sends a builder no info finding; info is only for a settled note.
@@ -794,7 +897,14 @@ The host never infers a stop from a wait on the captain and keeps no round count
    One option is what the code does now, marked `data-inf-current`, which the app tags As built (the reviewer adds Leave it as built when no listed way is), and the Recommended mark goes on the reviewer's pick.
    Under the options a table marked `data-inf-tradeoff`, required on a review question with the as-built row while the shared card rules say how to write it, lays out the tradeoff: one row per option, as built included, naming its option's value, one column per heading where the options differ, and in each cell a level, high, medium or low, where high is always better, the most of what a positively named heading names, with a few words for this change.
    The app draws it as a chart each option is picked on, a scatter for two headings and a small radar on each option for more, with the table folded under it (`docs/card-authoring.md`, "The tradeoff chart").
-   One line names the headings on which the options are level, and one names the pick, what it gives up and its reason; a question only the captain can approve is one yes or no with no table, and a builder's view, only when the builder gave one, takes its own line under the builder's name.
+   One line names the headings on which the options are level,
+   and one names the pick,
+   what it gives up and its reason;
+   a question only the captain can approve is one yes or no with no table,
+   never whether a live check may run,
+   and a builder's view,
+   only when the builder gave one,
+   takes its own line under the builder's name.
    A fold titled Settled without asking you, with its count, lists the round's noticeable findings the reviewer settled itself.
    A fold titled The finding as recorded holds the seriousness, file, reviewed version and the finding's text from the review record.
    The captain's choice goes straight to the builder with the review history, with no first mate turn (`CardActions.act`), and a reply under the card goes to the reviewer, which answers from the change it read.
@@ -838,6 +948,9 @@ The host never infers a stop from a wait on the captain and keeps no round count
    so a dispute or prose blocker still reaches an owner;
    the review history carries the captain's declined findings without anyone retyping them.
    An idle reader retained for proof does not count as moving work for the builder, so a stopped builder still receives the ordinary missing-witness nudge.
+   A quiet look on that reader changes none of this:
+   it settles no verdict,
+   and it moves no assignment unless it opens a new conversation (`docs/report-sort.md`, "The quiet look").
    A reviewer report with no review record while its own card is up records nothing.
    It stays silent when it declares nothing for the first mate and its assignment is still the head, evidence revision and state revision its last verdict read: that is the card's turn or an answer under it.
    A declared needs_firstmate reaches the first mate as the ordinary report wake, and a turn assigned newer facts that ends with no verdict wakes it as an unstated review.
@@ -1370,6 +1483,7 @@ The last column names exceptions, not the normal owner.
 | `start-waits` | soft | record | start, move | firstmate, crewmate, outside, captain | a start or next move waiting on a gate, a tag, other work, an assignment or a job | the first mate removes the wait on the captain's words |
 | `card-question` | soft | consent | start | captain, firstmate | the first mate's start of unstarted work, its when-ready setting, its removal of when-ready work's last wait, another edit that leaves when-ready work waiting on nothing, or the ready sweep's first start of that work, which waits for the first mate's go, while its own open decision card still asks the captain about that task or the captain's choice on that card waits unread on the first mate's lane | the first mate has read the captain's answer on that card, the captain types their own words, or the first mate withdraws the card, and the first mate starts the task again |
 | `load-line` | soft | record | run | outside | a declared heavy run waiting for its computer's capacity or pressure reading | the override |
+| `room-wait` | soft | record | start | outside | a queued Automatic task waiting for a computer with room for it | the captain's Start now on that task, or the override |
 | `cost-limit` | soft | consent | run | captain | a task, and everything under it, past its cost limit (docs/usage.md, "The cost limit") | the captain's click on its card, or the override |
 | `model-levels` | soft | record | start, move | captain | a task's next conversation while the model it routed to left every level and no model where it runs can take it (docs/routing.md, "A model that left every level") | the captain places a model that can take it on a level, names one for the task, or adds a sign-in that serves one where it runs |
 | `kept-write` | soft | consent | write | captain | a write where a project lives that a task keeps for the captain's click: an answer or side-effect task's write on its own project, or any write through the github.com sign-in (docs/forge.md, "A write that asks") | the captain's click on its card, or a yes that still stands named as `github_write`'s allowance |
@@ -1440,7 +1554,14 @@ A refusal written with no kind at all is beyond the check; the weekly audit read
 
 A yes the captain gives on a crewmate's own consent card is kept and served onward, so no later agent on the same work asks for it again (INF-3170 piece 2).
 The crewmate marks the yes action with `emit_card`'s `allows`: an ordinary action with no effect, and `covers`, what a yes allows, in the card's own words.
+The mark goes beside `actions`; `emit_card` refuses a card that writes it inside one (`docs/card-authoring.md`, "Actions and effects").
 The host refuses a mark on an action with an effect, on an action the card lacks, on the validation approval's own action, and with nothing it covers.
+It refuses any mark on an independent review's card,
+except one for the review's own stopped call (`gate`):
+the yes would stand on the review's task,
+which the builder's work never reads,
+so the refusal names the builder's check card as the place to ask about a live check,
+and the captain's choice on the review's card still reaches the builder (`reviewYesRefusal`).
 A button that also sends the card's answers says yes only through them,
 so on a body that asks a question with options the mark's `when` names the answers that mean yes,
 each `{question, values}`,
@@ -1557,7 +1678,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A known quick task is served the Quick section and, when delivery is a pull request, the delivery judgment.
   A task with no gate is not served the direct-pr passage.
   A crewmate's session carries the working copy's AGENTS.md (or its CLAUDE.md where it has none) and lists its project skills on every backend (`src/core/session/projectResources.ts`), unless an administrator's policy sets `disableRepositorySkills` ([managed policy](managed-policy.md)), when it lists none and the prompt says so; the prompt sends it FIRST to the instructions its session does not carry (CONTRIBUTING.md, a CLAUDE.md beside the AGENTS.md, and any file they point to), AGENTS.md, CLAUDE.md and CONTRIBUTING.md in that order of authority.
-  At Default its section has it rebase,
+  At Default its section has it bring its branch up to date,
+  the way the project says and with a rebase where nothing says,
   read its diff against the user's words,
   update stale docs,
   check the change once at its final version ("What Default asks"),
@@ -1762,7 +1884,13 @@ The task timeline records each source and the merge card's private Live validati
 A stale approval refuses through the ordinary unavailable-choice path, shows its card, removes the unusable actions and asks the builder for a fresh request and revised question.
 
 A diagnostic is an effect that gathers the evidence an open review finding asks for, such as a check run showing that a repaired test fails against a deliberately broken copy (INF-8125).
-Its request names that finding's id in `diagnosticFor`; the host refuses one whose finding is not a finding that blocks in the review of this version and its current evidence, and one that is also a prerequisite publication.
+Its request names that finding's id in `diagnosticFor`;
+the host refuses one whose finding is not a finding that blocks in the newest review of this version,
+whatever plan revision or evidence that review read,
+and one that is also a prerequisite publication.
+So a builder may record the diagnostic before or after a plan revision the same review asked for (INF-19971);
+each refusal names its reason,
+such as no review of this version yet or a review that cleared the finding.
 A review with code findings that still holds that finding clears the diagnostic when it names it in `effects`; under code findings no other effect counts as cleared (`validationEffectClearance`).
 Clearing a diagnostic clears neither its finding nor the code: code clearance, accepted proof, publication and the merge read the review's code verdict as before, and the diagnostic still needs the captain's exact click or a named yes that still stands.
 

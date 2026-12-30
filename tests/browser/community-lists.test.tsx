@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { ListedAddAnswer, ListedLook, Listing } from "@shared/listings";
+import type { ListedAddAnswer, Listing } from "@shared/listings";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
@@ -13,9 +13,10 @@ import { openSize, openWindow } from "./window";
  * Settings, Community's shared runbooks and panels (INF-17153's approved plan,
  * part community-lists): "States: loading, nothing listed yet, out of reach
  * with the last reading's age, already added, and Blocked by your
- * organization", its one search field, a row's details and Add's refusals;
+ * organization", its one search field and Add's refusals;
  * and how Find opens on the newest and reads one kind on (INF-19239's
  * approved plan, "With thousands shared").
+ * An item's page is community-item.test.tsx's.
  * What the home answers is given here; tests/e2e/community-lists.spec.ts
  * drives the lists against a real home.
  */
@@ -83,11 +84,6 @@ const focused = () => active().closest<HTMLElement>("[data-shared-item]")?.datas
 
 test("Community lists what people share, in every state the list can be in", async () => {
   const bridge = fakeBridge(freshHome());
-  const opened: string[] = [];
-  bridge.answer("inf:app:open-external", (url) => {
-    opened.push(url);
-    return { ok: true };
-  });
   let reading = held<SharedList>();
   bridge.answer("inf:settings:listings:find", async (ask) => foundIn(await reading.promise, ask));
   await openSize();
@@ -141,10 +137,6 @@ test("Community lists what people share, in every state the list can be in", asy
   const blocked = await row("blocked-clock");
   expect(blocked.textContent).toContain("Blocked by your organization");
   expect(blocked.querySelectorAll("button")).toHaveLength(1);
-  (blocked.querySelector("button") as HTMLButtonElement).click();
-  await shown('[data-shared-item="blocked-clock"] [data-shared-details="refused"]');
-  expect(bridge.requests("inf:settings:listings:look")).toEqual([]);
-  (blocked.querySelector("button") as HTMLButtonElement).click();
 
   // Find opens on six of each kind, and a list's last button opens that kind alone, by keys.
   const find = await shown("[data-community-find]");
@@ -200,111 +192,6 @@ test("Community lists what people share, in every state the list can be in", asy
   await userEvent.type(find, "{Escape}");
   await expect.poll(ids).toHaveLength(7);
   await shown('[data-settings-section="community"]');
-
-  // A panel's details, by keys: what its files reach, its licence, its repository and the report form.
-  bridge.answer(
-    "inf:settings:listings:look",
-    (): ListedLook => ({
-      state: "panel",
-      reach: {
-        reads: ["tasks.board"],
-        views: ["v_usage_v1"],
-        integrations: [{ integration: "Linear", actions: ["list_issues"], why: "To count issues" }],
-        storageBytes: 4096,
-        moves: true,
-        actions: ["theme"],
-      },
-    }),
-  );
-  const clock = await row("tokyo-clock");
-  const door = clock.querySelector("button") as HTMLButtonElement;
-  door.focus();
-  await userEvent.keyboard("{Enter}");
-  const details = await shown('[data-shared-details="panel"]');
-  expect(door.getAttribute("aria-expanded")).toBe("true");
-  const said = [...details.querySelectorAll("dt")].map((term) => [
-    term.textContent,
-    term.nextElementSibling?.textContent,
-  ]);
-  expect(said).toEqual([
-    ["Reads", "Your tasks and the tokens each task used"],
-    ["Uses", "Linear: list_issues. Why, in its words: “To count issues”"],
-    ["Moves", "Your tasks when you click: queue, start and drop"],
-    ["Changes", m.panelChangeTheme()],
-    ["Keeps", "Up to 4 KB of data of its own"],
-    ["License", "MIT"],
-    ["Repository", "github.com/ana-r/desk"],
-    ["", "Report"],
-  ]);
-  button(details, "github.com/ana-r/desk").click();
-  button(details, "Report Tokyo clock").click();
-  await expect
-    .poll(() => opened)
-    .toEqual([
-      `https://github.com/ana-r/desk/tree/${"b".repeat(40)}/tokyo-clock`,
-      "https://github.com/infinitary-labs/infinitary-apps/issues/new?template=listing-report.yml&listing=tokyo-clock&version=1.2.0",
-    ]);
-  // A search that still finds the row leaves its details as they are, and reads its files no second time.
-  const looked = bridge.requests("inf:settings:listings:look").length;
-  await userEvent.fill(find, "tokyo clock");
-  await expect.poll(ids).toEqual(["tokyo-clock"]);
-  expect(details.isConnected).toBe(true);
-  expect(bridge.requests("inf:settings:listings:look")).toHaveLength(looked);
-  await userEvent.fill(find, "");
-  await expect.poll(ids).toHaveLength(7);
-
-  // Escape closes the details alone, back on the row.
-  button(details, "Report Tokyo clock").focus();
-  await userEvent.keyboard("{Escape}");
-  await gone("[data-shared-details]");
-  expect(active()).toBe(door);
-  await shown('[data-settings-section="community"]');
-
-  // A runbook's files open as text; a picture is named.
-  bridge.answer(
-    "inf:settings:listings:look",
-    (): ListedLook => ({
-      state: "runbook",
-      files: [
-        { name: "guide.md", size: 27, text: "<b>Gather yesterday.</b> Now\n" },
-        { name: "logo.png", size: 2048 },
-      ],
-    }),
-  );
-  (notes.isConnected ? notes : await row("standup-notes")).querySelector("button")?.click();
-  const files = await shown('[data-shared-details="runbook"]');
-  expect(files.textContent).toContain("Not shown as text: logo.png (2 KB).");
-  const guide = button(files, "guide.md");
-  guide.click();
-  const reader = await shown("[data-runbook-reader]");
-  expect(reader.querySelector("pre")?.textContent).toBe("<b>Gather yesterday.</b> Now\n");
-  await userEvent.keyboard("{Escape}");
-  await gone("[data-runbook-reader]");
-  // The reader's Escape was its own: the details stay.
-  await shown('[data-shared-details="runbook"]');
-  await expect.poll(active).toBe(guide);
-
-  // Files that did not come can be asked for again.
-  bridge.answer(
-    "inf:settings:listings:look",
-    (): ListedLook => ({ state: "refused", why: "unfetched" }),
-  );
-  const notesDoor = (await row("standup-notes")).querySelector("button") as HTMLButtonElement;
-  notesDoor.click();
-  await gone("[data-shared-details]");
-  notesDoor.click();
-  const failed = await shown('[data-shared-details="refused"]');
-  expect(failed.textContent).toContain("Its files could not be fetched. Try again later.");
-  bridge.answer(
-    "inf:settings:listings:look",
-    (): ListedLook => ({
-      state: "runbook",
-      files: [{ name: "guide.md", size: 3, text: "ok\n" }],
-    }),
-  );
-  button(failed, "Try again").click();
-  await shown('[data-shared-details="runbook"]');
-  expect(active()).toBe(notesDoor);
 
   // Add says why nothing is asked, for each reason, and gives focus back.
   const refusals: [Extract<ListedAddAnswer, { state: "refused" }>["why"], string][] = [

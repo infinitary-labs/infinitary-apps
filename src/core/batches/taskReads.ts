@@ -75,8 +75,8 @@ export type TaskReads = {
   /**
    * For a change in line that names no task it was built on: the other task
    * whose version its branch holds, and that task's branch, read from git and
-   * the task record (`UnnamedBases`). Null when that version cannot be read, so
-   * a later pass reads it again. Absent, none is known.
+   * the task record (`UnnamedBases`). Null once its branch is gone or elsewhere;
+   * throws when the read fails, which ends a combine. Absent, none is known.
    */
   unnamedBase?: (change: BatchChange, repo: RepoView) => Promise<UnnamedBase | undefined | null>;
   stackReplay?: (

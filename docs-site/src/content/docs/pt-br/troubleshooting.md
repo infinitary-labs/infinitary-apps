@@ -9,6 +9,7 @@ Cada problema abaixo começa com as palavras que o Infinitary mostra para você.
 
 Aguarde enquanto as etapas avançam. Após 30 segundos na mesma etapa ou 3 minutos no total, tente reiniciar. Se não funcionar, tente iniciar aqui.
 Se a janela indicar que a conexão local foi recusada após a inicialização, confira se o software de segurança permite conexões locais do Infinitary.
+Em um Mac, se esta janela disser que seu imediato não conseguiu continuar rodando em segundo plano, pressione Iniciar aqui para executá-lo nesta janela. Depois abra Ajustes do Sistema › Geral › Itens de Início e ative o Infinitary se estiver desativado. Ele pode aparecer como Infinitary Labs, Inc.
 
 Copiar detalhes inclui até 50 linhas de run.log. Relatar este problema abre um rascunho para revisar e enviar com uma conta do GitHub.
 Confira se há dados privados no registro copiado antes de compartilhar. O rascunho público no GitHub não inclui o registro.
@@ -68,6 +69,10 @@ Outras palavras em uma tarefa dizem o que a retém:
 - “Bloqueada por outra tarefa”: ela começa assim que aquela tarefa terminar.
 - “Aguardando enquanto outra tarefa trabalha”: aquele Mac está com pouca memória e começa uma tarefa por vez, então esta começa sozinha assim que a tarefa que trabalha lá pausar ou terminar.
 - “Aguardando” e algo fora do app, como a versão de outro projeto: uma parte de um plano aprovado começa quando isso chegar.
+
+Uma tarefa na fila que espera só porque nenhum computador tem memória ou processadores livres suficientes oferece **Iniciar agora** no menu e no registro da tarefa.
+O app pergunta uma vez, dizendo qual é o computador e o que falta nele, e então inicia a tarefa lá mesmo assim.
+Você também pode dizer ao seu imediato para iniciá-la mesmo assim.
 
 ## As verificações falharam em uma solicitação de pull {#the-checks-failed-on-a-pull-request}
 

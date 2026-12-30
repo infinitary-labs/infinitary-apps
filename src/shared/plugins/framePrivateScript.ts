@@ -1,4 +1,4 @@
-import { ON_SCREEN_HINT, ON_SCREEN_PATTERNS } from "../privateDetails";
+import { ON_SCREEN_HINT, ON_SCREEN_PATTERNS } from "../screenPatterns";
 import { FRAME_PRIVATE_ATTRIBUTE } from "./bridge";
 
 const PATTERNS = JSON.stringify(
@@ -85,8 +85,8 @@ export const FRAME_PRIVATE_FINDER = `
 export const FRAME_PRIVATE_SCRIPT = `
   var privacy = { on: document.documentElement.hasAttribute("${FRAME_PRIVATE_ATTRIBUTE}"), words: null, found: new Map(), revealed: new Set(), showing: false, elsewhere: false, hidden: null, figures: new Set(), label: null, pointing: null, queued: false, x: 0, y: 0, pressed: null };
 ${FRAME_PRIVATE_FINDER}
-  // Never read: code, and parts a person types in; text fields draw dots (PRIVATE_FIELDS), a list box and an editable region draw neither (docs/private-details.md).
-  var PRIVATE_SKIP = "script,style,noscript,template,textarea,input,select,[contenteditable]";
+  // Never read: code, and parts a person types in; text fields draw dots (PRIVATE_FIELDS), a list box and an editable region draw neither (docs/private-details.md). A secret of the task record has a bar of its own (record.frame.js).
+  var PRIVATE_SKIP = "script,style,noscript,template,textarea,input,select,[contenteditable],[data-inf-secret]";
   var PRIVATE_FIELDS = "textarea,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=url]";
   function privateReadNode(node, checked) {
     var parent = node.parentElement;
@@ -287,7 +287,9 @@ ${FRAME_PRIVATE_FINDER}
     privateReveal([hit.detail.text]);
   }, true);
   window.addEventListener("keydown", function (event) {
-    if (!privacy.on || event.isComposing) return;
+    // Secrets wait for their own press whatever the switch says, so Esc tells the window while details show too. A
+    // page no window sent its privacy to, such as a shared one, has none to tell.
+    if (event.isComposing || (!privacy.on && privacy.hidden === null)) return;
     if (event.key === "Escape") {
       // Every Esc hides every shown detail, in this page and through the window in every page; Esc is taken only while
       // a shown detail is still drawn, and otherwise goes on.
@@ -300,7 +302,7 @@ ${FRAME_PRIVATE_FINDER}
       event.stopImmediatePropagation();
       return;
     }
-    if (event.key !== "Enter" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!privacy.on || event.key !== "Enter" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     var control = privateControl(document.activeElement);
     if (!control) return;
     var inside = privateInside(control);

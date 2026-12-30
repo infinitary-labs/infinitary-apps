@@ -5,11 +5,13 @@ import {
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { AutoReviewRules } from "@shared/approvalMode";
+import { appCommandForTool } from "../axi/appToolRegistry";
+import { seatCommandWords } from "../axi/seatRegistry";
 import { hostPlatform } from "../platform";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
 import type { BoundTool } from "../session/tools";
-import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import { CLAUDE_INSIDE_TOOL_SERVER, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { type ClientClaudeAccess, carriedAccess } from "./claudeAccess";
 import { claudeEnvFor, compareVersions } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
@@ -22,6 +24,13 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
+import {
+  asClientHook,
+  asClientPrompt,
+  CLAUDE_INSIDE_ALIASES,
+  claudeInsideGate,
+} from "./claudeInsideCalls";
+import type { ClaudeInsideTools } from "./claudeInsideTools";
 import { type ClaudeRequestedMode, claudeAutoAskRefusal } from "./claudePermissionMode";
 import {
   type ClaudeProjectResources,
@@ -273,6 +282,8 @@ type ClaudeSessionOptionsInput = {
      * its hook before every call, and its answer to the client's prompts.
      */
     actionGate?: { hook: HookCallback; canUseTool: CanUseTool; after?: HookCallback };
+    /** What stands in for the client's file and command tools while the working copy is inside an environment. */
+    inside?: Pick<ClaudeInsideTools, "server" | "before" | "answered">;
   };
 };
 
@@ -332,7 +343,7 @@ function toolServer(
 /**
  * The hooks a session's query carries: the safe stop's gate when it has one,
  * a resume's shell folder restore when it has one, and, for a session
- * serving the app's tools, the full name back for a call
+ * serving the app's tools, the full name, or the command, back for a call
  * of one by its own name (`claudeToolNameHint`), and, while hooks are on
  * beside a staged skill, the gate that refuses a skill declaring hooks
  * (`claudeSkillHooksGate`), and the session's own summary instructions
@@ -348,8 +359,22 @@ function toolServer(
  */
 const GATE_HOOK_TIMEOUT_SECONDS = 2_147_483;
 
+/** The command each app tool the session holds runs as, by tool name: a crewmate's own, or the first mate's. */
+function commandsByTool(spec: SessionSpec): ReadonlyMap<string, string> {
+  return new Map(
+    (spec.appCommands ?? []).flatMap(({ name }) => {
+      if (spec.builtins !== "coding") {
+        const words = seatCommandWords(name);
+        return words ? [[name, words] as const] : [];
+      }
+      const entry = appCommandForTool(name);
+      return entry ? [[name, `${entry.command} ${entry.verb}`] as const] : [];
+    }),
+  );
+}
+
 function sessionHooks(
-  tools: readonly BoundTool[],
+  { tools, commands }: { tools: readonly BoundTool[]; commands?: ReadonlyMap<string, string> },
   toolGate?: HookCallback,
   fence?: HookCallback,
   shellFolder?: HookCallback,
@@ -358,7 +383,11 @@ function sessionHooks(
   actionGate?: HookCallback,
   afterGate?: HookCallback,
   summaryInstructions?: string,
+  inside?: Pick<ClaudeInsideTools, "before" | "answered">,
 ): Pick<Options, "hooks"> {
+  // Every hook hears a call the app's tools run as the client's own, so none judges a name it does not know.
+  const heard = (hook: HookCallback) =>
+    inside ? asClientHook(hook, (callId) => inside.answered(callId)) : hook;
   const gates = [
     ...(fence ? [fence] : []),
     ...(skillHooks ? [skillHooks] : []),
@@ -366,14 +395,18 @@ function sessionHooks(
     ...(toolGate ? [toolGate] : []),
     ...(actionGate ? [actionGate] : []),
     ...(shellFolder ? [shellFolder] : []),
-  ];
+  ].map(heard);
+  // These two read the name as it came, which says whether the client sent the call inside.
+  if (inside) gates.unshift(claudeInsideGate, inside.before);
   const hooks: NonNullable<Options["hooks"]> = {
     ...(gates.length > 0
       ? { PreToolUse: [{ hooks: gates, timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
-    ...(tools.length > 0 ? { PostToolBatch: [{ hooks: [claudeToolNameHint(tools)] }] } : {}),
+    ...(tools.length > 0 || commands?.size
+      ? { PostToolBatch: [{ hooks: [heard(claudeToolNameHint(tools, commands))] }] }
+      : {}),
     ...(afterGate
-      ? { PostToolUse: [{ hooks: [afterGate], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
+      ? { PostToolUse: [{ hooks: [heard(afterGate)], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
     ...(summaryInstructions
       ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
@@ -421,6 +454,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
     const coding = spec.builtins === "coding";
     const fenced = coding && spec.fenced === true;
     const project = attachment.project;
+    const inside = coding && !fenced ? attachment.inside : undefined;
     // A fenced session stages no skill: a plugin can bring hooks and servers
     // of its own.
     const skillPlugins = coding && !fenced ? stagedSkillPlugins(project) : [];
@@ -489,6 +523,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
                 ? [claudeProjectInstructionsText(project.instructions)]
                 : []),
               ...(project?.skippedText ? [project.skippedText] : []),
+              ...(project?.unstagedText ? [project.unstagedText] : []),
               ...(project?.personalInstructions ? [project.personalInstructions] : []),
             ].join("\n\n"),
           }
@@ -514,6 +549,8 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
             disallowedTools: [
               ...CLAUDE_REMOVED_CLIENT_TOOLS,
               ...(spec.providerSearch === false ? [CLAUDE_WEB_SEARCH_TOOL] : []),
+              // The client answers this one itself, with "read the file first", before any hook could refuse it.
+              ...(inside ? ["NotebookEdit"] : []),
             ],
             // Every staged project, personal, plugin and runbook skill plus the
             // two bundled client skills crewmates use, so every other bundled
@@ -527,15 +564,33 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         : {}),
       // The spec's tools, served always-load, when it has any; the seat's
       // whole band reaches it, since it has no tool to open a saved result.
-      ...(spec.tools.length > 0
+      // While the working copy is inside an environment, the client's file and
+      // command calls run on a second server of the app's, whose name no allow
+      // rule covers whole: only its Read, which the client never asks about.
+      ...(spec.tools.length > 0 || inside
         ? {
-            mcpServers: toolServer(
-              spec.tools,
-              coding ? undefined : CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
-            ),
-            allowedTools: [CLAUDE_TOOL_SERVER_RULE],
+            mcpServers: {
+              ...(spec.tools.length > 0
+                ? toolServer(
+                    spec.tools,
+                    coding ? undefined : CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
+                  )
+                : {}),
+              ...(inside
+                ? {
+                    [CLAUDE_INSIDE_TOOL_SERVER]: inside.server(
+                      attachment.actionGate?.after !== undefined,
+                    ),
+                  }
+                : {}),
+            },
+            allowedTools: [
+              ...(spec.tools.length > 0 ? [CLAUDE_TOOL_SERVER_RULE] : []),
+              ...(inside ? [CLAUDE_INSIDE_ALIASES.Read as string] : []),
+            ],
           }
         : {}),
+      ...(inside ? { toolAliases: { ...CLAUDE_INSIDE_ALIASES } } : {}),
       // Only the app's tool server: nothing of the person's mounts.
       strictMcpConfig: true,
       // The working copy's skills, listed as `project:<skill>`, and the
@@ -564,7 +619,12 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // section 4: social and a worktree, not a filesystem jail) - so there
       // is nothing to ask about, unless the client's policy forbids bypass
       // (docs/harness-policies.md).
-      ...permissionOptions(input.mode ?? "bypassPermissions", attachment.actionGate?.canUseTool),
+      ...permissionOptions(
+        input.mode ?? "bypassPermissions",
+        inside && attachment.actionGate
+          ? asClientPrompt(attachment.actionGate.canUseTool)
+          : attachment.actionGate?.canUseTool,
+      ),
       includePartialMessages: true,
       // Set the coding level on the query itself: the per-turn update skips
       // it when the recorded effort already matches the requested level.
@@ -579,7 +639,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       ...(request?.maxModelTurns !== undefined ? { maxTurns: request.maxModelTurns } : {}),
       ...(attachment.model ? { model: attachment.model } : {}),
       ...sessionHooks(
-        spec.tools,
+        { tools: spec.tools, commands: commandsByTool(spec) },
         attachment.toolGate,
         fenced ? claudeFenceHook(spec.cwd) : undefined,
         attachment.shellFolder,
@@ -595,6 +655,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.hook,
         attachment.actionGate?.after,
         spec.summaryInstructions,
+        inside,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }
@@ -644,7 +705,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
           ...permissionOptions(input.mode ?? "bypassPermissions", undefined),
         }
       : {}),
-    ...sessionHooks(spec.tools),
+    ...sessionHooks({ tools: spec.tools }),
     // A search for the app: the client's WebSearch is its one tool, and each
     // search's pages are read off the tool's output (docs/web-search.md).
     ...(spec.clientSearch

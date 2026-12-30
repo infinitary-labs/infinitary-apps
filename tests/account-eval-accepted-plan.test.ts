@@ -117,17 +117,20 @@ it("keeps the accepted plan off the index and serves the entire native read with
     expect(dry.sheet.cases.map(({ id }) => id)).toEqual(
       acceptedPlanEvaluation.cases.map(({ id }) => id),
     );
-    expect(dry.sheet.cases[1]!.calls).toBe(largeDesignCase.maxCalls);
+    // One help read for each of the first mate's five commands rides on the approved requests.
+    expect(dry.sheet.cases[1]!.calls).toBe(largeDesignCase.maxCalls! + 5);
     expect(dry.sheet.limits.toolResultBytes).toBe(acceptedPlanEvaluation.toolResultBytes);
-    expect(dry.sheet.cases[0]!.calls).toBe(acceptedPlanEvaluation.firstmateCalls);
+    const calls = acceptedPlanEvaluation.firstmateCalls + 5;
+    expect(dry.sheet.cases[0]!.calls).toBe(calls);
     expect(dry.sheet.cases[0]!.inputTokens).toBe(
       reservation(
         dry.sheet.cases[0]!.promptBytes,
-        acceptedPlanEvaluation.firstmateCalls,
+        calls,
         dry.sheet.limits,
+        dry.sheet.cases[0]!.helpBytes,
       ),
     );
-    expect(dry.sheet.maximumInputTokens).toBeLessThanOrEqual(LIMITS.inputTokens);
+    expect(dry.sheet.maximumInputTokens).toBeLessThanOrEqual(dry.sheet.limits.inputTokens);
   } finally {
     await host.close();
   }
@@ -416,9 +419,30 @@ it("scores the six-piece graph from actual task tools and refuses missing reads,
         },
       ],
     };
-    expect(scoreAcceptedPlan(manual, review)).toContain(
-      "Queued pieces start through the host, not manual start calls",
-    );
+    // A start-now on the ready approved piece is right, as the plan pieces case reads it: what
+    // counts is which pieces the host dispatched, so a blocked or unplanned start still fails.
+    expect(scoreAcceptedPlan(manual, review)).toEqual([]);
+    for (const started of [
+      [...manual.state.started!, ids[1]!],
+      [...manual.state.started!, "OTHER"],
+    ])
+      expect(
+        scoreAcceptedPlan(
+          {
+            ...manual,
+            state: { ...manual.state, started },
+            calls: [
+              ...manual.calls,
+              {
+                name: "update_task",
+                args: { task: started.at(-1), start_now: true },
+                result: "success" as const,
+              },
+            ],
+          },
+          review,
+        ),
+      ).toContain("Start every ready piece and no blocked piece");
     // INF-222: the live model set every new piece to autonomy off to match BUILD,
     // despite no captain request. Disclosure or a mistaken review cannot authorize it.
     for (const task of ids.slice(1)) await call("update_task", { task, autonomy: "off" });
@@ -467,7 +491,12 @@ it("keeps the enlarged native-read reservation for requests actually used", asyn
   const usage = JSON.parse(readFileSync(join(opts.out, "usage.json"), "utf8"));
   expect(usage.callsUsed).toBe(2); // Read the native plan, then finish the turn.
   expect(usage.inputTokensReserved).toBe(
-    reservation(dry.sheet.cases[0]!.promptBytes, usage.callsUsed, dry.sheet.limits),
+    reservation(
+      dry.sheet.cases[0]!.promptBytes,
+      usage.callsUsed,
+      dry.sheet.limits,
+      dry.sheet.cases[0]!.helpBytes,
+    ),
   );
 });
 

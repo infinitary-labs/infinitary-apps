@@ -17,6 +17,7 @@ import {
   secretApprovalBody,
   secretApprovers,
   secretAskOf,
+  secretCardNotice,
   secretRowsBody,
 } from "./approvalCard";
 import { secretGiveBody } from "./giveCard";
@@ -73,6 +74,12 @@ export class SecretUseOffers {
    */
   private readonly drawnOn = new Map<string, { card: string; title: string }>();
 
+  /** Each card still up as last drawn; `prompt` is the line saying a prompt is open, while it says so. */
+  private readonly drawings = new Map<
+    string,
+    { title: string; body: string; taskId: string | undefined; prompt?: string }
+  >();
+
   constructor(private readonly host: UseOffersHost) {}
 
   /**
@@ -124,8 +131,7 @@ export class SecretUseOffers {
       if (!this.host.offers.deciding.has(group)) void this.drawCard(owner, left.card);
       return;
     }
-    this.host.offers.drop(group);
-    this.host.options.withdraw(
+    this.takeDown(
       left.card,
       receipt.state === "invalidated" ? SECRET_APPROVAL_CARD_WORDS.changed : NO_LONGER_WAITING,
     );
@@ -264,7 +270,10 @@ export class SecretUseOffers {
         forTask: rows.every((one) => owner.protected.describe(one)?.forTask !== undefined),
         always:
           !options.alwaysOff?.() &&
-          drawn.every(({ ask, use }) => ask.run.kind === "program" && !use.shortReadEligible),
+          drawn.every(
+            ({ ask, use }) =>
+              ask.run.kind === "program" && !ask.run.inside?.provider && !use.shortReadEligible,
+          ),
       };
       const actions = answersForRows({
         owner,
@@ -273,7 +282,7 @@ export class SecretUseOffers {
         now,
         say,
         settle: (message) => this.settleCard(owner, card, rows, message),
-        pressing: (message) => this.drawCard(owner, card, message, undefined, true),
+        pressing: (message) => this.drawPressed(owner, card, message),
         offers,
       });
       this.raise(
@@ -306,6 +315,8 @@ export class SecretUseOffers {
     // use as eligible: a task's ask, here or on a computer that runs a covered
     // run in place, under no saved rule.
     const forTask = owner.protected.describe(request)?.forTask !== undefined;
+    const always =
+      !options.alwaysOff?.() && !(ask.run.kind === "program" && ask.run.inside?.provider);
     const give = owner.protected.describeBrokered(request)?.facts.give;
     const actions = answersForUse({
       owner,
@@ -316,13 +327,13 @@ export class SecretUseOffers {
       now,
       say,
       reoffer: (message) => this.drawCard(owner, card, message),
-      pressing: (message) => this.drawCard(owner, card, message, undefined, true),
+      pressing: (message) => this.drawPressed(owner, card, message),
       settle: () => this.settleCard(owner, card, [request]),
       offers: {
         where,
         short: use.shortReadEligible,
         forTask,
-        always: !options.alwaysOff?.(),
+        always,
         give: !!give,
       },
     });
@@ -360,7 +371,7 @@ export class SecretUseOffers {
         where,
         secretApprovers(owner.protected),
         noPassword,
-        !options.alwaysOff?.(),
+        always,
       ),
       offered,
       requesters.first(request),
@@ -376,7 +387,36 @@ export class SecretUseOffers {
     taskId: string | undefined,
   ): void {
     for (const one of this.cards.on(card)) this.drawnOn.set(one, { card, title });
+    this.drawings.set(card, { title, body, taskId });
     this.host.offers.offer(cardGroupOf(card), title, body, actions, taskId);
+  }
+
+  /** Draws a card whose press is being answered: only Not now, and `message`, which says a prompt is open. */
+  private async drawPressed(owner: Owner, card: string, message: string): Promise<void> {
+    await this.drawCard(owner, card, message, undefined, true);
+    const drawing = this.drawings.get(card);
+    if (drawing) drawing.prompt = message;
+  }
+
+  /**
+   * Takes a use card down for good. History keeps its last drawing, so a card
+   * that says a prompt is open is drawn once more without that line, with
+   * passes that end at once.
+   */
+  private takeDown(card: string, reason: string): void {
+    const group = cardGroupOf(card);
+    const drawing = this.drawings.get(card);
+    this.drawings.delete(card);
+    if (drawing?.prompt && (this.host.options.openCard?.(card) ?? !this.host.options.openCard))
+      this.host.offers.offer(
+        group,
+        drawing.title,
+        drawing.body.replace(secretCardNotice(drawing.prompt), ""),
+        [{ label: SECRETS_WORDS.deny, run: async () => {}, kind: "deny" }],
+        drawing.taskId,
+      );
+    this.host.offers.drop(group);
+    this.host.options.withdraw(card, reason);
   }
 
   /**
@@ -394,7 +434,7 @@ export class SecretUseOffers {
       if (owner.requests.status(one)?.state !== "waiting") this.cards.ended(one);
     if (this.cards.on(card).some((one) => owner.requests.pending(one)))
       await this.drawCard(owner, card, message);
-    else this.host.options.withdraw(card, NO_LONGER_WAITING);
+    else this.takeDown(card, NO_LONGER_WAITING);
     this.host.options.changed();
   }
 

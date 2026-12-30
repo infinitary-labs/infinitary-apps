@@ -12,6 +12,7 @@ import {
   type FindToolInput,
   type GrepToolInput,
   type LsToolInput,
+  onSavedEntry,
   type ReadToolInput,
   SessionManager,
   SettingsManager,
@@ -34,6 +35,7 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
+import { leaveSavedEntry } from "../storage/savedPictures";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { type PersistentState, persistentRuntime } from "./crewPersistent";
@@ -43,8 +45,10 @@ export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
 import { fencedPiReadTools } from "./fencedTools";
+import { insidePiTools } from "./insideTools";
 import { LOCAL_CONTEXT_RESERVE } from "./ollamaStream";
 import { PiOneShotSession } from "./oneShotSession";
+import { ownedPiSearchTools, ownedSearchTool } from "./ownedSearch";
 import { gatePiCalls } from "./piGate";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { sentRequests } from "./requestClock";
@@ -66,6 +70,9 @@ export {
 } from "./failedTurns";
 export { refuseUnreadablePictures, toImageContents } from "./promptImages";
 export { FIRSTMATE_CONTRACT_ENTRY, NO_HISTORY_ROOM_TEXT, PAST_WINDOW_TEXT } from "./rollingSession";
+
+/** Every session's pictures stay in its file (docs/architecture.md, "Pictures in an open conversation"). */
+onSavedEntry(leaveSavedEntry);
 
 /**
  * Pi's implementation of the one session contract (`src/core/session/`):
@@ -409,18 +416,25 @@ async function openCoding(
   await resourceLoader.reload();
 
   const runBash = deps.runBash;
+  const inside = spec.shell?.inside;
   // Pi's own call events start and end each command; the bash runner adds
   // its exit code, or the job it became and that job's end.
   const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
-  const customTools: ToolDefinition[] = [
+  const given: ToolDefinition[] = [
     ...piToolsOf(spec.tools),
     ...ownTools,
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
+    ...(inside && !spec.fenced
+      ? insidePiTools(spec.cwd, inside, () =>
+          resourceLoader.getSkills().skills.map(({ baseDir }) => baseDir),
+        )
+      : []),
     ...(runBash && !spec.fenced
       ? [
           createEventBashTool(async (input, callId) => {
+            await inside?.give();
             const outcome = await runBash({
               ownerId: spec.owner,
               command: input.command,
@@ -438,6 +452,16 @@ async function openCoding(
         ]
       : []),
   ];
+  // Pi's grep and find start rg and fd from this app, where no working
+  // folder may name the task (fd starts in the app's own folder), so they
+  // are run as this session's own, as its shell commands are (`ownedSearch`).
+  const givenNames = new Set(given.map((tool) => tool.name));
+  const customTools = spec.fenced
+    ? given
+    : [
+        ...given.map((tool) => ownedSearchTool(tool, spec.owner)),
+        ...ownedPiSearchTools(spec.cwd, spec.owner).filter((tool) => !givenNames.has(tool.name)),
+      ];
   const runtime = binding.runtime;
   const routedModel = spec.model ? runtime.getModel(spec.model.provider, spec.model.id) : undefined;
   const level = spec.thinking.level;

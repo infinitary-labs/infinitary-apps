@@ -27,8 +27,9 @@ import java.util.regex.Pattern
  * Decline ends it as answered, shown at the tap; an asked line folds and opens, and names the card a reply or a choice
  * came from, opening it live or past; a held card is never a page until it is released, and a reply under it
  * keeps it on the stage; a card read elsewhere leaves this phone's place, and a card read here is marked seen on the
- * computer; the chevrons go round past either end; an ended card's Close takes it off the stack; a closed card gives way
- * to the card after it; and a thread read a dropped connection failed leaves no out-of-reach words once back in reach.
+ * computer; the chevrons go round past either end; an ended card's thread says what ended it and its Close takes it off
+ * the stack; a closed card gives way to the card after it; and a thread read a dropped connection failed leaves no
+ * out-of-reach words once back in reach.
  *
  * Data: the disposable test home's merge card with its revision and thread, two answer notes, a first mate question,
  * the asked card and the cards a reply and a choice came from,
@@ -50,7 +51,8 @@ class CardsMergeJourney : Journey() {
         onlyAReleasedCardIsAPage()
         seenElsewhereAndHere()
         chevronsGoRound()
-        endedCardCloses()
+        endedCardCloses("ended-card")
+        endedCardCloses("task-ended-card")
         closedCardGivesWayToTheNext()
         threadReadAcrossDrop()
         theirPullRequest()
@@ -125,9 +127,9 @@ class CardsMergeJourney : Journey() {
     /**
      * INF-16705's approved plan, part 1, Review carefully "should display a confirmation", which opens with its buttons
      * in view wherever the captain stopped reading. Data: the home's `their-long-card`, longer than a phone's room.
-     * Reading it steps the top bar and the bottom row aside (docs/android/reading-nearly-full-screen.md); stopped just
-     * short of its end, with the row part way back in and the card's edge risen with it, the question's buttons must
-     * stand whole above the row.
+     * Reading it steps the top bar and the bottom row aside (docs/android/reading-nearly-full-screen.md); let go just
+     * short of its end, where the row is part way back in, the card goes on to its end and both come back, and the
+     * question's buttons must stand whole above the row.
      */
     private fun questionShortOfTheEnd(tall: Int) {
         val title = home("their-long-card").getString("title")
@@ -141,13 +143,16 @@ class CardsMergeJourney : Journey() {
             device.swipe(arrayOf(Point(area.centerX(), from), Point(area.centerX(), from - by), Point(area.centerX(), from - by)), 60)
             CardNodes.awaitSettled()
         }
+        // Read to the card's last button: a small screen puts Review carefully on a row of its own above it, a row further
+        // from the end.
+        val last = By.res("card-action-merge")
         for (step in 0 until 40) {
-            if (placeOf(careful)?.let { it.height() >= tall } == true) break
+            if (placeOf(last)?.let { it.height() >= tall } == true) break
             read(dp(60))
         }
-        // The row rides in over about 100 dp of the card's last scroll, so this stops it part way.
+        // The row rides in over about 100 dp of the card's last scroll, so this lets go with it part way in.
         read(dp(48))
-        requireAbsent(By.res("settings-button"), "The top bar is still aside just short of the card's end")
+        requireVisible(By.res("settings-button"), "the top bar, back once the card let go near its end has gone on to it")
         picture("their-pull-request-short-of-the-end")
         tap(careful)
         val clear = CardNodes.waitUntil(WAIT_MS) {
@@ -467,8 +472,8 @@ class CardsMergeJourney : Journey() {
         waitForRow(titles[2]) { place() == "3 of 3" }
     }
 
-    private fun endedCardCloses() {
-        val fixture = home("ended-card-fixture")
+    private fun endedCardCloses(ended: String) {
+        val fixture = home("$ended-fixture")
         val id = fixture.getString("id")
         val title = fixture.getString("title")
         pageTo(title)
@@ -476,7 +481,13 @@ class CardsMergeJourney : Journey() {
         assertEquals("The ended card's one button\n${dump()}", fixture.getString("close"),
             label(reveal(inCard(page, "note-done"), "the ended card's Close")))
         requireAbsent(inCard(page, "card-action-build"), "An ended card keeps none of its choices")
-        picture("ended-card")
+        control(page, "thread-cue", "the ended card's latest line on its face").tapWhenStill()
+        requireVisible(By.res("card-back"), "the ended card's back")
+        onTheBack(fixture.getString("line"), "the line saying what ended the card")
+        picture("$ended-thread")
+        tap(By.res("thread-return"))
+        assertTrue("Card left the ended card's back drawn\n${dump()}", waitForGone(By.res("card-back")))
+        picture(ended)
         control(page, "note-done", "the ended card's Close").tapWhenStill()
         assertTrue("Close left the ended card on Home\n${dump()}", leftHome(page))
         homeUntil("ended-card-state", "Close took the ended card off the stack", body = JSONObject().put("id", id).toString()) {

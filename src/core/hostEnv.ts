@@ -1,6 +1,7 @@
 import { delimiter, win32 } from "node:path";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { hostPlatform } from "./platform";
+import type { TaskShell } from "./session/session";
 import { DEV_STARTER_SETTING } from "./update/devStarter";
 import { installerDirs, type LoginShellMiss, readLoginShellPath } from "./userBin";
 import { windowsGit } from "./windowsGit";
@@ -288,6 +289,14 @@ export type GitRoute = {
     refs: ReadonlySet<string> | "any",
     operation: string,
   ) => { file: string; done: () => void };
+  /** A key for one stop a closed task left, which may only delete `branches` (`GitEndpoint.cleanupKey`). */
+  cleanupKey?: (
+    taskId: string,
+    branches: Readonly<Record<string, readonly string[]>>,
+    lifetimeMs: number,
+  ) => { file: string; done: () => string[] };
+  /** The branches a closed task created through the endpoint, forgotten as they are answered. */
+  takeCreated?: (taskId: string) => Readonly<Record<string, readonly string[]>>;
 };
 
 let gitRoute: GitRoute | undefined;
@@ -349,16 +358,40 @@ function inheritedParameters(): string[] {
 }
 
 /**
+ * What a task in a worker environment needs of the route: the endpoint's port,
+ * which a relay listens on inside so that every address reads the same there,
+ * the task's key file, which stays outside, and git's settings with no helper
+ * and no key (docs/worker-environments.md, "Git").
+ */
+export function environmentGitRoute(
+  taskId: string,
+): { port: number; keyFile: string; parameters: string[] } | undefined {
+  if (!gitRoute) return undefined;
+  const { endpoint } = gitRoute;
+  return {
+    port: Number(new URL(endpoint).port),
+    keyFile: gitRoute.taskKey(taskId),
+    parameters: [
+      ...gitRoute
+        .hosts(gitRoute.resetHosts())
+        .map((host) => configEntry(`url.${endpoint}/forge/${host}/.insteadOf`, `https://${host}/`)),
+      configEntry(`http.${endpoint}/.proxy`, ""),
+    ],
+  };
+}
+
+/**
  * A task's shell with its key for the app's git endpoint laid in: every
  * crewmate's shell, whatever its client, takes its environment through
  * `withTaskShell`, so the key reaches each command the task runs. Unchanged
  * before the endpoint opens.
  */
 export function withTaskGitKey(
-  shell: { env: Readonly<Record<string, string>>; path: readonly string[] } | undefined,
+  shell: TaskShell | undefined,
   taskId: string,
-): { env: Readonly<Record<string, string>>; path: readonly string[] } | undefined {
-  if (!gitRoute) return shell;
+): TaskShell | undefined {
+  // Its container's git reaches the endpoint through a relay that holds the key outside.
+  if (!gitRoute || shell?.enter) return shell;
   const file = gitRoute.taskKey(taskId);
   return { env: { ...shell?.env, [GIT_KEY_ENV]: file }, path: shell?.path ?? [] };
 }
@@ -376,6 +409,27 @@ export function gitOperationKey(
   if (!gitRoute || refs === undefined) return undefined;
   const key = gitRoute.operationKey(refs, operation);
   return { env: { [GIT_KEY_ENV]: key.file }, done: key.done };
+}
+
+/**
+ * The key one stop a closed task left carries (docs/leftover-programs.md,
+ * "At the close"): it deletes only `branches`, which that task created
+ * through this computer's endpoint, and `done` closes it and answers the
+ * refs the endpoint refused under it, so a stop whose command hid a refusal
+ * still counts as failed. Nothing before the endpoint opens.
+ */
+export function gitCleanupKey(
+  taskId: string,
+  branches: Readonly<Record<string, readonly string[]>>,
+  lifetimeMs: number,
+): { env: NodeJS.ProcessEnv; done: () => string[] } | undefined {
+  const key = gitRoute?.cleanupKey?.(taskId, branches, lifetimeMs);
+  return key ? { env: { [GIT_KEY_ENV]: key.file }, done: key.done } : undefined;
+}
+
+/** The branches a closed task created through this computer's endpoint, which it then forgets. */
+export function takeGitCreated(taskId: string): Readonly<Record<string, readonly string[]>> {
+  return gitRoute?.takeCreated?.(taskId) ?? {};
 }
 
 /**
@@ -591,6 +645,9 @@ export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   for (const prefix of SETTING_PREFIXES) delete inherited[`${prefix}${DEV_STARTER_SETTING}`];
   for (const name of REPOSITORY_GIT_VARIABLES) delete inherited[name];
   for (const name of INHERITED_GIT_ROUTE) delete inherited[name];
+  // Electron writes this into its own environment on a Linux computer with no session
+  // bus. Podman takes any address for a session, and then no container of it starts.
+  if (inherited.DBUS_SESSION_BUS_ADDRESS === "disabled:") delete inherited.DBUS_SESSION_BUS_ADDRESS;
   // An older app's helper printed its sign-in; a child of this one never names it.
   if (/git-askpass$/.test(inherited.GIT_ASKPASS ?? "")) delete inherited.GIT_ASKPASS;
   return {

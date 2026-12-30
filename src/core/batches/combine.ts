@@ -19,6 +19,7 @@ import {
 } from "../workspace/git";
 import { matchRewritten } from "../workspace/landedRange";
 import type { BatchBranchVersion } from "./branchVersions";
+import { commitSubject } from "./commitWords";
 import { droppedWork } from "./droppedWork";
 import { clashAhead } from "./halved";
 import { LEFT_OUT_WORDS } from "./leftOutWords";
@@ -913,16 +914,9 @@ export async function versionsClash(
 }
 
 /** The default branch's version where the project lives, fetched into `ref`. */
-export async function fetchDefault(
-  input: Omit<Parameters<typeof fetchBranch>[0], "branch"> & { defaultBranch: string },
-): Promise<string> {
-  return fetchBranch({ ...input, branch: input.defaultBranch });
-}
-
-/** A branch's version where the project lives, fetched into `ref`. */
-async function fetchBranch(input: {
+export async function fetchDefault(input: {
   repoDir: string;
-  branch: string;
+  defaultBranch: string;
   ref: string;
   remote?: string;
   timeoutMs?: number;
@@ -934,7 +928,7 @@ async function fetchBranch(input: {
       "--quiet",
       "--no-tags",
       input.remote ?? "origin",
-      `+refs/heads/${input.branch}:${input.ref}`,
+      `+refs/heads/${input.defaultBranch}:${input.ref}`,
     ],
     input.timeoutMs,
   );
@@ -945,7 +939,8 @@ async function fetchBranch(input: {
  * The nearest of `versions`, batch or practice versions, that a change's
  * branch at `head` builds on and the default branch does not already hold
  * (docs/forge.md, "A change rebuilt on an open batch"). Undefined for no
- * match; null when either branch cannot be read, so a later pass reads again.
+ * match; null when the change's branch is no longer at `head` or the default
+ * branch cannot be read, so a later pass reads again. Throws as `headHere` does.
  */
 export async function batchVersionIn(input: {
   repoDir: string;
@@ -967,8 +962,8 @@ export async function batchVersionIn(input: {
 
 /**
  * Whether this clone holds a change's version `head`, fetching its branch where
- * it does not. False when the branch is no longer there; a fetch the time limit
- * cut throws (`unread`).
+ * it does not. False once the branch is gone or elsewhere; throws when the place
+ * the project lives does not say (`fetchedCommit`).
  */
 export async function headHere(input: {
   repoDir: string;
@@ -977,9 +972,10 @@ export async function headHere(input: {
   remote?: string;
   timeoutMs?: number;
 }): Promise<boolean> {
-  if (await readable(input.repoDir, input.head)) return true;
-  const fetched = await fetchBranch({ ...input, ref: BUILT_REF }).catch(unread);
-  return fetched === input.head;
+  const { repoDir, branch, head, remote = "origin", timeoutMs } = input;
+  if (await readable(repoDir, head)) return true;
+  const ref = `refs/heads/${branch}`;
+  return (await fetchedCommit({ repoDir, remote, ref, into: BUILT_REF, timeoutMs })) === head;
 }
 
 /** A missing merge base is an expected Git result, unlike an unreadable commit. */
@@ -1265,9 +1261,7 @@ export async function outsideMerge(
 ): Promise<string> {
   const { name, email } = await resolveCommitName(repoDir);
   const trailer = `${OUTSIDE_PULL_REQUEST_TRAILER}: ${change.fork}#${change.number}`;
-  const words = [change.squashSubject ?? change.title, change.body, trailer]
-    .filter(Boolean)
-    .join("\n\n");
+  const words = [commitSubject(change), change.body, trailer].filter(Boolean).join("\n\n");
   return git(repoDir, ["commit-tree", tree, "-p", parent, "-p", change.head, "-m", `${words}\n`], {
     env: {
       GIT_AUTHOR_NAME: name,
@@ -1300,7 +1294,7 @@ export async function commit(
     : (await git(repoDir, ["log", "-1", "--format=%an%n%ae", change.head])).split("\n");
   const date = `${Math.floor(at / 1000)} +0000`;
   const words = withCredit(change.body, creditTrailer(credit));
-  const subject = change.squashSubject ?? change.title;
+  const subject = commitSubject(change);
   const message = words ? `${subject}\n\n${words}\n` : subject;
   return git(repoDir, ["commit-tree", tree, "-p", parent, "-m", message], {
     env: {
@@ -1474,7 +1468,7 @@ export async function missingCredit(input: {
     const squashed =
       read !== undefined &&
       (read[0] ?? "").split(" ").length === 1 &&
-      !input.members.some((member) => (member.squashSubject ?? member.title) === read[1]);
+      !input.members.some((member) => commitSubject(member) === read[1]);
     for (const member of credited) {
       const sha = squashed ? squash : input.landed.get(member.taskId);
       if (!sha || !(await readable(input.repoDir, sha))) continue;
@@ -1617,6 +1611,8 @@ export async function deleteRef(input: {
  * the same files, author and words on `head` and answered, so the app's own
  * push of it starts the checks a push by the project's checks cannot start;
  * any other version answers undefined, and the batch is combined over it.
+ * Throws when the place the project lives does not say what the branch holds
+ * (`fetchedCommit`), so a dropped connection never combines the batch again.
  */
 export async function generatedOnTop(input: {
   repoDir: string;
@@ -1632,19 +1628,13 @@ export async function generatedOnTop(input: {
   timeoutMs?: number;
 }): Promise<string | undefined> {
   const { repoDir, head, pushed } = input;
-  const fetched = await readRemote(
+  const fetched = await fetchedCommit({
     repoDir,
-    [
-      "fetch",
-      "--quiet",
-      "--no-tags",
-      input.remote ?? "origin",
-      `+refs/heads/${input.branch}:${GENERATED_REF}`,
-    ],
-    input.timeoutMs,
-  )
-    .then(() => git(repoDir, ["rev-parse", "--verify", `${GENERATED_REF}^{commit}`]))
-    .catch(unread);
+    remote: input.remote ?? "origin",
+    ref: `refs/heads/${input.branch}`,
+    into: GENERATED_REF,
+    timeoutMs: input.timeoutMs,
+  });
   if (fetched !== pushed) return undefined;
   const [, ...parents] = (await git(repoDir, ["rev-list", "--parents", "-n", "1", pushed])).split(
     " ",

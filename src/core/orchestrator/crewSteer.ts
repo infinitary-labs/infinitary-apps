@@ -5,7 +5,7 @@ import type { CardNote } from "@shared/cardNotes";
 import { TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import type { AskedResponsePolicy, ResponsePolicy } from "@shared/crewResponses";
 import type { CrewSendResult } from "@shared/crewTranscript";
-import { said, saidLine } from "@shared/i18n/said";
+import { said, saidLine, saidPart } from "@shared/i18n/said";
 import { isTurnReferencedFile, ridingAndMore, type TurnFile } from "@shared/pictureSets";
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
 import type { CrewStop } from "@shared/tasks";
@@ -13,7 +13,7 @@ import { keepFiles, keepImages } from "../attachments";
 import { seatTool } from "../axi/appToolWords";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
-import { NotOpenThere } from "../placed/crewMachines";
+import { KeptUntilBack, NotOpenThere } from "../placed/crewMachines";
 import type { LiveRunFacts } from "../placed/graphicsRunNotice";
 import type { SecretAnswerFacts, SecretUseConsent } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
@@ -27,12 +27,12 @@ import type { CrewCore } from "./crewCore";
 import { handedFold } from "./crewFolds";
 import type {
   HandedInput,
+  InterruptSource,
   SteerDelivery,
   SteerSource,
   TaskRuntime,
   UnreadSteer,
 } from "./crewRuntime";
-import { type InterruptSource, inTaskWords } from "./crewRuntime";
 import { retiredResumeText } from "./crewSessions";
 import { laneOrder } from "./crewTurns";
 import {
@@ -81,9 +81,6 @@ import {
  * reach line a task's own computer coming back announces. Shares the
  * crew's state through `CrewCore`.
  */
-/** A steer the task cannot take now, in `steerRefusal`'s words. */
-class SteerRefused extends Error {}
-
 /** A steer's source once checked: its card reference names a lifecycle. */
 type CheckedSteerSource = Omit<
   NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
@@ -430,7 +427,7 @@ export class CrewSteer {
   ): Promise<SteerDelivery> {
     // A steer answers a lane stuck at its provider: what it kept goes again
     // with the new words (docs/inbox.md, "Stuck at its provider").
-    this.core.options.inbox.unstick(taskId);
+    this.core.options.inbox.holds.unstick(taskId);
     const steer: SteerSource = {
       actor,
       via: source.via ?? "tool",
@@ -695,7 +692,7 @@ export class CrewSteer {
    * typed wake (the ladder's nudge) that renders to the words the crewmate
    * is steered with and the timeline records.
    */
-  steerInternal(
+  async steerInternal(
     taskId: string,
     body: WakeBody,
     given: SteerSource,
@@ -710,39 +707,6 @@ export class CrewSteer {
     held = false,
     onHeld?: (inboxId: number) => void,
     attachedFiles?: readonly MessageFile[],
-  ): Promise<SteerDelivery> {
-    // Rendered in the words the task's conversation names the app's tools in.
-    return inTaskWords(this.core.tasks.get(taskId), () =>
-      this.steerInWords(
-        taskId,
-        body,
-        given,
-        images,
-        attachments,
-        response,
-        behind,
-        held,
-        onHeld,
-        attachedFiles,
-      ),
-    ).catch((caught: unknown) => {
-      // A refusal answers the sender, so it is worded again outside the task's words.
-      if (!(caught instanceof SteerRefused)) throw caught;
-      throw new Error(this.steerRefusal(taskId, given.actor) ?? caught.message);
-    });
-  }
-
-  private async steerInWords(
-    taskId: string,
-    body: WakeBody,
-    given: SteerSource,
-    images: TurnImage[] | undefined,
-    attachments: readonly AttachmentRef[] | undefined,
-    response: ResponsePolicy | undefined,
-    behind: boolean,
-    held: boolean,
-    onHeld: ((inboxId: number) => void) | undefined,
-    attachedFiles: readonly MessageFile[] | undefined,
   ): Promise<SteerDelivery> {
     // Behind a hand-over still crossing, every steer is recorded now and read after it.
     const holds = held || this.handingOver(taskId);
@@ -1004,7 +968,7 @@ export class CrewSteer {
         this.core.restarts.recordRestartOutcome(
           taskId,
           "stopped",
-          "new guidance arrived before automatic recovery was confirmed",
+          saidPart("restartWhyNewGuidance"),
         );
         this.core.restarts.forget(taskId);
       }
@@ -1139,7 +1103,7 @@ export class CrewSteer {
     if (held) {
       if (!task?.session || task.turn.closing) {
         const refused = this.steerRefusal(taskId, given.actor);
-        if (refused) throw new SteerRefused(refused);
+        if (refused) throw new Error(refused);
       }
       noteSend(this.core, taskId, sender);
       const id = enqueue();
@@ -1204,6 +1168,12 @@ export class CrewSteer {
             return "mid-turn";
           })
           .catch((caught: unknown): SteerDelivery => {
+            // Its computer went out of reach before it answered: the order is kept and goes once
+            // it is back, so the row stays given, as the out-of-reach hold above would keep it.
+            if (caught instanceof KeptUntilBack) {
+              this.recordSteer(taskId, message, source, "recorded-held", id);
+              return "recorded-held";
+            }
             // A conversation that did not open there again: it goes back unspent.
             if (caught instanceof NotOpenThere) this.core.options.inbox.reparkUndelivered([id]);
             else if (caught instanceof OrderTooLongError)
@@ -1229,7 +1199,7 @@ export class CrewSteer {
     }
     const refused = this.steerRefusal(taskId, given.actor);
     const record = this.core.options.tasks.get(taskId);
-    if (refused || !record) throw new SteerRefused(refused);
+    if (refused || !record) throw new Error(refused);
     noteSend(this.core, taskId, sender);
     if (given.actor !== "supervisor" && (this.waitsToStart(record) || this.opensNow(record))) {
       const queued = enqueue();
@@ -1456,9 +1426,12 @@ export class CrewSteer {
       else if (order) await session.steer(text, undefined, order);
       else await session.steer(text);
     } catch (caught) {
-      undo();
-      task.unreadSteers = task.unreadSteers.filter((steer) => steer !== handed);
-      task.handedInputs = task.handedInputs?.filter((given) => given !== input);
+      // A kept steer still reaches this turn once its computer is back: its rows stay the turn's.
+      if (!(caught instanceof KeptUntilBack)) {
+        undo();
+        task.unreadSteers = task.unreadSteers.filter((steer) => steer !== handed);
+        task.handedInputs = task.handedInputs?.filter((given) => given !== input);
+      }
       throw caught;
     } finally {
       for (const id of ids) this.steeringRows.delete(id);
@@ -1494,7 +1467,9 @@ export class CrewSteer {
     // before going on; Pi's plain steer awaits before queueing, so its retry
     // after a fold could start without it.
     const steer = session.steerFirst ? session.steerFirst(text) : session.steer(text);
-    steer.catch(() => {
+    steer.catch((caught: unknown) => {
+      // Kept for its computer's return, it is still on its way.
+      if (caught instanceof KeptUntilBack) return;
       // Not taken: no read can witness it, so the next input tells it.
       if (task.foldSteer !== text) return;
       task.foldSteer = undefined;

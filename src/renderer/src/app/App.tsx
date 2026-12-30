@@ -21,13 +21,14 @@ import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
+import { SettingsSaveNotice } from "./ComposerNotice";
 import { ControlOffNotes } from "./ControlOffNotes";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { followDictationKey } from "./dictationKey";
 import { focusLanding } from "./focusLanding";
 import { guardLostFocus } from "./focusRecovery";
 import { HomeMate } from "./HomeMate";
-import { HomePrompt } from "./HomePrompt";
+import { HomePrompt, PROMPT_WIDTH } from "./HomePrompt";
 import { HomeScreen } from "./HomeScreen";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
@@ -357,6 +358,7 @@ export function App() {
           backButtonRef={backButtonRef}
         />
       )}
+      {!phone && view === "settings" && <SettingsSaveNotice width={PROMPT_WIDTH} />}
       {/* The key a mouse click's command has, home or Settings, under the next keys. */}
       {!phone && <KeyReminder />}
       {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}

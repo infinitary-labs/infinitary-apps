@@ -8,7 +8,7 @@ Captain-approved on the Lavish board on 2026-09-20 ("cards-as-threads over a dec
 This file is the one home for the feature as built (phase 1 and phase 2).
 
 Only a card's own author withdraws it.
-Minus puts decisions and pending notes aside and reads ordinary completed notes; it never chooses or ends work.
+Minus puts decisions and pending notes aside and reads ordinary completed notes; it closes an ended card with nothing unsent on it, and it never chooses or ends work.
 The first mate does not close someone else's card to relay the captain's words (`CardService.close` refuses that and names the door).
 
 ## The record
@@ -231,10 +231,10 @@ Every open card has one place, and every reader says it in the same words, so no
 The card service reads it once (`CardService.place`, `cardPlaceOf` in `src/core/orchestrator/cardPlace.ts`) from the card's saved wait, its `StageHold` and the automation card that draws it (`RunCards.showing`), the same facts the views' stack draws from (`stagedVersion`, `EndedCards.stack`, `visibleCards`):
 
 - `on_stack`: the stack draws it;
-- `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`);
+- `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`), with `ended` on an ended card kept there for what they have not sent, which the first mate's moves never list;
 - `waiting`: held off the stack for a story note's merge (`StageHold.forMerge`; "When a card reaches the stage"), for its writer's close-out, named as the first mate's turn end or the crewmate on its task reporting or ending its turn (`StageHold.writer`, else the card's author), or for its author's answer to a reply an older version sent it away on;
 - `inside`: a row of an automation card (`docs/automation.md`, "A run's card"), which the views draw only inside that card, so it takes that card's place, named beside it;
-- `ended`: closed by its author after the captain saw it, drawn marked ended until the captain closes it (`EndedCards`).
+- `ended`: closed by its author, or with its task before the captain answered, after they saw it, drawn marked ended until the captain closes it (`EndedCards`).
 
 The words come from `cardPlaceWords` (`src/shared/cardPlace.ts`), each led by the place's name.
 The crew's card read (`tasks card`, `CardService.cardRead`) and the first mate's `open_work` card read always carry `place`; the `open_work` index and overview and the context block's `open_cards` carry it only for a card not on the stack, and the `open_work` reads say a row without it is on the stack.
@@ -473,8 +473,7 @@ A line saved before revisions kept their links says its links are unavailable (`
 **A quiet revision** updates a decision without bringing it back or counting it as new.
 What a decision asks is its title, the fields its body asks in (`cardFormKey` in `src/shared/cardQuestions.ts`: inputs, selects, text areas, their labels and legends, and the body's scripts), its buttons, and, when its body has no field or is a playable preview, the body itself, as a plan the buttons agree to is (`askedChange` in `src/shared/quietRevision.ts`).
 A plan card's Critique button and Critique line,
-and a Review finding card's Advise button,
-Advice line and unanswered advice,
+and a Review finding card's Advise button and Advice block,
 are the app's own,
 redrawn as a second read starts,
 runs and ends,
@@ -482,6 +481,7 @@ so none is part of what the card asks (`docs/delivery-rigor.md`,
 "Critiquing a plan" and "Advising on review findings").
 A note asks nothing, and a card whose button merges or discards work acts on the version it shows, so neither has a quiet revision.
 An update released on the stage is quiet when what it asks is what the update released before it on the lifecycle asked, and nobody but the app wrote in the thread between the two (`QuietUpdates` in `src/core/storage/quietUpdates.ts`, a reader of the observations `CardStore` writes).
+A card that left the stage between the two is not quiet on its return, so one back from its critique or its advice is unread until it is seen again, though it asks what it asked.
 The captain read a quiet update when they read any update of the quiet run it ends, back to the last update that was not quiet (`QuietUpdates.read`), so `currentUpdateSeen` holds for it on every view, the phone's push included (`docs/card-evidence.md`, "What the captain saw"), and a sighting of an earlier update in that run still counts as seeing the card when a message's work ends (`seenCards`).
 A card the captain put aside stays aside through a revision that would be quiet against the update the stage last released, with no answer, whoever wrote it (`QuietUpdates.next`, read by the revision's `aside` and by the close-out's release).
 A write that changes nothing on the card is no revision but its author showing the card again, so it brings the card back as a revision that is not quiet does.
@@ -502,8 +502,15 @@ The about line replaces the maybe-hint:
 The first mate answers through the same `CARD_REPLY` shape: `emit_card` under the same id with `reply` and `answers_message` (on a revision the host writes its revision line, then the answer).
 Its `body` and `title` are optional: with the body left out, the call writes `reply` alone through `CardService.replyAs` and the card stays as it is, title included (`onReplyAlone`, `firstmateTools.ts`).
 A required body made the first mate resend a card only to answer under it, and a placeholder body sent beside the answer replaced the card's own (INF-6128).
-A required title made a first mate on commands open every sign-off with a reply alone the command refused before it ran, for want of `--title` (INF-15553), and one on typed tools write a title the host threw away.
-Each field's own description says a reply alone leaves it out, and each is short enough to be its placeholder in emit's call template, since that template is all a first mate on commands is served of either rule: body's, once worded past the placeholder's 64 characters, showed as `--body "<body>"`, and a Claude first mate on commands sent the card's body with every sign-off and settle reply, which the host refused (INF-16635).
+A required title made the first mate open every sign-off with a reply alone the command refused before it ran, for want of `--title` (INF-15553).
+Each field's own description says a reply alone leaves it out,
+and each is short enough to be its placeholder in emit's call template,
+since that template is all a first mate is served of either rule:
+body's,
+once worded past the placeholder's 64 characters,
+showed as `--body "<body>"`,
+and a Claude first mate sent the card's body with every sign-off and settle reply,
+which the host refused (INF-16635).
 A call with no body and no `reply` or no `id` is refused naming the fix, and nothing is shown; so is a call with a body and no title.
 A call with no body that names `reads`,
 `sql`,
@@ -534,7 +541,7 @@ and a line never moves its card;
 while a line asks nothing;
 and `review_task_id` labels the findings a body relays.
 An empty list names nothing, and neither does `holds_place` false, which every card reads as left out, so a call giving one still writes its line.
-`src/core/pi/cardTool.replyAloneReach.bounded.test.ts` checks it through typed tools,
+`src/core/pi/cardTool.replyAloneReach.bounded.test.ts` checks it through the tool itself,
 Pi and a command line on every reply alone shape:
 each of the five lists left out,
 empty or naming entries,
@@ -787,7 +794,9 @@ This does not change acceptance receipts, the wire contract, or the shell's refu
 A hidden or associated closed-task card refuses an action before resolution, author guidance or an effect.
 The emit boundary agrees, so no choice shows that this would refuse: a card with actions whose `task_id` names a closed task is refused at emit (the first mate's lint names its ways out, `CardService` holds it for every author), while a review relay may still name a closed task and a note may name one in `related`.
 A choice naming no action declared by the shown offer also refuses before bookkeeping, leaving both the card and its task open; an unseen action from a pending revision is not yet offered.
-Refusal is typed internally and transported as `refusal` text, not the empty acceptance receipt: the shell retains an open card and shows the refusal without a transport wrapper, rather than removing it optimistically.
+Refusal is typed internally and transported as `refusal` text, not the empty acceptance receipt:
+the shell draws the card gone at the press (`primitives/predicted-changes.md`),
+and a refusal brings it back to its place with the refusal's words and no transport wrapper.
 Valid choices still use the shown offer, including when a newer stored revision changes its actions.
 Gate-backed decisions/operations use their existing typed card-raised task association after closure (closure clears the live gate).
 Submission metadata, required-answer rules and routing are unchanged.

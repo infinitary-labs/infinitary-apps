@@ -2,12 +2,10 @@ import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { SECRETS_WORDS } from "@shared/secrets";
 import {
-  ASK_EACH_TIME_LABEL,
   AUTOMATIC_SIGN_IN_NOTICE,
   type SavedSignIn,
   type SavedSignInsView,
   SIGN_IN_RULE_LABEL,
-  USE_WITHOUT_ASKING_LABEL,
 } from "@shared/taskBrowser";
 import { useCallback, useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
@@ -88,7 +86,7 @@ function SignInList({
               {savedWhen(signIn.savedAt, now)}
             </span>
           );
-          const rule = signIn.automatic ? USE_WITHOUT_ASKING_LABEL : ASK_EACH_TIME_LABEL;
+          const rule = signIn.automatic ? m.cardBrowserRuleAutomatic() : m.cardBrowserRuleAsk();
           const controls = (
             <>
               {onAutomatic && (
@@ -112,13 +110,13 @@ function SignInList({
                       font: "inherit",
                       color: "var(--fg-1)",
                       background: "var(--bg-2)",
-                      border: "1px solid var(--line-2)",
+                      border: "1px solid var(--field-line, var(--line-2))",
                       borderRadius: "var(--radius-s)",
                       padding: "var(--space-1) var(--space-2)",
                     }}
                   >
-                    <option value="ask">{ASK_EACH_TIME_LABEL}</option>
-                    <option value="automatic">{USE_WITHOUT_ASKING_LABEL}</option>
+                    <option value="ask">{m.cardBrowserRuleAsk()}</option>
+                    <option value="automatic">{m.cardBrowserRuleAutomatic()}</option>
                   </select>
                 </label>
               )}

@@ -48,6 +48,20 @@ extension ReadOnlySession {
         } catch { settle(id, after: error) }
     }
 
+    /// Interrupts the turn this phone shows, by its id: one that ended meanwhile is left alone. The home's own push says
+    /// what came of it, so a press that failed leaves the button to press again.
+    public func interruptFirstmate() async {
+        guard let turn = firstmateTurn, !turn.isStopping else { return }
+        let _: PhoneJSON? = try? await request(.interruptFirstmate, args: [["turnId": turn.id]])
+    }
+
+    /// Puts an interrupted message back to the first mate. Pressed on another screen first, it is gone from there too,
+    /// so either answer reads the last turn again.
+    public func tryAgain(ask: String) async {
+        let answer: PhoneJSON? = try? await request(.tryAgain, args: [["askId": ask]])
+        if answer != nil { readTurn() }
+    }
+
     /// A message that replaces the newest one (`replaces` on `inf:converse`): the computer takes that one back as it
     /// keeps this one, so the strip shows both at the tap, and a refusal takes both back.
     public func replace(_ ask: String, with send: PhoneIntent.Kind, args: [Any],
@@ -117,6 +131,9 @@ extension ReadOnlySession {
         changeNotice = PhoneChangeNotice(words: words, place: intent.place)
         if let place = intent.place { takenBack[place] = words }
     }
+
+    /// `save-unconfirmed`: the change is made, but the computer's disk did not confirm its save.
+    func saySaveUnconfirmed() { changeNotice = PhoneChangeNotice(words: PhoneMessages.recordNotOnDisk()) }
 
     /// The upright pill showed the notice, so its place's line has nothing left unseen to say.
     public func noticeShown(_ change: PhoneChangeNotice) {

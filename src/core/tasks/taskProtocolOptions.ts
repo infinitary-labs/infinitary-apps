@@ -7,6 +7,7 @@ import type {
   CrewTranscriptTail,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
+import type { SecretAsk, ShownSecret } from "@shared/hiddenSecrets";
 import type { ValidationEvidence } from "@shared/liveValidation";
 import type { ModelChoice } from "@shared/modelChoice";
 import type { ModelReason } from "@shared/modelReason";
@@ -18,6 +19,7 @@ import type { PolicyRepo, TaskRunsOn } from "@shared/taskPolicies";
 import type { TaskActionLine, TaskCardRow, TaskDetail, TaskPlace, TaskView } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import type { CoreEventSink } from "../events";
+import type { HiddenText } from "../observe/hiddenText";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { ClosedTaskSearch, ClosedTaskSearchInput } from "../storage/taskSelection";
@@ -100,6 +102,15 @@ export type TaskProtocolOptions = {
     tail(transcript: CrewTranscript, base: string): CrewTranscriptTail | null;
     result(record: TaskRecord, ref: string): CrewResultText | null;
     picture(record: TaskRecord, ref: string): CrewPicture | null;
+    /** The one hidden value a press asks for, read again and kept nowhere (docs/private-details.md). */
+    secret(
+      record: TaskRecord,
+      events: readonly TaskEvent[],
+      closed: boolean,
+      servedBrief: (receipt: TaskEvent) => string,
+      ask: SecretAsk,
+      writing: HiddenText,
+    ): ShownSecret | null;
   };
   /** Deliver the focusable stack before any board shortcuts to it. */
   beforePush?: () => void;

@@ -95,7 +95,7 @@
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 .fm-task-timeline .bar[data-bar="nothing-recorded"] {
-  border: 1px dashed var(--line-2);
+  border: 1px dashed var(--field-line, var(--line-2));
 }
 .fm-task-timeline .total {
   padding-inline-end: var(--space-1);

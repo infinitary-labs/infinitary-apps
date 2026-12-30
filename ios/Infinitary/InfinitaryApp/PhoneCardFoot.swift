@@ -122,20 +122,26 @@ extension PhoneCardPane {
             }
             .modifier(showsWhole(back: back))
         } else {
-            ordinaryChoices
+            ordinaryChoices(back: back)
         }
     }
 
     /// A question is taller than the choices it replaces, so in the face's scroller it opens with its buttons in view.
     /// Keyed to the question's own height, never the card's: a fold opened or a body still growing while the question
     /// waits must not move what the captain reads, and a question on the thread's back must not move the face behind it.
+    /// The card losing room is the one other change that brings it back (PhoneQuestionHold).
     func showsWhole(back: Bool) -> PhoneLaidOut {
-        PhoneLaidOut { if !back { questionLaidOut += 1 } }
+        PhoneLaidOut { if !back { questionMoves += 1 } }
     }
 
-    @ViewBuilder var ordinaryChoices: some View {
+    @ViewBuilder func ordinaryChoices(back: Bool) -> some View {
             // INF-2794: every live note's one button, Done or Got it, where a decision's default sits.
             if card.actions.isEmpty, !card.isPast, let noteDone = card.noteDone {
+                if sendsAnswers && unsentPicks > 0 {
+                    Text(PhoneMessages.cardEndedUnsentPicks(count: unsentPicks))
+                        .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("card-unsent-picks")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 PhoneChoiceRow {
                     Button { if !endsTypingInstead() { pressNote() } } label: {
                         HStack(spacing: 6) {
@@ -143,10 +149,16 @@ extension PhoneCardPane {
                             if pending == Self.noteDoneID { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                         }
                     }
-                    .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
+                    .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : sendsAnswers ? .secondary : .primary))
                     .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
                     .accessibilityHint(rest(noteDone.rest))
                     .accessibilityIdentifier("note-done")
+                    if sendsAnswers {
+                        Button { if !endsTypingInstead() { sendReply(answers: true) } } label: { Text(PhoneMessages.cardEndedSendAnswers()) }
+                            .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
+                            .disabled(host.changing || !session.canChange || !host.cardReady)
+                            .accessibilityIdentifier("card-send-answers")
+                    }
                 }
             }
             if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
@@ -166,19 +178,42 @@ extension PhoneCardPane {
                     }
                     ForEach(Array(footerOrder.filter { !savesFromBack($0) }.enumerated()), id: \.offset) { _, action in
                         let lit = armed(action)
-                        Button { if !endsTypingInstead() { choose(action) } } label: {
-                            HStack(spacing: 6) {
-                                Text(card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback())
-                                if pending != nil && pending == action["id"].text { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
+                        if !card.isPast, session.cardDrafts.takesReviewModels, PhoneReviewModels.offers(action) {
+                            reviewChoice(action, armed: lit, keys: shown && back == showsBack)
+                        } else {
+                            Button { if !endsTypingInstead() { choose(action) } } label: {
+                                HStack(spacing: 6) {
+                                    Text(card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback())
+                                    if pending != nil && pending == action["id"].text { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
+                                }
                             }
+                            .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
+                            .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
+                            .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
+                            .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                         }
-                        .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
-                        .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
-                        .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
-                        .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                     }
                 }
             }
+    }
+
+    /// The model picked on a review button, which the button shows and its press carries.
+    func reviewPick(_ action: PhoneJSON) -> PhoneReviewPick? {
+        PhoneReviewModels.pick(session.cardDrafts.reviewModels[card.id], for: action, homeTakes: session.cardDrafts.takesReviewModels)
+    }
+
+    /// Critique, Advise or Review carefully with its model menu, on a computer that reads a pick (docs/ios.md, "The review
+    /// button's model menu"). `keys` says the side is the one showing, whose button the keyboard's chord opens.
+    func reviewChoice(_ action: PhoneJSON, armed: Bool, keys: Bool) -> some View {
+        let id = action["id"].text ?? ""
+        return PhoneReviewSplit(
+            id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(),
+            kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
+            pick: reviewPick(action),
+            read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
+            choose: { session.cardDrafts.pick(card.id, reviewModel: $0) },
+            press: { if !endsTypingInstead() { choose(action) } })
+            .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
     }
 
     /// The Mac's count of the picks, as a stepper through the frame's reachable questions (docs/keyboard.md, "Moving between a
@@ -303,7 +338,7 @@ extension PhoneCardPane {
                     .pastesPhotos(when: !host.changing) { pictures in Task { await pastePhotos(pictures) } }
                     .tabReachesPhotos(photos, $look) { replyFocus = nil }
                 // INF-3746: the message box's own 32-point send circle, in a 44-point touch area.
-                Button(action: sendReply) {
+                Button { sendReply() } label: {
                     Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(PhoneTheme.onAccent)
                         .frame(width: 32, height: 32)
@@ -384,7 +419,7 @@ extension PhoneCardPane {
             .foregroundStyle(attention ? PhoneTheme.danger : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
             .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
             .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
-            .fixedSize().accessibilityIdentifier("card-kind")
+            .lineLimit(1).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("card-kind")
     }
     var ending: String {
         let end = card.endingForWords

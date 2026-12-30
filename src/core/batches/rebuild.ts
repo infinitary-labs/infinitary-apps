@@ -1,4 +1,10 @@
-import type { BatchChange, BatchLeftOut, BatchRecord } from "@shared/batches";
+import type {
+  BatchChange,
+  BatchLeftOut,
+  BatchRebuild,
+  BatchRecord,
+  OpenBatch,
+} from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge } from "../forge";
@@ -29,6 +35,26 @@ import {
 } from "./line";
 import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
+
+/** What `BatchesOptions.rebuild` hears of a change its crewmate rebuilds. */
+export type RebuildFacts = {
+  change: Pick<BatchChange, "taskId" | "head">;
+  reason: string;
+  told: BatchRebuild;
+  /** The open batch, where one is open. */
+  open?: OpenBatch;
+  /** The changes the version to rebuild on carries, in order, with their titles. */
+  carries: { taskId: string; title: string }[];
+  /**
+   * The batch it was told to rebuild on merged while it still sat at the
+   * version told (`BatchRebuilds.wakeStanding`): its crewmate hears it even
+   * with no approval covering that version, and then needs a new merge card.
+   */
+  merged?: true;
+  cancelled?: true;
+  /** Its own checks still run, so it is not in line yet (`Batches.tryEarly`). */
+  early?: true;
+};
 
 /**
  * A change rebuilt on an open batch (docs/forge.md, "A change rebuilt on an
@@ -71,6 +97,8 @@ export function tellStackMain(
   change: BatchChange,
   reason: string,
   target: { branch: string; head: string },
+  /** The change's own checks still run, so it is not in line yet. */
+  early = false,
 ): void {
   if (!host.options.rebuild || mainTold(record, change)) return;
   const told = toldPractice(
@@ -88,8 +116,19 @@ export function tellStackMain(
       return { ...left, reason };
     }),
   });
-  host.options.taskNote(change.taskId, BATCH_WORDS.rebuildMain(reason, target.head));
-  host.options.rebuild({ change, reason, told: told.told, carries: [] });
+  host.options.taskNote(
+    change.taskId,
+    early
+      ? BATCH_WORDS.rebuildEarly(reason, target.head)
+      : BATCH_WORDS.rebuildMain(reason, target.head),
+  );
+  host.options.rebuild({
+    change,
+    reason,
+    told: told.told,
+    ...(early ? { early: true as const } : {}),
+    carries: [],
+  });
 }
 
 /** A change stacked on another pull request's branch, rather than built on another task's version. */
@@ -457,7 +496,7 @@ export class BatchRebuilds {
     } else if (!candidate || !approval || approval.id !== candidate.approval) {
       this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.rebuildUnverified);
     } else if (same) {
-      this.tellRebuild(repo.id, candidate, left.reason, true);
+      this.tellRebuild(repo.id, candidate, left.reason, { replaceUnavailable: true });
     } else if (result?.members.length === open.members.length + 1) {
       this.host.save(repo.id, {
         ...this.retire(latest, left, approval.id),
@@ -684,23 +723,31 @@ export class BatchRebuilds {
     repoId: string,
     change: Pick<BatchChange, "taskId" | "head">,
     reason: string,
-    replaceUnavailable = false,
+    how: {
+      replaceUnavailable?: true;
+      /** The change's own checks still run, so it is not in line yet. */
+      early?: true;
+    } = {},
   ): void {
     const told = toldRebuild(
       this.host.record(repoId),
       change,
       this.host.options.now(),
-      replaceUnavailable,
+      how.replaceUnavailable,
     );
     if (!told.told) return;
     const saved = this.host.save(repoId, told.record);
     if (!told.fresh || !saved.open) return;
-    this.host.options.taskNote(change.taskId, BATCH_WORDS.rebuild(reason, told.told.on));
+    this.host.options.taskNote(
+      change.taskId,
+      (how.early ? BATCH_WORDS.rebuildEarly : BATCH_WORDS.rebuild)(reason, told.told.on),
+    );
     this.host.options.rebuild?.({
       change,
       reason,
       told: told.told,
       open: saved.open,
+      ...(how.early ? { early: how.early } : {}),
       carries: saved.open.members.map(({ taskId, title }) => ({ taskId, title })),
     });
   }

@@ -9,6 +9,7 @@ Jedes Problem unten beginnt mit den Worten, die Infinitary dir zeigt.
 
 Warte, solange der Schritt wechselt. Nach 30 Sekunden beim selben Schritt oder insgesamt 3 Minuten kannst du einen Neustart versuchen. Hilft das nicht, wähle „Hier starten“.
 Wenn das Fenster nach dem Start eine abgelehnte lokale Verbindung meldet, prüfe, ob deine Sicherheitssoftware lokale Verbindungen für Infinitary zulässt.
+Sagt dieses Fenster auf einem Mac, dass dein erster Offizier nicht im Hintergrund weiterlaufen konnte, drück „Hier starten“, um ihn in diesem Fenster auszuführen. Öffne dann Systemeinstellungen › Allgemein › Anmeldeobjekte und schalte Infinitary ein, falls es ausgeschaltet ist. Es kann dort als Infinitary Labs, Inc. stehen.
 
 „Details kopieren“ enthält bis zu 50 Zeilen aus run.log. „Problem melden“ öffnet einen Entwurf, den du mit einem GitHub-Konto prüfen und absenden kannst.
 Prüfe kopierte Protokolle vor dem Teilen auf private Angaben. Der öffentliche GitHub-Entwurf enthält kein Protokoll.
@@ -68,6 +69,10 @@ Andere Worte bei einer Aufgabe sagen, was sie aufhält:
 - „Von einer anderen Aufgabe blockiert“: Sie startet, sobald diese Aufgabe fertig ist.
 - „Wartet, solange eine andere Aufgabe arbeitet“: Dieser Mac hat wenig Arbeitsspeicher und startet immer nur eine Aufgabe, daher startet diese von selbst, sobald die Aufgabe, die dort arbeitet, pausiert oder fertig ist.
 - „Wartet auf“ und etwas außerhalb der App, etwa das Release eines anderen Projekts: Ein Teil eines genehmigten Plans startet, sobald das eintrifft.
+
+Eine eingereihte Aufgabe, die nur wartet, weil kein Computer genug Arbeitsspeicher oder Prozessoren frei hat, bietet in ihrem Menü und in ihrem Protokoll **Jetzt starten** an.
+Die App fragt einmal nach, nennt den Computer und was ihm fehlt, und startet die Aufgabe dann trotzdem dort.
+Du kannst auch deinem ersten Offizier sagen, dass er sie trotzdem starten soll.
 
 ## Die Überprüfungen eines Pull Requests sind fehlgeschlagen {#the-checks-failed-on-a-pull-request}
 

@@ -55,6 +55,7 @@ Drück auf dem Tab dieses Computers in **Einstellungen → Intelligenz** unter *
 Jedes Konto bewahrt seine Anmeldung dort in einem eigenen Ordner auf, sodass die Claude-Anmeldung, die ein Terminal dort nutzt, bleibt, wie sie ist.
 Um dort ein weiteres Claude-Abo hinzuzufügen, drück **Weiteres Claude-Konto hinzufügen** und melde dich auf dieselbe Weise an.
 Arbeit, die auf diesem Computer läuft, nutzt dessen eigene Claude-Konten, zuerst das Konto, das auf **Für Crew-Arbeit bevorzugen** gesetzt ist, dann das mit dem meisten verbleibenden Kontingent.
+Auch dort gibt ein bevorzugtes Konto mit 10 % oder weniger den Vortritt an ein Konto mit mehr ab.
 Die Arbeit dort nutzt nur die Konten dort, deren **Verwenden für** ihr Projekt enthält.
 Wenn ein Konto dort mitten in einer Aufgabe sein Kontingent aufbraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Zügen zu einem anderen Claude-Konto dort, das noch Kontingent hat und das ihr Projekt nutzen darf, und die Arbeit bleibt auf diesem Computer.
 **Trennen** meldet den Ordner dieses Kontos dort ab.
@@ -169,6 +170,7 @@ Die Zeile des Kontos sagt dann, über welche Adresse seine Anfragen **gesendet**
 Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an ist; ein Klick schaltet sie um, und das Menü bleibt offen.
 
 - **Für Crew-Arbeit bevorzugen** lässt deine Crew zuerst dieses Konto nutzen.
+  Hat es noch 10 % oder weniger und ein anderes Crew-Konto bei diesem Anbieter mehr, nutzt neue Crew-Arbeit das andere, und die Aktivität sagt das einmal.
   Ein ✱ markiert es.
 - **Pausiert** hält alle Arbeit auf diesem Konto an, solange sein Schalter an ist.
 - **Verwenden für** legt fest, welche Projekte dieses Konto nutzen dürfen: **Alle Projekte**, die Voreinstellung, oder **Ausgewählte Projekte**, die du in einer Liste unter der Zeile ankreuzt.
@@ -182,6 +184,8 @@ Darf kein Konto ein Projekt ausführen, wartet seine Arbeit, und eine Zeile in d
 
 Wenn du zwei oder mehr Konten des Anbieters hast, den dein erster Offizier nutzt, lässt dich Einstellungen wählen, auf welchem dein erster Offizier antwortet.
 Ein Etikett **Offizier** markiert dieses Konto.
+Crew-Arbeit nutzt dieses Konto zuletzt.
+Neue Crew-Arbeit nimmt es nur, wenn kein anderes Konto dieses Anbieters die Arbeit übernehmen kann, oder solange jedes andere, das es kann, noch 10 % oder weniger hat und dieses Konto mehr als 15 %.
 
 ## Neue Modelle {#new-models}
 
@@ -198,6 +202,10 @@ Bei einem Claude-Konto nennt sie die Claude-Code-Version, die geantwortet hat.
 Bei jedem Konto nennt sie jedes Modell, das auf der Modelltafel neu ist, und wo es steht, oder sagt, dass es keine neuen Modelle gibt.
 Ein Konto, das auf einem anderen deiner Computer angemeldet ist, der Arbeit ausführt, bietet denselben Eintrag unter dem Namen dieses Computers an, und die Prüfung läuft auf diesem Computer.
 Ist Infinitary auf diesem Computer älter, sagt der Eintrag, dass du Infinitary dort zuerst aktualisieren sollst.
+
+Sobald du in **Modelle** selbst die Stufe eines Modells änderst, wird ein Modell unter **Nicht in Gebrauch** nie mehr von selbst gewählt.
+Ist kein Modell auf deinen Stufen verfügbar, weil seine Konten pausiert, getrennt oder abgemeldet sind, warten Crew-Arbeit und Reviews und nennen den Grund, bis eines zurück ist, und die Entscheidungsfragen von Infinitary bleiben unbeantwortet.
+Ein Modell, das du für eine Aufgabe nennst, läuft weiterhin.
 
 ## Crew-Tempo {#crew-speed}
 

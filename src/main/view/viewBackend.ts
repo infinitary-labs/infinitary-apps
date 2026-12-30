@@ -582,6 +582,7 @@ export class ViewBackend {
       onMoved: (moved) => {
         if (moved.to === options.record.grant.deviceId) options.onMovedHere?.();
       },
+      onSaveUnconfirmed: () => options.broadcast("inf:save:unconfirmed", {}),
       onPush: (channel, pushed, replayed) => {
         // The first mate's own cards name its computer where they say this computer.
         const payload =

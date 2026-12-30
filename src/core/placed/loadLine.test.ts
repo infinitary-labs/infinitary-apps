@@ -123,6 +123,33 @@ it("reads declared task ids without checking capacity or sampling resources", as
   }
 });
 
+// INF-18976's goal: a container's size is counted "once, at its start", and its line entry then
+// lasts as long as the container. Read as a running command, it would keep its task from ever
+// moving, resting or closing.
+it("counts an open container's room, and reads only a waiting one as its task's command", async () => {
+  const f = setup();
+  const open = () =>
+    held(
+      f.line.forTask("in-a-container").claim({
+        pid: rowAt(f.rows, 0).pid,
+        demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+        container: true,
+      }),
+    );
+  expect(await open()).toMatchObject({ state: "waiting", container: true });
+  expect(f.line.taskIds()).toEqual(["in-a-container"]);
+  f.sample(0, 2000);
+  expect(await open()).toMatchObject({
+    state: "running",
+    demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+    container: true,
+  });
+  expect(f.line.taskIds()).toEqual([]);
+  // A command of the same task still counts beside its container.
+  await f.claim(1);
+  expect(f.line.taskIds()).toEqual(["same-task"]);
+});
+
 // INF-1978: an unavailable OS reading is not evidence that a waiting group ended.
 // Recorded identities above drive the same public claim boundary as native wrappers.
 describe("queued identity checks", () => {

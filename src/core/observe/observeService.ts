@@ -2,8 +2,8 @@ import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import type { FmEvent } from "@shared/events";
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import {
-  FIRSTMATE_SESSION_ID,
   NO_SESSION_YET,
   type ObserveCardThread,
   type ObserveLive,
@@ -14,7 +14,7 @@ import {
   type ObserveTurn,
   type ObserveUsageTotals,
 } from "@shared/observe";
-import { renderKeptAppToolMentions } from "../axi/appToolWords";
+import { renderSavedAppToolMentions } from "../axi/appToolWords";
 import type { AppDatabase } from "../storage/db";
 import { DecisionStore, type RoutingDecision } from "../storage/decisionStore";
 import { sessionDialectOf } from "../storage/sessionReader";
@@ -280,11 +280,7 @@ export class ObserveService {
       // content from the task row - shown instead of an empty pane.
       fallbackTurns:
         !summaryOnly && !readable && task.prompt
-          ? userTurns(
-              `${task.id}:brief`,
-              task.createdAt,
-              renderKeptAppToolMentions(task.prompt, "tools"),
-            )
+          ? userTurns(`${task.id}:brief`, task.createdAt, renderSavedAppToolMentions(task.prompt))
           : [],
     };
   }

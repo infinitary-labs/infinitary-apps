@@ -1,11 +1,20 @@
 import {
+  LISTED_ORDERS,
+  type ListedAbout,
+  type ListedAdds,
   type ListedAsk,
   type ListedFound,
+  type ListedHolds,
   type ListedRow,
   type Listing,
-  newestListed,
 } from "@shared/listings";
-import { listedRow, searchListed } from "../../src/core/plugins/listingSearch";
+import { newestListed } from "@shared/newestListed";
+import {
+  listedHistory,
+  listedRow,
+  moreBy,
+  searchListed,
+} from "../../src/core/plugins/listingSearch";
 
 /** The public list as a home holds it, with what it knows of this person's copies. */
 export type SharedList = {
@@ -17,6 +26,11 @@ export type SharedList = {
   mine?: string[];
   /** Added at an older version than the list's newest. */
   behind?: string[];
+  /** Each item's adds, or null when no totals were ever read; absent, a home older than orders. */
+  adds?: Record<string, ListedAdds> | null;
+  holds?: Record<string, ListedHolds>;
+  /** The pictures the registry records for a panel. */
+  pictures?: Record<string, NonNullable<ListedRow["pictures"]>>;
 };
 
 /**
@@ -25,20 +39,44 @@ export type SharedList = {
  * states is `src/core/plugins/communityLists.integration.test.ts`'s.
  */
 export function foundIn(list: SharedList, ask: ListedAsk): ListedFound {
-  const { listings, ...page } = searchListed(list.listings, ask);
-  const has = (ids: string[] | undefined, { id }: Listing) => ids?.includes(id) ?? false;
+  const { listings, ...page } = searchListed(
+    list.listings,
+    ask,
+    list.adds ? new Map(Object.entries(list.adds)) : null,
+  );
   return {
     ...page,
+    ...(list.adds === undefined
+      ? {}
+      : { orders: LISTED_ORDERS.filter((order) => order !== "added" || list.adds !== null) }),
     state: list.state,
     readAt: list.readAt,
-    rows: listings.map(
-      (one): ListedRow => ({
-        ...listedRow(one),
-        ...(has(list.added, one) || has(list.behind, one) ? { added: true } : {}),
-        ...(has(list.blocked, one) ? { blocked: true } : {}),
-        ...(has(list.mine, one) ? { mine: true } : {}),
-        ...(has(list.behind, one) ? { update: newestListed(one).version } : {}),
-      }),
-    ),
+    rows: listings.map((one) => rowIn(list, one)),
+  };
+}
+
+/** What the same home says of one of its listings beside a look (`inf:settings:listings:look`). */
+export function aboutIn(list: SharedList, id: string): ListedAbout {
+  const one = list.listings.find((listing) => listing.id === id);
+  if (!one) throw new Error(`Nothing listed as ${id}`);
+  return {
+    row: rowIn(list, one),
+    ...listedHistory(one),
+    more: moreBy(list.listings, one).map((other) => rowIn(list, other)),
+  };
+}
+
+function rowIn(list: SharedList, one: Listing): ListedRow {
+  const has = (ids: string[] | undefined) => ids?.includes(one.id) ?? false;
+  const pictures = list.pictures?.[one.id];
+  return {
+    ...listedRow(one),
+    ...(list.adds ? { adds: list.adds[one.id] ?? { total: 0, month: 0 } } : {}),
+    ...(list.holds?.[one.id] ? { holds: list.holds[one.id] } : {}),
+    ...(pictures ? { pictures } : {}),
+    ...(has(list.added) || has(list.behind) ? { added: true } : {}),
+    ...(has(list.blocked) ? { blocked: true } : {}),
+    ...(has(list.mine) ? { mine: true } : {}),
+    ...(has(list.behind) ? { update: newestListed(one).version } : {}),
   };
 }

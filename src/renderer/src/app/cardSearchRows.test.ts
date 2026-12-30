@@ -104,6 +104,14 @@ it("omits a visible card that its author ended", () => {
     },
   });
   expect(cardSearchRows({ ...shell, cards: [ended] }, "installer", () => ({}))).toEqual([]);
+  // INF-19801's approved plan: one put aside with something unsent stays put aside, so it is found there.
+  const aside = { ...ended, minimized: true as const };
+  expect(
+    cardSearchRows({ ...shell, cards: [aside] }, "installer", () => ({})).map((row) => [
+      row.cardId,
+      row.context,
+    ]),
+  ).toEqual([["ended", "Put aside"]]);
 });
 
 // Plan point 8 and the captain's choice on the glance's keyboard route ("Add the same shortlist to an existing

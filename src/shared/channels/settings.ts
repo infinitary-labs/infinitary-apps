@@ -12,6 +12,8 @@ import {
   listedAskSchema,
   listedFoundSchema,
   listedLookSchema,
+  listedPictureAnswerSchema,
+  listedPictureAskSchema,
   listingsViewSchema,
 } from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
@@ -39,6 +41,7 @@ import {
 } from "../preferences";
 import { projectPanelViewSchema } from "../projectPanels";
 import { runbookViewSchema } from "../runbooks";
+import { settingsShowSchema } from "../settingsShow";
 import {
   phoneDiagnosticSchema,
   sharingAskAnswerSchema,
@@ -46,7 +49,6 @@ import {
   sharingPreviewSchema,
   sharingViewSchema,
 } from "../sharing";
-import { settingsShowSchema } from "../showActions";
 import { summaryPointSchema, summaryPointViewSchema } from "../summaryPoint";
 import { tagCheckChangeSchema, tagCheckReadSchema, tagCheckViewSchema } from "../tagCheck";
 import { tagSuggestionRequestSchema, tagSuggestionResultSchema } from "../tagSuggestion";
@@ -480,8 +482,8 @@ export const settingsChannels = {
   /**
    * The whole public list of shared panels and runbooks as the home keeps it
    * (docs/personal-panels.md, "Adding a listed one"); true asks for it again
-   * first, else it is asked for only when a day old. For windows and phones
-   * from before `inf:settings:listings:find`, which answers a page.
+   * first, else it is asked for only when a day old. For the phone apps,
+   * and windows from before `inf:settings:listings:find`, which answers a page.
    */
   "inf:settings:listings:get": {
     effect: "read",
@@ -524,6 +526,17 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.string()]),
     response: listedLookSchema,
+  },
+  /**
+   * A shared panel's picture, read from its files at the listed commit and answered only when its
+   * bytes have the fingerprint the registry recorded (docs/personal-panels.md, "A panel's picture").
+   */
+  "inf:settings:listings:picture": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([listedPictureAskSchema]),
+    response: listedPictureAnswerSchema,
   },
   /** Community's Add: the listed add asking the first mate starts, whose consent card then waits. */
   "inf:settings:listings:add": {

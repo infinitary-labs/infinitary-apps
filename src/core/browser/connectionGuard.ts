@@ -11,6 +11,7 @@ import { type Duplex, pipeline } from "node:stream";
 import { settingFrom } from "@shared/envSettings";
 import type { HostChildSpawner } from "../host";
 import { type AddressKind, addressKind, neverReachable } from "./addresses";
+import { type CertificateAsker, CertificateAsks, HelloWatch } from "./certificateAsk";
 import { isLoopbackHost } from "./destinations";
 import { LocalDials } from "./localDials";
 
@@ -26,7 +27,8 @@ import { LocalDials } from "./localDials";
  * among them, and refusing a name with none - and never resolves it again,
  * so a public name that leads to a private address, or changes to one
  * between a check and a connection, never reaches this Mac's network. A tunnel then carries the
- * page's own TLS, end to end, which the guard neither reads nor ends.
+ * page's own TLS, end to end, which the guard never ends and of which it
+ * reads only the record headers (`certificateAsk.ts`).
  *
  * A name on the captain's private sites list (`listed`, docs/task-browser.md,
  * "Private sites") may also reach its answers on a private network, never
@@ -86,6 +88,11 @@ export type GuardLookup = (host: string) => Promise<string[]>;
 
 export type ConnectionGuardOptions = {
   onRefused: (refusal: GuardRefusal) => void;
+  /**
+   * Its browser waits for someone to choose a client certificate for a site,
+   * as Google Chrome and Microsoft Edge do (`certificateAsk.ts`).
+   */
+  onCertificateAsked?: (asker: CertificateAsker) => void;
   /** The system's resolver when absent. */
   lookup?: GuardLookup;
   /** Whether a name is on the captain's private sites list, read at each connection; none is when absent. */
@@ -96,6 +103,11 @@ export type ConnectionGuardOptions = {
    * absent.
    */
   local?: (host: string, port: number) => boolean;
+  /**
+   * A connection to a registered loopback port inside the task's container,
+   * in place of this computer's; nothing where this computer serves it.
+   */
+  inside?: (port: number) => Duplex | undefined;
   /**
    * Whether the captain allowed a public website's host and port over plain
    * http in its browser with Open over http (docs/task-browser.md, "Open over
@@ -242,6 +254,7 @@ export async function startConnectionGuard(
   const byListing = new Map<Duplex, string>();
   /** Each plain http connection only an Open over http allowance let through, so its end ends it. */
   const byAllowance = new Map<Duplex, { host: string; port: number }>();
+  const asks = new CertificateAsks((asker) => options.onCertificateAsked?.(asker));
   let closed = false;
   const track = (socket: Duplex): void => {
     sockets.add(socket);
@@ -275,6 +288,7 @@ export async function startConnectionGuard(
     addresses: readonly string[],
     port: number,
     gone: AbortSignal,
+    dial = connect,
   ): Promise<{ upstream?: Duplex; noRoute: boolean }> =>
     new Promise((resolve) => {
       const waiting = takingTurns(addresses);
@@ -316,7 +330,7 @@ export async function startConnectionGuard(
           if (trying.size === 0) settle({ noRoute });
           return;
         }
-        const upstream = connect(address, port);
+        const upstream = dial(address, port);
         track(upstream);
         const limit = setTimeout(() => failed(upstream, true), connectMs);
         limit.unref?.();
@@ -371,7 +385,10 @@ export async function startConnectionGuard(
     if (options.local?.(written, port) !== true) {
       return { ok: false, refusal: { host, kind: "private", answers } };
     }
-    const upstream = await reachLocal(addresses, port, gone);
+    const inside = options.inside?.(port);
+    const upstream = inside
+      ? (await reach(addresses.slice(0, 1), port, gone, () => inside)).upstream
+      : await reachLocal(addresses, port, gone);
     if (upstream) return { ok: true, upstream };
     return unwanted(gone)
       ? { ok: false }
@@ -570,6 +587,7 @@ export async function startConnectionGuard(
         answer(socket, "204 No Content");
         return;
       }
+      asks.connecting(target);
       const reached = await admit(target.host, target.port, left.signal);
       if (!reached.ok) {
         if (reached.refusal) {
@@ -579,11 +597,37 @@ export async function startConnectionGuard(
         return;
       }
       const upstream = reached.upstream;
-      upstream.on("error", () => socket.destroy());
-      upstream.on("close", () => socket.destroy());
-      socket.on("close", () => upstream.destroy());
+      const hello = new HelloWatch();
+      let over = false;
+      const serverEnded = (): void => {
+        over = true;
+      };
+      const browserEnded = (): void => {
+        if (over || closed) return;
+        over = true;
+        if (hello.asked) asks.dropped(target);
+      };
+      upstream.on("end", serverEnded);
+      upstream.on("error", () => {
+        serverEnded();
+        socket.destroy();
+      });
+      upstream.on("close", () => {
+        serverEnded();
+        socket.destroy();
+      });
+      socket.on("end", browserEnded);
+      socket.on("close", () => {
+        browserEnded();
+        upstream.destroy();
+      });
+      socket.on("data", (chunk: Buffer) => hello.sent(chunk));
+      upstream.on("data", (chunk: Buffer) => hello.answered(chunk));
       socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
-      if (head.length > 0) upstream.write(head);
+      if (head.length > 0) {
+        hello.sent(head);
+        upstream.write(head);
+      }
       upstream.pipe(socket);
       socket.pipe(upstream);
     })();
@@ -606,6 +650,7 @@ export async function startConnectionGuard(
       if (closed) return;
       closed = true;
       server.close();
+      asks.close();
       localDials?.close();
       for (const socket of sockets) socket.destroy();
       sockets.clear();

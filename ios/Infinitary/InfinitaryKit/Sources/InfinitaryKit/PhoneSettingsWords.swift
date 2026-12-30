@@ -407,3 +407,78 @@ public struct PhoneRunbooksPage: Decodable, Sendable, Equatable {
     public let groups: [Group]
     public let foot: String
 }
+
+/// Settings → Community as the script answers it: the switch between Find, Added and Mine, the side shown with one section
+/// per kind of item, each whole on its own, and the project's pages under Find.
+public struct PhoneCommunityPage: Decodable, Sendable, Equatable {
+    /// A set of choices under one name, such as the switch, and the one chosen.
+    public struct Choices: Decodable, Sendable, Equatable {
+        public let name: String
+        public let choices: [PhoneChoice]
+        public let value: String
+    }
+    /// The search field, and one kind at a time once there is more than fits.
+    public struct Find: Decodable, Sendable, Equatable {
+        public let label: String
+        public let kinds: Choices?
+    }
+    /// A row's button; `ask` is the question that comes first.
+    public struct Press: Decodable, Sendable, Equatable {
+        public enum Kind: String, Decodable, Sendable { case add, update, turnOn = "turn-on", remove, share, takeBack = "take-back" }
+        public typealias Ask = PhoneRunbooksPage.Press.Ask
+        public let kind: Kind
+        public let id: String
+        /// `runbook` or `panel`.
+        public let item: String
+        public let label: String
+        /// What VoiceOver reads, naming the item.
+        public let name: String
+        public let ask: Ask?
+    }
+    public struct Row: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let name: String
+        public let lines: [String]
+        /// What stands in the place of a button.
+        public let state: String?
+        /// What is wrong with the item, or why its last press came to nothing.
+        public let error: String?
+        public let presses: [Press]
+    }
+    /// The rows a section leaves out: `alone` shows its kind alone, else that kind's next page follows.
+    public struct More: Decodable, Sendable, Equatable {
+        public let label: String
+        public let alone: Bool
+    }
+    public struct Section: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let label: String
+        public let empty: String?
+        public let rows: [Row]
+        public let more: More?
+    }
+    public struct Notice: Decodable, Sendable, Equatable {
+        public let text: String
+        public let retry: String?
+    }
+    public struct Link: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let title: String
+        public let line: String
+        public let url: String
+        public let name: String
+    }
+    public struct Links: Decodable, Sendable, Equatable {
+        public let label: String
+        public let open: String
+        public let rows: [Link]
+    }
+    public let summary: String
+    /// Absent on the sample, which has only the links.
+    public let sides: Choices?
+    public let find: Find?
+    public let notice: Notice?
+    public let none: String?
+    public let sections: [Section]
+    public let links: Links?
+}

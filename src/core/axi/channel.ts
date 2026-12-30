@@ -23,7 +23,8 @@ import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
-import type { HostChildProcess, HostChildSpawner } from "../host";
+import { getWorkDisplay } from "../helper/workDisplay";
+import type { HostChildSpawner } from "../host";
 import {
   INBOX_COMMAND,
   INFINITARY_COMMAND,
@@ -34,6 +35,7 @@ import {
 } from "../integrations";
 import { JOB_ID } from "../jobs/jobManager";
 import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
+import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
@@ -66,8 +68,8 @@ import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import { answerAppToolOp } from "./appToolCalls";
 import type { AppToolAnswer, BridgeToolSpec } from "./appToolCommands";
 import { appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
-import { type AppToolWordsMode, appToolWordsChosen, withAppToolWords } from "./appToolWords";
 import { answerTaskAxiCommand } from "./cli";
+import { CommandProcess } from "./commandProcess";
 import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
 import { type LoadConnection, loadAxi } from "./loadCommands";
@@ -77,13 +79,13 @@ import {
   AXI_KEY_ENV,
   AXI_VERSION_ENV,
   CREW_SHELL_PROGRAM,
+  NO_PAGE_DIR,
   ownTaskCommand,
 } from "./names";
 import { ownPlaceCommands } from "./ownPlace";
 import {
   AXI_KEY_HEADER,
   type AxiCallMessage,
-  type AxiChildMessage,
   type BrowserOp,
   type CaptainOp,
   type CaptainOpInput,
@@ -92,6 +94,7 @@ import {
   type InboxOpInput,
   type IntegrationChannelAnswer,
   type IntegrationOpInput,
+  type OpAnswer,
 } from "./protocol";
 import type { SecretsAnswer } from "./secretsCommands";
 import type { ShareOpInput } from "./shareCommands";
@@ -119,15 +122,15 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
  * close revokes its key; the folder is emptied when the channel opens and
  * closes, so a run that was killed leaves no key behind for long.
  *
- * Each command runs in a process of its own (`./axiProcess.ts`), which the
- * host starts per request: the SDK it runs writes `process.exitCode`. Its
+ * Each command runs in a thread of its own in one process kept for them all
+ * (`./commandProcess.ts`): the SDK it runs writes `process.exitCode`. Its
  * table reaches the task's tool only through `call`, answered here against
  * the browser the task was granted - `TaskBrowsers`, with every guard it
  * keeps. The load wrapper's own claims, receipts and end-of-run peak
  * requests are the exception: the host answers them itself
  * (`answerTaskAxiCommand`), because a line of waiting runs asks often, every
- * started run asks for its peak as it ends, and a process per ask cost
- * processors the line then lacked (INF-8835).
+ * started run asks for its peak as it ends, and a command's own start for
+ * each ask costs processors the line then lacks (INF-8835).
  *
  * A shell that answers within a limit (Pi's, 3 seconds, which it names in
  * `INFINITARY_SHELL_CAP_MS`) gets its answer within that limit, counted from
@@ -206,20 +209,10 @@ export type CaptainTool = {
   [Op in CaptainOp]: (input: CaptainOpInput[Op]) => Promise<Record<string, unknown>>;
 };
 
-type OpAnswer =
-  | ChannelAnswer
-  | IntegrationChannelAnswer
-  | SecretsAnswer
-  | FilesAnswer
-  | TaskStopsAnswer
-  | FeedbackAnswer
-  | ShareAnswer
-  | AppToolAnswer;
-
 export type AxiChannelOptions = {
   /** A stale browser command must refuse even if the rest of its shell still has a key. */
   browserDisabled?: (taskId: string) => boolean;
-  /** Starts the process that runs one command: a utility process in the app, a fork in tests. */
+  /** Starts the process commands run in: a utility process in the app, a fork in tests. */
   spawner: HostChildSpawner;
   /** The folder holding the launcher and its `infinitary-<tool>-axi` names (`resources/axi-bin`). */
   binDir: string;
@@ -238,10 +231,21 @@ export type AxiChannelOptions = {
    * running until its task closes. Without it, nothing is kept.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which a command's answer waits for. Absent on a computer that
+   * runs work, whose answers come from the first mate's own.
+   */
+  onDisk?: () => Promise<void>;
   /** On Windows, the Git Bash the task commands' `.cmd` launchers run in (tests); absent asks `windowsBash`. */
   windowsBash?: () => string | undefined;
   /** Platform override for tests; defaults to `hostPlatform()`. */
   platform?: NodeJS.Platform;
+  /**
+   * Whether this process draws on a display of its own that nobody sees
+   * (`getWorkDisplay`, src/core/helper/workDisplay.ts); absent reads it.
+   */
+  ownDisplay?: () => boolean;
 };
 
 export { SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV } from "../hostEnv";
@@ -252,7 +256,17 @@ const KEY_HEADER = AXI_KEY_HEADER;
 
 /** Time a command needs around its operation: the launcher, the process, the answer's way back. */
 const CAP_MARGIN_MS = 750;
-/** A command process that has not answered by now is stopped. */
+/**
+ * How long an operation is given at the least, however late in its shell it
+ * starts: its answer waits for the disk (`onDisk`), and one put by for that would
+ * have the shell's next command read it back instead of running. It covers a disk
+ * that keeps up, where the wait measured 20 ms at the middle and 168 at most; an
+ * overloaded one took seconds, and still has a late command put by. Past the
+ * shell's limit is safe, since a shell told its command reached the app waits up to
+ * one limit more (`answering`).
+ */
+const LATE_ANSWER_MS = 250;
+/** A command that has not answered by now is given up. */
 const PROCESS_BOUND_MS = 60_000;
 /** The largest request a command sends: its arguments and working folder. */
 const REQUEST_MAX = 1024 * 1024;
@@ -271,20 +285,35 @@ const OPS: ReadonlySet<BrowserOp> = new Set([
   "pages",
 ]);
 
+/** The browser operations a stop ends, as `TaskBrowsers.forTask` ends them: an open and a read. */
+const STOP_ENDS: ReadonlySet<string> = new Set<BrowserOp>(["navigate", "inspect", "pages"]);
+
+function stopsBrowser(message: AxiCallMessage): boolean {
+  if (message.op !== "close") return false;
+  const input = message.input as { page?: unknown; withdraw?: unknown } | undefined;
+  return input?.page === undefined && !input?.withdraw;
+}
+
+type Parked = {
+  command: string;
+  op: AxiCallMessage["op"];
+  work: Promise<OpAnswer>;
+  /** Its place among the channel's operations, in the order they began. */
+  place: number;
+};
+
 type Grant = {
   taskId: string;
   keyFile: string;
   digest: string;
   tools: TaskTools;
-  /** How served app-tool mentions render for this task's command processes, captured when granted. */
-  appToolWords: AppToolWordsMode;
   /**
-   * Operations that ran past their shell's limit, oldest first, each kept for
+   * Operations that ran past their shell's limit, in the order they began, each kept for
    * one later command of the same tool: a browser's answer never reaches an
    * integrations command, nor the other way. Overlapping commands can each
    * run past the limit, so one tool can hold several.
    */
-  parked: Map<string, { command: string; work: Promise<OpAnswer> }[]>;
+  parked: Map<string, Parked[]>;
 };
 
 type Outcome = { exitCode: number; stdout: string };
@@ -339,6 +368,11 @@ async function within<T>(
   }
 }
 
+/** When an operation that starts now is put by: at its shell's deadline, or `LATE_ANSWER_MS` from now if that is later. */
+function startedDeadline(deadline: number | undefined): number | undefined {
+  return deadline === undefined ? undefined : Math.max(deadline, Date.now() + LATE_ANSWER_MS);
+}
+
 /**
  * The load wrapper's own operations, its listed commands, claims, launch
  * receipt and end-of-run peak, which the host answers without a command process; their help is the
@@ -373,7 +407,7 @@ function lateOutcome(command: { tool: string; argv: string[] }): Outcome {
   return interruptedOutcome(command, "The command did not answer in time.");
 }
 
-/** A command stopped before it answered: its process exited, or its task's key or the app ended it. */
+/** A command stopped before it answered: its thread or process ended, or its task's key or the app ended it. */
 function stoppedOutcome(command: { tool: string; argv: string[] }): Outcome {
   return interruptedOutcome(command, "The command stopped before it answered.");
 }
@@ -413,9 +447,11 @@ function failed(message: string, code: string, exitCode = 1): Outcome {
 export class AxiChannel {
   private readonly grants = new Map<string, Grant>();
   private readonly byDigest = new Map<string, Grant>();
-  private readonly running = new Set<HostChildProcess>();
+  private readonly commands: CommandProcess;
   /** Load claims, receipts and peak requests the host is answering itself, each ended by its grant's revoke or the quit. */
   private readonly hostAnswered = new Map<AbortController, Grant>();
+  /** How many operations have begun, which places each one. */
+  private begun = 0;
   private closed = false;
 
   private constructor(
@@ -424,7 +460,9 @@ export class AxiChannel {
     /** Where a shell reaches the channel: this Mac's loopback and the run's port. */
     readonly address: string,
     private readonly server: Server,
-  ) {}
+  ) {
+    this.commands = new CommandProcess(options.spawner);
+  }
 
   static async open(options: AxiChannelOptions): Promise<AxiChannel> {
     const dir = options.keysDir;
@@ -470,20 +508,18 @@ export class AxiChannel {
         keyFile,
         digest: digestOf(key),
         tools,
-        appToolWords: appToolWordsChosen() ?? "tools",
         parked: new Map(),
       };
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
     } else {
       grant.tools = tools;
-      // A grant made outside any session's words, such as a browser's later
-      // start, keeps the words its session's open chose.
-      grant.appToolWords = appToolWordsChosen() ?? grant.appToolWords;
     }
-    const bash =
-      (this.options.platform ?? hostPlatform()) === "win32"
-        ? (this.options.windowsBash ?? windowsBash)()
+    const platform = this.options.platform ?? hostPlatform();
+    const bash = platform === "win32" ? (this.options.windowsBash ?? windowsBash)() : undefined;
+    const noPage =
+      platform === "linux" && (this.options.ownDisplay ?? (() => getWorkDisplay() !== undefined))()
+        ? join(this.options.binDir, NO_PAGE_DIR)
         : undefined;
     return {
       env: {
@@ -493,8 +529,9 @@ export class AxiChannel {
         ...(bash ? { [AXI_BASH_ENV]: bash } : {}),
         // A new task shell is not nested inside the program that started the app.
         ...(tools.load ? { INFINITARY_LOAD_HOLD: "" } : {}),
+        ...(noPage ? { BROWSER: join(noPage, "xdg-open") } : {}),
       },
-      path: [this.options.binDir],
+      path: noPage ? [this.options.binDir, noPage] : [this.options.binDir],
     };
   }
 
@@ -574,7 +611,6 @@ export class AxiChannel {
           keyFile: "",
           digest: "",
           tools,
-          appToolWords: "tools",
           parked: new Map(),
         },
         {
@@ -609,8 +645,7 @@ export class AxiChannel {
   close(): void {
     if (this.closed) return;
     this.closed = true;
-    for (const child of this.running) child.kill();
-    this.running.clear();
+    this.commands.close();
     for (const controller of this.hostAnswered.keys()) controller.abort();
     this.hostAnswered.clear();
     this.grants.clear();
@@ -733,7 +768,7 @@ export class AxiChannel {
     });
   }
 
-  /** Run one command in its own process, answering its calls for this task alone. */
+  /** Run one command, answering its calls for this task alone. */
   private run(
     grant: Grant,
     command: {
@@ -750,51 +785,34 @@ export class AxiChannel {
     // An operation that waits on another computer answers before this is stopped.
     const stopsAt = Date.now() + PROCESS_BOUND_MS;
     return new Promise((resolve) => {
-      let child: HostChildProcess;
-      try {
-        child = this.options.spawner.spawn();
-      } catch {
-        resolve(interruptedOutcome(command, `${HERE.This} could not start the command right now.`));
-        return;
-      }
-      this.running.add(child);
-      let finished = false;
-      const finish = (outcome: Outcome): void => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(bound);
-        this.running.delete(child);
-        child.kill();
-        resolve(outcome);
-      };
-      const bound = setTimeout(() => finish(lateOutcome(command)), PROCESS_BOUND_MS);
+      let giveUp = (): void => {};
+      const bound = setTimeout(() => {
+        giveUp();
+        resolve(lateOutcome(command));
+      }, PROCESS_BOUND_MS);
       bound.unref?.();
-      child.onExit(() => finish(stoppedOutcome(command)));
-      child.onMessage((raw) => {
-        const message = raw as AxiChildMessage;
-        if (message?.type === "done") {
-          finish({
-            exitCode: Number.isInteger(message.exitCode) ? message.exitCode : 1,
-            stdout: String(message.stdout ?? ""),
-          });
-          return;
-        }
-        if (message?.type === "call") {
-          void this.call(grant, command, message, stopsAt).then((reply) => {
-            if (!finished) child.postMessage({ type: "result", id: message.id, reply });
-          });
-        }
-      });
-      child.postMessage({
-        type: "run",
-        tool: command.tool,
-        argv: command.argv,
-        bin: command.bin,
-        cwd: command.cwd,
-        version: this.options.version,
-        ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
-        appToolWords: grant.appToolWords,
-      });
+      try {
+        giveUp = this.commands.run(
+          {
+            tool: command.tool,
+            argv: command.argv,
+            bin: command.bin,
+            cwd: command.cwd,
+            version: this.options.version,
+            ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
+          },
+          (message) => this.call(grant, command, message, stopsAt),
+          (done) => {
+            clearTimeout(bound);
+            resolve(
+              done ? { exitCode: done.exitCode, stdout: done.stdout } : stoppedOutcome(command),
+            );
+          },
+        );
+      } catch {
+        clearTimeout(bound);
+        resolve(interruptedOutcome(command, `${HERE.This} could not start the command right now.`));
+      }
     });
   }
 
@@ -818,7 +836,7 @@ export class AxiChannel {
           this.call(
             grant,
             command,
-            { type: "call", id: 0, command: name, op, input },
+            { type: "call", run: 0, id: 0, command: name, op, input },
             stopsAt,
             controller.signal,
           ) as ReturnType<LoadConnection["call"]>,
@@ -862,10 +880,18 @@ export class AxiChannel {
         ? `${tool}:${message.command}`
         : tool;
     for (;;) {
-      const parked = grant.parked.get(parkedKey)?.[0];
+      const parked = stopsBrowser(message)
+        ? await this.owedBeforeStop(grant, parkedKey)
+        : grant.parked.get(parkedKey)?.[0];
       if (!parked) break;
       const settled = await within(parked.work, deadline);
-      if (settled === TIMEOUT) return { kind: "busy", command: parked.command };
+      if (settled === TIMEOUT) {
+        return {
+          kind: "busy",
+          command: parked.command,
+          ...(STOP_ENDS.has(parked.op) ? { ends: true as const } : {}),
+        };
+      }
       // Another later command may have read this one back while both waited:
       // an answer is read back once, so this command takes the next kept one.
       const queue = grant.parked.get(parkedKey);
@@ -880,8 +906,9 @@ export class AxiChannel {
         return { kind: "earlier", command: parked.command, answer: settled };
       }
     }
-    // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
-    const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
+    this.begun += 1;
+    const place = this.begun;
+    const work: Promise<OpAnswer> = (
       tool === LOAD_COMMAND
         ? this.load(grant, message, command.cwd, signal)
         : tool === INTEGRATIONS_COMMAND
@@ -906,24 +933,60 @@ export class AxiChannel {
                       ? this.share(grant, message)
                       : isAppToolCommand(tool)
                         ? this.appTool(grant, tool, message)
-                        : this.operate(grant, message, command.cwd),
-    );
-    // A copy or bridged app-tool verb may outlast the command's process: park it
-    // before the 60-second process bound even on shells with no cap (such as
+                        : this.operate(grant, message, command.cwd)
+    ).then(async (answer) => {
+      // An app tool's own answer waited already (`onceOnDisk`), and a refused
+      // command saved nothing. Any other waits, a read too: nothing here says
+      // which of them saved something. A secret's answer has no `refused`, and
+      // waits: a use that ends tells its task through the record. The refusal
+      // itself is in the journal of Secrets, which syncs on its own.
+      const refused = "refused" in answer && answer.refused !== undefined;
+      if (isAppToolCommand(tool) || refused) return answer;
+      try {
+        await this.options.onDisk?.();
+      } catch (error) {
+        return { text: errorText(error), refused: "refused" };
+      }
+      return answer;
+    });
+    // A copy or bridged app-tool verb may outlast its command: park it
+    // before the command's 60-second bound even on shells with no cap (such as
     // Claude's) so a slow write never loses its answer while its effect lands.
+    const putBy = startedDeadline(deadline);
     const settled = await within(
       work,
       tool === FILES_COMMAND || isAppToolCommand(tool)
-        ? Math.min(deadline ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
-        : deadline,
+        ? Math.min(putBy ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
+        : putBy,
     );
     if (settled === TIMEOUT) {
-      const kept = grant.parked.get(parkedKey);
-      if (kept) kept.push({ command: message.command, work });
-      else grant.parked.set(parkedKey, [{ command: message.command, work }]);
+      const kept = grant.parked.get(parkedKey) ?? [];
+      grant.parked.set(parkedKey, kept);
+      kept.push({ command: message.command, op: message.op, work, place });
+      // Two can reach their limits in the other order than they began.
+      kept.sort((a, b) => a.place - b.place);
       return { kind: "running", command: message.command };
     }
     return { kind: "answer", answer: settled };
+  }
+
+  /**
+   * The kept command a browser's stop reads back first: an action or a picture
+   * that finished, or one still running. A stop never waits for an open or a
+   * read, nor for what is queued behind one, which it ends too: past those it
+   * runs, and their answers mean nothing once the browser is gone.
+   */
+  private async owedBeforeStop(grant: Grant, parkedKey: string): Promise<Parked | undefined> {
+    const kept = [...(grant.parked.get(parkedKey) ?? [])];
+    const settled = await Promise.all(
+      kept.map(({ work }) => Promise.race([work, TIMEOUT]).then((first) => first !== TIMEOUT)),
+    );
+    const finished = kept.find(({ op }, at) => settled[at] && !STOP_ENDS.has(op));
+    if (finished) return finished;
+    const running = kept.find((_, at) => !settled[at]);
+    if (running && !STOP_ENDS.has(running.op)) return running;
+    grant.parked.delete(parkedKey);
+    return undefined;
   }
 
   private async load(
@@ -1049,7 +1112,7 @@ export class AxiChannel {
           return isIntegrationAnswer(shown) ? shown : { data: shown };
         }
         case "integrations.call": {
-          const { name, action, input, reason } = (message.input ??
+          const { name, action, input, reason, replaces } = (message.input ??
             {}) as IntegrationOpInput["integrations.call"];
           return await integrations.call(
             String(name ?? ""),
@@ -1057,6 +1120,7 @@ export class AxiChannel {
             input,
             signal,
             reason,
+            replaces,
           );
         }
         case "integrations.ahead": {

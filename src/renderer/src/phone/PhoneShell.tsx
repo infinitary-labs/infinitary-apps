@@ -7,6 +7,7 @@ import { PhoneActivity } from "./PhoneActivity";
 import { PhoneBar } from "./PhoneBar";
 import { PhoneFilter } from "./PhoneFilter";
 import { PhonePanels, PhoneTasksEmpty, usePhonePanels } from "./PhonePanels";
+import { PhoneSaveNotice } from "./PhoneSaveNotice";
 import { followOpened, type PhoneTab, stageShown, usePhoneStore } from "./phoneStore";
 import { PhoneSettings } from "./settings/PhoneSettings";
 import { followSwipes } from "./swipes";
@@ -90,6 +91,7 @@ export function PhoneShell({ focusHandled }: { focusHandled: RefObject<number> }
           {page("panels", <PhonePanels panels={others} shown={tab === "panels" && !over} />)}
         </>
       )}
+      {!stage && !settings && <PhoneSaveNotice />}
       <PhoneBar tabs={tabs} />
       {filterOpen && <PhoneFilter />}
       {settings && <PhoneSettings />}

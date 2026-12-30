@@ -49,7 +49,14 @@ export const CLAIM_HOLD_MS = 30_000;
  * started the leader: on Windows the leader's parent reads as none, so the
  * wrapper names the outer program it was started by (docs/heavy-runs.md, "On Windows").
  */
-export type LoadClaim = { pid: number; demand: LoadDemand; parent?: string; caller?: number };
+export type LoadClaim = {
+  pid: number;
+  demand: LoadDemand;
+  parent?: string;
+  caller?: number;
+  /** The group only holds room for the task's open container, and runs no command. */
+  container?: true;
+};
 /**
  * A claim's answer: its run, or, when the process table could not be read
  * and the caller holds no verified place, a wait with no hold that the
@@ -351,6 +358,7 @@ export class LoadClaims {
         ...(caller ? { caller } : {}),
         joined: place?.joined ?? this.host.wallNow(),
         ...(owners ? { owned: true as const } : {}),
+        ...(input.container ? { container: true as const } : {}),
       };
       const others = this.host.held().filter((held) => held.pid !== row.pid);
       // A kept place rejoins ahead of every run that joined after it.

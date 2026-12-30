@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { englishOf } from "@shared/i18n/said";
 import type { TaskBrowserField } from "@shared/taskBrowser";
+import { onTestFinished } from "vitest";
 import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
@@ -413,6 +414,8 @@ export function harness(
     keptPages?: TaskBrowsersOptions["kept"];
     /** What a loopback port answers; unknown, and so nothing, when absent. */
     probe?: TaskBrowsersOptions["probe"];
+    /** The loopback of a task's container; every task is in a working copy when absent. */
+    inside?: TaskBrowsersOptions["inside"];
     /** This run's name, so a test can start the browsers again after a restart. */
     session?: string;
     /** The pages' saved starts; none, so `--start` is refused, when absent. */
@@ -427,6 +430,10 @@ export function harness(
     timer?: TaskBrowsersOptions["timer"];
   } = {},
 ) {
+  const { signIns } = options;
+  // The list writes the sites its pages showed after their loads began: past the
+  // file's end, that would make its removed scratch folder again.
+  if (signIns) onTestFinished(async () => void (await signIns.shownSites()));
   const pages: FakePage[] = [];
   const notes: string[] = [];
   const changes: string[] = [];
@@ -448,9 +455,11 @@ export function harness(
   const kept: {
     cookies: FakeJar;
     store: FakeStore;
+    /** What sites stored inside other sites' pages: the storing origin, then the page's. */
+    embedded: [string, string][];
     /** Set to hold Remove all's emptying, as a real profile takes time, or to make it fail. */
     emptying?: () => Promise<void>;
-  } = { cookies: new FakeJar(), store: new FakeStore() };
+  } = { cookies: new FakeJar(), store: new FakeStore(), embedded: [] };
   const host: HostTaskBrowser = {
     open: async (input) => {
       unsignedAtOpen.push(guards.some((guard) => guard.unsigned.some((window) => window.open)));
@@ -465,14 +474,19 @@ export function harness(
     ...(options.chooseFiles ? { chooseFiles: options.chooseFiles } : {}),
     ...(options.openApp ? { openApp: options.openApp } : {}),
     kept: {
-      forget: async (pick, origins) => {
+      forget: async (pick, origins, shownIn) => {
         await kept.cookies.remove(pick(kept.cookies.cookies));
         for (const origin of origins) kept.store.origins.delete(origin);
+        // As Chrome does, which clears what a site kept in a page only for a page it is told of.
+        kept.embedded = kept.embedded.filter(
+          ([origin, page]) => !(origins.includes(origin) && shownIn.includes(page)),
+        );
       },
       forgetAll: async () => {
         await kept.emptying?.();
         await kept.cookies.remove([...kept.cookies.cookies]);
         kept.store.origins.clear();
+        kept.embedded = [];
       },
     },
   };
@@ -491,6 +505,7 @@ export function harness(
     onSlotFree: (taskId, wake) => slotFree.push({ taskId, free: wake }),
     // A unit test never reaches a real port: unknown changes nothing.
     probe: options.probe ?? (async () => "unknown"),
+    ...(options.inside ? { inside: options.inside } : {}),
     ...(options.keptPages ? { kept: options.keptPages } : {}),
     ...(options.starts ? { starts: options.starts } : {}),
     ...(options.session ? { session: options.session } : {}),

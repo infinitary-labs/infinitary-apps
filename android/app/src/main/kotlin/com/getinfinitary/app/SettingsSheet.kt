@@ -78,6 +78,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneChoice
+import com.getinfinitary.kit.PhoneCommunity
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneCrewGrouping
 import com.getinfinitary.kit.PhoneLook as LookChoice
@@ -101,7 +102,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private enum class SettingsPage(val section: PhoneSettings.Section? = null) {
-    List, Computer, Integrations, Notifications, Appearance, Approvals, About,
+    List, Computer, Integrations, Community, Notifications, Appearance, Approvals, About,
     Projects(PhoneSettings.Section.Projects),
     Intelligence(PhoneSettings.Section.Intelligence),
     Runbooks(PhoneSettings.Section.Runbooks),
@@ -144,6 +145,8 @@ fun SettingsSheet(
      * the computer's own pages once it is read, with the rule or project its item names; otherwise the list.
      */
     opening: PhoneSettingsPlace? = null,
+    /** Puts Settings away for a card Community had the computer raise. */
+    openCard: (String) -> Unit = {},
     onClose: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -161,6 +164,7 @@ fun SettingsSheet(
                 opening?.section == PhoneSettingsPlace.Section.Integrations && googleState?.read == true -> SettingsPage.Integrations
                 opening?.section == PhoneSettingsPlace.Section.About -> SettingsPage.About
                 opening?.section == PhoneSettingsPlace.Section.Computer -> SettingsPage.Computer
+                opening?.section == PhoneSettingsPlace.Section.Community -> SettingsPage.Community
                 else -> SettingsPage.entries.firstOrNull { it.section != null && it.section.name == opening?.section?.name } ?: SettingsPage.List
             },
         )
@@ -172,6 +176,9 @@ fun SettingsSheet(
     // next page in it.
     remember(context) { SettingsScript.shared(context) }
     val settings = remember(session) { home.settings(session) }
+    val community = remember(session) { home.community(session) }
+    val communityPage by community.page.collectAsState()
+    val communitySide by community.side.collectAsState()
     var path by rememberSaveable { mutableStateOf(listOf<SettingsDetail>()) }
     val detail = path.lastOrNull()
     val settingsRead = settings?.read?.collectAsState()?.value == true
@@ -259,6 +266,22 @@ fun SettingsSheet(
         }
     }
 
+    // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
+    LaunchedEffect(community, reach, mac.name) { community.build() }
+    // The public list is asked for once as the page opens, on Find; what changes on the computer reads its kept copy. How
+    // a made item stands follows its share task, which nothing but the work itself tells of.
+    val communityOpen = page == SettingsPage.Community
+    // Saved, since a turned phone or a new appearance draws this sheet anew and must not send the person back to Find.
+    val communityOpened = rememberSaveable { mutableStateOf(false) }
+    val made = communityOpen && communitySide == PhoneCommunity.Side.Mine
+    LaunchedEffect(community, communityOpen, settingsRevision, if (made) board?.seq else null) {
+        var fresh = communityOpen && !communityOpened.value
+        communityOpened.value = communityOpen
+        if (!communityOpen) return@LaunchedEffect
+        if (fresh) community.restart() else delay(400)
+        session.follow { community.read(fresh); fresh = false }
+    }
+
     val firstRow = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     // Ctrl+[ presses Back and Ctrl+, opens the list from any page, as Command-[ and Command-Comma do in the iPhone's sheet.
@@ -333,6 +356,10 @@ fun SettingsSheet(
                                     null, "settings-integrations",
                                 ) { page = SettingsPage.Integrations }
                             }
+                            // Its links need no computer, so out of reach it waits for no reading.
+                            communityPage?.takeIf { settingsRead || session.isSample || reach != PhoneReach.InReach }?.let { shown ->
+                                SettingsRow(PhoneMessages.`panelSettingsCommunity`(), shown.summary, null, "settings-community") { openPage(SettingsPage.Community) }
+                            }
                         }
                     } else {
                         val look = appearance?.look?.collectAsState()?.value ?: LookChoice.Device
@@ -377,6 +404,15 @@ fun SettingsSheet(
                 SettingsPage.Integrations -> if (google != null) {
                     Heading(PhoneMessages.`phoneSettingsIntegrations`())
                     GoogleSection(session, google)
+                }
+                SettingsPage.Community -> {
+                    Heading(PhoneMessages.`panelSettingsCommunity`())
+                    communityPage?.let { shown ->
+                        CommunityPage(shown, community, changes = changesOff == null) { press, row ->
+                            // The sheet's own scope: a person who closes Settings first is not brought to the card.
+                            scope.launch { community.press(press, row)?.let { card -> if (page == SettingsPage.Community) openCard(card) } }
+                        }
+                    }
                 }
                 SettingsPage.Notifications -> home.pushes?.let { pushes ->
                     Heading(PhoneMessages.`phoneSettingsNotifications`())

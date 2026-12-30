@@ -54,6 +54,8 @@ See [Your other computers](/your-other-computers/).
   It is off at first and kept on each computer.
 - **Show personal details** is off from the start, so emails, network addresses and keys show as gray bars, and you can share, record or stream your screen without showing them.
   Point at a bar to see what it hides, and click it, or press Return on it, to show it; Esc hides it again.
+  Passwords and other secrets in a task's **Crewmate** tab and its saved reports are bars too.
+  Each waits for its own click, even with the switch on.
   ⌥⌘S (Ctrl+Alt+S on Linux and Windows) turns the switch on or off.
   Pictures stay as drawn, and nothing your first mate and crew read changes.
   Notifications, and the Touch ID, password or Windows Hello prompts, say [hidden email address] and the like in their place.
@@ -121,6 +123,7 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
   The row shows a few of them; press **Show all 15 themes** for the rest.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.
+  A theme of yours can also change how Infinitary looks: ask for square corners, stronger lines, no glow, whiter card text or a wider scroll bar.
   **Describe your own** starts that message, and **Remove** takes away the theme of yours you have on.
   Your themes are on every computer, so **Remove** takes one off all of them, and a computer that had it on goes back to **Dark** or **Light**.
 
@@ -183,7 +186,11 @@ Community has four tabs, and opens on the one you used last until you close the 
 - **Find** lists the runbooks and panels people share.
   It opens on the newest of each, and **Show all** opens the whole list of runbooks or of panels.
   Type in **Find a runbook or panel** to search both lists, best match first.
-  Press one to read a runbook's files or see what a panel reads, with its license, its repository and **Report**.
+  **Order** puts the newest, the most added or the most recently updated first.
+  Each one, here, on its page and in **Mine**, says how many times it was added, or that it was fewer than 10.
+  Each panel is shown as a picture of itself, which Infinitary draws from made-up data when it is shared.
+  Press one to open its page, which says what is in it, read from its own files: when a runbook is used and by whom, its skills and every file, or what a panel reads, uses and changes.
+  The page also has its versions, license and repository, **Report**, and more by the same person; its back button or Esc returns you to where you were in the list.
   **Add** opens the same card as asking your first mate, and nothing is added until you press **Add it** there.
 - **Added** lists every runbook and panel you added from elsewhere, with **Remove**, and **Update** when a newer version is listed.
 - **Mine** lists every runbook and panel you made, and whether each is shared.

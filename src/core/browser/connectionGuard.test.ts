@@ -551,6 +551,38 @@ describe("the task browser's connection guard", () => {
     ]);
   });
 
+  // INF-18976's goal: a contained task's "browser opens a page inside", where this computer may
+  // serve another program on the same port.
+  it("carries a registered port into the task's container, and to this computer only where it serves the port itself", async () => {
+    const here = await webSite();
+    const project = await webSite();
+    const containers = await webSite();
+    const asked: number[] = [];
+    const guard = await startConnectionGuard({
+      onRefused: () => undefined,
+      local: (_host, port) => port !== containers.port,
+      inside: (port) =>
+        port === project.port
+          ? undefined
+          : netConnect({ host: "127.0.0.1", port: containers.port }).on("connect", () =>
+              asked.push(port),
+            ),
+    });
+    open.push(guard);
+    const get = (port: number) =>
+      exchange(
+        guard,
+        `GET http://127.0.0.1:${port}/ HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\n${signIn(guard)}\r\n`,
+        { until: /proxy=none/ },
+      );
+    expect(await get(here.port)).toMatch(/^HTTP\/1\.1 200 /);
+    expect(await get(project.port)).toMatch(/^HTTP\/1\.1 200 /);
+    expect(asked).toEqual([here.port]);
+    // A port its browser did not register is refused inside as well.
+    expect(await get(containers.port)).toMatch(/^HTTP\/1\.1 403 /);
+    expect(asked).toEqual([here.port]);
+  });
+
   it("drops the browser's request when the server it reached drops the connection or nothing listens, never answering for it", async () => {
     const dropping = createHttpServer((request) => request.socket.destroy());
     await new Promise<void>((resolve) => dropping.listen(0, "127.0.0.1", resolve));

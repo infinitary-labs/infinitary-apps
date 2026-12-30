@@ -95,6 +95,7 @@ Decision cards,
 the cost limit,
 the folder,
 the computer,
+Runs in,
 the address,
 the name and the key stay in the app;
 `settings.json` takes no `tags` key,

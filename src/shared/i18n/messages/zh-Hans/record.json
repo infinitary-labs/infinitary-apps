@@ -956,6 +956,8 @@
   "recordReviewPassedNewer": "已在更新的版本中通过",
   "recordReviewSameFilesCovers": "它也涵盖待合并的版本 {head}：文件相同。",
   "recordReviewSameFilesHere": "与此版本文件相同",
+  "recordRunsOnAutomatic": "自动",
+  "recordRunsOnAutomaticReason": "这个任务开始时，你的大副会选择一台电脑。任务会留在那里。",
   "recordRunsOnThisComputer": "这台电脑",
   "recordShowCard": "显示卡片",
   "recordShowEarlier": {

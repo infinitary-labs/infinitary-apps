@@ -956,6 +956,8 @@
   "recordReviewPassedNewer": "新しいバージョンで合格",
   "recordReviewSameFilesCovers": "提示中のバージョン {head} にも適用されます。ファイルが同じです。",
   "recordReviewSameFilesHere": "このバージョンと同じファイル",
+  "recordRunsOnAutomatic": "自動",
+  "recordRunsOnAutomaticReason": "このタスクが始まるときに一等航海士がコンピューターを選びます。タスクはそこにとどまります。",
   "recordRunsOnThisComputer": "このコンピューター",
   "recordShowCard": "カードを表示",
   "recordShowEarlier": {

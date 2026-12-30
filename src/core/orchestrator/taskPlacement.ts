@@ -703,6 +703,18 @@ export class TaskPlacement {
     if (!record.deviceId && !record.repoId && !this.ownRunsOn(record)) return undefined;
     const settled = TaskService.isClosed(record) || this.placeSettled(record);
     const place = this.runsOnPlace(record, settled);
+    const waiting = !settled && this.runsOnFor(record) === AUTOMATIC_COMPUTER;
+    const wait = record.shape?.placement_wait ?? UNCOMPARED_WAIT;
+    const reason: { text: string; said?: Said | undefined } | undefined = record.placement
+      ? saidLine(placementReasonSaid(record.placement.snapshot))
+      : !waiting
+        ? undefined
+        : record.startPolicy === "when-ready"
+          ? { text: waitWords(wait), said: wait.said }
+          : {
+              text: "Your first mate chooses a computer when this task starts. It stays there.",
+              said: said("recordRunsOnAutomaticReason"),
+            };
     return {
       label:
         place.kind === "automatic"
@@ -710,20 +722,21 @@ export class TaskPlacement {
           : place.kind === "here"
             ? HERE.This
             : place.label,
-      source: this.ownRunsOn(record)?.from ?? "project",
-      ...(record.placement
-        ? {
-            reason: wordedLine(saidLine(placementReasonSaid(record.placement.snapshot))),
-            candidates: placementCandidateLines(record.placement.snapshot),
-          }
-        : !settled && this.runsOnFor(record) === AUTOMATIC_COMPUTER
-          ? {
-              reason:
-                record.startPolicy === "when-ready"
-                  ? waitWords(record.shape?.placement_wait ?? UNCOMPARED_WAIT)
-                  : "Your first mate chooses a computer when this task starts. It stays there.",
-            }
+      ...(place.kind === "automatic"
+        ? { labelSaid: said("recordRunsOnAutomatic") }
+        : place.kind === "here"
+          ? { labelSaid: said("recordRunsOnThisComputer") }
           : {}),
+      source: this.ownRunsOn(record)?.from ?? "project",
+      ...(reason
+        ? {
+            reason: record.placement ? wordedLine(reason) : reason.text,
+            ...(reason.said ? { reasonSaid: reason.said } : {}),
+          }
+        : {}),
+      ...(record.placement
+        ? { candidates: placementCandidateLines(record.placement.snapshot) }
+        : {}),
     };
   }
 

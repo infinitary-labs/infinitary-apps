@@ -1024,6 +1024,8 @@
   "recordReviewPassedNewer": "superada en una versión más reciente",
   "recordReviewSameFilesCovers": "También cubre {head}, la versión propuesta: los archivos son los mismos.",
   "recordReviewSameFilesHere": "mismos archivos que esta versión",
+  "recordRunsOnAutomatic": "Automático",
+  "recordRunsOnAutomaticReason": "Tu primer oficial elige una computadora cuando empieza esta tarea. La tarea se queda allí.",
   "recordRunsOnThisComputer": "Esta computadora",
   "recordShowCard": "Mostrar la tarjeta",
   "recordShowEarlier": {

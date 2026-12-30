@@ -1058,6 +1058,8 @@
   "recordReviewPassedNewer": "пройдено на более новой версии",
   "recordReviewSameFilesCovers": "Оно распространяется и на предложенную версию {head}: файлы те же.",
   "recordReviewSameFilesHere": "те же файлы, что и в этой версии",
+  "recordRunsOnAutomatic": "Автоматически",
+  "recordRunsOnAutomaticReason": "Ваш старпом выберет компьютер, когда эта задача запустится. Задача останется там.",
   "recordRunsOnThisComputer": "Этот компьютер",
   "recordShowCard": "Показать карточку",
   "recordShowEarlier": {

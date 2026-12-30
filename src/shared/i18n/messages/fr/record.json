@@ -1024,6 +1024,8 @@
   "recordReviewPassedNewer": "réussie sur une version plus récente",
   "recordReviewSameFilesCovers": "Elle couvre aussi {head}, la version proposée : les fichiers sont les mêmes.",
   "recordReviewSameFilesHere": "mêmes fichiers que cette version",
+  "recordRunsOnAutomatic": "Automatique",
+  "recordRunsOnAutomaticReason": "Votre second choisit un ordinateur au démarrage de cette tâche. Elle y reste.",
   "recordRunsOnThisComputer": "Cet ordinateur",
   "recordShowCard": "Afficher la carte",
   "recordShowEarlier": {

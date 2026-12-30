@@ -990,6 +990,8 @@
   "recordReviewPassedNewer": "bestanden in einer neueren Version",
   "recordReviewSameFilesCovers": "Es gilt auch für {head}, die angebotene Version: Die Dateien sind gleich.",
   "recordReviewSameFilesHere": "gleiche Dateien wie diese Version",
+  "recordRunsOnAutomatic": "Automatisch",
+  "recordRunsOnAutomaticReason": "Dein erster Offizier wählt einen Computer, wenn diese Aufgabe startet. Sie bleibt dort.",
   "recordRunsOnThisComputer": "Dieser Computer",
   "recordShowCard": "Karte anzeigen",
   "recordShowEarlier": {

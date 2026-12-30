@@ -132,6 +132,30 @@ class PhoneRecordRulesTest {
     }
 
     /**
+     * INF-17786: where a task runs reads in the app's language from the facts the computer sends beside its words, and the
+     * computer's own this computer names that computer, never the phone that reads it. The words beside the facts are
+     * German to see which of the two it read; an older computer's words with no facts stay as sent.
+     */
+    @Test fun whereATaskRunsReadsFromItsFactsAndNamesTheComputer() {
+        val row = recorded["cases"].list.first { it["name"].text == "could not start" }["row"] as JsonObject
+        fun runsOn(runsOn: Map<String, Any>, home: String?) =
+            PhoneTask.read(JsonObject(row + (json(mapOf("runsOn" to runsOn)) as JsonObject)), home).runsOn
+        val automatic = runsOn(mapOf(
+            "label" to "Automatisch", "labelSaid" to mapOf("m" to "recordRunsOnAutomatic"), "source" to "project",
+            "reason" to "Dein erster Offizier wählt einen Computer, wenn diese Aufgabe startet. Sie bleibt dort.",
+            "reasonSaid" to mapOf("m" to "recordRunsOnAutomaticReason"),
+        ), "MacBook Pro")
+        assertEquals("Automatic", automatic?.label)
+        assertEquals("Your first mate chooses a computer when this task starts. It stays there.", automatic?.reason)
+        val here = mapOf("label" to "This computer", "labelSaid" to mapOf("m" to "recordRunsOnThisComputer"), "source" to "task")
+        assertEquals("MacBook Pro", runsOn(here, "MacBook Pro")?.label)
+        assertEquals("This computer", runsOn(here, null)?.label)
+        val older = runsOn(mapOf("label" to "Automatisch", "source" to "project", "reason" to "Wartet."), "MacBook Pro")
+        assertEquals("Automatisch", older?.label)
+        assertEquals("Wartet.", older?.reason)
+    }
+
+    /**
      * INF-14793: a failed or interrupted task's newest problem is the computer's own words, so where it says this
      * computer the record's attention names the computer the phone shows, as a window on another computer does.
      */

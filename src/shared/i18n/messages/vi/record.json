@@ -956,6 +956,8 @@
   "recordReviewPassedNewer": "đã qua ở phiên bản mới hơn",
   "recordReviewSameFilesCovers": "Lượt rà soát cũng áp dụng cho {head}, phiên bản đang đề xuất: các tệp giống hệt nhau.",
   "recordReviewSameFilesHere": "cùng tệp với phiên bản này",
+  "recordRunsOnAutomatic": "Tự động",
+  "recordRunsOnAutomaticReason": "Thuyền phó của bạn chọn một máy tính khi tác vụ này bắt đầu. Tác vụ sẽ ở lại máy đó.",
   "recordRunsOnThisComputer": "Máy tính này",
   "recordShowCard": "Hiện thẻ",
   "recordShowEarlier": {

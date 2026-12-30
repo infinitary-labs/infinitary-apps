@@ -1058,6 +1058,8 @@
   "recordReviewPassedNewer": "zaliczona w nowszej wersji",
   "recordReviewSameFilesCovers": "Obejmuje też {head}, czyli proponowaną wersję: pliki są te same.",
   "recordReviewSameFilesHere": "te same pliki co w tej wersji",
+  "recordRunsOnAutomatic": "Automatycznie",
+  "recordRunsOnAutomaticReason": "Twój pierwszy oficer wybierze komputer, gdy to zadanie się uruchomi. Zadanie tam zostanie.",
   "recordRunsOnThisComputer": "Ten komputer",
   "recordShowCard": "Pokaż kartę",
   "recordShowEarlier": {

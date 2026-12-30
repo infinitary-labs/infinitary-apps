@@ -956,6 +956,8 @@
   "recordReviewPassedNewer": "已在較新的版本中通過",
   "recordReviewSameFilesCovers": "它也涵蓋待合併的版本 {head}：檔案相同。",
   "recordReviewSameFilesHere": "與此版本檔案相同",
+  "recordRunsOnAutomatic": "自動",
+  "recordRunsOnAutomaticReason": "這項任務開始時，你的大副會選一台電腦。任務會留在那裡。",
   "recordRunsOnThisComputer": "這台電腦",
   "recordShowCard": "顯示卡片",
   "recordShowEarlier": {

@@ -147,9 +147,8 @@ export class WorktreePool {
     }
     try {
       await mkdir(dirname(target), { recursive: true });
-      // Before the move: a quit between the two leaves a marked slot here,
-      // which the next acquire marks again.
       await forgetCopyMark(linked);
+      // Record the handover ref before moving so a quit after the move leaves a slot the task can take back.
       await git(slot.dir, ["update-ref", HANDOVER_REF, "HEAD"]);
       const moved = await this.lines.run(slot.key, async () => {
         // Git moves a worktree into an existing directory instead of refusing it.
@@ -163,11 +162,8 @@ export class WorktreePool {
       if (existsSync(slot.dir)) await this.retire(slot.dir);
       return false;
     }
-    // The move may have waited minutes in line since the check above, and a
-    // program the last task left running can write to the tree meanwhile.
-    // Nothing waits between this check and the caller's branch switch. The
-    // check above still comes first, so that a quit right after the move
-    // leaves the task's path a tree its next start can take back.
+    // A program from the previous task may write while the move waits in line.
+    // After the final cleanliness check, only the caller's ownership reading precedes the branch switch.
     if ((await linkedCopyAt(target, common))?.entry !== linked.entry) refuseUnconfirmedCopy(target);
     if (await isReusable(target, common)) return true;
     await this.retire(target);

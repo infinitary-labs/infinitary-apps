@@ -165,9 +165,8 @@ test("a standing direction is confirmed, changed and retired only by the captain
       await expect
         .poll(async () => (await direction(page, CHECKS.id))?.confirmed)
         .toMatchObject({ from: "card" });
-      const left = await direction(page, CARDS.id);
-      expect(left?.confirmed).toBeUndefined();
-      expect(left?.waiting).toBeUndefined();
+      await expect.poll(async () => (await direction(page, CARDS.id))?.waiting ?? null).toBeNull();
+      expect((await direction(page, CARDS.id))?.confirmed).toBeUndefined();
       await activity(page, m.knowledgeDirectionConfirmed({ text: CHECKS.text }));
     });
 

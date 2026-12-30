@@ -11,7 +11,6 @@ import { FormInput } from "./FormInput";
  * focus on the reader field after CustomApiDialog's useModalKeys effect runs.
  */
 export function useFocusReaderOnArrival(id: string, focus: boolean): void {
-  // oxlint-disable-next-line react/exhaustive-deps -- focus once on arrival, never while typing.
   useEffect(() => {
     if (!focus) return;
     let live = true;
@@ -26,6 +25,7 @@ export function useFocusReaderOnArrival(id: string, focus: boolean): void {
     return () => {
       live = false;
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- focus once on arrival, never while typing.
   }, []);
 }
 

@@ -156,7 +156,13 @@ A window or a phone connected to a computer from before reads every project's ro
 ## Opening and closing the row
 
 The pill carries an arrow pointing right, because the projects open to the right of All projects (the captain's words on INF-1091, kept on INF-1196).
-A press on the pill's name or arrow, Enter or Space on the name (the arrow is a second pointer target for the same action, so the keyboard and a screen reader meet one picker button), the tail or Focus on a project (⇧⌘P) opens the row: All projects, then a pill per project, its counts a beat after.
+A press on the pill's name or arrow,
+Enter or Space on the name (the arrow is a second pointer target for the same action,
+so the keyboard and a screen reader meet one picker button),
+the tail or Focus on a project (⇧⌘P) opens the row:
+All projects,
+then a pill per project,
+its counts a beat after.
 The row is centred on the bar, the same line as the folded pill, and each pill glides out from where the pill was, so the row fans out both ways (the captain's answer on INF-1196).
 A row wider than the bar's room is held 12px inside it.
 At rest the bar's left group stops 12px short of the pill, so the line naming another computer and the folded work notice never run under it; the computer's name is cut short first (`useRoomBeforePill`, `TopBar.tsx`).

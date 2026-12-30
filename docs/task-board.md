@@ -118,8 +118,7 @@ Every view but By tag and Your asks draws Waiting on you above it, at most three
 - **Backlog**,
   **Done · 7d**,
   Waiting on you's own list (Show all N, or the project pill's waiting count),
-  and the Working and Idle lists that only the project pill's counts open
-  (crew working now, and idle; `boardCountedOf`):
+  and the Working and Idle lists that only the project pill's counts open (crew working now, and idle; `boardCountedOf`):
   every task that count counts for the focused project,
   with no program folding, no Waiting on you band, no age cutoff, no pending move and no Stop confirmation carried over from the ordinary board,
   its own pages, and Find and the tag chips set aside until the board is shown again (the Find command shows it),

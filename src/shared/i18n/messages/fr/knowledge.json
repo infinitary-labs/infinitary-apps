@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Vous a demandé de modifier où ou jusqu’à quand une consigne permanente s’applique : « {text} ». Rien ne change avant votre clic",
   "knowledgeDirectionAskedResume": "Vous a demandé de reprendre une consigne permanente en pause : « {text} »",
   "knowledgeDirectionAskedRetire": "Vous a demandé de retirer une consigne permanente, qui reste en vigueur jusqu’à votre clic : « {text} »",
-  "knowledgeDirectionCardChangeLead": "Votre second demande à modifier une consigne que vous avez confirmée. L’ancien texte reste en vigueur jusqu’à ce que vous appuyiez sur « La modifier » ou « La garder telle quelle ».",
+  "knowledgeDirectionCardChangeLead": "Votre second demande à modifier une consigne que vous avez confirmée. Rien ne change tant que vous n’appuyez pas sur « La modifier ».",
   "knowledgeDirectionCardChangePausedLead": "Votre second a mis cette consigne en pause et demande à la modifier. En pause, elle n’approuve rien. « La modifier » fait du nouveau texte votre oui ; « La garder telle quelle » laisse l’ancien texte en pause.",
   "knowledgeDirectionCardChangeTitle": "Modifier cette consigne permanente ?",
   "knowledgeDirectionCardChangeYes": "La modifier",

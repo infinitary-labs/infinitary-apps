@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Đã xin bạn đổi nơi hoặc thời hạn áp dụng của một chỉ dẫn cố định: “{text}”. Không có gì thay đổi cho đến khi bạn nhấp",
   "knowledgeDirectionAskedResume": "Đã xin bạn tiếp tục một chỉ dẫn cố định đang tạm dừng: “{text}”",
   "knowledgeDirectionAskedRetire": "Đã xin bạn ngừng dùng một chỉ dẫn cố định, vẫn có hiệu lực cho đến khi bạn nhấp: “{text}”",
-  "knowledgeDirectionCardChangeLead": "Thuyền phó xin đổi một chỉ dẫn bạn đã xác nhận. Lời cũ vẫn có hiệu lực cho đến khi bạn nhấn Đổi hoặc Giữ nguyên.",
+  "knowledgeDirectionCardChangeLead": "Thuyền phó xin đổi một chỉ dẫn bạn đã xác nhận. Không có gì thay đổi cho đến khi bạn nhấn Đổi.",
   "knowledgeDirectionCardChangePausedLead": "Thuyền phó đã tạm dừng chỉ dẫn này và xin đổi nó. Khi tạm dừng, nó không duyệt điều gì. Đổi biến lời mới thành lời đồng ý của bạn; Giữ nguyên để lời cũ tiếp tục tạm dừng.",
   "knowledgeDirectionCardChangeTitle": "Đổi chỉ dẫn cố định này?",
   "knowledgeDirectionCardChangeYes": "Đổi",

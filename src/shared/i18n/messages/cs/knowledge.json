@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Požádal vás o změnu toho, kde nebo jak dlouho trvalá zásada platí: „{text}“. Dokud nekliknete, nic se nezmění",
   "knowledgeDirectionAskedResume": "Požádal vás o obnovení pozastavené trvalé zásady: „{text}“",
   "knowledgeDirectionAskedRetire": "Požádal vás o vyřazení trvalé zásady, která platí, dokud nekliknete: „{text}“",
-  "knowledgeDirectionCardChangeLead": "Váš první důstojník chce změnit zásadu, kterou jste potvrdili. Staré znění platí, dokud nestisknete Změnit nebo Ponechat beze změny.",
+  "knowledgeDirectionCardChangeLead": "Váš první důstojník chce změnit zásadu, kterou jste potvrdili. Dokud nestisknete Změnit, nic se nezmění.",
   "knowledgeDirectionCardChangePausedLead": "Váš první důstojník tuto zásadu pozastavil a chce ji změnit. Pozastavená nic neschvaluje. Změnit udělá z nového znění vaše ano; Ponechat beze změny nechá staré znění pozastavené.",
   "knowledgeDirectionCardChangeTitle": "Změnit tuto trvalou zásadu?",
   "knowledgeDirectionCardChangeYes": "Změnit",

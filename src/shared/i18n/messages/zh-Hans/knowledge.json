@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "请你更改一条长期指引的适用范围或期限：“{text}”。在你点击之前，什么都不会变",
   "knowledgeDirectionAskedResume": "请你恢复一条已暂停的长期指引：“{text}”",
   "knowledgeDirectionAskedRetire": "请你停用一条长期指引，在你点击之前它仍然有效：“{text}”",
-  "knowledgeDirectionCardChangeLead": "你的大副想更改一条你确认过的指引。在你按“更改”或“保持原样”之前，原来的措辞仍然有效。",
+  "knowledgeDirectionCardChangeLead": "你的大副想更改一条你确认过的指引。在你按“更改”之前，什么都不会变。",
   "knowledgeDirectionCardChangePausedLead": "你的大副暂停了这条指引，并想更改它。暂停期间它不批准任何事。“更改”会让新措辞成为你的同意；“保持原样”会让原来的措辞继续暂停。",
   "knowledgeDirectionCardChangeTitle": "更改这条长期指引？",
   "knowledgeDirectionCardChangeYes": "更改",

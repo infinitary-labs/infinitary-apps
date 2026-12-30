@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Te pidió cambiar dónde o hasta cuándo se aplica una directriz permanente: «{text}». Nada cambia hasta que hagas clic",
   "knowledgeDirectionAskedResume": "Te pidió reanudar una directriz permanente en pausa: «{text}»",
   "knowledgeDirectionAskedRetire": "Te pidió retirar una directriz permanente, que sigue vigente hasta que hagas clic: «{text}»",
-  "knowledgeDirectionCardChangeLead": "Tu primer oficial pide cambiar una directriz que confirmaste. El texto anterior sigue vigente hasta que pulses Cambiarla o Dejarla como está.",
+  "knowledgeDirectionCardChangeLead": "Tu primer oficial pide cambiar una directriz que confirmaste. Nada cambia hasta que pulses Cambiarla.",
   "knowledgeDirectionCardChangePausedLead": "Tu primer oficial puso en pausa esta directriz y pide cambiarla. En pausa no aprueba nada. Cambiarla convierte el texto nuevo en tu sí; Dejarla como está mantiene en pausa el texto anterior.",
   "knowledgeDirectionCardChangeTitle": "¿Cambiar esta directriz permanente?",
   "knowledgeDirectionCardChangeYes": "Cambiarla",

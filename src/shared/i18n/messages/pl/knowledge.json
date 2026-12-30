@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Prosi cię o zmianę tego, gdzie lub jak długo obowiązuje stała wytyczna: „{text}”. Dopóki nie klikniesz, nic się nie zmienia",
   "knowledgeDirectionAskedResume": "Prosi cię o wznowienie stałej wytycznej, która jest na pauzie: „{text}”",
   "knowledgeDirectionAskedRetire": "Prosi cię o wycofanie stałej wytycznej, która obowiązuje, dopóki nie klikniesz: „{text}”",
-  "knowledgeDirectionCardChangeLead": "Twój pierwszy oficer prosi o zmianę potwierdzonej przez ciebie wytycznej. Stare brzmienie obowiązuje, dopóki nie naciśniesz „Zmień” lub „Zostaw bez zmian”.",
+  "knowledgeDirectionCardChangeLead": "Twój pierwszy oficer prosi o zmianę potwierdzonej przez ciebie wytycznej. Dopóki nie naciśniesz „Zmień”, nic się nie zmienia.",
   "knowledgeDirectionCardChangePausedLead": "Twój pierwszy oficer zapauzował tę wytyczną i prosi o jej zmianę. Na pauzie niczego nie zatwierdza. „Zmień” robi z nowego brzmienia twoją zgodę; „Zostaw bez zmian” zostawia stare brzmienie na pauzie.",
   "knowledgeDirectionCardChangeTitle": "Zmienić tę stałą wytyczną?",
   "knowledgeDirectionCardChangeYes": "Zmień",

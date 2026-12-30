@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "طلب منك تغيير نطاق توجيه دائم أو مدّته: «{text}». لا يتغيّر شيء حتى تنقر",
   "knowledgeDirectionAskedResume": "طلب منك استئناف توجيه دائم متوقف مؤقتًا: «{text}»",
   "knowledgeDirectionAskedRetire": "طلب منك استبعاد توجيه دائم يبقى ساريًا حتى تنقر: «{text}»",
-  "knowledgeDirectionCardChangeLead": "يطلب نائب القبطان تغيير توجيه أكّدتَه. تبقى الكلمات القديمة سارية حتى تضغط «تغييره» أو «إبقاؤه كما هو».",
+  "knowledgeDirectionCardChangeLead": "يطلب نائب القبطان تغيير توجيه أكّدتَه. لا يتغيّر شيء حتى تضغط «تغييره».",
   "knowledgeDirectionCardChangePausedLead": "أوقف نائب القبطان هذا التوجيه مؤقتًا ويطلب تغييره. لا يوافق على شيء وهو متوقف. «تغييره» يجعل الكلمات الجديدة موافقتك؛ و«إبقاؤه كما هو» يترك الكلمات القديمة متوقفة مؤقتًا.",
   "knowledgeDirectionCardChangeTitle": "هل تريد تغيير هذا التوجيه الدائم؟",
   "knowledgeDirectionCardChangeYes": "تغييره",

@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "方針の適用先または期限を変更してよいか尋ねました:「{text}」。クリックするまで何も変わりません",
   "knowledgeDirectionAskedResume": "一時停止中の方針を再開してよいか尋ねました:「{text}」",
   "knowledgeDirectionAskedRetire": "方針を廃止してよいか尋ねました。クリックするまで有効です:「{text}」",
-  "knowledgeDirectionCardChangeLead": "一等航海士が、あなたが確認した方針の変更を求めています。「変更する」か「そのままにする」を押すまで、元の文言が有効です。",
+  "knowledgeDirectionCardChangeLead": "一等航海士が、あなたが確認した方針の変更を求めています。「変更する」を押すまで何も変わりません。",
   "knowledgeDirectionCardChangePausedLead": "一等航海士がこの方針を一時停止し、変更を求めています。一時停止中は何も承認しません。「変更する」で新しい文言があなたの承認になり、「そのままにする」で元の文言が一時停止のままになります。",
   "knowledgeDirectionCardChangeTitle": "この方針を変更しますか？",
   "knowledgeDirectionCardChangeYes": "変更する",

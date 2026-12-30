@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Bittet dich zu ändern, wo oder wie lange eine dauerhafte Vorgabe gilt: „{text}“. Bis zu deinem Klick ändert sich nichts",
   "knowledgeDirectionAskedResume": "Bittet dich, eine pausierte dauerhafte Vorgabe wieder in Kraft zu setzen: „{text}“",
   "knowledgeDirectionAskedRetire": "Bittet dich, eine dauerhafte Vorgabe zurückzuziehen, die bis zu deinem Klick gilt: „{text}“",
-  "knowledgeDirectionCardChangeLead": "Dein erster Offizier möchte eine von dir bestätigte Vorgabe ändern. Der alte Wortlaut gilt, bis du „Ändern“ oder „So lassen“ drückst.",
+  "knowledgeDirectionCardChangeLead": "Dein erster Offizier möchte eine von dir bestätigte Vorgabe ändern. Es ändert sich nichts, bis du „Ändern“ drückst.",
   "knowledgeDirectionCardChangePausedLead": "Dein erster Offizier hat diese Vorgabe pausiert und möchte sie ändern. Solange sie pausiert ist, gibt sie nichts frei. „Ändern“ macht den neuen Wortlaut zu deinem Ja; „So lassen“ lässt den alten Wortlaut pausiert.",
   "knowledgeDirectionCardChangeTitle": "Diese dauerhafte Vorgabe ändern?",
   "knowledgeDirectionCardChangeYes": "Ändern",

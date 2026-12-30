@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Pediu que você mude onde ou até quando uma diretriz permanente vale: “{text}”. Nada muda até você clicar",
   "knowledgeDirectionAskedResume": "Pediu que você retome uma diretriz permanente pausada: “{text}”",
   "knowledgeDirectionAskedRetire": "Pediu que você desative uma diretriz permanente, que continua valendo até você clicar: “{text}”",
-  "knowledgeDirectionCardChangeLead": "Seu imediato pede para mudar uma diretriz que você confirmou. O texto antigo continua valendo até você clicar em Mudar ou Deixar como está.",
+  "knowledgeDirectionCardChangeLead": "Seu imediato pede para mudar uma diretriz que você confirmou. Nada muda até você clicar em Mudar.",
   "knowledgeDirectionCardChangePausedLead": "Seu imediato pausou esta diretriz e pede para mudá-la. Pausada, ela não aprova nada. Mudar faz do novo texto o seu sim; Deixar como está mantém o texto antigo pausado.",
   "knowledgeDirectionCardChangeTitle": "Mudar esta diretriz permanente?",
   "knowledgeDirectionCardChangeYes": "Mudar",

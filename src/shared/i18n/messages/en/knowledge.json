@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "Asked you to change where or how long a standing direction applies: “{text}”. Nothing changes until you click",
   "knowledgeDirectionAskedResume": "Asked you to resume a paused standing direction: “{text}”",
   "knowledgeDirectionAskedRetire": "Asked you to retire a standing direction, which stays in force until you click: “{text}”",
-  "knowledgeDirectionCardChangeLead": "Your first mate asks to change a direction you confirmed. The old words stay in force until you press Change it or Keep as it is.",
+  "knowledgeDirectionCardChangeLead": "Your first mate asks to change a direction you confirmed. Nothing changes until you press Change it.",
   "knowledgeDirectionCardChangePausedLead": "Your first mate paused this direction and asks to change it. It approves nothing while paused. Change it makes the new words your yes; Keep as it is leaves the old words paused.",
   "knowledgeDirectionCardChangeTitle": "Change this standing direction?",
   "knowledgeDirectionCardChangeYes": "Change it",

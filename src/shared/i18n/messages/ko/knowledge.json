@@ -3,7 +3,7 @@
   "knowledgeDirectionAskedMove": "지침의 적용 범위나 기한을 바꿀지 물었어요: “{text}”. 클릭하기 전까지는 아무것도 바뀌지 않아요",
   "knowledgeDirectionAskedResume": "일시 정지된 지침을 재개할지 물었어요: “{text}”",
   "knowledgeDirectionAskedRetire": "지침을 폐기할지 물었어요. 클릭하기 전까지는 유효해요: “{text}”",
-  "knowledgeDirectionCardChangeLead": "일등항해사가 선장님이 확인한 지침을 바꾸고 싶어 해요. ‘바꾸기’나 ‘그대로 두기’를 누르기 전까지는 이전 문구가 유효해요.",
+  "knowledgeDirectionCardChangeLead": "일등항해사가 선장님이 확인한 지침을 바꾸고 싶어 해요. ‘바꾸기’를 누르기 전까지는 아무것도 바뀌지 않아요.",
   "knowledgeDirectionCardChangePausedLead": "일등항해사가 이 지침을 일시 정지했고, 바꾸고 싶어 해요. 일시 정지된 동안에는 아무것도 승인하지 않아요. ‘바꾸기’를 누르면 새 문구가 선장님의 승인이 되고, ‘그대로 두기’를 누르면 이전 문구가 일시 정지된 채로 남아요.",
   "knowledgeDirectionCardChangeTitle": "이 지침을 바꿀까요?",
   "knowledgeDirectionCardChangeYes": "바꾸기",

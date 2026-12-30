@@ -73,14 +73,14 @@ describe("repeated policy notices at start", () => {
   it("keeps the copies that hold a lane after crashes, so nothing behind them starts a turn", async () => {
     const { inbox, queueNotice, notices, start } = await editedIdleTask();
     queueNotice();
-    inbox.holdStuck(TASK, 2);
+    inbox.holds.holdStuck(TASK, 2);
     const held = notices().map((row) => row.id);
     for (let n = 0; n < 3; n++) queueNotice();
     const newest = notices().at(-1)?.id;
     inbox.enqueue(TASK, "Use the new icons");
     expect(await start()).toEqual([]);
     expect(notices().map((row) => row.id)).toEqual([...held, newest]);
-    expect(inbox.stuck(TASK)?.crashes).toBe(2);
+    expect(inbox.holds.stuck(TASK)?.crashes).toBe(2);
   });
 
   it("keeps the copy that counts a provider's refusals after the task moved to another", async () => {
@@ -90,9 +90,9 @@ describe("repeated policy notices at start", () => {
     if (!counted) throw new Error("The edit queued no notice");
     for (let n = 0; n < 2; n++) {
       inbox.markDelivered([counted.id]);
-      inbox.releaseAfterProviderFailure([counted.id], { refusal: "refused" });
+      inbox.holds.releaseAfterProviderFailure([counted.id], { refusal: "refused" });
     }
-    inbox.movedProvider(TASK);
+    inbox.holds.movedProvider(TASK);
     expect(inbox.get(counted.id)?.refusals).toBe(2);
     queueNotice();
     await start();

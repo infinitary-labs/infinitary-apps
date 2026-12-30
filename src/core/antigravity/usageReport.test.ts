@@ -119,7 +119,12 @@ describe("the Antigravity usage report", () => {
       group.buckets = [...group.buckets].reverse();
     }
     const accounts = [
-      { id: "acct_agy", providerId: "google-antigravity", quotaId: "antigravity", label: "Personal" },
+      {
+        accountId: "acct_agy",
+        accountLabel: "Personal",
+        quotaId: "antigravity",
+        providerLabel: "Antigravity",
+      },
     ];
     const [forwardView] = pushedProviderViews(
       accounts,

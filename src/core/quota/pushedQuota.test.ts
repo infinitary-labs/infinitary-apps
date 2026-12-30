@@ -201,10 +201,10 @@ describe("pushedProviderViews", () => {
     const parsed = parseUsageReport(report, NOW) ?? [];
     const agyAccounts = [
       {
-        id: "acct_agy",
-        providerId: "google-antigravity",
+        accountId: "acct_agy",
+        accountLabel: "Personal",
         quotaId: "antigravity",
-        label: "Personal",
+        providerLabel: "Antigravity",
       },
     ];
     const providers = pushedProviderViews(agyAccounts, () => parsed, NOW);

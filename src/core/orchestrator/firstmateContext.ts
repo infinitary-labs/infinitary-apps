@@ -189,7 +189,7 @@ const BACKLOG_NOTE =
  */
 const OPEN_CARDS_NOTE =
   // i18n-exempt: served to the first mate model, not shown to a person
-  "When the captain asks to bring up, show or revisit a card, or to put one aside, it is app_change show-card or card-aside with value.cardId set to a card_id from open_cards. For a bring-up, first run open_work search with a few distinctive words or word stems from their ask, unless they named a card_id: it lists open and closed cards, and show-card brings a closed one back read-only, a step they put off with its choices, or a card marked ended as it stands. Bring up the card the captain means; when two or more cards fit, open or closed, ask which, naming the two or three closest titles.";
+  "When the captain asks to bring up, show or revisit a card, or to put one aside, it is app_change show-card or card-aside with value.cardId set to a card_id from open_cards. For a bring-up, first run open_work search with a few distinctive words or word stems from their ask, unless they named a card_id: it lists open and closed cards, and show-card brings a closed one back read-only, or a step they put off with its choices; a card marked ended may come back as it stands instead. Bring up the card the captain means; when two or more cards fit, open or closed, ask which, naming the two or three closest titles.";
 
 /**
  * The first 200 characters of a card body's visible text, unmarked; a

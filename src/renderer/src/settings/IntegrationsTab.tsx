@@ -751,7 +751,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   // The tasks' work comes home before the row goes, which can take long and can be refused.
   const removeCloud = (id: string) => {
     setCloudRemoving(null);
-    void ask(rowAt(id, "remove"), () => window.infinitary.integrations.remove(id).then(take));
+    void ask(rowAt(id, "remove"), () =>
+      sendForAnswer(() => window.infinitary.integrations.remove(id)).then(take),
+    );
   };
 
   const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
@@ -1051,7 +1053,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
               onAllow={(repoIds) =>
                 void ask(rowAt(integration.id, "allow"), async () => {
                   const request = { ask: "allow" as const, ids: [integration.id], repoIds };
-                  take((await window.infinitary.integrations.cloud(request)).view);
+                  take(
+                    (await sendForAnswer(() => window.infinitary.integrations.cloud(request))).view,
+                  );
                   setCloudAllowing(null);
                 })
               }

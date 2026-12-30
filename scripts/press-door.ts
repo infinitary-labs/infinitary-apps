@@ -42,6 +42,10 @@ export const WAITS: Record<string, string> = {
     "The command opens the page, whose rules are not read yet",
   "settings/AccountRemoval.tsx inf:repos:configure":
     "The account goes only once each project is on the other one",
+  "settings/BatchBranchField.tsx inf:repos:configure":
+    "The first mate's computer reads the project's branches before it takes a name",
+  "settings/CloudIntegration.tsx inf:integrations:cloud":
+    "The provider tries the key before it is kept",
   "settings/CommitsAs.tsx inf:forges:commit-identity":
     "Its row is drawn over the sign-ins a sign-in's own steps push, which no saved view holds",
   "settings/DeviceSignIns.tsx inf:accounts:use-saved-resets":
@@ -50,12 +54,14 @@ export const WAITS: Record<string, string> = {
     "Its work comes here first, and the row says each step",
   "settings/DiscordSetup.tsx inf:integrations:discord":
     "Discord says whether the token works before it is kept",
+  "settings/IntegrationsTab.tsx inf:integrations:cloud":
+    "The step closes only once the account has its projects",
   "settings/IntegrationsTab.tsx inf:integrations:configure":
     "A new command runs once before it is kept",
   "settings/IntegrationsTab.tsx inf:integrations:other-account":
     "Only the first mate's computer can say whether another account can be added",
   "settings/IntegrationsTab.tsx inf:integrations:remove":
-    "Its notes are deleted for good, so they never read as gone before they are",
+    "An inbox's notes are deleted for good and a cloud account's work comes home first, so neither reads as gone before it is",
   "settings/SubscriptionsTab.tsx inf:accounts:use-saved-resets":
     "Turning it on may sign Codex in first, whose steps its row shows",
 };

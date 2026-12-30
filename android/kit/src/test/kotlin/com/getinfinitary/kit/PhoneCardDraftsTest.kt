@@ -95,8 +95,7 @@ class PhoneCardDraftsTest {
                 "cardId" to draft.cardId, "lifecycle" to draft.lifecycle, "revision" to draft.revision,
                 "answers" to draft.answers, "words" to draft.words, "notes" to draft.notes, "unsentPicks" to draft.unsentPicks,
                 "broughtOver" to draft.broughtOver,
-            ) + if (draft.reviewModel is JsonNull) emptyMap() else mapOf("reviewModel" to draft.reviewModel) +
-                if (draft.buildSettings is JsonNull) emptyMap() else mapOf("buildSettings" to draft.buildSettings))))
+            ) + listOf("reviewModel" to draft.reviewModel, "buildSettings" to draft.buildSettings).filter { it.second !is JsonNull })))
         }
 
         /** Another screen's model pick, JSON's null for Auto, taken as the other `elsewhere` takes its answers. */

@@ -5,12 +5,14 @@ import { SaidError } from "@shared/i18n/saidError";
 import { kindAt } from "../files/noFollow";
 import {
   copyMarkOf,
+  entryStillNamesOldCopy,
   type LinkedCopy,
   linkedCopyAt,
+  type RelocatedCopy,
   repairRelocatedCopy,
   writeCopyMark,
 } from "./copyPlaces";
-import { gitFolderOf, withWorktreeFiles } from "./git";
+import { gitFailure, gitFolderOf, withWorktreeFiles } from "./git";
 import { taskBranches, taskOfBranch } from "./taskBranches";
 import { taskCloneAt } from "./taskCloneFile";
 import { pathExists, repositoryOf, worktreeAdmin } from "./worktreeLink";
@@ -80,20 +82,39 @@ export async function recoverRelocatedTaskCopy(
   });
 }
 
-/** Runs in the repository's worktree-file turn, before a prune can discard another task's staged index. */
-export async function recoverRelocatedProjectCopies(
+export type MissingManagedCopy = { task: string; branch: string };
+
+/** Reconnects verified siblings in the Git turn, then identifies only the stale entry a fresh start can replace. */
+export async function prepareRelocatedCopiesForPrune(
   repo: string,
   common: string,
   dataDir: string,
-  pending: ReadonlySet<string>,
-): Promise<void> {
-  const data = await realpath(dataDir);
+  waiting: readonly RelocatedCopy[],
+  missing?: MissingManagedCopy,
+): Promise<string | undefined> {
+  const data = await canonical(dataDir);
+  if (!data) return;
+  const pending = new Set(waiting.map(({ mark }) => mark.task));
   for (const { taskId, branch } of await taskBranches(repo)) {
     if (!pending.has(taskId)) continue;
     const path = join(data, "worktrees", taskId);
-    if ((await kindAt(path)) !== "folder" || (await realpath(path)) !== path) continue;
-    await repairRelocatedCopy({ task: taskId, data, path }, common, branch);
+    if (
+      (await kindAt(path).catch(() => undefined)) !== "folder" ||
+      (await canonical(path)) !== path
+    )
+      continue;
+    await repairRelocatedCopy({ task: taskId, data, path }, common, branch).catch(
+      (error: unknown) => {
+        // i18n-exempt: a workspace log line
+        console.warn("[workspace] could not reconnect a copy before pruning:", gitFailure(error));
+      },
+    );
   }
+  if (!missing || (await kindAt(join(data, "worktrees", missing.task)))) return;
+  const candidates = waiting.filter(({ mark }) => mark.task === missing.task);
+  const [copy] = candidates;
+  if (candidates.length === 1 && copy && (await entryStillNamesOldCopy(copy, missing.branch)))
+    return copy.entry;
 }
 
 export function refuseUnconfirmedCopy(copy: string): never {

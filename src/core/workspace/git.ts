@@ -18,7 +18,7 @@ import {
   refuseLinksWithin,
   withoutSignIn,
 } from "./cloneSettings";
-import { relocatedTaskIds } from "./copyPlaces";
+import { pruneAroundRelocatedCopies, type RelocatedCopy } from "./copyPlaces";
 import { fetchFailureKind } from "./fetchFailure";
 import { cleanUp, GitCleanups } from "./gitCleanup";
 import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
@@ -108,7 +108,10 @@ export async function git(
      */
     cloneOwnSettings?: true;
     /** A caller with the home data path can reconnect moved copies before a repository-wide prune. */
-    beforeWorktreePrune?: (common: string, pending: ReadonlySet<string>) => Promise<void>;
+    beforeWorktreePrune?: (
+      common: string,
+      waiting: readonly RelocatedCopy[],
+    ) => Promise<string | undefined>;
   } = {},
 ): Promise<string> {
   if (!options.cloneOwnSettings && cloneAround(repoDir)) {
@@ -147,12 +150,12 @@ export async function git(
           !args.includes("--dry-run") &&
           !args.includes("-n")
         ) {
-          const pending = await relocatedTaskIds(common);
-          if (pending.size > 0) {
-            if (!options.beforeWorktreePrune) return "";
-            await options.beforeWorktreePrune(common, pending);
-            if ((await relocatedTaskIds(common)).size > 0) return "";
-          }
+          const prepare = options.beforeWorktreePrune;
+          return pruneAroundRelocatedCopies(
+            common,
+            () => runGit(repoDir, args, options),
+            prepare ? (waiting) => prepare(common, waiting) : undefined,
+          );
         }
         return runGit(repoDir, args, options);
       },
@@ -217,9 +220,9 @@ const cleanups = new GitCleanups({
     cleanUp(gitFolder, {
       run: (args) => runGit(gitFolder, args, { ownGroup: true }),
       queued: (prune) =>
-        withWorktreeFiles(gitFolder, "cleanup-worktree-prune", async (common) => {
-          if ((await relocatedTaskIds(common)).size === 0) await prune();
-        }),
+        withWorktreeFiles(gitFolder, "cleanup-worktree-prune", (common) =>
+          pruneAroundRelocatedCopies(common, prune),
+        ),
     }),
   onFailure: (gitFolder, caught, waitMs) =>
     console.warn(

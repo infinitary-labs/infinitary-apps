@@ -2,7 +2,8 @@ import { dirname } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import {
   copyOwnership,
-  recoverRelocatedProjectCopies,
+  type MissingManagedCopy,
+  prepareRelocatedCopiesForPrune,
   recoverRelocatedTaskCopy,
   refuseUnconfirmedCopy,
   type TaskCopyClaim,
@@ -104,13 +105,13 @@ async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean>
 export async function pruneWorktrees(
   repoDir: string,
   dataDir: string,
-  bestEffort = false,
+  options: { bestEffort?: boolean; missing?: MissingManagedCopy } = {},
 ): Promise<void> {
   const prune = git(repoDir, ["worktree", "prune"], {
-    beforeWorktreePrune: (common, pending) =>
-      recoverRelocatedProjectCopies(repoDir, common, dataDir, pending),
+    beforeWorktreePrune: (common, waiting) =>
+      prepareRelocatedCopiesForPrune(repoDir, common, dataDir, waiting, options.missing),
   });
-  if (!bestEffort) {
+  if (!options.bestEffort) {
     await prune;
     return;
   }

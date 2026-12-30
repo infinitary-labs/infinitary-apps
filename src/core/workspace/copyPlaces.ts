@@ -68,18 +68,89 @@ export async function copyMarkOf(copy: LinkedCopy, expected: CopyMark) {
   }
 }
 
-/** A missing home can be a moved home. Its staged index must outlive Git's ordinary prune. */
-export async function relocatedTaskIds(common: string): Promise<Set<string>> {
-  const tasks = new Set<string>();
-  const entries = join(common, "worktrees");
-  if ((await kindAt(entries)) !== "folder") return tasks;
-  for (const entry of await readdir(entries, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const mark = await readCopyMark(join(entries, entry.name));
-    if (typeof mark === "string" || !managedLocation(mark)) continue;
-    if (!(await kindAt(mark.data))) tasks.add(mark.task);
+export type RelocatedCopy = { entry: string; mark: CopyMark };
+
+export const RELOCATION_PRUNE_LOCK = "Infinitary: protecting a relocated task copy during prune.\n";
+
+async function relocatedCopies(entries: readonly string[]): Promise<RelocatedCopy[]> {
+  const waiting: RelocatedCopy[] = [];
+  for (const entry of entries) {
+    const mark = await readCopyMark(entry);
+    if (typeof mark !== "string" && managedLocation(mark)) {
+      // An unreadable old path is enough to keep an index, but not to release it.
+      const oldData = await kindAt(mark.data).catch(() => undefined);
+      if (!oldData) waiting.push({ entry, mark });
+    }
   }
-  return tasks;
+  return waiting;
+}
+
+/** The caller holds the Git worktree turn. A Git lock protects an entry without changing what prune does to the rest. */
+export async function pruneAroundRelocatedCopies<T>(
+  common: string,
+  prune: () => Promise<T>,
+  prepare?: (waiting: readonly RelocatedCopy[]) => Promise<string | undefined>,
+): Promise<T> {
+  const folder = join(common, "worktrees");
+  if ((await kindAt(folder)) !== "folder") return prune();
+  const entries = (await readdir(folder, { withFileTypes: true }))
+    .filter((item) => item.isDirectory())
+    .map((item) => join(folder, item.name));
+  let waiting = await relocatedCopies(entries);
+  const releasable = waiting.length > 0 && prepare ? await prepare(waiting) : undefined;
+  if (waiting.length > 0 && prepare) waiting = await relocatedCopies(entries);
+  const keep = new Set(
+    waiting.filter(({ entry }) => entry !== releasable).map(({ entry }) => entry),
+  );
+  const held: string[] = [];
+  try {
+    for (const entry of entries) {
+      const lock = join(entry, "locked");
+      if (!keep.has(entry)) {
+        // A stopped prune may have left our lock on a copy since reconnected or needed for a fresh start.
+        await dropPruneLock(lock);
+      } else {
+        try {
+          await writeFile(lock, RELOCATION_PRUNE_LOCK, { flag: "wx" });
+          held.push(lock);
+        } catch (error) {
+          if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+          if (await isPruneLock(lock)) held.push(lock);
+        }
+      }
+    }
+    return await prune();
+  } finally {
+    await Promise.all(held.map(dropPruneLock));
+  }
+}
+
+async function isPruneLock(file: string): Promise<boolean> {
+  return (
+    (await kindAt(file)) === "file" && (await readFile(file, "utf8")) === RELOCATION_PRUNE_LOCK
+  );
+}
+
+async function dropPruneLock(file: string): Promise<void> {
+  if (await isPruneLock(file)) await rm(file, { force: true });
+}
+
+export async function entryStillNamesOldCopy(
+  copy: RelocatedCopy,
+  branch: string,
+): Promise<boolean> {
+  const oldDataGone = await kindAt(copy.mark.data).then(
+    (kind) => !kind,
+    () => false,
+  );
+  if (!oldDataGone) return false;
+  const head = join(copy.entry, "HEAD");
+  const gitdir = join(copy.entry, "gitdir");
+  if ((await kindAt(head)) !== "file" || (await kindAt(gitdir)) !== "file") return false;
+  return (
+    (await readFile(head, "utf8")).trim() === `ref: refs/heads/${branch}` &&
+    resolve(copy.entry, (await readFile(gitdir, "utf8")).trim()) === join(copy.mark.path, ".git")
+  );
 }
 
 function managedLocation(mark: CopyMark): boolean {

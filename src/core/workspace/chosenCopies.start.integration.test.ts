@@ -21,6 +21,7 @@ import { handOverCopy } from "../homeMove/handOverCopies";
 import { HandOverJournal } from "../homeMove/handOverJournal";
 import { appPathsFor } from "../paths";
 import { copyOwnership, type TaskCopyClaim } from "./chosenCopies";
+import { RELOCATION_PRUNE_LOCK } from "./copyPlaces";
 import * as gitCommands from "./git";
 import { git } from "./git";
 import { defaultTaskBranch, markTaskBranch } from "./taskBranches";
@@ -387,14 +388,13 @@ it.each(["older task starts", "new task starts", "another task closes", "direct 
     }
     if (first === "older task starts") await startup.createTaskWorktree(ids[0], project);
     if (first === "new task starts") await startup.createTaskWorktree("next-reading", project);
-    let strayEntry: string | undefined;
     if (first === "direct pruning") {
       const away = join(scratchDir("discarded-review-"), "copy");
       await git(project, ["worktree", "add", "--detach", away]);
-      strayEntry = await entryOf(away);
+      const strayEntry = await entryOf(away);
       rmSync(away, { recursive: true });
       await git(project, ["worktree", "prune", "--expire=now"]);
-      expect(existsSync(strayEntry) ? "retained" : "pruned").toBe(decisions.pruneWithMovedCopies);
+      expect(existsSync(strayEntry) ? "retained" : "pruned").toBe(decisions.pruneUnrelatedEntry);
     }
 
     if (first !== "direct pruning") {
@@ -404,7 +404,9 @@ it.each(["older task starts", "new task starts", "another task closes", "direct 
         });
     }
     for (const copy of copies) {
-      expect(existsSync(join(copy.entry, "index")), copy.id).toBe(true);
+      expect(existsSync(join(copy.entry, "index")) ? "retained" : "pruned", copy.id).toBe(
+        decisions.pruneWaitingCopy,
+      );
       const { cwd, branch } = await startup.createTaskWorktree(copy.id, project);
       expect(cwd).toBe(join(moved.worktreesDir, copy.id));
       expect(branch).toBe(copy.branch);
@@ -412,10 +414,72 @@ it.each(["older task starts", "new task starts", "another task closes", "direct 
       expect(await git(cwd, ["show", `:${copy.filename}`])).toBe(copy.staged.trimEnd());
       expect(readFileSync(join(cwd, copy.filename), "utf8")).toBe(copy.edited);
     }
-    if (strayEntry) {
-      await git(project, ["worktree", "prune", "--expire=now"]);
-      expect(existsSync(strayEntry) ? "retained" : "pruned").toBe(decisions.pruneAfterRecovery);
-    }
+  },
+);
+
+it("starts at the original commit when the task’s folder did not come with the app data", async () => {
+  const { paths, project, cwd, branch, entry, moved, newCwd } = await movedCopyFixture(true);
+  const head = await git(cwd, ["rev-parse", "HEAD"]);
+  renameSync(paths.userData, moved.userData);
+  rmSync(newCwd, { recursive: true });
+  expect(existsSync(join(entry, markName))).toBe(true);
+  writeFileSync(join(entry, "locked"), RELOCATION_PRUNE_LOCK, { flag: "wx" });
+
+  const startup = new WorkspaceService(moved, { pool: false });
+  await expect(startup.createTaskWorktree(task, project)).resolves.toMatchObject({
+    cwd: newCwd,
+    branch,
+    acquired: { source: "new" },
+  });
+  expect(await git(newCwd, ["rev-parse", "HEAD"])).toBe(head);
+  const fresh = await entryOf(newCwd);
+  expect(existsSync(join(entry, "locked")) ? "retained" : "pruned").toBe(
+    decisions.pruneMissingOwnCopy,
+  );
+  expect(JSON.parse(readFileSync(join(fresh, markName), "utf8"))).toEqual({
+    task,
+    data: realpathSync(moved.userData),
+    path: realpathSync(newCwd),
+  });
+});
+
+it.each(["unlocked", "already locked by the user"] as const)(
+  "closes and removes an unrelated branch while a moved copy stays detached and %s",
+  async (protection) => {
+    const { paths, project, cwd, entry, moved, newCwd } = await movedCopyFixture(true);
+    await git(cwd, ["checkout", "--detach"]);
+    const name = "meter-notes.txt";
+    await git(cwd, ["add", name]);
+    const staged = await git(cwd, ["show", `:${name}`]);
+    const edited = `${fixtureEdit}Compare with the notebook before leaving.\n`;
+    writeFileSync(join(cwd, name), edited);
+    const index = readFileSync(join(entry, "index"));
+    const locked = join(entry, "locked");
+    if (protection !== "unlocked")
+      await git(project, ["worktree", "lock", "--reason", "Drive disconnected", cwd]);
+    const oldLock = existsSync(locked) ? readFileSync(locked, "utf8") : undefined;
+    renameSync(paths.userData, moved.userData);
+    const closing = "current-reading";
+    const closingPath = join(moved.worktreesDir, closing);
+    const closingBranch = defaultTaskBranch(closing);
+    await git(project, ["worktree", "add", "-b", closingBranch, closingPath]);
+    const closingEntry = await entryOf(closingPath);
+
+    const startup = new WorkspaceService(moved, { pool: false });
+    await startup.removeTaskWorktree({
+      taskId: closing,
+      cwd: closingPath,
+      branch: closingBranch,
+      repoDir: project,
+    });
+    expect(await git(project, ["branch", "--list", closingBranch])).toBe("");
+    expect(existsSync(closingEntry) ? "retained" : "pruned").toBe(decisions.pruneUnrelatedEntry);
+    expect(readFileSync(join(entry, "index"))).toEqual(index);
+    expect(await git(newCwd, ["show", `:${name}`])).toBe(staged);
+    expect(readFileSync(join(newCwd, name), "utf8")).toBe(edited);
+    if (oldLock !== undefined)
+      expect(existsSync(locked) ? "retained" : "pruned").toBe(decisions.pruneUserLockedCopy);
+    expect(existsSync(locked) ? readFileSync(locked, "utf8") : undefined).toBe(oldLock);
   },
 );
 

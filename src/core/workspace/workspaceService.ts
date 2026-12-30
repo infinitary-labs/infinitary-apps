@@ -652,7 +652,9 @@ export class WorkspaceService {
       throw new Error(`The assigned commit ${at.headSha} is not in this repository.`);
     const place = await startableWorktreePlace(claim, branch, at, own);
     // A broken backlink can make prune forget a checkout that still has unsaved files.
-    await pruneWorktrees(repo, claim.dataDir);
+    await pruneWorktrees(repo, claim.dataDir, {
+      ...(own && place.place === "free" ? { missing: { task: taskId, branch } } : {}),
+    });
     // A start cut short before its project was set to containers left a worktree, which no container can hold.
     const standing = place.place === "reuse" && ownClone && !taskCloneAt(cwd);
     if (standing && (await git(cwd, ["status", "--porcelain"])))
@@ -1227,7 +1229,9 @@ export class WorkspaceService {
       if (trashed) {
         // The worktree's path is gone, so prune drops its bookkeeping.
         void this.deleteInBackground(trashed);
-        await pruneWorktrees(workspace.repoDir, dirname(this.paths.worktreesDir), true);
+        await pruneWorktrees(workspace.repoDir, dirname(this.paths.worktreesDir), {
+          bestEffort: true,
+        });
       } else {
         try {
           await git(workspace.repoDir, ["worktree", "remove", "--force", workspace.cwd]);
@@ -1240,7 +1244,9 @@ export class WorkspaceService {
           if (dirname(resolve(workspace.cwd)) === resolve(this.paths.worktreesDir)) {
             await removeInPlace(workspace.cwd);
           }
-          await pruneWorktrees(workspace.repoDir, dirname(this.paths.worktreesDir), true);
+          await pruneWorktrees(workspace.repoDir, dirname(this.paths.worktreesDir), {
+            bestEffort: true,
+          });
         }
       }
     }

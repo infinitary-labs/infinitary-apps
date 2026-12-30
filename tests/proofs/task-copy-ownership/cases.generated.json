@@ -16,6 +16,8 @@
   "wrongEntry": "leftAlone",
   "wrongBacklink": "leftAlone",
   "wrongRelocatedBranch": "leftAlone",
-  "pruneWithMovedCopies": "retained",
-  "pruneAfterRecovery": "pruned"
+  "pruneWaitingCopy": "retained",
+  "pruneMissingOwnCopy": "pruned",
+  "pruneUnrelatedEntry": "pruned",
+  "pruneUserLockedCopy": "retained"
 }

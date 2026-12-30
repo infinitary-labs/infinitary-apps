@@ -94,19 +94,16 @@ theorem repair_needs_the_same_managed_copy_and_no_old_data (r : RelocationReadin
   rcases r with ⟨p, m, d, e, l, b⟩
   cases p <;> cases m <;> cases d <;> cases e <;> cases l <;> cases b <;> simp [repairs]
 
--- True entries still need relocation before Git can forget missing worktrees.
-def pruneAllowed (pending : List Bool) : Bool := !pending.any id
+inductive PruneEntry where
+  | waiting | missingOwn | unrelated | userLocked
 
-theorem pending_copy_prevents_prune (pending : List Bool) (h : true ∈ pending) :
-    pruneAllowed pending = false := by
-  induction pending with
-  | nil => simp at h
-  | cons next rest ih =>
-    cases next with
-    | true => rfl
-    | false =>
-      have remains : true ∈ rest := by simpa using h
-      simpa [pruneAllowed] using ih remains
+def prunes : PruneEntry → Bool
+  | .waiting | .userLocked => false
+  | .missingOwn | .unrelated => true
+
+theorem prune_keeps_a_waiting_copy_without_blocking_another_entry :
+    prunes .waiting = false ∧ prunes .userLocked = false ∧
+    prunes .unrelated = true ∧ prunes .missingOwn = true := by decide
 
 end OwnTaskCopy
 
@@ -139,7 +136,10 @@ def main : IO Unit := do
     s!"  \"{name}\": \"{(OwnTaskCopy.ownership reading).label}\""
   let moved := repairRows.map fun (name, reading) =>
     s!"  \"{name}\": \"{if OwnTaskCopy.repairs reading then "repaired" else "leftAlone"}\""
-  let cleanup := [("pruneWithMovedCopies", [true, true]), ("pruneAfterRecovery", [false, false])].map
-    fun (name, pending) =>
-      s!"  \"{name}\": \"{if OwnTaskCopy.pruneAllowed pending then "pruned" else "retained"}\""
+  let cleanupRows : List (String × OwnTaskCopy.PruneEntry) := [
+    ("pruneWaitingCopy", .waiting), ("pruneMissingOwnCopy", .missingOwn),
+    ("pruneUnrelatedEntry", .unrelated), ("pruneUserLockedCopy", .userLocked)
+  ]
+  let cleanup := cleanupRows.map fun (name, entry) =>
+    s!"  \"{name}\": \"{if OwnTaskCopy.prunes entry then "pruned" else "retained"}\""
   IO.println ("{\n" ++ String.intercalate ",\n" (owned ++ moved ++ cleanup) ++ "\n}")

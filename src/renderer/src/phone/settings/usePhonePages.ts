@@ -1,4 +1,4 @@
-import type { AutomationList, AutomationRun } from "@shared/automation";
+import { AUTOMATION_UNREADABLE, type AutomationList, type AutomationRun } from "@shared/automation";
 import type { RepoPolicyPatch } from "@shared/repos";
 import type { UsageSummary, UsageUnit } from "@shared/usage";
 import type { UsagePeriod } from "@shared/usageReadArgs";
@@ -72,7 +72,9 @@ export function usePhonePages(mac: ViewMac) {
   const { rules, failed } = saved;
   const automations = useMemo<AutomationList | null>(
     () =>
-      rules || failed ? { state: failed ? "unavailable" : "ready", rules: rules ?? [] } : null,
+      failed
+        ? { state: "unavailable", reason: AUTOMATION_UNREADABLE, rules: rules ?? [] }
+        : rules && { state: "ready", rules },
     [rules, failed],
   );
   const [period, setPeriod] = useState<UsagePeriod>(PHONE_USAGE_QUERY.period);

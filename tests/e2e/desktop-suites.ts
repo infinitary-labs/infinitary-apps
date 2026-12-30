@@ -199,6 +199,7 @@ export const DESKTOP_SUITES = [
   "keyboard-presets.spec.ts",
   "language-choice.spec.ts",
   "large-fleet.spec.ts",
+  "last-presses.spec.ts",
   "latency.check.spec.ts",
   "leave-beside-run.spec.ts",
   "link-command.spec.ts",

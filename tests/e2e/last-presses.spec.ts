@@ -1,0 +1,590 @@
+import { once } from "node:events";
+import { mkdirSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+import { expect, type Page, test } from "@playwright/test";
+import { VoiceStandIn } from "../../src/core/call/voiceStandIn";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { BACKGROUND_RETRY } from "../../src/renderer/src/personal/panelBoundaryWords";
+import * as m from "../../src/shared/i18n/messages.generated";
+import { TAKE_CONTROL_LABEL } from "../../src/shared/taskBrowser";
+import { seedGrokVoicePicked } from "../helpers/liveVoiceHome";
+import { scratchDir } from "../helpers/scratchDirs";
+import { shareService, shareViewer } from "../helpers/shareViewer";
+import { panelBody } from "./frames";
+import { seedRepo } from "./githubStub";
+import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { openPanelStatus } from "./panelStatus";
+import { measured, PERF_TAG } from "./perf";
+import { seedPersonalWorkspace } from "./personalFixtures";
+import { seedProject } from "./projectSeed";
+import { promptInput } from "./prompt";
+import { nowFrame, openRecord, pressRow, recordCard, taskFact } from "./rails";
+import {
+  TASK_BROWSER_READY_WORDS,
+  TASK_BROWSER_WATCH_MARKER,
+  taskBrowserJourneys,
+} from "./scenarios/taskBrowserJourneys";
+import { SHOWN_ENTRY, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
+import { browserView } from "./taskBrowser";
+import {
+  distantHome,
+  drawnAfter,
+  HOME,
+  HOME_NAME,
+  inReach,
+  type LinkSpeed,
+  outOfReach,
+} from "./twoComputers";
+import { focusOn, pressKey } from "./windowKeys";
+
+/**
+ * The last window presses show at once (primitives/predicted-changes.md). The
+ * ask: "when i use my macbook to control my first mate on mac mini and i'm on
+ * a slow network, almost every action i take has a delay. [...] many other
+ * interactions throughout the app as well."
+ *
+ * Two apps, each with its own data, as two computers; the second controls the
+ * first mate on the first through a link this journey holds and cuts. A press
+ * is made while the link carries nothing, so what the window then shows can
+ * only be its own drawing.
+ *
+ * Promised result: a Tasks row whose card is put aside shows that card, a
+ * share switch stands at its new value and a removed note is gone, with
+ * nothing yet at the first mate's computer; a press only that computer can
+ * judge, in a task's browser, a panel or a call on another device, reads as
+ * working and draws nothing as done; one not made says why where it was
+ * pressed. Data: tasks with a card put aside, a shared card with a note, a
+ * panel with background work, a crewmate's browser and a call. Completion
+ * signal: the first mate's own cards, link, panel store and call, read at its
+ * computer. Platform prerequisites: none beyond a desktop; the voice and the
+ * share service are stand-ins. Shared resources: none.
+ */
+
+const PROJECT = "repo-harbour";
+const SHARED = "Choose the survey's first harbour";
+const NOTE = "Start with the north basin";
+const PANEL = "phone-tally";
+const PANEL_SOURCE = join(process.cwd(), "tests", "fixtures", "phone-panels", PANEL);
+const legCard = (leg: string) => `Which buoy marks ${leg}?`;
+
+type Two = Awaited<ReturnType<typeof harbour>>;
+
+/** Each of `legs` is a task whose question was put aside at the first mate's computer. */
+async function harbour(legs: readonly string[], link?: LinkSpeed) {
+  const userDataDir = scratchDir("infinitary-last-presses-");
+  const { repoDir } = seedRepo(userDataDir);
+  seedGrokVoicePicked(userDataDir);
+  seedPersonalWorkspace(userDataDir, PANEL_SOURCE, PANEL);
+  const db = openDatabase(userDataDir);
+  const keys = new Map<string, string>();
+  try {
+    seedProject(db, { id: PROJECT, path: repoDir, name: "harbour", key: "HAR", runsOn: null });
+    const tasks = new TaskService({ db, strict: true });
+    const cards = new CardStore(db);
+    const card = { meta: "crewmate", author: "crewmate", priority: 20, status: "ready" } as const;
+    cards.upsert({
+      ...card,
+      id: "shared",
+      title: SHARED,
+      createdAt: Date.now(),
+      body: "<p>The survey boat leaves on the morning tide.</p>",
+      actions: [{ id: "north", label: "The north basin", default: true }],
+    });
+    legs.forEach((leg, index) => {
+      const worktreeDir = join(userDataDir, "worktrees", leg);
+      mkdirSync(worktreeDir, { recursive: true });
+      const { key } = seedTask(tasks, {
+        id: leg,
+        title: `Sound ${leg}`,
+        repoId: PROJECT,
+        status: "idle",
+        worktreeDir,
+        intent: { goal: `Sound ${leg}.`, userWords: `Sound ${leg}.` },
+      });
+      keys.set(leg, key);
+      cards.upsert({
+        ...card,
+        id: `card-${leg}`,
+        taskId: leg,
+        title: legCard(leg),
+        createdAt: Date.now() + index + 1,
+        minimized: true,
+        body: "<p>Two buoys carry the same number.</p>",
+        actions: [{ id: "red", label: "The red one", default: true }],
+      });
+    });
+  } finally {
+    db.close();
+  }
+  const share = await shareService();
+  share.standIn.previews = true;
+  const voice = new VoiceStandIn();
+  const env = {
+    ...HOME,
+    INFINITARY_SHARE_SERVICE_URL: share.address,
+    INFINITARY_LIVE_VOICE_GROK_URL: await voice.start(),
+  };
+  const servicesClose = () => Promise.all([share.close(), voice.stop()]);
+  const two = await distantHome(
+    () => launchApp({ userDataDir, withMockProvider: true, scenarios: [taskBrowserJourneys], env }),
+    link,
+  ).catch(async (error: unknown) => {
+    await servicesClose();
+    throw error;
+  });
+  await resizeWindow(two.view.app, two.page, { width: 1600, height: 900 });
+  const { close } = two;
+  return Object.assign(two, {
+    share,
+    key: (leg: string) => keys.get(leg) as string,
+    close: async () => {
+      await close();
+      await servicesClose();
+    },
+  });
+}
+
+const shownId = (id: string) =>
+  `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${id}"]`;
+const asideAtHome = async (two: Two, id: string) =>
+  (await two.home.page.evaluate(() => window.infinitary.cards.list())).find(
+    (card) => card.id === id,
+  )?.minimized === true;
+
+const sharePanel = (page: Page) => page.locator("[data-share-panel]");
+const switchNamed = (name: string, on: boolean) =>
+  `[data-share-panel] [role="switch"][aria-label=${JSON.stringify(name)}][aria-checked="${on}"]`;
+const decisionSwitch = (page: Page) =>
+  sharePanel(page).getByRole("switch", { name: m.cardShareShowDecision() });
+const postSwitch = (page: Page) =>
+  sharePanel(page).getByRole("switch", { name: m.cardSharePosts() });
+const homeLink = (two: Two) =>
+  two.home.page.evaluate(
+    async () => (await window.infinitary.cardLinks.card("shared")).link?.showDecision,
+  );
+const homeNotes = async (two: Two) =>
+  (await two.home.page.evaluate(() => window.infinitary.cardLinks.input("shared")))?.now.length;
+
+async function openShare(page: Page): Promise<void> {
+  await showCard(page, SHARED);
+  await stageAtRest(page);
+  await shownEntry(page)
+    .locator("[data-card-share]")
+    .getByRole("button", { name: m.cardShareMenu() })
+    .click();
+  await page.getByRole("menuitem", { name: m.cardShareOpen() }).click();
+  await expect(postSwitch(page)).toBeVisible();
+}
+const closeShare = (page: Page) =>
+  sharePanel(page).getByRole("button", { name: m.cardShareClose(), exact: true }).click();
+
+/** Shares the card from the controlling window, and gives the address a reader opens. */
+async function share(page: Page): Promise<string> {
+  await openShare(page);
+  await sharePanel(page).locator("[data-share-create]").click();
+  const url = sharePanel(page).locator("[data-share-link-url]");
+  await expect(url).toHaveText(/#[A-Za-z0-9_-]{43}$/);
+  return (await url.textContent()) ?? "";
+}
+
+const notesView = (page: Page) => page.locator('[data-link-input-panel="shared"]');
+const notes = (page: Page) => notesView(page).locator("[data-link-note]");
+const removeNote = (page: Page) =>
+  notes(page).first().getByRole("button", { name: m.cardLinkNoteRemove() });
+async function openNotes(page: Page, count: number): Promise<void> {
+  await shownEntry(page).locator('[data-card-link-input="shared"]').click();
+  await expect(notes(page)).toHaveCount(count);
+}
+
+/** A page whose crewmate finishes with it at once, so its browser stands open and nobody drives. */
+async function servePage() {
+  const server = createServer((request, response) => {
+    const plain = request.url === "/ready";
+    response.writeHead(200, { "content-type": plain ? "text/plain" : "text/html; charset=utf-8" });
+    response.end(
+      plain
+        ? "yes"
+        : `<!doctype html><title>Sign up</title><label>Name <input id="name"></label>
+           <button id="send">Send</button><p>${TASK_BROWSER_READY_WORDS}</p><p id="out"></p>
+           <script>document.getElementById("send").onclick = () => {
+             document.getElementById("out").textContent = "Thanks, " + document.getElementById("name").value;
+           };</script>`,
+    );
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return {
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`,
+    close: () => {
+      server.closeAllConnections();
+      server.close();
+    },
+  };
+}
+
+/** Has a crewmate open `url`, then shows its browser here with the person holding the page. */
+async function holdBrowser(two: Two, url: string) {
+  const { home, page } = two;
+  const title = `${TASK_BROWSER_WATCH_MARKER}${url} as Sam`;
+  await promptInput(home.page).fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+  await promptInput(home.page).press("Enter");
+  const task = () =>
+    home.page.evaluate(async (wanted) => {
+      const row = (await window.infinitary.tasks.board()).tasks.find((one) => one.title === wanted);
+      return row ? window.infinitary.tasks.detail(row.id) : null;
+    }, title);
+  await expect.poll(async () => (await task())?.outcome ?? "", { timeout: 90_000 }).toMatch(/\S/);
+  const made = await task();
+  if (!made) throw new Error("The crewmate's task is not on the board.");
+  await openRecord(page, made.key, made.id);
+  await taskFact(recordCard(page), "browser").locator("[data-browser-open]").click();
+  const view = browserView(page, made.id);
+  await expect(view).toHaveAttribute("data-browser-state", "nobody", { timeout: 30_000 });
+  await view.getByRole("button", { name: TAKE_CONTROL_LABEL }).click();
+  await expect(view).toHaveAttribute("data-browser-state", "captain");
+  return { id: made.id, view };
+}
+type Browser = Awaited<ReturnType<typeof holdBrowser>>;
+const reload = ({ view }: Browser) => view.getByRole("button", { name: m.cardBrowserReload() });
+const working = ({ view }: Browser) => view.locator("[data-working]");
+const openAgain = ({ view }: Browser) => view.locator("[data-browser-open-again] button");
+async function openStop(page: Page, { view }: Browser) {
+  await view.locator('[aria-haspopup="menu"]').click();
+  return page.locator('[role="menu"] [data-menu-item="stop"]');
+}
+
+const tally = (page: Page, words: string) =>
+  panelBody(page, PANEL).getByRole("button", { name: words });
+const PANEL_WORKING = `[data-side-panel="${PANEL}"] [data-side-panel-running]`;
+
+const CALL = '[data-other-call="row"]';
+/** Starts a call in the first mate's own window, which the controlling one then names. */
+async function callAtHome({ home, page }: Two): Promise<void> {
+  await pressKey(home.page.getByRole("button", { name: m.uiCallStart() }), "Enter");
+  await expect(home.page.locator("[data-call-row]")).toHaveAttribute("data-call-row", "live", {
+    timeout: 30_000,
+  });
+  await expect(page.locator(CALL)).toContainText(HOME_NAME);
+}
+
+test("a Tasks row whose card is put aside shows that card before the link carries the press", async () => {
+  test.setTimeout(240_000);
+  const two = await harbour(["leg-one", "leg-two"]);
+  const { page, link, key } = two;
+  try {
+    await test.step("the card stands in front at the press, and the first mate then holds it brought back", async () => {
+      link.hold("to the home");
+      await pressRow(page, key("leg-one"));
+      await expect(page.locator(shownId("card-leg-one"))).toBeVisible();
+      await expect(recordCard(page)).toHaveCount(0);
+      expect(await asideAtHome(two, "card-leg-one")).toBe(true);
+      link.release();
+      await expect.poll(() => asideAtHome(two, "card-leg-one")).toBe(false);
+      await expect(page.locator(shownId("card-leg-one"))).toBeVisible();
+    });
+
+    await test.step("a press the drop took goes back aside with the reason, and is not made later", async () => {
+      link.hold("to the home");
+      await pressRow(page, key("leg-two"));
+      await expect(page.locator(shownId("card-leg-two"))).toBeVisible();
+      link.cut();
+      link.release();
+      await expect(shownCard(page, legCard("leg-two"))).toHaveCount(0, { timeout: 30_000 });
+      await expect(page.getByText(m.phoneJoinUnconfirmed())).toBeVisible();
+      await inReach(page);
+      expect(await asideAtHome(two, "card-leg-two")).toBe(true);
+    });
+  } finally {
+    await two.close();
+  }
+});
+
+test("a share switch and a removed note are drawn before the link carries them, and one not made goes back", async () => {
+  test.setTimeout(240_000);
+  const two = await harbour([]);
+  const { page, link } = two;
+  try {
+    const url = await share(page);
+    await test.step("both switches stand at their new value with nothing changed at the first mate's", async () => {
+      await expect(decisionSwitch(page)).not.toBeChecked();
+      await expect(postSwitch(page)).toBeChecked();
+      link.hold("to the home");
+      await decisionSwitch(page).click();
+      await expect(decisionSwitch(page)).toBeChecked();
+      await focusOn(postSwitch(page));
+      await page.keyboard.press("Space");
+      await expect(postSwitch(page)).not.toBeChecked();
+      expect(await homeLink(two)).toBe(false);
+      link.release();
+      await expect.poll(() => homeLink(two)).toBe(true);
+      await expect(decisionSwitch(page)).toBeChecked();
+      await expect(postSwitch(page)).not.toBeChecked();
+      await closeShare(page);
+    });
+
+    const reader = await shareViewer(two.share.address, url, "Ana");
+    await reader.note(NOTE);
+    await reader.note(`${NOTE} again`);
+    await test.step("a removed note is gone at the press", async () => {
+      await openNotes(page, 2);
+      link.hold("to the home");
+      await removeNote(page).click();
+      await expect(notes(page)).toHaveCount(1);
+      expect(await homeNotes(two)).toBe(2);
+      link.release();
+      await expect.poll(() => homeNotes(two)).toBe(1);
+      await expect(notes(page)).toHaveCount(1);
+    });
+
+    await test.step("a note the share service would not remove comes back with the reason", async () => {
+      two.share.standIn.removeFails = 503;
+      await pressKey(removeNote(page), "Enter");
+      await expect(notes(page).getByRole("alert")).toHaveText(m.cardLinkNoteRemoveFailed(), {
+        timeout: 30_000,
+      });
+      expect(await homeNotes(two)).toBe(1);
+      reader.close();
+    });
+  } finally {
+    await two.close();
+  }
+});
+
+test("a press only the first mate's computer can judge reads as working before the link carries it", async () => {
+  test.setTimeout(300_000);
+  const two = await harbour([]);
+  const { page, link } = two;
+  const site = await servePage();
+  try {
+    await test.step("a button inside a panel marks its panel, and its count waits for the answer", async () => {
+      await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator(PANEL_WORKING)).toHaveCount(0);
+      link.hold("to the home");
+      await pressKey(tally(page, "Add one"), "Enter");
+      await expect(page.locator(PANEL_WORKING)).toBeVisible();
+      await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible();
+      link.release();
+      await expect(panelBody(page, PANEL).getByText("Tally 1")).toBeVisible();
+      await expect(page.locator(PANEL_WORKING)).toHaveCount(0);
+    });
+
+    await test.step("Try again on a panel whose work stopped reads as working", async () => {
+      await pressKey(tally(page, "End work"), "Enter");
+      const details = await openPanelStatus(page, PANEL);
+      const again = details.getByRole("button", { name: BACKGROUND_RETRY });
+      link.hold("to the home");
+      await pressKey(again, "Enter");
+      await expect(details).toContainText(m.uiButtonPending());
+      link.release();
+      await expect(page.locator(`[data-panel-status-mark="${PANEL}"]`)).toHaveCount(0, {
+        timeout: 30_000,
+      });
+    });
+
+    await test.step("End on another device's call reads as working, with the call still on there", async () => {
+      await callAtHome(two);
+      link.hold("to the home");
+      await pressKey(page.locator(`${CALL} [data-call-end]`), "Enter");
+      await expect(page.locator(CALL)).toHaveText(m.uiButtonPending());
+      await expect(two.home.page.locator("[data-call-row]")).toHaveCount(1);
+      link.release();
+      await expect(page.locator(CALL)).toHaveCount(0);
+      await expect(two.home.page.locator("[data-call-row]")).toHaveCount(0);
+    });
+
+    await test.step("Reload, Stop and Open again in a task's browser each read as working", async () => {
+      const browser = await holdBrowser(two, site.url);
+      link.hold("to the home");
+      await reload(browser).click();
+      await expect(working(browser)).toBeVisible();
+      link.release();
+      await expect(working(browser)).toHaveCount(0);
+
+      const stop = await openStop(page, browser);
+      link.hold("to the home");
+      await stop.click();
+      await expect(working(browser)).toBeVisible();
+      await expect(browser.view).toHaveAttribute("data-browser-state", "captain");
+      link.release();
+      await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
+
+      link.hold("to the home");
+      await openAgain(browser).click();
+      await expect(browser.view.locator("[data-browser-open-again]")).toContainText(
+        m.uiButtonPending(),
+      );
+      await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
+      link.release();
+      await expect(browser.view).not.toHaveAttribute("data-browser-state", "stopped");
+    });
+  } finally {
+    await two.close();
+    site.close();
+  }
+});
+
+test("out of reach, the last presses are refused where they are made and nothing lands afterwards", async () => {
+  test.setTimeout(240_000);
+  const two = await harbour(["leg-one"]);
+  const { page, key } = two;
+  try {
+    await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible({ timeout: 30_000 });
+    await share(page);
+    await two.without(async () => {
+      await outOfReach(page);
+      const refused = sharePanel(page).getByRole("alert").filter({ hasText: HOME_NAME });
+      await decisionSwitch(page).click();
+      await expect(refused).toHaveCount(1);
+      await expect(decisionSwitch(page)).not.toBeChecked();
+      await closeShare(page);
+      await pressRow(page, key("leg-one"));
+      await expect(shownCard(page, legCard("leg-one"))).toHaveCount(0);
+      await expect(page.locator('[data-composer-notice="press"]')).toContainText(HOME_NAME);
+      await pressKey(tally(page, "Add one"), "Enter");
+      await expect(page.locator(PANEL_WORKING)).toHaveCount(0);
+    });
+    await inReach(page);
+    await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible({ timeout: 30_000 });
+    expect(await homeLink(two)).toBe(false);
+    expect(await asideAtHome(two, "card-leg-one")).toBe(true);
+  } finally {
+    await two.close();
+  }
+});
+
+/** The approved plan's figure: each press drawn within 100 ms at 190 ms and 2% loss, by mouse and by keyboard. */
+const PRESS_BUDGET_MS = 100;
+const ROUNDS = 3;
+
+test("the last presses are drawn within a tenth of a second on a distant link", {
+  tag: PERF_TAG,
+}, async () => {
+  test.setTimeout(600_000);
+  const rounds = Array.from({ length: ROUNDS }, (_, index) => index);
+  const two = await harbour(
+    rounds.map((round) => `leg-${round}`),
+    { roundTripMs: 190, loss: 0.02 },
+  );
+  const { page, key } = two;
+  const site = await servePage();
+  const atPress: number[] = [];
+  const asWorking: number[] = [];
+  const time = async (
+    times: number[],
+    name: string,
+    drawn: Parameters<typeof drawnAfter>[1],
+    press: () => Promise<void>,
+    pressed?: Parameters<typeof drawnAfter>[0],
+  ) => {
+    const ms = await drawnAfter(page.locator(":root"), drawn, press, "press", pressed);
+    times.push(ms);
+    test.info().annotations.push({ type: name, description: `${ms.toFixed(1)} ms` });
+  };
+  try {
+    for (const round of rounds) {
+      const leg = `leg-${round}`;
+      await time(
+        atPress,
+        "Tasks row of a card put aside",
+        { selector: shownId(`card-${leg}`) },
+        () => pressRow(page, key(leg)),
+        nowFrame(page).locator(":root"),
+      );
+    }
+
+    const url = await share(page);
+    for (const round of rounds) {
+      const on = round % 2 === 0;
+      await expect(decisionSwitch(page)).toBeChecked({ checked: !on });
+      await time(
+        atPress,
+        "share decision switch",
+        { selector: switchNamed(m.cardShareShowDecision(), on) },
+        () =>
+          round === 1 ? pressKey(decisionSwitch(page), "Enter") : decisionSwitch(page).click(),
+      );
+      await time(
+        atPress,
+        "share posts switch",
+        { selector: switchNamed(m.cardSharePosts(), !on) },
+        () => (round === 1 ? pressKey(postSwitch(page), "Enter") : postSwitch(page).click()),
+      );
+    }
+    await expect.poll(() => homeLink(two)).toBe(true);
+    await closeShare(page);
+
+    const reader = await shareViewer(two.share.address, url, "Ana");
+    const ids = [];
+    for (const round of rounds) ids.push(await reader.note(`${NOTE} ${round}`));
+    await openNotes(page, ROUNDS);
+    for (const round of rounds) {
+      const id = await notes(page).first().getAttribute("data-link-note");
+      await time(
+        atPress,
+        "remove a note",
+        { selector: `[data-link-note="${id}"]`, gone: true },
+        () => (round === 1 ? pressKey(removeNote(page), "Enter") : removeNote(page).click()),
+      );
+    }
+    await expect.poll(() => homeNotes(two)).toBe(0);
+    reader.close();
+    await page.keyboard.press("Escape");
+
+    await expect(panelBody(page, PANEL).getByText("Tally 0")).toBeVisible({ timeout: 30_000 });
+    for (const round of rounds) {
+      await time(
+        asWorking,
+        "panel button",
+        { selector: PANEL_WORKING },
+        () => pressKey(tally(page, "Add one"), "Enter"),
+        panelBody(page, PANEL).locator(":root"),
+      );
+      await expect(panelBody(page, PANEL).getByText(`Tally ${round + 1}`)).toBeVisible();
+      await expect(page.locator(PANEL_WORKING)).toHaveCount(0);
+    }
+
+    for (const round of rounds) {
+      await callAtHome(two);
+      const end = page.locator(`${CALL} [data-call-end]`);
+      await time(
+        asWorking,
+        "end another device's call",
+        { selector: `${CALL} [aria-busy="true"]` },
+        () => (round === 1 ? end.click() : pressKey(end, "Enter")),
+      );
+      await expect(page.locator(CALL)).toHaveCount(0);
+    }
+
+    const browser = await holdBrowser(two, site.url);
+    const mark = { selector: `${SHOWN_ENTRY} [data-task-browser] [data-working]` };
+    for (const round of rounds) {
+      await time(asWorking, "browser reload", mark, () =>
+        round === 1 ? pressKey(reload(browser), "Enter") : reload(browser).click(),
+      );
+      await expect(working(browser)).toHaveCount(0);
+    }
+    const stop = await openStop(page, browser);
+    await time(asWorking, "browser stop", mark, () => stop.click());
+    await expect(browser.view).toHaveAttribute("data-browser-state", "stopped");
+    await time(
+      asWorking,
+      "browser open again",
+      { selector: `${SHOWN_ENTRY} [data-browser-open-again] [aria-busy="true"]` },
+      () => pressKey(openAgain(browser), "Enter"),
+    );
+    await expect(browser.view).not.toHaveAttribute("data-browser-state", "stopped");
+
+    measured("last press shown at the press, at 190 ms and 2% loss", atPress, PRESS_BUDGET_MS);
+    measured("last press reading as working, at 190 ms and 2% loss", asWorking, PRESS_BUDGET_MS);
+  } finally {
+    await two.close();
+    site.close();
+  }
+});

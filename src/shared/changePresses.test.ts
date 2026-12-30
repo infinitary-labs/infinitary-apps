@@ -91,7 +91,7 @@ describe("the change table", () => {
       /^inf:(converse$|conversation:|firstmate:|tasks?:)/.test(channel),
     );
     expect(talkAndTasks.length).toBeGreaterThan(10);
-    expect(talkAndTasks.filter((channel) => !CHANGE_PRESSES[channel])).toEqual([]);
+    expect(talkAndTasks.filter((channel) => !Object.hasOwn(CHANGE_PRESSES, channel))).toEqual([]);
   });
 
   it("reads each message and task press off its own request", () => {

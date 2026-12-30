@@ -48,8 +48,8 @@ export function useOtherCallEnd(call: OtherCall | null): { refused: string | nul
 
 /**
  * Ends the call on another device; false when there is none. It shows as
- * working until the first mate's computer says it is over, so an end that
- * never arrived never looks like one that did.
+ * working until the first mate's computer answers, and as on until it says the
+ * call is over, so an end that never arrived never looks like one that did.
  */
 export function endOtherCall(): boolean {
   const call = callElsewhere();

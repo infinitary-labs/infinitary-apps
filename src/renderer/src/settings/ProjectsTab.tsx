@@ -31,6 +31,7 @@ import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
 import { runsOnWhere, useWorkComputers } from "./RunsOn";
 import { LABEL_GAP, SettingError } from "./settingRows";
 import { useListedProjects } from "./useListedProjects";
+import { useSettingSave } from "./useSettingSave";
 
 /**
  * The Projects settings tab: the managed fleet (decision D-8, fleet-root

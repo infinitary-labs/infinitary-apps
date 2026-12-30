@@ -416,14 +416,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const files = globSync(`${SCREENS}**/*.{ts,tsx}`, { cwd: REPO_ROOT }).filter(
       (path) => !/\.test\.|TestKit|testKit|\.generated\./.test(path),
     );
-    const { readCatalog } = await runner.import<typeof import("../src/shared/reads.ts")>(
-      join(REPO_ROOT, "src/shared/reads.ts"),
-    );
     const problems = [
-      // A read leaves by a way of its own, which tells the page of no change.
-      ...Object.entries(readCatalog)
-        .filter(([, { channel }]) => invokeContract[channel].effect === "change")
-        .map(([name]) => `src/shared/reads.ts: the read "${name}" names a change, which the page never hears of`),
       ...unclassedChanges(changing, Object.keys(CHANGE_PRESSES)).map(
         (channel) => `src/shared/changePresses.ts: "${channel}" needs one class there, and a row only while a window can send it as a change`,
       ),

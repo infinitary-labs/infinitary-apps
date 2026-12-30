@@ -2,6 +2,7 @@ import type { Card } from "@shared/cards";
 import { endedLineOf } from "@shared/endedCard";
 import type { TaskBoard, TaskDetail } from "@shared/tasks";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../../../tests/helpers/deferred";
 import { shownEntry } from "../../app/stack";
 import { COLUMN_ATTRIBUTE } from "../../app/stage/columnFocus";
 import { useShellStore } from "../../app/store";
@@ -76,7 +77,7 @@ describe("opening a task whose card is put aside", () => {
   const boardWith = (id: string) =>
     ({ tasks: [{ id: "t9", status: "open", waitingCardId: id }] }) as unknown as TaskBoard;
   const pressRow = () => {
-    const held = Promise.withResolvers<void>();
+    const held = deferred<void>();
     const minimize = vi.fn(() => held.promise);
     const list = vi.fn(async () => useShellStore.getState().cards);
     const infinitary = throughDoor({ cards: { minimize, list } });

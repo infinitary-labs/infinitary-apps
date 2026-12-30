@@ -92,16 +92,19 @@ export function useAutomationRules() {
     [apply, heard],
   );
 
-  /** One press on one rule, whose answer is that rule: a push meanwhile was not taken, so the list is read again. */
+  /** One press on one rule, whose answer is that rule, or null once the press removed it: a push meanwhile was not taken, so the list is read again. */
   const press = async (
-    write: () => Promise<AutomationRule>,
+    id: string | undefined,
+    write: () => Promise<AutomationRule | null>,
     draw: SettingDraw<Rules> | undefined,
     at: string,
   ): Promise<boolean> => {
     const made = await save(
       async () => {
         const rule = await plain(write);
-        home.current = withRule(home.current, rule);
+        home.current = rule
+          ? withRule(home.current, rule)
+          : home.current.filter((one) => one.id !== id);
         return home.current;
       },
       draw,
@@ -119,6 +122,7 @@ export function useAutomationRules() {
     refresh,
     setState: (id: string, change: "pause" | "resume") =>
       press(
+        id,
         () => window.infinitary.automation.setState(id, change),
         drawn(id, change === "pause" ? paused : resumed),
         rowAt(id, "state"),
@@ -140,6 +144,7 @@ export function useAutomationRules() {
       let answer: AutomationRule | undefined;
       await orSay(
         press(
+          id,
           async () => {
             answer = await window.infinitary.automation.save(request);
             return answer;
@@ -153,7 +158,7 @@ export function useAutomationRules() {
     },
     /** A rule kept in a file, as its newest commit has it: what that comes to is the home's to say. */
     applyFile: (id: string, commit: string) =>
-      press(() => window.infinitary.automation.apply(id, commit), undefined, rowAt(id, "file")),
+      press(id, () => window.infinitary.automation.apply(id, commit), undefined, rowAt(id, "file")),
     remove: (id: string) =>
       send(
         () => plain(() => window.infinitary.automation.delete(id)),

@@ -13,7 +13,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
@@ -49,7 +49,10 @@ import { INFINITARY_COMMAND } from "../commandWords";
  * The switch in Settings is the connection's pause (INF-1567, the
  * captain's direction C): off, the command refuses and the rule is told
  * nothing, while the mark and the log stay. Deleting, in Settings'
- * Data section, removes the folder.
+ * Data section, removes the folder, keeping only SHA-256 request-id digests,
+ * event ids and first-recorded times in a sibling file
+ * (`inbox-request-ids.jsonl`, 0600) so retries after turning the inbox back
+ * on still answer duplicate without keeping note text or plaintext ids.
  */
 
 export const INBOX_EVENT: IntegrationEventSpec = {
@@ -84,13 +87,16 @@ type EventLine = {
 };
 type HandledLine = { seq: number; type: "handled"; id: string; at: number };
 type Line = EventLine | HandledLine;
+type DeletedRequestLine = { sha256: string; id: string; at: number };
 
-/** What a drop answers at once: the event's id and whether this drop recorded it. */
+/** What a drop answers at once: the event's id, when it was first recorded, and whether this drop recorded it. */
 export type InboxReceipt = {
   event: string;
   recorded: boolean;
   /** The request id was seen before: the earlier event's id, recorded once. */
   duplicate?: true;
+  /** When the event was first recorded, as an ISO timestamp. */
+  at: string;
   /** How many turned-on rules listen; none means nothing wakes the first mate. */
   listening: number;
 };
@@ -251,8 +257,9 @@ export class Inbox {
     return INBOX_ID;
   }
 
-  /** Delete it: the mark and the log go, so the command is off. */
+  /** Delete it: the mark and the log go while hashed request ids stay beside the folder, so the command is off and retries still answer duplicate. */
   delete(): void {
+    this.keepDeletedRequestIds();
     rmSync(this.options.dir, { recursive: true, force: true });
   }
 
@@ -392,8 +399,16 @@ export class Inbox {
     const earlier =
       input.requestId === undefined
         ? undefined
-        : lines.find((line) => line.type === "event" && line.request_id === input.requestId);
-    if (earlier) return { event: earlier.id, recorded: false, duplicate: true, listening };
+        : (lines.find((line) => line.type === "event" && line.request_id === input.requestId) ??
+          this.deletedRequests().get(requestIdHash(input.requestId)));
+    if (earlier)
+      return {
+        event: earlier.id,
+        recorded: false,
+        duplicate: true,
+        at: new Date(earlier.at).toISOString(),
+        listening,
+      };
     const event: EventLine = {
       seq: (lines.at(-1)?.seq ?? 0) + 1,
       type: "event",
@@ -406,7 +421,7 @@ export class Inbox {
     this.append(event);
     // A bridge expects its answer in seconds: the rules look now, not at the next minute.
     this.wake.dropped();
-    return { event: event.id, recorded: true, listening };
+    return { event: event.id, recorded: true, at: new Date(event.at).toISOString(), listening };
   }
 
   private receipts(after: number): { receipts: InboxReceiptLine[]; cursor: number; more: boolean } {
@@ -465,10 +480,10 @@ export class Inbox {
 
   /** The folders a warning was raised for, kept with the inbox; Delete in Data removes them. */
   private warnedFolders(): string[] {
+    const text = this.readOptional(this.path("old-name-warned.json"));
+    if (text === undefined) return [];
     try {
-      const folders = JSON.parse(
-        readFileSync(this.path("old-name-warned.json"), "utf8"),
-      ) as unknown;
+      const folders = JSON.parse(text) as unknown;
       return Array.isArray(folders)
         ? folders.filter((folder): folder is string => typeof folder === "string")
         : [];
@@ -478,8 +493,10 @@ export class Inbox {
   }
 
   private oldName(): { at: number; cwd: string } | undefined {
+    const text = this.readOptional(this.path("old-name.json"));
+    if (text === undefined) return undefined;
     try {
-      const record = JSON.parse(readFileSync(this.path("old-name.json"), "utf8")) as unknown;
+      const record = JSON.parse(text) as unknown;
       if (
         record &&
         typeof record === "object" &&
@@ -490,28 +507,21 @@ export class Inbox {
       )
         return { at: record.at, cwd: record.cwd };
     } catch {
-      // Never run, or a record cut by a crash mid-write: nothing to show.
+      // A record cut by a crash mid-write: nothing to show.
     }
     return undefined;
   }
 
   private key(): string | undefined {
-    try {
-      const line = readFileSync(this.path("key"), "utf8");
-      const [header, key] = line.trim().split(": ");
-      return header === AXI_KEY_HEADER && key && /^[0-9a-f]{64}$/.test(key) ? key : undefined;
-    } catch {
-      return undefined;
-    }
+    const line = this.readOptional(this.path("key"));
+    if (line === undefined) return undefined;
+    const [header, key] = line.trim().split(": ");
+    return header === AXI_KEY_HEADER && key && /^[0-9a-f]{64}$/.test(key) ? key : undefined;
   }
 
   private lines(): Line[] {
-    let text: string;
-    try {
-      text = readFileSync(this.path("events.jsonl"), "utf8");
-    } catch {
-      return [];
-    }
+    const text = this.readOptional(this.path("events.jsonl"));
+    if (text === undefined) return [];
     return text.split("\n").flatMap((raw) => {
       if (!raw.trim()) return [];
       try {
@@ -525,12 +535,84 @@ export class Inbox {
 
   private append(line: Line): void {
     this.folder();
-    appendFileSync(this.path("events.jsonl"), `${JSON.stringify(line)}\n`, { mode: 0o600 });
+    this.appendPrivate(this.path("events.jsonl"), `${JSON.stringify(line)}\n`);
   }
 
-  private folder(): void {
-    mkdirSync(this.options.dir, { recursive: true, mode: 0o700 });
-    chmodSync(this.options.dir, 0o700);
+  private deletedRequestsPath(): string {
+    return join(dirname(this.options.dir), `${basename(this.options.dir)}-request-ids.jsonl`);
+  }
+
+  private deletedRequests(
+    text = this.readOptional(this.deletedRequestsPath()),
+  ): Map<string, DeletedRequestLine> {
+    const seen = new Map<string, DeletedRequestLine>();
+    if (text === undefined) return seen;
+    for (const raw of text.split("\n")) {
+      if (!raw.trim()) continue;
+      try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          "sha256" in parsed &&
+          "id" in parsed &&
+          "at" in parsed &&
+          typeof parsed.sha256 === "string" &&
+          /^[0-9a-f]{64}$/.test(parsed.sha256) &&
+          typeof parsed.id === "string" &&
+          parsed.id.length > 0 &&
+          typeof parsed.at === "number" &&
+          Number.isFinite(parsed.at) &&
+          !seen.has(parsed.sha256)
+        )
+          seen.set(parsed.sha256, { sha256: parsed.sha256, id: parsed.id, at: parsed.at });
+      } catch {
+        // A line cut by a crash mid-write is ignored.
+      }
+    }
+    return seen;
+  }
+
+  /** Flush request-id digests before deleting the folder so an interrupted delete loses none. */
+  private keepDeletedRequestIds(): void {
+    const target = this.deletedRequestsPath();
+    const current = this.readOptional(target);
+    const existing = this.deletedRequests(current);
+    const added: DeletedRequestLine[] = [];
+    for (const line of this.lines()) {
+      if (line.type !== "event" || line.request_id === undefined) continue;
+      const sha256 = requestIdHash(line.request_id);
+      if (existing.has(sha256)) continue;
+      const entry: DeletedRequestLine = { sha256, id: line.id, at: line.at };
+      existing.set(sha256, entry);
+      added.push(entry);
+    }
+    if (added.length === 0) return;
+    this.folder(dirname(this.options.dir));
+    const prefix =
+      current !== undefined && current.length > 0 && !current.endsWith("\n") ? "\n" : "";
+    this.appendPrivate(
+      target,
+      `${prefix}${added.map((entry) => `${JSON.stringify(entry)}\n`).join("")}`,
+    );
+  }
+
+  private readOptional(path: string): string | undefined {
+    try {
+      return readFileSync(path, "utf8");
+    } catch {
+      return undefined;
+    }
+  }
+
+  private appendPrivate(path: string, data: string): void {
+    appendFileSync(path, data, { mode: 0o600 });
+    chmodSync(path, 0o600);
+  }
+
+  private folder(dir = this.options.dir): void {
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    chmodSync(dir, 0o700);
   }
 
   private path(name: string): string {
@@ -563,6 +645,10 @@ export class Inbox {
       return false;
     }
   }
+}
+
+function requestIdHash(requestId: string): string {
+  return createHash("sha256").update(requestId).digest("hex");
 }
 
 function summaryOf(line: EventLine): string {

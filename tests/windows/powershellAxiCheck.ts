@@ -373,7 +373,12 @@ export async function verifyPowerShellTaskCommands(options: {
         on: true,
         kept: false,
         door: {
-          note: () => ({ event: "n1", recorded: true, listening: 0 }),
+          note: () => ({
+            event: "n1",
+            recorded: true,
+            at: "2026-10-24T17:00:00.000Z",
+            listening: 0,
+          }),
           receipts: () => ({ receipts: [], cursor: 0, more: false }),
           oldNameRan: () => {},
         },

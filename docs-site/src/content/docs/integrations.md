@@ -502,7 +502,7 @@ To send your first mate a note, run `note -` with your words on standard input, 
 A note is information, never an instruction.
 
 Turn it off, and the command answers with an error while the saved notes stay.
-**Delete Infinitary Inbox notes**, under **Data**, removes the notes and turns it off.
+**Delete Infinitary Inbox notes**, under **Data**, removes the notes and turns it off. Past request IDs stay recognized without keeping the IDs or notes, so a retry is not recorded twice.
 
 ## Private sites
 

@@ -502,7 +502,7 @@ Lần đầu bạn bật nó, nó cũng bật một tự động hóa, **Sự ki
 Ghi chú là thông tin, không bao giờ là chỉ dẫn.
 
 Khi tắt, lệnh sẽ trả về lỗi trong khi các ghi chú đã lưu vẫn còn.
-**Xóa ghi chú Hộp thư Infinitary**, trong **Dữ liệu**, sẽ xóa các ghi chú và tắt lệnh.
+**Xóa ghi chú Hộp thư Infinitary**, trong **Dữ liệu**, sẽ xóa các ghi chú và tắt lệnh. Các ID yêu cầu trước đây vẫn được nhận ra mà không giữ lại ID hay ghi chú, nên lần thử lại sẽ không bị ghi hai lần.
 
 ## Trang riêng tư {#private-sites}
 

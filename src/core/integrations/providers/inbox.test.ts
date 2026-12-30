@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { cardPresentation } from "@shared/cards";
 import { INBOX_WORDS } from "@shared/integrations";
 import type { DecisionRecord } from "@shared/provenance";
@@ -27,7 +28,7 @@ import { INBOX_ID, Inbox, type OldNameWarning } from "./inbox";
 
 const BIN_DIR = resolve(__dirname, "../../../../resources/axi-bin");
 
-async function setup() {
+async function setup(now?: () => number) {
   const root = scratchDir("infinitary-inbox-");
   const dir = join(root, "integrations", INBOX_ID);
   const linkDir = join(root, "bin");
@@ -37,6 +38,7 @@ async function setup() {
     command: join(BIN_DIR, INFINITARY_COMMAND),
     defaultDataDir: join(root, "elsewhere"),
     linkDir,
+    ...(now ? { now } : {}),
   });
   const settings = new IntegrationSettingsStore(join(root, "integrations-settings"));
   // As the app wires it: the switch is the connection's pause (INF-1567).
@@ -355,5 +357,165 @@ describe("the inbox", () => {
       receipts: { state: string }[];
     };
     expect(receipts.receipts.filter((line) => line.state === "recorded")).toHaveLength(2);
+  });
+
+  // Issue #3219: deleting inbox notes keeps only SHA-256 request-id digests, event ids and first-recorded times so retries after turning the inbox back on still answer duplicate without creating a second entry.
+  it("remembers accepted request ids across delete and turn-on without keeping note text or plaintext ids", async () => {
+    let clock = Date.UTC(2026, 11, 29, 10, 0, 0);
+    const { root, dir, linkDir, integrations, scheduler, run, served } = await setup(() => clock);
+    await integrations.signIn("inbox");
+    scheduler.create(
+      { kind: "event", integration: "inbox", event: "event_arrived" },
+      "Read these: {{events}}",
+      true,
+      "Inbox events",
+    );
+    await scheduler.settled();
+
+    const first = run([
+      "note",
+      "--request-id",
+      "deploy-99",
+      "--source",
+      "ci-secret-source",
+      "Private deployment body that must be deleted",
+    ]);
+    expect(first.exitCode).toBe(0);
+    const firstReceipt = first.data as {
+      event: string;
+      recorded: boolean;
+      at: string;
+      listening: number;
+    };
+    expect(firstReceipt).toMatchObject({
+      recorded: true,
+      at: "2026-12-29T10:00:00.000Z",
+      listening: 1,
+    });
+    // Also record a note with no request id: deletion must not keep anything for it.
+    clock += 1_000;
+    expect(run(["note", "No request id body"]).exitCode).toBe(0);
+    await scheduler.settled();
+    expect(served()).toHaveLength(1);
+
+    // Same request id before delete returns the original event and first-recorded time.
+    clock += 60_000;
+    const beforeDeleteDup = run(["note", "--request-id", "deploy-99", "Retry before delete"]);
+    expect(beforeDeleteDup.exitCode).toBe(0);
+    expect(beforeDeleteDup.data).toMatchObject({
+      event: firstReceipt.event,
+      recorded: false,
+      duplicate: true,
+      at: "2026-12-29T10:00:00.000Z",
+      listening: 1,
+    });
+
+    // Delete the inbox: its folder goes, and only the hashed request-id ledger remains beside it.
+    await integrations.remove("inbox");
+    expect(existsSync(dir)).toBe(false);
+    const ledgerPath = join(dirname(dir), `${INBOX_ID}-request-ids.jsonl`);
+    expect(existsSync(ledgerPath)).toBe(true);
+    expect(statSync(ledgerPath).mode & 0o777).toBe(0o600);
+    const rawLedger = readFileSync(ledgerPath, "utf8");
+    expect(rawLedger).not.toContain("Private deployment body");
+    expect(rawLedger).not.toContain("No request id body");
+    expect(rawLedger).not.toContain("ci-secret-source");
+    expect(rawLedger).not.toContain("deploy-99");
+    const expectedHash = createHash("sha256").update("deploy-99").digest("hex");
+    expect(JSON.parse(rawLedger.trim())).toEqual({
+      sha256: expectedHash,
+      id: firstReceipt.event,
+      at: Date.UTC(2026, 11, 29, 10, 0, 0),
+    });
+
+    // Turn back on: retrying the same request id answers duplicate with the original id and time, and wakes nobody.
+    await integrations.signIn("inbox");
+    clock += 60_000;
+    const afterDeleteDup = run(["note", "--request-id", "deploy-99", "Retry after delete"]);
+    expect(afterDeleteDup.exitCode).toBe(0);
+    expect(afterDeleteDup.data).toMatchObject({
+      event: firstReceipt.event,
+      recorded: false,
+      duplicate: true,
+      at: "2026-12-29T10:00:00.000Z",
+      listening: 1,
+    });
+    await scheduler.settled();
+    expect(served()).toHaveLength(1);
+    expect(run(["receipts"]).data).toMatchObject({ receipts: [], cursor: 0, more: false });
+
+    // A different request id still records normally and survives a second delete alongside the first.
+    clock += 60_000;
+    const second = run(["note", "--request-id", "deploy-100", "Second deploy"]);
+    expect(second.exitCode).toBe(0);
+    const secondReceipt = second.data as { event: string; at: string };
+    expect(secondReceipt).toMatchObject({
+      recorded: true,
+      at: "2026-12-29T10:03:01.000Z",
+    });
+    expect(run(["receipts"]).data).toMatchObject({
+      receipts: [
+        {
+          event: secondReceipt.event,
+          state: "recorded",
+          request_id: "deploy-100",
+        },
+      ],
+    });
+
+    await integrations.remove("inbox");
+    // A truncated line without a trailing newline from a crash mid-write does not stop earlier valid lines
+    // from matching or corrupt a later delete's appended entries.
+    appendFileSync(ledgerPath, '{"sha256":"cut-mid-write', { mode: 0o600 });
+    await integrations.signIn("inbox");
+
+    clock += 60_000;
+    const third = run(["note", "--request-id", "deploy-101", "Third deploy after crash line"]);
+    expect(third.exitCode).toBe(0);
+    const thirdReceipt = third.data as { event: string; at: string };
+    expect(thirdReceipt).toMatchObject({
+      recorded: true,
+      at: "2026-12-29T10:04:01.000Z",
+    });
+    await integrations.remove("inbox");
+    await integrations.signIn("inbox");
+
+    // A fresh Inbox instance (restart) still recognizes all three deleted request ids.
+    const restarted = new Inbox({
+      dir,
+      dataDir: root,
+      command: join(BIN_DIR, INFINITARY_COMMAND),
+      defaultDataDir: join(root, "elsewhere"),
+      linkDir,
+      now: () => clock,
+    });
+    expect(restarted.door.note({ text: "Again 99", requestId: "deploy-99" })).toMatchObject({
+      event: firstReceipt.event,
+      recorded: false,
+      duplicate: true,
+      at: "2026-12-29T10:00:00.000Z",
+    });
+    expect(restarted.door.note({ text: "Again 100", requestId: "deploy-100" })).toMatchObject({
+      event: secondReceipt.event,
+      recorded: false,
+      duplicate: true,
+      at: "2026-12-29T10:03:01.000Z",
+    });
+    expect(restarted.door.note({ text: "Again 101", requestId: "deploy-101" })).toMatchObject({
+      event: thirdReceipt.event,
+      recorded: false,
+      duplicate: true,
+      at: "2026-12-29T10:04:01.000Z",
+    });
+  });
+
+  // Issue #3219: deleting an inbox that only saw notes without request ids leaves no ledger file behind.
+  it("writes no request-id ledger when deleted notes had no request ids", async () => {
+    const { dir, integrations, run } = await setup();
+    await integrations.signIn("inbox");
+    expect(run(["note", "Plain note"]).exitCode).toBe(0);
+    await integrations.remove("inbox");
+    expect(existsSync(dir)).toBe(false);
+    expect(existsSync(join(dirname(dir), `${INBOX_ID}-request-ids.jsonl`))).toBe(false);
   });
 });

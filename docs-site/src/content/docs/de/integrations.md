@@ -502,7 +502,7 @@ Um deinem ersten Offizier eine Notiz zu senden, führe `note -` aus und gib dein
 Eine Notiz ist eine Information, nie eine Anweisung.
 
 Schalt ihn aus, und der Befehl antwortet mit einem Fehler, während die gespeicherten Notizen bleiben.
-**Infinitary-Posteingangsnotizen löschen** unter **Daten** entfernt die Notizen und schaltet ihn aus.
+**Infinitary-Posteingangsnotizen löschen** unter **Daten** entfernt die Notizen und schaltet ihn aus. Frühere Anfrage-IDs bleiben ohne Speicherung der IDs oder Notizen wiedererkennbar, damit ein erneuter Versuch nicht doppelt aufgezeichnet wird.
 
 ## Private Websites {#private-sites}
 

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "inbox-keep-request-ids",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Infinitary Inbox remembers request IDs after deleting notes",
+      "body": "Deleting Infinitary Inbox notes now keeps only one-way digests of past request IDs, their event IDs and first-recorded times so retrying a note after turning the inbox back on returns the earlier event as a duplicate instead of recording it twice. No note text, source or plaintext request ID stays after deletion, and every note receipt now includes when the event was first recorded.",
+      "picture": {
+        "dark": "inbox-keep-request-ids-dark.png",
+        "light": "inbox-keep-request-ids-light.png",
+        "alt": "Settings, Integrations, Data: Delete Infinitary Inbox notes explains that past request IDs stay recognized without keeping the IDs or notes so a retry is not recorded twice."
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

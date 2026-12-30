@@ -161,8 +161,9 @@ Une tâche déjà commencée reste où elle est quand vous changez ce réglage.
 ## Se concentrer sur un projet {#focus-on-one-project}
 
 À partir de deux projets, la barre du haut affiche une pastille de projet.
-Appuyez dessus, ou appuyez sur ⇧⌘P (Ctrl+Shift+P sous Linux et Windows), pour ouvrir une rangée de vos projets.
+Appuyez sur son nom ou sa flèche, ou appuyez sur ⇧⌘P (Ctrl+Shift+P sous Linux et Windows), pour ouvrir une rangée de vos projets.
 Chaque pastille compte les tâches qui vous attendent, l'équipage qui travaille en ce moment et les tâches au repos sous En cours, comme une tâche qui attend ses vérifications.
+Appuyez sur un nombre pour ouvrir le tableau des tâches sur la liste de ce statut pour le projet ciblé ; chaque tâche y ouvre sa carte ou sa fiche.
 Choisissez un projet pour y concentrer la fenêtre.
 
 Tant qu’un projet a le focus :

@@ -1,0 +1,11 @@
+reviewed ar/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed de/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed es/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed fr/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed ja/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed ko/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed pt-br/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed ru/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed vi/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed zh-hans/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2
+reviewed zh-hant/projects.md #focus-on-one-project read=e59da382fee3e67a lines=fc999ee4,cb4336ad,d06e20b2

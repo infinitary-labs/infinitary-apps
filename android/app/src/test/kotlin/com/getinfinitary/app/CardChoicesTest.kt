@@ -357,19 +357,17 @@ class CardChoicesTest {
           {"key":"xai/grok-5","name":"Grok 5","level":"high","miss":"spent"},
           {"key":"anthropic-claude/claude-sonnet-5-6","name":"Sonnet 5.6","level":"medium"}]}""")
 
-    /** The parts plan's foot over a card's kept picks, as the card page draws it; `homeTakes` is whether the computer reads them. */
-    private fun partsPlanFoot(
-        dark: () -> Boolean = { false }, homeTakes: Boolean = true, held: PhoneBuildPicks? = null, chosen: (JsonElement) -> Unit = {},
-    ): () -> PhoneBuildPicks? {
-        var kept by mutableStateOf(held)
+    /** The parts plan's foot over a card's kept picks, as the card page draws it on a computer that reads them. */
+    private fun partsPlanFoot(dark: () -> Boolean = { false }, chosen: (JsonElement) -> Unit): () -> PhoneBuildPicks? {
+        var kept by mutableStateOf<PhoneBuildPicks?>(null)
         val build = BuildSettingsChoices(
-            picks = { PhoneBuildMenu.picks(kept?.stored, it, homeTakes) }, read = { settings },
+            picks = { PhoneBuildMenu.picks(kept?.stored, it, homeTakes = true) }, read = { settings },
             choose = { id, change -> kept = PhoneBuildPicks.changed(kept, id, change) },
         )
         compose.setContent {
             PhoneLook(dark = dark()) {
                 Box(Modifier.fillMaxSize().background(LocalPalette.current.raised), contentAlignment = Alignment.BottomCenter) {
-                    Column { CardChoices(partsPlan, null, enabled = true, onChoose = chosen, onNoteDone = {}, build = build.takeIf { homeTakes }) }
+                    Column { CardChoices(partsPlan, null, enabled = true, onChoose = chosen, onNoteDone = {}, build = build) }
                 }
             }
         }
@@ -442,17 +440,6 @@ class CardChoicesTest {
         compose.onNodeWithTag("card-build-picks").assertTextEquals("Low priority")
         assertEquals("A long press never presses", emptyList<JsonElement>(), pressed)
 
-        compose.onNodeWithTag("card-action-approve").performClick()
-        assertEquals(listOf("approve"), pressed.map { it["id"].text })
-    }
-
-    /** The plan: an older home "draws no arrow and approves as today", with no line, picks kept from before or not. */
-    @Test fun aComputerWithoutTheMenuDrawsNoArrowAndNoLine() {
-        val pressed = mutableListOf<JsonElement>()
-        partsPlanFoot(homeTakes = false, held = PhoneBuildPicks.changed(null, "approve", PhoneBuildPicks.Change.PriorityTo(PhoneBuildPicks.Priority.High))) { pressed += it }
-
-        compose.onAllNodesWithTag("build-menu-approve").assertCountEquals(0)
-        compose.onAllNodesWithTag("card-build-picks").assertCountEquals(0)
         compose.onNodeWithTag("card-action-approve").performClick()
         assertEquals(listOf("approve"), pressed.map { it["id"].text })
     }

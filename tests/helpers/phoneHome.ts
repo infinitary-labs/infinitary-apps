@@ -61,7 +61,6 @@ import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
 import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
 import { phoneBigHome } from "./phoneBigHome";
 import { crewAsks, olderHome, phoneBrowser } from "./phoneBrowser";
-import { phoneBuildPlanControls, phoneBuildPlanScenarios } from "./phoneBuildPlan";
 import { startPhoneCall } from "./phoneCall";
 import { phoneCapture } from "./phoneCapture";
 import { keepHarbourCardFiles } from "./phoneCardFiles";
@@ -146,9 +145,7 @@ export async function startPhoneHome(
   // The move-reach part opens the connection again at another port (`reach-another-start`).
   let port = await claimedPort();
   setPhoneHomeEnv(port);
-  const provider = await startMockProvider({
-    scenarios: [phoneRunCardCrew, ...phoneBuildPlanScenarios, ...crewAsks(options)],
-  });
+  const provider = await startMockProvider({ scenarios: [phoneRunCardCrew, ...crewAsks(options)] });
   const googleStandIn = await startPhoneGoogle();
   // INF-4794: the home's phone sender posts to a stand-in relay, which pushes to the part's simulator.
   const pushRelay = await startPhonePushRelay(controls?.push?.bind(controls));
@@ -295,7 +292,6 @@ export async function startPhoneHome(
   };
   const talk = phoneTalkControls(core, writes, until, (seen) => observations.push(seen));
   const runCard = phoneRunCardControls(core, until, () => provider.requestBodies());
-  const buildPlan = phoneBuildPlanControls(core, until);
   const sentRows = phoneSentRowControls(core);
   const taskBrowser = chrome.controls(core, until, () => provider.requestBodies());
   const within = async (promise: Promise<void>, failure: string) => {
@@ -3044,7 +3040,7 @@ export async function startPhoneHome(
           result = { ok: true, before: { ...readings } };
           await removeEveryDevice(core, await controlBody(request));
           break;
-        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the heavy cards, the catch-up commands, the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the Tasks search and the row moves of the talk-tasks part, the run card, the plan whose approval has a settings menu, the task's browser, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
+        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the heavy cards, the catch-up commands, the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the Tasks search and the row moves of the talk-tasks part, the run card, the task's browser, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??= await moveReach.command(`${request.method} ${command}`);
@@ -3066,7 +3062,6 @@ export async function startPhoneHome(
             (await cardReads.command(`${request.method} ${command}`)) ??
             (await shareStandIn.command(core, `${request.method} ${command}`)) ??
             (await runCard.command(`${request.method} ${command}`)) ??
-            (await buildPlan.command(`${request.method} ${command}`)) ??
             (await taskBrowser.command(`${request.method} ${command}`)) ??
             (await phoneFaceCommand(controls, `${request.method} ${command}`));
           result ??= await launch.command(`${request.method} ${command}`, () =>

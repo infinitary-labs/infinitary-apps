@@ -11,7 +11,7 @@ import {
   planCritique,
 } from "../e2e/scenarios/planCritique";
 import { clearPhoneCards } from "./phoneCrewCards";
-import { reviewMenu } from "./phoneSwipeFixture";
+import { untilHolds } from "./traceWait";
 
 /**
  * The build menu steps' fixture of the `cards-swipe` phone journey part
@@ -65,75 +65,64 @@ type BuildPlanState = {
   }[];
 };
 
-export function phoneBuildPlanControls(
-  core: Core,
-  until: (predicate: () => boolean) => Promise<void>,
-) {
-  let plan: { id: string; card: string } | undefined;
-  const { tasks, supervisor, cardDrafts } = core.services;
-  const filed = () => plan && tasks.get(plan.id)?.delivery?.requiredActionOffer?.chain?.filed;
+const plans = new WeakMap<Core, { id: string; card: string }>();
 
-  async function raise() {
-    for (const id of Object.values(filed()?.tasks ?? {}))
-      tasks.close(id, { status: "dropped", reason: "cancelled", actor: "host" });
-    await clearPhoneCards(core);
-    const menu = await reviewMenu(core);
-    const task = seedTask(tasks, {
-      id: `${PLANNER}${randomBytes(4).toString("hex")}`,
-      title: "Plan the meter's first paint",
-      status: "queued",
-      startPolicy: "on-request",
-      prompt: PROMPT,
-      intent: { goal: PROMPT, userWords: PROMPT, constraints: [{ kind: "read-only" }] },
-      shape: { kind: "plan", kind_source: "classifier:test", deliverable: "answer" },
-    });
-    await supervisor.starts.startQueuedNow(task.id, { audience: "captain" });
-    const card = () =>
-      supervisor.cards
-        .snapshot()
-        .find((open) => open.taskId === task.id && open.actions.some((action) => action.builds));
-    await until(() => card() !== undefined);
-    plan = { id: task.id, card: card()?.id ?? "" };
-    supervisor.cards.flushBroadcast();
-    return {
-      title: PLAN_CRITIQUE_CARD_TITLE,
-      model: menu.model,
-      modelKey: menu.modelKey,
-      builds: PLAN_CRITIQUE_PARTS.map((part) => part.title),
-    };
-  }
+const filedBy = (core: Core, planId: string) =>
+  core.services.tasks.get(planId)?.delivery?.requiredActionOffer?.chain?.filed;
 
-  async function state(): Promise<BuildPlanState> {
-    if (!plan) throw new Error("Put the plan up first");
-    const { card } = plan;
-    const record = filed();
-    return {
-      draft: cardDrafts.read().find((draft) => draft.cardId === card)?.buildSettings ?? null,
-      chosen: (await core.dispatch("inf:cards:past", [card]))?.ending.actionId ?? null,
-      settings: record?.settings ?? null,
-      builds: Object.values(record?.tasks ?? {}).flatMap((id) => {
-        const build = tasks.get(id);
-        return build
-          ? [
-              {
-                title: build.title,
-                priority: build.priority,
-                model: build.shape?.override_model_id ?? null,
-                merging: build.shape?.autonomy_ask ?? null,
-                startAt: build.gate?.until ?? null,
-              },
-            ]
-          : [];
-      }),
-    };
-  }
-
+/** `POST swipe-build-plan`: puts a new plan up alone, and answers its card's title and its builds' titles. */
+export async function raiseBuildPlan(core: Core): Promise<{ title: string; builds: string[] }> {
+  const { tasks, supervisor } = core.services;
+  const before = plans.get(core);
+  for (const id of Object.values((before && filedBy(core, before.id))?.tasks ?? {}))
+    tasks.close(id, { status: "dropped", reason: "cancelled", actor: "host" });
+  await clearPhoneCards(core);
+  const { id } = seedTask(tasks, {
+    id: `${PLANNER}${randomBytes(4).toString("hex")}`,
+    title: "Plan the meter's first paint",
+    status: "queued",
+    startPolicy: "on-request",
+    prompt: PROMPT,
+    intent: { goal: PROMPT, userWords: PROMPT, constraints: [{ kind: "read-only" }] },
+    shape: { kind: "plan", kind_source: "classifier:test", deliverable: "answer" },
+  });
+  await supervisor.starts.startQueuedNow(id, { audience: "captain" });
+  const card = () =>
+    supervisor.cards
+      .snapshot()
+      .find((open) => open.taskId === id && open.actions.some((action) => action.builds))?.id;
+  await untilHolds(() => card() !== undefined, "the planner's plan card", 30_000, 50);
+  plans.set(core, { id, card: card() ?? "" });
+  supervisor.cards.flushBroadcast();
   return {
-    /** Answers `POST swipe-build-plan`, which puts a new plan up alone, and `GET swipe-build-state`. */
-    async command(command: string): Promise<unknown> {
-      if (command === "POST swipe-build-plan") return raise();
-      if (command === "GET swipe-build-state") return state();
-      return undefined;
-    },
+    title: PLAN_CRITIQUE_CARD_TITLE,
+    builds: PLAN_CRITIQUE_PARTS.map((part) => part.title),
+  };
+}
+
+/** `GET swipe-build-state`: the plan's kept picks, the button pressed, and what the press filed. */
+export async function buildPlanState(core: Core): Promise<BuildPlanState> {
+  const plan = plans.get(core);
+  if (!plan) throw new Error("Put the plan up first");
+  const { tasks, cardDrafts } = core.services;
+  const record = filedBy(core, plan.id);
+  return {
+    draft: cardDrafts.read().find((draft) => draft.cardId === plan.card)?.buildSettings ?? null,
+    chosen: (await core.dispatch("inf:cards:past", [plan.card]))?.ending.actionId ?? null,
+    settings: record?.settings ?? null,
+    builds: Object.values(record?.tasks ?? {}).flatMap((id) => {
+      const build = tasks.get(id);
+      return build
+        ? [
+            {
+              title: build.title,
+              priority: build.priority,
+              model: build.shape?.override_model_id ?? null,
+              merging: build.shape?.autonomy_ask ?? null,
+              startAt: build.gate?.until ?? null,
+            },
+          ]
+        : [];
+    }),
   };
 }

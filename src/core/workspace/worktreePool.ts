@@ -4,6 +4,7 @@ import { access, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { kindAt } from "../files/noFollow";
+import { refuseMounts } from "../folderMounts";
 import { KeyedTurns } from "../keyedTurns";
 import { refuseUnconfirmedCopy } from "./chosenCopies";
 import { forgetCopyMark, linkedCopyAt } from "./copyPlaces";
@@ -263,6 +264,8 @@ export class WorktreePool {
   private async finishReturn(staging: string): Promise<void> {
     const key = basename(dirname(staging));
     try {
+      // Reset and clean both reach into a mounted disk; the retire below refuses it too, so it stays.
+      await refuseMounts(staging);
       const common = await ownCheckout(staging);
       await git(staging, ["reset", "--hard", "--quiet"]);
       // -x: ignored files go too (build output, .env, reports from the last

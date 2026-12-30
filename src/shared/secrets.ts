@@ -45,6 +45,7 @@ export const secretConsumerSchema = z.enum([
   "decision-models",
   "live-voice",
   "custom-api",
+  "cloud-sandboxes",
 ]);
 export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 
@@ -375,6 +376,8 @@ export const secretsViewSchema = z.strictObject({
    * otherwise, or from an older home.
    */
   restart: z.literal(true).optional(),
+  /** Unavailable only because the keyring gives no answer (docs/secrets.md, "When the keyring does not answer"). */
+  unanswered: z.literal(true).optional(),
   /**
    * Whether Unlock and Set up keyring here take the keyring password typed
    * in a window on another computer (docs/secrets.md, "From a window on

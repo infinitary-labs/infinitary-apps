@@ -22,10 +22,10 @@ const mini: DeviceSignIns = {
 };
 
 describe("Runs in's options", () => {
-  const labels = (apps: Parameters<typeof RunsInControl>[0]["apps"]) =>
+  const labels = (apps: Parameters<typeof RunsInControl>[0]["apps"], cloud = false) =>
     [
       ...renderToStaticMarkup(
-        <RunsInControl repo={project(null)} apps={apps} onChoose={() => {}} />,
+        <RunsInControl repo={project(null)} apps={apps} cloud={cloud} onChoose={() => {}} />,
       ).matchAll(/<option[^>]*>([^<]*)</g),
     ].map((match) => match[1]);
 
@@ -40,11 +40,11 @@ describe("Runs in's options", () => {
       ]),
     ).toEqual([
       "Working copy",
-      "Docker · not running",
-      "Podman · not installed",
+      "Docker\u2003not running",
+      "Podman\u2003not installed",
       "Apple container",
       "Tart (Linux)",
-      "Tart (macOS) · needs a Mac with Apple silicon",
+      "Tart (macOS)\u2003needs a Mac with Apple silicon",
     ]);
   });
 
@@ -56,6 +56,20 @@ describe("Runs in's options", () => {
       "Apple container",
       "Tart (Linux)",
       "Tart (macOS)",
+    ]);
+  });
+
+  // INF-23026's approved design: "Runs in offers Working copy, the local containers and one Cloud
+  // sandbox. No provider name can be chosen on a project."
+  it("offer one cloud sandbox where the first mate's computer offers them", () => {
+    expect(labels(null, true)).toEqual([
+      "Working copy",
+      "Docker",
+      "Podman",
+      "Apple container",
+      "Tart (Linux)",
+      "Tart (macOS)",
+      "Cloud sandbox",
     ]);
   });
 });

@@ -143,6 +143,8 @@ export type PlacementRecord = {
   repoId: string | null;
   parentId?: string | null;
   deviceId?: string | null;
+  startedAt?: TaskRecord["startedAt"];
+  runsIn?: TaskRecord["runsIn"];
   shape?: {
     kind?: string;
     runs_on_ask?: string;
@@ -369,8 +371,8 @@ export type TaskRuntime = {
    * (`CrewSteer.readInput`), oldest first.
    */
   handedInputs?: HandedInput[];
-  /** The lane rows of this turn's inputs its session said it read (`CrewSteer.readInput`). */
-  heardRows?: Set<number>;
+  /** The lane rows of this turn's inputs its session said it read, by when it did (`CrewSteer.readInput`). */
+  heardRows?: Map<number, number>;
   /** How many prompts its session was handed (`CrewSteer.handPrompt`). */
   handedTurns?: number;
   /**
@@ -401,7 +403,7 @@ export type TaskRuntime = {
    */
   quietLook?: number;
   /**
-   * A command that recorded the task's short story as its report
+   * A command that recorded the task's story as its report
    * (`reportFromStory`) ended between turns, and the turn that hears its end
    * is still to come: that turn's closing words are no second report.
    */

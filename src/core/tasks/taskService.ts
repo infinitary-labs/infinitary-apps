@@ -313,7 +313,10 @@ export type TaskServiceOptions = {
   repos?: {
     get(
       id: string,
-    ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn">>) | undefined;
+    ):
+      | (PolicyRepo &
+          Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn" | "batchBranch">>)
+      | undefined;
   };
   now?: () => number;
   /**
@@ -650,6 +653,12 @@ export class TaskService {
     return this.writer.store.listByStatus("open", "active");
   }
 
+  /** The tasks, closed ones included, that ever kept a share for the captain's click. */
+  withShareAsks(): TaskRecord[] {
+    const { store } = this.writer;
+    return store.delivery.shareAskTaskIds().flatMap((id) => store.get(id) ?? []);
+  }
+
   /** Unacknowledged external eligibility removals, including tasks that already closed. */
   pendingQueueRemovals(): TaskRecord[] {
     return this.writer.store.pendingQueueRemovals();
@@ -896,6 +905,15 @@ export class TaskService {
   /** Marks a close report resolved: later pressure notices stop naming it (docs/leftover-programs.md). */
   resolveLeftoverNote(eventId: number): void {
     this.writer.events.resolveLeftovers(eventId);
+  }
+
+  /**
+   * Names one computer's unresolved close reports under another, as a first
+   * mate's move leaves the leftovers on the computer that holds them
+   * (docs/leftover-programs.md, "A first mate's move").
+   */
+  moveLeftoverNotes(from: string | null, to: string | null): number {
+    return this.writer.events.moveLeftovers(from, to);
   }
 
   /**
@@ -1257,7 +1275,9 @@ export class TaskService {
   }
 
   /** A repository by id, as the project settings hold it now. */
-  repoOf(repoId: string): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin">>) | undefined {
+  repoOf(
+    repoId: string,
+  ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "batchBranch">>) | undefined {
     return this.options.repos?.get(repoId);
   }
 

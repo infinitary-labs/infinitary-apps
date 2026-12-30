@@ -12,6 +12,7 @@ import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
 import type { FreshAuthentication } from "./secrets/approvals";
 import type { SecretCustody } from "./secrets/custody";
 import type { MacUpdateDriver } from "./update/macUpdates";
+import type { UnsentWords } from "./update/unsentWords";
 /**
  * The host seam (daemon study D0, data/fm3000-daemon-process-study-s1
  * sections 1.6 and 4.5).
@@ -558,7 +559,10 @@ export type HostBrowserPage = {
   watch: (onFrame: (frame: HostBrowserFrame) => void) => () => void;
   /**
    * The visible page as a JPEG at two pixels per point, as base64, or
-   * nothing where the engine cannot take one safely. The page sees no
+   * nothing where the engine cannot take one safely, or when the page changed
+   * its size or document meanwhile or never answered: the page may then be
+   * asked for another. Rejects when the browser refuses one on a page that
+   * stayed, where asking again would only be refused again. The page sees no
    * resize. A watched page's still is answered only after the page's next
    * picture was handed to the watcher, so a page that changed around it is
    * known to have. One at a time: the caller waits for the last to answer.
@@ -865,6 +869,12 @@ export type HostCapabilities = {
   needsLinger?: () => Promise<boolean>;
   /** Signed Mac update effects; absent outside an installed release. */
   macUpdates?: MacUpdateDriver;
+  /**
+   * The words this program's own windows hold, which its updates wait for
+   * (docs/alpha.md, "Words not yet sent"), and those a window beside a command
+   * says on its connection. Absent, the core keeps a record of its own.
+   */
+  unsentWords?: UnsentWords;
   readonly notifications: HostNotifications;
   readonly presence: HostPresence;
   /** Desktop-served voice model; absent on hosts without voice capture. */

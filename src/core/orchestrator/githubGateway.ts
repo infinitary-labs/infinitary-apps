@@ -10,6 +10,7 @@ import type { ShareAskFacts } from "@shared/listingShare";
 import { shareCall } from "@shared/listingShare";
 import type { ValidationForgeWrite } from "@shared/liveValidation";
 import { fencedAnswer } from "@shared/outsideData";
+import { onlyAnswers } from "@shared/routingPolicy";
 import type {
   FeedbackAskFacts,
   ForgeWriteAsk,
@@ -1121,7 +1122,7 @@ export class GithubGatewayService {
         taskId,
         reader: this.isReader(taskId),
         mode: keptWrites?.mode(taskId) ?? "full",
-        answers: record?.shape?.deliverable === "answer",
+        answers: onlyAnswers(record?.shape),
         sideEffect: record?.shape?.side_effect === true,
         project: Boolean(record?.repoId),
       },
@@ -1276,6 +1277,9 @@ export class GithubGatewayService {
     return ask.id;
   }
 
+  /** Hears a share GitHub took, to keep both copies' states (`SharedCopies.sent`). */
+  shareSent?: (share: ShareAskFacts, at: number) => void;
+
   /** Shares being published now, so one is never run twice at once. */
   private readonly publishing = new Set<string>();
 
@@ -1301,6 +1305,7 @@ export class GithubGatewayService {
         at: ask.at,
         sleep: this.options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
       });
+      this.shareSent?.(share, ask.at);
       return done({ kind: "answered", status: 201, requestId: null }, JSON.stringify(pull));
     } catch (caught) {
       const why = messageOf(caught);

@@ -5,8 +5,10 @@ import { SERVER_INTEGRATION_KINDS } from "@shared/forgeKinds";
 import type { IntegrationPlacesView } from "@shared/integrations";
 import type { EffectivePolicy } from "@shared/managedPolicy";
 import type { McpPolicy } from "@shared/mcpPolicy";
+import type { IntegrationAsk } from "@shared/writeAsk";
 import type { ComputerPort } from "../computers/computers";
 import { contractChange } from "../connection/contractChanges";
+import type { CloudSandboxes } from "../environments/cloudSandboxes";
 import type { CoreEventSink } from "../events";
 import type { ForgeSignIns } from "../forge";
 import type { HostCapabilities } from "../host";
@@ -19,6 +21,7 @@ import type { PanelOutsideData } from "../personal/panelOutsideData";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { SignInReturnTo } from "../signInReturns";
 import type { StandIns } from "../standIns";
+import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_USAGE_TASK_ID } from "../storage/usageStore";
 import { sameWorkAllowances } from "../tasks/alreadyAllowed";
 import type { TaskService } from "../tasks/taskService";
@@ -31,6 +34,7 @@ import { keptWriteHand } from "./keptWriteHand";
 import type { KeysReady } from "./keysReady";
 import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
+import { cloudIntegration } from "./providers/cloud/cloudIntegration";
 import { type DiscordBinding, discordIntegration } from "./providers/discord/discordIntegration";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
@@ -78,6 +82,10 @@ export type IntegrationsCrew = Pick<CrewSupervisor, "integrationAsks" | "session
 /** A kept github_write asks on the app's approval card with a reason (`github-write-reason.md`). */
 const GITHUB_WRITE_REASON = contractChange("github-write-reason");
 
+function integrationAsksOf(task: Pick<TaskRecord, "delivery"> | undefined): IntegrationAsk[] {
+  return (task?.delivery?.writeAsks ?? []).filter((ask) => ask.kind === "integration");
+}
+
 export function startHomeIntegrations(options: {
   host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage">;
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
@@ -92,7 +100,16 @@ export function startHomeIntegrations(options: {
   gateway: GithubGatewayService;
   tasks: Pick<
     TaskService,
-    "delivery" | "get" | "byKey" | "graph" | "capture" | "listLive" | "note"
+    | "delivery"
+    | "get"
+    | "getMany"
+    | "byKey"
+    | "graph"
+    | "capture"
+    | "listLive"
+    | "liveOrClosedSinceIds"
+    | "note"
+    | "projects"
   >;
   /** The decision models, built after the integrations and read only once a call would ask (INF-7339 piece 6). */
   decisions: () => InsideJobModels;
@@ -112,6 +129,8 @@ export function startHomeIntegrations(options: {
      */
     on: (deviceId: string | null) => EffectivePolicy;
   };
+  /** The accounts at cloud sandbox providers, each a row here. */
+  cloud: CloudSandboxes;
   now: () => number;
   emit: CoreEventSink;
   /** Where heard directions can let a write go, for Settings (`directionYeses`). */
@@ -236,6 +255,15 @@ export function startHomeIntegrations(options: {
       ...(googleBinding ? [googleBinding] : []),
       mcpBinding,
       discordBinding,
+      ...(options.cloud.supported
+        ? [
+            cloudIntegration({
+              sandboxes: options.cloud,
+              projectName: (id) => tasks.projects.get(id)?.name,
+              changed: () => integrationsChanged(),
+            }),
+          ]
+        : []),
       panelOffersIntegration({
         panels: () => offering,
         // What a panel read may come back in its answers, so they go when the shortest-kept of it does.
@@ -283,8 +311,17 @@ export function startHomeIntegrations(options: {
         return { card: kept.card };
       },
       take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId, askId),
-      record: (taskId, askId, outcome) =>
-        tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
+      record: (taskId, askId, outcome, given) =>
+        tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome, given),
+      past: (taskId, since) => {
+        const own = tasks.get(taskId);
+        const others = own?.projectId
+          ? tasks
+              .getMany(tasks.liveOrClosedSinceIds(since))
+              .filter((task) => task.id !== taskId && task.projectId === own.projectId)
+          : [];
+        return { own: integrationAsksOf(own), others: others.map(integrationAsksOf) };
+      },
       // Allow for the rest of this task lives on the task's record (INF-2993).
       allow: (taskId, allowance) => tasks.delivery.allowIntegration(taskId, allowance),
       // Read across the tasks doing the same work (INF-8232 part 3).

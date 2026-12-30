@@ -20,7 +20,7 @@ Step 3 added the five looks that existed only inside the built-in frames, so a p
 |---|---|
 | `Row` | A status dot, a title, one trailing datum in mono; `word`, `depth`, `selected`, an optional click; `mark` puts a task's `TaskStatusMark` in the dot's place, centered on the dot's column |
 | `FeedLine` | An event line: a dot in its kind's color, the text cut to one line, and its age in mono at the right, whole on one line |
-| `MicroLabel` | The uppercase tracked label that names a region, with an optional mono count |
+| `MicroLabel` | The small heading that names a region, in sentence case, with an optional mono count |
 | `Empty` | One quiet line where a list would be |
 | `Disclosure` | A region that shows only its count until it is clicked |
 
@@ -847,6 +847,7 @@ a picture is handed over only when its bytes have the fingerprint recorded for t
 
 A shared item opens on a page of its own over the four tabs (`CommunityItem.tsx`).
 It says how many adds the item has beside its author, what it holds, then the versions with the day each was shared, the license and the repository, then the author's other items, newest first.
+On the person's own item, Your copy says how theirs stands beside this one, and what changed (`docs/listing-share.md`, "Linked copies").
 Add, Update, Mine, Added or Blocked by your organization stands at its top as it does in Find's row (`useListedStands`, `ListedStands.tsx`).
 The repository link opens the listed commit's folder,
 and Report opens the issue form with the item and version filled in (`listingReportPage`,

@@ -3,6 +3,7 @@ import type { Card } from "./cards";
 import {
   heldFocus,
   holdsBack,
+  offersProject,
   pillShown,
   projectPillsOf,
   projectSummaryOf,
@@ -180,6 +181,15 @@ describe("the focus that holds", () => {
     expect(heldFocus(null, two)).toBeNull();
     expect(heldFocus("p-gone", two)).toBeNull();
     expect(heldFocus("p-app", one)).toBeNull();
+  });
+
+  // Issue #889: an open list still draws the projects it opened with, so what
+  // it lets be picked is asked again of the board as it is.
+  it("offers a project only while there is another to choose between", () => {
+    expect(offersProject(two, "p-app")).toBe(true);
+    expect(offersProject(two, "p-gone")).toBe(false);
+    expect(offersProject(one, "p-app")).toBe(false);
+    expect(offersProject(null, "p-app")).toBe(false);
   });
 
   it("counts what waits on the captain in the other projects for the tail", () => {

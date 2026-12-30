@@ -79,6 +79,14 @@ struct PhoneProjectFocusTests {
         #expect(PhoneProjectFocus.held("p-gone", board: nil) == "p-gone")
     }
 
+    /// Issue #889: an open Filter keeps the rows it opened with, and only a project the focus can hold may be picked.
+    @Test func aProjectIsOfferedOnlyWhileThereIsAnotherToChoose() throws {
+        let mac = try fixture()
+        let several = PhoneProjectFocus.pills(mac.board), last = PhoneProjectFocus.pills(mac.one)
+        #expect(several.projects.map { several.offers($0.id) } == mac.pills.projects.map { _ in true })
+        #expect(last.projects.map { last.offers($0.id) } == [false])
+    }
+
     @Test func theTailCountsWaitingElsewhere() throws {
         let mac = try fixture()
         let pills = PhoneProjectFocus.pills(mac.board)

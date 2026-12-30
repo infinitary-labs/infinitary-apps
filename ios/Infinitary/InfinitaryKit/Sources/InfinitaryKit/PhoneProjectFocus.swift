@@ -26,8 +26,9 @@ public enum PhoneProjectFocus {
         public let idle: Int
         /// The Mac's `pillShown`: the Filter button shows only while there is a choice, two projects or more.
         public var shown: Bool { projects.count >= 2 }
-        /// The Mac's `offersProject`: whether a project an open Filter still draws can be picked, by the pills as they are now.
-        public func offers(_ project: String) -> Bool { projects.contains { $0.id == project } }
+        /// The Mac's `offersProject`: whether the focus can be on a project, by the pills as they are now. The one rule for
+        /// what an open Filter lets be picked and what a saved focus holds.
+        public func offers(_ project: String) -> Bool { shown && projects.contains { $0.id == project } }
         /// Before the board is read: no project, and nothing waiting, working or idle.
         public static let none = Pills(projects: [], waiting: 0, working: 0, idle: 0)
     }
@@ -118,7 +119,7 @@ public enum PhoneProjectFocus {
     static func held(_ saved: String?, pills: Pills?) -> String? {
         guard let saved else { return nil }
         guard let pills else { return saved }
-        return pills.shown && pills.projects.contains { $0.id == saved } ? saved : nil
+        return pills.offers(saved) ? saved : nil
     }
 
     /// The Mac's `waitingElsewhere`: tasks waiting on the captain in projects other than the focused one.

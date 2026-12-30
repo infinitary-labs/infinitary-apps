@@ -1,6 +1,7 @@
 import {
   heldFocus,
   holdsBack,
+  offersProject,
   type ProjectPills,
   pillShown,
   projectPillsOf,
@@ -116,21 +117,28 @@ export const projectFocus = {
   state(): ProjectFocusState {
     return snapshot;
   },
-  /** Focus on one project, or on All projects with null; closes the row. */
-  pick(projectId: string | null): void {
+  /**
+   * Focus on one project, or on All projects with null; closes the row. False,
+   * with nothing saved or closed, when the board no longer offers the project:
+   * the board can change after a list drew the choice and before it is pressed.
+   */
+  pick(projectId: string | null): boolean {
+    if (projectId !== null && pills && !offersProject(pills, projectId)) return false;
     open = false;
     rest = null;
     railStore.focusProject(projectId);
     notify();
+    return true;
   },
   setOpen(next: boolean): void {
-    if (open === next) return;
+    if (open === next || (next && !snapshot.shown)) return;
     open = next;
     if (!next) rest = null;
     notify();
   },
   /** Focus on a project (the command): open the row with focus on its pills. */
   askOpen(): void {
+    if (!snapshot.shown) return;
     open = true;
     openAsk += 1;
     notify();

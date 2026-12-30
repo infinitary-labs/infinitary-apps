@@ -870,16 +870,28 @@ class PhoneScreensTest : PhoneScreenFixture() {
         picture("filter-busy-first")
     }
 
-    /** The review of issue #889's change: a project archived while Filter is open keeps its row, so none moves, and cannot be picked. */
+    /**
+     * Issue #889, whose maintainer asks that a project does not move while someone is about to press it: a project archived
+     * while Filter is open keeps its row and cannot be picked, and neither can the last project left.
+     */
     @Test fun aProjectArchivedWhileFilterIsOpenKeepsItsRowOff() {
         val board = projectFocus["board"]!!
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
         val session = inReach(computer)
         compose.onNodeWithTag("project-filter").performClick()
         val opened = compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y
-        val archived = board["projects"].list.map { if (it["id"].text == "p-har") JsonObject(it.jsonObject + ("archived" to JsonPrimitive(true))) else it }
-        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:tasks", "payload" to JsonObject(board.jsonObject + ("projects" to JsonArray(archived))))
-        until { session.taskBoard.value?.projects?.single { it.id == "p-har" }?.archived == true }
+        fun push(seq: Int, archived: (String?) -> Boolean) {
+            val projects = board["projects"].list.map { if (archived(it["id"].text)) JsonObject(it.jsonObject + ("archived" to JsonPrimitive(true))) else it }
+            computer.frame("t" to "push", "seq" to seq, "channel" to "inf:tasks", "payload" to JsonObject(board.jsonObject + ("projects" to JsonArray(projects))))
+        }
+        push(1) { it != "p-web" }
+        until { session.taskBoard.value?.projects?.none { it.id != "p-web" && it.archived != true } == true }
+        compose.onNodeWithTag("filter-p-web").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
+        assertEquals(opened, compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y)
+
+        push(2) { it == "p-har" }
+        until { session.taskBoard.value?.projects?.let { projects -> projects.single { it.id == "p-har" }.archived == true && projects.single { it.id == "p-web" }.archived != true } == true }
         compose.onNodeWithTag("filter-p-har").assertIsNotEnabled().performTouchInput { click() }
         compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
         assertEquals(opened, compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y)

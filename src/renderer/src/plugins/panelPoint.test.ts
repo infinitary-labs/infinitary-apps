@@ -28,7 +28,7 @@ vi.mock("./reads/appExecutor", () => ({
   boardOnScreen: () => board,
   searchedTask: (id: string) => (id === found.id ? found : undefined),
 }));
-const picked = vi.fn((_projectId: string | null) => {});
+const picked = vi.fn((_projectId: string | null) => true);
 vi.mock("../app/projectFocus", () => ({
   projectFocus: { pick: (id: string | null) => picked(id) },
   useProjectFocus: () => ({ focus: null }),

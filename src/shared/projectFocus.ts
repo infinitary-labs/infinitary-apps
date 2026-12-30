@@ -145,19 +145,19 @@ export function projectSummaryOf(
   };
 }
 
-/**
- * Whether `id` can still be picked, by the pills as they are now. An open list
- * draws the pills it opened with, so it may still show a project that was
- * archived or removed meanwhile; a pick of that one would be saved and take
- * the focus by surprise if the project came back.
- */
-export function offersProject(pills: ProjectPills | null, id: string): boolean {
-  return pills?.projects.some((project) => project.id === id) ?? false;
-}
-
 /** The pill shows only while there is a choice: two projects or more. */
 export function pillShown(pills: ProjectPills): boolean {
   return pills.projects.length >= 2;
+}
+
+/**
+ * Whether the focus can be on `id`, by the pills as they are now: the one rule
+ * for what can be picked and what a saved choice holds. An open list draws the
+ * pills it opened with, so it may still show a project this no longer offers;
+ * a pick of that one would be saved and take the focus by surprise later.
+ */
+export function offersProject(pills: ProjectPills | null, id: string): boolean {
+  return pills !== null && pillShown(pills) && pills.projects.some((project) => project.id === id);
 }
 
 /**
@@ -166,8 +166,7 @@ export function pillShown(pills: ProjectPills): boolean {
  * project lets go of focus without anyone writing it.
  */
 export function heldFocus(saved: string | null, pills: ProjectPills): string | null {
-  if (saved === null || !pillShown(pills)) return null;
-  return pills.projects.some((project) => project.id === saved) ? saved : null;
+  return saved !== null && offersProject(pills, saved) ? saved : null;
 }
 
 /**

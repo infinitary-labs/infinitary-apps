@@ -19,8 +19,11 @@ object PhoneProjectFocus {
         /** The Mac's `pillShown`: the Filter button shows only while there is a choice, two projects or more. */
         val shown: Boolean get() = projects.size >= 2
 
-        /** The Mac's `offersProject`: whether a project an open Filter still draws can be picked, by the pills as they are now. */
-        fun offers(project: String): Boolean = projects.any { it.id == project }
+        /**
+         * The Mac's `offersProject`: whether the focus can be on a project, by the pills as they are now. The one rule for
+         * what an open Filter lets be picked and what a saved focus holds.
+         */
+        fun offers(project: String): Boolean = shown && projects.any { it.id == project }
 
         companion object {
             /** Before the board is read: no project, and nothing waiting, working or idle. */
@@ -97,7 +100,7 @@ object PhoneProjectFocus {
     fun held(saved: String?, pills: Pills?): String? {
         if (saved == null) return null
         if (pills == null) return saved
-        return if (pills.shown && pills.projects.any { it.id == saved }) saved else null
+        return if (pills.offers(saved)) saved else null
     }
 
     /** The Mac's `waitingElsewhere`: tasks waiting on the captain in projects other than the focused one. */

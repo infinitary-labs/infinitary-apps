@@ -69,6 +69,13 @@ class PhoneProjectFocusTest {
         assertEquals("p-gone", PhoneProjectFocus.held("p-gone", board = null))
     }
 
+    /** Issue #889: an open Filter keeps the rows it opened with, and only a project the focus can hold may be picked. */
+    @Test fun aProjectIsOfferedOnlyWhileThereIsAnotherToChoose() {
+        assertEquals(mac["pills"]["projects"].list.map { true }, PhoneProjectFocus.pills(board).let { pills -> pills.projects.map { pills.offers(it.id) } })
+        val last = PhoneProjectFocus.pills(one)
+        assertEquals(listOf(false), last.projects.map { last.offers(it.id) })
+    }
+
     @Test fun theTailCountsWaitingElsewhere() {
         val pills = PhoneProjectFocus.pills(board)
         for (reading in mac["elsewhere"].list) {

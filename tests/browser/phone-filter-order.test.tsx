@@ -10,15 +10,19 @@ import {
   heard,
   openBoard,
   order,
+  PROJECTS,
   part,
+  pressAsAProjectLeaves,
   pressAt,
+  saved,
   waiting,
 } from "./projectOrder";
 
-// Issue #889 and its change's review, on the phone layout a paired browser
+// Issue #889, whose maintainer asks that a project does not move while someone
+// is about to press it, on the phone layout a paired browser
 // draws (docs/browser-door.md, "On a phone's screen").
 
-test("a paired phone's browser keeps Filter's rows still while the board changes, and an archived project's off", async () => {
+test("a paired phone's browser keeps Filter's rows still while the board changes, and those no longer offered off", async () => {
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "darwin");
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
   const paired: ThisMac = {
@@ -52,12 +56,26 @@ test("a paired phone's browser keeps Filter's rows still while the board changes
   const [harbour, lighthouse] = [row("HAR"), row("LIG")];
   const pointer = centre(lighthouse);
 
+  const pressed = pressAsAProjectLeaves(harbour);
   push(["TID", "DOC"], ["HAR"]);
+  expect(await pressed).toBe(true);
   await expect.poll(waiting).toBe(2);
   expect(drawn()).toEqual(before);
   await expect.element(part(harbour)).toHaveAttribute("aria-disabled", "true");
   await pressAt(centre(harbour));
-  expect(focused()).toBeNull();
+  expect(saved()).toBeNull();
+
+  push(
+    [],
+    PROJECTS.map(({ key }) => key).filter((key) => key !== "LIG"),
+  );
+  await expect.element(part(lighthouse)).toHaveAttribute("aria-disabled", "true");
+  await pressAt(pointer);
+  expect(saved()).toBeNull();
+  expect(drawn()).toEqual(before);
+
+  push(["TID", "DOC"], ["HAR"]);
+  await expect.element(part(lighthouse)).not.toHaveAttribute("aria-disabled");
   await pressAt(pointer);
   await expect.poll(focused).toBe(lighthouse.split('"')[1]);
 

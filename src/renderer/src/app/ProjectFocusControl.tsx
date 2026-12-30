@@ -120,7 +120,7 @@ function OptionPill({
   setRef,
 }: {
   item: Item;
-  /** Archived or removed since the row opened: its pill keeps its place and cannot be picked. */
+  /** No longer offered since the row opened: its pill keeps its place and cannot be picked. */
   gone: boolean;
   checked: boolean;
   stop: boolean;
@@ -176,9 +176,7 @@ function OptionPill({
         rest.onBlur(event);
         projectFocus.setRest(null);
       }}
-      onClick={() => {
-        if (!gone) onPick(item.id);
-      }}
+      onClick={() => onPick(item.id)}
     >
       {item.name}
       <Counts waiting={item.waiting} working={item.working} idle={item.idle} />
@@ -344,11 +342,6 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     };
   }, [phase]);
 
-  // The pill leaves with its row when the projects drop below two.
-  useEffect(() => {
-    if (!pillShown && state.open) projectFocus.setOpen(false);
-  }, [pillShown, state.open]);
-
   const pick = (id: string) => projectFocus.pick(id === "all" ? null : id);
   // A press from the keyboard (Enter or Space: a click with no pointer
   // detail) puts focus on the row's pills, as the command does.
@@ -388,6 +381,8 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
     pillRefs.current.get(id)?.focus();
   };
 
+  // An open row stays until it is folded, even once one project is left: it
+  // would otherwise go from under a pointer about to press it (issue #889).
   if (!pillShown && phase === "closed") return null;
 
   if (phase === "closed") {
@@ -624,9 +619,7 @@ function MoreMenu({
           aria-checked={focus === project.id ? "true" : "false"}
           aria-disabled={offers(project.id) ? undefined : "true"}
           data-project-focus-option={project.key}
-          onClick={() => {
-            if (offers(project.id)) onPick(project.id);
-          }}
+          onClick={() => onPick(project.id)}
         >
           {project.name}
           <span style={{ display: "inline-flex", gap: 6 }}>

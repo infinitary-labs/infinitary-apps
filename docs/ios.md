@@ -2347,7 +2347,7 @@ The Filter button sits at the top bar's right while the Filter has two projects 
 It opens the Filter sheet, just tall enough for its rows and never past half height, whose Project section lists All projects, then each project with its waiting, working and idle counts, split as the Mac's pills split them (`docs/project-focus.md`), and a check on the focused one; a pick applies at once and closes the sheet.
 The projects with something waiting or working come before the quiet ones,
 and the rows keep the order and counts they opened with until the sheet closes,
-so none moves under a finger, and a project that goes meanwhile keeps its row, off (`docs/project-focus.md`,
+so none moves under a finger; a project that goes meanwhile keeps its row, off, and so does the last one left (`docs/project-focus.md`,
 "Which projects get a pill").
 Shift-Command-P, Focus on a project, opens the sheet with keyboard focus on the checked row: the arrows move, Return or Space picks and Escape closes.
 Show all projects is a View menu command with no key, as on the Mac; holding Command on an iPad lists both.

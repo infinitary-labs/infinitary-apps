@@ -79,7 +79,15 @@ class ProjectFocus internal constructor(
     val key: String? by derivedStateOf { PhoneProjectFocus.key(focus, board) }
     val waitingElsewhere: Int by derivedStateOf { PhoneProjectFocus.waitingElsewhere(pills, focus) }
 
-    fun choose(project: String?) = pick(project)
+    /**
+     * Focuses on a project, or on All projects with null. False, with nothing saved, when the board no longer offers the
+     * project: the board can change after a row was drawn and before it is pressed.
+     */
+    fun choose(project: String?): Boolean {
+        if (project != null && !pills.offers(project)) return false
+        pick(project)
+        return true
+    }
 
     /** A card the person pointed at from Tasks or Activity comes forward on Home without moving the focus. */
     fun letThrough(card: String) = point(card)
@@ -170,7 +178,7 @@ fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fr
             }
             for (pill in pills.projects) {
                 FilterChoice(pill.name, counts(pill.waiting, pill.working, pill.idle), focus.focus == pill.id, "filter-${pill.id}", checked, enabled = focus.pills.offers(pill.id)) {
-                    focus.choose(pill.id); onClose()
+                    if (focus.choose(pill.id)) onClose()
                 }
             }
         }
@@ -194,7 +202,7 @@ private fun FilterChoice(name: String, counts: String, chosen: Boolean, tag: Str
             // leave nothing in the sheet focused, and Escape would reach no one.
             .focusProperties { canFocus = true }
             // A row that is off stays clickable for the same reason: a disabled one drops its focus.
-            .clickable(role = Role.RadioButton) { if (enabled) pick() }
+            .clickable(role = Role.RadioButton, onClick = pick)
             .semantics { selected = chosen; if (!enabled) disabled() }
             .padding(PhoneTheme.space3).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,

@@ -16,9 +16,7 @@ export function PhoneFilter() {
   if (!pills) return null;
   const gone = (id: string | null) => id !== null && !offersProject(live, id);
   const pick = (id: string | null) => {
-    if (gone(id)) return;
-    projectFocus.pick(id);
-    close();
+    if (projectFocus.pick(id)) close();
   };
   return (
     <PhoneSheet name="filter" title={m.phoneFilterTitle()} onClose={close}>

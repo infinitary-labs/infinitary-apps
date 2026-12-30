@@ -2,6 +2,7 @@ import type { TaskBoard } from "@shared/tasks";
 import { expect } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { projectFocus } from "../../src/renderer/src/app/projectFocus";
+import { railStore } from "../../src/renderer/src/plugins/railStore";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { messageBox } from "./prompt";
@@ -59,9 +60,33 @@ export const centre = (selector: string) => {
   return { x: x + width / 2, y: y + height / 2 };
 };
 
-/** A real press at a point of the window, whatever is drawn there by now. */
+/**
+ * A real press at a point of the window, whatever is drawn there by now. The
+ * browser provider scales the point it is given in place, so it gets a copy.
+ */
 export const pressAt = (position: { x: number; y: number }) =>
-  userEvent.click(page.elementLocator(document.documentElement), { position, force: true });
+  userEvent.click(page.elementLocator(document.documentElement), {
+    position: { ...position },
+    force: true,
+  });
+
+/**
+ * Presses `selector` the moment the window hears that a project left, before
+ * React draws the choice off, and answers whether it was still drawn on.
+ */
+export function pressAsAProjectLeaves(selector: string): Promise<boolean> {
+  const choice = part(selector).element() as HTMLElement;
+  const before = offered() ?? 0;
+  return new Promise((resolve) => {
+    const stop = projectFocus.subscribe(() => {
+      if ((offered() ?? 0) >= before) return;
+      stop();
+      const on = choice.ariaDisabled !== "true";
+      choice.click();
+      resolve(on);
+    });
+  });
+}
 
 /** The window on the seeded projects, and the pushes that change its board. */
 export async function openBoard(prepare?: (bridge: FakeBridge) => void) {
@@ -101,3 +126,5 @@ export const heard = () => projectFocus.state().pills;
 export const waiting = () => heard()?.waiting;
 export const offered = () => heard()?.projects.length;
 export const focused = () => projectFocus.state().focus;
+/** The choice as saved, which with one project left is not yet the focus that holds. */
+export const saved = () => railStore.focusedProject();

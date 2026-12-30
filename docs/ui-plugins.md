@@ -885,7 +885,10 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
   An item only chooses and shows; every control there stays the captain's, and the first mate's hand-over cards and `show-settings` name the same items (`primitives/app-actions.md`).
   On the phone both `draft` and `openSettings` work the same way from the captain's own tap, over the phone's own message box and Settings (`docs/ios.md`, "Panels").
 - `focusProject(projectId)` focuses the window on a project the board lists, or on every project with null: the same focus as the top bar's project pill, saved with this computer's layout (`docs/project-focus.md`).
-  It counts only from the captain's own click or key; the Tasks panel's and the board's project chips use it.
+  It counts only from the captain's own click or key,
+  and answers false for a project the pill does not offer,
+  such as an archived or the only one;
+  the Tasks panel's and the board's project chips use it.
 
 The host checks every id against the board it presented (`boardOnScreen`): a task or a card the board does not list does nothing - except a closed task the panel's own `tasks.search` found, which it may open and point at, so a board's Find reaches done and dropped work.
 Opening, bringing forward, aiming, focusing a project and drafting move the captain's focus or the captain's words, so they count only from the captain's own click or key in that page - the window's own gesture for a panel of the captain's own (`windowGesture`), the frame holding the window's focus for one from elsewhere - and answer false otherwise; resting, and letting go of an aim with `aim(null)`, need no click.

@@ -11,7 +11,9 @@ import {
   order,
   PROJECTS,
   part,
+  pressAsAProjectLeaves,
   pressAt,
+  saved,
   waiting,
 } from "./projectOrder";
 import { openSize } from "./window";
@@ -47,12 +49,11 @@ test("an open row keeps every pill still while the board changes, and the next o
   const harbour = centre('[data-project-focus-option="HAR"]');
   await userEvent.hover(part('[data-project-focus-option="HAR"]'));
 
-  // Website's step is done and two projects start to wait, one in the row and one behind +N.
+  // One of the two is in the row and one behind +N.
   push(["TID", "DOC"]);
   await expect.poll(waiting).toBe(2);
   expect(drawn()).toEqual(before);
 
-  // The press lands where the pointer was before the board changed.
   await pressAt(harbour);
   await expect
     .poll(() => document.querySelector("[data-project-focus-pill]")?.textContent)
@@ -61,7 +62,6 @@ test("an open row keeps every pill still while the board changes, and the next o
   await openRow();
   expect(order().slice(0, 5)).toEqual(["all", "TID", "DOC", "HAR", "LIG"]);
 
-  // A change that lands while the row folds waits for the next opening too.
   const inRow = () =>
     [...document.querySelectorAll("[data-project-focus-row] [data-project-focus-option]")]
       .map((pill) => pill.ariaLabel)
@@ -76,7 +76,6 @@ test("an open row keeps every pill still while the board changes, and the next o
   }
   expect([...folding]).toEqual([opened]);
 
-  // The review of issue #889's change: a row opened again while it still folds shows the order as it is then.
   projectFocus.pick(null);
   const pill = () => document.querySelector("[data-project-focus-pill]")?.textContent;
   await expect.poll(pill).not.toContain("harbour-map");
@@ -93,7 +92,6 @@ test("an open row keeps every pill still while the board changes, and the next o
   await rowOpen().not.toBeNull();
   expect(order().slice(0, 3)).toEqual(["all", "DOC", "HAR"]);
 
-  // The same review: a project archived while the row is open keeps its place and cannot be picked.
   projectFocus.setOpen(false);
   await expect.poll(() => document.querySelector("[data-project-focus-row]")).toBeNull();
   push(["WEB"]);
@@ -105,19 +103,46 @@ test("an open row keeps every pill still while the board changes, and the next o
   )?.dataset.projectFocusOption;
   if (!inMenu) throw new Error("The +N menu lists no project");
 
+  const har = '[data-project-focus-option="HAR"]';
+  const pressed = pressAsAProjectLeaves(har);
   push(["WEB"], ["HAR", inMenu]);
-  await expect.poll(offered).toBe(PROJECTS.length - 2);
-  expect(drawn()).toEqual(all);
-  for (const key of ["HAR", inMenu]) {
-    const choice = `[data-project-focus-option="${key}"]`;
+  expect(await pressed).toBe(true);
+  for (const choice of [har, `[data-project-focus-option="${inMenu}"]`]) {
     await expect.element(part(choice)).toHaveAttribute("aria-disabled", "true");
     await pressAt(centre(choice));
-    expect(focused()).toBeNull();
-    expect(document.querySelector('[data-project-focus="open"]')).not.toBeNull();
   }
+  expect(saved()).toBeNull();
+  expect(drawn()).toEqual(all);
 
-  // Its neighbour still answers a press.
-  await pressAt(centre('[data-project-focus-option="TID"]'));
+  const last = '[data-project-focus-option="TID"]';
+  push(
+    [],
+    PROJECTS.map(({ key }) => key).filter((key) => key !== "TID"),
+  );
+  await expect.poll(offered).toBe(1);
+  await expect.element(part(last)).toHaveAttribute("aria-disabled", "true");
+  await pressAt(centre(last));
+  expect(saved()).toBeNull();
+  expect(drawn()).toEqual(all);
+
+  push(["WEB"], ["HAR"]);
+  await expect.element(part(last)).not.toHaveAttribute("aria-disabled");
+  await pressAt(centre(last));
   await expect.poll(focused).not.toBeNull();
+
+  // Folded with one project left, the control goes and no command brings it back.
+  await expect.poll(pill).toContain("tide-tables");
+  projectFocus.pick(null);
+  await expect.poll(pill).not.toContain("tide-tables");
+  await openRow();
+  push(
+    [],
+    PROJECTS.map(({ key }) => key).filter((key) => key !== "TID"),
+  );
+  await expect.poll(offered).toBe(1);
+  await userEvent.keyboard("{Escape}{Escape}");
+  await expect.poll(() => document.querySelector("[data-project-focus]")).toBeNull();
+  projectFocus.askOpen();
+  expect(projectFocus.state().open).toBe(false);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

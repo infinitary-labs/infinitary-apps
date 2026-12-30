@@ -2,6 +2,7 @@ import { dirname } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import {
   copyOwnership,
+  recoverRelocatedProjectCopies,
   recoverRelocatedTaskCopy,
   refuseUnconfirmedCopy,
   type TaskCopyClaim,
@@ -100,9 +101,20 @@ async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean>
   }
 }
 
-/** Drops git's notes on worktrees whose folders are gone; a failure is only logged, since it must not hold up a removal. */
-export async function pruneWorktrees(repoDir: string): Promise<void> {
-  await git(repoDir, ["worktree", "prune"]).catch((error: unknown) => {
+export async function pruneWorktrees(
+  repoDir: string,
+  dataDir: string,
+  bestEffort = false,
+): Promise<void> {
+  const prune = git(repoDir, ["worktree", "prune"], {
+    beforeWorktreePrune: (common, pending) =>
+      recoverRelocatedProjectCopies(repoDir, common, dataDir, pending),
+  });
+  if (!bestEffort) {
+    await prune;
+    return;
+  }
+  await prune.catch((error: unknown) => {
     // i18n-exempt: a log line
     console.warn("[workspace] worktree metadata cleanup was unavailable:", gitFailure(error));
   });

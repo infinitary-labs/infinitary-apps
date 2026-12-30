@@ -292,7 +292,15 @@ it.each(["project in the data folder", "external project with repaired Git links
     renameSync(paths.userData, moved.userData);
     const newRepo = projectStays ? project : moved.defaultWorkspaceDir;
     const newEntry = projectStays ? entry : join(newRepo, ".git", "worktrees", basename(entry));
-    if (projectStays) await git(newRepo, ["worktree", "repair", newCwd]);
+    if (projectStays) {
+      await git(newRepo, ["worktree", "repair", newCwd]);
+      await replay("relocatedMark", {
+        repo: newRepo,
+        cwd: newCwd,
+        taskId: task,
+        dataDir: moved.userData,
+      });
+    }
     const startup = new WorkspaceService(moved, { pool: false });
     const result = await startup.createTaskWorktree(task, newRepo);
     expect(result.cwd === newCwd ? "repaired" : "leftAlone").toBe(decisions.movedData);
@@ -345,6 +353,69 @@ it.each(["oldDataStillThere", "wrongEntry", "wrongBacklink", "wrongRelocatedBran
     expect(readFileSync(join(newCwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
     if (caseName === "oldDataStillThere")
       expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  },
+);
+
+it.each(["older task starts", "new task starts", "another task closes", "direct pruning"] as const)(
+  "keeps staged work for both relocated copies when %s first",
+  async (first) => {
+    const { paths, workspace } = await service({ pool: false });
+    const project = (await service({ pool: false })).paths.defaultWorkspaceDir;
+    const moved = appPathsFor(join(scratchDir("two-moved-copies-"), "data"));
+    const ids = ["reading-offset", "meter-inventory"];
+    const copies = await Promise.all(
+      ids.map(async (id) => {
+        const { cwd, branch } = await workspace.createTaskWorktree(id, project);
+        const filename = `${id}.txt`;
+        const staged = `Record ${id} before adjusting the meter.\n`;
+        writeFileSync(join(cwd, filename), staged);
+        await git(cwd, ["add", filename]);
+        const edited = `${staged}Check this against the field notebook.\n`;
+        writeFileSync(join(cwd, filename), edited);
+        return { id, branch, filename, staged, edited, entry: await entryOf(cwd) };
+      }),
+    );
+    renameSync(paths.userData, moved.userData);
+    const startup = new WorkspaceService(moved, { pool: false });
+    if (first === "another task closes") {
+      const id = "current-reading";
+      const cwd = join(moved.worktreesDir, id);
+      const branch = defaultTaskBranch(id);
+      await git(project, ["worktree", "add", "-b", branch, cwd]);
+      await startup.removeTaskWorktree({ taskId: id, cwd, branch, repoDir: project });
+      expect(await git(project, ["branch", "--list", branch])).toBe("");
+    }
+    if (first === "older task starts") await startup.createTaskWorktree(ids[0], project);
+    if (first === "new task starts") await startup.createTaskWorktree("next-reading", project);
+    let strayEntry: string | undefined;
+    if (first === "direct pruning") {
+      const away = join(scratchDir("discarded-review-"), "copy");
+      await git(project, ["worktree", "add", "--detach", away]);
+      strayEntry = await entryOf(away);
+      rmSync(away, { recursive: true });
+      await git(project, ["worktree", "prune", "--expire=now"]);
+      expect(existsSync(strayEntry) ? "retained" : "pruned").toBe(decisions.pruneWithMovedCopies);
+    }
+
+    if (first !== "direct pruning") {
+      for (const copy of copies)
+        expect(JSON.parse(readFileSync(join(copy.entry, markName), "utf8"))).toMatchObject({
+          data: realpathSync(moved.userData),
+        });
+    }
+    for (const copy of copies) {
+      expect(existsSync(join(copy.entry, "index")), copy.id).toBe(true);
+      const { cwd, branch } = await startup.createTaskWorktree(copy.id, project);
+      expect(cwd).toBe(join(moved.worktreesDir, copy.id));
+      expect(branch).toBe(copy.branch);
+      expect(await entryOf(cwd)).toBe(copy.entry);
+      expect(await git(cwd, ["show", `:${copy.filename}`])).toBe(copy.staged.trimEnd());
+      expect(readFileSync(join(cwd, copy.filename), "utf8")).toBe(copy.edited);
+    }
+    if (strayEntry) {
+      await git(project, ["worktree", "prune", "--expire=now"]);
+      expect(existsSync(strayEntry) ? "retained" : "pruned").toBe(decisions.pruneAfterRecovery);
+    }
   },
 );
 

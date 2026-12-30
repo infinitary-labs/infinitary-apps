@@ -652,7 +652,7 @@ export class WorkspaceService {
       throw new Error(`The assigned commit ${at.headSha} is not in this repository.`);
     const place = await startableWorktreePlace(claim, branch, at, own);
     // A broken backlink can make prune forget a checkout that still has unsaved files.
-    await git(repo, ["worktree", "prune"]);
+    await pruneWorktrees(repo, claim.dataDir);
     // A start cut short before its project was set to containers left a worktree, which no container can hold.
     const standing = place.place === "reuse" && ownClone && !taskCloneAt(cwd);
     if (standing && (await git(cwd, ["status", "--porcelain"])))
@@ -703,7 +703,7 @@ export class WorkspaceService {
         await markTaskBranch(repo, branch, taskId);
         if (unindexed) await clearCutMarks(cwd);
         if (leftover || standing) await this.discardDir(cwd);
-        await git(repo, ["worktree", "prune"]);
+        await pruneWorktrees(repo, claim.dataDir);
         await makeTaskClone({ cwd, taskId, repoDir: repo, branch });
         await bindCloneRemote(cwd, remote, branch);
         const acquired = { source: "new" as const, base, ms: Date.now() - started };
@@ -728,7 +728,7 @@ export class WorkspaceService {
             caught,
           );
           await this.discardDir(cwd);
-          await git(repo, ["worktree", "prune"]);
+          await pruneWorktrees(repo, claim.dataDir);
         }
       }
       // A cloned copy is still a new one, as computers that run work report it (`workCopyOrders.ts`).
@@ -741,7 +741,7 @@ export class WorkspaceService {
         } catch (caught) {
           console.warn(`[workspace] a cloned tree could not take ${branch}:`, caught);
           await this.discardDir(cwd);
-          await git(repo, ["worktree", "prune"]);
+          await pruneWorktrees(repo, claim.dataDir);
         }
       }
       if (switched) await dropHandoverMark(cwd);
@@ -1227,7 +1227,7 @@ export class WorkspaceService {
       if (trashed) {
         // The worktree's path is gone, so prune drops its bookkeeping.
         void this.deleteInBackground(trashed);
-        await pruneWorktrees(workspace.repoDir);
+        await pruneWorktrees(workspace.repoDir, dirname(this.paths.worktreesDir), true);
       } else {
         try {
           await git(workspace.repoDir, ["worktree", "remove", "--force", workspace.cwd]);
@@ -1240,7 +1240,7 @@ export class WorkspaceService {
           if (dirname(resolve(workspace.cwd)) === resolve(this.paths.worktreesDir)) {
             await removeInPlace(workspace.cwd);
           }
-          await pruneWorktrees(workspace.repoDir);
+          await pruneWorktrees(workspace.repoDir, dirname(this.paths.worktreesDir), true);
         }
       }
     }

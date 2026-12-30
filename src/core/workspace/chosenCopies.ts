@@ -11,7 +11,7 @@ import {
   writeCopyMark,
 } from "./copyPlaces";
 import { gitFolderOf, withWorktreeFiles } from "./git";
-import { taskOfBranch } from "./taskBranches";
+import { taskBranches, taskOfBranch } from "./taskBranches";
 import { taskCloneAt } from "./taskCloneFile";
 import { pathExists, repositoryOf, worktreeAdmin } from "./worktreeLink";
 
@@ -70,14 +70,30 @@ export async function recoverRelocatedTaskCopy(
   branch: string,
 ): Promise<void> {
   const { repo, cwd, taskId, dataDir } = claim;
-  await withWorktreeFiles(repo, "repair-relocated-task-copy", async () => {
+  await withWorktreeFiles(repo, "repair-relocated-task-copy", async (common) => {
     if ((await kindAt(cwd)) !== "folder") return;
     await repairRelocatedCopy(
       { task: taskId, path: await realpath(cwd), data: await realpath(dataDir) },
-      await gitFolderOf(repo),
+      common,
       branch,
     );
   });
+}
+
+/** Runs in the repository's worktree-file turn, before a prune can discard another task's staged index. */
+export async function recoverRelocatedProjectCopies(
+  repo: string,
+  common: string,
+  dataDir: string,
+  pending: ReadonlySet<string>,
+): Promise<void> {
+  const data = await realpath(dataDir);
+  for (const { taskId, branch } of await taskBranches(repo)) {
+    if (!pending.has(taskId)) continue;
+    const path = join(data, "worktrees", taskId);
+    if ((await kindAt(path)) !== "folder" || (await realpath(path)) !== path) continue;
+    await repairRelocatedCopy({ task: taskId, data, path }, common, branch);
+  }
 }
 
 export function refuseUnconfirmedCopy(copy: string): never {

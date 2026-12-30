@@ -1,4 +1,4 @@
-import { lstat, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, readdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { kindAt } from "../files/noFollow";
@@ -68,6 +68,29 @@ export async function copyMarkOf(copy: LinkedCopy, expected: CopyMark) {
   }
 }
 
+/** A missing home can be a moved home. Its staged index must outlive Git's ordinary prune. */
+export async function relocatedTaskIds(common: string): Promise<Set<string>> {
+  const tasks = new Set<string>();
+  const entries = join(common, "worktrees");
+  if ((await kindAt(entries)) !== "folder") return tasks;
+  for (const entry of await readdir(entries, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const mark = await readCopyMark(join(entries, entry.name));
+    if (typeof mark === "string" || !managedLocation(mark)) continue;
+    if (!(await kindAt(mark.data))) tasks.add(mark.task);
+  }
+  return tasks;
+}
+
+function managedLocation(mark: CopyMark): boolean {
+  return (
+    mark.task !== "." &&
+    mark.task !== ".." &&
+    basename(mark.task) === mark.task &&
+    mark.path === join(mark.data, "worktrees", mark.task)
+  );
+}
+
 /** Repairs one verified copy under the caller's worktree-file turn; Git's repair command also rewrites unrelated entries. */
 export async function repairRelocatedCopy(
   expected: CopyMark,
@@ -85,7 +108,7 @@ export async function repairRelocatedCopy(
   if ((await realpath(entry)) !== entry) return;
   const mark = await readCopyMark(entry);
   if (typeof mark === "string" || mark.task !== task || mark.data === data) return;
-  if (mark.path !== join(mark.data, "worktrees", task)) return;
+  if (!managedLocation(mark)) return;
 
   const oldEntry = sameOrInside(entry, data) ? join(mark.data, relative(data, entry)) : entry;
   const from = resolve(admin);

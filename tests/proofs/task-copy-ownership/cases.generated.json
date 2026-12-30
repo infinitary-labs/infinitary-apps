@@ -15,5 +15,7 @@
   "oldDataStillThere": "leftAlone",
   "wrongEntry": "leftAlone",
   "wrongBacklink": "leftAlone",
-  "wrongRelocatedBranch": "leftAlone"
+  "wrongRelocatedBranch": "leftAlone",
+  "pruneWithMovedCopies": "retained",
+  "pruneAfterRecovery": "pruned"
 }

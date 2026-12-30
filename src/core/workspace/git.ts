@@ -18,6 +18,7 @@ import {
   refuseLinksWithin,
   withoutSignIn,
 } from "./cloneSettings";
+import { relocatedTaskIds } from "./copyPlaces";
 import { fetchFailureKind } from "./fetchFailure";
 import { cleanUp, GitCleanups } from "./gitCleanup";
 import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
@@ -106,6 +107,8 @@ export async function git(
      * (`cloneSettings.ts`). Only for one no container has had yet.
      */
     cloneOwnSettings?: true;
+    /** A caller with the home data path can reconnect moved copies before a repository-wide prune. */
+    beforeWorktreePrune?: (common: string, pending: ReadonlySet<string>) => Promise<void>;
   } = {},
 ): Promise<string> {
   if (!options.cloneOwnSettings && cloneAround(repoDir)) {
@@ -137,7 +140,22 @@ export async function git(
     return withWorktreeFiles(
       repoDir,
       args[0] === "worktree" ? `worktree-${args[1]}` : "branch-delete",
-      () => runGit(repoDir, args, options),
+      async (common) => {
+        if (
+          args[0] === "worktree" &&
+          args[1] === "prune" &&
+          !args.includes("--dry-run") &&
+          !args.includes("-n")
+        ) {
+          const pending = await relocatedTaskIds(common);
+          if (pending.size > 0) {
+            if (!options.beforeWorktreePrune) return "";
+            await options.beforeWorktreePrune(common, pending);
+            if ((await relocatedTaskIds(common)).size > 0) return "";
+          }
+        }
+        return runGit(repoDir, args, options);
+      },
       options,
     );
   if (commandOf(args) !== "fetch") return runGit(repoDir, args, options);
@@ -198,7 +216,10 @@ const cleanups = new GitCleanups({
   clean: (gitFolder) =>
     cleanUp(gitFolder, {
       run: (args) => runGit(gitFolder, args, { ownGroup: true }),
-      queued: (prune) => withWorktreeFiles(gitFolder, "cleanup-worktree-prune", prune),
+      queued: (prune) =>
+        withWorktreeFiles(gitFolder, "cleanup-worktree-prune", async (common) => {
+          if ((await relocatedTaskIds(common)).size === 0) await prune();
+        }),
     }),
   onFailure: (gitFolder, caught, waitMs) =>
     console.warn(
@@ -263,7 +284,7 @@ const LONG_HOLD_MS = 5_000;
 export async function withWorktreeFiles<T>(
   repoDir: string,
   what: string,
-  run: () => Promise<T>,
+  run: (common: string) => Promise<T>,
   options: NonNullable<Parameters<typeof git>[2]> = {},
 ): Promise<T> {
   const common = await gitFolderOf(repoDir, options);
@@ -273,7 +294,7 @@ export async function withWorktreeFiles<T>(
     .then(async () => {
       const startedAt = performance.now();
       try {
-        return await run();
+        return await run(common);
       } finally {
         const heldMs = performance.now() - startedAt;
         if (heldMs >= LONG_HOLD_MS)

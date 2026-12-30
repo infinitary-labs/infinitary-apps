@@ -8,6 +8,8 @@ An existing unreadable or mismatched mark does not count as absent.
 A backup restored to the same paths still matches its mark once the Git links are intact.
 If the app data folder moves or is restored at a new path, startup repairs the two Git links for a marked copy in its corresponding managed folder and renews its mark.
 It does this only when the old data folder is gone and the task, repository, Git entry and branch agree.
+Before pruning, the workspace reconnects the project's other eligible copies as well.
+A prune that cannot resolve a moved copy waits rather than discard its Git index.
 Other copies are left untouched.
 A mark in the default folder is ordinary ownership, not evidence of an interrupted move.
 [The one-time data-folder move](../saved-data-compatibility.md#the-one-time-move) applies only to the predecessor's folders, whose builds do not write these marks.

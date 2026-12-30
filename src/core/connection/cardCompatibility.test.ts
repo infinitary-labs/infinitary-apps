@@ -41,6 +41,7 @@ import {
   threadLinesFor,
   withoutFileKinds,
 } from "./cardCompatibility";
+import { CONTRACT_CHANGES } from "./contractChanges";
 import { cardReadsFor } from "./viewHello";
 
 /** Intent: the approved desktop annotation must not break strict older desktop readers or leave phone replies blank. */
@@ -1260,6 +1261,40 @@ describe("whether a card has a thread", () => {
     const without = legacyCardSnapshot(listed, reads([])) as object[];
     expect(without.map((card) => "hasThread" in card)).toEqual([false, false]);
     expect(legacyCardSnapshot(listed, reads(["card-has-thread"]))).toMatchObject(listed);
+  });
+});
+
+// #1244 (`card-reply-unanswered.md`): a replied card nobody works on any more
+// asks the captain again, and an older desktop view reads a card strictly.
+describe("a replied card nobody works on any more", () => {
+  const card = cardSchema.parse({
+    id: "card-t1-launch",
+    taskId: "t1",
+    author: "crewmate",
+    priority: 30,
+    title: "Which launch window should we take?",
+    meta: "now",
+    body: "<p>Both windows are open.</p>",
+    actions: [{ id: "first", label: "Use the first", default: true }],
+    status: "ready",
+    createdAt: 1,
+    sentBackAt: 2,
+    awaiting: "answer",
+    unanswered: true,
+  });
+
+  it("reaches a desktop without the change as one its author still answers, and a desktop with it or any phone as it is", () => {
+    const { names } = CONTRACT_CHANGES;
+    const sent = (system: string, changes: readonly string[]) =>
+      legacyCardSnapshot(
+        [card],
+        cardReadsFor({ protocolVersion: PROTOCOL_VERSION, system, changes }),
+      );
+    const before = names.filter((name) => name !== "card-reply-unanswered");
+    const { unanswered: _mark, ...answering } = card;
+    expect(sent("darwin", before)).toEqual([answering]);
+    expect(sent("darwin", names)).toEqual([card]);
+    expect(sent("ios", before)).toEqual([card]);
   });
 });
 

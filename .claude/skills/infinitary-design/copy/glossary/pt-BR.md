@@ -30,7 +30,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Always allow (secrets approval button) | Sempre permitir | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | “Sempre permitida” | Quoted mid-sentence; the status line writes it bare. |
 | any device (who the web address's switch lets in to the page) | qualquer dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
-| Answering (a card's mark) | Respondendo | The chip on a card you replied under, until its author answers. |
+| Answering (a card's mark) | Respondendo | The chip on a card you replied under, while its author works on the answer. |
 | app | app | Short and common in Brazil; "o app". |
 | Appearance | Aparência | |
 | Approve and build / Save and defer (a plan card's buttons) | Aprovar e construir / Salvar e adiar | |

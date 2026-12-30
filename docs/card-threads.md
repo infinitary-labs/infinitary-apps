@@ -116,6 +116,7 @@ A question card still comes down with the close, and a dropped or cancelled task
 The crewmate is gone, so a captain reply on its kept note goes to the first mate, as on its own cards: its closing words land in the note's thread (`recordFirstmateThreadAnswer`), its reply naming the captain's message answers it, its turn's end after that answer releases the wait (`closeOut`), and the WI-12 refusal does not send it to steer a crewmate that is gone, so a card of its own on that task shows.
 A captain reply keeps the card on the stage, in its place, until the answer and close-out.
 Until the author answers,
+or nobody works on the reply any more ("A reply nobody answers" below),
 the turn is the author's (`authorOwesAnswer`,
 `src/shared/cardStanding.ts`):
 the card's kind chip reads Answering,
@@ -134,12 +135,14 @@ A card awaiting an answer never collapses into its task record while it waits.
 **The first mate's own cards** keep working as they did (the captain's Q3 A): they go up and redraw at once, and its turn's end is its close-out.
 Its closing words are its line in the thread - for the reply its turn was about and, since contract v4.14, for one it read mid-turn - unless it already wrote a line there since the captain's.
 They name no captain message, so they answer none: a handoff such as "I asked a crewmate to find out" leaves the question open (the captain's "Only a line that says it answers it; a handoff stays open"), and its answer is an `emit_card` reply naming the message in `answers_message`.
+A question left open so asks the captain again once nothing it led to runs ("A reply nobody answers" below).
 Those closing words are one sentence, and the same words show as its reply line beside the captain's message (INF-772, the captain's "both places"; `docs/composer.md` "The last turn").
 When the answer needs the crewmate of the task the card is on, the first mate steers it with the card's id and asks it to answer in that thread with `reply`, and answers the thread with one line naming it, never a new card (INF-1273: an answer on a separate card waited 22 minutes for its crewmate's turn to end).
 `CardService.replyFromCrewmate` accepts a card whose `taskId` is the crewmate's task, whoever wrote it, so the line paints in the first mate's thread at once while the crewmate works on; the card keeps its author, choices and place.
 A card on no task, or on another task, refuses that reply.
 
 **The hidden state lives in the core** (the captain's Q4 A): `Card.awaiting` on the card snapshot - `answer` while the captain's line is the newest on the thread, `close-out` while the author has written and not yet closed out, absent on a card the stage shows; a card waiting for its first close-out is off the stage, while a replied-under card, stamped, remains on it.
+Beside `answer`, `Card.unanswered` says that nobody works on the reply any more; the snapshot alone carries it ("A reply nobody answers" below).
 A card an older version sent away on a reply carries no stamp and stays off the stage until its author answers.
 `CardService` is its one writer: the captain's line sets `answer` (`addMessage`), a later line naming that message in `answers_message` ends it, every crewmate write holds a new or hidden card for its close-out, and `closeOut` - called from the crewmate's `report` and its resumable turn's end, and the first mate's turn end - releases what waited on that author.
 A report passes over every card with an `available` offer in its lifecycle (`CardStore.lastAvailableOffer`): only the turn's end releases those.
@@ -179,6 +182,7 @@ the Conversation's Cards view lists such a card with the ones they answered (`do
 and Tasks lists under Working a step they replied under and a put-aside card about no task,
 while a put-aside card about a task leaves that task's row in its own group (`docs/task-record.md`,
 "Minimized cards in Tasks").
+One nobody works on any more lists under Waiting on you again ("A reply nobody answers" below).
 They do not read `close-out` as an unanswered reply: the author has already written.
 Historical captain messages stay on the thread through withdrawal and same-id reopening, but do not create an obligation in the new lifecycle.
 
@@ -250,6 +254,46 @@ The author judges the words; the rule's home is the thread steer's preamble for 
 The host refuses the mark with its reason and writes nothing (`putOffRefusal` in `cardPutOff.ts`): on anyone else's card, on a crewmate's card whose task is closed, on the app's own cards and a required action's step, which keep their own Not now, on a merge card the app is merging under the captain's standing approval, on an interim line, beside `settles` or `signs_off`, without `answers_message` or naming a message other than the one the card waits on, and on any moment `emit_card` refuses for a Not until choice, a close of the card's own task included (`checkPutOffUntil` in `putOffChecks.ts`).
 A merge, a consent or a write may be put off: the put-off answers nothing, and the card comes back with its choices for the captain's click.
 The mark crosses from a computer that runs work in `inf:work:reply`'s `putsOff`; an older home drops it, and the line is written as a plain answer.
+
+## A reply nobody answers
+
+A replied card asks the captain nothing while its author has the turn, and an author can end its work without answering: closing words name no message, and a crewmate can stop for good.
+Once nobody works on the reply any more,
+the card asks the captain again (#1244):
+the snapshot marks it `unanswered` beside `awaiting` `answer`,
+and `authorOwesAnswer` and `isReadyDecision` (`src/shared/cardStanding.ts`) read the mark,
+as the phones' cards do.
+
+`ReplyWork` (`src/core/orchestrator/replyWork.ts`) reads this from what the core records as it happens.
+No clock of its own and no model decides it:
+
+- **The first mate's answer** (`firstmateAnswers`).
+  Each message typed under the card since the last one a line there answered (`AskStore.listTypedWaiting`) is read,
+  and the card stays the first mate's while any is in hand (`AskEnding.inHand`):
+  its turn on the message runs or has not been judged,
+  the app's one more ask is out,
+  a command or a requested answer of it is open,
+  or a task the message waits on is at work.
+  A message the captain's Stop set aside is in nobody's hand until Try again.
+- **A task at work** moves without the captain:
+  its crewmate runs,
+  news of it waits with the first mate,
+  it waits on checks,
+  a time or a task that is itself at work,
+  or it is open and starts by itself.
+  A task that sits in the backlog or starts only on request, that waits on the captain, on maintainers or on something outside, or whose reminders ran out (`ladderEnded`, `idleLadder.ts`) is not.
+- **A crewmate's answer.**
+  The card stays the crewmate's until it has stopped after the reply and its task went to the backlog or its reminders ran out.
+
+The mark is computed on each snapshot (`CardStageView.standing`) and never saved, so work that starts again takes the card back.
+`StackOrder` pushes the stack when it moves: after a task write, or once a message's delivery or ending was read again (`CardService.messagesMoved`).
+
+The card then reads its own kind again, lists under Waiting on you and counts there; it keeps its place, its version and its thread, and one the captain put aside stays aside.
+A step the captain replied under takes its Done again, which is refused while someone works on the reply.
+Its return is no arrival: `awaiting` stays set, so nothing notifies, and an answer that still comes ends the wait and arrives as any answer does.
+The whose-turn rule and the idle ladder read `awaiting` alone, so the author still owes the answer.
+Ask again on the app's card about a missed message sends the words as a new message under no card, so the card itself keeps asking until a line answers it.
+A desktop view that does not list the contract change `card-reply-unanswered` is sent the card without the mark and keeps it with its author.
 
 ## Where a card is
 

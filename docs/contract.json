@@ -48358,6 +48358,10 @@
                 "close-out"
               ]
             },
+            "unanswered": {
+              "type": "boolean",
+              "const": true
+            },
             "minimized": {
               "type": "boolean",
               "const": true
@@ -51175,6 +51179,10 @@
                   "answer",
                   "close-out"
                 ]
+              },
+              "unanswered": {
+                "type": "boolean",
+                "const": true
               },
               "minimized": {
                 "type": "boolean",
@@ -61045,6 +61053,10 @@
                     "answer",
                     "close-out"
                   ]
+                },
+                "unanswered": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "minimized": {
                   "type": "boolean",
@@ -230502,6 +230514,10 @@
                 "answer",
                 "close-out"
               ]
+            },
+            "unanswered": {
+              "type": "boolean",
+              "const": true
             },
             "minimized": {
               "type": "boolean",

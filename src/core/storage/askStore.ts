@@ -478,6 +478,23 @@ export class AskStore {
     return row ? fromRow(row) : undefined;
   }
 
+  /**
+   * The messages typed under a card since the last one a line there answers by
+   * name (`card_messages.answers_message`), oldest first: an earlier reply that
+   * got its answer is no part of what the card still waits on.
+   */
+  listTypedWaiting(cardId: string): AskRecord[] {
+    const rows = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT * FROM captain_asks WHERE typed_card_id = ? AND typed_line >
+           COALESCE((SELECT MAX(answers_message) FROM card_messages WHERE card_id = ?), 0)
+         ORDER BY typed_line, rowid`,
+      )
+      .all(cardId, cardId) as Row[];
+    return rows.map(fromRow);
+  }
+
   /** A captain reply's own text and time in a card's thread, when no ask row names it. */
   cardReply(cardId: string, line: number): { text: string; at: number } | undefined {
     const row = this.db

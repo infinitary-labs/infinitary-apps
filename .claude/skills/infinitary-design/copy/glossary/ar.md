@@ -33,7 +33,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Always use | الاستخدام دائمًا | Quoted «الاستخدام دائمًا» mid-sentence. |
 | an automation | أتمتة | One is "أتمتة" ("هذه الأتمتة"), several are "عمليات الأتمتة". |
 | any device (who the web address's switch lets in to the page) | أي جهاز | Devices outside the person's own Tailscale network too; never Funnel. |
-| Answering (a card's mark) | قيد الإجابة | The chip on a card you replied under, until its author answers. |
+| Answering (a card's mark) | قيد الإجابة | The chip on a card you replied under, while its author works on the answer. |
 | Appearance | المظهر | |
 | approval mode (`allowedApprovalModes`) | وضع الموافقة | Plural "أوضاع الموافقة"; one of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | شاشة الموافقة | "شاشة الموافقة الخاصة بذلك المزوّد". |

@@ -236,7 +236,7 @@ export class CardService {
       ended: (taskId, entries) => putOffsEndedWith(this.host, this.ended, taskId, entries),
     });
     this.order = new StackOrder(host, this.cards, this, {
-      staged: (card) => this.view.stageVersion(card),
+      staged: (card) => this.view.standing(card),
       push: () => this.scheduleBroadcast(),
     });
     this.ended = new EndedCards(host.cardStore, this, this.order, host);
@@ -249,6 +249,7 @@ export class CardService {
       this.ended,
       {
         holdingAnswer: (taskId, answered) => this.holdingAnswer(taskId, answered),
+        replyUnanswered: (card) => this.replyUnanswered(card),
         scheduleBroadcast: () => this.scheduleBroadcast(),
       },
     );
@@ -1151,6 +1152,21 @@ export class CardService {
   /** Whether a captain reply on this open card still waits for its answer. */
   answerOwed(cardId: string): boolean {
     return this.threads.answerOwed(cardId);
+  }
+
+  /**
+   * Whether a card still owes the captain an answer that nobody works on any
+   * more, so it asks them again (docs/card-threads.md, "A reply nobody answers").
+   */
+  replyUnanswered(card: Card): boolean {
+    if (card.awaiting !== "answer") return false;
+    const answerer = this.threads.firstmateAnswers(card) ? "firstmate" : "crewmate";
+    return this.host.replyUnanswered?.(card, answerer) === true;
+  }
+
+  /** A captain's message moved toward its answer with no task or card changed: each reply is read again. */
+  messagesMoved(): void {
+    this.order.checkSoon();
   }
 
   /** Whether any of a task's open cards waits on an author answer (`CardThreads`). */

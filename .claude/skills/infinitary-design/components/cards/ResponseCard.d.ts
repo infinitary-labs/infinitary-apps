@@ -10,7 +10,7 @@ export interface ResponseCardProps {
    */
   kind?: "decision" | "note" | "attention" | "working" | "record" | "ended";
   /**
-   * The captain replied last and the card's author has not answered: the chip reads Answering in
+   * The captain replied last and the card's author has the turn: the chip reads Answering in
    * its kind's place. Given on every card a reply can turn, so the chip keeps the room of the
    * wider word in either state.
    */

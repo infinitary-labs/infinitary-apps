@@ -41,7 +41,7 @@ export function wordedTaskPlace<T extends TaskView>(task: T): T {
  */
 export function presentStep<
   T extends Pick<TaskView, "status" | "requiredAction" | "flags" | "waits">,
->(task: T, cards: readonly Pick<Card, "id" | "awaiting">[]): T {
+>(task: T, cards: readonly Pick<Card, "id" | "awaiting" | "unanswered">[]): T {
   const step = task.requiredAction;
   if (!step) return task;
   const answering =

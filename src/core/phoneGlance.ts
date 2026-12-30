@@ -16,7 +16,15 @@ import { cutText } from "@shared/textCut";
 /** What the glance reads of a card. */
 export type GlanceCard = Pick<
   Card,
-  "id" | "taskId" | "title" | "actions" | "awaiting" | "sentBackAt" | "minimized" | "ended"
+  | "id"
+  | "taskId"
+  | "title"
+  | "actions"
+  | "awaiting"
+  | "unanswered"
+  | "sentBackAt"
+  | "minimized"
+  | "ended"
 >;
 
 /**

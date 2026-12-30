@@ -456,6 +456,23 @@ describe("waiting on you holds only what the captain can act on now", () => {
     expect(nowGroupOf(presented)).toBe("queued");
   });
 
+  // Issue #1244: a reply nobody works on any more, still with no answer, gives the turn back.
+  it("lists a replied card nobody works on any more under Waiting on you: put aside, a step's or a crewmate's", () => {
+    const left = { awaiting: "answer", unanswered: true } as const;
+    const { taskId: _task, ...standalone } = putAside(note);
+    const step = task({ kind: "operation", requiredAction: stepOf("ready") });
+    const aside = task({ activity: "idle" });
+    const board = { seq: 1, at: 1, projects: [], tasks: [step, aside], links: [] };
+    const groups = (more: Partial<Card>) =>
+      presentBoard(board, [
+        { ...standalone, ...more },
+        { ...readyMerge, id: "card-step", taskId: undefined, author: "firstmate", ...more },
+        { ...putAside(readyMerge), taskId: aside.id, ...more },
+      ]).tasks.map(nowGroupOf);
+    expect(groups({ awaiting: "answer" })).toEqual(["working", "working", "working"]);
+    expect(groups(left)).toEqual(["waiting", "waiting", "waiting"]);
+  });
+
   it("reads a step held on a tag as queued with what brings its card up", () => {
     const held = task({
       kind: "operation",

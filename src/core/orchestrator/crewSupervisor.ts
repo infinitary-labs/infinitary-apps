@@ -77,6 +77,7 @@ import {
 import { publicationRepo } from "./publicationRepo";
 import { removePurgedFolders } from "./purgedFolders";
 import { RefusedModels } from "./refusedModels";
+import { ReplyWork } from "./replyWork";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
 import { RestartWatch } from "./restartWatch";
@@ -134,9 +135,10 @@ export class CrewSupervisor {
   /** The facts a settle card's task writes on the card: its fact strip and its follow-ups. */
   readonly settleFacts: SettleFacts;
   /**
-   * Every part a reworked merge card's hold reads is built (INF-6241): the
-   * card stack restores before the watch's postures and the ladder exist,
-   * so a card it restores is held for the read until then.
+   * Every part a reworked merge card's hold (INF-6241) and a replied card's
+   * reading (`ReplyWork`) read is built: the card stack restores before the
+   * watch's postures and the ladder exist, so until then a card it restores is
+   * held for the read, and its reply counts as worked on.
    */
   private holdReadable = false;
   /** The card stack: the open cards and every write to them. */
@@ -217,6 +219,8 @@ export class CrewSupervisor {
   private readonly ladder: IdleLadder;
   /** Each task's posture, and the wait facts read from the same snapshot. */
   readonly postures: WorkPostures;
+  /** Whether anyone still works on a captain's reply under a card. */
+  private readonly replyWork: ReplyWork;
   /** A started task's hold that an event ends sooner, through a one-run Automation rule (INF-5145). */
   readonly holdRules: HoldRules;
   private recoveredPendingSettles = false;
@@ -503,6 +507,8 @@ export class CrewSupervisor {
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
       choiceUnheard: (card) => options.inbox.holdsUndeliveredChoice(choiceLane(card), card.id),
       planSaved: (taskId) => this.hostOps.planSaved(taskId),
+      replyUnanswered: (card, answerer) =>
+        this.holdReadable && this.replyWork.unanswered(card, answerer),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       broadcastEvent: options.broadcastEvent,
       broadcastCards: options.broadcastCards,
@@ -1032,6 +1038,19 @@ export class CrewSupervisor {
       facts: this.facts,
       isRunning: (taskId) => Boolean(this.tasks.get(taskId)?.turn.running),
       now: this.now,
+    });
+    this.replyWork = new ReplyWork({
+      tasks: options.tasks,
+      cardStore: options.cardStore,
+      inbox: options.inbox,
+      ending: this.askEnding,
+      posture: (record) => this.postures.workPosture(record),
+      witnesses: (taskId) => this.ladder.witnesses(taskId, this.now()),
+      waits: (record) => [
+        ...this.ladder.unstartedWaits(record),
+        ...this.ladder.underwayWaits(record),
+      ],
+      admitted: (taskId) => this.facts.admitted(taskId) !== undefined,
     });
     this.holdReadable = true;
     this.starts.spent.withdrawLeftovers();

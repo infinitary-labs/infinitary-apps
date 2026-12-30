@@ -291,7 +291,8 @@ A round is one thing the captain did and what came back: a message and the reply
   A call's spoken request that finished the message before it is the exception: the message it replaced is left out of the strip and the conversation, and the request draws no Edited mark (`docs/live-voice.md`, "The bridge").
   Cards lists the cards waiting on the captain first,
   those put aside included,
-  and those still waiting on their author's first close-out or on its answer to the captain's reply left out,
+  and those still waiting on their author's first close-out or on its answer to the captain's reply left out (`authorOwesAnswer`; `docs/card-threads.md`,
+  "A reply nobody answers"),
   newest first,
   then the cards they answered,
   newest first,

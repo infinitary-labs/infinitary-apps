@@ -31,7 +31,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Always allowed (a secret's or an integration action's setting) | “항상 허용” | Quoted mid-sentence; the status line writes it bare. |
 | Always use | 항상 사용 | The model setting that skips levels |
 | any device (who the web address's switch lets in to the page) | 모든 기기 | Devices outside the person's own Tailscale network too; never Funnel. |
-| Answering (a card's mark) | 답변 중 | The chip on a card you replied under, until its author answers. |
+| Answering (a card's mark) | 답변 중 | The chip on a card you replied under, while its author works on the answer. |
 | Appearance | 모양 | As macOS's Korean System Settings names it |
 | Approve and build / Save and defer (a plan card's buttons) | 승인하고 만들기 / 저장하고 미루기 | |
 | Approves secret uses (switch) | 비밀 정보 사용 승인 | The computer's Settings → Devices should show the same words. |

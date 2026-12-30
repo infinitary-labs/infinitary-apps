@@ -645,7 +645,8 @@ export class CardActions {
       }
     }
     if (effect?.kind === "host" && effect.op === "confirm-required-action") {
-      if (this.core.cards.get(card.id)?.awaiting === "answer")
+      const open = this.core.cards.get(card.id);
+      if (open?.awaiting === "answer" && !this.core.cards.replyUnanswered(open))
         throw new CardChoiceUnavailableError("not-ready");
       const [id, generation] = (effect.arg ?? "").split(":");
       const action = associated?.delivery?.captainAction;

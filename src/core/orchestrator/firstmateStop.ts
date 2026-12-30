@@ -290,6 +290,7 @@ export class FirstmateStop {
       settings.setFirstmateInterrupted(run);
     });
     this.host.options.tasks.capture.setAskReply(askId, null);
+    this.host.options.supervisor.cards.messagesMoved();
     this.host.drain();
     return true;
   }
@@ -365,6 +366,7 @@ export class FirstmateStop {
   openingStopped(rows: readonly number[]): void {
     const run = this.host.options.settings.getFirstmateInterrupted();
     if (run) this.markInterrupted(this.holdForTryAgain(rows, run));
+    this.host.options.supervisor.cards.messagesMoved();
     this.host.drain();
   }
 

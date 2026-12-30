@@ -24,6 +24,8 @@ import type { StackOrder } from "./stackRanks";
 export type CardStageViewOps = {
   /** What an answer task would stay open for once `answered` is answered. */
   holdingAnswer(taskId: string, answered: Card): StillAsking | undefined;
+  /** Whether nobody works on the reply the card still owes an answer to (`CardService.replyUnanswered`). */
+  replyUnanswered(card: Card): boolean;
   scheduleBroadcast(): void;
 };
 
@@ -58,7 +60,13 @@ export class CardStageView {
 
   /** Each card's shown version in stack order, as its author wrote it. */
   private stagedVersions(): Card[] {
-    return this.order.sort([...this.cards.values()].map((card) => this.stageVersion(card)));
+    return this.order.sort([...this.cards.values()].map((card) => this.standing(card)));
+  }
+
+  /** A card's shown version with whether its reply went unanswered, which every list of cards reads. */
+  standing(card: Card): Card {
+    const shown = this.stageVersion(card);
+    return this.ops.replyUnanswered(shown) ? { ...shown, unanswered: true } : shown;
   }
 
   /**

@@ -221,7 +221,7 @@ beside `PhoneGlance.of`):
 `at`,
 when they were true in milliseconds by the computer's clock;
 the waiting and working totals,
-a step the captain replied under counted as working until its answer lands (`presentStep`);
+a step the captain replied under counted as working while the first mate has the turn (`presentStep`);
 how many cards are open on the stage,
 minimized,
 ended and author-awaited ones left out;

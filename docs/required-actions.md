@@ -145,11 +145,13 @@ and the first mate's index lists the step as open,
 not waiting on you,
 while its task read names what brings the card up.
 Once the captain replies under a step's card,
-the first mate has the turn until its answer lands:
+the first mate has the turn until its answer lands or nobody works on the reply any more (`docs/card-threads.md`,
+"A reply nobody answers"):
 the step lists under Working,
 with your first mate (`presentStep`),
 its row still opens the card,
-and the record keeps Show the card and names no decision wait and no attention.
+the record keeps Show the card and names no decision wait and no attention,
+and its completion button is refused.
 The step's record never says it waits for Start,
 since it has none,
 and its clock reads Waiting on other work until the card is up and Waiting on you from there,
@@ -333,7 +335,7 @@ Not now, the close control, navigation, replies and opening Devices do not compl
 Not now moves the step to Queued in Tasks and out of every count of what waits on the captain,
 its row marked put off,
 with Show the card on the record;
-a reply under the card moves the step to Working until the first mate answers.
+a reply under the card moves the step to Working while the first mate has the turn.
 Words typed in the card's field with Not now, the completion button or Open Devices reach the first mate in one card-choice wake marked carried out.
 The card marks none of its actions as its way to say no, so it carries the app's Decline (`docs/card-authoring.md`).
 Decline is the captain's no: in the closing interaction's transaction it drops the task as cancelled, with the captain as its actor, marking the action cancelled, and closes the card.

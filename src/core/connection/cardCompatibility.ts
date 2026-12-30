@@ -361,6 +361,9 @@ export const CARD_APP_NOTE = contractChange("card-app-note");
 /** Whether a listed card has a thread (`card-has-thread.md`). */
 export const CARD_HAS_THREAD = contractChange("card-has-thread");
 
+/** A replied card nobody works on any more, marked `unanswered` (`card-reply-unanswered.md`). */
+export const CARD_REPLY_UNANSWERED = contractChange("card-reply-unanswered");
+
 /** The app's own card answered by the crewmate that asked (`card-answered-by-crewmate.md`). */
 export const CARD_ANSWERED_BY_CREWMATE = contractChange("card-answered-by-crewmate");
 
@@ -868,6 +871,8 @@ export type CardReads = {
   appNote?: boolean;
   /** Whether the view reads `hasThread` on a listed card (`CARD_HAS_THREAD`). */
   hasThread?: boolean;
+  /** Whether the view reads `unanswered` on a replied card nobody works on (`CARD_REPLY_UNANSWERED`). */
+  unanswered?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -908,9 +913,11 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       asked,
       appNote,
       hasThread,
+      unanswered,
       ...card
     }) => ({
       ...card,
+      ...(reads.unanswered && unanswered !== undefined ? { unanswered } : {}),
       ...(reads.appNote && appNote !== undefined ? { appNote } : {}),
       ...(reads.hasThread && hasThread !== undefined ? { hasThread } : {}),
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
@@ -961,7 +968,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.askedReplied === true &&
     reads.modelEffort === true &&
     reads.appNote === true &&
-    reads.hasThread === true
+    reads.hasThread === true &&
+    reads.unanswered === true
   );
 }
 

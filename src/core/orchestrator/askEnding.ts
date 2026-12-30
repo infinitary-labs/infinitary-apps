@@ -3,7 +3,7 @@ import type { Card } from "@shared/cards";
 import type { AskRecord } from "../storage/askStore";
 import type { TaskCoverageFields } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
-import { actionTookEffect, noticeAskId } from "./answerDelivery";
+import { actionTookEffect, JUDGEABLE_DELIVERY, noticeAskId } from "./answerDelivery";
 import { answerTaskChoice } from "./answerTaskResponse";
 import { asksPermission } from "./automaticChoice";
 import { closedWithoutClick, hasMergeLine } from "./settleWords";
@@ -482,6 +482,27 @@ export class AskEnding {
     const quiet = this.quietAnswer(thread);
     if (quiet) return { kind: "accepted", cardId: quiet.cardId ?? null };
     return { kind: "missing" };
+  }
+
+  /**
+   * Whether anyone still has the message in hand (docs/card-threads.md, "A
+   * reply nobody answers"): the first mate, whose turn on it has not been
+   * judged, whose command still runs, whose requested answer is unread or
+   * whose ending is not final yet; or a task it waits on that is `atWork`. A
+   * card of other work up for the captain (`waiting`) leaves it with nobody.
+   */
+  inHand(ask: AskRecord, atWork: (taskId: string) => boolean): boolean {
+    if (ask.answeredAt !== null || ask.takenBackAt !== undefined) return false;
+    if (ask.turnState === "open" || JUDGEABLE_DELIVERY.includes(ask.delivery)) return true;
+    if (ask.delivery !== "covered") return false;
+    if (this.host.commandOpen?.(ask.id)) return true;
+    const thread = this.withCoverage(ask);
+    if (thread.requests?.some(({ requestId }) => this.host.requestOpen?.(requestId) === "unread"))
+      return true;
+    const waits = this.waitsOn(thread);
+    if (waits.size > 0) return [...waits].some(atWork);
+    const { kind } = this.state(thread);
+    return ask.followed && (kind === "accepted" || kind === "missing");
   }
 
   /**

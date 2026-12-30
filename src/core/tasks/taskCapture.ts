@@ -587,6 +587,11 @@ export class TaskCapture {
     return this.writer.asks.listNotEnded(running);
   }
 
+  /** The messages typed under a card that no line there has answered (`AskStore.listTypedWaiting`). */
+  repliesWaiting(cardId: string): AskRecord[] {
+    return this.writer.asks.listTypedWaiting(cardId);
+  }
+
   /** The captain accepted a card as the answer to this message. */
   acceptAnswer(askId: string, cardId: string): void {
     const at = this.writer.now();

@@ -371,6 +371,7 @@ export class FirstmateAgent {
       withdrawNotice: (id, why) => options.supervisor.cards.hostCards.withdrawHostCard(id, why),
       ...cardLookups(options.supervisor.cards),
       ending: options.supervisor.askEnding,
+      messagesMoved: () => options.supervisor.cards.messagesMoved(),
       observe: options.answerDelivery === "observe",
     });
     // The one-time step after the update to one thread per message keeps

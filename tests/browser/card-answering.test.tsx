@@ -15,6 +15,7 @@ import { openSize, openWindow } from "./window";
  * its buttons and its count in the stack, reads Answering with the words
  * after that chip where they were (standing direction: "avoid layout shift
  * where possible"), and the conversation's Cards view lists it as answered.
+ * Once nobody works on the reply and no answer came, it asks them again.
  */
 
 const REPLIED = "Which launch window should we take?";
@@ -73,7 +74,13 @@ test("a replied card stays in the stack as Answering and lists under Answered un
   await expect.poll(kind).toBe(m.uiCardKindDecision());
   expect(besideKind(), "nor does its answer").toBe(atRest);
 
-  push({ awaiting: "answer", sentBackAt: Date.now() });
+  const sentBackAt = Date.now();
+  push({ awaiting: "answer", sentBackAt, unanswered: true });
+  await expect.poll(kind, "nobody works on the reply any more").toBe(m.uiCardKindDecision());
+  expect(besideKind(), "nor does the end of the work on it").toBe(atRest);
+  expect(pager()).toBe("2");
+
+  push({ awaiting: "answer", sentBackAt });
   await expect.poll(kind).toBe(m.uiCardKindAnswering());
   await expect.element(card).toBeVisible();
   await expect.element(choice).toBeEnabled();
@@ -85,7 +92,11 @@ test("a replied card stays in the stack as Answering and lists under Answered un
   await expect.poll(() => listed("answered")).toEqual([expect.stringContaining(REPLIED)]);
   expect(listed("waiting")).toEqual([expect.stringContaining(WAITING)]);
 
-  push({});
-  await expect.poll(() => listed("waiting").length).toBe(2);
-  expect(listed("answered")).toEqual([]);
+  for (const again of [{ awaiting: "answer", sentBackAt, unanswered: true } as const, {}]) {
+    push(again);
+    await expect.poll(() => listed("waiting").length).toBe(2);
+    expect(listed("answered")).toEqual([]);
+    push({ awaiting: "answer", sentBackAt });
+    await expect.poll(() => listed("answered").length).toBe(1);
+  }
 });

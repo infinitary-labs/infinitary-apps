@@ -811,6 +811,14 @@ export const cardSchema = z.strictObject({
    * on a card the stage shows. `CardService` is its one writer.
    */
   awaiting: cardAwaitingSchema.optional(),
+  /**
+   * Beside `awaiting` `answer`: nobody works on the captain's reply any more
+   * and no answer came, so the card asks them again (docs/card-threads.md,
+   * "A reply nobody answers"). Host-computed on the stage's snapshot
+   * (`ReplyWork`), never stored on the row and never an author's; an answer
+   * that still comes ends the wait as before.
+   */
+  unanswered: z.literal(true).optional(),
   /** Captain-only saved stack visibility, independent of author holds and task gates. */
   minimized: z.literal(true).optional(),
   /**

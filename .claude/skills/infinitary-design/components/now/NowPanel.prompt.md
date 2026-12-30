@@ -11,7 +11,7 @@ When collapsed, the host header draws what the panel says it holds, in order of 
 
 Waiting on you means a live task has a reachable ready decision: `waitingCardId`, not the broader `flags.needsYou` attention flag, or a step only the captain can do whose card is up (`stepAsksCaptain`).
 A merge card whose Merge the host holds behind its change asks nothing (`mergeHeldOn`), put aside or not.
-A card or step the captain replied under asks nothing until its author answers (`authorOwesAnswer`): a first mate's card about no task they put aside and a step list under Working with the word "first mate", and pressing the row still opens the card.
+A card or step the captain replied under asks nothing until its author answers or nobody works on the reply any more (`authorOwesAnswer`): a first mate's card about no task they put aside and a step list under Working with the word "first mate", and pressing the row still opens the card.
 Hidden replies, Working cards, ordinary notes, no-card holds, dead dependencies and closed tasks do not create a waiting row or compact count unless they have a minimized card.
 A ready decision behind another card counts because its task can bring it forward.
 Count each task once.

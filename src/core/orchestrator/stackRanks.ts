@@ -60,10 +60,11 @@ function stackRanks(
 }
 
 /**
- * The stack's order, and its push when a task change moved it, such as a
- * priority change, and only then: task writes are frequent (INF-6958), so a
- * change that leaves the order as last pushed pushes nothing. It checks once
- * after the current turn's changes are in, not once per change.
+ * The stack's order, and its push when a change moved it - a task's priority,
+ * or the end of the work on a reply (`Card.unanswered`) - and only then: task
+ * writes are frequent (INF-6958), so a change that leaves both as last pushed
+ * pushes nothing. It checks once after the current turn's changes are in, not
+ * once per change.
  */
 export class StackOrder {
   private pushed = "";
@@ -86,7 +87,7 @@ export class StackOrder {
       readonly ended: Pick<EndedCards, "values">;
     },
     private readonly stack: {
-      /** A card as the stage shows it (`CardService.stageVersion`). */
+      /** A card as the stage shows it, with whether its reply went unanswered (`CardStageView.standing`). */
       staged(card: Card): Card;
       push(): void;
     },
@@ -97,7 +98,7 @@ export class StackOrder {
       card: (id) => cards.get(id),
     };
     this.step = host.step ?? unstepped;
-    this.unsubscribe = host.tasks.onChange(() => this.taskChanged());
+    this.unsubscribe = host.tasks.onChange(() => this.checkSoon());
   }
 
   /** These cards in stack order. */
@@ -111,7 +112,8 @@ export class StackOrder {
     this.pushed = this.orderKey();
   }
 
-  private taskChanged(): void {
+  /** Something the order reads may have moved: a task, or a message on its way to its answer. */
+  checkSoon(): void {
     if (this.check) return;
     this.check = setImmediate(() =>
       this.step("card-order", () => {
@@ -124,7 +126,7 @@ export class StackOrder {
   private orderKey(): string {
     const open = [...this.cards.values()].map((card) => this.stack.staged(card));
     return this.sort([...open, ...this.service.ended.values()])
-      .map((card) => card.id)
+      .map((card) => (card.unanswered ? `${card.id} unanswered` : card.id))
       .join("\n");
   }
 

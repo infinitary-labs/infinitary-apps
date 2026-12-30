@@ -179,7 +179,7 @@ With Swipe to decide on, Home draws the cards as a deck (up to two peeking edges
 The card stage fits the shell's available column, up to 560 logical points, and owns neither navigation nor Settings' Your computer page; on an iPad the card's head can maximize it to the stage's whole width.
 A card is the Mac's raised surface: a solid fill, a thin edge, a light line inside its top and a soft drop shadow, and the cards beside it in the row are raised the same way.
 The head, footer buttons and reply field are native controls outside the body’s web view.
-The head reads as the Mac's: the kind chip (Attention in red, Answering from the captain's reply until its author answers), the task's key in mono, which opens its record, where the task runs, the model chip and the risk, then the title and the revised line; it names no sender.
+The head reads as the Mac's: the kind chip (Attention in red, Answering while its author has the turn on the captain's reply), the task's key in mono, which opens its record, where the task runs, the model chip and the risk, then the title and the revised line; it names no sender.
 The shared minus is the card's only leave control: it puts decisions, attention and pending notes aside, or reads an ordinary note using the host's declared meaning.
 It sits at the trailing end of the head on the card's face and on its thread alike.
 It asks no close question, selects no choice or refusal, and never ends work; picks, typed words and pending replies remain available.

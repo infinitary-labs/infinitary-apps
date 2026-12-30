@@ -27,6 +27,7 @@ import {
   CARD_HAS_THREAD,
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
+  CARD_REPLY_UNANSWERED,
   CARD_VIEW,
   CARD_VOICE_PRESSES,
   type CardReads,
@@ -189,6 +190,7 @@ export function cardReadsFor(hello: ViewHello): CardReads {
     appNote: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_APP_NOTE),
     // An older desktop reads a card strictly; a phone ignores the field.
     hasThread: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_HAS_THREAD),
+    unanswered: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_REPLY_UNANSWERED),
   };
 }
 

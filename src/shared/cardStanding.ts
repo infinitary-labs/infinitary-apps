@@ -5,17 +5,23 @@ import type { Card } from "./cards.ts";
 
 /**
  * Whether a card asks the captain something now, so its task lists under
- * Waiting on you: a card with choices whose author owes no reply and whose
- * Merge the host does not hold behind its change (`mergeHeldOn`). Eligibility
- * uses the shown version, never the pending durable head.
+ * Waiting on you: a card with choices whose author owes no reply, or left
+ * theirs unanswered, and whose Merge the host does not hold behind its change
+ * (`mergeHeldOn`). Eligibility uses the shown version, never the pending
+ * durable head.
  */
 export function isReadyDecision(card: Card): boolean {
-  return !card.awaiting && card.actions.length > 0 && !mergeHeldOn(card);
+  return (
+    (!card.awaiting || card.unanswered === true) && card.actions.length > 0 && !mergeHeldOn(card)
+  );
 }
 
-/** Whether the captain replied last and the card's author has not answered: the turn is the author's. */
-export function authorOwesAnswer(card: Pick<Card, "awaiting">): boolean {
-  return card.awaiting === "answer";
+/**
+ * Whether the captain replied last and the card's author has not answered, so the turn is the
+ * author's. It ends without an answer once nobody works on the reply (`Card.unanswered`).
+ */
+export function authorOwesAnswer(card: Pick<Card, "awaiting" | "unanswered">): boolean {
+  return card.awaiting === "answer" && !card.unanswered;
 }
 
 /**

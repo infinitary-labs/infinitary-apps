@@ -44,6 +44,8 @@ export type AnswerDeliveryHost = {
    */
   withdrawnTitle?: (cardId: string) => string | undefined;
   ending: AskEnding;
+  /** A message's delivery or ending was read again: a card it was typed under may ask again (`CardService.messagesMoved`). */
+  messagesMoved?: () => void;
   /**
    * Judge nothing: no verdict, no retry, no notice. The replay harness and
    * the developer evaluations replay turns whose outcome is recorded, and the
@@ -295,6 +297,7 @@ export class AnswerDeliveryCheck {
       if (!end.held) this.readOpen("moved");
     } finally {
       this.clear();
+      this.host.messagesMoved?.();
     }
   }
 
@@ -306,6 +309,7 @@ export class AnswerDeliveryCheck {
     for (const ask of this.host.tasks.capture.listAsksByDelivery("retrying")) {
       this.host.tasks.capture.setAskDelivery(ask.id, "unresolved");
     }
+    this.host.messagesMoved?.();
   }
 
   clear(): void {
@@ -363,6 +367,7 @@ export class AnswerDeliveryCheck {
    */
   sweep(): void {
     this.readOpen("all");
+    this.host.messagesMoved?.();
   }
 
   /**
@@ -404,6 +409,7 @@ export class AnswerDeliveryCheck {
       .filter((row) => row.facts?.kind === "answer-missing" && row.facts.askId === askId);
     this.host.inbox.withdraw(retries.map((row) => row.id));
     this.withdrawNotices();
+    this.host.messagesMoved?.();
   }
 
   /**

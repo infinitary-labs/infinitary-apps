@@ -4,6 +4,7 @@ import {
   type AdminSource,
   singlePassword,
 } from "@shared/adminStep";
+import { authorOwesAnswer } from "@shared/cardStanding";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
@@ -16,7 +17,7 @@ import { isView } from "./viewWords";
 
 /** The confirmation carries the generation even where the local terminal button is absent. */
 export function terminalSource(card: Card): AdminSource | undefined {
-  if (!card.taskId || card.awaiting === "answer") return;
+  if (!card.taskId || authorOwesAnswer(card)) return;
   for (const { effect } of card.actions) {
     if (
       effect?.kind !== "host" ||

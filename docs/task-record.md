@@ -2052,8 +2052,11 @@ The snapshot is never reused as fresh scheduling evidence.
 A minimized message remains open, with its task and operational ready-decision association unchanged.
 The desktop’s `presentTask` overlays the optional `minimizedCardId` for presentation only, never a gate or a task move.
 `nowGroupOf` puts that task’s own row under waiting on you without an added word, even for a note on a finished task.
-On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply.
-On a task in any other state, a put-aside card whose author owes a reply sets no `minimizedCardId` either (`authorOwesAnswer`), so the row keeps its own group until the answer lands.
+On active tasks, `presentTask` masks that shortcut while work continues or the author of an associated card has the turn on the captain’s reply.
+On a task in any other state,
+a put-aside card whose author has that turn sets no `minimizedCardId` either (`authorOwesAnswer`),
+so the row keeps its own group until the answer lands or nobody works on the reply any more (`docs/card-threads.md`,
+"A reply nobody answers").
 A ready decision,
 or a required captain action whose card is up,
 still puts the row under waiting on you,

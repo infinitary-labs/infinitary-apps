@@ -75,6 +75,25 @@ def Decision.label : Decision → String
   | .linkedUnmarked => "linkedUnmarked"
   | .refuse => "refuse"
 
+structure RelocationReading where
+  managedPath : Bool
+  sameTaskMark : Bool
+  oldDataGone : Bool
+  intendedEntry : Bool
+  linkingPathsAgree : Bool
+  taskBranch : Bool
+
+-- Relocation can recover the same copy; it cannot choose a different one.
+def repairs (r : RelocationReading) : Bool :=
+  r.managedPath && r.sameTaskMark && r.oldDataGone && r.intendedEntry &&
+    r.linkingPathsAgree && r.taskBranch
+
+theorem repair_needs_the_same_managed_copy_and_no_old_data (r : RelocationReading) :
+    repairs r = true → r.managedPath = true ∧ r.sameTaskMark = true ∧ r.oldDataGone = true ∧
+      r.intendedEntry = true ∧ r.linkingPathsAgree = true ∧ r.taskBranch = true := by
+  rcases r with ⟨p, m, d, e, l, b⟩
+  cases p <;> cases m <;> cases d <;> cases e <;> cases l <;> cases b <;> simp [repairs]
+
 end OwnTaskCopy
 
 private def caseRows : List (String × OwnTaskCopy.Reading) := [
@@ -92,8 +111,18 @@ private def caseRows : List (String × OwnTaskCopy.Reading) := [
   ("relocatedMark", ⟨.linked, true, true, .otherOrUnreadable, true⟩)
 ]
 
+private def repairRows : List (String × OwnTaskCopy.RelocationReading) := [
+  ("movedData", ⟨true, true, true, true, true, true⟩),
+  ("oldDataStillThere", ⟨true, true, false, true, true, true⟩),
+  ("wrongEntry", ⟨true, true, true, false, true, true⟩),
+  ("wrongBacklink", ⟨true, true, true, true, false, true⟩),
+  ("wrongRelocatedBranch", ⟨true, true, true, true, true, false⟩)
+]
+
 -- `lean --run OwnTaskCopy.lean` emits the expectations the real-Git tests read.
 def main : IO Unit := do
-  let rows := caseRows.map fun (name, reading) =>
+  let owned := caseRows.map fun (name, reading) =>
     s!"  \"{name}\": \"{(OwnTaskCopy.ownership reading).label}\""
-  IO.println ("{\n" ++ String.intercalate ",\n" rows ++ "\n}")
+  let moved := repairRows.map fun (name, reading) =>
+    s!"  \"{name}\": \"{if OwnTaskCopy.repairs reading then "repaired" else "leftAlone"}\""
+  IO.println ("{\n" ++ String.intercalate ",\n" (owned ++ moved) ++ "\n}")

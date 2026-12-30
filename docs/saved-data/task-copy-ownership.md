@@ -6,6 +6,8 @@ Its absence is compatible with a task's older, unmarked worktree in the managed 
 A review can also reuse its recorded folder outside those locations when Git links it to the intended repository and the branch belongs to the same task.
 An existing unreadable or mismatched mark does not count as absent.
 A backup restored to the same paths still matches its mark once the Git links are intact.
-A copy whose data or working folder is restored at a different real path is not adopted or rewritten automatically.
+If the app data folder moves or is restored at a new path, startup repairs the two Git links for a marked copy in its corresponding managed folder and renews its mark.
+It does this only when the old data folder is gone and the task, repository, Git entry and branch agree.
+Other copies are left untouched.
 A mark in the default folder is ordinary ownership, not evidence of an interrupted move.
 [The one-time data-folder move](../saved-data-compatibility.md#the-one-time-move) applies only to the predecessor's folders, whose builds do not write these marks.

@@ -3,7 +3,13 @@ import { join } from "node:path";
 import { saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
 import { kindAt } from "../files/noFollow";
-import { copyMarkOf, type LinkedCopy, linkedCopyAt, writeCopyMark } from "./copyPlaces";
+import {
+  copyMarkOf,
+  type LinkedCopy,
+  linkedCopyAt,
+  repairRelocatedCopy,
+  writeCopyMark,
+} from "./copyPlaces";
 import { gitFolderOf, withWorktreeFiles } from "./git";
 import { taskOfBranch } from "./taskBranches";
 import { taskCloneAt } from "./taskCloneFile";
@@ -57,6 +63,21 @@ export async function copyOwnership(claim: TaskCopyClaim): Promise<CopyOwnership
       return { kind: "other" };
   }
   return { kind: "linked", copy, data, mark };
+}
+
+export async function recoverRelocatedTaskCopy(
+  claim: TaskCopyClaim,
+  branch: string,
+): Promise<void> {
+  const { repo, cwd, taskId, dataDir } = claim;
+  await withWorktreeFiles(repo, "repair-relocated-task-copy", async () => {
+    if ((await kindAt(cwd)) !== "folder") return;
+    await repairRelocatedCopy(
+      { task: taskId, path: await realpath(cwd), data: await realpath(dataDir) },
+      await gitFolderOf(repo),
+      branch,
+    );
+  });
 }
 
 export function refuseUnconfirmedCopy(copy: string): never {

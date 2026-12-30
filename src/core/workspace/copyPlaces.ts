@@ -1,7 +1,9 @@
-import { readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { lstat, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { kindAt } from "../files/noFollow";
+import { gitPath, writeOver } from "./linkFiles";
+import { sameOrInside } from "./repoFolders";
 import { worktreeAdmin } from "./worktreeLink";
 
 export const COPY_MARK = "infinitary-copy.json";
@@ -40,13 +42,22 @@ export async function linkedCopyAt(cwd: string, common: string): Promise<LinkedC
   }
 }
 
-export async function copyMarkOf(copy: LinkedCopy, expected: CopyMark) {
+async function readCopyMark(entry: string): Promise<CopyMark | "missing" | "other"> {
   try {
-    const file = join(copy.entry, COPY_MARK);
+    const file = join(entry, COPY_MARK);
     const kind = await kindAt(file);
     if (kind === undefined) return "missing";
     if (kind !== "file") return "other";
-    const mark = markSchema.parse(JSON.parse(await readFile(file, "utf8")));
+    return markSchema.parse(JSON.parse(await readFile(file, "utf8")));
+  } catch {
+    return "other";
+  }
+}
+
+export async function copyMarkOf(copy: LinkedCopy, expected: CopyMark) {
+  const mark = await readCopyMark(copy.entry);
+  if (typeof mark === "string") return mark;
+  try {
     return mark.task === expected.task &&
       (await realpath(mark.path)) === expected.path &&
       (await realpath(mark.data)) === expected.data
@@ -57,9 +68,53 @@ export async function copyMarkOf(copy: LinkedCopy, expected: CopyMark) {
   }
 }
 
+/** Repairs one verified copy under the caller's worktree-file turn; Git's repair command also rewrites unrelated entries. */
+export async function repairRelocatedCopy(
+  expected: CopyMark,
+  common: string,
+  branch: string,
+): Promise<void> {
+  const { path, task, data } = expected;
+  if (path !== join(data, "worktrees", task) || /[\r\n]/.test(path + common)) return;
+  const pointer = join(path, ".git");
+  if ((await kindAt(pointer)) !== "file") return;
+  const admin = await worktreeAdmin(path);
+  if (!admin) return;
+  const entry = join(common, "worktrees", basename(admin));
+  if (dirname(entry) !== join(common, "worktrees") || (await kindAt(entry)) !== "folder") return;
+  if ((await realpath(entry)) !== entry) return;
+  const mark = await readCopyMark(entry);
+  if (typeof mark === "string" || mark.task !== task || mark.data === data) return;
+  if (mark.path !== join(mark.data, "worktrees", task)) return;
+
+  const oldEntry = sameOrInside(entry, data) ? join(mark.data, relative(data, entry)) : entry;
+  const from = resolve(admin);
+  if (from !== entry && from !== oldEntry) return;
+  const back = join(entry, "gitdir");
+  const shared = join(entry, "commondir");
+  const head = join(entry, "HEAD");
+  if ((await kindAt(shared)) !== "file" || (await kindAt(head)) !== "file") return;
+  if ((await kindAt(back)) !== "file") return;
+  if ((await readFile(head, "utf8")).trim() !== `ref: refs/heads/${branch}`) return;
+  const commonLink = (await readFile(shared, "utf8")).trim();
+  if (!commonLink || resolve(entry, commonLink) !== common) return;
+  const [listed, pointed] = await Promise.all([lstat(back), lstat(pointer)]);
+  if (!listed.isFile() || listed.nlink !== 1 || !pointed.isFile() || pointed.nlink !== 1) return;
+  const backLink = (await readFile(back, "utf8")).trim();
+  const target = resolve(entry, backLink);
+  if (!backLink || (target !== pointer && target !== join(mark.path, ".git"))) return;
+  if (await kindAt(mark.data)) return;
+
+  // Either link can already be current when a previous start stopped before renewing the mark.
+  if (target !== pointer) writeOver(back, Buffer.from(`${gitPath(pointer)}\n`));
+  if (from !== entry) writeOver(pointer, Buffer.from(`gitdir: ${gitPath(entry)}\n`));
+  const linked = await linkedCopyAt(path, common);
+  if (linked?.entry === entry) await writeCopyMark(linked, expected);
+}
+
 export async function writeCopyMark(copy: LinkedCopy, mark: CopyMark): Promise<void> {
   const beside = join(copy.entry, COPYING_MARK);
-  // A quit during the write leaves an unmarked copy, not a torn ownership record.
+  // A quit during the write leaves the previous mark, or no mark on the first write.
   await rm(beside, { force: true });
   await writeFile(beside, `${JSON.stringify(mark)}\n`, { flag: "wx", mode: 0o600 });
   await rename(beside, join(copy.entry, COPY_MARK));

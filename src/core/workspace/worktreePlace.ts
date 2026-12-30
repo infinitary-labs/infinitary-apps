@@ -1,6 +1,11 @@
 import { dirname } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { copyOwnership, refuseUnconfirmedCopy, type TaskCopyClaim } from "./chosenCopies";
+import {
+  copyOwnership,
+  recoverRelocatedTaskCopy,
+  refuseUnconfirmedCopy,
+  type TaskCopyClaim,
+} from "./chosenCopies";
 import { git, gitFailure, isGitRepo } from "./git";
 import { readBranchHead } from "./reviewRevision";
 import { copyToTakeBack, detachedOnBranch, indexMissing } from "./worktreePool";
@@ -62,8 +67,13 @@ export async function worktreePlace(
 }
 
 export async function startableWorktreePlace(...args: Parameters<typeof worktreePlace>) {
-  const [{ cwd }, branch] = args;
-  const place = await worktreePlace(...args);
+  const [claim, branch, , own] = args;
+  const { cwd } = claim;
+  let place = await worktreePlace(...args);
+  if (own && (place.refused === "ownership" || place.refused === "stranded")) {
+    await recoverRelocatedTaskCopy(claim, branch);
+    place = await worktreePlace(...args);
+  }
   switch (place.refused) {
     case "edits":
       throw new Error("The working copy has edits; nothing was replaced.");

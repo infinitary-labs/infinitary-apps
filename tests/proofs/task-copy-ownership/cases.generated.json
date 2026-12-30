@@ -10,5 +10,10 @@
   "handover": "linkedUnmarked",
   "savedOutside": "linkedUnmarked",
   "unconfirmedOutside": "refuse",
-  "relocatedMark": "refuse"
+  "relocatedMark": "refuse",
+  "movedData": "repaired",
+  "oldDataStillThere": "leftAlone",
+  "wrongEntry": "leftAlone",
+  "wrongBacklink": "leftAlone",
+  "wrongRelocatedBranch": "leftAlone"
 }

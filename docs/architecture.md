@@ -628,11 +628,13 @@ and any other such copy is refused as having edits;
 the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch,
 even on reuse.
 Before adopting a linked worktree, the app checks that the two Git links agree and lead to the intended repository.
-A broken link does not make the folder empty: the start refuses it before pruning and leaves the files alone.
+A broken link does not make the folder empty: the start leaves it alone before pruning unless it can confirm that the app data moved with this same task copy.
 Newly acquired and recognized older copies get `infinitary-copy.json` in their own Git entry, outside the files a crewmate edits.
 It names the task, the copy's real path and the app data folder, and takes its place as a whole file.
 A mark that disagrees or cannot be read refuses startup; a matching mark does not override the branch, edits or interrupted-checkout checks.
 An unmarked copy in the task's managed folder on its own branch can still start; the app cannot tell a hand-made copy that meets those conditions from an older one.
+An older review's recorded copy can also start on its own branch outside the managed folder.
+If the app data moves and its old path is gone, startup can repair the same marked copy's Git links and update its mark at the corresponding managed path.
 A work computer checks ownership when it prepares a task's copy again, including when the project's address changes but the clone stays.
 A move's rehearsal uses the same check where it reads a path through `worktreePlace`.
 The pool clears the mark before parking and before handing a slot out, refuses an occupied destination, and checks that the slot itself arrived before startup uses it.

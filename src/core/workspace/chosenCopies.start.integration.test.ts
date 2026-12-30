@@ -1,4 +1,5 @@
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -9,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join, sep } from "node:path";
 import { SaidError } from "@shared/i18n/saidError";
 import { expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -266,40 +267,86 @@ it("reuses an untorn mark through a data-directory alias and recovers a pending 
   expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
 });
 
-it("keeps a marked copy untouched after the data moves and reuses it when restored at its old path", async () => {
+async function movedCopyFixture(projectStays: boolean) {
   const { paths, workspace } = await service({ pool: false });
-  const project = (await service({ pool: false })).paths.defaultWorkspaceDir;
-  const { cwd } = await workspace.createTaskWorktree(task, project);
+  const project = projectStays
+    ? (await service({ pool: false })).paths.defaultWorkspaceDir
+    : paths.defaultWorkspaceDir;
+  const { cwd, branch } = await workspace.createTaskWorktree(task, project);
   const entry = await entryOf(cwd);
-  const mark = readFileSync(join(entry, markName), "utf8");
-  const head = await git(cwd, ["rev-parse", "HEAD"]);
   writeFileSync(join(cwd, "meter-notes.txt"), fixtureEdit);
-
   const moved = appPathsFor(join(scratchDir("restored-data-"), "data"));
-  const movedCopy = join(moved.worktreesDir, task);
-  renameSync(paths.userData, moved.userData);
-  await git(project, ["worktree", "repair", movedCopy]);
-  expect(await entryOf(movedCopy)).toBe(entry);
-  await replay("relocatedMark", {
-    repo: project,
-    cwd: movedCopy,
-    taskId: task,
-    dataDir: moved.userData,
-  });
-  const movedWorkspace = new WorkspaceService(moved, { pool: false });
-  await expect(movedWorkspace.createTaskWorktree(task, project)).rejects.toBeInstanceOf(SaidError);
-  expect(readFileSync(join(movedCopy, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
-  expect(readFileSync(join(entry, markName), "utf8")).toBe(mark);
-  expect(await git(movedCopy, ["rev-parse", "HEAD"])).toBe(head);
+  const newCwd = join(moved.worktreesDir, task);
+  return { paths, project, cwd, branch, entry, moved, newCwd };
+}
 
-  renameSync(moved.userData, paths.userData);
-  await git(project, ["worktree", "repair", cwd]);
-  const restored = new WorkspaceService(paths, { pool: false });
-  await expect(restored.createTaskWorktree(task, project)).resolves.toMatchObject({ cwd });
-  expect(await entryOf(cwd)).toBe(entry);
-  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
-  expect(readFileSync(join(entry, markName), "utf8")).toBe(mark);
-});
+it.each(["project in the data folder", "external project with repaired Git links"] as const)(
+  "starts after the app data moves, keeping the same copy: %s",
+  async (setup) => {
+    const projectStays = setup === "external project with repaired Git links";
+    const { paths, project, cwd, branch, entry, moved, newCwd } =
+      await movedCopyFixture(projectStays);
+    const head = await git(cwd, ["rev-parse", "HEAD"]);
+    await git(cwd, ["add", "meter-notes.txt"]);
+    const index = await git(cwd, ["ls-files", "--stage"]);
+    renameSync(paths.userData, moved.userData);
+    const newRepo = projectStays ? project : moved.defaultWorkspaceDir;
+    const newEntry = projectStays ? entry : join(newRepo, ".git", "worktrees", basename(entry));
+    if (projectStays) await git(newRepo, ["worktree", "repair", newCwd]);
+    const startup = new WorkspaceService(moved, { pool: false });
+    const result = await startup.createTaskWorktree(task, newRepo);
+    expect(result.cwd === newCwd ? "repaired" : "leftAlone").toBe(decisions.movedData);
+    expect(result.branch).toBe(branch);
+    expect(await entryOf(newCwd)).toBe(realpathSync(newEntry));
+    expect(await git(newCwd, ["rev-parse", "HEAD"])).toBe(head);
+    expect(await git(newCwd, ["ls-files", "--stage"])).toBe(index);
+    expect(readFileSync(join(newCwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+    expect(readFileSync(join(newEntry, "gitdir"), "utf8").trim()).toBe(
+      `${realpathSync(newCwd).split(sep).join("/")}/.git`,
+    );
+    expect(JSON.parse(readFileSync(join(newEntry, markName), "utf8"))).toEqual({
+      task,
+      data: realpathSync(moved.userData),
+      path: realpathSync(newCwd),
+    });
+  },
+);
+
+it.each(["oldDataStillThere", "wrongEntry", "wrongBacklink", "wrongRelocatedBranch"] as const)(
+  "does not reattach or alter an unconfirmed relocated copy: %s",
+  async (caseName) => {
+    const { paths, project, cwd, entry, moved, newCwd } = await movedCopyFixture(true);
+    if (caseName === "wrongRelocatedBranch") await git(cwd, ["checkout", "--detach"]);
+    if (caseName === "oldDataStillThere")
+      cpSync(paths.userData, moved.userData, { recursive: true });
+    else renameSync(paths.userData, moved.userData);
+    if (caseName === "wrongEntry") {
+      const foreign = await service({ pool: false });
+      const copy = await foreign.workspace.createTaskWorktree(task);
+      writeFileSync(join(newCwd, ".git"), readFileSync(join(copy.cwd, ".git")));
+    }
+    if (caseName === "wrongBacklink") {
+      const anotherCopy = join(scratchDir("linked-elsewhere-"), "review");
+      await git(project, ["worktree", "add", "--detach", anotherCopy]);
+      writeFileSync(join(entry, "gitdir"), `${join(anotherCopy, ".git")}\n`);
+    }
+    const files = [join(newCwd, ".git"), join(entry, "gitdir"), join(entry, markName)];
+    const before = files.map((file) => readFileSync(file, "utf8"));
+    const startup = new WorkspaceService(moved, { pool: false });
+    const result = await startup.createTaskWorktree(task, project).then(
+      () => "repaired",
+      (error: unknown) => {
+        expect(error).toBeInstanceOf(SaidError);
+        return "leftAlone";
+      },
+    );
+    expect(result).toBe(decisions[caseName]);
+    expect(files.map((file) => readFileSync(file, "utf8"))).toEqual(before);
+    expect(readFileSync(join(newCwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+    if (caseName === "oldDataStillThere")
+      expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  },
+);
 
 it("refuses another project's linked copy both on move rehearsal and on landing", async () => {
   const { paths, workspace } = await service({ pool: false });

@@ -595,6 +595,19 @@ at any depth,
 leads outside it (`linkOutOf` in `src/core/workspace/linkOut.ts`);
 anything else is retired,
 never reused.
+That is asked of a returned tree once it is reset,
+and of a slot twice more at a start,
+before its move and again at the task's path,
+since the move can wait minutes for the repository's git while a program the last task left running still writes to the tree.
+Each repository has a line of its own for the moves in and out of its slots,
+and these checks,
+which read the whole tree,
+run outside it,
+so nothing one project does holds another's starts or closes.
+The limit on idle slots counts every repository's,
+so one project's return can retire another's slot:
+a slot has one step at work on it at a time (`alone` in `src/core/workspace/worktreePool.ts`),
+and the limit passes over a slot a start is taking (`src/core/workspace/worktreePool.bounded.test.ts`).
 The app's own dependency install asks the same and runs nothing through such a link, so neither changes a folder outside the task's copy; links that stay inside, as pnpm and workspaces make, are kept.
 **One restart rule:** a start interrupted before any working-copy write must be safe to run again: take only the task's own branch or a recoverable detached tree, finish its switch and ownership mark, and leave every other copy untouched.
 A detached tree at the task's path must belong to the project,

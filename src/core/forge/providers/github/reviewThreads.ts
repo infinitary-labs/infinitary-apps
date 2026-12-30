@@ -75,6 +75,7 @@ export function reviewThreadGraphqlData(
       );
       if (error instanceof ForgeAllowanceSpent) throw error;
       if (graphqlPermissionDenied(errors)) {
+        // i18n-exempt: review-thread tool refusal served to the crewmate
         const words = "GitHub refused access to the review thread.";
         if (writing) throw new ForgeWriteError("failed", "permission", words);
         throw new ForgeError("permission", words);

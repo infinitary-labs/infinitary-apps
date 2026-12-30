@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "window-never-paused",
+      "kind": "fix",
+      "area": "other",
+      "title": "macOS no longer pauses Infinitary's window when memory runs out",
+      "body": "When a Mac runs out of memory and disk space, macOS can pause whole apps until someone resumes them. A paused Infinitary window kept showing old tasks and readings as if they were current. The window now tells macOS not to pause it, as the first mate that runs with its window closed already does. macOS may pause another app instead, such as a browser.",
+      "noPicture": "No screen changes: the window only withdraws a permission macOS gives every such app.",
+      "noDocsSite": "The docs site has no page on what macOS does to apps when memory runs out, and there is nothing to set or press.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

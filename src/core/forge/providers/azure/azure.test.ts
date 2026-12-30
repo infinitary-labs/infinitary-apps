@@ -114,8 +114,9 @@ describe("Azure DevOps sign-in by personal access token", () => {
   });
 
   it("does not take an answer past the byte cap for Azure DevOps's, keeping nothing", async () => {
-    // Two-byte letters: more bytes than the cap, fewer characters.
-    const tooLarge = () => new Response(JSON.stringify({ note: "é".repeat(200 * 1024) }));
+    // A valid connection data answer padded with two-byte letters: more bytes than the cap, fewer characters.
+    const tooLarge = () =>
+      new Response(JSON.stringify({ ...connectionData, note: "é".repeat(200 * 1024) }));
     const { store, signIns } = service(responder(tooLarge));
     expect(
       await signIns.signInWithKey({ kind: "azure", address: "dev.azure.com/contoso", key: KEY }),

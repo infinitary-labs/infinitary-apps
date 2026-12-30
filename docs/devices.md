@@ -2217,7 +2217,15 @@ Every route of `Computers.update` - over Remote Login, over the connection and M
   The task's Activity says it paused, and the feed says once that it paused while Infinitary there is updated and carries on once that computer is back.
   No interrupt is recorded, so a kept merge approval stands, and idle, paused or other computers' tasks are not touched.
 - **Settings -> Devices.**
-  While it saves, the row reads "Updating Infinitary on Mac mini…" and, once that computer's own save says what it waits for, one strip says it is saving work there and names each task it waits for, beside a small secondary "Update later", reached with Tab (`updateWork`, `saving`), and says when the limit cuts what still runs (`until`).
+  While it saves,
+  the row reads "Updating Infinitary on Mac mini…" and,
+  once that computer's own save says what it waits for,
+  one strip says it is saving work there and names up to three tasks it waits for and how many more,
+  with a button that opens each on its own row (`docs/named-lists.md`),
+  beside a small secondary "Update later",
+  reached with Tab (`updateWork`,
+  `saving`),
+  and says when the limit cuts what still runs (`until`).
   A computer whose turns are stopped from here shows no strip, since letting the update go could not keep its work running.
   Update later (`inf:devices:update-later`, `Computers.updateLater`) lets the update go before anything there is replaced: the feed says once that the computer was not updated and its work carries on, the computer lets its save go, a turn it had not stopped yet goes on as if never asked, and a turn it stopped carries on as below.
   After the update, until each turn it stopped has started again, the row adds that the computer is resuming work the update paused (`updateWork`, `resuming`; `CrewUpdates.resumingByComputer`, read once for the whole list from the inbox's `turn-resumed` rows alone, `InboxStore.allOfKind`, which keeps them until the next inbox write, since the list is read again on each task write while a task resumes).

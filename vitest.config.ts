@@ -76,6 +76,9 @@ const isolatedUnit = [
   "src/core/personal/personalExtensions.lostEvent.test.ts",
   // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/workspace/heldReads.test.ts",
+  // Holds each step of the pool of working copies by mocking ./git, ./linkOut and
+  // node:fs/promises, which a shared worker may already hold through the pool's other importers.
+  "src/core/workspace/worktreePool.bounded.test.ts",
   // Holds a read, or changes a file just after its check, by autospying
   // node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/session/projectResources.test.ts",

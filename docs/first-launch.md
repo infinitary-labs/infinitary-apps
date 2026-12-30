@@ -223,6 +223,7 @@ The clock runs only while the crew can be seen (`figuresSeen` in `character/moti
 - **When it counts.**
   Only when shown in full: 6 s at full strength (fade in `--dur-med`, out `--dur-slow`) with the stage visible - the home view, no card over it, the window not hidden, someone at the computer.
   Any interruption (the crewmate closes or leaves, its color changes, a card opens, the summary opens on it, the window is hidden, nobody is at the computer or the clock stalls) cancels the showing, writes nothing, and the word is offered again on the next crewmate that qualifies.
+  A window parked past a display's edge counts as hidden here (`docs/renderer.md`).
   A crewmate idle for an instant before it is closed shows nothing and teaches nothing.
   The two words are independent.
 - **Record.**

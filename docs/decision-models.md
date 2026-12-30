@@ -694,8 +694,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 Under **Settings → Intelligence → Decisions**, choose **Add custom decision API**.
 Name the connection, enter the System One base URL without `/systemone`, and add any request headers your server needs.
-Enter the model ID and display name, and set both prices in US dollars per million tokens.
-Use `0` for a free direction.
+Enter the model ID, display name, and input and output prices in US dollars per million tokens, with `0` for a free direction.
 The app masks header values and does not return them in the Decisions view.
 See [saved custom decision connections](saved-data/custom-decision-connections.md) for what the computer keeps.
 
@@ -724,8 +723,7 @@ Editing or removing an approved entry stops it from answering until the current 
 The app does not run commands or expand environment variables from header values.
 Keep any file that contains credentials private.
 
-Saving or approving the address does not turn the model on.
-Pick it and accept the Decisions disclosure to send the test question.
+After saving or approving the connection, pick a model and accept the Decisions disclosure to send its test question.
 The same confidence floor and fallback apply as for other System One models.
 The app estimates the cost from the configured prices and the token counts the server reports.
 Every request uses the [guarded custom transport](custom-api.md#p1-guarded-transport).

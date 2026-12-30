@@ -635,8 +635,7 @@ Neither policy prevents implicit server logging/caching.
 
 ## Connection file
 
-Use `providers` for Pi chat models and the optional `decisionProviders` section for custom System One decisions.
-Decisions reads it from the same Connection file setting without writing it.
+Decisions reads the optional `decisionProviders` section from the same Connection file as Pi's `providers` and does not write to the file.
 See [Custom decision APIs](decision-models.md#custom-decision-apis) for the format and approval steps.
 
 A team can define its custom connections once, in a file in Pi's `models.json` format that each computer reads (`src/core/pi/customApiFile.ts`).

@@ -10,6 +10,7 @@ import {
 import type { TSchema } from "typebox";
 import type { BashOutcome } from "../jobs/jobManager";
 import { createEventBashTool } from "./bashTool";
+import { fencedPiReadTools } from "./fencedTools";
 
 /**
  * Pi's coding set as plain tool definitions for the DeepSeek Harness
@@ -101,13 +102,16 @@ export function dshCodingTools(
     stoppable?: boolean;
   },
 ): DshCodingTool[] {
+  if (options.fenced) {
+    // Pi's own fenced reads: each path confined to the working copy.
+    return fencedPiReadTools(cwd).map((tool) => wrap(tool as unknown as LooseTool));
+  }
   const read = wrap(createReadToolDefinition(cwd) as unknown as LooseTool);
   const edit = wrap(createEditToolDefinition(cwd) as unknown as LooseTool);
   const write = wrap(createWriteToolDefinition(cwd) as unknown as LooseTool);
   const grep = wrap(createGrepToolDefinition(cwd) as unknown as LooseTool);
   const find = wrap(createFindToolDefinition(cwd) as unknown as LooseTool);
   const ls = wrap(createLsToolDefinition(cwd) as unknown as LooseTool);
-  if (options.fenced) return [read, grep, find, ls];
   const tools = [read, edit, write, grep, find, ls];
   if (!options.runBash) return tools;
   const runBash = options.runBash;

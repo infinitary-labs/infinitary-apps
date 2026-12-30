@@ -35,6 +35,9 @@ const DOCS = {
 const CHECKS = {
   id: "nightly-checks",
   text: "Run HARBOR_NIGHTLY_CHECKS_ON_EVERY_SUPPORTED_PLATFORM_AND_THE_REPORT_AFTER_THEM_WITH_A_SUMMARY_OF_WHAT_CHANGED_SINCE_THE_LAST_ONE without asking me.",
+  /** Activity cuts a rule longer than 120 characters to its first 119. */
+  inActivity:
+    "Run HARBOR_NIGHTLY_CHECKS_ON_EVERY_SUPPORTED_PLATFORM_AND_THE_REPORT_AFTER_THEM_WITH_A_SUMMARY_OF_WHAT_CHANGED_SINCE_TH…",
 } as const;
 const CARDS = { id: "short-cards", text: "Keep cards to one screen." } as const;
 
@@ -167,7 +170,7 @@ test("a standing direction is confirmed, changed and retired only by the captain
         .toMatchObject({ from: "card" });
       await expect.poll(async () => (await direction(page, CARDS.id))?.waiting ?? null).toBeNull();
       expect((await direction(page, CARDS.id))?.confirmed).toBeUndefined();
-      await activity(page, m.knowledgeDirectionConfirmed({ text: CHECKS.text }));
+      await activity(page, m.knowledgeDirectionConfirmed({ text: CHECKS.inActivity }));
     });
 
     await test.step("a rule left as guidance is not asked about again for the same words", async () => {

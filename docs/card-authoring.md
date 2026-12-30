@@ -1020,10 +1020,8 @@ where the card has more than one yes,
 the button's id or the option's value that accepts them with `data-inf-accept`.
 The figure and its quotes wear no class and sit where every word shows,
 outside a fold,
+a table,
 a hidden element and any app class but `inf-panel`,
-`inf-row`,
-`inf-grid`,
-`inf-option`,
 `inf-mono` and `inf-muted`.
 The app then draws a line under the figure saying that this choice makes the words the captain's standing direction,
 and only that choice confirms them (`src/core/orchestrator/directionClicks.ts`;

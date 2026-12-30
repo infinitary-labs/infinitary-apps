@@ -50,6 +50,19 @@ const CLOSED: Record<string, Closed & { stays: boolean }> = {
     pressed: "keep",
     stays: true,
   },
+  // Where the words stood beside others takes back no click on them.
+  "in-a-table": {
+    body: `<table><tr><th>Rule</th><td>${WORDS}</td></tr></table>`,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    stays: true,
+  },
+  "in-a-grid": {
+    body: `<div class="inf-grid">${quoted}</div>`,
+    actions: [KEEP, NOT_NOW],
+    pressed: "keep",
+    stays: true,
+  },
   // As the app draws a correction offer, whose quote keeps its line breaks.
   "offer-at-another-reach": {
     body: `<p>Keep this rule?</p><blockquote style="white-space:pre-wrap">${WORDS}</blockquote>`,

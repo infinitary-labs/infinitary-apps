@@ -671,9 +671,10 @@ export const FRAME_BASE_STYLE = `
      the indent, so its words, a linked task key and its tags flow as text and
      a wrapped line starts under the first word. A flex row made each of those
      pieces a column of its own. A quote and an option hold words a click may accept, and
-     the card never scrolls sideways, so a run with no break in it, such as a long name, wraps. */
+     the card never scrolls sideways, so a run with no break in it, such as a long name, wraps. An
+     option's wrap leaves its smallest width alone, so a crowded table never splits a plain word. */
   label:has(> input:is([type="radio"], [type="checkbox"])) {
-    display: flow-root; padding-inline-start: calc(13px + var(--space-2)); cursor: pointer; overflow-wrap: anywhere;
+    display: flow-root; padding-inline-start: calc(13px + var(--space-2)); cursor: pointer; overflow-wrap: break-word;
   }
   label:has(> input:is([type="radio"], [type="checkbox"])) > input:is([type="radio"], [type="checkbox"]) {
     float: inline-start; margin-block-start: calc((1lh - 13px) / 2);

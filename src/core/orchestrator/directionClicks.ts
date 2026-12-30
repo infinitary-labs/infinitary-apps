@@ -69,6 +69,14 @@ const mayHide = (node: Node, appClass?: string) =>
   // The one style the app's own cards put on quoted words, which only keeps their line breaks.
   (node.attribs?.style ?? "white-space:pre-wrap") !== "white-space:pre-wrap";
 
+/**
+ * Whether something wide in the element could push its other words off the card, which never
+ * scrolls sideways. Only an offer is refused for it: its author can still move the words, and a
+ * click on an earlier card stays the yes it was.
+ */
+const mayCrowd = (node: Node) =>
+  tagOf(node) === "table" || /(^|\s)inf-(grid|option|row)(\s|$)/.test(node.attribs?.class ?? "");
+
 /** The app draws a wording figure and its quotes with no class, so one on them is their author's. */
 const hasClass = (node: Node) => node.attribs?.class !== undefined;
 
@@ -95,7 +103,7 @@ function offeredIn(nodes: readonly Node[]): Offered[] {
   const walk = (level: readonly Node[]): void => {
     const shown = level.filter(isElement);
     for (const [index, node] of shown.entries()) {
-      if (mayHide(node)) continue;
+      if (mayHide(node) || mayCrowd(node)) continue;
       const reach = evenSpacing(hookValue(node.attribs, "reach") ?? "");
       if (tagOf(node) !== "figure" || hookValue(node.attribs, "wording") === undefined || !reach) {
         walk(node.children ?? []);
@@ -224,7 +232,7 @@ export function directionMarksProblem(
   const offered = offeredIn(nodes);
   // i18n-exempt: refusals served to the authoring model alone, which stay English
   if (offered.length !== marked.length)
-    return "a <figure data-inf-wording data-inf-reach> offers its words as the captain's standing direction, so they must see them as written: put the whole new wording in one plain-text <blockquote data-inf-after>, the wording in force in one <blockquote data-inf-before> when there is one and nothing else in the figure, with no class on any of them, outside any fold, hidden element or app class but inf-panel, inf-row, inf-grid, inf-option, inf-mono and inf-muted, on a card with no script or style of its own; or drop data-inf-reach.";
+    return "a <figure data-inf-wording data-inf-reach> offers its words as the captain's standing direction, so they must see them as written: put the whole new wording in one plain-text <blockquote data-inf-after>, the wording in force in one <blockquote data-inf-before> when there is one and nothing else in the figure, with no class on any of them, outside any fold, table, hidden element or app class but inf-panel, inf-mono and inf-muted, on a card with no script or style of its own; or drop data-inf-reach.";
   // i18n-exempt: a refusal served to the authoring model alone
   if (offered.some((entry) => !acceptsOf(nodes, actions, entry.accept)))
     return "a <figure data-inf-wording data-inf-reach> names no choice that accepts it: give it data-inf-accept with the id of the button that says yes, or the value of one labelled option that starts unpicked. Only a card with one choice that is neither a no, a put-off, a merge nor a discard may leave data-inf-accept out.";

@@ -7,8 +7,13 @@ import {
 } from "@shared/reviewThreads";
 import { z } from "zod";
 import type { ForgeApiResponse } from "../../api";
-import { ForgeError, ForgeWriteError, isSignInForgeFailure } from "../../forge";
-import { answerFailureOf } from "./failures";
+import {
+  ForgeAllowanceSpent,
+  ForgeError,
+  ForgeWriteError,
+  isSignInForgeFailure,
+} from "../../forge";
+import { answerFailureOf, graphqlFailureOf, graphqlPermissionDenied } from "./failures";
 
 // i18n-exempt: GraphQL field selection, not display text
 const THREAD_FIELDS = "id isResolved viewerCanResolve viewerCanUnresolve";
@@ -32,12 +37,24 @@ const THREAD_MUTATIONS = {
 } as const;
 
 const graphEnvelope = z.object({
-  data: z.unknown(),
-  errors: z.array(z.object({ type: z.string().optional() })).optional(),
+  data: z.record(z.string(), z.unknown()).nullish(),
+  errors: z
+    .array(z.object({ type: z.string().optional(), message: z.string().optional() }))
+    .optional(),
+  message: z.string().optional(),
 });
 
-export function reviewThreadGraphqlData(answer: ForgeApiResponse, place: string): unknown {
-  if (answer.status !== 200) throw answerFailureOf(answer, "POST", "/graphql", place);
+export function reviewThreadGraphqlData(
+  answer: ForgeApiResponse,
+  place: string,
+  writing: boolean,
+): unknown {
+  if (answer.status !== 200) {
+    const error = answerFailureOf(answer, "POST", "/graphql", place);
+    if (writing && error.failure === "permission" && !(error instanceof ForgeAllowanceSpent))
+      throw new ForgeWriteError("failed", "permission", error.message);
+    throw error;
+  }
   let envelope: unknown;
   try {
     envelope = JSON.parse(answer.body);
@@ -45,17 +62,27 @@ export function reviewThreadGraphqlData(answer: ForgeApiResponse, place: string)
     throw new ForgeError("refused", "GitHub did not return a JSON review thread response.");
   }
   const parsed = graphEnvelope.safeParse(envelope);
-  if (!parsed.success || !parsed.data.data || parsed.data.errors?.length) {
-    if (parsed.success && parsed.data.errors?.some(({ type }) => type === "RATE_LIMITED"))
-      throw answerFailureOf({ ...answer, status: 429 }, "POST", "/graphql", place);
-    if (
-      parsed.success &&
-      parsed.data.errors?.some(({ type }) => type === "FORBIDDEN" || type === "UNAUTHORIZED")
-    )
-      throw new ForgeError("permission", "GitHub refused access to the review thread.");
-    throw new ForgeError("refused", "GitHub did not return a complete review thread response.");
+  if (parsed.success) {
+    const { data, errors, message } = parsed.data;
+    // The mutation has one root field. Its null value confirms no result; a
+    // payload alongside errors leaves the effect uncertain, even if permission was refused.
+    const hasPayload = Object.values(data ?? {}).some((value) => value != null);
+    if (!writing || !hasPayload) {
+      const error = graphqlFailureOf(
+        { data: hasPayload ? data : undefined, errors, message },
+        answer,
+        place,
+      );
+      if (error instanceof ForgeAllowanceSpent) throw error;
+      if (graphqlPermissionDenied(errors)) {
+        const words = "GitHub refused access to the review thread.";
+        if (writing) throw new ForgeWriteError("failed", "permission", words);
+        throw new ForgeError("permission", words);
+      }
+    }
+    if (hasPayload && !errors?.length) return data;
   }
-  return parsed.data.data;
+  throw new ForgeError("refused", "GitHub did not return a complete review thread response.");
 }
 
 const reading = z.object({ id: threadNodeId, isResolved: z.boolean() });
@@ -168,7 +195,14 @@ export async function setReviewThread(
         return { ...thread, changed: true };
     }
   } catch (error) {
-    if (!sent || isSignInForgeFailure(error)) throw error;
+    if (
+      !sent ||
+      (error instanceof ForgeError && error.beforeSend) ||
+      error instanceof ForgeAllowanceSpent ||
+      error instanceof ForgeWriteError ||
+      isSignInForgeFailure(error)
+    )
+      throw error;
     throw unconfirmed(error instanceof ForgeError ? error.message : undefined);
   }
   throw unconfirmed();

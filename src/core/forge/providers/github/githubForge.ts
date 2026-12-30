@@ -52,7 +52,13 @@ import { CODEOWNERS_PATHS, codeOwnersFor, parseCodeOwners } from "./codeOwners";
 import { readCommitFiles, readOwnComments, readPullComments } from "./comments";
 import { GitHubContributions } from "./contributions";
 import { GitHubDownloads } from "./downloads";
-import { answerFailureOf, failureOf, graphqlDataOf, unansweredFailureOf } from "./failures";
+import {
+  answerFailureOf,
+  failureOf,
+  graphqlDataOf,
+  graphqlPermissionDenied,
+  unansweredFailureOf,
+} from "./failures";
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { readProjectAccess } from "./projectAccess";
 import { checksReadRecord } from "./recordChecks";
@@ -1086,11 +1092,7 @@ export class GitHubForge implements Forge {
       errors?: { type?: string }[];
       data?: { markPullRequestReadyForReview?: { pullRequest?: { isDraft?: boolean } } };
     };
-    if (
-      !answer.data?.markPullRequestReadyForReview &&
-      answer.errors?.length &&
-      answer.errors.every((e) => e.type === "FORBIDDEN" || e.type === "UNAUTHORIZED")
-    )
+    if (!answer.data?.markPullRequestReadyForReview && graphqlPermissionDenied(answer.errors))
       throw new ForgeWriteError(
         "failed",
         "permission",
@@ -1264,7 +1266,7 @@ export class GitHubForge implements Forge {
       githubGraphqlUrl(this.base),
       beforeSend,
     );
-    return reviewThreadGraphqlData(answer, this.place);
+    return reviewThreadGraphqlData(answer, this.place, beforeSend !== undefined);
   }
 
   async ownComments(number: number, marker: string): Promise<ForgeComment[]> {

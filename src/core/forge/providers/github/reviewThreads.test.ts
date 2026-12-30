@@ -10,6 +10,8 @@ import { seedTask } from "../../../tasks/seedTask";
 import { TaskService } from "../../../tasks/taskService";
 import { RepoRegistry } from "../../../workspace/repoRegistry";
 import { seedProject } from "../../../workspace/seedProject";
+import { ForgeAllowanceSpent } from "../../forge";
+import { CallsHeld } from "../../hostCalls";
 import { GitHubForge } from "./githubForge";
 
 // Intent: issue #3259 and the approved reply-then-resolve flow. The disposable server
@@ -23,6 +25,8 @@ const THREAD = "PRRT_kwDOABcD9854mj2T";
 const NEIGHBOR = "PRRT_kwDOABcD9854mj3U";
 const CURSOR = "Y3Vyc29yOnYyOpK5MjAyNi0xMS0xNVQxNjo0MDowMFo=";
 
+type HostRefusal = { body: object; status?: number; headers?: Record<string, string> };
+
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
@@ -30,7 +34,11 @@ afterEach(async () => {
 
 async function fixture(
   host: "github.com" | "github.example.test",
-  { source, moveBeforeSend = false }: { source?: string; moveBeforeSend?: boolean } = {},
+  {
+    source,
+    moveBeforeSend = false,
+    holdMutation = false,
+  }: { source?: string; moveBeforeSend?: boolean; holdMutation?: boolean } = {},
 ) {
   const cloud = host === "github.com";
   const root = `https://${host}/${OWNER}/${REPO}`;
@@ -45,7 +53,8 @@ async function fixture(
     returnedId: THREAD,
     canResolve: true,
     canUnresolve: true,
-    unclear: null as "partial" | "wrong-thread" | "wrong-state" | null,
+    unclear: null as "partial" | "partial-permission" | "wrong-thread" | "wrong-state" | null,
+    rejectMutation: undefined as HostRefusal | undefined,
   };
   const resolved = new Map([
     [THREAD, false],
@@ -73,8 +82,8 @@ async function fixture(
     };
     const operation = query.match(/\b(?:query|mutation) (\w+)/)?.[1] ?? "unknown";
     requests.push({ path: req.url, method: req.method, operation, variables });
-    const reply = (data: object, status = 200) => {
-      res.writeHead(status, { "Content-Type": "application/json" });
+    const reply = (data: object, status = 200, headers?: Record<string, string>) => {
+      res.writeHead(status, { "Content-Type": "application/json", ...headers });
       res.end(JSON.stringify(data));
     };
     if (req.url !== path || req.method !== "POST") return reply({ message: "Not Found" }, 404);
@@ -114,6 +123,10 @@ async function fixture(
       });
     const resolution = query.match(/\b(resolveReviewThread|unresolveReviewThread)\(/)?.[1];
     if (resolution && typeof variables.id === "string" && resolved.has(variables.id)) {
+      if (facts.rejectMutation) {
+        const { body, status, headers } = facts.rejectMutation;
+        return reply(body, status, headers);
+      }
       changes.push({ id: variables.id, resolution });
       const isResolved = resolution === "resolveReviewThread";
       resolved.set(variables.id, isResolved);
@@ -128,7 +141,9 @@ async function fixture(
         },
         ...(facts.unclear === "partial"
           ? { errors: [{ type: "INTERNAL", message: "Something went wrong" }] }
-          : {}),
+          : facts.unclear === "partial-permission"
+            ? { errors: [{ type: "FORBIDDEN", message: "Resource not accessible by integration" }] }
+            : {}),
       });
     }
     reply({ errors: [{ type: "NOT_FOUND", message: "Could not resolve to a node" }] });
@@ -183,6 +198,11 @@ async function fixture(
         return "local-test-only";
       },
       apiBaseUrl: `http://127.0.0.1:${address.port}${cloud ? "" : "/api/v3"}`,
+      fetch: async (input, init) => {
+        if (holdMutation && String(init?.body).includes("mutation SetReviewThread"))
+          throw new CallsHeld("The account's share is held until its allowance resets.");
+        return fetch(input, init);
+      },
     },
   );
   const comments = createChangeDelivery({ tasks, repos, forgeFor: () => forge }).comments;
@@ -316,7 +336,85 @@ it("does not send the mutation if the task’s own pull request changes while fe
   expect(h.changes).toEqual([]);
 });
 
-it.each(["partial", "wrong-thread", "wrong-state"] as const)(
+// Review findings: the caller must distinguish a held call, a host refusal, and an uncertain write.
+it("keeps a call held at the transport boundary distinct from an uncertain write", async () => {
+  const h = await fixture("github.com", { holdMutation: true });
+  await expect(
+    h.set.run({ pullNumber: 12, threadId: THREAD, resolution: "resolve" }),
+  ).rejects.toMatchObject({ name: "CallsHeld", beforeSend: true });
+  expect(h.requests.map(({ operation }) => operation)).toEqual(["ReviewThreadTarget"]);
+});
+
+it.each<{ label: string; response: HostRefusal; said: string; resetAt?: number }>([
+  {
+    label: "primary allowance with no error type",
+    response: {
+      body: { errors: [{ message: "API rate limit exceeded" }] },
+      headers: { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1798646400" },
+    },
+    said: "API rate limit exceeded",
+    resetAt: 1798646400000,
+  },
+  {
+    label: "secondary limit with no error type",
+    response: {
+      body: {
+        data: { resolveReviewThread: null },
+        errors: [{ message: "You have exceeded a secondary rate limit." }],
+      },
+      headers: { "x-ratelimit-remaining": "4921" },
+    },
+    said: "exceeded a secondary rate limit",
+  },
+  {
+    label: "typed GraphQL rate limit",
+    response: {
+      body: { errors: [{ type: "RATE_LIMITED", message: "GraphQL rate limit exceeded" }] },
+    },
+    said: "GraphQL rate limit exceeded",
+  },
+])("keeps the GraphQL $label as a rate-limit refusal", async ({ response, said, resetAt }) => {
+  const h = await fixture("github.com");
+  h.facts.rejectMutation = response;
+  const result = h.set.run({ pullNumber: 12, threadId: THREAD, resolution: "resolve" });
+  await expect(result).rejects.toBeInstanceOf(ForgeAllowanceSpent);
+  await expect(result).rejects.toMatchObject({
+    message: expect.stringContaining(said),
+    ...(resetAt === undefined ? {} : { resetAt }),
+  });
+  expect(h.requests.map(({ operation }) => operation)).toEqual([
+    "ReviewThreadTarget",
+    "SetReviewThread",
+  ]);
+});
+
+it.each([
+  {
+    label: "HTTP 403",
+    response: { status: 403, body: { message: "Resource not accessible by integration" } },
+  },
+  {
+    label: "GraphQL permission error with no mutation payload",
+    response: {
+      body: {
+        data: { resolveReviewThread: null },
+        errors: [{ type: "FORBIDDEN", message: "Resource not accessible by integration" }],
+      },
+    },
+  },
+])("classifies $label as a definite refusal", async ({ response }) => {
+  const h = await fixture("github.com");
+  h.facts.rejectMutation = response;
+  await expect(
+    h.set.run({ pullNumber: 12, threadId: THREAD, resolution: "resolve" }),
+  ).rejects.toMatchObject({ outcome: "failed", failure: "permission" });
+  expect(h.requests.map(({ operation }) => operation)).toEqual([
+    "ReviewThreadTarget",
+    "SetReviewThread",
+  ]);
+});
+
+it.each(["partial", "partial-permission", "wrong-thread", "wrong-state"] as const)(
   "leaves an uncertain %s result for read-back and does not send the mutation again",
   async (unclear) => {
     const h = await fixture("github.com");

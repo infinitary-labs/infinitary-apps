@@ -372,8 +372,8 @@ The operation boundary, backend requirements and current limitations are owned b
 ## The bridged crewmate app-tool commands
 
 Seven commands (`src/core/axi/appToolRegistry.ts`,
-`src/core/axi/appToolCommands.ts`) carry the 28 crewmate app tools:
-six bridge 25 of them onto the task channel (`AxiChannel.grantAppTools`,
+`src/core/axi/appToolCommands.ts`) carry the 30 crewmate app tools:
+six bridge 27 of them onto the task channel (`AxiChannel.grantAppTools`,
 granted after `openReads.serve` and `serveAnswerFiles` on the home in `CrewSessions` and on computers that run work in `SessionHost`),
 and `infinitary-app-axi` holds the three an unsafe data reader alone is served (`web_read`,
 `integrations`,

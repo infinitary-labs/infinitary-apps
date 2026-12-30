@@ -99,5 +99,12 @@ export async function startHomeQuestions({
   });
   // The class's first consumer (S7a): what a spawn IS, so the captain's table can route it.
   const classifier = new DecisionKindClassifier(decisions);
-  return { decisions, customDecisions, moveDecisionKeys, programQuestions, classifier };
+  return {
+    decisions,
+    customDecisions,
+    decisionName: (provider: string) => customDecisions.nameOf(provider),
+    moveDecisionKeys,
+    programQuestions,
+    classifier,
+  };
 }

@@ -800,7 +800,7 @@ async function buildServices(
     emit,
   });
   startTimings.mark("personal-workspace");
-  const { decisions, customDecisions, ...questions } = await startHomeQuestions({
+  const { decisions, customDecisions, decisionName, ...questions } = await startHomeQuestions({
     mergeUseOff: () => ledger.endMergeDecisions(ticker.now()),
     paths,
     standIns,
@@ -1695,12 +1695,7 @@ async function buildServices(
     localOrchestrator,
     observe,
     crewLive,
-    usage: {
-      ...usageReads(usageStore, slots, recordReader, (provider) =>
-        customDecisions.nameOf(provider),
-      ),
-      ...usageRoutes.reads,
-    },
+    usage: { ...usageReads(usageStore, slots, recordReader, decisionName), ...usageRoutes.reads },
     costLimit: {
       view: () => appCostLimitView(),
       set: async (limit) => {

@@ -203,6 +203,7 @@ export const APPLICATION_SUITES = [
   "frame-vehicle.spec.ts",
   "idle-ladder.spec.ts",
   "knowledge-browser.spec.ts",
+  "knowledge-direction-cards.spec.ts",
   "knowledge-direction-links.spec.ts",
   "knowledge-directions.spec.ts",
   "knowledge-panel-refresh.spec.ts",

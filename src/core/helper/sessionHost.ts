@@ -985,7 +985,8 @@ export class SessionHost {
 
   private trackJobReplies(held: Held, order: string, ids: readonly string[] | undefined): void {
     if (held.backend === "pi" || !ids?.length || !this.options.noteAppReplyDelivery) return;
-    (held.nonPiJobReplies ??= new Map()).set(order, ids);
+    held.nonPiJobReplies ??= new Map();
+    held.nonPiJobReplies.set(order, ids);
   }
 
   private record(held: Held, event: SessionEvent | PlacedEvent): void {

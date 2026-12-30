@@ -4,13 +4,14 @@ import { IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
+  allBut,
   centre,
   drawn,
   focused,
   heard,
+  offered,
   openBoard,
   order,
-  PROJECTS,
   part,
   pressAsAProjectLeaves,
   pressAt,
@@ -65,10 +66,7 @@ test("a paired phone's browser keeps Filter's rows still while the board changes
   await pressAt(centre(harbour));
   expect(saved()).toBeNull();
 
-  push(
-    [],
-    PROJECTS.map(({ key }) => key).filter((key) => key !== "LIG"),
-  );
+  push([], allBut("LIG"));
   await expect.element(part(lighthouse)).toHaveAttribute("aria-disabled", "true");
   await pressAt(pointer);
   expect(saved()).toBeNull();
@@ -86,4 +84,13 @@ test("a paired phone's browser keeps Filter's rows still while the board changes
     "dock-roster",
     "lighthouse",
   ]);
+
+  // Grown wide, the window draws the desktop's layout, and one project is left before it is narrow again.
+  await page.viewport(1280, 852);
+  await expect.poll(() => document.querySelector("[data-phone-project]")).toBeNull();
+  push([], allBut("LIG"));
+  await expect.poll(offered).toBe(1);
+  await page.viewport(393, 852);
+  await expect.poll(() => document.querySelector("#phone-page-home")).not.toBeNull();
+  expect(document.querySelector("[data-phone-project]")).toBeNull();
 });

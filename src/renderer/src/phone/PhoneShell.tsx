@@ -2,6 +2,7 @@ import { type ReactNode, type RefObject, useEffect, useLayoutEffect } from "reac
 import { HomeMate } from "../app/HomeMate";
 import { HomePrompt } from "../app/HomePrompt";
 import { HomeScreen } from "../app/HomeScreen";
+import { projectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
 import { useAnyCallOn } from "../call/callController";
 import { useCallElsewhere } from "../call/callElsewhere";
@@ -52,7 +53,12 @@ export function PhoneShell({ focusHandled }: { focusHandled: RefObject<number> }
   const undoes = useShellStore((s) => s.waitingPress !== null);
   useEffect(() => holdBars("undo", undoes), [undoes]);
   useLayoutEffect(() => {
-    usePhoneStore.setState({ drawn: true });
+    // A Filter left open as the window grew wide comes back only while there is
+    // still a choice, the rule for opening it.
+    usePhoneStore.setState((s) => ({
+      drawn: true,
+      filterOpen: s.filterOpen && projectFocus.state().shown,
+    }));
     return () => usePhoneStore.setState({ drawn: false });
   }, []);
   usePhoneViewport();

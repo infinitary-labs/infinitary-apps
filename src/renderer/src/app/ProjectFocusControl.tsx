@@ -226,7 +226,11 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   // The store says open or closed (a pick, Esc, a press outside, a
   // command); the row plays its way there.
   useEffect(() => {
-    if (state.open && (phase === "closed" || phase === "closing")) {
+    if (state.open && phase === "closed" && !pillShown) {
+      // Settings opened by a key takes the open row off with the bar, and the
+      // projects can drop below two before it is back.
+      projectFocus.setOpen(false);
+    } else if (state.open && (phase === "closed" || phase === "closing")) {
       const pill = pillRef.current;
       const bar = rootRef.current?.offsetParent;
       if (pill && bar)
@@ -238,7 +242,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
       setMenu(false);
       setPhase("closing");
     }
-  }, [state.open, phase]);
+  }, [state.open, phase, pillShown]);
 
   // A command opens the row with focus on its pills.
   const asked = useRef(state.openAsk);

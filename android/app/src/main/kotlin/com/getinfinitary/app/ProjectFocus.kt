@@ -60,6 +60,7 @@ class ProjectFocus internal constructor(
     held: State<PhoneBoard?>,
     private val picked: State<String?>,
     private val through: State<PhoneProjectFocus.LetThrough>,
+    private val newest: () -> PhoneBoard?,
     private val pick: (String?) -> Unit,
     private val point: (String) -> Unit,
 ) {
@@ -80,11 +81,11 @@ class ProjectFocus internal constructor(
     val waitingElsewhere: Int by derivedStateOf { PhoneProjectFocus.waitingElsewhere(pills, focus) }
 
     /**
-     * Focuses on a project, or on All projects with null. False, with nothing saved, when the board no longer offers the
-     * project: the board can change after a row was drawn and before it is pressed.
+     * Focuses on a project, or on All projects with null. False, with nothing saved, when the session's own board no
+     * longer offers the project: `board` follows it only once the screen has collected it, and a press can come first.
      */
     fun choose(project: String?): Boolean {
-        if (project != null && !pills.offers(project)) return false
+        if (project != null && newest()?.let(PhoneProjectFocus::pills)?.offers(project) != true) return false
         pick(project)
         return true
     }
@@ -107,7 +108,7 @@ fun rememberProjectFocus(session: PhoneSession): ProjectFocus {
         val through = mutableStateOf(PhoneProjectFocus.LetThrough())
         lateinit var focus: ProjectFocus
         focus = ProjectFocus(
-            board, picked, through,
+            board, picked, through, newest = { session.taskBoard.value },
             pick = { project ->
                 // As on the iPhone, a card pointed at stays only until the focus changes, so All projects and back holds it again.
                 if (project != picked.value) through.value = PhoneProjectFocus.LetThrough()
@@ -164,7 +165,9 @@ fun FocusRow(session: PhoneSession, focus: ProjectFocus, openFilter: () -> Unit)
 fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fromKeys: Boolean, onClose: () -> Unit) {
     val palette = LocalPalette.current
     val checked = remember { FocusRequester() }
-    val pills = remember(focus) { focus.pills }
+    // Android can bring an open sheet back before the board is read, so the rows are held from the first board on.
+    val known by remember(focus) { derivedStateOf { focus.board != null } }
+    val pills = remember(focus, known) { focus.pills }
     PhoneSheet(frosted, onClose) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4)

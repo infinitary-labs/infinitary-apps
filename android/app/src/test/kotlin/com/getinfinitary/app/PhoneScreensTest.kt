@@ -40,12 +40,14 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.input.key.Key
+import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneConversation
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneProjectFocus
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.StandInComputer
@@ -65,6 +67,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.app.scene.CrewStage
@@ -899,6 +902,21 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("filter-p-web").performClick()
         until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("focus-row").assert(hasAnyDescendant(hasText("Website")))
+    }
+
+    /** Issue #889: a press that comes before the screen has collected the board that archives its project saves nothing. */
+    @Test fun aPressIsCheckedAgainstTheSessionsBoardNotTheScreens() {
+        val recorded = projectFocus["board"]!!
+        val gone = recorded["projects"].list.map { if (it["id"].text == "p-har") JsonObject(it.jsonObject + ("archived" to JsonPrimitive(true))) else it }
+        val drawn = PhoneBoard.read(recorded)
+        val newest = PhoneBoard.read(JsonObject(recorded.jsonObject + ("projects" to JsonArray(gone))))
+        val saved = mutableListOf<String?>()
+        val focus = ProjectFocus(mutableStateOf<PhoneBoard?>(drawn), mutableStateOf<String?>(null), mutableStateOf(PhoneProjectFocus.LetThrough()),
+            newest = { newest }, pick = { saved += it }, point = {})
+        assertTrue("The screen still draws Harbour as one to pick", focus.pills.offers("p-har"))
+        assertFalse(focus.choose("p-har"))
+        assertTrue(focus.choose("p-web"))
+        assertEquals(listOf<String?>("p-web"), saved)
     }
 
     /**

@@ -36,6 +36,8 @@ so no pill moves under a press (`usePillsWhileOpen`).
 A project archived or removed while a list is open keeps its place there, dimmed, and cannot be picked.
 Once only one project is left, the open list stays until it is dismissed, with that project dimmed too.
 `offersProject` is the one rule for what can be picked and what a saved choice holds, and `projectFocus.pick` reads it at the press, since the board can change after the list was drawn.
+Before the board is read it refuses every project, while the saved focus still holds.
+A list left open while its layout was off the screen, under Settings or in a window grown wide, comes back only while there are two projects or more.
 Opening the row again while it still folds takes the order as it is then.
 The counts hold with the order because a count that comes or goes changes its pill's width and shifts every pill after it.
 A project of several repositories gets one pill, which counts and focuses the tasks of every repository in it.
@@ -241,10 +243,12 @@ Before the board is read at launch the saved focus holds, so a restart never sho
   moving onto a pill lighting its project (INF-1292),
   and Esc from the message box folding the row that click opened (INF-1294);
   `tests/browser/project-focus-order.test.tsx` holds every pill still while the board changes under the open row,
-  the new order to the next opening,
-  even one made while the row still folds,
-  an archived project's pill and menu item in their place and off,
-  and the row open with one project left;
+  and the new order to the next opening,
+  even one made while the row still folds;
+  `tests/browser/project-focus-gone.test.tsx` holds a project that goes in its place and off,
+  the row open with one project left,
+  and no way to open it then,
+  a return from Settings included;
   `tests/browser/phone-filter-order.test.tsx` holds the same of Filter's rows on a paired browser's phone layout;
   `tasks-search.spec.ts` and `task-board.spec.ts` cover the chips as the one focus;
   the phone's `project-filter` part (`testProjectFilter`) picks a project from Filter on an iPhone and an iPad,

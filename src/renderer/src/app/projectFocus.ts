@@ -119,11 +119,12 @@ export const projectFocus = {
   },
   /**
    * Focus on one project, or on All projects with null; closes the row. False,
-   * with nothing saved or closed, when the board no longer offers the project:
-   * the board can change after a list drew the choice and before it is pressed.
+   * with nothing saved or closed, when the board as last read does not offer the
+   * project: it can change after a list drew the choice and before it is
+   * pressed, and a panel can draw its board before this one is read.
    */
   pick(projectId: string | null): boolean {
-    if (projectId !== null && pills && !offersProject(pills, projectId)) return false;
+    if (projectId !== null && !offersProject(pills, projectId)) return false;
     open = false;
     rest = null;
     railStore.focusProject(projectId);

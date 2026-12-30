@@ -242,6 +242,9 @@ describe("point", () => {
     expect(picked).not.toHaveBeenCalled();
     await expect(panelPoint("desk", page(true)).focusProject("p-site")).resolves.toBe(true);
     expect(picked).toHaveBeenLastCalledWith("p-site");
+    // Issue #889: the board lists the project, but the focus cannot hold it.
+    picked.mockReturnValueOnce(false);
+    await expect(panelPoint("desk", page(true)).focusProject("p-site")).resolves.toBe(false);
     await expect(panelPoint("desk", page(true)).focusProject(null)).resolves.toBe(true);
     expect(picked).toHaveBeenLastCalledWith(null);
   });

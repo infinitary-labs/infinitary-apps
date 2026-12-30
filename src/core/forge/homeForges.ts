@@ -18,6 +18,7 @@ import type { AppPaths } from "../paths";
 import type { TrackingStore } from "../releaseTracking";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
+import type { ApiProject } from "./api";
 import { FIRST_READS_FILE, FirstReads } from "./firstReads";
 import {
   type Forge,
@@ -74,8 +75,11 @@ export type HomeForges = {
   calls: HostCalls;
   /** Each project's forge, by its host's kind; a kind with none here is a plain Git host. */
   forgeFor: ReturnType<typeof createForgeResolver>;
-  /** A host's own GitHub or GitLab, with no project: what the gateway reads and writes as the account. */
-  accountForge: (host?: string) => Forge;
+  /**
+   * A host's own GitHub or GitLab as the account: what the gateway reads and writes with no project
+   * of the task's, naming `repository` to read that one's facts.
+   */
+  accountForge: (host?: string, repository?: ApiProject) => Forge;
   /**
    * What the first mate's own tools ask of where projects live (PR 1.2):
    * locate_project's listing, and the refusal a clone gets from a host
@@ -516,7 +520,7 @@ export function startHomeForges(options: {
     signIns: forgeSignIns,
     calls: hostCalls,
     forgeFor,
-    accountForge: (target = GITHUB_COM) => {
+    accountForge: (target = GITHUB_COM, repository) => {
       // A host names its first account; a key names that account alone.
       const forgeHost = hostOfSignInKey(target);
       const signIn = target === forgeHost ? (forgeSignIns.keyOn(forgeHost) ?? forgeHost) : target;
@@ -526,7 +530,7 @@ export function startHomeForges(options: {
           forgeSignIns.knownHosts().find((entry) => entry.host === forgeHost)?.kind,
         ) ??
         "github";
-      return kindForges[kind]({ kind, host: forgeHost, dir: "", signIn });
+      return kindForges[kind]({ kind, host: forgeHost, dir: "", signIn, ...repository });
     },
     access,
     changes,

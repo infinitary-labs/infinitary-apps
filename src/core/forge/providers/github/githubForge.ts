@@ -79,6 +79,7 @@ import {
 } from "./waitingPulls";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
+import { holdsNoCommit, repositoryById } from "./writtenRepository";
 
 /**
  * GitHub over its REST API (git integration PR 1.1), with the app's own
@@ -205,7 +206,8 @@ export class GitHubForge implements Forge {
         this.runCalls.through(method, path, () => this.apiCall(method, path, body)),
       releaseUpload: (raw, filename) => this.uploads.releaseUploadRoute(raw, filename),
       upload: (route, file) => this.uploads.uploadRelease(route, file),
-      repositoryById: (id) => this.repositoryById(id),
+      repositoryById: (id) => repositoryById((path) => this.request("GET", path), id),
+      holdsNoCommit: (route) => holdsNoCommit((path) => this.apiCall("GET", path), route),
     };
     this.base = (options.apiBaseUrl ?? GITHUB_API_URL).replace(/\/+$/, "");
     this.fetcher = options.fetch ?? fetch;
@@ -369,17 +371,6 @@ export class GitHubForge implements Forge {
     const repo = (await this.request("GET", this.repoPath())) as { default_branch?: string };
     if (!repo.default_branch) throw new ForgeError("not-found", "GitHub named no default branch");
     return repo.default_branch;
-  }
-
-  private async repositoryById(id: string) {
-    const repo = (await this.request("GET", `/repositories/${encodeURIComponent(id)}`)) as {
-      full_name?: string;
-      default_branch?: string;
-    };
-    const [owner, name] = repo.full_name?.split("/") ?? [];
-    if (!owner || !name || !repo.default_branch)
-      throw new ForgeError("not-found", "GitHub named no repository or no default branch");
-    return { owner, name, defaultBranch: repo.default_branch };
   }
 
   async openChange(input: {

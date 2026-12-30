@@ -168,6 +168,11 @@ export interface ForgeApi {
   upload?(route: ApiRoute, file: ReleaseUpload): Promise<ForgeApiResponse>;
   /** The repository a route's `repositoryId` names, read fresh; absent where `route` never sets one. */
   repositoryById?(id: string): Promise<ApiProject & { defaultBranch: string }>;
+  /**
+   * Whether the repository a write's route names holds no commit, read fresh;
+   * absent where the gateway's calls cannot make a first commit (`guardApiWrite`).
+   */
+  holdsNoCommit?(route: ApiRoute): Promise<boolean>;
   /** What the sign-in has left on this host, which the gateway asks before each call (`HostCalls`); set by the home's wiring. */
   calls?: HostCallShare;
 }

@@ -461,6 +461,8 @@ export async function fixture(
       conclusion: null as never,
     });
   };
+  // `octo/notes`, a repository made with no commit, until a file is added to it.
+  let notesCommitted = false;
   const server = createServer(async (req: IncomingMessage, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
@@ -590,6 +592,23 @@ export async function fixture(
       json(repository("meter", "private"));
     } else if (url.pathname === "/repos/octo/lamp" && req.method === "GET") {
       json(repository("lamp", "public"));
+    } else if (url.pathname === "/repos/octo/notes" && req.method === "GET") {
+      json(repository("notes", "private"));
+    } else if (url.pathname === "/repos/octo/notes/commits") {
+      // GitHub's answer for a public repository with no commit, read on Dec 31.
+      if (notesCommitted) json([{ sha: HEAD }]);
+      else
+        json(
+          {
+            message: "Git Repository is empty.",
+            documentation_url: "https://docs.github.com/rest/commits/commits#list-commits",
+            status: "409",
+          },
+          409,
+        );
+    } else if (url.pathname.startsWith("/repos/octo/notes/contents/") && req.method === "PUT") {
+      notesCommitted = true;
+      json({ commit: { sha: HEAD } }, 201);
     } else if (
       [
         "/repos/octo/meter/actions/runs/9/cancel",
@@ -775,9 +794,9 @@ export async function fixture(
     tasks: options.over?.tasks ?? tasks,
     repos,
     forgeFor: () => forge,
-    accountForge: (signIn = "github.com") => {
+    accountForge: (signIn = "github.com", repository) => {
       const account = new GitHubForge(
-        { kind: "github", host: hostOfSignInKey(signIn), dir: "" },
+        { kind: "github", host: hostOfSignInKey(signIn), dir: "", ...repository },
         {
           apiBaseUrl: base,
           ...counted(),

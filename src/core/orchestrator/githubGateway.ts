@@ -21,6 +21,7 @@ import { appTool } from "../axi/appToolWords";
 import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "../claude/claudeToolResults";
 import {
   API_RESPONSE_MAX_BYTES,
+  type ApiProject,
   type ApiRoute,
   type Forge,
   type ForgeApi,
@@ -83,7 +84,7 @@ import {
   sentOnYesLine,
   sentOnYesWords,
 } from "./keptWriteYes";
-import { routeWorkingBranches } from "./protectedBranches";
+import { repositoryInPath, routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
 import { KIND_REST, SentWrites, startsAnyRun, startsRun } from "./sentWrites";
 
@@ -114,6 +115,8 @@ export type Target = {
   api: ForgeApi;
   forge: Forge;
   via: ForgeWriteAsk["via"];
+  /** The same sign-in's forge for one repository; the account's own `forge` names none. */
+  forgeAt?: (repository: ApiProject) => Forge;
   /** Asked through the GitHub integration (docs/integrations.md), whatever the task's project is. */
   integration?: true;
 };
@@ -233,7 +236,7 @@ export class GithubGatewayService {
       repos: RepoRegistry;
       forgeFor: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
       /** The github.com sign-in's forge, for a task whose project has no API, or none at all. */
-      accountForge?: (host?: string) => Forge;
+      accountForge?: (host?: string, repository?: ApiProject) => Forge;
       /** The host's permanent number for the account a sign-in key holds, where it named one. */
       accountOfSignIn?: (key: string) => string | undefined;
       /** The crewmate's check reading (`check_change` with no declaration). */
@@ -999,7 +1002,7 @@ export class GithubGatewayService {
    * one refuses.
    */
   private async guardProtected(
-    { forge, api, via }: Target,
+    { forge, api, via, forgeAt }: Target,
     route: ApiRoute,
     body: unknown,
   ): Promise<void> {
@@ -1009,7 +1012,16 @@ export class GithubGatewayService {
     const { repos, tasks } = this.options;
     if (repositoryId === undefined) {
       const working = routeWorkingBranches(repos, route.path, tasks);
-      return guardApiWrite(kind, route, body, () => forge.defaultBranch(), working);
+      const named = repositoryInPath(route.path);
+      const written = (named && forgeAt?.(named)) || forge;
+      return guardApiWrite(
+        kind,
+        route,
+        body,
+        () => written.defaultBranch(),
+        working,
+        api.holdsNoCommit,
+      );
     }
     let read: ReturnType<NonNullable<ForgeApi["repositoryById"]>> | undefined;
     const named = () => {
@@ -1029,6 +1041,7 @@ export class GithubGatewayService {
         const path = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
         return routeWorkingBranches(repos, path, tasks)();
       },
+      api.holdsNoCommit,
     );
   }
 
@@ -1515,8 +1528,7 @@ export class GithubGatewayService {
     }
     const forge = repo ? this.options.forgeFor(repo, task.worktreeDir ?? undefined) : undefined;
     if (forge?.api) return { api: forge.api, forge, via: "project" };
-    const account = this.options.accountForge?.();
-    if (account?.api) return { api: account.api, forge: account, via: "account" };
+    if (this.options.accountForge?.().api) return this.accountTarget();
     throw new ForgeError("unsupported", "This project's host has no JSON API the app can reach.");
   }
 
@@ -1527,7 +1539,13 @@ export class GithubGatewayService {
 
   private accountTarget(host?: string): Target {
     const account = this.options.accountForge?.(host);
-    if (account?.api) return { api: account.api, forge: account, via: "account" };
+    if (account?.api)
+      return {
+        api: account.api,
+        forge: account,
+        via: "account",
+        forgeAt: (repository) => this.options.accountForge?.(host, repository) ?? account,
+      };
     throw new ForgeError("unsupported", "The app has no GitHub connection to call.");
   }
 

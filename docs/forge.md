@@ -1226,6 +1226,15 @@ whatever lasting yes is saved (below).
   Raw writes that merge a pull request or branch are refused before send, including GitHub's asynchronous merge and merge-upstream calls, with a pointer to `check_change pull` and the merge card.
   A ref update, creation or deletion, branch rename, or file/commit write that moves the default branch is refused too, as is changing which branch is the default.
   The gateway reads the current default branch where the project lives when a write can touch it; an unreadable default branch never grants permission.
+  A write through an account's connection that names a repository in its path reads that repository's, since the connection itself names none.
+  One write to a default or working branch passes:
+  adding a file to a repository that holds no commit,
+  which has nothing to move and no other way to its first commit (GitHub's `PUT contents/...`;
+  GitLab's `POST repository/files/...` and `repository/commits`).
+  The write still takes the yes any write to that repository takes, and from the first commit on every limit here holds.
+  The gateway asks whether the repository is empty only for a write it would otherwise refuse, and an unanswered question refuses.
+  GitHub and GitLab take no "only while empty" condition, so two such writes sent at the same moment can both pass.
+  Bitbucket takes a commit only as a form, which the gateway's JSON calls cannot send, so its first commit is made outside the gateway.
   A path that names its repository by id, GitHub's `/repositories/{id}/...` or GitLab's `/projects/{id}/...` with the project ID, takes the same limits on every path that sends a write,
   whichever project the id is:
   the default and working branches are those of the repository the host answers for that id (`ForgeApi.repositoryById`,

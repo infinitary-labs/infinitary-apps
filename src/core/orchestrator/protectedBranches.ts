@@ -22,7 +22,7 @@ export function routeWorkingBranches(
   tasks?: { listLive(): readonly IntoTask[] },
 ): () => Promise<readonly string[]> {
   return async () => {
-    const named = repoNamedIn(path);
+    const named = repositoryInPath(path);
     const live = tasks?.listLive() ?? [];
     const names = repos.list().flatMap((repo) => {
       const into = live
@@ -60,7 +60,8 @@ function gitlabProjectNumber(path: string): boolean {
   return Boolean(id && /^\d+$/.test(id) && parts[at + 2]?.toLowerCase() !== "repos");
 }
 
-function repoNamedIn(path: string): { owner: string; name: string } | undefined {
+/** The repository a gateway path names by its words, on any host; a numeric id names none. */
+export function repositoryInPath(path: string): { owner: string; name: string } | undefined {
   const parts = path.split("?")[0]?.split("/").filter(Boolean).map(decodePart) ?? [];
   const lead = parts[0]?.toLowerCase();
   if ((lead === "repos" || lead === "repositories") && parts[1] && parts[2])

@@ -3,7 +3,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
-import type { ForgeApi } from "../../api";
+import type { ApiRoute, ForgeApi } from "../../api";
 import {
   checkTimes,
   type Forge,
@@ -238,6 +238,7 @@ export class GitLabForge implements Forge {
       releaseUpload: (raw) => gitLabReleaseUpload(raw, project),
       upload: (route, file) => this.client.upload(route.path, file),
       repositoryById: (id) => this.repositoryById(id),
+      holdsNoCommit: (route) => this.holdsNoCommit(route),
     };
     if (this.host === "gitlab.com" && project) {
       this.attachments = new GitLabAttachments({
@@ -299,6 +300,12 @@ export class GitLabForge implements Forge {
       throw new ForgeError("not-found", `${this.place} named no default branch`);
     }
     return project.default_branch;
+  }
+
+  private async holdsNoCommit({ path }: ApiRoute): Promise<boolean> {
+    // `/projects/{id or path}`, after the leading slash.
+    const project = (path.split("?")[0] ?? "").split("/").slice(0, 3).join("/");
+    return ((await this.read(project)) as { empty_repo?: boolean } | null)?.empty_repo === true;
   }
 
   private async repositoryById(id: string) {

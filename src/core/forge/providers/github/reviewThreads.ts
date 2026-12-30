@@ -29,7 +29,7 @@ const LIST_THREADS = `query ReviewThreads($owner: String!, $name: String!, $numb
 }`;
 const READ_THREAD_TARGET = `query ReviewThreadTarget($owner: String!, $name: String!, $number: Int!, $id: ID!) {
   repository(owner: $owner, name: $name) { pullRequest(number: $number) { id state headRefName headRepository { nameWithOwner } } }
-  node(id: $id) { ... on PullRequestReviewThread { ${THREAD_FIELDS} pullRequest { id } } }
+  node(id: $id) { ... on PullRequestReviewThread { ${THREAD_FIELDS} pullRequest { id } comments(first: 1) { nodes { url } } } }
 }`;
 const THREAD_MUTATIONS = {
   resolve: "resolveReviewThread",
@@ -75,10 +75,15 @@ export function reviewThreadGraphqlData(
       );
       if (error instanceof ForgeAllowanceSpent) throw error;
       if (graphqlPermissionDenied(errors)) {
+        const reason = errors?.find(({ message }) => message)?.message;
         // i18n-exempt: review-thread tool refusal served to the crewmate
-        const words = "GitHub refused access to the review thread.";
+        const words = `GitHub refused access to the review thread.${reason ? ` ${reason}` : ""}`;
         if (writing) throw new ForgeWriteError("failed", "permission", words);
         throw new ForgeError("permission", words);
+      }
+      if (!writing && errors?.length && errors.every(({ type }) => type === "NOT_FOUND")) {
+        const reason = errors.find(({ message }) => message)?.message;
+        throw new ForgeError("not-found", reason ?? "GitHub could not find the review thread.");
       }
     }
     if (hasPayload && !errors?.length) return data;
@@ -91,6 +96,7 @@ const permissions = reading.extend({
   viewerCanResolve: z.boolean(),
   viewerCanUnresolve: z.boolean(),
 });
+const firstComment = z.object({ nodes: z.array(z.object({ url: z.string() })).max(1) });
 const listData = z.object({
   repository: z.object({
     pullRequest: z.object({
@@ -98,7 +104,7 @@ const listData = z.object({
         nodes: z
           .array(
             permissions.extend({
-              comments: z.object({ nodes: z.array(z.object({ url: z.string() })).max(1) }),
+              comments: firstComment,
             }),
           )
           .max(30),
@@ -116,7 +122,7 @@ const targetData = z.object({
       headRepository: z.object({ nameWithOwner: z.string() }),
     }),
   }),
-  node: permissions.extend({ pullRequest: z.object({ id: z.string() }) }),
+  node: permissions.extend({ pullRequest: z.object({ id: z.string() }), comments: firstComment }),
 });
 
 type Graphql = (
@@ -153,9 +159,21 @@ export async function setReviewThread(
   head: { branch: string; repository: string },
   beforeSend: () => void,
 ): Promise<ReviewThreadResult> {
-  const parsed = targetData.safeParse(await graphql(READ_THREAD_TARGET, { ...pull, id }));
+  const target = await graphql(READ_THREAD_TARGET, { ...pull, id }).catch((error: unknown) => {
+    if (error instanceof ForgeError && !(error instanceof ForgeAllowanceSpent)) {
+      if (error.failure === "not-found")
+        throw new ForgeError("not-found", `${error.message} ${listForId}`);
+      if (error.failure === "permission")
+        throw new ForgeError("permission", permissionWords(error.message));
+    }
+    throw error;
+  });
+  const parsed = targetData.safeParse(target);
   if (!parsed.success)
-    throw new ForgeError("refused", "GitHub did not identify that thread and its pull request.");
+    throw new ForgeError(
+      "refused",
+      `GitHub did not identify that thread and its pull request. ${listForId}`,
+    );
   const {
     repository: { pullRequest },
     node,
@@ -173,10 +191,12 @@ export async function setReviewThread(
     );
   const isResolved = resolution === "resolve";
   if (node.isResolved === isResolved) return { id, isResolved, changed: false };
+  const commentUrl = node.comments.nodes[0]?.url;
   if (!(isResolved ? node.viewerCanResolve : node.viewerCanUnresolve))
     throw new ForgeError(
       "permission",
-      `GitHub does not let this sign-in ${resolution} that thread.`,
+      // i18n-exempt: review-thread tool refusal served to the crewmate
+      permissionWords(`GitHub does not let this sign-in ${resolution} that thread.`, commentUrl),
     );
   const mutation = THREAD_MUTATIONS[resolution];
   let sent = false;
@@ -197,6 +217,12 @@ export async function setReviewThread(
     }
   } catch (error) {
     if (
+      error instanceof ForgeWriteError &&
+      error.outcome === "failed" &&
+      error.failure === "permission"
+    )
+      throw new ForgeWriteError("failed", "permission", permissionWords(error.message, commentUrl));
+    if (
       !sent ||
       (error instanceof ForgeError && error.beforeSend) ||
       error instanceof ForgeAllowanceSpent ||
@@ -207,6 +233,14 @@ export async function setReviewThread(
     throw unconfirmed(error instanceof ForgeError ? error.message : undefined);
   }
   throw unconfirmed();
+}
+
+// i18n-exempt: review-thread tool refusal served to the crewmate
+const listForId = "List the review threads for this pull request and use an id from that list.";
+
+function permissionWords(reason: string, commentUrl?: string): string {
+  // i18n-exempt: review-thread tool refusal served to the crewmate
+  return `${reason} Leave the thread unchanged and give the person its link${commentUrl ? `: ${commentUrl}` : " if you have it."}`;
 }
 
 function unconfirmed(detail?: string): ForgeWriteError {

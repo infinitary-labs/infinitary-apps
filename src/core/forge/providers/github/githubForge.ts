@@ -202,6 +202,7 @@ const TEAM_QUEUE_FILES: Record<string, readonly string[]> = {
   ".github/infinitary": ["rules.mjs", "message.mjs", "github.mjs"],
 };
 
+/** GitHub calls use the app's sign-in; they never read another program's sign-in. */
 export class GitHubForge implements Forge {
   readonly kind = "github" as const;
   readonly host: string | null;

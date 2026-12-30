@@ -7,12 +7,14 @@ import {
 } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
 import type { ListReviewThreadsInput, SetReviewThreadInput } from "@shared/reviewThreads";
+import { onlyAnswers } from "@shared/routingPolicy";
 import { type Forge, ForgeError, type ForgePull, type ForgePullComment } from "../forge";
 import { callsByTask } from "../forge/callOwners";
 import { throwIfGivenUp } from "../session/requestLimit";
 import { currentChange, isHostRaisedShape } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { cover } from "../yeses/outsideYeses";
 import { type ChangeContext, numberLabel } from "./changeContext";
 import { publicationRepo } from "./publicationRepo";
 import { observePullReview } from "./pullReviews";
@@ -57,6 +59,33 @@ export class PullComments {
         const current = this.reviewThreadTarget(taskId, input.pullNumber);
         if (current.branch !== branch || current.origin !== origin)
           throw new ForgeError("refused", "The task's pull request changed; nothing was sent.");
+        const { record } = current;
+        const permission = cover(
+          {
+            kind: "api",
+            signIn: { via: "project" },
+            own: true,
+            runStart: () => false,
+            standing: () => undefined,
+          },
+          {
+            kind: "task",
+            taskId,
+            reader: false,
+            // This tool sends only writes that go without a kept approval.
+            mode: "ask",
+            answers: onlyAnswers(record.shape),
+            sideEffect: record.shape?.side_effect === true,
+            project: true,
+          },
+        );
+        if (!("goes" in permission))
+          throw new ForgeError(
+            "permission",
+            // i18n-exempt: tool refusal served to the crewmate
+            "Changing this review thread needs approval. Nothing was sent. The person can change the thread on GitHub.",
+            true,
+          );
       }),
     );
     return JSON.stringify(result);
@@ -81,7 +110,7 @@ export class PullComments {
         "permission",
         "Review threads are available only on this task's own GitHub pull request.",
       );
-    return { forge, branch, origin: publicationRepo(record, repo).origin };
+    return { record, forge, branch, origin: publicationRepo(record, repo).origin };
   }
 
   /** One reading of the task's own current pull request, from the quiet refresh. */

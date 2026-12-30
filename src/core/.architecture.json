@@ -1090,7 +1090,7 @@
     {
       "from": "orchestrator",
       "to": "forge",
-      "why": "opens changes, reads checks, scopes GitHub review thread changes to the task's pull request, and merges"
+      "why": "opens changes, reads checks, sends consent-checked GitHub review thread changes on the task's pull request, and merges"
     },
     {
       "from": "orchestrator",

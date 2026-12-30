@@ -755,7 +755,7 @@ export const GITHUB_REVIEW_THREADS_TOOL = crewmateTool({
 export const GITHUB_SET_REVIEW_THREAD_TOOL = crewmateTool({
   name: "github_set_review_thread",
   label: "Set GitHub review thread resolution",
-  description: `Resolve or unresolve one review thread on your task's own open GitHub pull request. Resolve only after replying. Requires GitHub's permission for that thread. Does not reply or merge. If the result is uncertain, read the thread with ${appTool("github_review_threads")} before trying again.`,
+  description: `Resolve or unresolve one review thread on your task's own open GitHub pull request. Resolve only when the task's instructions call for it, after replying and fixing or settling the concern. Requires the app's write consent and GitHub's permission for that thread. Does not reply or merge. If the result is uncertain, read the thread with ${appTool("github_review_threads")} before trying again.`,
   parameters: Type.Object({
     pullNumber: zodParameter<number>(setReviewThreadInput.shape.pullNumber, {
       description: "Your task's pull request number",

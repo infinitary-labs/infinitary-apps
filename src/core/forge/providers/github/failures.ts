@@ -149,7 +149,10 @@ function answerLimitFacts(response: AnswerLimit, now: number) {
 type GraphqlError = { type?: string; message?: string };
 type GraphqlAnswer = { data?: unknown; errors?: GraphqlError[]; message?: string };
 
-/** GitHub can refuse the whole operation for its limit even with HTTP 200. */
+/**
+ * GraphQL can report a rate limit with HTTP 200. A typed RATE_LIMITED takes
+ * precedence even when the same response contains data.
+ */
 export function graphqlFailureOf(
   { data, errors, message }: GraphqlAnswer,
   source: Pick<Headers, "get"> | AnswerLimit,

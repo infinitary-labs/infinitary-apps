@@ -14,7 +14,7 @@ import { ForgeAllowanceSpent } from "../../forge";
 import { CallsHeld } from "../../hostCalls";
 import { GitHubForge } from "./githubForge";
 
-// Intent: issue #3259 and the approved reply-then-resolve flow. The disposable server
+// Intent: issue #3259 and the approved upstream findings on PR #3669. The disposable server
 // speaks the GitHub GraphQL review-thread shapes; no real sign-in or pull request is changed.
 const OWNER = "octo";
 const REPO = "invites";
@@ -38,7 +38,13 @@ async function fixture(
     source,
     moveBeforeSend = false,
     holdMutation = false,
-  }: { source?: string; moveBeforeSend?: boolean; holdMutation?: boolean } = {},
+    sideEffect = false,
+  }: {
+    source?: string;
+    moveBeforeSend?: boolean;
+    holdMutation?: boolean;
+    sideEffect?: boolean;
+  } = {},
 ) {
   const cloud = host === "github.com";
   const root = `https://${host}/${OWNER}/${REPO}`;
@@ -55,6 +61,7 @@ async function fixture(
     canUnresolve: true,
     unclear: null as "partial" | "partial-permission" | "wrong-thread" | "wrong-state" | null,
     rejectMutation: undefined as HostRefusal | undefined,
+    rejectTarget: undefined as HostRefusal | undefined,
   };
   const resolved = new Map([
     [THREAD, false],
@@ -107,7 +114,12 @@ async function fixture(
         },
       });
     }
-    if (operation === "ReviewThreadTarget")
+    if (operation === "ReviewThreadTarget") {
+      if (facts.rejectTarget) {
+        const { body, status, headers } = facts.rejectTarget;
+        return reply(body, status, headers);
+      }
+      const withLink = query.includes("comments(first: 1)");
       return reply({
         data: {
           repository: {
@@ -118,9 +130,14 @@ async function fixture(
               headRepository: facts.headRepository,
             },
           },
-          node: { ...permissions(facts.returnedId), pullRequest: { id: facts.threadPullId } },
+          node: {
+            ...permissions(facts.returnedId),
+            pullRequest: { id: facts.threadPullId },
+            ...(withLink ? { comments: { nodes: [{ url: commentUrl }] } } : {}),
+          },
         },
       });
+    }
     const resolution = query.match(/\b(resolveReviewThread|unresolveReviewThread)\(/)?.[1];
     if (resolution && typeof variables.id === "string" && resolved.has(variables.id)) {
       if (facts.rejectMutation) {
@@ -180,6 +197,7 @@ async function fixture(
     repoDir: dir,
     worktreeDir: dir,
     branch: BRANCH,
+    ...(sideEffect ? { shape: { side_effect: true, side_effect_moment: "merge" } } : {}),
   });
   seedDelivery(tasks, "expire-invites", { prNumber: PULL, prUrl: `${root}/pull/12` });
   const forge = new GitHubForge(
@@ -336,6 +354,77 @@ it("does not send the mutation if the task’s own pull request changes while fe
   expect(h.changes).toEqual([]);
 });
 
+it.each([false, true])(
+  "applies outside-write consent to both directions (side-effect task: %s)",
+  async (sideEffect) => {
+    const h = await fixture("github.com", { sideEffect });
+    for (const [resolution, prior, mutation] of [
+      ["resolve", false, "resolveReviewThread"],
+      ["unresolve", true, "unresolveReviewThread"],
+    ] as const) {
+      h.resolved.set(THREAD, prior);
+      const before = h.requests.length;
+      const result = h.set.run({ pullNumber: PULL, threadId: THREAD, resolution });
+      if (sideEffect) {
+        await expect(result).rejects.toMatchObject({
+          beforeSend: true,
+          message: expect.stringMatching(/needs approval.*on GitHub/),
+        });
+        expect(h.requests.slice(before).map(({ operation }) => operation)).toEqual([
+          "ReviewThreadTarget",
+        ]);
+        expect(h.resolved.get(THREAD)).toBe(prior);
+      } else {
+        expect(JSON.parse((await result).text)).toEqual({
+          id: THREAD,
+          isResolved: !prior,
+          changed: true,
+        });
+        expect(h.changes.at(-1)).toEqual({ id: THREAD, resolution: mutation });
+      }
+    }
+  },
+);
+
+it("keeps GitHub's unknown-node reason and tells the caller how to select an ID", async () => {
+  const h = await fixture("github.com");
+  const missing = "PRRT_kwDOABcD9854mj4V";
+  const reason = `Could not resolve to a node with the global id of '${missing}'`;
+  h.facts.rejectTarget = {
+    body: {
+      data: { repository: { pullRequest: { id: PULL_ID } }, node: null },
+      errors: [{ type: "NOT_FOUND", message: reason }],
+    },
+  };
+  const result = h.set.run({ pullNumber: PULL, threadId: missing, resolution: "resolve" });
+  await expect(result).rejects.toThrow(reason);
+  await expect(result).rejects.toThrow(
+    "List the review threads for this pull request and use an id from that list.",
+  );
+  expect(h.requests.map(({ operation }) => operation)).toEqual(["ReviewThreadTarget"]);
+});
+
+it("gives the selected thread's link when GitHub says the viewer cannot resolve it", async () => {
+  const h = await fixture("github.com");
+  h.facts.canResolve = false;
+  await expect(
+    h.set.run({ pullNumber: PULL, threadId: THREAD, resolution: "resolve" }),
+  ).rejects.toThrow(`Leave the thread unchanged and give the person its link: ${h.commentUrl}`);
+  expect(h.requests.map(({ operation }) => operation)).toEqual(["ReviewThreadTarget"]);
+});
+
+it("keeps GitHub's reason when reading the target is denied", async () => {
+  const h = await fixture("github.com");
+  const reason = "Resource not accessible by integration";
+  h.facts.rejectTarget = { body: { errors: [{ type: "FORBIDDEN", message: reason }] } };
+  const result = h.set.run({ pullNumber: PULL, threadId: THREAD, resolution: "resolve" });
+  await expect(result).rejects.toThrow(reason);
+  await expect(result).rejects.toThrow(
+    "Leave the thread unchanged and give the person its link if you have it.",
+  );
+  expect(h.requests.map(({ operation }) => operation)).toEqual(["ReviewThreadTarget"]);
+});
+
 // Review findings: the caller must distinguish a held call, a host refusal, and an uncertain write.
 it("keeps a call held at the transport boundary distinct from an uncertain write", async () => {
   const h = await fixture("github.com", { holdMutation: true });
@@ -407,7 +496,13 @@ it.each([
   h.facts.rejectMutation = response;
   await expect(
     h.set.run({ pullNumber: 12, threadId: THREAD, resolution: "resolve" }),
-  ).rejects.toMatchObject({ outcome: "failed", failure: "permission" });
+  ).rejects.toMatchObject({
+    outcome: "failed",
+    failure: "permission",
+    message: expect.stringMatching(
+      /Resource not accessible by integration.*give the person its link: https:\/\//s,
+    ),
+  });
   expect(h.requests.map(({ operation }) => operation)).toEqual([
     "ReviewThreadTarget",
     "SetReviewThread",

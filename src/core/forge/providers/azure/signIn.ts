@@ -35,15 +35,15 @@ export function createAzureServer(options: {
   };
 }
 
+/** connectionData is a preview resource: Azure DevOps answers a plain 7.1 with 400. */
+const CONNECTION_DATA_VERSION = "7.1-preview.1";
+const ANONYMOUS_USER = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+
 /**
  * Who a token is: the organization's connection data names the signed-in
  * user. An address that names no organization, or an answer that is not
  * Azure DevOps's connection data, reads as not this kind of server.
  */
-/** connectionData is a preview resource: Azure DevOps answers a plain 7.1 with 400. */
-const CONNECTION_DATA_VERSION = "7.1-preview.1";
-const ANONYMOUS_USER = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
-
 async function whoAmI(
   host: string,
   token: string,

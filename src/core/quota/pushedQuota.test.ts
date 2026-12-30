@@ -1,5 +1,6 @@
-import type { QuotaProviderView } from "@shared/quota";
+import { panelQuotaSnapshot, type QuotaProviderView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
+import { parseUsageReport } from "../antigravity/usageReport";
 import { openInMemoryDatabase } from "../storage/db";
 import { effectiveFromProvider } from "./catalog";
 import {
@@ -162,6 +163,73 @@ describe("pushedProviderViews", () => {
       ["weekly (Claude, GPT)", 604_800],
       ["session (Gemini)", 18_000],
       ["weekly (Gemini)", 604_800],
+    ]);
+  });
+
+  it("carries a spent Gemini 5h window (+92m reset) alongside weekly 39% through panelQuotaSnapshot", () => {
+    const reset5h = NOW + 92 * 60_000;
+    const reset7d = NOW + 4 * 86_400_000;
+    const report = JSON.stringify({
+      command: {
+        name: "usage",
+        data: {
+          groups: [
+            {
+              name: "Gemini Models",
+              description: "Models within this group: Gemini Flash, Gemini Pro",
+              buckets: [
+                {
+                  id: "gemini-5h",
+                  name: "Five Hour Limit Remaining",
+                  window: "5h",
+                  remaining_fraction: 0,
+                  reset_time: new Date(reset5h).toISOString(),
+                },
+                {
+                  id: "gemini-weekly",
+                  name: "Weekly Limit Remaining",
+                  window: "weekly",
+                  remaining_fraction: 0.39,
+                  reset_time: new Date(reset7d).toISOString(),
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    const parsed = parseUsageReport(report, NOW) ?? [];
+    const agyAccounts = [
+      {
+        id: "acct_agy",
+        providerId: "google-antigravity",
+        quotaId: "antigravity",
+        label: "Personal",
+      },
+    ];
+    const providers = pushedProviderViews(agyAccounts, () => parsed, NOW);
+    const snapshot = panelQuotaSnapshot({
+      generatedAt: new Date(NOW).toISOString(),
+      fetchedAt: NOW,
+      providers,
+      spend: [],
+      panelSignInNames: [],
+    });
+    expect(snapshot?.providers[0]?.windows).toEqual([
+      expect.objectContaining({
+        id: "model:gemini:5h",
+        label: "session (Gemini)",
+        percentRemaining: 0,
+        resetsAtMs: reset5h,
+        windowSeconds: 18_000,
+      }),
+      expect.objectContaining({
+        id: "model:gemini:7d",
+        label: "weekly (Gemini)",
+        percentRemaining: 39,
+        resetsAtMs: reset7d,
+        windowSeconds: 604_800,
+      }),
     ]);
   });
 

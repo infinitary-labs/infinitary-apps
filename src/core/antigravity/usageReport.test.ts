@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { pushedProviderViews } from "../quota/pushedQuota";
 import { familyOf, groupOf, parseUsageGroups, parseUsageReport, spentHold } from "./usageReport";
 
 /**
@@ -87,6 +88,55 @@ describe("the Antigravity usage report", () => {
       expect.objectContaining({ windowId: "model:gemini:5h", status: "allowed" }),
       expect.objectContaining({ windowId: "model:claude+gpt:7d", status: "allowed" }),
       expect.objectContaining({ windowId: "model:claude+gpt:5h", status: "allowed" }),
+    ]);
+  });
+
+  it("reads a weekly-only report unchanged without inventing five-hour windows", () => {
+    const weeklyOnly = JSON.parse(REPORT);
+    for (const group of weeklyOnly.command.data.groups) {
+      group.buckets = group.buckets.filter(
+        (bucket: { window?: string }) => bucket.window === "weekly",
+      );
+    }
+    expect(parseUsageReport(JSON.stringify(weeklyOnly), NOW)).toEqual([
+      expect.objectContaining({
+        windowId: "model:gemini:7d",
+        status: "allowed",
+        resetsAt: Date.parse("2026-11-19T02:32:13Z"),
+      }),
+      expect.objectContaining({
+        windowId: "model:claude+gpt:7d",
+        status: "allowed",
+        utilization: 0,
+        resetsAt: Date.parse("2026-11-19T05:53:45Z"),
+      }),
+    ]);
+  });
+
+  it("produces identical sorted windows regardless of bucket order ([5h, weekly] vs [weekly, 5h])", () => {
+    const reversed = JSON.parse(REPORT);
+    for (const group of reversed.command.data.groups) {
+      group.buckets = [...group.buckets].reverse();
+    }
+    const accounts = [
+      { id: "acct_agy", providerId: "google-antigravity", quotaId: "antigravity", label: "Personal" },
+    ];
+    const [forwardView] = pushedProviderViews(
+      accounts,
+      () => parseUsageReport(REPORT, NOW) ?? [],
+      NOW,
+    );
+    const [reversedView] = pushedProviderViews(
+      accounts,
+      () => parseUsageReport(JSON.stringify(reversed), NOW) ?? [],
+      NOW,
+    );
+    expect(reversedView?.windows).toEqual(forwardView?.windows);
+    expect(forwardView?.windows.map((window) => window.id)).toEqual([
+      "model:claude+gpt:5h",
+      "model:claude+gpt:7d",
+      "model:gemini:5h",
+      "model:gemini:7d",
     ]);
   });
 

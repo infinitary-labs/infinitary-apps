@@ -141,6 +141,7 @@ Pick anything to read it beside the list, under **Overview**, **Evidence**, **Hi
 A direction shows **Overview** and **History**, which keeps each earlier wording.
 Under **Your yes**, a direction says whether you confirmed its current wording, and **History** says the same of each earlier wording.
 Under **Where you said it**, a direction says whether its current wording was heard from you, and where, and **History** says the same of each earlier wording.
+When that is the card you confirmed it on, only **Your yes** names it.
 
 **Ask about this**, under each section, starts your next message to your first mate with a question about what you are reading.
 Nothing is sent until you send it.

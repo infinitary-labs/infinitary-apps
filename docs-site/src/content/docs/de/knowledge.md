@@ -141,6 +141,7 @@ Wähl etwas aus, um es neben der Liste zu lesen, unter **Überblick**, **Belege*
 Eine Vorgabe zeigt **Überblick** und **Verlauf**, der jeden früheren Wortlaut aufbewahrt.
 Unter **Dein Ja** steht bei einer Vorgabe, ob du ihren aktuellen Wortlaut bestätigt hast, und **Verlauf** sagt dasselbe für jeden früheren Wortlaut.
 Unter **Wo du es gesagt hast** steht bei einer Vorgabe, ob ihr aktueller Wortlaut von dir gehört wurde und wo, und **Verlauf** sagt dasselbe für jeden früheren Wortlaut.
+Wenn das die Karte ist, auf der du sie bestätigt hast, nennt nur **Dein Ja** sie.
 
 **Danach fragen**, unter jedem Abschnitt, beginnt deine nächste Nachricht an deinen ersten Offizier mit einer Frage zu dem, was du gerade liest.
 Nichts wird gesendet, bevor du es abschickst.

@@ -141,6 +141,7 @@ Escolha qualquer item para lê-lo ao lado da lista, em **Visão geral**, **Evid�
 Uma diretriz mostra **Visão geral** e **Histórico**, que guarda cada versão anterior das palavras dela.
 Em **Seu sim**, uma diretriz diz se você confirmou as palavras atuais dela, e **Histórico** diz o mesmo de cada versão anterior.
 Em **Onde você disse**, uma diretriz diz se as palavras atuais dela foram ouvidas de você e onde, e **Histórico** diz o mesmo de cada versão anterior.
+Quando é o mesmo cartão em que você a confirmou, só **Seu sim** o nomeia.
 
 **Perguntar sobre isto**, embaixo de cada seção, começa sua próxima mensagem ao seu imediato com uma pergunta sobre o que você está lendo.
 Nada é enviado até você enviar.

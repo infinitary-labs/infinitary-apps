@@ -318,6 +318,7 @@ paused or retired (`docs/delivery-rigor.md`,
 "The override").
 `renderDirections` and `directionsTable` serve each direction's `confirmed`: true, false or paused, with `waiting` when a card asks about it.
 Knowledge's inspector says Confirmed by you with the card, Not confirmed or Paused, shows a waiting change with the old and new words, and marks the old and new words of each rewording in the history.
+A card that both heard and confirmed a revision is named once, as the one that confirmed it.
 
 ### Where a direction was heard
 

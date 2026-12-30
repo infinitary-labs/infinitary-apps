@@ -300,7 +300,7 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
     await expect(card.locator('figure + [data-inf-call="direction"]')).toHaveText(
       m.cardDirectionStrip({
         choice: keep,
-        reach: m.cardDirectionReachProject({ project: HARBOR.name }),
+        reach: m.knowledgeDirectionReachProject({ project: HARBOR.name }),
       }),
     );
     await showsWhole(app, title);
@@ -321,12 +321,22 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
       const { title, saved } = await offered("tags", tags, keep);
       expect(saved).toMatchObject({
         text: tags,
+        heard: { from: "card", card: "card-fm-offer-tags" },
         confirmed: { from: "card", card: "card-fm-offer-tags" },
       });
       await openDirection(app, "tags");
       await expect(confirmedLine(page)).toHaveText(
         panelWords.knowledgePanelConfirmedCard({ title }),
       );
+      // The captain's ruling "Hide the machinery" (docs/principles.md): one
+      // card that both heard and confirmed a rule is named once.
+      await expect(inspector(page).locator("[data-knowledge-direction-heard]")).toHaveCount(0);
+      await pressKey(section(page, "history"), "Enter");
+      const first = inspector(page).locator('[data-knowledge-direction-revision="1"]');
+      await expect(first.locator("[data-knowledge-direction-confirmed]")).toHaveText(
+        panelWords.knowledgePanelConfirmedCard({ title }),
+      );
+      await expect(first.locator("[data-knowledge-direction-heard]")).toHaveCount(0);
     });
 
     await test.step("another choice, or words written in beside it, leaves the rule as guidance", async () => {

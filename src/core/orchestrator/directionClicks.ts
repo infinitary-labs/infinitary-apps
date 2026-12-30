@@ -173,9 +173,9 @@ function acceptsOf(
 }
 
 function reachWords(reach: string): string {
-  if (reach === REACH_EVERYWHERE) return m.cardDirectionReachEverywhere();
-  if (reach === REACH_FIRST_MATE) return m.cardDirectionReachFirstMate();
-  return m.cardDirectionReachProject({ project: reach });
+  if (reach === REACH_EVERYWHERE) return m.knowledgeDirectionReachEverywhere();
+  if (reach === REACH_FIRST_MATE) return m.knowledgeDirectionReachFirstMate();
+  return m.knowledgeDirectionReachProject({ project: reach });
 }
 
 function strip({ reach }: Offered, { label, value, question }: Accepts): string {

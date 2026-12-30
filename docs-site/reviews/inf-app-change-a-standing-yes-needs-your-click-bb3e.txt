@@ -64,3 +64,14 @@ reviewed ru/an-intake-round.md #let-plain-replies-go-without-your-click read=ebe
 reviewed vi/an-intake-round.md #let-plain-replies-go-without-your-click read=ebe3c7df9f2199b5 lines=a46fec79,bb86a21d,bb2bea62,b58de84f
 reviewed zh-hans/an-intake-round.md #let-plain-replies-go-without-your-click read=ebe3c7df9f2199b5 lines=a46fec79,bb86a21d,bb2bea62,b58de84f
 reviewed zh-hant/an-intake-round.md #let-plain-replies-go-without-your-click read=ebe3c7df9f2199b5 lines=a46fec79,bb86a21d,bb2bea62,b58de84f
+reviewed ar/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed de/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed es/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed fr/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed ja/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed ko/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed pt-br/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed ru/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed vi/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed zh-hans/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb
+reviewed zh-hant/knowledge.md #open-knowledge read=b36b696645ec5eb0 lines=8a69f4ea,cc9699cb

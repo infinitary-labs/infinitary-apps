@@ -111,6 +111,22 @@ export function directionConfirmed(
   return m.knowledgePanelConfirmedCard({ title: confirmed.title ?? confirmed.card ?? "" });
 }
 
+/** Whether the card a direction was heard on is the one its yes names, so one line says both. */
+export function heardOnConfirmingCard({
+  heard,
+  confirmed,
+}: {
+  heard?: PanelKnowledgeDirectionHeard;
+  confirmed?: PanelKnowledgeDirectionConfirmed;
+}): boolean {
+  return (
+    heard?.from === "card" &&
+    confirmed?.from === "card" &&
+    heard.card !== undefined &&
+    heard.card === confirmed.card
+  );
+}
+
 /** What a card asks the person about a direction. */
 export function directionWaiting(waiting: PanelKnowledgeDirectionWaiting): string {
   switch (waiting.kind) {

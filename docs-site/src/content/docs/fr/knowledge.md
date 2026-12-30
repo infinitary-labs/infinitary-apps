@@ -141,6 +141,7 @@ Choisissez n’importe quel élément pour le lire à côté de la liste, sous *
 Une consigne affiche **Aperçu** et **Historique**, qui garde chaque formulation antérieure.
 Sous **Votre oui**, une consigne indique si vous avez confirmé sa formulation actuelle, et **Historique** indique la même chose pour chaque formulation antérieure.
 Sous **Où vous l’avez dit**, une consigne indique si sa formulation actuelle a été entendue de vous, et où, et **Historique** indique la même chose pour chaque formulation antérieure.
+Lorsqu’il s’agit de la carte où vous l’avez confirmée, seul **Votre oui** la nomme.
 
 **Poser une question à ce sujet**, sous chaque section, commence votre prochain message à votre second par une question sur ce que vous lisez.
 Rien n’est envoyé tant que vous ne l’envoyez pas.

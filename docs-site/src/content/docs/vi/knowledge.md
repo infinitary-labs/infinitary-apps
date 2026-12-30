@@ -141,6 +141,7 @@ Chọn bất kỳ mục nào để đọc nó bên cạnh danh sách, dưới **
 Một chỉ dẫn hiện **Tổng quan** và **Lịch sử**, nơi giữ từng lời lẽ trước đây.
 Dưới **Lời đồng ý của bạn**, một chỉ dẫn cho biết bạn đã xác nhận lời lẽ hiện tại của nó hay chưa, và **Lịch sử** cho biết điều tương tự về từng lời lẽ trước đây.
 Dưới **Nơi bạn đã nói điều này**, một chỉ dẫn cho biết lời lẽ hiện tại của nó có được nghe từ bạn hay không, và ở đâu, và **Lịch sử** cho biết điều tương tự về từng lời lẽ trước đây.
+Khi đó chính là thẻ mà bạn đã xác nhận chỉ dẫn, chỉ **Lời đồng ý của bạn** nêu tên thẻ.
 
 **Hỏi về mục này**, dưới mỗi phần, bắt đầu tin nhắn tiếp theo của bạn gửi thuyền phó bằng một câu hỏi về những gì bạn đang đọc.
 Không có gì được gửi cho đến khi bạn gửi.

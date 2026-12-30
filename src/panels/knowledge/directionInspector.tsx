@@ -10,6 +10,7 @@ import {
   directionOrigin,
   directionScopeName,
   directionWaiting,
+  heardOnConfirmingCard,
   OP_WORDS,
   whenOf,
 } from "./words";
@@ -157,11 +158,13 @@ export function DirectionInspector({
               <p>{directionOrigin(note.origin)}</p>
               <p className="fm-kb-id">{note.origin}</p>
             </Block>
-            <Block title={m.knowledgePanelHeardTitle()}>
-              <p data-knowledge-direction-heard={note.heard?.from ?? "none"}>
-                {directionHeard(note.heard)}
-              </p>
-            </Block>
+            {note.paused === undefined && heardOnConfirmingCard(note) ? null : (
+              <Block title={m.knowledgePanelHeardTitle()}>
+                <p data-knowledge-direction-heard={note.heard?.from ?? "none"}>
+                  {directionHeard(note.heard)}
+                </p>
+              </Block>
+            )}
             <p className="fm-kb-note">{m.knowledgePanelDirectionNote()}</p>
             <p className="fm-kb-count">
               {m.knowledgePanelDirectionDates({
@@ -200,9 +203,11 @@ export function DirectionInspector({
                     {directionConfirmed(revision.confirmed)}
                   </p>
                 )}
-                <p data-knowledge-direction-heard={revision.heard?.from ?? "none"}>
-                  {directionHeard(revision.heard)}
-                </p>
+                {revision.op !== "retire" && heardOnConfirmingCard(revision) ? null : (
+                  <p data-knowledge-direction-heard={revision.heard?.from ?? "none"}>
+                    {directionHeard(revision.heard)}
+                  </p>
+                )}
                 {revision.was === undefined ? (
                   <p>
                     <Words text={revision.text ?? m.knowledgePanelDirectionRetiredRevision()} />

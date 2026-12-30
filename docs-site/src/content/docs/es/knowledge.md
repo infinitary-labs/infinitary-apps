@@ -141,6 +141,7 @@ Elige cualquier cosa para leerla junto a la lista, en **Resumen**, **Evidencias*
 Una directriz muestra **Resumen** e **Historial**, que guarda cada redacción anterior.
 En **Tu sí**, una directriz dice si confirmaste su redacción actual, e **Historial** dice lo mismo de cada redacción anterior.
 En **Dónde lo dijiste**, una directriz dice si su redacción actual se te oyó a ti y dónde, e **Historial** dice lo mismo de cada redacción anterior.
+Si es la misma tarjeta en la que la confirmaste, solo **Tu sí** la nombra.
 
 **Preguntar sobre esto**, debajo de cada sección, empieza tu próximo mensaje a tu primer oficial con una pregunta sobre lo que estás leyendo.
 No se envía nada hasta que lo envíes.

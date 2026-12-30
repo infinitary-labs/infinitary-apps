@@ -864,16 +864,19 @@ export class JobManager {
   }
 
   /**
-   * Quit stops jobs and waiting Pi shells; other foreground shells belong to
-   * their callers. Each job row is marked after its kill is sent, with the
+   * Quit stops jobs, waiting Pi shells and abandoned shells; other foreground
+   * shells belong to their callers. Each job row is marked after its kill is sent, with the
    * output so far, so the next boot names the jobs the quit stopped
    * and what they had written. The mark comes after the kill: a row a crash
    * leaves unmarked only ever says less.
    */
   disposeAll(): void {
     for (const [id, reply] of this.appReplies) this.releaseAppReply(id, reply.ownerId);
-    for (const { job, promote, clear } of this.limited.values()) {
-      if (!job.pi || (job.stoppedBy !== "owner" && promote("quit"))) continue;
+    for (const { job, promote, clear, abandoning } of this.limited.values()) {
+      if (job.stoppedBy !== "owner" && !abandoning) {
+        if (!job.pi) continue;
+        if (promote("quit")) continue;
+      }
       clear();
       killGroup(job, "SIGKILL");
     }

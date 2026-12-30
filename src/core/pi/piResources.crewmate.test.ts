@@ -699,7 +699,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
 
   it("carries no backend's mechanics in the core; each placement appends its own note", () => {
     const core = buildCrewmateSystemPrompt();
-    expect(core).not.toContain("15 seconds");
+    expect(core).not.toContain("3 seconds");
     for (const backend of ["pi", "claude"] as const) {
       const note = crewmateBackendNote(backend);
       expect(buildCrewmateSystemPrompt(backend)).toBe(`${core}\n\n${note}`);
@@ -716,7 +716,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // Pi: event-driven bash. Claude: the preset's "output to the user" does not
     // apply, and its bash blocks.
     expect(crewmateBackendNote("pi")).toContain(
-      "a command that finishes within 15 seconds returns now",
+      "a command that finishes within 3 seconds returns now",
     );
     expect(crewmateBackendNote("claude")).toContain("nothing you write is shown to a person");
     expect(crewmateBackendNote("claude")).toContain("does not apply");

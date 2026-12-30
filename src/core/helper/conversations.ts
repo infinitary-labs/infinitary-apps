@@ -25,7 +25,7 @@ import { ForgeSignInStore } from "../forge";
 import { accountCommitNames } from "../forge/commitAs";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { PlanRefusals } from "../image/imageService";
-import { JobManager, shellCapFor } from "../jobs/jobManager";
+import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import { removeEarlierCommandOutput } from "../overflow";
 import type { AccountVault } from "../pi/accountVault";
@@ -401,7 +401,6 @@ export async function startConversations(options: {
     // Each job's row in its task's folder, so the next start can tell the
     // home of a job this run's end cuts off (`SessionHost`).
     rows: tasks.jobRowStore,
-    piShellCapMs: shellCapFor(options.packaged ?? false, process.env),
     onChange: () => host?.jobsChanged(),
     onExit: (exit) => host?.jobExit(exit),
     now: ticker.now,

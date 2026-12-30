@@ -947,7 +947,7 @@ The client names itself to every command it runs (`CLAUDE_PID`) and passes on th
 Before the run uses the sheet, at each case's start, at each model request and on every tick of the run's clock, that client must be one of the run's ancestors in the process table.
 A run that is not under it is refused before `run-started.json` is written, so the approval is not spent.
 A run that stops being under it, because its client ended or because it was detached with `nohup`, `setsid` or a shell that exited, cuts its open case and opens no other; the case files and `usage.json` record `Claude crewmate client ended`.
-A Pi crewmate's shell has no Claude client and moves every command past 15 seconds to a background job, so a Pi crewmate prepares the sheet and a Claude crewmate runs it.
+A Pi crewmate's shell has no Claude client and moves every command past 3 seconds to a background job, so a Pi crewmate prepares the sheet and a Claude crewmate runs it.
 
 The Claude crewmate keeps the run inside its turn:
 

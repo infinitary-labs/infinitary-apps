@@ -31,7 +31,6 @@ import {
   NO_GIT_BASH,
   posixBash,
   SYNC_CAP_MS,
-  shellCapFor,
   stillRunning,
 } from "./jobManager";
 
@@ -436,11 +435,9 @@ describe("JobManager (R2: the exit is the wake)", () => {
     },
   );
 
-  // Outside issue #2737: packaged Pi waits 15 seconds, regardless of the journey override.
-  it("keeps the production wait distinct from the unpackaged journey wait", async () => {
-    const env = { INFINITARY_PI_SHELL_CAP_MS: "3000" };
-    expect(shellCapFor(false, env)).toBe(3_000);
-    const jobs = new JobManager({ piShellCapMs: shellCapFor(true, env), onExit: () => {} });
+  // Outside issue #3485 keeps the existing foreground deadline for Pi.
+  it("gives a waiting Pi shell three seconds before it becomes a job", async () => {
+    const { jobs } = manager();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const result = jobs.run({
       ownerId: "t1",
@@ -449,9 +446,10 @@ describe("JobManager (R2: the exit is the wake)", () => {
       backgroundOnAbort: true,
     });
     try {
-      vi.advanceTimersByTime(14_999);
+      vi.advanceTimersByTime(2_999);
       expect(jobs.runningJobCount("t1")).toBe(0);
       vi.advanceTimersByTime(1);
+      expect(jobs.runningJobCount("t1")).toBe(1);
       expect(await result).toMatchObject({ kind: "job" });
     } finally {
       jobs.disposeAll();

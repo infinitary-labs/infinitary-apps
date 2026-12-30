@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { delimiter, join } from "node:path";
-import { settingFrom } from "@shared/envSettings";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_ID_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
@@ -144,18 +143,8 @@ export type BashOutcome =
   | { kind: "done"; exitCode: number | null; output: string; file?: string; marked?: string }
   | { kind: "job"; jobId: string; tail: string };
 
-/** How long Pi waits for an ordinary foreground shell (outside issue #2737). */
-export const SYNC_CAP_MS = 15_000;
-
-/** A journey may shorten the wait in an unpackaged app without changing launcher deadlines. */
-export function shellCapFor(
-  packaged: boolean,
-  env: Readonly<Record<string, string | undefined>>,
-): number {
-  if (packaged) return SYNC_CAP_MS;
-  const named = Number(settingFrom(env, "PI_SHELL_CAP_MS"));
-  return Number.isInteger(named) && named > 0 && named <= SYNC_CAP_MS ? named : SYNC_CAP_MS;
-}
+/** The captain's synchronous cap (R2, round-2 decision): 3 seconds. */
+export const SYNC_CAP_MS = 3000;
 
 const CAPTAIN_GUIDANCE_GRACE_MS = 1_000;
 
@@ -190,8 +179,6 @@ export type RunningOutput = { text: string; file?: string };
 
 export type JobManagerOptions = {
   onChange?: () => void;
-  /** Pi's foreground limit in an unpackaged journey (`shellCapFor`). */
-  piShellCapMs?: number;
   /**
    * The home's database, whose jobs table keeps the rows. Absent with no
    * `rows` either (tests) means no record outlives the process.
@@ -571,8 +558,7 @@ export class JobManager {
       if (input.background) {
         becomeJob();
       } else {
-        const cap = input.backgroundOnAbort ? this.options.piShellCapMs : undefined;
-        timer = setTimeout(becomeJob, input.capMs ?? cap ?? SYNC_CAP_MS);
+        timer = setTimeout(becomeJob, input.capMs ?? SYNC_CAP_MS);
         if (signal?.aborted) abort();
         else signal?.addEventListener("abort", abort, { once: true });
       }

@@ -769,7 +769,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     OLDER_BUILD_OFF_MAX: outside("an older build reads the first ones; the whole list is in actions-off.json"),
   },
   "src/core/jobs/jobManager.ts": {
-    SYNC_CAP_MS: record("Pi gives back the turn after 15 seconds; the job's exit carries its result"),
+    SYNC_CAP_MS: record("the command goes on as a background job; its exit wakes the owner"),
     OUTPUT_CAP: physical("tail kept; the rest spills to a file the output names"),
   },
   "src/core/knowledge/access.ts": {

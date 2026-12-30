@@ -5,7 +5,7 @@ import { backgroundJobReceipt } from "./bashWords";
 
 /**
  * The event-driven bash tool (R2): Infinitary-owned, replacing blocking bash.
- * A command that finishes within the 15-second cap returns its output like
+ * A command that finishes within the 3-second cap returns its output like
  * ordinary bash; anything longer continues as a background job whose EXIT
  * wakes the owning session - the Firstmate agent through the durable inbox,
  * a Pi crewmate as its next turn. Nothing polls, and no tool call can hold
@@ -48,7 +48,7 @@ export function createEventBashTool(runner: BashRunner, stoppable?: boolean): To
     name: "bash",
     label: "Bash",
     description: [
-      "Run a shell command. Finishes within 15 seconds: you get the output now.",
+      "Run a shell command. Finishes within 3 seconds: you get the output now.",
       "Longer: it continues as a background job and its result reaches you as a",
       "later message when the process exits - so end your turn instead of",
       "waiting. Pass background true for known-long commands (builds, test",

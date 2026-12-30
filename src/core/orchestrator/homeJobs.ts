@@ -1,6 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { tellFirstmateJobEnd } from "../bootRecovery";
-import { type JobExit, JobManager, shellCapFor } from "../jobs/jobManager";
+import { type JobExit, JobManager } from "../jobs/jobManager";
 import { shellGroupsOf } from "../placed/shellGroups";
 import { JobEnds, type Told } from "../session/conversationRules";
 import type { AppDatabase } from "../storage/db";
@@ -16,13 +16,11 @@ import type { UnaskedStopNotice } from "./unaskedStopNotice";
  */
 export function startHomeJobs({
   db,
-  packaged,
   tasks,
   now,
   onChange,
 }: {
   db: AppDatabase;
-  packaged: boolean;
   tasks: TaskService;
   now: () => number;
   onChange: () => void;
@@ -38,7 +36,6 @@ export function startHomeJobs({
   const shellGroups = shellGroupsOf(tasks);
   const jobs = new JobManager({
     rows: jobRows,
-    piShellCapMs: shellCapFor(packaged, process.env),
     onExit: (exit) => jobEnds.exited(exit),
     now,
     onChange,

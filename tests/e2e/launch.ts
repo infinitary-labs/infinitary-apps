@@ -174,10 +174,6 @@ export function shippedChromiumEntry(appDir = builtAppDir()): string {
  */
 export const SHORT_TICK = { INFINITARY_TICK_PERIOD_MS: "2000" };
 
-/** Journeys that deliberately need a shell receipt keep it without a 15-second hook. */
-export const SHORT_PI_SHELL_MS = 3_000;
-export const SHORT_PI_SHELL = { INFINITARY_PI_SHELL_CAP_MS: String(SHORT_PI_SHELL_MS) };
-
 export type LaunchOptions = {
   /** A test-only main entry injecting host capabilities; the real built renderer and isolation stay unchanged. */
   entry?: string;

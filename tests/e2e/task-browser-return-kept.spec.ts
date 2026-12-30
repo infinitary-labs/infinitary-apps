@@ -6,7 +6,7 @@ import { RETURNED_NOTICE } from "../../src/core/browser/browserControl";
 import { BROWSER_RETURNED_OPENING } from "../../src/core/orchestrator/captainWakes";
 import { RETURN_CONTROL_LABEL, TAKE_CONTROL_LABEL } from "../../src/shared/taskBrowser";
 import { browserShellMessages, receiptJob } from "./browserScript";
-import { type LaunchedApp, launchApp, SHORT_PI_SHELL } from "./launch";
+import { type LaunchedApp, launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { isTaskRequest, providerMessages } from "./providerRequest";
@@ -30,11 +30,7 @@ const SIGN_IN_PAGE_MS = 5000;
 let launched: LaunchedApp;
 
 test.beforeAll(async () => {
-  launched = await launchApp({
-    withMockProvider: true,
-    scenarios: [returnAfterKept],
-    env: SHORT_PI_SHELL,
-  });
+  launched = await launchApp({ withMockProvider: true, scenarios: [returnAfterKept] });
 });
 
 test.afterAll(async () => {

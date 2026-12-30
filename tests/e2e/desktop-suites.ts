@@ -150,6 +150,7 @@ export const DESKTOP_SUITES = [
   "fork-contribution.spec.ts",
   "formal-verification-story.spec.ts",
   "gitlab-own-batches.spec.ts",
+  "glance.spec.ts",
   "hidden-secrets.spec.ts",
   "home-move-command.spec.ts",
   "home-move-devices.spec.ts",

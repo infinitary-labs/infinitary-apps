@@ -1,6 +1,7 @@
 import { type Card, onStage } from "@shared/cards";
-import { workingCountsOf, workingLightOf } from "@shared/nowPanel";
-import { GLANCE_CARD_LIMIT, GLANCE_TASK_LIMIT, type PhonePushGlance } from "@shared/phonePush";
+import { listedCards, listedTasks } from "@shared/glanceShortlist";
+import { workingCountsOf } from "@shared/nowPanel";
+import type { PhonePushGlance } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
 
@@ -48,7 +49,7 @@ export function glanceOf(
     waiting,
     working,
     open: open.length,
-    cards: open.slice(0, GLANCE_CARD_LIMIT).map((card) => {
+    cards: listedCards(cards).map((card) => {
       const task = card.taskId ? tasks.get(card.taskId) : undefined;
       const project = task ? projects.get(task.projectId) : undefined;
       return {
@@ -60,16 +61,11 @@ export function glanceOf(
         ...(project ? { project } : {}),
       };
     }),
-    tasks: board.tasks
-      .map((task, index) => ({ task, index }))
-      .filter(({ task }) => workingLightOf(task) === "now")
-      .sort((a, b) => b.task.updatedAt - a.task.updatedAt || a.index - b.index)
-      .slice(0, GLANCE_TASK_LIMIT)
-      .map(({ task }) => ({
-        id: task.id,
-        key: task.key,
-        title: cutText(task.title, GLANCE_TITLE_CUT),
-      })),
+    tasks: listedTasks(board.tasks).map((task) => ({
+      id: task.id,
+      key: task.key,
+      title: cutText(task.title, GLANCE_TITLE_CUT),
+    })),
   };
 }
 

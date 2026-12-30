@@ -18,8 +18,8 @@ import type { KeySystem } from "./platform";
  * table. A command's handler stays with the code that owns what it changes.
  */
 
-// The catalog, and the types its entries are written in, live in keyboardCommands.ts, which
-// imports nothing from this file; the app reads them here, beside the resolver.
+// The catalog lives in keyboardCommands.ts and its types in keyboardCommandShape.ts, neither of which
+// imports this file; the app reads them here, beside the resolver.
 export type {
   CommandRisk,
   CommandScope,

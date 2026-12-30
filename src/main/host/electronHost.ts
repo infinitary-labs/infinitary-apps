@@ -18,7 +18,7 @@ import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platf
 import { relaunchInstalledCopy } from "../appImageRestart";
 import { electronAwakePort } from "../awakeHold";
 import { createLinkPreviewDrawer } from "../linkPreview/draw";
-import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
+import { noteNoticedCard, openNotified } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { needsLinger } from "../startAtBootContext";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
@@ -338,18 +338,19 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
         notification.on("click", async () => {
           letGo();
           // The window takes the card when told, or when the click opened it.
-          if (cardId) noteNotifiedCard(cardId);
-          // Windows that start over take the card as they start; a push would reach the old page.
-          const restarted = opening ? await opening().catch(() => false) : false;
-          const win = frontWindows()[0];
-          if (win) {
-            if (win.isMinimized()) win.restore();
-            win.show();
-            win.focus();
-            if (cardId && !restarted) win.webContents.send("inf:cards:notified", {});
-          } else {
-            openWindow?.();
-          }
+          const front = (restarted: boolean) => {
+            const win = frontWindows()[0];
+            if (win) {
+              if (win.isMinimized()) win.restore();
+              win.show();
+              win.focus();
+              // Windows that start over take the card as they start; a push would reach the old page.
+              if (cardId && !restarted) win.webContents.send("inf:cards:notified", {});
+            } else {
+              openWindow?.();
+            }
+          };
+          await openNotified(cardId, opening, front);
         });
         notification.show();
       },

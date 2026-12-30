@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "En attente de vous",
+  "glanceHeadingWorking": "En cours",
+  "glanceLabelWaiting": "Cartes en attente de vous",
+  "glanceLabelWorking": "Équipage au travail",
+  "glanceMore": "Autres en attente : {count}"
+}

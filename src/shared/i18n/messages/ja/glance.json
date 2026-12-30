@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "あなた待ち",
+  "glanceHeadingWorking": "作業中",
+  "glanceLabelWaiting": "あなたを待つカード",
+  "glanceLabelWorking": "クルーが作業中",
+  "glanceMore": "ほかに待機中: {count}"
+}

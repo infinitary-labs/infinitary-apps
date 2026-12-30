@@ -40,6 +40,26 @@ function chipBounds(workArea: Rectangle): Rectangle {
   };
 }
 
+/** The display the chip is on screen on now, for the glance, which keeps off that display (docs/glance.md). */
+let shownOn: number | undefined;
+const chipListeners = new Set<() => void>();
+
+export function chipDisplayId(): number | undefined {
+  return shownOn;
+}
+
+/** Hears the chip appear, move or go; the answer stops listening. */
+export function onChipChange(listener: () => void): () => void {
+  chipListeners.add(listener);
+  return () => void chipListeners.delete(listener);
+}
+
+function chipOn(display: number | undefined): void {
+  if (shownOn === display) return;
+  shownOn = display;
+  for (const listener of chipListeners) listener();
+}
+
 export function startCallChip(options: CallChipWindowOptions): CallChipController {
   const windows = hostPlatform() === "win32";
 
@@ -93,18 +113,23 @@ export function startCallChip(options: CallChipWindowOptions): CallChipControlle
     }
     return {
       show: () => {
-        if (!win.isDestroyed()) win.showInactive();
+        if (win.isDestroyed()) return;
+        win.showInactive();
+        chipOn(screen.getDisplayMatching(win.getBounds()).id);
       },
       hide: () => {
         if (!win.isDestroyed()) win.hide();
+        chipOn(undefined);
       },
       moveToPointer: () => {
         if (win.isDestroyed()) return;
         const here = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
         win.setBounds(chipBounds(here.workArea));
+        if (win.isVisible()) chipOn(here.id);
       },
       destroy: () => {
         if (!win.isDestroyed()) win.destroy();
+        chipOn(undefined);
       },
     };
   };

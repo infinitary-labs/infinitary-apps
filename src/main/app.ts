@@ -62,7 +62,16 @@ import { macVersionArgument, majorVersion, platformArgument } from "@shared/plat
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
-import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  Menu,
+  nativeTheme,
+  powerMonitor,
+  session,
+  systemPreferences,
+} from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
 import { relaunchInstalledCopy } from "./appImageRestart";
@@ -75,7 +84,7 @@ import {
   START_HERE_ARG,
   startedHere,
 } from "./besideRun";
-import { startCallChip } from "./callChipWindow";
+import { chipDisplayId, onChipChange, startCallChip } from "./callChipWindow";
 import { callsHere } from "./callsHere";
 import { callShare } from "./callsShared";
 import { captures, followLock } from "./capture";
@@ -121,7 +130,10 @@ import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
+import { menuBarShields } from "./macMenuBarShield";
 import { openMainWindow } from "./mainWindow";
+import { GlanceHost, glanceAbsent } from "./notch/host";
+import { noteNoticedCard, openGlanceCard } from "./notifiedCard";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { createPanelPreviewer } from "./panelPreviewWindow";
@@ -177,10 +189,12 @@ import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
 import {
   appWindows,
   confirmationWindow,
+  frontWindows,
   lentConfirmationWindow,
   mainWindowOpen,
   startWindowsOver,
 } from "./windows";
+import { watchFront } from "./windowsFront";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
 import { workContext, workEntryStart, workKeepsOwnCopy } from "./workContext";
@@ -1126,6 +1140,8 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
+      // The glance at the top of each screen (docs/glance.md), made once the card overlay it opens exists.
+      let glance: GlanceHost | undefined;
       // Loaded by the core's start alone, so a window that starts no core never evaluates it.
       let coreCode: typeof import("./coreCode") | undefined;
       // The frame hosts the window draws with, which the browser door also serves its paired
@@ -1322,10 +1338,21 @@ export async function startApp(
         ...(windowless ? {} : { localDoor: (core: Core) => core.paths.localDoorDir }),
         broadcast: (channel, payload) => {
           broadcast(channel, payload as never);
+          if (channel === "inf:cards" || channel === "inf:tasks" || channel === "inf:tasks:delta")
+            glance?.refresh();
           if (channel === "inf:release-notes") followReleaseNotes(payload as ReleaseNotesView);
           voiceOnDictation(channel, payload);
         },
-        notifications: host.notifications,
+        // A new card's words show as the glance's pop, in place of the system notification, when it shows.
+        notifications: {
+          supported: () => host.notifications.supported(),
+          focused: () => host.notifications.focused(),
+          show: (notice) => {
+            if (!glance?.pop(notice, () => host.notifications.show(notice)))
+              host.notifications.show(notice);
+          },
+          ...(host.notifications.ask ? { ask: host.notifications.ask } : {}),
+        },
         // Whether someone is at this computer, which the phone sender follows.
         presence: presenceWatch,
         deviceName: () => ownName,
@@ -1335,7 +1362,13 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
-        restartWindows: startWindowsOver,
+        beforeSwitch: () => cardOverlay.controller.leaveAndWait(),
+        holdOverlay: (active) => cardOverlay.controller.hold(active),
+        restartWindows: () => {
+          startWindowsOver();
+          // The shown first mate changed: the glance counts and lists the one now shown.
+          glance?.homeChanged();
+        },
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
           const args = process.argv
@@ -1528,6 +1561,76 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
+      // The glance: its switch is this computer's own, and it needs no window of the overlay's.
+      glance = new GlanceHost({
+        file: join(app.getPath("userData"), "glance.json"),
+        absent:
+          glanceAbsent(windowless) || (hideWindow && settingFrom(process.env, "GLANCE") !== "1"),
+        // Both answers must come from one first mate: a switch between them returns no home, and the
+        // host reads again.
+        read: async () => {
+          const home = shell.shownHome();
+          const board = await shell.dispatch("inf:tasks:board", [{ closed: false }]);
+          const cards = await shell.dispatch("inf:cards:list", []);
+          return shell.shownHome() === home ? { board, cards, home } : { board, cards, home: null };
+        },
+        changed: (value) => broadcast("inf:glance:settings", value),
+        env: {
+          platform: hostPlatform() === "win32" ? "win32" : "darwin",
+          rightToLeft: () =>
+            textDirection(
+              chosenLanguage(shell.preferences.get().appearance.language, systemLanguage),
+            ) === "rtl",
+          overlayUp: () => cardOverlay.controller.up(),
+          onOverlay: (listener) => cardOverlay.controller.onUp(listener),
+          chipDisplay: chipDisplayId,
+          watchFront,
+          menuBarShields,
+          watchSpace: (run) => {
+            if (hostPlatform() !== "darwin") return () => {};
+            const id = systemPreferences.subscribeWorkspaceNotification(
+              "NSWorkspaceActiveSpaceDidChangeNotification",
+              run,
+            );
+            return () => systemPreferences.unsubscribeWorkspaceNotification(id);
+          },
+          noticed: noteNoticedCard,
+          openCard: (cardId, opening) => {
+            const open = (restarted: boolean, stays: () => boolean = () => true) =>
+              openGlanceCard(
+                cardId,
+                stays,
+                cardOverlay.controller.current().problem === null
+                  ? (id) => cardOverlay.controller.summonOn(id)
+                  : null,
+                () => {
+                  reopen();
+                  if (!restarted) frontWindows()[0]?.webContents.send("inf:cards:notified", {});
+                },
+              );
+            // A pop's click does what its notification's click does first: show the first mate it is from.
+            // A switch makes a panel that is up settle its unsent words first (`beforeSwitch`).
+            if (opening) return void opening(open);
+            // A row is of the first mate shown: the overlay retargets at once, and the window takes it in turn.
+            if (cardOverlay.controller.current().problem === null) return void open(false);
+            void shell.inTurn((stays) => open(false, stays));
+          },
+          openTask: (taskId) => {
+            reopen();
+            void shell.dispatch("inf:tasks:show", [taskId]).catch(() => undefined);
+          },
+        },
+      });
+      glance.refresh();
+      // The call's chip comes, moves or goes, and the personal-details look changes the words drawn.
+      onChipChange(() => glance?.redraw());
+      let detailsHidden = shell.preferences.get().appearance.privateDetailsShown !== true;
+      shell.preferences.subscribe((value) => {
+        const hidden = value.appearance.privateDetailsShown !== true;
+        if (hidden === detailsHidden) return;
+        detailsHidden = hidden;
+        glance?.redraw();
+      });
       // The call's chip over other apps (docs/live-voice/chip-over-other-apps.md).
       const callChip = startCallChip({
         mainDir,
@@ -1557,6 +1660,7 @@ export async function startApp(
         shell,
         keyReminders: reminders,
         cardOverlay,
+        glance,
         host,
         frameMounts,
         fileViews,

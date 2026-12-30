@@ -894,7 +894,7 @@ describe("the signed channel workflow", () => {
             outputs: {
               rounds: "[1]",
               round_count: "1",
-              checks: '["card-overlay-windows","installed-windows"]',
+              checks: '["card-overlay-windows","glance-windows","installed-windows"]',
             },
           },
         },
@@ -1410,7 +1410,7 @@ describe("an alpha from a push a batch partly covered", () => {
           outputs: {
             rounds: "[1]",
             round_count: "1",
-            checks: '["card-overlay-windows","installed-windows"]',
+            checks: '["card-overlay-windows","glance-windows","installed-windows"]',
           },
         },
       },

@@ -1043,6 +1043,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The card's Copy beside Annotate: the window's own copy command on the words the person selected",
   ],
+  "inf:glance:settings:set": [
+    "window",
+    "This computer's own switch for the glance at the top of its screens, set where the person turns it on",
+  ],
   "inf:overlay:settings:set": [
     "window",
     "This computer's system-wide key for the card overlay, held by this computer's keyboard and set where the person presses it",
@@ -1107,6 +1111,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:cards:take-notified": [
     "window",
     "The card a click on this computer's notification asked to open",
+  ],
+  "inf:cards:opened-notified": [
+    "window",
+    "The window says it is done with the card a notification's click asked for, opened or out of reach",
   ],
   "inf:voice:open-mic-settings": ["window", "Opens this computer's own microphone settings"],
   "inf:voice:warm-up": ["window", "Loads this computer's voice model while the person talks"],

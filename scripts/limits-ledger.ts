@@ -9,6 +9,10 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A click's window may never load or read its cards, and the next click waits on it.
+  "src/main/notifiedCard.ts": {
+    NOTIFIED_OPEN_LIMIT_MS: physical("the next click goes on; clicking the notification again asks again"),
+  },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
   "src/shared/listings.ts": {
     LISTED_WORDS_MAX: physical(

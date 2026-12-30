@@ -9,6 +9,7 @@ import {
   savedCardOverlaySchema,
 } from "../cardOverlay";
 import { crewWordSchema, firstRunViewSchema } from "../firstRun";
+import { glanceSchema, savedGlanceSchema } from "../glance";
 import { MAIN_COMMAND_IDS, type MainCommandId } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
 import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "../keymap";
@@ -196,6 +197,19 @@ export const shellChannels = {
     request: z.tuple([keyReminderChangeSchema]),
     response: keyRemindersSchema,
   },
+  // The glance's switch, this computer's own (docs/glance.md, "Settings").
+  "inf:glance:settings": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: glanceSchema,
+  },
+  "inf:glance:settings:set": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([savedGlanceSchema]),
+    response: glanceSchema,
+  },
   // The card overlay's switch and key, this computer's own (docs/card-overlay.md).
   "inf:overlay:settings": {
     effect: "read",
@@ -219,6 +233,8 @@ export const shellChannels = {
     request: z.tuple([]),
     response: z.object({
       cardId: z.string().min(1).max(256).nullable(),
+      /** The card a click on the glance asked for, which the overlay shows whether or not it asks. */
+      asked: z.string().min(1).max(256).nullable().optional(),
       lent: lentDraftSchema.nullable().optional(),
     }),
   },
@@ -515,14 +531,25 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
-  // The card a click on its notification asked this window to open, once:
-  // taking it clears it (src/main/notifiedCard.ts). This computer's
+  // The card a click on its notification asked this window to open: it stays
+  // until the window answers for it with `inf:cards:opened-notified`
+  // (src/main/notifiedCard.ts). This computer's
   // notification, so the shell answers.
   "inf:cards:take-notified": {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
-    response: z.object({ cardId: z.string().min(1).max(256).nullable() }),
+    response: z.object({
+      cardId: z.string().min(1).max(256).nullable(),
+      delivery: z.number().int().optional(),
+    }),
+  },
+  // The window has answered for that card, in front or out of reach, so the next click may go on.
+  "inf:cards:opened-notified": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.number().int()]),
+    response: okSchema,
   },
   "inf:voice:open-mic-settings": {
     effect: "change",

@@ -29,7 +29,7 @@ const releaseNeeds = {
     outputs: {
       rounds: "[1]",
       round_count: "1",
-      checks: '["card-overlay-windows","installed-windows"]',
+      checks: '["card-overlay-windows","glance-windows","installed-windows"]',
     },
   },
 };
@@ -241,7 +241,7 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
           outputs: {
             rounds,
             round_count: String(JSON.parse(rounds).length),
-            checks: '["card-overlay-windows","installed-windows"]',
+            checks: '["card-overlay-windows","glance-windows","installed-windows"]',
           },
         },
       },

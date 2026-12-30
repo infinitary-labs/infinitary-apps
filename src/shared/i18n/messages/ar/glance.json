@@ -1,0 +1,7 @@
+{
+  "glanceHeadingWaiting": "بانتظارك",
+  "glanceHeadingWorking": "قيد العمل الآن",
+  "glanceLabelWaiting": "بطاقات تنتظرك",
+  "glanceLabelWorking": "الطاقم يعمل",
+  "glanceMore": "المزيد بالانتظار: {count}"
+}

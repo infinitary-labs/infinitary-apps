@@ -82,6 +82,10 @@ export function fakeBridge(answers: Answers = {}): FakeBridge {
       // "A yes on this computer"); a computer that runs no work for another keeps none.
       if (channel === "inf:local-yes:work-get" && !table.has(channel))
         return { state: null, failed: false };
+      // Settings -> General reads this computer's glance switch (docs/glance.md, "Settings");
+      // answered as a desktop with no glance, which draws no row.
+      if (channel === "inf:glance:settings" && !table.has(channel))
+        return { on: false, absent: true };
       if (!table.has(channel)) {
         unanswered.push(channel);
         throw new Error(`The browser test gave no answer for ${channel}`);

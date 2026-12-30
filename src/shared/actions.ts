@@ -276,7 +276,10 @@ function directionDone(v: Record<string, unknown>): SaidPart {
       return v.paused
         ? saidPart("knowledgeDirectionPausedAskedRetire", { text })
         : saidPart("knowledgeDirectionAskedRetire", { text });
-    if (!reworded) return saidPart("knowledgeDirectionAskedMove", { text });
+    if (!reworded)
+      return v.paused
+        ? saidPart("knowledgeDirectionPausedAskedMove", { text })
+        : saidPart("knowledgeDirectionAskedMove", { text });
     return v.paused
       ? saidPart("knowledgeDirectionPausedAskedChange", { from, text })
       : saidPart("knowledgeDirectionAskedChange", { from, text });

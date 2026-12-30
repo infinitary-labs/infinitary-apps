@@ -119,6 +119,34 @@ it("saves cited rules as guidance, asks about a turn's rules on one card and con
   expect((await direction("patches")).confirmed).toBeUndefined();
 });
 
+// "A rule the first mate says came from the person is saved as guidance and gets that
+// card at once": only words they left as guidance are not asked about again.
+it("asks again for words the person kept out or left paused, once the direction is retired", async () => {
+  await confirmed("kept-out");
+  await firstmate({ op: "revise", id: "kept-out", text: PATCHES, reason });
+  press("app-direction-kept-out", (await cardUp("app-direction-kept-out")).no.id);
+  await expect.poll(async () => (await direction("kept-out")).waiting).toBeUndefined();
+
+  await confirmed("left-paused");
+  await firstmate({ op: "pause", id: "left-paused", reason });
+  await firstmate({ op: "resume", id: "left-paused", reason });
+  press("app-direction-left-paused", (await cardUp("app-direction-left-paused")).no.id);
+  await expect.poll(async () => (await direction("left-paused")).waiting).toBeUndefined();
+
+  for (const [id, text] of [
+    ["kept-out", PATCHES],
+    ["left-paused", ASK],
+  ] as const) {
+    await firstmate({ op: "retire", id, reason });
+    press(`app-direction-${id}`, (await cardUp(`app-direction-${id}`)).yes.id);
+    await expect.poll(async () => (await direction(id)).retired).toBe(true);
+    const asksOn = `app-directions-${id}-again`;
+    await firstmate({ op: "revise", id, text, reason }, { ...said, asksOn });
+    expect((await direction(id)).waiting).toMatchObject({ kind: "confirm", card: asksOn });
+    await cardUp(asksOn);
+  }
+});
+
 it("raises no card for a rule no words were cited for", async () => {
   await firstmate({ op: "add", id: "own-idea", text: "Name harbor releases by month.", reason });
   const saved = await direction("own-idea");

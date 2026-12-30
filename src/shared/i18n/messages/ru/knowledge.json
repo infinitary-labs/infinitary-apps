@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Меняет, где или как долго действует постоянное указание, как вы подтвердили: «{text}»",
   "knowledgeDirectionPaused": "Приостанавливает постоянное указание: оно ничего не одобряет, пока вы его не возобновите: «{text}»",
   "knowledgeDirectionPausedAskedChange": "Приостанавливает постоянное указание и просит вас изменить его с «{from}» на «{text}»",
+  "knowledgeDirectionPausedAskedMove": "Приостанавливает постоянное указание и просит вас изменить, где или как долго оно действует: «{text}»",
   "knowledgeDirectionPausedAskedRetire": "Приостанавливает постоянное указание и просит вас отозвать его: «{text}»",
   "knowledgeDirectionReachEverywhere": "все проекты, для вашего старпома и экипажа",
   "knowledgeDirectionReachFirstMate": "только ваш старпом",

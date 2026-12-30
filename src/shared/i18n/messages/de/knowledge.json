@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Hat nach deiner Bestätigung geändert, wo oder wie lange eine dauerhafte Vorgabe gilt: „{text}“",
   "knowledgeDirectionPaused": "Hat eine dauerhafte Vorgabe pausiert; sie gibt nichts frei, bis du sie fortsetzt: „{text}“",
   "knowledgeDirectionPausedAskedChange": "Hat eine dauerhafte Vorgabe pausiert und bittet dich, sie von „{from}“ zu „{text}“ zu ändern",
+  "knowledgeDirectionPausedAskedMove": "Hat eine dauerhafte Vorgabe pausiert und bittet dich zu ändern, wo oder wie lange sie gilt: „{text}“",
   "knowledgeDirectionPausedAskedRetire": "Hat eine dauerhafte Vorgabe pausiert und bittet dich, sie zurückzuziehen: „{text}“",
   "knowledgeDirectionReachEverywhere": "jedes Projekt, für deinen ersten Offizier und die Crew",
   "knowledgeDirectionReachFirstMate": "nur deinen ersten Offizier",

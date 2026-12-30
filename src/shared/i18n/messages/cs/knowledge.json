@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Změnil, kde nebo jak dlouho trvalá zásada platí, jak jste potvrdili: „{text}“",
   "knowledgeDirectionPaused": "Pozastavil trvalou zásadu, takže nic neschvaluje, dokud ji neobnovíte: „{text}“",
   "knowledgeDirectionPausedAskedChange": "Pozastavil trvalou zásadu a požádal vás o její změnu z „{from}“ na „{text}“",
+  "knowledgeDirectionPausedAskedMove": "Pozastavil trvalou zásadu a požádal vás o změnu toho, kde nebo jak dlouho platí: „{text}“",
   "knowledgeDirectionPausedAskedRetire": "Pozastavil trvalou zásadu a požádal vás o její vyřazení: „{text}“",
   "knowledgeDirectionReachEverywhere": "všechny projekty, pro vašeho prvního důstojníka i posádku",
   "knowledgeDirectionReachFirstMate": "jen váš první důstojník",

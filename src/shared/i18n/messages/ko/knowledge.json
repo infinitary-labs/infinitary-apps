@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "선장님이 확인한 대로 지침의 적용 범위나 기한을 바꿨어요: “{text}”",
   "knowledgeDirectionPaused": "지침을 일시 정지했어요. 선장님이 재개할 때까지 아무것도 승인하지 않아요: “{text}”",
   "knowledgeDirectionPausedAskedChange": "지침을 일시 정지하고 “{from}”에서 “{text}”(으)로 바꿀지 물었어요",
+  "knowledgeDirectionPausedAskedMove": "지침을 일시 정지하고 적용 범위나 기한을 바꿀지 물었어요: “{text}”",
   "knowledgeDirectionPausedAskedRetire": "지침을 일시 정지하고 폐기할지 물었어요: “{text}”",
   "knowledgeDirectionReachEverywhere": "모든 프로젝트, 일등항해사와 선원 모두",
   "knowledgeDirectionReachFirstMate": "일등항해사만",

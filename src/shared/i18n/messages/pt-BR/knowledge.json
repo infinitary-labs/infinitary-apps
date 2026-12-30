@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Mudou onde ou até quando uma diretriz permanente vale, como você confirmou: “{text}”",
   "knowledgeDirectionPaused": "Pausou uma diretriz permanente, que não aprova nada até você a retomar: “{text}”",
   "knowledgeDirectionPausedAskedChange": "Pausou uma diretriz permanente e pediu que você a mude de “{from}” para “{text}”",
+  "knowledgeDirectionPausedAskedMove": "Pausou uma diretriz permanente e pediu que você mude onde ou até quando ela vale: “{text}”",
   "knowledgeDirectionPausedAskedRetire": "Pausou uma diretriz permanente e pediu que você a desative: “{text}”",
   "knowledgeDirectionReachEverywhere": "todos os projetos, para seu imediato e a tripulação",
   "knowledgeDirectionReachFirstMate": "só seu imediato",

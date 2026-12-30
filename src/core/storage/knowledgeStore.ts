@@ -249,8 +249,9 @@ const MIGRATIONS: readonly string[] = [
   CREATE TABLE direction_left (
     id TEXT NOT NULL,
     words TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('confirm', 'change', 'resume')),
     at INTEGER NOT NULL,
-    PRIMARY KEY (id, words)
+    PRIMARY KEY (id, words, kind)
   );
   `,
 ];
@@ -707,17 +708,26 @@ export class KnowledgeStore {
       .run(id, revision, kind, JSON.stringify(change), card, at);
   }
 
-  /** The person turned these words down: the same words are not asked about again. */
-  leaveDirection(id: string, words: string, at: number): void {
-    // i18n-exempt: SQL, never shown to a person
-    this.db.prepare("INSERT OR REPLACE INTO direction_left VALUES (?, ?, ?)").run(id, words, at);
+  /** The person said no to these words, to the ask of this kind. */
+  leaveDirection(
+    id: string,
+    words: string,
+    kind: Exclude<DirectionWaiting["kind"], "retire">,
+    at: number,
+  ): void {
+    this.db
+      // i18n-exempt: SQL, never shown to a person
+      .prepare("INSERT OR REPLACE INTO direction_left VALUES (?, ?, ?, ?)")
+      .run(id, words, kind, at);
   }
 
+  /** Whether they left these words as guidance; a change kept out or a yes left paused is another no. */
   leftDirection(id: string, words: string): boolean {
     return (
-      // i18n-exempt: SQL, never shown to a person
-      this.db.prepare("SELECT 1 FROM direction_left WHERE id = ? AND words = ?").get(id, words) !==
-      undefined
+      this.db
+        // i18n-exempt: SQL, never shown to a person
+        .prepare("SELECT 1 FROM direction_left WHERE id = ? AND words = ? AND kind = 'confirm'")
+        .get(id, words) !== undefined
     );
   }
 

@@ -55,18 +55,22 @@ const DRAWS_ALL = new Set(
     " ",
   ),
 );
-/** What the app's own card style hides (`frameStylesheet.ts`), beside what a browser does. */
-const HIDDEN_BY_HOOK = ["theme", "secret-elsewhere", "tradeoff-charted"];
-const HIDDEN_BY_CLASS = /(^|\s)inf-(foot-rest|compare|ask)/;
+/** What the app's own card style hides or keeps on one line (`frameStylesheet.ts`), beside what a browser does. */
+const HIDDEN_BY_HOOK = ["theme", "secret-elsewhere", "tradeoff-charted", "key"];
+/** The card style's own classes that draw all their words; any other may cut them to one line or cover them. */
+const CUT_BY_CLASS = /(^|\s)inf-(?!(call|grid|mono|muted|option|panel|row)(\s|$))/;
 
 /** Whether something on the element could keep its words from the person's eyes. */
 const mayHide = (node: Node) =>
   !DRAWS_ALL.has(tagOf(node)) ||
   ["hidden", "inert", "popover"].some((name) => node.attribs?.[name] !== undefined) ||
   HIDDEN_BY_HOOK.some((name) => hookValue(node.attribs, name) !== undefined) ||
-  HIDDEN_BY_CLASS.test(node.attribs?.class ?? "") ||
+  CUT_BY_CLASS.test(node.attribs?.class ?? "") ||
   // The one style the app's own cards put on quoted words, which only keeps their line breaks.
   (node.attribs?.style ?? "white-space:pre-wrap") !== "white-space:pre-wrap";
+
+/** The app draws a wording figure and its quotes with no class, so one on them is their author's. */
+const hasClass = (node: Node) => node.attribs?.class !== undefined;
 
 /** Whether the element can change what the person sees after the app drew the card. */
 const changesCard = (node: Node) =>
@@ -101,14 +105,14 @@ function offeredIn(nodes: readonly Node[]): Offered[] {
       const words = (side: "before" | "after"): string | undefined => {
         const marked = quotes.filter((quote) => hookValue(quote.attribs, side) !== undefined);
         const [quote] = marked;
-        if (marked.length !== 1 || !quote || tagOf(quote) !== "blockquote" || mayHide(quote))
-          return undefined;
+        if (marked.length !== 1 || !quote || tagOf(quote) !== "blockquote") return undefined;
+        if (mayHide(quote) || hasClass(quote)) return undefined;
         if ((quote.children ?? []).some(isElement)) return undefined;
         return evenSpacing(textOf(quote)) || undefined;
       };
       const after = words("after");
       const before = words("before");
-      if (!after || quotes.length !== (before === undefined ? 1 : 2)) continue;
+      if (!after || hasClass(node) || quotes.length !== (before === undefined ? 1 : 2)) continue;
       const accept = evenSpacing(hookValue(node.attribs, "accept") ?? "") || undefined;
       found.push({ figure: node, next: shown[index + 1], reach, accept, before, after });
     }
@@ -220,7 +224,7 @@ export function directionMarksProblem(
   const offered = offeredIn(nodes);
   // i18n-exempt: refusals served to the authoring model alone, which stay English
   if (offered.length !== marked.length)
-    return "a <figure data-inf-wording data-inf-reach> offers its words as the captain's standing direction, so they must see them as written: put the whole new wording in one plain-text <blockquote data-inf-after>, the wording in force in one <blockquote data-inf-before> when there is one and nothing else in the figure, outside any fold or hidden element, on a card with no script or style of its own; or drop data-inf-reach.";
+    return "a <figure data-inf-wording data-inf-reach> offers its words as the captain's standing direction, so they must see them as written: put the whole new wording in one plain-text <blockquote data-inf-after>, the wording in force in one <blockquote data-inf-before> when there is one and nothing else in the figure, with no class on any of them, outside any fold, hidden element or app class but inf-panel, inf-row, inf-grid, inf-option, inf-mono and inf-muted, on a card with no script or style of its own; or drop data-inf-reach.";
   // i18n-exempt: a refusal served to the authoring model alone
   if (offered.some((entry) => !acceptsOf(nodes, actions, entry.accept)))
     return "a <figure data-inf-wording data-inf-reach> names no choice that accepts it: give it data-inf-accept with the id of the button that says yes, or the value of one labelled option that starts unpicked. Only a card with one choice that is neither a no, a put-off, a merge nor a discard may leave data-inf-accept out.";

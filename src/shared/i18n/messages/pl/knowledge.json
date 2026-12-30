@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Zmienia zgodnie z twoim potwierdzeniem, gdzie lub jak długo obowiązuje stała wytyczna: „{text}”",
   "knowledgeDirectionPaused": "Pauzuje stałą wytyczną, więc niczego nie zatwierdza, dopóki jej nie wznowisz: „{text}”",
   "knowledgeDirectionPausedAskedChange": "Pauzuje stałą wytyczną i prosi cię o jej zmianę z „{from}” na „{text}”",
+  "knowledgeDirectionPausedAskedMove": "Pauzuje stałą wytyczną i prosi cię o zmianę tego, gdzie lub jak długo obowiązuje: „{text}”",
   "knowledgeDirectionPausedAskedRetire": "Pauzuje stałą wytyczną i prosi cię o jej wycofanie: „{text}”",
   "knowledgeDirectionReachEverywhere": "wszystkie projekty, dla twojego pierwszego oficera i załogi",
   "knowledgeDirectionReachFirstMate": "tylko twój pierwszy oficer",

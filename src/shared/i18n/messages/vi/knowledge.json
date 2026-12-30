@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Đã đổi nơi hoặc thời hạn áp dụng của một chỉ dẫn cố định theo xác nhận của bạn: “{text}”",
   "knowledgeDirectionPaused": "Đã tạm dừng một chỉ dẫn cố định, nên nó không duyệt điều gì cho đến khi bạn tiếp tục nó: “{text}”",
   "knowledgeDirectionPausedAskedChange": "Đã tạm dừng một chỉ dẫn cố định và xin bạn đổi nó từ “{from}” thành “{text}”",
+  "knowledgeDirectionPausedAskedMove": "Đã tạm dừng một chỉ dẫn cố định và xin bạn đổi nơi hoặc thời hạn áp dụng của nó: “{text}”",
   "knowledgeDirectionPausedAskedRetire": "Đã tạm dừng một chỉ dẫn cố định và xin bạn ngừng dùng nó: “{text}”",
   "knowledgeDirectionReachEverywhere": "mọi dự án, cho thuyền phó và thủy thủ đoàn",
   "knowledgeDirectionReachFirstMate": "chỉ thuyền phó",

@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "غيّر نطاق توجيه دائم أو مدّته كما أكّدتَ: «{text}»",
   "knowledgeDirectionPaused": "أوقف توجيهًا دائمًا مؤقتًا، فلا يوافق على شيء حتى تستأنفه: «{text}»",
   "knowledgeDirectionPausedAskedChange": "أوقف توجيهًا دائمًا مؤقتًا وطلب منك تغييره من «{from}» إلى «{text}»",
+  "knowledgeDirectionPausedAskedMove": "أوقف توجيهًا دائمًا مؤقتًا وطلب منك تغيير نطاقه أو مدّته: «{text}»",
   "knowledgeDirectionPausedAskedRetire": "أوقف توجيهًا دائمًا مؤقتًا وطلب منك استبعاده: «{text}»",
   "knowledgeDirectionReachEverywhere": "كل المشاريع، لنائب القبطان والطاقم",
   "knowledgeDirectionReachFirstMate": "نائب القبطان فقط",

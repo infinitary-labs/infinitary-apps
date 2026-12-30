@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "依你的確認，變更了一條長期指引的適用範圍或期限：「{text}」",
   "knowledgeDirectionPaused": "暫停了一條長期指引，在你恢復之前它不核准任何事：「{text}」",
   "knowledgeDirectionPausedAskedChange": "暫停了一條長期指引，並請你把它從「{from}」改成「{text}」",
+  "knowledgeDirectionPausedAskedMove": "暫停了一條長期指引，並請你變更它的適用範圍或期限：「{text}」",
   "knowledgeDirectionPausedAskedRetire": "暫停了一條長期指引，並請你停用它：「{text}」",
   "knowledgeDirectionReachEverywhere": "所有專案，你的大副和船員都遵循",
   "knowledgeDirectionReachFirstMate": "只有你的大副",

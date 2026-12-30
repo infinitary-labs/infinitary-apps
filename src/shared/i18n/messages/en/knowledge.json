@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Changed where or how long a standing direction applies, as you confirmed: “{text}”",
   "knowledgeDirectionPaused": "Paused a standing direction, so it approves nothing until you resume it: “{text}”",
   "knowledgeDirectionPausedAskedChange": "Paused a standing direction and asked you to change it from “{from}” to “{text}”",
+  "knowledgeDirectionPausedAskedMove": "Paused a standing direction and asked you to change where or how long it applies: “{text}”",
   "knowledgeDirectionPausedAskedRetire": "Paused a standing direction and asked you to retire it: “{text}”",
   "knowledgeDirectionReachEverywhere": "every project, for your first mate and crew",
   "knowledgeDirectionReachFirstMate": "your first mate only",

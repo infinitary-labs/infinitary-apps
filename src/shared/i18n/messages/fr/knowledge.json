@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "A modifié où ou jusqu’à quand une consigne permanente s’applique, comme vous l’avez confirmé : « {text} »",
   "knowledgeDirectionPaused": "A mis en pause une consigne permanente, qui n’approuve rien tant que vous ne la reprenez pas : « {text} »",
   "knowledgeDirectionPausedAskedChange": "A mis en pause une consigne permanente et vous a demandé de la modifier, de « {from} » à « {text} »",
+  "knowledgeDirectionPausedAskedMove": "A mis en pause une consigne permanente et vous a demandé de modifier où ou jusqu’à quand elle s’applique : « {text} »",
   "knowledgeDirectionPausedAskedRetire": "A mis en pause une consigne permanente et vous a demandé de la retirer : « {text} »",
   "knowledgeDirectionReachEverywhere": "tous les projets, pour votre second et l’équipage",
   "knowledgeDirectionReachFirstMate": "votre second uniquement",

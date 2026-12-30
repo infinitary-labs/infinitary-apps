@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "あなたの確認どおり、方針の適用先または期限を変更しました:「{text}」",
   "knowledgeDirectionPaused": "方針を一時停止しました。あなたが再開するまで何も承認しません:「{text}」",
   "knowledgeDirectionPausedAskedChange": "方針を一時停止し、「{from}」から「{text}」に変更してよいか尋ねました",
+  "knowledgeDirectionPausedAskedMove": "方針を一時停止し、適用先または期限を変更してよいか尋ねました:「{text}」",
   "knowledgeDirectionPausedAskedRetire": "方針を一時停止し、廃止してよいか尋ねました:「{text}」",
   "knowledgeDirectionReachEverywhere": "すべてのプロジェクト（一等航海士と乗組員）",
   "knowledgeDirectionReachFirstMate": "一等航海士のみ",

@@ -643,6 +643,9 @@ describe("what a direction change answers", () => {
     expect(line({ op: "revise", text, from, waits: true })).toBe(
       `Asked you to change a standing direction from “${from}” to “${text}”. The old words stay in force until you click`,
     );
+    expect(line({ op: "revise", text, from: text, waits: true, paused: true })).toBe(
+      `Paused a standing direction and asked you to change where or how long it applies: “${text}”`,
+    );
     expect(line({ op: "revise", text, from, confirmed: true })).toBe(
       `Changed a standing direction as you confirmed, from “${from}” to “${text}”`,
     );

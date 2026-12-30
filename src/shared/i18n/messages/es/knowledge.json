@@ -41,6 +41,7 @@
   "knowledgeDirectionMovedYes": "Cambió dónde o hasta cuándo se aplica una directriz permanente, como confirmaste: «{text}»",
   "knowledgeDirectionPaused": "Puso en pausa una directriz permanente, que no aprueba nada hasta que la reanudes: «{text}»",
   "knowledgeDirectionPausedAskedChange": "Puso en pausa una directriz permanente y te pidió cambiarla de «{from}» a «{text}»",
+  "knowledgeDirectionPausedAskedMove": "Puso en pausa una directriz permanente y te pidió cambiar dónde o hasta cuándo se aplica: «{text}»",
   "knowledgeDirectionPausedAskedRetire": "Puso en pausa una directriz permanente y te pidió retirarla: «{text}»",
   "knowledgeDirectionReachEverywhere": "todos los proyectos, para tu primer oficial y la tripulación",
   "knowledgeDirectionReachFirstMate": "solo tu primer oficial",

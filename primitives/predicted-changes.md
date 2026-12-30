@@ -268,6 +268,7 @@ What a request may do, and to whom it answers, stays with its owner.
   [the record](../docs/task-record.md)).
 - A crewmate: a line to it and the stop of its turn ([the Crewmate tab](../docs/task-card-tabs.md)).
 - The Tasks row: a click on a row whose card is put aside brings the card back at the press, and one that is refused leaves it put aside and says why.
+  A window on another computer has read that card's thread by then, since the stage draws no card before it ([the renderer](../docs/renderer.md)).
 - A shared card's link:
   whether it shows the decision,
   each social preview and a note removed are drawn;

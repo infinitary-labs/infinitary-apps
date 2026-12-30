@@ -158,8 +158,19 @@ async function harbour(
   });
 }
 
+/** The card on screen: one the stage chose and still holds unseen until its body draws is not. */
 const shownId = (id: string) =>
-  `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${id}"]`;
+  `[data-card-layer] [data-card-presentation][data-card-revealed] > [data-stage-entry="shown"][data-stage-entry-id="${id}"]`;
+/** Under the time after which the stage shows a card that waits as it is (`HOLD_LIMIT_MS`). */
+const BEFORE_THE_HOLD_ENDS = { timeout: 2_000 };
+/**
+ * Once the window has the cards it asks for each put-aside one's thread, which it draws the card
+ * with. The link keeps the order of what it carries, so this later read is answered after those.
+ */
+async function threadsRead(page: Page): Promise<void> {
+  await expect(shownCard(page, SHARED)).toBeVisible();
+  await page.evaluate(() => window.infinitary.cards.thread("shared"));
+}
 /**
  * The shown card takes the keyboard from the Tasks panel as it arrives. A row's scripted press
  * counts only while that panel holds it, so the next one waits for this.
@@ -297,9 +308,10 @@ test("a Tasks row whose card is put aside shows that card before the link carrie
   const { page, link, key } = two;
   try {
     await test.step("the card stands in front at the press, and the first mate then holds it brought back", async () => {
+      await threadsRead(page);
       link.hold("to the home");
       await pressRow(page, key("leg-one"));
-      await expect(page.locator(shownId("card-leg-one"))).toBeVisible();
+      await expect(page.locator(shownId("card-leg-one"))).toBeVisible(BEFORE_THE_HOLD_ENDS);
       await expect(recordCard(page)).toHaveCount(0);
       expect(await asideAtHome(two, "card-leg-one")).toBe(true);
       link.release();
@@ -310,7 +322,7 @@ test("a Tasks row whose card is put aside shows that card before the link carrie
     await test.step("a press the drop took goes back aside with the reason, and is not made later", async () => {
       link.hold("to the home");
       await pressRow(page, key("leg-two"));
-      await expect(page.locator(shownId("card-leg-two"))).toBeVisible();
+      await expect(page.locator(shownId("card-leg-two"))).toBeVisible(BEFORE_THE_HOLD_ENDS);
       link.cut();
       link.release();
       await expect(shownCard(page, legCard("leg-two"))).toHaveCount(0, { timeout: 30_000 });
@@ -526,6 +538,7 @@ test("the last presses are drawn within a tenth of a second on a distant link", 
   const asWorking: number[] = [];
   const time = timing(page);
   try {
+    await threadsRead(page);
     for (const round of rounds) {
       const leg = `leg-${round}`;
       await time(

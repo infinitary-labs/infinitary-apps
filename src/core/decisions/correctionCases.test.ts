@@ -815,13 +815,16 @@ describe("independent correction offers", () => {
     await expect(h.cases.handle({ op: "guide", inputId: h.inputId })).rejects.toThrow(
       "Declare affected",
     );
-    h.knowledge.directions.change({
-      op: "revise",
-      id: h.offer.directionId,
-      expectedRevision: saved.direction.revision,
-      text: "A separately approved instruction.",
-      reason: "The captain changed this instruction.",
-    });
+    h.knowledge.directions.change(
+      {
+        op: "revise",
+        id: h.offer.directionId,
+        expectedRevision: saved.direction.revision,
+        text: "A separately approved instruction.",
+        reason: "The captain changed this instruction.",
+      },
+      CONFIRMED,
+    );
     await expect(
       h.cases.handle({ op: "guide", inputId: h.inputId, affectedTaskIds: ["original-work"] }),
     ).rejects.toThrow("changed after saving");

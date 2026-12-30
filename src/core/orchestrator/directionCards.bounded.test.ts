@@ -79,7 +79,7 @@ class Home {
         raise: (card) => {
           const before = this.shelf.open.get(card.id);
           if (before) this.stale = before;
-          this.shelf.open.set(card.id, card as Card);
+          this.shelf.open.set(card.id, { ...card, author: "host" } as Card);
         },
         withdraw: (id) => {
           this.stale = this.shelf.open.get(id) ?? this.stale;

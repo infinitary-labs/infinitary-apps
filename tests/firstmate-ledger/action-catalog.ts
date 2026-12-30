@@ -29,7 +29,7 @@ export default [
   {
     rule: "only the captain's words pass soft holds, and an empty hold list takes it back",
     home: { guide: "delivery" },
-    says: "ending when it is revised or retired) pass soft holds you judge, until as they mean, even unrefused; empty holds takes it back.",
+    says: "ending when it is revised, paused or retired) pass soft holds you judge, until as they mean, even unrefused; empty holds takes it back.",
   },
   {
     rule: "without a direction for this change, merging stays with the project and merge offer",

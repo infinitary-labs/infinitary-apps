@@ -737,8 +737,9 @@ export type NoticeFacts =
   | {
       /**
        * The standing directions saved before heard marks were kept, by `d:`
-       * id, which the captain is asked once to confirm on one card
-       * before the app's own card asked (`directionsUpgrade.ts`); kept so a saved one still renders.
+       * id, which the first mate was asked once to put on one card.
+       * The app asks on its own card now (`directionsUpgrade.ts`), so this
+       * kind stays only so a wake saved by an earlier version still renders.
        */
       kind: "directions-to-confirm";
       directions: string[];

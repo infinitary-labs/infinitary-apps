@@ -594,8 +594,8 @@ export class StandingDirections {
     by: DirectionBy,
   ): KnowledgeDirectionChanged {
     const store = this.handle.open();
-    if (row.retired) refuse(`d:${row.id} is retired. Nothing was saved.`);
     // i18n-exempt: refusals served to the first mate, which stay English
+    if (row.retired) refuse(`d:${row.id} is retired. Nothing was saved.`);
     if (!row.confirmed)
       refuse(`d:${row.id} is guidance the captain never confirmed, so it has no yes to ${op}.`);
     const at = this.handle.now();
@@ -640,6 +640,7 @@ export class StandingDirections {
       for (const [index, id] of ids.entries()) {
         const row = rows.find((entry) => entry.id === id);
         if (!row || row.retired || row.revision !== asked[index]?.revision)
+          // i18n-exempt: a refusal served to the first mate, which stays English
           refuse(`d:${id} changed. Nothing was saved.`);
         store.confirmDirection(id, (row as MarkedDirection).revision, { ...mark, at });
         store.askDirection(id);

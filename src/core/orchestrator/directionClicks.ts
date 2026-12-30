@@ -207,6 +207,7 @@ export function directionMarksProblem(
   // i18n-exempt: refusals served to the authoring model alone, which stay English
   if (offered.length !== marked.length)
     return "a <figure data-inf-wording data-inf-reach> offers its words as the captain's standing direction, so they must see them as written: put the whole new wording in one plain-text <blockquote data-inf-after>, the wording in force in one <blockquote data-inf-before> when there is one and nothing else in the figure, outside any fold or hidden element, on a card with no script or style of its own; or drop data-inf-reach.";
+  // i18n-exempt: a refusal served to the authoring model alone
   if (offered.some((entry) => !acceptsOf(nodes, actions, entry.accept)))
     return "a <figure data-inf-wording data-inf-reach> names no choice that accepts it: give it data-inf-accept with the id of the button that says yes, or the value of one labelled option that starts unpicked. Only a card with one choice that is neither a no, a put-off, a merge nor a discard may leave data-inf-accept out.";
   return undefined;

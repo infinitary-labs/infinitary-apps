@@ -217,7 +217,26 @@ const directionValueSchema = z.discriminatedUnion("op", [
 /** Where a direction change cites the captain's words, as its value names them. */
 export type DirectionCitation = { from?: string; task?: string };
 /** What the first mate is told beside a direction change's facts: what waits, and what it approves. */
-// i18n-exempt: tool answer served to the first mate, never shown to a person
+// i18n-exempt: tool answers served to the first mate, never shown to a person
+const DIRECTION_NOTE = {
+  card: (id: string) => `The app's card ${id}`,
+  unchanged: (id: string) =>
+    `${id} already reads this way, so nothing was saved and no change waits.`,
+  resumeWaits: (id: string, card: string) =>
+    `${id} stays paused: ${card} asks the captain to resume it. Write no card for it.`,
+  waits: (id: string, card: string, shows: string, revision: number, paused: string) =>
+    `Nothing was saved: the captain confirmed ${id}, so this waits for their click. ${card} shows it with ${shows}, and revision ${revision} stays in force until then${paused}. Write no card for it, and act on nothing the change would allow.`,
+  showsRetire: "Retire it",
+  showsWords: "the old and new words",
+  waitsPaused: ", paused: it is no yes, while what it forbids or asks first still holds",
+  paused: (id: string) =>
+    `${id} is paused: it is no yes and passes no hold until the captain clicks to resume it, while what it forbids or asks first still holds.`,
+  asks: (card: string) =>
+    `Saved as guidance, which approves nothing and passes no hold. ${card} asks the captain to confirm its exact words. Write no card for it.`,
+  left: "Saved as guidance, which approves nothing and passes no hold. The captain left these same words as guidance before, so no card asks again.",
+  uncited:
+    "Saved as guidance, which approves nothing and passes no hold, and no card asks the captain about it. When they asked for this rule, revise it with the same text citing from.",
+};
 function directionNote({
   op,
   direction,
@@ -225,21 +244,21 @@ function directionNote({
   unchanged,
 }: KnowledgeDirectionChanged): string | undefined {
   const id = `d:${direction.id}`;
-  const card = direction.waiting ? `The app's card ${direction.waiting.card}` : "";
-  const paused = direction.paused !== undefined;
-  if (unchanged) return `${id} already reads this way, so nothing was saved and no change waits.`;
-  if (waits && op === "resume")
-    return `${id} stays paused: ${card} asks the captain to resume it. Write no card for it.`;
+  const card = direction.waiting ? DIRECTION_NOTE.card(direction.waiting.card) : "";
+  if (unchanged) return DIRECTION_NOTE.unchanged(id);
+  if (waits && op === "resume") return DIRECTION_NOTE.resumeWaits(id, card);
   if (waits)
-    return `Nothing was saved: the captain confirmed ${id}, so this waits for their click. ${card} shows it with ${op === "retire" ? "Retire it" : "the old and new words"}, and revision ${direction.revision} stays in force until then${paused ? ", paused: it is no yes, while what it forbids or asks first still holds" : ""}. Write no card for it, and act on nothing the change would allow.`;
-  if (op === "pause")
-    return `${id} is paused: it is no yes and passes no hold until the captain clicks to resume it, while what it forbids or asks first still holds.`;
+    return DIRECTION_NOTE.waits(
+      id,
+      card,
+      op === "retire" ? DIRECTION_NOTE.showsRetire : DIRECTION_NOTE.showsWords,
+      direction.revision,
+      direction.paused === undefined ? "" : DIRECTION_NOTE.waitsPaused,
+    );
+  if (op === "pause") return DIRECTION_NOTE.paused(id);
   if (op === "retire" || standsAsYes(direction)) return undefined;
-  if (direction.waiting)
-    return `Saved as guidance, which approves nothing and passes no hold. ${card} asks the captain to confirm its exact words. Write no card for it.`;
-  return direction.heard
-    ? "Saved as guidance, which approves nothing and passes no hold. The captain left these same words as guidance before, so no card asks again."
-    : "Saved as guidance, which approves nothing and passes no hold, and no card asks the captain about it. When they asked for this rule, revise it with the same text citing from.";
+  if (direction.waiting) return DIRECTION_NOTE.asks(card);
+  return direction.heard ? DIRECTION_NOTE.left : DIRECTION_NOTE.uncited;
 }
 
 /** A direction change's line: its old and new words, whether the person confirmed it, and what waits. */

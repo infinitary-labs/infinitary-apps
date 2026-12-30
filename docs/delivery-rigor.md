@@ -370,10 +370,30 @@ The first mate applies the standing directions that bear on a task, merging incl
 
 #### Merging set at start from a direction
 
-While the decision model's merge use is on, the first mate may set a task to merge by itself before it starts, from a standing direction the captain confirmed whose item names the task's kind, such as a fix for a broken main or a held batch, a file split or a backlog sweep fix (INF-15301's plan, the captain's choice "Set at start; only a named exception or risk rule holds it").
-It cites the direction with `update_task`'s `direction` and `direction_item` on a task that has not started, or with `spawn_crewmate`'s `direction` and `direction_item` beside `autonomy_ask: true`, which the batch-held wake names for a held batch's repair; the host checks only closed facts (`CaptainOverrides.startDirection`): the direction is current, it stands as the captain's yes (`docs/knowledge.md`, "Confirmed by a click") and the task's crew reads it.
+While the decision model's merge use is on,
+the first mate may set a task to merge by itself before it starts,
+from a standing direction the captain confirmed whose item names the task's kind,
+such as a fix for a broken main or a held batch,
+a file split or a backlog sweep fix (INF-15301's plan,
+the captain's choice "Set at start;
+only a named exception or risk rule holds it").
+It cites the direction with `update_task`'s `direction` and `direction_item` on a task that has not started,
+or with `spawn_crewmate`'s `direction` and `direction_item` beside `autonomy_ask: true`,
+which the batch-held wake names for a held batch's repair;
+the host checks only closed facts (`CaptainOverrides.startDirection`):
+the direction is current,
+it stands as the captain's yes (`docs/knowledge.md`,
+"Confirmed by a click") and the task's crew reads it.
 A task already started is refused, since only the captain's own words for that task set its merging then, and a kind known only from the finished change, such as tests only, is left to the merge question at the offer.
-A spawn starts its work in the same call, so it settles merging there (the captain's choice for a held batch's repair, "spawn takes every citation upfront, no extra turn"): while the merge use is on and a direction the captain confirmed is served to the work, `spawn_crewmate` refuses a change started now in a project that asks first, which sets neither `autonomy_ask` nor `leave_merging_to_project`, files nothing and names both ways that pass (`TaskIntake.commission`, `CaptainOverrides.startDirectionServed`).
+A spawn starts its work in the same call,
+so it settles merging there (the captain's choice for a held batch's repair,
+"spawn takes every citation upfront,
+no extra turn"):
+while the merge use is on and a direction the captain confirmed is served to the work,
+`spawn_crewmate` refuses a change started now in a project that asks first,
+which sets neither `autonomy_ask` nor `leave_merging_to_project`,
+files nothing and names both ways that pass (`TaskIntake.commission`,
+`CaptainOverrides.startDirectionServed`).
 A change in a project that merges on its own is never refused, since it needs no direction to merge, nor is work that merges nothing, such as an answer, folder work, the personal workspace or work with no project, nor a spawn queued for later, whose first start waits for the first mate's go on the `ready-start` wake ([Task graph](task-graph.md), "A queued task's go").
 The spawn's `direction` may also stand behind its `rigor_ask`, `delivery_ask` and `runs_on_ask`, as `update_task`'s does behind its edits, so a direction's care, such as Careful for a repair of the app's own code, is set in the same call; the batch-held wake and the refusal of an `autonomy_ask` no direction covers name `leave_merging_to_project` for a repair no direction lets merge on its own.
 The task's policy keeps the direction's id, revision and item (`autonomyDirection`, `src/shared/taskPolicies.ts`), its history names them, and its crewmate is told to declare `asks_first`, citing the direction, when the finished change falls under an exception the direction names.
@@ -437,7 +457,14 @@ a reading that got no answer makes the answer unsure and the offer asks again,
 so the comparison can only make the answer safer.
 A direction cannot pass asks-first, pending checks, review, proof or other holds.
 When a direction is added, revised or retired, or another fact the merge question read changes, while an approval the app took under a direction waits, the app asks the merge question again at the same version with the card's words it answered, rather than ending the approval (`MergeDirections.recheck`, `KeptMerge.runFront`).
-The approval stands on an answer naming a current direction the captain confirmed, now recorded against the new answer; any other answer, a timeout or a failed call ends it as invalidated, in words naming each direction added, changed or no longer applying, each other fact that changed, and the new answer ("Ends" below).
+The approval stands on an answer naming a current direction the captain confirmed,
+now recorded against the new answer;
+any other answer,
+a timeout or a failed call ends it as invalidated,
+in words naming each direction added,
+changed or no longer applying,
+each other fact that changed,
+and the new answer ("Ends" below).
 Each recorded or changed direction runs every such approval at once (`KeptMerge.directionsChanged`), and its batch keeps the change in line while the question is asked again ([the forge seam](forge.md), "A direction approval asked again").
 
 ### Raising care from a merge card
@@ -1151,7 +1178,13 @@ The five report headings remain the report's; the review and live validation are
 
 **The autonomy hold.**
 Autonomy - who merges a task's green work - now has the shape delivery and rigor have (contract v3.9, captain ruling F7 A of 2026-09-20: "this should actually be the same - repo default, per-task ask allowed").
-The repository's `autonomy` column is the default, the first mate relays the captain's own words for one task as `autonomy_ask` on `spawn_crewmate`, or a confirmed direction naming the task's kind while the merge decision use is on ("Merging set at start from a direction"), and `autonomyFor` (`src/shared/repos.ts`, beside `deliveryFor`) is the one derivation: the ask, then the repository.
+The repository's `autonomy` column is the default,
+the first mate relays the captain's own words for one task as `autonomy_ask` on `spawn_crewmate`,
+or a confirmed direction naming the task's kind while the merge decision use is on ("Merging set at start from a direction"),
+and `autonomyFor` (`src/shared/repos.ts`,
+beside `deliveryFor`) is the one derivation:
+the ask,
+then the repository.
 The ask is read by PRESENCE, so `autonomy_ask: false` - "ask me before merging this one" on an autonomous repository - is an ask, not a silence.
 The mint stamps the effective value on `WorkShape.autonomy` the quiet way rigor is stamped, as provenance; every reader that decides anything derives it live from the record instead, so turning a repository autonomous reaches work already in flight.
 
@@ -1514,7 +1547,9 @@ A failed batch still needs a repair.
   A revoked end, and changed work from the captain's newer guidance (`captainGuidance`), `holds` the task's merge for the captain, except the app's own autonomy revoke, which holds nothing: `mergeGate` refuses a first mate merge whatever the project's autonomy, until the captain's new click.
   A repair that changed the approved work, declared by its crewmate or found by the independent assessment, holds only when the captain decides the new merge card at that moment (`changedWorkDecider`), whoever approved the earlier version.
   On a task that merges on its own (INF-9847), the new merge card goes through the one merge gate, so the app approves it once its checks pass unless the card asks the captain first, as it would a new card put up with no declaration.
-  On a task the merge question decides - the project's setting asks before merging and the decision model's merge use is on - the new card is asked like any other (INF-15301): the app approves it at green only on an answer naming a current direction the captain confirmed whose kept reading allows it (`mergeChoice`), and any other answer leaves the card asking the captain.
+  On a task the merge question decides - the project's setting asks before merging and the decision model's merge use is on - the new card is asked like any other (INF-15301):
+  the app approves it at green only on an answer naming a current direction the captain confirmed whose kept reading allows it (`mergeChoice`),
+  and any other answer leaves the card asking the captain.
   A task whose own setting asks before merging, or whose merge question is off, holds the merge for the captain, since its new card is not asked.
   The task's note and the crewmate's answer name whose approval ended, the captain's or the app's, and who decides the new card: the captain, the app on its own, or the captain's standing directions.
   Contract 4.66's unversioned `delivery.mergeOrder` names no approved head, so the boot retires it and says so rather than carrying it forward.
@@ -1616,7 +1651,13 @@ Merge anyway passes the checks itself, and a merge past the branch rules names e
 The host reads a cited reply from the card's thread, a click from the card's recorded ending and a Crewmate tab line from the steer that carried it (`CaptainOverrides.citedCaptainWords`), so it checks only closed facts: the words are the captain's, they are on this task, and the turn is not a scheduled check that carries none of the captain's words.
 A cited card on another task, a card with none of the captain's words on the record, `standing` with no override standing, and a card, `crewmate-tab` or `standing` cited in a scheduled check that carries none of the captain's words are refused in words, with nothing recorded; a scheduled check still sees the override standing, and its refusal on `update_task` names the `d:` citation below, which `settle_task` done's never does.
 `from` may instead name a standing direction of the task's project or everywhere by its `d:` id, on any turn, a scheduled check included, since the direction's words are already recorded (INF-6987's plan, piece A2).
-The host checks only closed facts (`CaptainOverrides.citedDirection`): the direction is current, the task's crew reads it - it is kept for the task's own project or for everywhere, never First mate only or another project - and it stands as the captain's yes (`docs/knowledge.md`, "Confirmed by a click"); anything else is refused in words, with nothing recorded.
+The host checks only closed facts (`CaptainOverrides.citedDirection`):
+the direction is current,
+the task's crew reads it - it is kept for the task's own project or for everywhere,
+never First mate only or another project - and it stands as the captain's yes (`docs/knowledge.md`,
+"Confirmed by a click");
+anything else is refused in words,
+with nothing recorded.
 The override keeps the direction's text as its words and the direction's id and revision (`HoldOverride.direction`),
 and its row names the direction and each hold it passes,
 worded in the reader's language (`HOLD_SAID` in `src/shared/holds.ts`),
@@ -1956,11 +1997,35 @@ naming the request,
 and the card stays as it was (`refuseDroppedRequest`).
 A revision with no actions withdraws the question.
 A check approval rests on the captain's consent, either through its own card or through a named current source.
-A yes the captain already gave on the work approves a check with no card at all: when the crewmate judges a yes on its Already allowed list covers everything the check declares it uses and the cost of one run, the check request names that yes's card as its `allowance`, or `standing` for the captain's standing override ("The holds" above), whose words are on the same list, or a current captain-origin direction of the task's project or everywhere, confirmed by the captain, by its `d:` id (`docs/knowledge.md`, "Confirmed by a click").
-The host counts an approval only while the very yes it rests on stays on the task's Already allowed list, or remains current as a direction of the task's project or everywhere that stands as the captain's yes, so taking that yes back, replacing the standing override, or changing, pausing or retiring the direction ends it, and refuses an `allowance` that names no kept yes, `standing` when no override stands, or a yes the captain declined the same check after.
-While a question about that same check waits on a card, the host refuses a direction whose yes came before the question went up as its `allowance`, naming the request and the card (`waitingCheckQuestion`, from outside request #3225): the captain was asked, so their click answers.
+A yes the captain already gave on the work approves a check with no card at all:
+when the crewmate judges a yes on its Already allowed list covers everything the check declares it uses and the cost of one run,
+the check request names that yes's card as its `allowance`,
+or `standing` for the captain's standing override ("The holds" above),
+whose words are on the same list,
+or a current captain-origin direction of the task's project or everywhere,
+confirmed by the captain,
+by its `d:` id (`docs/knowledge.md`,
+"Confirmed by a click").
+The host counts an approval only while the very yes it rests on stays on the task's Already allowed list,
+or remains current as a direction of the task's project or everywhere that stands as the captain's yes,
+so taking that yes back,
+replacing the standing override,
+or changing,
+pausing or retiring the direction ends it,
+and refuses an `allowance` that names no kept yes,
+`standing` when no override stands,
+or a yes the captain declined the same check after.
+While a question about that same check waits on a card,
+the host refuses a direction whose yes came before the question went up as its `allowance`,
+naming the request and the card (`waitingCheckQuestion`,
+from outside request #3225):
+the captain was asked,
+so their click answers.
 A direction confirmed after the question went up counts, and revising the card keeps the time it first went up.
-A direction's yes counts from the captain's click on its words, however much later it was saved (`docs/knowledge.md`, "Where a direction was heard"), and `standing` follows the same rule where the override rests on a direction.
+A direction's yes counts from the captain's click on its words,
+however much later it was saved (`docs/knowledge.md`,
+"Where a direction was heard"),
+and `standing` follows the same rule where the override rests on a direction.
 A check its card's list no longer names waits there no more.
 The host compares those times and still reads none of the direction's words.
 A yes that lists checks covers those alone, the captain's pick on INF-18543: any other check asks on a new card.
@@ -2095,7 +2160,10 @@ Further actions need their own review, request and consent.
 A pre-change reproduction still asks; the host checks that the branch has no changed files before accepting that declaration.
 The builder binds an ordinary decision using `emit_card.validation_request`, naming the request and its approval action.
 Without covering consent, only the captain's exact shown chrome action grants consent; a frame action, revised offer, reviewer verdict or task approval cannot substitute.
-If a current captain-origin direction of the task's project or everywhere the captain confirmed, a task's standing override or a task-long card yes covers the exact effect, the builder may name its `d:` id, `standing` or the card id in the request's `allowance`.
+If a current captain-origin direction of the task's project or everywhere the captain confirmed,
+a task's standing override or a task-long card yes covers the exact effect,
+the builder may name its `d:` id,
+`standing` or the card id in the request's `allowance`.
 The reviewer clears that effect only if the named words cover it and the exact code and action pass review.
 At the action gate the app rechecks that the same consent still stands, then records its source and consumes the request once, without a card.
 The reviewer leaves an effect that falls outside its named consent out of its clearance, with a reason; the builder submits a new request without an allowance for review and a card.

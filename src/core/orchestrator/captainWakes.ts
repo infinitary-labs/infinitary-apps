@@ -1197,6 +1197,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "project-change": (facts) =>
     `The captain answered the app’s project change card “${facts.title}”: ${facts.outcome}.${facts.reason ? ` ${facts.reason}` : ""} Read the current project values before starting work. This is an outcome, not permission for another change.`,
   "setting-change": (facts) => {
+    // i18n-exempt: a wake served to the first mate, never shown to a person
     const [applied, failed] =
       facts.what === "direction"
         ? [

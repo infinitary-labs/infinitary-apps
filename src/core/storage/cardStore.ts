@@ -713,6 +713,7 @@ export class CardStore {
   /** Whether a call's voice made the choice that closed the card; undefined for a card still open or unknown. */
   resolvedByVoice(cardId: string): boolean | undefined {
     const row = this.db
+      // i18n-exempt: SQL, never shown to a person
       .prepare("SELECT resolved_through FROM cards WHERE id = ? AND resolved_at IS NOT NULL")
       .get(cardId) as { resolved_through: string | null } | undefined;
     return row && row.resolved_through === THROUGH_THE_VOICE;

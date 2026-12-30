@@ -389,7 +389,12 @@ The maintainer has given three standing answers for intake, so these no longer w
 - **A plain reply whose only odd sign is one account on several items goes out.**
   That sign alone holds nothing; GitHub’s own gate still holds it beside another odd sign ("What is odd").
 - **A bug that does not reproduce asks its reporter.**
-  A second direction, confirmed by the maintainer, tells a reproduce step on an outside issue to report `next` `ask` with its question when it does not reproduce, and to show no card; the next round drafts the `needs-info` reply with that question, which goes to the send task like any plain reply ("After the reproduce step").
+  A second direction,
+  confirmed by the maintainer,
+  tells a reproduce step on an outside issue to report `next` `ask` with its question when it does not reproduce,
+  and to show no card;
+  the next round drafts the `needs-info` reply with that question,
+  which goes to the send task like any plain reply ("After the reproduce step").
 - **The crew takes only high priority bugs.**
   In the maintainer's words, "my crew only takes on high priority bugs. normal/low priority bugs will just welcome pull requests without bothering me".
   An outside bug report is high priority by the same test as a defect the crew finds,

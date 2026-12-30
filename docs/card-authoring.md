@@ -1013,8 +1013,15 @@ One sentence in the shared card rules (`CARD_AUTHORING`, `src/core/prompts/cardC
 The author writes a `<figure data-inf-wording>` holding the wording in force in a `<blockquote data-inf-before>` and the proposed wording in a `<blockquote data-inf-after>`, each plain text: the whole wording when it is short, and each changed paragraph in a figure of its own otherwise.
 The app reads no word of it and decides nothing about it: it compares the two quotes word by word and marks what changed.
 
-When the words are a standing direction, the author also names their reach on the figure with `data-inf-reach` - `everywhere`, `first-mate` or the project's name - and, where the card has more than one yes, the button's id or the option's value that accepts them with `data-inf-accept`.
-The app then draws a line under the figure saying that this choice makes the words the captain's standing direction, and only that choice confirms them (`src/core/orchestrator/directionClicks.ts`; `docs/knowledge.md`, "Confirmed by a click").
+When the words are a standing direction,
+the author also names their reach on the figure with `data-inf-reach` - `everywhere`,
+`first-mate` or the project's name - and,
+where the card has more than one yes,
+the button's id or the option's value that accepts them with `data-inf-accept`.
+The app then draws a line under the figure saying that this choice makes the words the captain's standing direction,
+and only that choice confirms them (`src/core/orchestrator/directionClicks.ts`;
+`docs/knowledge.md`,
+"Confirmed by a click").
 A figure that names a reach but hides its words, or names no choice, is refused with the fix.
 
 Every reader - the window, a view of another computer and the phone - draws the figure when it builds the body's markup (`withWordings`, `src/shared/wordingMarks.ts`, from `cardBodyMarkup`, beside `withTradeoffCharts`), so all of them draw the same marks and the core measures the drawn size.

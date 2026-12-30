@@ -27,6 +27,10 @@ Work that changes no files (an answer, a question) needs no working copy.
 - Project identity, setup and removal: `RepoRegistry` in [`../src/core/workspace/repoRegistry.ts`](../src/core/workspace/repoRegistry.ts) (`setup`, `check`, `configure`, `unregister`, `ensurePersonal`, `setRunsOn`, `setProjectsFolder`).
 - The project shape and the derivations: `repoSetupSpecSchema`, `repoKindSchema`, `repoDeliverySchema`, `repoPolicyPatchSchema`, `RepoView`, `deliveryFor` / `deliveryForRecord` and `autonomyFor` / `autonomyForRecord` in [`../src/shared/repos.ts`](../src/shared/repos.ts); `rigorFor` in [`../src/shared/rigor.ts`](../src/shared/rigor.ts).
 - Working copies: `WorkspaceService` in [`../src/core/workspace/workspaceService.ts`](../src/core/workspace/workspaceService.ts) (`createTaskWorktree`, `dispatchBase`, `landTaskWork`, `retireTaskWorktree`, `keepUnlandedWork`, `removeTaskWorktree`, `KEPT_REF_PREFIX`), with the warm pool `WorktreePool` in [`../src/core/workspace/worktreePool.ts`](../src/core/workspace/worktreePool.ts).
+- What `WorkspaceService` keeps behind its own methods:
+  `StartBases` in [`../src/core/workspace/startBases.ts`](../src/core/workspace/startBases.ts), where a task's work starts and every fetch of one repository in turn;
+  `DefaultRepo` in [`../src/core/workspace/defaultRepo.ts`](../src/core/workspace/defaultRepo.ts), the default workspace;
+  and `ReviewBases` in [`../src/core/workspace/reviewBases.ts`](../src/core/workspace/reviewBases.ts), what a change is measured from.
 - Proposals the captain approves: `ProjectSetups` in [`../src/core/workspace/projectSetups.ts`](../src/core/workspace/projectSetups.ts) and `ProjectChanges` in [`../src/core/workspace/projectChanges.ts`](../src/core/workspace/projectChanges.ts).
 - The forge seam: `createForgeResolver` in [`../src/core/forge/index.ts`](../src/core/forge/index.ts); `forgeOf` in [`../src/shared/forge.ts`](../src/shared/forge.ts).
 - On a computer that runs work: `WorkingCopies` in [`../src/core/helper/workingCopies.ts`](../src/core/helper/workingCopies.ts).

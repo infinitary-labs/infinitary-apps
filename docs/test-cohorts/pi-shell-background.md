@@ -6,3 +6,4 @@ A held provider reply lets guidance arrive before a shell starts and checks that
 `src/core/placed/placedPiBackground.test.ts` sends captain guidance from the home to a real Pi shell on a work host and waits for the job's exit to reach the home.
 It has a 15 s budget.
 `src/core/axi/piAppCommandJobs.integration.test.ts` uses the shipped launcher and the real command process to check duplicate refusal and the original job's full browser reply.
+It checks that switching from Pi to Claude clears a due reply when Claude reads input, both at home and on a work host, including after Interrupt leaves a saved reply unanswered.

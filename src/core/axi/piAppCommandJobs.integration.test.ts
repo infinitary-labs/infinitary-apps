@@ -1,5 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { decode } from "@toon-format/toon";
@@ -8,10 +8,20 @@ import { BIN_DIR, channelFixture, shell } from "../../../tests/helpers/axiChanne
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { codexStandInRuntime, startCodexStandIn } from "../../../tests/helpers/codexDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
-import { api, placed, sessionHostHooks, TASK } from "../../../tests/helpers/sessionHostWorld";
+import {
+  model as answerPi,
+  api,
+  MODEL,
+  PROVIDER,
+  runtime as piRuntime,
+  placed,
+  sessionHostHooks,
+  TASK,
+} from "../../../tests/helpers/sessionHostWorld";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { taskFeedback } from "../feedback/feedbackCommand";
@@ -283,37 +293,49 @@ piReply("keeps the Pi job reply due until the provider answers the %s", async (d
   }
 });
 
+function heldBuildSnapshot() {
+  const answer = deferred<BrowserAnswer>();
+  const entered = deferred<void>();
+  let snapshots = 0;
+  const browser: CrewmateBrowser = {
+    inspect: async () => {
+      if (++snapshots > 1) return { text: "The build is now green." };
+      entered.resolve();
+      return answer.promise;
+    },
+    act: async () => ({ text: "Clicked the build." }),
+    navigate: async () => ({ text: "Opened the build." }),
+    capture: async () => ({ text: "No picture was requested." }),
+    close: async () => ({ text: "The page closed." }),
+    pages: async () => ({ text: "One page is open." }),
+  };
+  return {
+    browser,
+    command: "infinitary-browser-axi snapshot",
+    entered: entered.promise,
+    finish: () => answer.resolve({ text: "The build still has one check running." }),
+    get snapshots() {
+      return snapshots;
+    },
+  };
+}
+
 // PR #3471 repeat-guard review: a Claude conversation can take over a task with a Pi reply due.
 it.each(["while Pi's job runs", "after Interrupt in Pi"])(
-  "allows a repeat after switching to Claude %s",
+  "allows a repeat after switching to Claude on the work host %s",
   async (when) => {
     const cwd = scratchDir("pi-reply-to-claude-");
     const exit = deferred<JobExit>();
     const jobs = new JobManager({ onExit: exit.resolve });
     const channel = await jobChannel(cwd, jobs);
     const claude = await scriptedClaudeWorld();
-    const first = deferred<BrowserAnswer>();
-    const entered = deferred<void>();
-    let snapshots = 0;
-    const browser: CrewmateBrowser = {
-      inspect: async () => {
-        if (++snapshots > 1) return { text: "The build is now green." };
-        entered.resolve();
-        return first.promise;
-      },
-      act: async () => ({ text: "Clicked the build." }),
-      navigate: async () => ({ text: "Opened the build." }),
-      capture: async () => ({ text: "No picture was requested." }),
-      close: async () => ({ text: "The page closed." }),
-      pages: async () => ({ text: "One page is open." }),
-    };
-    const snapshot = "infinitary-browser-axi snapshot";
+    const snapshot = heldBuildSnapshot();
     const run = (pi: boolean) =>
       jobs.run({
         ownerId: TASK,
         cwd,
-        command: snapshot,
-        shell: channel.grant(TASK, { browser }),
+        command: snapshot.command,
+        shell: channel.grant(TASK, { browser: snapshot.browser }),
         ...(pi ? { backgroundOnAbort: true as const } : {}),
       });
     try {
@@ -323,7 +345,7 @@ it.each(["while Pi's job runs", "after Interrupt in Pi"])(
       });
       await at.open();
       const launched = run(true);
-      await entered.promise;
+      await snapshot.entered;
       jobs.backgroundNow(TASK);
       const receipt = await launched;
       if (receipt.kind !== "job") throw new Error("The Pi shell should have a job receipt");
@@ -344,7 +366,7 @@ it.each(["while Pi's job runs", "after Interrupt in Pi"])(
           output: expect.stringContaining(`already running as job ${receipt.jobId}`),
         });
       }
-      first.resolve({ text: "The build still has one check running." });
+      snapshot.finish();
       const wake = renderWake(crewmateJobEndWake(await exit.promise));
       if (interrupted) {
         const request = api.nextRequest();
@@ -381,10 +403,118 @@ it.each(["while Pi's job runs", "after Interrupt in Pi"])(
         exitCode: 0,
         output: expect.stringContaining("The build is now green."),
       });
-      expect(snapshots).toBe(2);
+      expect(snapshot.snapshots).toBe(2);
     } finally {
-      first.resolve({ text: "The build still has one check running." });
+      snapshot.finish();
       jobs.disposeAll();
+    }
+  },
+);
+
+// PR #3471 repeat-guard review: local Claude must release the same job runner's guard too.
+it.each(["while Pi's job runs", "after Interrupt in Pi"])(
+  "allows a repeat after switching to Claude on the home %s",
+  async (when) => {
+    const cwd = scratchDir("home-pi-reply-to-claude-");
+    const exit = deferred<JobExit>();
+    const jobs = new JobManager({ onExit: exit.resolve });
+    const channel = await jobChannel(cwd, jobs);
+    const claude = await scriptedClaudeWorld();
+    const pi = createPiSessionFactory({
+      agentDir: join(cwd, "pi"),
+      noteAppReplyDelivery: (owner, delivery) => jobs.noteAppReplyDelivery(owner, delivery),
+    });
+    const piModel = { provider: PROVIDER, id: MODEL };
+    const snapshot = heldBuildSnapshot();
+    const claudeName = `${claude.model.provider}/${claude.model.id}`;
+    const { db, supervisor, tasks, sessionSpecs } = setup(fakeCrewmate(), {
+      routedModel: piModel,
+      movePick: (shape) => (shape.override_model_id === claudeName ? claude.model : undefined),
+      alsoServes: ["claude"],
+      bind: async (_account, provider) =>
+        provider === claude.model.provider ? claude.binding : { backend: "pi", runtime: piRuntime },
+      open: (spec) => {
+        mkdirSync(spec.cwd, { recursive: true });
+        return (spec.binding.backend === "claude" ? claude.factory : pi).open(spec);
+      },
+      heardNonPiAppReplies: (owner, ids) =>
+        jobs.noteAppReplyDelivery(owner, { kind: "non-pi-input", ids }),
+    });
+    try {
+      answerPi([{ text: "I will check the release build." }]);
+      const initial = api.nextRequest();
+      const { taskId } = await supervisor.intake.commission({
+        title: "Check the release build",
+        intent: intentOf("Read the current build status."),
+      });
+      await initial;
+      const idle = () => vi.waitFor(() => expect(tasks.get(taskId)?.activity).toBe("idle"));
+      await idle();
+      const worktree = sessionSpecs[0]?.cwd;
+      if (!worktree) throw new Error("The task did not open a working copy");
+      const run = (origin: "pi" | "claude") =>
+        jobs.run({
+          ownerId: taskId,
+          cwd: worktree,
+          command: snapshot.command,
+          shell: channel.grant(taskId, { browser: snapshot.browser }),
+          ...(origin === "pi" ? { backgroundOnAbort: true as const } : {}),
+        });
+      const launched = run("pi");
+      await snapshot.entered;
+      jobs.backgroundNow(taskId);
+      const receipt = await launched;
+      if (receipt.kind !== "job") throw new Error("The Pi shell should have a job receipt");
+      const stillDue = async () =>
+        expect(await run("claude")).toMatchObject({
+          kind: "done",
+          exitCode: 1,
+          output: expect.stringContaining(`still due from job ${receipt.jobId}`),
+        });
+      const interrupted = when === "after Interrupt in Pi";
+      if (interrupted) {
+        const request = api.nextRequest();
+        api.answer((_request, response) => {
+          response.writeHead(200, { "content-type": "text/event-stream" });
+          response.flushHeaders();
+        });
+        snapshot.finish();
+        expect(supervisor.watch.deliverJobEnd(await exit.promise)).toBe("kept");
+        expect((await request).raw).toContain("The build still has one check running.");
+        await supervisor.sessions.interruptCrewmate(taskId, "interrupt");
+        await idle();
+        await stillDue();
+      }
+      claude.answer({ text: "I read the build status." });
+      expect(await supervisor.moves.switchModel(taskId, { model: claudeName })).toMatchObject({
+        ok: true,
+      });
+      await vi.waitFor(() => expect(tasks.get(taskId)?.model).toBe(claudeName));
+      if (interrupted) {
+        await supervisor.steer.steerFromCrewmateTab(taskId, "Check the build again.");
+      } else {
+        snapshot.finish();
+        const end = await exit.promise;
+        await stillDue();
+        expect(supervisor.watch.deliverJobEnd(end)).toBe("kept");
+      }
+      await vi.waitFor(() =>
+        expect(claude.served().at(-1)?.said).toContain(
+          interrupted ? "Check the build again." : "The build still has one check running.",
+        ),
+      );
+      await idle();
+      expect(await run("claude")).toMatchObject({
+        kind: "done",
+        exitCode: 0,
+        output: expect.stringContaining("The build is now green."),
+      });
+      expect(snapshot.snapshots).toBe(2);
+    } finally {
+      snapshot.finish();
+      jobs.disposeAll();
+      await supervisor.disposeAll();
+      db.close();
     }
   },
 );

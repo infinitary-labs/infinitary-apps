@@ -500,6 +500,7 @@ export type SetupExtras = {
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
   killJobs?: (taskId: string, also?: { inLimit: true }) => void;
+  heardNonPiAppReplies?: CrewSupervisorOptions["heardNonPiAppReplies"];
   /** The purge's holds on folders kept across a quit, over the harness's own database. */
   purgedFolders?: (
     db: ReturnType<typeof openInMemoryDatabase>,
@@ -975,6 +976,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.cloud ? { cloud: extras.cloud(db) } : {}),
     ...(extras.lineRun ? { lineRun: extras.lineRun } : {}),
     ...(extras.killJobs ? { killJobs: extras.killJobs } : {}),
+    ...(extras.heardNonPiAppReplies ? { heardNonPiAppReplies: extras.heardNonPiAppReplies } : {}),
     ...(extras.purgedFolders ? { purgedFolders: extras.purgedFolders(db) } : {}),
     ...(extras.leftovers ? { leftovers: extras.leftovers } : {}),
     ...(extras.step ? { step: extras.step } : {}),

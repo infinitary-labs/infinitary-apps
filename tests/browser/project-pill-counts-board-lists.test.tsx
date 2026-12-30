@@ -34,6 +34,7 @@ const WORK = [
 ];
 
 // The seeded captain step's title (tests/helpers/browserHomes/project-focus-still-click.ts).
+const SENT_REFUSAL = "The crewmate had already finished.";
 const STEP_TITLE = "Install the new version on the Mac mini";
 
 let mounted: { host: HTMLElement; style: HTMLStyleElement; root: Root } | null = null;
@@ -77,6 +78,8 @@ function mount(board: TaskBoard) {
   const opened: string[] = [];
   /** The detail reads a Stop asks for, held until the test answers them. */
   const details: ((detail: unknown) => void)[] = [];
+  /** The moves the board sent, held until the test lets them finish. */
+  const runs: (() => void)[] = [];
   let revision = 0;
   const show = (data: unknown, focusedProjectId: string | null) => {
     revision += 1;
@@ -99,14 +102,16 @@ function mount(board: TaskBoard) {
         showCard: async () => true,
         focusProject: async () => true,
       },
-      tasks: { run: async () => ({ ok: true }) },
+      tasks: {
+        run: () => new Promise((done) => runs.push(() => done({ ok: false, text: SENT_REFUSAL }))),
+      },
       view: { focusedProjectId, openTaskIds: [], shownTaskId: null },
       keys: {},
       card: { data, revision, kept: null, keep: async () => {} },
     } as unknown as PanelProps;
     flushSync(() => root.render(<TaskBoardCard {...props} />));
   };
-  return { host, opened, show, details };
+  return { host, opened, show, details, runs };
 }
 
 /** The ids the list draws once the ask has opened it, and whether the Waiting band is drawn above it. */
@@ -213,4 +218,49 @@ test("a Stop asked on the ordinary board and one asked in a count list keep thei
     mounted?.style.remove();
     mounted = null;
   }
+});
+
+test("a Stop already sent from the ordinary board finishes without taking focus from a newer confirmation", async () => {
+  const board = await boardOf();
+  const view = mount({
+    ...board,
+    tasks: board.tasks.map((task) =>
+      task.workPosture ? { ...task, moves: { ...task.moves, "stop-task": { ok: true } } } : task,
+    ),
+  } as TaskBoard);
+  const askStop = async () => {
+    view.host.querySelector<HTMLElement>('[data-board-more="inf-run"] button')?.click();
+    const item = await vi.waitUntil(() =>
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((each) =>
+        /asks once/i.test(each.textContent ?? ""),
+      ),
+    );
+    item.click();
+  };
+  view.show(null, null);
+  await expect.poll(() => view.host.querySelector('[data-board-tile="inf-run"]')).not.toBeNull();
+  await askStop();
+  await expect.poll(() => view.details.length).toBe(1);
+  view.details[0]?.({ openQuestions: [] });
+  await expect
+    .poll(() => view.host.querySelector("[data-board-confirm-act=go] button"))
+    .not.toBeNull();
+  view.host.querySelector<HTMLElement>("[data-board-confirm-act=go] button")?.click();
+  await expect.poll(() => view.runs.length).toBe(1);
+
+  view.show({ focus: "working", light: "now" }, null);
+  await listed(view.host, "working", "working");
+  await askStop();
+  await expect.poll(() => view.details.length).toBe(2);
+  view.details[1]?.({ openQuestions: [] });
+  const cancel = await vi.waitUntil(() =>
+    view.host.querySelector<HTMLElement>("[data-board-confirm-act=cancel] button"),
+  );
+  cancel.focus();
+  view.runs[0]?.();
+  // The sent move's refusal is still said once it finishes.
+  await expect
+    .poll(() => view.host.querySelector("[data-board-live=refused]")?.textContent)
+    .toContain(SENT_REFUSAL);
+  expect(document.activeElement).toBe(cancel);
 });

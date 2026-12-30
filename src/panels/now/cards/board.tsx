@@ -175,7 +175,6 @@ const LANES: readonly BoardLane[] = [
   "earlier",
 ];
 
-/** Where a page is kept: by lane, the Board's Backlog column apart from the Backlog list. */
 type PageKey = BoardLane | "board-backlog" | "asks" | `count-${BoardCount}`;
 const COUNT_PAGES = ["count-waiting", "count-now", "count-idle"] as const;
 const PAGE_KEYS: readonly PageKey[] = [...LANES, "board-backlog", "asks", ...COUNT_PAGES];
@@ -488,7 +487,6 @@ export default function TaskBoardCard({
     (view === "waiting" || view === "working")
       ? place.count
       : null;
-  // A confirmation belongs to the view it began in, a late reply to its ask included.
   const pending = pendingAny?.count === counted ? pendingAny : null;
   const listed = useMemo(() => {
     if (!board) return new Map<BoardLane, BoardTile[]>();
@@ -856,15 +854,16 @@ export default function TaskBoardCard({
       return caught instanceof Error ? caught.message : String(caught);
     }
   };
-  const accepted = (task: PanelTaskRow, from: BoardLane, text: string) => {
+  const accepted = (task: PanelTaskRow, from: BoardLane, text: string, focus = true) => {
+    if (!focus) return say(text);
     const index = lane(from).findIndex((tile) => tile.task.id === task.id);
     follow.current = { taskId: task.id, from, index: Math.max(0, index) };
     setFollowed((n) => n + 1);
     say(text);
   };
-  const refused = (taskId: string, text: string) => {
+  const refused = (taskId: string, text: string, focus = true) => {
     say(text, "refused");
-    backTo(taskId);
+    if (focus) backTo(taskId);
   };
 
   /** A tile dropped on a lane or the tray, or the menu entry that does the same. */
@@ -914,7 +913,7 @@ export default function TaskBoardCard({
           const detail = await readDetail(reads, task.id);
           const reviewed = dropAskOf(task.key, detail?.dropEffects, detail?.openQuestions);
           if (reviewed.kind === "refused") {
-            refused(task.id, reviewed.text);
+            refused(task.id, reviewed.text, asks.current === asking.attempt);
             return;
           }
           asking = { ...asking, sentence: reviewed.sentence, review: reviewed.review };
@@ -954,20 +953,21 @@ export default function TaskBoardCard({
     if (!pending || pending.busy) return;
     const task = board?.tasks.find((row) => row.id === pending.taskId);
     if (!task) return;
+    const current = () => asks.current === pending.attempt;
     setPending(owned(pending.attempt, { ...pending, busy: true }));
     const why = await run(task, pending.op, pending.review);
     if (why) {
       setPending(owned(pending.attempt, null));
-      refused(task.id, why);
+      refused(task.id, why, current());
       return;
     }
     if (pending.op === "start-task") {
       setPending(owned(pending.attempt, { ...pending, busy: true, held: true }));
-      accepted(task, pending.from, boardDoneText(task.key, pending.op));
+      accepted(task, pending.from, boardDoneText(task.key, pending.op), current());
       return;
     }
     setPending(owned(pending.attempt, null));
-    accepted(task, pending.from, boardDoneText(task.key, pending.op));
+    accepted(task, pending.from, boardDoneText(task.key, pending.op), current());
   };
   // A held Start stays in Queued until the shared board agrees, or the attempt fails.
   useEffect(() => {

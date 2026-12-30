@@ -80,7 +80,11 @@ export type BoardView =
   | "tags"
   | "asks";
 
-/** A state write that lands only while the slot still holds the ask numbered `owner`. */
+/**
+ * A state write that lands only while the slot still holds the ask numbered `owner`: a late
+ * reply of an older ask neither replaces nor clears the newer confirmation, and the board
+ * says its result without moving focus off that confirmation.
+ */
 export const ownedBy =
   <T extends { attempt: number }>(owner: number, next: T | null) =>
   (now: T | null): T | null =>

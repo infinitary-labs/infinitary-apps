@@ -83,6 +83,13 @@ export type BoardView =
 /** Which of the project pill's three counts a list shows the tasks of. */
 export type BoardCount = "waiting" | "now" | "idle";
 
+/** The pill count an ask names: `waiting`, or the `light` of a `working` ask. */
+export function boardCountOfAsk(ask: string, data: unknown): BoardCount | null {
+  if (ask === "waiting") return "waiting";
+  const light = (data as { light?: unknown } | null)?.light;
+  return ask === "working" && (light === "now" || light === "idle") ? light : null;
+}
+
 /**
  * The tasks one of the pill's counts counts, by the pill's own rule
  * (`countedAs`) and nothing else: no Find words, tag, folding of a program's

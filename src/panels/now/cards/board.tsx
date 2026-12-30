@@ -78,6 +78,7 @@ import {
   type BoardView,
   boardChipsOf,
   boardCountedOf,
+  boardCountOfAsk,
   boardEarlierOf,
   boardNavMove,
   boardPageOf,
@@ -178,14 +179,8 @@ const LANES: readonly BoardLane[] = [
  * apart from the Backlog list, whose pages are four times as long.
  */
 type PageKey = BoardLane | "board-backlog" | "asks" | `count-${BoardCount}`;
-const PAGE_KEYS: readonly PageKey[] = [
-  ...LANES,
-  "board-backlog",
-  "asks",
-  "count-waiting",
-  "count-now",
-  "count-idle",
-];
+const COUNT_PAGES = ["count-waiting", "count-now", "count-idle"] as const;
+const PAGE_KEYS: readonly PageKey[] = [...LANES, "board-backlog", "asks", ...COUNT_PAGES];
 /** A pill count's list keeps its own page, apart from the ordinary board's lane of the same name. */
 const pageKeyOf = (view: BoardView, lane: BoardLane, count: BoardCount | null = null): PageKey =>
   count ? `count-${count}` : view === "board" && lane === "backlog" ? "board-backlog" : lane;
@@ -262,13 +257,6 @@ const ASK_VIEWS: Partial<Record<FocusAsk, BoardView>> = {
   working: "working",
   asks: "asks",
 };
-
-/** The pill count an ask names: `waiting`, or the `light` of a `working` ask. */
-function countAskOf(ask: FocusAsk, data: StoreValue): BoardCount | null {
-  if (ask === "waiting") return "waiting";
-  const light = (data as { light?: unknown } | null)?.light;
-  return ask === "working" && (light === "now" || light === "idle") ? light : null;
-}
 
 function focusAskOf(data: StoreValue): FocusAsk | null {
   const focus = (data as { focus?: unknown } | null)?.focus;
@@ -721,11 +709,10 @@ export default function TaskBoardCard({
     keepPlace.current();
     if (!ask) return;
     const opens = ASK_VIEWS[ask];
-    if (opens) showView(opens, countAskOf(ask, card?.data ?? null));
+    if (opens) showView(opens, boardCountOfAsk(ask, card?.data));
     setAsked(ask);
   }, [board, revision, ask]);
-  // A move the ordinary board asked to confirm ends when a count list takes the view, so
-  // the matching task opens from its row there; a count row's own ask starts after this.
+  // A move the ordinary board asked to confirm ends when a count list takes the view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only entering or leaving a count list ends it
   useEffect(() => {
     setPending((now) => (now && !now.busy && !now.held ? null : now));

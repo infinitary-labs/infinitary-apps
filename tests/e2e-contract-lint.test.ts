@@ -163,9 +163,9 @@ const FIXTURE: readonly (readonly [string, Rule | null])[] = [
   ["const element = page.locator('iframe[title=\"Observe\"]');", "frameDoor"],
   // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ["const panel = page.locator(`${PANEL} iframe`);", "frameDoor"],
-  ['const body = cardBody(page, "Observe");', null],
+  ['const observedBody = cardBody(page, "Observe");', null],
   ['const hooks = page.locator("[data-iframes]");', null],
-  ["const element = frameIn(panel);", null],
+  ["const panelFrame = frameIn(panel);", null],
   ["await target.focus();", "bareFocus"],
   ["await page.getByRole('button').focus();", "bareFocus"],
   ["await focusOn(target);", null],

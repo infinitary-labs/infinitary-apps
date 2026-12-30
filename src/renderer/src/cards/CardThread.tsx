@@ -637,7 +637,7 @@ export function ReplyRow({
               fontSize: "var(--text-sm)",
               lineHeight: "var(--leading-body)",
               // Its draft stays on screen while it records, dimmed as the main input's is.
-              opacity: dictation.recording ? 0.55 : 1,
+              opacity: dictation.dimmed ? 0.55 : 1,
               transition: "opacity var(--dur-med) var(--ease-out)",
             }}
           />

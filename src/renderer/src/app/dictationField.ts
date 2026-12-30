@@ -1,6 +1,7 @@
 import type React from "react";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { flushSync } from "react-dom";
+import { revealCaretSoon } from "../design/core/composerCaret";
 import { type DictationField, offerDictationField } from "../voice/dictationFields";
 import { insertVoiceTranscript } from "../voice/voiceInput";
 import { isDictationKey } from "./dictationKey";
@@ -11,6 +12,8 @@ export type DictationFieldState = {
   /** The field as the voice store holds it, for the voice lines drawn under it. */
   field: DictationField;
   recording: boolean;
+  /** Recording with none of its words in yet: the draft stands back until there is something to read. */
+  dimmed: boolean;
   transcribing: boolean;
   /**
    * The field's keydown, before its own keys: true when the key is not the
@@ -41,15 +44,21 @@ export function useDictationField(
       element: () => element.current,
       insert: (words) => {
         const own = element.current;
-        const next = insertVoiceTranscript(
-          latest.current.read(),
-          own?.selectionStart ?? null,
-          words,
-        );
-        flushSync(() => latest.current.write(next.text));
-        if (!own) return;
-        own.focus();
-        own.setSelectionRange(next.caret, next.caret);
+        const before = { text: latest.current.read(), caret: own?.selectionStart ?? null };
+        const next = insertVoiceTranscript(before.text, before.caret, words);
+        const show = (text: string, caret: number) => {
+          flushSync(() => latest.current.write(text));
+          own?.setSelectionRange(caret, caret);
+          if (own) revealCaretSoon(own);
+        };
+        show(next.text, next.caret);
+        // Words land every few seconds while the person talks: only the last
+        // ones bring back a focus they moved.
+        if (!useShellStore.getState().recording) own?.focus();
+        return () => {
+          if (latest.current.read() !== next.text) return;
+          show(before.text, before.caret ?? before.text.length);
+        };
       },
     }),
     [element],
@@ -62,10 +71,12 @@ export function useDictationField(
     };
   }, [field]);
   const recording = useShellStore((s) => s.recording && s.voiceField === field);
+  const dimmed = useShellStore((s) => s.recording && s.voiceField === field && !s.voiceWordsIn);
   const transcribing = useShellStore((s) => s.transcribing && s.voiceField === field);
   return {
     field,
     recording,
+    dimmed,
     transcribing,
     keyDown: (event) => {
       const s = useShellStore.getState();

@@ -84,7 +84,8 @@ Appuyez sur la touche de dictée, ou maintenez-la, pour parler.
 L’indication dans la zone de message la nomme : « tapez, ou appuyez/maintenez ⌥ droite pour parler ».
 Sous Linux et Windows, la touche est Ctrl droite.
 Ce que vous dites est transformé en texte sur votre ordinateur, et vous pouvez le modifier avant de l’envoyer.
-Vous pouvez parler aussi longtemps qu'il le faut : toutes les deux minutes environ, les mots déjà dits entrent dans le message pendant qu'Infinitary continue d'écouter. Après 20 minutes, il arrête d'écouter, garde chaque mot et l'indique sous la zone du message ; l'appui que vous vouliez pour arrêter ne relance rien.
+Vos mots entrent dans le message toutes les quelques secondes pendant que vous parlez, pour que vous puissiez les lire au fur et à mesure ; Esc arrête l'enregistrement et les retire.
+Vous pouvez parler aussi longtemps qu'il le faut. Après 20 minutes, Infinitary arrête d'écouter, garde chaque mot et l'indique sous la zone du message ; l'appui que vous vouliez pour arrêter ne relance rien.
 Pour changer la touche, ou désactiver la dictée, utilisez **Dictée** dans [Réglages → Général](/fr/settings/#general).
 
 ### Appeler votre second {#call-your-first-mate}

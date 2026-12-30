@@ -837,7 +837,12 @@ Persistence:
   `graphics-f16`,
   moves to the other card as above,
   and where there is none the window says dictation cannot run on this graphics card (`shellTranscribeGraphicsUnsupported`).
-- **Capture**: `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet, 1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s, each cut at a pause past 100 s and transcribed while capture goes on, under a 20-minute recording guard (`docs/composer.md`, "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
+- **Capture**:
+  `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet,
+  1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s,
+  each cut at a pause past 5 s (past 100 s while an earlier piece is being transcribed) and transcribed while capture goes on,
+  under a 20-minute recording guard (`docs/composer.md`,
+  "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
   One no-output AudioContext and its worklet module live for the window session; each recording still releases its microphone tracks and graph on stop.
   The PCM worker starts during microphone setup and terminates after transferring the recording's last piece, or on abandon before preparation.
 - **Model lifecycle**:

@@ -7,12 +7,14 @@ const fixture = vi.hoisted(() => ({
   stop: vi.fn(),
   recorder: null as null | {
     onPiece: ((clip: Promise<{ samples: Float32Array; silent: boolean }>) => void) | null;
+    isBehind: (() => boolean) | null;
   },
 }));
 vi.mock("./micRecorder", () => ({
   MicRecorder: class {
     onLimitReached: (() => void) | null = null;
     onPiece: ((clip: Promise<{ samples: Float32Array; silent: boolean }>) => void) | null = null;
+    isBehind: (() => boolean) | null = null;
     async start() {
       fixture.recorder = this;
       return { fftSize: 2, getByteTimeDomainData: () => {} };
@@ -128,6 +130,33 @@ describe("a recording in pieces", () => {
     firstDone("first piece");
     expect(await result).toBe("last piece");
     expect(said).toEqual(["first piece", "second piece"]);
+  });
+
+  // #2389: pieces are cut early for live text, and transcribed one at a time.
+  it("is behind while any piece is still being transcribed, so no more are cut early meanwhile", async () => {
+    const waiting: Array<(text: string) => void> = [];
+    fixture.transcribe.mockImplementation(() => new Promise<string>((done) => waiting.push(done)));
+    const flush = () => new Promise((settled) => setTimeout(settled, 0));
+    await voiceController.start(listening());
+    expect(fixture.recorder?.isBehind?.()).toBe(false);
+    fixture.recorder?.onPiece?.(Promise.resolve(clipOf(5)));
+    fixture.recorder?.onPiece?.(Promise.resolve(clipOf(5)));
+    await flush();
+    waiting.shift()?.("first piece");
+    await flush();
+    expect(fixture.recorder?.isBehind?.()).toBe(true);
+    waiting.shift()?.("second piece");
+    await flush();
+    expect(fixture.recorder?.isBehind?.()).toBe(false);
+    voiceController.abandon();
+  });
+
+  it("keeps a short last word said just before the key is released", async () => {
+    fixture.transcribe.mockResolvedValueOnce("first piece").mockResolvedValueOnce("right?");
+    await voiceController.start(listening());
+    fixture.recorder?.onPiece?.(Promise.resolve(clipOf(5)));
+    // The rest of the recording is 0.1 s long, as an accidental press would be.
+    expect(await voiceController.finish(true)).toBe("right?");
   });
 
   it("drops a piece still coming back when the recording is abandoned", async () => {

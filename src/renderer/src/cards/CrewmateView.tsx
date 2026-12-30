@@ -540,7 +540,7 @@ const Composer = memo(function Composer({
               minWidth: 0,
               fontSize: "var(--text-sm)",
               lineHeight: "var(--leading-body)",
-              opacity: dictation.recording ? 0.55 : 1,
+              opacity: dictation.dimmed ? 0.55 : 1,
               transition: "opacity var(--dur-med) var(--ease-out)",
             }}
           />

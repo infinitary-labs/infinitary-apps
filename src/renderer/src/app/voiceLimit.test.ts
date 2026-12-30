@@ -97,6 +97,33 @@ describe("a recording past two minutes", () => {
     });
   });
 
+  // #2389: words land while the person talks, and Esc still abandons all of them.
+  it("takes every landed word back out when the recording is abandoned, and puts the caret back", async () => {
+    useShellStore.setState({ inputText: "Plan the release: then rest.", inputCaret: 17 });
+    await tap(0);
+    listening?.onPiece("first the notes,");
+    listening?.onPiece("then the build.");
+    expect(state().inputText).toBe("Plan the release: first the notes, then the build. then rest.");
+    state().abandonRecording();
+    expect(state()).toMatchObject({
+      recording: false,
+      inputText: "Plan the release: then rest.",
+      inputCaret: 17,
+    });
+  });
+
+  it("says once its words are in the draft, and not of the next recording", async () => {
+    await tap(0);
+    expect(state().voiceWordsIn).toBe(false);
+    listening?.onPiece("first the notes,");
+    expect(state().voiceWordsIn).toBe(true);
+    await tap(20_000);
+    transcribed.resolve(null);
+    await settle();
+    await tap(30_000);
+    expect(state()).toMatchObject({ recording: true, voiceWordsIn: false });
+  });
+
   it("says a piece it could not transcribe could not be, and keeps listening", async () => {
     await tap(0);
     listening?.onPieceFailed(new Error("whisper failed"));

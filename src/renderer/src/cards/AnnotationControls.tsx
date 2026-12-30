@@ -477,6 +477,7 @@ export function AnnotationPopover({
         placeholder={m.cardNotePlaceholder()}
         maxLength={CARD_REPLY_MAX_CHARS}
         readOnly={dictation.recording}
+        data-dimmed={dictation.dimmed ? "" : undefined}
         value={pick.note.comment}
         onChange={(event) => {
           setHint(false);

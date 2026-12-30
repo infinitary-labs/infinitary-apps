@@ -52,6 +52,8 @@ export class MicRecorder {
   private pieces: RecordingPieces | null = null;
   /** A piece of the recording is cut off and on its way; capture goes on. */
   onPiece: ((clip: Promise<PcmClip>) => void) | null = null;
+  /** Whether a piece handed out is still being transcribed, asked at every frame. */
+  isBehind: (() => boolean) | null = null;
   /** The recording guard ended capture; the owner finishes it like a release. */
   onLimitReached: (() => void) | null = null;
 
@@ -95,7 +97,9 @@ export class MicRecorder {
         const frame = event.data as Float32Array;
         const samples = frame.length;
         // Read before the push: handing the frame to the worker detaches its samples.
-        const verdict = this.capturing ? this.pieces?.frame(frame) : undefined;
+        const verdict = this.capturing
+          ? this.pieces?.frame(frame, this.isBehind?.() ?? false)
+          : undefined;
         this.clipPreparer?.push(frame);
         if (this.capturing) {
           if (verdict === "piece" && this.clipPreparer) this.onPiece?.(this.clipPreparer.cut());
@@ -179,6 +183,7 @@ export class MicRecorder {
     this.capturing = false;
     this.pieces = null;
     this.onPiece = null;
+    this.isBehind = null;
     this.onLimitReached = null;
   }
 }

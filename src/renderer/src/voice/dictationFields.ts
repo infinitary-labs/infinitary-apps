@@ -7,8 +7,12 @@
  */
 export type DictationField = {
   element: () => HTMLElement | null;
-  /** Puts the words at the field's caret, keeps its focus and puts the caret after them. */
-  insert: (words: string) => void;
+  /**
+   * Puts the words at the field's caret and the caret after them, in view;
+   * once the recording has ended, the field takes the focus too. The return
+   * takes the words out again, unless the draft changed since.
+   */
+  insert: (words: string) => () => void;
 };
 
 const offered = new Set<DictationField>();

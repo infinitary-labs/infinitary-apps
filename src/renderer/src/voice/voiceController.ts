@@ -35,12 +35,15 @@ class VoiceController {
   private recordingToken = 0;
   /** The recording's pieces, transcribed one after another so their words keep their order; null before the first. */
   private pieces: Promise<void> | null = null;
+  /** How many of them have not come back yet. */
+  private piecesOut = 0;
 
   /** Opens the mic and begins capturing; writes live RMS to liveVoiceLevel. */
   async start(listening: Listening): Promise<void> {
     const token = ++this.sessionToken;
     const recording = ++this.recordingToken;
     this.pieces = null;
+    this.piecesOut = 0;
     const release = microphone.claim("dictation");
     // i18n-exempt: not shown (the caller says why dictation did not start)
     if (!release) throw new Error("A call has the microphone");
@@ -48,8 +51,14 @@ class VoiceController {
     recorder.onLimitReached = listening.onLimit;
     recorder.onPiece = (clip) => {
       const earlier = this.pieces ?? Promise.resolve();
-      this.pieces = earlier.then(() => this.transcribePiece(clip, recording, listening));
+      this.piecesOut++;
+      this.pieces = earlier
+        .then(() => this.transcribePiece(clip, recording, listening))
+        .then(() => {
+          if (recording === this.recordingToken) this.piecesOut--;
+        });
     };
+    recorder.isBehind = () => this.piecesOut > 0;
     const analyser = await recorder.start().catch((error: unknown) => {
       release();
       throw error;
@@ -97,7 +106,8 @@ class VoiceController {
     if (this.pieces) await this.pieces;
     const { samples, silent } = await clip;
     if (token !== this.sessionToken) return null;
-    if (held && samples.length < VOICE_SAMPLE_RATE * MIN_CLIP_SECONDS) return null;
+    // Past a cut, a short rest is the end of a long hold, never an accidental press.
+    if (held && !this.pieces && samples.length < VOICE_SAMPLE_RATE * MIN_CLIP_SECONDS) return null;
     if (silent) return null;
     const text = await transcribeAudio(samples);
     if (token !== this.sessionToken || !text || isLikelyHallucination(text)) return null;

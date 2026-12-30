@@ -2,8 +2,10 @@
  * @startingPoint section="Voice" subtitle="The default state of the app: one pill input that grows upward" viewport="700x160"
  */
 export interface VoiceInputProps {
-  /** idle = the text field (a pill at one line, growing upward to 8 lines); recording = the draft stays, read-only and dimmed, over a foot row of abandon/waveform/accept/submit. */
+  /** idle = the text field (a pill at one line, growing upward to 8 lines); recording = the draft stays, read-only, over a foot row of abandon/waveform/accept/submit. */
   mode?: "idle" | "recording";
+  /** While recording: its first words are in the draft, which then stands at full strength instead of dimmed. */
+  wordsIn?: boolean;
   /** Centered placeholder. Default "type, or press/hold right ⌥ to talk"; the host picks the first-run or gated line (docs/first-launch.md). */
   keybindHint?: string;
   /** The first-launch gate: the pill stays at full strength, takes no typing, shows no submit; the host ignores hold-to-talk too. */

@@ -6,12 +6,17 @@ vi.mock("./prepareClip", () => ({
     close = vi.fn();
     begin = vi.fn();
     push = vi.fn();
+    cut = vi.fn(async () => ({ samples: new Float32Array(1), silent: false }));
   },
 }));
 
 import { MicRecorder } from "./micRecorder";
 
-it("reuses a no-output context and loaded worklet, but releases the mic on every stop", async () => {
+/** The capture worklet's port of the latest recording, which a test sends frames through. */
+let port: { onmessage: ((event: { data: Float32Array }) => void) | null };
+
+/** Stands in for the browser's microphone and audio graph. */
+function stubAudio() {
   const connect = vi.fn();
   const disconnect = vi.fn();
   const graphNode = () => ({ connect, disconnect });
@@ -40,11 +45,19 @@ it("reuses a no-output context and loaded worklet, but releases the mic on every
       port = { onmessage: null };
       connect = connect;
       disconnect = disconnect;
+      constructor() {
+        port = this.port;
+      }
     },
   );
   const stop = vi.fn();
   const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop }] }));
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+  return { constructed, addModule, getUserMedia, stop, close };
+}
+
+it("reuses a no-output context and loaded worklet, but releases the mic on every stop", async () => {
+  const { constructed, addModule, getUserMedia, stop, close } = stubAudio();
   for (let i = 0; i < 2; i++) {
     const recorder = new MicRecorder();
     await recorder.start();
@@ -59,4 +72,36 @@ it("reuses a no-output context and loaded worklet, but releases the mic on every
   expect(stop).toHaveBeenCalledTimes(2);
   expect(close).not.toHaveBeenCalled();
 });
+
+// #2389: words show while the person is still talking.
+it("hands out a piece at a pause a few seconds in, and holds the next back while that one is transcribed", async () => {
+  stubAudio();
+  const recorder = new MicRecorder();
+  let behind = false;
+  const onPiece = vi.fn(() => {
+    behind = true;
+  });
+  recorder.onPiece = onPiece;
+  recorder.isBehind = () => behind;
+  await recorder.start();
+  recorder.beginCapture();
+  /** Six seconds of talk at the microphone's 48 kHz, then a 0.3 s breath. */
+  const sentence = () => {
+    const send = (level: number, seconds: number) => {
+      for (let sent = 0; sent < seconds * 48000; sent += 1024)
+        port.onmessage?.({ data: new Float32Array(1024).fill(level) });
+    };
+    send(0.25, 6);
+    send(0.002, 0.3);
+  };
+  sentence();
+  expect(onPiece).toHaveBeenCalledTimes(1);
+  sentence();
+  expect(onPiece).toHaveBeenCalledTimes(1);
+  behind = false;
+  sentence();
+  expect(onPiece).toHaveBeenCalledTimes(2);
+  recorder.stop();
+});
+
 afterEach(() => vi.unstubAllGlobals());

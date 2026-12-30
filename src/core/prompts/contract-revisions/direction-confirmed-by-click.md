@@ -21,3 +21,19 @@ Homes: how a direction is saved and what its citation does are the `direction` l
 A crewmate is told the same through its served directions, the card authoring text and the refusals, which name a confirmed direction.
 The host reads none of the captain's words: it compares the saved words and reach with the ones on the card they clicked.
 
+
+Served sentences removed or altered:
+
+| Before | Mark |
+| --- | --- |
+| "A heard direction is a yes wherever a crewmate reads it." | dropped: only a click on the exact words and reach is a yes |
+| "on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click" | kept up to "whatever began the turn"; the list of sources is dropped, since none of them is a yes |
+| "from cites where the captain's own words for this change were heard ..., and refuses a citation it cannot find, saving nothing." | kept: the host still checks and refuses; the rule is now saved as guidance and gets its card |
+| "Leave from out to save on your judgment alone ..." | kept in fewer words: "Without from it is guidance no card asks about." |
+| "widening to everywhere needs from, the captain's own words or click" | kept for an unconfirmed direction; a confirmed one waits for the click |
+| "On new facts offer Retire/Keep with evidence for expired or fully built-in directions; Keep stands." | kept: the first mate says why and asks through `app_change`, whose card is the choice; a kept one stands |
+| "On recover, latestWrittenSource.sourceId from inspect, when the captain's words explicitly keep the offered instruction." | dropped with its field: words written on an offer no longer keep it |
+| The override, merge at start, kept write, validation and careful-change sentences that name a heard direction | kept, naming a confirmed one; an override also ends when its direction is paused |
+| "never open a terminal or raise an administrator prompt from a crew shell" | kept, with "whatever a standing direction says" added |
+
+Cost: about 120 tokens on each fixed context, the card authoring text's two new sentences and the administrator clause; both stay under their budgets.

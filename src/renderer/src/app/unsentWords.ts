@@ -33,6 +33,8 @@ export function holdsUnsentWords(state: ShellState): boolean {
     // Nothing of a dictation is in any field until its words land there.
     state.recording ||
     state.transcribing ||
+    // An earlier recording's words can still be owed once a newer one is done or abandoned.
+    state.wordsOwed.length > 0 ||
     state.sendingMessages > 0 ||
     // A choice waiting for Undo has not left yet (./pressWait.ts).
     state.waitingPress !== null ||

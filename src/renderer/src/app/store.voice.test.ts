@@ -559,6 +559,22 @@ describe("Enter while the words come back", () => {
       expect(send).toHaveBeenCalledExactlyOnceWith("Look at the failing check");
     });
 
+    // Intent (#3530, #1129): an update never restarts the app on words a message still waits for.
+    it("holds an update until the first recording's words are in, once the newer one is abandoned", async () => {
+      useShellStore.setState({ inputText: "", inputCaret: 0 });
+      await dictate();
+      state().submit();
+      state().startRecording();
+      await settle();
+      state().abandonRecording();
+      expect(state()).toMatchObject({ recording: false, transcribing: false, inputText: "" });
+      expect(holdsUnsentWords(state())).toBe(true);
+
+      await wordsLand(0, "the failing check");
+      expect(state().inputText).toBe("the failing check ");
+      expect(holdsUnsentWords(state())).toBe(true);
+    });
+
     it("leaves the first recording alone when the newer one is abandoned before its microphone opens", async () => {
       await dictate();
       state().submit();

@@ -17,8 +17,8 @@
  * the captain's words), five kinds of work (a change in a project started
  * now, the same change queued for later, an answer in a project, work in
  * the project's folder, work with no project), and four states of the
- * directions (the merge use on with a heard direction, on with only an
- * unheard one, off with a heard one, on with none), each in a project that
+ * directions (the merge use on with a confirmed direction, on with only an
+ * unconfirmed one, off with a confirmed one, on with none), each in a project that
  * asks first and in one that merges on its own.
  */
 import { expect, it, vi } from "vitest";
@@ -153,7 +153,7 @@ async function run(c: Case): Promise<string[]> {
   return broken;
 }
 
-it(`refuses only a change started now in a project that asks first that says nothing of its merging while a heard direction applies, in every one of the ${CASES.length} cases`, async () => {
+it(`refuses only a change started now in a project that asks first that says nothing of its merging while a confirmed direction applies, in every one of the ${CASES.length} cases`, async () => {
   const failures: string[] = [];
   for (const c of CASES) {
     const broken = await run(c);

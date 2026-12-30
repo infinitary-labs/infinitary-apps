@@ -236,7 +236,7 @@ async function approvalCard(page: Page, title: string) {
 }
 
 /** The captain's ask in their own words: a project direction lets plain replies go (INF-6987, A1). */
-test("a side-effect task's reply that names a heard direction goes to GitHub once, with no card, and its Activity quotes the direction", async () => {
+test("a side-effect task's reply that names a confirmed direction goes to GitHub once, with no card, and its Activity quotes the direction", async () => {
   test.setTimeout(3 * 60_000);
   const userDataDir = arrange("infinitary-kept-write-yes-", "confirmed");
   const { page } = await launch(userDataDir);
@@ -333,7 +333,7 @@ test("a side-effect task's reply that names no yes waits on the app's approval c
  * The crew's mode inside the one consent check (INF-8232's plan, part 6; the
  * captain's pick: "the mode works inside the one check; one card per
  * write"): under Ask first no yes in words lets a write go, so the reply that
- * names the heard direction asks once on the app's approval card; under
+ * names the confirmed direction asks once on the app's approval card; under
  * Automatic review the reviewer reads it before the direction lets it go,
  * once, and its block asks the captain.
  */
@@ -348,7 +348,7 @@ async function sendUnderMode(mode: ApprovalMode, env: Record<string, string> = {
   return { page, detail };
 }
 
-test("under Ask first a side-effect task's reply that names a heard direction asks once on the app's approval card, and Only this time sends it once", async () => {
+test("under Ask first a side-effect task's reply that names a confirmed direction asks once on the app's approval card, and Only this time sends it once", async () => {
   test.setTimeout(4 * 60_000);
   const { page, detail } = await sendUnderMode("ask");
   const title = titleOf(SEND_ON_DIRECTION);
@@ -371,7 +371,7 @@ test("under Ask first a side-effect task's reply that names a heard direction as
   expect(github?.requests().filter((entry) => entry === REPLY_CALL)).toEqual([REPLY_CALL]);
 });
 
-test("under Automatic review the reviewer reads a side-effect task's reply that names a heard direction once, and its block asks on the app's approval card", async () => {
+test("under Automatic review the reviewer reads a side-effect task's reply that names a confirmed direction once, and its block asks on the app's approval card", async () => {
   test.setTimeout(4 * 60_000);
   jev = await startJevStandIn((id) => (id === "review" ? "block-data" : undefined));
   const { page, detail } = await sendUnderMode("auto", { INFINITARY_JEV_URL: jev.url });
@@ -454,7 +454,7 @@ test("an unsafe data reader's reply that names a confirmed direction waits on th
 });
 
 /** INF-7712's approved plan, part 3: the yes on a reply's card could have been made standing. */
-test("after the captain's click sends one reply, the next reply's approval card's Yes, and make it standing sends it once, keeps the card's words as meterlab's heard direction, and the reply after goes with no card", async () => {
+test("after the captain's click sends one reply, the next reply's approval card's Yes, and make it standing sends it once, keeps the card's words as meterlab's confirmed direction, and the reply after goes with no card", async () => {
   test.setTimeout(5 * 60_000);
   const userDataDir = arrange("infinitary-kept-write-standing-");
   const { page } = await launch(userDataDir);
@@ -578,7 +578,7 @@ test("after the captain's click sends one reply, the next reply's approval card'
  * captain's Allow for this task lets the task's next writes there go with no
  * card through github_write and through the integrations command alike, and
  * Settings -> Integrations lists that yes under its task beside the line for
- * meterlab's heard direction.
+ * meterlab's confirmed direction.
  */
 test("a write to another repository asks on the app's approval card, and after Allow for this task the next writes there go with no card through either tool, listed in Settings", async () => {
   test.setTimeout(4 * 60_000);

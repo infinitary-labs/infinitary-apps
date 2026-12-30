@@ -18,7 +18,7 @@ const HEAD = "3379ba48f52c7bb148dec39110463c4d0b280d09";
  * from the person can permit the whole change") and INF-14302's ask: an
  * approval the app took under a standing direction stays standing after the
  * facts its answer read change only when asking again at the same version
- * names a current direction heard from the captain; every other answer ends
+ * names a current direction the captain confirmed; every other answer ends
  * it, and its end words name every direction added, changed or no longer
  * applying and every other fact that changed. Bounded check: every nonempty
  * set of four changes against every kind of answer, on the real

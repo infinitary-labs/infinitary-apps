@@ -39,7 +39,7 @@ import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
 import { writeArtifact } from "../workspace/artifacts";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { changeFileStats } from "../workspace/changeFileStats";
-import { markTaskCopy } from "../workspace/chosenCopies";
+import { copyOwnership, markTaskCopy, refuseUnconfirmedCopy } from "../workspace/chosenCopies";
 import { cloneProject, objectFormatOf, originAnswers } from "../workspace/clone";
 import { copyKeeper } from "../workspace/copyKeeper";
 import {
@@ -58,7 +58,12 @@ import {
 import { diskFreeBytes, spaceSaid } from "../workspace/landingRehearsal";
 import { clearOtherFormat, initRepository } from "../workspace/objectFormat";
 import type { ApprovedVersion } from "../workspace/stackedBase";
-import { branchOfTask, defaultTaskBranch, taskBranches } from "../workspace/taskBranches";
+import {
+  branchOfTask,
+  defaultTaskBranch,
+  markedTaskBranch,
+  taskBranches,
+} from "../workspace/taskBranches";
 import { bindCloneRemote, bringTaskBranch, giveToClone } from "../workspace/taskClone";
 import { taskCloneAt } from "../workspace/taskCloneFile";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
@@ -477,12 +482,8 @@ export class WorkingCopies {
         const existing = await this.workspaceOf(task);
         const fits = !runsIn || (existing && taskCloneAt(existing.cwd));
         if (existing?.branch && fits && (!branch || branch === existing.branch)) {
-          await markTaskCopy({
-            repo: join(this.reposDir, cloneKey(project.origin)),
-            cwd: existing.cwd,
-            taskId: checked(task),
-            dataDir: dirname(this.worktreesDir),
-          });
+          const note = await this.branchNote(task);
+          await this.markPreparedCopy(existing, note, project.origin);
           const read = (key: string) => git(existing.cwd, ["config", "--get", key]).catch(() => "");
           const routed = async () => {
             const fetch = (await read(`branch.${existing.branch}.remote`)) || "origin";
@@ -516,7 +517,7 @@ export class WorkingCopies {
           }
           await this.forgetSavedNames(existing.repoDir);
           // A copy made before branches were noted here keeps the one it was made on.
-          if (branch || !(await this.branchNote(task)))
+          if (branch || !note)
             await this.noteBranch(task, {
               branch: branch ?? existing.branch,
               origin: project.origin,
@@ -735,6 +736,39 @@ export class WorkingCopies {
     ]).catch(() => "");
     for (const key of new Set(saved.split("\n").filter(Boolean)))
       await git(repoDir, ["config", "--local", "--unset-all", key]);
+  }
+
+  /** A route change keeps the clone that already holds the task's copy. */
+  private async markPreparedCopy(
+    copy: TaskWorkspace,
+    note: BranchNote | undefined,
+    origin: string,
+  ) {
+    const { cwd, taskId, branch } = copy;
+    const repo = await realpath(copy.repoDir);
+    const dataDir = dirname(this.worktreesDir);
+    const name = basename(repo);
+    const local = /^local-[A-Za-z0-9_-]{1,64}$/.test(name);
+    if (
+      dirname(repo) !== (await realpath(this.reposDir)) ||
+      (!local && !/^[a-f0-9]{16}$/.test(name))
+    )
+      refuseUnconfirmedCopy(cwd);
+    const claim = { repo, cwd, taskId, dataDir };
+    if (name !== cloneKey(note?.origin ?? origin)) {
+      const reading = await copyOwnership(claim);
+      if (reading.kind === "linked" && reading.mark === "missing") {
+        const legacy = note?.branch === branch && (await markedTaskBranch(repo, taskId)) === branch;
+        if (!legacy) refuseUnconfirmedCopy(cwd);
+        // An older task may already have followed a move before it gained a copy mark.
+        if (!local || note?.origin) {
+          const read = (key: string) => git(cwd, ["config", "--get", key]).catch(() => "");
+          const remote = (await read(`branch.${branch}.remote`)) || "origin";
+          if ((await read(`remote.${remote}.url`)) !== note?.origin) refuseUnconfirmedCopy(cwd);
+        }
+      }
+    }
+    await markTaskCopy(claim);
   }
 
   /**

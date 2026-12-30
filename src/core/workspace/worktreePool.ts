@@ -127,7 +127,8 @@ export class WorktreePool {
           if (existsSync(slot.dir)) await this.retire(slot.dir);
           continue;
         }
-        if ((await linkedCopyAt(target, common))?.entry !== linked.entry) refuseUnconfirmedCopy();
+        if ((await linkedCopyAt(target, common))?.entry !== linked.entry)
+          refuseUnconfirmedCopy(target);
         return true;
       }
       return false;

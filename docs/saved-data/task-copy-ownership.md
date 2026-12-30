@@ -5,4 +5,4 @@ It records the task and the real paths of the copy and the app data folder that 
 Its absence is compatible with a task's older, unmarked worktree in the managed folder or a worktree re-linked to the home during handover.
 An existing unreadable or mismatched mark does not count as absent.
 A mark in the default folder is ordinary ownership, not evidence of an interrupted move.
-The retired one-time data-folder move below rewrites Git's links only and does not run for this build; a future move that can reach marked copies needs to account for their saved paths as well.
+[The one-time data-folder move](../saved-data-compatibility.md#the-one-time-move) carries work from Firstmate 3000, whose builds do not write these marks.

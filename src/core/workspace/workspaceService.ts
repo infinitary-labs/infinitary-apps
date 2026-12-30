@@ -880,7 +880,7 @@ export class WorkspaceService {
         leftover ?? (this.pool && (await this.pool.acquire(repo, cwd)) ? "pool" : null);
       let switched = false;
       if (arrived) {
-        if ((await copyOwnership(claim)).kind !== "linked") refuseUnconfirmedCopy();
+        if ((await copyOwnership(claim)).kind !== "linked") refuseUnconfirmedCopy(cwd);
         try {
           if (unindexed) await finishIndex(cwd);
           await git(cwd, ["checkout", "--quiet", ...checkout]);
@@ -898,7 +898,7 @@ export class WorkspaceService {
       // A cloned copy is still a new one, as computers that run work report it (`workCopyOrders.ts`).
       let cloned = false;
       if (!switched && base.sha && (await this.seeds?.addDetached(repo, cwd, base.sha))) {
-        if ((await copyOwnership(claim)).kind !== "linked") refuseUnconfirmedCopy();
+        if ((await copyOwnership(claim)).kind !== "linked") refuseUnconfirmedCopy(cwd);
         try {
           await git(cwd, ["checkout", "--quiet", ...checkout]);
           cloned = true;

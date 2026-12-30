@@ -395,3 +395,71 @@ it("does not hand out the path when the slot that arrived there has been swapped
     swap.mockRestore();
   }
 });
+
+it.each(["marked", "unmarked before the move", "unmarked after the move"])(
+  "keeps the work computer's %s copy when its project changes address",
+  async (when) => {
+    const former = await service({ pool: false });
+    const current = await service({ pool: false });
+    const data = scratchDir("copy-work-address-");
+    const copies = new WorkingCopies(data, { pool: false });
+    const { dir, branch } = await copies.prepare(task, {
+      origin: former.paths.defaultWorkspaceDir,
+    });
+    const entry = await entryOf(dir);
+    const mark = join(entry, markName);
+    writeFileSync(join(dir, "meter-notes.txt"), fixtureEdit);
+    if (when === "unmarked before the move") rmSync(mark);
+    const next = { origin: current.paths.defaultWorkspaceDir };
+    await expect(copies.prepare(task, next, undefined, undefined, branch)).resolves.toMatchObject({
+      dir,
+      branch,
+    });
+    if (when === "unmarked after the move") rmSync(mark);
+    await expect(copies.prepare(task, next, undefined, undefined, branch)).resolves.toMatchObject({
+      dir,
+      branch,
+    });
+    const remote = await git(dir, ["config", "--get", `branch.${branch}.remote`]);
+    expect(await git(dir, ["remote", "get-url", remote])).toBe(next.origin);
+    expect(await entryOf(dir)).toBe(entry);
+    expect(readFileSync(join(dir, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+    expect(JSON.parse(readFileSync(mark, "utf8"))).toMatchObject({
+      task,
+      data: realpathSync(data),
+    });
+  },
+);
+
+it("keeps a legacy work-computer copy when a home-only project gains an address", async () => {
+  const { paths } = await service({ pool: false });
+  const source = paths.defaultWorkspaceDir;
+  const head = await git(source, ["rev-parse", "HEAD"]);
+  const data = scratchDir("copy-home-only-address-");
+  const localId = "meter-project";
+  const repos = join(data, "repos");
+  mkdirSync(repos);
+  await git(repos, ["clone", "--quiet", "--bare", source, `local-${localId}`]);
+  const copies = new WorkingCopies(data, { pool: false });
+  const { dir, branch } = await copies.prepare(
+    task,
+    undefined,
+    head,
+    undefined,
+    undefined,
+    undefined,
+    localId,
+  );
+  const entry = await entryOf(dir);
+  const mark = join(entry, markName);
+  rmSync(mark);
+  writeFileSync(join(dir, "meter-notes.txt"), fixtureEdit);
+  await expect(
+    copies.prepare(task, { origin: source }, undefined, undefined, branch),
+  ).resolves.toMatchObject({ dir, branch });
+  const remote = await git(dir, ["config", "--get", `branch.${branch}.remote`]);
+  expect(await git(dir, ["remote", "get-url", remote])).toBe(source);
+  expect(await entryOf(dir)).toBe(entry);
+  expect(readFileSync(join(dir, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(JSON.parse(readFileSync(mark, "utf8"))).toMatchObject({ task });
+});

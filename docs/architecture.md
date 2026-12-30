@@ -620,7 +620,8 @@ Newly acquired and recognized older copies get `infinitary-copy.json` in their o
 It names the task, the copy's real path and the app data folder, and takes its place as a whole file.
 A mark that disagrees or cannot be read refuses startup; a matching mark does not override the branch, edits or interrupted-checkout checks.
 An unmarked copy in the task's managed folder on its own branch can still start; the app cannot tell a hand-made copy that meets those conditions from an older one.
-The same rules hold on a computer that runs work and for a move's rehearsal.
+A work computer checks ownership when it prepares a task's copy again, including when the project's address changes but the clone stays.
+A move's rehearsal uses the same check where it reads a path through `worktreePlace`.
 The pool clears the mark before parking and before handing a slot out, refuses an occupied destination, and checks that the slot itself arrived before startup uses it.
 A first-mate handover of a working copy omits the service's mark when it links the copy to the home project;
 the first start that uses it again can mark it for the home ([saved-data compatibility](saved-data/task-copy-ownership.md)).

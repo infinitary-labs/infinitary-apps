@@ -8,8 +8,8 @@ import { copyToTakeBack, detachedOnBranch, indexMissing } from "./worktreePool";
 /**
  * What the folder `cwd` means for a task's working copy made there on
  * `branch` (`createTaskWorktree`), read without changing it: `free` with
- * nothing there; `clear` with a folder that is no git repository, which
- * goes; `reuse` with a working copy already on `branch`, or for a start
+ * nothing there; `clear` with a plain leftover folder with no `.git`;
+ * `reuse` with a working copy already on `branch`, or for a start
  * at a commit detached on its commit (`detachedOnBranch`, checked out on it
  * again by `attach`), whose branch and files go to `moveTo`, `at`'s commit,
  * when it is still idle at `previousHead`; `take` with a copy a quit left at the task's `own`
@@ -17,7 +17,8 @@ import { copyToTakeBack, detachedOnBranch, indexMissing } from "./worktreePool";
  * (`copyToTakeBack`), its index written first when it has none, and one a
  * quit inside `git worktree add -b` left on `branch` with no index, which
  * holds nothing but its commit's files; else `refused`: the copy has
- * `edits` or other `commits`, the folder holds `other` work, or it is a
+ * `edits` or other `commits`, the folder holds `other` work, its `ownership`
+ * is unconfirmed (a broken link or mismatched mark included), or it is a
  * working copy whose repository is no longer where the copy says (`stranded`,
  * with that repository's git folder), as one is after its project's folder
  * moved: git reads it as no repository, though its work is all there (#1808).
@@ -73,7 +74,7 @@ export async function startableWorktreePlace(...args: Parameters<typeof worktree
         m.projectsFolderCopyStranded({ copy: cwd, folder: dirname(place.repository) }),
       );
     case "ownership":
-      return refuseUnconfirmedCopy();
+      return refuseUnconfirmedCopy(cwd);
     case "other":
       throw new Error(`Worktree path ${cwd} exists but is not on ${branch}; refuse to reuse it.`);
     default:

@@ -49,8 +49,8 @@ export async function copyOwnership(claim: TaskCopyClaim): Promise<CopyOwnership
   return { kind: "linked", copy, data, mark };
 }
 
-export function refuseUnconfirmedCopy(): never {
-  throw new SaidError(saidPart("projectsCopyUnconfirmed"));
+export function refuseUnconfirmedCopy(copy: string): never {
+  throw new SaidError(saidPart("projectsCopyUnconfirmed", { copy }));
 }
 
 /** Re-read ownership under the Git file queue before persisting a receipt for an admitted copy. */
@@ -58,7 +58,7 @@ export async function markTaskCopy(claim: TaskCopyClaim): Promise<void> {
   await withWorktreeFiles(claim.repo, "mark-task-copy", async () => {
     const reading = await copyOwnership(claim);
     if (reading.kind === "clone") return;
-    if (reading.kind !== "linked") refuseUnconfirmedCopy();
+    if (reading.kind !== "linked") refuseUnconfirmedCopy(claim.cwd);
     if (reading.mark === "missing")
       await writeCopyMark(reading.copy, {
         task: claim.taskId,

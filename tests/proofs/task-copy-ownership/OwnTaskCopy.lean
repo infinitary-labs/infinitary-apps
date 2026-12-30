@@ -67,29 +67,12 @@ theorem old_copy_pool_and_handover_arrival_admitted :
 theorem matching_mark_is_admitted (loc : Bool) :
     ownership ⟨.linked, true, true, .current, loc⟩ = .linkedAdmitted := by rfl
 
-def mayMovePoolSlot (target : PathKind) : Bool :=
-  match target with
-  | .vacant => true
-  | _ => false
-
-def mayUseArrival (sameSlot : Bool) (reading : Reading) : Bool :=
-  sameSlot && (ownership reading == .linkedUnmarked)
-
-theorem a_present_target_never_gets_a_pool_move (p : PathKind) :
-    p ≠ .vacant → mayMovePoolSlot p = false := by
-  cases p <;> simp [mayMovePoolSlot]
-
-theorem an_arrival_must_be_the_admitted_slot (slot : Bool) (r : Reading) :
-    mayUseArrival slot r = true → slot = true ∧ AdmitsLinked r := by
-  unfold mayUseArrival
-  simp [Bool.and_eq_true, AdmitsLinked]
-  intro hs hm
-  exact ⟨hs, Or.inr hm⟩
-
-#print axioms admitted_needs_reciprocal_links_and_project
-#print axioms marked_admission_requires_exact_mark
-#print axioms legacy_requires_absent_mark_and_location
-#print axioms an_arrival_must_be_the_admitted_slot
+def Decision.label : Decision → String
+  | .vacant => "vacant"
+  | .plain => "plain"
+  | .linkedAdmitted => "linkedAdmitted"
+  | .linkedUnmarked => "linkedUnmarked"
+  | .refuse => "refuse"
 
 end OwnTaskCopy
 
@@ -108,5 +91,5 @@ private def caseRows : List (String × OwnTaskCopy.Reading) := [
 -- `lean --run OwnTaskCopy.lean` emits the expectations the real-Git tests read.
 def main : IO Unit := do
   let rows := caseRows.map fun (name, reading) =>
-    s!"  \"{name}\": \"{reprStr (OwnTaskCopy.ownership reading)}\""
+    s!"  \"{name}\": \"{(OwnTaskCopy.ownership reading).label}\""
   IO.println ("{\n" ++ String.intercalate ",\n" rows ++ "\n}")

@@ -1201,6 +1201,7 @@ export class CrewToolHooks {
         step: (run) => step("crew-task-read", run, { tally: true }),
       },
     );
+    if (!input.key || (!input.field && !input.overview)) return result;
     return step("crew-task-read", () => servedTaskRead(input, result), { tally: true });
   }
 

@@ -422,6 +422,7 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
   a key read's row,
   built once the task was read ahead (`docs/task-record.md`,
   "What a by-key read reads ahead"),
+  cutting a key read with a `field` or an `overview` down to that field or its overview,
   each turn of a `timeline` field's read (`docs/task-record.md`,
   "The unified timeline"),
   a list's rows,

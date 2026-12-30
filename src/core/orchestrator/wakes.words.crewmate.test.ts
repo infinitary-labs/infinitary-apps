@@ -890,7 +890,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain took back their standing override on this task: asking first hold again, and their earlier words no longer stand in for your consent asks.",
     },
     {
-      // INF-7021: the words are a heard direction's, so the override lasts
+      // INF-7021: the words are a confirmed direction's, so the override lasts
       // only while that revision does.
       name: "standing from a direction",
       wake: {

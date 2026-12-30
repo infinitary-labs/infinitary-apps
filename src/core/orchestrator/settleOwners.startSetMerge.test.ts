@@ -1,7 +1,7 @@
 /**
  * INF-15301's approved plan, part start-merge-setting, with the captain's pick
  * "Set at start; only a named exception or risk rule holds it": a task the
- * first mate set at its start to merge by itself under a heard direction's
+ * first mate set at its start to merge by itself under a confirmed direction's
  * item shows its merge card, the app reads the merge question, and merges at
  * green on an unsure answer, naming the direction and item on the card; the
  * merge question's ask naming that direction, or an unclear kept reading of

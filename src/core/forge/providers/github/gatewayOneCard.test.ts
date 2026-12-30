@@ -284,7 +284,7 @@ describe("an intake send task's reply on its own project", () => {
     body: '{"body":"Thanks."}',
   };
 
-  it("goes with no card when it names a heard direction, and waits on the approval card when it names none", async () => {
+  it("goes with no card when it names a confirmed direction, and waits on the approval card when it names none", async () => {
     const { writeAs, presented, seen } = await oneCard(true, heardDirection());
     const before = seen.length;
     const named = (

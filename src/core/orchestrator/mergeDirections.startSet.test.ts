@@ -64,7 +64,7 @@ async function harbor() {
   return { h, repo: repo.id, run };
 }
 
-it("sets merging by itself on an unstarted task from a heard direction's item, and keeps both on its policy", async () => {
+it("sets merging by itself on an unstarted task from a confirmed direction's item, and keeps both on its policy", async () => {
   const { h, repo, run } = await harbor();
   seedTask(h.tasks, {
     id: "main-fix",
@@ -209,7 +209,7 @@ it("starts a crewmate merging by itself under the cited item, and tells it to as
 // merging of its own started at once, so d:d-9yi5fx item 1 could no longer
 // set it and the repair asked before merging. The captain chose that the
 // spawn carry every citation itself, "so that we can save a wake and a turn".
-it("refuses a change spawned with its merging unset in a project that asks first while a heard direction is served, and starts the same call citing the direction for merging and care with no wake", async () => {
+it("refuses a change spawned with its merging unset in a project that asks first while a confirmed direction is served, and starts the same call citing the direction for merging and care with no wake", async () => {
   const { h, repo, run } = await harbor();
   // The project the held batch's repair ran in asks before merging.
   h.repos.configure(repo, { autonomy: false });

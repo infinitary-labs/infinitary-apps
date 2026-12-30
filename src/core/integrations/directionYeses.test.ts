@@ -1,6 +1,6 @@
 /**
  * INF-8232's plan, part 3: Settings -> Integrations lists "one line per
- * project whose heard directions pass writes, plus one for Everywhere". Only
+ * project whose confirmed directions pass writes, plus one for Everywhere". Only
  * the captain's own directions heard from them count, as a crewmate is
  * served them (`keptYeses`); a First mate only one, an unheard one and a
  * retired one let no write go.

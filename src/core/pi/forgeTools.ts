@@ -13,6 +13,7 @@ import {
   MERGE_REPAIR_IMPACTS,
 } from "@shared/checkRepair";
 import { type RetiredStory, retiredStorySchema } from "@shared/retiredStory";
+import { listReviewThreadsInput, setReviewThreadInput } from "@shared/reviewThreads";
 import { WORKFLOW_RUNS_A_READ } from "@shared/workflowRuns";
 import { Type } from "typebox";
 import { appTool } from "../axi/appToolWords";
@@ -727,4 +728,50 @@ export const GITHUB_WRITE_TOOL = crewmateTool({
   bind: ({ onGithubWrite }) =>
     onGithubWrite &&
     (async (params, signal) => ({ text: await callWithSignal(onGithubWrite, [params], signal) })),
+});
+
+export const GITHUB_REVIEW_THREADS_TOOL = crewmateTool({
+  name: "github_review_threads",
+  label: "List GitHub review threads",
+  description:
+    "List review thread node IDs, resolution, permissions and first comment links on your own GitHub pull request. Follow nextCursor for more results.",
+  parameters: Type.Object({
+    pullNumber: zodParameter<number>(listReviewThreadsInput.shape.pullNumber, {
+      description: "Your task's pull request number",
+    }),
+    after: Type.Optional(Type.String({ description: "The previous page's nextCursor" })),
+  }),
+  bind: ({ onListReviewThreads }) =>
+    onListReviewThreads &&
+    (async (params, signal) => ({
+      text: await callWithSignal(
+        onListReviewThreads,
+        [parseWithZodRefusal(listReviewThreadsInput, params)],
+        signal,
+      ),
+    })),
+});
+
+export const GITHUB_SET_REVIEW_THREAD_TOOL = crewmateTool({
+  name: "github_set_review_thread",
+  label: "Set GitHub review thread resolution",
+  description: `Resolve or unresolve one review thread on your task's own open GitHub pull request. Resolve only after replying. Requires GitHub's permission for that thread. Does not reply or merge. If the result is uncertain, read the thread with ${appTool("github_review_threads")} before trying again.`,
+  parameters: Type.Object({
+    pullNumber: zodParameter<number>(setReviewThreadInput.shape.pullNumber, {
+      description: "Your task's pull request number",
+    }),
+    threadId: Type.String({
+      description: "A review thread node ID from the list, not a comment ID",
+    }),
+    resolution: zodParameter<"resolve" | "unresolve">(setReviewThreadInput.shape.resolution),
+  }),
+  bind: ({ onSetReviewThread }) =>
+    onSetReviewThread &&
+    (async (params, signal) => ({
+      text: await callWithSignal(
+        onSetReviewThread,
+        [parseWithZodRefusal(setReviewThreadInput, params)],
+        signal,
+      ),
+    })),
 });

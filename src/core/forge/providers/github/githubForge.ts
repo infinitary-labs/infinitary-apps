@@ -5,6 +5,8 @@ import { branchComparePage, forgePlace, GITHUB_COM, isGitHubEnterpriseCloud } fr
 import { notSignedInText } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PullReviewer } from "@shared/pullReview";
+import type { ListReviewThreadsInput, SetReviewThreadInput } from "@shared/reviewThreads";
+import { z } from "zod";
 import { requestAbort } from "../../../session/requestLimit";
 import {
   type ApiProject,
@@ -59,6 +61,7 @@ import { readProjectAccess } from "./projectAccess";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
+import { listReviewThreads, setReviewThread } from "./reviewThreads";
 import { GitHubRunCalls } from "./runCalls";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
@@ -1236,6 +1239,70 @@ export class GitHubForge implements Forge {
     );
   }
 
+  listReviewThreads(input: ListReviewThreadsInput) {
+    const pull = {
+      owner: this.owner(),
+      name: this.location.name as string,
+      number: input.pullNumber,
+    };
+    return listReviewThreads(
+      (query, variables) => this.reviewThreadData(query, variables),
+      pull,
+      input,
+    );
+  }
+
+  setReviewThread(input: SetReviewThreadInput, branch: string, beforeSend: () => void) {
+    const owner = this.owner();
+    const name = this.location.name as string;
+    const head = { branch, repository: this.location.source?.fullName ?? `${owner}/${name}` };
+    return setReviewThread(
+      (query, variables, permit) => this.reviewThreadData(query, variables, permit),
+      { owner, name, number: input.pullNumber },
+      input,
+      head,
+      beforeSend,
+    );
+  }
+
+  private async reviewThreadData(
+    query: string,
+    variables: Record<string, unknown>,
+    beforeSend?: () => void,
+  ): Promise<unknown> {
+    const answer = await this.apiCall(
+      "POST",
+      "/graphql",
+      JSON.stringify({ query, variables }),
+      githubGraphqlUrl(this.base),
+      beforeSend,
+    );
+    if (answer.status !== 200) throw answerFailureOf(answer, "POST", "/graphql", this.place);
+    let envelope: unknown;
+    try {
+      envelope = JSON.parse(answer.body);
+    } catch {
+      throw new ForgeError("refused", "GitHub did not return a JSON review thread response.");
+    }
+    const parsed = z
+      .object({
+        data: z.unknown(),
+        errors: z.array(z.object({ type: z.string().optional() })).optional(),
+      })
+      .safeParse(envelope);
+    if (!parsed.success || !parsed.data.data || parsed.data.errors?.length) {
+      if (parsed.success && parsed.data.errors?.some(({ type }) => type === "RATE_LIMITED"))
+        throw answerFailureOf({ ...answer, status: 429 }, "POST", "/graphql", this.place);
+      if (
+        parsed.success &&
+        parsed.data.errors?.some(({ type }) => type === "FORBIDDEN" || type === "UNAUTHORIZED")
+      )
+        throw new ForgeError("permission", "GitHub refused access to the review thread.");
+      throw new ForgeError("refused", "GitHub did not return a complete review thread response.");
+    }
+    return parsed.data.data;
+  }
+
   async ownComments(number: number, marker: string): Promise<ForgeComment[]> {
     const viewer = await this.viewerLogin();
     // With no account to match, every comment would read as someone else's and be written again.
@@ -1599,31 +1666,32 @@ export class GitHubForge implements Forge {
   }
 
   /** The gateway's raw call: every status answers, redirects are never followed, the body is bounded. */
-  private async apiCall(method: string, path: string, body?: string): Promise<ForgeApiResponse> {
+  private async apiCall(
+    method: string,
+    path: string,
+    body?: string,
+    url = `${this.base}${path}`,
+    beforeSend?: () => void,
+  ): Promise<ForgeApiResponse> {
     const token = await this.options.token();
     if (!token) {
       throw new ForgeError("sign-in", notSignedInText(this.place, this.host ?? GITHUB_COM));
     }
+    beforeSend?.();
     let response: Response;
     try {
-      response = await fetchWithin(
-        this.fetcher,
-        REQUEST_TIMEOUT_MS,
-        this.place,
-        `${this.base}${path}`,
-        {
-          method,
-          redirect: "manual",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": API_VERSION,
-            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-          },
-          ...(body === undefined ? {} : { body }),
-          ...requestAbort(),
+      response = await fetchWithin(this.fetcher, REQUEST_TIMEOUT_MS, this.place, url, {
+        method,
+        redirect: "manual",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": API_VERSION,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         },
-      );
+        ...(body === undefined ? {} : { body }),
+        ...requestAbort(),
+      });
       return await this.readAnswer(response);
     } catch (caught) {
       // A lost body is the same transport failure as lost headers. Definite

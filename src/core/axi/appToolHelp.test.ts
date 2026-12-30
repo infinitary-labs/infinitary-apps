@@ -345,15 +345,15 @@ function isListType(type: string): boolean {
 
 describe("task command help gives back what each typed tool's schema gives", () => {
   /**
-   * Formal verification (bounded check): every flag of every one of the 28
+   * Formal verification (bounded check): every flag of every one of the
    * bridged tools, as a crewmate on commands is served them, at every depth,
    * in concise help and in `--full` help.
    * Rule: a verb's help gives back each of its schema's fields with its type,
    * whether it is required, each allowed value and each limit, required
    * flags first, and no field is left out (INF-11338).
    */
-  it("gives back every field, requirement, allowed value and limit of all 28 tools, concise and full", async () => {
-    expect(VERBS).toHaveLength(28);
+  it("gives back every field, requirement, allowed value and limit of all bridged tools, concise and full", async () => {
+    expect(VERBS).toHaveLength(30);
     let jsonFlags = 0;
     for (const { command, verb, spec } of VERBS) {
       for (const argv of [

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "github-review-thread-resolution",
+      "kind": "feature",
+      "title": "Crewmates can resolve GitHub review threads",
+      "body": "On their own GitHub pull request, crewmates can resolve a review thread after replying when your GitHub sign-in has permission. This does not grant permission to merge.",
+      "area": "crewmates",
+      "noPicture": "Thread resolution happens on GitHub; the app adds no screen or control.",
+      "noDocsSite": "The setup for the Pull request comments runbook is unchanged. The new crew commands are documented in the forge manual.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

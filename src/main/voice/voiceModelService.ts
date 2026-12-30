@@ -48,6 +48,29 @@ export const VOICE_MODEL_FILE_BYTES: Readonly<Record<VoiceModelFile, number>> = 
   "onnx/decoder_model_merged_q4.onnx": 334_147_222,
 };
 
+/** One file of a model: where it comes from, where it goes and its exact size. */
+export type ModelFile = { model: string; file: string; url: string; bytes: number };
+
+const filesOf = (
+  model: string,
+  repo: string,
+  revision: string,
+  bytes: Readonly<Record<string, number>>,
+): ModelFile[] =>
+  Object.entries(bytes).map(([file, size]) => ({
+    model,
+    file,
+    url: `https://huggingface.co/${repo}/resolve/${revision}/${file}`,
+    bytes: size,
+  }));
+
+export const WHISPER_FILES: readonly ModelFile[] = filesOf(
+  VOICE_MODEL_ID,
+  VOICE_MODEL_REPO,
+  VOICE_MODEL_REVISION,
+  VOICE_MODEL_FILE_BYTES,
+);
+
 /**
  * The share of the run's bytes between two progress events. An event per
  * network chunk would send the window about 20,000 messages for the whole
@@ -59,8 +82,8 @@ type FetchImpl = (url: string) => Promise<Response>;
 
 type VoiceModelDeps = {
   fetchImpl?: FetchImpl;
-  /** The sizes the bar counts against; tests serve files smaller than the model's. */
-  fileBytes?: Readonly<Record<VoiceModelFile, number>>;
+  /** What a download brings; the bar counts against the sizes. */
+  files?: () => Promise<readonly ModelFile[]>;
 };
 
 /**
@@ -74,7 +97,7 @@ type VoiceModelDeps = {
  */
 export class VoiceModelService {
   private readonly fetchImpl: FetchImpl;
-  private readonly fileBytes: Readonly<Record<VoiceModelFile, number>>;
+  private readonly files: () => Promise<readonly ModelFile[]>;
   // One shared download at a time; concurrent callers await the same run.
   private inFlight: Promise<void> | null = null;
   private readonly progressListeners = new Set<(progress: VoiceDownloadProgress) => void>();
@@ -84,23 +107,24 @@ export class VoiceModelService {
     deps: VoiceModelDeps = {},
   ) {
     this.fetchImpl = deps.fetchImpl ?? ((url) => fetch(url));
-    this.fileBytes = deps.fileBytes ?? VOICE_MODEL_FILE_BYTES;
+    this.files = deps.files ?? (async () => WHISPER_FILES);
   }
 
-  modelDir(): string {
-    return join(this.modelsDir, VOICE_MODEL_ID);
+  private pathOf(file: ModelFile): string {
+    return join(this.modelsDir, file.model, file.file);
+  }
+
+  private async missing(files: readonly ModelFile[]): Promise<ModelFile[]> {
+    const missing: ModelFile[] = [];
+    for (const file of files) {
+      const info = await stat(this.pathOf(file)).catch(() => null);
+      if (!info?.isFile() || info.size === 0) missing.push(file);
+    }
+    return missing;
   }
 
   async modelReady(): Promise<boolean> {
-    for (const file of VOICE_MODEL_FILES) {
-      try {
-        const info = await stat(join(this.modelDir(), file));
-        if (!info.isFile() || info.size === 0) return false;
-      } catch {
-        return false;
-      }
-    }
-    return true;
+    return (await this.missing(WHISPER_FILES)).length === 0;
   }
 
   /**
@@ -118,7 +142,7 @@ export class VoiceModelService {
   }
 
   /**
-   * Downloads any missing manifest files from the pinned revision. Each file
+   * Downloads any missing files from their pinned revisions. Each file
    * streams to a `.partial` sibling and renames only on success, so an
    * interrupted download never leaves a half-file that `modelReady()` would
    * wrongly accept. Single-flight.
@@ -147,50 +171,40 @@ export class VoiceModelService {
    * file's end reads exactly 1 whatever the host sent.
    */
   private async runDownload(): Promise<void> {
-    const missing: VoiceModelFile[] = [];
-    for (const file of VOICE_MODEL_FILES) {
-      try {
-        const info = await stat(join(this.modelDir(), file));
-        if (info.isFile() && info.size > 0) continue;
-      } catch {}
-      missing.push(file);
-    }
+    const missing = await this.missing(await this.files());
     if (missing.length === 0) return;
 
-    const runBytes = missing.reduce((sum, file) => sum + this.fileBytes[file], 0);
+    const runBytes = missing.reduce((sum, file) => sum + file.bytes, 0);
     let doneBytes = 0;
     let shown = 0;
-    const report = (file: VoiceModelFile, fileIndex: number, bytes: number, fileEnd: boolean) => {
+    const report = (fileIndex: number, bytes: number, fileEnd: boolean) => {
       const fraction = bytes / runBytes;
       if (fileEnd ? fraction === shown : fraction - shown < VOICE_PROGRESS_STEP) return;
       shown = fraction;
       this.emitProgress({
-        file,
+        file: (missing[fileIndex] as ModelFile).file,
         fileIndex,
         fileCount: missing.length,
         fraction,
       });
     };
 
-    for (let i = 0; i < missing.length; i++) {
-      const file = missing[i] as VoiceModelFile;
-      const size = this.fileBytes[file];
+    for (const [i, file] of missing.entries()) {
       await this.downloadFile(file, (received) =>
-        report(file, i, doneBytes + Math.min(received, size), false),
+        report(i, doneBytes + Math.min(received, file.bytes), false),
       );
-      doneBytes += size;
-      report(file, i, doneBytes, true);
+      doneBytes += file.bytes;
+      report(i, doneBytes, true);
     }
   }
 
-  private async downloadFile(file: string, onReceived: (bytes: number) => void): Promise<void> {
-    const url = `https://huggingface.co/${VOICE_MODEL_REPO}/resolve/${VOICE_MODEL_REVISION}/${file}`;
-    const response = await this.fetchImpl(url);
+  private async downloadFile(file: ModelFile, onReceived: (bytes: number) => void): Promise<void> {
+    const response = await this.fetchImpl(file.url);
     if (!response.ok) {
-      throw new Error(`Could not download ${file} (HTTP ${response.status}).`);
+      throw new Error(`Could not download ${file.file} (HTTP ${response.status}).`);
     }
 
-    const target = join(this.modelDir(), file);
+    const target = this.pathOf(file);
     const partial = `${target}.partial`;
     await mkdir(dirname(target), { recursive: true });
 

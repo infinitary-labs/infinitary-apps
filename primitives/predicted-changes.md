@@ -26,7 +26,7 @@ The one exception waits on purpose: a press that closes a card is held 4 seconds
 
 ## Owner and entry points
 
-- The table: `CHANGE_PRESSES`, `NOT_YET_MOVED` and `unclassedChanges` in [`../src/shared/changePresses.ts`](../src/shared/changePresses.ts), keyed by the contract's change channels.
+- The table: `CHANGE_PRESSES` and `unclassedChanges` in [`../src/shared/changePresses.ts`](../src/shared/changePresses.ts), keyed by the contract's change channels.
   Its Settings rows, for sign-ins, devices, models, secrets, upkeep and knowledge too, stand in [`../src/shared/settingsChangePresses.ts`](../src/shared/settingsChangePresses.ts).
 - What a press draws and what shows it was done, which the phones replay from the same fixture:
   - for cards, `foldCards` and `cardEvidence` in [`../src/shared/intents.ts`](../src/shared/intents.ts);
@@ -63,12 +63,19 @@ The one exception waits on purpose: a press that closes a card is held 4 seconds
   `useTaskChange` in [`../src/renderer/src/app/useTaskChange.ts`](../src/renderer/src/app/useTaskChange.ts) is `sendChange` for a task's control that says a refusal in its own line and may leave the screen before the answer:
   on a record,
   a card or a panel's page.
+  `sendForAnswer` is `sendPress` for a change the window draws nothing of:
+  its control reads as working until the answer, or until the words of why it was not made.
 - The tasks: every running read of a board, a record or a transcript is held as the first mate's computer sent it in [`../src/renderer/src/app/homeTasks.ts`](../src/renderer/src/app/homeTasks.ts),
   and [`../src/renderer/src/plugins/reads/appExecutor.ts`](../src/renderer/src/plugins/reads/appExecutor.ts) hands each reader that value with the presses drawn over it, with no read of its own.
 
-- A saved view in Settings:
+- A saved view, in Settings, on Settings' pages on a phone's browser, and on a shared card's link:
   `useSettingSave` in [`../src/renderer/src/settings/useSettingSave.ts`](../src/renderer/src/settings/useSettingSave.ts),
   over `SettingSave` in [`../src/renderer/src/settings/settingSave.ts`](../src/renderer/src/settings/settingSave.ts).
+  One outside Settings hands it `sayElsewhere`, where its words go once it is gone.
+- The controls that only work until the answer:
+  a task's browser (`askBrowser` in [`../src/renderer/src/cards/browserAsks.ts`](../src/renderer/src/cards/browserAsks.ts)),
+  a call on another device (`endOtherCall` in [`../src/renderer/src/call/callElsewhere.ts`](../src/renderer/src/call/callElsewhere.ts)) and a panel's own buttons (`sendPanelAsk` in [`../src/renderer/src/plugins/panelAsks.ts`](../src/renderer/src/plugins/panelAsks.ts)).
+- The check: [`../scripts/press-door.ts`](../scripts/press-door.ts), which `pnpm check` runs.
 
 One writer: `predictedCards.ts` alone writes the drawn cards, threads, last turn and first mate's turn, and each saved view in Settings has one `SettingSave`.
 Code that needs what the first mate's computer really holds reads `homeCardsOf`, `homeThreadOf` or `homeTurnOf`, or a saved view's `saved`.
@@ -177,9 +184,10 @@ A send that did not get through leaves the card open; a crash sends nothing.
 The cases and the choices that wait are one fixture, `PressWait.json` beside the phone kits' others, which every app with this Undo replays.
 A phone's own Undo after a swipe is its deck's ([the iPhone app](../docs/ios.md), "Cards on the phone").
 
-### A saved view in Settings
+### A saved view
 
-Each part of Settings reads one view, such as the accounts or the summary point, and `useSettingSave` keeps it.
+Each part of Settings reads one view, such as the accounts or the summary point, and `useSettingSave` keeps it;
+a shared card's link and the notes that came in from it are kept the same way.
 `value` is the view with its presses drawn over it, and `saved` is the last one the first mate's computer sent.
 
 - `save` sends a write whose answer is the new view; `send` sends one whose answer says only that it was done, and reads the view again.
@@ -199,7 +207,7 @@ Something with an effect of its own, such as what is read again when the view ch
 
 ### Classing a change
 
-A change request that joins the contract needs a row in `CHANGE_PRESSES`, or `pnpm check` fails.
+A change request that joins the contract needs a row in `CHANGE_PRESSES`, or the typecheck and `pnpm check` fail.
 Pick the first that is true:
 
 1. `at-press`: the request alone says what changes on screen.
@@ -214,7 +222,22 @@ Pick the first that is true:
 3. `nothing`: the person changed nothing they are looking at.
    Say why.
 
-`NOT_YET_MOVED` names the requests whose presses still wait for their answer; it only shrinks.
+A request drawn in one use and only answered in another, such as a rule edited and one newly made, is `at-press`.
+Where the press is only answered, it goes through `sendForAnswer`, and `WAITS` in `scripts/press-door.ts` names that use with why.
+
+The check refuses, by file and line:
+
+- a change request a window can send that has no class, and a row for one that is gone;
+- a request shown at the press that is made outside what draws it,
+  which is a saved view's writer, or `sendPress`, `sendChange` or `useTaskChange` for cards, messages and tasks;
+- a control that puts what it asks for in a state of its own beside the request;
+- a use named in `WAITS` that no longer waits, and a read that names a change.
+
+It reads the source by names and follows a request through the functions that hand it on.
+It cannot see one passed as a bare value through props,
+a `draw` that says the wrong thing,
+a guess kept in the window's store or worked out as a component renders,
+or a control that shows nothing while it works; the journeys below hold those.
 
 ## Authority
 
@@ -244,6 +267,16 @@ What a request may do, and to whom it answers, stays with its owner.
   the row and the record at once ([the task board](../docs/task-board.md),
   [the record](../docs/task-record.md)).
 - A crewmate: a line to it and the stop of its turn ([the Crewmate tab](../docs/task-card-tabs.md)).
+- The Tasks row: a click on a row whose card is put aside brings the card back at the press, and one that is refused leaves it put aside and says why.
+- A shared card's link:
+  whether it shows the decision,
+  each social preview and a note removed are drawn;
+  making,
+  updating and ending the link work until the share service answers ([card links](../docs/card-links.md)).
+- A task's browser: Stop, Open again, Back, Forward and Reload work until its computer answers, never read as done ([the task browser](../docs/task-browser.md)).
+- A call on another device: End works until the call is over ([calls](../docs/live-voice/a-call-on-another-device.md)).
+- A panel: its header's dot reads as working while a press in it waits for its own work, a connected service or a setting ([panels](../docs/ui-plugins.md)).
+  What a panel asks by itself, such as on a timer, shows nothing.
 - A window on another computer and the page in a browser take the same path as the first mate's own window ([the view](../docs/view.md), [the browser door](../docs/browser-door.md)).
 - The phones keep a ledger of their own with the same rules ([the iPhone app](../docs/ios.md), "Changes show at the tap").
 
@@ -289,7 +322,9 @@ A press whose answer was lost, in a part of Settings since left, is said there a
 - The card panel over other apps, and a card's thread.
 - The last turn above the message box, and the conversation view.
 - The Tasks panel, the board, a task's record and its Crewmate tab, and a panel of the person's own that runs or pins a task.
-- Every switch, picker and row action in Settings.
+- Every switch, picker and row action in Settings, on a phone's browser too.
+- The share panel of a card, and the notes that came in from its link.
+- A task's browser, a call on another device and every panel's own buttons.
 
 ## Checks
 
@@ -298,7 +333,9 @@ A press whose answer was lost, in a part of Settings since left, is said there a
   and a record kept behind the Crewmate tab does not say it again as it returns.
 - [`../tests/browser/crewmate-tab-unread-send.test.tsx`](../tests/browser/crewmate-tab-unread-send.test.tsx):
   a line sent before its transcript is read shows once, in the tab and beside the browser page, and a refusal gives its words back.
-- [`../src/shared/changePresses.test.ts`](../src/shared/changePresses.test.ts): every change request a window can send has a class or is named as not yet moved.
+- [`../src/shared/changePresses.test.ts`](../src/shared/changePresses.test.ts): every change request a window can send has a class.
+- [`../tests/press-door.test.ts`](../tests/press-door.test.ts): what the check passes and what it refuses.
+- [`../tests/e2e/last-presses.spec.ts`](../tests/e2e/last-presses.spec.ts): a Tasks row, a share switch, a task's browser and a panel's button over a held, cut and slowed link.
 - [`../src/renderer/src/app/pressLedger.bounded.test.ts`](../src/renderer/src/app/pressLedger.bounded.test.ts):
   every order of one or two presses on two cards,
   their answers,

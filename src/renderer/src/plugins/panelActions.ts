@@ -18,6 +18,7 @@ import { sendChange } from "../app/predictedCards";
 import type { TaskChange } from "../app/useTaskChange";
 import { frameHoldsFocus } from "./frames/frameFocus";
 import type { FramePage } from "./frames/pageSettling";
+import { panelAskPlace, sendPanelAsk } from "./panelAsks";
 import { framePanelCardAction, PANEL_CARD_ACTIONS, PANEL_CARD_VIEW_ACTIONS } from "./panelCards";
 import {
   framePointAction,
@@ -162,9 +163,11 @@ export function framePanelActions(page: FramePanelPage): {
       // is looked for in the frame of the page that asks (docs/ui-plugins.md).
       const frame = made?.frame ?? (() => null);
       const gate = draft ? never : () => frameHoldsFocus(frame);
+      const ask = <T>(send: () => Promise<T>): Promise<T> =>
+        draft ? send() : sendPanelAsk(frame(), panelAskPlace(panel.id, card), send);
       if (id === PANEL_SERVER_ACTION && server) {
         const call = serverCallSchema.parse(value);
-        return server(call.action, call.input);
+        return ask(() => server(call.action, call.input));
       }
       if (id === PANEL_FILES_SHOW_ACTION && showFile) {
         const { id: fileId } = fileShowSchema.parse(value);
@@ -173,7 +176,8 @@ export function framePanelActions(page: FramePanelPage): {
         return showFile(fileId, frame());
       }
       if (id === PANEL_INTEGRATIONS_ACTION && integrations) {
-        return integrations(panelIntegrationsRequestSchema.parse(value));
+        const request = panelIntegrationsRequestSchema.parse(value);
+        return ask(() => integrations(request));
       }
       if (id === PANEL_KEY_CLICK_ACTION && !draft) {
         const command = keyClickSchema.parse(value);
@@ -199,7 +203,7 @@ export function framePanelActions(page: FramePanelPage): {
           ),
         )(id, value);
       if (id === PANEL_SETTINGS_ACTION && changes)
-        return frameSettingsAction(panelSettings(panel, gate))(value);
+        return ask(() => frameSettingsAction(panelSettings(panel, gate))(value));
       if (id.startsWith("rail.")) return rail(id, value, made);
       if (draft) return draftCardAction(id, value);
       return framePanelCardAction(panel.id, frame, card)(id, value);

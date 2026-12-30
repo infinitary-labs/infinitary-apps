@@ -36,6 +36,7 @@ import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shar
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ChipLead } from "../accounts/BrandMark";
 import { choicesForUseOn, UseOnPanel, useUseOnProjects } from "../accounts/UseOnPanel";
+import { sendForAnswer } from "../app/predictedCards";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
@@ -727,7 +728,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       return;
     }
     void ask(rowAt(row, "other"), async () => {
-      const { id, view: next } = await answer();
+      const { id, view: next } = await sendForAnswer(answer);
       if (id) setOpen(id);
       take(next);
     });
@@ -1163,10 +1164,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                 focusWithRing(editing.trigger);
               }}
               onSave={async (runs, expected) => {
-                const next = await window.infinitary.integrations.configure(integration.id, {
-                  runs,
-                  expected,
-                });
+                const next = await sendForAnswer(() =>
+                  window.infinitary.integrations.configure(integration.id, { runs, expected }),
+                );
                 if (!next.refreshPending) take(next);
                 setError(next.refreshPending ? m.integrationsMcpEditRefreshPending() : null);
               }}
@@ -1694,7 +1694,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
           )}
           {inbox && (
             <InboxDeleteRow
-              onDelete={() => window.infinitary.integrations.remove(inbox.id).then(take)}
+              onDelete={() =>
+                sendForAnswer(() => window.infinitary.integrations.remove(inbox.id)).then(take)
+              }
             />
           )}
         </div>

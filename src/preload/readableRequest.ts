@@ -132,6 +132,10 @@ export const REQUEST_COPY = {
   "inf:task:steer": { fallback: "", prefix: "" },
   // The task browser's address field words a failure with no reason itself.
   "inf:browser:input": { fallback: "", prefix: "" },
+  // The Browser view words a failure with no reason itself.
+  "inf:browser:stop": { fallback: "", prefix: "" },
+  "inf:browser:reopen": { fallback: "", prefix: "" },
+  "inf:call:end": PRESS,
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { shownEntry } from "../../app/stack";
 import { COLUMN_ATTRIBUTE } from "../../app/stage/columnFocus";
 import { useShellStore } from "../../app/store";
+import { resetShell, throughDoor } from "../../app/storeTestKit";
 import { openBuildsOn, openTask, openTaskFromKey, openTaskOn } from "./openTask";
 
 const navigation = vi.hoisted(() => ({ board: undefined as TaskBoard | undefined }));
@@ -51,6 +52,66 @@ describe("opening a task", () => {
     }
     expect(shell.focusCard).not.toHaveBeenCalled();
     expect(shell.openRecord).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * "clicking to put aside a card ... almost every action i take has a delay", and the approved
+ * plan's "Clicking a Tasks row whose card is put aside shows that card at the press".
+ */
+describe("opening a task whose card is put aside", () => {
+  const away = (id: string, taskId: string): Card => ({
+    id,
+    taskId,
+    author: "firstmate",
+    priority: 40,
+    title: "Which port",
+    meta: "Waiting on you",
+    body: "",
+    actions: [{ id: "ok", label: "8080", default: true }],
+    status: "ready",
+    minimized: true,
+    createdAt: 1,
+  });
+  const boardWith = (id: string) =>
+    ({ tasks: [{ id: "t9", status: "open", waitingCardId: id }] }) as unknown as TaskBoard;
+  const pressRow = () => {
+    const held = Promise.withResolvers<void>();
+    const minimize = vi.fn(() => held.promise);
+    const list = vi.fn(async () => useShellStore.getState().cards);
+    const infinitary = throughDoor({ cards: { minimize, list } });
+    vi.stubGlobal("window", { infinitary });
+    navigation.board = boardWith("ask-port");
+    useShellStore.setState({ cards: [away("other", "t8"), away("ask-port", "t9")], cardIndex: 0 });
+    const opened = openTask({ taskId: "t9" });
+    return { opened, minimize, refuse: (words: string) => held.reject(new Error(words)) };
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    navigation.board = undefined;
+    resetShell();
+  });
+
+  it("shows the card before the home has answered", async () => {
+    const { minimize } = pressRow();
+    await vi.waitFor(() => expect(shownEntry(useShellStore.getState())?.id).toBe("ask-port"));
+    expect(minimize).toHaveBeenCalledWith("ask-port", false);
+    expect(useShellStore.getState().records).toEqual([]);
+  });
+
+  it("puts it aside again and says why when the home refuses", async () => {
+    const { opened, minimize, refuse } = pressRow();
+    await vi.waitFor(() => expect(minimize).toHaveBeenCalled());
+    refuse("The card closed meanwhile.");
+    await opened;
+    await vi.waitFor(() =>
+      expect(useShellStore.getState().cards.every((card) => card.minimized)).toBe(true),
+    );
+    expect(useShellStore.getState().pressNotice).toMatchObject({
+      card: "ask-port",
+      words: expect.stringContaining("The card closed meanwhile."),
+    });
   });
 });
 

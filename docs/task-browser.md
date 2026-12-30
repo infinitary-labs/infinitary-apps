@@ -1243,6 +1243,8 @@ When the task's browser has stopped and may be opened again (`canOpenAgain`), an
 The view compares the door's browser with the task's (`attachmentStanding`): the same one, open or stopped, opens as the record's Open would; one that stopped and was followed by a newer one (`replaced`), or ended by the app's quit (`restarted`), opens with a line under the row saying so, above whatever the task's browser is now.
 The card's line says `this card's browser has stopped` in both cases.
 
+Stop, Open again, Back, Forward and Reload read as working from the press until the browser's computer answers, and say a refusal under the row (`askBrowser`, `src/renderer/src/cards/browserAsks.ts`).
+
 ### After a restart
 
 A stopped browser's page is kept with its task (`KeptPages`, `src/core/browser/keptPages.ts`): one owner-only file, `browser.json`, in the task's own folder on the computer that runs its browser, beside its registered stops (`docs/leftover-programs.md`).

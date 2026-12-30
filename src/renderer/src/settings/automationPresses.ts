@@ -11,6 +11,9 @@ type Rules = AutomationRule[];
 /** The place Pause all's refusal stands at. */
 export const PAUSE_ALL = "pause-all";
 
+/** The place a rule's saved form waits at, and its refusal stands at. */
+export const ruleSavePlace = (id: string) => `save:${id}`;
+
 /** The rules with this one as the home answered it, a new one last until the list is read again. */
 function withRule(rules: Rules, rule: AutomationRule): Rules {
   return rules.some(({ id }) => id === rule.id)
@@ -71,7 +74,7 @@ export function useAutomationRules() {
     if (!rules) throw new Error(m.settingsAutomationUnreadable());
     return rules;
   });
-  const { apply, refresh, save, send, orSay, value, saved, errors } = writer;
+  const { apply, refresh, save, send, orSay, value, saved, errors, working } = writer;
   home.current = saved ?? [];
   useEffect(
     () =>
@@ -112,6 +115,7 @@ export function useAutomationRules() {
     rules: value,
     failed,
     errors,
+    working,
     refresh,
     setState: (id: string, change: "pause" | "resume") =>
       press(
@@ -132,7 +136,7 @@ export function useAutomationRules() {
      */
     saveRule: async (request: AutomationSave, when: string | undefined) => {
       const { id } = request;
-      const at = `save:${id ?? "new"}`;
+      const at = ruleSavePlace(id ?? "new");
       let answer: AutomationRule | undefined;
       await orSay(
         press(
@@ -147,6 +151,9 @@ export function useAutomationRules() {
       );
       return answer?.id ?? id;
     },
+    /** A rule kept in a file, as its newest commit has it: what that comes to is the home's to say. */
+    applyFile: (id: string, commit: string) =>
+      press(() => window.infinitary.automation.apply(id, commit), undefined, rowAt(id, "file")),
     remove: (id: string) =>
       send(
         () => plain(() => window.infinitary.automation.delete(id)),

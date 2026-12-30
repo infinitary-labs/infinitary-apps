@@ -1135,6 +1135,7 @@
   "cardSharePostsScripts": "Cette carte exécute des scripts, le lien affiche donc la même image que tous les autres liens.",
   "cardSharePreview": "La page que les gens voient",
   "cardShareReading": "Lecture…",
+  "cardShareRecoveryHint": "Fermez ceci puis rouvrez-le pour voir ce qui a été enregistré.",
   "cardShareRefusedChanged": "La carte a changé pendant que ce panneau était ouvert. Vérifiez la page ci-dessus, puis appuyez de nouveau.",
   "cardShareRefusedClosed": "Le partage par lien est fermé pour le moment. Rien n’a été envoyé.",
   "cardShareRefusedDisabled": "Votre organisation a désactivé le partage de cartes sous forme de liens.",

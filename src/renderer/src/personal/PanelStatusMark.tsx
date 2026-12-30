@@ -452,7 +452,7 @@ function FailingSection({
   );
 }
 
-/** A section's button, off while its press is on its way. */
+/** A section's button, working while its press is on its way. */
 function PressButton({
   label,
   press,
@@ -467,7 +467,8 @@ function PressButton({
     <Button
       variant="secondary"
       size="sm"
-      disabled={disabled || pressing}
+      disabled={disabled}
+      pending={pressing}
       onClick={() => {
         setPressing(true);
         void press().finally(() => setPressing(false));

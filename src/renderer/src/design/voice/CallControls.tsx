@@ -72,7 +72,11 @@ export type CallFace = {
 /** A call on another of the captain's devices, as its controls draw it. */
 export type OtherCallFace = {
   /** Which device it is on, such as "Studio is on a call". */
-  words: string;
+  device: string;
+  /** End was pressed here and the call is not over yet: Working... stands in the device's place. */
+  ending: boolean;
+  /** Why the End pressed here was not made, in the device's place until it is pressed again. */
+  refused: string | null;
   onEnd: () => void;
   /** Why End cannot reach the first mate's computer now, or null. */
   endOff: string | null;
@@ -195,16 +199,19 @@ function EndButton({
   call,
   size,
   off = null,
+  pending = false,
 }: {
   call: Pick<CallFace, "onEnd" | "endKeys">;
   size: number;
   off?: string | null;
+  pending?: boolean;
 }) {
   return (
     <IconButton
       label={m.uiCallEnd()}
       restWords={off ?? undefined}
-      off={off !== null}
+      off={off !== null || pending}
+      aria-busy={pending || undefined}
       tone="danger"
       size={size}
       data-call-end=""
@@ -438,6 +445,10 @@ export function CallRow({
   );
 }
 
+/** What stands beside another device's End: which device, Working... from its press, or why it was not made. */
+const otherCallWords = ({ device, ending, refused }: OtherCallFace): string =>
+  ending ? m.uiButtonPending() : (refused ?? device);
+
 /**
  * The row the message box grows by while a call is on another device: End and
  * which device it is on. That call's microphone, time and Mute are that
@@ -454,10 +465,10 @@ export function OtherCallRow({
   useLeavesFocusTo(ref, leavesFocusTo);
   return (
     // biome-ignore lint/a11y/useSemanticElements: the call's control in the message box, not a form's fields
-    <div ref={ref} className="call-row" role="group" aria-label={call.words} data-other-call="row">
-      <EndButton call={call} size={CALL_BUTTON} off={call.endOff} />
+    <div ref={ref} className="call-row" role="group" aria-label={call.device} data-other-call="row">
+      <EndButton call={call} size={CALL_BUTTON} off={call.endOff} pending={call.ending} />
       <div className="call-level">
-        <RowWords words={call.words} />
+        <RowWords words={otherCallWords(call)} />
       </div>
     </div>
   );
@@ -481,13 +492,13 @@ export function OtherCallChip({
       ref={ref}
       className="call-chip"
       role="group"
-      aria-label={call.words}
+      aria-label={call.device}
       data-other-call="chip"
       style={style}
     >
       <span className="call-dot" aria-hidden="true" />
-      <RowWords words={call.words} />
-      <EndButton call={call} size={CHIP_BUTTON} off={call.endOff} />
+      <RowWords words={otherCallWords(call)} />
+      <EndButton call={call} size={CHIP_BUTTON} off={call.endOff} pending={call.ending} />
     </div>
   );
 }

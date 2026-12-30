@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHANGE_PRESSES, NOT_YET_MOVED, pressOf, unclassedChanges } from "./changePresses";
+import { CHANGE_PRESSES, pressOf, unclassedChanges } from "./changePresses";
 import { invokeContract, VIEW_INVOKE_CHANNELS } from "./ipc";
 
 /**
@@ -12,22 +12,21 @@ describe("the change table", () => {
     (channel) => invokeContract[channel].effect === "change",
   );
 
-  it("classes every change a window can send, or names it as not yet moved", () => {
-    const wrong = unclassedChanges(changing, Object.keys(CHANGE_PRESSES), NOT_YET_MOVED);
+  it("classes every change a window can send", () => {
+    const wrong = unclassedChanges(changing, Object.keys(CHANGE_PRESSES));
     expect(
       wrong,
       "Give each a class in CHANGE_PRESSES (primitives/predicted-changes.md, Classing a change)",
     ).toEqual([]);
   });
 
-  it("names a change with no class, one classed twice, and a line for a change that is gone", () => {
+  it("names a change with no class and a line for a change that is gone", () => {
     expect(
       unclassedChanges(
         ["inf:cards:close", "inf:cards:act", "inf:cards:new"],
         ["inf:cards:close", "inf:cards:act", "inf:cards:gone"],
-        new Set(["inf:cards:act", "inf:cards:left"]),
       ),
-    ).toEqual(["inf:cards:act", "inf:cards:new", "inf:cards:gone", "inf:cards:left"]);
+    ).toEqual(["inf:cards:new", "inf:cards:gone"]);
   });
 
   it("reads each card press off its own request", () => {
@@ -164,9 +163,11 @@ describe("the change table", () => {
    * The approved plan's Settings part: "Class every settings, sign-in, device,
    * model, secret, upkeep and knowledge change channel in the table".
    */
-  it("leaves no Settings change waiting to be moved", () => {
+  it("classes every Settings change", () => {
     const settings =
       /^inf:(settings|accounts|auth|forges|integrations|devices|standby|home-|browsers|models|decisions|live-voice|quota|secrets|retention|knowledge|repos|projects|automation|browser:(sign-ins|private-sites))/;
-    expect([...NOT_YET_MOVED].filter((channel) => settings.test(channel))).toEqual([]);
+    const asked = changing.filter((channel) => settings.test(channel));
+    expect(asked).not.toEqual([]);
+    expect(asked.filter((channel) => CHANGE_PRESSES[channel as never] === undefined)).toEqual([]);
   });
 });

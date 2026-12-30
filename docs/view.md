@@ -914,6 +914,10 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   A change whose own answer never came is refused with a `LostAnswerError`,
   so the window keeps its press drawn until a list read after the drop says whether it was done (`primitives/predicted-changes.md`).
   Only a read asked while the device is still reaching the other Mac - at its start, or in the one attempt right after a drop - waits for that attempt.
+- **A press shows at once**, however long the round trip: what it changes is drawn within a frame, or its control reads as working where only the other Mac can say what comes of it.
+  One made while the other Mac is out of reach is refused where it was made, in words, and nothing is kept to be sent later.
+  Opening what was not read yet, such as a task's record, still waits one round trip.
+  `primitives/predicted-changes.md` owns the rules, and `scripts/press-door.ts` refuses a screen that goes around them.
 - **Catching up**: a welcome that replays sends the missed pushes in order and nothing else is needed.
   A push that skips a number was lost on the way: the link drops that connection and dials again at once from the push it held, so the other Mac replays the rest (`docs/connection.md`, "Catching up").
   `HomeLink` says each welcome to `onWelcoming` before its state turns in reach, with how many pushes it missed, and to `onReplayed` once the last push it sent again is handled; `ViewBackend` says `replaying` from the one to the other, and only when something was missed.

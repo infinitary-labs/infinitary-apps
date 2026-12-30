@@ -36,6 +36,7 @@ import {
 import type { DeviceSignIns } from "@shared/signIns";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { sendForAnswer } from "../app/predictedCards";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
 import { isView, updateThereWords } from "../devices/viewWords";
@@ -557,7 +558,9 @@ function HomeDevicesTab({
         else if (when === "when-back") await edits.removeWhenBack(deviceId);
         else
           await during(`remove:${deviceId}`, async () => {
-            await window.infinitary.devices.remove(deviceId, when).finally(refresh);
+            await sendForAnswer(() => window.infinitary.devices.remove(deviceId, when)).finally(
+              refresh,
+            );
           });
       } catch (caught) {
         setProblem(caught instanceof Error ? caught.message : m.settingsDevicesRemoveFailed());

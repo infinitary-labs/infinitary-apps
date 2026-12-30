@@ -585,6 +585,31 @@
         ]
       },
       {
+        "name": "a lost pin the row shows stays drawn until the open record, read before the drop, shows it",
+        "steps": [
+          {"do": "open", "task": "t-chart"},
+          {"do": "press", "press": "pin", "intent": {"task": "t-chart", "kind": "pin", "on": true}},
+          {"do": "see", "read": "push", "record": {"of": "t-chart", "with": {}}},
+          {"do": "lose", "press": "pin"},
+          {"do": "see", "read": "after", "board": {"of": "t-chart", "with": {"pinnedAt": 1791210000000}}, "pending": ["pin"], "told": []},
+          {"do": "see", "read": "after", "record": {"of": "t-chart", "with": {"pinnedAt": 1791210000000}}, "pending": [], "told": []}
+        ]
+      },
+      {
+        "name": "a lost pin the open record shows undone goes quietly while the row still shows it",
+        "steps": [
+          {"do": "open", "task": "t-chart"},
+          {"do": "press", "press": "pin", "intent": {"task": "t-chart", "kind": "pin", "on": true}},
+          {"do": "press", "press": "unpin", "intent": {"task": "t-chart", "kind": "pin", "on": false}},
+          {"do": "see", "read": "push", "record": {"of": "t-chart", "with": {}}},
+          {"do": "see", "read": "push", "board": {"of": "t-chart", "with": {"pinnedAt": 1791210000000}}, "pending": ["pin", "unpin"]},
+          {"do": "lose", "press": "pin"},
+          {"do": "lose", "press": "unpin"},
+          {"do": "see", "read": "after", "record": {"of": "t-chart", "with": {}}, "pending": ["unpin"], "told": []},
+          {"do": "see", "read": "after", "board": {"of": "t-chart", "with": {}}, "pending": [], "told": []}
+        ]
+      },
+      {
         "name": "a lost stop the crewmate still runs under says it could not be confirmed",
         "steps": [
           {"do": "press", "press": "stop", "intent": {"task": "t-buoys", "kind": "interrupt"}},

@@ -128,7 +128,7 @@ function seedAwayPlan(core: Core) {
   };
   const card = supervisor.cards.emitCrewmateCard(
     task.id,
-    withPlanCritique(tasks, task.id, declared, declared),
+    withPlanCritique(tasks, task.id, undefined, declared, declared),
     task.title,
   );
   keepPlanShown(tasks, task.id, card, declared);

@@ -80,6 +80,14 @@ class Window {
     };
   }
 
+  /** The home's lists with an answer's own words for its task, and no older place of that task beside them. */
+  answered(seen: Seen): HomeLists {
+    const entry = seen.board && "without" in seen.board ? undefined : (seen.board ?? seen.record);
+    if (!entry) return this.home;
+    const answer = from(fixture.tasks.home, entry);
+    return { ...this.home, tasks: { ...this.home.tasks, [entry.of]: [answer] } };
+  }
+
   closed(task: string): void {
     this.records.delete(task);
   }
@@ -159,8 +167,13 @@ describe("what becomes of a press, as both phones replay it", () => {
         } else if (step.do === "wait") take({ kind: "waited", id: names.indexOf(step.press) + 1 });
         else if (step.do === "see") {
           const of = window.see(step);
-          const reading = step.read === "after" ? { of, asked: ++readings } : undefined;
-          take({ kind: "heard", reading });
+          if (step.read !== "after") take({ kind: "heard" });
+          else
+            take({
+              kind: "heard",
+              reading: { of, asked: ++readings },
+              overtaken: window.answered(step),
+            });
         } else if (step.do === "close") {
           window.closed(step.task);
           take({ kind: "heard" });

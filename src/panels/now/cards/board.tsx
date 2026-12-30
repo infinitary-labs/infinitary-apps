@@ -716,11 +716,6 @@ export default function TaskBoardCard({
     if (opens) showView(opens, boardCountOfAsk(ask, card?.data));
     setAsked(ask);
   }, [board, revision, ask]);
-  // A move the ordinary board asked to confirm ends when a count list takes the view.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only entering or leaving a count list ends it
-  useEffect(() => {
-    setPending((now) => (now && !now.busy && !now.held ? null : now));
-  }, [counted]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: an ask is answered against the tiles as drawn
   useEffect(() => {
     if (!asked) return;

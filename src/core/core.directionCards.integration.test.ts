@@ -103,7 +103,7 @@ it("saves cited rules as guidance, asks about a turn's rules on one card and con
     .poll(async () => (await direction("ask-first")).confirmed)
     .toMatchObject({ from: "card", card: asksOn, title: "Which of these rules are your yes?" });
   expect((await direction("patches")).confirmed).toBeUndefined();
-  expect(await activity()).toContain(`Captain · Confirmed on your click: “${ASK}”`);
+  expect(await activity()).toContain(`Captain\u2003Confirmed on your click: “${ASK}”`);
 
   // The rule left as guidance is not asked about again in the same words, and is in new ones.
   const again = { ...said, asksOn: "app-directions-later" };
@@ -187,7 +187,7 @@ it("holds a change to a confirmed direction for a click on its old and new words
     text: PATCHES_AND_DOCS,
   });
   expect(await activity()).toContain(
-    `Captain · Changed a standing direction as you confirmed, from “${ASK}” to “${PATCHES_AND_DOCS}”`,
+    `Captain\u2003Changed a standing direction as you confirmed, from “${ASK}” to “${PATCHES_AND_DOCS}”`,
   );
 });
 
@@ -204,7 +204,7 @@ it("keeps a confirmed direction when the person turns its retirement down, and n
   press("app-direction-weekly", (await cardUp("app-direction-weekly")).yes.id);
   await expect.poll(async () => (await direction("weekly")).retired).toBe(true);
   expect(await activity()).toContain(
-    `Captain · Retired a standing direction you had confirmed: “${ASK}”`,
+    `Captain\u2003Retired a standing direction you had confirmed: “${ASK}”`,
   );
 });
 

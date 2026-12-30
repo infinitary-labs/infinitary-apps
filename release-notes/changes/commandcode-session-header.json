@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "command-code-session-header",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A custom API connection to Command Code saves and answers",
+      "body": "A custom API connection to a commandcode.ai address now sends the CommandCode-Session-Id header Command Code requires on every check and chat request, using one stable value per conversation. Before, Command Code refused every request with a missing session ID. A CommandCode-Session-Id header you set yourself is kept first and never duplicated.",
+      "noPicture": "The connection form looks the same; only the requests it sends change.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

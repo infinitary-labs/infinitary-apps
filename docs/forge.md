@@ -4601,7 +4601,8 @@ The tool uses the project's existing sign-in and GraphQL address on GitHub or Gi
 It returns the state GitHub confirms, or tells the crew to list the thread again if the write's outcome is unclear.
 The separate capability grants no permission to reply, change another task's pull request, use arbitrary GraphQL or merge.
 A review task watching another pull request and a task whose change is on a batch pull request do not get write access to those threads through this tool.
-The Pull request comments runbook resolves a thread after replying where this tool is available, and names unresolved threads that still require the captain's click.
+The built-in Pull request comments runbook does not resolve threads.
+Use a personal runbook to set when a task calls these tools to resolve threads automatically.
 
 ## A main failure's wake
 

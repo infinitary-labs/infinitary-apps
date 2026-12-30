@@ -651,7 +651,7 @@ export class StandingDirections {
     };
   }
 
-  /** The person's press on the card that showed these revisions, all of them or none. */
+  /** The person's press on the card that showed these revisions, all of them or none; what it left unticked stays guidance. */
   private confirm(
     asked: readonly { id: string; revision: number }[],
     by: DirectionBy,
@@ -672,6 +672,15 @@ export class StandingDirections {
         store.confirmDirection(id, (row as MarkedDirection).revision, { ...mark, at });
         store.askDirection(id);
       }
+      // In the same step, or a quit or a re-save between the two would ask about an unticked rule again.
+      for (const row of rows)
+        if (
+          row.waiting?.kind === "confirm" &&
+          row.waiting.card === mark.card &&
+          this.known(row.scope) &&
+          !ids.includes(row.id)
+        )
+          this.leave(store, row, at);
     });
     this.handle.changed();
     const confirmed = ids.map((id) => this.rowOf(store, id));
@@ -693,27 +702,30 @@ export class StandingDirections {
       .filter((row) => ids.includes(row.id) && row.waiting?.card === card);
     if (rows.length === 0) return;
     store.transaction(() => {
-      for (const row of rows) {
-        const { waiting } = row;
-        if (waiting && waiting.kind !== "retire")
-          store.leaveDirection(
-            row.id,
-            wordsKey(
-              waiting.kind === "change"
-                ? {
-                    text: waiting.text ?? row.text,
-                    scope: waiting.scope ?? row.scope,
-                    until: waiting.until,
-                  }
-                : row,
-            ),
-            waiting.kind,
-            at,
-          );
-        store.askDirection(row.id);
-      }
+      for (const row of rows) this.leave(store, row, at);
     });
     this.handle.changed();
+  }
+
+  /** Keeps the words one ask showed as turned down, and takes the ask away. */
+  private leave(store: KnowledgeStore, row: MarkedDirection, at: number): void {
+    const { waiting } = row;
+    if (waiting && waiting.kind !== "retire")
+      store.leaveDirection(
+        row.id,
+        wordsKey(
+          waiting.kind === "change"
+            ? {
+                text: waiting.text ?? row.text,
+                scope: waiting.scope ?? row.scope,
+                until: waiting.until,
+              }
+            : row,
+        ),
+        waiting.kind,
+        at,
+      );
+    store.askDirection(row.id);
   }
 
   /** The current directions that wait on the person's click, each with what it asks. */

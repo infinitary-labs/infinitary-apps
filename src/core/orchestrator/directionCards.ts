@@ -201,7 +201,6 @@ export class DirectionCards {
       if (yes.length === 0) throw new DirectionMoved();
       await this.save(arg, title, yes as Rows);
       const left = rows.filter((row) => !yes.includes(row)).map((row) => row.id);
-      if (left.length > 0) this.options.directions.decline(arg.card, left);
       const named = (each: readonly string[]) => each.map((id) => `d:${id}`).join(", ");
       this.tell({
         kind: "setting-change",

@@ -350,6 +350,33 @@ describe("the directions an agent is served", () => {
 // INF-4220 piece 1, the captain's answer "Every repository in the project":
 // a direction saved for one repository reaches crew in every repository of
 // its project, and no further.
+// The ask: a direction is the person's yes only once they clicked its words, and rules
+// from one turn share a card, so the ones left unticked are answered with the ticked ones.
+it("leaves a card's unticked rules as guidance in the same step as the ticked one's yes", () => {
+  const { knowledge } = fixture();
+  const card = "app-directions-one-turn";
+  for (const [id, text] of [
+    ["green", "Keep the main check green before any release."],
+    ["small", "Prefer small pull requests."],
+  ] as const)
+    knowledge.directions.change(
+      { op: "add", id, text, reason: "Said in one turn.", heard: { from: "turn" } },
+      { ask: card },
+    );
+  expect(knowledge.directions.waiting().map((row) => row.id)).toHaveLength(2);
+
+  knowledge.directions.change(
+    { op: "confirm", directions: [{ id: "green", revision: 1 }] },
+    { confirm: { from: "card", card } },
+  );
+
+  expect(knowledge.directions.waiting()).toEqual([]);
+  expect(knowledge.directions.read({ id: "small" })).toMatchObject({
+    state: "ready",
+    direction: { revision: 1, confirmed: undefined },
+  });
+});
+
 describe("directions across a project's repositories", () => {
   const dockTests = {
     op: "add",

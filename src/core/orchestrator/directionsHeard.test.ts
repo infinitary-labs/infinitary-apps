@@ -323,6 +323,7 @@ describe("a cited click changes a confirmed direction only as its card showed", 
   it("asks on the app's card when the change also drops the task the direction ends with", async () => {
     const h = setup({
       silent: true,
+      crewKnowledge: true,
       seedTasks: [{ id: "t-ship", title: "Ship the check", status: "idle" }],
     });
     const knowledge = h.knowledge as KnowledgeService;

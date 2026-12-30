@@ -191,7 +191,7 @@ test("the poster opens the viewer resting on it with nothing loaded, and hiding 
   await expect(viewer(page)).toHaveCount(0);
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a GIF made by the demo helper's fallback is one the card check accepts", async ({}, testInfo) => {
   test.setTimeout(180_000);
   // A recording of its own app: this journey owns its prerequisites.
@@ -232,9 +232,9 @@ test("a GIF made by the demo helper's fallback is one the card check accepts", a
   expect(bytes.length).toBeLessThanOrEqual(GIF_DEMO_TARGET.bytes);
   const read = readDemoGif(bytes);
   if (!read.ok) throw new Error(read.reason);
-  // biome-ignore lint/plugin/e2e-measured-box: Encoded GIF limits are the attachment contract, not its on-screen size.
+  // oxlint-disable-next-line project/e2e-measured-box -- Encoded GIF limits are the attachment contract, not its on-screen size.
   expect(Math.max(read.gif.width, read.gif.height)).toBeLessThanOrEqual(GIF_DEMO_TARGET.width);
-  // biome-ignore lint/plugin/e2e-measured-box: Encoded GIF limits are the attachment contract, not its on-screen size.
+  // oxlint-disable-next-line project/e2e-measured-box -- Encoded GIF limits are the attachment contract, not its on-screen size.
   expect(Math.min(read.gif.width, read.gif.height)).toBeLessThanOrEqual(GIF_DEMO_TARGET.height);
   // The action's own length - a 3-second GIF played once - plus its lead and tail.
   expect(read.gif.durationMs).toBeGreaterThan(3_000);

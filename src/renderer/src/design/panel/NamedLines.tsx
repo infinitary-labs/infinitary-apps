@@ -52,7 +52,7 @@ export function NameRows({ names, draw = plain, mono = false, scroll = false }: 
     >
       {names.map((name, index) => (
         // Two files may share a name, and a list is only ever read whole.
-        // biome-ignore lint/suspicious/noArrayIndexKey: the name alone need not be unique
+        // oxlint-disable-next-line react/no-array-index-key -- the name alone need not be unique
         <li key={`${index}:${name}`}>{draw(name)}</li>
       ))}
     </ul>
@@ -70,7 +70,7 @@ export function NamedLines({ lines, draw = plain, scroll = false, onOpened }: Na
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
       {lines.map((line, index) => (
         // The sentences keep their order; one's words change as its list does, its rows staying open.
-        // biome-ignore lint/suspicious/noArrayIndexKey: a sentence is known by its place
+        // oxlint-disable-next-line react/no-array-index-key -- a sentence is known by its place
         <OpenedLine key={index} line={line} draw={draw} scroll={scroll} onOpened={onOpened} />
       ))}
     </div>

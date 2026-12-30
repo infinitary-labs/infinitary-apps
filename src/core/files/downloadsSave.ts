@@ -26,7 +26,7 @@ const NUMBERED_NAMES = 999;
 /** A name a file can take in a folder: its own last part, without control characters or a leading dot. */
 export function downloadsName(name: string): string {
   const plain = basename(name.replace(/\\/g, "/"))
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this removes.
+    // oxlint-disable-next-line no-control-regex -- control characters are what this removes.
     .replace(/[\u0000-\u001f\u007f]/g, "")
     .replace(/^\.+/, "")
     .trim();

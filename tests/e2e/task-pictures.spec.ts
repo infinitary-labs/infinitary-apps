@@ -87,7 +87,7 @@ async function send(page: Page, words: string): Promise<void> {
   await expect(input).toHaveValue("");
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("pictures pasted and dropped into a message reach the crewmate the message starts", async ({}, testInfo) => {
   launched = await launchApp({ scenarios: [fileTask], withMockProvider: true });
   const { page } = launched;
@@ -113,7 +113,7 @@ test("pictures pasted and dropped into a message reach the crewmate the message 
   expect(bytes).toEqual([PASTE_PICTURE_PNG_BASE64, DROPPED_PNG.toString("base64")].sort());
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a picture on a message that files a task reaches its crewmate after a relaunch", async ({}, testInfo) => {
   launched = await launchApp({ scenarios: [fileTask], withMockProvider: true });
   const { userDataDir, homeDir } = launched;
@@ -150,7 +150,7 @@ test("a picture on a message that files a task reaches its crewmate after a rela
   expect(readFileSync(copy ?? "").toString("base64")).toBe(PASTE_PICTURE_PNG_BASE64);
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a message of nine pictures rides four to the first mate and hands its crewmate all nine", async ({}, testInfo) => {
   // A whole set in one message (docs/composer.md, "Paste and limits"; INF-7874's plan, part 1).
   launched = await launchApp({ scenarios: [fileTask], withMockProvider: true });

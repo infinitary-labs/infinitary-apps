@@ -176,7 +176,7 @@ const untilKept = (userDataDir: string, id: string, file: string, version: strin
     )
     .toBe(version);
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture argument before testInfo.
 test("an added panel and runbook are marked, updated on a click and removed", async ({}, testInfo) => {
   test.setTimeout(240_000);
   const { index, lists, withdrawn, launch } = await desk();
@@ -337,7 +337,7 @@ test("an added panel and runbook are marked, updated on a click and removed", as
   }
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture argument before testInfo.
 test("a listing withdrawn as harmful stops the copy until its owner turns it back on", async ({}, testInfo) => {
   test.setTimeout(240_000);
   const { index, withdrawn, launch } = await desk();

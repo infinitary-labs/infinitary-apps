@@ -28,7 +28,7 @@ html[data-card-overlay] {
 /* No composer lifts the stack: the card is centred in the panel's height. */
 html[data-card-overlay]:not([data-card-maximized]) [data-card-layer],
 html[data-card-overlay] [data-card-layer-leaving] {
-  /* biome-ignore lint/complexity/noImportantStyles: the stack sets its top inline (STAGE_TOP), which only !important outranks */
+  /* the stack sets its top inline (STAGE_TOP), which only !important outranks */
   top: 50% !important;
 }
 /* The card hugs the panel's trailing edge, the stage's 16 px air from it
@@ -38,11 +38,11 @@ html[data-card-overlay] [data-card-layer-leaving] {
    centred in the display, as in the window. */
 html[data-card-overlay]:not([data-card-maximized]) [data-card-layer],
 html[data-card-overlay] [data-card-layer-leaving] {
-  /* biome-ignore lint/complexity/noImportantStyles: the stack centres its layer inline (left and transform), which only !important outranks */
+  /* the stack centres its layer inline (left and transform), which only !important outranks */
   inset-inline-start: auto !important;
-  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  /* as above */
   inset-inline-end: 16px !important;
-  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  /* as above */
   transform: translateY(-50%) !important;
 }
 html[data-card-overlay] [data-card-slot] {
@@ -69,11 +69,11 @@ html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope]::after {
 }
 html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope] > [data-card-slot],
 html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope] > [data-card-pager-lane] {
-  /* biome-ignore lint/complexity/noImportantStyles: CardStack places both inline in its envelope, which only !important outranks */
+  /* CardStack places both inline in its envelope, which only !important outranks */
   position: relative !important;
-  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  /* as above */
   top: auto !important;
-  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  /* as above */
   transform: none !important;
   flex: none;
 }
@@ -97,7 +97,7 @@ html[data-card-overlay] [data-card-pager] [data-card-undo]:not(:focus-visible) {
   border-color: transparent !important;
 }
 html[data-card-overlay] [data-card-pager-lane] [data-unread-dot] {
-  /* biome-ignore lint/complexity/noImportantStyles: the dot's ring is inline (CardStack), drawn in the window's ground */
+  /* the dot's ring is inline (CardStack), drawn in the window's ground */
   box-shadow: 0 0 0 2px var(--bg-1) !important;
 }
 /* The new badge stays beside the pill, on an opaque ground of its own. */
@@ -107,9 +107,9 @@ html[data-card-overlay] [data-card-pager-lane] [role="status"] > * {
 }
 html[data-card-overlay] [data-card-pager-lane] [role="status"] > span,
 html[data-card-overlay] [data-card-pager-lane] [role="status"] > button > span {
-  /* biome-ignore lint/complexity/noImportantStyles: the badge's ground is inline (Badge) and see-through */
+  /* the badge's ground is inline (Badge) and see-through */
   background: linear-gradient(var(--accent-dim), var(--accent-dim)), var(--bg-1) !important;
-  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  /* as above */
   border-color: var(--line-1) !important;
 }
 html[data-card-overlay] [data-stage] {

@@ -374,7 +374,7 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
     <>
       <style>{styles}</style>
       <div data-feed="" ref={feedRef}>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scroller with no controls of its own is one stop for the keyboard, which scrolls it */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroller with no controls of its own is one stop for the keyboard, which scrolls it */}
         <section data-feed-scroller="" ref={scrollerRef} tabIndex={0} aria-label={linesLabel}>
           <div data-feed-rows="" ref={rowsRef}>
             {lines?.map((line, i) => (

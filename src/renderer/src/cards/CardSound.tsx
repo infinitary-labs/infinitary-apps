@@ -87,7 +87,7 @@ export function CardSound({ sound }: { sound: PlayingSound }) {
         fontSize: "var(--text-xs)",
       }}
     >
-      {/* biome-ignore lint/a11y/useMediaCaption: a sound clip's words are its caption, shown beside it. */}
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- a sound clip's words are its caption, shown beside it. */}
       <audio
         ref={audioRef}
         src={windowFrameText(sound.src)}

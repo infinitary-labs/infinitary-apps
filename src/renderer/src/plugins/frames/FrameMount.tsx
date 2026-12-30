@@ -191,7 +191,7 @@ export function useFrameController(
   // with is the one at attach time; later themes are pushed by the effect
   // below, and the spec is read through a ref so a re-render never
   // re-attaches the listener.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: theme is pushed separately; specRef is a ref
+  // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed separately; specRef is a ref
   useLayoutEffect(() => {
     let reportFrame: HTMLIFrameElement | null = null;
     const forgetTyping = () => {
@@ -401,7 +401,7 @@ export function useFrameController(
 
   // A color theme changes the colors and keeps the base: it is pushed as the base is.
   const colorsDrawn = useThemeColorsDrawn();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: colorsDrawn moves with themeFrameStyle
+  // oxlint-disable-next-line react/exhaustive-deps -- colorsDrawn moves with themeFrameStyle
   useEffect(() => {
     controllerRef.current?.setTheme(theme, themeFrameStyle(theme));
   }, [theme, colorsDrawn]);
@@ -556,7 +556,7 @@ export function FrameMount({
   // A panel source is compared by content: its owner hands a fresh object
   // on every render, and a remount rebuilds the whole document.
   const panelKey = panel ? JSON.stringify(panel) : "";
-  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed by content above
+  // oxlint-disable-next-line react/exhaustive-deps -- keyed by content above
   const panelSource = useMemo(() => panel, [panelKey]);
 
   const [served] = useState(
@@ -578,7 +578,7 @@ export function FrameMount({
   // The fonts are in the document's stylesheet, so a new font mounts it anew
   // (docs/fonts.md).
   const fontsDrawn = useFontsDrawn();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: theme is pushed, not re-mounted; attempt is the retry
+  // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed, not re-mounted; attempt is the retry
   useEffect(() => {
     let active = true;
     const keptAs = keepsRef.current;

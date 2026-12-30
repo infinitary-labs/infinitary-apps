@@ -111,7 +111,7 @@ function FollowersHere() {
   // Its rows say what follows this computer's own update, so they read again as that moves too.
   const own = useUpdateState((s) => `${s.status?.phase} ${s.status?.latestVersion}`);
   useFollowersMoving();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: own is what moved, not what is read.
+  // oxlint-disable-next-line react/exhaustive-deps -- own is what moved, not what is read.
   useEffect(() => {
     void readHomeUpdate();
   }, [own]);

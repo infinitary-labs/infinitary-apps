@@ -18,7 +18,7 @@ const titles = [
  * Completion is the unread title on stage, followed by the read-card fallback once none remain.
  */
 for (const reload of [false, true]) {
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+  // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
   test(`closing a later card selects the unvisited card ${reload ? "after reload" : "at startup"}`, async ({}, testInfo) => {
     const userDataDir = scratchDir("infinitary-unread-dismissal-");
     const db = openDatabase(userDataDir);

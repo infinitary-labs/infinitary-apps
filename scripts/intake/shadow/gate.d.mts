@@ -1,6 +1,6 @@
 import type { GitHubReader } from "./github.mjs";
 import type { Idea } from "./idea.mjs";
-// biome-ignore lint/suspicious/noExplicitAny: drafts, digests and verdicts are the agents' JSON answers.
+// oxlint-disable-next-line typescript/no-explicit-any -- drafts, digests and verdicts are the agents' JSON answers.
 export type Json = any;
 export type Meta = { kind: "issue" | "pull"; state: string; author: string; fromDiscord?: boolean; labels?: string[]; createdAt: string; comments: { bot: boolean; canWrite: boolean; crewReply?: boolean; createdAt: string }[]; openPulls?: number[] };
 export type Action = { post: boolean; label: string | null };
@@ -38,5 +38,5 @@ export function gateBatch(input: {
   pagePath?: string;
 }): Json[];
 export function openPullsNaming(gh: Pick<GitHubReader, "readAll">, issue: { number: number; repositoryUrl?: string }): Promise<number[]>;
-// biome-ignore lint/suspicious/noExplicitAny: the reader is gitHubReader's.
+// oxlint-disable-next-line typescript/no-explicit-any -- the reader is gitHubReader's.
 export function readMetas(gh: any, numbers: number[], options?: { pulls?: boolean }): Promise<Record<number, Meta | null>>;

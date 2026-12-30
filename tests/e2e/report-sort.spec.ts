@@ -51,7 +51,7 @@ test("a report is one quiet feed line, sorted in code, with no card and no secon
   expect(board.tasks.some((task) => task.status === "active")).toBe(true);
 
   // None of the machinery names itself: the word reaches no surface.
-  // biome-ignore lint/plugin/e2e-text-lookup: a retired machinery word must reach no surface; the word is the subject.
+  // oxlint-disable-next-line project/e2e-text-lookup -- a retired machinery word must reach no surface; the word is the subject.
   await expect(page.getByText(/supervision/i)).toHaveCount(0);
   await expect(activityFrame(page).getByText(/supervision/i)).toHaveCount(0);
 });

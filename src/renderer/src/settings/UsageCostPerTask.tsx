@@ -245,7 +245,7 @@ function CostChart({
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the pointer's rest names a point; the Values table is the keyboard's way to every value.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the pointer's rest names a point; the Values table is the keyboard's way to every value.
     <div
       className="fm-usage-cost-chart"
       onMouseMove={(event) => point(event.clientX)}

@@ -238,7 +238,7 @@ async function agentTimeline(app: LaunchedApp, key: string) {
   return JSON.parse(joined) as ReturnType<TaskTimeline["sources"]>;
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires this pattern before testInfo; Electron owns the page.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires this pattern before testInfo; Electron owns the page.
 test("existing-user history stays exact, complete and effect-free through upgrade and restart", async ({}, testInfo) => {
   expect(FIRST_MODEL).not.toBe(LATER_MODEL);
   const saved = olderProfile();

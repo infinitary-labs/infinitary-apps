@@ -170,7 +170,7 @@ export function UsageTab() {
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere in the tab closes a model's details.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape from anywhere in the tab closes a model's details.
     <div ref={root} className="fm-usage" data-usage="" onKeyDown={onKeyDown}>
       <SectionLabel>{m.settingsUsageTitle()}</SectionLabel>
       {wrapped ? (
@@ -410,7 +410,7 @@ function DailyUsage({ summary, unit }: { summary: UsageSummary; unit: UsageUnit 
         {summary.days.map((day, index) => {
           const value = values[index] ?? 0;
           return (
-            // biome-ignore lint/a11y/noStaticElementInteractions: the pointer's rest names a day; the Daily values table is the keyboard's way to every value.
+            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the pointer's rest names a day; the Daily values table is the keyboard's way to every value.
             <span
               key={day.date}
               className="fm-usage-day"
@@ -793,7 +793,7 @@ function RecentTasks({
   // The first row a See more asked for, focused once it arrives.
   const focusFrom = useRef<number | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the retry
+  // oxlint-disable-next-line react/exhaustive-deps -- attempt is the retry
   useEffect(() => {
     setFailed(false);
     return appReadExecutor().subscribe(

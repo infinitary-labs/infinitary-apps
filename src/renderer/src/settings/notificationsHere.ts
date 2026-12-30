@@ -21,7 +21,7 @@ export function useNotificationsHere(changed?: unknown): {
 } {
   const [here, setHere] = useState<State | null>(null);
   const [busy, setBusy] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `changed` is the reason to read again.
+  // oxlint-disable-next-line react/exhaustive-deps -- `changed` is the reason to read again.
   useEffect(() => {
     let live = true;
     const read = () =>

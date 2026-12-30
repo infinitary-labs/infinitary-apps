@@ -900,7 +900,7 @@ export function LastTurn() {
   // again whenever a message, a reply, a card or a card's thread may have
   // added a round, and when the project focus changes which rounds it
   // holds (docs/composer.md "The last turn").
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each is a sign of a new round
+  // oxlint-disable-next-line react/exhaustive-deps -- each is a sign of a new round
   useEffect(() => {
     void useShellStore.getState().loadStripPage();
   }, [homeSeq, replySeq, cards, threads, focus]);

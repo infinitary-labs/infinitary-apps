@@ -108,7 +108,7 @@ function shownName(path: string, asked: string | undefined): string {
     name.length > NAME_MAX ||
     name === "." ||
     name === ".." ||
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it refuses
+    // oxlint-disable-next-line no-control-regex -- control characters are what it refuses
     /[\\/\u0000-\u001f\u007f]/.test(name)
   )
     throw new Error(

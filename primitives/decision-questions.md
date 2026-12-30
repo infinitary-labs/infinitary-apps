@@ -42,7 +42,10 @@ Usage lands in `usage_events` under the caller's task, or under its `purpose` wh
 
 ## Authority
 
-Jev is fenced to `src/core/decisions/`: a Biome rule (`biome.json`) lets only that folder import `decisions/jev/`, the home's decision wiring (`homeDecisions.ts`) among it, so nothing else may build a request to that endpoint or read that key.
+Jev is fenced to `src/core/decisions/`:
+a project rule (`.oxlintrc.json`) lets only that folder import `decisions/jev/`,
+the home's decision wiring (`homeDecisions.ts`) among it,
+so nothing else may build a request to that endpoint or read that key.
 A native model is off by default: `DecisionModels` builds no client unless the row names it, its egress is on, an approval is recorded, and the user's own key is stored.
 Before any model or key is read, the service checks the caller's use: its switch, and whether the answering Jev or provider approval covers it; a use that is off or predates the approval asks nothing, and the person's own models do not answer in its place.
 The key is entered only in Settings and kept in Secrets as a hidden `decision-models` entry that the `decision-keys` setting names, or 0600 under `userData/decisions/<id>/` (`DecisionKeyStore`) only on a computer without Secrets; never in the settings table, an environment variable, a log, a feed line or a card.
@@ -80,7 +83,7 @@ A typed cut-off the adapter's session sees is recorded on the account (`noteCutO
 - [`../src/core/decisions/providerDecisionModel.test.ts`](../src/core/decisions/providerDecisionModel.test.ts) and [`../src/core/decisions/jev/jevClient.test.ts`](../src/core/decisions/jev/jevClient.test.ts): the native clients.
 - [`../src/core/routing/decisionKindClassifier.test.ts`](../src/core/routing/decisionKindClassifier.test.ts) and [`../src/core/program/programAsk.test.ts`](../src/core/program/programAsk.test.ts): the two consumers.
 - [`../tests/e2e/decision-models.spec.ts`](../tests/e2e/decision-models.spec.ts): the binding test, including that a fresh install makes zero requests.
-- The Biome `noRestrictedImports` fence on `decisions/jev/` in `biome.json`.
+- The oxlint `project/restricted-imports` fence on `decisions/jev/` in `.oxlintrc.json`.
 
 ## Where the detail lives
 

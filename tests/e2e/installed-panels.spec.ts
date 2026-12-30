@@ -186,7 +186,7 @@ test.describe
         expect((await snapshot(page)).extensions).toEqual([]);
         expect(existsSync(join(userDataDir, "plugins", "token-meter"))).toBe(false);
         // The words plugin and extension reached no surface along the way.
-        // biome-ignore lint/plugin/e2e-text-lookup: a vocabulary boundary - these words must reach no surface anywhere
+        // oxlint-disable-next-line project/e2e-text-lookup -- a vocabulary boundary - these words must reach no surface anywhere
         await expect(page.getByText(/extension|plugin/i)).toHaveCount(0);
       });
 

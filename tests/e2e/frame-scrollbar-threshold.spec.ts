@@ -28,7 +28,7 @@ const PANEL_ID = "resize-probe";
 const PANEL = `[data-side-panel="${PANEL_ID}"]`;
 
 /** FI3-247: real text/disclosures, not a drawing injected into a record that only renders text. */
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("the task record stops resizing on both sides of a classic scrollbar threshold, and reads to its end", async ({}, testInfo) => {
   const userDataDir = scratchDir("infinitary-record-threshold-");
   const db = openDatabase(userDataDir);
@@ -141,7 +141,7 @@ test("the task record stops resizing on both sides of a classic scrollbar thresh
 });
 
 /** A fluid drawing is legitimate installed-panel content: compile and add it through the real UI. */
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a content-sized panel stops resizing at the width-consuming scrollbar threshold, and still grows to be read and shrinks", async ({}, testInfo) => {
   const source = join(scratchDir("infinitary-panel-threshold-source-"), "resize-probe");
   cpSync(join(process.cwd(), "tests/fixtures/frame-realm/resize"), source, { recursive: true });

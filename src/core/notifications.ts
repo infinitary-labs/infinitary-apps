@@ -340,7 +340,7 @@ function proseOf(node: Element): string {
 function oneLine(text: string): string {
   return (
     text
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: removing them is the point.
+      // oxlint-disable-next-line no-control-regex -- removing them is the point.
       .replace(/[\s\u0000-\u001f\u007f]+/g, " ")
       .replace(/ ([.,;:!?])/g, "$1")
       .trim()

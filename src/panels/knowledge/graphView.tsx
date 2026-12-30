@@ -192,7 +192,7 @@ export function GraphView({
   const shape = `${graph.concepts.map((c) => c.id).join(",")}|${graph.connections
     .map((c) => `${c.from}>${c.to}`)
     .join(",")}`;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the layout follows the graph's shape alone
+  // oxlint-disable-next-line react/exhaustive-deps -- the layout follows the graph's shape alone
   const places = useMemo(() => layoutGraph(graph.concepts, graph.connections), [shape]);
   const titles = useMemo(
     () => new Map(graph.concepts.map((concept) => [concept.id, concept.title])),

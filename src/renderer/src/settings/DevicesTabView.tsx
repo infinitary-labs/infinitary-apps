@@ -368,7 +368,7 @@ export function DevicesTabView(
         onSelect={select}
       />
       <div className="fm-devices-box" data-devices-list="" style={{ marginBottom: SECTION_GAP }}>
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape bubbles from the inspector controls. */}
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape bubbles from the inspector controls. */}
         <div
           ref={inspector}
           data-device-inspector=""

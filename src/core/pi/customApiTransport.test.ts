@@ -136,7 +136,7 @@ describe("opt-in custom transport on actual sockets", () => {
     expect(resolve).toHaveBeenCalledTimes(1);
   });
   it("sends literal keys only to the exact approved operation and strips response headers", async () => {
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: Exercise literal credentials, never evaluate this synthetic key.
+    // oxlint-disable-next-line no-template-curly-in-string -- Exercise literal credentials, never evaluate this synthetic key.
     const key = "$(not-a-command) ${NOT_AN_ENV_REFERENCE}";
     const wire: { method?: string; path?: string; credentialMatches: boolean; body: string }[] = [];
     const base = await fixture(async (req, res) => {

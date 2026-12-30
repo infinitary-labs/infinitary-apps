@@ -62,7 +62,7 @@ async function startCall() {
 }
 function heldTracks() { return held.map((track) => track.kind + ' ' + track.readyState).sort(); }`;
 
-// biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read through the site's page as the site reads it.
+// oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read through the site's page as the site reads it.
 const PAGE = `<!doctype html><html><head><title>Video call</title>
 <style>body{background:rgb(40,90,160);color:white;font:40px sans-serif;padding:24px}button{font:inherit;margin:6px}</style></head><body>
 <h1>Video call</h1>

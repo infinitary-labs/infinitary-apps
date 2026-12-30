@@ -1,10 +1,10 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { extname, join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   baseRef,
-  biomeStep,
+  oxcStep,
   checkScripts,
   LANE_MEMORY_BYTES,
   quickCheckLanes,
@@ -150,35 +150,38 @@ describe("where the heavy checks run", () => {
     expect(quickCheckLanes({ cores: 14, memoryBytes: 64 * 1024 ** 3 })).toBe(14);
   });
 
-  // INF-3297: the quick check gave Biome only ts, tsx, json and md files, so a
-  // formatting slip in a changed .mjs queue source passed it and failed the
-  // pull request's full lint. The project's own files stand in for a branch's
-  // changes: one tracked file of each kind in each top folder.
-  it("hands Biome every changed file the full lint would check", () => {
-    const sample = new Map<string, string>();
-    for (const file of execFileSync("git", ["ls-files"], {
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    }).split("\n")) {
-      const kind = `${file.includes("/") ? file.split("/")[0] : "."} ${extname(file)}`;
-      if (file && !sample.has(kind)) sample.set(kind, file);
+  // INF-3297: the changed-file check must not skip .mjs files the full check formats.
+  it("checks changed .mjs files the full check reads without formatting Markdown", () => {
+    const root = scratchDir("infinitary-oxc-checks-");
+    mkdirSync(join(root, "tests"));
+    for (const config of [".oxlintrc.json", ".oxfmtrc.json"]) {
+      const settings = JSON.parse(readFileSync(config, "utf8"));
+      if (settings.jsPlugins) {
+        for (const plugin of settings.jsPlugins) plugin.specifier = resolve(plugin.specifier);
+      }
+      writeFileSync(join(root, config), JSON.stringify(settings));
     }
-    const files = [...sample.values()];
-    // Biome names the files it checked when asked to be verbose.
-    const checked = (command: string, args: string[]) => {
-      const result = spawnSync(command, [...args, "--verbose"], { encoding: "utf8" });
-      const listed = (result.stdout + result.stderr).split("Files processed:")[1] ?? "";
-      const names = (listed.split("Files fixed:")[0] ?? "").matchAll(/^\s*- (.+)$/gm);
-      return [...names].map(([, file]) => file ?? "").sort();
+    const files = ["tests/workQueue.mjs", "tests/workQueue.md"] as const;
+    writeFileSync(join(root, files[0]), "export const limit=12;\n");
+    writeFileSync(join(root, files[1]), "#   Work queue\n");
+    const run = (paths: readonly string[]) => {
+      const step = oxcStep(paths);
+      if (!step) throw new Error("No changed-file check for the queue");
+      const [script = "", ...args] = step.args;
+      return spawnSync(step.command, [resolve(script), ...args], { cwd: root, encoding: "utf8" });
     };
-    // The paths as the full lint's Biome takes them, with no word on which to check.
-    const full = checked("pnpm", ["exec", "biome", "check", "--no-errors-on-unmatched", ...files]);
-    const mjs = full.filter((file) => file.endsWith(".mjs"));
-    expect(mjs, full.join(" ")).not.toEqual([]);
-    const step = biomeStep(files);
-    expect(step).toBeDefined();
-    expect(checked(step?.command ?? "", step?.args ?? [])).toEqual(full);
-  }, 10_000);
+    const bad = run(files);
+    expect(bad.status, bad.stdout + bad.stderr).toBe(1);
+    expect(bad.stdout + bad.stderr).toContain("workQueue.mjs");
+    writeFileSync(join(root, files[0]), "export const limit = 12;\n");
+    const good = run(files);
+    expect(good.status, good.stdout + good.stderr).toBe(0);
+    const manifest = "tests/worker-config.json";
+    writeFileSync(join(root, manifest), '{ "process": { "limit": 12, "limit": 24 } }\n');
+    const duplicate = run([manifest]);
+    expect(duplicate.status, duplicate.stdout + duplicate.stderr).toBe(1);
+    expect(duplicate.stderr).toContain('Duplicate JSON key "limit"');
+  });
 
   // The bug a main check found: its push checkout holds one commit and no main
   // branch, and the quick check took the word HEAD for a commit since main, so

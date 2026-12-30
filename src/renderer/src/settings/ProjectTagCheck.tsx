@@ -45,7 +45,7 @@ export function ProjectTagCheck({
   // A tag's new description or a new tag changes what a reach counts.
   const tagsKey = tags.map((tag) => `${tag.id}:${tag.revision}`).join(",");
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tagsKey reads the counts again at once when a tag changes
+  // oxlint-disable-next-line react/exhaustive-deps -- tagsKey reads the counts again at once when a tag changes
   useEffect(() => {
     let live = true;
     const read = () =>

@@ -52,7 +52,7 @@ export function ExpandedPart({
   const handBack = useCallback(() => onClose(latest.current), [onClose]);
   const { shown, leaving, open, close } = useViewerFade(dialogRef, handBack);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves in once, on opening
+  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   useEffect(() => {
     dialogRef.current?.focus();
     open();

@@ -49,7 +49,7 @@ it("refuses a physical side in card markup built in core and shared code and in 
   const story = [
     'const LINE = "1px solid var(--line-1)";',
     "const cell = (column: number) =>",
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: source text the check parses, placeholders as written.
+    // oxlint-disable-next-line no-template-curly-in-string -- source text the check parses, placeholders as written.
     '  `<td style="vertical-align:top${column ? `;border-left:${LINE}` : ""}"></td>`;',
   ].join("\n");
   const secret = [
@@ -57,13 +57,13 @@ it("refuses a physical side in card markup built in core and shared code and in 
     "    .secret-request li { margin:0; }",
     "    .secret-request-as { margin-left:6px; color:var(--fg-3); }",
     "  </style>",
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: source text the check parses, placeholders as written.
+    // oxlint-disable-next-line no-template-curly-in-string -- source text the check parses, placeholders as written.
     "  <b>${name}</b>`;",
   ].join("\n");
   const steps =
     'export const steps = () => `<span style="margin-left:auto;display:inline-flex;gap:var(--space-2)"></span>`;';
   const row =
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: source text the check parses, placeholders as written.
+    // oxlint-disable-next-line no-template-curly-in-string -- source text the check parses, placeholders as written.
     'export const row = (legend: string) => `<fieldset><legend style="float: left; padding: 0">${legend}</legend></fieldset>`;';
   expect(
     logicalCssProblems({
@@ -90,12 +90,12 @@ it("reads only card markup's words, and passes logical sides, a stated physical 
     "const sheet = `.secret-request-as { margin-inline-start:6px; }`;",
     'const row = `<legend style="float: inline-start; padding: 0">`;',
     "// physical: the overlay sits on the drawing's own coordinates, which do not mirror",
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: source text the check parses, placeholders as written.
+    // oxlint-disable-next-line no-template-curly-in-string -- source text the check parses, placeholders as written.
     'const over = (x: number) => `<div style="position:absolute;margin-left:${x}px"></div>`;',
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: source text the check parses, placeholders as written.
+    // oxlint-disable-next-line no-template-curly-in-string -- source text the check parses, placeholders as written.
     "const place = (x: string) => `left:${x};top:0;aspect-ratio:1`;",
     'const script = `if (key === "ArrowLeft") box.scrollBy({ left: -40 });`;',
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: source text the check parses, placeholders as written.
+    // oxlint-disable-next-line no-template-curly-in-string -- source text the check parses, placeholders as written.
     "const said = (earlier: string) => `removed what an earlier move left: ${earlier}`;",
     "const rail = `[data-rail]{--rail-margin-left: 4px}`;",
   ].join("\n");

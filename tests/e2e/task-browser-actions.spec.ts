@@ -94,7 +94,7 @@ const CABIN = `<!doctype html><title>Cabin</title><div role="listbox" aria-label
 // A schedule picker as sites draw one (TikTok Studio's Hours and Minutes): scrolled
 // lists of role=option, a read-only combobox whose list sits elsewhere in the page,
 // and a field that completes what is typed. Each option answers only a trusted pointer.
-// biome-ignore lint/plugin/e2e-frame-door: the list in a frame from another site is this test's subject, built here and read only by the crewmate's own commands.
+// oxlint-disable-next-line project/e2e-frame-door -- the list in a frame from another site is this test's subject, built here and read only by the crewmate's own commands.
 const PICKERS = `<!doctype html><title>Schedule picker</title>
 <style>body{font:16px sans-serif;padding:24px}[role=listbox]{height:96px;width:120px;overflow:auto;border:1px solid;display:inline-block;margin:8px;vertical-align:top}[role=option]{padding:4px 8px;height:24px;box-sizing:border-box}#zones{position:absolute;left:24px;top:320px;background:white}#zones[hidden],#movers[hidden]{display:none}</style>
 <h1>Schedule picker</h1><span id="minute" hidden>Minutes</span>
@@ -248,7 +248,7 @@ test("guarded browser actions use real input and photograph one element", async 
     if (path !== "/list") return SITE;
     return slowList(
       "Page",
-      // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
+      // oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
       `<iframe title="Another site" width="500" height="300" src="http://localhost:${port}/frame-list"></iframe>`,
     );
   }, evidence);

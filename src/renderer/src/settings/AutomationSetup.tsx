@@ -759,7 +759,7 @@ function AlsoTimes({ times, onChange }: { times: string[]; onChange: (times: str
     <>
       {times.map((time, index) => (
         // A field's place is its identity: two fields may briefly hold the same time.
-        // biome-ignore lint/suspicious/noArrayIndexKey: see above
+        // oxlint-disable-next-line react/no-array-index-key -- see above
         <span key={index} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
           <Input
             ref={(field) => {

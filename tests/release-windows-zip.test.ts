@@ -119,7 +119,7 @@ describe("the Windows app zip on every release", () => {
       older,
       JSON.stringify({
         extends: join(root, "electron-builder.yml"),
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own macros in its artifact names.
+        // oxlint-disable-next-line no-template-curly-in-string -- electron-builder's own macros in its artifact names.
         artifactName: "Infinitary-${version}-windows-${arch}-setup.${ext}",
         npmRebuild: false,
         win: {
@@ -312,7 +312,7 @@ describe("a Windows zip publishes only when its bytes match the Windows job's su
             line?.trim() ?? "exit 9",
             'fetched+=("$NAME")',
             `done < ${JSON.stringify(expected)}`,
-            // biome-ignore lint/suspicious/noTemplateCurlyInString: a bash array expansion in the script this test runs.
+            // oxlint-disable-next-line no-template-curly-in-string -- a bash array expansion in the script this test runs.
             'printf "%s\n" "${fetched[@]}"',
           ].join("\n"),
         ],

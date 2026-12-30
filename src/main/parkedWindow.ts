@@ -20,7 +20,7 @@ export const THIN_STRIP = 8;
 export type ParkingWindow = {
   isDestroyed(): boolean;
   getBounds(): Rectangle;
-  // biome-ignore lint/suspicious/noExplicitAny: BrowserWindow types each event's listener on its own
+  // oxlint-disable-next-line typescript/no-explicit-any -- BrowserWindow types each event's listener on its own
   on(event: any, listener: () => void): unknown;
   once(event: "closed", listener: () => void): unknown;
 };
@@ -29,9 +29,9 @@ type Shown = { bounds: Rectangle; workArea: Rectangle };
 
 export type Displays = {
   getAllDisplays(): Shown[];
-  // biome-ignore lint/suspicious/noExplicitAny: Screen types each event's listener on its own
+  // oxlint-disable-next-line typescript/no-explicit-any -- Screen types each event's listener on its own
   on(event: any, listener: () => void): unknown;
-  // biome-ignore lint/suspicious/noExplicitAny: Screen types each event's listener on its own
+  // oxlint-disable-next-line typescript/no-explicit-any -- Screen types each event's listener on its own
   off(event: any, listener: () => void): unknown;
 };
 

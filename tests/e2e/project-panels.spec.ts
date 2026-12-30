@@ -73,7 +73,7 @@ async function focusProject(page: Page, key: string) {
 // Add it draws the new one; a folder holding server.ts is refused by name; the panels switch takes it
 // away and the off list names its project. Real git folders, isolated home, scripted first mate; no
 // account or shared resource.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture argument before testInfo.
 test("a project's own panel arrives off, draws only in its project, and asks before reading more", async ({}, testInfo) => {
   test.setTimeout(420_000);
   const harbour = repository("harbour", {

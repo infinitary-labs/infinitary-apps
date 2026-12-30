@@ -235,7 +235,7 @@ test("a key in plain boxes, below the window or in the page's own frame, moves o
   try {
     for (const [where, html] of [
       ["below", consoleWith(`<div style="height:2400px"></div>${PLAIN}`)],
-      // biome-ignore lint/plugin: the console's own frame is the subject here, not a card's or panel's.
+      // oxlint-disable-next-line project/e2e-frame-door -- the console's own frame is the subject here, not a card's or panel's.
       ["frame", consoleWith(`<iframe srcdoc="${PLAIN.replaceAll('"', "&quot;")}"></iframe>`)],
     ] as const) {
       const f = await signedInConsole(launched, `bring-page-${where}`, html);

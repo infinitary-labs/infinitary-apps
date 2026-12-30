@@ -179,7 +179,7 @@ describe("literal credentials", () => {
   it("accepts opaque command/environment-looking data without interpreting it", () => {
     for (const key of [
       "$(touch /not-a-command)",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: This synthetic credential must stay literal, not reference the environment.
+      // oxlint-disable-next-line no-template-curly-in-string -- This synthetic credential must stay literal, not reference the environment.
       "${OTHER_KEY}",
       "!do-not-execute",
       "opaque-key",
@@ -208,7 +208,7 @@ describe("extra request headers", () => {
       assertCustomHeaders(
         [
           header("X-Org-Id", "acme-eu"),
-          // biome-ignore lint/suspicious/noTemplateCurlyInString: A header value stays literal, never an environment reference.
+          // oxlint-disable-next-line no-template-curly-in-string -- A header value stays literal, never an environment reference.
           header("X-Gateway-Token", "$(not-a-command) ${NOT_AN_ENV_REFERENCE}"),
           header("cf-access-client-id"),
         ],

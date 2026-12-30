@@ -22,7 +22,7 @@ const CHOICE = "Friday morning";
  * review: a change that is made while the disk refuses was told as a refusal, so the message box
  * put back words the first mate was already acting on, and a card's press said nothing.
  */
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a message, a card's press and a setting made while the disk refuses stay made, and the window says a power cut could undo them", async ({}, testInfo) => {
   const userDataDir = scratchDir("infinitary-save-unconfirmed-");
   const db = openDatabase(userDataDir);

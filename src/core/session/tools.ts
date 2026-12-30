@@ -986,7 +986,7 @@ export type CrewmateTool<N extends string = string, T extends TObject = TObject>
  * gave one, so a call with no signal keeps the arguments the host expects.
  */
 export function callWithSignal<R>(
-  // biome-ignore lint/suspicious/noExplicitAny: a trailing optional signal is not a tuple the checker accepts.
+  // oxlint-disable-next-line typescript/no-explicit-any -- a trailing optional signal is not a tuple the checker accepts.
   fn: (...args: any[]) => R,
   args: readonly unknown[],
   signal?: AbortSignal,

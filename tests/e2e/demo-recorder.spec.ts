@@ -26,7 +26,7 @@ async function pixels(file: string, crop?: string): Promise<Buffer> {
   return readFile(raw);
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a still view held past the old recorder's keyframe interval shows no one-frame flash", async ({}, testInfo) => {
   test.setTimeout(180_000);
   const demo = await startDemo({ withMockProvider: true, size: { width: 1280, height: 800 } });
@@ -67,7 +67,7 @@ test("a still view held past the old recorder's keyframe interval shows no one-f
 });
 
 for (const format of ["mp4", "gif"] as const) {
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+  // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
   test(`a fresh-launch ${format} demo keeps the drawn start view and paced keyboard states`, async ({}, testInfo) => {
     test.setTimeout(180_000);
     const size = { width: 1280, height: 800 };

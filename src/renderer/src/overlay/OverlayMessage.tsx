@@ -75,7 +75,7 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
   const pressed = turns.some((one) => one.turn.presses.length > 0);
   // A call held here places its turns after what the record's newest page holds, and
   // a card answer the voice gave shows under its turn once that page brings it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a changed card is a sign of a new answer
+  // oxlint-disable-next-line react/exhaustive-deps -- a changed card is a sign of a new answer
   useEffect(() => {
     if (onCall || pressed) void useShellStore.getState().loadStripPage();
   }, [onCall, pressed, cards]);

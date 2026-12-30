@@ -174,7 +174,7 @@ describe("an earlier workflow run's checks", () => {
       [48877109588, "android", 381, r381, "cancelled"],
     ];
     const template =
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub names a matrix job it cancelled before expanding it this way.
+      // oxlint-disable-next-line no-template-curly-in-string -- GitHub names a matrix job it cancelled before expanding it this way.
       "${{ (inputs.trigger || 'Manual request') }} · Android journeys (emulator; job ${{ matrix.number }}/${{ needs.request.outputs.count }})";
     const build = "Manual request · Android build, JVM tests and pictures (Linux)";
     const choose = "Manual request · Choose the Android journeys (Linux)";
@@ -482,10 +482,10 @@ describe("a workflow run GitHub left queued (INF-16066)", () => {
       [47899621853, "replay", 447, "workflow_dispatch", "startup_failure", 129498026349],
     ];
     const parts =
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub names a skipped matrix job by its unexpanded template.
+      // oxlint-disable-next-line no-template-curly-in-string -- GitHub names a skipped matrix job by its unexpanded template.
       "${{ (((github.event_name == 'pull_request') && 'Pull request') || ((github.event_name == 'push') && 'Branch push') || 'Manual request') }} · Tests a change reaches (Linux; part ${{ matrix.part }}/${{ matrix.parts }})";
     const groups =
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub names a skipped matrix job by its unexpanded template.
+      // oxlint-disable-next-line no-template-curly-in-string -- GitHub names a skipped matrix job by its unexpanded template.
       "Manual request · Integration tests (Linux; group ${{ matrix.shard }}/${{ strategy.job-total }})";
     const ciJobs = (suite: number, trigger: string): [number, string, string][] => [
       [suite, parts, "skipped"],

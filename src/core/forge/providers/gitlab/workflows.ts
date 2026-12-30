@@ -252,7 +252,7 @@ function jobOf(job: JobJson, runId: number): WorkflowJob {
 export function plainLog(text: string): string {
   return (
     text
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: the escape character is what this removes
+      // oxlint-disable-next-line no-control-regex -- the escape character is what this removes
       .replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "")
       .replace(/section_(?:start|end):\d+:[A-Za-z0-9_.-]+(?:\[[^\]\r\n]*\])?\r/g, "")
   );

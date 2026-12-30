@@ -550,7 +550,7 @@ export function apiShapeOf(
   // from the segments after that slash, and a client sends its API base
   // followed by that path, so the request stays on the API's host.
   const raw = sentForgePath(given);
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this refuses
+  // oxlint-disable-next-line no-control-regex -- control characters are what this refuses
   if (/[\u0000- \u007f\\#]/.test(raw))
     refuse("The path holds a space, control character, backslash or fragment.");
   const [pathPart = "", query = ""] = raw.split(/\?(.*)/s, 2);

@@ -370,7 +370,7 @@ export default function TaskBoardCard({
       ?.keep({ ...place, scroll: scrolled.current, answered: answered.current })
       .catch(() => {});
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: every move of the place is kept
+  // oxlint-disable-next-line react/exhaustive-deps -- every move of the place is kept
   useEffect(() => keepPlace.current(), [place]);
   const scrollKept = useRef<number | null>(null);
   const keepScroll = () => {
@@ -647,7 +647,7 @@ export default function TaskBoardCard({
     }
     backTo(taskId);
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each ask to come back is answered once, against the tiles as drawn
+  // oxlint-disable-next-line react/exhaustive-deps -- each ask to come back is answered once, against the tiles as drawn
   useLayoutEffect(() => {
     if (!refocus) return;
     focusWhenAble(() => tileOf(refocus.taskId), 30);
@@ -682,7 +682,7 @@ export default function TaskBoardCard({
   const [asked, setAsked] = useState<FocusAsk | null>(null);
   const revision = card?.revision ?? 0;
   const ask = focusAskOf(card?.data ?? null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: an ask is answered once, as it comes
+  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
   useEffect(() => {
     if (!board || revision <= answered.current) return;
     answered.current = revision;
@@ -692,7 +692,7 @@ export default function TaskBoardCard({
     if (opens) showView(opens);
     setAsked(ask);
   }, [board, revision, ask]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: an ask is answered against the tiles as drawn
+  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered against the tiles as drawn
   useEffect(() => {
     if (!asked) return;
     setAsked(null);
@@ -753,7 +753,7 @@ export default function TaskBoardCard({
 
   // An accepted move carries its tile to another lane, or off this view:
   // focus follows it there, or lands on the row now nearest where it was.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: an accepted move or the board's push triggers the follow; the tiles are read as drawn
+  // oxlint-disable-next-line react/exhaustive-deps -- an accepted move or the board's push triggers the follow; the tiles are read as drawn
   useEffect(() => {
     const going = follow.current;
     if (!going || !board) return;
@@ -776,7 +776,7 @@ export default function TaskBoardCard({
   // task, or a page shrank under it: focus goes to the task where this view
   // draws it now, else to the nearest row, and the live line says where the
   // task went.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the tiles as drawn are the trigger; the rest is read as it stands
+  // oxlint-disable-next-line react/exhaustive-deps -- the tiles as drawn are the trigger; the rest is read as it stands
   useLayoutEffect(() => {
     const was = focusedAt.current;
     if (!was || follow.current || !document.hasFocus()) return;
@@ -800,7 +800,7 @@ export default function TaskBoardCard({
   // focus goes where a live change sends it: to the task where this view
   // draws it now, else to the row now nearest where it stood - at once,
   // never later onto a tile another view draws.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new board or move is the trigger; sayRefused and turnTo only write
+  // oxlint-disable-next-line react/exhaustive-deps -- a new board or move is the trigger; sayRefused and turnTo only write
   useEffect(() => {
     if (!pending || !board) return;
     const task = board.tasks.find((row) => row.id === pending.taskId);
@@ -1553,7 +1553,7 @@ export default function TaskBoardCard({
       {view !== "tags" && (
         <BoardTagChips chips={tagChips} held={heldTag} onPress={(tagId) => pressTag(tagId)} />
       )}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between the tiles inside */}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the arrows move between the tiles inside */}
       <div
         ref={bodyRef}
         className="fm-board-body"

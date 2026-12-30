@@ -135,7 +135,7 @@ function OptionPill({
     [restRef, setRef, item.id],
   );
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a native radio cannot hold the pill's counts it is drawn with
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a native radio cannot hold the pill's counts it is drawn with
     <button
       {...rest}
       ref={ref}
@@ -445,7 +445,7 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   const keep = phase === "closing" ? (focus ?? "all") : null;
   const hiddenWaiting = hidden.reduce((sum, project) => sum + project.waiting, 0);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: Esc and the arrows move inside the row
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Esc and the arrows move inside the row
     <div
       ref={rootRef}
       data-project-focus={measuring ? "measuring" : phase}
@@ -577,7 +577,7 @@ function MoreMenu({
     ref.current?.querySelector<HTMLElement>("[role=menuitemradio]")?.focus();
   }, []);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between its items
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the arrows move between its items
     <div
       ref={ref}
       className="fm-pf-menu"

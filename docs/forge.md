@@ -5910,7 +5910,10 @@ Every other string the host writes about a change names the project's own host, 
 ## The fence
 
 Everything outside `src/core/forge/` imports `src/core/forge/index.ts`.
-The provider files under `src/core/forge/providers/` are fenced by Biome `noRestrictedImports`: only `src/core/forge/` itself may import one, the seam and the home's forge wiring among it, the way Pi is reached only through `src/core/pi/`.
+The provider files under `src/core/forge/providers/` are fenced by oxlint `project/restricted-imports`:
+only `src/core/forge/` itself may import one,
+the seam and the home's forge wiring among it,
+the way Pi is reached only through `src/core/pi/`.
 
 ## Evidence
 
@@ -5923,7 +5926,15 @@ A computer's own sign-in is `src/core/helper/signIns.test.ts` and `src/core/help
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
-- The forge seam (git integration PRs 1.1-1.3; `docs/forge.md` is the one home): everything the app asks of where a project lives - a branch's open change, its checks, put it in, close it, what it is called - goes through `src/core/forge/index.ts`; the provider files under `src/core/forge/providers/` are Biome-fenced to `src/core/forge/`, the seam and its home wiring (`homeForges.ts`).
+- The forge seam (git integration PRs 1.1-1.3;
+  `docs/forge.md` is the one home):
+  everything the app asks of where a project lives - a branch's open change,
+  its checks,
+  put it in,
+  close it,
+  what it is called - goes through `src/core/forge/index.ts`;
+  the provider files under `src/core/forge/providers/` are fenced by oxlint to `src/core/forge/`,
+  the seam and its home wiring (`homeForges.ts`).
   A repo's `host` (`RepoView.host`, migration 40) is stamped from its `origin` by `forgeOf`.
   GitHub is the REST `GitHubForge` with the app's OWN GitHub sign-in (PR 1.2: OAuth device flow, `userData/forges/<host>/` 0700/0600 beside - never inside - the account vault, health on the supervisor's tick where GitHub's 401 is the proof, one `card-forge-<host>` card; the app's own code never runs `gh` or reads another program's sign-in; a crewmate the captain asks to run a program runs it), and GitLab the REST `GitLabForge` with the person's browser or key sign-in; every "Not signed in" answer is a refusal whose ways are the sign-in and keeping the project on this Mac, and crewmates open and check changes with `open_change`/`check_change`; Bitbucket the REST `BitbucketForge` with its key sign-in; a plain host has the working copy sent up as a branch, reads green with zero checks, and is put in by a never-forced fast-forward push; a project kept on this Mac has no host.
   Surfaces name a change by the recorded `changeLabel`, never by parsing a URL, and name a host only on a project whose changes go there - a forge is never required.

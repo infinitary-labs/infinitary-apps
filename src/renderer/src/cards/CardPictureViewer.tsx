@@ -72,7 +72,7 @@ export function CardPictureViewer({
   );
   // The card's own Point at is drawn with its reply row, after the viewer's first render.
   const [offered, setOffered] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: read again when the queue or a send redraws the row
+  // oxlint-disable-next-line react/exhaustive-deps -- read again when the queue or a send redraws the row
   useEffect(() => {
     setOffered(noteCardId !== undefined && offersPointAt(noteCardId));
   }, [noteCardId, notes, sending]);

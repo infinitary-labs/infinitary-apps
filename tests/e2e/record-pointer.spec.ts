@@ -131,7 +131,7 @@ test("Activity keeps a native press across live updates, including growing folde
  * Real TaskService brief, actual Chromium/renderer/keyboard; the existing read bridge
  * only orders folded action arrivals. No provider, shared effect or device is required.
  */
-// biome-ignore lint/correctness/noEmptyPattern: Playwright needs the fixture slot for retained proof.
+// oxlint-disable-next-line no-empty-pattern -- Playwright needs the fixture slot for retained proof.
 test("raw details stay open and keep keyboard focus when folded actions change", async ({}, testInfo) => {
   const app = await launchApp({
     userDataDir: pointerRecordHome({ revisedBrief: true }),

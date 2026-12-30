@@ -202,11 +202,11 @@ describe("a connection file in Pi's models.json format", () => {
       gateway: {
         ...base,
         headers: {
-          // biome-ignore lint/suspicious/noTemplateCurlyInString: Pi's own reference syntax, as a file holds it
+          // oxlint-disable-next-line no-template-curly-in-string -- Pi's own reference syntax, as a file holds it
           "X-Bearer": "Bearer ${TENANT_TOKEN}",
           "X-Suffix": "team-$TENANT",
           "X-Price": "$$5 and $!",
-          // biome-ignore lint/suspicious/noTemplateCurlyInString: Pi's own reference syntax, as a file holds it
+          // oxlint-disable-next-line no-template-curly-in-string -- Pi's own reference syntax, as a file holds it
           "X-Odd": "${not a name} costs $ 5",
           "X-Gateway-Token": "$GATEWAY_TOKEN",
         },
@@ -219,7 +219,7 @@ describe("a connection file in Pi's models.json format", () => {
     ]);
     expect(connection?.definition?.headers).toEqual([
       { name: "X-Price", secret: false, value: "$5 and !" },
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: Pi's own reference syntax, as a file holds it
+      // oxlint-disable-next-line no-template-curly-in-string -- Pi's own reference syntax, as a file holds it
       { name: "X-Odd", secret: false, value: "${not a name} costs $ 5" },
       { name: "X-Gateway-Token", secret: true },
     ]);

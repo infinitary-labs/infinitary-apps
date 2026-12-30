@@ -183,7 +183,7 @@ function WorkHoursEditor({
       {windows.map((span, index) => {
         const id = `work-hours-${row}-${index}`;
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: windows have no identity but their place.
+          // oxlint-disable-next-line react/no-array-index-key -- windows have no identity but their place.
           <fieldset key={index} className="fm-devices-aside-actions" data-work-hours-window={index}>
             <legend className="fm-devices-aside-say">
               {m.settingsDevicesWorkHoursDays({ number: formatNumber(index + 1) })}

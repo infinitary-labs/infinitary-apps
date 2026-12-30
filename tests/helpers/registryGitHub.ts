@@ -437,7 +437,7 @@ export class FakeRegistry {
       }));
   }
 
-  // biome-ignore lint/suspicious/noExplicitAny: the bodies GitHub answers have no one shape
+  // oxlint-disable-next-line typescript/no-explicit-any -- the bodies GitHub answers have no one shape
   private write(method: string, path: string, body: any): unknown {
     const [, kind, part] = path.match(/^\/(issues\/comments|issues)\/(\d+)/) ?? [];
     const number = Number(part);

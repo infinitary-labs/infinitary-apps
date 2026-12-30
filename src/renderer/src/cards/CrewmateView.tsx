@@ -647,7 +647,7 @@ export function CrewmateView({
     const node = log.current;
     if (node) atEnd.current = standsAtEnd(node, movedUp, atEnd.current, FOLLOW_SLACK_PX);
   }, []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: new lines and new words are the triggers.
+  // oxlint-disable-next-line react/exhaustive-deps -- new lines and new words are the triggers.
   useLayoutEffect(() => {
     const node = log.current;
     if (node && atEnd.current) node.scrollTop = node.scrollHeight;
@@ -726,7 +726,7 @@ export function CrewmateView({
       style={dock ? undefined : { order: 1 }}
       role="log"
       aria-label={m.cardCrewmateLog()}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: the transcript scrolls by keys.
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the transcript scrolls by keys.
       tabIndex={0}
       data-crew-log=""
     >

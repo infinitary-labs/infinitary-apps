@@ -47,7 +47,7 @@ export function ImageGenerationSection({ accountsKey }: { accountsKey: string })
       ),
     ])
     .join(",");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the keys are the reason to read again
+  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   useEffect(() => {
     void save.refresh();
   }, [save.refresh, accountsKey, thereKey]);

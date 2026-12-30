@@ -57,7 +57,7 @@ async function seatState(page: Page) {
 // Every named case owns its app, HOME and provider history. Selecting one
 // alone or starting a new worker never borrows a previous case's turns.
 const test = base.extend<{ seat: ClaudeSeatApp }>({
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+  // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
   seat: async ({}, use, testInfo) => {
     const mockProvider = await startMockProvider();
     let launched: LaunchedApp | undefined;

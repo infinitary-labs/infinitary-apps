@@ -51,7 +51,7 @@ parent.postMessage("loaded", "*");
 setTimeout(() => { const end = Date.now() + 3000; while (Date.now() < end); }, 50);
 </script>`;
 /** A page whose focused frame goes away while it is busy, and whose own field then has the focus. */
-// biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the task's browser, never by the spec.
+// oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read by the task's browser, never by the spec.
 const leaves = (frame: string) => `<!doctype html><title>Leaves</title><p id="tick"></p>
 <iframe src="${frame}"></iframe><input type="email"><script>
 const frame = document.querySelector("iframe");
@@ -157,7 +157,7 @@ test("a paired phone gets at most ten pictures a second, and a password field in
   const signIn = await serve((path) =>
     path === "/leaves"
       ? leaves(`http://127.0.0.1:${crew.port}/busy`)
-      : // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the task's browser, never by the spec.
+      : // oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read by the task's browser, never by the spec.
         `<!doctype html><title>Sign in</title><style>body{margin:0}iframe{display:block;margin-top:100px;border:0;width:400px;height:200px}</style><iframe src="http://127.0.0.1:${crew.port}/password"></iframe>`,
   );
   const { app, phone, other, detail, take, input, open, close } = await watched(

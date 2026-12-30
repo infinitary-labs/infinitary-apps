@@ -228,7 +228,7 @@ export function NoteAnchor({
     () => body !== undefined && notePart(cardBodyHtml(body), note) === undefined,
     [body, note],
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a revised body invalidates its previous reveal failure
+  // oxlint-disable-next-line react/exhaustive-deps -- a revised body invalidates its previous reveal failure
   useLayoutEffect(() => setResult(undefined), [body]);
   // A note on a running page points at no part of a card: its label is its whole anchor.
   if (note.page)
@@ -286,7 +286,7 @@ function AnnotateOffer({ cardId }: { cardId: string }) {
   // The solid holder keeps the card's next line from showing through the button's clear face.
   // A press on it leaves focus in the card's frame, whose selection Copy copies.
   return createPortal(
-    // biome-ignore lint/a11y/noStaticElementInteractions: it only keeps focus where it is; its buttons take the keys
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only keeps focus where it is; its buttons take the keys
     <div
       ref={own}
       className="inf-annotate-offer"

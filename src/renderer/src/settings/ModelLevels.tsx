@@ -640,7 +640,7 @@ export function ModelLevels({
           {SLOTS.map((slot) => {
             const used = model.slots.includes(slot);
             return (
-              // biome-ignore lint/a11y/useSemanticElements: a native checkbox cannot hold the level badge it is drawn with
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a native checkbox cannot hold the level badge it is drawn with
               <button
                 key={slot}
                 type="button"
@@ -702,7 +702,7 @@ export function ModelLevels({
   const withModels = (sentence: string) =>
     sentence.split(/(\uE000|\uE001)/).map((part, index) => {
       const model = part === FIRST_MARK ? first : part === SECOND_MARK ? second : undefined;
-      // biome-ignore lint/suspicious/noArrayIndexKey: the sentence's parts never reorder
+      // oxlint-disable-next-line react/no-array-index-key -- the sentence's parts never reorder
       return model ? <Fragment key={index}>{named(model)}</Fragment> : part;
     });
 

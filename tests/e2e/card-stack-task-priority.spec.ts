@@ -121,7 +121,7 @@ async function ask(page: Page, words: string): Promise<void> {
   await input.press("Enter");
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright fixture signature.
 test("each card priority group orders its cards by their task's priority, and a priority change or a new card re-sorts without moving the shown card", async ({}) => {
   const userDataDir = scratchDir("infinitary-stack-priority-");
   seed(userDataDir);

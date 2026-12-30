@@ -29,7 +29,7 @@ export function PhoneFilter() {
           },
           ...pills.projects,
         ].map((row) => (
-          // biome-ignore lint/a11y/useSemanticElements: a pick closes the sheet, so each row is a press rather than a form's radio
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a pick closes the sheet, so each row is a press rather than a form's radio
           <button
             key={row.id ?? "all"}
             type="button"

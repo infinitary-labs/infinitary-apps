@@ -89,7 +89,7 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
     .flatMap((device) => device.signIns?.accounts ?? [])
     .map((account) => `${account.providerId}:${account.id}:${account.enabled ? 1 : 0}`)
     .join(",");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the keys are the reason to read again
+  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   useEffect(() => {
     void save.refresh();
   }, [save.refresh, accountsKey, thereKey]);

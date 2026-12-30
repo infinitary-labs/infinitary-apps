@@ -18,7 +18,7 @@ import {
  * Prerequisites: built Electron app; only scratch homes and a loopback provider.
  */
 for (const words of [PICTURE_RETRY_WORDS, ""]) {
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+  // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
   test(`Ask again retains a picture ${words ? "with words" : "without words after restart"}`, async ({}, testInfo) => {
     const provider = await startMockProvider({ scenarios: [pictureRetry] });
     let launched: LaunchedApp | undefined;

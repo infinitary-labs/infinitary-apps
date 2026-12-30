@@ -220,7 +220,7 @@ export function BrowsersSection({
   };
   const does = facts && webAddressDoes(facts, presses);
   const doing = does && ("open" in does ? does.open : does.certificateFor);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once for each page or name, read by its address.
+  // oxlint-disable-next-line react/exhaustive-deps -- once for each page or name, read by its address.
   useEffect(() => {
     if (!does) return;
     if ("certificateFor" in does) return certificate(does.certificateFor);
@@ -242,7 +242,7 @@ export function BrowsersSection({
       ? add.current
       : panel.current?.querySelector<HTMLElement>(STEP_BUTTON);
   const idsKey = ids.join(" ");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs as the list changes, read by its ids.
+  // oxlint-disable-next-line react/exhaustive-deps -- runs as the list changes, read by its ids.
   useEffect(() => {
     const moving = after.current;
     if (!moving || ids.includes(moving.gone)) return;

@@ -156,7 +156,7 @@ describe("the wait after a refused checkout", () => {
   }
 
   it("is the step every checkout waits with", () => {
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+    // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
     expect(wait?.env).toEqual({ TOKEN: "${{ github.token }}" });
   });
 

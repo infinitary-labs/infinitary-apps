@@ -95,7 +95,7 @@ export function PartsBar({
       {segments.map(({ state, id }, index) => (
         <i
           // The bar is the parts in order; a part it cannot name has no identity here.
-          // biome-ignore lint/suspicious/noArrayIndexKey: one segment per part, in order
+          // oxlint-disable-next-line react/no-array-index-key -- one segment per part, in order
           key={index}
           data-now-part={state}
           data-now-part-index={index}

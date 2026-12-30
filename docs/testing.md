@@ -604,7 +604,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   and every probe in one;
   there is no unit/integration selector.
   A push to `main` starts no `ci.yml` job (INF-2340, the captain's route "drop-ci-main"): the full check's `linux-checks` lane and its Linux test groups run the same commands, every probe included ("Main's desktop release check").
-  `code-checks` runs typecheck and biome,
+  `code-checks` runs typecheck and [`pnpm check`](testing/oxc.md),
   checks the Tailscale helper when its paths change ("What a pull request runs"),
   and runs the eslint adherence lint on a plain request;
   `reached-tests` runs the tests a change reaches,
@@ -1018,7 +1018,7 @@ the release notes check,
 the size headroom,
 the phone contract flag,
 the typecheck and `pnpm check`,
-which holds Biome and every node script,
+which runs oxlint, oxfmt and every project check,
 with the language checks on `main` besides ("A pushed branch").
 Why: a local `pnpm check:changed` waits in the heavy-run line ("A local heavy run's place"); on the Mac mini, runs of its size waited a median 21 minutes for about 2 minutes of work, 86 crew-hours over nine hours of one day, while the code checks start within seconds on GitHub's hosted Linux and take a median 4.6 minutes.
 The trade: a lint, type or release notes error shows in the code checks about 5 minutes after the push instead of before it, and takes one more push.
@@ -1034,11 +1034,21 @@ and the journeys and phone parts its change requests ("What a task branch reques
 a conflict repair's push owes its own gate instead ("A conflict repair's gate").
 `tests/push-proof.test.ts` holds a push's code checks to every step of `pnpm check:changed` that can fail, and the adherence lint to warnings.
 
-`pnpm check:changed` (`scripts/check-changed.ts`) is an optional local run of those steps on the branch's changed files, on a CI-mode computer or not, and no push waits for it: Biome on the files its branch changed, the design adherence lint on the changed renderer files, every node script `pnpm check` runs (its project lints and generated-file `--check` scripts, read from `package.json`), the release-notes check once the branch has a commit, the size headroom ("The size check's warning line"), the phone contract flag ("What a pull request runs"), and the whole-project typecheck.
+`pnpm check:changed` (`scripts/check-changed.ts`) is an optional local run of those steps on the branch's changed files,
+on a CI-mode computer or not,
+and no push waits for it:
+oxlint and oxfmt on the files its branch changed,
+the design adherence lint on the changed renderer files,
+every node script `pnpm check` runs (its project lints and generated-file `--check` scripts,
+read from `package.json`),
+the release-notes check once the branch has a commit,
+the size headroom ("The size check's warning line"),
+the phone contract flag ("What a pull request runs"),
+and the whole-project typecheck.
 They run side by side, as many at once as the job has cores (`scripts/job-cores.ts`) and its computer's memory holds at 2 GiB a step, room for the largest.
 A step that loads the app through a Vite module runner holds about 0.9 GB, so cores alone are no bound: an 11-core, 9 GB Linux guest with no swap runs four at once, where eleven ran it out of memory beside the test files sharing it.
 Started all at once they hold more memory than the two-processor Linux runner has beside the tests it runs.
-Biome is handed every changed file and its own configuration picks which of them it checks, as in the full lint, so the quick check keeps no list of file kinds of its own.
+The full check and the changed-file checks use the same file selector in `scripts/oxc.ts`.
 Refresh generated files with their own scripts rather than hand-editing them, including `*.generated.ts`, phone message files, `docs/contract.json` and `CHANGELOG.md`.
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
@@ -1054,7 +1064,12 @@ It is not gated by CI mode, takes seconds once it has its place in the line, and
 A rebase that brings in only others' changes leaves the branch's own work as `pnpm check:changed` last passed it, so the command's next run re-checks only what that rebase changed (INF-8949 fix 1); the push's proof is still the branch check at the rebased version ("A push's proof").
 Each pass keeps the working copy it checked, uncommitted and untracked files included, as a commit on top of its base under the working copy's own `refs/worktree/check-changed-proof` (`scripts/rebase-recheck.ts`).
 The next run asks git to merge that pass's changes onto the new base; when the result is exactly the working copy, with no conflict and no edit of the branch's own since, the rebase brought in only others' changes.
-Then a branch file whose content the rebase changed, because others edited it too, gets Biome and the adherence lint, and the run takes every other step of the full check, since the project's own scripts read files across the project and none says which it read.
+Then a branch file whose content the rebase changed,
+because others edited it too,
+gets oxlint,
+oxfmt and the adherence lint,
+and the run takes every other step of the full check,
+since the project's own scripts read files across the project and none says which it read.
 When the rebase changed none of the branch's files, only the typecheck runs: with the compiler's saved state from the pass, it re-checks just the files the rebase changed and the files that import them, in seconds.
 When nothing moved since the pass, nothing runs and the pass stands.
 Any other run, including one with no earlier pass, a resolved conflict or an edit since, is the full check, and `pnpm check:changed --full` asks for it; only a run that passed is kept.
@@ -1154,7 +1169,17 @@ The measured basis (INF-2165) is the summed macOS process-tree footprint sampled
 The declaration rounds that to 1.5 GiB per worker plus 0.5 GiB for the runner.
 Footprint includes compressed pages at full size, while short peaks between samples can be missed; these measurements are not a bound on every journey's possible use.
 Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `up-to-four` pick), and Vitest runs for at most 2 (INF-10863, the captain's `vitest-two` pick, so a busy line starts them sooner):
-- `pnpm check:changed` asks nothing when its scope is `none`, 2 processors and 4096 MiB (1 lane) for a rebase `typecheck` (measured 0.71 s at 1.38 avg processors warm on the Mac mini), 2 processors and 4096 MiB (1 lane) for a `full` check that lints at most `FEW_LINT_FILES` (40) files (only the changed files Biome's `files.includes` and a known language admit, plus renderer files for the adherence lint, count: docs, workflows, scripts and images do not), and 4 processors and 5120 MiB (2 lanes, derived from the granted place rather than `jobCores()`) for a `full` check that lints more (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
+- `pnpm check:changed` asks nothing when its scope is `none`,
+  2 processors and 4096 MiB (1 lane) for a rebase `typecheck` (measured 0.71 s at 1.38 avg processors warm on the Mac mini),
+  2 processors and 4096 MiB (1 lane) for a `full` check that lints at most `FEW_LINT_FILES` (40) files (only the changed files the Oxc scope and a supported language admit,
+  plus renderer files for the adherence lint,
+  count:
+  docs,
+  workflows,
+  scripts and images do not),
+  and 4 processors and 5120 MiB (2 lanes,
+  derived from the granted place rather than `jobCores()`) for a `full` check that lints more (measured 30.75 s at 2.86 avg processors on the Mac mini,
+  19.6 s at 3.8 on the MacBook Pro).
   Lint time barely grows with the files linted, and four idle processors were rarely free on the Mac mini beside the runs a batch merge starts, so the smaller place lets a check of a typical branch start beside them; a wide change keeps the second lane for its larger incremental typecheck.
   The memory follows 430 checks the line measured on the Mac mini (`checkChangedNeeds`): a rebase's typecheck alone a median 3.5 GiB and at most 4 GiB, a full check in one lane a median 3 GiB and 3.7 GiB in 19 runs of 20, and one in two lanes a median 3.9 GiB and at most 4.6 GiB; the typecheck holds most of it, and 2 GiB for one lane once let other runs start beside a check of 3.5 GiB.
 - `pnpm typecheck` asks 2 processors and 4096 MiB (`TYPECHECK_NEEDS`), one `check:changed` lane's place, for the same warm incremental `tsrs -b`: 15 bare runs measured a median 2.5 GiB and at most 3.4 GiB on the Mac mini, where 2048 MiB let other runs start beside it, and the same typecheck after a rebase up to 4 GiB.
@@ -3020,10 +3045,45 @@ What a journey asserts, each fact from its one place:
   A frame is read through the door in `tests/e2e/frames.ts`, which selects it only once the app marks its page drawn (`docs/e2e-contracts.md`, "Frames are read through the door").
   A journey waits for the first mate's answer to a message it sent with `askFirstmate`, and for its turn to end otherwise with `waitForFirstmateIdle`, never by the character's pose name, which reads idle before a turn has started as well as after it ended.
 - **The lint.**
-  Twelve Biome plugins in `tests/lint/`, scoped to `tests/e2e` and run by `pnpm check`, refuse what the table's "Never" column and the rules above name: `e2e-structural-selectors.grit` (a bare-tag `querySelector`/`querySelectorAll`, a class in any selector), `e2e-measured-box.grit` (a box `toEqual` a rect of number literals, measured lengths and tolerances of two or more digits, geometric `Math.abs` gaps, pixel `toHaveCSS` expectations and product constants used as expected sizes), `e2e-model-id-literal.grit` (a model id outside the catalog specs), `e2e-feed-line-prose.grit` (words typed into `feedLine`: a string, a template, a regular expression or a `new RegExp` built from one), `e2e-no-ms-budgets.grit` (a `toBeLessThan(X_MS)` outside `tests/e2e/perf.ts`), `e2e-run-evidence-path.grit` (a fixed path in `test-results/`), `e2e-typed-keys.grit` (a keyboard's `type` or `insertText` outside `typeInto` in `tests/e2e/windowKeys.ts`), `e2e-firstmate-pose.grit` (the first mate's pose name, such as "First mate - idle", outside `waitForFirstmateIdle` in `tests/e2e/crew.ts`, its own spec and `phase1-shell.spec.ts`, whose subject is the pose), `e2e-frame-door.grit` (a `frameLocator`, a `contentFrame` or an `iframe` selector in a `*.spec.ts`: a frame is read through `tests/e2e/frames.ts`), `e2e-bare-focus.grit` (an awaited `target.focus()` in a `*.spec.ts`: focus goes through `focusOn` or `pressKey` in `tests/e2e/windowKeys.ts`), `e2e-layout-state.grit` (the renderer's `data-rails-folded`, `data-card-width`, `data-stage-rate` and `data-side-panel-size` hooks), and `e2e-text-lookup.grit` (`page.getByText` with typed words or a card's title, and a spec's region found by its name across the page or the stage: a card is found through `shownCard`, another region through its helper; `docs/e2e-contracts.md`, "Find by place, not by words").
-  `biome.json` gives them to `tests/e2e/**` alone through one override, so Biome runs none of them over the rest of the tree; a new e2e rule joins that override, never the top-level `plugins`.
-  All twelve are errors.
-  Biome's rule engine builds a rule's regular expression again at every node it tests, so a rule names a method or matcher as a plain string (`"toBe"`), and puts an `includes "text"` check ahead of each regular expression, with text every match must contain (INF-2138).
+  Twelve rules in the oxlint JS plugin (`tests/lint/project-rules.mjs`),
+  scoped to `tests/e2e` and run by `pnpm check`,
+  refuse what the table's "Never" column and the rules above name:
+  `e2e-structural-selectors` (a bare-tag `querySelector`/`querySelectorAll`,
+  a class in any selector),
+  `e2e-measured-box` (a box `toEqual` a rect of number literals,
+  measured lengths and tolerances of two or more digits,
+  geometric `Math.abs` gaps,
+  pixel `toHaveCSS` expectations and product constants used as expected sizes),
+  `e2e-model-id-literal` (a model id outside the catalog specs),
+  `e2e-feed-line-prose` (words typed into `feedLine`:
+  a string,
+  a template,
+  a regular expression or a `new RegExp` built from one),
+  `e2e-no-ms-budgets` (a `toBeLessThan(X_MS)` outside `tests/e2e/perf.ts`),
+  `e2e-run-evidence-path` (a fixed path in `test-results/`),
+  `e2e-typed-keys` (a keyboard's `type` or `insertText` outside `typeInto` in `tests/e2e/windowKeys.ts`),
+  `e2e-firstmate-pose` (the first mate's pose name,
+  such as "First mate - idle",
+  outside `waitForFirstmateIdle` in `tests/e2e/crew.ts`,
+  its own spec and `phase1-shell.spec.ts`,
+  whose subject is the pose),
+  `e2e-frame-door` (a `frameLocator`,
+  a `contentFrame` or an `iframe` selector in a `*.spec.ts`:
+  a frame is read through `tests/e2e/frames.ts`),
+  `e2e-bare-focus` (an awaited `target.focus()` in a `*.spec.ts`:
+  focus goes through `focusOn` or `pressKey` in `tests/e2e/windowKeys.ts`),
+  `e2e-layout-state` (the renderer's `data-rails-folded`,
+  `data-card-width`,
+  `data-stage-rate` and `data-side-panel-size` hooks),
+  and `e2e-text-lookup` (`page.getByText` with typed words or a card's title,
+  and a spec's region found by its name across the page or the stage:
+  a card is found through `shownCard`,
+  another region through its helper;
+  `docs/e2e-contracts.md`,
+  "Find by place,
+  not by words").
+  `.oxlintrc.json` enables these rules only under `tests/e2e/**`, where `project/e2e-scenario-imports` also protects shared helpers from depending on specific journeys.
+  All are errors.
   `tests/e2e-contract-lint.test.ts` holds a fixture line on each side of those checks, so a check that skips a real finding fails it.
   The four the table names were each raised once a semantic review had moved its callers onto the helper layer (`e2e-model-id-literal` and `e2e-feed-line-prose` in I6 of scout `fm3000-e2e-rigidity-s2`): a looked-up class became a `data-*` hook or the owning module's exported constant, a model id became `starterFor` or a row read from `window.infinitary.models`.
   The catalog specs keep their ids and the geometry contract tests their measured boxes.
@@ -3032,7 +3092,10 @@ What a journey asserts, each fact from its one place:
   The frame helper inspects folding only to avoid waiting for an offscreen rail to paint; it never asserts a layout.
   `expectClearOf` accepts any placement that stays inside the window without overlapping the journey's needed controls; the task-board, task-key and row summaries share it rather than reimplementing their placement algorithm.
   `tests/browser/layout-invariants.test.ts` exercises clear placements on every side and refuses overlap, an escaped edge and a missing control, on a plain page of the browser layer.
-  A spec whose subject is every element of a tag says so where it counts them, in `// biome-ignore lint/plugin/e2e-structural-selectors: <why>` (a card body's iframes and images in `card-containment.spec.ts`, a card document's scripts in `card-scripts.spec.ts`, a diagram's labels in `phase4-cards.spec.ts`).
+  A spec whose subject is every element of a tag says so where it counts them,
+  in `// oxlint-disable-next-line project/e2e-structural-selectors -- <why>` (a card body's iframes and images in `card-containment.spec.ts`,
+  a card document's scripts in `card-scripts.spec.ts`,
+  a diagram's labels in `phase4-cards.spec.ts`).
   A thirteenth rule, `e2e-frame-actions` (`tests/lint/e2eFrameActions.ts`, run by `scripts/lint-e2e-frames.ts` in `pnpm check` and `pnpm lint`), refuses native `click`, `dblclick`, `check`, `uncheck`, `setChecked`, `tap`, `hover` and `dragTo` on frame contents.
   It follows `frameLocator` and `contentFrame` chains, scoped locator aliases and local or imported helpers' returns and arguments through TypeScript's symbols, rather than guessing from variable names; `owner()` returns the outer iframe element and stays native.
   It loads only `tests/e2e` sources, not the product or libraries, and follows initializers, not later assignments or arbitrary runtime data flow.
@@ -3041,7 +3104,10 @@ What a journey asserts, each fact from its one place:
   `panel-tasks` keeps its native activation and pointer-routing checks, and `frame-focus` keeps the click whose job is to transfer focus without the helper doing it.
   A fourteenth, `e2e-no-writer-after-launch` (`tests/lint/e2eWriters.ts`, run by the same script), refuses a store opened for writing in a spec once the app runs (`openDatabase`, `new TaskService`, `new CardService`, `new CardStore` after a launch, in a kept closure or in a helper called after one); a spec reads saved data after a launch through `readSavedData` (`tests/e2e/savedData.ts`), and `// e2e-writer-ok: <why>` waives a journey whose subject is someone else's write (`docs/e2e-contracts.md`, "One writer once the app runs").
   A fifteenth, `e2e-typed-words` (`tests/lint/e2eTypedWords.ts`, run by the same script), refuses words a spec types where they belong to someone else: a `toContainText` or `toHaveText` whose expected value carries a typed literal of three or more words, a fixture constant whose words the product also types under `src/`, and a contract or protocol version typed as a number; the spec reads the words from their owner instead, the product's exported words or composer, the mock's constant or its own named constant (`docs/e2e-contracts.md`, "Words come from their owner").
-  `tests/e2e-contract-lint.test.ts` drives the Biome rules on fixtures and the frame rule through its callable and command interfaces, including breaking chains, preserving shell actions and requiring reasons; `tests/e2e-writers-lint.test.ts` drives the writer rule and `tests/e2e-typed-words-lint.test.ts` the typed-words rule.
+  `tests/e2e-contract-lint.test.ts` drives the oxlint rules on fixtures and the frame rule through its callable and command interfaces,
+  including breaking chains,
+  preserving shell actions and requiring reasons;
+  `tests/e2e-writers-lint.test.ts` drives the writer rule and `tests/e2e-typed-words-lint.test.ts` the typed-words rule.
   The fifth TypeScript rule in that script, `e2e-claude-store-owner` (`tests/lint/e2eClaudeStore.ts`), refuses a journey calling either component Claude seed or writing under the Claude store instead of using `signedInClaudeHome` or `launchSignedInClaude` (`docs/e2e-contracts.md`, "A signed-in Claude home").
   `tests/e2e-claude-store-lint.test.ts` exercises component calls, aliases, raw writes, reads and adjacent reasoned mutation exceptions; `tests/mockClaudeClient.test.ts` checks the home through both the stand-in client's status and the product's store reader.
   These are lints on test code, never a banned-phrase list on product copy, and they recognize only the patterns they name: a clean lint is not proof that a spec asserts a contract.

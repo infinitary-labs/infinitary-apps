@@ -30,7 +30,7 @@ function downloadSiteOf(url: string): string {
  */
 function downloadFileName(suggested: string): string {
   const name = basename(suggested.replace(/\\/g, "/"))
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: a site's name may carry them; the file's never does
+    // oxlint-disable-next-line no-control-regex -- a site's name may carry them; the file's never does
     .replace(/[\u0000-\u001f\u007f/:]/g, "_")
     .replace(/^[.\s]+/, "")
     .trim();

@@ -1569,7 +1569,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                 <div id={`${ids}-cloud`} className="fm-integrations-chips-label">
                   {m.integrationsCloudHeading()}
                 </div>
-                {/* biome-ignore lint/a11y/useSemanticElements: a run of chips, named by the line over it */}
+                {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a run of chips, named by the line over it */}
                 <div
                   role="group"
                   className="fm-connect-chips"

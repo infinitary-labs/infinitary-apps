@@ -16,9 +16,9 @@
    text element (a <text> or its <tspan>) holding a hidden detail draws no
    words while its bar covers it. */
 [data-inf-private-figure] {
-  /* biome-ignore lint/complexity/noImportantStyles: a figure may set its text's fill inline, which only !important outranks */
+  /* a figure may set its text's fill inline, which only !important outranks */
   fill: transparent !important;
-  /* biome-ignore lint/complexity/noImportantStyles: as above, for its stroke */
+  /* as above, for its stroke */
   stroke: transparent !important;
 }
 /* A bar or a stand-in can be pressed to show its words. */

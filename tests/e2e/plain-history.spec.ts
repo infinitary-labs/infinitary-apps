@@ -19,7 +19,7 @@ import { pressKey } from "./windowKeys";
  * The hermetic app has private data and no shared resources or external effects.
  * Platform: desktop Electron only; no real sign-in, native input or device prerequisite.
  */
-// biome-ignore lint/correctness/noEmptyPattern: Playwright needs the fixture slot for testInfo; Electron owns the window.
+// oxlint-disable-next-line no-empty-pattern -- Playwright needs the fixture slot for testInfo; Electron owns the window.
 test("plain history and deeper exact sources", async ({}, testInfo) => {
   const userDataDir = scratchDir("infinitary-plain-history-");
   const db = openDatabase(userDataDir);

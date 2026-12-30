@@ -44,7 +44,7 @@ function Row() {
         style={{ position: "fixed", right: 0, bottom: 0, width: 8, height: 8 }}
       />
       <span data-use>{use}</span>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a Tab stop of its own */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a fact shown on rest is a Tab stop of its own */}
       <span data-spend tabIndex={0} {...rest}>
         $0 of $50
       </span>

@@ -58,7 +58,7 @@ export function drawnFrame(scope: Scope, selector: string): FrameLocator {
  * Size takes their width (`data-rails-folded` on the document, `foldRails`),
  * and every panel on them sits outside the window.
  */
-// biome-ignore lint/plugin/e2e-layout-state: Readiness must reach an offscreen rail before it can paint; this does not assert its layout.
+// oxlint-disable-next-line project/e2e-layout-state -- Readiness must reach an offscreen rail before it can paint; this does not assert its layout.
 const RAILS_FOLDED = "[data-rails-folded]";
 
 /**

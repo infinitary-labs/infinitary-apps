@@ -4,16 +4,16 @@ export class GitHubError extends Error {
 }
 export type GitHub = {
   repository: string;
-  // biome-ignore lint/suspicious/noExplicitAny: GitHub's answers are its own JSON.
+  // oxlint-disable-next-line typescript/no-explicit-any -- GitHub's answers are its own JSON.
   get(path: string): Promise<any>;
-  // biome-ignore lint/suspicious/noExplicitAny: GitHub's answers are its own JSON.
+  // oxlint-disable-next-line typescript/no-explicit-any -- GitHub's answers are its own JSON.
   find(path: string): Promise<any>;
-  // biome-ignore lint/suspicious/noExplicitAny: GitHub's answers are its own JSON.
+  // oxlint-disable-next-line typescript/no-explicit-any -- GitHub's answers are its own JSON.
   all(path: string): Promise<any[]>;
-  // biome-ignore lint/suspicious/noExplicitAny: GitHub's answers are its own JSON.
+  // oxlint-disable-next-line typescript/no-explicit-any -- GitHub's answers are its own JSON.
   send(method: string, path: string, body?: unknown): Promise<any>;
   readonly calls: number;
-  // biome-ignore lint/suspicious/noExplicitAny: GitHub's answers are its own JSON.
+  // oxlint-disable-next-line typescript/no-explicit-any -- GitHub's answers are its own JSON.
   ask(text: string, options?: { retry?: boolean }): Promise<any>;
 };
 export function gitHub(options: { repository?: string; token?: string; fetchImpl?: typeof fetch }): GitHub;

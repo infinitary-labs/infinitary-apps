@@ -46,7 +46,7 @@ async function addDrawing(page: Page, source: string): Promise<void> {
   });
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("fractional-height installed panels stop resizing, show all of their document, and scroll only at the outer surface", async ({}, testInfo) => {
   const source = drawingSource("content");
   const launched = await launchApp({ scenarios: [installPanel], withMockProvider: true });
@@ -100,7 +100,7 @@ test("fractional-height installed panels stop resizing, show all of their docume
   }
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a fill-sized installed panel scrolls its own document to reach genuinely taller content", async ({}, testInfo) => {
   const source = drawingSource("fill");
   const launched = await launchApp({ scenarios: [installPanel], withMockProvider: true });

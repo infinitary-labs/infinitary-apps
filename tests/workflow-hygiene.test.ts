@@ -547,13 +547,13 @@ describe("every workflow", () => {
           const [waits, again] = [steps[at + 1], steps[at + 2]];
           expect(waits, `${where} waits for the token next`).toMatchObject({
             if: failed,
-            // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+            // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
             env: { TOKEN: "${{ github.token }}" },
             run: wait,
           });
           // A job's own folder may not exist until its checkout passed.
           if (job.defaults?.run?.["working-directory"])
-            // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+            // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
             expect(waits?.["working-directory"], where).toBe("${{ runner.temp }}");
           expect(again, `${where} checks out once more after the wait`).toMatchObject({
             if: failed,
@@ -598,7 +598,7 @@ describe("every workflow", () => {
     );
     // The wait and the second checkout run only once the first failed, also
     // after an earlier step failed, and never in a cancelled run.
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+    // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
     const failed = "${{ !cancelled() && steps.checkout.outcome == 'failure' }}";
     const runs = (outcome: string, status: { failure: boolean; cancelled: boolean }) =>
       workflowValue(

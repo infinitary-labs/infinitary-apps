@@ -101,7 +101,7 @@ export function useAnimationLoop(
     });
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: resetKey is the caller's redraw input
+  // oxlint-disable-next-line react/exhaustive-deps -- resetKey is the caller's redraw input
   useEffect(() => {
     const state = loop.current;
     state.mounted = true;

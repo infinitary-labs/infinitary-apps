@@ -59,7 +59,7 @@ for (const operation of ["download", "fallback"] as const) {
   test(
     `a Mac a command added downloads its update by itself with progress: ${operation}`,
     { tag: MAC_ONLY_TAG },
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+    // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
     async ({}, testInfo) => {
       test.skip(process.platform !== "darwin", "needs macOS zip tools");
       test.setTimeout(120_000);
@@ -237,7 +237,7 @@ for (const operation of ["add", "update", "fallback"] as const) {
   test(
     `an addressed Mac downloads with progress ${operation === "add" ? "when added from the keyboard" : "when it updates by itself"}: ${operation}`,
     { tag: MAC_ONLY_TAG },
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+    // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
     async ({}, testInfo) => {
       test.skip(
         !SSH_SERVER_AVAILABLE || process.platform !== "darwin",

@@ -158,7 +158,9 @@ The host enforces autonomy on merges: `SettleService` refuses a first-mate `merg
 Observing a confirmed merge of the task's recorded pull request grants no merge permission and does not declare the task finished.
 The shared check watcher records the merge, then closes only for a matching open merge card that declared `after: close`, with no active work, queued instructions, unfinished required children or dependency holds; otherwise it wakes the crewmate once and leaves its work intact.
 An unreachable computer delays only its working-copy retirement, never recording the confirmed merge; the existing placed-copy owner saves and removes it on reconnection.
-Forge providers are fenced to `src/core/forge/index.ts`: the provider files under `src/core/forge/providers/` are importable only from `src/core/forge/` itself, the seam and its home wiring (`homeForges.ts`) among it (Biome `noRestrictedImports`).
+Forge providers are fenced to `src/core/forge/index.ts`:
+the provider files under `src/core/forge/providers/` are importable only from `src/core/forge/` itself,
+the seam and its home wiring (`homeForges.ts`) among it (oxlint `project/restricted-imports`).
 The app never runs `gh` or reads another program's sign-in; forge work goes through the forge seam and the app's own sign-in (`docs/forge.md`).
 When the captain's own words ask a crewmate to run a program, that rule is in the crewmate prompt, not a reason to refuse.
 Crewmate isolation is social (system prompt + git worktree), not a filesystem jail.
@@ -209,7 +211,7 @@ A kept ref the task record names and a project's folder lacks is made again at l
   nor where the app's own ends at any step.
 - [`../src/core/workspace/savedWorkRefs.bounded.test.ts`](../src/core/workspace/savedWorkRefs.bounded.test.ts): a missing kept ref made again, and one that is there left alone.
 - [`../src/core/orchestrator/settleService.test.ts`](../src/core/orchestrator/settleService.test.ts): the `autonomy-off` refusal.
-- The Biome fence on `src/core/forge/providers/` in `biome.json`.
+- The oxlint fence on `src/core/forge/providers/` in `.oxlintrc.json`.
 - End to end: [`add-project.spec.ts`](../tests/e2e/add-project.spec.ts), [`project-setup-card.spec.ts`](../tests/e2e/project-setup-card.spec.ts), [`remove-project.spec.ts`](../tests/e2e/remove-project.spec.ts), [`autonomy.spec.ts`](../tests/e2e/autonomy.spec.ts), [`task-card-retirement.spec.ts`](../tests/e2e/task-card-retirement.spec.ts), and the direct-pr specs `rigor-standard`, `rigor-reviewed`, `settle-effects` and `honest-settles`.
 
 ## Where the detail lives

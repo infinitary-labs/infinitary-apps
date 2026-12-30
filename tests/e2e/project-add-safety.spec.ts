@@ -17,7 +17,7 @@ for (const initialized of [true, false]) {
     initialized
       ? "adding a folder with staged files creates only empty initial history"
       : "adding a plain folder leaves its files untracked",
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+    // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
     async ({}, testInfo) => {
       const launched = await launchApp({ scenarios: [projectSetup], withMockProvider: true });
       try {

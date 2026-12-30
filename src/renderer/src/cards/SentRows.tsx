@@ -241,7 +241,7 @@ export function SentFileRow({ files }: { files: readonly SentFile[] }) {
         return (
           <div
             // The same name may come twice; a line's files never reorder.
-            // biome-ignore lint/suspicious/noArrayIndexKey: files keep their order
+            // oxlint-disable-next-line react/no-array-index-key -- files keep their order
             key={index}
             className="fm-sent-file"
             data-sent-file={index + 1}

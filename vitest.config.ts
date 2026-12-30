@@ -20,22 +20,14 @@ import { browserCommands } from "./tests/helpers/browserCommands.ts";
 import { browserLibraries } from "./tests/helpers/browserLibraries.ts";
 import TimeBalancedSequencer from "./tests/helpers/timeBalancedSequencer.ts";
 
-/**
- * The integration cohort (captain's A1, docs/test-cohorts.md) is the list of
- * files the unit cohort's lint fence exempts: the exclusions of the
- * biome.json override that runs tests/lint/unit-cohort.grit. One list, read
- * by both, so a file cannot be fenced as a unit test and run as an
- * integration test or the other way round.
- */
+/** The integration cohort is the unit fence's exclusion list, not a second copy. */
 function integrationTests(): string[] {
-  const biome = JSON.parse(readFileSync(resolve(__dirname, "biome.json"), "utf8")) as {
-    overrides?: { includes?: string[]; plugins?: string[] }[];
+  const config = JSON.parse(readFileSync(resolve(__dirname, ".oxlintrc.json"), "utf8")) as {
+    overrides: { excludeFiles?: string[]; rules: Record<string, unknown> }[];
   };
-  const fence = biome.overrides?.find((override) =>
-    override.plugins?.includes("./tests/lint/unit-cohort.grit"),
-  );
-  if (!fence?.includes) throw new Error("biome.json has no unit-cohort override to read");
-  return fence.includes.filter((glob) => glob.startsWith("!")).map((glob) => glob.slice(1));
+  const fence = config.overrides.find((override) => "project/unit-cohort" in override.rules);
+  if (!fence?.excludeFiles) throw new Error("Oxlint configuration has no unit-cohort exclusions");
+  return fence.excludeFiles;
 }
 
 const integration = integrationTests();

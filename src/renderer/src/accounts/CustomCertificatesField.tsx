@@ -146,7 +146,7 @@ export function CustomCertificatesField({
               <ul className="fm-custom-certificates">
                 {choice.skipped.map((skip, index) => (
                   // A file may name one subject twice, so its place keeps each row apart.
-                  // biome-ignore lint/suspicious/noArrayIndexKey: the list is fixed per review.
+                  // oxlint-disable-next-line react/no-array-index-key -- the list is fixed per review.
                   <li key={index} data-custom-certificate-skipped>
                     <p>{skip.subject}</p>
                     <p className="fm-custom-hint">{SKIPPED[skip.reason]()}</p>

@@ -1028,7 +1028,7 @@ function TheirsChip({
       {...rest}
       data-card-theirs=""
       role="note"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: its rest words are the stop's content
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- its rest words are the stop's content
       tabIndex={0}
       aria-label={`${name}. ${words}`}
       style={{ display: "inline-flex", flexShrink: 0, borderRadius: "var(--radius-s)" }}

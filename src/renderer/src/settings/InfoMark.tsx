@@ -14,7 +14,7 @@ export function InfoMark({ words }: { words: string }) {
       {...rest}
       role="img"
       aria-label={words}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a Tab stop of its own.
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a fact shown on rest is a Tab stop of its own.
       tabIndex={0}
       data-info-mark=""
       style={{

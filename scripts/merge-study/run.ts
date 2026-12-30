@@ -1,3 +1,4 @@
+import { oxcBin } from "../oxc.ts";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, sep } from "node:path";
@@ -76,7 +77,7 @@ function freeze(dir: string, pairs: Pair[]) {
 function saveManifest(path: string, manifest: unknown) {
   const formatted = execFileSync(
     process.execPath,
-    ["node_modules/@biomejs/biome/bin/biome", "format", `--stdin-file-path=${path}`],
+    [oxcBin("oxfmt"), `--stdin-filepath=${path}`],
     { env: hostEnv(), input: JSON.stringify(manifest, null, 2), encoding: "utf8" },
   );
   save(path, formatted);

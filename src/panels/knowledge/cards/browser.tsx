@@ -86,7 +86,7 @@ function useRead<T>(
   subscribe: (listener: (value: T) => void) => () => void,
 ): T | null {
   const [held, setHeld] = useState<{ key: string; value: T } | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a read is its key
+  // oxlint-disable-next-line react/exhaustive-deps -- a read is its key
   useEffect(() => {
     if (key === null) return;
     let live = true;
@@ -133,7 +133,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
   keepPlace.current = () => {
     void card?.keep({ ...place, answered: answered.current }).catch(() => {});
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: every move of the place is kept
+  // oxlint-disable-next-line react/exhaustive-deps -- every move of the place is kept
   useEffect(() => keepPlace.current(), [place]);
 
   const collections = useRead<PanelKnowledgeCollections>("collections", (listener) =>
@@ -347,7 +347,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
   const revision = card?.revision ?? 0;
   const ask = askOf(card?.data ?? null);
   const [asked, setAsked] = useState<"pane" | "find" | "inspector" | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: an ask is answered once, as it comes
+  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
   useEffect(() => {
     if (!collections || revision <= answered.current) return;
     answered.current = revision;
@@ -395,7 +395,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
     keepPlace.current();
     setAsked(ask.focus);
   }, [collections, revision]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: an ask lands on what is drawn
+  // oxlint-disable-next-line react/exhaustive-deps -- an ask lands on what is drawn
   useEffect(() => {
     if (!asked) return;
     const target = (): HTMLElement | null => {

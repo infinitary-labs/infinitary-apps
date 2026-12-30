@@ -330,7 +330,7 @@ function pngPaint(file: string): { lum: number; contrast: number } {
       else if (filter === 3) row[i] = (value + Math.floor((left + up) / 2)) & 255;
       else if (filter === 4) {
         const p = left + up - upLeft;
-        // biome-ignore lint/plugin/e2e-measured-box: PNG Paeth decoding compares byte values, not layout gaps.
+        // oxlint-disable-next-line project/e2e-measured-box -- PNG Paeth decoding compares byte values, not layout gaps.
         const pa = Math.abs(p - left);
         const pb = Math.abs(p - up);
         const pc = Math.abs(p - upLeft);

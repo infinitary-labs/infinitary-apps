@@ -186,7 +186,7 @@ test("the poster opens the viewer paused on it, and the slider seeks by keys", a
   await expect(viewer(page)).toHaveCount(0);
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a demo of the Play journey, recorded by the demo helper, is one the card check accepts", async ({}, testInfo) => {
   test.setTimeout(180_000);
   // A recording of its own app: this journey owns its prerequisites.

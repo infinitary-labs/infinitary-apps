@@ -112,7 +112,7 @@ function WaitingLine({
   const [pending, setPending] = useState<"now" | "keep" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const settled = reading.join("\u0000");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the line's reading is the trigger.
+  // oxlint-disable-next-line react/exhaustive-deps -- the line's reading is the trigger.
   useEffect(() => {
     setPending(null);
     setError(null);

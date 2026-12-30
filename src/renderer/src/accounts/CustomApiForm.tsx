@@ -205,7 +205,7 @@ export function CustomApiForm({
   );
   // The first ask starts the live catalogs' download; a protocol change asks
   // again, so models that landed meanwhile are listed.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a protocol change is the cue to ask again.
+  // oxlint-disable-next-line react/exhaustive-deps -- a protocol change is the cue to ask again.
   useEffect(() => {
     let active = true;
     void api

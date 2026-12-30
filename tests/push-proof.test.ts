@@ -34,10 +34,10 @@ function coveringRun(step: Step, runs: readonly string[]): string | undefined {
   switch (step.label) {
     case "adherence":
       return undefined;
-    case "biome":
+    case "oxc":
       return found(
         "pnpm check",
-        commands("check").includes("biome check --diagnostic-level=error ."),
+        commands("check").includes("node scripts/oxc.ts check"),
       );
     case "typecheck":
       return found("pnpm typecheck", commands("typecheck").includes(own));

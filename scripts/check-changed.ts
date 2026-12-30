@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { matchesGlob, resolve } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { batchBase } from "./affected-phone.ts";
 import { checkCommands } from "./check.ts";
@@ -15,12 +15,13 @@ import {
   thisRun,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
+import { oxcFiles } from "./oxc.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
 
 /**
  * A local run of the branch check's code checks on the files this branch
  * changed (INF-2588's report, fix 1; INF-2674's typecheck fix; INF-2970's fix
- * to run the pull request check's lints here too): Biome on only those files,
+ * to run the pull request check's lints here too): oxlint and oxfmt on only those files,
  * the adherence lint on its renderer files, every node script `pnpm check`
  * runs (the project lints and the generated-file checks), the release-notes
  * check, the size headroom, the phone contract flag, and the whole-project
@@ -121,32 +122,14 @@ export function changedFiles(base = baseRef()): string[] {
   return [...new Set([...tracked, ...untracked])].filter(Boolean);
 }
 
-/**
- * The languages Biome formats and lints; any other file Biome skips, as
- * `--files-ignore-unknown=true` says. Markdown is absent on purpose: Biome
- * checks 0 of a changed `.md` though its `files.includes` lists `*.md`.
- */
-const BIOME_EXTENSIONS = /\.(?:[cm]?[jt]sx?|jsonc?|css|html)$/;
-
-/**
- * The changed files a full check's lint reads: those Biome checks (its
- * `files.includes` globs, read from biome.json so they cannot drift, and a
- * language it knows) and the renderer files the adherence lint reads. Only
- * these size the place: a change of many docs, workflows or images lints a
- * handful of files (INF-11058's review, fix 2). A `!` glob excludes, as in Biome.
- */
-export function lintedFiles(files: readonly string[], includes: readonly string[]): string[] {
-  const allowed = includes.filter((glob) => !glob.startsWith("!"));
-  const excluded = includes.filter((glob) => glob.startsWith("!")).map((glob) => glob.slice(1));
-  const read = (file: string) =>
-    BIOME_EXTENSIONS.test(file) &&
-    allowed.some((glob) => matchesGlob(file, glob)) &&
-    !excluded.some((glob) => matchesGlob(file, glob) || matchesGlob(file, `${glob}/**`));
-  return files.filter((file) => read(file) || /^src\/renderer\/.*\.tsx?$/.test(file));
+/** Only files read by a linter or formatter size the local place. */
+export function lintedFiles(files: readonly string[]): string[] {
+  const checked = new Set([...oxcFiles(files, "oxlint"), ...oxcFiles(files, "oxfmt")]);
+  return files.filter((file) => checked.has(file) || /^src\/renderer\/.*\.tsx?$/.test(file));
 }
 
 /**
- * The node scripts `pnpm check` runs after its whole-project Biome, read from
+ * The node scripts `pnpm check` runs beside its whole-project Oxc check, read from
  * package.json (`checkCommands`) so a lint added there runs here too. `checks-mode.ts` is left
  * out: it is the CI-mode refusal this quick check exists to step around, and
  * so is the build of the catalogs' compiled modules, which runs first, before
@@ -155,7 +138,7 @@ export function lintedFiles(files: readonly string[], includes: readonly string[
 export function checkScripts(check: string): string[][] {
   return checkCommands(check)
     .filter(([program, script]) => program === "node" && script?.startsWith("scripts/"))
-    .filter(([, script]) => script !== "scripts/checks-mode.ts")
+    .filter(([, script]) => script !== "scripts/checks-mode.ts" && script !== "scripts/oxc.ts")
     .filter(([, script, flag]) => !(script === "scripts/generate-messages.ts" && flag === "--compiled"))
     .map(([, ...args]) => args);
 }
@@ -166,27 +149,9 @@ export interface Step {
   args: string[];
 }
 
-/**
- * Biome on every changed file, so Biome's own configuration picks which of
- * them it checks, as it does for the whole-project Biome in `pnpm check`: its
- * `files.includes` and the languages it knows. A list of extensions here
- * dropped .mjs sources, so a formatting slip in one passed this
- * check and failed the pull request's (INF-3297).
- */
-export function biomeStep(files: string[]): Step | undefined {
-  if (!files.length) return undefined;
-  return {
-    label: "biome",
-    command: "pnpm",
-    args: [
-      "exec",
-      "biome",
-      "check",
-      "--no-errors-on-unmatched",
-      "--files-ignore-unknown=true",
-      ...files,
-    ],
-  };
+/** Give the same scope selector to the whole-tree and the changed-file checks. */
+export function oxcStep(files: readonly string[], mode: "check" | "fix" = "check"): Step | undefined {
+  return files.length ? { label: "oxc", command: "node", args: ["scripts/oxc.ts", mode, ...files] } : undefined;
 }
 
 export function runStep(
@@ -286,8 +251,8 @@ export function fullCheckSteps({
   check: string;
 }): Step[] {
   const steps: Step[] = [];
-  const biome = biomeStep([...files]);
-  if (biome) steps.push(biome);
+  const oxc = oxcStep(files);
+  if (oxc) steps.push(oxc);
   const renderer = files.filter((file) => /^src\/renderer\/.*\.tsx?$/.test(file));
   if (renderer.length)
     steps.push({
@@ -355,8 +320,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           }`,
     );
   }
-  const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
-  const needs = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
+  const needs = checkChangedNeeds(scope, lintedFiles(files).length);
   const place = needs ? await takeHeavyRunPlace("check-changed", { needs, rerun: thisRun() }) : { close() {} };
   try {
     if (scope !== "none") writeCompiledMessages();

@@ -1169,7 +1169,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
   it("names the kept merge's stop and the host's red checks beside the merge note (INF-12323)", async () => {
     const { supervisor, crewmate, specs, ledgerFacts, tasks, taskId, at, cards } = await stopped();
     const head = "800210e".padEnd(40, "0");
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: a cancelled matrix run keeps its unexpanded name in the host's reading
+    // oxlint-disable-next-line no-template-curly-in-string -- a cancelled matrix run keeps its unexpanded name in the host's reading
     const cancelled = "android (${{ matrix.target }})";
     seedDelivery(tasks, taskId, {
       mode: "queue-pr",

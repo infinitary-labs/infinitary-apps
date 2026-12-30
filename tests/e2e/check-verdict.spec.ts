@@ -32,7 +32,7 @@ import { pressKey, untilFocused } from "./windowKeys";
  * the host's own sentence saying so under the Checks cell, from the recorded
  * fact alone, with no diagnosis; a card without that fact shows no such line.
  */
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires the fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires the fixture argument before testInfo.
 test("failed merge checks carry head-bound verdicts with keyboard-readable evidence", async ({}, testInfo) => {
   const home = scratchDir("infinitary-check-verdict-picture-");
   const db = openDatabase(home);

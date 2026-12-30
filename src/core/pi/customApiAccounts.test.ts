@@ -58,7 +58,7 @@ it("requires HTTP consent in every mode and permits keyless paused connections a
 it("saves paused and restarts with zero requests, isolates duplicate addresses/IDs and keeps literal credentials private", async () => {
   const api = await fixture();
   const world = vault();
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: Credentials that look executable must stay opaque literal data.
+  // oxlint-disable-next-line no-template-curly-in-string -- Credentials that look executable must stay opaque literal data.
   const key = "$(not-a-command) ${NOT_AN_ENV_REFERENCE}";
   const first = world.vault.customPrepare({
     ...input(api.baseUrl),

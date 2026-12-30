@@ -207,7 +207,7 @@ export function HomeMoveQuestion({
   }, [checkedAddress]);
   const ours = progress?.deviceId === device.id ? progress : null;
   const running = ours !== null && !ENDED.includes(ours.stage);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: A refused start invalidates the current Ready list.
+  // oxlint-disable-next-line react/exhaustive-deps -- A refused start invalidates the current Ready list.
   useEffect(() => {
     if (running) return;
     let current = true;

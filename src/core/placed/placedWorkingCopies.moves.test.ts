@@ -263,7 +263,7 @@ describe("a task that moves between computers that run work", () => {
     const unregistered = vi
       .spyOn(home.repos, "get")
       .mockImplementation((id) => (id === repo.id ? undefined : registered(id)));
-    // biome-ignore lint/suspicious/noExplicitAny: the keep attempt is private; this waits for it to end.
+    // oxlint-disable-next-line typescript/no-explicit-any -- the keep attempt is private; this waits for it to end.
     const attempt = vi.spyOn((home.placed.copies as any).away, "keep");
     await home.listen();
     await expect.poll(() => attempt.mock.results.length, { timeout: 15_000 }).toBe(1);

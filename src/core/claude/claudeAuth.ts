@@ -261,7 +261,7 @@ export type ClaudeAuthBackendOptions = {
   usageRead?: (
     configDir: string,
     output: (text: string) => void,
-    // biome-ignore lint/suspicious/noConfusingVoidType: a stand-in that answered may resolve with nothing.
+    // oxlint-disable-next-line typescript/no-invalid-void-type -- a stand-in that answered may resolve with nothing.
   ) => Promise<{ planWindows: boolean } | void>;
   /**
    * The local file each renewal's record goes to (`claudeRenewalRecord.ts`);

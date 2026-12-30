@@ -63,7 +63,7 @@ export function claudeKeptClientSkills(staged: readonly string[] = []): string[]
   return [...staged, ...CLAUDE_KEPT_BUNDLED_SKILLS];
 }
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: mirrors the Claude SDK's skill-name validator
+// oxlint-disable-next-line no-control-regex -- mirrors the Claude SDK's skill-name validator
 const SDK_FORBIDDEN_SKILL_CHARS = /[(),\u0000-\u001f\u007f-\u009f]/;
 
 function hasLoneSurrogate(text: string): boolean {

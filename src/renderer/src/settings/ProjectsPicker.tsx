@@ -142,7 +142,7 @@ export function ProjectsPicker({
   };
   const label = { display: "flex", gap: "var(--space-2)", alignItems: "center" } as const;
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: Escape anywhere in the picker closes it, as in a dialog
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape anywhere in the picker closes it, as in a dialog
     <div
       data-projects-picker={name}
       onKeyDown={keys}

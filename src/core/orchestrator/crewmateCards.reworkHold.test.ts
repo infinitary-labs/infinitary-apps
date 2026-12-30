@@ -352,7 +352,7 @@ describe("a reworked merge card's return (INF-6241)", () => {
     await endTurn(at.crewmate, at.taskId);
     await tick();
     expect(at.held()).toBe(true);
-    // biome-ignore lint/complexity/useLiteralKeys: the ladder is private, and only an element access reaches it
+    // oxlint-disable-next-line no-useless-computed-key -- the ladder is private, and only an element access reaches it
     const ladder = at.supervisor["ladder"];
     const witnesses = ladder.witnesses.bind(ladder);
     // The account is now held. The stand-ins are the lane's two facts: its

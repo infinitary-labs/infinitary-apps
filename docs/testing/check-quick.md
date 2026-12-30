@@ -15,7 +15,7 @@ It measures from the change's base, as `pnpm check:changed` does (`changeBase`).
 First it fixes what a tool can,
 one step at a time:
 the catalog layout and the message files (`generate-messages.ts`),
-long docs lines (`reflow-docs.ts --write`) and Biome's safe fixes on the changed files.
+long docs lines (`reflow-docs.ts --write`) and oxlint's safe fixes and oxfmt on the changed files.
 Then it runs groups of checks side by side:
 
 - The phone generators that read a changed file (see below).

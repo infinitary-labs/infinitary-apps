@@ -72,7 +72,7 @@ function seed(userDataDir: string, items: readonly SeedRow[] = seeds): void {
   db.close();
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright fixture signature.
 test("the card list opens a card, goes back, and returns once the card is handled", async ({}) => {
   const userDataDir = scratchDir("infinitary-card-list-");
   seed(userDataDir);
@@ -187,7 +187,7 @@ test("the card list opens a card, goes back, and returns once the card is handle
 // its hover buttons must appear immediately without leaving and re-entering.
 // Runs with Chromium's shipped BoundaryEventDispatchTracksNodeRemoval enabled,
 // which Playwright's Electron launcher otherwise turns off.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright fixture signature.
 test("a row that shifts under the stationary pointer shows its hover buttons immediately", async ({}) => {
   const userDataDir = scratchDir("infinitary-card-list-hover-");
   const hoverSeeds = [seeds[0], seeds[4], seeds[1], seeds[2], seeds[3]] as const;
@@ -247,7 +247,7 @@ test("a row that shifts under the stationary pointer shows its hover buttons imm
 // INF-10197's approved plan: the conversation is a third view beside the list
 // and the stack; the switch lights where you are, ⌥⌘← and ⌥⌘→ walk the row,
 // the pager counts cards only, and Esc returns the way you came.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright fixture signature.
 test("the view commands walk list, stack and conversation, and Esc returns the way you came", async ({}) => {
   const userDataDir = scratchDir("infinitary-center-views-");
   seed(userDataDir);

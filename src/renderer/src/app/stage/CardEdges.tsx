@@ -81,9 +81,9 @@ function RailTab({ side, onShow }: { side: "left" | "right"; onShow: () => void 
  */
 export function FocusEdge({ onFocus }: { onFocus: () => void }) {
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a focus guard, which passes focus on at once
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a focus guard, which passes focus on at once
     <span
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: a focus guard, which passes focus on at once
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a focus guard, which passes focus on at once
       tabIndex={0}
       data-focus-edge=""
       onFocus={onFocus}
@@ -134,7 +134,7 @@ export function CardEdges({
     const grow = side === "right" ? 1 : -1;
     const active = lit === side;
     return (
-      // biome-ignore lint/a11y/useSemanticElements: a focusable window splitter (WAI-ARIA separator with a value), which an <hr> cannot be
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a focusable window splitter (WAI-ARIA separator with a value), which an <hr> cannot be
       <div
         key={side}
         role="separator"

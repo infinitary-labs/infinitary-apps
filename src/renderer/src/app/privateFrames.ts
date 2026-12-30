@@ -30,6 +30,6 @@ export function useFramePrivacy(): FramePrivacy {
   const language = useShellStore((s) => s.language);
   const hidden = useSyncExternalStore(subscribePrivate, privateHiddenCount, privateHiddenCount);
   const anyShown = useSyncExternalStore(subscribePrivate, privateAnyShown, privateAnyShown);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the words are read in the window's language
+  // oxlint-disable-next-line react/exhaustive-deps -- the words are read in the window's language
   return useMemo(framePrivacy, [shown, language, hidden, anyShown]);
 }

@@ -78,7 +78,7 @@ export function WatchPreview({
             }}
           >
             {shown.answer.lines.map((line, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: an answer's lines may repeat, and their order is the answer's
+              // oxlint-disable-next-line react/no-array-index-key -- an answer's lines may repeat, and their order is the answer's
               <li key={index}>{line}</li>
             ))}
           </ol>

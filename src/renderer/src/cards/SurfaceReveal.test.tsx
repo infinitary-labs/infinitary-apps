@@ -4,7 +4,7 @@ import { StageEntry } from "./SurfaceReveal";
 
 const entry = (ready: boolean) =>
   renderToStaticMarkup(
-    // biome-ignore lint/a11y/useValidAriaRole: StageEntry role is a stage slot identity, not an ARIA role.
+    // oxlint-disable-next-line jsx-a11y/aria-role -- StageEntry role is a stage slot identity, not an ARIA role.
     <StageEntry entryId="card-1" role="shown" ready={ready} enabled={false} initial={false}>
       <button type="button">Build it</button>
     </StageEntry>,

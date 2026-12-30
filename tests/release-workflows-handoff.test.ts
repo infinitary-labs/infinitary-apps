@@ -201,7 +201,7 @@ describe("the signed channel workflow", () => {
       expect(first).toMatchObject({
         uses: expect.stringMatching(/^actions\/checkout@[0-9a-f]{40}$/),
         with: {
-          // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+          // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
           ref: "${{ needs.resolve.outputs.source_commit }}",
           "persist-credentials": false,
         },
@@ -233,9 +233,9 @@ describe("the signed channel workflow", () => {
     // zip's, then the manifest's and disk image's (INF-3193) - and fetched by
     // the immutable ids the signing job recorded.
     for (const [id, name] of <const>[
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       ["handoff-zip-upload", "${{ steps.handoff-zip.outputs.name }}"],
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       ["handoff-upload", "${{ steps.handoff.outputs.name }}"],
     ])
       expect(step(id)).toMatchObject({
@@ -271,17 +271,17 @@ describe("the signed channel workflow", () => {
     const outputs = jobOf(release, "release").outputs ?? {};
     expect(outputs).toEqual({
       handoff_id:
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+        // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
         "${{ format('{0},{1}', steps.handoff-zip-upload.outputs.artifact-id, steps.handoff-upload.outputs.artifact-id) }}",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       handoff_zip_id: "${{ steps.handoff-zip-upload.outputs.artifact-id }}",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       handoff_name: "${{ steps.handoff.outputs.name }}",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       handoff_manifest: "${{ steps.handoff.outputs.manifest }}",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       sha256: "${{ steps.handoff.outputs.sha256 }}",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       direct: "${{ steps.handoff.outputs.direct }}",
     });
     // The signing job keeps its keychain cleanup on every exit, after its handoff.

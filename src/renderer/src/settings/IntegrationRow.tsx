@@ -204,7 +204,7 @@ export function IntegrationRow({
   // A button in the row already says it is working.
   const onButton = client ? busy || clientChecking : row.reauth && (way === "cli" || busy);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the pointer's way to open the row; the arrow at its end is the keyboard's.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- the pointer's way to open the row; the arrow at its end is the keyboard's.
     <div
       className="fm-forges-row"
       data-integration-row={integration.id}

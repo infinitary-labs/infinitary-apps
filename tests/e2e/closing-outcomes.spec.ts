@@ -35,7 +35,7 @@ async function openClosing(app: LaunchedApp, task: { key: string; title: string 
  * Platform: the desktop hermetic launcher only, with no native input, real sign-in or device prerequisites.
  */
 for (const kind of ["question", "operation"] as const) {
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright needs the fixture slot for testInfo; Electron owns the window.
+  // oxlint-disable-next-line no-empty-pattern -- Playwright needs the fixture slot for testInfo; Electron owns the window.
   test(`closing ${kind} outcome`, async ({}, testInfo) => {
     const userDataDir = scratchDir("infinitary-closing-outcome-");
     const db = openDatabase(userDataDir);

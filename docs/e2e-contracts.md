@@ -235,8 +235,11 @@ The stage tears a card's page down once the card has paged out, and a read caugh
 So a poll that samples a page the stage may take away reads it with `readFrameOnce(frame, read, gone)`, which answers `gone` when the window holds no such frame or the frame's element has left the window by the time the read fails, and throws any other failure.
 It asks the window rather than Playwright's frame state, because a page in a process of its own can report its context destroyed before Playwright marks the frame detached.
 A script that resolves a frame inside the window takes its selector from `cardBodySelector` or `frameSelectorIn`.
-The `e2e-frame-door` Biome rule (`tests/lint/e2e-frame-door.grit`, in `pnpm check`) refuses `frameLocator`, `contentFrame` and any string naming an `iframe` in a `*.spec.ts`; the helper files under `tests/e2e/` are the door's own.
-A spec whose subject is a frame it builds itself, or the iframes an attack plants, says so in `// biome-ignore lint/plugin/e2e-frame-door: <why>`.
+The `e2e-frame-door` oxlint rule (`tests/lint/project-rules.mjs`,
+in `pnpm check`) refuses `frameLocator`,
+`contentFrame` and any string naming an `iframe` in a `*.spec.ts`;
+the helper files under `tests/e2e/` are the door's own.
+A spec whose subject is a frame it builds itself, or the iframes an attack plants, says so in `// oxlint-disable-next-line project/e2e-frame-door -- <why>`.
 New surfaces that draw a frame get a helper in `frames.ts` or beside their subject, never a selector in a spec.
 
 ## A page the app replaces
@@ -276,7 +279,7 @@ go to a marked-off control at once.
 A journey whose subject is that a marked-off control does nothing presses it with `pressKey(target, key, { whileOff: true })`.
 They take their turn on the page's one input queue (`takeTurn`, `tests/e2e/inputQueue.ts`), the queue `expandDock` and `clickInBody` use, so a dock expanded in the background never overlaps them.
 A target that is a frame's body is not focusable by itself: press on the frame's element (`frameIn(scope)`), which is where the window's focus goes.
-The `e2e-bare-focus` Biome rule (`tests/lint/e2e-bare-focus.grit`) refuses an awaited `target.focus()` in a `*.spec.ts`.
+The `e2e-bare-focus` oxlint rule (`tests/lint/project-rules.mjs`) refuses an awaited `target.focus()` in a `*.spec.ts`.
 A `focus()` in a script run in the page is the page's own and stays.
 A spec's own raw `click()` is not on the queue; it overlaps a background expand only when a helper started one just before it, and `expandDock` is awaited by the helpers that need a dock open.
 
@@ -352,9 +355,19 @@ So a spec finds a thing by its place, and reads words only inside it.
 - **A feed line** is a task's line by its event and key (`reportLine`, `startedLine`, `putInLine`, `statusLine`, `taskLine` in `tests/e2e/rails.ts`), or a task-less line by its writer's own words, imported: `feedLineOf(page, event)`, an action's `done` words, or the composer the product calls, with the spec's own data.
 - **Other words** come from their owner (above) and are looked up inside the region that shows them: a row, a card's body, a dialog, a section through its helper (`modelsSection`, `dockRegion`).
 
-The `e2e-text-lookup` Biome rule (`tests/lint/e2e-text-lookup.grit`, in `pnpm check`) refuses, anywhere under `tests/e2e/`, `page.getByText` with typed words (a string, a template or a regular expression) or a title (a name that says title), and, in a `*.spec.ts`, a region found by its name across the page or the stage; a region inside something already found, such as a card body's section, is found by place.
+The `e2e-text-lookup` oxlint rule (`tests/lint/project-rules.mjs`,
+in `pnpm check`) refuses,
+anywhere under `tests/e2e/`,
+`page.getByText` with typed words (a string,
+a template or a regular expression) or a title (a name that says title),
+and,
+in a `*.spec.ts`,
+a region found by its name across the page or the stage;
+a region inside something already found,
+such as a card body's section,
+is found by place.
 The `e2e-feed-line-prose` rule refuses typed words handed to `feedLine`: a string, a template, a regular expression, or a `new RegExp` built from one.
-A check whose subject is the words themselves, such as a word that must never reach the screen, says so in a `biome-ignore` naming the rule and why.
+A check whose subject is the words themselves, such as a word that must never reach the screen, says so in a `oxlint-disable-next-line project/e2e-text-lookup -- <why>`.
 
 ## Waits run on the load clock
 

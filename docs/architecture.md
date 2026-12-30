@@ -330,7 +330,7 @@ The session factory is the seam a session placed on another computer opens throu
 | Updates | Per-copy Mac ownership: Homebrew upgrade command for casks, consented native replacement for direct installs; on Linux the same indicator installs a checked deb, rpm or AppImage after the person presses Install |
 | Analytics | Umami, build-time host/site-id defines: an allowlisted set of anonymous events (launch, first mate turn end/failure, the first-run funnel) with enum/boolean/number fields, the app version and an anonymous random install ID, behind the Diagnostics switch - on by default, disclosed, opt-out (captain, 2026-09-22, `docs/sharing.md`) |
 | Tests | vitest · Playwright for Electron · realSession contract test pinning the `createAgentSession` shape |
-| Lint | Biome + the design skill's `_adherence.oxlintrc.json` in CI |
+| Lint | Oxlint and Oxfmt + the design skill's `_adherence.oxlintrc.json` in CI |
 | Tailscale | Optional embedded `libtailscale` / `tsnet` (BSD-3-Clause) with log upload off (`ts_omit_logtail`) |
 
 ## 4. Process and security model
@@ -1259,7 +1259,7 @@ A Claude subscription is reachable only through Claude's own client - its OAuth 
   It lets go of the client (`detach`) before a sign-in or sign-out rewrites the store and whenever it pauses.
   An attach that fails for a fact on its account - no Claude Code to run it - pauses through the ladder with the client's own sentence rather than raising the failure card.
   A Pi seat that runs out may be offered "Move your first mate to Claude" as its rung-2 card, which still asks (the owner's Q6 a).
-- **Fenced like Pi**: every `@anthropic-ai/*` import stays behind `src/core/claude/` (Biome `noRestrictedImports`).
+- **Fenced like Pi**: every `@anthropic-ai/*` import stays behind `src/core/claude/` (oxlint `project/restricted-imports`).
 
 #### The terms, as read on 2026-09-26
 
@@ -1562,7 +1562,10 @@ In the subsystem folders, placed sessions, automatic placement, file-event recov
 The computer watches are wired in `src/core/placed/` too, the quota readings in `src/core/quota/`, and the folders projects are added from in `src/core/computers/`.
 The restored cards, what new work can run on, and the crew's devices, search, pictures and videos are wired in `src/core/orchestrator/`.
 It is plain Node and **imports no Electron**.
-The fence is mechanical: `biome.json` restricts `electron` (static *and* dynamic imports, type-only included) and any relative escape into `src/main/` for every file under `src/core/**`, so an accidental entanglement fails `pnpm lint` rather than being discovered at D2.
+The fence is mechanical:
+`.oxlintrc.json` restricts `electron` (static *and* dynamic imports,
+type-only included) and any relative escape into `src/main/` for every file under `src/core/**`,
+so an accidental entanglement fails `pnpm lint` rather than being discovered at D2.
 
 **`src/main/` is the host** - and only the host: the window, the security lockdown (CSP, navigation, permissions, sender-frame checks), the voice plumbing (the voice helper process and `app-model://`), the Electron IPC adapter, `createElectronHost`, and the shell that says whether this app holds the first mate or views another Mac's.
 Its entry (`src/main/index.ts`) only decides which app this process is and loads that one: the window and the core (`src/main/app.ts`), or the work mode (`src/main/work.ts`, `docs/helper.md`), each a chunk of its own.
@@ -1899,7 +1902,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Five-rule contract in `src/core/accounts/credentialHealth.ts`: sign in once; self-heal invisibly; unknown is never absent and a no-UI failure is never a sign-out; `needs_reauth` only from proof (provider-refused refresh or a 401 that survived a real renewal); the terminal state is first-class and one-step recoverable.
   A renew failure degrades honestly, never fabricates health.
   Do not add a second renewer.
-- Every Pi API touchpoint stays behind `src/core/pi/` (Biome `noRestrictedImports` enforces it).
+- Every Pi API touchpoint stays behind `src/core/pi/` (oxlint `project/restricted-imports` enforces it).
   Never read `~/.pi`; e2e proves it via a HOME override.
   User-turn images ride Pi's `PromptOptions.images` / `steer(text, images)` as flat `{ type, data, mimeType }` parts, never as a content array in the text position - Pi's `prompt()` does string work on `text` and crashes on an array (`firstmateSession.realSession.test.ts` pins the shape).
 - A provider is served by the backend its `PROVIDER_CATALOG` entry names (`src/shared/providers.ts`), and may only serve the `roles` it lists.
@@ -1939,7 +1942,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A job its owner's end stopped (a cancel or discard) leaves no row.
   A crewmate stops one of its own jobs by its id with its load command's `cancel` (`JobManager.stopOwned`, reached through `TaskLoad.stopJob` on the computer whose shell runs it; [Declared heavy runs](heavy-runs.md), "Cancelling a run"): a job of another task answers as none, and the stopped job's end is told once, as its `job-exit` wake marked `stopped: owner`.
 - The core/host split (daemon study D0+D1, `docs/architecture.md` §17; D2 - a real daemon - is NOT built; paired devices reach the core over the connection, `docs/connection.md`).
-  `src/core/` is the whole application in plain Node and **imports no Electron**: `biome.json` fences `src/core/**` against `electron` (static, dynamic, and type-only) and against any escape into `src/main/`, so an accidental import fails `pnpm lint`.
+  `src/core/` is the whole application in plain Node and **imports no Electron**:
+  `.oxlintrc.json` fences `src/core/**` against `electron` (static,
+  dynamic,
+  and type-only) and against any escape into `src/main/`,
+  so an accidental import fails `pnpm lint`.
   `src/main/` is only the shell: window, security lockdown, voice protocol, IPC adapter, `createElectronHost`.
   Three seams: `core.dispatch` in (`src/core/dispatcher.ts` - it zod-parses the raw args itself, so validation is the protocol's not the transport's, and the Electron adapter forwards the whole core surface in one loop over `CORE_INVOKE_CHANNELS`), `core.events` out (`src/core/events.ts`, a sink registry - already N-client shaped), and `HostCapabilities` sideways (`src/core/host.ts` - effects only, including the Keychain read; the open-external allowlist stays with the caller).
   Every channel of the contract (`src/shared/ipc.ts` and `src/shared/channels/`) carries a `surface`, `PROTOCOL_VERSION` rides the healthcheck, and `src/shared/ipc.test.ts` pins the host set, so a new channel has to be classified.

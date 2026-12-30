@@ -65,9 +65,9 @@ function secretsAside(
 
 function inline(parts: SaidInline[], draw: DrawWords): React.ReactNode[] {
   return parts.map((part, at) => {
-    // biome-ignore lint/suspicious/noArrayIndexKey: one text's parts never reorder.
+    // oxlint-disable-next-line react/no-array-index-key -- one text's parts never reorder.
     if (part.kind === "bold") return <strong key={at}>{inline(part.parts, draw)}</strong>;
-    // biome-ignore lint/suspicious/noArrayIndexKey: one text's parts never reorder.
+    // oxlint-disable-next-line react/no-array-index-key -- one text's parts never reorder.
     if (part.kind === "code") return <code key={at}>{draw(part.text)}</code>;
     return draw(part.text, at);
   });
@@ -82,7 +82,7 @@ function drawBlocks(
     const end = at === blocks.length - 1 ? tail : null;
     if (block.kind === "text")
       return (
-        // biome-ignore lint/suspicious/noArrayIndexKey: one text's blocks never reorder.
+        // oxlint-disable-next-line react/no-array-index-key -- one text's blocks never reorder.
         <p key={at}>
           {inline(block.parts, draw)}
           {end}
@@ -90,7 +90,7 @@ function drawBlocks(
       );
     if (block.kind === "heading")
       return (
-        // biome-ignore lint/suspicious/noArrayIndexKey: one text's blocks never reorder.
+        // oxlint-disable-next-line react/no-array-index-key -- one text's blocks never reorder.
         <p key={at} data-said-heading="">
           {inline(block.parts, draw)}
           {end}
@@ -98,25 +98,25 @@ function drawBlocks(
       );
     if (block.kind === "code")
       return (
-        // biome-ignore lint/suspicious/noArrayIndexKey: one text's blocks never reorder.
+        // oxlint-disable-next-line react/no-array-index-key -- one text's blocks never reorder.
         <pre key={at}>
           <code>{draw(block.text)}</code>
           {end}
         </pre>
       );
     const items = block.items.map((item, index) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: one text's items never reorder.
+      // oxlint-disable-next-line react/no-array-index-key -- one text's items never reorder.
       <li key={index}>
         {drawBlocks(item.blocks, draw, index === block.items.length - 1 ? end : null)}
       </li>
     ));
     return block.ordered ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: one text's blocks never reorder.
+      // oxlint-disable-next-line react/no-array-index-key -- one text's blocks never reorder.
       <ol key={at} start={block.start}>
         {items}
       </ol>
     ) : (
-      // biome-ignore lint/suspicious/noArrayIndexKey: one text's blocks never reorder.
+      // oxlint-disable-next-line react/no-array-index-key -- one text's blocks never reorder.
       <ul key={at}>{items}</ul>
     );
   });

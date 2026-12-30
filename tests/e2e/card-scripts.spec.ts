@@ -82,7 +82,7 @@ test("a card's own script paints a canvas inside the unchanged sandbox", async (
       injectedRan: (window as unknown as Record<string, unknown>)[marker] === true,
       parentDomBlocked,
       // Every script element counts: the injected one must still be there, inert.
-      // biome-ignore lint/plugin/e2e-structural-selectors: every script in the document is counted, not the first.
+      // oxlint-disable-next-line project/e2e-structural-selectors -- every script in the document is counted, not the first.
       scripts: document.querySelectorAll("script").length,
     };
   });

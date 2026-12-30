@@ -59,9 +59,9 @@ describe("the signed channel workflow", () => {
       needs: ["resolve", "notes", "phone"],
       uses: "./.github/workflows/verify.yml",
       with: {
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+        // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
         ref: "${{ needs.resolve.outputs.source_commit }}",
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+        // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
         profile: "${{ needs.resolve.outputs.channel }}",
       },
     });
@@ -71,7 +71,7 @@ describe("the signed channel workflow", () => {
     expect(jobOf(release, "publish").needs).toEqual(expect.arrayContaining(["verify", "linux"]));
     expect(steps[0]).toMatchObject({
       uses: expect.stringMatching(/^actions\/checkout@[0-9a-f]{40}$/),
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       with: { ref: "${{ needs.resolve.outputs.source_commit }}" },
     });
     // Both profiles run the hosted Linux checks, which publication waits for.
@@ -197,7 +197,7 @@ describe("the signed channel workflow", () => {
     );
     expect(generate?.run).toContain('--out "$RUNNER_TEMP/release-notes/release-notes.json"');
     const keep = noteSteps.find((candidate) => candidate.name === "Keep the catalog for packaging");
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+    // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
     expect(keep?.with?.path).toBe("${{ runner.temp }}/release-notes/");
     const placed = steps.find((candidate) => candidate.name === "Place the release notes catalog");
     expect(placed?.run).toContain("packaging/generated/release-notes.json");
@@ -236,7 +236,7 @@ describe("the signed channel workflow", () => {
     const resolveStep = (jobOf(release, "resolve").steps ?? []).find(
       (candidate) => candidate.id === "resolve",
     );
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+    // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
     expect(resolveStep?.env?.HIGHLIGHTS).toBe("${{ inputs.highlights }}");
     const noteSteps = jobOf(release, "notes").steps ?? [];
     const order = noteSteps.map((candidate) => candidate.name);
@@ -248,7 +248,7 @@ describe("the signed channel workflow", () => {
     // workflow's own commit, beside the source checkout.
     expect(tooling).toMatchObject({
       uses: expect.stringMatching(/^actions\/checkout@[0-9a-f]{40}$/),
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       with: { ref: "${{ github.sha }}", path: ".release-tooling" },
     });
     expect(write?.run).toContain(
@@ -518,9 +518,9 @@ describe("the signed channel workflow", () => {
     // A rehearsal's feeds are written from the checked image it handed over,
     // once the virtual Mac checked it against what the upload job listed.
     expect(step("feed-rehearsal").env).toMatchObject({
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       DIST_ZIP: "${{ steps.rehearsal-files.outputs.zip }}",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       DIST_DMG: "${{ steps.rehearsal-files.outputs.dmg }}",
     });
     expect(ids.indexOf("rehearsal-files")).toBeLessThan(ids.indexOf("tap-rehearsal"));
@@ -529,7 +529,7 @@ describe("the signed channel workflow", () => {
     // with it.
     expect(ids).toContain("windows-file");
     expect(step("feed-rehearsal").env?.DIST_WINDOWS).toBe(
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
       "${{ steps.rehearsal-files.outputs.windows }}",
     );
     // The feed rehearsal may read a not-yet-public repository, but cannot publish.

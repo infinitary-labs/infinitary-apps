@@ -196,7 +196,7 @@ export function useOwnComputerSave(devices: readonly DeviceView[]): {
   const { value, refresh, send, orSay } = useSettingSave<OwnComputerNames>(() =>
     window.infinitary.devices.ownName(),
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new list is the sign to read again.
+  // oxlint-disable-next-line react/exhaustive-deps -- a new list is the sign to read again.
   useEffect(() => {
     void refresh();
   }, [devices, refresh]);

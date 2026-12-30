@@ -19,7 +19,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failedTestFiles } from "./batch-failures.mjs";
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: a terminal's color codes start with ESC
+// oxlint-disable-next-line no-control-regex -- a terminal's color codes start with ESC
 const COLORS = /\u001b\[[0-9;]*m/g;
 // The time GitHub puts before each line of a log it hands out, as a test
 // reads a real job's log; the job's own copy of its log has none.

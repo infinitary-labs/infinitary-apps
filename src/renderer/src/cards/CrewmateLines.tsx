@@ -249,7 +249,7 @@ function ToolLine({
           {open && diff && (
             <div className="fm-crew-diff" data-crew-diff="">
               {diff.lines.map((row, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a diff's rows are its order.
+                // oxlint-disable-next-line react/no-array-index-key -- a diff's rows are its order.
                 <div key={index} data-diff={row.kind}>
                   {row.kind === "added" ? "+ " : row.kind === "removed" ? "- " : "  "}
                   <SecretText

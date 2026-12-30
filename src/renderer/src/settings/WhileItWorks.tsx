@@ -69,7 +69,7 @@ export function WhileItWorks({
         </span>
       )}
       {scheduler !== undefined && (
-        // biome-ignore lint/a11y/noStaticElementInteractions: Escape bubbles from the question's buttons.
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape bubbles from the question's buttons.
         <div
           className="fm-device-ability"
           data-device-scheduler={scheduler ? "on" : "off"}

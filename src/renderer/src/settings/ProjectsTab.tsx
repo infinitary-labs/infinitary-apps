@@ -356,7 +356,7 @@ export function ProjectsTab() {
       },
     };
     return (
-      // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere on the page goes back to the list.
+      // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape from anywhere on the page goes back to the list.
       <div ref={pagePanel} onKeyDown={onKeyDown}>
         <ProjectPage
           key={shown.entry.project?.id ?? shown.chosen.id}

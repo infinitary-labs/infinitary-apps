@@ -27,7 +27,7 @@ export function CrewActionsRow() {
   } = useSettingSave(() => window.infinitary.settings.getCrewActions());
 
   // Read again whenever the policy changes, so what it allows shows at once.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: policy is the trigger, not an input.
+  // oxlint-disable-next-line react/exhaustive-deps -- policy is the trigger, not an input.
   useEffect(() => {
     void refresh();
   }, [policy, refresh]);

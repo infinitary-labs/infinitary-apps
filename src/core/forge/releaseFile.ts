@@ -120,7 +120,7 @@ export function releaseFileIn(
 
 function isReleaseFilePath(path: string): boolean {
   if (!path || path.length > PATH_MAX) return false;
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this refuses
+  // oxlint-disable-next-line no-control-regex -- control characters are what this refuses
   if (/[\u0000-\u001f\u007f\\]/.test(path)) return false;
   if (path.startsWith("/") || /^[A-Za-z]:/.test(path)) return false;
   return !path

@@ -240,7 +240,7 @@ It holds no secret and publishes nothing.
 The app's own checks leave the site alone: `docs-site/` is one of `scripts/pr-paths.ts`'s light paths, so a change to the site alone skips the app's build and the critical path, and it is in `main.yml`'s `paths-ignore`, so it starts no desktop release check.
 It is not on `scripts/desktop-build.ts`'s list, so it never cuts an alpha.
 The size check and the old-name ledger read the whole repository, the site included.
-Biome reads `src/`, `tests/` and the top folder's files, so it leaves `docs-site/` out on purpose; the site's own check covers it.
+The repository lint and format checks read `src/`, `tests/`, `worker-environments/` and selected files in the top folder, so it leaves `docs-site/` out on purpose; the site's own check covers it.
 
 ## The look
 

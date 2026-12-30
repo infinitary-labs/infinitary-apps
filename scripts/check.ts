@@ -15,7 +15,7 @@ import { onceRewritten, rewriteStale } from "./stale-version.ts";
  * (`scripts/check-changed.ts`) and the plain-Node import lint
  * (`scripts/node-imports.ts`) read the same commands there:
  *
- *   node scripts/check.ts node scripts/holds.ts , biome check . , ...
+ *   node scripts/check.ts node scripts/holds.ts , node scripts/oxc.ts check , ...
  */
 export const STEP_SEPARATOR = ",";
 

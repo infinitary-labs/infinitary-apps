@@ -70,13 +70,13 @@ test("on a page drawn offscreen, clicks reach frames from other sites and pictur
   const bank = await listen(() => page(button("Approve", "Payment approved")));
   const pay = await listen(() =>
     page(
-      // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
+      // oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
       `${button("Pay now", "Payment sent")}<label>Name on card <input></label><p><iframe title="Bank check" width="400" height="120" src="http://localhost:${bank.port}/"></iframe></p>`,
     ),
   );
   const shop = await listen(() =>
     page(
-      // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
+      // oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
       `<h1>Checkout</h1><p id="at">0</p><iframe title="Card payment" width="520" height="300" src="http://127.0.0.1:${pay.port}/"></iframe><p><a href="/terms" target="_blank">Read the terms</a></p><script>addEventListener('scroll', () => { document.getElementById('at').textContent = Math.round(scrollY); });</script>`,
       // The frames sit below the first screen, so every click in one is on a scrolled page.
       `body{height:3000px;background:rgb(${PAGE_COLOR.join(",")})}#at{margin-bottom:900px}`,

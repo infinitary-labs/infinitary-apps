@@ -241,7 +241,7 @@ async function cardShown(page: Page, title: string): Promise<void> {
   await expect(shownCard(page, title)).toBeVisible({ timeout: 30_000 });
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a feature ask: plan, the captain's choice, the grounded implement step, and the parent's close", async ({}, testInfo) => {
   const { page } = launched;
   await ask(page, SEQ_FEATURE_ASK);
@@ -385,7 +385,7 @@ test("a feature ask: plan, the captain's choice, the grounded implement step, an
   await page.screenshot({ path: test.info().outputPath("sequences-feature-landed.png") });
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a plan saved for later: Save and defer puts the plan back in the backlog, and Reopen the plan brings its card back after a restart", async ({}, testInfo) => {
   let { page } = launched;
   await ask(page, SEQ_SAVED_ASK);
@@ -493,7 +493,7 @@ test("a plan saved for later: Save and defer puts the plan back in the backlog, 
   ).toBeGreaterThan(words);
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("an ask for a prototype is a plan whose card is a playable preview, and Approve and build hands its setting to the builder", async ({}, testInfo) => {
   const { page } = launched;
   await ask(page, SEQ_PROTOTYPE_ASK);

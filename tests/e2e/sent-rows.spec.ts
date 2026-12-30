@@ -85,7 +85,7 @@ function providerHeard(app: LaunchedApp, words: string): number {
   return (app.mockProvider?.requestBodies() ?? []).filter((body) => body.includes(words)).length;
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("the conversation draws a sent picture small, a picture alone without the strip's cue, and a paste as a row", async ({}) => {
   launched = await launchApp({ withMockProvider: true });
   const { app, page } = launched;
@@ -173,7 +173,7 @@ async function pasteTwo(field: Locator): Promise<void> {
   );
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a reply under a card shows its pictures small, opens and pages them by keys, and a gone copy draws dashed", async ({}) => {
   launched = await launchApp({ withMockProvider: true, scenarios: [conversationRounds] });
   const { app, page, userDataDir, homeDir } = launched;
@@ -256,7 +256,7 @@ test("a reply under a card shows its pictures small, opens and pages them by key
   });
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a picture and a paste sent with Got it on a note show on its past card and in the conversation", async ({}) => {
   launched = await launchApp({ withMockProvider: true, scenarios: [conversationRounds] });
   const { app, page } = launched;
@@ -325,7 +325,7 @@ const crewCard: Scenario = () => (request) => {
   };
 };
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a reply under a crewmate's card shows its words, picture and paste row in the thread and the Crewmate tab", async ({}) => {
   launched = await launchApp({ withMockProvider: true, scenarios: [crewCard] });
   const { app, page } = launched;

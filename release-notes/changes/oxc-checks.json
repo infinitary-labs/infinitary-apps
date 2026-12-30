@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "oxc-checks",
+      "reason": "Repo rule: changes the repository's lint and formatting tools, not app behavior."
+    }
+  ]
+}

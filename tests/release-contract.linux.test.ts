@@ -121,7 +121,7 @@ describe("the Linux packages", () => {
     const shared = loadYamlFile("electron-builder.yml").files as string[];
     const exclusions = [...shared, ...linux.files]
       .filter((glob) => glob.startsWith("!"))
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own macro, which it reads in a files pattern as the chip of the build.
+      // oxlint-disable-next-line no-template-curly-in-string -- electron-builder's own macro, which it reads in a files pattern as the chip of the build.
       .map((glob) => glob.slice(1).replaceAll("${arch}", chip));
     const excluded = (path: string) => exclusions.some((glob) => matches(path, glob));
     expect(excluded(`${bin}/linux/${chip}/libonnxruntime.so.1`)).toBe(false);
@@ -311,7 +311,7 @@ describe("the Linux packages", () => {
       on: { workflow_call: { outputs: Record<string, { value: string }> } };
     };
     expect(linuxPackagesWorkflow.on.workflow_call.outputs.sums_arm64?.value).toBe(
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub Actions expression syntax in workflow YAML.
+      // oxlint-disable-next-line no-template-curly-in-string -- GitHub Actions expression syntax in workflow YAML.
       "${{ jobs.build-arm64.outputs.sums }}",
     );
     const releaseText = read(".github/workflows/release.yml");

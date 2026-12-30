@@ -17,7 +17,7 @@ test.afterAll(async () => {
   await launched?.close();
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("task updates show the key and content without a long title", async ({}, testInfo) => {
   launched = await launchApp({ withMockProvider: true });
   const { page } = launched;

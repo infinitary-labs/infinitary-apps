@@ -20,7 +20,7 @@ import { closeSite } from "./taskBrowser";
  */
 
 const shop = (framePort: number) =>
-  // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
+  // oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
   `<!doctype html><title>Shop</title>
 <style>body{font:18px sans-serif;padding:20px}iframe{width:520px;height:300px;border:2px solid #888}</style>
 <h1>Checkout</h1><p id="focus">waiting</p>
@@ -267,7 +267,7 @@ test("a page's workers run with only its frames attached, and none reaches a ser
     res.end(
       path === "/framed"
         ? `<!doctype html><title>Framed</title><script>new Worker("/work/" + encodeURIComponent("worker in a frame from another site"));</script>`
-        : // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, started by the crewmate's browser, never read by the spec.
+        : // oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, started by the crewmate's browser, never read by the spec.
           `<!doctype html><title>Workers</title><iframe title="Framed" src="http://127.0.0.1:${framedPort}/framed"></iframe><script>
 new Worker("/work/worker");
 new Worker(URL.createObjectURL(new Blob([${JSON.stringify(work("worker of its own making", origin))}])));
@@ -310,7 +310,7 @@ navigator.serviceWorker.register("/work/service%20worker");
       .toEqual(Object.fromEntries(WORKER_KINDS.map((kind) => [kind, "refused"])));
     expect(unopened).toEqual([]);
     const kinds = await attached.evaluate(({ kinds }) => kinds);
-    // biome-ignore lint/plugin/e2e-frame-door: the protocol's own word for a frame it attached to, not a selector.
+    // oxlint-disable-next-line project/e2e-frame-door -- the protocol's own word for a frame it attached to, not a selector.
     expect([...new Set(kinds)]).toEqual(["iframe"]);
     await attached.evaluate(({ browsers }) => browsers.closeAll());
   } finally {

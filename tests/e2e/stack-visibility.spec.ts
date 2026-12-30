@@ -42,7 +42,7 @@ test.afterAll(async () => {
   await launched.close();
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test.afterEach(async ({}, testInfo) => {
   if (testInfo.status === testInfo.expectedStatus || !launched) return;
   // INF-2022: a failed news assertion must retain the owner's actual update identities and readings.

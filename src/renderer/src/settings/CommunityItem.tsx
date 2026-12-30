@@ -90,7 +90,7 @@ export function CommunityItem({
       .catch((): ListedLook => ({ state: "refused", why: "unfetched" }));
     if (mine === newest.current) setLook(answer);
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new commit or policy asks again
+  // oxlint-disable-next-line react/exhaustive-deps -- a new commit or policy asks again
   useEffect(() => {
     setLook(null);
     // A place the organization does not allow is never reached, to look or to add.

@@ -33,7 +33,7 @@ export const WINDOWS_CONFIRM_STEP = "Name the Windows-only tests that passed on 
 const CONFIRM_STEPS = [...JOB_CONFIRM_STEPS, WINDOWS_CONFIRM_STEP];
 
 const LOG_PREFIX = /^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z /;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: a terminal's color codes start with ESC
+// oxlint-disable-next-line no-control-regex -- a terminal's color codes start with ESC
 const COLORS = /\u001b\[[0-9;]*m/g;
 // The warning a passed confirm leaves (verify.yml, source-journeys.yml and
 // windows.yml), as a job's log keeps it. The step's own script, which the log

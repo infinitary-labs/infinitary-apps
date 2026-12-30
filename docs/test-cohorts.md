@@ -150,8 +150,10 @@ or that starts a real `sshd` and `ssh` (`tests/helpers/sshServer.ts` and `remote
 and a new helper of that kind joins that list.
 A unit test seeds a project row with `seedProject` (`src/core/workspace/seedProject.ts`), which saves the row the registry saves and runs no git, never with `RepoRegistry.setup`, which does.
 A type-only import is not a dependency and passes, and so does `vi.mock` of any of them (faking a spawn is how a unit test avoids one).
-It runs inside `pnpm check` through biome.json's unit-cohort override.
-It is a Grit plugin rather than a `noRestrictedImports` override because Biome replaces a rule's options per override instead of merging them: a test-file override of that rule would silently drop the Electron, Pi and Claude fences for every test under `src/core/`.
+It runs inside `pnpm check` through `.oxlintrc.json`'s unit-cohort override.
+It is a separate plugin rule rather than a `project/restricted-imports` override:
+a test-file override of that rule would silently drop the Electron,
+Pi and Claude fences for every test under `src/core/`.
 
 The fence sees a test file's own imports and the helpers it names.
 A unit test that reached a spawn through product code (`WorkspaceService` on a real repository, say) would pass it, and so would a `setTimeout` written inside a test (a few unit tests still yield a macrotask or hold a lock open for a few milliseconds that way, and none of them asserts on elapsed time); the 5 s default is what bounds those, and the answer for a new one is the same: fake the dependency or inject a clock, or list the file as integration.
@@ -159,7 +161,7 @@ The crew and first mate harnesses' `tick()` (`tests/helpers/crewHarness.ts`, `te
 
 ## The list
 
-The integration cohort is ONE list: the `!` exclusions of biome.json's unit-cohort override (the override whose `plugins` names `tests/lint/unit-cohort.grit`).
+The integration cohort is ONE list: the `excludeFiles` entries of `.oxlintrc.json`'s unit-cohort override (the override whose `rules` enables `project/unit-cohort`).
 The fence skips those files, and `vitest.config.ts` reads the test-file exclusions as the `integration` project's `include`, so a file cannot be fenced as a unit test and run as an integration test, or the other way round.
 
 A shared process-fixture helper may also be exempted there; it is not itself a test suite.
@@ -531,7 +533,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/file-sizes-tree.test.ts` | real git: `git ls-files` over the project's own tree, whose tracked paths pass 1 MiB | 5 s default (Mac fastest 0.4 s) |
 | `tests/rebase-recheck.test.ts` | real git in scratch repositories: a pass kept, main moved on, and the branch rebased onto it | 5 s default (Mac slowest case 0.7 s) |
 | `tests/unit-repeats-pass.test.ts` | real git in scratch repositories: a `test:repeats` pass kept in the git folder and the difference since it read between two trees | 5 s default |
-| `tests/e2e-contract-lint.test.ts` | Biome, with the repository's plugins, over a fixture spec | 10 s (Linux fastest 1.2 s for its slowest case) |
+| `tests/e2e-contract-lint.test.ts` | Oxlint, with the repository's JS plugin, over a fixture spec | 10 s (Linux fastest 1.2 s for its slowest case) |
 | `tests/replay-gate-catches-lock-refusal.test.ts` | the replay CLI, git | 60 s |
 | `src/core/claude/claudeRenewProbe.test.ts` | a recording client; the installed Claude client only with `INFINITARY_CLAUDE_RENEW_PROBE=1` on disposable Linux | 5 s default; 240 s on each opt-in leg |
 | `tests/run-temp-root.test.ts` | a nested vitest run | 120 s |
@@ -747,6 +749,6 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   each file stating a budget sized to its measured work),
   whose largest files run one at a time as `integration-alone` and whose probes run as `probe`,
   both after it.
-  The integration list is ONE list, the exclusions of biome.json's unit-cohort override: that override runs `tests/lint/unit-cohort.grit` (no `child_process` or `timers/promises` import in a unit test, and none of the product's spawn-only modules, `workspace/git`, `sql/forkChildProcess`, `devices/ssh`, `devices/relay` and `devices/dnsSd`; type-only imports pass) and `vitest.config.ts` reads the same list.
+  The integration list is ONE list, the exclusions of `.oxlintrc.json`'s unit-cohort override: that override runs `project/unit-cohort` (no `child_process` or `timers/promises` import in a unit test, and none of the product's spawn-only modules, `workspace/git`, `sql/forkChildProcess`, `devices/ssh`, `devices/relay` and `devices/dnsSd`; type-only imports pass) and `vitest.config.ts` reads the same list.
   A new test that spawns fails `pnpm check` until it is listed there with a measured budget; never raise a unit test's timeout instead.
   `pnpm test --project <name> <files>` runs one cohort's files.

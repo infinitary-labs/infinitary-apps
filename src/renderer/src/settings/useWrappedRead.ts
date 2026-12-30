@@ -22,7 +22,7 @@ export function useWrappedRead(query: UsageWrappedQuery): {
   const [failure, setFailure] = useState<WrappedFailure | null>(null);
   const [asked, setAsked] = useState(0);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` is Try again, which reads the same period anew.
+  // oxlint-disable-next-line react/exhaustive-deps -- `asked` is Try again, which reads the same period anew.
   useEffect(() => {
     let live = true;
     let failures = 0;

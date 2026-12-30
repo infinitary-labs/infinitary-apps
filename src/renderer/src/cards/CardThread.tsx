@@ -1048,7 +1048,7 @@ export function MessageList({
     if (atFoot.current && node.scrollTop >= measuredTop.current - 1) toFoot(node);
     measure();
   }, [measure]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a message or the tail is the trigger; `messages` is read as it stands then.
+  // oxlint-disable-next-line react/exhaustive-deps -- a message or the tail is the trigger; `messages` is read as it stands then.
   useLayoutEffect(() => {
     const node = listRef.current;
     const from = placed.current;
@@ -1206,7 +1206,7 @@ function StatusLine({ version, children }: { version: string; children: ReactNod
   const ref = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState(0);
   const width = useRef(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new version is the trigger.
+  // oxlint-disable-next-line react/exhaustive-deps -- a new version is the trigger.
   useLayoutEffect(() => setHeld(0), [version]);
   // The row's layout height, never its drawn box, which its entrance moves.
   useLayoutEffect(() => {
@@ -1515,11 +1515,11 @@ function ReplySettings({ answers, at }: { answers: readonly CardAnswer[]; at: nu
           aria-label={m.cardThreadSettingsSent({ time: timeOf(at) })}
           data-thread-settings=""
         >
-          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region is reached by keyboard. */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region is reached by keyboard. */}
           <div data-thread-settings-scroll="" tabIndex={0}>
             <dl data-thread-settings-rows="">
               {rows.map((row, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: rows are fixed for the message.
+                // oxlint-disable-next-line react/no-array-index-key -- rows are fixed for the message.
                 <SettingsRowView key={index} row={row} />
               ))}
             </dl>

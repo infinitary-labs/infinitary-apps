@@ -105,7 +105,7 @@ function keep(testInfo: TestInfo, name: string, request: Request): void {
   writeFileSync(path, `${JSON.stringify(request, null, 2)}\n`);
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("typed words travel as their own text block, and the effort stays medium without the settings file", async ({}, testInfo) => {
   const launched = await launchApp({ withMockProvider: true, modelsJson: reasoningModels });
   try {
@@ -167,7 +167,7 @@ test("typed words travel as their own text block, and the effort stays medium wi
   }
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a home whose settings file names high effort sends a captain turn at high", async ({}, testInfo) => {
   const userDataDir = scratchDir("infinitary-typed-words-effort-");
   // e2e-fixture: input -- Author the home's settings file, which the person writes and the app only reads.

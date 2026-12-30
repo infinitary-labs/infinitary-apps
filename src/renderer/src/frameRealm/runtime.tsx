@@ -125,7 +125,7 @@ function FramePanel({
     () => bridge.state,
   );
   const revision = cardId === null ? 0 : cardRevision(state);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the data is read anew only when the card was put up again
+  // oxlint-disable-next-line react/exhaustive-deps -- the data is read anew only when the card was put up again
   const data = useMemo(() => (cardId === null ? null : cardData(state)), [cardId, revision]);
   // What the card kept, as this page was born: a later keep is for the next page.
   const [kept] = useState(() => (cardId === null ? null : cardKept(bridge.state)));

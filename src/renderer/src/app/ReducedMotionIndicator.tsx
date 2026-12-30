@@ -100,7 +100,7 @@ export function ReducedMotionIndicator() {
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: hover only mirrors the button's own focus, which is the keyboard path
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- hover only mirrors the button's own focus, which is the keyboard path
     <div
       ref={rootRef}
       data-reduced-motion-indicator

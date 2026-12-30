@@ -135,7 +135,7 @@ export function usePagePointAt(taskId: string, watch: WatchedPage): PagePointAt 
   );
 
   // The picture is let go with the view, and with the task it showed.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another task's page is another picture
+  // oxlint-disable-next-line react/exhaustive-deps -- another task's page is another picture
   useEffect(() => end, [taskId, end]);
 
   const read = useCallback(async () => {

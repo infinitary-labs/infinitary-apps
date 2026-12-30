@@ -1,6 +1,6 @@
 export type LocalReply = { number: number; createdAt: string; disposition: string };
 export type Comparison = { number: number; actAt: string | null; outcome: string; shadow: string | null; local: string | null };
-// biome-ignore lint/suspicious/noExplicitAny: decisions and usage records are the workflow's own JSON files.
+// oxlint-disable-next-line typescript/no-explicit-any -- decisions and usage records are the workflow's own JSON files.
 type Json = any;
 export function localReplies(comments: Json[], permissions: Record<string, string>, crewmateLine?: string): LocalReply[];
 export function compareItem(decision: Json, replies: LocalReply[]): Comparison;

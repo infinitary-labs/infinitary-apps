@@ -621,7 +621,7 @@ describe("GitHubForge", () => {
     const choose = "Manual request · Choose and place app journeys";
     const branchCheck = "Branch push · Code, build, affected tests and critical path (Linux)";
     const integration =
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub names a matrix job it skipped before expanding it this way.
+      // oxlint-disable-next-line no-template-curly-in-string -- GitHub names a matrix job it skipped before expanding it this way.
       "Manual request · Integration tests (Linux; group ${{ matrix.shard }}/${{ strategy.job-total }})";
     // Each check as GitHub listed it: its run's suite, name, conclusion, start and finish.
     const checkRuns = [

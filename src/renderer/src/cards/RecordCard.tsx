@@ -201,7 +201,7 @@ function useRecordSecrets(taskId: string, detail: TaskDetail | null, drawn: bool
   const version = usePrivateVersion();
   const language = useShellStore((s) => s.language);
   const marks = detail?.hiddenInReports;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the states and words are read as of `version` and `language`
+  // oxlint-disable-next-line react/exhaustive-deps -- the states and words are read as of `version` and `language`
   const secrets = useMemo(() => {
     const shown: Record<string, string> = {};
     const gone: string[] = [];

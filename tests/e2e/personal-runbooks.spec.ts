@@ -19,7 +19,7 @@ import { pressKey } from "./windowKeys";
 // Completion: the enabled copy is the guide the first mate's instructions name (its edited
 // text is what the guide read answers, runbooks.test.ts), enabling leaves one replacement line,
 // restart preserves it, and the captain can restore the untouched built-in.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture argument before testInfo.
 test("copy a built-in, edit it in place, replace it and restore it", async ({}, testInfo) => {
   const builtin = runbookManifestSchema.parse(
     JSON.parse(

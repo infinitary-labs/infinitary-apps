@@ -398,8 +398,8 @@ function checkChangedRepo() {
   git("config", "user.name", "Test");
   git("config", "user.email", "test@example.com");
   write("package.json", JSON.stringify({ scripts: { check: "" } }));
-  // check:changed sizes its place from the files this configuration has Biome read.
-  write("biome.json", readFileSync("biome.json", "utf8"));
+  // check:changed sizes its place from the files each tool reads.
+  for (const config of [".oxlintrc.json", ".oxfmtrc.json"]) write(config, readFileSync(config, "utf8"));
   write("src/other.ts", "export const a = 1;\n");
   write("src/branch.ts", "export const b = 1;\n");
   const start = commit("chore: start");

@@ -38,7 +38,7 @@ test("a file starts with no storage, cookies or bridge an earlier file left", ()
 test("a fresh page clears what a file kept", async () => {
   localStorage.setItem("left-behind", "yes");
   sessionStorage.setItem("left-behind", "yes");
-  // biome-ignore lint/suspicious/noDocumentCookie: a cookie a file sets, as a page does.
+  // oxlint-disable-next-line unicorn/no-document-cookie -- a cookie a file sets, as a page does.
   document.cookie = "left_behind=yes";
   await commands.emulateReducedMotion("reduce");
   await userEvent.hover(document.body);

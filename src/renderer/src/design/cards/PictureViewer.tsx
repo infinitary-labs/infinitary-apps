@@ -304,7 +304,7 @@ export function PictureViewer({
   const point = marks?.point;
   const pointing = point?.on === true;
   // The key box leaves with Point at, and never follows to another picture.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the picture shown is the index
+  // oxlint-disable-next-line react/exhaustive-deps -- the picture shown is the index
   useEffect(() => setKeyBox(null), [index, pointing]);
   // Point at on takes the keys to the viewer itself, off whichever control turned it on: Enter
   // then writes the note, where on that control it would press the control again.
@@ -353,7 +353,7 @@ export function PictureViewer({
 
   // In on the frame after the first paint at opacity 0, so the fade runs;
   // under reduced motion the first paint is already the whole viewer.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves in once, on opening
+  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   useEffect(() => {
     // A demo's first stop is its play control, so Space plays or pauses it.
     (demo ? playRef.current : dialogRef.current)?.focus();
@@ -467,10 +467,10 @@ export function PictureViewer({
     saidTimer.current = window.setTimeout(() => setSaid(null), SAID_MS);
   }, []);
   useEffect(() => () => window.clearTimeout(saidTimer.current), []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: told only when the picture shown changes
+  // oxlint-disable-next-line react/exhaustive-deps -- told only when the picture shown changes
   useEffect(() => onIndex?.(index), [index]);
   // What is shown changing takes the last words away with it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the picture shown is the index
+  // oxlint-disable-next-line react/exhaustive-deps -- the picture shown is the index
   useEffect(() => {
     window.clearTimeout(saidTimer.current);
     setSaid(null);
@@ -632,7 +632,7 @@ export function PictureViewer({
   }, [again, drawn, point]);
 
   // Keep the current thumbnail in view when a group outgrows the row.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the current thumbnail moves with index
+  // oxlint-disable-next-line react/exhaustive-deps -- the current thumbnail moves with index
   useEffect(() => {
     const strip = thumbsRef.current;
     const current = strip?.querySelector<HTMLElement>("[aria-current='true']");
@@ -779,8 +779,8 @@ export function PictureViewer({
     >
       {/* The backdrop's click is the pointer's twin of Esc, which the window
           listener above already gives the keyboard. */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the backdrop, see above */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Esc is its key */}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the backdrop, see above */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- Esc is its key */}
       <div
         ref={rowRef}
         data-picture-row=""
@@ -1219,7 +1219,7 @@ export function PictureViewer({
           >
             {pictures.map((thumb, at) => (
               <button
-                // biome-ignore lint/suspicious/noArrayIndexKey: a group may name one picture twice
+                // oxlint-disable-next-line react/no-array-index-key -- a group may name one picture twice
                 key={at}
                 type="button"
                 aria-label={

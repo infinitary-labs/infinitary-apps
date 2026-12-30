@@ -17,7 +17,7 @@ import { factsStrip, showCard } from "./stack";
 
 // The approved plan for a CI that takes few runs at once: a change whose checks wait in its CI's
 // own queue reads as waiting there on its merge card, with how long, never as running.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires the fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires the fixture argument before testInfo.
 test("a merge card whose checks wait in its CI's queue says so in its Checks state", async ({}, testInfo) => {
   const home = scratchDir("infinitary-ci-queue-");
   const db = openDatabase(home);

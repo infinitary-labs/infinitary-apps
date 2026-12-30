@@ -200,7 +200,7 @@ describe("a check requested by hand", () => {
       expect(step.env).toEqual(first?.env);
       expect(step.run).toEqual(first?.run);
     }
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+    // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
     expect(first?.env?.VERSION).toBe("${{ inputs.ref }}");
     // A held batch's focused request names its version in an input of its own.
     expect(guardOf("ci.yml", "focused-files").run).toEqual(first?.run);

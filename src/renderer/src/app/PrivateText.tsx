@@ -51,8 +51,8 @@ export function PrivateText({ text }: { text: string }) {
   const rest = useRestLabel(first ? PRIVATE_WORDS.point(first.kind) : undefined, { fact: true });
   if (!first) return <>{text}</>;
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a click shows the words as on a bar; the keyboard shows them with Enter on the control holding them (privateOnScreen.ts).
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Enter on the control holding the stand-in shows its words (privateOnScreen.ts).
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- a click shows the words as on a bar; the keyboard shows them with Enter on the control holding them (privateOnScreen.ts).
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- Enter on the control holding the stand-in shows its words (privateOnScreen.ts).
     <span
       data-inf-private-stand-in=""
       {...rest}

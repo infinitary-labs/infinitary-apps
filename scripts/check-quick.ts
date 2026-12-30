@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { biomeStep, changeBase, quickCheckLanes, runStep, sideBySide, type Step } from "./check-changed.ts";
+import { oxcStep, changeBase, quickCheckLanes, runStep, sideBySide, type Step } from "./check-changed.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
 import { HOST_MODULES } from "./phone-card-modules.ts";
 import { workingTree } from "./rebase-recheck.ts";
@@ -17,13 +17,12 @@ import { readsFile as secondCopiesReads } from "./second-copies.ts";
 
 // The fixes run one at a time and first: the generators and checks after them read what they write.
 export function fixSteps(files: readonly string[]): Step[] {
-  const biome = biomeStep([...files]);
-  if (biome) biome.args.splice(biome.args.indexOf("check") + 1, 0, "--write", "--diagnostic-level=error");
+  const oxc = oxcStep(files, "fix");
   return [
     // Lays out the catalogs and writes the compiled and phone message files.
     { label: "message files", command: "node", args: ["scripts/generate-messages.ts"] },
     { label: "docs lines", command: "node", args: ["scripts/reflow-docs.ts", "--write"] },
-    ...(biome ? [biome] : []),
+    ...(oxc ? [oxc] : []),
   ];
 }
 

@@ -517,7 +517,7 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
       : body;
   const whole = chromed(given);
   const wholeMarks = whole.marks?.join(",") ?? "";
-  // biome-ignore lint/correctness/useExhaustiveDependencies: wholeMarks stands for marks, a new array on every push
+  // oxlint-disable-next-line react/exhaustive-deps -- wholeMarks stands for marks, a new array on every push
   const vehicle = useMemo(() => cardBodyVehicle(whole.body, whole.marks), [whole.body, wholeMarks]);
   // A body too large for its mount opens with its words, under one line
   // saying its drawings are off (INF-3887); nothing to retry.
@@ -527,7 +527,7 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   // them, and its frame moves its text right by as much: on screen the text
   // stays where it was. Either vehicle draws them: a body whose scripts only
   // move its figures is prose and is marked; a preview never carries marks.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: marksKey stands for marks, a new array on every push
+  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
   const marked = useMemo(
     () => cardBodyMarkup(props.body, props.marks).marked,
     [props.body, marksKey],
@@ -650,7 +650,7 @@ function useDrawnAtWidth(
         },
       }),
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: documentKey is the trigger
+  // oxlint-disable-next-line react/exhaustive-deps -- documentKey is the trigger
   useLayoutEffect(() => () => drawing.forget(), [drawing, documentKey]);
   return drawing;
 }
@@ -1124,7 +1124,7 @@ function SrcdocCardBody(props: SrcdocProps) {
   const marksKey = props.marks?.join(",") ?? "";
   // A change of font builds the document again in the new fonts (docs/fonts.md).
   const fontsDrawn = useFontsDrawn();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: marksKey stands for marks, a new array on every push; fontsDrawn moves with fontFrameStyle
+  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push; fontsDrawn moves with fontFrameStyle
   const srcdoc = useMemo(
     // The color theme rides the bridge after birth, so it builds nothing again.
     () =>
@@ -1147,7 +1147,7 @@ function SrcdocCardBody(props: SrcdocProps) {
   const [firstDocument] = useState(srcdoc);
   const [loaded, setLoaded] = useState(false);
   const shown = loaded && !props.inPlace ? srcdoc : firstDocument;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: marksKey stands for marks, a new array on every push
+  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
   const markup = useMemo(
     () => (props.inPlace ? cardBodyMarkup(body, props.marks).html : undefined),
     [props.inPlace, body, marksKey],
@@ -1266,7 +1266,7 @@ function ScriptedCardBody(props: SrcdocProps) {
   const marksKey = props.marks?.join(",") ?? "";
   // The bars ride the served markup as they ride srcdoc: an attribute on each
   // new part and a style block after the body, so no script's text changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: marksKey stands for marks, a new array on every push
+  // oxlint-disable-next-line react/exhaustive-deps -- marksKey stands for marks, a new array on every push
   const template = useMemo(
     () => ({ html: cardBodyMarkup(body, props.marks).html }),
     [body, marksKey],
@@ -1276,7 +1276,7 @@ function ScriptedCardBody(props: SrcdocProps) {
   // served document; later themes are pushed over the bridge, not re-mounted.
   // The fonts are in the document's stylesheet, so a new font mounts it anew.
   const fontsDrawn = useFontsDrawn();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: theme is pushed, not re-mounted; attempt is the retry trigger
+  // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed, not re-mounted; attempt is the retry trigger
   useLayoutEffect(() => {
     let current = true;
     let mountId: string | null = null;

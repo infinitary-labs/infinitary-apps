@@ -754,7 +754,7 @@ export async function listCustomApiModels(
     const models = new Map<string, CustomListedModel>();
     for (const entry of data) {
       const id = entry && typeof entry === "object" ? (entry as { id?: unknown }).id : undefined;
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: Refuse control characters in untrusted model identifiers.
+      // oxlint-disable-next-line no-control-regex -- Refuse control characters in untrusted model identifiers.
       const controls = typeof id === "string" && /[\u0000-\u001f\u007f]/.test(id);
       if (typeof id !== "string" || !id.trim() || id.length > 256 || controls) {
         throw new CustomApiError("malformed");

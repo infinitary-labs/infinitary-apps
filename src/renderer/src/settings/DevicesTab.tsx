@@ -334,7 +334,7 @@ function HomeDevicesTab({
   }, []);
   const [now, setNow] = useState(() => Date.now());
   const [directions, setDirections] = useState<ComputerDirected[]>([]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each tick reads again, so a line that held only for a quarter hour goes.
+  // oxlint-disable-next-line react/exhaustive-deps -- each tick reads again, so a line that held only for a quarter hour goes.
   useEffect(() => {
     void window.infinitary.devices.directions().then(setDirections, () => undefined);
   }, [now]);

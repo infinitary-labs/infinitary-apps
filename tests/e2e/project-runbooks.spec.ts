@@ -70,7 +70,7 @@ function harbour(): { dir: string; head: string; push(path: string, body: string
 // and what it reaches, and then guides the first mate for that project. Done-when 3: a change the
 // captain did not merge waits beside it, Before and After, until Apply. Real git folder,
 // isolated home, scripted first mate; no account or shared resource.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture argument before testInfo.
 test("a project's own runbook arrives off and turns on only through its add card", async ({}, testInfo) => {
   test.setTimeout(360_000);
   const source = harbour();

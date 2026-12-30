@@ -31,7 +31,7 @@ const FOLDER = "reading";
 const PANEL = `${RUNBOOK}-${FOLDER}`;
 const FIXTURE = join(process.cwd(), "tests", "fixtures", "panel-cards", "reading-list");
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture argument before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture argument before testInfo.
 test("a runbook of your own shows its panel only while it is on", async ({}, testInfo) => {
   const userDataDir = scratchDir("infinitary-e2e-runbook-panel-");
   const folder = join(userDataDir, "fleet", "personal", "runbooks", RUNBOOK);

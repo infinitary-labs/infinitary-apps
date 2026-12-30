@@ -52,7 +52,7 @@ function Row({
   const ref = useRef<HTMLDivElement>(null);
   useLeavesFocusTo(ref, leavesFocusTo);
   return (
-    // biome-ignore lint/a11y/useSemanticElements: controls in the card's chrome, not a form's fields
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- controls in the card's chrome, not a form's fields
     <div
       ref={ref}
       className="capture-row"
@@ -223,7 +223,7 @@ export function CaptureChip({
   const ref = useRef<HTMLDivElement>(null);
   useLeavesFocusTo(ref, leavesFocusTo);
   return (
-    // biome-ignore lint/a11y/useSemanticElements: controls in the top bar, not a form's fields
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- controls in the top bar, not a form's fields
     <div
       ref={ref}
       className="call-chip"

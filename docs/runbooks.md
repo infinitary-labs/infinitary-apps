@@ -475,7 +475,13 @@ Its `advanced-architecture` skill holds the map file format with a worked exampl
 `parts/map-page.html` is the same part in a page with the app's colors, which a crewmate fills the same way, opens in its task's browser and photographs; a bare part outside a card has no colors.
 The map part, its page and the app's own copy of its code are generated: `node scripts/generate-runbook-parts.ts` minifies the part's readable sources in `src/core/runbooks/parts/` into the app's parts (`src/shared/appParts.generated.json`), writes the part as its markup with its code named by reference, and the page whole with the design tokens, and `pnpm check` refuses drift, so a change is made in the sources, never in the generated files.
 The same generator bundles the app's own stage part, which no runbook offers, from `src/renderer/src/character/stage/` into that file (`docs/card-authoring.md`, "The app's own stage").
-The map's script is one closure kept in four source files joined in order (`map.js`, `map.layout.js`, `map.draw.js`, `map.input.js`), listed as the part's `fragments` in that script; they are pieces of one function, so Biome skips them and the generator's minifier parses the joined script.
+The map's script is one closure kept in four source files joined in order (`map.js`,
+`map.layout.js`,
+`map.draw.js`,
+`map.input.js`),
+listed as the part's `fragments` in that script;
+they are pieces of one function,
+so the repository lint and format checks skips them and the generator's minifier parses the joined script.
 Formal verification is an experiment and starts off (`startsOff`); the crewmate judges every rule and method, and the app holds no fact about rules or proofs.
 Its crew section, served to plan, implement, fix and chore tasks in a project, has a crewmate decide before its first edit whether its change makes or changes a rule that must hold in every case - who may do what, an order of events, what two sides of an exchange may assume, reading back what was written, amounts that add up, one consistent order - and say so in one line when it does not.
 When it does, the crewmate writes each rule as one plain sentence from the user's words, checks it against the real code with the first method that applies, in the skill's order - a proof where a maintained prover reads the project's language, a spec check for orders of events, a bounded check where every case can run, and a property test as the fallback - shows the check failing once against code that breaks the rule, and gives its change story the runbook's `formal-verification` section with each rule, its method, its coverage, the bugs it added on purpose, any bugs the check's own run found first and the change fixed, any bugs named first elsewhere that the check now covers, and each point not checked, or its `formal-verification-none` section with the one-line reason there was none.

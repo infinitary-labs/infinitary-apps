@@ -55,11 +55,11 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
   // Where focus goes back when the question closes: the control that asked it.
   const answered = useRef<Asking["kind"] | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: purges counts Purge task data's runs, which delete kept files, so the row reads them again
+  // oxlint-disable-next-line react/exhaustive-deps -- purges counts Purge task data's runs, which delete kept files, so the row reads them again
   useEffect(() => {
     void save.refresh();
   }, [save.refresh, purges]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each new view (a save, Remove, a purge) reads the computers again
+  // oxlint-disable-next-line react/exhaustive-deps -- each new view (a save, Remove, a purge) reads the computers again
   useEffect(() => {
     let current = true;
     window.infinitary.retention

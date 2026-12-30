@@ -250,7 +250,7 @@
    page search all of it again, long after the first launch. */
 [data-prompt-dock][data-gate-up] {
   --last-turn-foot: 0px;
-  /* biome-ignore lint/complexity/noImportantStyles: the dock takes presses inline (HomePrompt.tsx), which only !important outranks */
+  /* the dock takes presses inline (HomePrompt.tsx), which only !important outranks */
   pointer-events: none !important;
 }
 

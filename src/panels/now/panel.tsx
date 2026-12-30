@@ -568,7 +568,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // Position and inspection have different lifetimes. Only a changed list
   // or its layout measures rows; hovering reuses those positions, including
   // when inspection exposes an overflow dependency lane.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the edge ends, the expanded groups and the collapsed tasks describe the DOM whose positions the observer reads
+  // oxlint-disable-next-line react/exhaustive-deps -- the edge ends, the expanded groups and the collapsed tasks describe the DOM whose positions the observer reads
   useLayoutEffect(() => {
     const root = groupsRef.current;
     if (!root) return;
@@ -909,7 +909,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // focus; the list's stop takes it, or the search while the list is empty.
   const landing = useRef({ stop, searching });
   landing.current = { stop, searching };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: focusStop reads the list as it stands then
+  // oxlint-disable-next-line react/exhaustive-deps -- focusStop reads the list as it stands then
   useEffect(
     () =>
       asks.onFocus(() => {
@@ -920,7 +920,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     [asks],
   );
   // The search closed from the keyboard: the list as it now stands takes focus.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: focusStop reads the list as it stands then
+  // oxlint-disable-next-line react/exhaustive-deps -- focusStop reads the list as it stands then
   useEffect(() => {
     if (listAsk > 0) focusStop(landing.current.stop);
   }, [listAsk]);
@@ -1051,7 +1051,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
             }}
           />
         )}
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: Esc from the field, its close or a chip */}
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Esc from the field, its close or a chip */}
         <div data-now-filters="" hidden={!searching} onKeyDown={onSearchKey}>
           <div data-now-query-row="">
             <input
@@ -1138,7 +1138,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
             </div>
           )}
         </div>
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: the arrows move between the buttons inside */}
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the arrows move between the buttons inside */}
         <div
           data-now-groups=""
           data-now-edges={edges.length > 0 ? "" : undefined}

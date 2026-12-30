@@ -121,7 +121,7 @@ function hostilePanel(port: number, standIn: StunStandIn): string {
       credential: "panel",
     },
   ]);
-  // biome-ignore lint/plugin/e2e-frame-door: the hostile panel plants an iframe of its own; the spec reads no frame here.
+  // oxlint-disable-next-line project/e2e-frame-door -- the hostile panel plants an iframe of its own; the spec reads no frame here.
   return `import { useEffect, useState } from "react";
 
 const SCHEME = ["ht", "tp", "://"].join("");

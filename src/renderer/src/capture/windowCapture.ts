@@ -78,7 +78,7 @@ export function useBodyCapture(
   controller: () => FrameController | null,
 ): FrameMountSpec["capture"] {
   const cardId = given?.asks ? given.cardId : undefined;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the controller is read when the card is told
+  // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when the card is told
   const door = useMemo(
     () =>
       cardId === undefined
@@ -89,7 +89,7 @@ export function useBodyCapture(
   useLayoutEffect(() => {
     door?.show(active);
   }, [door, active]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the controller is read when a device comes or goes
+  // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when a device comes or goes
   useLayoutEffect(() => {
     if (!door) return;
     const changed = () => controller()?.tellCapture({ devicesChanged: true });

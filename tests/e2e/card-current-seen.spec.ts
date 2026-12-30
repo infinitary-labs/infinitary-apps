@@ -16,7 +16,7 @@ import { pressKey } from "./windowKeys";
 const titles = ["Sampler result", "Latency findings", "Reconnection findings"];
 const badge = (page: Page) => page.getByRole("status").filter({ hasText: /^\d+ new$/ });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("two desktop views share drawn-update sightings while retaining their own selection through reload", async ({}, testInfo) => {
   const userDataDir = scratchDir("infinitary-shared-seen-");
   const db = openDatabase(userDataDir);

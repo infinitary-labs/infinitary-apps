@@ -95,7 +95,7 @@ function indent(block: string): string {
 }
 
 export function renderGeneratedModule(dts: string): string {
-  // A template literal: biome leaves those alone, so `pnpm check` and the
+  // A template literal: the formatter leaves those alone, so `pnpm check` and the
   // freshness test agree on the same bytes.
   const escaped = dts.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
   return (

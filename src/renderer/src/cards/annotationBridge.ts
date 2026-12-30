@@ -363,7 +363,7 @@ export function useAnnotationBridge(
         useShellStore.setState({ annotationOffer: null });
     };
   }, [cardId, controller, frame, supported]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a revised body remaps every kept target
+  // oxlint-disable-next-line react/exhaustive-deps -- a revised body remaps every kept target
   useLayoutEffect(() => {
     syncAnnotation(cardId);
   }, [body, cardId]);

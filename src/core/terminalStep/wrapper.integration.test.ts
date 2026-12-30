@@ -122,7 +122,7 @@ const PIECES = [
   "$",
   "$HOME",
   "$(id -u)",
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: a shell's own expansion, as a command holds it
+  // oxlint-disable-next-line no-template-curly-in-string -- a shell's own expansion, as a command holds it
   "${PATH}",
   "\\",
   "\\n",

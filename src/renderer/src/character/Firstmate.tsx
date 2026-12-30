@@ -322,7 +322,7 @@ export function Firstmate({
 
   // While the loop is stopped, each input and each request on the
   // character's channel steps it once, so its state and label stay current.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each listed prop is a step's input
+  // oxlint-disable-next-line react/exhaustive-deps -- each listed prop is a step's input
   useEffect(step, [
     step,
     listening,

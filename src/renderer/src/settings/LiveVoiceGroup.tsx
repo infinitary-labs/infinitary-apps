@@ -296,7 +296,7 @@ export function LiveVoiceGroup({
   /** The pick whose test call the home holds now. */
   const checking = working?.find((at) => at.includes("/"));
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a change of accounts is the reason to read again
+  // oxlint-disable-next-line react/exhaustive-deps -- a change of accounts is the reason to read again
   useEffect(() => void read(), [read, accountsKey]);
   const geminiKept = keyKept(view?.geminiKey);
   useEffect(() => {

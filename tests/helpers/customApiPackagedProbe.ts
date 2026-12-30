@@ -49,7 +49,7 @@ async function run() {
   }) as typeof https.request;
   syncBuiltinESMExports();
   const paths = appPathsFor(config.stateRoot);
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: An executable-looking synthetic credential must remain literal.
+  // oxlint-disable-next-line no-template-curly-in-string -- An executable-looking synthetic credential must remain literal.
   const key = "$(never-a-command) ${SYNTHETIC_NOT_AN_ENV_KEY}";
   const input: CustomApiInput = {
     label: "Packaged private connection",

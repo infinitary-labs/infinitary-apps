@@ -90,7 +90,7 @@ test("the organization's rules keep the crew's built-in browser from blocked pag
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     if (path === "/frames") {
       res.end(
-        // biome-ignore lint/plugin/e2e-frame-door: the site serves a frame the browser must refuse; the spec reads no frame.
+        // oxlint-disable-next-line project/e2e-frame-door -- the site serves a frame the browser must refuse; the spec reads no frame.
         `<!doctype html><title>Frames</title><img src="/blocked/logo.png"><script src="/blocked/app.js"></script><iframe src="/blocked/frame"></iframe>`,
       );
       return;

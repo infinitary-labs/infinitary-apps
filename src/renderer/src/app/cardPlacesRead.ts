@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
  */
 export function useCardPlaces(active: boolean, cards: readonly Card[]): CardPlaces | undefined {
   const [placed, setPlaced] = useState<CardPlaces | undefined>(undefined);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: places change when the window's cards do, so a new list reads them again
+  // oxlint-disable-next-line react/exhaustive-deps -- places change when the window's cards do, so a new list reads them again
   useEffect(() => {
     if (!active) return;
     let current = true;

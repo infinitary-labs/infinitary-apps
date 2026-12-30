@@ -59,7 +59,7 @@ export function WebAddressPanel(props: WebAddressPanelProps) {
   // step takes away, and the keyboard would be left nowhere.
   const heldFocus = useRef(true);
   if (panel.current) heldFocus.current = panel.current.contains(document.activeElement);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs as the step changes; the panel opens on a press, so its first step takes focus too.
+  // oxlint-disable-next-line react/exhaustive-deps -- runs as the step changes; the panel opens on a press, so its first step takes focus too.
   useLayoutEffect(() => {
     if (!heldFocus.current || !panel.current) return;
     const next = panel.current.querySelector<HTMLElement>(STEP_BUTTON);

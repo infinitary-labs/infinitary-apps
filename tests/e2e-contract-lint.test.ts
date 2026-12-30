@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { oxcBin } from "../scripts/oxc.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 import { lintFrameActions } from "./lint/e2eFrameActions";
 
@@ -11,7 +12,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 /**
  * The e2e assertion contract's lint (docs/testing.md, "The e2e assertion
- * contract"), driven through Biome itself: the plugins biome.json runs on
+ * contract"), driven through oxlint itself: the project rules the configuration enables on
  * `pnpm check`, over a fixture spec. Each rule fires on the line that
  * breaks the contract, passes the line that keeps it, stays inside
  * tests/e2e, and reports an error: every rule's migration has landed.
@@ -117,13 +118,13 @@ const FIXTURE: readonly (readonly [string, Rule | null])[] = [
   ['const hint = "gpt-five";', null],
   ['await expect(feedLine(page, "meterlab ship · reported: done")).toBeVisible();', "feedProse"],
   ["await expect(feedLine(page, /meterlab ship · reported: Intent:/)).toBeVisible();", "feedProse"],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+  // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ["await expect(feedLine(page, `${TITLE} · started`)).toBeVisible();", "feedProse"],
   ['await expect(feedLine(page, "Captain: hello there")).toBeVisible();', "feedProse"],
   ["await expect(feedLine(page, /^Firstmate moved to Codex/)).toBeVisible();", "feedProse"],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+  // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ["await expect(feedLine(page, `${MOCK_PANEL_TITLE} removed`)).toBeVisible();", "feedProse"],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+  // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ['await expect(feedLine(page, new RegExp(`chose "${LABEL}"`))).toBeVisible();', "feedProse"],
   ["await expect(feedLine(page, TITLE)).toBeVisible();", null],
   ["await expect(feedLine(page, new RegExp(MOCK_FOLLOWUP_TITLE))).toBeVisible();", null],
@@ -134,7 +135,7 @@ const FIXTURE: readonly (readonly [string, Rule | null])[] = [
   ],
   ["await expect(reportLine(page, key)).toHaveCount(1);", null],
   ['await page.screenshot({ path: "test-results/screens/autonomy-on-card.png" });', "evidencePath"],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+  // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ['writeFileSync(`test-results/custom-api/${protocol}-wire.json`, "{}");', "evidencePath"],
   ['mkdirSync(join("test-results", "screens"), { recursive: true });', "evidencePath"],
   ['await page.screenshot({ path: test.info().outputPath("autonomy-on-card.png") });', null],
@@ -150,7 +151,7 @@ const FIXTURE: readonly (readonly [string, Rule | null])[] = [
   ['await keyboardSettings(page).search.type("keyboard");', null],
   ['await expect(page.getByRole("img", { name: "First mate - idle" })).toBeVisible();', "pose"],
   ['await expect(character).toHaveAttribute("aria-label", /First mate - working/);', "pose"],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+  // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ["const pose = `First mate - ${state}`;", "pose"],
   ["await waitForFirstmateIdle(page);", null],
   ['await askFirstmate(page, "hello there");', null],
@@ -160,7 +161,7 @@ const FIXTURE: readonly (readonly [string, Rule | null])[] = [
   ["const frame = page.frameLocator(selector);", "frameDoor"],
   ["const body = scope.contentFrame();", "frameDoor"],
   ["const element = page.locator('iframe[title=\"Observe\"]');", "frameDoor"],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+  // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ["const panel = page.locator(`${PANEL} iframe`);", "frameDoor"],
   ['const body = cardBody(page, "Observe");', null],
   ['const hooks = page.locator("[data-iframes]");', null],
@@ -172,7 +173,7 @@ const FIXTURE: readonly (readonly [string, Rule | null])[] = [
   ["await page.evaluate(() => field.focus());", null],
   ['await expect(page.getByText("Quay surveyed", { exact: true })).toBeVisible();', "textLookup"],
   ["await expect(app.page.getByText(/^\\d \\/ 4$/)).toBeVisible();", "textLookup"],
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+  // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
   ["await expect(page.getByText(`Add the ${title} panel?`)).toBeVisible();", "textLookup"],
   ["await expect(page.getByText(MOCK_ANSWER_CARD_TITLE)).toHaveCount(0);", "textLookup"],
   [
@@ -199,44 +200,47 @@ type Diagnostic = {
   location: { path: string; start: { line: number } };
 };
 
-/**
- * Biome over `files`, with exactly the e2e plugins the repository's
- * biome.json runs, on the files its override gives them.
- */
-function lint(root: string, files: string[]): Diagnostic[] {
-  const config = JSON.parse(readFileSync("biome.json", "utf8")) as {
-    overrides: { includes: string[]; plugins?: string[] }[];
+/** Run just the journey rules so native lint rules cannot mask their diagnostics. */
+function lint(root: string, files: string[], prefix = "project/e2e-"): Diagnostic[] {
+  type Plugin = { name: string; specifier: string };
+  const config = JSON.parse(readFileSync(".oxlintrc.json", "utf8")) as {
+    jsPlugins: Plugin[];
+    rules: Record<string, unknown>;
+    overrides: { files: string[]; rules: Record<string, unknown> }[];
   };
-  const e2e = config.overrides.filter((override) =>
-    override.plugins?.some((plugin) => plugin.startsWith("./tests/lint/e2e-")),
-  );
+  const pick = (rules: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(rules).filter(([rule]) => rule.startsWith(prefix)));
+  const overrides = config.overrides.flatMap((override) => {
+    const rules = pick(override.rules);
+    return Object.keys(rules).length ? [{ ...override, rules }] : [];
+  });
   writeFileSync(
-    join(root, "biome.json"),
+    join(root, ".oxlintrc.json"),
     JSON.stringify({
-      root: true,
-      overrides: e2e.map((override) => ({
-        includes: override.includes,
-        plugins: override.plugins?.map((plugin) => resolve(plugin)),
-      })),
-      formatter: { enabled: false },
-      linter: { enabled: true, rules: { recommended: false } },
+      categories: { correctness: "off" },
+      jsPlugins: config.jsPlugins.map((plugin) => ({ ...plugin, specifier: resolve(plugin.specifier) })),
+      rules: pick(config.rules),
+      overrides,
     }),
   );
-  // Biome exits non-zero once a rule reports an error; the report is on
-  // stdout either way.
-  const { stdout: out } = spawnSync(
-    resolve("node_modules/.bin/biome"),
-    ["lint", "--reporter=json", "--max-diagnostics=none", ...files],
-    { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-  );
-  return (JSON.parse(out) as { diagnostics: Diagnostic[] }).diagnostics;
+  const result = spawnSync(process.execPath, [oxcBin("oxlint"), "-f", "json", ...files], {
+    cwd: root, encoding: "utf8",
+  });
+  expect(result.stderr).toBe("");
+  const { diagnostics } = JSON.parse(result.stdout) as { diagnostics: {
+    severity: string; message: string; filename: string;
+    labels: { span: { line: number } }[];
+  }[] };
+  return diagnostics.map(({ severity, message, filename, labels }) => ({
+    severity, message,
+    location: { path: filename.replaceAll("\\", "/"), start: { line: labels[0]?.span.line ?? 0 } },
+  }));
 }
 
 function ruleOf(diagnostic: Diagnostic): Rule | undefined {
   return (Object.keys(RULES) as Rule[]).find((rule) => diagnostic.message.startsWith(RULES[rule]));
 }
 
-// It spawns Biome (about 0.1 s), so it runs in the integration cohort at the 5 s default.
 describe("the e2e assertion contract's lint", () => {
   it("flags each line that breaks the contract, and only those, as an error", () => {
     const root = scratchDir("infinitary-e2e-contract-lint-");
@@ -248,7 +252,7 @@ describe("the e2e assertion contract's lint", () => {
 
     const diagnostics = lint(root, ["tests/e2e/contract.spec.ts"]);
 
-    // In line order: Biome groups its report by severity, not by line.
+    // Oxlint can report files and diagnostics out of order.
     const found = diagnostics
       .map((d) => [d.location.start.line, ruleOf(d) ?? d.message] as const)
       .toSorted(([a], [b]) => a - b);
@@ -304,6 +308,30 @@ describe("the e2e assertion contract's lint", () => {
       expect(rulesIn(`tests/e2e/${file}`)).not.toContain("pose");
       expect(rulesIn(`tests/e2e/${file}`)).toContain("typedKeys");
     }
+  });
+
+  // Repo lint migration: keep the architecture and cohort rules as well as the journey rules.
+  it("keeps Electron outside the core and process imports outside the unit cohort", () => {
+    const root = scratchDir("infinitary-project-lint-");
+    const core = "src/core/folderOwner.ts";
+    const unit = "src/core/folderOwner.test.ts";
+    const integration = "tests/e2e-contract-lint.test.ts";
+    for (const dir of ["src/core", "tests"]) mkdirSync(join(root, dir), { recursive: true });
+    writeFileSync(join(root, core), [
+      'import type { BrowserWindow } from "electron";',
+      'const platform = process.platform;',
+      'const host = await import("electron/main");',
+      'import { watch } from "node:fs";',
+      'import { watchFolder } from "./folderWatch";',
+    ].join("\n"));
+    const processImports = 'import type { ChildProcess } from "node:child_process";\nimport { spawn } from "node:child_process";\n';
+    writeFileSync(join(root, unit), processImports);
+    writeFileSync(join(root, integration), processImports);
+    const reports = lint(root, [core, unit, integration], "project/");
+    const findings = reports.map(({ location, severity }) => `${location.path}:${location.start.line}:${severity}`).sort();
+    expect(findings).toEqual([
+      `${unit}:2:error`, `${core}:1:error`, `${core}:2:error`, `${core}:3:error`, `${core}:4:error`,
+    ].sort());
   });
 
   // INF-518: an edit to a scenario picks only the journeys that import it,

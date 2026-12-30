@@ -314,11 +314,11 @@ function HintLine({ id, hint }: { id: string; hint: ComposerHint }) {
     >
       {composerHint(hint, thisDesktop().keys).map((part, i, parts) =>
         "key" in part ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
+          // oxlint-disable-next-line react/no-array-index-key -- a fixed sentence, never reordered
           <KeyCap key={i}>{part.key}</KeyCap>
         ) : (
           <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
+            // oxlint-disable-next-line react/no-array-index-key -- a fixed sentence, never reordered
             key={i}
             // Room after a key's own words, so the next key reads as another choice.
             style={

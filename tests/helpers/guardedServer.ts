@@ -81,7 +81,7 @@ async function holds({ as, owner, mb, declaredMb = 0, uncollected }: Holds): Pro
 Object.assign(globalThis, { holds, crewPrograms });
 
 process.on("message", async (source) => {
-  // biome-ignore lint/security/noGlobalEval: the test's own text, run in a program it made for that.
+  // oxlint-disable-next-line no-eval -- the test's own text, run in a program it made for that.
   const answer = await globalThis.eval(String(source));
   process.send?.({ answer });
 });

@@ -863,7 +863,7 @@ export function TaskBrowserView({
   // Another page unticks hiding it, and each hold starts unticked; a move
   // within the page, which only changes the address after its #, does not.
   const pageKey = `${fact?.session}:${fact?.generation}:${(fact?.state === "open" && fact.page) || 1}:${factUrl?.split("#")[0]}`;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the page and who holds it are what untick it.
+  // oxlint-disable-next-line react/exhaustive-deps -- the page and who holds it are what untick it.
   useEffect(() => {
     setHidePage(false);
   }, [pageKey, captain]);

@@ -25,7 +25,7 @@ const titles = [
 /** "N new" as a button: a new card besides the shown one is on the pager. */
 const newBadge = (page: Page) => page.locator("[data-card-new]");
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("the new-card key and badge show each new card, and the arrows go round past either end", async ({}) => {
   const userDataDir = scratchDir("infinitary-pager-ring-");
   const db = openDatabase(userDataDir);

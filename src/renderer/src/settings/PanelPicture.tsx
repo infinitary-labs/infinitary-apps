@@ -40,7 +40,7 @@ export function PanelPicture({
   const [found, setFound] = useState<{ sha256: string; src: string } | null>(null);
   const src = sha256 && (found?.sha256 === sha256 ? found.src : drawn.get(sha256));
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new reading asks again
+  // oxlint-disable-next-line react/exhaustive-deps -- a new reading asks again
   useEffect(() => {
     if (!sha256 || src || !box.current) return;
     let live = true;

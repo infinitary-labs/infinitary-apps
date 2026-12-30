@@ -491,7 +491,7 @@ describe("a release's fetch of the Linux packages", () => {
       ]);
       expect(steps[tooling]).toMatchObject({
         uses: expect.stringMatching(/^actions\/checkout@[0-9a-f]{40}$/),
-        // biome-ignore lint/suspicious/noTemplateCurlyInString: the workflow's own expression, matched literally.
+        // oxlint-disable-next-line no-template-curly-in-string -- the workflow's own expression, matched literally.
         with: { ref: "${{ github.sha }}", "sparse-checkout-cone-mode": false },
       });
       const sparse = String(steps[tooling]?.with?.["sparse-checkout"]).trim().split("\n");

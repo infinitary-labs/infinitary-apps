@@ -79,7 +79,7 @@ export function gitRefusal(name: string): string | undefined {
   if (!name) return "is empty";
   if (name === "HEAD") return "is HEAD";
   if (name.startsWith("-")) return "starts with a hyphen";
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: git refuses control characters.
+  // oxlint-disable-next-line no-control-regex -- git refuses control characters.
   if (/[\x00-\x20\x7f]/.test(name)) return "has a space or a control character";
   if (/[~^:?*[\\]/.test(name)) return "has one of ~ ^ : ? * [ \\";
   if (name.includes("..")) return "has two dots in a row";

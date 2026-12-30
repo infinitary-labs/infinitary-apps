@@ -23,7 +23,7 @@ async function poll(file: string) {
     .toBe(true);
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires destructured fixtures before testInfo.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires destructured fixtures before testInfo.
 test.afterEach(async ({}, testInfo) => {
   // INF-1258: the duration exposed to afterEach must also stay on wall time.
   writeFileSync(join(signals, "body-duration"), String(testInfo.duration));

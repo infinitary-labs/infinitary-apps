@@ -96,7 +96,7 @@ function parseCustomApiBase(input: string): ParsedBase {
   const raw = input.trim();
   if (
     !/^https?:\/\/[^/]+/i.test(raw) ||
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: Reject URL parser control-character normalization before destination consent.
+    // oxlint-disable-next-line no-control-regex -- Reject URL parser control-character normalization before destination consent.
     /[\\?#\s\u0000-\u001f\u007f]/.test(raw)
   ) {
     throw new CustomApiError("address");

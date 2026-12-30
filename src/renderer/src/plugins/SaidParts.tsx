@@ -83,7 +83,7 @@ export function SaidParts({
   const [box, setBox] = useState<HTMLElement | null>(null);
   // Before a measure every part but those said on rest is drawn, and the header cuts the line.
   const [shown, setShown] = useState<boolean[] | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `parts` is read through `whole` and `restMarks`, so a new array of the same words measures nothing new
+  // oxlint-disable-next-line react/exhaustive-deps -- `parts` is read through `whole` and `restMarks`, so a new array of the same words measures nothing new
   useLayoutEffect(() => {
     // The summary stays an inline box, so its focus ring rounds its letters
     // rather than the header's line, trimmed to their x-height; the room is
@@ -144,7 +144,7 @@ export function SaidParts({
         const gap = isDrawn && before;
         if (isDrawn) before = true;
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts are a fixed row the panel says whole
+          // oxlint-disable-next-line react/no-array-index-key -- the parts are a fixed row the panel says whole
           <Fragment key={index}>
             {index > 0 && (
               <span data-panel-summary-gap="" style={gap ? undefined : LEFT_OUT}>

@@ -58,13 +58,13 @@ describe("the wait check", () => {
       "// execSync would hold the main thread here.",
       "/** Never spawnSync: the window freezes. */",
       'const advice = "use execFile, not execFileSync";',
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the source text of a template
+      // oxlint-disable-next-line no-template-curly-in-string -- the source text of a template
       "const line = `execSync is refused ${advice.length} times`;",
       "const worker = String.raw`require('node:child_process').execSync('true')`;",
     ].join("\n");
     expect(waitsIn("src/core/advice.ts", text)).toEqual([]);
     // Code inside a template's ${...} is code.
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the source text of a template
+    // oxlint-disable-next-line no-template-curly-in-string -- the source text of a template
     expect(waitsIn("src/core/advice.ts", "const out = `${execSync('true')}`;")).toEqual([
       { path: "src/core/advice.ts", line: 1, call: "execSync" },
     ]);
@@ -102,7 +102,7 @@ describe("main-thread file and utility waits", () => {
       "type Facts = ReturnType<typeof statSync>;",
       "const worker = String.raw`fs.statSync(path)`;",
       "const found = paths.filter(exists);",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture is TypeScript source
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture is TypeScript source
       "const label = `size ${fs.statSync(path).size}`;",
       "const access = vault.accessSync(account.id);",
       'const { readFileSync: read } = require("node:fs");',

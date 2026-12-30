@@ -945,7 +945,7 @@ function DetailParts({ text }: { text: string }) {
       {parts.map((part, index) => {
         const last = index === parts.length - 1;
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one line, in their order.
+          // oxlint-disable-next-line react/no-array-index-key -- the parts of one line, in their order.
           <Fragment key={index}>
             <span className="fm-devices-detail-part">{part}</span>
             {last ? "" : FACT_GAP}

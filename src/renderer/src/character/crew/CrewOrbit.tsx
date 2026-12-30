@@ -549,7 +549,7 @@ export function CrewOrbit({
     );
   }, []);
   // Under reduced motion no frame would place it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: litCrewId is the thing to place for
+  // oxlint-disable-next-line react/exhaustive-deps -- litCrewId is the thing to place for
   useLayoutEffect(() => {
     placeLit();
   }, [litCrewId, placeLit]);

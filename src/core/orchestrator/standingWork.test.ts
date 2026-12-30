@@ -758,7 +758,7 @@ describe("a change in its project's batch line", () => {
   // five approved changes in line built on it.
   it("gives an approval stopped out of the line one row with its red check and the five changes behind it (INF-12323)", () => {
     const f = fixture();
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: a cancelled matrix run keeps its unexpanded name in the host's reading
+    // oxlint-disable-next-line no-template-curly-in-string -- a cancelled matrix run keeps its unexpanded name in the host's reading
     const CANCELLED = "android (${{ matrix.target }})";
     f.at(APPROVED_AT - T0);
     const front = approved(

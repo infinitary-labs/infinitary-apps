@@ -18,7 +18,7 @@ function product(): string[] {
     join(src, "devices.ts"),
     [
       "export const NO_WORK = 'It takes no new work until it is updated.';",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
       "export const runningAs = (name: string) => `Running as ${name} on this Mac`;",
       "const seen = 'seen just now';",
     ].join("\n"),
@@ -58,7 +58,7 @@ describe("the e2e typed-words lint", () => {
     const typed = [
       'await expect(row).toContainText("It takes no new work");',
       'await expect(row).not.toHaveText("seen just now");',
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
       "await expect(row).toContainText(`Remove ${name}? Its folder stays`);",
       "await expect(row).toHaveText(/^Revised .*s2 parts new$/);",
       'await expect(rows).toHaveText(["Pick", "Pick the launch window"]);',
@@ -73,7 +73,7 @@ describe("the e2e typed-words lint", () => {
       "await expect(row).toContainText(NO_WORK);",
       'await expect(row).toContainText(runningAs("Builder"));',
       "await expect(card).toHaveText(TITLE);",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
       "await expect(line).toHaveText(`${site}\u2003${DRIVER_WORDS.waiting}`);",
       'await expect(pill).toHaveText("FM3K-1 queued");',
       'await expect(row).toHaveAttribute("title", "Kept on this Mac for you");',
@@ -102,7 +102,7 @@ describe("the e2e typed-words lint", () => {
       'run({ appVersion: "0.0.1", protocolVersion: "1.40.0" });',
       'const env = { INFINITARY_CONTRACT_VERSION: "3.0.0" };',
       'const CONTRACT_VERSION = "2.3.0";',
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
       "const env2 = { INFINITARY_CONTRACT_VERSION: `${newerMajor}.0.0` };",
       'const STABLE = "0.1.30";',
       'run({ appVersion: "0.0.1" });',
@@ -161,15 +161,15 @@ describe("the e2e typed-words lint", () => {
     const spec = join(dir, "journey.spec.ts");
     const helper = join(dir, "journeyHelper.ts");
     const body = [
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
       "await input.fill(`commission a crewmate: ${TITLE}`);",
       'const card = shownCard(page, "Merge the release pull request");',
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
       "await input.fill(`${SPAWN_PROMPT_MARKER} ${TITLE}`);",
       'await card.getByRole("button", { name: "Leave waiting" }).click();',
       'await card.getByRole("button", { name: "Await the job queue" }).click();',
       'test("commission a crewmate: and Merge the release pull request", async () => {});',
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template literal, as source text.
+      // oxlint-disable-next-line no-template-curly-in-string -- the fixture's own template literal, as source text.
       "await test.step(`commission a crewmate: ${TITLE}`, async () => {});",
       "// e2e-typed-words: the captain's own words, which only share the stand-in's",
       'await say(page, "please commission a crewmate: now");',

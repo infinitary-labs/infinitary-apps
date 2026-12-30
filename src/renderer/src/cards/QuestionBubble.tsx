@@ -32,7 +32,7 @@ export function QuestionBubble({
   const selectedAtPress = useRef<unknown[]>([]);
   const shown = askedWords(text, open);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: new words in the same two lines resize nothing, so measure again
+  // oxlint-disable-next-line react/exhaustive-deps -- new words in the same two lines resize nothing, so measure again
   useLayoutEffect(() => {
     const element = words.current;
     if (!element || open) return;

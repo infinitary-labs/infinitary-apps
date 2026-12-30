@@ -45,7 +45,7 @@ export function useFocusAfter(
   deps: readonly unknown[],
 ) {
   const [selector, setSelector] = useState<string | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: it runs after each render the callers name
+  // oxlint-disable-next-line react/exhaustive-deps -- it runs after each render the callers name
   useEffect(() => {
     if (!selector) return;
     const target = within()?.querySelector<HTMLElement>(selector);

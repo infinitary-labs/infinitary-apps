@@ -473,7 +473,7 @@ const CLUB_MEMBER_FRAME = `<!doctype html>
 </script>`;
 
 /** Another site, which shows the club's part and keeps its own basket in a private file. */
-// biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read through the site's page as the site reads it.
+// oxlint-disable-next-line project/e2e-frame-door -- the site's own frame is this journey's subject, read through the site's page as the site reads it.
 const shopPage = (clubUrl: string): string => `<!doctype html>
 <html>
   <head><title>Shop</title><style>body { background: rgb(130, 70, 40); color: white; font: 18px sans-serif; } button { font: inherit; margin: 8px; }</style></head>

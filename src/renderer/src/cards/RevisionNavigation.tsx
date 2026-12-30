@@ -197,7 +197,7 @@ export function RevisionNavigation({
     }),
     [offerId],
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new offer invalidates the return destination
+  // oxlint-disable-next-line react/exhaustive-deps -- a new offer invalidates the return destination
   useEffect(() => {
     origin.current = null;
   }, [offerId]);

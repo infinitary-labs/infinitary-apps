@@ -28,7 +28,7 @@ import { type TailClient, tailClient } from "./tailClient";
 type TailSeat = LaunchedApp & { mockProvider: MockProviderServer; client: TailClient };
 
 const test = base.extend<{ seat: TailSeat }>({
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+  // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
   seat: async ({}, provide) => {
     const mockProvider = await startMockProvider();
     const client = tailClient();

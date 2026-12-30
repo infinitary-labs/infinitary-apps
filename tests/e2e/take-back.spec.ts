@@ -79,7 +79,7 @@ async function task(page: Page, title: string) {
 const requestWith = (app: LaunchedApp, words: string) =>
   (app.mockProvider?.requestBodies() ?? []).filter((body) => body.includes(words)).at(-1);
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a message taken back while its turn reads it files nothing for it", async ({}, testInfo) => {
   const app = await start();
   const title = "delete the old build logs";
@@ -106,7 +106,7 @@ test("a message taken back while its turn reads it files nothing for it", async 
   expect(cards.map((card) => card.title)).not.toContain(ANSWER_NOTICE_TITLE);
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a message waiting unread while the first mate answers alone is withdrawn and never served", async ({}, testInfo) => {
   const app = await start();
   await send(app.page, `${TAKE_BACK_ALONE_MARKER} ${SILENT_ANSWER_MARKER}`);
@@ -125,7 +125,7 @@ test("a message waiting unread while the first mate answers alone is withdrawn a
   expect(await takeBackAsk(app.page, askId)).toEqual({ outcome: "refused", reason: "taken-back" });
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a message taken back after its turn filed a task has the first mate discard it", async ({}, testInfo) => {
   const app = await start();
   const title = "rename the release channel";
@@ -156,7 +156,7 @@ test("a message taken back after its turn filed a task has the first mate discar
   expect(turn?.takenBack).toBe(true);
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("a replacement takes back the newest message and its words reach the undo", async ({}, testInfo) => {
   const app = await start();
   const title = "move the nightly backup to Sunday";
@@ -197,7 +197,7 @@ async function type(page: Page, words: string): Promise<string> {
 // INF-6763's approved plan, part 2, and the captain's words on it: "don't
 // make the button literally "take back". use a "revert" icon or something
 // like that".
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("the revert icon beside the newest message takes it back and its line says what was undone", async ({}, testInfo) => {
   const { page } = await start();
   const title = "rename the release channel";
@@ -230,7 +230,7 @@ test("the revert icon beside the newest message takes it back and its line says 
   await expect(conversationYou(page).last()).toHaveAttribute("data-taken-back", "");
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("Up inside the minute marks the draft as replacing the newest message, Esc drops the mark and keeps the words, and Enter replaces", async ({}, testInfo) => {
   const { page } = await start();
   const title = "move the nightly backup to Sunday";
@@ -275,7 +275,7 @@ test("Up inside the minute marks the draft as replacing the newest message, Esc 
   );
 });
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("the revert command from search takes back the newest message, and refuses once it is", async ({}) => {
   const { app, page } = await start();
   const askId = await type(page, "what is on the backlog today?");

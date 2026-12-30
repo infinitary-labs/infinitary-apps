@@ -122,7 +122,7 @@ function ViewSegments({ viewSwitch }: { viewSwitch: CardViewSwitch }) {
   const [keyboard, setKeyboard] = useState(false);
   const open = pointer || keyboard;
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a row of toggle buttons, not a form's fieldset
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a row of toggle buttons, not a form's fieldset
     <span
       role="group"
       aria-label={m.uiCardViews()}

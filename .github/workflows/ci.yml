@@ -419,7 +419,8 @@ jobs:
       # so a test that hangs up, stops or kills its own group would take the
       # machine and the step's log with it (docs/testing/step-own-session.md).
       # It takes three to five and a half minutes.
-      - run: pnpm check
+      - name: Lint and format with oxlint and oxfmt
+        run: pnpm check
         if: ${{ steps.base.outputs.reused == '' }}
         shell: &own-session setsid --wait bash --noprofile --norc -eo pipefail {0}
         timeout-minutes: 15

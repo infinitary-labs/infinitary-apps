@@ -76,7 +76,7 @@ function ConnectedAccount({
       className="fm-connect-account"
       data-connect-account={providerId}
       data-unavailable={unavailable ? "true" : undefined}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a stop of its own, so the keyboard reads it as the pointer does
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a fact shown on rest is a stop of its own, so the keyboard reads it as the pointer does
       tabIndex={0}
       aria-description={why}
       {...rest}

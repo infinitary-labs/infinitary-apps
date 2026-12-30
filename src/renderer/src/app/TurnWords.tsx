@@ -14,7 +14,7 @@ type Drawn = { parts: readonly TurnPart[]; arriving: boolean };
 
 function Runs({ parts }: { parts: readonly TurnPart[] }) {
   return parts.map((part, index) => (
-    // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place on the line
+    // oxlint-disable-next-line react/no-array-index-key -- a run is only its place on the line
     <span key={index} data-dim={part.dim ? "" : undefined}>
       {part.text}
     </span>
@@ -24,7 +24,7 @@ function Runs({ parts }: { parts: readonly TurnPart[] }) {
 /** Marks a line whose start is out of sight, so it fades there and nowhere else. */
 function useCutStart(text: string, arriving: boolean): (node: HTMLElement | null) => void {
   const [node, setNode] = useState<HTMLElement | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the words set the line's width
+  // oxlint-disable-next-line react/exhaustive-deps -- the words set the line's width
   useLayoutEffect(() => {
     if (!node || !arriving) return;
     const mark = () => {

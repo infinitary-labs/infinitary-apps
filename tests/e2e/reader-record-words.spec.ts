@@ -38,7 +38,7 @@ async function findRecord(page: Page, task: { key: string; id: string; title: st
  * for the agents that read it. Records written by the helpers the report
  * intake uses; hidden desktop, isolated home and data, no accounts.
  */
-// biome-ignore lint/correctness/noEmptyPattern: Playwright needs the fixture slot for testInfo; Electron owns the window.
+// oxlint-disable-next-line no-empty-pattern -- Playwright needs the fixture slot for testInfo; Electron owns the window.
 test("a reader's saved words show on its record without their reader-data marks", async ({}, testInfo) => {
   const userDataDir = scratchDir("infinitary-reader-record-");
   const db = openDatabase(userDataDir);

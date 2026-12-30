@@ -331,7 +331,7 @@ function You({
           {spoken && <SpokenMark hearing={hearing} />}
           {parts ? (
             parts.map((part, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place in the words
+              // oxlint-disable-next-line react/no-array-index-key -- a run is only its place in the words
               <span key={index} data-dim={part.dim ? "" : undefined}>
                 {/* A dim run may still change, so its keys stay text until it settles. */}
                 {part.dim ? part.text : <KeyedText text={part.text} />}
@@ -852,7 +852,7 @@ export function ConversationCard({
   // The newest page, read again whenever something the captain did or the
   // first mate said may have added a round; rounds read earlier stay. A new
   // focus starts the reading over, since the rounds read hold other projects.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each is a sign of a new round, read by id
+  // oxlint-disable-next-line react/exhaustive-deps -- each is a sign of a new round, read by id
   useEffect(() => {
     let live = true;
     if (loadedRef.current && loadedRef.current.focus !== focus) setLoaded(null);

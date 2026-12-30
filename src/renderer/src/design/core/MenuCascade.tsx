@@ -311,7 +311,12 @@ export function MenuCascade({
           ref={mountSecond}
           label={submenu.label}
           items={submenu.items}
-          foot={submenu.foot && <div onPointerEnter={keepSubmenu}>{submenu.foot(close)}</div>}
+          foot={
+            submenu.foot && (
+              // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only keeps the submenu open under the pointer
+              <div onPointerEnter={keepSubmenu}>{submenu.foot(close)}</div>
+            )
+          }
           style={beside ? { top: beside.top, left: beside.left } : { top: -9999, left: -9999 }}
           onPick={(item) => {
             close();

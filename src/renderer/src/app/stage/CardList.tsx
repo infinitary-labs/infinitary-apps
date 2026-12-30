@@ -604,7 +604,7 @@ function ListRow({
     // The listbox holds the keyboard (`aria-activedescendant`); the pointer
     // presses a row, and its quick actions are the pointer's alone - the
     // window's commands do the same from the keyboard on the lit row.
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the listbox above takes the keys.
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the listbox above takes the keys.
     <div
       id={id}
       role="option"

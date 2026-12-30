@@ -1,0 +1,27 @@
+{
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "semi": true,
+  "arrowParens": "always",
+  "bracketSpacing": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    ".claude/**",
+    ".lavish/**",
+    "src/core/runbooks/parts/map.js",
+    "src/core/runbooks/parts/map.*.js",
+    "tests/fixtures/clickable-rows/**",
+    "tests/share-page/cards/**",
+    "tests/helpers/readLedger.json",
+    "src/core/storage/migrationOrder.generated.ts",
+    "src/core/prompts/wording.generated.json",
+    "src/core/forge/appCardSections.generated.json",
+    "src/core/personal/seed/infinitaryEnv.generated.ts",
+    "src/core/runbooks/fallback.generated.ts",
+    "src/shared/appParts.generated.json"
+  ],
+  "embeddedLanguageFormatting": "off"
+}

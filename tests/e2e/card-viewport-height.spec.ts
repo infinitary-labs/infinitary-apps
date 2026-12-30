@@ -19,7 +19,7 @@ const SURFACE = "[data-card-layer] [data-card-presentation]";
 
 // A scripted body mounts over the shell's own frame scheme, which a page
 // cannot serve; the static body's twin is tests/browser/card-viewport-height.test.tsx.
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
+// oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured fixture signature.
 test("min-height:100vh stops resizing in an emitted scripted card, and still grows to be read and shrinks", async ({}, testInfo) => {
   const homeDir = scratchDir("infinitary-card-viewport-home-");
   const launched = await launchApp({

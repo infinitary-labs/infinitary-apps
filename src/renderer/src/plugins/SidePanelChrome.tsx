@@ -120,7 +120,7 @@ export function SidePanelChrome({
         flexDirection: "column",
       }}
     >
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the header is the panel's drag handle; the keys that move it are heard from its own buttons, the chevron first. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the header is the panel's drag handle; the keys that move it are heard from its own buttons, the chevron first. */}
       <header
         onPointerDown={onHeaderPointerDown}
         onKeyDown={onHeaderKeyDown}

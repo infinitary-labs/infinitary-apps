@@ -582,7 +582,11 @@ function SummaryPill({
   // each is its own Tab stop (docs/keyboard.md, "A new feature"); the name's
   // button carries the pill's words and its key.
   return (
-    <span className="fm-pf-pill fm-pf-split" data-pf-focused={focused ? "" : undefined}>
+    <span
+      className="fm-pf-pill fm-pf-split"
+      data-project-focus-whole=""
+      data-pf-focused={focused ? "" : undefined}
+    >
       <button
         {...rest}
         ref={setRef}

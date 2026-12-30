@@ -65,6 +65,8 @@ type Rule = keyof typeof RULES;
 const FIXTURE: readonly (readonly [string, Rule | null])[] = [
   ['document.querySelector("input");', "bareTag"],
   ['document.querySelectorAll("svg circle");', "bareTag"],
+  ['panelSection?.querySelector("header");', null],
+  ['document.querySelectorAll<HTMLInputElement>("input");', null],
   ["document.querySelector('[name=\"task-prompt\"]');", null],
   ['page.locator(".inf-fact");', "classSelector"],
   ["page.locator('.inf-fact[title=\"goes in on git.example.test\"]');", "classSelector"],

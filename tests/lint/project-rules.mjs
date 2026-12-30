@@ -291,8 +291,12 @@ export default {
           const m = method(n);
           if (!SELECTORS.has(m) || n.arguments.length === 0) return;
           const t = text(c, n.arguments[0]);
+          // The Grit bare-tag pattern matched only a plain, untyped member call.
           const bare =
             (m === "querySelector" || m === "querySelectorAll") &&
+            !n.optional &&
+            !n.callee.optional &&
+            !n.typeArguments &&
             n.arguments.length === 1 &&
             /^["'`][a-z][a-z0-9-]*(?:\s*[ >+~,]\s*[a-z][a-z0-9-]*)*["'`]$/.test(t);
           if (bare)

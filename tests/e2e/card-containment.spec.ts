@@ -94,8 +94,7 @@ async function probe(page: Page, title: string) {
       // The markup really is verbatim: the vectors are still in the DOM,
       // they simply cannot do anything. The vectors are tags, so every one
       // of each tag is counted - never the first one found.
-      // oxlint-disable-next-line project/e2e-structural-selectors -- every iframe in the body is an attack vector counted.
-      // oxlint-disable-next-line project/e2e-frame-door -- the planted iframes are counted in the body, not read.
+      // oxlint-disable-next-line project/e2e-structural-selectors, project/e2e-frame-door -- the planted iframes are counted in the body, not read.
       iframes: body.querySelectorAll("iframe").length,
       // oxlint-disable-next-line project/e2e-structural-selectors -- every image in the body is an attack vector counted.
       images: body.querySelectorAll("img").length,

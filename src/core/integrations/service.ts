@@ -956,9 +956,10 @@ Do not repeat this call; read ${name} to check what happened first.`
    * It answers at once; a place whose name is read meanwhile tells Settings to list again.
    */
   places(): IntegrationPlacesView {
-    this.placeNames.look(this.rows());
+    const rows = this.rows();
+    this.placeNames.look(rows);
     const directions = this.options.directionYeses?.() ?? [];
-    const view = this.yeses.view(this.rows().map(yesRow), this.options.openAllowances?.() ?? []);
+    const view = this.yeses.view(rows.map(yesRow), this.options.openAllowances?.() ?? []);
     return directions.length ? { ...view, directions } : view;
   }
 

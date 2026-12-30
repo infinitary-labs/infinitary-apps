@@ -36,16 +36,17 @@ export function SummaryPointRows() {
         error={shared.error}
         choices={summaryPointChoices()}
         point={shared.value?.point}
-        saving={shared.saving}
         onPick={(value) => {
           const parsed = summaryPointSchema.safeParse(value);
           if (!parsed.success || parsed.data === shared.value?.point) return;
           // The core refuses only a point this build does not offer, so a
           // refusal carries no reason worth showing beyond the catalog's words.
-          void shared.save(() =>
-            window.infinitary.settings.setSummaryPoint(parsed.data).catch(() => {
-              throw new Error(m.settingsSummaryPointSaveFailed());
-            }),
+          void shared.save(
+            () =>
+              window.infinitary.settings.setSummaryPoint(parsed.data).catch(() => {
+                throw new Error(m.settingsSummaryPointSaveFailed());
+              }),
+            (now) => ({ ...now, point: parsed.data }),
           );
         }}
       />
@@ -59,14 +60,15 @@ export function SummaryPointRows() {
           error={own.error}
           choices={firstmateSummaryPointChoices()}
           point={own.value?.point}
-          saving={own.saving}
           onPick={(value) => {
             const parsed = firstmateSummaryPointSchema.safeParse(value);
             if (!parsed.success || parsed.data === own.value?.point) return;
-            void own.save(() =>
-              window.infinitary.settings.setFirstmateSummaryPoint(parsed.data).catch(() => {
-                throw new Error(m.settingsFirstmateSummaryPointSaveFailed());
-              }),
+            void own.save(
+              () =>
+                window.infinitary.settings.setFirstmateSummaryPoint(parsed.data).catch(() => {
+                  throw new Error(m.settingsFirstmateSummaryPointSaveFailed());
+                }),
+              (now) => ({ ...now, point: parsed.data }),
             );
           }}
         />
@@ -84,7 +86,6 @@ function PointRow(props: {
   error: string | null;
   choices: { point: string | number; label: string }[];
   point: string | number | undefined;
-  saving: boolean;
   onPick: (value: unknown) => void;
 }) {
   return (
@@ -107,7 +108,7 @@ function PointRow(props: {
         <select
           aria-label={props.title}
           value={props.point === undefined ? "" : String(props.point)}
-          disabled={props.point === undefined || props.saving}
+          disabled={props.point === undefined}
           onChange={(event) => props.onPick(choiceValue(event.target.value))}
           style={FIRSTMATE_SELECT_STYLE}
         >

@@ -1,11 +1,11 @@
 import type { Card } from "../../../src/shared/cards";
-import { type CardAnswer, cardAnswersSchema, cardQuestionsSchema } from "../../../src/shared/cardAnswers";
+import { answersWith, type CardAnswer, cardAnswersSchema, cardQuestionsSchema } from "../../../src/shared/cardAnswers";
 import { splitSettleFacts } from "../../../src/shared/settleFacts";
 import { isPlayableBody } from "../../../src/shared/cardBodyShape";
 import { takesTaskFacts } from "../../../src/shared/cardStanding";
 import { decodedPiece, readCardLibraryPieces } from "../../../src/shared/cardLibraryRead";
 import { cardDataName, cardDataNames, cardLibraryName, demoSources, isReadableLogSource, logSources, parseCardLibraryFileName, playableSoundKind, soundSources, viewablePictures } from "../../../src/shared/cardPictures";
-import { ACTION_VALUE_MAX_BYTES, frameMessageSchema, frameRequestSchema, type FrameAnswers, type FrameMessage } from "../../../src/shared/plugins/bridge";
+import { ACTION_VALUE_MAX_BYTES, filledAnswersSchema, frameMessageSchema, frameRequestSchema, type FrameAnswers, type FrameMessage } from "../../../src/shared/plugins/bridge";
 import { FRAME_SANDBOX, frameCsp } from "../../../src/shared/plugins/containment";
 import { buildFrameDocument, type FrameTheme } from "../../../src/shared/plugins/frameDocument";
 import { cardLibraryNames, guardFrameScripts } from "../../../src/shared/plugins/frameBodyGuard";
@@ -237,7 +237,10 @@ const subscriptions = new FrameSubscriptions(reads.executor, (message) => frame?
  * never takes the frame back; bounded, as the Mac's frame controller bounds its own.
  */
 const retired = new Set<string>();
-/** The answers the body last reported, which a document the body's own code reloaded starts from instead of the mount's. */
+/**
+ * The answers the body last reported, with each another screen has changed since, which a document the body's own code
+ * reloaded starts from instead of the mount's.
+ */
 let heard: CardAnswer[] | undefined;
 function reborn(gone: string) {
   retired.add(gone);
@@ -612,11 +615,13 @@ window.phoneCard = {
   // INF-5445 piece 2: another screen changed the card's draft. The bridge applies the answers by name to the body on
   // screen, leaving the question being typed in as it is; a body not yet born takes them at its birth.
   fill(value) {
-    const answers = cardAnswersSchema.safeParse(value);
-    if (!answers.success || input.readOnly || input.expanded) return false;
-    if (!documentID) { input = { ...input, fill: answers.data }; return false; }
-    heard = answers.data;
-    send({ type: "fill", answers: answers.data });
+    const filled = filledAnswersSchema.safeParse(value);
+    if (!filled.success || input.readOnly || input.expanded) return false;
+    const answers = filled.data.map(({ cleared: _cleared, ...answer }) => answer);
+    if (!documentID) { input = { ...input, fill: answers }; return false; }
+    // Only the changed answers come, and a reload before the body reads them back keeps the rest.
+    heard = answersWith(heard ?? cardAnswersSchema.parse(input.fill ?? []), answers);
+    send({ type: "fill", answers: filled.data });
     return true;
   },
   // INF-5531 piece 2: the card's declaration changed under the body, as when its author ended it: a read it no longer

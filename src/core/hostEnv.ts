@@ -348,7 +348,9 @@ function helperCommand(path: string, refusal?: string): string {
 /**
  * The spellings of a host that git sends to the endpoint. `insteadOf`
  * matches a prefix letter for letter, so each is its own entry; a spelling
- * not here is refused in words (`addressRefusal`).
+ * not here is refused in words (`addressRefusal`), except an unrouted
+ * `dev.azure.com/<org>` spelling: the refusal helper stands only on the
+ * organization's `visualstudio.com` host.
  */
 function routedAddresses(
   host: string,

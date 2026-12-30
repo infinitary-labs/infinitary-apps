@@ -502,6 +502,8 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   capitals in the host,
   or a user name the person's own `insteadOf` rule adds - is refused:
   the shipped helper stands as that host's only credential helper and says which address passes (`src/shared/gitRefusals.ts`).
+  The exception is an Azure DevOps organization: that helper is set only on `https://<org>.visualstudio.com`,
+  so an unrouted `dev.azure.com/<org>` spelling still reaches the person's own credential helpers.
   For a host the app has no sign-in to, it says to sign in under Settings, Integrations.
 - **No password window** (`NO_PASSWORD_WINDOW` in `src/core/hostEnv.ts`,
   outside issue #3221):
@@ -848,7 +850,7 @@ A project is `<project>/<repository>`, and its clone address is `https://dev.azu
 A pasted Azure Repos link is looked up exactly (`findProject`).
 
 The git endpoint serves `<org>.visualstudio.com` as `/forge/<host>/<project>/_git/<repository>`,
-and `routedSpellings` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host,
+and `routedAddresses` (`src/core/hostEnv.ts`) writes one `insteadOf` for each spelling of that host,
 and one for the prefix of each Azure project's own origin exactly as written (`azureOriginPrefix`;
 read once per spawn from the project list,
 the clones under way and a computer's working copies,

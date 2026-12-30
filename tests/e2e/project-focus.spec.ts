@@ -32,6 +32,7 @@ import {
   dockSummaryParts,
   expandDock,
   nowFrame,
+  recordCard,
 } from "./rails";
 import { readSavedData } from "./savedData";
 import {
@@ -40,7 +41,8 @@ import {
   WORK_POSTURE_QUIET_MARKER,
 } from "./scenarios/backgroundPosture";
 import { cardLeave, cardReply, pager, showCard, shownCard, stageAtRest } from "./stack";
-import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
+import { boardEntry, hideBoard } from "./taskBoard";
+import { focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
  * Focusing the window on one project from the top bar (INF-1091, the
@@ -761,6 +763,55 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await expect(row(page)).toHaveCount(0);
     if (process.env.FM_SPLIT_HERO)
       await heroShot(app, page, { region: whole(page), name: "project-pill-split-counts" });
+
+    // Each count opens the task board on its own list, reached by Tab and Enter from the
+    // pill's name, and a row opens that task's record. The arrow and name still open the row.
+    const listed = (_lane: string) => boardEntry(page).locator("[data-board-tile]");
+    const openCount = async (which: string, lane: string, tabs: number) => {
+      await focusOn(pill(page));
+      for (let step = 0; step < tabs; step += 1) await page.keyboard.press("Tab");
+      await expect(count(page, which)).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(boardEntry(page)).toBeVisible();
+      await expect(boardEntry(page)).toHaveAttribute("data-board-view", lane);
+      await expect(row(page)).toHaveCount(0);
+    };
+    const shot = async (name: string) => {
+      if (pictures) await page.screenshot({ path: join(pictures, `count-${name}.png`) });
+    };
+    await openCount("waiting", "waiting", 1);
+    await expect(listed("waiting")).toHaveCount(1);
+    await expect(listed("waiting")).toContainText("Choose the harbour map");
+    await shot("waiting");
+    await hideBoard(page).click();
+    await openCount("working", "working", 2);
+    await expect(listed("working")).toHaveCount(1);
+    await expect(listed("working")).toContainText(WORK_POSTURE_MARKER);
+    await shot("working");
+    await hideBoard(page).click();
+    await openCount("idle", "working", 3);
+    await expect(listed("working")).toHaveCount(2);
+    await expect(listed("working")).toContainText([
+      "Check the harbour map",
+      "Draw the harbour map",
+    ]);
+    await shot("idle");
+    await listed("working").filter({ hasText: "Draw the harbour map" }).click();
+    await expect(recordCard(page)).toBeVisible();
+    await hideBoard(page)
+      .click()
+      .catch(() => {});
+    // The name opens the row and no board.
+    await pressKey(pill(page), "Enter");
+    await expect(row(page)).toBeVisible();
+    await expect(boardEntry(page)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    // One focus narrows every list to it: infinitary holds the waiting and idle tasks, none working.
+    await pressKey(pill(page), "Enter");
+    await pressKey(option(page, "INF"), "Enter");
+    await expect(count(page, "working")).toHaveCount(0);
+    await openCount("idle", "working", 2);
+    await expect(listed("working")).toHaveCount(2);
   } finally {
     if (jobDir) writeFileSync(join(jobDir, ".posture-release"), "done");
     await launched.close();

@@ -36,17 +36,21 @@ export class SessionBinder {
     if (backend === "claude") return { backend: "claude", accountId };
     // The installed Antigravity's own sign-in, which only the program reads.
     if (backend === "antigravity") return { backend: "antigravity", accountId };
+    if (backend === "dsh")
+      throw new Error("DeepSeek Harness models use the DSH profile's own sign-in.");
     return { backend: "pi", accountId, runtime: await this.options.runtimeFor(accountId) };
   }
 
   /**
    * An account's binding, or the base runtime when there is no account or
-   * its store cannot build a runtime.
+   * its store cannot build a runtime. A DeepSeek Harness provider binds the
+   * DSH session backend, which holds its own profile and credentials.
    */
   async bind(accountId?: string, providerId?: string): Promise<SessionBinding> {
     if (!accountId) {
       if (providerId && isCustomApiProvider(providerId))
         throw new Error("This custom connection needs its checked account.");
+      if (providerId && backendForProvider(providerId) === "dsh") return { backend: "dsh" };
       return this.base();
     }
     try {

@@ -101,7 +101,8 @@ function parseModels(cursor: Cursor, modelsIndent: number): DshModelConfig[] {
     }
     const match = /^([A-Za-z0-9_.-]+):\s*(.*)$/.exec(trimmed);
     if (match && current && indent >= fieldIndent) {
-      const [, key, value] = match;
+      const key = match[1] ?? "";
+      const value = match[2] ?? "";
       if (key === "input" && value.trim() === "") {
         cursor.index++;
         const inputs: Array<"text" | "image"> = [];
@@ -119,7 +120,7 @@ function parseModels(cursor: Cursor, modelsIndent: number): DshModelConfig[] {
         current.input = inputs;
         continue;
       }
-      assignModelField(current, key as string, value as string);
+      assignModelField(current, key, value);
       cursor.index++;
       continue;
     }
@@ -158,7 +159,8 @@ function parseProviders(cursor: Cursor, providersIndent: number): DshProviderCon
       continue;
     }
     if (indent > base && current && match) {
-      const [, key, value] = match;
+      const key = match[1] ?? "";
+      const value = match[2] ?? "";
       if (key === "models" && value.trim() === "") {
         cursor.index++;
         current.models = parseModels(cursor, indent);

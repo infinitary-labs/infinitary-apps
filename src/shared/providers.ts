@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WARNING } from "./antigravity.ts";
 import { type CrewSpeed, SPEED_NAMES } from "./crewSpeed.ts";
+import { isCustomApiProvider } from "./customApi.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
@@ -653,4 +654,14 @@ export function providerEntersContainers(id: string): boolean {
 /** Providers whose accounts ride Pi's in-process runtime. */
 export function isPiProvider(id: string): boolean {
   return backendForProvider(id) === "pi" && isOfferedProvider(id);
+}
+
+/**
+ * Whether a provider's models run without an Infinitary account row: a Pi
+ * custom provider (models.json, dev/e2e) or DeepSeek Harness, whose models
+ * and credentials live in the person's DSH profile and are served by the DSH
+ * session backend (`src/core/dsh/`).
+ */
+export function servesWithoutAccount(id: string): boolean {
+  return isCustomApiProvider(id) || backendForProvider(id) === "dsh";
 }

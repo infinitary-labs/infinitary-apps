@@ -36,7 +36,7 @@ export const DSH_PROVIDER_ID = "dsh";
 export type DshRoute = { provider: string; id: string };
 
 /** A source of DSH routes: the catalog the DSH runtime serves. */
-export type DshCatalogSource = () => DshRoute[];
+export type DshCatalogSource = () => readonly unknown[];
 
 /** What the SDK `initialize` reply tells us about the runtime it serves. */
 export type DshInitializeResult = {
@@ -45,6 +45,15 @@ export type DshInitializeResult = {
 
 type JsonRpcRequest = { jsonrpc: "2.0"; id: number; method: string; params?: unknown };
 type JsonRpcNotification = { jsonrpc: "2.0"; method: string; params?: unknown };
+type JsonRpcResponse = {
+  jsonrpc: "2.0";
+  id: number;
+  result?: unknown;
+  error?: { code: number; message: string };
+};
+
+/** How a server-initiated request is answered: a result, or a JSON-RPC error. */
+export type DshRequestReply = { result: unknown } | { error: { code: number; message: string } };
 
 /** One line-delimited JSON-RPC connection to a running DSH SDK runtime. */
 export class DshSdkConnection {
@@ -54,9 +63,17 @@ export class DshSdkConnection {
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
   >();
   private readonly notifications = new Set<(method: string, params: unknown) => void>();
+  private readonly requestHandlers = new Set<
+    (method: string, params: unknown) => Promise<DshRequestReply> | DshRequestReply
+  >();
+  private readonly stderrListeners = new Set<(line: string) => void>();
   private buffer = "";
+  private stderrBuffer = "";
   private closed = false;
+  private exited = false;
   private readonly child: ChildProcessWithoutNullStreams;
+  /** Resolves when the runtime process has exited (for any reason). */
+  readonly exitedPromise: Promise<void>;
 
   constructor(command: string, args: string[], env: NodeJS.ProcessEnv) {
     this.child = spawn(command, args, {
@@ -66,16 +83,56 @@ export class DshSdkConnection {
     this.child.stdout.setEncoding("utf8");
     this.child.stdout.on("data", (chunk: string) => this.onData(chunk));
     this.child.stderr.setEncoding("utf8");
-    this.child.stderr.on("data", () => {
+    this.child.stderr.on("data", (chunk: string) => {
       // DSH diagnostics belong on stderr; keep the protocol channel clean.
+      this.stderrBuffer += chunk;
+      let newline = this.stderrBuffer.indexOf("\n");
+      while (newline !== -1) {
+        const line = this.stderrBuffer.slice(0, newline);
+        this.stderrBuffer = this.stderrBuffer.slice(newline + 1);
+        for (const listener of this.stderrListeners) listener(line);
+        newline = this.stderrBuffer.indexOf("\n");
+      }
     });
-    this.child.on("exit", () => this.failPending(new Error("DSH SDK runtime exited")));
-    this.child.on("error", (error) => this.failPending(error));
+    this.exitedPromise = new Promise<void>((resolve) => {
+      const done = () => {
+        this.exited = true;
+        this.failPending(new Error("DSH SDK runtime exited"));
+        resolve();
+      };
+      this.child.once("exit", done);
+      this.child.once("error", (error) => {
+        this.failPending(error);
+        done();
+      });
+    });
   }
 
   onNotification(listener: (method: string, params: unknown) => void): () => void {
     this.notifications.add(listener);
     return () => this.notifications.delete(listener);
+  }
+
+  /**
+   * Handles a server-initiated JSON-RPC request (one that carries both an id
+   * and a method: `approval/request`, `user-question/ask`). The first
+   * registered handler answers; an unanswered request gets `-32601`, as the
+   * DSH SDK protocol specifies.
+   */
+  onRequest(
+    handler: (method: string, params: unknown) => Promise<DshRequestReply> | DshRequestReply,
+  ): () => void {
+    this.requestHandlers.add(handler);
+    return () => this.requestHandlers.delete(handler);
+  }
+
+  onStderr(listener: (line: string) => void): () => void {
+    this.stderrListeners.add(listener);
+    return () => this.stderrListeners.delete(listener);
+  }
+
+  get running(): boolean {
+    return !this.exited;
   }
 
   request<T>(method: string, params?: unknown): Promise<T> {
@@ -93,6 +150,7 @@ export class DshSdkConnection {
     });
   }
 
+  /** Ends the connection's stdin; the runtime exits when it sees EOF. */
   close(): void {
     if (this.closed) return;
     this.closed = true;
@@ -104,7 +162,29 @@ export class DshSdkConnection {
     }
   }
 
-  private write(message: JsonRpcRequest | JsonRpcNotification): void {
+  /** Ends the connection and, when the runtime does not exit, kills the process. */
+  async kill(graceMs = 2000): Promise<void> {
+    this.close();
+    if (this.exited) return;
+    try {
+      this.child.kill("SIGTERM");
+    } catch {
+      return;
+    }
+    const exited = await Promise.race([
+      this.exitedPromise.then(() => true),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), graceMs)),
+    ]);
+    if (!exited && !this.exited) {
+      try {
+        this.child.kill("SIGKILL");
+      } catch {
+        // already gone
+      }
+    }
+  }
+
+  private write(message: JsonRpcRequest | JsonRpcNotification | JsonRpcResponse): void {
     try {
       this.child.stdin.write(`${JSON.stringify(message)}\n`);
     } catch (error) {
@@ -129,13 +209,14 @@ export class DshSdkConnection {
       method?: string;
       params?: unknown;
       result?: unknown;
-      error?: { message?: string };
+      error?: { code?: number; message?: string };
     };
     try {
       frame = JSON.parse(line);
     } catch {
       return;
     }
+    // A response to our own request: an id, no method.
     if (typeof frame.id === "number" && frame.method === undefined) {
       const waiter = this.pending.get(frame.id);
       if (!waiter) return;
@@ -145,7 +226,36 @@ export class DshSdkConnection {
       return;
     }
     if (typeof frame.method === "string") {
+      // A server-initiated request: both an id and a method.
+      if (typeof frame.id === "number") {
+        void this.answerRequest(frame.id, frame.method, frame.params);
+        return;
+      }
       for (const listener of this.notifications) listener(frame.method, frame.params);
+    }
+  }
+
+  private async answerRequest(id: number, method: string, params: unknown): Promise<void> {
+    const handler = [...this.requestHandlers][0];
+    if (!handler) {
+      this.write({
+        jsonrpc: "2.0",
+        id,
+        // i18n-exempt: a JSON-RPC protocol error, never shown to a person
+        error: { code: -32601, message: `No handler for ${method}` },
+      });
+      return;
+    }
+    try {
+      const reply = await handler(method, params);
+      if ("result" in reply) this.write({ jsonrpc: "2.0", id, result: reply.result });
+      else this.write({ jsonrpc: "2.0", id, error: reply.error });
+    } catch (error) {
+      this.write({
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32603, message: error instanceof Error ? error.message : String(error) },
+      });
     }
   }
 
@@ -428,6 +538,6 @@ export function dshProviderConfig(catalog?: DshCatalogSource) {
     apiKey: "dsh-sdk",
     streamSimple: (model: Model<Api>, context: Context, options?: SimpleStreamOptions) =>
       streamThroughDsh(model, context, options),
-    models: catalog ? catalog() : [],
+    models: catalog ? (catalog() as never) : [],
   };
 }

@@ -248,7 +248,7 @@ export async function startComputerAccounts(
     antigravity,
     servedStarters,
   } = own;
-  const dshBackend = new DshAccountBackend();
+  const dshBackend = new DshAccountBackend(undefined, () => base.servesAnyModel());
   const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend, dshBackend]);
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every

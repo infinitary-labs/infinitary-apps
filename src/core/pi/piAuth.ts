@@ -6,6 +6,7 @@ import {
   isOfferedProvider,
   isPiProvider,
   PROVIDER_CATALOG,
+  servesWithoutAccount,
 } from "@shared/providers";
 import type { AppPaths } from "../paths";
 import { createModelRuntime } from "./modelRuntime";
@@ -73,7 +74,11 @@ export class PiAuthService {
   customProviderModels(): { provider: string; id: string }[] {
     return this.modelRuntime
       .getAvailableSnapshot()
-      .filter((model) => model.provider !== "anthropic" && !isOfferedProvider(model.provider))
+      .filter(
+        (model) =>
+          model.provider !== "anthropic" &&
+          (!isOfferedProvider(model.provider) || servesWithoutAccount(model.provider)),
+      )
       .map((model) => ({ provider: model.provider, id: model.id }));
   }
 

@@ -381,6 +381,8 @@ export class TaskPlacement {
       );
     if (backendForProvider(provider) === "claude")
       return { backend: "claude", accountId: there ?? "claude" };
+    if (backendForProvider(provider) === "dsh")
+      throw new Error("DeepSeek Harness models run only on the computer the first mate lives on.");
     if (antigravity) {
       const own = pool?.accounts.get(provider);
       if (!own)

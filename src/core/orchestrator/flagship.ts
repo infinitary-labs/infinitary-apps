@@ -136,6 +136,12 @@ export type FlagshipOptions = {
   baseRuntime: ModelRuntime;
   /** The one decision ledger the seat's binding decisions are recorded in. */
   decisions?: { recordAccount(input: AccountDecisionInput): number };
+  /**
+   * Whether DeepSeek Harness is configured on this computer: its profile
+   * serves at least one model route. DSH has no account rows, so this is the
+   * fact its first mate seat stands on.
+   */
+  dshConfigured?: () => boolean;
 };
 
 /** The ledger reason for the captain's Try again, on a refused account or past a spent reading. */
@@ -169,6 +175,14 @@ export class Flagship {
         throw new Error(
           "This custom connection is paused, unchecked or disconnected. Choose its use in Intelligence.",
         );
+      if (modelProvider && backendForProvider(modelProvider) === "dsh") {
+        if (!this.servesFirstmate(modelProvider)) {
+          throw new Error(
+            `No DSH model is available for your first mate: ${this.providerNameOf(modelProvider)} has no models.`,
+          );
+        }
+        return { backend: "dsh" };
+      }
       if (modelProvider && backendForProvider(modelProvider) !== "pi") {
         throw new Error(
           `No signed-in model is available for your first mate: ${this.providerNameOf(modelProvider)} is not connected.`,
@@ -302,6 +316,7 @@ export class Flagship {
       const accountId = this.options.settings.getFirstmateAccount();
       return selected?.provider === providerId && Boolean(accountId && this.isEligible(accountId));
     }
+    if (backendForProvider(providerId) === "dsh") return this.options.dshConfigured?.() === true;
     const accounts = this.options.vault.list(providerId);
     if (accounts.length === 0) return backendForProvider(providerId) === "pi";
     return accounts.some((account) => this.isEligible(account.id));

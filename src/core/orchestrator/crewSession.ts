@@ -41,6 +41,7 @@ import type { OpenReads } from "../session/openReads";
 import {
   ANTIGRAVITY_TOKEN,
   type ContractStamp,
+  DSH_TOKEN,
   LOCAL_MACHINE_ID,
   type RenewalParts,
   type SessionBackend,
@@ -229,6 +230,10 @@ export function crewmateResume(
       : "";
     return sessionId ? { backend: "antigravity", sessionId } : undefined;
   }
+  if (backend === "dsh") {
+    const sessionId = token.startsWith(DSH_TOKEN) ? token.slice(DSH_TOKEN.length) : "";
+    return sessionId ? { backend: "dsh", sessionId } : undefined;
+  }
   return CLAUDE_SESSION_ID.test(token) ? { backend: "claude", sessionId: token } : undefined;
 }
 
@@ -248,6 +253,7 @@ export function crewmateCopiesFiles(
 export function crewmateResumeToken(resume: SessionResume | undefined): string | undefined {
   if (!resume) return undefined;
   if (resume.backend === "antigravity") return `${ANTIGRAVITY_TOKEN}${resume.sessionId}`;
+  if (resume.backend === "dsh") return `${DSH_TOKEN}${resume.sessionId}`;
   return resume.backend === "pi" ? resume.sessionFile : resume.sessionId;
 }
 
@@ -579,7 +585,10 @@ export function crewmateSessionSpec(
   // tools they carry, its long answers saved as theirs are; a reader's reads
   // no file, its answers reach it whole, since its fence refuses that folder,
   // and its bare command shows no task state, which its fence keeps from it.
-  const toolName = binding.backend === "claude" ? CREW_COMMAND_TOOL : APP_COMMAND_TOOL_NAME;
+  const toolName =
+    binding.backend === "claude" || binding.backend === "dsh"
+      ? CREW_COMMAND_TOOL
+      : APP_COMMAND_TOOL_NAME;
   const held =
     spec.fenced || spec.appCommandTool
       ? heldCommandTool(
@@ -641,7 +650,7 @@ export function crewmateSessionSpec(
         ? undefined
         : spec.search !== undefined
           ? spec.search
-          : spec.noAppSearch && binding.backend === "pi"
+          : spec.noAppSearch && (binding.backend === "pi" || binding.backend === "dsh")
             ? null
             : crewSearchFor(spec.model?.provider, binding.backend),
       spec.ownBranch,

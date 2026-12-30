@@ -1610,6 +1610,19 @@ export class SettingsStore {
   }
 
   /**
+   * The Firstmate's rolling session on the DeepSeek Harness seat, by the
+   * DSH conversation id; its app-owned record lives beside the Pi sessions.
+   */
+  getFirstmateDshSession(): string | null {
+    const value = this.get("firstmate-dsh-session");
+    return typeof value === "string" && value.length > 0 ? value : null;
+  }
+
+  setFirstmateDshSession(sessionId: string | null): void {
+    this.set("firstmate-dsh-session", sessionId);
+  }
+
+  /**
    * Where the Firstmate's seat was when the captain moved it off a paused
    * account (W1 S9): the provider and account it left and why, and whether
    * the "move back" card has been offered since that account served again.

@@ -193890,7 +193890,8 @@
                     "enum": [
                       "claude",
                       "pi",
-                      "antigravity"
+                      "antigravity",
+                      "dsh"
                     ]
                   },
                   "tool": {
@@ -203110,7 +203111,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "dsh"
                                 ]
                               },
                               "name": {
@@ -203187,7 +203189,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "dsh"
                                 ]
                               },
                               "name": {
@@ -203284,7 +203287,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "dsh"
                                 ]
                               },
                               "name": {
@@ -203403,7 +203407,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "dsh"
                                 ]
                               },
                               "name": {
@@ -203509,7 +203514,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "dsh"
                                 ]
                               },
                               "name": {

@@ -1,6 +1,7 @@
 import type { AccountBackend } from "../accounts/accountBackend";
 import { hostEnv } from "../hostEnv";
-import { DSH_PROVIDER_ID, dshCatalogRoutes } from "./dshCatalog";
+import { DSH_PROVIDER_ID } from "./dshBridge";
+import { dshCatalogRoutes } from "./dshCatalog";
 
 /**
  * The DSH row's account backend. DSH keeps its own credential store, so this
@@ -11,11 +12,29 @@ import { DSH_PROVIDER_ID, dshCatalogRoutes } from "./dshCatalog";
 export class DshAccountBackend implements AccountBackend {
   readonly id = "dsh" as const;
 
+  /** Last known configured state: whether the DSH profile serves at least one route. */
+  private configured: boolean | undefined;
+
+  constructor(
+    private readonly routes: () => Promise<unknown[]> = () => dshCatalogRoutes(hostEnv()),
+    /**
+     * A synchronous answer to "is DSH configured?", when the caller already
+     * holds it (the model runtime's registered DSH catalog). Consulted before
+     * the last `check()` answer.
+     */
+    private readonly known?: () => boolean,
+  ) {}
+
   authTypes(): ("oauth" | "api_key")[] {
     return [];
   }
 
+  /**
+   * The DSH row has no way in: it is connected when the DSH profile serves
+   * models, else it names why not.
+   */
   unavailable() {
+    if (this.isConfigured()) return undefined;
     return {
       // i18n-exempt: developer-facing provider row
       note: "DeepSeek Harness is not configured here.",
@@ -23,6 +42,18 @@ export class DshAccountBackend implements AccountBackend {
       detail:
         "Set up a DSH profile with a model provider (for example in DSH Settings), then reopen Infinitary.",
     };
+  }
+
+  /** Whether the DSH profile serves at least one model route. */
+  isConfigured(): boolean {
+    return this.known?.() === true || this.configured === true;
+  }
+
+  /** Checks the DSH profile and remembers whether it serves models. */
+  async check(): Promise<boolean> {
+    const configured = (await this.routes()).length > 0;
+    this.configured = configured;
+    return configured;
   }
 
   async login(): Promise<void> {
@@ -34,7 +65,7 @@ export class DshAccountBackend implements AccountBackend {
   }
 
   async health() {
-    const configured = (await dshCatalogRoutes(hostEnv())).length > 0;
+    const configured = await this.check();
     return configured ? { state: "healthy" as const } : { state: "unsigned" as const };
   }
 
@@ -43,7 +74,7 @@ export class DshAccountBackend implements AccountBackend {
   }
 
   async status() {
-    return { connected: (await dshCatalogRoutes(hostEnv())).length > 0 };
+    return { connected: await this.check() };
   }
 
   binding() {

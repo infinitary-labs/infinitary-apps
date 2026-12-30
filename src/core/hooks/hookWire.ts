@@ -146,7 +146,7 @@ export function wireCall(
   appTools: ReadonlySet<string> = new Set(),
 ): WireCall {
   if (runtime === "claude") return { tool, input: record(input) };
-  if (runtime === "pi") return piCall(cwd, tool, record(input), appTools);
+  if (runtime === "pi" || runtime === "dsh") return piCall(cwd, tool, record(input), appTools);
   return acpCall(cwd, record(input));
 }
 

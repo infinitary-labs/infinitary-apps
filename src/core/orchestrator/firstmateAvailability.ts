@@ -1,3 +1,4 @@
+import { backendForProvider } from "@shared/providers";
 import type { Flagship } from "./flagship";
 
 type ModelRef = { provider: string; id: string };
@@ -15,7 +16,12 @@ export function firstmateCanServe(options: {
   if (!model || !options.available.some((entry) => same(entry, model))) return false;
   if (!options.flagship.servesFirstmate(model.provider)) return false;
   const accountId = options.flagship.resolveAccountId(model.provider);
-  if (!accountId) return options.custom.some((entry) => same(entry, model));
+  if (!accountId)
+    return (
+      options.custom.some((entry) => same(entry, model)) ||
+      (backendForProvider(model.provider) === "dsh" &&
+        options.available.some((entry) => same(entry, model)))
+    );
   return (
     !options.flagship.pause(accountId) &&
     options.accounts.some(

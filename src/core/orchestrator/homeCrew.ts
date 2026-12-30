@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
-import { catalogEntry } from "@shared/providers";
+import { backendForProvider, catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
@@ -450,6 +450,8 @@ export function startHomeCrew({
         throw new Error(
           "This custom model needs its checked connection; it cannot use another account.",
         );
+      if (providerId && backendForProvider(providerId) === "dsh")
+        return crewBinder.bind(undefined, providerId);
       return crewBinder.base();
     },
     classifier,

@@ -755,6 +755,10 @@ export class FirstmateSeat {
       const sessionId = settings.getFirstmateClaudeSession();
       return sessionId ? { backend, sessionId } : undefined;
     }
+    if (backend === "dsh") {
+      const sessionId = settings.getFirstmateDshSession();
+      return sessionId ? { backend, sessionId } : undefined;
+    }
     const sessionFile = settings.getFirstmateSessionFile();
     return sessionFile && existsSync(sessionFile) ? { backend, sessionFile } : undefined;
   }
@@ -766,6 +770,8 @@ export class FirstmateSeat {
       settings.setFirstmateClaudeSession(resume.sessionId);
     } else if (resume?.backend === "antigravity") {
       settings.setFirstmateAntigravitySession(resume.sessionId);
+    } else if (resume?.backend === "dsh") {
+      settings.setFirstmateDshSession(resume.sessionId);
     } else if (resume?.backend === "pi") {
       settings.setFirstmateSessionFile(resume.sessionFile);
     }

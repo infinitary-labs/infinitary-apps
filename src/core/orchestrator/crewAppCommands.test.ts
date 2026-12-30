@@ -67,7 +67,7 @@ function reachAt(place: Place, guides = true) {
 }
 
 /** What the real open does at `place` for `spec`: the error it ends in, and whether it got past every refusal. */
-async function openAt(place: Place, backend: SessionBinding["backend"], spec: CrewmateSpec) {
+async function openAt(place: Place, backend: (typeof RUNTIMES)[number], spec: CrewmateSpec) {
   let went = false;
   const binding: SessionBinding =
     backend === "pi" ? fakeBinding("acct") : { backend, accountId: "acct" };

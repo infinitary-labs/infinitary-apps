@@ -226,7 +226,7 @@ export function editedPaths(
   const named =
     runtime === "claude"
       ? [claudeKey ? text(input, claudeKey) : undefined]
-      : runtime === "pi"
+      : runtime === "pi" || runtime === "dsh"
         ? [text(input, "path") ?? text(input, "file_path")]
         : (Array.isArray(locations) ? locations : []).map((each) => text(each, "path"));
   return named.flatMap((path) => {

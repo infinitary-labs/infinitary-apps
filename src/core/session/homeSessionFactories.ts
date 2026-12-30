@@ -5,6 +5,7 @@ import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudeNetwork";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { createDshSessionFactory } from "../dsh/session";
 import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
@@ -93,5 +94,12 @@ export function startHomeSessionFactories({
     ),
     // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
     antigravity: bounds.factory(antigravity.sessions(version, served)),
+    // Every role on a DeepSeek Harness runtime (`dsh --profile sdk`, `src/core/dsh/`).
+    dsh: bounds.factory(
+      createDshSessionFactory({
+        runBash: (input) => jobs.run(input),
+        log: (line) => console.warn(`[dsh-session] ${line}`),
+      }),
+    ),
   };
 }

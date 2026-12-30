@@ -886,9 +886,13 @@ export class SessionHost {
     const model = session.modelRef();
     const modelLabel = session.modelLabel();
     const reasoning = session.reasoning();
+    const backend = held.backend ?? "pi";
+    // DeepSeek Harness runs only on the computer the first mate lives on.
+    if (backend === "dsh")
+      throw new Error("DeepSeek Harness conversations run only on the home computer.");
     return {
       sessionId: session.sessionId,
-      backend: held.backend ?? "pi",
+      backend,
       controlProfile: session.controlProfile,
       streaming: session.isStreaming(),
       ...(resume ? { resume } : {}),

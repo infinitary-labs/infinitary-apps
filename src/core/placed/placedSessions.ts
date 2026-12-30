@@ -963,6 +963,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
+    // DeepSeek Harness runs only on the computer the first mate lives on.
+    if (backend === "dsh") return undefined;
     const profile = this.options.profiles[backend];
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the

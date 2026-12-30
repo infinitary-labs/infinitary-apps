@@ -292,7 +292,7 @@ export class OrgTelemetry {
    */
   factories<F extends Partial<SessionFactories>>(factories: F): F {
     const watched = { ...factories };
-    for (const backend of ["pi", "claude", "antigravity"] as const) {
+    for (const backend of ["pi", "claude", "antigravity", "dsh"] as const) {
       const factory = factories[backend];
       if (factory) (watched as Partial<SessionFactories>)[backend] = this.watch(factory);
     }

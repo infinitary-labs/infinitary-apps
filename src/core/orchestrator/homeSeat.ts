@@ -29,6 +29,7 @@ export async function startHomeSeat({
   ledger,
   broadcastEvent,
   firstmate,
+  dshConfigured,
 }: {
   host: Pick<HostCapabilities, "app">;
   paths: LocalOrchestratorServiceOptions["paths"];
@@ -41,12 +42,21 @@ export async function startHomeSeat({
   broadcastEvent: LocalOrchestratorServiceOptions["broadcastEvent"];
   /** The first mate, once it is built on this seat. */
   firstmate: () => Pick<FirstmateAgent, "setLocalOrchestrator"> | undefined;
+  /** Whether DeepSeek Harness is configured here (its profile serves a model route). */
+  dshConfigured: () => boolean;
 }): Promise<{
   flagship: Flagship;
   localOrchestrator: LocalOrchestratorService;
   localSeat: LocalOrchestratorSeat | undefined;
 }> {
-  const flagship = new Flagship({ vault, settings, quota, baseRuntime, decisions: ledger });
+  const flagship = new Flagship({
+    vault,
+    settings,
+    quota,
+    baseRuntime,
+    decisions: ledger,
+    dshConfigured,
+  });
   const localOrchestrator = new LocalOrchestratorService({
     isPackaged: host.app.packaged,
     env: process.env,

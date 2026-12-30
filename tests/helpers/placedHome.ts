@@ -418,6 +418,9 @@ export function startPlacedHome(options: {
     log: options.log ?? (() => {}),
   });
   const backend = options.binding.backend;
+  // DeepSeek Harness runs only on the computer the first mate lives on.
+  if (backend === "dsh")
+    throw new Error("A placed helper serves no DeepSeek Harness control plane.");
   const profile = options.profiles[backend];
   if (!profile) throw new Error(`No ${backend} control plane was named.`);
   const nothingHere = {

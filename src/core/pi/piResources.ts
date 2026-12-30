@@ -72,8 +72,15 @@ const ANTIGRAVITY_SEAT_TOOL_RULE = `Your tools are served by the app's tool serv
 // i18n-exempt: served to the first mate's model, never shown
 const CLAUDE_SEAT_COMMANDS_RULE = `Call ${SEAT_COMMAND_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${SEAT_COMMAND_TOOL_NAME} and ${READ_MORE_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${READ_MORE_TOOL_NAME}; you have no other tool.`;
 
+/**
+ * DeepSeek Harness names the app's tools as MCP tools of the `infinitary`
+ * server, the same full names Claude's client gives them.
+ */
+// i18n-exempt: served to a model, never shown
+const DSH_SEAT_COMMANDS_RULE = `Your tools are served by the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER}, and every app tool in your list is named ${CLAUDE_SEAT_TOOL_PREFIX}<name>. Wherever these instructions name an app tool by a short name, call the tool whose listed name ends in that short name.`;
+
 /** The backends a crewmate runs on; each placement renders its own note. */
-export type CrewmateBackend = "pi" | "claude" | "antigravity";
+export type CrewmateBackend = "pi" | "claude" | "antigravity" | "dsh";
 
 /**
  * What differs per backend, said once by the placement that owns it
@@ -95,6 +102,9 @@ export function crewmateBackendNote(backend: CrewmateBackend, commandTool?: stri
     case "antigravity":
       // i18n-exempt: served only to the crewmate's model
       return `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's commands, ${run ?? "run in your shell"} - ${outputs}. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
+    case "dsh":
+      // i18n-exempt: served only to the crewmate's model
+      return `You run inside Infinitary through DeepSeek Harness, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, ${run ?? "run in your bash"} - ${outputs} - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.`;
   }
 }
 
@@ -797,6 +807,7 @@ export function buildFirstmateSystemPrompt(
   // spelling the program may change.
   if (backend === "claude") return `${listed}\n\n${CLAUDE_SEAT_COMMANDS_RULE}`;
   if (backend === "antigravity") return `${listed}\n\n${ANTIGRAVITY_SEAT_TOOL_RULE}`;
+  if (backend === "dsh") return `${listed}\n\n${DSH_SEAT_COMMANDS_RULE}`;
   return listed;
 }
 

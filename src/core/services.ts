@@ -1172,6 +1172,7 @@ async function buildServices(
     ledger,
     broadcastEvent,
     firstmate: () => firstmateForSeat,
+    dshConfigured: () => auth.customProviderModels().some((model) => model.provider === "dsh"),
   });
   startTimings.mark("local-orchestrator");
   // Persistent cron prompts (R3) wake the first mate through the inbox, late-bound as it is built

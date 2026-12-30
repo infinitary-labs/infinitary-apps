@@ -74,7 +74,9 @@ export function startHomeComputerPort({
 }) {
   const { vault, served, antigravity } = own;
   const { quota } = homeQuota;
-  const dshBackend = new DshAccountBackend();
+  const dshBackend = new DshAccountBackend(undefined, () =>
+    auth.customProviderModels().some((model) => model.provider === "dsh"),
+  );
   const providerViews = () =>
     providerViewsOf(vault, auth, [claudeBackend, antigravity.backend, dshBackend]);
   const computerPort = computerPortOf(

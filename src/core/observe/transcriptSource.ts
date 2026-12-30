@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { TranscriptDialect } from "@shared/observe";
 import type { BackendId } from "@shared/providers";
 import { clientTranscriptAt, locateClaudeTranscriptAsync } from "../claude/claudeTranscript";
-import { recordNameOf } from "../session/session";
+import { DSH_TOKEN, recordNameOf } from "../session/session";
 import { tokenFileName } from "../session/tokenFile";
 import { sessionDialectAt } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
@@ -56,13 +56,22 @@ export function createCrewmateTranscriptResolver(deps: {
       const backend = path ? (sessionDialectAt(path) ?? "pi") : "pi";
       return { backend, path };
     }
+    // DeepSeek Harness crewmates hold no Infinitary account; the app writes
+    // their record itself, in the Pi dialect, under the task's record folder.
+    if (!task.accountId && task.sessionFile?.startsWith(DSH_TOKEN)) {
+      return {
+        backend: "pi",
+        path: appCopyOf(deps.recordDirOf(task.id), recordNameOf(task.sessionFile)),
+      };
+    }
     if (!task.accountId) return piOnlyTranscriptResolver(task);
     const backend = deps.backendOf(task.accountId);
     if (!backend) return { backend: null, path: null };
     if (backend === "pi") return { backend, path: task.sessionFile };
     // The app writes an Antigravity conversation's record itself, in the Pi
-    // dialect, under the task's record folder (docs/antigravity-client.md).
-    if (backend === "antigravity") {
+    // dialect, under the task's record folder (docs/antigravity-client.md),
+    // and a DeepSeek Harness conversation's the same way.
+    if (backend === "antigravity" || backend === "dsh") {
       if (!task.sessionFile) return { backend: "pi", path: null };
       return {
         backend: "pi",

@@ -35,7 +35,7 @@ import type { BoundTool, CrewmateToolDelegate } from "./tools";
 /** This Mac, where every session runs unless its task names another computer. */
 export const LOCAL_MACHINE_ID = "local";
 
-export type SessionBackend = "pi" | "claude" | "antigravity";
+export type SessionBackend = "pi" | "claude" | "antigravity" | "dsh";
 
 /**
  * What a backend can honestly deliver on the control plane. Steer is the
@@ -94,7 +94,12 @@ export type SessionBinding =
   | { backend: "pi"; accountId?: string; runtime: ModelRuntime; local?: boolean }
   | { backend: "claude"; accountId: string }
   /** Antigravity holds its own Google sign-in, as Claude's client holds its own (`src/core/antigravity/`). */
-  | { backend: "antigravity"; accountId: string };
+  | { backend: "antigravity"; accountId: string }
+  /**
+   * DeepSeek Harness holds its own profile and credentials (`src/core/dsh/`);
+   * a DSH session has no Infinitary account, so `accountId` is always absent.
+   */
+  | { backend: "dsh"; accountId?: undefined };
 
 /** An image riding a prompt or steer (base64, no data: prefix). */
 export type SessionImage = { mimeType: string; data: string };
@@ -135,7 +140,8 @@ export function openingReasoning<T extends string>(
 export type SessionResume =
   | { backend: "pi"; sessionFile: string }
   | { backend: "claude"; sessionId: string }
-  | { backend: "antigravity"; sessionId: string };
+  | { backend: "antigravity"; sessionId: string }
+  | { backend: "dsh"; sessionId: string };
 
 /**
  * How an Antigravity conversation's resume token starts: the program names
@@ -145,13 +151,23 @@ export type SessionResume =
 export const ANTIGRAVITY_TOKEN = "antigravity:";
 
 /**
+ * How a DeepSeek Harness conversation's resume token starts: DSH session ids
+ * are UUIDs of their own, and the prefix keeps one from reading as a Claude
+ * session (`crewmateResume`, src/core/orchestrator/crewSession.ts). The app
+ * writes the DSH conversation's record itself in the Pi dialect.
+ */
+export const DSH_TOKEN = "dsh:";
+
+/**
  * The name a resume token's record takes in a task's sessions folder
- * (`<name>.jsonl`): a Claude session's id, or an Antigravity conversation's
- * id without its prefix, the name `AntigravityRecord` writes. A Pi token is
- * its own file's path and keeps it.
+ * (`<name>.jsonl`): a Claude session's id, or an Antigravity or DeepSeek
+ * Harness conversation's id without its prefix, the name the app's record
+ * writes. A Pi token is its own file's path and keeps it.
  */
 export function recordNameOf(token: string): string {
-  return token.startsWith(ANTIGRAVITY_TOKEN) ? token.slice(ANTIGRAVITY_TOKEN.length) : token;
+  if (token.startsWith(ANTIGRAVITY_TOKEN)) return token.slice(ANTIGRAVITY_TOKEN.length);
+  if (token.startsWith(DSH_TOKEN)) return token.slice(DSH_TOKEN.length);
+  return token;
 }
 
 /**
@@ -800,6 +816,7 @@ export type SessionFactories = {
   pi: SessionFactory;
   claude?: SessionFactory;
   antigravity?: SessionFactory;
+  dsh?: SessionFactory;
 };
 
 /** Generic admission: a role's needs against a backend's profile, with no role names. */

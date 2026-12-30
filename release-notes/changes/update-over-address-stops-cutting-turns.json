@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "update-over-address-stops-cutting-turns",
+      "kind": "fix",
+      "area": "devices",
+      "title": "An update that stops no longer keeps cutting turns on that computer",
+      "body": "When an update of a Linux computer you added by its address stopped before it finished, your first mate's computer kept asking it to save its work every minute, which stopped every crewmate turn there until you quit and opened Infinitary again. It now stops asking as soon as the update ends. The update also opens its own SSH connection, even when your SSH settings share one, so it moves at your network's speed instead of waiting on a busy shared connection until its time limit.",
+      "noPicture": "No screen changes: turns on that computer run to their end, and the update finishes sooner.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

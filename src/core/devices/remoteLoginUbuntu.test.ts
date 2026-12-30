@@ -777,13 +777,15 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
   /**
    * An Ubuntu worker added by its address and joined, its system package
    * at 0.12.0, whose root receives the package as slowly as `sendFor` says
-   * (0 seconds while it is added).
+   * (0 seconds while it is added). With `shared`, the person's SSH settings
+   * share connections to it, as `ControlMaster auto` does.
    */
   async function addedWorker(
     label: string,
-    options: { sendTimeoutMs: number; stillSavingMs?: number },
+    options: { sendTimeoutMs: number; stillSavingMs?: number; shared?: boolean },
   ) {
     const sshd = await server();
+    const shared = options.shared ? await sshd.share() : null;
     const them = otherUser();
     const record = scratchDir(`infinitary-ubuntu-${label}-record-`);
     const program = standInProgram(standInFirstmate(join(record, "started"), THEIR_UID));
@@ -812,6 +814,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
         [UBUNTU_PACKAGE_BIN]: program,
         [`${shellWord("sudo")} ${shellWord("-n")}`]: `${shellWord(there.sudo)} ${shellWord("-n")}`,
       },
+      ...(shared ? { shared: shared.path } : {}),
     });
     const at = await home({
       ssh,
@@ -824,7 +827,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     expect(device).toMatchObject({ kind: "work", remoteLogin: sshd.address });
     rmSync(join(record, "installed.deb"));
     writeFileSync(join(there.bin, "dpkg-query"), "#!/bin/sh\necho 0.12.0\n");
-    return { at, device, record, sendFor };
+    return { at, device, record, deb, sendFor, shared };
   }
 
   // Issue #2841: the save asked again while the package moves repeated every
@@ -849,6 +852,22 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     expect(askedWhileSending).toBeGreaterThan(0);
     await new Promise((resolve) => setTimeout(resolve, 10 * stillSavingMs));
     expect(stillSaving).toHaveBeenCalledTimes(askedWhileSending);
+  });
+
+  // Seen on a home whose SSH settings share connections: an update's package
+  // joined the shared connection, moved at its pace, about 69 KB/s, and
+  // stopped at the time limit, where a connection of its own moved 20 MB in
+  // 11 seconds.
+  it("updates a computer added by its address over a connection of its own while the person's SSH shares one that does not answer", {
+    timeout: 40_000,
+  }, async () => {
+    const { at, device, record, deb, shared } = await addedWorker("own-connection", {
+      sendTimeoutMs: 8_000,
+      shared: true,
+    });
+    shared?.hang();
+    expect(await at.remote.update(device.id)).toMatchObject({ id: device.id });
+    expect(readFileSync(join(record, "installed.deb"))).toEqual(deb);
   });
 
   it("says an update whose installer ran past the time limit may already have installed it, never that nothing changed", async () => {

@@ -34,7 +34,7 @@ Une réponse peut partir sans carte quand vous avez dit, dans vos propres mots, 
 3. Quand une réponse est clairement couverte par votre consigne, l’équipier de cette tâche la publie une fois, sans carte, en nommant votre consigne.
    Une réponse qu’il trouve étrange, ou que votre consigne ne couvre pas, attend votre clic sur la carte d’approbation d’Infinitary.
 
-Infinitary vérifie seulement que votre consigne tient toujours : sa formulation actuelle a été entendue de vous, et elle n’est pas retirée.
+Infinitary vérifie seulement que votre consigne tient toujours : vous avez confirmé sa formulation actuelle d’un clic, et elle n’est ni suspendue ni retirée.
 C’est votre équipier qui juge si une réponse est de celles que vos mots autorisent.
 Un oui que vous avez déjà donné sur une carte pour le même travail laisse partir une réponse de la même façon.
 Si vous avez déjà approuvé le même type de réponse, sa carte d’approbation peut aussi proposer **Oui, et de façon permanente**.

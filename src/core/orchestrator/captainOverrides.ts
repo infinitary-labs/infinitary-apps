@@ -165,7 +165,7 @@ export type HeardWords =
 
 /**
  * Where the captain's own words a direction change cites were heard
- * (docs/knowledge.md, "Heard from the captain"), by the rule an override's
+ * (docs/knowledge.md, "Where a direction was heard"), by the rule an override's
  * citation keeps (`captainWordsIn`): words the captain typed in the source
  * the action names, or words the record keeps, which a scheduled wake with
  * none of its own cites none of. An action on a card choice cites that card, never

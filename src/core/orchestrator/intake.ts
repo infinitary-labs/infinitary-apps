@@ -538,7 +538,7 @@ export class TaskIntake {
 
     // A standing direction sets merging only as work starts (docs/delivery-
     // rigor.md, "Merging set at start from a direction"), and this work starts
-    // in this call: while one heard from the captain could set it, a change
+    // in this call: while one the captain confirmed could set it, a change
     // in a project that asks first, whose spawn said nothing of its merging,
     // is refused before a row exists. A project that merges on its own needs
     // no direction to merge, so its spawn passes.

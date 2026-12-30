@@ -34,7 +34,7 @@ export default [
   {
     rule: "without a direction for this change, merging stays with the project and merge offer",
     home: { guide: "delivery" },
-    says: "True when no heard direction lets this change's kind merge on its own, so its merging stays with its project and the merge offer.",
+    says: "True when no confirmed direction lets this change's kind merge on its own, so its merging stays with its project and the merge offer.",
   },
   {
     rule: "a start direction takes only the kind it can know at start, subject to later exceptions",

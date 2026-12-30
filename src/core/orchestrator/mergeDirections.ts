@@ -620,7 +620,7 @@ export class MergeDirections {
    * direction recorded, revised or retired, the captain's words, the
    * rigor or the review - the question is asked again at the same
    * version with the card's own words, and the approval stands on an
-   * answer that names a current, heard direction of the captain's. An
+   * answer that names a current, confirmed direction of the captain's. An
    * answer only an unread direction stopped is asked again first
    * (`askUntilRead`). Any other answer, or a change the question cannot
    * be asked again for, ends it in words that say what changed.

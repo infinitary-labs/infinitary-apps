@@ -363,14 +363,14 @@ They flag only items where the right answer is very unclear **and** a wrong choi
 The picks task brings those together on one short card with its recommendations.
 A review sends its own clear `changes-requested` reply under the same direction and asks only when the reply needs a choice from the maintainer ("The review").
 
-Use the direction only when your own crewmate brief carries it as heard from the maintainer (`docs/knowledge.md`, "Heard from the captain").
+Use the direction only when your own crewmate brief carries it as confirmed by the maintainer (`docs/knowledge.md`, "Confirmed by a click").
 The page itself is not consent.
 Send,
 picks and review tasks name the `d:` id served in that brief as `allowance` on covered writes;
 the host checks that this yes still stands,
 not whether the reply fits it (`docs/forge.md`,
 "A yes that still stands").
-If your brief has no current heard intake direction, put every item on the approval card without trying any write first.
+If your brief has no current confirmed intake direction, put every item on the approval card without trying any write first.
 Even with that direction, use the existing approval path for effects it does not cover.
 This direction covers no settings change, no merge, and no build of an idea before its plan is approved.
 It covers the first start of checks on an outside version only once a review passed that exact version and it changes nothing in `.github/` ("Check starts");
@@ -389,7 +389,7 @@ The maintainer has given three standing answers for intake, so these no longer w
 - **A plain reply whose only odd sign is one account on several items goes out.**
   That sign alone holds nothing; GitHub’s own gate still holds it beside another odd sign ("What is odd").
 - **A bug that does not reproduce asks its reporter.**
-  A second direction, heard from the maintainer, tells a reproduce step on an outside issue to report `next` `ask` with its question when it does not reproduce, and to show no card; the next round drafts the `needs-info` reply with that question, which goes to the send task like any plain reply ("After the reproduce step").
+  A second direction, confirmed by the maintainer, tells a reproduce step on an outside issue to report `next` `ask` with its question when it does not reproduce, and to show no card; the next round drafts the `needs-info` reply with that question, which goes to the send task like any plain reply ("After the reproduce step").
 - **The crew takes only high priority bugs.**
   In the maintainer's words, "my crew only takes on high priority bugs. normal/low priority bugs will just welcome pull requests without bothering me".
   An outside bug report is high priority by the same test as a defect the crew finds,
@@ -918,7 +918,7 @@ Its card's send action, the one the maintainer clicks to send their picks, carri
 Its `covers` names exactly the writes the card drew word for word, and only those named by the selected choices: each selected non-plain reply and each `declined` or `pr-welcome` reply drawn under a selected offer choice.
 Its `when` names, for each question, the choices that send one of those writes, so a click that holds or skips every one keeps no yes.
 The host checks only that such a choice was picked and that the yes still stands; which writes it covers is the picks task's judgment, read from the card's own picks ("After the click").
-For a flagged item use only its card’s kept yes; for an unflagged recommendation use the heard intake direction.
+For a flagged item use only its card’s kept yes; for an unflagged recommendation use the confirmed intake direction.
 Never use one for the other ("After the click").
 Once every card it raised is answered and every write it sent or kept is settled, it reports to the first mate and closes; asks filed meanwhile wait for the next picks task.
 It never counts as an open round, so new rounds list, read and draft while its card waits.

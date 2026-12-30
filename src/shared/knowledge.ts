@@ -206,7 +206,7 @@ export type KnowledgeFindings = z.infer<typeof knowledgeFindingsSchema>;
 
 /**
  * Where the captain's own words for one revision of a direction were heard
- * (docs/knowledge.md, "Heard from the captain"): this turn's words to the
+ * (docs/knowledge.md, "Where a direction was heard"): this turn's words to the
  * first mate, their reply or click on a card, a line they typed in a task's
  * Crewmate tab, their standing reply on a task, or their own change in the
  * window. A revision without one was saved on the first mate's judgment, or

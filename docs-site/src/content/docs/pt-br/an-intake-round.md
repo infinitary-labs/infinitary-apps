@@ -34,7 +34,7 @@ Uma resposta pode sair sem cartão quando você disse, nas suas próprias palavr
 3. Quando uma resposta é claramente uma que a sua diretriz cobre, o tripulante dessa tarefa a publica uma vez, sem cartão, citando a sua diretriz.
    Uma resposta que ele ache estranha, ou que a sua diretriz não cubra, espera o seu clique no cartão de aprovação do Infinitary.
 
-O Infinitary só verifica se a sua diretriz ainda vale: as palavras atuais dela foram ouvidas de você, e ela não foi desativada.
+O Infinitary só verifica se a sua diretriz ainda vale: você confirmou as palavras atuais dela com um clique, e ela não está pausada nem desativada.
 Se uma resposta é uma que as suas palavras permitem, quem julga é o seu tripulante.
 Um sim que você já deu em um cartão para o mesmo trabalho deixa uma resposta sair do mesmo jeito.
 Se você já aprovou o mesmo tipo de resposta antes, o cartão de aprovação dela também pode oferecer **Sim, e tornar permanente**.

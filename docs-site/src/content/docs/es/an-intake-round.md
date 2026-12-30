@@ -34,7 +34,7 @@ Una respuesta puede salir sin tarjeta cuando dijiste, con tus propias palabras, 
 3. Cuando una respuesta es claramente una que tu directriz cubre, el tripulante de esa tarea la publica una vez, sin tarjeta, nombrando tu directriz.
    Una respuesta que le parezca rara, o que tu directriz no cubra, espera tu clic en la tarjeta de aprobación de Infinitary.
 
-Infinitary solo comprueba que tu directriz sigue vigente: su redacción actual se te oyó a ti y no está retirada.
+Infinitary solo comprueba que tu directriz sigue vigente: confirmaste su redacción actual con un clic y no está en pausa ni retirada.
 Si una respuesta es una que tus palabras permiten lo juzga tu tripulante.
 Un sí que ya diste en una tarjeta para el mismo trabajo deja salir una respuesta de la misma manera.
 Si ya aprobaste antes el mismo tipo de respuesta, su tarjeta de aprobación también puede ofrecer **Sí, y que sea permanente**.

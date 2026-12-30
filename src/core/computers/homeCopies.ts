@@ -36,6 +36,7 @@ export type HomeCopiesWorkspace = Pick<
   | "taskWorkStatus"
   | "keepUnlandedWork"
   | "removeTaskWorktree"
+  | "removeLeftoverTaskBranch"
   | "routedReviewBase"
   | "workingReviewBase"
 >;
@@ -121,7 +122,7 @@ export function homeCopies(
  * that works in its project's own folder), so its branch goes here.
  */
 async function removeCopy(
-  workspace: Pick<WorkspaceService, "removeTaskWorktree">,
+  workspace: Pick<WorkspaceService, "removeTaskWorktree" | "removeLeftoverTaskBranch">,
   found: TaskWorkspace,
 ): Promise<void> {
   if (found.cwd) {
@@ -129,9 +130,7 @@ async function removeCopy(
     return;
   }
   if (found.branch && (await branchThere(found.repoDir, found.branch))) {
-    // A folder removed without git leaves its bookkeeping, which holds the branch.
-    await git(found.repoDir, ["worktree", "prune"]);
-    await git(found.repoDir, ["branch", "-D", found.branch]);
+    await workspace.removeLeftoverTaskBranch(found);
   }
 }
 

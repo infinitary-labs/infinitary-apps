@@ -1258,6 +1258,14 @@ export class WorkspaceService {
     }
   }
 
+  /** An absent checkout can still hold its branch through Git's old worktree entry. */
+  async removeLeftoverTaskBranch({ taskId, repoDir, branch }: TaskWorkspace): Promise<void> {
+    await pruneWorktrees(repoDir, dirname(this.paths.worktreesDir), {
+      missing: { task: taskId, branch },
+    });
+    await git(repoDir, ["branch", "-D", branch]);
+  }
+
   /**
    * A removed tree goes to the warm pool instead of the trash when it can
    * (`WorktreePool.park`): only a tree the app made, under the worktrees

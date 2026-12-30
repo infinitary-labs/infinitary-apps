@@ -5,7 +5,7 @@ import { SaidError } from "@shared/i18n/saidError";
 import { kindAt } from "../files/noFollow";
 import {
   copyMarkOf,
-  entryStillNamesOldCopy,
+  entryStillNamesTaskCopy,
   type LinkedCopy,
   linkedCopyAt,
   type RelocatedCopy,
@@ -110,10 +110,16 @@ export async function prepareRelocatedCopiesForPrune(
       },
     );
   }
-  if (!missing || (await kindAt(join(data, "worktrees", missing.task)))) return;
+  if (!missing) return;
+  const path = join(data, "worktrees", missing.task);
+  if (await kindAt(path)) return;
   const candidates = waiting.filter(({ mark }) => mark.task === missing.task);
   const [copy] = candidates;
-  if (candidates.length === 1 && copy && (await entryStillNamesOldCopy(copy, missing.branch)))
+  if (
+    candidates.length === 1 &&
+    copy &&
+    (await entryStillNamesTaskCopy(copy, missing.branch, path))
+  )
     return copy.entry;
 }
 

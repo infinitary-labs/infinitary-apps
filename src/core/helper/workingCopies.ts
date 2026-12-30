@@ -1436,9 +1436,7 @@ export class WorkingCopies {
       workspace.branch &&
       (await commitOf(workspace.repoDir, `refs/heads/${workspace.branch}`))
     ) {
-      // A folder removed without git leaves its bookkeeping, which holds the branch.
-      await git(workspace.repoDir, ["worktree", "prune"]);
-      await git(workspace.repoDir, ["branch", "-D", workspace.branch]);
+      await this.workspace.removeLeftoverTaskBranch(workspace);
     }
     this.leftoverTasks.delete(workspace.taskId);
   }

@@ -136,9 +136,10 @@ async function dropPruneLock(file: string): Promise<void> {
   if (await isPruneLock(file)) await rm(file, { force: true });
 }
 
-export async function entryStillNamesOldCopy(
+export async function entryStillNamesTaskCopy(
   copy: RelocatedCopy,
   branch: string,
+  newPath: string,
 ): Promise<boolean> {
   const oldDataGone = await kindAt(copy.mark.data).then(
     (kind) => !kind,
@@ -148,10 +149,21 @@ export async function entryStillNamesOldCopy(
   const head = join(copy.entry, "HEAD");
   const gitdir = join(copy.entry, "gitdir");
   if ((await kindAt(head)) !== "file" || (await kindAt(gitdir)) !== "file") return false;
-  return (
-    (await readFile(head, "utf8")).trim() === `ref: refs/heads/${branch}` &&
-    resolve(copy.entry, (await readFile(gitdir, "utf8")).trim()) === join(copy.mark.path, ".git")
-  );
+  const link = (await readFile(gitdir, "utf8")).trim();
+  if (!link || (await readFile(head, "utf8")).trim() !== `ref: refs/heads/${branch}`) return false;
+  return Boolean(taskCopyLinkTarget(copy.entry, link, copy.mark.path, newPath));
+}
+
+function taskCopyLinkTarget(
+  entry: string,
+  link: string,
+  oldPath: string,
+  newPath: string,
+): string | null {
+  if (!link) return null;
+  // A relative backlink moves with the repository when both sit inside the old app data.
+  const target = resolve(entry, link);
+  return target === join(oldPath, ".git") || target === join(newPath, ".git") ? target : null;
 }
 
 function managedLocation(mark: CopyMark): boolean {
@@ -196,8 +208,8 @@ export async function repairRelocatedCopy(
   const [listed, pointed] = await Promise.all([lstat(back), lstat(pointer)]);
   if (!listed.isFile() || listed.nlink !== 1 || !pointed.isFile() || pointed.nlink !== 1) return;
   const backLink = (await readFile(back, "utf8")).trim();
-  const target = resolve(entry, backLink);
-  if (!backLink || (target !== pointer && target !== join(mark.path, ".git"))) return;
+  const target = taskCopyLinkTarget(entry, backLink, mark.path, path);
+  if (!target) return;
   if (await kindAt(mark.data)) return;
 
   // Either link can already be current when a previous start stopped before renewing the mark.

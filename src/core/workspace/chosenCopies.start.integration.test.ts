@@ -10,12 +10,13 @@ import {
   writeFileSync,
 } from "node:fs";
 import { rm } from "node:fs/promises";
-import { basename, dirname, join, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { SaidError } from "@shared/i18n/saidError";
 import { expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { service } from "../../../tests/helpers/workspaceServices";
 import decisions from "../../../tests/proofs/task-copy-ownership/cases.generated.json";
+import { homeCopies } from "../computers/homeCopies";
 import { WorkingCopies } from "../helper/workingCopies";
 import { handOverCopy } from "../homeMove/handOverCopies";
 import { HandOverJournal } from "../homeMove/handOverJournal";
@@ -268,11 +269,12 @@ it("reuses an untorn mark through a data-directory alias and recovers a pending 
   expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
 });
 
-async function movedCopyFixture(projectStays: boolean) {
+async function movedCopyFixture(projectStays: boolean, relativeLinks = false) {
   const { paths, workspace } = await service({ pool: false });
   const project = projectStays
     ? (await service({ pool: false })).paths.defaultWorkspaceDir
     : paths.defaultWorkspaceDir;
+  if (relativeLinks) await git(project, ["config", "worktree.useRelativePaths", "true"]);
   const { cwd, branch } = await workspace.createTaskWorktree(task, project);
   const entry = await entryOf(cwd);
   writeFileSync(join(cwd, "meter-notes.txt"), fixtureEdit);
@@ -417,30 +419,74 @@ it.each(["older task starts", "new task starts", "another task closes", "direct 
   },
 );
 
-it("starts at the original commit when the task’s folder did not come with the app data", async () => {
-  const { paths, project, cwd, branch, entry, moved, newCwd } = await movedCopyFixture(true);
-  const head = await git(cwd, ["rev-parse", "HEAD"]);
+it.each(["absolute", "relative"] as const)(
+  "starts at the original commit when the task’s folder did not come with the app data: %s links",
+  async (links) => {
+    const relativeLinks = links === "relative";
+    const { paths, project, cwd, branch, entry, moved, newCwd } = await movedCopyFixture(
+      !relativeLinks,
+      relativeLinks,
+    );
+    const head = await git(cwd, ["rev-parse", "HEAD"]);
+    expect(isAbsolute(readFileSync(join(entry, "gitdir"), "utf8").trim())).toBe(!relativeLinks);
+    const name = relative(realpathSync(paths.userData), realpathSync(entry));
+    renameSync(paths.userData, moved.userData);
+    rmSync(newCwd, { recursive: true });
+    const stale = relativeLinks ? join(moved.userData, name) : entry;
+    expect(existsSync(join(stale, markName))).toBe(true);
+    writeFileSync(join(stale, "locked"), RELOCATION_PRUNE_LOCK, { flag: "wx" });
+
+    const startup = new WorkspaceService(moved, { pool: false });
+    await expect(
+      startup.createTaskWorktree(task, relativeLinks ? moved.defaultWorkspaceDir : project),
+    ).resolves.toMatchObject({ cwd: newCwd, branch, acquired: { source: "new" } });
+    expect(await git(newCwd, ["rev-parse", "HEAD"])).toBe(head);
+    const fresh = await entryOf(newCwd);
+    expect(existsSync(join(stale, "locked")) ? "retained" : "pruned").toBe(
+      decisions.pruneMissingOwnCopy,
+    );
+    expect(JSON.parse(readFileSync(join(fresh, markName), "utf8"))).toEqual({
+      task,
+      data: realpathSync(moved.userData),
+      path: realpathSync(newCwd),
+    });
+  },
+);
+
+it("removes the home’s leftover task branch when its folder did not come with the data", async () => {
+  const { paths, project, branch, entry, moved, newCwd } = await movedCopyFixture(true);
   renameSync(paths.userData, moved.userData);
   rmSync(newCwd, { recursive: true });
-  expect(existsSync(join(entry, markName))).toBe(true);
-  writeFileSync(join(entry, "locked"), RELOCATION_PRUNE_LOCK, { flag: "wx" });
-
-  const startup = new WorkspaceService(moved, { pool: false });
-  await expect(startup.createTaskWorktree(task, project)).resolves.toMatchObject({
-    cwd: newCwd,
+  const workspace = new WorkspaceService(moved, { pool: false });
+  const home = homeCopies(workspace, async () => ({
+    taskId: task,
+    cwd: "",
     branch,
-    acquired: { source: "new" },
-  });
-  expect(await git(newCwd, ["rev-parse", "HEAD"])).toBe(head);
-  const fresh = await entryOf(newCwd);
-  expect(existsSync(join(entry, "locked")) ? "retained" : "pruned").toBe(
+    repoDir: project,
+  }));
+  await expect(home.discard(task)).resolves.toBeUndefined();
+  expect(await git(project, ["branch", "--list", branch])).toBe("");
+  expect(existsSync(entry) ? "retained" : "pruned").toBe(decisions.pruneMissingOwnCopy);
+});
+
+it("removes the work computer’s leftover task branch when its folder did not come with the data", async () => {
+  const origin = (await service({ pool: false })).paths.defaultWorkspaceDir;
+  const data = scratchDir("work-before-restore-");
+  const prior = new WorkingCopies(data, { pool: false });
+  const copy = await prior.prepare(task, { origin });
+  const entry = await entryOf(copy.dir);
+  const common = await git(copy.dir, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+  const entryName = relative(realpathSync(data), realpathSync(entry));
+  const commonName = relative(realpathSync(data), realpathSync(common));
+  const moved = join(scratchDir("work-after-restore-"), "data");
+  renameSync(data, moved);
+  rmSync(join(moved, "worktrees", task), { recursive: true });
+  const work = new WorkingCopies(moved, { pool: false });
+  await expect(work.discard(task)).resolves.toBeUndefined();
+  expect(await git(join(moved, commonName), ["branch", "--list", copy.branch])).toBe("");
+  expect(existsSync(join(moved, entryName)) ? "retained" : "pruned").toBe(
     decisions.pruneMissingOwnCopy,
   );
-  expect(JSON.parse(readFileSync(join(fresh, markName), "utf8"))).toEqual({
-    task,
-    data: realpathSync(moved.userData),
-    path: realpathSync(newCwd),
-  });
 });
 
 it.each(["unlocked", "already locked by the user"] as const)(

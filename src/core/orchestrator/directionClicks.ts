@@ -5,7 +5,7 @@ import type { CardAction } from "@shared/cards";
 import { hookValue } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import { parseDocument } from "htmlparser2";
-import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
+import { EVERYWHERE_SCOPE, evenSpacing, PRIVATE_SCOPE } from "../knowledge/access";
 import { escapeCardText } from "./cardText";
 
 /**
@@ -31,7 +31,6 @@ const STRIP = "direction";
 
 const tagOf = (node: Node | undefined) => node?.name?.toLowerCase() ?? "";
 const isElement = (node: Node) => ELEMENT_TYPES.has(node.type);
-const spaced = (words: string) => words.replace(/\s+/g, " ").trim();
 
 function parsed(body: string): Node[] {
   return parseDocument(body, {
@@ -49,12 +48,29 @@ function* elements(nodes: readonly Node[]): Generator<Node> {
   }
 }
 
+/** The elements that draw everything they hold as it is written; any other may fold, replace or strike it. */
+const DRAWS_ALL = new Set(
+  "html body main header footer nav aside section article div p span b strong i em u small mark code kbd samp var pre q cite a br hr sub sup time abbr h1 h2 h3 h4 h5 h6 ul ol li dl dt dd table caption thead tbody tfoot tr th td figure figcaption blockquote form fieldset legend label center".split(
+    " ",
+  ),
+);
+/** What the app's own card style hides (`frameStylesheet.ts`), beside what a browser does. */
+const HIDDEN_BY_HOOK = ["theme", "secret-elsewhere", "tradeoff-charted"];
+const HIDDEN_BY_CLASS = /(^|\s)inf-(foot-rest|compare|ask)/;
+
 /** Whether something on the element could keep its words from the person's eyes. */
 const mayHide = (node: Node) =>
-  ["hidden", "inert"].some((name) => node.attribs?.[name] !== undefined) ||
+  !DRAWS_ALL.has(tagOf(node)) ||
+  ["hidden", "inert", "popover"].some((name) => node.attribs?.[name] !== undefined) ||
+  HIDDEN_BY_HOOK.some((name) => hookValue(node.attribs, name) !== undefined) ||
+  HIDDEN_BY_CLASS.test(node.attribs?.class ?? "") ||
   // The one style the app's own cards put on quoted words, which only keeps their line breaks.
-  (node.attribs?.style ?? "white-space:pre-wrap") !== "white-space:pre-wrap" ||
-  ["details", "template", "noscript", "dialog"].includes(tagOf(node));
+  (node.attribs?.style ?? "white-space:pre-wrap") !== "white-space:pre-wrap";
+
+/** Whether the element can change what the person sees after the app drew the card. */
+const changesCard = (node: Node) =>
+  ["script", "style", "link"].includes(tagOf(node)) ||
+  Object.keys(node.attribs ?? {}).some((name) => name.startsWith("on"));
 
 type Offered = {
   figure: Node;
@@ -69,14 +85,13 @@ type Offered = {
 /** The figures that offer their words as a direction, in plain sight and plain text. */
 function offeredIn(nodes: readonly Node[]): Offered[] {
   const all = [...elements(nodes)];
-  // A script or a style sheet can change what the person sees after the app drew the card.
-  if (all.some((node) => ["script", "style", "link"].includes(tagOf(node)))) return [];
+  if (all.some(changesCard)) return [];
   const found: Offered[] = [];
   const walk = (level: readonly Node[]): void => {
     const shown = level.filter(isElement);
     for (const [index, node] of shown.entries()) {
       if (mayHide(node)) continue;
-      const reach = spaced(hookValue(node.attribs, "reach") ?? "");
+      const reach = evenSpacing(hookValue(node.attribs, "reach") ?? "");
       if (tagOf(node) !== "figure" || hookValue(node.attribs, "wording") === undefined || !reach) {
         walk(node.children ?? []);
         continue;
@@ -88,12 +103,12 @@ function offeredIn(nodes: readonly Node[]): Offered[] {
         if (marked.length !== 1 || !quote || tagOf(quote) !== "blockquote" || mayHide(quote))
           return undefined;
         if ((quote.children ?? []).some(isElement)) return undefined;
-        return spaced(textOf(quote)) || undefined;
+        return evenSpacing(textOf(quote)) || undefined;
       };
       const after = words("after");
       const before = words("before");
       if (!after || quotes.length !== (before === undefined ? 1 : 2)) continue;
-      const accept = spaced(hookValue(node.attribs, "accept") ?? "") || undefined;
+      const accept = evenSpacing(hookValue(node.attribs, "accept") ?? "") || undefined;
       found.push({ figure: node, next: shown[index + 1], reach, accept, before, after });
     }
   };
@@ -140,7 +155,7 @@ function acceptsOf(
       ((id !== undefined && node.attribs?.for === id) ||
         [...elements(node.children ?? [])].includes(option)),
   );
-  const label = named ? spaced(textOf(named)) : "";
+  const label = named ? evenSpacing(textOf(named)) : "";
   return label ? { label, value: accept, question } : undefined;
 }
 
@@ -174,11 +189,10 @@ const isStrip = (node: Node | undefined) => hookValue(node?.attribs, "call") ===
 export function withDirectionMarks(body: string, actions: readonly Action[]): string {
   let clean = body;
   for (;;) {
-    const forged = clean.includes(STRIP) ? [...elements(parsed(clean))].find(isStrip) : undefined;
+    const forged = [...elements(parsed(clean))].find(isStrip);
     if (!forged) break;
     clean = clean.slice(0, forged.startIndex ?? 0) + clean.slice((forged.endIndex ?? 0) + 1);
   }
-  if (!clean.includes("reach")) return clean;
   const nodes = parsed(clean);
   let drawn = clean;
   for (const offered of offeredIn(nodes).reverse()) {
@@ -195,7 +209,6 @@ export function directionMarksProblem(
   body: string,
   actions: readonly Action[],
 ): string | undefined {
-  if (!body.includes("reach")) return undefined;
   const nodes = parsed(body);
   const marked = [...elements(nodes)].filter(
     (node) =>
@@ -236,7 +249,7 @@ export type ShownWords = {
 export function reachName(scope: string, name: string): string | undefined {
   if (scope === EVERYWHERE_SCOPE) return REACH_EVERYWHERE;
   if (scope === PRIVATE_SCOPE) return REACH_FIRST_MATE;
-  const shown = spaced(name);
+  const shown = evenSpacing(name);
   return shown === REACH_EVERYWHERE || shown === REACH_FIRST_MATE ? undefined : shown;
 }
 
@@ -275,9 +288,9 @@ export function clickAccepts(
   return offeredIn(parsed(card.body)).some((offered) => {
     const line = offered.next;
     if (!line || !isStrip(line) || mayHide(line)) return false;
-    if (spaced(hookValue(line.attribs, "reach") ?? "") !== offered.reach) return false;
-    if (offered.reach !== shown.reach || offered.after !== spaced(shown.text)) return false;
-    if (shown.before !== undefined && offered.before !== spaced(shown.before)) return false;
+    if (evenSpacing(hookValue(line.attribs, "reach") ?? "") !== offered.reach) return false;
+    if (offered.reach !== shown.reach || offered.after !== evenSpacing(shown.text)) return false;
+    if (shown.before !== undefined && offered.before !== evenSpacing(shown.before)) return false;
     const accept = hookValue(line.attribs, "accept");
     const question = hookValue(line.attribs, "question");
     if (question === undefined) return accept === actionId;
@@ -298,7 +311,7 @@ function* sightedText(
       if (node.type === "text") yield { text: textOf(node), option };
       continue;
     }
-    if (mayHide(node) || ["script", "style"].includes(tagOf(node))) continue;
+    if (mayHide(node)) continue;
     const box =
       tagOf(node) === "label"
         ? [...elements(node.children ?? [])].find((inner) => tagOf(inner) === "input")

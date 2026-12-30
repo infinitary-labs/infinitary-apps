@@ -77,8 +77,8 @@ export type CoreHandlers = {
 
 /**
  * Where the captain's words for a direction change were heard is who asked,
- * never what the request says (docs/knowledge.md, "Heard from the
- * captain"): the captain's own window, or the words the first mate cited,
+ * never what the request says (docs/knowledge.md, "Where a direction
+ * was heard"): the captain's own window, or the words the first mate cited,
  * which `heardDirection` checked before the actor carried them. The first
  * mate's own Start now also wakes it when it fails (docs/forge.md, "Batch
  * controls"); the captain's shows on the panel alone.

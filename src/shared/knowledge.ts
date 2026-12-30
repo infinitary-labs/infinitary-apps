@@ -442,7 +442,10 @@ export const knowledgeDirectionChangedSchema = z.object({
   op: z.enum(["add", "revise", "retire", "pause", "resume", "confirm"]),
   /** The direction as it stands now: unchanged while a change waits for the person's click. */
   direction: knowledgeDirectionRowSchema,
-  /** Whether the direction's previous revision was heard from the captain; absent on add. */
+  /**
+   * Whether the direction's previous revision was heard from the captain; absent on add. Nothing
+   * reads it since `was`; it stays because taking a published field away is a new major version.
+   */
   wasHeard: z.boolean().optional(),
   /** The direction before a change that was saved; absent on add. */
   was: z

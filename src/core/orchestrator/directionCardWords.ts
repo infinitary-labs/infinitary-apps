@@ -158,7 +158,6 @@ function kindWords(kind: WaitingDirection["waiting"]["kind"], many: boolean) {
 export function directionOffer(
   card: string,
   rows: readonly [WaitingDirection, ...WaitingDirection[]],
-  status?: Said,
 ): DirectionOffer {
   const [row] = rows;
   const { kind } = row.waiting;
@@ -201,7 +200,6 @@ export function directionOffer(
     ticks,
     body: [
       cardWordsMark([words.title, words.accept, words.decline]),
-      ...(status ? [saidMark(status, "p", 'role="status"')] : []),
       body,
       ...(kind === "confirm"
         ? []

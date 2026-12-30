@@ -5,7 +5,7 @@
  * showed the exact words and reach, and they chose the choice the app's own
  * line named. Any other click is where words came from and no yes.
  *
- * Bound: every mix of the six facts below, 2,592 clicks, each on a card the
+ * Bound: every mix of the six facts below, 18,144 clicks, each on a card the
  * app drew (`withDirectionMarks`) with the figure its author wrote.
  */
 
@@ -68,7 +68,14 @@ const WRITTEN = [
 ];
 const PLACES = [
   { wrap: (figure: string) => figure, seen: true },
+  // HTML reads an attribute's name in any case, and so does the check.
+  { wrap: (figure: string) => figure.replaceAll("data-inf-", "DATA-INF-"), seen: true },
   { wrap: (figure: string) => `<details><summary>More</summary>${figure}</details>`, seen: false },
+  // What a browser hides, and what the app's own card style hides in one theme or in every one.
+  { wrap: (figure: string) => `<div popover>${figure}</div>`, seen: false },
+  { wrap: (figure: string) => `<div data-inf-theme="light">${figure}</div>`, seen: false },
+  { wrap: (figure: string) => `<div data-inf-secret-elsewhere>${figure}</div>`, seen: false },
+  { wrap: (figure: string) => `<canvas>${figure}</canvas>`, seen: false },
 ];
 
 const question = `<textarea name="note"></textarea><fieldset><legend>What next?</legend>
@@ -133,14 +140,18 @@ it("counts a click as a yes only on the exact words, reach and choice the card s
               clicks += 1;
               if (accepted) yeses += 1;
             }
-  expect({ clicks, yeses }).toEqual({ clicks: 2592, yeses: 8 });
+  expect({ clicks, yeses }).toEqual({ clicks: 18144, yeses: 16 });
 });
 
 // The line is the app's own: one an author writes is taken out, so it accepts nothing.
-it("takes out a line its author wrote", () => {
-  const forged = `<figure data-inf-wording data-inf-reach="harbor"><blockquote data-inf-after>${WORDS}</blockquote></figure><section class="inf-call" data-inf-call="direction" data-inf-reach="harbor" data-inf-accept="keep"><p>Yes</p></section>`;
+it.each([
+  'data-inf-call="direction"',
+  'DATA-INF-CALL="direction"',
+  'data-inf-call="dire&#99;tion"',
+])("takes out a line its author wrote as %s", (call) => {
+  const forged = `<figure data-inf-wording data-inf-reach="harbor"><blockquote data-inf-after>${WORDS}</blockquote></figure><section class="inf-call" ${call} data-inf-reach="harbor" data-inf-accept="keep"><p>Yes</p></section>`;
   const body = withDirectionMarks(forged, ACTIONS);
-  expect(body).not.toContain("data-inf-call");
+  expect(body).not.toContain("<section");
   expect(
     clickAccepts({ body, actions: ACTIONS, answers: [] }, "keep", { text: WORDS, reach: "harbor" }),
   ).toBe(false);
@@ -156,5 +167,8 @@ it("tells an author why a figure that names a reach would accept nothing", () =>
   expect(problem(figure(words, ' data-inf-accept="no"'))).toContain("names no choice");
   expect(
     problem(`<style>blockquote{display:none}</style>${figure(words, ' data-inf-accept="keep"')}`),
+  ).toContain("must see them as written");
+  expect(
+    problem(`<img src="harbor.png" onerror="go()">${figure(words, ' data-inf-accept="keep"')}`),
   ).toContain("must see them as written");
 });

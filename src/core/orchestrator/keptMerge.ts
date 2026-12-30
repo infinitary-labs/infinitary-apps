@@ -694,6 +694,17 @@ export class KeptMerge {
       });
   }
 
+  /** The tasks an approved merge waits on after the host refused or failed a call (`WatchRound`). */
+  stoppedByHost(): string[] {
+    return this.host.tasks.listLive().flatMap((record) => {
+      const front = standingAuthorization(record.delivery);
+      const stopped = [...(front ? [front] : []), ...(front?.queued ?? [])].some(
+        ({ waiting }) => waiting?.on === "transient" || waiting?.on === "refused",
+      );
+      return stopped ? [record.id] : [];
+    });
+  }
+
   private readingUnsettled = false;
   /** When each unsettled send was last read, by task and attempt token: the minute pass's backoff. */
   private readonly unsettledReads = new Map<string, { retries: number; retryAt?: number }>();

@@ -37,6 +37,7 @@ import {
   isRedCheckState,
   isSignInForgeFailure,
   isTransientForgeFailure,
+  type PullPass,
 } from "../forge";
 import { failureWithBlock } from "../forge/projectBlocks";
 import { unstepped } from "../freeze/passSteps";
@@ -223,6 +224,7 @@ export class ChangeChecks {
     afterTurn = false,
     round?: WatchRound,
     asked?: VersionAsk,
+    pass?: PullPass,
   ): Promise<WatchedReading> {
     const located = this.context.locate(taskId);
     if ("said" in located) return { kind: "failed", transient: false, problem: located.said };
@@ -244,7 +246,7 @@ export class ChangeChecks {
         : {};
     let readingBranch = false;
     try {
-      let change = await inTurn(this.checkChange(record, branch, forge, located.repo));
+      let change = await inTurn(this.checkChange(record, branch, forge, located.repo, pass));
       if (!change && batches) {
         readingBranch = true;
         change = await inTurn(
@@ -268,7 +270,7 @@ export class ChangeChecks {
         }
       }
       if (!change) {
-        const pull = await inTurn(this.namedPull(forge, current.number));
+        const pull = await inTurn(this.namedPull(forge, current.number, pass));
         this.assertCheckTarget(record);
         if (pull) this.observeContribution(record, forge, pull);
         this.record(record.id, pull?.merged ? "merged" : "no-pr");
@@ -296,7 +298,7 @@ export class ChangeChecks {
         change.number !== undefined &&
         forge.pull
       ) {
-        const pull = await inTurn(forge.pull(change.number));
+        const pull = await inTurn(this.context.pullOf(forge, change.number, pass));
         this.assertCheckTarget(record, change);
         this.observeContribution(record, forge, pull);
       }
@@ -337,7 +339,13 @@ export class ChangeChecks {
           (refresh && noneStarted(checks)) ||
           waitsOnlyForRuns(checks.items) ||
           !this.checksPending(record, { change, forge, ...project }, checks))
-          ? await inTurn(forge.pull(change.number).catch(() => undefined))
+          ? await inTurn(
+              this.wholePull(forge, change.number, pass).catch((caught: unknown) => {
+                // Finished checks recorded without it would end the watch: the hold reads both again.
+                if (forge.sharedAllowance && allowanceResetOf(caught) !== undefined) throw caught;
+                return undefined;
+              }),
+            )
           : undefined;
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
@@ -529,17 +537,22 @@ export class ChangeChecks {
    * the project sets a working branch (INF-833 Fix 4): the commit they were
    * read on, and each check as `checks()` names it. A host that cannot read
    * a branch's checks apart from a proposed change is unsupported, and the
-   * named task's close remains the resume.
+   * named task's close remains the resume. On a host whose calls spend one
+   * allowance (`Forge.sharedAllowance`), the read waits while `round` is held.
    */
-  async readDefaultBranchChecks(repoId: string): Promise<MainBranchReading> {
+  async readDefaultBranchChecks(repoId: string, round?: WatchRound): Promise<MainBranchReading> {
     const repo = this.options.repos.get(repoId);
     if (!repo) return { kind: "unsupported" };
     const forge = this.options.forgeFor(repo);
     if (!forge.hasChecks || !forge.branchChecks) return { kind: "unsupported" };
+    const shared = forge.sharedAllowance ? round : undefined;
+    const heldUntil = shared?.heldUntil(forge, this.context.now());
+    if (heldUntil !== undefined) return { kind: "failed", retryAt: heldUntil };
     try {
       const read = await forge.branchChecks(repo.workingBranch);
       return {
         kind: "read",
+        ...(forge.sharedAllowance ? { sharedAllowance: true as const } : {}),
         sha: read.sha,
         items: read.checks.items,
         complete: read.checks.complete,
@@ -547,6 +560,7 @@ export class ChangeChecks {
       };
     } catch (caught) {
       console.warn("[crew] could not read the default branch's checks:", caught);
+      shared?.refused(forge, caught);
       const retryAt = allowanceResetOf(caught);
       return {
         kind: "failed",
@@ -579,9 +593,10 @@ export class ChangeChecks {
     forge: Forge,
     /** The project the change is in, as `locate` found it (INF-2510). */
     repo: RepoView | undefined,
+    pass?: PullPass,
   ): Promise<ForgeChange | null> {
     const target = record.delivery?.checkTarget;
-    if (!target) return this.context.openRequest(forge, record, branch);
+    if (!target) return this.context.openRequest(forge, record, branch, pass);
     const origin = forgeOf(repo?.origin);
     if (
       origin.host !== target.host ||
@@ -598,7 +613,7 @@ export class ChangeChecks {
       target.headRepo &&
       target.headRepo.toLowerCase() !== `${target.owner}/${target.name}`.toLowerCase()
     ) {
-      const pull = await this.context.pullOf(forge, target.number);
+      const pull = await this.context.pullOf(forge, target.number, pass);
       if (
         pull.headRepo?.toLowerCase() !== target.headRepo.toLowerCase() ||
         (target.headRepoId !== undefined && pull.headRepoId !== target.headRepoId) ||
@@ -619,7 +634,12 @@ export class ChangeChecks {
           changePageUrl(target.kind, target.host, `${target.owner}/${target.name}`, target.number),
       };
     }
-    const change = await forge.changeFor(target.branch, { number: target.number });
+    const change = await this.context.changeOnBranch(
+      forge,
+      target.branch,
+      { number: target.number },
+      pass,
+    );
     if (change && (change.number !== target.number || change.branch !== target.branch)) {
       throw new Error(
         "The selected branch now names a different pull request; select the intended pull request again.",
@@ -963,14 +983,21 @@ export class ChangeChecks {
   private async namedPull(
     forge: Forge,
     prNumber: number | undefined,
+    pass?: PullPass,
   ): Promise<ForgePull | undefined> {
     if (prNumber === undefined || !forge.pull) return undefined;
     try {
-      const pull = await forge.pull(prNumber);
+      const pull = await this.context.pullOf(forge, prNumber, pass);
       return pull.number === prNumber ? pull : undefined;
     } catch {
       return undefined;
     }
+  }
+
+  /** `Forge.pull` with its readiness and review, over the read `pass` already has. */
+  private async wholePull(forge: Forge, prNumber: number, pass?: PullPass): Promise<ForgePull> {
+    if (pass && forge.pullReading) return (await forge.pullReading(prNumber, pass)).whole();
+    return this.context.pullOf(forge, prNumber);
   }
 
   private checksPending(

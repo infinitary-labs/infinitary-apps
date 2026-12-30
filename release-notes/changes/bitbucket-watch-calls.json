@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "bitbucket-watch-calls",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Watching Bitbucket pull requests takes far fewer calls",
+      "body": "Bitbucket allows your account a fixed number of calls an hour, shared by everything you use there. Following one pull request's checks now takes about a third of the calls it did, and with many open at once the app looks less often to stay within the hour. When Bitbucket says no more calls are left, the app waits longer after each refusal, and a merge you already approved goes first once calls return.",
+      "noPicture": "Pull requests and their checks look the same; no view changes.",
+      "noDocsSite": "No docs site page describes how often the app reads a host.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

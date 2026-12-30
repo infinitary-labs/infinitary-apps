@@ -795,7 +795,10 @@ A Bitbucket project added before the app opened pull requests there delivers thi
 - **Its ordinary change** is a pull request from the project's own branch onto the main branch Bitbucket names (`POST /pullrequests`, `source.branch.name`, `destination.branch.name`, `title`, `description`, `draft`), with `close_source_branch` off; a fork's pull request from a branch of the same name is never taken for it.
   A draft becomes ready through the host's own step (`markReady`, `PUT` with `draft: false`).
   It is named `#N` with Bitbucket's page under `pull-requests/`, and recorded on the task as `changeLabel`, `prNumber` and `prUrl`.
-  Bitbucket names a pull request's commits by a short id; the forge reads each back as the full id (`GET /commit/<id>?fields=hash`) before the app keeps it, and a branch's head comes from `GET /refs/branches/<name>`.
+  Bitbucket names a pull request's commits by a short id;
+  the forge reads each back as the full id (`GET /commit/<id>?fields=hash`) before the app keeps it,
+  once per commit while the app runs (`BitbucketShared`),
+  and a branch's head comes from `GET /refs/branches/<name>`.
 - **Its story** is the saved story's text in Markdown: Bitbucket keeps no pictures in a description, so every picture stays on the merge card (`media: "card-only"`), and the story's folds are plain `###` sections instead of `<details>`, which Bitbucket would show as text.
   A description is replaced only after the pull request is read again and still holds the version and words the app read (`updateChangeBody`), since Bitbucket's write has no condition of its own; the write sends the title only when the story changes it, so a title a person changed since is kept.
   Its size limit is 32,768 characters (`NATIVE.bitbucket` in `presentation.ts`), an assumed bound: Atlassian publishes none.
@@ -836,7 +839,17 @@ A Bitbucket project added before the app opened pull requests there delivers thi
 - **Its merge queue**: on a main branch with Bitbucket's merge queue, the merge answers 202 and the pull request reads `queued`, or the merge's task reads pending with its place in the queue (`queued_pullrequest`); either is the typed answer `MergeAnswer.queued`, and the pull request's `queued` flag is the queue read (`inHostQueue`, "The host's merge queue").
 - **Its comments**: the app's own marked comments are listed (`GET /pullrequests/<N>/comments`, the sign-in's own, top-level, not deleted), replaced (`PUT`) and deleted (`Forge.ownComments`), so a batch's stories past its description follow there; a commit's files come from its diffstat (`Forge.commitFiles`).
 - **Its words** name the host: "Merged #4 on Bitbucket." and the host's own words for a conflict.
-- **Its allowance** is Bitbucket's hourly request limit; a 429 that names its wait (`Retry-After`) is a spent allowance until then (`ForgeAllowanceSpent`), never a sign-out.
+- **Its allowance** is Bitbucket's hourly request limit, which every call spends (`Forge.sharedAllowance`); a 429 is a spent allowance (`ForgeAllowanceSpent`), never a sign-out.
+  One that names its wait (`Retry-After`) is spent until then.
+  One that names none is spent for a minute,
+  and each refusal after that wait doubles it,
+  up to an hour,
+  until a call is answered (`BitbucketShared.refused`);
+  it stays `transient`,
+  so an approved merge it stops waits quietly and is sent again.
+  A merge refused so was not made, and leaves nothing to read back (`sendMerge`).
+- **Its watch reads** share one read of the pull request in each look at a task (`Forge.pullReading`, `PullPass`): the merge made elsewhere, its comments and its checks all take it.
+  Its mergeability and review are read only when the checks reading needs them, as when they finish, so a round with checks running makes two calls: the pull request and its build statuses.
 
 Evidence: `providers/bitbucket/bitbucketForge.test.ts` holds the opening, the status mapping, every readiness, the squash at the version, the moved branch, a push during the merge, the 409, a 202 and an answer naming no version each sent once, a failed branch read sending nothing, the last check run as the request leaves, a 202's task reference kept only for this pull request and its failure read, a description replaced without its title, the main branch's strategies and no merge sent without one, the merge queue's 202 and pending task read as queued, Bitbucket's 400 as its refusal, the crew's own marked comments and a commit's changed files, and the fork's facts, reuse, making and pull request read in the fork; `src/core/workspace/projectContributions.test.ts` holds a Bitbucket fork made only after the consent click; `mergeReviews.test.ts` holds a numbered review's receipt naming the version that merged; and `tests/e2e/bitbucket-delivery.spec.ts` runs the journey on bitbucket.org: a crewmate's pull request, its build statuses as the card's checks and the captain's squash merge at the pushed version, a moved branch, a conflict, a rule wanting an approval, a draft, a failed, running or stopped build each merging nothing, a merge Bitbucket has not finished asked once, and a push during the merge merged and told.
 
@@ -1352,6 +1365,7 @@ A task has no fixed number of calls: how many it may make follows how many the s
   the app counts the answers it hears,
   takes under a fifth left as 80% used,
   and takes the window as the hour from its first answer.
+  Where Bitbucket's answers name no limit, the app counts its own calls over the last hour against 1,000 (`BITBUCKET_HOURLY_CALLS`), for the watches' pace alone.
   A host that names no limit is never shared; nor is a Bitbucket Data Center server, whose limit refills by the second.
 - **What it keeps.**
   GitHub's servers name one hour's reset up to a second apart, so resets within two seconds are one count.
@@ -4612,6 +4626,10 @@ The named task's close still resumes the crewmate.
 On Bitbucket and Bitbucket Data Center the reading is the build statuses on the main branch's head.
 A host without `branchChecks` — a plain Git host, and GitLab until it can read a branch's checks apart from a merge request — keeps that close as the only resume.
 A failed read waits two minutes (`CHECK_WATCH_SLOW_MS`) and wakes nobody; on GitHub's rate limit it waits until the time GitHub named, when that is later.
+On Bitbucket Cloud,
+where each read spends the sign-in's one allowance,
+a good read waits five minutes (`CHECK_REFRESH_MS`) before the next,
+and none goes while a refusal holds the sign-in's watches ("Batched watch reads").
 The same branch reading answers a crewmate's own failed check at once: a reading of the task's pull request that finds a check red records the default branch's newest run of it as evidence ("Check facts and crew judgment", INF-1915 fix 1), so the diagnosis a `baseline-blocked` classification needs starts from a typed fact rather than a second read.
 
 ## The checks cell's time
@@ -4834,6 +4852,11 @@ GraphQL has an hourly limit of its own, so a round with nothing to say spends al
   and one with a `RATE_LIMITED` error always does (`graphqlDataOf`).
   The hold is in memory; each refused watch also saves its own next read.
   The read after a crewmate's turn still goes, by REST, since a merge card may wait on it.
+  A refusal on Bitbucket Cloud holds the sign-in's watches the same way, though it batches no reads,
+  with the reads of the branch work goes into and the minute's batch pass.
+  When that hold ends, the approved merges a refusal stopped run first,
+  and the reads follow once those have settled or after five minutes (`WatchRound.runStoppedMerges`).
+  GitLab keeps each watch's own wait.
 - **Not in the round**:
   finding a branch's newest version and its open pull request,
   the quiet refresh,
@@ -4931,13 +4954,15 @@ decides whether a round begins (`joinsRound`);
 - **Each host**:
   a host with no batched read is paced the same.
   Bitbucket names only the hour's limit, so the count is the answers the app hears.
-  A host that names no limit gets a round every 30 seconds.
+  Where it names none, the count is the app's own calls over the last hour, against 1,000, and room returns as the oldest leaves that hour.
+  Any other host that names no limit gets a round every 30 seconds.
 - **The clock**:
   the shared tick passes once a minute, so the rounds have a look of their own on the rest clock every 30 seconds (`CrewWatch.pollRounds`), which looks at standing watches alone.
 - **At any pace** the wakes, their words, the bounds and the queue's waiting time stay the same to within one gap: they are counted by the clock, never by the number of reads.
 - **Outside the pace**: the read after a crewmate's turn, the quiet refresh and the reads of the branch work goes into keep their own times.
 
-Evidence: `watchPace.bounded.test.ts`, `watchRound.bounded.test.ts` and `core.wiring.test.ts` ("reads the watches every 30 seconds by its own clock ...").
+Evidence: `watchPace.bounded.test.ts`, `watchRound.bounded.test.ts` and `core.wiring.test.ts` ("reads the watches every 30 seconds by its own clock ...");
+for Bitbucket's hour, its hold and the merges that go first, `core.bitbucketPolling.integration.test.ts` and `watchRound.sharedAllowance.test.ts`.
 
 ## Time limits
 
@@ -4950,7 +4975,29 @@ The deadline is an `AbortSignal.timeout`, so a unit test counts it on its worker
 
 ## Failures are typed
 
-A forge throws `ForgeError` with a `failure`: `transient` (any 5xx or the host unreachable - `ChangeMerge.merge` retries these quietly), `sign-in` (a 401), `permission` (a 403, never retried; GitHub's refusal for its rate limit, a 403 or 429 with no calls left, any 429, a 403 with a retry-after, or a 403 that names its secondary rate limit, is a `ForgeAllowanceSpent` carrying the time GitHub named, the later of its retry-after and, with no calls left, its reset, or a minute on when it named none, which the timed reads wait for), `not-found`, `refused` (a stale head, a default branch that moved on, branch protection), `unsupported`.
+A forge throws `ForgeError` with a `failure`:
+`transient` (any 5xx or the host unreachable - `ChangeMerge.merge` retries these quietly),
+`sign-in` (a 401),
+`permission` (a 403,
+never retried;
+GitHub's refusal for its rate limit,
+a 403 or 429 with no calls left,
+any 429,
+a 403 with a retry-after,
+or a 403 that names its secondary rate limit,
+is a `ForgeAllowanceSpent` carrying the time GitHub named,
+the later of its retry-after and,
+with no calls left,
+its reset,
+or a minute on when it named none,
+which the timed reads wait for;
+Bitbucket Cloud's 429 that names no time is one too,
+but `transient`),
+`not-found`,
+`refused` (a stale head,
+a default branch that moved on,
+branch protection),
+`unsupported`.
 GitHub's 405 "Base branch was modified" to a merge request is a `ForgeBaseMoved`, still `refused`: the default branch moved while GitHub merged, which says nothing about the change.
 A merge that meets it is sent again with the same short backoff, each try reading the pull request until GitHub decides (`UNDECIDED_REREAD_MS`) and sending only when it reads clean at the approved head, the captain's own click included; a conflict or another stop it reads then stops the merge as it would any other time.
 Still refused after the last try, a kept approval waits on `computing`, which the host reads again on its own and which wakes no one.

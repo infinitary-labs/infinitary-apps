@@ -1,5 +1,11 @@
 import { isForkReview } from "@shared/mergeReview";
-import { allowanceResetOf, BATCH_CHECK, type ForgeReadiness, isRedCheckState } from "../forge";
+import {
+  allowanceResetOf,
+  BATCH_CHECK,
+  type ForgeReadiness,
+  isRedCheckState,
+  type PullPass,
+} from "../forge";
 import { besideRound, forRound } from "../forge/hostCalls";
 import { REQUEST_QUIET_MS, underSignal } from "../session/requestLimit";
 import type { InboxStore } from "../storage/inboxStore";
@@ -211,8 +217,16 @@ export type WatchedReading =
 export type CheckWatcherHost = {
   tasks: TaskService;
   inbox: Pick<InboxStore, "woken">;
-  /** Read the watched change's checks where the project lives. */
-  read(taskId: string, afterTurn?: boolean, asked?: VersionAsk): Promise<WatchedReading>;
+  /**
+   * Read the watched change's checks where the project lives. `pass` is what this
+   * look at the task has read, shared by its merge, comment and check reads.
+   */
+  read(
+    taskId: string,
+    afterTurn?: boolean,
+    asked?: VersionAsk,
+    pass?: PullPass,
+  ): Promise<WatchedReading>;
   /**
    * The standing watches this round reads, asked together before their reads
    * go out, each handed its own version's answer (`WatchRound.askVersions`).
@@ -233,9 +247,9 @@ export type CheckWatcherHost = {
    * Read new comments on the task's pull request and wake its crewmate once
    * about them (docs/forge.md, "Comments on a pull request"). Absent = none.
    */
-  readComments?(taskId: string): Promise<void>;
+  readComments?(taskId: string, pass: PullPass): Promise<void>;
   /** Read the task's named pull request and close it only on a confirmed external merge. */
-  reconcileMerged?(taskId: string): Promise<boolean>;
+  reconcileMerged?(taskId: string, pass: PullPass): Promise<boolean>;
   /** The supervisor's own steer on the task's durable lane. */
   steer(taskId: string, wake: TypedWake): Promise<unknown>;
   /**
@@ -512,9 +526,10 @@ export class CheckWatcher {
     afterTurn: boolean,
     asked: VersionAsk | undefined,
   ): Promise<void> {
+    const pass: PullPass = new Map();
     if (record.delivery?.prNumber !== undefined && this.host.reconcileMerged) {
       try {
-        if (await this.host.reconcileMerged(record.id)) return;
+        if (await this.host.reconcileMerged(record.id, pass)) return;
       } catch (caught) {
         // A rate limit refusal defers reads until the host's reset (INF-2149).
         const resetAt = allowanceResetOf(caught);
@@ -535,19 +550,19 @@ export class CheckWatcher {
     }
     // A comment reading that fails, a rate limit refusal included, waits for a later pass.
     if (after.delivery?.prNumber !== undefined)
-      await this.host.readComments?.(record.id).catch((caught: unknown) => {
+      await this.host.readComments?.(record.id, pass).catch((caught: unknown) => {
         console.warn("[crew] could not read a pull request's comments:", caught);
       });
-    if (after.delivery?.ciWatch) await this.pollTask(record.id, now, afterTurn, asked);
-    else if (this.refreshesChecks(after)) await this.refreshTask(record.id, now);
+    if (after.delivery?.ciWatch) await this.pollTask(record.id, now, afterTurn, asked, pass);
+    else if (this.refreshesChecks(after)) await this.refreshTask(record.id, now, pass);
     await this.host.readUnpushed?.(record.id).catch((caught: unknown) => {
       console.warn("[crew] could not read a task's unpushed commits:", caught);
     });
   }
 
-  private async refreshTask(taskId: string, now: number): Promise<void> {
+  private async refreshTask(taskId: string, now: number, pass: PullPass): Promise<void> {
     const before = this.host.tasks.get(taskId)?.delivery;
-    const read = await this.host.read(taskId);
+    const read = await this.host.read(taskId, undefined, undefined, pass);
     this.readRecorded(taskId, read);
     const after = this.host.tasks.get(taskId);
     if (!after || TaskService.isClosed(after) || after.delivery?.ciWatch) return;
@@ -771,6 +786,7 @@ export class CheckWatcher {
     now: number,
     afterTurn: boolean,
     asked: VersionAsk | undefined,
+    pass: PullPass,
   ): Promise<void> {
     const watch = this.watchOf(taskId);
     if (!watch) return;
@@ -785,7 +801,7 @@ export class CheckWatcher {
     }
     let read: WatchedReading;
     try {
-      read = await this.host.read(taskId, afterTurn, asked);
+      read = await this.host.read(taskId, afterTurn, asked, pass);
       this.readRecorded(taskId, read);
     } catch (caught) {
       const retryAt = allowanceResetOf(caught);

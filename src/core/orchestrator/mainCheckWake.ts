@@ -3,13 +3,14 @@ import { allowanceResetOf, type ForgeCheckState } from "../forge";
 import type { InboxStore } from "../storage/inboxStore";
 import { standingBaselineChecks } from "../tasks/dependencyWaits";
 import type { TaskService } from "../tasks/taskService";
-import { CHECK_WATCH_SLOW_MS } from "./checkWatch";
+import { CHECK_REFRESH_MS, CHECK_WATCH_SLOW_MS } from "./checkWatch";
 import type { TypedWake } from "./wakes";
 
 /**
  * Default-branch observations for tasks waiting on baseline checks.
  * Each commit is relayed once when its checks finish; the crew judges whether it clears the wait.
- * One read per project per tick shares the check watch's clock.
+ * One read per project per tick shares the check watch's clock; every five minutes
+ * where each read spends one allowance with everything else (`Forge.sharedAllowance`).
  * A host that cannot read these checks leaves the task-close notification in place.
  */
 
@@ -20,6 +21,8 @@ export type MainBranchReading =
       items: { name: string; state: ForgeCheckState }[];
       complete?: boolean;
       problem?: string;
+      /** As `Forge.sharedAllowance`: the next read waits `CHECK_REFRESH_MS`. */
+      sharedAllowance?: true;
     }
   | { kind: "unsupported" }
   | {
@@ -44,7 +47,7 @@ export class MainCheckWatcher {
   private readonly reading = new Set<string>();
   /** Hosts that cannot read a default branch's checks: the close remains the resume. */
   private readonly unsupported = new Set<string>();
-  /** A failed read waits two minutes (`CHECK_WATCH_SLOW_MS`) before the next try. */
+  /** No read before this: a failed one waits two minutes (`CHECK_WATCH_SLOW_MS`), one on a shared allowance five. */
   private readonly retryAfter = new Map<string, number>();
 
   constructor(private readonly host: MainCheckWakeHost) {}
@@ -121,7 +124,8 @@ export class MainCheckWatcher {
       return;
     }
     const sha = read.sha;
-    this.retryAfter.delete(repoId);
+    if (read.sharedAllowance) this.retryAfter.set(repoId, now + CHECK_REFRESH_MS);
+    else this.retryAfter.delete(repoId);
     // Captain F5: absence and incomplete/running readings are not final results.
     if (
       read.complete === false ||

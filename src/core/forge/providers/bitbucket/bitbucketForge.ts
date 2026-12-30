@@ -26,6 +26,8 @@ import {
   isFullCommitId,
   isSignInForgeFailure,
   type MergeAnswer,
+  type PullPass,
+  type PullReading,
   SEND_DRAFT_OPERATION,
   unconfirmedMerge,
   type WhichChange,
@@ -51,6 +53,7 @@ import {
   cloudReview,
   cloudReviewers,
 } from "./reviews";
+import { BitbucketShared } from "./shared";
 import { BitbucketWorkflows } from "./workflows";
 
 /**
@@ -168,6 +171,8 @@ export class BitbucketForge implements Forge {
   readonly hasChecks = true;
   /** Bitbucket's merge names no version: the app reads readiness first and never resends. */
   readonly mergeNamesNoVersion = true as const;
+  /** Bitbucket counts every call to its API in the account's one hour, an unchanged answer too. */
+  readonly sharedAllowance = true as const;
   /** A Bitbucket repository is always `workspace/name`: nothing nests. */
   readonly nestedNamespace = false;
   /** The gateway's raw call under Bitbucket's policy for this repository. */
@@ -176,6 +181,7 @@ export class BitbucketForge implements Forge {
   readonly workflows: BitbucketWorkflows;
   private readonly client: BitbucketClient;
   private readonly projects: BitbucketProjects;
+  private readonly shared: BitbucketShared;
   /** The signed-in account's `account_id`, read once for this forge. */
   private viewer: Promise<string> | undefined;
 
@@ -185,7 +191,8 @@ export class BitbucketForge implements Forge {
   ) {
     this.host = location.host ?? "bitbucket.org";
     this.place = forgePlace({ kind: "bitbucket", host: this.host }) ?? this.host;
-    this.client = new BitbucketClient(this.host, options);
+    this.shared = options.shared ?? new BitbucketShared();
+    this.client = new BitbucketClient(this.host, { ...options, shared: this.shared });
     this.projects = new BitbucketProjects(this.host, options);
     this.workflows = new BitbucketWorkflows(
       this.client,
@@ -390,23 +397,26 @@ export class BitbucketForge implements Forge {
       `${this.repositoryPath()}/pullrequests?state=OPEN&pagelen=50&q=${encodeURIComponent(query)}`,
     );
     if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its pull requests");
-    const own = `${this.location.owner}/${this.location.name}`.toLowerCase();
-    const from = this.location.source?.fullName.toLowerCase() ?? own;
-    // Another repository's pull request from a branch of the same name is
-    // not this branch's: a contribution's comes from the person's fork,
-    // every other from this repository.
     const ours = listed.values.filter(
-      (request) =>
-        request.source?.branch?.name === branch &&
-        (request.source?.repository?.full_name === undefined
-          ? !this.location.source
-          : request.source.repository.full_name.toLowerCase() === from),
+      (request) => request.source?.branch?.name === branch && this.fromOurs(request),
     );
     const open = whichOf(ours, which, (request) => ({
       number: request.id,
       base: request.destination?.branch?.name,
     }));
     return open ? this.changeOf(open) : null;
+  }
+
+  /**
+   * Another repository's pull request from a branch of the same name is not
+   * this project's: a contribution's comes from the person's fork, every
+   * other from this repository.
+   */
+  private fromOurs(request: PullRequestJson): boolean {
+    const own = `${this.location.owner}/${this.location.name}`.toLowerCase();
+    const from = this.location.source?.fullName.toLowerCase() ?? own;
+    const named = request.source?.repository?.full_name;
+    return named === undefined ? !this.location.source : named.toLowerCase() === from;
   }
 
   /**
@@ -450,7 +460,7 @@ export class BitbucketForge implements Forge {
     try {
       waiting = await this.workflows.waiting(check.run);
     } catch (caught) {
-      if (isSignInForgeFailure(caught)) throw caught;
+      if (isSignInForgeFailure(caught) || caught instanceof ForgeAllowanceSpent) throw caught;
       return check;
     }
     if (!waiting) return check;
@@ -762,6 +772,31 @@ export class BitbucketForge implements Forge {
   }
 
   async pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
+    const request = await this.statedPullRequest(number);
+    const standing = await this.standingOf(request);
+    return { ...(await this.factsOf(request, options)), ...standing };
+  }
+
+  pullReading(number: number, pass: PullPass): Promise<PullReading> {
+    const key = `${this.pullRequestPath(number)} ${this.location.source?.fullName ?? ""}`;
+    const read = pass.get(key) ?? this.readForPass(number);
+    pass.set(key, read);
+    return read;
+  }
+
+  private async readForPass(number: number): Promise<PullReading> {
+    const request = await this.statedPullRequest(number);
+    const facts = await this.factsOf(request);
+    const readiness: ForgeReadiness = request.draft === true ? "draft" : "computing";
+    return {
+      pull: { ...facts, readiness, mergeableState: readiness },
+      change:
+        request.state === "OPEN" && this.fromOurs(request) ? await this.changeOf(request) : null,
+      whole: async () => ({ ...facts, ...(await this.standingOf(request)) }),
+    };
+  }
+
+  private async statedPullRequest(number: number): Promise<PullRequestJson> {
     const request = await this.pullRequest(number);
     // Only a state Bitbucket names is a reading: an answer with none, or one
     // this app does not know, is unreadable, never closed, so it settles no
@@ -771,13 +806,14 @@ export class BitbucketForge implements Forge {
         "transient",
         `Bitbucket answered pull request ${number} without a state it names; read it again.`,
       );
-    const merged = request.state === "MERGED";
-    const open = request.state === "OPEN";
-    const mergedSha = merged
-      ? await this.fullCommit(request.merge_commit?.hash).catch(() => undefined)
-      : undefined;
-    const headRepo = request.source?.repository?.full_name;
-    const held = open ? await this.readiness(request) : undefined;
+    return request;
+  }
+
+  /** Whether an open pull request may merge now, and the review that may hold it: a read of its own. */
+  private async standingOf(
+    request: PullRequestJson,
+  ): Promise<Pick<ForgePull, "readiness" | "mergeableState" | "review">> {
+    const held = request.state === "OPEN" ? await this.readiness(request) : undefined;
     const readiness = held?.readiness ?? "computing";
     // Only a pull request its merge checks block may be held by a review.
     const review =
@@ -790,6 +826,24 @@ export class BitbucketForge implements Forge {
               () => this.defaultReviewers(),
             )
           : undefined;
+    return { readiness, mergeableState: readiness, ...(review ? { review } : {}) };
+  }
+
+  /** What the pull request's own answer says of it. */
+  private async factsOf(
+    request: PullRequestJson,
+    options?: ForgePullOptions,
+  ): Promise<Omit<ForgePull, "readiness" | "mergeableState" | "review">> {
+    const merged = request.state === "MERGED";
+    const open = request.state === "OPEN";
+    const mergedSha = merged
+      ? await this.fullCommit(request.merge_commit?.hash).catch((caught: unknown) => {
+          // Taken as a merge with no commit named, it would never be read again.
+          if (caught instanceof ForgeAllowanceSpent) throw caught;
+          return undefined;
+        })
+      : undefined;
+    const headRepo = request.source?.repository?.full_name;
     return {
       number: request.id,
       ...(request.links?.html?.href ? { url: request.links.html.href } : {}),
@@ -809,10 +863,7 @@ export class BitbucketForge implements Forge {
       ...withAuthor(
         pullAuthor(request.author?.uuid, request.author?.nickname ?? request.author?.username),
       ),
-      readiness,
-      ...(review ? { review } : {}),
       mergeable: null,
-      mergeableState: readiness,
       mergeNamesNoVersion: true,
     };
   }
@@ -946,7 +997,7 @@ export class BitbucketForge implements Forge {
       if (!Array.isArray(read?.values)) return { readiness: "computing" };
       checks = read.values;
     } catch (caught) {
-      if (caught instanceof ForgeError && caught.failure === "sign-in") throw caught;
+      if (isSignInForgeFailure(caught) || caught instanceof ForgeAllowanceSpent) throw caught;
       return { readiness: "computing" };
     }
     const git = checks.find((check) => check.type === "git_mergeability_check");
@@ -1013,12 +1064,15 @@ export class BitbucketForge implements Forge {
   ): Promise<string | undefined> {
     if (!hash || !/^[0-9a-f]{7,64}$/.test(hash)) return undefined;
     if (isFullCommitId(hash)) return hash;
+    const kept = this.shared.commit(repository, hash);
+    if (kept) return kept;
     const commit = await this.read<{ hash?: unknown } | null>(
       `${repository}/commit/${encodeURIComponent(hash)}?fields=hash`,
     );
     const full = commit?.hash;
     if (typeof full !== "string" || !isFullCommitId(full) || !full.startsWith(hash))
       throw unreadableError(this.place, `commit ${hash}`);
+    this.shared.keepCommit(repository, hash, full);
     return full;
   }
 

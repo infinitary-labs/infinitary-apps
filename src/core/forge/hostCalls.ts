@@ -223,6 +223,16 @@ export type RoundLimit = {
   resetAt: number;
 };
 
+/** The calls the app itself made in the last hour, where the host names no limit but has one. */
+type OwnHour = {
+  limit: number;
+  /** Oldest first. */
+  calls: { at: number; round: boolean }[];
+  rounds: number;
+  /** As `Window.round`. */
+  round: { from: number; before: number };
+};
+
 /** The calls of one read a watch round makes; closed once the read settles. */
 type RoundCalls = { open: boolean; points?: Window };
 const roundCalls = new AsyncLocalStorage<RoundCalls>();
@@ -339,6 +349,7 @@ export type HostCallShare = {
 
 export class HostCalls {
   private readonly signIns = new Map<string, SignInCalls>();
+  private readonly ownHours = new Map<string, OwnHour>();
   private readonly now: () => number;
   private readonly log: (line: string) => void;
 
@@ -353,6 +364,8 @@ export class HostCalls {
    * conditional reads, which replays a kept answer with the 304's own headers.
    * `settled` says whether that store keeps a finished run's or job's answer to
    * a request: a workflow read's such call costs nothing and never asks.
+   * `unnamedHourly` is the hour's limit of a host whose answers may not name
+   * it: the app then paces the rounds by its own calls over the last hour.
    */
   hearing(
     kind: ChangeRequestKind,
@@ -360,6 +373,7 @@ export class HostCalls {
     base: string,
     fetcher: typeof fetch = fetch,
     settled?: (input: RequestInfo | URL, init?: RequestInit) => boolean,
+    unnamedHourly?: number,
   ): typeof fetch {
     const heard = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const address = input instanceof Request ? input.url : String(input);
@@ -376,8 +390,10 @@ export class HostCalls {
       try {
         const response = await fetcher(input, init);
         const said = SAID[kind](response.headers);
-        const key = said && signIn();
+        const key = said || unnamedHourly ? signIn() : undefined;
         const window = said && key ? this.note(key, shapeOf(method, path), said) : undefined;
+        if (!said && key && unnamedHourly && counts && response.status !== 429)
+          this.countOwnHour(key, unnamedHourly);
         // GitHub names its count on a 304 and spends nothing for it.
         if (window) spend(window, response.status !== 304 && !isReplayed(response));
         return response;
@@ -403,12 +419,16 @@ export class HostCalls {
   roundStarted(signIn: string): void {
     for (const window of this.current(signIn, this.now()).windows.values())
       window.round = { from: window.rounds, before: window.rounds - window.round.from };
+    const own = this.ownHours.get(signIn);
+    if (own) own.round = { from: own.rounds, before: own.rounds - own.round.from };
   }
 
-  /** The limits the newest rounds spent something of; none where the host names no limit. */
+  /** The limits the newest rounds spent something of; none where no limit is known. */
   roundLimits(signIn: string): RoundLimit[] {
     const now = this.now();
-    return [...this.current(signIn, now).windows.values()].flatMap((window) => {
+    const windows = [...this.current(signIn, now).windows.values()];
+    if (windows.length === 0) return this.ownHourLimit(signIn, now);
+    return windows.flatMap((window) => {
       const cost = Math.max(window.round.before, window.rounds - window.round.from);
       if (cost === 0) return [];
       const { base, over } = rateBase(window, now);
@@ -424,6 +444,43 @@ export class HostCalls {
         },
       ];
     });
+  }
+
+  private countOwnHour(signIn: string, limit: number): void {
+    const own = this.ownHours.get(signIn) ?? {
+      limit,
+      calls: [],
+      rounds: 0,
+      round: { from: 0, before: 0 },
+    };
+    this.ownHours.set(signIn, own);
+    const now = this.now();
+    dropOlderThanHour(own, now);
+    const round = roundCalls.getStore()?.open === true;
+    own.calls.push({ at: now, round });
+    if (round) own.rounds += 1;
+  }
+
+  /** The app's own rolling hour as a round limit: room returns as its oldest call leaves the hour. */
+  private ownHourLimit(signIn: string, now: number): RoundLimit[] {
+    const own = this.ownHours.get(signIn);
+    if (!own) return [];
+    dropOlderThanHour(own, now);
+    const oldest = own.calls[0];
+    const cost = Math.max(own.round.before, own.rounds - own.round.from);
+    if (!oldest || cost === 0) return [];
+    const others = own.calls.filter((call) => !call.round && call.at > now - RATE_MS).length;
+    const over = Math.min(RATE_MS, Math.max(RATE_LEAST_MS, now - oldest.at));
+    return [
+      {
+        limit: own.limit,
+        most: own.limit,
+        used: own.calls.length,
+        cost,
+        othersRate: others / over,
+        resetAt: oldest.at + HOUR_MS,
+      },
+    ];
   }
 
   private note(signIn: string, shape: string, said: Said): Window | undefined {
@@ -569,6 +626,11 @@ export class HostCalls {
       `${new Date(endedAt).toISOString()} ${signIn} ${resource}: highest ${used} of ${limit} in the hour; ${tallyWords(tally, rounds, hourly ? used : undefined)}`,
     );
   }
+}
+
+function dropOlderThanHour(own: OwnHour, now: number): void {
+  const kept = own.calls.findIndex((call) => call.at > now - HOUR_MS);
+  own.calls.splice(0, kept === -1 ? own.calls.length : kept);
 }
 
 /** The key of the window an answer names: one already open whose reset is as good as the same, else its own. */

@@ -6,7 +6,7 @@ import {
   type PullCommentFact,
 } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
-import type { Forge, ForgePull, ForgePullComment } from "../forge";
+import type { Forge, ForgePull, ForgePullComment, PullPass } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -34,7 +34,7 @@ export class PullComments {
   }
 
   /** One reading of the task's own current pull request, from the quiet refresh. */
-  async readTask(taskId: string): Promise<void> {
+  async readTask(taskId: string, pass?: PullPass): Promise<void> {
     if (!this.watched()) return;
     const record = this.options.tasks.get(taskId);
     if (!record || TaskService.isClosed(record) || !told(record)) return;
@@ -43,7 +43,7 @@ export class PullComments {
     const { forge } = located;
     const number = currentChange(record.delivery, located.branch).number;
     if (number === undefined || !forge.pull || !forge.pullComments) return;
-    const pull = await forge.pull(number);
+    const pull = await this.context.pullOf(forge, number, pass);
     observePullReview(this.options.tasks, taskId, pull, this.context.now(), true);
     if (pull.merged || pull.state !== "open") return;
     const before = record.delivery?.commentCursor;

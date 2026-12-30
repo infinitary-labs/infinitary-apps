@@ -31,6 +31,7 @@ import {
   isSignInForgeFailure,
   isTransientForgeFailure,
   messageWithoutPresentation,
+  type PullPass,
   whichIs,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
@@ -1185,6 +1186,7 @@ export class ChangeMerge {
     prNumber: number,
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
+    pass?: PullPass,
   ): Promise<ForgePull | undefined> {
     const record = this.options.tasks.get(taskId);
     if (!record) return undefined;
@@ -1207,7 +1209,7 @@ export class ChangeMerge {
     if (!own) return undefined;
     const forge = this.options.forgeFor(own);
     if (!forge.pull) return undefined;
-    const pull = await this.context.pullOf(forge, prNumber);
+    const pull = await this.context.pullOf(forge, prNumber, pass);
     // A merge the host took and had not confirmed, still open: the host's
     // own word on that merge says whether it failed.
     if (!mergeTask || pull.state !== "open" || pull.merged) return pull;

@@ -41,6 +41,8 @@ export async function sendMerge(
       : await forge.putIn(change, head, way);
   } catch (cause) {
     if (cause instanceof ForgeError && cause.beforeSend) sent = false;
+    // The host did nothing with it, so an open read must not leave it unsettled for good.
+    if (cause instanceof ForgeAllowanceSpent && forge.sharedAllowance) sent = false;
     const unbound = cause instanceof ForgeWriteError && cause.outcome === "uncertain";
     if (
       sent &&

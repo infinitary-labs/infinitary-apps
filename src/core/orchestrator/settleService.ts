@@ -10,7 +10,7 @@ import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
-import type { ForgePull } from "../forge";
+import type { ForgePull, PullPass } from "../forge";
 import { appMergedAt, currentChange } from "../storage/changeProjection";
 import type { DirectionApproval, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { failedStartOf } from "../tasks/roomRetry";
@@ -566,7 +566,7 @@ export class SettleService {
    * one already in progress. A merge read while a settle holds the task
    * closes nothing on this pass; a later pass of the watch reads it again.
    */
-  async reconcileExternalMerge(taskId: string): Promise<boolean> {
+  async reconcileExternalMerge(taskId: string, pass?: PullPass): Promise<boolean> {
     const record = this.host.tasks.get(taskId);
     if (
       !record ||
@@ -575,7 +575,7 @@ export class SettleService {
       this.locks.holder(taskId)
     )
       return false;
-    const pull = await this.mergedOutside(record);
+    const pull = await this.mergedOutside(record, pass);
     if (!pull || this.locks.holder(taskId)) return false;
     const lease = this.locks.claim(taskId, "merge-pr");
     try {
@@ -792,10 +792,12 @@ export class SettleService {
    * where the project lives outside the app (FI3-213). Undefined when there
    * is none, it is not merged, or it cannot be read.
    */
-  private async mergedOutside(record: TaskRecord): Promise<ForgePull | undefined> {
+  private async mergedOutside(record: TaskRecord, pass?: PullPass): Promise<ForgePull | undefined> {
     const prNumber = currentChange(record.delivery, record.branch).number;
     if (prNumber === undefined || !this.host.readPull) return undefined;
-    const pull = await this.host.readPull(record.id, prNumber).catch(() => undefined);
+    const pull = await this.host
+      .readPull(record.id, prNumber, undefined, undefined, pass)
+      .catch(() => undefined);
     return pull?.merged && pull.number === prNumber ? pull : undefined;
   }
 

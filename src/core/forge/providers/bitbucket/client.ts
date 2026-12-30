@@ -16,6 +16,7 @@ import { CallsHeld } from "../../hostCalls";
 import { RELEASE_UPLOAD_TIMEOUT_MS } from "../../releaseFile";
 import { retryAfterSecondsOf } from "../github/failures";
 import { bitbucketDownloadName } from "./api";
+import { BitbucketShared } from "./shared";
 
 /**
  * Bitbucket Cloud's REST API (`docs/forge.md`, "Bitbucket sign-in and
@@ -37,8 +38,14 @@ export type BitbucketOptions = {
   apiBaseUrl: string;
   fetch?: typeof fetch;
   onSignInRejected?: () => void;
+  /** Kept across the forges one home makes; absent, each keeps its own. */
+  shared?: BitbucketShared;
+  /** The sign-in a request goes through, which its refusals are kept under. */
+  signIn?: () => string | undefined;
 };
 
+/** An account's calls an hour on Bitbucket Cloud; only a paid workspace's higher limit is named in its answers. */
+export const BITBUCKET_HOURLY_CALLS = 1000;
 const REQUEST_TIMEOUT_MS = 30_000;
 /** Redirects a log download may follow to the storage Bitbucket keeps it on. */
 const MAX_DOWNLOAD_REDIRECTS = 3;
@@ -66,16 +73,19 @@ export function isBitbucketLogStorage(url: URL): boolean {
  * A refusal is typed by its status (`docs/forge.md`, "Failures are
  * typed"): a 401 is the token itself refused, which asks the health service
  * to look again; a 403 is `permission` (a scope the token lacks); a 404
- * `not-found`; a 429 or 5xx `transient`; anything else `refused`.
+ * `not-found`; a 429 the spent allowance, with the time to call again; a 5xx
+ * `transient`; anything else `refused`.
  */
 export class BitbucketClient {
   private readonly fetcher: typeof fetch;
+  private readonly shared: BitbucketShared;
   readonly place: string;
   constructor(
     readonly host: string,
     private readonly options: BitbucketOptions,
   ) {
     this.fetcher = options.fetch ?? fetch;
+    this.shared = options.shared ?? new BitbucketShared();
     this.place = forgePlace({ kind: "bitbucket", host }) ?? host;
   }
 
@@ -86,7 +96,8 @@ export class BitbucketClient {
   /**
    * One call under the API, its answer read whole and bounded. A refusal
    * throws its typed failure; a spent allowance (429) carries the time
-   * Bitbucket said to wait. `beforeSend` runs once the call is about to
+   * Bitbucket said to call again, or the app's own growing wait where it said
+   * none (`BitbucketShared.refused`). `beforeSend` runs once the call is about to
    * leave, after the sign-in is read. A write's caller decides what a
    * failure means for it (`write`).
    */
@@ -123,13 +134,19 @@ export class BitbucketClient {
       const message = caught instanceof Error ? caught.message : String(caught);
       throw new ForgeError("transient", `could not reach ${this.place}: ${message}`);
     }
+    const signIn = this.options.signIn?.() ?? this.host;
+    if (response.status !== 429) this.shared.answered(signIn, Date.now());
     if (!response.ok) {
       const said = await this.words(response);
       const what = `${this.place} answered ${response.status} to ${method} ${path.split("?")[0]}${said ? `: ${said}` : ""}`;
       if (response.status === 401) this.options.onSignInRejected?.();
-      const wait = Number(response.headers.get("retry-after"));
-      if (response.status === 429 && Number.isFinite(wait) && wait > 0)
-        throw new ForgeAllowanceSpent(Date.now() + wait * 1000, what);
+      if (response.status === 429) {
+        const now = Date.now();
+        const wait = retryAfterSecondsOf(response.headers.get("retry-after"), now);
+        throw wait === null
+          ? new ForgeAllowanceSpent(this.shared.refused(signIn, now), what, "transient")
+          : new ForgeAllowanceSpent(now + wait * 1000, what);
+      }
       throw new BitbucketRefusal(response.status, what);
     }
     const text = await this.bounded(response, API_RESPONSE_MAX_BYTES);

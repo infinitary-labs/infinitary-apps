@@ -495,6 +495,8 @@ export function setup(
     mergeWait?: (taskId: string) => MergeWait | undefined;
     /** The crewmate request running now, as the app reads it from the home's request limit. */
     request?: BatchesOptions["request"];
+    /** The hold a rate limit refusal puts on the project's sign-in, as the watches' round keeps it. */
+    readsHold?: BatchesOptions["readsHold"];
     /** The timer a crewmate's write waits its turn under, which the test moves. */
     schedule?: BatchesOptions["schedule"];
     /** A migrated database the test opened and closes itself, for one that sets up many homes. */
@@ -727,6 +729,7 @@ export function setup(
       },
       ...(opts.name ? { name: opts.name } : {}),
       ...(opts.mergeWait ? { mergeWait: opts.mergeWait } : {}),
+      ...(opts.readsHold ? { readsHold: opts.readsHold } : {}),
       ...(opts.request ? { request: opts.request } : {}),
       ...(opts.schedule ? { schedule: opts.schedule } : {}),
       ...(opts.rebuilding

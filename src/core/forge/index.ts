@@ -80,6 +80,7 @@ export type {
   ForgeRuleset,
   ForgeSkipMerge,
   MergeAnswer,
+  PullPass,
   WatchedChecks,
   WatchedRun,
 } from "./forge";

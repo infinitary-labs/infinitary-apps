@@ -11,7 +11,7 @@ import type { Deliverable } from "@shared/routingPolicy";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { Unpushed } from "@shared/workCopies";
 import type { ComputerCopiesSide } from "../computers/copies";
-import type { ForgePull } from "../forge";
+import type { ForgePull, PullPass } from "../forge";
 import type { EmittedCardInput } from "../session/tools";
 import type { InboxStore } from "../storage/inboxStore";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
@@ -282,13 +282,14 @@ export type SettleServiceHost = {
    * The pinned pull request by its number, for a kept approval's reconcile
    * (FI3-304), in the repository it pinned (`place`) when named. `mergeTask`
    * asks the host how a merge it took and had not confirmed ended (`ForgePull.mergeTaskFailed`,
-   * `ForgePull.mergeTaskRefused`).
+   * `ForgePull.mergeTaskRefused`). `pass` shares the read with the look it is part of.
    */
   readPull?: (
     taskId: string,
     prNumber: number,
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
+    pass?: PullPass,
   ) => Promise<ForgePull | undefined>;
   /**
    * The merge card a pull request `readPull` read merged can show, or why it

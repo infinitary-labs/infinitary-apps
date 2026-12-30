@@ -7,6 +7,7 @@ import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { FolderHoldsMount } from "../folderMounts";
+import type { Forge, PullPass } from "../forge";
 import { unstepped } from "../freeze/passSteps";
 import { crewmateJobEndWake, type JobExit } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
@@ -161,8 +162,8 @@ export class CrewWatch {
           ...(options.readComments ? { readComments: options.readComments } : {}),
           ...(options.readPull
             ? {
-                reconcileMerged: (taskId: string) =>
-                  this.core.settling.settle.reconcileExternalMerge(taskId),
+                reconcileMerged: (taskId: string, pass: PullPass) =>
+                  this.core.settling.settle.reconcileExternalMerge(taskId, pass),
               }
             : {}),
           // The posture the Tasks dot shows as "Blocked by another task".
@@ -226,6 +227,17 @@ export class CrewWatch {
         console.warn("[crew] could not look at the tasks open cards name:", caught);
       }
     });
+  }
+
+  /** Whether a refusal holds a host whose calls spend one allowance (`Forge.sharedAllowance`); no other is asked. */
+  sharedReadsHeld(forge: Forge): boolean {
+    const round = forge.sharedAllowance && this.core.options.watchRound;
+    return round ? round.heldUntil(forge, this.core.now()) !== undefined : false;
+  }
+
+  /** A timed read outside the round was refused, on such a host. */
+  sharedReadRefused(forge: Forge, caught: unknown): void {
+    if (forge.sharedAllowance) this.core.options.watchRound?.refused(forge, caught);
   }
 
   /** The quit: the watchdog's registrations on the shared ticker and its idle-client look are undone. */

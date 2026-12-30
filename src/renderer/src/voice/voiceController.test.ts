@@ -1,14 +1,18 @@
+import type { HeardWords } from "@shared/voice";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PcmClip } from "./pcm.worker";
+import type { PcmClip, PcmSound } from "./pcm.worker";
 import type { PauseCut } from "./recordingPieces";
 
 const fixture = vi.hoisted(() => ({
   transcribe: vi.fn<(samples: Float32Array) => Promise<string>>(),
+  listen: vi.fn<(audio: Float32Array, from: number, last: boolean) => Promise<HeardWords>>(),
+  warmUp: vi.fn(async () => {}),
   /** What a release hands out: the rest of the recording, or a clip still being prepared. */
   rest: null as Promise<PcmClip> | null,
   stop: vi.fn(),
   recorder: null as null | {
     onPiece: ((clip: Promise<PcmClip>) => void) | null;
+    onSound: ((sound: PcmSound) => void) | null;
     cuts: () => readonly PauseCut[];
   },
 }));
@@ -16,6 +20,7 @@ vi.mock("./micRecorder", () => ({
   MicRecorder: class {
     onLimitReached = null;
     onPiece = null;
+    onSound = null;
     cuts = () => [];
     async start() {
       fixture.recorder = this;
@@ -31,20 +36,23 @@ vi.mock("./micRecorder", () => ({
   },
 }));
 vi.mock("./whisperClient", () => ({
-  warmUpWhisper: vi.fn(async () => {}),
+  warmUpWhisper: fixture.warmUp,
   transcribeAudio: fixture.transcribe,
+  listenLive: fixture.listen,
 }));
 vi.mock("./liveVoiceLevel", () => ({
   setLiveVoiceLevel: vi.fn(),
   clearLiveVoiceLevel: vi.fn(),
 }));
 
-import { BEHIND_CUTS, FIRST_WORDS_CUTS } from "./recordingPieces";
+import { BEHIND_CUTS, CORRECTION_CUTS, FIRST_WORDS_CUTS } from "./recordingPieces";
 import { voiceController } from "./voiceController";
 
 const listening = () => ({
+  onHeard: vi.fn<(piece: number, words: string) => void>(),
   onWords: vi.fn<(piece: number, words: string) => void>(),
   onPieceFailed: vi.fn(),
+  onNoLiveModel: vi.fn(),
   onLimit: vi.fn(),
 });
 const flush = () => new Promise((settled) => setTimeout(settled, 0));
@@ -56,18 +64,24 @@ const clipOf = (seconds: number) => ({
 /** A release's rest of the recording: 0.1 s, as an accidental press would be. */
 const TAP = clipOf(0.1);
 
-/** Cuts a piece off the way the recorder does. */
+/** Cuts a piece off the way the recorder does: its last sound first, then its clip. */
 function cutOff(clip: PcmClip): void {
+  fixture.recorder?.onSound?.({ sound: clip.samples, last: true });
   fixture.recorder?.onPiece?.(Promise.resolve(clip));
 }
 /** Lets go of the key, with what is left of the recording. */
 function release(held: boolean, rest: PcmClip): Promise<void> {
   fixture.rest = Promise.resolve(rest);
-  return voiceController.finish(held);
+  const finished = voiceController.finish(held);
+  fixture.recorder?.onSound?.({ sound: rest.samples, last: true });
+  return finished;
 }
 
 beforeEach(() => {
   fixture.transcribe.mockReset().mockResolvedValue("hello captain");
+  // No live model on this computer, unless a test brings one.
+  fixture.listen.mockReset().mockResolvedValue({ none: "no-model" });
+  fixture.warmUp.mockClear();
   fixture.stop.mockClear();
   vi.stubGlobal("requestAnimationFrame", () => 1);
   vi.stubGlobal("cancelAnimationFrame", () => {});
@@ -109,17 +123,18 @@ describe("voice capture duration", () => {
     expect(fixture.transcribe).not.toHaveBeenCalled();
   });
 
-  it("still drops a short hold", async () => {
+  it("still drops a short hold, its live words too", async () => {
+    fixture.listen.mockResolvedValue({ text: "uh" });
     const opened = listening();
     await voiceController.start(opened);
     await release(true, TAP);
     expect(fixture.transcribe).not.toHaveBeenCalled();
-    expect(opened.onWords).not.toHaveBeenCalled();
+    expect(opened.onHeard).not.toHaveBeenCalled();
   });
 });
 
 // INF-12338's answer: a recording past two minutes hands its pieces out as it goes.
-describe("a recording in pieces", () => {
+describe("a recording in pieces, with no live model", () => {
   it("gives each piece's words in order while listening, and the last piece's after them", async () => {
     const opened = listening();
     let firstDone!: (text: string) => void;
@@ -209,7 +224,7 @@ describe("a recording in pieces", () => {
   });
 
   // The maintainers' review of #3759: a newer recording dropped the words a waiting send needed.
-  it("keeps a replaced recording's words coming for as long as a send waits for them", async () => {
+  it("abandons no words a send waits for, as when Esc comes before a newer recording opens", async () => {
     const done: Array<(text: string) => void> = [];
     fixture.transcribe.mockImplementation(() => new Promise((ok) => done.push(ok)));
     let awaited = true;
@@ -218,13 +233,13 @@ describe("a recording in pieces", () => {
     cutOff(clipOf(5));
     const finished = release(false, TAP);
     await flush();
-    await voiceController.start(listening());
     voiceController.abandon();
     done.shift()?.("first piece");
     await flush();
     expect(opened.onWords.mock.calls).toEqual([[0, "first piece"]]);
 
     awaited = false;
+    voiceController.abandon();
     done.shift()?.("last piece");
     await finished;
     expect(opened.onWords).toHaveBeenCalledOnce();
@@ -254,6 +269,143 @@ describe("a recording in pieces", () => {
     await voiceController.start(listening());
     cutOff(clipOf(5));
     await expect(release(false, TAP)).rejects.toThrow("whisper failed");
+  });
+});
+
+// #2389 asks for words that keep up with the voice, and Whisper alone trailed
+// it by 5 to 8 seconds: a second, quicker model shows the words
+// while they are spoken, and Whisper corrects them (docs/architecture.md
+// section 8, "Words while the person talks").
+describe("a recording heard live", () => {
+  /** Answers each live request when the test says so. */
+  const answers: Array<(words: HeardWords) => void> = [];
+  beforeEach(() => {
+    answers.length = 0;
+    fixture.listen.mockImplementation(() => new Promise((done) => answers.push(done)));
+  });
+  const say = (seconds: number) =>
+    fixture.recorder?.onSound?.({ sound: clipOf(seconds).samples, last: false });
+
+  it("shows words before a piece ends, and Whisper's for the whole piece after it", async () => {
+    fixture.transcribe.mockResolvedValue("Fix the reply row.");
+    const opened = listening();
+    await voiceController.start(opened);
+    say(0.5);
+    answers.shift()?.({ text: "fix the" });
+    await flush();
+    expect(opened.onHeard).toHaveBeenLastCalledWith(0, "fix the");
+    const finished = release(true, clipOf(1.5));
+    answers.shift()?.({ text: "fix the reply row" });
+    await finished;
+    await flush();
+    expect(opened.onHeard).toHaveBeenLastCalledWith(0, "fix the reply row");
+    expect(opened.onWords).toHaveBeenCalledExactlyOnceWith(0, "Fix the reply row.");
+  });
+
+  it("finishes at the release's last live word, without the wait for Whisper", async () => {
+    fixture.transcribe.mockImplementation(() => new Promise(() => {}));
+    await voiceController.start(listening());
+    cutOff(clipOf(8));
+    const finished = release(true, clipOf(1.5));
+    answers.shift()?.({ text: "fix the reply row" });
+    await flush();
+    let settled = false;
+    void finished.then(() => (settled = true));
+    await flush();
+    expect(settled).toBe(false);
+    answers.shift()?.({ text: "and the docs" });
+    await flush();
+    expect(settled).toBe(true);
+  });
+
+  it("waits for Whisper when the live model heard no word, as in a language it does not know", async () => {
+    let read!: (text: string) => void;
+    fixture.transcribe.mockImplementation(() => new Promise((done) => (read = done)));
+    const opened = listening();
+    await voiceController.start(opened);
+    const finished = release(true, clipOf(1.5));
+    answers.shift()?.({ text: "" });
+    let settled = false;
+    void finished.then(() => (settled = true));
+    await flush();
+    expect(settled).toBe(false);
+    read("Salamu kwa wote.");
+    await finished;
+    expect(opened.onWords.mock.calls).toEqual([[0, "Salamu kwa wote."]]);
+  });
+
+  it("goes on with Whisper alone, in short pieces, when the live model stops on the way", async () => {
+    fixture.transcribe.mockResolvedValue("Fix the reply row.");
+    const opened = listening();
+    await voiceController.start(opened);
+    expect(fixture.recorder?.cuts()).toBe(CORRECTION_CUTS);
+    say(0.5);
+    answers.shift()?.({ none: "lost" });
+    await flush();
+    expect(fixture.recorder?.cuts()).toBe(FIRST_WORDS_CUTS);
+    say(0.5);
+    expect(answers).toEqual([]);
+    await release(true, clipOf(1.5));
+    expect(opened.onWords.mock.calls).toEqual([[0, "Fix the reply row."]]);
+    expect(opened.onNoLiveModel).not.toHaveBeenCalled();
+  });
+
+  it("says once that the live model is not on this computer", async () => {
+    const opened = listening();
+    await voiceController.start(opened);
+    say(0.5);
+    answers.shift()?.({ none: "no-model" });
+    await flush();
+    say(0.5);
+    await release(true, clipOf(1.5));
+    expect(opened.onNoLiveModel).toHaveBeenCalledOnce();
+  });
+
+  it("keeps words the person can see when only their correction fails, and says nothing of it", async () => {
+    fixture.transcribe.mockRejectedValue(new Error("whisper failed"));
+    const opened = listening();
+    await voiceController.start(opened);
+    cutOff(clipOf(8));
+    const finished = release(true, clipOf(1.5));
+    answers.shift()?.({ text: "fix the reply row" });
+    await flush();
+    answers.shift()?.({ text: "and the docs" });
+    await finished;
+    await flush();
+    expect(opened.onPieceFailed).not.toHaveBeenCalled();
+  });
+
+  // Found while measuring #2389 in the app: a frozen live model held a release
+  // for its whole four-minute limit.
+  it("finishes with Whisper's words when the live model never answers", async () => {
+    fixture.transcribe.mockResolvedValue("Fix the reply row.");
+    const opened = listening();
+    await voiceController.start(opened);
+    say(0.5);
+    await release(true, clipOf(1.5));
+    expect(opened.onWords.mock.calls).toEqual([[0, "Fix the reply row."]]);
+  });
+
+  // Loading both at once kept the first words 2 s longer on an M4 MacBook Air.
+  it("loads Whisper only once the live model has answered", async () => {
+    await voiceController.start(listening());
+    say(0.5);
+    await flush();
+    expect(fixture.warmUp).not.toHaveBeenCalled();
+    answers.shift()?.({ text: "fix" });
+    await flush();
+    expect(fixture.warmUp).toHaveBeenCalledOnce();
+    voiceController.abandon();
+  });
+
+  it("drops live words still coming when the recording is abandoned", async () => {
+    const opened = listening();
+    await voiceController.start(opened);
+    say(0.5);
+    voiceController.abandon();
+    answers.shift()?.({ text: "discard me" });
+    await flush();
+    expect(opened.onHeard).not.toHaveBeenCalled();
   });
 });
 

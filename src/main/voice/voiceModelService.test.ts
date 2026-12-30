@@ -4,6 +4,7 @@ import type { VoiceDownloadProgress } from "@shared/voice";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
+  LIVE_FILES,
   VOICE_MODEL_FILE_BYTES,
   VOICE_MODEL_FILES,
   VOICE_MODEL_ID,
@@ -189,6 +190,26 @@ describe("VoiceModelService", () => {
     expect(fractions.at(-1)).toBe(1);
     await service.ensureModel();
     expect(urls).toHaveLength(VOICE_MODEL_FILES.length);
+  });
+
+  // #2389's words that keep up with the voice need a second model.
+  it("brings the live model beside Whisper, or alone to someone who has Whisper already", async () => {
+    const files = async () => [...WHISPER_FILES, ...LIVE_FILES];
+    const both = fakeFetch();
+    const dir = scratchDir("infinitary-voice-");
+    await new VoiceModelService(dir, { fetchImpl: both.fetchImpl, files }).ensureModel();
+    expect(both.urls).toEqual([...WHISPER_FILES, ...LIVE_FILES].map(({ url }) => url));
+
+    const whisperOnly = scratchDir("infinitary-voice-");
+    await new VoiceModelService(whisperOnly, fakeFetch()).ensureModel();
+    const rest = fakeFetch();
+    const service = new VoiceModelService(whisperOnly, { fetchImpl: rest.fetchImpl, files });
+    // Dictation works meanwhile: only the words while talking wait for this.
+    expect(await service.modelReady()).toBe(true);
+    await service.ensureModel();
+    expect(rest.urls).toEqual(LIVE_FILES.map(({ url }) => url));
+    // The voice helper takes this file as the sign that the others are there.
+    expect(rest.urls.at(-1)).toMatch(/\/tokens\.txt$/);
   });
 
   it("never leaves a partial file behind on failure", async () => {

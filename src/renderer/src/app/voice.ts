@@ -1,5 +1,6 @@
 import type { DictationSettings } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
+import type { RecognizerPlace } from "@shared/voice";
 import { DictatedDraft, type DraftTarget } from "../voice/dictatedDraft";
 import { type DictationField, focusedDictationField } from "../voice/dictationFields";
 import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess";
@@ -44,12 +45,15 @@ export type VoiceSlice = {
    */
   voiceField: DictationField | null;
   applyDictation: (setting: DictationSettings) => void;
+  /** Where this computer transcribes; null until it says. */
+  voicePlace: RecognizerPlace | null;
   /** null until the WebGPU/mic capability check settles (D-10 gate). */
   voiceSupported: boolean | null;
   voiceModelReady: boolean | null;
   voiceNotice:
     | null
-    | { kind: "consent" }
+    /** A download to agree to: the models dictation needs, or the one more that shows words live. */
+    | { kind: "consent"; asks: "dictation" | "live-words" }
     | { kind: "download"; fraction: number }
     | { kind: "error"; message: string }
     | { kind: "mic"; line: MicLine }
@@ -112,6 +116,8 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
   /** Runs once every send of an earlier recording has left the box `said` writes into. */
   const inTurn = (said: Dictation, run: () => void) => {
     const own = leaving.indexOf(said);
+    // An older recording has only corrections left, to words that stand already.
+    if (own < 0 && said !== latest) return run();
     const earlier = own < 0 ? leaving : leaving.slice(0, own);
     if (earlier.some(({ field }) => sameBox(field, said.field)))
       behind = [...behind, { said, run }];
@@ -140,7 +146,12 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       .catch((error: unknown) => failed(said, error))
       .then(() => new Promise<void>((resolve) => inTurn(said, resolve)))
       .then(() => {
-        if (said === latest) set({ transcribing: false });
+        said.draft.close();
+        if (said !== latest) return;
+        set({ transcribing: false });
+        if (liveWords !== "missing" || get().voiceNotice) return;
+        liveWords = "offered";
+        set({ voiceNotice: { kind: "consent", asks: "live-words" } });
       });
     return said.ended;
   };
@@ -151,6 +162,8 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       ? latest
       : voiceSends.findLast(({ field }) => goesTo(field, into));
   };
+  // Dictation works without the live model, so its download is offered once a run, never insisted on.
+  let liveWords: "unknown" | "missing" | "offered" = "unknown";
   return {
     recording: false,
     voiceWordsIn: false,
@@ -173,6 +186,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       }
       set({ dictation, pickingDictationKey: false });
     },
+    voicePlace: null,
     voiceSupported: null,
     voiceModelReady: null,
     voiceNotice: null,
@@ -225,7 +239,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       if (voiceModelReady !== true) {
         // First use: the model downloads once, with consent (section 8).
         if (get().voiceNotice?.kind !== "download") {
-          set({ voiceNotice: { kind: "consent" }, voiceField });
+          set({ voiceNotice: { kind: "consent", asks: "dictation" }, voiceField });
         }
         return;
       }
@@ -237,13 +251,24 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         voiceWordsIn: false,
         transcribing: false,
         voiceLimitStop: false,
-        // A line about microphone access stays until a hold works.
-        voiceNotice: s.voiceNotice?.kind === "mic" ? s.voiceNotice : null,
+        // A line about microphone access stays until a hold works, and a download's until it is done.
+        voiceNotice:
+          s.voiceNotice?.kind === "mic" || s.voiceNotice?.kind === "download"
+            ? s.voiceNotice
+            : null,
       }));
       const draft = new DictatedDraft(voiceField ?? main);
+      // Whisper still corrects an earlier recording's words, and adds none.
+      if (latest && !awaited(latest)) latest.draft.close();
       const said: Dictation = { field: voiceField, draft, ended: null, failure: null };
       latest = said;
       const current = () => said === latest;
+      const show = (put: () => boolean) =>
+        inTurn(said, () => {
+          if (!current() && !awaited(said)) draft.close();
+          const voiceWordsIn = put();
+          if (current() && voiceWordsIn !== get().voiceWordsIn) set({ voiceWordsIn });
+        });
       const stopWith = (voiceNotice: ShellState["voiceNotice"]) =>
         set({ recording: false, voiceNotice });
       // macOS's answer, read without asking, says which line goes under the
@@ -258,12 +283,11 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         if (access === "not-determined") set({ voiceNotice: { kind: "mic", line: "asking" } });
         try {
           await voiceController.start({
-            onWords: (piece, words) =>
-              inTurn(said, () => {
-                if (!current() && !awaited(said)) return;
-                const voiceWordsIn = draft.put(piece, words);
-                if (current()) set({ voiceWordsIn });
-              }),
+            onHeard: (piece, words) => show(() => draft.hear(piece, words)),
+            onWords: (piece, words) => show(() => draft.put(piece, words)),
+            onNoLiveModel: () => {
+              if (liveWords === "unknown") liveWords = "missing";
+            },
             onPieceFailed: (error) => failed(said, error),
             awaited: () => awaited(said),
             // The guard finishes the capture like a release, and says so.
@@ -327,6 +351,8 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         }
         await sent;
       } finally {
+        // Whisper corrects nothing in what the box holds next.
+        said.draft.close();
         left(said);
       }
     },

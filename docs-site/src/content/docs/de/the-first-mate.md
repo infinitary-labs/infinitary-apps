@@ -84,7 +84,8 @@ Drück oder halt die Diktiertaste, um zu sprechen.
 Der Hinweis im Nachrichtenfeld nennt sie: „tippen oder rechte ⌥ drücken/halten zum Sprechen“.
 Unter Linux und Windows ist die Taste die rechte Ctrl-Taste.
 Was du sagst, wird auf deinem Computer in Text umgewandelt, und du kannst es vor dem Senden bearbeiten.
-Deine Worte kommen beim Sprechen alle paar Sekunden in die Nachricht, damit du mitlesen kannst; Esc stoppt die Aufnahme und nimmt sie wieder heraus.
+Deine Worte erscheinen in der Nachricht, während du sie sagst, und kleine Korrekturen folgen nach wenigen Sekunden; Esc stoppt die Aufnahme und nimmt sie wieder heraus.
+Auf einem Mac mit Intel-Prozessor kommen sie stattdessen alle paar Sekunden.
 Du kannst so lange sprechen, wie du brauchst. Nach 20 Minuten hört Infinitary auf zuzuhören, behält jedes Wort und sagt es unter dem Nachrichtenfeld; der Tastendruck, mit dem du aufhören wolltest, startet nichts Neues.
 Um die Taste zu ändern oder das Diktat auszuschalten, nutz **Diktat** unter [Einstellungen → Allgemein](/de/settings/#general).
 

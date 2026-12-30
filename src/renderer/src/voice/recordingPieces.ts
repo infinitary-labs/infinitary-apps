@@ -13,23 +13,30 @@ export interface PauseCut {
 }
 
 /**
- * Where a piece ends, so its words are in the message while the person is
- * still talking. Whisper reads a 30 s window however short the clip is, so a
- * shorter piece costs the same time and hears less around each word. A gap
- * under about 200 ms sits inside a phrase or even a word (the p of
- * "después"), and a cut there makes wrong words on both sides. So a piece
- * waits for a breath first, and takes a shorter pause only from someone who
- * gives none.
+ * Where a piece ends while its live words are already in the message. Whisper
+ * only corrects them, so a piece waits for the end of a sentence and stays
+ * inside the 30 s window Whisper reads at once: a longer one costs a second
+ * pass, and a shorter one hears less around each word. A gap under about
+ * 200 ms sits inside a phrase or even a word (the p of "después"), and a cut
+ * there makes wrong words on both sides, so only someone who gives no longer
+ * pause is cut at one.
  */
+export const CORRECTION_CUTS: readonly PauseCut[] = [
+  { fromSeconds: 10, pauseMs: 500 },
+  { fromSeconds: 20, pauseMs: 250 },
+  { fromSeconds: 26, pauseMs: 150 },
+];
+
+/** The same without the live model: Whisper's words are the first to show, so a piece ends sooner. */
 export const FIRST_WORDS_CUTS: readonly PauseCut[] = [
   { fromSeconds: 5, pauseMs: 250 },
   { fromSeconds: 15, pauseMs: 150 },
 ];
 
 /**
- * The same while an earlier piece is still being read by Whisper: pieces are
- * read one at a time, so cutting more of them would only put the text further
- * behind the voice. A piece with no pause ends at PIECE_SECONDS.
+ * Either way, while an earlier piece is still being read by Whisper: pieces
+ * are read one at a time, so cutting more of them would only put its words
+ * further behind the voice. A piece with no pause ends at PIECE_SECONDS.
  */
 export const BEHIND_CUTS: readonly PauseCut[] = [{ fromSeconds: 100, pauseMs: 150 }];
 

@@ -51,7 +51,10 @@ describe('the voice model\'s download (docs/composer.md, "Voice")', () => {
 
   it("asks before the first download, and a hold while it downloads keeps showing its progress", () => {
     state().startRecording();
-    expect(state()).toMatchObject({ recording: false, voiceNotice: { kind: "consent" } });
+    expect(state()).toMatchObject({
+      recording: false,
+      voiceNotice: { kind: "consent", asks: "dictation" },
+    });
 
     state().startVoiceDownload();
     expect(state().voiceNotice).toEqual({ kind: "download", fraction: 0 });
@@ -279,20 +282,74 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     expect(state()).toMatchObject({ transcribing: false, inputText: "" });
   });
 
-  // #2389: the message shows a recording's words before the last of them are
-  // in, so Return pressed right after the release must not leave without those.
+  // #2389: words keep up with the voice. They are in within a few
+  // tenths of the release, so Return pressed in that moment must not leave without them.
   it("holds a send pressed right after the release until the last words are in", async () => {
     await record();
-    listening.onWords(0, "look at the");
+    listening.onHeard(0, "look at the");
     state().acceptRecording(true);
     state().submit();
     await settle();
     expect(send).not.toHaveBeenCalled();
 
-    listening.onWords(1, "failing check");
+    listening.onHeard(0, "look at the failing check");
     transcribed.resolve();
     await settle();
     expect(send).toHaveBeenCalledExactlyOnceWith("look at the failing check");
+  });
+
+  it("corrects words where they stand after the release, and leaves a sent message's box empty", async () => {
+    await record();
+    listening.onHeard(0, "fix the reply row");
+    state().acceptRecording(true);
+    transcribed.resolve();
+    await settle();
+    expect(state()).toMatchObject({ transcribing: false, inputText: "fix the reply row " });
+    listening.onWords(0, "Fix the reply row.");
+    expect(state().inputText).toBe("Fix the reply row. ");
+
+    await record();
+    listening.onHeard(0, "and the docs");
+    state().acceptRecording(true);
+    transcribed.resolve();
+    await settle();
+    state().submit();
+    await settle();
+    expect(send).toHaveBeenCalledExactlyOnceWith("Fix the reply row. and the docs");
+    listening.onWords(0, "And the docs.");
+    // Whisper can hear words in a last piece the live model heard none in.
+    listening.onWords(1, "Thank you.");
+    expect(state().inputText).toBe("");
+  });
+
+  // Someone who downloaded dictation before the live model has only Whisper on disk.
+  it("offers the live model's download once, after a recording that had to do without it", async () => {
+    await record();
+    listening.onNoLiveModel();
+    expect(state().voiceNotice).toBeNull();
+    state().acceptRecording(true);
+    say("fix the reply row");
+    await settle();
+    expect(state().voiceNotice).toEqual({ kind: "consent", asks: "live-words" });
+
+    state().dismissVoiceNotice();
+    await record();
+    listening.onNoLiveModel();
+    state().acceptRecording(true);
+    say("fix the reply row");
+    await settle();
+    expect(state().voiceNotice).toBeNull();
+  });
+
+  it("keeps the live model's download on show while the person dictates on", async () => {
+    const downloading = { kind: "download", fraction: 0.4 } as const;
+    useShellStore.setState({ voiceNotice: downloading });
+    await record();
+    expect(state().voiceNotice).toEqual(downloading);
+    state().acceptRecording(true);
+    say("fix the reply row");
+    await settle();
+    expect(state().voiceNotice).toEqual(downloading);
   });
 
   it("sends nothing when a recording sent straight away cannot be transcribed", async () => {
@@ -479,10 +536,10 @@ describe("a recording into the field that has focus", () => {
     await settle();
     // Focus moving on mid-recording leaves the words where the press began.
     vi.stubGlobal("document", { activeElement: null });
-    listening.onWords(0, "ship it once");
+    listening.onHeard(0, "ship it once");
     expect(reply).toEqual({ text: "ship it once ", focused: 0 });
     state().acceptRecording(true);
-    listening.onWords(1, "checks pass");
+    listening.onHeard(0, "ship it once checks pass");
     transcribed.resolve();
     await settle();
 

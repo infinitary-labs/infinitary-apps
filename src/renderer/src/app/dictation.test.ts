@@ -27,7 +27,7 @@ describe("dictation off", () => {
       voiceSupported: true,
       voiceModelReady: true,
       recording: true,
-      voiceNotice: { kind: "consent" },
+      voiceNotice: { kind: "consent", asks: "dictation" },
     });
     useShellStore.getState().applyDictation({ enabled: false, key: "MetaRight" });
     useShellStore.getState().startRecording();

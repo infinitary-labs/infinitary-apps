@@ -187,7 +187,7 @@ import {
   speechPlace,
   withFailuresLogged,
 } from "./voice/voiceHelper";
-import { VoiceModelService } from "./voice/voiceModelService";
+import { LIVE_FILES, VoiceModelService, WHISPER_FILES } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
 import {
   appWindows,
@@ -1068,7 +1068,12 @@ export async function startApp(
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.
-      const voiceModel = new VoiceModelService(join(dataDir, "models"));
+      const voiceModel = new VoiceModelService(join(dataDir, "models"), {
+        // The live model runs in the voice helper alone, so a computer whose
+        // window transcribes is not asked to download it.
+        files: async () =>
+          (await voicePlace()) === "helper" ? [...WHISPER_FILES, ...LIVE_FILES] : WHISPER_FILES,
+      });
       // The voice helper (docs/architecture.md section 8): Whisper in a
       // process of its own, started on the first recording. A development
       // run may name another entry that speaks its messages, as the

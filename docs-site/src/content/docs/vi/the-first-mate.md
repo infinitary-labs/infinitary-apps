@@ -84,7 +84,8 @@ Nhấn hoặc giữ phím đọc chính tả để nói.
 Gợi ý trong ô tin nhắn nêu tên phím đó: “nhập chữ, hoặc nhấn giữ phím ⌥ phải để nói”.
 Trên Linux và Windows, phím đó là Ctrl phải.
 Những gì bạn nói được chuyển thành chữ ngay trên máy tính của bạn, và bạn có thể sửa trước khi gửi.
-Lời của bạn được đưa vào tin nhắn mỗi vài giây trong lúc bạn nói, để bạn có thể đọc theo; Esc dừng ghi âm và xóa chúng đi.
+Lời của bạn hiện trong tin nhắn ngay khi bạn nói, và những chỗ sai nhỏ được sửa sau vài giây; Esc dừng ghi âm và xóa chúng đi.
+Trên máy Mac dùng Intel, lời của bạn hiện ra mỗi vài giây.
 Bạn có thể nói lâu bao nhiêu tùy ý. Sau 20 phút, Infinitary ngừng nghe, giữ lại mọi lời và báo điều đó dưới ô tin nhắn; lần nhấn phím bạn định dùng để dừng sẽ không bắt đầu gì mới.
 Để đổi phím, hoặc tắt đọc chính tả, hãy dùng **Đọc chính tả** trong [Cài đặt → Chung](/vi/settings/#general).
 

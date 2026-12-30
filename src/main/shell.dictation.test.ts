@@ -120,6 +120,7 @@ describe("dictation in a view of another computer", () => {
       "inf:voice:recognizer",
       "inf:voice:warm-up",
       "inf:voice:transcribe",
+      "inf:voice:listen",
     ] as const)
       expect(invokeContract[name].surface, name).toBe("host");
   });

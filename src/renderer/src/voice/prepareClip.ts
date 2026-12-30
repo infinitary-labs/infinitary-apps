@@ -1,4 +1,4 @@
-import type { PcmClip, PcmRequest } from "./pcm.worker";
+import type { PcmClip, PcmRequest, PcmSound } from "./pcm.worker";
 
 type Waiting = { resolve: (clip: PcmClip) => void; reject: (error: Error) => void };
 
@@ -12,14 +12,20 @@ export class ClipPreparer {
   private readonly waiting: Waiting[] = [];
   private closed = false;
 
-  constructor(sampleRate: number, maxPreRoll: number) {
+  /** `onSound` hears the capture as it goes; a piece's last sound comes before the piece itself. */
+  constructor(
+    sampleRate: number,
+    maxPreRoll: number,
+    onSound: (sound: PcmSound) => void = () => {},
+  ) {
     this.worker.onerror = (event) => {
       const error = new Error(event.message || "The recording could not be prepared.");
       if (this.waiting.length === 0) this.startupError = error;
       else this.fail(error);
     };
-    this.worker.onmessage = (event: MessageEvent<PcmClip>) => {
-      this.waiting.shift()?.resolve(event.data);
+    this.worker.onmessage = ({ data }: MessageEvent<PcmClip | PcmSound>) => {
+      if ("sound" in data) return onSound(data);
+      this.waiting.shift()?.resolve(data);
       if (this.closed && this.waiting.length === 0) this.worker.terminate();
     };
     this.send({ type: "init", sampleRate, maxPreRoll });

@@ -11,8 +11,8 @@ import { messageBox, messageBoxLocator } from "./prompt";
 import { openSize, openWindow } from "./window";
 
 /**
- * Words land in the draft every few seconds while the person is still
- * talking (outside issue #2389; docs/composer.md, "Talking for a long time"):
+ * Words show in the draft as the person says them and are corrected a piece
+ * at a time (outside issue #2389; docs/composer.md, "Talking for a long time"):
  * each piece follows the one before it wherever the caret stood, the draft
  * is there to be read, and its newest line stays in view. Only a real field
  * shows this: a value set by script moves its caret to the end.
@@ -53,12 +53,19 @@ test("pieces land one after another mid-draft, readable and in view, and Escape 
 
   await startTalking();
   await expect.poll(() => getComputedStyle(box).opacity).toBe("0.55");
+  listening?.onHeard(0, "first the");
+  await expect.poll(() => box.selectionEnd).toBe("Plan the release: first the".length);
+  listening?.onHeard(0, "first the nodes");
+  listening?.onHeard(1, "then the");
+  await expect.poll(() => box.value).toBe("Plan the release: first the nodes then the then rest.");
   listening?.onWords(0, "first the notes,");
-  await expect.poll(() => box.selectionEnd).toBe("Plan the release: first the notes,".length);
   listening?.onWords(1, "then the build.");
   await expect
     .poll(() => box.value)
     .toBe("Plan the release: first the notes, then the build. then rest.");
+  await expect
+    .poll(() => box.selectionEnd)
+    .toBe("Plan the release: first the notes, then the build.".length);
   await expect.poll(() => getComputedStyle(box).opacity).toBe("1");
   expect(box.readOnly).toBe(true);
 
@@ -71,7 +78,7 @@ test("pieces land one after another mid-draft, readable and in view, and Escape 
   await startTalking();
   for (let piece = 0; piece < 12; piece++) {
     const before = box.value.length;
-    listening?.onWords(
+    listening?.onHeard(
       piece,
       "The English forwarded to the French baskets of flowers to greet the arrival of the young princess.",
     );

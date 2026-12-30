@@ -134,7 +134,8 @@ Screen readers hear the count at band changes.
 Recall and failed sends preserve file chips.
 
 Recording keeps the draft: the text stays, read-only, and the foot row becomes abandon · waveform · accept · submit.
-The words land every few seconds while the person talks, so the draft is dimmed to 55% only until the first of them are in it, then stands at full strength to be read, its newest line in view.
+The words land as they are said, so the draft is dimmed to 55% only until the first of them are in it, then stands at full strength to be read, its newest line in view.
+A correction replaces its words in place, with no highlight and no motion, and a caret after them keeps its place in the text.
 With an empty draft the text row folds away, so recording from an empty input is the one-row waveform pill.
 The transcript lands at the caret, with a space before it only when the character before is not already a space (or the start), and a space after it only when the next character is not a space or closing punctuation.
 Esc abandons: the words of that recording come back out, and the draft from before it stays.
@@ -157,7 +158,7 @@ A trailing line break stays in the draft while typing.
 Under the pill: the quiet notice strip, at the pill's own width (edges aligned, `box-sizing: border-box`), `--bg-1` on a `--line-1` hairline, `--radius-m`, one `--text-sm` `--fg-2` sentence or two and at most two `sm` buttons on the right (ghost for the way out, primary for the acknowledgement).
 It hangs in its own container below the input, keeping the input in place while the notice fits beneath it.
 When a refusal needs more room, the input lifts enough to keep the whole notice in the window, and first-launch setup stays above the input in its own scrolling band.
-It carries the voice model's download consent, progress and errors, microphone access (macOS asking, which clears by itself once answered; access off, with "Close" / "Open System Settings", and on Linux naming the desktop's privacy settings with "Close" alone; a computer whose administrator decides, with "Close"), the recording guard's stop after 20 minutes of talk, with "Close", the first launch's Diagnostics disclosure ("Turn off" / "OK"), and the composer's own line (one ghost "Dismiss notice") when it kept what the captain typed or pasted instead of taking it: "Up to 4 pictures per message.", "That picture is over 5 MB.", "Too long to send.
+It carries the voice model's download consent, the offer of the one more download that shows words live ("Not now" / "Download", after a recording, once a run of the window), progress and errors, microphone access (macOS asking, which clears by itself once answered; access off, with "Close" / "Open System Settings", and on Linux naming the desktop's privacy settings with "Close" alone; a computer whose administrator decides, with "Close"), the recording guard's stop after 20 minutes of talk, with "Close", the first launch's Diagnostics disclosure ("Turn off" / "OK"), and the composer's own line (one ghost "Dismiss notice") when it kept what the captain typed or pasted instead of taking it: "Up to 4 pictures per message.", "That picture is over 5 MB.", "Too long to send.
 Trim it, or paste the long part so it goes as a file." and "That message did not send.", "Up to 4 files per message." and "That text is over 5 MB."
 The same line says when a change made anywhere in the window is made but the disk did not confirm its save: "This change is made, but the disk did not confirm it was saved.
 A power cut could undo it."

@@ -5,6 +5,7 @@ import {
   createRecognizerHandler,
   type HalfPrecisionRequest,
   type HalfPrecisionResponse,
+  LIVE_MODEL_ID,
   type RecognizerLogLine,
   type RecognizerRequest,
   type RecognizerResponse,
@@ -17,6 +18,7 @@ import {
 } from "@shared/voiceRecognizer";
 import { speechCheck } from "../../core/call/speechDetector";
 import { type ProbeLibrary, runsHalfPrecision } from "./halfPrecisionProbe";
+import { createListenHandler, type LiveLibrary, loadLiveRecognizer } from "./liveRecognizer";
 
 /**
  * The voice helper's entry (docs/architecture.md section 8): Whisper in a
@@ -28,7 +30,8 @@ import { type ProbeLibrary, runsHalfPrecision } from "./halfPrecisionProbe";
  * what that library can do (`SpeechAbilityRequest`), it answers the
  * providers it lists without opening a graphics device; asked whether the
  * card can run the model (`HalfPrecisionRequest`), it opens one for a single
- * small step, never the model.
+ * small step, never the model. The main process keeps a second one of these
+ * for the live model alone, which runs on the processor (`ListenRequest`).
  *
  * The models directory arrives as the last argument; the weights are read
  * from disk there and nowhere else. The argument before it is a call's speech
@@ -136,6 +139,13 @@ async function load(): Promise<Transcriber | null> {
 
 const handle = createRecognizerHandler(load, log, speechCheck(speechModelPath));
 
+const listen = createListenHandler(async () =>
+  loadLiveRecognizer(
+    join(modelsDir, LIVE_MODEL_ID),
+    (await import("onnxruntime-node")) as unknown as LiveLibrary,
+  ),
+);
+
 parentPort?.on("message", ({ data }) => {
   if (data.type === "ability") {
     void libraryProviders().then((providers) =>
@@ -149,5 +159,6 @@ parentPort?.on("message", ({ data }) => {
     );
     return;
   }
-  void handle(data).then((response) => parentPort.postMessage(response));
+  const answer = data.type === "listen" ? listen(data) : handle(data);
+  void answer.then((response) => parentPort.postMessage(response));
 });

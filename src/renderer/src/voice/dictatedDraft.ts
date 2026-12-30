@@ -9,33 +9,60 @@ export type DraftTarget = {
   focus: () => void;
 };
 
+/** One piece's words, whether Whisper wrote them, and how many of their characters the person made their own. */
+type Piece = { words: string; read: boolean; theirs: number };
+
 /**
  * One recording's words in a draft (docs/composer.md, "Voice"). They stand
- * in one place that grows with each piece, while the person's typing around
- * them moves that place along. Words the person edits, sends or deletes are
- * theirs from then on, and later ones go in at the caret.
+ * in one place that is written again as more are heard and as Whisper
+ * corrects them, while the person's typing around them moves that place
+ * along. Words the person edits, sends or deletes are theirs from then on,
+ * and later ones go in at the caret.
  */
 export class DictatedDraft {
-  /** The words that are still the recording's own, by piece. */
-  private words: string[] = [];
+  private readonly pieces: Piece[] = [];
   /** The draft as it was last written, and where this recording's words are in it, with the spaces put around them. */
   private place: { text: string; start: number; end: number } | null = null;
+  private closed = false;
 
   constructor(private target: DraftTarget) {}
 
-  /** Puts in a piece's words. Answers whether any of the recording's words are in the draft. */
+  /** Puts in what the live model has heard so far of a piece. Once Whisper's words are in, it is late, and dropped. */
+  hear(piece: number, words: string): boolean {
+    return this.show(piece, words, false);
+  }
+
+  /** Puts in a piece's words as Whisper reads them. Answers whether any of the recording's words are in the draft. */
   put(piece: number, words: string): boolean {
+    return this.show(piece, words, true);
+  }
+
+  private show(index: number, words: string, read: boolean): boolean {
     this.follow();
-    this.words[piece] = words.trim();
-    this.write();
+    // A piece nobody spoke in has no words to put, and the ones after it still do.
+    while (this.pieces.length <= index) this.pieces.push({ words: "", read: false, theirs: 0 });
+    const piece = this.pieces[index] as Piece;
+    const gone = this.closed && !this.place;
+    const settled = read ? piece.theirs > 0 : piece.read;
+    if (!gone && !settled) {
+      Object.assign(piece, { words, read });
+      this.write();
+    }
     return this.place !== null;
+  }
+
+  /** The recording is over, or its words were sent: from now on they only change where they still stand. */
+  close(): void {
+    this.follow();
+    this.closed = true;
   }
 
   /** Takes the words back out, except those the person has made their own. */
   takeBack(): void {
     this.follow();
-    this.words = [];
+    for (const piece of this.pieces) piece.theirs = piece.words.length;
     this.write();
+    this.close();
   }
 
   /** The draft is leaving the page, if it is this one: later words go to `target`. */
@@ -51,7 +78,7 @@ export class DictatedDraft {
   }
 
   private handOver(): void {
-    this.words = [];
+    for (const piece of this.pieces) piece.theirs = piece.words.length;
     this.place = null;
   }
 
@@ -83,7 +110,10 @@ export class DictatedDraft {
   }
 
   private write(): void {
-    const words = this.words.filter(Boolean).join(" ");
+    const words = this.pieces
+      .map(({ words, theirs }) => words.slice(theirs).trim())
+      .filter(Boolean)
+      .join(" ");
     const { text, caret } = this.target.read();
     if (!this.place && !words) return;
     const at = Math.min(caret ?? text.length, text.length);

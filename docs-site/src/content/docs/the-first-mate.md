@@ -84,7 +84,8 @@ Press or hold the dictation key to talk.
 The hint in the message box names it: "type, or press/hold right ⌥ to talk".
 On Linux and Windows the key is right Ctrl.
 What you say is turned into text on your computer, and you can edit it before sending.
-Your words go into the message every few seconds while you talk, so you can read along; Esc stops the recording and takes them back out.
+Your words show in the message as you say them, and small corrections follow within seconds; Esc stops the recording and takes them back out.
+On an Intel Mac they come every few seconds instead.
 You can talk for as long as you need. After 20 minutes Infinitary stops listening, keeps every word and says so under the message box; the press you meant as stop starts nothing new.
 To change the key, or turn dictation off, use **Dictation** in [Settings → General](/settings/#general).
 

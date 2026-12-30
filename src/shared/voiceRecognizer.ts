@@ -10,10 +10,16 @@
  * `RecognizerClient`.
  */
 
-import type { RecognizerFailure, RecognizerPlace } from "./voice";
+import type { HeardWords, RecognizerFailure, RecognizerPlace } from "./voice";
 
 /** The model's id, and its folder under the models directory. */
 export const WHISPER_MODEL_ID = "whisper-large-v3-turbo";
+
+/** The model that hears words while the person talks, and its folder beside Whisper's. */
+export const LIVE_MODEL_ID = "nemotron-3.5-asr-streaming-0.6b-320ms-int8";
+
+/** What each model's download comes to in gigabytes, as the person is asked about it. */
+export const VOICE_DOWNLOAD_GB = { whisper: 1.6, live: 0.7 } as const;
 
 /** The sample rate Whisper expects: 16kHz mono. */
 export const WHISPER_SAMPLE_RATE = 16_000;
@@ -100,14 +106,29 @@ export type SpeechAbilityResponse = { id: number; type: "ability"; providers: st
 export type HalfPrecisionRequest = { id: number; type: "half-precision" };
 export type HalfPrecisionResponse = { id: number; type: "half-precision"; runs: boolean | null };
 
+/**
+ * The next sound of a stream the live model is hearing. `from` counts the
+ * samples of the stream already sent, so 0 opens one, and a helper that
+ * started again in the middle knows it missed the start.
+ */
+export type ListenRequest = {
+  id: number;
+  type: "listen";
+  audio: Float32Array;
+  from: number;
+  last: boolean;
+};
+
 export type RecognizerRequest =
   | { id: number; type: "init" }
-  | { id: number; type: "transcribe"; audio: Float32Array };
+  | { id: number; type: "transcribe"; audio: Float32Array }
+  | ListenRequest;
 
 /** Messages a recognizer sends back, keyed to the matching request. */
 export type RecognizerResponse =
   | { id: number; type: "ready" }
   | { id: number; type: "result"; text: string }
+  | { id: number; type: "heard"; words: HeardWords }
   | { id: number; type: "error"; message: string };
 
 /**
@@ -384,6 +405,9 @@ export function createRecognizerHandler(
   };
 
   const handle = async (request: RecognizerRequest): Promise<RecognizerResponse> => {
+    // Whisper reads whole pieces; a stream is the live model's (`createListenHandler`).
+    if (request.type === "listen")
+      return { id: request.id, type: "heard", words: { none: "lost" } };
     try {
       const asr = await transcriber();
       if (request.type === "init") {
@@ -460,9 +484,12 @@ export function recognizerTimedOut(limitMs: number): Error {
 }
 
 type Pending = {
-  resolve: (text: string) => void;
+  resolve: (response: RecognizerResponse) => void;
   reject: (error: Error) => void;
 };
+
+/** A request without its id, which the client gives it. */
+type Unsent<Request> = Request extends { id: number } ? Omit<Request, "id"> : never;
 
 /**
  * Holds one recognizer: started on the first request, released after
@@ -500,8 +527,15 @@ export class RecognizerClient {
   }
 
   /** Transcribes 16 kHz mono PCM to text. */
-  transcribe(audio: Float32Array): Promise<string> {
-    return this.send({ type: "transcribe", audio });
+  async transcribe(audio: Float32Array): Promise<string> {
+    const response = await this.send({ type: "transcribe", audio });
+    return response.type === "result" ? response.text : "";
+  }
+
+  /** Every word of a stream so far, `audio` included (`ListenRequest`). */
+  async listen(audio: Float32Array, from: number, last: boolean): Promise<HeardWords> {
+    const response = await this.send({ type: "listen", audio, from, last });
+    return response.type === "heard" ? response.words : { none: "lost" };
   }
 
   /** Ends the recognizer now; anything pending fails with `error`. */
@@ -564,8 +598,7 @@ export class RecognizerClient {
         if (!pending) return;
         this.pending.delete(response.id);
         if (response.type === "error") pending.reject(new RecognizerError(response.message));
-        else if (response.type === "result") pending.resolve(response.text);
-        else pending.resolve("");
+        else pending.resolve(response);
         this.limitOldest();
         this.releaseWhenIdle();
       },
@@ -578,9 +611,7 @@ export class RecognizerClient {
     return holder.connection;
   }
 
-  private send(
-    request: { type: "init" } | { type: "transcribe"; audio: Float32Array },
-  ): Promise<string> {
+  private send(request: Unsent<RecognizerRequest>): Promise<RecognizerResponse> {
     this.cancelIdle();
     const id = this.nextId++;
     return new Promise((resolve, reject) => {

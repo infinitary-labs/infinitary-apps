@@ -1,7 +1,7 @@
 import { mkdir, open, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 import type { VoiceDownloadProgress } from "@shared/voice";
-import { WHISPER_MODEL_ID } from "@shared/voiceRecognizer";
+import { LIVE_MODEL_ID, WHISPER_MODEL_ID } from "@shared/voiceRecognizer";
 
 /** The transformers.js model id; also the on-disk folder name under `modelsDir`. */
 export const VOICE_MODEL_ID = WHISPER_MODEL_ID;
@@ -48,6 +48,21 @@ export const VOICE_MODEL_FILE_BYTES: Readonly<Record<VoiceModelFile, number>> = 
   "onnx/decoder_model_merged_q4.onnx": 334_147_222,
 };
 
+/**
+ * The model that hears words while the person talks (./liveRecognizer.ts), as
+ * sherpa-onnx's maintainer exported it, pinned and sized the same way. Its
+ * table of words comes last, so its presence means the rest is there.
+ */
+const LIVE_MODEL_REPO =
+  "csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-320ms-int8-2026-06-11";
+const LIVE_MODEL_REVISION = "424ce58898995b713f84341f2e1492f9207a26aa";
+const LIVE_MODEL_FILE_BYTES = {
+  "encoder.int8.onnx": 657_601_518,
+  "decoder.int8.onnx": 14_978_075,
+  "joiner.int8.onnx": 9_504_438,
+  "tokens.txt": 131_440,
+};
+
 /** One file of a model: where it comes from, where it goes and its exact size. */
 export type ModelFile = { model: string; file: string; url: string; bytes: number };
 
@@ -64,11 +79,20 @@ const filesOf = (
     bytes: size,
   }));
 
+/** Whisper, whose words stay. Without it there is no dictation. */
 export const WHISPER_FILES: readonly ModelFile[] = filesOf(
   VOICE_MODEL_ID,
   VOICE_MODEL_REPO,
   VOICE_MODEL_REVISION,
   VOICE_MODEL_FILE_BYTES,
+);
+
+/** The live model. Without it words come a piece at a time, as Whisper reads them. */
+export const LIVE_FILES: readonly ModelFile[] = filesOf(
+  LIVE_MODEL_ID,
+  LIVE_MODEL_REPO,
+  LIVE_MODEL_REVISION,
+  LIVE_MODEL_FILE_BYTES,
 );
 
 /**
@@ -87,8 +111,8 @@ type VoiceModelDeps = {
 };
 
 /**
- * Owns the on-disk Whisper model: knows whether it is
- * fully present, downloads it once from the pinned HuggingFace revision into
+ * Owns the voice models on disk: knows whether Whisper is
+ * fully present, downloads what is missing once from the pinned HuggingFace revisions into
  * `userData/models/`, and resolves `app-model://` requests to safe on-disk
  * paths. Only the main process touches the network; the voice helper reads
  * the files from disk, and the window's worker (an Intel Mac) over the

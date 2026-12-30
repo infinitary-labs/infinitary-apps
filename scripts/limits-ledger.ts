@@ -765,6 +765,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "never met: one model request takes four pictures (`oneRequestOfRows`); the rest go in the next",
     ),
   },
+  "src/main/voice/liveRecognizer.ts": {
+    MAX_TOKENS_PER_FRAME: outside(
+      "the model's own training code stops at 10; the words past it on that 80 ms come from Whisper's reading",
+    ),
+  },
+  "src/main/voice/speechFeatures.ts": {
+    LOG_FLOOR: outside(
+      "the smallest value the model was trained on; quieter sound reads as silence, as it did in training",
+    ),
+  },
   "src/shared/voice.ts": {
     VOICE_CLIP_MAX_SAMPLES: physical("never met: capture stops at 120 s; past it, refused as too long"),
   },

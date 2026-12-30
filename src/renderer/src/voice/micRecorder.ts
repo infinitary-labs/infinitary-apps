@@ -1,5 +1,5 @@
 import captureWorkletUrl from "./captureWorklet.js?url";
-import type { PcmClip } from "./pcm.worker";
+import type { PcmClip, PcmSound } from "./pcm.worker";
 import { ClipPreparer } from "./prepareClip";
 import { type PauseCut, RecordingPieces } from "./recordingPieces";
 
@@ -30,8 +30,9 @@ const PRE_ROLL_MS = 300;
  * Continuous microphone capture for hold-to-talk. Opens
  * the mic once and keeps a short rolling pre-roll buffer of raw PCM;
  * `beginCapture`/`endCapture` bracket the utterance and prepend the
- * pre-roll. A long utterance is handed out in pieces as it goes
- * (`onPiece`), and the recording guard ends it (`onLimitReached`). Capture runs in an AudioWorklet on the audio thread so a busy
+ * pre-roll. Its sound is handed out as it comes (`onSound`), a long one
+ * also in pieces (`onPiece`), and the recording guard ends it
+ * (`onLimitReached`). Capture runs in an AudioWorklet on the audio thread so a busy
  * main thread cannot drop samples; frames arrive as Float32 PCM. Audio
  * lives only in these in-memory buffers and is discarded after
  * transcription - it never touches disk (decision D-13).
@@ -52,6 +53,8 @@ export class MicRecorder {
   private pieces: RecordingPieces | null = null;
   /** A piece of the recording is cut off and on its way; capture goes on. */
   onPiece: ((clip: Promise<PcmClip>) => void) | null = null;
+  /** The recording's sound at 16 kHz, a tenth of a second at a time, the last of it after the release. */
+  onSound: ((sound: PcmSound) => void) | undefined;
   /** Where a piece may end now, asked at every frame. */
   cuts: () => readonly PauseCut[] = () => [];
   /** The recording guard ended capture; the owner finishes it like a release. */
@@ -77,7 +80,7 @@ export class MicRecorder {
       await ctx.resume().catch(() => {});
       this.maxPreRoll = Math.round((ctx.sampleRate * PRE_ROLL_MS) / 1000);
       this.pieces = new RecordingPieces(ctx.sampleRate);
-      this.clipPreparer = new ClipPreparer(ctx.sampleRate, this.maxPreRoll);
+      this.clipPreparer = new ClipPreparer(ctx.sampleRate, this.maxPreRoll, this.onSound);
 
       const source = ctx.createMediaStreamSource(stream);
       this.source = source;
@@ -181,6 +184,7 @@ export class MicRecorder {
     this.capturing = false;
     this.pieces = null;
     this.onPiece = null;
+    this.onSound = undefined;
     this.onLimitReached = null;
   }
 }

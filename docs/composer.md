@@ -503,37 +503,49 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
 - Recording keeps the draft on screen, read-only; the foot row becomes abandon · waveform · accept · submit.
   The draft stands dimmed until the recording's first words are in it (`voiceWordsIn`), then at full strength, so they can be read while more come.
   From an empty field the text row folds away, so the pill is the one-row waveform it always was.
+- The words show as they are said, about 0.4 seconds behind the voice on an M4 (`docs/architecture.md` section 8, "Words while the person talks").
+  Whisper's reading of each piece takes their place a few seconds later.
+  The recording ends when its last live words are in, or Whisper's where the live model stopped answering.
+  Whisper's last corrections land in the draft about 2 seconds after that, while the person may already be typing.
 - The field reports its caret (`onSelect`, blur) into `inputCaret`.
-  A recording's words stand in one place in the draft (`DictatedDraft`, `src/renderer/src/voice/dictatedDraft.ts`), which starts at the caret and grows with each piece.
+  A recording's words stand in one place in the draft (`DictatedDraft`, `src/renderer/src/voice/dictatedDraft.ts`), which starts at the caret and is written again as more are heard and corrected.
   `insertVoiceTranscript(draft, caret, transcript)` writes them,
   with a space before them only when the character before is not a space,
   an opening bracket or the start,
   and a space after them only when the next character is not a space or closing punctuation.
   The caret lands after them, scrolled into view, through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
   Words landing while the recording goes on place the caret the same way and leave the focus where it is.
-- Typing before or after the words moves their place along.
-  Words the person edits are theirs, and later ones go in at the caret.
+- Typing before or after the words moves their place along, and corrections still land.
+  Words the person edits are theirs: nothing corrects them any more, nor comes back into a draft that was sent or cleared.
 - A submit from the recording, or in the moment its last words are still coming, waits for them and sends.
   A recording begun before it has gone neither stops it nor joins it.
+  It does not wait for Whisper, so a message sent within about 2 seconds of the stop goes out with the live words Whisper had not yet corrected.
 - Typing still holds the listening state; Esc abandons a recording, takes out every word it put in, and never clears what was there before.
+- The first use asks before the download, and names its size: 2.3 GB for both models, or 1.6 GB on a computer whose window transcribes, which has no live words (`VOICE_DOWNLOAD_GB`).
+  A computer that already has Whisper is offered the live model's 0.7 GB after a recording, once a run of the window; until then its words come a piece at a time.
 
 ### Talking for a long time
 
 A recording has no practical length limit: it is read in pieces of at most two minutes while the microphone stays open (`RecordingPieces`, `src/renderer/src/voice/recordingPieces.ts`).
-From 5 seconds into a piece, the piece ends at the first pause of 250 ms, so its words show while the person is still talking (`FIRST_WORDS_CUTS`).
-A shorter gap can fall inside a phrase or a word, and a cut there makes wrong words on both sides, so a 150 ms pause ends a piece only from 15 seconds in, for someone who takes no breath.
+With live words in the message, a piece only decides when Whisper corrects them.
+So it ends at the first pause of 500 ms from 10 seconds in, which is most often the end of a sentence.
+It ends at one of 250 ms from 20 seconds in, and at one of 150 ms from 26 seconds in (`CORRECTION_CUTS`).
+That keeps it inside the 30 seconds Whisper reads in one pass.
+Without them Whisper's words are the first to show, so a piece ends at a pause of 250 ms from 5 seconds in, and at one of 150 ms from 15 seconds in (`FIRST_WORDS_CUTS`).
+A gap of 150 ms can fall inside a phrase or a word, and a cut there makes wrong words on both sides, so only someone who takes no longer breath is cut at one.
 While an earlier piece is still being transcribed,
 a piece ends at the first pause of 150 ms from 100 seconds in (`BEHIND_CUTS`),
-so a slow computer puts words in less often instead of falling further behind the voice.
+so a slow computer reads fewer, longer pieces instead of falling further behind the voice.
 A piece with no pause ends at two minutes.
 The PCM worker hands the piece over and keeps capturing (`cut`), and each piece's words go in as soon as they come back, in the order they were spoken, while listening goes on.
-So the wait after the stop is that of the last piece alone, and a submit from the recording sends every piece's words.
+So the wait after the stop is that of the last live words, or of the last piece where there are none, and a submit from the recording sends every piece's words.
 Each piece is decoded in the language Whisper hears in its first 30 seconds, so a talk that changes language changes with it from the next piece.
-A piece that cannot be transcribed says so under the field, and listening goes on.
+A piece that cannot be transcribed keeps its live words; one without any says so under the field, and listening goes on.
 A send that waits for that recording is then not made, whichever piece failed: the draft stays with the line under it, and the next send takes it as it stands.
 A recording guard ends a recording left on by mistake after 20 minutes, about the main message's 20,000 characters at 150 words a minute: the last piece's words still land, and a line under the field says it stopped, with Close.
 In tap mode the next press of the key is the stop the person meant, so it opens nothing and drops nothing; a hold that runs into the guard ends at its release, and the press after either starts talking again.
-Abandoning a recording, or a newer one replacing it, drops its pieces still coming back, except those a send waits for (`voiceSends`).
+A newer recording lets Whisper finish correcting the words the one before it put in, and drops words of its that had not come in yet, except those a send waits for (`voiceSends`).
+Abandoning a recording drops its pieces still coming back.
 Abandoning also takes the words already put in back out, except those the person has edited since.
 
 ### Where the words go

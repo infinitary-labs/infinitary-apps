@@ -121,7 +121,7 @@ export type IpcOptions = {
   /** Where this computer transcribes, asked once per run, and the voice helper that does it there. */
   voice: {
     place: () => Promise<RecognizerPlace>;
-    helper: Pick<VoiceHelper, "warmUp" | "transcribe">;
+    helper: Pick<VoiceHelper, "warmUp" | "transcribe" | "listen">;
     /** Keeps a line in the app's voice log. */
     log: (line: string) => void;
   };
@@ -814,6 +814,9 @@ export function registerIpc(options: IpcOptions): void {
     await voice.helper.warmUp();
     return { ok: true as const };
   });
+  handleInvoke("inf:voice:listen", rendererSource, (_event, audio, from, last) =>
+    voice.helper.listen(audio, from, last),
+  );
   handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => {
     try {
       return { text: await voice.helper.transcribe(audio) };

@@ -240,6 +240,7 @@ import type {
 import type { UsageWrappedQuery } from "./usageReadArgs";
 import type { UsageWrappedRefusal } from "./usageWrapped";
 import type {
+  HeardWords,
   MicAccess,
   RecognizerFailure,
   RecognizerPlace,
@@ -1428,6 +1429,8 @@ export type FirstmateApi = SignInsApi & {
       message: string;
     }) => Promise<{ ok: true }>;
     transcribe: (audio: Float32Array) => Promise<{ text: string } | { failure: RecognizerFailure }>;
+    /** The next sound of a recording still being spoken; `from` counts the samples sent before it. */
+    listen: (audio: Float32Array, from: number, last: boolean) => Promise<HeardWords>;
     onProgress: (listener: (progress: VoiceDownloadProgress) => void) => () => void;
     /** Whether calls are offered here (docs/live-voice.md, "Where calls are offered"). */
     callShown: () => Promise<{ shown: boolean }>;

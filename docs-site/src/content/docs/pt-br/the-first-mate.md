@@ -84,7 +84,8 @@ Pressione ou segure a tecla de ditado para falar.
 A dica na caixa de mensagem diz qual é: “digite, ou pressione/segure o ⌥ direito para falar”.
 No Linux e no Windows, a tecla é o Ctrl direito.
 O que você diz vira texto no seu próprio computador, e você pode editá-lo antes de enviar.
-Suas palavras entram na mensagem a cada poucos segundos enquanto você fala, para você poder ir lendo; Esc interrompe a gravação e as retira.
+Suas palavras aparecem na mensagem conforme você fala, e pequenas correções chegam em segundos; Esc interrompe a gravação e as retira.
+Em um Mac com Intel, elas aparecem a cada poucos segundos.
 Você pode falar o quanto precisar. Depois de 20 minutos o Infinitary para de ouvir, mantém cada palavra e avisa abaixo da caixa de mensagem; o toque que você quis dar para parar não começa nada novo.
 Para trocar a tecla ou desativar o ditado, use **Ditado** em [Ajustes → Geral](/pt-br/settings/#general).
 

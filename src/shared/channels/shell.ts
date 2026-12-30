@@ -18,6 +18,7 @@ import { keptDraftSchema, lentDraftSchema, mainDraftSchema } from "../overlayDra
 import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
+  heardWordsSchema,
   micAccessSchema,
   recognizerFailureSchema,
   recognizerPlaceSchema,
@@ -556,6 +557,15 @@ export const shellChannels = {
       z.object({ text: z.string() }),
       z.object({ failure: recognizerFailureSchema }),
     ]),
+  },
+  // The next sound of a recording still being spoken, held in memory only
+  // (D-13), and every word heard in it so far (`ListenRequest`,
+  // src/shared/voiceRecognizer.ts).
+  "inf:voice:listen": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([voiceClipSchema, z.number().int().min(0), z.boolean()]),
+    response: heardWordsSchema,
   },
   // A failure of the window's own recognizer, for the voice log
   // (AppPaths.voiceLogPath): its request and the speech library's error,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BEHIND_CUTS,
+  CORRECTION_CUTS,
   FIRST_WORDS_CUTS,
   PIECE_SECONDS,
   RECORDING_LIMIT_SECONDS,
@@ -9,9 +10,9 @@ import {
 
 // INF-12338's answer: a recording keeps listening past two minutes in
 // pieces, each ending in a pause where it can, and only a much longer guard
-// ends it. #2389: the words show while the person is still talking, so a
-// piece ends early unless the one before it is still being transcribed
-// (docs/composer.md, "Talking for a long time").
+// ends it. #2389: the words show while the person is still talking, so
+// without the live model a piece ends early unless the one before it is still
+// being transcribed (docs/composer.md, "Talking for a long time").
 
 /** The capture worklet's frame: 1024 mono samples at the microphone's 48 kHz. */
 const RATE = 48_000;
@@ -91,6 +92,23 @@ describe("a recording's pieces", () => {
     expect(first?.verdict).toBe("piece");
     expect(first?.seconds).toBeGreaterThan(15.1);
     expect(first?.seconds).toBeLessThan(15.2);
+  });
+
+  // #2389 asks for words that keep up with the voice: with those on screen a
+  // piece only feeds their correction, and Whisper reads 30 s at a time.
+  it("with live words on screen, waits for the end of a sentence and never fills Whisper's 30 s", () => {
+    /** Seconds into a talk that pauses this long, every so many seconds, at which its piece ends. */
+    const endOf = (pauseSeconds: number, everySeconds: number) => {
+      const pieces = new RecordingPieces(RATE);
+      pieces.begin(0);
+      const talk = (seconds: number, index: number) =>
+        seconds % everySeconds >= everySeconds - pauseSeconds ? pause() : speech(index);
+      return secondsUntilVerdict(pieces, talk, 200, CORRECTION_CUTS)?.seconds;
+    };
+    // The stop between two sentences read aloud, a breath, and the shortest gap between two words.
+    expect(endOf(0.6, 4.5)).toBeCloseTo(13.4, 1);
+    expect(endOf(0.35, 4.5)).toBeCloseTo(22.4, 1);
+    expect(endOf(0.2, 4.5)).toBeCloseTo(26.98, 1);
   });
 
   it("while an earlier piece is still being transcribed, ends one at the first pause past 100 seconds, not mid-word at two minutes", () => {

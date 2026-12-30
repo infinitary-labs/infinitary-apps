@@ -407,6 +407,7 @@ class CardChoicesTest {
         compose.onNodeWithTag("card-build-picks").assertTextEquals("Opus 5.6")
 
         pickBuildSetting("start", "start:time")
+        compose.waitForIdle()
         captureScreenRoboImage(File(pictures, "build-menu-time.png").path)
         compose.onNodeWithTag("build-start-cancel").performClick()
         compose.onNodeWithTag("card-build-picks").assertTextEquals("Opus 5.6")
@@ -417,6 +418,7 @@ class CardChoicesTest {
         pickBuildSetting("priority", "priority:high")
         pickBuildSetting("merging", "merging:own")
         assertEquals(listOf("Mac mini", "Starts at 3:00 AM", "Opus 5.6", "High priority", "Merges on its own"), kept()?.words?.map { it.replace('\u202F', ' ') })
+        compose.waitForIdle()
         captureScreenRoboImage(File(pictures, "build-menu-picked.png").path)
         dark = true
         compose.onNodeWithTag("build-menu-approve").performClick()

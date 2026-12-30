@@ -211,6 +211,7 @@ Thẻ chờ dưới Đang chờ bạn trong Tác vụ, và trở lại khi ngư�
 Nếu bạn trả lời bên dưới thẻ, lượt thuộc về người viết cho đến khi có phản hồi, nên thẻ không còn chờ bạn nữa.
 Một bước chỉ mình bạn làm được, hoặc thẻ của thuyền phó không gắn với tác vụ nào, sẽ nằm dưới Đang làm.
 Mọi thẻ khác giữ nguyên tác vụ của nó trong nhóm trước đó.
+Nếu không còn ai xử lý câu trả lời của bạn và chưa có phản hồi, thẻ lại chờ bạn.
 Với một quyết định, công việc đang chờ quyết định đó vẫn bị tạm giữ cho đến khi bạn trả lời hoặc nhấn **Từ chối**.
 
 - **Đặt thẻ sang một bên**: ⇧⌘M (Ctrl+Shift+M trên Linux và Windows).

@@ -211,6 +211,7 @@ La tarjeta espera en Esperándote, en Tareas, y vuelve cuando su autor la cambia
 Si respondes debajo, su autor tiene el turno hasta que conteste, así que deja de esperarte.
 Un paso que solo tú puedes hacer, o una tarjeta de tu primer oficial sin tarea, aparece en Trabajando.
 Cualquier otra tarjeta deja su tarea en el grupo en el que estaba.
+Si ya nadie trabaja en tu respuesta y no te han contestado, la tarjeta vuelve a esperarte.
 En una decisión, el trabajo que espera esa decisión sigue detenido hasta que respondas o pulses **Rechazar**.
 
 - **Apartar la tarjeta**: ⇧⌘M (Ctrl+Shift+M en Linux y Windows).

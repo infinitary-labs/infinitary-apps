@@ -211,6 +211,7 @@ The card waits under Waiting on you in Tasks, and comes back when its author cha
 If you reply under it, its author has the turn until they answer, so it no longer waits on you.
 A step only you can do, or a card from your first mate with no task, lists under Working.
 Any other card leaves its task in the group it was in.
+If nobody is working on your reply anymore and no answer has come, the card waits on you again.
 On a decision, the work waiting on that decision stays held until you answer or press **Decline**.
 
 - **Put card aside**: ⇧⌘M (Ctrl+Shift+M on Linux and Windows).

@@ -211,6 +211,7 @@ O cartão espera em Aguardando você, em Tarefas, e volta quando o autor o muda.
 Se você responder abaixo dele, o autor fica com a vez até responder, então ele deixa de aguardar você.
 Um passo que só você pode fazer, ou um cartão do seu imediato sem tarefa, aparece em Trabalhando.
 Qualquer outro cartão deixa sua tarefa no grupo em que ela estava.
+Se ninguém mais estiver trabalhando na sua resposta e nenhuma resposta tiver chegado, o cartão volta a aguardar você.
 Em uma decisão, o trabalho que aguarda essa decisão continua parado até você responder ou pressionar **Recusar**.
 
 - **Deixar o cartão de lado**: ⇧⌘M (Ctrl+Shift+M no Linux e no Windows).

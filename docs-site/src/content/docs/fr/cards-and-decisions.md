@@ -211,6 +211,7 @@ La carte attend sous En attente de vous dans Tâches, et revient quand son auteu
 Si vous répondez en dessous, son auteur a la main jusqu'à sa réponse, et la carte ne vous attend plus.
 Une étape que vous seul pouvez faire, ou une carte de votre second sans tâche, figure sous Au travail.
 Toute autre carte laisse sa tâche dans le groupe où elle était.
+Si plus personne ne traite votre réponse et qu’aucune réponse n’est arrivée, la carte vous attend de nouveau.
 Sur une décision, le travail qui attend cette décision reste en suspens jusqu’à ce que vous répondiez ou appuyiez sur **Refuser**.
 
 - **Mettre la carte de côté** : ⇧⌘M (Ctrl+Shift+M sous Linux et Windows).

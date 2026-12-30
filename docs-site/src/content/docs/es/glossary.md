@@ -240,6 +240,7 @@ Consulta [Proyectos](/es/projects/#how-changes-reach-your-project).
 Ocultar una tarjeta sin responderla.
 Espera en **Esperándote** en Tareas, y vuelve cuando su autor la cambia.
 Después de que respondas, espera a su autor hasta que conteste.
+Si ya nadie trabaja en tu respuesta y no te han contestado, la tarjeta vuelve a esperarte.
 Consulta [Tarjetas y decisiones](/es/cards-and-decisions/#putting-a-card-aside).
 
 ## Q {#q}

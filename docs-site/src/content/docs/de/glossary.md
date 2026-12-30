@@ -240,6 +240,7 @@ Siehe [Projekte](/de/projects/#how-changes-reach-your-project).
 Eine Karte ausblenden, ohne sie zu beantworten.
 Sie wartet unter **Wartet auf dich** in den Aufgaben und kommt zurück, wenn ihr Verfasser sie ändert.
 Nachdem du geantwortet hast, wartet sie auf ihren Verfasser, bis er antwortet.
+Wenn niemand mehr an deiner Antwort arbeitet und keine Antwort gekommen ist, wartet die Karte wieder auf dich.
 Siehe [Karten und Entscheidungen](/de/cards-and-decisions/#putting-a-card-aside).
 
 ## Q {#q}

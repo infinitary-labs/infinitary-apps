@@ -211,6 +211,7 @@ Die Karte wartet in „Aufgaben“ unter „Wartet auf dich“ und kommt zurück
 Wenn du darunter antwortest, ist ihr Verfasser am Zug, bis er antwortet, sodass sie nicht mehr auf dich wartet.
 Ein Schritt, den nur du tun kannst, oder eine Karte deines ersten Offiziers ohne Aufgabe steht unter „Arbeitet“.
 Jede andere Karte lässt ihre Aufgabe in der Gruppe, in der sie war.
+Wenn niemand mehr an deiner Antwort arbeitet und keine Antwort gekommen ist, wartet die Karte wieder auf dich.
 Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, angehalten, bis du antwortest oder **Ablehnen** drückst.
 
 - **Karte beiseitelegen**: ⇧⌘M (Ctrl+Shift+M unter Linux und Windows).

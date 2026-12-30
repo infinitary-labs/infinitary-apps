@@ -240,6 +240,7 @@ Xem [Dự án](/vi/projects/#how-changes-reach-your-project).
 Ẩn một thẻ mà không trả lời.
 Thẻ chờ dưới **Đang chờ bạn** trong Tác vụ, và quay lại khi người viết thay đổi nó.
 Sau khi bạn trả lời, thẻ chờ người viết cho đến khi có phản hồi.
+Nếu không còn ai xử lý câu trả lời của bạn và chưa có phản hồi, thẻ lại chờ bạn.
 Xem [Thẻ và quyết định](/vi/cards-and-decisions/#putting-a-card-aside).
 
 ## Q {#q}

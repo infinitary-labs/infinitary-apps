@@ -395,10 +395,10 @@ function CallWave({ working }: { working: boolean }) {
 }
 
 /** The words that stand in the voice level's place: connecting, muted and how to speak again, or another device's call. */
-function RowWords({ words }: { words: string }) {
+function RowWords({ words, role }: { words: string; role?: "alert" }) {
   const fit = useOverflowTitle(words);
   return (
-    <span className="call-words" data-call-words="" ref={fit.ref} title={fit.title}>
+    <span className="call-words" role={role} data-call-words="" ref={fit.ref} title={fit.title}>
       {words}
     </span>
   );
@@ -446,8 +446,15 @@ export function CallRow({
 }
 
 /** What stands beside another device's End: which device, Working... from its press, or why it was not made. */
-const otherCallWords = ({ device, ending, refused }: OtherCallFace): string =>
-  ending ? m.uiButtonPending() : (refused ?? device);
+function OtherCallWords({ call: { device, ending, refused } }: { call: OtherCallFace }) {
+  if (ending) return <RowWords words={m.uiButtonPending()} />;
+  // Keyed apart from the words it replaces: a screen reader reads out an alert that arrives, not a span turned into one.
+  return refused === null ? (
+    <RowWords words={device} />
+  ) : (
+    <RowWords key="refused" words={refused} role="alert" />
+  );
+}
 
 /**
  * The row the message box grows by while a call is on another device: End and
@@ -468,7 +475,7 @@ export function OtherCallRow({
     <div ref={ref} className="call-row" role="group" aria-label={call.device} data-other-call="row">
       <EndButton call={call} size={CALL_BUTTON} off={call.endOff} pending={call.ending} />
       <div className="call-level">
-        <RowWords words={otherCallWords(call)} />
+        <OtherCallWords call={call} />
       </div>
     </div>
   );
@@ -497,7 +504,7 @@ export function OtherCallChip({
       style={style}
     >
       <span className="call-dot" aria-hidden="true" />
-      <RowWords words={otherCallWords(call)} />
+      <OtherCallWords call={call} />
       <EndButton call={call} size={CHIP_BUTTON} off={call.endOff} pending={call.ending} />
     </div>
   );

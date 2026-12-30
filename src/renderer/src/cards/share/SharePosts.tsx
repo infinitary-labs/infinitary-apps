@@ -7,7 +7,7 @@ import {
 } from "@shared/cardLinks";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Switch } from "../../design";
 import { useSettingSave } from "../../settings/useSettingSave";
 
@@ -64,6 +64,9 @@ export function useSharePosts(
   const answered = useRef<string | undefined>(undefined);
   const id = useRef<string | undefined>(undefined);
   const waiting = useRef<(() => void)[]>([]);
+  const goOn = useCallback(() => {
+    for (const go of waiting.current.splice(0)) go();
+  }, []);
   const unsaved = useRef(0);
   const saved = useSettingSave(
     async () => {
@@ -86,8 +89,7 @@ export function useSharePosts(
       if (offered) apply(offered.on);
       answered.current = wanted;
       id.current = offered?.id;
-      if (latest.current.wanted !== wanted) return;
-      for (const go of waiting.current.splice(0)) go();
+      if (latest.current.wanted === wanted) goOn();
     };
     const timer = setTimeout(
       () => {
@@ -102,7 +104,7 @@ export function useSharePosts(
       answered.current === undefined ? 0 : TYPING_MS,
     );
     return () => clearTimeout(timer);
-  }, [cardId, wanted, apply]);
+  }, [cardId, wanted, apply, goOn]);
   return {
     shown,
     on,
@@ -125,9 +127,11 @@ export function useSharePosts(
         )
         .then((made) => {
           unsaved.current -= 1;
-          // Not made, with nothing asked since: the picture shown is still the answer for the switch as it stands.
-          if (!made && stood !== undefined && at === asked.current) answered.current = stood;
-          else if (unsaved.current === 0) setSwitches((count) => count + 1);
+          // Not made, with nothing asked or changed since: the picture shown is still the answer.
+          if (!made && at === asked.current && stood && stood === latest.current.wanted) {
+            answered.current = stood;
+            goOn();
+          } else if (unsaved.current === 0) setSwitches((count) => count + 1);
         });
     },
     settled: async () => {

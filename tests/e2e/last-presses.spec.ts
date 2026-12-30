@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { FORM_RESEND_CAPTAIN_WORDS } from "../../src/core/browser/taskBrowsers";
 import { VoiceStandIn } from "../../src/core/call/voiceStandIn";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
@@ -32,7 +33,7 @@ import {
   taskBrowserJourneys,
 } from "./scenarios/taskBrowserJourneys";
 import { SHOWN_ENTRY, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
-import { browserView } from "./taskBrowser";
+import { browserView, clickOnPage } from "./taskBrowser";
 import {
   distantHome,
   drawnAfter,
@@ -226,7 +227,10 @@ async function openNotes(page: Page, count: number): Promise<void> {
   await expect(notes(page)).toHaveCount(count);
 }
 
-/** A page whose crewmate finishes with it at once, so its browser stands open and nobody drives. */
+/**
+ * A page whose crewmate finishes with it at once, so its browser stands open and nobody drives. Its
+ * link leads to a second page, and its form to an answer the browser never asks for twice.
+ */
 async function servePage() {
   const server = createServer((request, response) => {
     const plain = request.url === "/ready";
@@ -236,6 +240,8 @@ async function servePage() {
         ? "yes"
         : `<!doctype html><title>Sign up</title><label>Name <input id="name"></label>
            <button id="send">Send</button><p>${TASK_BROWSER_READY_WORDS}</p><p id="out"></p>
+           <a id="next" href="/next">Next page</a>
+           <form method="post" action="/kept"><button id="keep">Keep the draft</button></form>
            <script>document.getElementById("send").onclick = () => {
              document.getElementById("out").textContent = "Thanks, " + document.getElementById("name").value;
            };</script>`,
@@ -280,7 +286,14 @@ async function holdBrowser(two: Two, url: string) {
   return { id: made.id, view };
 }
 type Browser = Awaited<ReturnType<typeof holdBrowser>>;
-const reload = ({ view }: Browser) => view.getByRole("button", { name: m.cardBrowserReload() });
+const moveButton = ({ view }: Browser, name: string) => view.getByRole("button", { name });
+const reload = (browser: Browser) => moveButton(browser, m.cardBrowserReload());
+/** The address of the browser's page, as the first mate's computer has it. */
+const pageAtHome = (two: Two, { id }: Browser) =>
+  two.home.page.evaluate(async (task) => {
+    const fact = (await window.infinitary.tasks.detail(task))?.browser;
+    return fact?.state === "open" ? fact.url : null;
+  }, id);
 const working = ({ view }: Browser) => view.locator("[data-working]");
 const openAgain = ({ view }: Browser) => view.locator("[data-browser-open-again] button");
 async function openStop(page: Page, { view }: Browser) {
@@ -380,6 +393,26 @@ test("a share switch and a removed note are drawn before the link carries them, 
       });
       expect(await homeNotes(two)).toBe(1);
       reader.close();
+      await page.keyboard.press("Escape");
+      await expect(notesView(page)).toHaveCount(0);
+    });
+
+    await test.step("a switch the first mate's computer refuses goes back with the reason", async () => {
+      await openShare(page);
+      await decisionSwitch(page).click();
+      await expect.poll(() => homeLink(two)).toBe(false);
+      await two.home.page.evaluate(async () => {
+        const { link: open } = await window.infinitary.cardLinks.card("shared");
+        if (open) await window.infinitary.cardLinks.end(open.id);
+      });
+      link.hold("to the home");
+      await decisionSwitch(page).click();
+      await expect(decisionSwitch(page)).toBeChecked();
+      link.release();
+      await expect(
+        sharePanel(page).getByRole("alert").filter({ hasText: m.cardShareRefusedGone() }),
+      ).toBeVisible();
+      await expect(decisionSwitch(page)).not.toBeChecked();
     });
   } finally {
     await two.close();
@@ -431,7 +464,7 @@ test("a press only the first mate's computer can judge reads as working before t
   }
 });
 
-test("Reload, Close page and Open again in a task's browser read as working before the link carries them", async () => {
+test("Reload, Back, Forward, Close page and Open again in a task's browser read as working before the link carries them", async () => {
   test.setTimeout(240_000);
   const two = await harbour([]);
   const { page, link } = two;
@@ -443,6 +476,31 @@ test("Reload, Close page and Open again in a task's browser read as working befo
     await expect(working(browser)).toBeVisible();
     link.release();
     await expect(working(browser)).toHaveCount(0);
+
+    const next = `${site.url}next`;
+    await clickOnPage(two.home.app, page, browser.id, site.url, "next");
+    await expect.poll(() => pageAtHome(two, browser)).toBe(next);
+    for (const [name, from, to] of [
+      [m.cardBrowserBack(), next, site.url],
+      [m.cardBrowserForward(), site.url, next],
+    ] as const) {
+      link.hold("to the home");
+      await moveButton(browser, name).click();
+      await expect(working(browser)).toBeVisible();
+      expect(await pageAtHome(two, browser)).toBe(from);
+      link.release();
+      await expect.poll(() => pageAtHome(two, browser)).toBe(to);
+      await expect(working(browser)).toHaveCount(0);
+    }
+
+    await test.step("a move the browser there refuses says why, and stays where it was", async () => {
+      await clickOnPage(two.home.app, page, browser.id, next, "keep");
+      await expect.poll(() => pageAtHome(two, browser)).toBe(`${site.url}kept`);
+      await reload(browser).click();
+      await expect(browser.view.getByRole("status")).toContainText([FORM_RESEND_CAPTAIN_WORDS]);
+      await expect(working(browser)).toHaveCount(0);
+      expect(await pageAtHome(two, browser)).toBe(`${site.url}kept`);
+    });
 
     const stop = await openStop(page, browser);
     link.hold("to the home");
@@ -491,7 +549,9 @@ test("out of reach, the last presses are refused where they are made and nothing
       await closeShare(page);
       await pressRow(page, key("leg-one"));
       await expect(shownCard(page, legCard("leg-one"))).toHaveCount(0);
-      await expect(page.locator('[data-composer-notice="press"]')).toContainText(HOME_NAME);
+      await expect(
+        page.getByRole("alert").and(page.locator('[data-composer-notice="press"]')),
+      ).toContainText(HOME_NAME);
       await pressKey(tally(page, "Add one"), "Enter");
       await expect(page.locator(PANEL_WORKING)).toHaveCount(0);
     });

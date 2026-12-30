@@ -1048,7 +1048,11 @@ export function TaskBrowserView({
             textAlign: "center",
           }}
         >
-          <div style={{ color: "var(--fg-1)", fontSize: "var(--text-base)", fontWeight: 500 }}>
+          <div
+            key={refusal === null ? "state" : "refusal"}
+            role={refusal === null ? undefined : "alert"}
+            style={{ color: "var(--fg-1)", fontSize: "var(--text-base)", fontWeight: 500 }}
+          >
             {refusal ??
               words?.lead ??
               (detail || failures > 0 ? m.cardBrowserNone({ place: place.this }) : "")}

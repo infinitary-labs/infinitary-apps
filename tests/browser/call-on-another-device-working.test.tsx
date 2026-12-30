@@ -1,13 +1,14 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { CallNow } from "@shared/liveVoice";
 import { expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { deferred } from "../helpers/deferred";
 import { find, openFollowing } from "./callTurnLine";
 
 const STUDIO: CallNow = { call: { callId: "call-studio", device: "Studio" } };
 const words = m.uiCallOtherDevice({ device: "Studio" });
 const row = () => find('[data-other-call="row"]');
+const refused = () => row()?.querySelector('[role="alert"]');
 const end = () => row()?.querySelector<HTMLElement>("[data-call-end]") as HTMLElement;
 
 /**
@@ -32,6 +33,12 @@ test("End on another device's call reads as working until it is answered, and sa
   expect(bridge.requests("inf:call:end")).toEqual([["call-studio"]]);
 
   answer.reject(new Error("Studio's call could not be ended."));
-  await expect.poll(() => row()?.textContent).toBe("Studio's call could not be ended.");
+  await expect.poll(() => refused()?.textContent).toBe("Studio's call could not be ended.");
   expect(end().getAttribute("aria-busy")).not.toBe("true");
+
+  // Settings covers the message box, so the top bar says it, as an alert too.
+  await userEvent.click(page.getByRole("button", { name: m.shellTopBarSettings() }));
+  await expect
+    .poll(() => find('[data-other-call="chip"] [role="alert"]')?.textContent)
+    .toBe("Studio's call could not be ended.");
 });

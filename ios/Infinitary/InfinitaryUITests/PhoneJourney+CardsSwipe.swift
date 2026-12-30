@@ -562,6 +562,7 @@ extension PhoneJourney {
         XCTAssertEqual(chevron.value as? String, "Usual settings")
         XCTAssertFalse(buildPicks.exists, "Nothing picked draws no line: \(app.debugDescription)")
         reveal(approve)
+        app.scrollViews["card-scroll"].swipeUp()
         picture("swipe-build-plan")
         tapOnPhone(approve)
         let filed = try await waitForFiledBuilds()
@@ -633,6 +634,7 @@ extension PhoneJourney {
         XCTAssertEqual((kept["builds"] as? [Any])?.count, 0, "A pick must start nothing: \(kept)")
         XCTAssertTrue(kept["chosen"] is NSNull, "A pick must answer nothing: \(kept)")
         reveal(approve)
+        app.scrollViews["card-scroll"].swipeUp()
         picture("swipe-build-picked")
 
         tapOnPhone(approve)

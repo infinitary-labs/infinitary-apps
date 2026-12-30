@@ -219,6 +219,8 @@ export type JobManagerOptions = {
    * the Infinitary command's door reads them; absent keeps none.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  /** An older home cannot tell its work host which job replies reached Pi. */
+  keepAppReplies?: () => boolean;
   /** This computer's process table (tests); absent reads it (`readProcesses`). */
   processes?: () => Promise<ProcessReading[] | null>;
 };
@@ -264,12 +266,13 @@ export class JobManager {
     string,
     {
       job: RunningJob;
-      promote: () => boolean;
+      promote: (why?: "quit") => boolean;
       clear: () => boolean;
       released: Promise<void>;
       abandoning: boolean;
     }
   >();
+  private readonly appReplies = new Map<string, { ownerId: string; release: Array<() => void> }>();
   private readonly now: () => number;
   /** The rows that outlive the process; absent with neither (tests). */
   private readonly rows: JobRowStore | undefined;
@@ -312,11 +315,41 @@ export class JobManager {
   }
 
   /** An app command carries the Pi shell it runs in. Its grant must own that shell. */
-  noteAppCommand(ownerId: string, id: string): (() => boolean) | undefined {
+  noteAppCommand(
+    ownerId: string,
+    id: string,
+    release?: () => void,
+  ): { waiting: () => "running" | "delivery" | undefined; kept: boolean } | undefined {
     const job = this.limited.get(id)?.job ?? this.jobs.get(id);
     if (job?.pi !== true || job.ownerId !== ownerId) return undefined;
     job.appCommand = true;
-    return () => this.jobs.get(id) === job;
+    const kept = release !== undefined && this.options.keepAppReplies?.() !== false;
+    if (kept) {
+      const reply = this.appReplies.get(id) ?? { ownerId, release: [] };
+      reply.release.push(release);
+      this.appReplies.set(id, reply);
+    }
+    return {
+      kept,
+      waiting: () =>
+        this.jobs.has(id)
+          ? "running"
+          : this.appReplies.has(id) && !this.limited.has(id)
+            ? "delivery"
+            : undefined,
+    };
+  }
+
+  heardAppReplies(ownerId: string, jobIds: readonly string[]): void {
+    for (const id of jobIds)
+      if (!this.jobs.has(id) && !this.limited.has(id)) this.releaseAppReply(id, ownerId);
+  }
+
+  private releaseAppReply(id: string, ownerId: string): void {
+    const reply = this.appReplies.get(id);
+    if (reply?.ownerId !== ownerId) return;
+    this.appReplies.delete(id);
+    for (const release of reply.release) release();
   }
 
   /** A command's output, or a job receipt when the caller stops waiting for it. */
@@ -483,14 +516,17 @@ export class JobManager {
         release();
         return true;
       };
-      const becomeJob = () => {
+      const becomeJob = (why?: "quit") => {
         if (limited.abandoning || !clear()) return false;
         becameJob = true;
         this.jobs.set(id, job);
-        if (job.stoppedBy !== "owner")
-          this.rows?.keep({ id, ownerId: input.ownerId, command: input.command, startedAt });
-        this.options.onChange?.();
-        resolve({ kind: "job", jobId: id, tail: renderOutput(job.output) });
+        if (why !== "quit") {
+          if (job.stoppedBy !== "owner")
+            this.rows?.keep({ id, ownerId: input.ownerId, command: input.command, startedAt });
+          this.options.onChange?.();
+        }
+        // On quit only the recovered result carries output; the turn gets a receipt.
+        resolve({ kind: "job", jobId: id, tail: why === "quit" ? "" : renderOutput(job.output) });
         return true;
       };
 
@@ -510,6 +546,8 @@ export class JobManager {
       child.on("close", (code, signal) => {
         clear();
         this.jobs.delete(id);
+        if (!becameJob || job.stoppedBy === "owner" || job.stoppedBy === "quit")
+          this.releaseAppReply(id, input.ownerId);
         // A command that never became a job changed no job membership, and
         // each change asks the home for a presentation pass (#2093).
         if (becameJob) this.options.onChange?.();
@@ -784,6 +822,7 @@ export class JobManager {
    * ends them here.
    */
   killForOwner(ownerId: string, also?: { inLimit: true }): void {
+    for (const id of this.appReplies.keys()) this.releaseAppReply(id, ownerId);
     for (const { job } of this.limited.values()) {
       if (job.ownerId !== ownerId) continue;
       job.stoppedBy = "owner";
@@ -825,20 +864,22 @@ export class JobManager {
   }
 
   /**
-   * App quit: everything dies, and each row is marked once its kill is sent,
-   * with the output so far, so the next boot names the jobs the quit stopped
+   * Quit stops jobs and waiting Pi shells; other foreground shells belong to
+   * their callers. Each job row is marked after its kill is sent, with the
+   * output so far, so the next boot names the jobs the quit stopped
    * and what they had written. The mark comes after the kill: a row a crash
    * leaves unmarked only ever says less.
    */
   disposeAll(): void {
-    for (const job of [
-      ...this.jobs.values(),
-      ...[...this.limited.values()].map(({ job }) => job),
-    ]) {
-      const limited = this.limited.get(job.id);
-      limited?.clear();
+    for (const [id, reply] of this.appReplies) this.releaseAppReply(id, reply.ownerId);
+    for (const { job, promote, clear } of this.limited.values()) {
+      if (!job.pi || (job.stoppedBy !== "owner" && promote("quit"))) continue;
+      clear();
+      killGroup(job, "SIGKILL");
+    }
+    for (const job of this.jobs.values()) {
       if (job.stoppedBy === "quit") continue;
-      if (limited?.abandoning || job.stoppedBy === "owner") {
+      if (job.stoppedBy === "owner") {
         killGroup(job, "SIGKILL");
         continue;
       }

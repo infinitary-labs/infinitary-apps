@@ -1240,6 +1240,8 @@ export const workOrders = {
       approval: crewApprovalSchema.optional(),
       /** The task's turned-on hooks now, for a computer that lists `personal-hooks.md`; absent is none. */
       hooks: z.array(hookRunSchema).max(HOOKS_MAX).optional(),
+      /** The job-exit rows this prompt serves, for a worker that lists `pi-job-reply-delivery`. */
+      jobReplies: z.array(z.string().min(1).max(64)).optional(),
     }),
     response: z.object({ turn: z.number().int().positive() }),
   },

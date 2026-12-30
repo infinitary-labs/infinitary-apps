@@ -231,10 +231,19 @@ class WatchedSession implements ModelSession {
     return this.inner.controlProfile;
   }
 
-  async prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
+  async prompt(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
     // A prompt the session refuses (one is already running) moves no clock.
-    if (this.inner.isStreaming()) return this.inner.prompt(text, images, order);
-    await this.watched(() => this.inner.prompt(text, images, order));
+    const run = () =>
+      jobReplies?.length
+        ? this.inner.prompt(text, images, order, jobReplies)
+        : this.inner.prompt(text, images, order);
+    if (this.inner.isStreaming()) return run();
+    await this.watched(run);
   }
 
   /** Runs a prompt under the clocks, over once it settles or a person's stop ends it. */
@@ -289,14 +298,17 @@ class WatchedSession implements ModelSession {
     text: string,
     images?: SessionImage[],
     order?: string,
+    jobReplies?: readonly string[],
   ): Promise<undefined | "unread"> {
     if (!this.inner.promptOrJoin) {
-      await this.prompt(text, images, order);
+      await this.prompt(text, images, order, jobReplies);
       return undefined;
     }
-    if (this.inner.isStreaming()) return this.inner.promptOrJoin(text, images, order);
     const join = this.inner.promptOrJoin.bind(this.inner);
-    return this.watched(() => join(text, images, order));
+    const run = () =>
+      jobReplies?.length ? join(text, images, order, jobReplies) : join(text, images, order);
+    if (this.inner.isStreaming()) return run();
+    return this.watched(run);
   }
 
   resume(): SessionResume | undefined {

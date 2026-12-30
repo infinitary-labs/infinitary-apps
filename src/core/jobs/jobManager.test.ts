@@ -558,8 +558,8 @@ describe("JobManager (R2: the exit is the wake)", () => {
     }
   });
 
-  // Outside issue #2737: a command still in Pi's foreground window must die and be recovered too.
-  it("kills a waiting shell on quit and keeps its output for recovery without a live wake", async () => {
+  // PR #3471 review: a waiting Pi shell has one result path across Quit.
+  it("returns a receipt without output on quit and recovers the waiting Pi shell once", async () => {
     const { jobs, exits, db } = manager();
     const controller = new AbortController();
     const command = "printf 'Compiling tests\\n'; exec sleep 60";
@@ -579,19 +579,23 @@ describe("JobManager (R2: the exit is the wake)", () => {
       expect(store.rows()).toEqual([
         expect.objectContaining({ ownerId: "t1", command, stoppedAt: expect.any(Number) }),
       ]);
-      expect(await running).toMatchObject({ kind: "done", exitCode: null });
+      const [kept] = store.rows();
+      expect(await running).toEqual({ kind: "job", jobId: kept?.id, tail: "" });
       expect(exits).toEqual([]);
       const ended: JobExit[] = [];
-      new JobEnds({
+      const recover = new JobEnds({
         store,
         tell: (exit) => {
           ended.push(exit);
           return "kept";
         },
         now: Date.now,
-      }).recover();
+      });
+      recover.recover();
+      recover.recover();
       expect(ended).toEqual([
         expect.objectContaining({
+          jobId: kept?.id,
           ownerId: "t1",
           exitCode: null,
           interrupted: "quit",
@@ -601,6 +605,35 @@ describe("JobManager (R2: the exit is the wake)", () => {
     } finally {
       jobs.disposeAll();
     }
+  });
+
+  // PR #3471 review: Quit must not invent a job for a waiting Claude shell.
+  it("leaves a waiting Claude shell on its original result path at quit", async () => {
+    const { jobs, db, exits } = manager();
+    const caller = new AbortController();
+    const running = jobs.run({
+      ownerId: "claude-task",
+      command: "printf 'Compiling tests\\n'; exec sleep 60",
+      cwd: "/tmp",
+      capMs: 60_000,
+      signal: caller.signal,
+    });
+    try {
+      await expect
+        .poll(() => jobs.runningOutputs("claude-task"))
+        .toEqual([{ text: "Compiling tests\n" }]);
+      jobs.disposeAll();
+      expect(new JobStore(db).rows()).toEqual([]);
+      expect(jobs.runningOutputs("claude-task")).toEqual([{ text: "Compiling tests\n" }]);
+    } finally {
+      caller.abort();
+      expect(await running).toMatchObject({
+        kind: "done",
+        exitCode: null,
+        output: "Compiling tests",
+      });
+    }
+    expect(exits).toEqual([]);
   });
 
   // The review of #2737: quitting during Claude's abort must not report a second interruption.

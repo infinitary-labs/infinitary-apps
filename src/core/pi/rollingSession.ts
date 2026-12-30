@@ -155,6 +155,7 @@ export class PiRollingSession implements ModelSession {
   }> = [];
   private readonly servedPrefix: ServedPrefix;
   private servedPromptPending = false;
+  private jobReplies: readonly string[] | undefined;
   /** The order of the prompt open now, and of each steer queued into it not yet served, oldest first. */
   private promptOrder: string | undefined;
   private steerOrders: Array<{ textSha256: string; order: string }> = [];
@@ -215,6 +216,7 @@ export class PiRollingSession implements ModelSession {
       /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
       shellCalls?: ShellCalls;
       backgroundBash?: (canRelease?: () => boolean) => boolean | Promise<boolean>;
+      heardAppReplies?: (ids: readonly string[]) => void;
       /** The runtime's summary guard; a local session has none (`guardSummaries`). */
       summaries?: SummaryGuard;
       /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
@@ -391,11 +393,17 @@ export class PiRollingSession implements ModelSession {
     return undefined;
   }
 
-  async prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
+  async prompt(
+    text: string,
+    images?: SessionImage[],
+    order?: string,
+    jobReplies?: readonly string[],
+  ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
     refuseUnreadablePictures(this.session.model, images);
     const parts = toImageContents(images);
     this.promptOrder = order;
+    this.jobReplies = jobReplies;
     this.steerOrders = [];
     this.given = [text];
     this.keptSteers = [];
@@ -423,6 +431,7 @@ export class PiRollingSession implements ModelSession {
     } finally {
       this.resending = false;
       this.promptOpen = false;
+      this.jobReplies = undefined;
       this.executing.clear();
       this.inToolBatch = false;
       this.promptFinishes.delete(promptFinished);
@@ -1029,6 +1038,15 @@ export class PiRollingSession implements ModelSession {
       if (message?.role === "assistant") {
         this.lastAssistant = message;
         this.noteOrdinary(message);
+        if (
+          this.jobReplies?.length &&
+          message.stopReason !== "error" &&
+          message.stopReason !== "aborted"
+        ) {
+          // The provider answered this prompt, before Pi executes any calls it asked for.
+          this.options.heardAppReplies?.(this.jobReplies);
+          this.jobReplies = undefined;
+        }
         if (this.cut && message.stopReason !== "error" && message.stopReason !== "aborted") {
           this.cut = false;
           this.tell({ type: "late_cut", outcome: "answered" });

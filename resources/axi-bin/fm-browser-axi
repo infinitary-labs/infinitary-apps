@@ -281,8 +281,17 @@ if [ "$load_operation" = receipt ]; then
   rm -f "$output"
   trap - TERM INT HUP
 else
+  transport=
+  case $shell:$cap:$load_operation in
+    ?*::)
+      # A Pi job's app operation owns its wait; bound a silent connection instead.
+      transport=idle
+      set -- --connect-timeout 120 --speed-limit 1 --speed-time 120 "$@"
+      ;;
+    *) set -- --max-time 120 "$@" ;;
+  esac
   starting=1
-  answer=$("$curl" -q --silent --show-error --noproxy '*' --max-time 120 \
+  answer=$("$curl" -q --silent --show-error --noproxy '*' \
     -H @"$key" \
     --data-urlencode "tool=$tool" \
     --data-urlencode "bin=$0" \
@@ -290,9 +299,12 @@ else
     --data-urlencode "cap=$cap" \
     --data-urlencode "started=$started" \
     --data-urlencode "shell=$shell" \
+    --data-urlencode "transport=$transport" \
     "$@" "http://$address/run" 2>&1)
   status=$?
   starting=
+  # The listener pads only a response to the idle transport, before its exit code.
+  if [ "$transport" = idle ]; then answer=${answer#"${answer%%[! ]*}"}; fi
 fi
 if [ "$status" -eq 28 ] && [ -n "$load_operation" ]; then
   case $load_operation in claim) failure=CLAIM_UNAVAILABLE ;; receipt) failure=RECEIPT_UNAVAILABLE ;; esac

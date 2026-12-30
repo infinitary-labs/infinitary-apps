@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "Steer or interrupt a Pi crewmate without waiting on its shell command",
-      "body": "Your message or card reply gives a waiting command up to one second to finish. A command that starts before Pi reads your message gets the same grace. Interrupt releases the wait immediately. Slow app commands return their answers when the original job finishes, and an identical command points to that job instead of running again. An update can save a foreground command’s result before ending its turn. Quitting Infinitary stops foreground commands and reports them on the next launch.",
+      "body": "Your message or card reply gives a waiting command up to one second to finish. A command that starts before Pi reads your message gets the same grace. Interrupt releases the wait immediately. The original job returns a slow app command’s reply, even when a browser build takes over a minute. An identical command points to that job instead of running again before Pi receives the reply. An update can save a foreground command’s result before ending its turn. Quitting Infinitary stops a waiting Pi shell and reports its result once on the next launch.",
       "noPicture": "The change affects when commands and their results arrive. The controls and their appearance are unchanged.",
       "provenance": { "origin": "change" }
     }

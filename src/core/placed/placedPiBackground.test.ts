@@ -3,8 +3,17 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, it, vi } from "vitest";
-import { api, model, placedWorldHooks, said, world } from "../../../tests/helpers/placedWorld";
+import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import {
+  api,
+  gate,
+  model,
+  placedWorldHooks,
+  said,
+  world,
+} from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { shellAnswer, shellCommand } from "../../../tests/helpers/shellAnswers";
 
 placedWorldHooks({ now: Date.now, reset: () => {} });
 vi.setConfig({ testTimeout: 15_000 });
@@ -43,4 +52,50 @@ it("delivers a captain steer to Pi while its command still runs on the work comp
   await expect.poll(() => home.tasks.get(task)?.outcome).toBe("The checks passed.");
   expect(said(api.requests.at(-1))).toContain("Release checks passed.");
   expect(at.runningJobs()).toBe(0);
+});
+
+// PR #3471 review: a work host keeps the guard until Pi actually hears the queued result.
+it("allows the same app command on a placed Pi session only after its job reply reaches the model", async () => {
+  const at = await world(undefined, {
+    jobs: true,
+    taskChannel: await bundleAxiProcess(),
+    leftovers: true,
+  });
+  const home = at.home();
+  const task = "read-build-cleanup";
+  const command = shellCommand("infinitary-stops-axi");
+  const resume = gate();
+  const requests = api.requests.length;
+  model([
+    { tools: [{ ...command, args: { ...command.args, background: true } }] },
+    { tools: [command], held: resume.held },
+    { text: "Waiting for the cleanup list." },
+    { tools: [command] },
+    { text: "There are no cleanup steps." },
+  ]);
+  try {
+    await at.start(task, "List the cleanup steps for the build.");
+    const queued = () => home.inbox.allFor(task).find(({ facts }) => facts?.kind === "job-exit");
+    await expect.poll(queued).toMatchObject({
+      deliveredAt: null,
+      facts: { kind: "job-exit", exitCode: 0, tail: expect.stringContaining("stops: 0 stops") },
+    });
+    const facts = queued()?.facts;
+    if (facts?.kind !== "job-exit") throw new Error("The work host did not queue a job exit.");
+    resume.open();
+    await expect.poll(() => home.tasks.get(task)?.outcome).toBe("There are no cleanup steps.");
+    expect(shellAnswer(api.requests[requests + 2])).toMatchObject({
+      exit: 1,
+      output: expect.stringContaining(
+        `The result of this command is still due from job ${facts.jobId}.`,
+      ),
+    });
+    expect(said(api.requests[requests + 3])).toContain(`background job ${facts.jobId}`);
+    expect(shellAnswer(api.requests[requests + 4])).toMatchObject({
+      exit: 0,
+      output: expect.stringContaining("stops: 0 stops"),
+    });
+  } finally {
+    resume.open();
+  }
 });

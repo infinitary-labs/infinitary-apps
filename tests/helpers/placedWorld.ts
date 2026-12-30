@@ -705,6 +705,7 @@ export async function world(
               onChange: () => host?.jobsChanged(),
               onExit: (exit) => host?.jobExit(exit),
               belowUi: false,
+              keepAppReplies: () => homeChanges?.()?.includes("pi-job-reply-delivery") === true,
             })
           : undefined;
         runJobs = jobs;
@@ -721,6 +722,7 @@ export async function world(
               binDir: AXI_BIN_DIR,
               version: "9.9.9-test",
               keysDir: join(dir, "task-channel"),
+              ...(jobs ? { shellJobs: jobs } : {}),
               evidenceDir: (task) => tasks.folders(task).evidence,
               ...(options.leftovers
                 ? { taskFolder: (task: string) => tasks.folders(task).root }
@@ -747,6 +749,7 @@ export async function world(
               ...(jobs
                 ? {
                     runBash: (input) => runInLimit(jobs, input),
+                    heardAppReplies: (owner, ids) => jobs.heardAppReplies(owner, ids),
                     backgroundBash: (ownerId, canRelease) =>
                       canRelease
                         ? jobs.backgroundAfterGuidance(ownerId, canRelease)

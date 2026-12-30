@@ -90,14 +90,14 @@ Its output goes to the app alone, never to the app's log.
 Pi waits up to 3 seconds for a shell command (`SYNC_CAP_MS`) on the home or work computer.
 See [Pi guidance and app replies](axi-commands/pi-guidance-and-app-replies.md) for when the shell moves sooner and how its answer reaches Pi.
 
-The listener still honors a deadline from older launchers that send one, with 750 milliseconds left for the answer to travel back.
+The listener also honors a deadline from an older launcher, with 750 milliseconds left for the answer to travel back. The lookup below applies to parked replies, not to commands whose result arrives with a Pi job.
 When an operation parks, the command prints `running: <command>` and how to read its answer.
 The next command of that tool reads the finished answer under `earlier:` without running, or refuses with `BUSY` if the answer is still running.
 The browser’s `stop` is an exception: it ends an open or a read and drops their parked answers, but reads a finished action or picture back first.
 A browser command's refusal only because the captain held the browser, or was asked to (`held` on the answer, set where `BrowserControl.held` makes it), did nothing, so it is never served: the next command runs in its place and reads who holds the browser now, so a command kept while the captain took control never answers after Return control that he still holds it.
 The bare browser command never refuses: any other kept refusal it reads goes under `earlier:` above a fresh look at the page.
 The bare command is the way to look again, so an action is never sent twice.
-File copies and bridged app-tool verbs still park 750 milliseconds before the command process's one-minute bound, even on shells with no app-command deadline.
+Without an owned Pi shell to carry the result, file copies and bridged app-tool verbs also park 750 milliseconds before the command process's one-minute bound, even with no launcher deadline.
 
 ## The runtime
 
@@ -199,8 +199,8 @@ The crewmate waits for the existing `write-answered` outcome instead of authorin
 `ask-ahead '<json list>'` asks the captain once for the calls a job needs before it makes them: one to eight rows, each `{"name", "action", "input", "reason"}`, its input an example in the action's own shape (`docs/integrations.md`, "Asking ahead").
 Nothing runs; it prints each row's state (asking, allowed, same or refused) under a note saying what waits on the app's card, and a list that is not JSON, not a list or malformed exits 2.
 A task on this Mac is granted it whenever the host has a command process, and a task on a computer that runs work where the home says it reaches them (`docs/integrations.md`, "On a computer that runs work").
-Its kept answers follow the shell's limit as the browser's do.
-There, a call waits on this Mac at most until 750 milliseconds before the command would be given up, so the command always prints an answer, and a call not yet sent then is never sent.
+A Pi job carries the integration command's reply. An older launcher that sends a shell deadline can park it for a later command instead.
+On a work computer, a call has its own wait for the home. A call not yet sent when that wait ends is never sent later.
 
 ## The files command
 
@@ -209,7 +209,7 @@ The bare command names the computers, `ls <computer>:<folder>` lists a folder on
 A missing or extra target, or one with no computer before its path, exits 2 before reaching the app.
 Every decision stays the home's `FileRouter`: a refused path, a computer out of reach and a task that is not running each print its words as an error with exit 1 (`REFUSED`).
 A copy's help tells the crewmate to read it where it is and never to print, quote or paste its content.
-Its kept answers follow the shell's limit as the browser's do, and a later command that finds an earlier copy finished says so before its answer, with the words "this command was not run".
+A Pi job carries the original copy's reply when it finishes. A copy that parks on the lookup path instead is read back by a later files command, which says "this command was not run".
 On a computer that runs work, a call waits on this Mac at most until 750 milliseconds before the command would be given up, as the integrations command's does.
 
 ## The feedback command
@@ -418,7 +418,7 @@ exit 2 (`VALIDATION_ERROR`) naming the field and listing every flag of the verb 
 required ones first (`verbFlagLines`),
 so the retry needs no help read;
 a refusal quotes at most the first 80 characters of an argument and says how long it was (`quoteArgument`);
-and verbs park and answer `running:` just before the command process's one-minute bound, or before an older launcher’s deadline when it sends one.
+and a verb without a Pi job to carry its reply parks and answers `running:` just before the command process's one-minute bound, or before the deadline an older launcher sends.
 Each bare command shows the task's state for it (such as open cards or delivery state) beside the command's bound verbs and help; on a computer that runs work it asks the home for that state (`inf:work:task-command-facts`) when the home lists the `task-command-facts` contract change, and with an older home or the home out of reach it shows the verbs and help alone.
 Command answers pass through `shapeAppToolAnswer` (`src/core/axi/appToolAnswers.ts`) in the command process,
 while the tool behind it keeps its own answer:

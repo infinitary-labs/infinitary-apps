@@ -136,6 +136,7 @@ export type PiSessionDeps = {
   }) => Promise<BashOutcome>;
   /** Moves the owner's waiting commands to jobs on the computer running the shell. */
   backgroundBash?: (ownerId: string, canRelease?: () => boolean) => boolean | Promise<boolean>;
+  heardAppReplies?: (ownerId: string, ids: readonly string[]) => void;
   /** A summary request's provider timeout; `SUMMARY_TIMEOUT_MS` unless a test shortens it. */
   summaryTimeoutMs?: number;
 };
@@ -544,6 +545,7 @@ async function openCoding(
       ? { persistent: { state: persistent, opens: spec.persistent?.opens === true } }
       : {}),
     shellCalls,
+    heardAppReplies: (ids) => deps.heardAppReplies?.(spec.owner, ids),
     ...(runBash && !spec.fenced && backgroundBash
       ? { backgroundBash: (canRelease) => backgroundBash(spec.owner, canRelease) }
       : {}),

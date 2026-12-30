@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { decode } from "@toon-format/toon";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { BIN_DIR, channelFixture, shell } from "../../../tests/helpers/axiChannelFixture";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import { codexStandInRuntime, startCodexStandIn } from "../../../tests/helpers/codexDialect";
+import { codingSpec } from "../../../tests/helpers/codingSession";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
@@ -12,18 +14,15 @@ import { taskFeedback } from "../feedback/feedbackCommand";
 import { crewmateJobEndWake, type JobExit, JobManager } from "../jobs/jobManager";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir } from "../overflow";
+import { catalogRefreshesSettled } from "../pi/modelRuntime";
+import { createPiSessionFactory } from "../pi/session";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { readStops, taskStopsCommand } from "../tasks/taskStops";
 import { AxiChannel, SHELL_CAP_ENV } from "./channel";
 
 const fixture = channelFixture(bundleAxiProcess);
 
-// Outside issues #2737 and #3485: the real launcher leaves one click and one whole reply.
-it("refuses repeats of a pending Pi job without losing its structured reply", async () => {
-  const cwd = scratchDir("pi-app-command-job-");
-  initOverflowDir(cwd);
-  const result = deferred<JobExit>();
-  const jobs = new JobManager({ onExit: result.resolve });
+async function jobChannel(cwd: string, jobs: JobManager): Promise<AxiChannel> {
   const channel = await AxiChannel.open({
     spawner: forkChildProcess(fixture.entry),
     binDir: BIN_DIR,
@@ -32,6 +31,16 @@ it("refuses repeats of a pending Pi job without losing its structured reply", as
     shellJobs: jobs,
   });
   fixture.channels.push(channel);
+  return channel;
+}
+
+// PR #3471 review and issue #3485: the real launcher leaves one click and one whole reply.
+it("refuses repeats of a Pi job until delivery without losing its structured reply", async () => {
+  const cwd = scratchDir("pi-app-command-job-");
+  initOverflowDir(cwd);
+  const result = deferred<JobExit>();
+  const jobs = new JobManager({ onExit: result.resolve });
+  const channel = await jobChannel(cwd, jobs);
   const entered = deferred<void>();
   const answerClick = deferred<BrowserAnswer>();
   const click = "infinitary-browser-axi click @g1:e2";
@@ -58,6 +67,8 @@ it("refuses repeats of a pending Pi job without losing its structured reply", as
     pages: async () => ({ text: "One page is open." }),
   };
   const ownerId = "task-reading-guide";
+  const provider = await startCodexStandIn(() => ({ text: "I read the contribution guide." }));
+  const model = { provider: "fm-codex-standin", id: "gpt-6.1-sol" };
   const run = (command: string, owner = ownerId, dir = cwd) =>
     jobs.run({
       ownerId: owner,
@@ -72,6 +83,7 @@ it("refuses repeats of a pending Pi job without losing its structured reply", as
     jobs.backgroundNow(ownerId);
     const receipt = await runClick;
     if (receipt.kind !== "job") throw new Error("The pending click should have a job receipt");
+    jobs.heardAppReplies(ownerId, [receipt.jobId]);
     expect(await run(click)).toMatchObject({
       kind: "done",
       exitCode: 1,
@@ -92,8 +104,83 @@ it("refuses repeats of a pending Pi job without losing its structured reply", as
     expect(wake).toContain(`background job ${receipt.jobId}`);
     expect(wake).toContain("page:\n  title: Starting a contribution");
     expect(wake).toContain(guide.trimEnd());
-    expect(await run(click)).toMatchObject({ kind: "done", exitCode: 0 });
-    expect(clicks).toBe(4);
+    jobs.heardAppReplies("another-task", [receipt.jobId]);
+    expect(await run(click)).toMatchObject({
+      kind: "done",
+      exitCode: 1,
+      output: expect.stringContaining(
+        `The result of this command is still due from job ${receipt.jobId}.`,
+      ),
+    });
+    expect(clicks).toBe(3);
+    const runtime = await codexStandInRuntime(
+      provider.url,
+      join(cwd, "models"),
+      model.provider,
+      model.id,
+    );
+    const session = await createPiSessionFactory({
+      agentDir: join(cwd, "pi"),
+      heardAppReplies: (owner, ids) => jobs.heardAppReplies(owner, ids),
+    }).open(codingSpec({ binding: { backend: "pi", runtime }, cwd, owner: ownerId, model }));
+    try {
+      await session.prompt(wake, undefined, undefined, [receipt.jobId]);
+      expect(provider.requests[0]?.raw).toContain(`background job ${receipt.jobId}`);
+      expect(await run(click)).toMatchObject({ kind: "done", exitCode: 0 });
+      expect(clicks).toBe(4);
+    } finally {
+      session.dispose();
+      await session.closed();
+    }
+  } finally {
+    jobs.disposeAll();
+    await catalogRefreshesSettled();
+    await provider.close();
+  }
+});
+
+// PR #3471 review: the browser's 120-second build allowance outlasts the command worker's minute.
+it("returns the original Pi browser reply after one minute", async () => {
+  const cwd = scratchDir("pi-browser-build-");
+  const result = deferred<JobExit>();
+  const jobs = new JobManager({ onExit: result.resolve });
+  const channel = await jobChannel(cwd, jobs);
+  const entered = deferred<void>();
+  const build = deferred<BrowserAnswer>();
+  const browser: CrewmateBrowser = {
+    navigate: async () => {
+      entered.resolve();
+      return build.promise;
+    },
+    act: async () => ({ text: "The guide is open." }),
+    inspect: async () => ({ text: "The guide is open." }),
+    capture: async () => ({ text: "No picture was requested." }),
+    close: async () => ({ text: "The page closed." }),
+    pages: async () => ({ text: "One page is open." }),
+  };
+  const ownerId = "task-building-guide";
+  vi.useFakeTimers({
+    toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"],
+  });
+  try {
+    const run = jobs.run({
+      ownerId,
+      cwd,
+      command: "infinitary-browser-axi open http://127.0.0.1:5555 --start 'pnpm dev' --within 120",
+      shell: channel.grant(ownerId, { browser }),
+      backgroundOnAbort: true,
+    });
+    await entered.promise;
+    await vi.advanceTimersByTimeAsync(3_000);
+    const receipt = await run;
+    if (receipt.kind !== "job") throw new Error("The browser build should have a job receipt");
+    await vi.advanceTimersByTimeAsync(116_999);
+    build.resolve({ text: "Started the guide and opened its page." });
+    expect(await result.promise).toMatchObject({
+      jobId: receipt.jobId,
+      exitCode: 0,
+      tail: expect.stringContaining("Started the guide and opened its page."),
+    });
   } finally {
     jobs.disposeAll();
   }

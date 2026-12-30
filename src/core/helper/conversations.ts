@@ -18,6 +18,7 @@ import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudePersonEnv";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
 import { mountsSaid } from "../folderMounts";
@@ -406,6 +407,8 @@ export async function startConversations(options: {
     now: ticker.now,
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     ...(options.belowUi === undefined ? {} : { belowUi: options.belowUi }),
+    keepAppReplies: () =>
+      listsChange(options.homeChanges?.(), contractChange("pi-job-reply-delivery")),
   });
   // Each task's own browser, here beside its shell (docs/task-browser.md,
   // "On another computer"); with no channel, no crewmate here has one.
@@ -495,6 +498,7 @@ export async function startConversations(options: {
       pi: createPiSessionFactory({
         agentDir: join(options.dataDir, "pi-agent"),
         runBash: (input) => jobs.run(input),
+        heardAppReplies: (ownerId, ids) => jobs.heardAppReplies(ownerId, ids),
         backgroundBash: (ownerId, canRelease) =>
           canRelease
             ? jobs.backgroundAfterGuidance(ownerId, canRelease)

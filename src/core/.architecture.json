@@ -910,7 +910,7 @@
     {
       "from": "helper",
       "to": "jobs",
-      "why": "runs crewmates' commands and moves their shell waits to background jobs"
+      "why": "runs crewmates' commands, moves shell waits to jobs and releases repeat guards when placed Pi receives a job reply"
     },
     {
       "from": "helper",
@@ -1360,7 +1360,7 @@
     {
       "from": "placed",
       "to": "session",
-      "why": "opens sessions there and recovers changes"
+      "why": "opens sessions there, recovers changes and carries the job-exit ids a prompt serves"
     },
     {
       "from": "placed",
@@ -2100,7 +2100,7 @@
     {
       "from": "axi",
       "to": "jobs",
-      "why": "associates app commands with their Pi shell jobs and reads a background job's id shape"
+      "why": "associates app commands with Pi shell jobs and blocks repeats while their replies are due"
     },
     {
       "from": "axi",
@@ -2115,7 +2115,7 @@
     {
       "from": "task commands",
       "to": "axi",
-      "why": "send each command, and each crew shell's number, over the task channel"
+      "why": "send each command and crew shell's number, and keep listening while a Pi app operation waits"
     },
     {
       "from": "workspace",

@@ -472,7 +472,14 @@ export class SessionHost {
         // Likewise its hooks: none is Hooks off, or a home before the change.
         held.hooks = prompt.hooks;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
-        answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
+        answer = this.prompt(
+          held,
+          prompt.orderId,
+          prompt.text,
+          prompt.images,
+          leftOut,
+          prompt.jobReplies,
+        );
         break;
       }
       case "inf:session:steer": {
@@ -693,6 +700,7 @@ export class SessionHost {
     text: string,
     images: WorkOrderRequest<"inf:session:prompt">[0]["images"],
     leftOut = false,
+    jobReplies?: readonly string[],
   ): { turn: number } {
     const session = this.conversation(held);
     if (held.state.running) throw new Error("A turn is already running here.");
@@ -715,10 +723,10 @@ export class SessionHost {
       return { turn };
     }
     const join = listsChange(this.options.homeChanges?.(), JOINED_CREW_PROMPT);
-    const prompting =
-      join && session.promptOrJoin
-        ? session.promptOrJoin(text, images, orderId)
-        : session.prompt(text, images, orderId);
+    const prompt = join && session.promptOrJoin ? session.promptOrJoin : session.prompt;
+    const prompting = jobReplies?.length
+      ? prompt.call(session, text, images, orderId, jobReplies)
+      : prompt.call(session, text, images, orderId);
     held.turnOver = prompting.then(
       (read) =>
         this.endAfterCompletions(held, () =>

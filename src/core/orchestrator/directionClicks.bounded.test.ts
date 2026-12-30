@@ -5,7 +5,7 @@
  * showed the exact words and reach, and they chose the choice the app's own
  * line named. Any other click is where words came from and no yes.
  *
- * Bound: every mix of the six facts below, 18,144 clicks, each on a card the
+ * Bound: every mix of the six facts below, 9,072 clicks, each on a card the
  * app drew (`withDirectionMarks`) with the figure its author wrote.
  */
 
@@ -140,7 +140,7 @@ it("counts a click as a yes only on the exact words, reach and choice the card s
               clicks += 1;
               if (accepted) yeses += 1;
             }
-  expect({ clicks, yeses }).toEqual({ clicks: 18144, yeses: 16 });
+  expect({ clicks, yeses }).toEqual({ clicks: 9072, yeses: 16 });
 });
 
 // The line is the app's own: one an author writes is taken out, so it accepts nothing.

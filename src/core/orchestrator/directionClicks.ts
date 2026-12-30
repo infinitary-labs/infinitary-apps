@@ -50,6 +50,7 @@ function* elements(nodes: readonly Node[]): Generator<Node> {
 
 /** The elements that draw everything they hold as it is written; any other may fold, replace or strike it. */
 const DRAWS_ALL = new Set(
+  // i18n-exempt: element names, never shown to a person
   "html body main header footer nav aside section article div p span b strong i em u small mark code kbd samp var pre q cite a br hr sub sup time abbr h1 h2 h3 h4 h5 h6 ul ol li dl dt dd table caption thead tbody tfoot tr th td figure figcaption blockquote form fieldset legend label center".split(
     " ",
   ),

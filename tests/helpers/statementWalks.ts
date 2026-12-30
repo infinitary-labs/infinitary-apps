@@ -218,6 +218,10 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
       walks: ["SCAN d USING INDEX sqlite_autoindex_directions_1", "USE TEMP B-TREE FOR ORDER BY"],
       reason: "one row per standing direction the captain keeps",
     },
+  "SELECT words, at FROM direction_left": {
+    walks: ["SCAN direction_left"],
+    reason: "one row per wording the captain turned down on a card",
+  },
   "SELECT * FROM projects ORDER BY created_at, id": {
     walks: ["SCAN projects", "USE TEMP B-TREE FOR ORDER BY"],
     reason: "one row per project the captain adds",

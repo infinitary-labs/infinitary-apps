@@ -246,7 +246,7 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
   const app = await launchApp({ userDataDir, withMockProvider: true });
   const { page } = app;
   const keep = "Keep this rule";
-  const once = "Only this time";
+  const once = "Just the one release";
   /** The first mate offers a rule on its own card, the captain takes `choice`, and the first mate cites that click. */
   const offered = async (id: string, text: string, choice: string, note?: string) => {
     const title = `Keep the ${id} rule?`;
@@ -276,7 +276,7 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
     await press(page, choice);
     await waitForFirstmateIdle(page);
     await changeDirections(app, `Save the ${id} rule.`, [
-      { op: "add", id, scope: HARBOR.id, text, from: `offer-${id}` },
+      { op: "add", id, scope: HARBOR.id, text, from: `card-fm-offer-${id}` },
     ]);
     return { title, saved: await direction(page, id) };
   };
@@ -286,7 +286,10 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
 
     await test.step("the choice the line names makes the words a yes, and Knowledge says so", async () => {
       const { title, saved } = await offered("tags", tags, keep);
-      expect(saved).toMatchObject({ text: tags, confirmed: { from: "card", card: "offer-tags" } });
+      expect(saved).toMatchObject({
+        text: tags,
+        confirmed: { from: "card", card: "card-fm-offer-tags" },
+      });
       await openDirection(app, "tags");
       await expect(confirmedLine(page)).toHaveText(
         panelWords.knowledgePanelConfirmedCard({ title }),
@@ -310,8 +313,8 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
     await test.step("a click cited again after a pause gives nothing back", async () => {
       await changeDirections(app, "Pause the tags rule.", [{ op: "pause", id: "d:tags" }]);
       await changeDirections(app, "Save the tags rule again.", [
-        { op: "revise", id: "d:tags", text: tags, from: "offer-tags" },
-        { op: "add", id: "tags-again", scope: HARBOR.id, text: tags, from: "offer-tags" },
+        { op: "revise", id: "d:tags", text: tags, from: "card-fm-offer-tags" },
+        { op: "add", id: "tags-again", scope: HARBOR.id, text: tags, from: "card-fm-offer-tags" },
       ]);
       expect((await direction(page, "tags"))?.paused).toBeDefined();
       expect((await direction(page, "tags-again"))?.confirmed).toBeUndefined();

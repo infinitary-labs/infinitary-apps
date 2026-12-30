@@ -482,6 +482,7 @@ class CardsSwipeJourney : CardBodyJourney() {
         waitForBuildDraft(JSONObject().put("priority", "high"))
         openStartTime()
         setStartTime()
+        CardNodes.awaitSettled()
         picture("swipe-build-time")
         tap(By.res("build-start-cancel"))
         assertTrue("Cancel closes the time picker", waitForGone(By.res("build-start-set")))

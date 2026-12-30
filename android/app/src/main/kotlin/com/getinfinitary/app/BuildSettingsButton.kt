@@ -165,28 +165,28 @@ private fun StartTimeDialog(at: String, done: (String?) -> Unit) {
     val opens = PhoneFormats.clockTime(at) ?: LocalTime.MIDNIGHT
     val state = rememberTimePickerState(opens.hour, opens.minute)
     var mode by remember { mutableStateOf(TimePickerDisplayMode.Picker) }
-    TimePickerDialog(
-        onDismissRequest = { done(null) },
-        title = { Text(PhoneMessages.`buildMenuStartTime`(), style = PhoneFonts.headline, color = palette.text) },
-        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("build-start-time"),
-        containerColor = palette.panel,
-        modeToggleButton = {
-            TimePickerDialogDefaults.DisplayModeToggle(
-                onDisplayModeChange = { mode = if (mode == TimePickerDisplayMode.Picker) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker },
-                displayMode = mode,
-            )
-        },
-        dismissButton = { PhoneButton(PhoneMessages.`phoneCommonCancel`(), tag = "build-start-cancel") { done(null) } },
-        confirmButton = {
-            PhoneButton(PhoneMessages.`buildMenuSet`(), primary = true, tag = "build-start-set") { done(PhoneFormats.clockReading(state.hour, state.minute)) }
-        },
-    ) {
-        val chosen = palette.accent.copy(alpha = 0.18f)
-        // The app's scheme names no container colors, so the picked hour and half of the day would show Material's own.
-        val scheme = MaterialTheme.colorScheme.copy(
-            primaryContainer = chosen, onPrimaryContainer = palette.accent, tertiaryContainer = chosen, onTertiaryContainer = palette.accent,
-        )
-        MaterialTheme(colorScheme = scheme) {
+    val chosen = palette.accent.copy(alpha = 0.18f)
+    // The app's scheme names no container or tint color, so the dialog and the picked hour would show Material's own.
+    val scheme = MaterialTheme.colorScheme.copy(
+        surfaceTint = palette.panel, primaryContainer = chosen, onPrimaryContainer = palette.accent, tertiaryContainer = chosen, onTertiaryContainer = palette.accent,
+    )
+    MaterialTheme(colorScheme = scheme) {
+        TimePickerDialog(
+            onDismissRequest = { done(null) },
+            title = { Text(PhoneMessages.`buildMenuStartTime`(), style = PhoneFonts.headline, color = palette.text) },
+            modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("build-start-time"),
+            containerColor = palette.panel,
+            modeToggleButton = {
+                TimePickerDialogDefaults.DisplayModeToggle(
+                    onDisplayModeChange = { mode = if (mode == TimePickerDisplayMode.Picker) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker },
+                    displayMode = mode,
+                )
+            },
+            dismissButton = { PhoneButton(PhoneMessages.`phoneCommonCancel`(), tag = "build-start-cancel") { done(null) } },
+            confirmButton = {
+                PhoneButton(PhoneMessages.`buildMenuSet`(), primary = true, tag = "build-start-set") { done(PhoneFormats.clockReading(state.hour, state.minute)) }
+            },
+        ) {
             if (mode == TimePickerDisplayMode.Picker) TimePicker(state) else TimeInput(state)
         }
     }

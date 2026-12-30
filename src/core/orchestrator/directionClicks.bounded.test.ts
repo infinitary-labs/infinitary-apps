@@ -10,12 +10,13 @@
  */
 
 import { ANYTHING_ELSE_ANSWER, type CardAnswer } from "@shared/cardAnswers";
+import type { CardAction } from "@shared/cards";
 import { expect, it } from "vitest";
 import { clickAccepts, directionMarksProblem, withDirectionMarks } from "./directionClicks";
 
 const WORDS = "Harbor patch releases go out once their checks pass.";
 const IN_FORCE = "Ask me before a harbor release goes out.";
-const ACTIONS = [
+const ACTIONS: CardAction[] = [
   { id: "keep", label: "Keep this rule" },
   { id: "other", label: "Do something else" },
   { id: "no", label: "Not now", declines: true },

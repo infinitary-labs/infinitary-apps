@@ -47,7 +47,7 @@ const firstmate = (
     kind: "firstmate",
     wake: "captain",
     action: "direction",
-    evidence: change.reason ?? "The first mate's own reason.",
+    evidence: "reason" in change ? change.reason : "The first mate's own reason.",
     ...more,
   });
 const reason = "They asked for it in this turn.";
@@ -180,7 +180,7 @@ it("keeps a confirmed direction when the person turns its retirement down, and n
 
 it("pauses a confirmed yes at once and resumes it only by the person's click, a card open across a restart included", async () => {
   await confirmed("paused-rule");
-  const stands = () => core.services.knowledge.directions.revisions();
+  const stands = () => core.services.knowledge?.directions.revisions();
   const standing = () => {
     const read = stands();
     return read instanceof Map && read.get("paused-rule")?.stands;

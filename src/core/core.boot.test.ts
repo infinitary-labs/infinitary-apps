@@ -1024,7 +1024,7 @@ describe("directions saved before heard marks", () => {
         .snapshot()
         .filter((card) => card.id.startsWith("app-direction"));
     const yeses = (booted: Core) =>
-      booted.services.knowledge.directions
+      booted.services.knowledge?.directions
         .standing({ kind: "firstmate", origin: "agent", canCreate: false })
         .filter((row) => row.confirmed)
         .map((row) => row.id);

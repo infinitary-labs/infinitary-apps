@@ -73,6 +73,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | claim (recorded claim) | ادعاء | "ادعاء مسجّل". |
 | clipboard | الحافظة | Where Copy value puts a secret's value. |
 | clone | استنساخ | "استُنسخ" for "cloned", never "نُسخ" (copied). |
+| cloud sandbox (a provider's, where a task's commands run) | بيئة سحابية معزولة | Feminine, plural "البيئات السحابية المعزولة"; "البيئة" alone once it is clear. |
 | code host (where a project's repositories live, such as GitHub) | مستضيف الشيفرة | Masculine; like "مستضيف المشروع", with الشيفرة as the catalog already says code. |
 | collection | مجموعة | |
 | collector (an organization's OpenTelemetry collector) | مُجمِّع | "مُجمِّع OpenTelemetry"; the product's own name "OpenTelemetry Collector" stays as written. |
@@ -99,7 +100,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | decision records | سجلات القرارات | What Contribution sends; "redacted" is "منقّحة". |
 | decisions / decision model | القرارات / نموذج القرارات | |
 | Default | افتراضي | |
-| default (a card question's option a skip sends) | افتراضي | The pill on the option a skipped card question sends, and the footer count "· 2 افتراضيان". |
+| default (a card question's option a skip sends) | افتراضي | The pill on the option a skipped card question sends, and the footer count "2 افتراضيان". |
 | demo / its recording | عرض توضيحي / التسجيل | Never "فيديو". |
 | developer console (X's, where a person makes an X app) | وحدة تحكم المطورين | «وحدة تحكم المطورين في X»; X's own labels on it stay English, since its console is English-only. |
 | device | جهاز | Only for the Devices list ("الأجهزة"). |

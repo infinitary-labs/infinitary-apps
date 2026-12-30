@@ -18,6 +18,7 @@ import {
   DEFAULT_CONTRIBUTOR_DISCLOSURE,
 } from "@shared/contributorDisclosure";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
+import { FACT_GAP } from "@shared/factGap";
 import { forgeOf, hasChangeRequests } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
@@ -50,7 +51,9 @@ import { AddProject } from "./AddProject";
 import { BatchHoldPanel, BatchWaitPanel } from "./BatchHoldPanel";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { MoveRepository } from "./MoveRepository";
+import { PolicyRow } from "./PolicyRow";
 import { ProjectAccounts } from "./ProjectAccounts";
+import { RunsInRows } from "./ProjectCloud";
 import { ProjectCostLimit } from "./ProjectCostLimit";
 import { ProjectFileFaults } from "./ProjectFileFaults";
 import {
@@ -71,8 +74,6 @@ import {
   PROJECT_ROW_WORDS,
 } from "./projectsWords";
 import { RemoveProject } from "./RemoveProject";
-import { RowTitle } from "./RowTitle";
-import { ProjectRunsIn } from "./RunsIn";
 import { RunsOnControl, runsOnDescription } from "./RunsOn";
 import { ROW_GAP, SETTINGS_TOP_PAD_PX, SettingError } from "./settingRows";
 import { useDraft } from "./useDraft";
@@ -194,7 +195,6 @@ export function ProjectPage({
             fontSize: "var(--text-md)",
             fontWeight: 500,
             color: "var(--fg-1)",
-            fontFamily: several ? undefined : "var(--font-mono)",
             overflowWrap: "anywhere",
           }}
         >
@@ -203,17 +203,13 @@ export function ProjectPage({
         <span
           data-project-heading-words=""
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-xs)",
+            fontSize: "var(--text-sm)",
             color: "var(--fg-3)",
           }}
         >
-          {[
-            project?.key,
-            personal ? null : m.settingsProjectsRepositoryCount({ count: members.length }),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          {project?.key && <span className="inf-mono">{project.key}</span>}
+          {project?.key && !personal && FACT_GAP}
+          {!personal && m.settingsProjectsRepositoryCount({ count: members.length })}
         </span>
         {project && !several && !adding && (
           <Button
@@ -298,17 +294,15 @@ function Box({ children, data }: { children: ReactNode; data: string }) {
   );
 }
 
-/** A group's label: small, spaced capitals, as the tab's own label. */
+/** A group's label, as the tab's own label. */
 function GroupLabel({ children }: { children: ReactNode }) {
   return (
     <div
       data-project-group-label=""
       style={{
         padding: "var(--space-3) 0 var(--space-2)",
-        fontSize: "var(--text-xs)",
+        fontSize: "var(--text-sm)",
         fontWeight: 500,
-        letterSpacing: "var(--tracking-label)",
-        textTransform: "uppercase",
         color: "var(--fg-3)",
       }}
     >
@@ -582,6 +576,7 @@ function RepositoryPanel({
             words={words}
             actions={panelActions}
             withName
+            projectId={into?.id ?? null}
             projectRows={several ? null : projectRows}
             move={{ targets: moveTargets, ownOffered: members.length > 1 }}
           />
@@ -603,7 +598,7 @@ function stripTabStyle(selected: boolean): React.CSSProperties {
     border: 0,
     borderBottom: `2px solid ${selected ? "var(--accent)" : "transparent"}`,
     background: "transparent",
-    fontFamily: "var(--font-mono)",
+    fontFamily: "var(--font-ui)",
     fontSize: "var(--text-sm)",
     fontWeight: 400,
     color: selected ? "var(--fg-1)" : "var(--fg-3)",
@@ -622,6 +617,7 @@ function RepositorySettings({
   words,
   actions,
   withName,
+  projectId = null,
   projectRows,
   move,
 }: {
@@ -631,6 +627,8 @@ function RepositorySettings({
   actions: ProjectPageActions;
   /** Details holds the repository's own Name: in a project of several. */
   withName: boolean;
+  /** The project a connection's Use on names; none for the personal workspace. */
+  projectId?: string | null;
   /** The project's own rows, for a project of one repository. */
   projectRows?: ReactNode;
   /** Where its Move line can take it; the personal workspace has none. */
@@ -913,17 +911,13 @@ function RepositorySettings({
       )}
       <SettingError error={runsOnRefusal} surface="runs-on" />
       {runsIn && (
-        <PolicyRow
-          title={m.settingsProjectsRunsIn()}
-          note={m.settingsProjectsRunsInDescription()}
+        <RunsInRows
+          key={repo.id}
+          repo={repo}
+          projectId={projectId}
+          computers={computers}
           error={refusal("runsIn")}
-          control={
-            <ProjectRunsIn
-              repo={repo}
-              computers={computers}
-              onChoose={(runsIn) => onPatch({ runsIn })}
-            />
-          }
+          onChoose={(runsIn) => onPatch({ runsIn })}
         />
       )}
       {costLimit && repo.costLimit !== undefined && (
@@ -1564,59 +1558,5 @@ function BatchBranchField({ repo }: { repo: RepoView }) {
       />
       <SettingError error={error} surface="batch-branch" />
     </form>
-  );
-}
-
-function PolicyRow({
-  title,
-  note,
-  line,
-  error,
-  control,
-  wrapsBesideControl,
-}: {
-  title: string;
-  /** What the setting does, in the info mark beside its name. */
-  note?: string | undefined;
-  /** What a person needs before touching it, such as when it was turned off, always in view. */
-  line?: ReactNode;
-  /** Why the last press on its control was not made. */
-  error?: string | undefined;
-  control: ReactNode;
-  /**
-   * Words that can run long wrap beside the control, which keeps its place at
-   * the row's end until the words would be narrower than the Keyboard tab's
-   * rows allow (INF-2114: Require pull request checks names when and by whom).
-   */
-  wrapsBesideControl?: boolean;
-}) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 12,
-        padding: "10px 0",
-        borderTop: "1px solid var(--line-1)",
-        flexWrap: "wrap",
-      }}
-    >
-      <div
-        style={{
-          minWidth: 0,
-          ...(wrapsBesideControl ? { flex: "1 1 calc(var(--space-9) * 2)" } : {}),
-        }}
-      >
-        <RowTitle title={title} note={note} />
-        {line && <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>{line}</div>}
-      </div>
-      {control}
-      {error && (
-        <div style={{ flexBasis: "100%" }}>
-          <SettingError error={error} />
-        </div>
-      )}
-    </div>
   );
 }

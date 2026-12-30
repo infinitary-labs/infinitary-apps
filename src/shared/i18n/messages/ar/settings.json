@@ -621,7 +621,7 @@
   "settingsDecisionsConnect": "ربط {provider}",
   "settingsDecisionsCustomEstimatedCost": "التكلفة المقدرة: ${inputPrice} لكل مليون رمز إدخال و${outputPrice} لكل مليون رمز إخراج.",
   "settingsDecisionsCustomHttp": "الإرسال عبر HTTP غير المشفر. يمكن لأي شخص على مسار الشبكة قراءة هذه الطلبات أو تغييرها.",
-  "settingsDecisionsCustomModelPrice": "{model} · ‏${inputPrice} للإدخال و${outputPrice} للإخراج لكل مليون رمز",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003‏${inputPrice} للإدخال و${outputPrice} للإخراج لكل مليون رمز",
   "settingsDecisionsDisclosureChoice": "اختيارك",
   "settingsDecisionsDisclosureCost": "التكلفة",
   "settingsDecisionsDisclosureShared": "ما يُشارَك",

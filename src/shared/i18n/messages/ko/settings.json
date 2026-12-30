@@ -571,7 +571,7 @@
   "settingsDecisionsConnect": "{provider} 연결",
   "settingsDecisionsCustomEstimatedCost": "예상 비용: 입력 토큰 100만 개당 ${inputPrice}, 출력 토큰 100만 개당 ${outputPrice}.",
   "settingsDecisionsCustomHttp": "암호화되지 않은 HTTP로 보냅니다. 네트워크 경로에 있는 사람이 이 요청을 읽거나 변경할 수 있습니다.",
-  "settingsDecisionsCustomModelPrice": "{model} · 토큰 100만 개당 입력 ${inputPrice} / 출력 ${outputPrice}",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003토큰 100만 개당 입력 ${inputPrice} / 출력 ${outputPrice}",
   "settingsDecisionsDisclosureChoice": "선장님의 선택",
   "settingsDecisionsDisclosureCost": "비용",
   "settingsDecisionsDisclosureShared": "공유되는 것",

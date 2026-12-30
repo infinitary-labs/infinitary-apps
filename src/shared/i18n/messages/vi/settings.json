@@ -571,7 +571,7 @@
   "settingsDecisionsConnect": "Kết nối {provider}",
   "settingsDecisionsCustomEstimatedCost": "Chi phí ước tính: ${inputPrice} trên một triệu token đầu vào và ${outputPrice} trên một triệu token đầu ra.",
   "settingsDecisionsCustomHttp": "Gửi qua HTTP không mã hóa. Bất kỳ ai trên đường truyền mạng đều có thể đọc hoặc thay đổi các yêu cầu này.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} đầu vào / ${outputPrice} đầu ra trên một triệu token",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} đầu vào / ${outputPrice} đầu ra trên một triệu token",
   "settingsDecisionsDisclosureChoice": "Lựa chọn của bạn",
   "settingsDecisionsDisclosureCost": "Chi phí",
   "settingsDecisionsDisclosureShared": "Dữ liệu được chia sẻ",

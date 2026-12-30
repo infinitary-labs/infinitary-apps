@@ -591,7 +591,7 @@
   "settingsDecisionsConnect": "Conectar {provider}",
   "settingsDecisionsCustomEstimatedCost": "Custo estimado: ${inputPrice} por milhão de tokens de entrada e ${outputPrice} por milhão de tokens de saída.",
   "settingsDecisionsCustomHttp": "Enviar por HTTP sem criptografia. Qualquer pessoa no caminho da rede pode ler ou alterar essas solicitações.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} de entrada / ${outputPrice} de saída por milhão de tokens",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} de entrada / ${outputPrice} de saída por milhão de tokens",
   "settingsDecisionsDisclosureChoice": "Sua escolha",
   "settingsDecisionsDisclosureCost": "Custo",
   "settingsDecisionsDisclosureShared": "Compartilhado",

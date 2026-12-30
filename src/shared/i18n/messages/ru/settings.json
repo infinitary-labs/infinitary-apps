@@ -601,7 +601,7 @@
   "settingsDecisionsConnect": "Подключить {provider}",
   "settingsDecisionsCustomEstimatedCost": "Расчётная стоимость: ${inputPrice} за миллион входных токенов и ${outputPrice} за миллион выходных токенов.",
   "settingsDecisionsCustomHttp": "Отправлять по незашифрованному HTTP. Любой, кто имеет доступ к сетевому маршруту, может прочитать или изменить эти запросы.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} за вход / ${outputPrice} за выход на миллион токенов",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} за вход / ${outputPrice} за выход на миллион токенов",
   "settingsDecisionsDisclosureChoice": "Ваш выбор",
   "settingsDecisionsDisclosureCost": "Стоимость",
   "settingsDecisionsDisclosureShared": "Что передаётся",

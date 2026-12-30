@@ -581,7 +581,7 @@
   "settingsDecisionsConnect": "{provider} verbinden",
   "settingsDecisionsCustomEstimatedCost": "Geschätzte Kosten: ${inputPrice} pro Million Eingabe-Tokens und ${outputPrice} pro Million Ausgabe-Tokens.",
   "settingsDecisionsCustomHttp": "Über unverschlüsseltes HTTP senden. Jede Stelle auf dem Netzwerkpfad kann diese Anfragen lesen oder ändern.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} Eingabe / ${outputPrice} Ausgabe pro Million Tokens",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} Eingabe / ${outputPrice} Ausgabe pro Million Tokens",
   "settingsDecisionsDisclosureChoice": "Deine Wahl",
   "settingsDecisionsDisclosureCost": "Kosten",
   "settingsDecisionsDisclosureShared": "Geteilt",

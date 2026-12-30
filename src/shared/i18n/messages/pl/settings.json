@@ -601,7 +601,7 @@
   "settingsDecisionsConnect": "Połącz {provider}",
   "settingsDecisionsCustomEstimatedCost": "Szacowany koszt: ${inputPrice} za milion tokenów wejściowych i ${outputPrice} za milion tokenów wyjściowych.",
   "settingsDecisionsCustomHttp": "Wysyłaj przez nieszyfrowany HTTP. Każdy na trasie sieciowej może odczytać lub zmienić te żądania.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} wejście / ${outputPrice} wyjście za milion tokenów",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} wejście / ${outputPrice} wyjście za milion tokenów",
   "settingsDecisionsDisclosureChoice": "Twój wybór",
   "settingsDecisionsDisclosureCost": "Koszt",
   "settingsDecisionsDisclosureShared": "Udostępniane",

@@ -601,7 +601,7 @@
   "settingsDecisionsConnect": "Připojit {provider}",
   "settingsDecisionsCustomEstimatedCost": "Odhad ceny: ${inputPrice} za milion vstupních tokenů a ${outputPrice} za milion výstupních tokenů.",
   "settingsDecisionsCustomHttp": "Odesílat přes nešifrované HTTP. Kdokoli na síťové trase může tyto požadavky číst nebo měnit.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} vstup / ${outputPrice} výstup za milion tokenů",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} vstup / ${outputPrice} výstup za milion tokenů",
   "settingsDecisionsDisclosureChoice": "Vaše volba",
   "settingsDecisionsDisclosureCost": "Náklady",
   "settingsDecisionsDisclosureShared": "Sdíleno",

@@ -163,9 +163,10 @@ for (const source of ["form", "file"] as const) {
         const row = decisions.locator('[data-decision-provider^="custom-decision-"]');
         await expect(row).toContainText(name);
         await row.getByRole("radio").click();
-        await row
-          .getByRole("button", { name: `${model} · $2.00 input / $5.00 output per million tokens` })
-          .click();
+        const modelChoice = row.getByRole("button", {
+          name: `${model} $2.00 input / $5.00 output per million tokens`,
+        });
+        await modelChoice.click();
         const consent = page.getByRole("dialog", { name: `Turn on ${model} through ${name}` });
         await expect(consent).toContainText(
           m.settingsDecisionsCustomEstimatedCost({ inputPrice: "2.00", outputPrice: "5.00" }),
@@ -185,11 +186,7 @@ for (const source of ["form", "file"] as const) {
           expect(calls).toHaveLength(1);
           calls.length = 0;
           throttle = false;
-          await row
-            .getByRole("button", {
-              name: `${model} · $2.00 input / $5.00 output per million tokens`,
-            })
-            .click();
+          await modelChoice.click();
         }
         await consent.getByRole("button", { name: "Turn on", exact: true }).click();
         await expect(row.getByRole("radio")).toHaveAttribute("aria-checked", "true");

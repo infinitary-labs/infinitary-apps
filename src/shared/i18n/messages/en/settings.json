@@ -581,7 +581,7 @@
   "settingsDecisionsConnect": "Connect {provider}",
   "settingsDecisionsCustomEstimatedCost": "Estimated cost: ${inputPrice} per million input tokens and ${outputPrice} per million output tokens.",
   "settingsDecisionsCustomHttp": "Send over unencrypted HTTP. Anyone on the network path can read or change these requests.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} input / ${outputPrice} output per million tokens",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} input / ${outputPrice} output per million tokens",
   "settingsDecisionsDisclosureChoice": "Your choice",
   "settingsDecisionsDisclosureCost": "Cost",
   "settingsDecisionsDisclosureShared": "Shared",

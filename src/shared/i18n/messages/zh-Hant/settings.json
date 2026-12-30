@@ -571,7 +571,7 @@
   "settingsDecisionsConnect": "連接 {provider}",
   "settingsDecisionsCustomEstimatedCost": "預估費用：每百萬輸入權杖 ${inputPrice}，每百萬輸出權杖 ${outputPrice}。",
   "settingsDecisionsCustomHttp": "透過未加密的 HTTP 傳送。網路路徑上的任何人都能讀取或修改這些請求。",
-  "settingsDecisionsCustomModelPrice": "{model} · 每百萬權杖：輸入 ${inputPrice} / 輸出 ${outputPrice}",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003每百萬權杖：輸入 ${inputPrice} / 輸出 ${outputPrice}",
   "settingsDecisionsDisclosureChoice": "你的選擇",
   "settingsDecisionsDisclosureCost": "費用",
   "settingsDecisionsDisclosureShared": "分享的內容",

@@ -571,7 +571,7 @@
   "settingsDecisionsConnect": "连接 {provider}",
   "settingsDecisionsCustomEstimatedCost": "预计费用：每百万输入令牌 ${inputPrice}，每百万输出令牌 ${outputPrice}。",
   "settingsDecisionsCustomHttp": "通过未加密的 HTTP 发送。网络路径上的任何人都能读取或修改这些请求。",
-  "settingsDecisionsCustomModelPrice": "{model} · 每百万令牌：输入 ${inputPrice} / 输出 ${outputPrice}",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003每百万令牌：输入 ${inputPrice} / 输出 ${outputPrice}",
   "settingsDecisionsDisclosureChoice": "你的选择",
   "settingsDecisionsDisclosureCost": "费用",
   "settingsDecisionsDisclosureShared": "共享内容",

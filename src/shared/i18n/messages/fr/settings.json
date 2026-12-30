@@ -591,7 +591,7 @@
   "settingsDecisionsConnect": "Connecter {provider}",
   "settingsDecisionsCustomEstimatedCost": "Coût estimé : ${inputPrice} par million de jetons en entrée et ${outputPrice} par million de jetons en sortie.",
   "settingsDecisionsCustomHttp": "Envoyer via HTTP non chiffré. Toute personne sur le trajet réseau peut lire ou modifier ces requêtes.",
-  "settingsDecisionsCustomModelPrice": "{model} · ${inputPrice} en entrée / ${outputPrice} en sortie par million de jetons",
+  "settingsDecisionsCustomModelPrice": "{model}\u2003${inputPrice} en entrée / ${outputPrice} en sortie par million de jetons",
   "settingsDecisionsDisclosureChoice": "Votre choix",
   "settingsDecisionsDisclosureCost": "Coût",
   "settingsDecisionsDisclosureShared": "Partagé",

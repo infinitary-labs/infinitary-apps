@@ -400,7 +400,8 @@ The task's policy keeps the direction's id, revision and item (`autonomyDirectio
 At the merge offer the app still asks the merge question,
 and the card waits for the captain's click,
 its reason on it,
-when the cited direction changed or was retired between the task's start and the merge card,
+when the cited direction changed,
+was paused or was retired between the task's start and the merge card,
 its own words were not read as permitting merges or permit them only into a branch other than the project's main line,
 another direction forbids the merge (`banHolding`),
 its kept risk reading is missing or unsure,
@@ -417,7 +418,8 @@ and the app's approval is the task's own,
 never a direction approval asked again.
 The cited direction is read once,
 when the merge card goes up:
-a revision or retirement of it after that does not end the approval,
+a revision,
+pause or retirement of it after that does not end the approval,
 and the task's setting merges it (the captain's answer to the careful review:
 "Keep merging;
 correct the words that promise a wait").
@@ -1407,7 +1409,19 @@ A failed batch still needs a repair.
   A claimed review has its own bound from its claim, and the separate assessment decides when it does not: at once for a report with no impact line, and at the evidence wait's next read for a review that closed without reporting or ran past that bound.
   The assessment is a review-kind child of the builder with `kind_source: host:repair-assessment` (`isRepairAssessment`): delivery machinery like the independent review, retired with its builder, placed by the same reviewer rule as a review (another provider than the builder's when one can serve, unless the allowance exception in "Reviewer placement" keeps it on the builder's), and never counted as the task's code review.
   Its brief (`renderRepairAssessmentBrief`) names the approved head, the repair's heads, the newer base, every path either change touches and the crewmate's evidence, and asks for one read-only look answered with a first line, `impact: none|changed-work|unknown` (`parseRepairAssessment`).
-  Its first report is its verdict, and the host closes it (`decideMergeRepair`): `none` adds the repair to the lineage and the kept merge runs again under every gate; anything else - `changed-work`, `unknown`, no impact line - invalidates the approval, holding the merge only as "Ends" says, writes one feed line naming whose approval ended, and steers the crewmate once (`repair-assessed`) to put up a new merge card: the captain decides it, or the app approves it once its checks pass on a task that merges on its own, unless the card asks the captain first, or on a task the merge question decides when its answer names a current heard direction of the captain's.
+  Its first report is its verdict,
+  and the host closes it (`decideMergeRepair`):
+  `none` adds the repair to the lineage and the kept merge runs again under every gate;
+  anything else - `changed-work`,
+  `unknown`,
+  no impact line - invalidates the approval,
+  holding the merge only as "Ends" says,
+  writes one feed line naming whose approval ended,
+  and steers the crewmate once (`repair-assessed`) to put up a new merge card:
+  the captain decides it,
+  or the app approves it once its checks pass on a task that merges on its own,
+  unless the card asks the captain first,
+  or on a task the merge question decides when its answer names a current direction the captain confirmed.
   The bound is a fact the tick reads: an `evidence` wait is timed, and an assessment that could not start, stopped without reporting, or is still open an hour after it started (`ASSESSMENT_BOUND_MS`) ends the approval the same way.
   A verdict about a repair the approval no longer waits on - a newer repair, a newer approval, an ended one - records nothing.
 - **The captain's newer words (FI3-662).**

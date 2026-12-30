@@ -256,7 +256,7 @@ The app builds the card that asks (`DirectionCards`, `src/core/orchestrator/dire
 
 A newer proposal replaces the one on the card, and the words in force stay in force until the click.
 A paused direction still forbids and still asks first; only its permission stops, and an override resting on it ends with it.
-Leaving a rule as guidance is remembered for exactly those words, reach and end, so the same ones are not asked again.
+Leaving a rule as guidance is remembered for exactly those words, reach and end, whatever their spacing, so the same ones are not asked again.
 The host's own retirement of a direction kept until a task is done needs no click ("Kept until a task is done").
 
 A press saves exactly what its card showed, or nothing.
@@ -294,7 +294,9 @@ so their click confirms the direction they save (`docs/decision-models.md`,
 "Optional reply checks";
 `docs/forge.md`,
 "A write that asks").
-One click confirms one save: a yes that was paused, changed or ended since is not given back by citing the same click again.
+A click counts only while it is the newest thing said of those words at that reach:
+once they were confirmed, paused, turned down or ended after it, in this direction or another, citing it confirms nothing (`answeredAt`, `src/core/knowledge/directions.ts`).
+A change that also drops the task a confirmed direction ends with waits for the app's own card, since no other card says that the end goes.
 A message the captain types, a line in a task's Crewmate tab, a standing reply and any other click say where the rule came from and confirm nothing.
 
 A standing direction never lifts the rule that a command needing an administrator runs in the captain's own terminal, confirmed or not.

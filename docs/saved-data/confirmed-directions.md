@@ -1,11 +1,10 @@
 # Confirmed directions
 
-Knowledge schema 7 adds four tables beside the directions in `knowledge/knowledge.sqlite`:
+Knowledge schema 7 adds three tables beside the directions in `knowledge/knowledge.sqlite`:
 
 - `direction_confirmed` keeps the captain's yes to one revision, and when it was paused.
 - `direction_waiting` keeps what a card asks about a direction.
-- `direction_left` keeps the words they left as guidance.
-- `direction_clicks` keeps the clicks that already gave a yes.
+- `direction_left` keeps the words they turned down, and when.
 
 The first start on it judges the directions saved before once,
 from their marks and kept cards (`docs/knowledge.md`, "Directions from before a click confirmed them").

@@ -26,7 +26,7 @@ Consulta [Un tripulante que lee palabras que cualquiera puede escribir](/es/inte
 
 ## Dejar que las respuestas sencillas salgan sin tu clic {#let-plain-replies-go-without-your-click}
 
-Una respuesta puede salir sin tarjeta cuando dijiste, con tus propias palabras, que puede hacerlo.
+Una respuesta puede salir sin tarjeta cuando una directriz lo permite y tú has confirmado esa directriz con tu clic.
 
 1. Dile a tu primer oficial una directriz para el proyecto que diga qué respuestas pueden salir sin preguntar.
    Por ejemplo: «Las tareas de envío de la ronda de recepción pueden publicar respuestas que sigan claramente nuestro método de recepción, y nada más; todo lo raro o ambiguo espera mi clic.»

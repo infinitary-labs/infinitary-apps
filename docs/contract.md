@@ -272,7 +272,13 @@ The home still writes `firstTaskDoneAt`, which nothing in this version reads, fo
 ### Knowledge
 
 The home-only `inf:knowledge:directions` read lists standing directions, the first page across every scope when it is given no arguments, `inf:knowledge:direction` reads one, and each knowledge collection carries an optional `directions` count.
-The home-only `inf:knowledge:direction:set` change adds, revises or retires one, as the app action catalog's `direction` line (`docs/orchestrator-contract.md`, "App action catalog").
+The home-only `inf:knowledge:direction:set` change adds,
+revises,
+retires,
+pauses,
+resumes or confirms one,
+as the app action catalog's `direction` line (`docs/orchestrator-contract.md`,
+"App action catalog").
 `knowledge.directions` is a member of the closed read-name enum panel manifests carry (`PANEL_READ_NAMES`).
 A crewmate on a computer that runs work reads and writes the home's knowledge through the `inf:work:knowledge` and `inf:work:record-knowledge` work requests (`docs/knowledge.md`, "The tools").
 The placed write request carries the `direction` kind and an optional `lane`, which separates captain-stated personal context from saved references without granting different access; the home defaults a crewmate's omitted lane to reference.

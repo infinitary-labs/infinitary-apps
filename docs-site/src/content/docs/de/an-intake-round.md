@@ -26,7 +26,7 @@ Siehe [Ein Crewmitglied, das Texte liest, die jeder schreiben kann](/de/integrat
 
 ## Einfache Antworten ohne deinen Klick gehen lassen {#let-plain-replies-go-without-your-click}
 
-Eine Antwort kann ohne Karte hinausgehen, wenn du in deinen eigenen Worten gesagt hast, dass sie das darf.
+Eine Antwort kann ohne Karte hinausgehen, sobald eine Vorgabe das erlaubt und du diese Vorgabe mit deinem Klick bestätigt hast.
 
 1. Sag deinem ersten Offizier eine Vorgabe für das Projekt, die sagt, welche Antworten ohne Rückfrage gehen dürfen.
    Zum Beispiel: „Sendeaufgaben der Eingangsrunde dürfen Antworten posten, die eindeutig unserer Eingangsmethode folgen, und sonst nichts; alles Seltsame oder Unklare wartet auf meinen Klick.“

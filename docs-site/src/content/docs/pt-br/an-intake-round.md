@@ -26,7 +26,7 @@ Veja [Um tripulante que lê textos que qualquer pessoa pode escrever](/pt-br/int
 
 ## Deixar as respostas simples saírem sem o seu clique {#let-plain-replies-go-without-your-click}
 
-Uma resposta pode sair sem cartão quando você disse, nas suas próprias palavras, que ela pode.
+Uma resposta pode sair sem cartão quando uma diretriz permite e você confirmou essa diretriz com o seu clique.
 
 1. Diga ao seu imediato uma diretriz para o projeto que diga quais respostas podem sair sem perguntar.
    Por exemplo: “As tarefas de envio da rodada de recepção podem publicar respostas que sigam claramente o nosso método de recepção, e nada mais; tudo o que for estranho ou ambíguo espera o meu clique.”

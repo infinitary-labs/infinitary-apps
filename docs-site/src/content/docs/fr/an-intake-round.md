@@ -26,7 +26,7 @@ Voir [Un équipier qui lit des mots que tout le monde peut écrire](/fr/integrat
 
 ## Laisser partir les réponses simples sans votre clic {#let-plain-replies-go-without-your-click}
 
-Une réponse peut partir sans carte quand vous avez dit, dans vos propres mots, qu’elle le peut.
+Une réponse peut partir sans carte dès qu’une consigne le permet et que vous avez confirmé cette consigne d’un clic.
 
 1. Donnez à votre second une consigne pour le projet qui dit quelles réponses peuvent partir sans demander.
    Par exemple : « Les tâches d’envoi de la tournée de réception peuvent publier des réponses qui suivent clairement notre méthode de réception, et rien d’autre ; tout ce qui est étrange ou ambigu attend mon clic. »

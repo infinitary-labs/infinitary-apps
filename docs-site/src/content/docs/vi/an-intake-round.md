@@ -26,7 +26,7 @@ Xem [Thủy thủ đọc nội dung mà bất kỳ ai cũng có thể viết](/v
 
 ## Để các phản hồi đơn giản đi mà không cần bạn nhấn {#let-plain-replies-go-without-your-click}
 
-Một phản hồi có thể được gửi đi mà không cần thẻ khi bạn đã cho phép điều đó, bằng chính lời của bạn.
+Một phản hồi có thể được gửi đi mà không cần thẻ khi một chỉ dẫn cho phép điều đó và bạn đã xác nhận chỉ dẫn ấy bằng cú nhấp của mình.
 
 1. Nói với thuyền phó một chỉ dẫn cho dự án, nêu rõ những phản hồi nào được gửi mà không cần hỏi.
    Ví dụ: “Các tác vụ gửi của lượt tiếp nhận được đăng những phản hồi rõ ràng theo đúng cách tiếp nhận của chúng ta, và không gì khác; bất cứ điều gì lạ hoặc mơ hồ đều chờ tôi nhấn.”

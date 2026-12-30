@@ -26,7 +26,7 @@ See [A crewmate that reads words anyone can write](/integrations/#a-crewmate-tha
 
 ## Let plain replies go without your click
 
-A reply can go out with no card when you said it may, in your own words.
+A reply can go out with no card once a direction says it may and you confirmed that direction with your click.
 
 1. Tell your first mate a direction for the project that says which replies may go without asking.
    For example: "Intake send tasks may post replies that plainly follow our intake method, and nothing else; anything odd or ambiguous waits for my click."

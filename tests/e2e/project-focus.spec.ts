@@ -41,7 +41,7 @@ import {
   WORK_POSTURE_QUIET_MARKER,
 } from "./scenarios/backgroundPosture";
 import { cardLeave, cardReply, pager, showCard, shownCard, stageAtRest } from "./stack";
-import { boardEntry, hideBoard } from "./taskBoard";
+import { boardEntry, hideBoard, pressInBoard } from "./taskBoard";
 import { focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -243,6 +243,9 @@ function crewLight(page: Page, taskId: string): Promise<number> {
     .evaluate((anchor) => Number((anchor as HTMLElement).style.opacity || "1"));
 }
 
+const CHECKS_TITLE = "Check the harbour map";
+const RESTED_TITLE = "Draw the harbour map";
+const CHOICE_TITLE = "Choose the harbour map";
 const pill = (page: Page): Locator => page.locator("[data-project-focus-pill]");
 const whole = (page: Page): Locator => page.locator("[data-topbar] [data-project-focus-whole]");
 const row = (page: Page): Locator => page.locator("[data-project-focus-row]");
@@ -638,9 +641,9 @@ function seedSplit(userDataDir: string): void {
   seedHostedOrigins(db, userDataDir);
   const tasks = new TaskService({ db, strict: true });
   for (const [id, title] of [
-    ["checks", "Check the harbour map"],
-    ["rested", "Draw the harbour map"],
-    ["choice", "Choose the harbour map"],
+    ["checks", CHECKS_TITLE],
+    ["rested", RESTED_TITLE],
+    ["choice", CHOICE_TITLE],
   ] as const) {
     const worktreeDir = join(userDataDir, "worktrees", id);
     mkdirSync(worktreeDir, { recursive: true });
@@ -781,7 +784,7 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     };
     await openCount("waiting", "waiting", 1);
     await expect(listed("waiting")).toHaveCount(1);
-    await expect(listed("waiting")).toContainText("Choose the harbour map");
+    await expect(listed("waiting")).toContainText(CHOICE_TITLE);
     await shot("waiting");
     await hideBoard(page).click();
     await openCount("working", "working", 2);
@@ -791,12 +794,9 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await hideBoard(page).click();
     await openCount("idle", "working", 3);
     await expect(listed("working")).toHaveCount(2);
-    await expect(listed("working")).toContainText([
-      "Check the harbour map",
-      "Draw the harbour map",
-    ]);
+    await expect(listed("working")).toContainText([CHECKS_TITLE, RESTED_TITLE]);
     await shot("idle");
-    await listed("working").filter({ hasText: "Draw the harbour map" }).click();
+    await pressInBoard(listed("working").filter({ hasText: RESTED_TITLE }));
     await expect(recordCard(page)).toBeVisible();
     await hideBoard(page)
       .click()

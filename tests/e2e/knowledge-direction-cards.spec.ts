@@ -211,8 +211,8 @@ test("a standing direction is confirmed, changed and retired only by the captain
         HARBOR.id,
       );
       expect(listed.state === "ready" && listed.rows.map((each) => each.id).sort()).toEqual([
-        CARDS.id,
         CHECKS.id,
+        CARDS.id,
       ]);
     });
   } finally {

@@ -116214,6 +116214,23 @@
               "scopeName": {
                 "type": "string"
               },
+              "until": {
+                "type": "object",
+                "properties": {
+                  "taskId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "taskId",
+                  "key"
+                ]
+              },
               "confirmed": {
                 "type": "boolean"
               },

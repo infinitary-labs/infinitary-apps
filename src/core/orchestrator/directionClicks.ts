@@ -58,14 +58,14 @@ const DRAWS_ALL = new Set(
 /** What the app's own card style hides or keeps on one line (`frameStylesheet.ts`), beside what a browser does. */
 const HIDDEN_BY_HOOK = ["theme", "secret-elsewhere", "tradeoff-charted", "key"];
 /** The card style's own classes that draw all their words; any other may cut them to one line or cover them. */
-const CUT_BY_CLASS = /(^|\s)inf-(?!(call|grid|mono|muted|option|panel|row)(\s|$))/;
+const CUT_BY_CLASS = /(^|\s)inf-(?!(grid|mono|muted|option|panel|row)(\s|$))/;
 
-/** Whether something on the element could keep its words from the person's eyes. */
-const mayHide = (node: Node) =>
+/** Whether something on the element could keep its words from the person's eyes; `appClass` is one the app itself drew it with. */
+const mayHide = (node: Node, appClass?: string) =>
   !DRAWS_ALL.has(tagOf(node)) ||
-  ["hidden", "inert", "popover"].some((name) => node.attribs?.[name] !== undefined) ||
+  ["hidden", "inert", "popover", "nowrap"].some((name) => node.attribs?.[name] !== undefined) ||
   HIDDEN_BY_HOOK.some((name) => hookValue(node.attribs, name) !== undefined) ||
-  CUT_BY_CLASS.test(node.attribs?.class ?? "") ||
+  (node.attribs?.class !== appClass && CUT_BY_CLASS.test(node.attribs?.class ?? "")) ||
   // The one style the app's own cards put on quoted words, which only keeps their line breaks.
   (node.attribs?.style ?? "white-space:pre-wrap") !== "white-space:pre-wrap";
 
@@ -292,7 +292,7 @@ export function clickAccepts(
   if (!pressed || !saysYes(pressed) || wroteIn(card)) return false;
   return offeredIn(parsed(card.body)).some((offered) => {
     const line = offered.next;
-    if (!line || !isStrip(line) || mayHide(line)) return false;
+    if (!line || !isStrip(line) || mayHide(line, "inf-call")) return false;
     if (evenSpacing(hookValue(line.attribs, "reach") ?? "") !== offered.reach) return false;
     if (offered.reach !== shown.reach || offered.after !== evenSpacing(shown.text)) return false;
     if (shown.before !== undefined && offered.before !== evenSpacing(shown.before)) return false;

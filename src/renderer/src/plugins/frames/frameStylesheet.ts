@@ -66,7 +66,7 @@ export const FRAME_BASE_STYLE = `
   p, ul, ol, pre, blockquote, figure, dl, table, details { margin: 0 0 var(--space-2); }
   figcaption { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-1); }
   /* A quote reads as the captain's words do in the task record: a hairline at its start. */
-  blockquote { padding-inline-start: var(--space-3); border-inline-start: 1px solid var(--line-1); }
+  blockquote { padding-inline-start: var(--space-3); border-inline-start: 1px solid var(--line-1); overflow-wrap: anywhere; }
   blockquote > :last-child { margin-bottom: 0; }
   /* The lit quote: the one passage a card asks the reader to notice, such as the captain's own
      message on the app's unanswered-message notice, with an optional micro label above it. */
@@ -88,7 +88,7 @@ export const FRAME_BASE_STYLE = `
      as the author's own quotes. */
   [data-inf-wording]:has(> [data-inf-wording-side]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
   [data-inf-wording-side] { min-width: 0; }
-  [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; }
   [data-inf-wording-side] :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
   [data-inf-wording-side] del { background: var(--danger-dim); text-decoration: line-through; }
   [data-inf-wording-side] ins { background: var(--ok-dim); text-decoration: none; }
@@ -670,9 +670,10 @@ export const FRAME_BASE_STYLE = `
   /* An option row is one paragraph with a hanging indent: the box sits in
      the indent, so its words, a linked task key and its tags flow as text and
      a wrapped line starts under the first word. A flex row made each of those
-     pieces a column of its own. */
+     pieces a column of its own. A quote and an option hold words a click may accept, and
+     the card never scrolls sideways, so a run with no break in it, such as a long name, wraps. */
   label:has(> input:is([type="radio"], [type="checkbox"])) {
-    display: flow-root; padding-inline-start: calc(13px + var(--space-2)); cursor: pointer;
+    display: flow-root; padding-inline-start: calc(13px + var(--space-2)); cursor: pointer; overflow-wrap: anywhere;
   }
   label:has(> input:is([type="radio"], [type="checkbox"])) > input:is([type="radio"], [type="checkbox"]) {
     float: inline-start; margin-block-start: calc((1lh - 13px) / 2);

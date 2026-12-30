@@ -8,14 +8,23 @@ import { CONFIRMED } from "../helpers/confirmedDirections";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedArgs, ScriptedCall } from "../helpers/scriptedCalls";
 import { waitForFirstmateIdle } from "./crew";
-import { cardBody } from "./frames";
-import { focusInBrowser, inspector, OPEN_KNOWLEDGE, row, section, tab } from "./knowledgeBrowser";
+import { cardBody, frameIn } from "./frames";
+import {
+  browserCard,
+  focusInBrowser,
+  inspector,
+  OPEN_KNOWLEDGE,
+  row,
+  section,
+  tab,
+} from "./knowledgeBrowser";
 import { HARBOR, seedKnowledge } from "./knowledgeSeed";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
+import { minimumWindowSize, overflows, resizeWindow } from "./layout";
 import { served } from "./providerRequest";
 import { activityFrame } from "./rails";
-import { expectNoCard, showCard, shownEntry } from "./stack";
+import { expectNoCard, focusFrameAfterStage, showCard, shownEntry } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 const DOCS = {
@@ -23,7 +32,10 @@ const DOCS = {
   first: "Merge documentation fixes on your own once checks pass.",
   widened: "Merge documentation and test fixes on your own once checks pass.",
 } as const;
-const CHECKS = { id: "nightly-checks", text: "Run the nightly checks without asking me." } as const;
+const CHECKS = {
+  id: "nightly-checks",
+  text: "Run HARBOR_NIGHTLY_CHECKS_ON_EVERY_SUPPORTED_PLATFORM_AND_THE_REPORT_AFTER_THEM without asking me.",
+} as const;
 const CARDS = { id: "short-cards", text: "Keep cards to one screen." } as const;
 
 type DirectionChange = Extract<ScriptedArgs<"app_change">, { action: "direction" }>["value"];
@@ -76,6 +88,8 @@ async function openDirection({ app, page }: LaunchedApp, id: string): Promise<vo
   await runFromSearch(app, page, OPEN_KNOWLEDGE);
   // The graph takes the keyboard a frame after it draws, back from a key pressed before that.
   await expect.poll(() => focusInBrowser(page)).toBe("graph");
+  // The stage prepares another card's page once Knowledge is up, and the next key can be lost to it.
+  await focusFrameAfterStage(page, frameIn(browserCard(page)));
   await pressKey(tab(page, "directions"), "Enter");
   await pressKey(row(page, id), "Enter");
   // The opened direction takes the keyboard on its section, or on Back where the card is narrow.
@@ -87,6 +101,15 @@ async function openDirection({ app, page }: LaunchedApp, id: string): Promise<vo
 /** Knowledge's own line on whose yes the opened direction is. */
 const confirmedLine = (page: Page) =>
   inspector(page).locator("[data-knowledge-section-body] [data-knowledge-direction-confirmed]");
+
+/** Even in the smallest window the card shows a long name whole: it never scrolls sideways, so what ran past its edge would be out of sight. */
+async function showsWhole({ app, page }: LaunchedApp, title: string): Promise<void> {
+  const before = await resizeWindow(app, page, await minimumWindowSize(app));
+  await showCard(page, title);
+  await expect.poll(() => overflows(cardBody(page, title).locator(":root"))).toBe(0);
+  await resizeWindow(app, page, before);
+  await showCard(page, title);
+}
 
 /**
  * The captain's answers to the plan for standing directions: "Only your click
@@ -129,6 +152,7 @@ test("a standing direction is confirmed, changed and retired only by the captain
       await expect(ticks).toHaveCount(2);
       for (const rule of [CHECKS, CARDS])
         await expect(ticks.and(cardBody(page, title).getByLabel(rule.text))).not.toBeChecked();
+      await showsWhole(app, title);
       const checks = cardBody(page, title).getByLabel(CHECKS.text);
       await pressKey(checks, "Space");
       await expect(checks).toBeChecked();
@@ -272,6 +296,7 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
         reach: m.cardDirectionReachProject({ project: HARBOR.name }),
       }),
     );
+    await showsWhole(app, title);
     if (note) await card.getByRole("textbox").fill(note);
     await press(page, choice);
     await waitForFirstmateIdle(page);
@@ -282,7 +307,8 @@ test("a card the first mate wrote makes its words a yes only by the choice the a
   };
   try {
     await waitForFirstmateIdle(page);
-    const tags = "Tag harbor releases with their month.";
+    const tags =
+      "Tag harbor releases with RELEASED_FOR_EVERY_SUPPORTED_PLATFORM_IN_THE_YEAR_AND_MONTH_IT_SHIPPED.";
 
     await test.step("the choice the line names makes the words a yes, and Knowledge says so", async () => {
       const { title, saved } = await offered("tags", tags, keep);

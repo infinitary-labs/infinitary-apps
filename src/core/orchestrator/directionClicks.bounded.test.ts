@@ -5,7 +5,7 @@
  * showed the exact words and reach, and they chose the choice the app's own
  * line named. Any other click is where words came from and no yes.
  *
- * Bound: every mix of the six facts below, 15,552 clicks, each on a card the
+ * Bound: every mix of the six facts below, 18,144 clicks, each on a card the
  * app drew (`withDirectionMarks`) with the figure its author wrote.
  */
 
@@ -78,6 +78,11 @@ const PLACES = [
   { wrap: (figure: string) => `<canvas>${figure}</canvas>`, seen: false },
   // What the app's own card style cuts to one line, around the figure, on it and on its quotes.
   { wrap: (figure: string) => `<div class="inf-fact-v">${figure}</div>`, seen: false },
+  { wrap: (figure: string) => `<section class="inf-call">${figure}</section>`, seen: false },
+  {
+    wrap: (figure: string) => `<table><tr><td nowrap>${figure}</td></tr></table>`,
+    seen: false,
+  },
   { wrap: (figure: string) => `<p data-inf-key>${figure}</p>`, seen: false },
   {
     wrap: (figure: string) => figure.replace("<figure", '<figure class="inf-followup-title"'),
@@ -153,7 +158,7 @@ it("counts a click as a yes only on the exact words, reach and choice the card s
               clicks += 1;
               if (accepted) yeses += 1;
             }
-  expect({ clicks, yeses }).toEqual({ clicks: 15552, yeses: 24 });
+  expect({ clicks, yeses }).toEqual({ clicks: 18144, yeses: 24 });
 });
 
 // The line is the app's own: one an author writes is taken out, so it accepts nothing.

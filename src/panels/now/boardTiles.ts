@@ -93,6 +93,21 @@ export const ownedBy =
 /** Which of the project pill's three counts a list shows the tasks of. */
 export type BoardCount = "waiting" | "now" | "idle";
 
+export const BOARD_COUNT_PAGES = ["count-waiting", "count-now", "count-idle"] as const;
+export type BoardPageKey =
+  | BoardLane
+  | "board-backlog"
+  | "asks"
+  | (typeof BOARD_COUNT_PAGES)[number];
+
+/** Where a lane's page is kept: a pill count's list apart from the ordinary board's lane of its name, and Board's Backlog column apart from the Backlog list. */
+export const boardPageKeyOf = (
+  view: BoardView,
+  lane: BoardLane,
+  count: BoardCount | null = null,
+): BoardPageKey =>
+  count ? `count-${count}` : view === "board" && lane === "backlog" ? "board-backlog" : lane;
+
 /** The pill count an ask names: `waiting`, or the `light` of a `working` ask. */
 export function boardCountOfAsk(ask: string, data: unknown): BoardCount | null {
   if (ask === "waiting") return "waiting";

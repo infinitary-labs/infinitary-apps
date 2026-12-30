@@ -66,6 +66,7 @@ import { BoardPager, focusWhenAble, pageRangeWords } from "../boardParts";
 import { BoardTagChips, BoardTagTable } from "../boardTags";
 import {
   BOARD_COLUMN_PAGE,
+  BOARD_COUNT_PAGES,
   BOARD_EMPTY_WORDS,
   BOARD_FOCUS_COLUMNS,
   BOARD_LANE_LABELS,
@@ -83,6 +84,7 @@ import {
   boardCountOfAsk,
   boardEarlierOf,
   boardNavMove,
+  boardPageKeyOf,
   boardPageOf,
   boardTagChipsOf,
   boardTagRowsOf,
@@ -90,6 +92,7 @@ import {
   failedInBacklog,
   newInBacklog,
   ownedBy,
+  type BoardPageKey as PageKey,
   type TilePoint,
   tileStatusOf,
 } from "../boardTiles";
@@ -145,7 +148,7 @@ type Place = {
   /** The board's own pressed tag, apart from the Tasks panel's; null is All tags. */
   tagId: string | null;
   view: BoardView;
-  /** The project pill's count whose tasks Waiting on you's or Working's list shows; null for the ordinary board. */
+  /** The project pill's count whose tasks Waiting on you's or Working's list shows, whatever Find or the tag say; any other view lets go of it. Null on the ordinary board. */
   count: BoardCount | null;
   /** Each lane's page, from 0, as its view last showed it. */
   pages: Partial<Record<PageKey, number>>;
@@ -177,12 +180,7 @@ const LANES: readonly BoardLane[] = [
   "earlier",
 ];
 
-type PageKey = BoardLane | "board-backlog" | "asks" | `count-${BoardCount}`;
-const COUNT_PAGES = ["count-waiting", "count-now", "count-idle"] as const;
-const PAGE_KEYS: readonly PageKey[] = [...LANES, "board-backlog", "asks", ...COUNT_PAGES];
-/** A pill count's list keeps its own page, apart from the ordinary board's lane of the same name. */
-const pageKeyOf = (view: BoardView, lane: BoardLane, count: BoardCount | null = null): PageKey =>
-  count ? `count-${count}` : view === "board" && lane === "backlog" ? "board-backlog" : lane;
+const PAGE_KEYS: readonly PageKey[] = [...LANES, "board-backlog", "asks", ...BOARD_COUNT_PAGES];
 
 const FRESH: Place = {
   query: "",
@@ -483,7 +481,6 @@ export default function TaskBoardCard({
     (place.view === "asks" && !asksRead)
       ? "board"
       : place.view;
-  // The pill count this list shows, or null on the ordinary board; any other view lets go of it.
   const counted: BoardCount | null =
     place.count &&
     (view === "waiting") === (place.count === "waiting") &&
@@ -499,7 +496,6 @@ export default function TaskBoardCard({
       tag: view === "tags" ? null : heldTag,
     });
     lanes.set("earlier", earlier?.tiles ?? []);
-    // A pill count's list is the tasks the count counts, whatever Find or the tag say.
     if (counted)
       lanes.set(
         view === "waiting" ? "waiting" : "working",
@@ -563,7 +559,9 @@ export default function TaskBoardCard({
     const whole = lane(name);
     const asking = pending ? whole.findIndex((tile) => tile.task.id === pending.taskId) : -1;
     const page =
-      asking >= 0 ? Math.floor(asking / size) : (place.pages[pageKeyOf(view, name, counted)] ?? 0);
+      asking >= 0
+        ? Math.floor(asking / size)
+        : (place.pages[boardPageKeyOf(view, name, counted)] ?? 0);
     return { lane: name, page: boardPageOf(whole, page, size), size };
   });
   /** A lane's tiles the keys walk: the whole lane, its other pages too. */
@@ -651,7 +649,7 @@ export default function TaskBoardCard({
   const setPage = (name: BoardLane, page: number) => {
     focusedAt.current = null;
     follow.current = null;
-    patch({ pages: { ...place.pages, [pageKeyOf(view, name, counted)]: page } });
+    patch({ pages: { ...place.pages, [boardPageKeyOf(view, name, counted)]: page } });
   };
 
   const say = (text: string, tone: LiveLine["tone"] = "said") => setLive({ text, tone });
@@ -668,7 +666,7 @@ export default function TaskBoardCard({
       if (index < 0) continue;
       const page = Math.floor(index / entry.size);
       if (page !== entry.page.page) {
-        patch({ pages: { ...place.pages, [pageKeyOf(view, entry.lane, counted)]: page } });
+        patch({ pages: { ...place.pages, [boardPageKeyOf(view, entry.lane, counted)]: page } });
       }
       break;
     }
@@ -1382,10 +1380,8 @@ export default function TaskBoardCard({
   const idleList = (name: BoardLane) => counted === "idle" && name === "working";
   const laneLabel = (name: BoardLane) =>
     idleList(name) ? m.nowPanelBoardLaneIdle() : BOARD_LANE_LABELS[name];
-  const laneWord = (name: BoardLane) =>
-    idleList(name)
-      ? m.nowPanelBoardLaneIdle().replace(/^./, (c) => c.toUpperCase())
-      : laneName(name);
+  const idleWord = m.nowPanelBoardLaneIdle().replace(/^./, (c) => c.toUpperCase());
+  const laneWord = (name: BoardLane) => (idleList(name) ? idleWord : laneName(name));
   const laneHead = (name: BoardLane, extra?: ReactNode) => (
     <div className="fm-board-lane-head" data-board-lane-head={name}>
       <span className="fm-board-lane-label">{laneLabel(name)}</span>
@@ -1453,10 +1449,7 @@ export default function TaskBoardCard({
         key={name}
         className="fm-board-list"
         data-board-list={name}
-        aria-label={m.nowPanelBoardListLabel({
-          lane: laneWord(name),
-          count: at.total,
-        })}
+        aria-label={m.nowPanelBoardListLabel({ lane: laneWord(name), count: at.total })}
       >
         <div className="fm-board-list-head">
           {laneHead(

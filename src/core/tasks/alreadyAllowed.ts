@@ -3,7 +3,7 @@ import { type HoldOverride, STANDING_WORDS_FROM, standingOverride } from "@share
 import { standsAsYes } from "@shared/knowledge";
 import type { ValidationAllowance } from "@shared/liveValidation";
 import type { IntegrationAllowance } from "@shared/writeAsk";
-import type { StandingDirectionRow, StandingDirections } from "../knowledge/directions";
+import type { StandingDirections } from "../knowledge/directions";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "./taskService";
 
@@ -130,17 +130,6 @@ export function inheritedOverride(
 }
 
 /**
- * When the captain gave a direction their yes: the click that confirmed it. A
- * cited click can be saved long after it was made, so its own time is the
- * cited words'; `confirmed.at` is then only when it was saved.
- */
-function givenAt(row: StandingDirectionRow): number {
-  const { confirmed, heard, heardAt, updatedAt } = row;
-  if (confirmed && confirmed.card !== heard?.card) return confirmed.at;
-  return heardAt ?? confirmed?.at ?? updatedAt;
-}
-
-/**
  * Every consent source a validation request may rest
  * on (INF-4446): each kept yes by its card, the captain's standing
  * override by `standing` while it stands at `head`, the version under
@@ -149,8 +138,8 @@ function givenAt(row: StandingDirectionRow): number {
  * project included (#395, the captain's pick "a yes in every project, like
  * a project direction") - that stands as their yes: its current words and
  * reach confirmed by their click, and not paused (`standsAsYes`). A
- * direction, and an override resting on one, carries when that yes was given
- * (`givenAt`).
+ * direction, and an override resting on one, carries when the click that
+ * confirmed it was made.
  */
 export function keptYeses(
   tasks: AllowedReaderTasks,
@@ -171,7 +160,7 @@ export function keptYeses(
       card: `d:${row.id}`,
       words: row.text,
       at: row.updatedAt,
-      heardAt: givenAt(row),
+      heardAt: row.confirmed?.at,
       revision: row.revision,
     })),
     ...alreadyAllowed(tasks, record, head).allowances,
@@ -181,7 +170,7 @@ export function keptYeses(
             card: STANDING_WORDS_FROM,
             words: override.words,
             at: override.at,
-            ...(cited ? { heardAt: restsOn ? givenAt(restsOn) : override.at } : {}),
+            ...(cited ? { heardAt: restsOn?.confirmed?.at ?? override.at } : {}),
           },
         ]
       : []),

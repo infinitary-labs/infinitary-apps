@@ -160,7 +160,7 @@
   "knowledgePanelDirectionEyebrow": "Указание\u2003редакция {revision}",
   "knowledgePanelDirectionHistoryNote": "Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.",
   "knowledgePanelDirectionLabel": "{text}, Открыть Знания",
-  "knowledgePanelDirectionNote": "Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.",
+  "knowledgePanelDirectionNote": "Это указание поступает из Знаний. Инструкции — только ваши слова.",
   "knowledgePanelDirectionRetiredRevision": "Эта редакция отозвала запись без новых слов.",
   "knowledgePanelDirectionRevisionHead": "Редакция {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Открыть Знания",

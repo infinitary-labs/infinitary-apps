@@ -153,7 +153,7 @@
   "knowledgePanelDirectionEyebrow": "Consigne\u2003révision {revision}",
   "knowledgePanelDirectionHistoryNote": "Les modifications faites dans Connaissances conservent la formulation, l’origine et le projet de chaque révision.",
   "knowledgePanelDirectionLabel": "{text}, Ouvrir Connaissances",
-  "knowledgePanelDirectionNote": "Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.",
+  "knowledgePanelDirectionNote": "Connaissances fournit cette consigne. Seuls vos mots sont des instructions.",
   "knowledgePanelDirectionRetiredRevision": "Cette révision a retiré l’élément sans nouveaux mots.",
   "knowledgePanelDirectionRevisionHead": "Révision {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Ouvrir Connaissances",

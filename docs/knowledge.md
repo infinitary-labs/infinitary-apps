@@ -341,10 +341,9 @@ where the action names several),
 the reply's or click's,
 the Crewmate tab line's,
 or when the standing reply was recorded.
-A direction's yes counts from the click that made it,
+A direction's yes keeps the time of the click that made it,
 so a cited click saved later still counts from the click,
-and one saved before that time was kept counts from its save (`givenAt`,
-`src/core/tasks/alreadyAllowed.ts`).
+and a paused one counts from the click that resumed it.
 A change the captain makes in the window is heard from the window; the dispatcher drops any `heard` a request carries, so only the core sets it.
 Passing the read-side `heard` field instead of `from` is refused without saving, naming `from` and its four citations (`turn`, a card's id, `crewmate-tab` or `standing` with `task`).
 A correction offer's Keep wakes tell the first mate to cite the offer card as `from`,

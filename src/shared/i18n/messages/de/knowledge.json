@@ -146,7 +146,7 @@
   "knowledgePanelDirectionEyebrow": "Vorgabe\u2003Revision {revision}",
   "knowledgePanelDirectionHistoryNote": "Änderungen im Wissen bewahren Wortlaut, Herkunft und Projekt jeder Revision.",
   "knowledgePanelDirectionLabel": "{text}, Wissen öffnen",
-  "knowledgePanelDirectionNote": "Das Wissen liefert diese Vorgabe. Nur deine Worte sind Anweisungen; kein Eintrag erteilt eine Erlaubnis.",
+  "knowledgePanelDirectionNote": "Das Wissen liefert diese Vorgabe. Nur deine Worte sind Anweisungen.",
   "knowledgePanelDirectionRetiredRevision": "Diese Revision hat den Eintrag ohne neue Worte zurückgezogen.",
   "knowledgePanelDirectionRevisionHead": "Revision {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Wissen öffnen",

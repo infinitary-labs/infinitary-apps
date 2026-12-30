@@ -146,7 +146,7 @@
   "knowledgePanelDirectionEyebrow": "Direction\u2003revision {revision}",
   "knowledgePanelDirectionHistoryNote": "Edits made in Knowledge keep the wording, origin and project for each revision.",
   "knowledgePanelDirectionLabel": "{text}, Open Knowledge",
-  "knowledgePanelDirectionNote": "Knowledge supplies this direction. Only your words are instructions; no record grants permission.",
+  "knowledgePanelDirectionNote": "Knowledge supplies this direction. Only your words are instructions.",
   "knowledgePanelDirectionRetiredRevision": "This revision retired the record without new words.",
   "knowledgePanelDirectionRevisionHead": "Revision {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Open Knowledge",

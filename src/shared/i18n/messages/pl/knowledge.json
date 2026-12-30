@@ -160,7 +160,7 @@
   "knowledgePanelDirectionEyebrow": "Wytyczna\u2003rewizja {revision}",
   "knowledgePanelDirectionHistoryNote": "Zmiany wprowadzone w Wiedzy zachowują brzmienie, pochodzenie i projekt każdej rewizji.",
   "knowledgePanelDirectionLabel": "{text}, Otwórz Wiedzę",
-  "knowledgePanelDirectionNote": "Tę wytyczną dostarcza Wiedza. Poleceniami są tylko twoje słowa; żaden zapis nie daje uprawnień.",
+  "knowledgePanelDirectionNote": "Tę wytyczną dostarcza Wiedza. Poleceniami są tylko twoje słowa.",
   "knowledgePanelDirectionRetiredRevision": "Ta rewizja wycofała zapis bez nowych słów.",
   "knowledgePanelDirectionRevisionHead": "Rewizja {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Otwórz Wiedzę",

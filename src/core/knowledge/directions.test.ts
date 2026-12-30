@@ -347,9 +347,6 @@ describe("the directions an agent is served", () => {
   });
 });
 
-// INF-4220 piece 1, the captain's answer "Every repository in the project":
-// a direction saved for one repository reaches crew in every repository of
-// its project, and no further.
 // The ask: a direction is the person's yes only once they clicked its words, and rules
 // from one turn share a card, so the ones left unticked are answered with the ticked ones.
 it("leaves a card's unticked rules as guidance in the same step as the ticked one's yes", () => {
@@ -376,6 +373,9 @@ it("leaves a card's unticked rules as guidance in the same step as the ticked on
   expect(small).not.toHaveProperty("direction.confirmed");
 });
 
+// INF-4220 piece 1, the captain's answer "Every repository in the project":
+// a direction saved for one repository reaches crew in every repository of
+// its project, and no further.
 describe("directions across a project's repositories", () => {
   const dockTests = {
     op: "add",

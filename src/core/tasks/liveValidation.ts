@@ -496,7 +496,7 @@ export function recordValidation(
           if (waiting && answeredAt <= waiting.at)
             // i18n-exempt: served only to the crewmate as its report tool's refusal
             fail(
-              `The check ${scenario.id} is already asked as request ${waiting.request} on card ${waiting.card}, which still waits for the captain's click, and ${yes.card} rests on words heard before that question went up, so it is not their answer. Leave the check to their click on that card; only a direction the captain confirmed after it went up can approve the check meanwhile.`,
+              `The check ${scenario.id} is already asked as request ${waiting.request} on card ${waiting.card}, which still waits for the captain's click, and ${yes.card} rests on a yes given before that question went up, so it is not their answer. Leave the check to their click on that card; only a direction the captain confirmed after it went up can approve the check meanwhile.`,
             );
           const approval: ValidationPermission = {
             request,

@@ -139,7 +139,7 @@
   "knowledgePanelDirectionEyebrow": "지침\u2003수정본 {revision}",
   "knowledgePanelDirectionHistoryNote": "지식에서 수정하면 수정본마다 문구, 출처, 프로젝트가 남아요.",
   "knowledgePanelDirectionLabel": "{text}, 지식 열기",
-  "knowledgePanelDirectionNote": "이 지침은 지식에서 제공해요. 지시가 되는 것은 선장님의 말뿐이고, 어떤 기록도 권한을 주지 않아요.",
+  "knowledgePanelDirectionNote": "이 지침은 지식에서 제공해요. 지시가 되는 것은 선장님의 말뿐이에요.",
   "knowledgePanelDirectionRetiredRevision": "이 수정본은 새 문구 없이 기록을 폐기했어요.",
   "knowledgePanelDirectionRevisionHead": "수정본 {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, 지식 열기",

@@ -75,9 +75,6 @@ export const EVERYWHERE_SCOPE_NAME = "Everywhere";
  */
 export const DIRECTION_ID_START_MIN = 8;
 
-/** A direction as work rests on it: its row, and when the captain gave its words, where that was kept. */
-export type StandingDirectionRow = KnowledgeDirectionRow & { heardAt?: number };
-
 /** Which direction a cited id names, or why none: the refusal words a read and a change share. */
 export type DirectionIdMatch =
   | { ok: true; id: string }
@@ -228,15 +225,12 @@ export class StandingDirections {
   }
 
   /** Full authoritative set, never shortened to a search or formatting budget. */
-  standing(actor: KnowledgeActor): StandingDirectionRow[] {
+  standing(actor: KnowledgeActor): KnowledgeDirectionRow[] {
     return this.handle
       .open()
       .directions()
       .filter((row) => !row.retired && this.visible(actor, row))
-      .map((row) => ({
-        ...this.row(row),
-        ...(row.heardAt === undefined ? {} : { heardAt: row.heardAt }),
-      }));
+      .map((row) => this.row(row));
   }
 
   /**
@@ -506,11 +500,9 @@ export class StandingDirections {
         ...(heard ? { heardAt: asked.heardAt ?? at } : {}),
       });
       if (by.confirm)
-        store.confirmDirection(id, next.revision, {
-          ...by.confirm,
-          // Never before its own click, even where the clock was set back, so that click is spent.
-          at: Math.max(at, clickedAt ?? at),
-        });
+        // At its own click, however much later it is saved: a check asked about since is not
+        // answered by it, and that click is spent.
+        store.confirmDirection(id, next.revision, { ...by.confirm, at: clickedAt ?? at });
       store.askDirection(
         id,
         this.confirmAsk(store, next, until, previous?.waiting, by, { reason, at }),

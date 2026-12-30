@@ -160,7 +160,7 @@
   "knowledgePanelDirectionEyebrow": "Zásada\u2003revize {revision}",
   "knowledgePanelDirectionHistoryNote": "Úpravy provedené ve Znalostech uchovávají u každé revize znění, původ a projekt.",
   "knowledgePanelDirectionLabel": "{text}, Otevřít Znalosti",
-  "knowledgePanelDirectionNote": "Tuto zásadu dodávají Znalosti. Pokyny jsou jen vaše slova; žádný záznam neuděluje oprávnění.",
+  "knowledgePanelDirectionNote": "Tuto zásadu dodávají Znalosti. Pokyny jsou jen vaše slova.",
   "knowledgePanelDirectionRetiredRevision": "Tato revize záznam vyřadila bez nového znění.",
   "knowledgePanelDirectionRevisionHead": "Revize {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Otevřít Znalosti",

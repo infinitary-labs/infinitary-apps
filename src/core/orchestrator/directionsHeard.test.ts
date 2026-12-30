@@ -78,6 +78,7 @@ describe("where the captain's words for a direction were heard", () => {
     });
     const knowledge = h.knowledge as KnowledgeService;
     bindDirections(h.agent, knowledge);
+    const changes = vi.spyOn(knowledge.directions, "change");
     const key = h.tasks.get("t-journeys")?.key ?? "t-journeys";
     expect(
       (
@@ -134,10 +135,11 @@ describe("where the captain's words for a direction were heard", () => {
     expect(readDirection(knowledge, "journeys")).toMatchObject({
       heard: { from: "crewmate-tab", task: key },
     });
-    // Outside request #3225: a yes counts from when the captain said it, not from its save.
-    const given = knowledge.directions
-      .standing({ kind: "firstmate", origin: "agent", canCreate: false })
-      .map(({ id, heardAt }) => [id, heardAt]);
+    // Outside request #3225: each carries when the captain gave its words, not when it was saved.
+    const given = changes.mock.calls.map(([change, by]) => [
+      change.op === "add" && change.id,
+      by?.heardAt,
+    ]);
     expect(Object.fromEntries(given)).toEqual({
       squash: turnAt,
       releases: cardAt,
@@ -489,7 +491,7 @@ describe("only a confirmed current revision is a yes", () => {
   });
 
   // Outside request #3225: a yes given before a question is no answer to it, however late it was saved.
-  it("counts a yes from the click that gave it, and one saved before that was kept from its save", () => {
+  it("counts a yes from the click that gave it, also where the time of its words was not kept", () => {
     const dir = scratchDir("infinitary-words-time-");
     const open = () =>
       new KnowledgeService({
@@ -550,7 +552,7 @@ describe("only a confirmed current revision is a yes", () => {
     );
     older.close();
     const reopened = open();
-    expect(yes(reopened)).toMatchObject({ at: savedAt, heardAt: savedAt });
+    expect(yes(reopened)).toMatchObject({ at: savedAt, heardAt: saidAt });
     reopened.close();
   });
 });

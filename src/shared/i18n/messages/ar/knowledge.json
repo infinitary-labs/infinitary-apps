@@ -174,7 +174,7 @@
   "knowledgePanelDirectionEyebrow": "توجيه\u2003التعديل {revision}",
   "knowledgePanelDirectionHistoryNote": "تحتفظ التعديلات التي تُجرى في المعرفة بالصياغة والمصدر والمشروع لكل تعديل.",
   "knowledgePanelDirectionLabel": "{text}، فتح المعرفة",
-  "knowledgePanelDirectionNote": "تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.",
+  "knowledgePanelDirectionNote": "تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات.",
   "knowledgePanelDirectionRetiredRevision": "استبعد هذا التعديل السجل دون كلمات جديدة.",
   "knowledgePanelDirectionRevisionHead": "التعديل {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}، {scope}، فتح المعرفة",

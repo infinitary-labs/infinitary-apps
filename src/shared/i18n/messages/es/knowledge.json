@@ -153,7 +153,7 @@
   "knowledgePanelDirectionEyebrow": "Directriz\u2003versión {revision}",
   "knowledgePanelDirectionHistoryNote": "Las ediciones hechas en Conocimiento conservan la redacción, el origen y el proyecto de cada versión.",
   "knowledgePanelDirectionLabel": "{text}, Abrir Conocimiento",
-  "knowledgePanelDirectionNote": "Conocimiento aporta esta directriz. Solo tus palabras son instrucciones; ningún registro concede permiso.",
+  "knowledgePanelDirectionNote": "Conocimiento aporta esta directriz. Solo tus palabras son instrucciones.",
   "knowledgePanelDirectionRetiredRevision": "Esta versión retiró el registro sin palabras nuevas.",
   "knowledgePanelDirectionRevisionHead": "Versión {revision}\u2003{op}\u2003{when}",
   "knowledgePanelDirectionScopedLabel": "{text}, {scope}, Abrir Conocimiento",

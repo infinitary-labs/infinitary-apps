@@ -849,6 +849,24 @@ extension PhoneTask.StartNotice {
     }
 }
 
+extension PhoneTask.RunsOn {
+    private enum Keys: String, CodingKey { case label, labelSaid, source, reason, reasonSaid }
+
+    /// Where a task runs is always the computer's own words: its label and reason are worded from the facts beside
+    /// them, and the computer's this computer names that computer, never the phone (`PhoneWords.line`).
+    public init(from decoder: Decoder) throws {
+        let runsOn = try decoder.container(keyedBy: Keys.self)
+        let home = decoder.userInfo[.phoneHome] as? String
+        let reason = try runsOn.decodeIfPresent(String.self, forKey: .reason)
+        self.init(
+            label: PhoneWords.line(try runsOn.decode(String.self, forKey: .label),
+                                   said: (try? runsOn.decodeIfPresent(PhoneSaid.self, forKey: .labelSaid)) ?? nil, here: true, home: home),
+            source: try runsOn.decode(String.self, forKey: .source),
+            reason: reason.map { PhoneWords.line($0, said: (try? runsOn.decodeIfPresent(PhoneSaid.self, forKey: .reasonSaid)) ?? nil,
+                                                 here: true, home: home) })
+    }
+}
+
 extension PhoneTask.Problem: Decodable {
     /// The computer writes its newest problem itself, so it names that computer where it says this computer
     /// (`PhoneWords.line`), as a window on another computer does (src/main/view/namedHere.ts).

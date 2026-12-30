@@ -595,6 +595,19 @@ at any depth,
 leads outside it (`linkOutOf` in `src/core/workspace/linkOut.ts`);
 anything else is retired,
 never reused.
+That is asked of a returned tree once it is reset,
+and of a slot twice more at a start,
+before its move and again at the task's path,
+since the move can wait minutes for the repository's git while a program the last task left running still writes to the tree.
+Each repository has a line of its own for the moves in and out of its slots,
+and these checks,
+which read the whole tree,
+run outside it,
+so nothing one project does holds another's starts or closes.
+The limit on idle slots counts every repository's,
+so one project's return can retire another's slot:
+a slot has one step at work on it at a time (`alone` in `src/core/workspace/worktreePool.ts`),
+and the limit passes over a slot a start is taking (`src/core/workspace/worktreePool.bounded.test.ts`).
 The app's own dependency install asks the same and runs nothing through such a link, so neither changes a folder outside the task's copy; links that stay inside, as pnpm and workspaces make, are kept.
 **One restart rule:** a start interrupted before any working-copy write must be safe to run again: take only the task's own branch or a recoverable detached tree, finish its switch and ownership mark, and leave every other copy untouched.
 A detached tree at the task's path must belong to the project,
@@ -1471,6 +1484,16 @@ So an app started from a `git bisect run` step, a hook or a `rebase --exec` in a
 Where the build carries the app's own git (`src/core/workspace/bundledGit.ts`), host git runs it by path and the search path starts with `git-bin/`, a directory whose one file is a compiled `git` launcher (`scripts/git-launcher.c`) that runs it, so `git` in a crewmate's shell is the app's and every other program stays behind it.
 `taskpolicy` (`utilityQos.ts`) passes the environment through unchanged.
 
+**The descriptors every child holds** are the ones its start names: its standard streams and any it is given.
+A Mac and Windows see to that by themselves; on Linux Node closes only what it opened itself, and Chromium opens files, sockets and pipes in the same process.
+So on Linux the main entry has every start of a program mark the process's descriptors above 2 to close as the program takes over (`giveProgramsOnlyTheirDescriptors`,
+`src/core/programDescriptors.ts`),
+in one `close_range` call,
+or one by one on a system older than that call.
+It stands in Node's own start, so a library's starts are covered too, and a thread that starts programs takes the rule for itself, as the programs' thread does (`descriptorsForThread`).
+A descriptor another thread opens between the mark and the start can still pass.
+A program left running holds none of an AppImage's mount, so its files go as the app quits; the keeper holds its own in memory for that (`docs/helper/leftover-parent.md`).
+
 **One clock** (the primitives review's P5): the orchestrator runs on one `Ticker` (`src/core/orchestrator/ticker.ts`) - one interval and one injectable `now` that `createServices` also hands to the task record, the inbox store (its grace, backoff and dedupe arithmetic), the supervisor with its idle ladder, the job manager (the `startedAt` the job bound reads), the first mate's drains, the CI service and the scheduler.
 Each pass registers by name and cadence (`register(name, cadence, fn)`) and runs in registration order on one reading of the clock: the quiet-turn watchdog, the ladder's reconcile with the job bound, the first mate's quiet check, the gate sweep, the inbox sweep, the first mate's drain poke, the sign-in health riders, then the schedules.
 The sessions add two more while they live:
@@ -1635,7 +1658,56 @@ Standing rules that must not regress: a task is a record, never a handle; one wr
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
-- Sharp edges already paid for: Pi's `tools` allowlist gates custom tools too (name them or they silently vanish); srcdoc iframes inherit the app CSP, so the frame bridge runs by SHA-256 hash pinned in `src/shared/plugins/frameScript.ts` (test-locked to the script text) - and a template with its own script can never ride srcdoc, which is why plugin template mounts are documents the shell serves over `app-frame:` with their own CSP header (`src/main/frames/`); Chromium drops native clicks into sandboxed OOP iframes when the window is hidden - e2e dispatches in-frame clicks - and a synthetic drag whose path crosses one can lose its moves and release, so an e2e drag travels over host chrome (`dragCardTo`); a sandboxed iframe whose srcdoc is replaced before its first document loads never lays out the new one, so a card body frame keeps its first document until it loads (`docs/renderer.md` "Card body sizing"); quota fetches run in-process per vault account (`AccountVault.resolveForQuota`; Pi's `getAuth` refreshes OAuth inside the account's store) and never read ambient machine credentials; the preload must bundle its npm deps (`externalizeDeps.exclude`); better-sqlite3 13 is Node-API, one prebuild serves Node and Electron; contextBridge copies an object into the page value by value on the renderer's main thread (the character's thread), so a large, frequent push crosses once as text and is shared frozen (`tasks.onBoardJson`, `sharedPush.ts`; the preload validates each push once per channel, `src/preload/pushHub.ts`); on macOS a child inherits the spawning thread's QoS and Electron's main thread is user-interactive, so the core's heavy children (git, pnpm, crewmate bash jobs, tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`) - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs at its own priority, while another user's work on the home's own Mac keeps them below (`docs/helper.md`, "Holding a conversation") - and a retired worktree leaves its path by rename - into the warm pool when it can (`src/core/workspace/worktreePool.ts`: reset clean in the background with only `node_modules` kept, handed to the next task on the same repository only when git proves it detached and pristine, within a per-repo, total and age budget), else into the trash to be deleted in the background - never on the settle path (`WorkspaceService.removeTaskWorktree`, boot `sweepPool`/`sweepTrash`); after the app's own quit has finished, Chromium's shutdown still waits for every task already running on its lowest-priority threads and for the network process to flush, and a loaded Mac starves those threads, so the app turns off the Chromium features it never uses whose stores held a quit there (`DISABLED_CHROMIUM_FEATURES` in `src/main/chromiumFeatures.ts`: the bounce-tracking store, `DIPS`), merged into any `--disable-features` list already set; and a dispatch starts from the branch work goes into, fetched at dispatch (`WorkspaceService.dispatchBase`, captain's board answer 2026-09-23), from the last fetched commit when the fetch fails, and from the repository's own commit when it has no `origin` and no working branch; git refuses a fetch's update of that tracking ref when another fetch moved it meanwhile, so the app's own fetches of one repository (that dispatch's, and the managed checkout's refresh after a merge, which follows the same branch) run one at a time, and one overtaken by a crewmate's own `git fetch` runs again (`WorkspaceService.fetchDefaultBranch`).
+- Sharp edges already paid for:
+  Pi's `tools` allowlist gates custom tools too (name them or they silently vanish);
+  srcdoc iframes inherit the app CSP,
+  so the frame bridge runs by SHA-256 hash pinned in `src/shared/plugins/frameScript.ts` (test-locked to the script text) - and a template with its own script can never ride srcdoc,
+  which is why plugin template mounts are documents the shell serves over `app-frame:` with their own CSP header (`src/main/frames/`);
+  Chromium drops native clicks into sandboxed OOP iframes when the window is hidden - e2e dispatches in-frame clicks - and a synthetic drag whose path crosses one can lose its moves and release,
+  so an e2e drag travels over host chrome (`dragCardTo`);
+  a sandboxed iframe whose srcdoc is replaced before its first document loads never lays out the new one,
+  so a card body frame keeps its first document until it loads (`docs/renderer.md` "Card body sizing");
+  quota fetches run in-process per vault account (`AccountVault.resolveForQuota`;
+  Pi's `getAuth` refreshes OAuth inside the account's store) and never read ambient machine credentials;
+  the preload must bundle its npm deps (`externalizeDeps.exclude`);
+  better-sqlite3 13 is Node-API,
+  one prebuild serves Node and Electron;
+  contextBridge copies an object into the page value by value on the renderer's main thread (the character's thread),
+  so a large,
+  frequent push crosses once as text and is shared frozen (`tasks.onBoardJson`,
+  `sharedPush.ts`;
+  the preload validates each push once per channel,
+  `src/preload/pushHub.ts`);
+  on macOS a child inherits the spawning thread's QoS and Electron's main thread is user-interactive,
+  so the core's heavy children (git,
+  pnpm,
+  crewmate bash jobs,
+  tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`) - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs at its own priority,
+  while another user's work on the home's own Mac keeps them below (`docs/helper.md`,
+  "Holding a conversation") - and a retired worktree leaves its path by rename - into the warm pool when it can (`src/core/workspace/worktreePool.ts`:
+  reset clean in the background with only `node_modules` kept,
+  handed to the next task on the same repository only when git proves it detached and pristine,
+  within a per-repo,
+  total and age budget),
+  else into the trash to be deleted in the background - never on the settle path (`WorkspaceService.removeTaskWorktree`,
+  boot `sweepPool`/`sweepTrash`);
+  after the app's own quit has finished,
+  Chromium's shutdown still waits for every task already running on its lowest-priority threads and for the network process to flush,
+  and a loaded Mac starves those threads,
+  so the app turns off the Chromium features it never uses whose stores held a quit there (`DISABLED_CHROMIUM_FEATURES` in `src/main/chromiumFeatures.ts`:
+  the bounce-tracking store,
+  `DIPS`),
+  merged into any `--disable-features` list already set;
+  and a dispatch starts from the branch work goes into,
+  fetched at dispatch (`WorkspaceService.dispatchBase`,
+  captain's board answer 2026-09-23),
+  from the last fetched commit when the fetch fails,
+  and from the repository's own commit when it has no `origin` and no working branch;
+  git refuses a fetch's update of that tracking ref when another fetch moved it meanwhile,
+  so the app's own fetches of one repository (that dispatch's,
+  and the managed checkout's refresh after a merge,
+  which follows the same branch) run one at a time,
+  and one overtaken by a crewmate's own `git fetch` runs again (`StartBases.fetchDefaultBranch`).
   A JavaScript listener for SIGTRAP turns Electron's fatal checks, which stop on a trap instruction, into a freeze at full processor use, since Node's handler returns to the same instruction; signal-exit (through proper-lockfile in Pi) installs one, so the main entry lets no listener attach for that signal or the other fault signals it takes (`src/main/faultSignals.ts`, INF-5226).
   On a Mac the thread that starts a program also waits while that program finishes ending.
   So a program the app runs many times a minute goes through `src/core/programThread.ts`, never the main thread's own `spawn` (`docs/freeze-recorder.md`, "Waiting to collect an ended program").

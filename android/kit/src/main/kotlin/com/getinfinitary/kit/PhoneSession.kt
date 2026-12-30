@@ -337,6 +337,9 @@ class PhoneSession(
      */
     var homeFindsShared = false; private set
     var homeKeepsOwn = false; private set
+    /** Whether the computer answers a shared item's own page, and a shared panel's picture; Community asks an older one for neither. */
+    var homeShowsItems = false; private set
+    var homeDrawsPictures = false; private set
 
     /**
      * A sign-in page the computer would open for its view, heard live, and a sign-in there that stopped waiting, heard
@@ -968,6 +971,8 @@ class PhoneSession(
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
         homeFindsShared = PhoneContract.communityFind in changes
         homeKeepsOwn = PhoneContract.communityTabs in changes
+        homeShowsItems = PhoneContract.communityItemPages in changes
+        homeDrawsPictures = PhoneContract.listedPictures in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         update.welcomed(frame["protocolVersion"].text, changes)

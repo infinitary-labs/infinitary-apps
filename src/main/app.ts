@@ -73,6 +73,7 @@ import {
   systemPreferences,
 } from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
+import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
 import { relaunchInstalledCopy } from "./appImageRestart";
 import { nameAppMenu } from "./appMenu";
 import {
@@ -308,6 +309,8 @@ export async function startApp(
     viewApprover?: NativeApprover;
   } = {},
 ): Promise<void> {
+  // On already where ./index.ts started this; the isolated Secrets start comes straight here.
+  giveProgramsOnlyTheirDescriptors();
   const windowless = run !== null;
   const options = run ? runOptions(run.args) : {};
   if (!options) {

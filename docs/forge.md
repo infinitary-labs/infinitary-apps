@@ -1145,7 +1145,11 @@ On a GitLab project the same two tools reach GitLab's API (below); they keep the
   The workflows themselves refuse a requested `ref` no branch of the project holds, such as a commit only a pull request holds (`docs/public-ci.md`, "A check requested by hand"): push the branch, then request.
   In this repository, `verify.yml` on request runs only the tests tagged `MAC_ONLY_TAG` on the Mac; a request may pass `"all_journeys":true` to run every journey there, as every alpha does (`docs/testing.md`, "Tests that need a Mac").
   Starting, cancelling, enabling, disabling and rerunning workflows are project operations, not account administration.
-  A successful response means GitHub accepted the request, not that checks passed; find its run with `github_read`, confirm `head_sha`, then take a short `read_workflow({ runId })` read to watch that run and end the turn.
+  A successful response means GitHub accepted the request,
+  not that checks passed;
+  find its run with `github_read`,
+  confirm `head_sha`,
+  then take a short `read_workflow({ runId, watch: true })` read to watch that run and end the turn.
   Use `check_change` separately for a pull request's checks.
   Dispatch itself changes no check or repair facts.
   A write whose outcome is uncertain is never retried automatically; read the project's state before deciding what happened.
@@ -4372,8 +4376,28 @@ A run read at another version shows no state, and the state goes when the watch 
 
 ## The run watch
 
-A crewmate's short `read_workflow({ runId })` of a run still going saves a watch in the task's `runWatches` delivery facts (`WorkflowEvidenceService`, `RunWatcher`).
+A crewmate's short `read_workflow({ runId })` of its task's own run still going saves a watch in the task's `runWatches` delivery facts (`WorkflowEvidenceService`, `RunWatcher`).
 The short read says the app is watching and tells the crewmate to end its turn, never sleep or loop on reads.
+A task's own run is one on a branch it owns (its recorded branch,
+a branch it opened a change from,
+an earlier branch it rebuilt from,
+or one it created through the git endpoint of this computer or of the computer it runs on,
+`ownedBranches` in `src/core/tasks/ownedBranches.ts`),
+a GitLab pipeline of a merge request it opened,
+whose ref GitLab names by the request (`refs/merge-requests/<N>/head`, `/merge` or `/train`) and whose run names that number (`WorkflowRun.request`),
+one it started or ran again through the app (the last 20,
+`startedRuns`),
+or one it already watches.
+Any other run, such as another task's or a batch's, a release's or a run on the default branch, is watched only when the read asks with `watch: true`.
+Without it the read saves no watch and no checks cell,
+says the run's branch and the open task whose branch it is,
+if any,
+and says how to ask,
+so a look at another task's run never keeps the crewmate waiting on it or wakes it for that run.
+A task on another computer has that computer send the branches the task created through its git endpoint with each read (`created`), in place of any its crewmate named.
+A crewmate on a computer without `read-workflow-watch` is still told a short read watches its run,
+so the home answers that computer's short read as one with `watch` (`answerCall` in `src/core/placed/placedCallbacks.ts`) and watches every running run that crewmate reads, as before.
+A home without `read-workflow-watch` ignores `watch` and watches every running run a short read finds.
 The run and its latest jobs are read in its sign-in's rounds ("The pace of the watches" below),
 together with every other watched run ("Batched watch reads" below),
 through the project's forge and app-owned sign-in,
@@ -4455,7 +4479,11 @@ An accepted own-project `github_write` dispatch with `workflow_run_id` arms the 
 The crewmate sends `"return_run_details": true` itself; the app never adds it, because older GitHub Enterprise servers may refuse it.
 A GitHub dispatch that does not send `"return_run_details": true` gets no run number back, so the app lists that workflow's dispatched runs before sending it and again after, up to three times while GitHub queues the run (one budgeted call each, `SentWrites.dispatchBaseline` in `src/core/orchestrator/sentWrites.ts`, INF-1428).
 The one new dispatched run on the dispatch's ref is its run, and the answer names it beside the watch's own words.
-Two new runs are someone else's race and the app never guesses between them; then, as when the listing cannot be read, the answer says to find the run through `github_read` and take the short `read_workflow` read.
+Two new runs are someone else's race and the app never guesses between them;
+then,
+as when the listing cannot be read,
+the answer says to find the run through `github_read` and take the short `read_workflow` read with `watch: true`,
+since a run the app never matched to the write is not yet the task's own.
 Never repeat an accepted write to obtain its number.
 Accepted GitHub run reruns use the route's run number, and job reruns read the job's `run_id` through the gateway (one budgeted call).
 GitLab pipeline starts use the returned pipeline `id`, pipeline retries use the route's number, and job retries or plays use the returned `pipeline.id`.

@@ -205,6 +205,10 @@ import Observation
     /// how the person's own stand in it (`community-tabs`); Community asks an older one for neither.
     public private(set) var homeFindsShared = false
     public private(set) var homeKeepsOwn = false
+    /// Whether the computer answers a shared item's own page (`community-item-pages`), and a shared panel's picture
+    /// (`listed-pictures`); Community asks an older one for neither.
+    public private(set) var homeShowsItems = false
+    public private(set) var homeDrawsPictures = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
     /// Worked out when the cards change (`settleHome`), not at each reading: one redraw of Home reads it many times.
@@ -1270,6 +1274,8 @@ import Observation
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             homeFindsShared = homeChanges.contains(PhoneContract.communityFind)
             homeKeepsOwn = homeChanges.contains(PhoneContract.communityTabs)
+            homeShowsItems = homeChanges.contains(PhoneContract.communityItemPages)
+            homeDrawsPictures = homeChanges.contains(PhoneContract.listedPictures)
             if !homeGroupsCrew { crewGrouping = nil }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)

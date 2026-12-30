@@ -105,6 +105,14 @@ html[data-window-material="translucent"] body {
     background: var(--bg-0);
   }
 }
+/* While the window itself may be solid, the page stays as opaque as it was
+   when it asked for that, whatever the wash says by now: a see-through page
+   over a solid window would show no desktop, then all of it in one frame.
+   app/windowSolid.ts takes the mark off once the material is back, and the
+   body fades from here (docs/translucent-window.md, "Truly solid"). */
+html[data-window-material="translucent"][data-window-solid] body {
+  background: var(--bg-0);
+}
 
 /* Focus (design skill: --focus-ring, never a browser-default outline;
    docs/keyboard.md, "Seeing where focus is"). Every control the keyboard

@@ -429,7 +429,22 @@ data class PhoneTask(
         }
     }
 
-    data class RunsOn(val label: String, val source: String, val reason: String?)
+    data class RunsOn(val label: String, val source: String, val reason: String?) {
+        companion object {
+            /**
+             * Where a task runs is always the computer's own words: its label and reason are worded from the facts
+             * beside them, and the computer's this computer names that computer, never the phone (`PhoneWords.line`).
+             */
+            fun read(value: JsonElement, home: String? = null): RunsOn = PhoneFields.of(value).let { r ->
+                fun fact(key: String) = runCatching { r.objOr(key, PhoneSaid::read) }.getOrNull()
+                RunsOn(
+                    PhoneWords.line(r.string("label"), fact("labelSaid"), true, home),
+                    r.string("source"),
+                    r.stringOr("reason")?.let { PhoneWords.line(it, fact("reasonSaid"), true, home) },
+                )
+            }
+        }
+    }
     data class Policies(val delivery: Choice<String>, val autonomy: Choice<Boolean>, val rigor: Care) {
         data class Choice<Value>(val value: Value, val source: String)
         data class Care(val value: String, val source: String, val requested: String?)
@@ -767,7 +782,7 @@ data class PhoneTask(
                 },
                 repo = f.objOr("repo") { val r = PhoneFields.of(it); Repo(r.string("name"), r.stringOr("branch"), r.stringOr("into")) },
                 cards = f.listOr("cards", CardRow::read),
-                runsOn = f.objOr("runsOn") { val r = PhoneFields.of(it); RunsOn(r.string("label"), r.string("source"), r.stringOr("reason")) },
+                runsOn = f.objOr("runsOn") { RunsOn.read(it, home) },
                 policies = f.objOr("policies") {
                     val p = PhoneFields.of(it)
                     Policies(

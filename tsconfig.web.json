@@ -78,6 +78,8 @@
     "tests/helpers/cardDraftStandIn.ts",
     "tests/helpers/loadClock.ts",
     "tests/helpers/architectureMap.ts",
+    // The held promise the window's solid switch test settles step by step.
+    "tests/helpers/deferred.ts",
     // A small library and engine a card names, which the frame controller's test asks for.
     "tests/helpers/cardLibraryFixture.ts",
     // The phone's generated files, whose contract the reads test compares with what each read hears.

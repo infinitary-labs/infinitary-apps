@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "cards",
       "title": "Cards you reply under read Answering while you wait",
-      "body": "After you reply under a card, it keeps its place and buttons. Its label reads Answering until your first mate or a crewmate answers. Until then, the conversation's Cards view lists it under Answered. If nobody is working on your reply anymore and no answer has come, the card asks you again. If you put your first mate's card aside, or reply under a step it asked of you, Tasks lists it under Working. Before, these stayed under Waiting on you while your first mate or a crewmate worked. After you press Not now on a step, Tasks lists it under Queued until its card is shown again. The iPhone, iPad and Android apps do the same.",
+      "body": "After you reply under a card, it keeps its place and buttons. Its label reads Answering until your first mate or a crewmate answers. Until then, the conversation's Cards view lists it under Answered. If nobody is working on your reply anymore and no answer has come, the card asks you again. If you put your first mate's card aside, or reply under a step it asked of you, Tasks lists it under Working. After you press Not now on a step, Tasks lists it under Queued until its card is shown again. The iPhone, iPad and Android apps do the same.",
       "picture": {
         "dark": "card-answering-after-reply-dark.webp",
         "light": "card-answering-after-reply-light.webp",

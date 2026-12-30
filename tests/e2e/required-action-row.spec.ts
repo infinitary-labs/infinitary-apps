@@ -155,13 +155,13 @@ test("a failed required action sends its output to the first mate on the same ca
     ).toBeVisible();
     const tasks = await page.evaluate(() => window.infinitary.tasks.board());
     expect(tasks.tasks.find((task) => task.id === row.id)?.status).toBe("open");
-    // #1244: a handoff leaves the captain's report open, so the step is the
-    // first mate's to answer: its row stands under Working and still opens it.
-    await expect.poll(() => nowRowGroup(page, row.key)).toBe("working");
-    await expect(headWords).toHaveCount(0);
+    // #1244: the first mate's line answers nothing and it started nothing, so
+    // once its turn ends the step waits on the captain again, put aside or not.
+    await expect.poll(() => nowRowGroup(page, row.key)).toBe("waiting");
+    await expect(headWords).toHaveText(STEP_WAITING);
     await cardLeave(page).click();
     await expect(card).toBeHidden();
-    expect(await nowRowGroup(page, row.key)).toBe("working");
+    expect(await nowRowGroup(page, row.key)).toBe("waiting");
     await pressRow(page, row.key);
     await expect(card).toBeVisible();
     await expect(recordCard(page)).toHaveCount(0);

@@ -65,6 +65,8 @@ import {
   FM_THREAD_PROMPT_MARKER,
   FM_THREAD_PROSE_ANSWER,
   FM_THREAD_REVISE_ANSWER,
+  FM_THREAD_WORK_REPLY,
+  FM_THREAD_WORK_TITLE,
   firstmateThread,
 } from "./scenarios/firstmateThread";
 import {
@@ -764,9 +766,10 @@ test("INF-1879: a lone replied-under card stays open while put away and returns 
   await closeOpenCards(page);
 });
 
-// #1244: the first mate's closing words alone leave the captain's question
-// open, so the card is the first mate's to answer once its turn has ended too.
-test("a first mate's card replied under reads Answering, and put aside it lists under Working until it is answered", async () => {
+// #1244: a card the captain replied under is the first mate's to answer while
+// anyone works on the reply. Its closing words answer nothing, so once nobody
+// does the card asks the captain again.
+test("a first mate's card replied under reads Answering and lists under Working while a crewmate works on the reply, and waits on you again once nobody does", async () => {
   const { page } = launched;
   await waitForFirstmateIdle(page);
   await closeOpenCards(page);
@@ -776,12 +779,19 @@ test("a first mate's card replied under reads Answering, and put aside it lists 
   const head = shownEntry(page).locator("[data-card-head]");
   await expect(head).toContainText(m.uiCardKindDecision());
 
-  await sendReply(page, "Can you ask a crewmate to try both on a phone first?");
+  await sendReply(page, FM_THREAD_WORK_REPLY);
   await expect(head).toContainText(m.uiCardKindAnswering());
   await expect(head).not.toContainText(m.uiCardKindDecision());
   await expect(
     shownEntry(page).getByRole("button", { name: FM_THREAD_DEFAULT_LABEL, exact: true }),
   ).toBeEnabled();
+  const work = () =>
+    page.evaluate(
+      async (title) =>
+        (await window.infinitary.tasks.board()).tasks.find((task) => task.title === title),
+      FM_THREAD_WORK_TITLE,
+    );
+  await expect.poll(async () => (await work())?.activity, { timeout: 30_000 }).toBe("running");
   await waitForFirstmateIdle(page);
   await expect(head).toContainText(m.uiCardKindAnswering());
 
@@ -797,6 +807,19 @@ test("a first mate's card replied under reads Answering, and put aside it lists 
   await expect(rowIn("waiting")).toHaveCount(0);
   await clickInBody(rowIn("working"));
   await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible();
+  await expect(head).toContainText(m.uiCardKindAnswering());
+  await cardLeave(page).click();
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeHidden();
+
+  const workId = (await work())?.id;
+  if (!workId) throw new Error("The reply's work is not on the board.");
+  await page.evaluate((id) => window.infinitary.task.run(id, "unqueue-task"), workId);
+  await expect(rowIn("waiting")).toBeVisible();
+  await expect(rowIn("working")).toHaveCount(0);
+  await clickInBody(rowIn("waiting"));
+  await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible();
+  await expect(head).toContainText(m.uiCardKindDecision());
+  await expect(head).not.toContainText(m.uiCardKindAnswering());
 
   await sendReply(page, THREAD_REVISE_REPLY);
   await expect(shownCard(page, FM_THREAD_CARD_REVISED_TITLE)).toBeVisible({ timeout: 30_000 });

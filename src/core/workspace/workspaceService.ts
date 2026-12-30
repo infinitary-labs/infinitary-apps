@@ -629,7 +629,6 @@ export class WorkspaceService {
     const at = startAt && "headSha" in startAt ? startAt : undefined;
     const repo = repoDir ?? (await this.ensureDefaultRepo());
     const cwd = at?.copy || join(this.paths.worktreesDir, taskId);
-    const claim = { repo, cwd, taskId, dataDir: dirname(this.paths.worktreesDir) };
     const own = resolve(cwd) === resolve(this.paths.worktreesDir, taskId);
     const ownClone = this.options.ownClone?.(taskId) === true;
     const { branch, mayExist } = await branchForWorktree(
@@ -639,6 +638,14 @@ export class WorkspaceService {
       [fromBranch, this.options.workingBranch?.(repo, taskId)],
       own ? cwd : undefined,
     );
+    const claim = {
+      repo,
+      cwd,
+      taskId,
+      dataDir: dirname(this.paths.worktreesDir),
+      // Only review refresh supplies a saved working-copy path, not an arbitrary folder to adopt.
+      recordedBranch: at?.copy ? branch : undefined,
+    };
     await mkdir(this.paths.worktreesDir, { recursive: true });
     if (taskCloneAt(cwd) && (await copyOwnership(claim)).kind === "clone") await syncTaskClone(cwd);
     if (at && (await resolveCommit(repo, at.headSha)) !== at.headSha)

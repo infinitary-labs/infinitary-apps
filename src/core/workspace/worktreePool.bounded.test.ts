@@ -1,11 +1,13 @@
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -50,6 +52,14 @@ vi.mock("./linkOut", () => ({ linkOutOf: (dir: string) => boundary.linkOutOf(dir
 vi.mock("node:fs/promises", async (load) => ({
   ...(await load<typeof import("node:fs/promises")>()),
   mkdir: async (path: string, options: { recursive: boolean }) => mkdirSync(path, options),
+  readFile: async (path: string, encoding: BufferEncoding) => readFileSync(path, encoding),
+  realpath: async (path: string) => realpathSync(path),
+  rm: async (path: string, options: Parameters<typeof rmSync>[1]) => rmSync(path, options),
+  stat: async (path: string) => statSync(path),
+}));
+vi.mock("../plainFs", async (load) => ({
+  ...(await load<typeof import("../plainFs")>()),
+  lstat: async (path: string) => lstatSync(path),
 }));
 
 afterEach(() => {
@@ -193,15 +203,18 @@ class World {
     }
     if (command === "reset") writeFileSync(join(dir, "README.md"), TRACKED);
     if (command === "clean") rmSync(join(dir, "stray.txt"), { force: true });
-    if (command === "checkout") writeFileSync(join(dir, ".git"), JSON.stringify({ common, id }));
+    if (command === "checkout")
+      writeFileSync(join(this.gitEntry(dir), "state.json"), JSON.stringify({ common, id }));
     if (moves) {
       const [, , from, to] = args as [string, string, string, string];
       if (existsSync(to)) throw new Error(`${to} is already there`);
       const moved = this.read(from).id;
+      const entry = this.gitEntry(from);
       const handed = to.startsWith(join(this.root, "tasks"));
       if (handed && !this.clean(from) && !this.lateWrites.has(`${moved} in pool`))
         this.broken ??= `${moved} reached a task's folder with something left in it`;
       renameSync(from, to);
+      writeFileSync(join(entry, "gitdir"), `${join(to, ".git")}\n`);
       this.at.set(moved, to);
     }
     return "";
@@ -293,7 +306,12 @@ class World {
     mkdirSync(join(dir, "node_modules"), { recursive: true });
     writeFileSync(join(dir, "README.md"), TRACKED);
     const common = join(this.root, project, ".git");
-    writeFileSync(join(dir, ".git"), JSON.stringify({ common, id, branch }));
+    const entry = join(common, "worktrees", id);
+    mkdirSync(entry, { recursive: true });
+    writeFileSync(join(dir, ".git"), `gitdir: ${entry}\n`);
+    writeFileSync(join(entry, "gitdir"), `${join(dir, ".git")}\n`);
+    writeFileSync(join(entry, "commondir"), "../..\n");
+    writeFileSync(join(entry, "state.json"), JSON.stringify({ common, id, branch }));
     for (const leftover of leftovers) this.leave(dir, leftover);
     this.at.set(id, dir);
     return id;
@@ -318,7 +336,11 @@ class World {
   private read(dir: string): { common: string; id: string; branch?: string } {
     const own = join(this.root, basename(dir), ".git");
     if (own === join(dir, ".git")) return { common: own, id: "" };
-    return JSON.parse(readFileSync(join(dir, ".git"), "utf8"));
+    return JSON.parse(readFileSync(join(this.gitEntry(dir), "state.json"), "utf8"));
+  }
+
+  private gitEntry(dir: string): string {
+    return readFileSync(join(dir, ".git"), "utf8").trim().slice("gitdir: ".length);
   }
 
   private where(copy: string): string {

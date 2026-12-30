@@ -3,6 +3,7 @@ import {
   mkdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -90,6 +91,35 @@ it("keeps pre-mark working files and recognizes the same linked copy on a retry"
   expect(await git(cwd, ["rev-parse", "--absolute-git-dir"])).toBe(entry);
   expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
   expect(JSON.parse(readFileSync(join(entry, markName), "utf8"))).toMatchObject({ task });
+});
+
+it("reuses an unmarked review copy at the path its record kept outside the managed folders", async () => {
+  const { workspace, paths } = await service({ pool: false });
+  const repo = paths.defaultWorkspaceDir;
+  const cwd = join(scratchDir("handed-over-review-"), "meter-review");
+  const branch = "inf/review-meter-offset";
+  const headSha = await git(repo, ["rev-parse", "HEAD"]);
+  await git(repo, ["worktree", "add", "-b", branch, cwd]);
+  const entry = await entryOf(cwd);
+  expect(existsSync(join(entry, markName))).toBe(false);
+
+  const start = () =>
+    workspace.createTaskWorktree(task, repo, { headSha, copy: cwd }, undefined, branch);
+  const claim = { repo, cwd, taskId: task, dataDir: paths.userData, recordedBranch: branch };
+  await replay("unconfirmedOutside", claim);
+  await expect(start()).rejects.toThrow(/The branch inf\/review-meter-offset/);
+  expect(existsSync(join(entry, markName))).toBe(false);
+
+  await markTaskBranch(repo, branch, task);
+  await replay("savedOutside", claim);
+  await expect(start()).resolves.toEqual({ taskId: task, cwd, branch, repoDir: repo });
+  expect(await entryOf(cwd)).toBe(entry);
+  expect(await git(cwd, ["rev-parse", "HEAD"])).toBe(headSha);
+  expect(JSON.parse(readFileSync(join(entry, markName), "utf8"))).toEqual({
+    task,
+    path: realpathSync(cwd),
+    data: realpathSync(paths.userData),
+  });
 });
 
 it("refuses a linked copy from another project even when its folder and branch match", async () => {
@@ -234,6 +264,41 @@ it("reuses an untorn mark through a data-directory alias and recovers a pending 
   });
   expect(readFileSync(join(entry, markName), "utf8")).toBe(bytes);
   expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+});
+
+it("keeps a marked copy untouched after the data moves and reuses it when restored at its old path", async () => {
+  const { paths, workspace } = await service({ pool: false });
+  const project = (await service({ pool: false })).paths.defaultWorkspaceDir;
+  const { cwd } = await workspace.createTaskWorktree(task, project);
+  const entry = await entryOf(cwd);
+  const mark = readFileSync(join(entry, markName), "utf8");
+  const head = await git(cwd, ["rev-parse", "HEAD"]);
+  writeFileSync(join(cwd, "meter-notes.txt"), fixtureEdit);
+
+  const moved = appPathsFor(join(scratchDir("restored-data-"), "data"));
+  const movedCopy = join(moved.worktreesDir, task);
+  renameSync(paths.userData, moved.userData);
+  await git(project, ["worktree", "repair", movedCopy]);
+  expect(await entryOf(movedCopy)).toBe(entry);
+  await replay("relocatedMark", {
+    repo: project,
+    cwd: movedCopy,
+    taskId: task,
+    dataDir: moved.userData,
+  });
+  const movedWorkspace = new WorkspaceService(moved, { pool: false });
+  await expect(movedWorkspace.createTaskWorktree(task, project)).rejects.toBeInstanceOf(SaidError);
+  expect(readFileSync(join(movedCopy, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(readFileSync(join(entry, markName), "utf8")).toBe(mark);
+  expect(await git(movedCopy, ["rev-parse", "HEAD"])).toBe(head);
+
+  renameSync(moved.userData, paths.userData);
+  await git(project, ["worktree", "repair", cwd]);
+  const restored = new WorkspaceService(paths, { pool: false });
+  await expect(restored.createTaskWorktree(task, project)).resolves.toMatchObject({ cwd });
+  expect(await entryOf(cwd)).toBe(entry);
+  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+  expect(readFileSync(join(entry, markName), "utf8")).toBe(mark);
 });
 
 it("refuses another project's linked copy both on move rehearsal and on landing", async () => {

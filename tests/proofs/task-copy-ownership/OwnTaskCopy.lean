@@ -19,6 +19,7 @@ structure Reading where
   linksAgree : Bool
   projectAgrees : Bool
   mark : Mark
+  -- An older copy is at the expected managed path or a saved path on a branch the task owns.
   legacyLocation : Bool
   deriving Repr
 
@@ -85,7 +86,10 @@ private def caseRows : List (String × OwnTaskCopy.Reading) := [
   ("legacy", ⟨.linked, true, true, .missing, true⟩),
   ("marked", ⟨.linked, true, true, .current, true⟩),
   ("poolArrival", ⟨.linked, true, true, .missing, true⟩),
-  ("handover", ⟨.linked, true, true, .missing, true⟩)
+  ("handover", ⟨.linked, true, true, .missing, true⟩),
+  ("savedOutside", ⟨.linked, true, true, .missing, true⟩),
+  ("unconfirmedOutside", ⟨.linked, true, true, .missing, false⟩),
+  ("relocatedMark", ⟨.linked, true, true, .otherOrUnreadable, true⟩)
 ]
 
 -- `lean --run OwnTaskCopy.lean` emits the expectations the real-Git tests read.

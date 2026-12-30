@@ -5,10 +5,17 @@ import { SaidError } from "@shared/i18n/saidError";
 import { kindAt } from "../files/noFollow";
 import { copyMarkOf, type LinkedCopy, linkedCopyAt, writeCopyMark } from "./copyPlaces";
 import { gitFolderOf, withWorktreeFiles } from "./git";
+import { taskOfBranch } from "./taskBranches";
 import { taskCloneAt } from "./taskCloneFile";
 import { pathExists, repositoryOf, worktreeAdmin } from "./worktreeLink";
 
-export type TaskCopyClaim = { repo: string; cwd: string; taskId: string; dataDir: string };
+export type TaskCopyClaim = {
+  repo: string;
+  cwd: string;
+  taskId: string;
+  dataDir: string;
+  recordedBranch?: string;
+};
 
 export type CopyOwnership =
   | { kind: "vacant" | "plain" | "other" | "clone" }
@@ -17,7 +24,7 @@ export type CopyOwnership =
 
 /** Admits a copy's ownership only; branch, edits and interrupted checkout recovery still decide its use. */
 export async function copyOwnership(claim: TaskCopyClaim): Promise<CopyOwnership> {
-  const { repo, cwd, taskId, dataDir } = claim;
+  const { repo, cwd, taskId, dataDir, recordedBranch } = claim;
   const at = await kindAt(cwd);
   if (!at) return { kind: "vacant" };
   if (at !== "folder") return { kind: "other" };
@@ -43,7 +50,10 @@ export async function copyOwnership(claim: TaskCopyClaim): Promise<CopyOwnership
       canonical(join(dataDir, "worktrees")),
       canonical(join(dataDir, "work", "worktrees")),
     ]);
-    if (![managed, handedOver].some((parent) => parent && join(parent, taskId) === copy.path))
+    const expectedPath = [managed, handedOver].some(
+      (parent) => parent && join(parent, taskId) === copy.path,
+    );
+    if (!expectedPath && (!recordedBranch || (await taskOfBranch(repo, recordedBranch)) !== taskId))
       return { kind: "other" };
   }
   return { kind: "linked", copy, data, mark };

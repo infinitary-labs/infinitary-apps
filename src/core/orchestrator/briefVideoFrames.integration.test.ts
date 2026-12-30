@@ -12,8 +12,13 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AUTOMATIC_COMPUTER } from "@shared/placement";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { demoEncoder } from "../../../tests/e2e/demoEncoder";
+import {
+  type PlacementWorld,
+  world as placementWorld,
+} from "../../../tests/helpers/automaticPlacementWorld";
 import {
   catalogLessRouter,
   type FakeCrewmate,
@@ -27,7 +32,9 @@ import { pngImage } from "../../../tests/helpers/images";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { attachmentPath, initAttachmentsDir, keepFiles, keepImages } from "../attachments";
 import { configureSettingsPath, resetLoginPathForTests } from "../hostEnv";
+import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import type { ModelCapability } from "../routing/capability";
+import type { Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskService } from "../tasks/taskService";
@@ -56,6 +63,8 @@ function searchPath(program?: string): void {
   vi.stubEnv("PATH", bin);
   configureSettingsPath([bin]);
 }
+
+const usualPath = process.env.PATH;
 
 beforeEach(() => searchPath(ffmpeg));
 afterEach(() => {
@@ -440,13 +449,18 @@ const OUTAGE = "Codex error: An error occurred while processing your request. Pl
 type Extras = Parameters<typeof catalogLessRouter>[2];
 
 /** A crew over these models, each session running the model it was opened for. */
-function crewOver(models: PiModelRef[], options: Extras = {}) {
+function crewOver(
+  models: PiModelRef[],
+  options: Extras = {},
+  automatic?: Pick<AutomaticPlacement, "choose">,
+) {
   const crew: FakeCrewmate[] = [];
   /** What the open conversation runs on, for a case that moves it. */
   const running: { model?: PiModelRef } = {};
   const world = setup(fakeCrewmate(), {
     realRouter: (db) =>
       catalogLessRouter(db, models, { capabilityFor: (ref) => DEFS.get(ref.id), ...options }),
+    ...(automatic ? { automatic } : {}),
     open: async (spec) => {
       running.model = spec.model;
       const crewmate = fakeCrewmate();
@@ -482,6 +496,36 @@ describe.skipIf(windows)("a start whose message carries only a video", () => {
     expect(world.running.model).toEqual(READS_PICTURES);
     expect(crewmate.promptImageCalls[0]?.map((image) => image.mimeType)).toEqual(["image/jpeg"]);
     expect(crewmate.promptCalls[0]).toContain("Frames of screen.mov (4.0 s long): 1 picture rides");
+  });
+
+  // Automatic picks the model with the computer, before the start routes.
+  it("prefers that model too on Automatic, where choosing the computer chooses it", async () => {
+    let computers: PlacementWorld | undefined;
+    const world = crewOver(
+      [TEXT_ONLY, READS_PICTURES],
+      {},
+      {
+        choose: (...args) => (computers as PlacementWorld).placement.choose(...args),
+      },
+    );
+    computers = placementWorld(undefined, {
+      tasks: world.tasks,
+      router: world.router as Router,
+      repo: (id) => world.repos.get(id),
+    });
+    onTestFinished(computers.dispose);
+    // A project needs git, which is searched for after the folder holding the FFmpeg.
+    vi.stubEnv("PATH", usualPath);
+    const path = scratchDir("infinitary-video-ledger-");
+    execFileSync("git", ["-C", path, "init", "--initial-branch=main"]);
+    const { repo } = await world.repos.setup({ kind: "adopt", path, name: "ledger" });
+    world.repos.setRunsOn(repo.id, AUTOMATIC_COMPUTER);
+
+    const { taskId, crewmate } = await startWithVideo(world, { repoId: repo.id });
+
+    expect(world.tasks.get(taskId)?.placement?.snapshot.model).toEqual(READS_PICTURES);
+    expect(world.running.model).toEqual(READS_PICTURES);
+    expect(crewmate.promptImageCalls[0]).toHaveLength(1);
   });
 
   it("starts as it does without the video when the computer has no FFmpeg, saying so", async () => {

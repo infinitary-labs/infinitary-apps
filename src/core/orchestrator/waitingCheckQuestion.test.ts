@@ -69,7 +69,9 @@ async function asked() {
     origin: "https://github.com/octo/sign-in.git",
     delivery: "direct-pr",
   });
-  const direct = (id: string, text: string, saidAt?: number) =>
+  const rule = { from: "card", card: "card-fm-rule", title: "Keep this rule?" } as const;
+  /** A direction the captain confirmed on a card at `saidAt`, saved now. */
+  const direct = (id: string, text: string, saidAt = Date.now()) =>
     knowledge?.directions.change(
       {
         op: "add",
@@ -77,9 +79,9 @@ async function asked() {
         scope: "everywhere",
         text,
         reason: "The captain asked for it.",
-        heard: { from: "turn" },
+        heard: rule,
       },
-      saidAt,
+      { confirm: rule, clickedAt: saidAt, heardAt: saidAt },
     );
   direct("d-spell1", "Write every release note in British spelling.");
   vi.advanceTimersByTime(1_000);

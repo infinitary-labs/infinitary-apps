@@ -16,7 +16,6 @@ import { z } from "zod";
 import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
 import { knowledgeHandlers } from "../../src/core/dispatcher/knowledgeHandlers";
 import type { IntegrationBinding, IntegrationsService } from "../../src/core/integrations";
-import type { DirectionBy } from "../../src/core/knowledge/directions";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
 import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
@@ -860,7 +859,7 @@ export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeServic
     if (refusal) throw new Error(refusal);
     const heard = heardFromActor(
       channel,
-      args as [KnowledgeDirectionChange, DirectionBy?],
+      args as [KnowledgeDirectionChange],
       actor?.kind === "firstmate" ? actor : { kind: "captain" },
     );
     const changed = await saveDirection(...heard);

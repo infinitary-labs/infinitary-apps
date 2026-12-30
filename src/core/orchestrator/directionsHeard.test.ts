@@ -8,9 +8,11 @@
  * the saved direction back from Knowledge.
  */
 
+import { join } from "node:path";
 import { ACTIONS } from "@shared/actions";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
-import { describe, expect, it } from "vitest";
+import Database from "better-sqlite3";
+import { describe, expect, it, vi } from "vitest";
 import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import {
   bindDirections,
@@ -20,6 +22,7 @@ import {
   tick,
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { openInMemoryDatabase } from "../storage/db";
 import { keptYeses } from "../tasks/alreadyAllowed";
@@ -500,7 +503,11 @@ describe("only a confirmed current revision is a yes", () => {
     vi.advanceTimersByTime(60_000);
     const savedAt = Date.now();
     const knowledge = open();
-    const clicked = { from: "card", card: "card-staging", title: "Keep the staging rule?" } as const;
+    const clicked = {
+      from: "card",
+      card: "card-staging",
+      title: "Keep the staging rule?",
+    } as const;
     knowledge.directions.change(
       {
         op: "add",

@@ -431,7 +431,12 @@ const ANSWERS: Record<string, Answer> = {
   "inf:voice:open-mic-settings": () => ok,
   "inf:voice:recognizer": () => ({ where: "none" }),
 
-  "inf:cards:take-notified": (_args, context) => ({ cardId: context.takeNotified() }),
+  // A delivery number lets the window's notification click run; a browser has no shell to end it with.
+  "inf:cards:take-notified": (_args, context) => ({ cardId: context.takeNotified(), delivery: 1 }),
+  "inf:cards:opened-notified": () => ok,
+  // A browser has no screen edge for a glance.
+  "inf:glance:settings": () => ({ on: false, absent: true }),
+  "inf:glance:settings:set": () => ({ on: false, absent: true }),
   "inf:cards:saved-files": () => ({ files: [], batch: null }),
   "inf:cards:saved-task-files": () => ({ files: [], batch: null }),
   "inf:cards:open-saved-file": () => "missing",

@@ -888,7 +888,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set((s) => closeHeld(s, (record) => "pastCardId" in record && record.pastCardId === cardId));
     },
     bringBackCard: async (cardId) => {
-      await bringBack(set, cardId);
+      if (!(await bringBack(set, cardId))) return;
+      if (get().cards.find((card) => card.id === cardId)?.minimized) await readCardsAgain(get);
     },
     focusCard: (cardId, since = pressesSoFar()) => {
       const minimized = get().cards.find((card) => card.id === cardId)?.minimized;

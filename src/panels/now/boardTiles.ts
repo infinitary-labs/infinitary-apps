@@ -80,6 +80,12 @@ export type BoardView =
   | "tags"
   | "asks";
 
+/** A state write that lands only while the slot still holds the ask numbered `owner`. */
+export const ownedBy =
+  <T extends { attempt: number }>(owner: number, next: T | null) =>
+  (now: T | null): T | null =>
+    now?.attempt === owner ? next : now;
+
 /** Which of the project pill's three counts a list shows the tasks of. */
 export type BoardCount = "waiting" | "now" | "idle";
 

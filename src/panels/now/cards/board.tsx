@@ -87,6 +87,7 @@ import {
   boardTilesOf,
   failedInBacklog,
   newInBacklog,
+  ownedBy,
   type TilePoint,
   tileStatusOf,
 } from "../boardTiles";
@@ -174,10 +175,7 @@ const LANES: readonly BoardLane[] = [
   "earlier",
 ];
 
-/**
- * Where a lane's page is kept: by its lane, but the Board's Backlog column
- * apart from the Backlog list, whose pages are four times as long.
- */
+/** Where a page is kept: by lane, the Board's Backlog column apart from the Backlog list. */
 type PageKey = BoardLane | "board-backlog" | "asks" | `count-${BoardCount}`;
 const COUNT_PAGES = ["count-waiting", "count-now", "count-idle"] as const;
 const PAGE_KEYS: readonly PageKey[] = [...LANES, "board-backlog", "asks", ...COUNT_PAGES];
@@ -309,7 +307,10 @@ type PendingMove = BoardAsk & {
   busy: boolean;
   /** The count list it began in, or null on the ordinary board: it shows only there. */
   count: BoardCount | null;
+  attempt: number;
 };
+
+const owned = ownedBy<PendingMove>;
 
 /** The live line: the last move's effect or refusal, announced once. */
 type LiveLine = { text: string; tone: "said" | "refused" };
@@ -364,6 +365,7 @@ export default function TaskBoardCard({
   const bodyRef = useRef<HTMLDivElement>(null);
   const findRef = useRef<HTMLInputElement>(null);
   const [pendingAny, setPending] = useState<PendingMove | null>(null);
+  const asks = useRef(0);
   const [live, setLive] = useState<LiveLine>({ text: "", tone: "said" });
   const [found, setFound] = useState<Found | null>(null);
   /** A task an accepted move is carrying elsewhere: focus follows its tile there. */
@@ -830,7 +832,7 @@ export default function TaskBoardCard({
     if (!pending || pending.busy || pending.held || !board) return;
     const task = board.tasks.find((row) => row.id === pending.taskId);
     if (task && signatureOf(task) === pending.signature) return;
-    setPending(null);
+    setPending(owned(pending.attempt, null));
     say(m.nowPanelBoardMoveChanged({ key: pending.key }), "refused");
     const next = nearestTo({ taskId: pending.taskId, lane: pending.from, index: pending.index });
     if (next) turnTo(next);
@@ -894,6 +896,7 @@ export default function TaskBoardCard({
         let asking: PendingMove = {
           ...move,
           count: counted,
+          attempt: ++asks.current,
           taskId: task.id,
           key: task.key,
           from,
@@ -919,6 +922,7 @@ export default function TaskBoardCard({
           const detail = await readDetail(reads, task.id);
           asking = { ...asking, sentence: stopSentenceOf(task.key, detail?.openQuestions) };
         }
+        if (asks.current !== asking.attempt) return;
         setPending(asking);
         say(
           move.op === "drop-task" || move.op === "stop-task"
@@ -942,7 +946,7 @@ export default function TaskBoardCard({
 
   const cancelPending = () => {
     if (!pending) return;
-    setPending(null);
+    setPending(owned(pending.attempt, null));
     say(BOARD_SAID.moveCancelled);
     backTo(pending.taskId);
   };
@@ -950,19 +954,19 @@ export default function TaskBoardCard({
     if (!pending || pending.busy) return;
     const task = board?.tasks.find((row) => row.id === pending.taskId);
     if (!task) return;
-    setPending({ ...pending, busy: true });
+    setPending(owned(pending.attempt, { ...pending, busy: true }));
     const why = await run(task, pending.op, pending.review);
     if (why) {
-      setPending(null);
+      setPending(owned(pending.attempt, null));
       refused(task.id, why);
       return;
     }
     if (pending.op === "start-task") {
-      setPending({ ...pending, busy: true, held: true });
+      setPending(owned(pending.attempt, { ...pending, busy: true, held: true }));
       accepted(task, pending.from, boardDoneText(task.key, pending.op));
       return;
     }
-    setPending(null);
+    setPending(owned(pending.attempt, null));
     accepted(task, pending.from, boardDoneText(task.key, pending.op));
   };
   // A held Start stays in Queued until the shared board agrees, or the attempt fails.
@@ -975,7 +979,7 @@ export default function TaskBoardCard({
         })
       | undefined;
     if (!task) {
-      setPending(null);
+      setPending(owned(pending.attempt, null));
       return;
     }
     if (
@@ -985,7 +989,7 @@ export default function TaskBoardCard({
       nowGroupOf(task) === "working" ||
       task.status === "active"
     ) {
-      setPending(null);
+      setPending(owned(pending.attempt, null));
     }
   }, [board, pending]);
 
@@ -1368,7 +1372,6 @@ export default function TaskBoardCard({
   };
 
   const failed = failedInBacklog(tiles);
-  /** A lane's name as the pill's Idle count words it: Working's list of that count is Idle's. */
   const idleList = (name: BoardLane) => counted === "idle" && name === "working";
   const laneLabel = (name: BoardLane) =>
     idleList(name) ? m.nowPanelBoardLaneIdle() : BOARD_LANE_LABELS[name];

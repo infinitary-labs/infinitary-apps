@@ -75,6 +75,8 @@ function mount(board: TaskBoard) {
   const root = createRoot(host);
   mounted = { host, style, root };
   const opened: string[] = [];
+  /** The detail reads a Stop asks for, held until the test answers them. */
+  const details: ((detail: unknown) => void)[] = [];
   let revision = 0;
   const show = (data: unknown, focusedProjectId: string | null) => {
     revision += 1;
@@ -83,6 +85,7 @@ function mount(board: TaskBoard) {
         subscribe: (name: string, ...rest: unknown[]) => {
           const listener = rest.find((each) => typeof each === "function") as (v: unknown) => void;
           if (name === "tasks.board") queueMicrotask(() => listener(board));
+          if (name === "tasks.detail") details.push(listener);
           return () => {};
         },
       },
@@ -103,7 +106,7 @@ function mount(board: TaskBoard) {
     } as unknown as PanelProps;
     flushSync(() => root.render(<TaskBoardCard {...props} />));
   };
-  return { host, opened, show };
+  return { host, opened, show, details };
 }
 
 /** The ids the list draws once the ask has opened it, and whether the Waiting band is drawn above it. */
@@ -165,4 +168,49 @@ test("each ask the pill sends lists only its own status, across projects and in 
   // Section: a press on a row asks the app to open that task.
   view.host.querySelector<HTMLElement>('[data-board-tile="web-idle"]')?.click();
   await expect.poll(() => view.opened).toEqual(["web-idle"]);
+});
+
+test("a Stop asked on the ordinary board and one asked in a count list keep their own confirmation, in either reply order", async () => {
+  const board = await boardOf();
+  const stoppable = {
+    ...board,
+    tasks: board.tasks.map((task) =>
+      task.workPosture ? { ...task, moves: { ...task.moves, "stop-task": { ok: true } } } : task,
+    ),
+  } as TaskBoard;
+  const askStop = async (view: ReturnType<typeof mount>, id: string) => {
+    view.host.querySelector<HTMLElement>(`[data-board-more="${id}"] button`)?.click();
+    const item = await vi.waitUntil(() =>
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((each) =>
+        /asks once/i.test(each.textContent ?? ""),
+      ),
+    );
+    item.click();
+  };
+  const confirms = (view: ReturnType<typeof mount>) =>
+    view.host.querySelectorAll("[data-board-confirm]").length;
+
+  for (const order of ["older first", "newer first"] as const) {
+    const view = mount(stoppable);
+    view.show(null, null);
+    await expect.poll(() => view.host.querySelector('[data-board-tile="inf-run"]')).not.toBeNull();
+    await askStop(view, "inf-run");
+    await expect.poll(() => view.details.length).toBe(1);
+    view.show({ focus: "working", light: "now" }, null);
+    await listed(view.host, "working", "working");
+    await askStop(view, "inf-run");
+    await expect.poll(() => view.details.length).toBe(2);
+    const [older, newer] = view.details;
+    for (const answer of order === "older first" ? [older, newer] : [newer, older])
+      answer?.({ openQuestions: [] });
+    // The confirmation the count list asked for is the one standing.
+    await expect.poll(() => confirms(view)).toBe(1);
+    expect(
+      view.host.querySelector('[data-board-list="working"] [data-board-confirm]'),
+    ).not.toBeNull();
+    mounted?.root.unmount();
+    mounted?.host.remove();
+    mounted?.style.remove();
+    mounted = null;
+  }
 });

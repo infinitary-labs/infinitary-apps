@@ -4319,8 +4319,9 @@ While an enabled runbook asks for the `pull-request-comments` wake (`docs/runboo
   That bound,
   and a discussion too large to read alone,
   sets `leftOut` and the wake names that reason as `unread` once per merge request and reason,
-  on the task's own reading and on a batch's,
-  so the crewmate tells the person some comments were not read;
+  on the task's own reading,
+  and on one change of a batch,
+  so the crewmate tells the captain some comments were not read;
   an author lookup the next reading retries does not,
   and a later pass does not say it again (`CommentCursor.unreadTold`).
   Every note is a comment:
@@ -4368,7 +4369,9 @@ While an enabled runbook asks for the `pull-request-comments` wake (`docs/runboo
   so the next reading wakes for them with their relation.
   On Bitbucket an `app_user` is `bot`, the token's own account is `you`, and an author whose repository permission Bitbucket names as write or admin is `can-write` (`GET .../permissions-config/users/{account}`, once per author per reading); only a repository admin may read that, so when Bitbucket refuses it the author counts as `cannot-write`.
   On Bitbucket Data Center a `SERVICE` account is `bot`, the token's own user is `you`, and an author the repository's or its project's user permissions name with write or admin is `can-write` (`GET .../permissions/users?filter=<name>`), with the same refusal rule.
-  One wake per reading, named by the comments it carries (`pull-comments:<number>:<digest>`), so a restart between the wake and the saved reading never sends it again (`InboxStore.enqueueSteerOnce`).
+  One wake per reading,
+  named by the comments it carries and by an unread reason when a bound left discussions out (`pull-comments:<number>:<digest>`),
+  so a restart between the wake and the saved reading never sends it again (`InboxStore.enqueueSteerOnce`).
   A GitLab reply goes to `POST .../merge_requests/{iid}/discussions/{discussion}/notes` and resolves with `PUT .../discussions/{discussion}?resolved=true`,
   both ordinary writes to the task's own project;
   the gateway keeps the note ids a reply or a new discussion answers with,

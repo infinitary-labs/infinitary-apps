@@ -263,7 +263,7 @@ const CASES: WordsCases<CrewmateForgeWakeKind> = {
         },
       },
       words:
-        "A reading of #12 did not reach every discussion. Some discussions were not read (merge request discussions run past 50 pages). Tell the person once, naming that reason, that some comments were not read, and do not treat the reading as complete.",
+        "A reading of #12 did not reach every discussion. Some discussions were not read (merge request discussions run past 50 pages). Tell the captain once, on a card or in your report and not in a reply on the merge request, naming that reason, that some comments were not read, and do not treat the reading as complete.",
     },
   ],
   "merge-continued": [

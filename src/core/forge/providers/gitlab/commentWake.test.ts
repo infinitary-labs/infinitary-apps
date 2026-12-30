@@ -227,8 +227,8 @@ describe("comments on a GitLab merge request", () => {
     expect(h.discussions[0]?.resolved).toBe(true);
   });
 
-  // A list past the page bound still wakes for the notes it read, then says
-  // it was incomplete, so it is never taken for a complete reading.
+  // A reading stops at 50 pages so a long review of huge notes ends. The notes
+  // already read still wake, and the reading is never taken for complete.
   it("wakes for the notes of an unfinished reading and then reports it incomplete", async () => {
     const h = setup();
     const maintainer = { id: WRITER, username: "maintainer" };

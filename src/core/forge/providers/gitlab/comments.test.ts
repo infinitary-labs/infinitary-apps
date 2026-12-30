@@ -344,8 +344,8 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(asked.some((path) => path.includes("per_page=1&"))).toBe(true);
   });
 
-  // A reading that runs out of reads keeps the notes it read, and is never
-  // taken for complete, so a list past the call bound is not taken for an empty one.
+  // A reading stops at 400 reads so a long review of huge notes ends. The notes
+  // already read are kept, and the reading is never taken for complete.
   it("keeps the notes already read when its reads run out, and says the reading is incomplete with notes found or not", async () => {
     const first = Array.from({ length: 3 }, (_, index) => ({
       id: `d${index}`,

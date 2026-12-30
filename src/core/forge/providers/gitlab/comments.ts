@@ -47,7 +47,7 @@ async function readPage(
   out: DiscussionRow[],
 ): Promise<number | null> {
   if (++budget.calls > RECOVERY_CALLS)
-    // i18n-exempt: a log line for the watcher
+    // i18n-exempt: served to the crewmate in the unread wake
     throw new ReadBound("merge request discussions took too many reads");
   try {
     const answer = await list(`${mergeRequestPath}/discussions?per_page=${size}&page=${page}`);
@@ -151,7 +151,7 @@ export async function readGitLabMergeRequestComments(
   try {
     for (let read = 0; page !== null; read++) {
       if (read === PAGES)
-        // i18n-exempt: a log line for the watcher
+        // i18n-exempt: served to the crewmate in the unread wake
         throw new ReadBound(`merge request discussions run past ${PAGES} pages`);
       const out: DiscussionRow[] = [];
       try {
@@ -167,7 +167,7 @@ export async function readGitLabMergeRequestComments(
     leftOut = true;
   }
   // A discussion too large alone was left out, so the reading is not complete either.
-  // i18n-exempt: a log line for the watcher
+  // i18n-exempt: served to the crewmate in the unread wake
   if (budget.skipped) {
     incomplete ??= "a merge request discussion is too large to read alone";
     leftOut = true;

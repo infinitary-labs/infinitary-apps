@@ -1551,7 +1551,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
       ? `, the batch pull request that carries your change as commit ${facts.batch.commit} among ${facts.batch.changes} changes`
       : "";
     const unread = facts.unread
-      ? ` Some discussions were not read (${facts.unread}). Tell the person once, naming that reason, that some comments were not read, and do not treat the reading as complete.`
+      ? ` Some discussions were not read (${facts.unread}). Tell the captain once, on a card or in your report and not in a reply on the merge request, naming that reason, that some comments were not read, and do not treat the reading as complete.`
       : "";
     if (facts.comments.length === 0)
       return `A reading of ${facts.change}${where} did not reach every discussion.${unread}`;

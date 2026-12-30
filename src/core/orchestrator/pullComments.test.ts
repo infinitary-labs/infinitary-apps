@@ -352,7 +352,7 @@ describe("comments on a pull request", () => {
     expect(waiting.wakes()).toEqual([]);
   });
 
-  it("tells each told change of a batch once when discussions were left unread", async () => {
+  it("tells one change of a batch once when discussions were left unread", async () => {
     const h = fixture();
     (h.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
     for (const id of ["first", "second"]) {
@@ -394,19 +394,14 @@ describe("comments on a pull request", () => {
     ).rejects.toThrow(/too large/);
     expect(h.wakes("first")[0]?.unread).toBe("a merge request discussion is too large to read alone");
     expect(h.wakes("first")[0]?.comments).toHaveLength(1);
-    expect(h.wakes("second")).toEqual([
-      {
-        kind: "pull-comments",
-        change: "#40",
-        comments: [],
-        unread: "a merge request discussion is too large to read alone",
-        batch: { commit: "c2", changes: 2 },
-      },
+    expect(h.wakes("second")).toEqual([]);
+    expect(h.tasks.get("second")?.delivery?.commentCursor?.unreadTold).toEqual([
+      "a merge request discussion is too large to read alone",
     ]);
     await expect(
       h.delivery().comments.readBatch({ repo, open, pull: h.state.pull, forge: h.forge }),
     ).rejects.toThrow(/too large/);
     expect(h.wakes("first")).toHaveLength(1);
-    expect(h.wakes("second")).toHaveLength(1);
+    expect(h.wakes("second")).toEqual([]);
   });
 });

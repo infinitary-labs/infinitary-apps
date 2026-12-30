@@ -126,22 +126,23 @@ export class PullComments {
         given.set(member.taskId, [...(given.get(member.taskId) ?? []), factOf(comment)]);
     }
     const change = numberLabel(forge, number);
+    // Once per merge request, not once per change: the batch's own cursor decides, and one crewmate hears it.
+    const reason = unreadReason(read, cursor?.unreadTold);
+    const hearer = members.find((member) => given.has(member.taskId)) ?? members[0];
     for (const member of members) {
       const comments = given.get(member.taskId);
-      const kept = this.options.tasks.get(member.taskId)?.delivery?.commentCursor;
-      const told = kept?.number === number ? kept.unreadTold : undefined;
-      const reason = unreadReason(read, told);
-      if (comments || reason)
+      const say = reason !== undefined && member.taskId === hearer?.taskId;
+      if (comments || say)
         this.wake(
           member.taskId,
           change,
           number,
           comments ?? [],
           { commit: member.commit, changes: open.members.length },
-          reason,
+          say ? reason : undefined,
         );
       this.options.tasks.delivery.recordChangeEvidence(member.taskId, {
-        commentCursor: toldCursor(read.cursor, reason, told),
+        commentCursor: toldCursor(read.cursor, reason, cursor?.unreadTold),
       });
     }
     reportIncomplete(read);
@@ -201,7 +202,7 @@ export class PullComments {
     };
   }
 
-  /** One wake per reading, named by the comments it carries so the inbox queues it once. */
+  /** One wake per reading, named by the comments it carries and by an unread reason when a bound left discussions out. */
   private wake(
     taskId: string,
     change: string,

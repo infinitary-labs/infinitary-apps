@@ -174,7 +174,7 @@ function windowsHolders(
 }
 
 /** The app's own process, its ancestors and every program it started: never a leftover. */
-function ownFamily(
+export function ownFamily(
   rows: readonly ProcessReading[],
   appPid: number,
   protectDescendants: boolean,

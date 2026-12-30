@@ -89,6 +89,12 @@ export const taskStopsFileSchema = z.object({
   next: z.number().int().positive(),
   stops: z.array(taskStopSchema),
   keeps: z.array(taskKeepSchema).optional(),
+  /**
+   * The tasks this one carries on whose Linux groups its close sweeps with
+   * its own, by id: what their handed stops and keeps name may run there
+   * (docs/leftover-programs.md, "A task carried on by another").
+   */
+  groups: z.array(z.string().min(1).max(64)).optional(),
 });
 export type TaskStopsFile = z.infer<typeof taskStopsFileSchema>;
 
@@ -114,6 +120,12 @@ export const programOutcomeSchema = z.object({
    * it from a new program given the same number.
    */
   started: z.string().max(64).optional(),
+  /**
+   * Set on what a close found in the task's own Linux group: how many
+   * programs of this name went this way, `pid` being the first. A survivor
+   * is always one, so a later look can find it.
+   */
+  count: z.number().int().positive().optional(),
 });
 export type ProgramOutcome = z.infer<typeof programOutcomeSchema>;
 
@@ -254,6 +266,33 @@ function programSaid(program: ProgramOutcome): SaidPart {
   }
 }
 
+/** How many names the line gives beside a count; the report keeps them all. */
+const NAMES_SHOWN = 3;
+
+/** What a close found in the task's own group: one part for all that ended and one for all that still run. */
+function groupSaid(programs: readonly ProgramOutcome[]): SaidPart[] {
+  const part = (
+    message: "recordNoteTaskLeftoverGroupEnded" | "recordNoteTaskLeftoverGroupSurvived",
+    those: readonly ProgramOutcome[],
+  ): SaidPart[] => {
+    const named = new Map<string, number>();
+    for (const { name, count = 1 } of those) named.set(name, (named.get(name) ?? 0) + count);
+    if (named.size === 0) return [];
+    const count = [...named.values()].reduce((sum, some) => sum + some, 0);
+    const names = [...named].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+    const more = names.length > NAMES_SHOWN ? ", …" : "";
+    return [saidPart(message, { count, names: names.slice(0, NAMES_SHOWN).join(", ") + more })];
+  };
+  const survived = (program: ProgramOutcome) => program.outcome === "survived";
+  return [
+    ...part(
+      "recordNoteTaskLeftoverGroupEnded",
+      programs.filter((program) => !survived(program)),
+    ),
+    ...part("recordNoteTaskLeftoverGroupSurvived", programs.filter(survived)),
+  ];
+}
+
 /** A close that only kept jobs left nothing over: its line says what keeps running. */
 function onlyKept(report: LeftoversReport, parts: readonly unknown[]): boolean {
   return (report.kept?.length ?? 0) > 0 && parts.length === report.kept?.length;
@@ -304,7 +343,10 @@ export function leftoversPartsSaid(report: LeftoversReport): SaidPart[] {
     );
   for (const stop of report.stops) parts.push(stopSaid(stop));
   for (const job of report.removed ?? []) parts.push(removeSaid(job));
-  for (const program of report.programs) parts.push(programSaid(program));
+  const inGroup = report.programs.filter((program) => program.count !== undefined);
+  for (const program of report.programs)
+    if (program.count === undefined) parts.push(programSaid(program));
+  parts.push(...groupSaid(inGroup));
   for (const home of report.leftWith ?? []) {
     for (const label of home.stops)
       parts.push(saidPart("recordNoteTaskLeftoverStopLeftWith", { label, computer: home.name }));

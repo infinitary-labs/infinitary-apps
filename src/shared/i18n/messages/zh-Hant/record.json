@@ -869,6 +869,14 @@
   "recordNoteTaskLeftBacklogFirstmate": "你的大副從待辦清單重新開始了這項任務。它的船員會在同一段對話中繼續。",
   "recordNoteTaskLeftBacklogYou": "你從待辦清單重新開始了這項任務。它的船員會在同一段對話中繼續。",
   "recordNoteTaskLeftoverFoldersUnread": "無法檢查是否有程式在使用它的資料夾",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "other": "它啟動的 {count} 個程式已結束（{names}）"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "other": "它啟動的 {count} 個程式仍在執行（{names}）"
+  },
   "recordNoteTaskLeftoverJobKept": "背景工作「{label}」持續執行",
   "recordNoteTaskLeftoverJobLeftWith": "背景工作「{label}」留在 {computer} 上，你的大副是從這台電腦接手的",
   "recordNoteTaskLeftoverJobNotRemoved": "無法移除背景工作「{label}」",

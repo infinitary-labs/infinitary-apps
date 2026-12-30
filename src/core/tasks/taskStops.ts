@@ -131,15 +131,26 @@ export function stopsText(file: TaskStopsFile): string {
   return `${JSON.stringify(file)}\n`;
 }
 
+function holdsNothing(file: TaskStopsFile): boolean {
+  return [file.stops, file.keeps ?? [], file.groups ?? []].every((held) => held.length === 0);
+}
+
 function writeStops(taskFolder: string, file: TaskStopsFile): void {
   mkdirSync(taskFolder, { recursive: true, mode: 0o700 });
   const path = stopsFile(taskFolder);
-  if (file.stops.length === 0 && (file.keeps ?? []).length === 0) {
+  if (holdsNothing(file)) {
     rmSync(path, { force: true });
     return;
   }
+  const { next: nextId, stops, keeps = [], groups = [] } = file;
+  const text = stopsText({
+    next: nextId,
+    stops,
+    ...(keeps.length > 0 ? { keeps } : {}),
+    ...(groups.length > 0 ? { groups } : {}),
+  });
   const next = `${path}.next`;
-  writeFileSync(next, stopsText(file), { mode: 0o600 });
+  writeFileSync(next, text, { mode: 0o600 });
   chmodSync(next, 0o600);
   renameSync(next, path);
 }
@@ -161,8 +172,16 @@ export function takeStops(taskFolder: string, which: { inside: boolean }): TaskS
 export function takeKeeps(taskFolder: string): TaskKeep[] {
   const file = readStops(taskFolder);
   const keeps = file.keeps ?? [];
-  if (keeps.length > 0) writeStops(taskFolder, { next: file.next, stops: file.stops });
+  if (keeps.length > 0) writeStops(taskFolder, { ...file, keeps: [] });
   return [...keeps].reverse();
+}
+
+/** Takes the tasks whose groups this one's close sweeps with its own (`TaskStopsFile.groups`), and empties them from the file. */
+export function takeGroups(taskFolder: string): string[] {
+  const file = readStops(taskFolder);
+  const groups = file.groups ?? [];
+  if (groups.length > 0) writeStops(taskFolder, { ...file, groups: [] });
+  return groups;
 }
 
 /**
@@ -194,15 +213,21 @@ export function stampGitBranches(
 /**
  * Moves every stop and keep to the task that carries the work on, after its
  * own, and answers how many of each moved. The successor's close runs or
- * keeps them; a keep's kept folder stays where it is.
+ * keeps them; a keep's kept folder stays where it is. `closing` is the task
+ * whose close hands them on: what a stop or keep names may be in its group,
+ * so the successor's close sweeps that too, with any it was to sweep itself.
+ * With no stop or keep to hand on, `closing` keeps its groups.
  */
 export function handOverStops(
   fromFolder: string,
   toFolder: string,
+  closing?: string,
 ): { stops: number; keeps: number } {
   const from = readStops(fromFolder);
-  if (from.stops.length === 0 && (from.keeps ?? []).length === 0) return { stops: 0, keeps: 0 };
-  writeStops(toFolder, joinedStops(readStops(toFolder), from));
+  const none = from.stops.length === 0 && (from.keeps ?? []).length === 0;
+  if (none && (closing || holdsNothing(from))) return { stops: 0, keeps: 0 };
+  const groups = [...(from.groups ?? []), ...(closing ? [closing] : [])];
+  writeStops(toFolder, joinedStops(readStops(toFolder), { ...from, groups }));
   rmSync(stopsFile(fromFolder), { force: true });
   return { stops: from.stops.length, keeps: (from.keeps ?? []).length };
 }
@@ -216,10 +241,12 @@ export function joinedStops(target: TaskStopsFile, from: TaskStopsFile): TaskSto
   const moved = from.stops.map((stop) => ({ ...stop, id: `s${next++}` }));
   const movedKeeps = (from.keeps ?? []).map((keep) => ({ ...keep, id: `s${next++}` }));
   const keeps = [...(target.keeps ?? []), ...movedKeeps];
+  const groups = [...new Set([...(target.groups ?? []), ...(from.groups ?? [])])];
   return {
     next,
     stops: [...target.stops, ...moved],
     ...(keeps.length > 0 ? { keeps } : {}),
+    ...(groups.length > 0 ? { groups } : {}),
   };
 }
 
@@ -344,7 +371,7 @@ export function taskStopsCommand(
         at: now(),
       };
       const keeps = [...(file.keeps ?? []), keep];
-      writeStops(taskFolder, { next: next + 1, stops: file.stops, keeps });
+      writeStops(taskFolder, { ...file, next: next + 1, keeps });
       return { kept: keep, stops: file.stops, keeps };
     },
     drop: (id) => {
@@ -353,11 +380,7 @@ export function taskStopsCommand(
       const keeps = (file.keeps ?? []).filter((keep) => keep.id !== id);
       if (left.length === file.stops.length && keeps.length === (file.keeps ?? []).length)
         return { text: `This task keeps no stop or job ${id}.`, refused: "refused" };
-      writeStops(taskFolder, {
-        next: file.next,
-        stops: left,
-        ...(keeps.length > 0 ? { keeps } : {}),
-      });
+      writeStops(taskFolder, { ...file, stops: left, keeps });
       return { dropped: id, stops: left, keeps };
     },
   };

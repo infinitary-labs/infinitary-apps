@@ -869,6 +869,14 @@
   "recordNoteTaskLeftBacklogFirstmate": "일등항해사가 이 작업을 백로그에서 다시 시작했어요. 선원이 같은 대화에서 이어서 진행해요.",
   "recordNoteTaskLeftBacklogYou": "선장님이 이 작업을 백로그에서 다시 시작했어요. 선원이 같은 대화에서 이어서 진행해요.",
   "recordNoteTaskLeftoverFoldersUnread": "폴더를 쓰는 프로그램을 확인하지 못함",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "other": "작업이 시작한 프로그램 {count}개가 종료됨({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "other": "작업이 시작한 프로그램 {count}개가 아직 실행 중({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "백그라운드 작업 \"{label}\" 계속 실행 중",
   "recordNoteTaskLeftoverJobLeftWith": "백그라운드 작업 \"{label}\"은(는) 일등항해사가 이어받은 {computer}에 남아 있어요",
   "recordNoteTaskLeftoverJobNotRemoved": "백그라운드 작업 \"{label}\" 제거하지 못함",

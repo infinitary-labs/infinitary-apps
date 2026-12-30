@@ -950,6 +950,20 @@
   "recordNoteTaskLeftBacklogFirstmate": "Twój pierwszy oficer ponownie uruchomił to zadanie z backlogu. Jego członek załogi kontynuuje w tej samej rozmowie.",
   "recordNoteTaskLeftBacklogYou": "Zadanie ponownie uruchomione przez ciebie z backlogu. Jego członek załogi kontynuuje w tej samej rozmowie.",
   "recordNoteTaskLeftoverFoldersUnread": "nie udało się sprawdzić, czy w jego folderach działają programy",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "one": "zakończył się {count} uruchomiony przez nie program ({names})",
+    "few": "zakończyły się {count} uruchomione przez nie programy ({names})",
+    "many": "zakończyło się {count} uruchomionych przez nie programów ({names})",
+    "other": "zakończyło się {count} uruchomionego przez nie programu ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "one": "nadal działa {count} uruchomiony przez nie program ({names})",
+    "few": "nadal działają {count} uruchomione przez nie programy ({names})",
+    "many": "nadal działa {count} uruchomionych przez nie programów ({names})",
+    "other": "nadal działa {count} uruchomionego przez nie programu ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "proces „{label}” nadal działa",
   "recordNoteTaskLeftoverJobLeftWith": "proces „{label}” zostaje na komputerze {computer}, od którego twój pierwszy oficer przejął pracę",
   "recordNoteTaskLeftoverJobNotRemoved": "nie udało się usunąć procesu „{label}”",

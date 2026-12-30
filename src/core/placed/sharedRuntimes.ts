@@ -41,6 +41,15 @@ const RUNTIMES = [
   "prl_vm_app",
   "prl_disp_service",
   "multipassd",
+  // What a rootless Podman container runs on, each started apart from the rest.
+  "conmon",
+  "slirp4netns",
+  "pasta",
+  "rootlessport",
+  "aardvark-dns",
+  "catatonit",
+  // i18n-exempt: a program's own name
+  "podman pause",
 ] as const;
 
 /** Docker's command line under its installed name: a client, which ends without its machine. */
@@ -53,6 +62,18 @@ export function isRuntime(name: string): boolean {
   const lower = name.toLowerCase();
   if (lower.startsWith(CLIENT)) return false;
   return lower.startsWith(FOLDER_SERVER) || RUNTIMES.some((known) => lower.startsWith(known));
+}
+
+/** The machine programs that reach their machine over one ssh connection, which runs apart from them. */
+const REACHED_BY_SSH = ["limactl", "colima"] as const;
+
+/**
+ * Whether a program may be the connection a running machine is reached
+ * over: ending it cuts every port the machine forwards, and nothing the
+ * system lists ties it to the machine, so any ssh counts while one runs.
+ */
+export function reachesMachine(name: string, running: readonly string[]): boolean {
+  return name === "ssh" && REACHED_BY_SSH.some((machine) => running.includes(machine));
 }
 
 /** Where a program has files open for writing, against the task's folders. */

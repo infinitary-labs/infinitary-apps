@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "closed-task-ends-its-group",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "On Linux, closing a task ends every program it left running",
+      "body": "A closed task could leave programs running on a Linux computer when they worked outside the task's own folders, and they kept using memory and processor time. Closing a task now ends them all, and its timeline says how many ended and how many still run. Jobs you asked to keep, other open tasks' runs, and virtual machines and containers that other work may share keep running. A helper the task started first, such as a build server, ends with it. This needs a Linux computer where systemd groups each task's programs; elsewhere closing works as before.",
+      "noPicture": "The change is in which programs end; the only words that change are one line on a closed task's timeline.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

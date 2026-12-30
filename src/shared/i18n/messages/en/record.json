@@ -896,6 +896,16 @@
   "recordNoteTaskLeftBacklogFirstmate": "Your first mate started this task again from the backlog. Its crewmate carries on in the same conversation.",
   "recordNoteTaskLeftBacklogYou": "You started this task again from the backlog. Its crewmate carries on in the same conversation.",
   "recordNoteTaskLeftoverFoldersUnread": "its folders could not be checked for programs",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "one": "{count} program it started ended ({names})",
+    "other": "{count} programs it started ended ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "one": "{count} program it started is still running ({names})",
+    "other": "{count} programs it started are still running ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "job \"{label}\" keeps running",
   "recordNoteTaskLeftoverJobLeftWith": "job \"{label}\" stays on {computer}, which your first mate took over from",
   "recordNoteTaskLeftoverJobNotRemoved": "job \"{label}\" could not be removed",

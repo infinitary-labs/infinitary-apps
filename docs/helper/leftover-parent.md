@@ -42,6 +42,9 @@ the app
   Only kills that end every keeper before the last one has acted, front included while the program runs, give a leftover the service manager as its parent again.
 - **The app's own stops.**
   A job's stop, a task's close and a quit signal the program's group as before, which the keeper is not in.
+  A task's close then ends what is left in the task's slice but never signals a keeper there,
+  since a keeper asked to stop ends every leftover below it,
+  a shared machine included (`docs/leftover-programs.md`, "Programs left in its group").
   A crewmate's stop of its own job also ends each group a leftover of that job leads, since the keeper keeps such a leftover under the job.
 
 It limits a mistake, not an intent: a crewmate can still end the app or the service manager by number, since its commands run in no sandbox (`src/core/pi/bashTool.ts`).

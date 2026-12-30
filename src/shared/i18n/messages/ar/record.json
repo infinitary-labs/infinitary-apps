@@ -1004,6 +1004,24 @@
   "recordNoteTaskLeftBacklogFirstmate": "أعاد نائب القبطان بدء هذه المهمة من المهام المؤجلة. يواصل فرد طاقمها في المحادثة نفسها.",
   "recordNoteTaskLeftBacklogYou": "أعدتَ بدء هذه المهمة من المهام المؤجلة. يواصل فرد طاقمها في المحادثة نفسها.",
   "recordNoteTaskLeftoverFoldersUnread": "تعذّر فحص مجلداتها بحثًا عن برامج",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "zero": "انتهى {count} برنامج بدأته ({names})",
+    "one": "انتهى برنامج واحد بدأته ({names})",
+    "two": "انتهى برنامجان بدأتهما ({names})",
+    "few": "انتهت {count} برامج بدأتها ({names})",
+    "many": "انتهى {count} برنامجًا بدأته ({names})",
+    "other": "انتهى {count} برنامج بدأته ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "zero": "لا يزال {count} برنامج بدأته يعمل ({names})",
+    "one": "لا يزال برنامج واحد بدأته يعمل ({names})",
+    "two": "لا يزال برنامجان بدأتهما يعملان ({names})",
+    "few": "لا تزال {count} برامج بدأتها تعمل ({names})",
+    "many": "لا يزال {count} برنامجًا بدأته يعمل ({names})",
+    "other": "لا يزال {count} برنامج بدأته يعمل ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "تستمر العملية «{label}» في العمل",
   "recordNoteTaskLeftoverJobLeftWith": "تبقى العملية «{label}» على {computer}، الذي تولى نائب القبطان المهمة منه",
   "recordNoteTaskLeftoverJobNotRemoved": "تعذّرت إزالة العملية «{label}»",

@@ -31,7 +31,8 @@ extension ReadOnlySession {
             let result = try await ask(.show, [.string(id)])
             if let refusal = result["refusal"].text { throw PhoneRequestError(refusal) }
         } catch {
-            changeNotice = PhoneChangeNotice(words: error.localizedDescription)
+            let words = if case PhoneError.unavailable = error { changeRefusal ?? error.localizedDescription } else { error.localizedDescription }
+            changeNotice = PhoneChangeNotice(words: words)
             throw error
         }
     }

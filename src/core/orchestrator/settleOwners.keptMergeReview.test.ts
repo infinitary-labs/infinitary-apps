@@ -15,8 +15,11 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
 import { ForgeError } from "../forge";
+import type { InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { CHECK_REFRESH_MS } from "./checkWatch";
 import { Ticker } from "./ticker";
+import { renderWake } from "./wakes";
 
 /** GitHub's answer to a merge its branch rules hold for an approving review. */
 const REVIEW_REFUSAL =
@@ -150,6 +153,79 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
     await h.supervisor.disposeAll();
   });
 });
+
+// PR #3448's maintainer review: both readers can discover the conflict while an approval waits.
+it.each(["check refresh", "kept merge"] as const)(
+  "tells a conflict once and a later failure separately when %s sees the conflict first",
+  async (first) => {
+    const h = await approved({ checkWatch: true });
+    let stopReading: (() => void) | undefined;
+    try {
+      h.forge.readiness = "blocked";
+      h.forge.review = { state: "required", waitsOn: [{ name: "alice" }] };
+      await h.checkService.checks.readForOffer(h.taskId);
+      h.forge.refuse = new ForgeError("refused", REVIEW_REFUSAL);
+      h.supervisor.cardActions.act(h.card.id, "merge");
+      await vi.waitFor(() =>
+        expect(h.authorization()?.waiting).toMatchObject({ on: "review", head: APPROVED }),
+      );
+      h.forge.refuse = undefined;
+      expect(h.tasks.get(h.taskId)?.delivery?.ciWatch).toBeUndefined();
+
+      const notices: InboxRow[] = [];
+      stopReading = h.inbox.onEnqueue((row) => {
+        if (
+          row.recipient === h.taskId &&
+          (row.facts?.kind === "kept-merge-stopped" || row.facts?.kind === "checks-settled")
+        )
+          notices.push(row);
+      });
+      const refresh = () => {
+        vi.setSystemTime(Date.now() + CHECK_REFRESH_MS);
+        return h.supervisor.watch.pollCheckWatches(Date.now());
+      };
+      const keptMerge = () => h.supervisor.settling.kept.runMergeAuthorization(h.taskId);
+      h.forge.readiness = "conflict";
+      h.forge.review = undefined;
+      const promptsBefore = h.crewmate.promptCalls.length;
+      await (first === "check refresh" ? refresh() : keptMerge());
+      expect(notices).toHaveLength(1);
+      const words = renderWake(notices[0]!);
+      expect.soft(words).toContain(`infinitary-change-axi check conflictRepair from ${APPROVED}`);
+      expect.soft(words).not.toContain("end your turn");
+      if (first === "check refresh") {
+        expect.soft(words).toContain("Reported checks: linux-checks (success).");
+        expect.soft(words).not.toContain("the missing checks will not start");
+        // The kept merge retries at the idle boundary, not while the crewmate handles the wake.
+        await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(promptsBefore + 1));
+        h.crewmate.finishPrompt();
+        await vi.waitFor(() =>
+          expect(h.authorization()?.waiting).toMatchObject({ on: "conflict", head: APPROVED }),
+        );
+      } else {
+        await refresh();
+      }
+      expect.soft(notices).toHaveLength(1);
+
+      h.forge.states = ["failure"];
+      await refresh();
+      expect(notices.map(({ facts }) => facts)).toMatchObject([
+        first === "check refresh"
+          ? { kind: "checks-settled", outcome: "conflict", head: APPROVED }
+          : { kind: "kept-merge-stopped", wait: "conflict", head: APPROVED },
+        {
+          kind: "checks-settled",
+          outcome: "observed",
+          head: APPROVED,
+          checks: [{ name: "linux-checks", state: "failure" }],
+        },
+      ]);
+    } finally {
+      stopReading?.();
+      await h.supervisor.disposeAll();
+    }
+  },
+);
 
 /** What GitHub does between two reads of a kept merge that waits on a review. */
 const HOST_EVENTS = ["still-required", "changes", "unknown", "approve", "push"] as const;

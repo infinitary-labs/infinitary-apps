@@ -25,6 +25,7 @@ import { failureWords, SECRETS_FILES_WORDS } from "../secrets/commandWords";
 import type { SecretGiveEnded } from "../secrets/give";
 import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
+import type { InboxStore } from "../storage/inboxStore";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { BATCH_SENT_BACK_WORDS, projectBranchStopped } from "./batchSentBackWords";
@@ -245,6 +246,8 @@ export type DeliveryFacts =
       /** How the change is named: "PR #23 <link>", or the sent-up branch. */
       change?: string;
       head?: string;
+      /** A conflict discovered by a finished checks reading, not by waiting for a run. */
+      conflictChecksFinished?: true;
       /** passed: how many checks completed. */
       count?: number;
       /** failed: the red checks; not-green: the ones that did not pass; timed-out: the ones still running. */
@@ -590,12 +593,36 @@ export function sentBackLine(entry: Omit<SentBackFacts, "head"> & { head?: strin
 const REBUILD_CHECKS =
   "run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it";
 
+export function conflictWakeOnce(head: string): string {
+  return `check-conflict:${head}`;
+}
+
+/** A stop sent before both readers shared a receipt still counts after an update. */
+export function conflictWakeWasSent(
+  inbox: Pick<InboxStore, "woken">,
+  taskId: string,
+  head: string,
+): boolean {
+  return (
+    inbox.woken(taskId, conflictWakeOnce(head)) ||
+    inbox.woken(taskId, `kept-merge-stopped:conflict:${head}`)
+  );
+}
+
+export function keptRepairDeclaration(
+  head: string,
+  issuer: MergeIssuer | undefined,
+  exactOffer: boolean | undefined,
+): string {
+  // i18n-exempt: repair guidance served to a crewmate
+  return exactOffer || issuer === "direction"
+    ? NEW_MERGE_OFFER
+    : `When you push a new version, declare it with ${appTool("check_change")} conflictRepair from ${head}: impact none keeps ${approvalOwner(issuer)} approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card.`;
+}
+
 function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-stopped" }>): string {
   if (facts.projectBranch && facts.wait !== "host-removed") return projectBranchStopped(facts);
-  const declare =
-    facts.exactOffer || facts.issuer === "direction"
-      ? NEW_MERGE_OFFER
-      : `When you push a new version, declare it with ${appTool("check_change")} conflictRepair from ${facts.head}: impact none keeps ${approvalOwner(facts.issuer)} approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card.`;
+  const declare = keptRepairDeclaration(facts.head, facts.issuer, facts.exactOffer);
   // i18n-exempt: served to the crewmate, never shown to a person
   const ask =
     facts.wait === "conflict"
@@ -1058,9 +1085,16 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
         return `The checks on ${change}${head} have not started after ${formatDurationShort(facts.waitedMs ?? 0)}: ${queueWords(facts.waitedMs ?? 0, facts.queuedMs ?? 0)}${named ? `; ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} Read the project's runs and runners with ${appTool("read_workflow")}. ${neverFinishWords()}` : `The app stopped watching them: read the project's runs and runners with ${appTool("read_workflow")}, and report a blocker if no machine takes them.`}`;
       // i18n-exempt: a wake served to the crewmate, never shown to a person
       return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${facts.queuedMs ? ` (${queueWords(facts.waitedMs ?? 0, facts.queuedMs)})` : ""}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} ${neverFinishWords()}` : `The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`}`;
-    case "conflict":
+    case "conflict": {
       // i18n-exempt: a wake served to the crewmate, never shown to a person
-      return `${change.charAt(0).toUpperCase()}${change.slice(1)} conflicts with its base${head}, so it cannot merge, and its checks do not read passed${named ? ` (${named})` : "; no check started"}. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it. Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.`;
+      const checks = facts.conflictChecksFinished
+        ? `. Reported checks: ${named || "none"}.`
+        : `, and its checks do not read passed${named ? ` (${named})` : "; no check started"}. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it.`;
+      const repair = facts.approval
+        ? `Bring the branch up to date with its base, resolve the conflict, ${REBUILD_CHECKS}, and push.`
+        : "Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.";
+      return `${change.charAt(0).toUpperCase()}${change.slice(1)} conflicts with its base${head}, so it cannot merge${checks} ${repair}`;
+    }
     case "gone":
       if (facts.branch)
         // i18n-exempt: a wake served to the crewmate, never shown to a person

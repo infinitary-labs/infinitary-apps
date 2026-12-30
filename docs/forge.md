@@ -5405,11 +5405,9 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   the same pacing as a draft's read,
   never every round);
   when the host reads it as conflicting with its base at the watched version,
-  the watch ends at once with a `conflict` wake naming the checks read,
-  that GitHub starts no `pull_request` workflow while it conflicts,
-  and that the crewmate brings the branch up to date and pushes,
-  rather than waiting out the two-hour bound or reporting the checks finished.
-  At a version a kept approval covers, that wake carries the approval's line, as any wake that is not a pass does.
+  the watch ends at once with a `conflict` wake naming the checks read and asking the crewmate to bring the branch up to date and push.
+  A wake about unfinished checks explains that GitHub starts no `pull_request` workflow while the conflict lasts.
+  At a version a kept approval covers, the wake gives the approval's repair instructions.
 - **Bound to the head**: a new head where the project lives re-arms the watch for it, and only the head it last saw is woken about.
   A reading the crewmate takes itself that finds the checks finished ends the watch (it already knows); the merge card gate's does not, so the crewmate still hears.
 - **Two wakes at most** for one head, each a `checks-settled` steer on the crewmate's own lane, the supervisor's, through the ordinary steer path (it resumes an idle task).
@@ -5434,7 +5432,9 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   INF-18500);
   the quiet refresh and the merge read wait the same.
   Failure and end wakes are named by the watch and the event (`check-watch:<head>:<since>:failure` or `:end`).
-  A conflict wake is named by the head (`check-conflict:<head>`) in both the watch and quiet refresh, since a change in checks or readiness can produce a new observation at the same head.
+  The watch, quiet refresh and kept merge share a conflict receipt named by the head (`check-conflict:<head>`), so whichever reads the conflict first sends the one wake.
+  A conflict receipt from an earlier kept merge still counts after an update.
+  A check that newly fails at that head gets its own observation wake.
   The inbox records each name with the row it queues (`InboxStore.enqueueSteerOnce`), so a restart between the wake and the clear never sends it again.
   A wake recorded before the early wake existed, named `check-watch:<head>:<since>`, still counts as the end wake.
   The watch relays failure states without deciding readiness; the fact reader retains any explicit allowed-to-fail metadata.

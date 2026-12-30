@@ -11,6 +11,7 @@ import { TaskService } from "../tasks/taskService";
 import { approvalReview } from "./batchMembership";
 import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
+import { conflictWakeOnce, conflictWakeWasSent } from "./deliveryWakes";
 import type { KeptApproval } from "./keptApproval";
 import {
   candidateHead,
@@ -415,7 +416,8 @@ export class KeptMerge {
     const exactOffer = Boolean(offerHead(standing));
     const review = record && standing && approvalReview(this.host.tasks, record, standing);
     const sent = isRepairStop(wait) && this.host.keptStopped !== undefined;
-    if (sent)
+    const conflict = wait === "conflict";
+    if (sent && (!conflict || !conflictWakeWasSent(this.host.inbox, taskId, head)))
       this.host.keptStopped?.(taskId, {
         facts: {
           kind: "kept-merge-stopped",
@@ -427,7 +429,7 @@ export class KeptMerge {
           place,
           text: result.text,
         },
-        once: `kept-merge-stopped:${wait}:${head}`,
+        once: conflict ? conflictWakeOnce(head) : `kept-merge-stopped:${wait}:${head}`,
       });
     this.settle.settleLine(
       taskId,

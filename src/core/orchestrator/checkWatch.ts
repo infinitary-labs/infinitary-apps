@@ -15,6 +15,7 @@ import type { CiWatch, TaskRecord } from "../storage/taskRecords";
 import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
 import { onlyStillRunning, toldRunningAt } from "./checksToldRunning";
+import { conflictWakeOnce, conflictWakeWasSent, keptRepairDeclaration } from "./deliveryWakes";
 import {
   type CoveredFailure,
   coveredNextStep,
@@ -22,6 +23,7 @@ import {
   keptApprovalLine,
   waitsOnRulesAt,
 } from "./mergeAuthorization";
+import { offerHead } from "./mergeIssuerWords";
 import type { ReadingTurns } from "./readingTurns";
 import type { TypedWake, WakeFacts } from "./wakes";
 import { ROUND_REST_MS } from "./watchGate";
@@ -761,6 +763,11 @@ export class CheckWatcher {
     // to merge or repair (INF-4161): the notice stays as it is, and the
     // crewmate's check_change reads the merge.
     if (!kept || record?.delivery?.ci === "merged") return facts;
+    if (facts.outcome === "conflict" && head)
+      return {
+        ...facts,
+        approval: keptRepairDeclaration(head, kept.issuer, Boolean(offerHead(kept))),
+      };
     const passed =
       (facts.outcome === "finished" || facts.outcome === "observed") &&
       (facts.checks ?? []).every(
@@ -831,11 +838,12 @@ export class CheckWatcher {
     after: TaskRecord["delivery"],
     endingWatch: boolean,
   ): void {
-    const conflictReceipt = conflictOnce(facts.head);
+    const conflictReceipt = conflictWakeOnce(facts.head);
+    const conflictHeard = conflictWakeWasSent(this.host.inbox, taskId, facts.head);
     const observation = after?.ciObservation;
     let once = conflictReceipt;
     let notice: SettledFacts = facts;
-    if (observation && observation.id === observationId && this.host.inbox.woken(taskId, once)) {
+    if (observation && observation.id === observationId && conflictHeard) {
       const heard =
         before?.ciObservation?.forwarded && before.checks?.headSha === facts.head
           ? before.checks.items
@@ -850,6 +858,10 @@ export class CheckWatcher {
         observation.notice ??
         (newFailure ? `check-observation:${observation.id}` : conflictReceipt);
       if (once !== conflictReceipt) notice = { ...facts, outcome: "observed" };
+    }
+    if (once === conflictReceipt && conflictHeard) {
+      this.forwardedObservation(taskId, observationId);
+      return;
     }
     if (endingWatch && !this.host.inbox.woken(taskId, once)) this.host.tasks.turns.endIdle(taskId);
     this.notifyObservation(
@@ -1112,14 +1124,6 @@ export class CheckWatcher {
   }
 }
 
-/**
- * The standing watch and quiet refresh share a receipt even when checks or
- * merge readiness change again at the same head.
- */
-function conflictOnce(head: string): string {
-  return `check-conflict:${head}`;
-}
-
 function conflictFacts(read: WatchedReading) {
   if (
     (read.kind === "pending" && read.conflict) ||
@@ -1131,7 +1135,9 @@ function conflictFacts(read: WatchedReading) {
         outcome: "conflict" as const,
         change: read.change,
         head: read.head,
-        checks: read.kind === "finished" ? read.checks : [...read.pending, ...(read.failing ?? [])],
+        ...(read.kind === "finished"
+          ? { checks: read.checks, conflictChecksFinished: true as const }
+          : { checks: [...read.pending, ...(read.failing ?? [])] }),
       },
     };
   return undefined;

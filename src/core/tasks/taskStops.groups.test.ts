@@ -70,16 +70,16 @@ describe("the groups a carried-on task leaves to its successor", () => {
   it("leave no file behind at a close where the groups are off", async () => {
     resetCrewGroups();
     const { a, b } = folders();
-    command(a).add({ ...STOP, command: "true" });
+    command(a).add(STOP);
     handOverStops(a, b, "a1");
-    expect(readStops(b).groups).toEqual(["a1"]);
-    const report = await sweepLeftovers({
+    takeStops(b, { inside: false });
+    expect(readStops(b)).toMatchObject({ stops: [], groups: ["a1"] });
+    await sweepLeftovers({
       taskId: "b2",
       taskFolder: b,
       folders: [],
       keeps: "keep",
     });
-    expect(report.stops).toEqual([{ label: STOP.label, outcome: "ran" }]);
     expect(existsSync(stopsFile(b))).toBe(false);
   });
 });

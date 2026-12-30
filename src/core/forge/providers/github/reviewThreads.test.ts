@@ -197,7 +197,11 @@ async function fixture(
     repoDir: dir,
     worktreeDir: dir,
     branch: BRANCH,
-    ...(sideEffect ? { shape: { side_effect: true, side_effect_moment: "merge" } } : {}),
+    shape: {
+      kind: "fix",
+      deliverable: "change",
+      ...(sideEffect ? { side_effect: true, side_effect_moment: "merge" } : {}),
+    },
   });
   seedDelivery(tasks, "expire-invites", { prNumber: PULL, prUrl: `${root}/pull/12` });
   const forge = new GitHubForge(

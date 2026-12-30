@@ -61,7 +61,7 @@ describe("opening a task", () => {
  * plan's "Clicking a Tasks row whose card is put aside shows that card at the press".
  */
 describe("opening a task whose card is put aside", () => {
-  const away = (id: string, taskId: string, minimized = true): Card => ({
+  const open = (id: string, taskId: string): Card => ({
     id,
     taskId,
     author: "firstmate",
@@ -71,7 +71,6 @@ describe("opening a task whose card is put aside", () => {
     body: "",
     actions: [{ id: "ok", label: "8080", default: true }],
     status: "ready",
-    minimized,
     createdAt: 1,
   });
   const boardWith = (id: string) =>
@@ -85,7 +84,7 @@ describe("opening a task whose card is put aside", () => {
     navigation.board = boardWith("ask-port");
     // An open card stands in front, so the pressed row's card shows only once it is chosen.
     useShellStore.setState({
-      cards: [away("other", "t8", false), away("ask-port", "t9")],
+      cards: [open("other", "t8"), { ...open("ask-port", "t9"), minimized: true }],
       cardIndex: 0,
     });
     expect(shownEntry(useShellStore.getState())?.id).toBe("other");

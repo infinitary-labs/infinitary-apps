@@ -61,7 +61,7 @@ describe("opening a task", () => {
  * plan's "Clicking a Tasks row whose card is put aside shows that card at the press".
  */
 describe("opening a task whose card is put aside", () => {
-  const away = (id: string, taskId: string): Card => ({
+  const away = (id: string, taskId: string, minimized = true): Card => ({
     id,
     taskId,
     author: "firstmate",
@@ -71,7 +71,7 @@ describe("opening a task whose card is put aside", () => {
     body: "",
     actions: [{ id: "ok", label: "8080", default: true }],
     status: "ready",
-    minimized: true,
+    minimized,
     createdAt: 1,
   });
   const boardWith = (id: string) =>
@@ -83,7 +83,12 @@ describe("opening a task whose card is put aside", () => {
     const infinitary = throughDoor({ cards: { minimize, list } });
     vi.stubGlobal("window", { infinitary });
     navigation.board = boardWith("ask-port");
-    useShellStore.setState({ cards: [away("other", "t8"), away("ask-port", "t9")], cardIndex: 0 });
+    // An open card stands in front, so the pressed row's card shows only once it is chosen.
+    useShellStore.setState({
+      cards: [away("other", "t8", false), away("ask-port", "t9")],
+      cardIndex: 0,
+    });
+    expect(shownEntry(useShellStore.getState())?.id).toBe("other");
     const opened = openTask({ taskId: "t9" });
     return { opened, minimize, refuse: (words: string) => held.reject(new Error(words)) };
   };
@@ -107,7 +112,9 @@ describe("opening a task whose card is put aside", () => {
     refuse("The card closed meanwhile.");
     await opened;
     await vi.waitFor(() =>
-      expect(useShellStore.getState().cards.every((card) => card.minimized)).toBe(true),
+      expect(useShellStore.getState().cards.find((card) => card.id === "ask-port")?.minimized).toBe(
+        true,
+      ),
     );
     expect(useShellStore.getState().pressNotice).toMatchObject({
       card: "ask-port",

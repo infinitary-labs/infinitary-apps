@@ -187,8 +187,7 @@ describe('"N new" on the stack (INF-4541)', () => {
   });
 });
 
-// The list view's bug: on the resting list "1 new" opened nothing, even when the new card was
-// the lit row. The resting list shows no card, so a press opens the first new row, lit or not,
+// Issue #3035: the resting list shows no card, so "N new" opens the first new row, lit or not,
 // in front of the list as a row press does.
 describe('"N new" on the resting list', () => {
   const state = () => useShellStore.getState();
@@ -216,20 +215,29 @@ describe('"N new" on the resting list', () => {
     expect(state().unreadCardIds).toEqual([]);
   });
 
-  it("opens the first new row while a read row is lit, and the next new row on the next press", () => {
-    restingList(
-      [
-        card({ id: "a", status: "ready", actions: DECIDE, seen: true, createdAt: 1 }),
-        card({ id: "b", status: "ready", actions: DECIDE, seen: false, createdAt: 2 }),
-        card({ id: "c", status: "ready", actions: DECIDE, seen: false, createdAt: 3 }),
-      ],
-      0,
-    );
-    state().openNewListRow();
-    expect(opened()).toBe("b");
-    state().showList();
-    state().openNewListRow();
-    expect(opened()).toBe("c");
+  // Each card stays unread until its owner confirms the sighting, so only the pass moves on.
+  it("opens each new row once while a read row is lit, then rests, with no sightings", () => {
+    const shared = (id: string, createdAt: number, currentUpdateSeen: boolean) =>
+      card({
+        id,
+        status: "ready",
+        actions: DECIDE,
+        createdAt,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: `${id}-1`,
+        currentUpdateSeen,
+      });
+    restingList([shared("a", 1, true), shared("b", 2, false), shared("c", 3, false)], 0);
+    const pressed: (string | undefined)[] = [];
+    for (let i = 0; i < 3; i++) {
+      state().openNewListRow();
+      pressed.push(opened());
+      const entry = listRests(state()) ? undefined : shownEntry(state());
+      if (entry) state().noteNewDrawn(entry);
+      state().showList();
+    }
+    expect(pressed).toEqual(["b", "c", undefined]);
+    expect(state().unreadCardIds).toEqual(["b", "c"]);
   });
 });
 

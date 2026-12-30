@@ -29,8 +29,8 @@ describe('the pager\'s "N new" badge', () => {
   });
 });
 
-// The list view's bug: "1 new" looked like a button, yet a press opened nothing. The
-// resting list shows no card, so its badge presses for every new card.
+// Issue #3035: the resting list shows no card, so its badge is a button for every
+// new card, the lit row's included.
 describe('the resting list\'s "N new" badge', () => {
   const list = (props: Parameters<typeof CardStack>[0]) =>
     renderToStaticMarkup(

@@ -90,13 +90,17 @@ test("the card list opens a card, goes back, and returns once the card is handle
     await expect(shownCard(page, seeds[0].title)).toHaveCount(0);
     await expect(page.locator("[data-card-list-count]")).toHaveText("5 cards");
 
-    // The list view's bug, a press on its "N new" that opened nothing: it opens
-    // the first new card in front of the list, as a row press does, and Esc goes
-    // back with that row lit.
+    // Issue #3035: the resting list shows no card, so its "N new" opens the first
+    // new card in front of the list, as a row press does, and Esc goes back with
+    // that row lit.
     await page.locator("[data-card-new]").click();
     await expect(shownCard(page, seeds[1].title)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(litRow(page)).toContainText(seeds[1].title);
+    // The row press below must move the light, so it starts from another row.
+    await expect(list(page).getByRole("listbox")).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(litRow(page)).toContainText(seeds[0].title);
 
     // A row press opens its card in front of the list; Esc goes back with that row lit.
     await rows(page).nth(1).click();

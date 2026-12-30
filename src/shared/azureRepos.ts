@@ -119,7 +119,7 @@ export function azureOriginPrefix(origin: string): { host: string; prefix: strin
   if (!found) return undefined;
   const organization = found[3] ?? found[4];
   if (!organization) return undefined;
-  const user = /^https:\/\/([^@/\s]+)@/.exec(found[1] ?? "")?.[1];
+  const user = /^https:\/\/([^@/\s]+)@/i.exec(found[1] ?? "")?.[1];
   if (user !== undefined && user.toLowerCase() !== organization.toLowerCase()) return undefined;
   return {
     host: `${organization.toLowerCase()}.visualstudio.com`,

@@ -1,8 +1,8 @@
 # Azure Repos projects and their sign-ins
 
 A project whose origin is an Azure Repos address is stored as plain Git:
-`repos.forge_kind = 'git'`, with the organization's host (`<org>.visualstudio.com`) in `forge_host`.
-Every reader takes the Azure kind from the address itself (`hostOf` in `src/core/workspace/repoHosts.ts`),
+`repos.forge_kind = 'git'`; `forge_host` holds whichever host the saving build stamped (`dev.azure.com` for projects saved by earlier builds).
+Every reader takes both the Azure kind and the host from the address itself (`hostOf` in `src/core/workspace/repoHosts.ts`),
 so the saved row never holds a value a build from before Azure Repos does not know,
 and release and alpha installations, which share one data folder, read the same project list (`docs/forge.md`, "Azure DevOps sign-in and projects").
 An Azure DevOps sign-in is `forges/<org>.visualstudio.com/sign-in.json` with `kind: "azure"` and the token, in the same shape as every other host's.

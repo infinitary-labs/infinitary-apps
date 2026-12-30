@@ -222,10 +222,8 @@ export class WorkingCopies {
   private readonly trashDir: string;
   private readonly fetchTimeoutMs: number;
   private readonly freeBytes: (dir: string) => number;
-  /** The origins of the clones under way. */
-  private readonly cloningFrom = new Set<string>();
-  /** The origins the branch notes name. */
-  private readonly noted = new Set<string>();
+  /** The origins of the projects cloned or noted here, kept from the first clone on. */
+  private readonly known = new Set<string>();
   /** One clone of a project at a time. */
   private readonly cloning = new Map<string, Promise<{ dir: string; cloned: boolean }>>();
   /** One change to a task's working copy at a time, in order. */
@@ -385,21 +383,21 @@ export class WorkingCopies {
   }
 
   /**
-   * The origin of each project this computer holds a working copy of, and of
-   * each clone under way, for the route's as-written Azure prefixes
-   * (`GitRoute.origins`). Git's settings are built in step, so these are kept
-   * in memory: those the notes already held are read at `sweep`, the rest as
-   * each is noted or cloned.
+   * The origin of each project this computer clones or holds a working copy
+   * of, for the route's as-written Azure prefixes (`GitRoute.origins`). Git's
+   * settings are built in step, so these are kept in memory: those the notes
+   * already held are read at `sweep`, the rest from the first `cloneOf` or
+   * note, so a clone's first fetch is already routed.
    */
   origins(): string[] {
-    return [...new Set([...this.noted, ...this.cloningFrom])];
+    return [...this.known];
   }
 
   private async rememberOrigins(): Promise<void> {
     const names = await readdir(this.branchesDir).catch(() => [] as string[]);
     for (const name of names) {
       const note = await this.branchNote(name.replace(/\.json$/, ""));
-      if (note?.origin) this.noted.add(note.origin);
+      if (note?.origin) this.known.add(note.origin);
     }
   }
 
@@ -467,7 +465,7 @@ export class WorkingCopies {
   }
 
   private async noteBranch(task: string, note: BranchNote): Promise<void> {
-    if (note.origin) this.noted.add(note.origin);
+    if (note.origin) this.known.add(note.origin);
     await mkdir(this.branchesDir, { recursive: true, mode: 0o700 });
     const file = join(this.branchesDir, `${checked(task)}.json`);
     await writeFile(`${file}.tmp`, JSON.stringify(note), { mode: 0o600 });
@@ -841,6 +839,7 @@ export class WorkingCopies {
    * so starts racing past the same deletion share one new clone.
    */
   private cloneOf(origin: string): Promise<{ dir: string; cloned: boolean }> {
+    this.known.add(origin);
     const key = cloneKey(origin);
     const known = this.cloning.get(key);
     if (known)
@@ -851,12 +850,7 @@ export class WorkingCopies {
       });
     const run = this.cloneOnce(origin, join(this.reposDir, key));
     this.cloning.set(key, run);
-    this.cloningFrom.add(origin);
-    const done = () => this.cloningFrom.delete(origin);
-    run.then(done, () => {
-      done();
-      this.cloning.delete(key);
-    });
+    run.catch(() => this.cloning.delete(key));
     return run;
   }
 

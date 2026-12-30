@@ -130,6 +130,9 @@ describe("azureOriginPrefix", () => {
       azureOriginPrefix("https://somebody@dev.azure.com/Contoso/Platform/_git/api"),
     ).toBeUndefined();
     expect(
+      azureOriginPrefix("HTTPS://user:secret@dev.azure.com/Contoso/Platform/_git/api"),
+    ).toBeUndefined();
+    expect(
       azureOriginPrefix("https://contoso@dev.azure.com/Contoso/Platform/_git/api")?.prefix,
     ).toBe("https://contoso@dev.azure.com/Contoso/");
   });

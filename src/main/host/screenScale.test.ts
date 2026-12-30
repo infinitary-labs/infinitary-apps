@@ -42,6 +42,10 @@ describe("the pixels the browser draws for a point", () => {
     ).toBe(2);
   });
 
+  it("is 1 with only a page zoom, which says nothing of the screen", () => {
+    expect(pixelsPerPoint({ cssVisualViewport: { zoom: 1.25 } })).toBe(1);
+  });
+
   it("is 1 when the browser has told nothing", () => {
     expect(pixelsPerPoint({})).toBe(1);
   });

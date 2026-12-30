@@ -15,19 +15,17 @@ export type LayoutMetrics = {
  * same window; the layout viewport's css width is rounded up to whole points,
  * so it only serves when the visual one is missing. Those widths are in device
  * pixels and in points; the browser's page zoom is left out, since the
- * window's size is not zoomed either. It is 1 when the browser has told nothing.
+ * window's size is not zoomed either. It is 1 when no width pair is usable,
+ * with no zoom applied, since a zoom alone says nothing of the screen.
  */
 export function pixelsPerPoint(metrics: LayoutMetrics): number {
-  const zoom = metrics.cssVisualViewport?.zoom || 1;
   const visual = ratioOf(
     metrics.visualViewport?.clientWidth,
     metrics.cssVisualViewport?.clientWidth,
   );
-  const layout = ratioOf(
-    metrics.layoutViewport?.clientWidth,
-    metrics.cssLayoutViewport?.clientWidth,
-  );
-  return (visual ?? layout ?? 1) / zoom;
+  const ratio =
+    visual ?? ratioOf(metrics.layoutViewport?.clientWidth, metrics.cssLayoutViewport?.clientWidth);
+  return ratio === undefined ? 1 : ratio / (metrics.cssVisualViewport?.zoom || 1);
 }
 
 function ratioOf(device: number | undefined, points: number | undefined): number | undefined {

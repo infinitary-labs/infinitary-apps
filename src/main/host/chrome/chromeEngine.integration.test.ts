@@ -735,6 +735,7 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   // from another site, and in one nested in it, works at a 1x and a 2x screen.
   it.each([
     ["a frame", "/drags-top", 1],
+    ["a frame", "/drags-top", 2],
     ["a frame inside a frame", "/drags-nested-top", 1],
     ["a frame inside a frame", "/drags-nested-top", 2],
   ] as const)(

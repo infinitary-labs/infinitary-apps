@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 연결한 후에도 로그인 전에 시작할 권한이 필요하면 **설정 → 기기**에서도 이 명령을 찾을 수 있어요.
-**SSH로 실행**을 선택하면 내 SSH 키를 사용해 창에서 실행할 수 있어요.
+**SSH로 실행**을 선택하면 SSH 키나 그 계정의 암호로 로그인해 창에서 실행할 수 있어요.
 
 Infinitary가 실행 중인지 확인하려면 `infinitary status`를 쓰세요.
 

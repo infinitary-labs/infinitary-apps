@@ -125,28 +125,45 @@ it("reuses an unmarked review copy at the path its record kept outside the manag
   });
 });
 
-it("refuses a linked copy from another project even when its folder and branch match", async () => {
-  const { workspace, paths } = await service({ pool: false });
-  const foreign = await service({ pool: false });
-  const cwd = join(paths.worktreesDir, task);
-  const entry = await addLegacyCopy(foreign.paths.defaultWorkspaceDir, cwd);
-  await replay("foreign", {
-    repo: paths.defaultWorkspaceDir,
-    cwd,
-    taskId: task,
-    dataDir: paths.userData,
-  });
-  const input = await git(cwd, ["status", "--porcelain"]);
-  const attempt = await workspace.createTaskWorktree(task).then(
-    () => "started",
-    () => "refused",
-  );
-  expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
-  expect(await git(cwd, ["rev-parse", "--absolute-git-dir"])).toBe(entry);
-  expect(await git(cwd, ["status", "--porcelain"])).toBe(input);
-  expect(() => readFileSync(join(entry, markName))).toThrow(/ENOENT/);
-  expect(attempt).toBe("refused");
-});
+it.each(["matching branch name", "branch claim but another task’s ownership mark"] as const)(
+  "refuses a linked copy from another project with a %s",
+  async (caseName) => {
+    const { workspace, paths } = await service({ pool: false });
+    const foreign = await service({ pool: false });
+    const cwd = join(paths.worktreesDir, task);
+    const repo = foreign.paths.defaultWorkspaceDir;
+    const entry = await addLegacyCopy(repo, cwd);
+    const mark = join(entry, markName);
+    const hasBranchClaim = caseName === "branch claim but another task’s ownership mark";
+    const otherMark = JSON.stringify({
+      task: "meter-calibration",
+      path: cwd,
+      data: paths.userData,
+    });
+    if (hasBranchClaim) {
+      await markTaskBranch(repo, defaultTaskBranch(task), task);
+      writeFileSync(mark, otherMark);
+      await replay("wrongMark", { repo, cwd, taskId: task, dataDir: paths.userData });
+    }
+    await replay("foreign", {
+      repo: paths.defaultWorkspaceDir,
+      cwd,
+      taskId: task,
+      dataDir: paths.userData,
+    });
+    const input = await git(cwd, ["status", "--porcelain"]);
+    const attempt = await workspace.createTaskWorktree(task).then(
+      () => "started",
+      () => "refused",
+    );
+    expect(attempt).toBe("refused");
+    expect(readFileSync(join(cwd, "meter-notes.txt"), "utf8")).toBe(fixtureEdit);
+    expect(await git(cwd, ["rev-parse", "--absolute-git-dir"])).toBe(entry);
+    expect(await git(cwd, ["status", "--porcelain"])).toBe(input);
+    if (hasBranchClaim) expect(readFileSync(mark, "utf8")).toBe(otherMark);
+    else expect(existsSync(mark)).toBe(false);
+  },
+);
 
 it.each(["task", "path", "data", "malformed"] as const)(
   "refuses the existing copy with a %s mark mismatch instead of replacing the mark",

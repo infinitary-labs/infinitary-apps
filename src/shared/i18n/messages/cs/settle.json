@@ -151,6 +151,7 @@
   "settleHoldOfferChecking": "aplikace ještě ověřuje, jestli toto sloučení potřebuje vaši odpověď – zkuste to za chvíli znovu",
   "settleHoldOpenQuestion": "otázka k ní čeká na vaši odpověď – odpovězte na ni, nebo ji slučte sami",
   "settleHoldOperationTask": "jejím výsledkem je provedený úkon, ne kód, takže není co sloučit",
+  "settleHoldOtherBase": "její pull request jde do {base}, ne do {into}, větve určené pro její práci",
   "settleHoldOtherChange": "její změna není ta, kterou jste schválili",
   "settleHoldOtherPull": "její pull request není ten, který jste schválili",
   "settleHoldPersonalDiscard": "pracuje přímo ve vašem osobním pracovním prostoru, takže není co zahodit",

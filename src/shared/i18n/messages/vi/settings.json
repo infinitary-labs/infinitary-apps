@@ -1391,6 +1391,7 @@
   "settingsHooksProblemMatcher": "Matcher của nó không phải là mẫu mà Infinitary đọc được, nên nó dừng mọi lệnh gọi.",
   "settingsHooksProblemNoCommand": "Nó không nêu lệnh nào, nên nó dừng mọi lệnh gọi mà nó áp dụng.",
   "settingsHooksProblemNotAbsolute": "Một chương trình hoặc tập lệnh mà nó chạy không phải là đường dẫn tuyệt đối, nên nó dừng mọi lệnh gọi mà nó áp dụng.",
+  "settingsHooksProblemShell": "Trường shell của nó yêu cầu một shell khác bash, mà Infinitary không dùng, nên nó dừng mọi lệnh gọi mà nó áp dụng.",
   "settingsHooksProblemTimeout": "Giới hạn thời gian của nó không nằm trong khoảng 1 giây đến 10 phút, nên nó dừng mọi lệnh gọi mà nó áp dụng.",
   "settingsHooksProblemWorkingCopy": "Nó chạy một tệp trong thư mục của dự án, nên nó dừng mọi lệnh gọi mà nó áp dụng.",
   "settingsHooksReadFile": "Đọc",
@@ -1449,6 +1450,7 @@
   "settingsIntegrationsConnectionsLead": "Mọi thứ khác thuyền phó và thủy thủ đoàn truy cập, từ mọi máy tính.",
   "settingsIntegrationsConnectionsTitle": "Kết nối",
   "settingsIntegrationsCopying": "Đang sao chép…",
+  "settingsIntegrationsCouldNotConnect": "không thể kết nối",
   "settingsIntegrationsData": "Dữ liệu",
   "settingsIntegrationsDestructive": "Phá hủy",
   "settingsIntegrationsDirectionYesCount": {
@@ -1515,7 +1517,6 @@
   "settingsIntegrationsTaskYesesNote": "Mỗi quyền có hiệu lực khi tác vụ đó còn mở, và chuyển sang tác vụ tiếp nhận công việc của nó.",
   "settingsIntegrationsThroughCli": "qua GitHub CLI",
   "settingsIntegrationsTitle": "Tích hợp",
-  "settingsIntegrationsUnreachable": "không thể liên lạc",
   "settingsIntegrationsUseOnUnread": "Không đọc được. Hãy chọn lại",
   "settingsIntegrationsYourPanel": "bảng của bạn",
   "settingsKeepHomeBoth": "Cả {home} và {other} đều báo đang chạy thuyền phó của bạn với cùng một số.",
@@ -1993,6 +1994,7 @@
   "settingsPhoneSignInAction": "Đăng nhập",
   "settingsPhoneStoppedThere": "{reason} Hãy chọn lại tích hợp của nó trong Cài đặt → Tự động hóa trên {home}.",
   "settingsPhoneTodayPartial": "Dữ liệu hôm nay chưa đầy đủ",
+  "settingsPhoneTryAgainOrSignIn": "Thử lại hoặc đăng nhập",
   "settingsPhoneUsageThere": "Các tác vụ gần đây và chi tiết từng mô hình nằm trong Cài đặt → Sử dụng trên {home}.",
   "settingsPhoneUseOnThere": "Mục Dùng cho của tích hợp không có dự án của quy tắc này, nên nó không đọc sự kiện nào. Hãy đổi Dùng cho trong Cài đặt → Tích hợp trên {home}.",
   "settingsPlaceMissing": "Máy tính này không có cài đặt “{setting}”.",
@@ -2151,14 +2153,58 @@
   "settingsProjectsBatchAnswerRuleNote": "Không cách trả lời nào đáp ứng quy tắc. Mỗi cách sẽ làm thay đổi những gì lô đang giữ.",
   "settingsProjectsBatchAnswerYourself": "Tự can thiệp",
   "settingsProjectsBatchBranch": "Tên nhánh của lô",
+  "settingsProjectsBatchBranchAddFirst": "Thêm {name} trước",
+  "settingsProjectsBatchBranchAddFirstNote": "Một thủy thủ thêm tên này bên cạnh tên cũ. Các lô giữ {before} cho đến khi thay đổi đó được hợp nhất, và tên cũ được gỡ ra khi không còn lô nào cần.",
+  "settingsProjectsBatchBranchAdding": "Các lô giữ {before} cho đến khi {key} thêm {name} vào quy tắc.",
+  "settingsProjectsBatchBranchAskAgain": "Yêu cầu lại",
   "settingsProjectsBatchBranchBlocked": "Dự án của bạn có nhánh tên {branch}, và Git không giữ nhánh nào khác nằm dưới nhánh đó. Hãy chọn tên khác.",
+  "settingsProjectsBatchBranchBoth": {
+    "plural": "count",
+    "other": "{count} tệp kiểm tra có cả hai tên."
+  },
   "settingsProjectsBatchBranchChecks": "Các kiểm tra chỉ khởi chạy trên nhánh có tên {before} cần được thêm {name} vào quy tắc.",
+  "settingsProjectsBatchBranchClosed": "{key} đã đóng mà không hợp nhất, nên các lô giữ {before}.",
+  "settingsProjectsBatchBranchFileOn": "{path} trên {branch}",
+  "settingsProjectsBatchBranchFilesUnread": "Không đọc được các tệp của dự án, nên các lô giữ {before} và tên chưa được lưu. Hãy thử lại khi có thể truy cập dự án.",
   "settingsProjectsBatchBranchInvalid": "Git không nhận nhánh nào bắt đầu bằng {name}. Hãy dùng chữ cái, chữ số, dấu gạch nối và từng dấu gạch chéo đơn, chẳng hạn acme/batch-.",
+  "settingsProjectsBatchBranchKeep": "Giữ {name}",
+  "settingsProjectsBatchBranchMoreFiles": {
+    "plural": "count",
+    "other": "và {count} tệp nữa"
+  },
+  "settingsProjectsBatchBranchNamed": {
+    "plural": "count",
+    "other": "{count} tệp kiểm tra vẫn nhắc đến {name}."
+  },
+  "settingsProjectsBatchBranchNamedElsewhere": "Không có tệp kiểm tra nào nhắc đến {name}, nhưng các tệp khác thì có.",
+  "settingsProjectsBatchBranchNoChange": "Không thay đổi",
+  "settingsProjectsBatchBranchNotSaved": "Chưa lưu.",
   "settingsProjectsBatchBranchNote": "Nhánh của mỗi lô mới bắt đầu bằng tên này, và ứng dụng thêm một mã để nhánh không trùng. Lô đang mở vẫn giữ nhánh của nó.",
+  "settingsProjectsBatchBranchOpenTask": "Mở {key}",
+  "settingsProjectsBatchBranchOthersHide": {
+    "plural": "count",
+    "other": "Ẩn {count} tệp khác"
+  },
+  "settingsProjectsBatchBranchOthersShow": {
+    "plural": "count",
+    "other": "Hiện {count} tệp khác"
+  },
   "settingsProjectsBatchBranchPreview": "Lô tiếp theo sẽ có nhánh như {branch}.",
+  "settingsProjectsBatchBranchRemoving": {
+    "plural": "count",
+    "other": "{key} đang gỡ {name} khỏi {count} tệp kiểm tra."
+  },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} đang gỡ {name} khỏi các tệp của dự án.",
+  "settingsProjectsBatchBranchRules": "Các kiểm tra gắn với tên cũ",
   "settingsProjectsBatchBranchShared": "Dự án của bạn có nhánh tên {branch}, bắt đầu giống như vậy nhưng không phải của lô nào. Hãy chọn một tên mà không nhánh nào khác bắt đầu bằng.",
+  "settingsProjectsBatchBranchShort": {
+    "plural": "count",
+    "other": "{count} tệp kiểm tra chưa có {name}, nên các lô giữ {before}."
+  },
   "settingsProjectsBatchBranchTasks": "Các nhánh bắt đầu bằng {start} dành cho công việc của thủy thủ đoàn. Hãy chọn tên khác.",
   "settingsProjectsBatchBranchUnread": "Không đọc được các nhánh của dự án nên tên chưa được lưu. Hãy thử lại khi có thể kết nối tới dự án.",
+  "settingsProjectsBatchBranchUseNow": "Dùng ngay",
+  "settingsProjectsBatchBranchUseNowNote": "Lô tiếp theo sẽ dùng tên này. Các kiểm tra gắn với tên cũ không chạy cho đến khi quy tắc có cả hai.",
   "settingsProjectsBatchChanges": "Các thay đổi cần gửi trả lại",
   "settingsProjectsBatchCheckingFix": "Các kiểm tra của lô đang chạy với bản sửa từ {key} trước khi bạn duyệt bản sửa đó. Nếu đạt, việc duyệt sẽ gộp lô nguyên trạng.",
   "settingsProjectsBatchCheckingFixFailed": "Một số bước kiểm tra đã thất bại với bản sửa từ {key}, trước khi bạn duyệt bản sửa đó.",
@@ -2569,8 +2615,12 @@
   "settingsSecretsAdd": "Thêm bí mật",
   "settingsSecretsAddedWithProgram": "Được thêm cùng chương trình",
   "settingsSecretsAllowedBySetting": "Được cho phép theo cài đặt của bạn",
+  "settingsSecretsAllowedForItsProject": "Được cho phép cho dự án của nó",
+  "settingsSecretsAllowedForItsProjectOn": "Được cho phép cho dự án của nó trên {computer}",
   "settingsSecretsAllowedForItsTask": "Được cho phép cho tác vụ của nó",
   "settingsSecretsAllowedForItsTaskOn": "Được cho phép cho tác vụ của nó trên {computer}",
+  "settingsSecretsAllowedForProjectRow": "Mọi chương trình trong mọi tác vụ của {project} có thể dùng bí mật này",
+  "settingsSecretsAllowedForProjectUsed": "Dùng lần cuối: {when}",
   "settingsSecretsAllowedForTaskRow": "Mọi chương trình trong “{task}” có thể dùng {secrets}",
   "settingsSecretsAllowedForTaskRowOn": "Mọi chương trình trong “{task}” trên {computer} có thể dùng {secrets}",
   "settingsSecretsAlwaysConfirm": "Đặt {name} thành “Luôn cho phép”, để mọi chương trình mà thủy thủ đoàn chạy đều có thể dùng nó mà không hỏi bạn.",
@@ -2680,6 +2730,10 @@
   "settingsSecretsNotRequested": "Chưa được yêu cầu",
   "settingsSecretsOnlyThere": "Chỉ có trong Cài đặt trên {mac}.",
   "settingsSecretsPermissionsRecovery": "Quyền truy cập cần được khôi phục",
+  "settingsSecretsProjectsStatus": {
+    "plural": "count",
+    "other": "Được cho phép trong {count} dự án\u2003{status}"
+  },
   "settingsSecretsProtected": "Bí mật được bảo vệ",
   "settingsSecretsReading": "Đang đọc Bí mật…",
   "settingsSecretsRecoveredAt": "Đã khôi phục: {at}",
@@ -2883,6 +2937,8 @@
   "settingsSubscriptionsFirstmateAccountLabel": "Tài khoản thuyền phó",
   "settingsSubscriptionsFirstmateAccountTag": "Thuyền phó",
   "settingsSubscriptionsFirstmateAccountTagTitle": "Thuyền phó của bạn chạy trên tài khoản này",
+  "settingsSubscriptionsGatewayHoldLabel": "địa chỉ từ chối",
+  "settingsSubscriptionsGatewayHoldText": "Công việc đang tạm dừng. {refusal} {way}",
   "settingsSubscriptionsHeading": "Gói đăng ký AI",
   "settingsSubscriptionsKindSubscription": "gói đăng ký",
   "settingsSubscriptionsMenuCheckModels": "Kiểm tra mô hình mới",

@@ -12,6 +12,7 @@ import {
   jobMemory,
   TEST_PROCESS_MEMORY_BYTES,
 } from "./scripts/job-cores.ts";
+import { completeMigrationOrder } from "./scripts/migration-list.ts";
 import { FRAME_FOCUS_BLINK_FEATURE } from "./src/shared/plugins/containment.ts";
 import { axiProcessRunBundle } from "./tests/helpers/axiProcessRunBundle.ts";
 import { chromiumLaunchOptions } from "./tests/helpers/browserChromiumTemp.ts";
@@ -42,6 +43,8 @@ const integration = integrationTests();
 // The catalogs' compiled modules are built, never committed (docs/i18n.md,
 // "The catalog"): the tests read the ones the catalogs make now.
 writeCompiledMessages(__dirname);
+// Before a test, or a bundle one builds, reads the core (scripts/migration-list.ts).
+completeMigrationOrder(__dirname);
 
 // The probes (docs/test-cohorts.md, "Probes"): integration files that can fail
 // with no code change. They stay on the integration list, so the unit fence
@@ -151,6 +154,9 @@ const isolatedUnit = [
   // Holds a memory reading's append by mocking node:fs/promises, which a
   // shared worker may already hold through the freeze recorder's importers.
   "src/core/freeze/memoryRecorder.stop.test.ts",
+  // Stands in for the graphics-use program by mocking node:child_process, which a
+  // shared worker may already hold through macGraphics's other importers.
+  "src/core/placed/macGraphics.bounded.test.ts",
   // Holds and refuses the heavy-run journal's writes by mocking node:fs/promises,
   // which a shared worker may already hold through loadLine.ts's other importers.
   "src/core/placed/loadJournal.bounded.test.ts",
@@ -166,6 +172,9 @@ const isolatedUnit = [
   // Holds each file call of a place's save by mocking node:fs/promises, which a shared
   // worker may already hold through awayFile.ts's other importers.
   "src/core/placed/placedLedger.place.bounded.test.ts",
+  // Cuts a compile short at each file by mocking node:fs/promises, which a shared
+  // worker may already hold through the compiler's other importers.
+  "src/core/personal/compiler.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,
   // which a shared worker may already hold, or would leak to panelChange.test.ts.
   "src/core/personal/panelChange.place.test.ts",
@@ -176,6 +185,7 @@ const isolatedUnit = [
   "src/core/accounts/claudeAccounts.test.ts",
   // Each reads settings through the Claude SDK's own reader, and importing
   // the SDK writes a process environment variable.
+  "src/core/claude/claudeAccess.bounded.test.ts",
   "src/core/claude/claudeAccess.test.ts",
   "src/core/claude/claudeAuth.test.ts",
   "src/core/claude/claudeAuth.workComputer.test.ts",
@@ -270,6 +280,7 @@ const isolatedUnit = [
   "src/core/orchestrator/crewTurns.smallWindow.test.ts",
   "src/core/orchestrator/firstmateAgent.customSummary.test.ts",
   "src/core/pi/customApiFileAccounts.test.ts",
+  "src/core/pi/customApiGoogleSignatureSession.test.ts",
   "src/core/pi/customApiHomeAccounts.test.ts",
   "src/core/pi/customApiHomeChecks.test.ts",
   "src/core/pi/customApiKeys.test.ts",
@@ -401,10 +412,8 @@ const isolatedUnit = [
   "src/core/personal/panelKeptFiles.test.ts",
   // Its hash mock must reach StandbyPeers even if another test loaded it unmocked.
   "src/core/standby/peers.test.ts",
-  // Its smaller frame must reach the modules that weigh orders, which other files load unmocked.
+  // Their smaller frame must reach the modules that weigh orders, which other files load unmocked.
   "src/core/orchestrator/crewSteer.frameEnvelope.test.ts",
-  // Relays 64 MiB of unbroken text through the redaction patterns, whose stack overflowed on it
-  // in a shared worker that had run other files first, and in no worker of its own.
   "src/core/orchestrator/crewSteer.frameRefusal.test.ts",
   // Its utilityQos mock must reach the seat, and the first mate's harness loads the Claude SDK.
   "src/core/orchestrator/firstmateRunout.test.ts",
@@ -488,6 +497,7 @@ export default defineConfig({
           include: ["src/shared/**/*.test.ts"],
           isolate: false,
           setupFiles: [
+            "./tests/helpers/fileMemory.ts",
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
@@ -506,6 +516,7 @@ export default defineConfig({
           exclude: ["src/shared/**/*.test.ts", "tests/browser/**", ...integration, ...isolatedUnit],
           isolate: false,
           setupFiles: [
+            "./tests/helpers/fileMemory.ts",
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",
@@ -524,6 +535,7 @@ export default defineConfig({
           include: isolatedUnit,
           isolate: true,
           setupFiles: [
+            "./tests/helpers/fileMemory.ts",
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/antigravityMultiAccountRuns.ts",

@@ -30,6 +30,7 @@ import {
   sha256,
   through,
 } from "../../../tests/helpers/framedLink";
+import { collectLongStringsOfRows } from "../../../tests/helpers/longStrings";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
@@ -82,6 +83,7 @@ async function fillFrame(h: Awaited<ReturnType<typeof running>>) {
 }
 
 fakeCrewTimersEachTest();
+collectLongStringsOfRows();
 
 function steers(h: Pick<ReturnType<typeof setup>, "tasks">, taskId: string) {
   return h.tasks

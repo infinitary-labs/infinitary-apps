@@ -18,7 +18,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | About (the phone's Settings row) | À propos | Under This phone; holds the app's version and the privacy policy. |
 | account | compte | |
 | administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
-| administrator password | Mot de passe administrateur | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Mot de passe administrateur | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | conseil | The Advise button: "Conseiller". |
 | adviser (the model an Advise press asks) | conseiller | On its finding card's Advice block. |
 | agent plugins | plugins d’agent | Only the plugins turned on in the person's coding agent; a panel stays "panneau". |

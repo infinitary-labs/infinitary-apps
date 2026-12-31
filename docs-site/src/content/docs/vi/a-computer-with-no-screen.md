@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 Sau khi kết nối, bạn cũng có thể tìm thấy lệnh này trong **Cài đặt → Thiết bị** nếu máy tính vẫn cần quyền khởi động trước khi bạn đăng nhập.
-Chọn **Chạy qua SSH** để chạy từ cửa sổ của bạn bằng khóa SSH của chính bạn.
+Chọn **Chạy qua SSH** để chạy từ cửa sổ của bạn, đăng nhập bằng khóa SSH hoặc mật khẩu của tài khoản đó.
 
 Để kiểm tra Infinitary có đang chạy không, dùng `infinitary status`.
 

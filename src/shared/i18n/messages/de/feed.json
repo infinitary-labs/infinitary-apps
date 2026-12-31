@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "Crew-Arbeit auf {account} wartet, solange das Konto pausiert ist.",
+  "feedAccountSpentCrewWaits": "Crew-Arbeit auf {account} wartet, bis das Kontingent zurückgesetzt wird.",
   "feedAddListingMoved": "„{title}“ konnte nicht hinzugefügt werden: Die auf der Karte gezeigte Version ist nicht mehr in Community gelistet.",
   "feedAddListingUnread": "„{title}“ konnte nicht hinzugefügt werden: Die Liste in Community konnte nicht gelesen werden. Bitte noch einmal darum.",
   "feedAddListingWithdrawn": "„{title}“ konnte nicht hinzugefügt werden: Der Eintrag wurde aus Community zurückgezogen.",
@@ -201,6 +203,8 @@
   "feedFirstmateStepFiled": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte",
   "feedFirstmateStepFiledWhy": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: {why}",
   "feedFirstmateWaitedOnCommand": "dein erster Offizier versucht es von selbst erneut – der App-Befehl {command} hat nicht rechtzeitig geantwortet",
+  "feedGatewayRefusedOrganization": "die Claude-Adresse deiner Organisation hat die Anfrage abgelehnt, oder Anthropic hat deine Anmeldung über sie abgelehnt: „{words}“ - bitte deine Organisation um den eigenen Schlüssel der Adresse, falls sie einen braucht, und drück dann „Erneut versuchen“",
+  "feedGatewayRefusedOwn": "die Adresse in deinen Claude-Code-Einstellungen hat die Anfrage abgelehnt, oder Anthropic hat deine Anmeldung über sie abgelehnt: „{words}“ - trag den eigenen Schlüssel der Adresse ein, falls sie einen braucht, und drück dann „Erneut versuchen“",
   "feedGuidanceKeepsPlace": "Dein Zusammenführen von „{task}“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.",
   "feedHandedToFirstmate": "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt",
   "feedLineKeptByDirection": "Bleibt hier in der Warteschlange für aufwendige Läufe, wie deine Vorgabe sagt: {direction}",
@@ -232,6 +236,7 @@
   "feedMicrophoneStopped": "Infinitary hat {program} beendet: Zugriff auf das Mikrofon versucht",
   "feedMicrophoneStoppedAny": "Infinitary hat ein Programm beendet: Zugriff auf das Mikrofon versucht",
   "feedModelCreditsRanOut": "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird",
+  "feedModelSpentCrewWaits": "Crew-Arbeit auf {account}, die {model} braucht, wartet, bis dieses Kontingent zurückgesetzt wird.",
   "feedMoved": "Zu einem stärkeren Modell gewechselt: geht weiter als {key}",
   "feedMovedOnTier": "Zu einem stärkeren Modell gewechselt: {tier}; geht weiter als {key}",
   "feedNoChecksEnded": "Projekt {name}: verlangt wieder Überprüfungen für Pull Requests: {check} lief auf {change}.",

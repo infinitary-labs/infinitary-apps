@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BATCH_BRANCH_NAME_MAX } from "./batchBranchName";
 import { batchAsksSchema, batchRecordSchema } from "./batches";
+import { batchBranchRulesSchema, batchNamesSchema } from "./batchNames";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
 import { costLimitSchema } from "./costLimit";
@@ -420,6 +421,12 @@ export const repoPolicyPatchSchema = z
      */
     batchBranch: batchBranchSchema.nullable().optional(),
     /**
+     * How `batchBranch` is saved while the project's files name the one in use (docs/forge.md,
+     * "A new name waits for the checks"): a crew task adds it to the rules first, or the next
+     * batch takes it now. Absent, the home refuses the name where files do.
+     */
+    batchBranchRules: batchBranchRulesSchema.optional(),
+    /**
      * Settings → Projects' Disclose AI assistance (docs/forge.md, "Disclosing AI
      * assistance"): the line that opens what the crew posts to an
      * outside contributor, an empty string to post none, or null for the
@@ -453,7 +460,12 @@ export const repoPolicyPatchSchema = z
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     // i18n-exempt: a tool answer served to the first mate
     message:
-      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+      "pass delivery, autonomy, decisionCards, mergeNotes, runsIn, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, batchBranch (with batchBranchRules), contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several",
+  })
+  .refine((patch) => patch.batchBranchRules === undefined || patch.batchBranch !== undefined, {
+    // i18n-exempt: a tool answer served to the first mate
+    message:
+      "pass batchBranch beside batchBranchRules, which says how that name is saved; to go on with a name that waits, pass that name again",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -625,6 +637,11 @@ export const repoViewSchema = z.object({
    * branch name"); absent, the app's own `infinitary-batch/`. An open batch keeps its branch.
    */
   batchBranch: batchBranchSchema.optional(),
+  /**
+   * The name that waits until the project's check files hold it, and the names whose rules are
+   * still to come out (docs/forge.md, "A new name waits for the checks"); absent for neither.
+   */
+  batchNames: batchNamesSchema.optional(),
   /**
    * The project's own line opening what the crew posts to an outside
    * contributor, or an empty string for none (docs/forge.md, "Disclosing AI

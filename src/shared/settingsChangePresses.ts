@@ -112,6 +112,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:accounts:use-on": SAVED_VIEW,
   "inf:accounts:use-saved-resets": SAVED_VIEW,
   "inf:accounts:pin": SAVED_VIEW,
+  "inf:accounts:try-again": SAVED_VIEW,
   "inf:accounts:allowance-reader": CHECKED_FIRST,
   "inf:accounts:allowance-reader-check": HOME_ASKS,
   "inf:accounts:use-saved-reset": HOME_ASKS,

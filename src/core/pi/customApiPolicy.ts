@@ -67,6 +67,8 @@ export class CustomApiError extends Error {
     readonly timedOutAt?: CustomCheckTimeout,
     /** A check request was refused with a 4xx, and the same one without its cache marks was answered. */
     readonly cacheRefused?: true,
+    /** Claude refused a thinking block because what came before it changed (`refusesBoundThinking`). */
+    readonly boundThinking?: true,
   ) {
     super(messages[category]);
     this.name = "CustomApiError";

@@ -207,6 +207,7 @@ Siehe [Wissen](/de/knowledge/#tell-your-first-mate-about-yourself).
 
 Eine Karte, die ein Crewmitglied bringt, bevor es etwas Größeres baut, und die nur die Entscheidungen fragt, die deine sind.
 **Freigeben und bauen** startet die Arbeit, und **Speichern und zurückstellen** hebt den Plan für später auf.
+Drück bei einem gespeicherten Plan auf **Plan wieder öffnen** oder bitte darum, und dieselbe Karte kommt zurück, auf der deine früheren Antworten schon gewählt sind.
 Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-plan-before-building).
 
 ### Private Websites {#private-sites}

@@ -303,6 +303,12 @@ export type FrameMountSpec = DocumentSpec & {
    */
   inset?: FrameInset;
   /**
+   * Whether the window cuts off the card a fact strip stands on: the bridge
+   * then keeps the strip on one line (docs/card-authoring.md, "The fact
+   * strip"). Pushed the way the inset is.
+   */
+  factsCut?: boolean;
+  /**
    * The document's markup, refreshed in place (FI3-1093): pushed after every
    * `ready` and on every change, and the bridge rewrites only what differs,
    * so a node the refresh leaves alone - the link under a press - stays. Only
@@ -586,6 +592,13 @@ export class FrameController {
     if (this.ready && inset) this.port.post({ fm: V, type: "inset", ...inset });
   }
 
+  /** Pushes whether the strip's card is cut off; a document not yet born gets it on its `ready`. */
+  setFactsCut(cut: boolean | undefined): void {
+    if (Boolean(this.spec.factsCut) === Boolean(cut)) return;
+    this.spec = { ...this.spec, factsCut: Boolean(cut) };
+    if (this.ready) this.port.post({ fm: V, type: "facts-cut", cut: Boolean(cut) });
+  }
+
   /** Pushes the document's markup; a document not yet born gets it on its `ready`. */
   setMarkup(markup: string | undefined): void {
     if (markup === this.spec.markup) return;
@@ -712,6 +725,7 @@ export class FrameController {
         }
         if (this.spec.width) this.port.post(widthMessage(this.spec.width, this.spec.maximized));
         if (this.spec.inset) this.port.post({ fm: V, type: "inset", ...this.spec.inset });
+        if (this.spec.factsCut) this.port.post({ fm: V, type: "facts-cut", cut: true });
         if (this.spec.markup !== undefined)
           this.port.post({ fm: V, type: "markup", html: this.spec.markup });
         // The keys the host hears from this document: a picture's, for a

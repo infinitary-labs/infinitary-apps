@@ -8,6 +8,7 @@ type KeyCustody = {
   signIns: () => readonly McpSavedSignIn[];
   serversReadWhole: boolean;
   signInsReadWhole: boolean;
+  stillNamed: (ref: string) => boolean;
   adding: ReadonlyMap<string, Pick<McpSavedServer, "runs">>;
   saveSignIns: (next: McpSavedSignIn[]) => void;
   update: (id: string, patch: Pick<McpSavedServer, "runs">) => void;
@@ -20,6 +21,7 @@ export function mcpProgramKeys({
   signIns,
   serversReadWhole,
   signInsReadWhole,
+  stillNamed,
   adding,
   saveSignIns,
   update,
@@ -80,14 +82,15 @@ export function mcpProgramKeys({
     const keys = keysOf();
     if (!keys?.shown()) return Promise.resolve();
     moving ??= (async () => {
-      // A sign-in whose server is gone - removed by a build without sign-ins -
-      // is forgotten, but only when both files were read whole.
+      // A sign-in no server has - its server removed by a build without
+      // sign-ins, or itself ending as the app closed (`endSignIn`) - is
+      // forgotten, but only when both files were read whole.
       if (serversReadWhole && signInsReadWhole && adding.size === 0)
         for (const signIn of [...signIns()]) {
           if (servers().some((entry) => entry.id === signIn.id)) continue;
           saveSignIns(signIns().filter((entry) => entry.id !== signIn.id));
           for (const ref of [signIn.key, signIn.clientKey])
-            if (ref) await keys.forgetHidden(ref).catch(() => false);
+            if (ref && !stillNamed(ref)) await keys.forgetHidden(ref).catch(() => false);
         }
       const kept = await keys.programKeys();
       if (!kept) return;

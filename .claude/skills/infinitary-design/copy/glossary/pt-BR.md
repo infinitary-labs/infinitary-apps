@@ -18,7 +18,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | About (the phone's Settings row) | Sobre | Under This phone; holds the app's version and the privacy policy. |
 | account | conta | |
 | administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |
-| administrator password | Senha de administrador | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Senha de administrador | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | conselho | The Advise button: "Aconselhar". |
 | adviser (the model an Advise press asks) | conselheiro | On its finding card's Advice block. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |

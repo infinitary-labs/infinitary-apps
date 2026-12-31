@@ -15,6 +15,7 @@ import type { InterruptedRun } from "./firstmateInterrupt";
 import { type LostQuestion, lostQuestionsText } from "./lostQuestions";
 import { keptReportWords, sameAccountWords, serverReasonWords } from "./outageWakes";
 import type { RestartStanding } from "./restartStanding";
+import type { RestartTold } from "./restartTold";
 import type { GuidanceUnfit, KindWords, TypedWake, WakeTask } from "./wakes";
 
 export type TurnFacts =
@@ -192,13 +193,22 @@ export type TurnFacts =
       kind: "turn-resumed";
       /**
        * `cost-limit`: the task passed its cost limit and the captain let it go on (docs/usage.md).
+       * `account`: its account was paused, or its allowance ran out with Keep going on credits off
+       * (docs/quota.md, "An account that takes no turn").
        * `time-limit`: one of the first mate's own time limits cut its last turn (`seat.ts`); only
        * the first mate's lane carries it.
        * `provider`: the provider failed a turn the crewmate began by itself, such as after a
        * background command ended; the row rides the provider-failure retry (docs/inbox.md).
        * `interrupted`: the captain interrupted the first mate's last turn; only its lane carries it.
        */
-      stopped: "update" | "quit" | "cost-limit" | "time-limit" | "provider" | "interrupted";
+      stopped:
+        | "update"
+        | "quit"
+        | "cost-limit"
+        | "account"
+        | "time-limit"
+        | "provider"
+        | "interrupted";
       /** The computer that was updated, as Devices names it. */
       computer?: string;
       /** For `time-limit`: which of the seat's watched bounds cut the turn, and its length. */
@@ -229,6 +239,8 @@ export type TurnFacts =
        * composed (`CrewSessions.withStandingNow`); never queued or saved.
        */
       now?: RestartStanding;
+      /** The goal now and what the task was told since its brief, read and kept as `now` is. */
+      told?: RestartTold;
     };
 
 /**
@@ -458,6 +470,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
       ...(facts.reviewRest ? { reviewRest: true as const } : {}),
       ...(facts.earlier ? { earlier: facts.earlier } : {}),
       ...(facts.now ? { now: facts.now } : {}),
+      ...(facts.told ? { told: facts.told } : {}),
     }),
   "turn-resumed": (facts) =>
     facts.stopped === "time-limit"
@@ -467,7 +480,10 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
         : facts.stopped === "provider"
           ? // i18n-exempt: served to the crewmate, never shown to a person
             `Your last turn, one you began by yourself (such as after a background command ended), failed at its provider; this turn is the app's retry. ${RESUME_CHECK}`
-          : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
+          : facts.stopped === "account"
+            ? // i18n-exempt: served to the crewmate, never shown to a person
+              `Your last turn stopped at a safe point because its account was paused or had used up its allowance, and it can go on now. ${RESUME_CHECK}`
+            : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
 };
 
 /** What of a failed hand-over reached the task (INF-3060). */

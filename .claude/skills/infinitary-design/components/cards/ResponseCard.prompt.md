@@ -181,6 +181,7 @@ A state says one word in the open (`passed`, `failed`, `running for 15m`, `findi
 Check counts, how long the checks took, when they started and were read, a review's version and risk, and the batch's words while nothing is wrong wait for rest: the pointer's rest shows them, and a state with such words is a Tab stop that draws the focus ring and shows the same words on a `--text-xs` `--fg-3` line under the states while it holds focus.
 At the line's far end, or right after the states beside the buttons, stands the quiet reference (`--text-xs`, `--fg-3`): the project in the reading font, the pull request link and the change's lines as `+316 −13` in mono, and the rigor level only when it is not Default (`Careful care`).
 The reference wraps under the states as a whole when the card is narrow.
+In a card whose body would scroll with the facts whole, the status line keeps one line: the states whole, then the change's name cut with an ellipsis, then its lines, with the project's name and the change's whole name on a rest or focus; with under 120 px left for the change's name, the change takes one line of its own under the states, never a third.
 The foot names no model and no computer: the card's top line shows both.
 What needs the captain stands under the status line in body color, and only under a state that is not passing.
 A batch check that failed or paused says its batch's own words there, wrapped whole, followed by its link, "Open the run"; checks the app could not read say why there.
@@ -211,13 +212,13 @@ Seven axes run clockwise from the top: Blast radius, Behavior, Undo, Evidence, S
 Three faint rings and the axes are `--line-1`; the shape of the seven levels is filled `--accent-dim` and stroked `--accent` at 1.25, and answers to nothing; each vertex is a 4 px dot in its own level's color from the checks - low `--ok`, medium `--warn`, high `--danger` - with a 1.5 `--bg-2` ring.
 No word sums it up: no overall level on the chart, the strip, the record or the feed.
 The title and the revised line give way by the chart's width plus `--space-4`; the body's first lines flow around its lower part, and from the body's third heading on - Before, After and below - everything clears it and takes the body's whole width.
-It scrolls away with the top of the body, clipped at the title's top.
+It stands beside the title in the card's one scroller, and scrolls away with it.
 Each dot is a target of its own with a 20 px hit circle and a Tab stop, in the axes' order, right after close, drawing the focus ring.
-Resting on a dot, or focusing it, grows it to 6 px, lights its label on the outer ring (`--font-mono` `--text-xs` `--fg-1`; hidden otherwise) and opens its note: 236 px of `--bg-2` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, `--space-2` `--space-3` padding, 10 px left of the chart and level with the dot, never rising more than 8 px above the chart.
+Resting on a dot, or focusing it, grows it to 6 px, lights its label on the outer ring (`--font-mono` `--text-xs` `--fg-1`; hidden otherwise) and opens its note: 236 px of `--bg-2` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, `--space-2` `--space-3` padding, 10 px left of the chart and level with the dot, never rising above the chart's top.
 The note's title row reads in `--fg-1`: the dimension at weight 500, then its level in words after the gap.
 The crewmate's one line sits `--space-2` under it in `--fg-2`, so the two read as separate parts.
 Leaving, Esc (which closes nothing else) or a scroll of the body closes it; a dot reached by the keyboard while the body is scrolled brings the chart back.
-A past card draws the chart its version had, at its title's top right.
+A past card draws the chart its version had, at its title's top right, and it scrolls away with that title.
 
 **Files for the captain.**
 A crewmate's card may carry files for the captain - a form to fill in, a document to attach and send.
@@ -345,8 +346,10 @@ Only the presentation shell height interpolates on replacement after initialized
 Height: a card is at most the stage's room for it, and only its reading space gives way to a short window.
 While the camera and microphone row shows, that space keeps 36 px, the row's words and buttons whole, and the field gives way for it.
 Before the body scrolls, the chrome takes its compact form: two or more files fold to one named row, and the count and Decline sit beside the field when the buttons would need two rows (#627).
-The body shrinks and scrolls first; when even the title and the body's box no longer fit together, the title scrolls up out of the body's way, so the head with close, the attachment, the action row and the reply row are never cut.
-The body's 12 px of air above its words sits outside its scroller, so a scrolled line stops 12 px under the line above it (the title, the revised line, the You asked line) and is never cut flush against it; while the body is scrolled from its top, its top 12 px fade from transparent, and while the title has scrolled up under the head, the card's reading area fades its top 12 px the same way.
+A card has one scroller: the title, the revised line, the You asked line and the unsafe-reader line open it, and the body's words follow, so reading on gives their room to the words while the head with close, the attachment, the action row and the reply row stay.
+Once the whole title is out of sight, the head's line shows its words in the meta line's place, in the title's own face at `--text-sm`, cut with an ellipsis, and pressing them scrolls back to the whole title (rest: Back to the title); the meta line returns with the title.
+A card too short for its title and any words starts with the title scrolled up, and gets it back when it has the room.
+The title keeps 10 px of air over it, 6 px in a window up to 960 px tall, which scrolls away with it; while the scroller is scrolled from its top, its top 12 px fade from transparent, so a line is never cut flush against the head.
 The focused body drops the fade so its inset ring draws whole.
 The body keeps 12 px of air under its last line.
 A card too short even for those scrolls as a whole rather than cutting them.
@@ -410,7 +413,7 @@ A task record supplies its host header and lifecycle footer to the same surface 
 
 ## A card's camera and microphone
 
-A card whose own code asks for the camera or microphone gets one row between its title and its body (`capture`), with Allow and Not now, then Stop while it runs: `../voice/VoiceInput.prompt.md`, "A card's camera and microphone".
+A card whose own code asks for the camera or microphone gets one row under its head, above its title, that stays while the body is read on and scrolls away only in a card too short for both (`capture`), with Allow and Not now, then Stop while it runs: `../voice/VoiceInput.prompt.md`, "A card's camera and microphone".
 No other card has the row, and it takes no room before the card asks.
 
 ## Task keys in a body (FI3-594)
@@ -469,7 +472,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
 - **PAST strip.**
   The first row, `--text-sm` `--fg-3`: a `Past` mark in `--accent`, the task key where the card has a task, then how it ended and when: `You chose Approve and build`, `Closed without choosing`, `Withdrawn by its author`, `Taken down when the task ended`, `Taken down by the app`, `Closed as a duplicate`; the time reads absolute (`2 Oct, 18:14`).
   `You chose` is only the captain's own click on a footer button; a choice the body's own script made reads in its card author's name, `Your first mate chose Keep this chart` or `Its crewmate chose Keep this chart`.
-  The strip carries no button but Hide.
+  While the title is scrolled out of sight its name takes the ending's place in the strip, and a press scrolls back to it; the strip carries no other button but Hide.
   A first mate card with a recorded writer shows its saved model chip below this strip, above its title; the strip itself does not change.
   Words: past card, never version, lifecycle or resolution.
 - **The body is the version the captain last saw**, in the normal card frame, with its figures and pictures.
@@ -484,7 +487,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
   Closing the thread column is not offered.
 - **Keyboard.**
   Esc hides the shown past card; focus returns to the stage.
-  Disabled buttons are not focusable; Hide is the card's one tab stop before the body, but for the risk chart's dots on a merge card, which only open their notes.
+  Disabled buttons are not focusable; Hide is the card's one tab stop before the body, but for the title's name while it is scrolled away and the risk chart's dots on a merge card, which only open their notes.
 - **Turn context.**
   Only the shown entry supplies the turn hint: while a past card is shown, the captain's words reach the first mate with that card (its ending and task) as context.
 - **Doors.**

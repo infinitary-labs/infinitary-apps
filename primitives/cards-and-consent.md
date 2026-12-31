@@ -110,7 +110,13 @@ A question that needs a structured answer uses the questions in the body ([decis
   Every merge offer names the change it was shown for, and its click refuses once another change is current.
   A merge leaves a task open while a question or another of its pull requests is open, and the crewmate judges what comes next (INF-2525; `docs/forge.md`, "A requested merge").
   First-mate cards, including older restored merge cards, never count as replacement merge cards that end a kept approval.
-- What a choice authorizes (`HANDOFF`, contract v4.41): Approve and build authorizes implementation, not merging; Save and defer keeps the plan and authorizes no build; Abandon files nothing.
+- What a choice authorizes (`HANDOFF`,
+  contract v4.41):
+  Approve and build authorizes implementation,
+  not merging;
+  Save and defer puts the plan's own task back in the backlog and authorizes no build,
+  and reopening it builds nothing;
+  Abandon files nothing.
 - Explicit build words in a reply authorize implementation, not merging; settings, selection, praise, dismissal, script-triggered actions and a preview's controls authorize neither.
 - Merge, discard, a stronger model and unrelated work asked for under a crewmate's card are not the crewmate's to run: it closes its card and reports the captain's words verbatim with `needs_firstmate`.
 - Cards are threads (`docs/card-threads.md`): a reply goes to the card's author and resolves nothing but its author's signed-off line, and putting it away resolves nothing; nothing in the host reads the captain’s words.

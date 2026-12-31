@@ -106,7 +106,11 @@ Record the version, selection reasons, files or parts, required platforms or dev
   The refresh owner in `src/core/workspace/managedCheckout.ts` selects the real-Git checkout and in-place project tests that reach it through the workspace service.
   So are the answers the connection keeps behind its listener, `src/core/connection/pairRequest.ts` and `src/core/connection/homeApp.ts`, to the tests that post a device's link to `/pair` and ask for the app at `/firstmate` through `startConnection`, a hub over `TWO_HOP_IMPORTER_CAP`.
   So is the answer to a device's request the connection keeps behind its run, `src/core/connection/deviceRequest.ts`, to the tests that ask the home something through `startConnection`.
-  The MCP binding, `src/core/integrations/providers/mcp/mcpIntegration.ts`, and each module it imports select `mcpIntegration.keys.test.ts` and `mcpIntegration.signIn.test.ts` beside it, which build the binding through `tests/helpers/mcpIntegrationHome.ts`.
+  The MCP binding,
+  `src/core/integrations/providers/mcp/mcpIntegration.ts`,
+  and each module it imports select `mcpIntegration.keys.test.ts`,
+  `mcpIntegration.signIn.test.ts` and `mcpIntegration.signInAgain.bounded.test.ts` beside it,
+  which build the binding through `tests/helpers/mcpIntegrationHome.ts`.
   Each action module the app action catalog `src/shared/actions.ts` imports selects `src/core/core.projects.test.ts`, whose project, panel and theme cases change settings through the started core's dispatcher.
   The outside-data inventory in `src/core/integrations/outsideDataInventory.ts` selects the saved-data and hold-rule inbox tests that exercise retention through the integration service.
   The update over the connection, `src/core/devices/computerConnectionUpdates.ts`, is linked to the four tests that drive it through `tests/helpers/computerUpdateWorld.ts`, three hops away.
@@ -1541,7 +1545,7 @@ in `main`'s order,
 whatever the combined file says,
 and fails when it cannot read that commit.
 The job then checks the order against `main` on every batch version, the regenerated one included, and a version that moves a step fails there before any lane starts.
-`pnpm check` runs the same check against the change's own base.
+`pnpm check` runs the same check against the change's own base; a run on a practice version completes the order itself ([how](testing/stale-generated-files.md#the-migration-order)).
 
 ## A held batch's repair
 
@@ -2004,7 +2008,7 @@ A tier's job then runs `scripts/android-emulator.ts`, which makes its AVD with a
 After the journeys, whatever they ended with, `scripts/android-emulator-stop.ts` stops the emulator within a limit: the action's step lasts until the emulator and the programs it starts, `crashpad_handler` and `netsimd`, have exited, since they hold open the output the action reads, and the action's own stop asks once and waits for them with no limit.
 So the stop asks the same way (`adb emu kill`), waits a minute, then kills every program still running from the SDK's `emulator` folder and logs which, and the step keeps the journeys' result; an emulator that answers its kill and never exits would otherwise hold the job to its 45-minute limit.
 A part's `devices` and `why` in `ANDROID_PARTS` name the tiers it also runs on, and `onlyOn` makes a part run on its devices alone: the tablet runs the parts whose iPhone parts run on an iPad, `scene-tier` runs on every tier, and `fold` and `fold-control` on the foldable.
-A `parts: play-listing` request instead runs `android-play-pictures.yml` on hosted Ubuntu, capturing the localized sample in Google's Play profiles.
+A `parts: play-listing` request instead runs `android-play-pictures.yml` on hosted Ubuntu, capturing the app in each listing language in Google's Play profiles.
 It makes no Play edit and keeps the checked listing as an artifact (`packaging/play-store/README.md`).
 `dealAndroidJobs` deals each shape's parts into jobs of their own, and `scripts/android-part-times.json` holds each part's median per shape, a part with none on a shape taking its `compact` time.
 UiAutomator's `waitForIdle` waits for accessibility events to end, but Compose sends none while UiAutomator is the only listener.

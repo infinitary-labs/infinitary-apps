@@ -1,6 +1,8 @@
 import type { CutOffClass } from "@shared/authFailure";
+import type { GatewayRefusal } from "@shared/claudeAccess";
 import { HERE } from "@shared/deviceNames";
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
+import { gatewayRefusalText } from "@shared/gatewayRefusal";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import { commandWaitedOn } from "@shared/plainProblem";
@@ -171,7 +173,9 @@ export function keptMessageWords(
   pause: SeatPauseClass,
   provider: string,
   access?: boolean,
+  gateway?: GatewayRefusal,
 ): string {
+  if (gateway) return m.cardGatewayKept({ refusal: gatewayRefusalText(gateway) });
   const wayBack: Record<SeatPauseClass, string> = {
     no_headroom: "Your first mate answers it when the allowance resets",
     signed_out: access

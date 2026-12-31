@@ -1,3 +1,4 @@
+import type { GatewayRefusal } from "./claudeAccess";
 import { BEDROCK_SIGN_IN, OPENCODE_GO_PROVIDER_ID } from "./providers";
 
 /**
@@ -189,6 +190,9 @@ export type CutOffClass = (typeof CUT_OFF_CLASSES)[number];
  * usage credits.
  * `credits` rides a `refused` the provider gave because this sign-in has too
  * few usage credits for what it sent, not because it declines the sign-in.
+ * `gateway` rides a `signed_out` whose 401 came back from an address Claude
+ * Code's settings name, which may have refused it itself
+ * (docs/claude-client.md, "An address that refuses").
  * `creditsState` rides a `no_headroom` whose refusal also said what the
  * credits past the allowance are (OpenCode Go's), for a provider whose
  * allowance reading never does.
@@ -200,6 +204,7 @@ export type CutOff = {
   limit?: string;
   credits?: true;
   creditsState?: CreditsRefusedState;
+  gateway?: GatewayRefusal;
 };
 
 /** Bedrock's named refusal, never its HTTP status or message. */

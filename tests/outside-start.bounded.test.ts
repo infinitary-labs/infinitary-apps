@@ -19,6 +19,7 @@ import {
   updateMark,
   type World,
 } from "./helpers/outsideGitHub";
+import { freeSpentMemory } from "./helpers/spentMemory";
 
 /**
  * The start rule of INF-20364's approved plan, part 2: "It rereads GitHub first: exact newest
@@ -458,6 +459,7 @@ describe("the whole script over every order of events", () => {
             if (!act(after)) continue;
             orders++;
             const { broken, writes } = await tick(after);
+            await freeSpentMemory();
             started += writes.filter((write) => write.startsWith("approve")).length;
             reran += writes.filter((write) => write.startsWith("rerun")).length;
             const order = [...told, name];

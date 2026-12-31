@@ -533,6 +533,9 @@ export const LEDGER: Ledger = {
         "src/core/firstLaunch.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/index.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/orchestrator/flagship.ts": [merges("accounts-readers", 1)],
+        "src/core/orchestrator/homeCrew.ts": [
+          stands("owns", "the home's own account is weighed against the home's own reading; another computer's is weighed against what that computer said (`PlacedAccounts.stopOf`)", 1),
+        ],
         "src/core/quota/homeCredits.ts": [merges("accounts-readers", 2)],
         "src/core/quota/homeQuota.ts": [
           merges("accounts-readers", 5),

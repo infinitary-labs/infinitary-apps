@@ -1012,6 +1012,7 @@
   "recordPolicyThisTask": "This task",
   "recordPushedBranch": "Pushed the branch {change}.",
   "recordRecordedDetails": "Recorded details",
+  "recordReopenPlan": "Reopen the plan",
   "recordReplied": "You replied under \"{title}\": {words}",
   "recordRepliedNoWords": "You replied under \"{title}\".",
   "recordRepliedNoWordsUntitled": "You replied under a card.",

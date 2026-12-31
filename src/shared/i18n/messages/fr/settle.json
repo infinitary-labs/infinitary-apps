@@ -143,6 +143,7 @@
   "settleHoldOfferChecking": "l’app vérifie encore si cette fusion a besoin de votre réponse – réessayez sous peu",
   "settleHoldOpenQuestion": "une question à son sujet attend votre réponse – répondez-y, ou fusionnez-la vous-même",
   "settleHoldOperationTask": "elle fournit une opération, pas du code : il n’y a donc rien à fusionner",
+  "settleHoldOtherBase": "sa demande de tirage va dans {base}, et non dans {into}, la branche fixée pour son travail",
   "settleHoldOtherChange": "sa modification n’est pas celle que vous avez approuvée",
   "settleHoldOtherPull": "sa demande de tirage n’est pas celle que vous avez approuvée",
   "settleHoldPersonalDiscard": "elle travaille directement dans votre espace personnel : il n’y a donc rien à abandonner",

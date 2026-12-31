@@ -19,7 +19,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | address (a server's) | 位址 | Taiwan's word for a network address, as in 伺服器位址. |
 | address (of a computer) | 位址 | A computer's SSH address; a browser page's address is 網址. |
 | administrative template (Windows) | 系統管理範本 | Microsoft's own Taiwan name, as Group Policy's「系統管理範本」node shows it. |
-| administrator password | 管理員密碼 | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | 管理員密碼 | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | 意見 | The Advise button: "徵求意見". |
 | adviser (the model an Advise press asks) | 顧問 | On its finding card's Advice block. |
 | agent plugins | 代理程式外掛 | Only the plugins turned on in the person's coding agent; a panel stays 面板, never 外掛. |

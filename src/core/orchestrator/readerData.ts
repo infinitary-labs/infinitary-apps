@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
-import type { CardNote } from "@shared/cardNotes";
+import type { CardNote, NoteWhere } from "@shared/cardNotes";
 import {
   ANYTHING_ELSE_ANSWER,
   type Card,
@@ -221,14 +221,26 @@ function stringsMarked<T extends object>(value: T, mark: (words: string) => stri
   ) as T;
 }
 
+/** Every phrase of a note's place marked, a new one by default; only `why` is the app's own word. */
+function placeMarked(where: NoteWhere, mark: (words: string) => string): NoteWhere {
+  const marked = (value: unknown): unknown => {
+    if (typeof value === "string") return mark(value);
+    if (Array.isArray(value)) return value.map(marked);
+    if (typeof value !== "object" || value === null) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, marked(inner)]));
+  };
+  const { why, ...phrases } = where as NoteWhere & { why?: string };
+  return { ...(marked(phrases) as object), ...(why ? { why } : {}) } as NoteWhere;
+}
+
 /**
  * The captain's notes on a card with its author's words passed through
- * `mark`: each excerpt, the line, question, heading and run card row it sits
- * in, the page it marks, and the keys naming its parts, which hold the
- * parts' markup and reach an agent wherever a read serves the notes as
- * saved. What the captain wrote on each note and the part's kind, which the
- * app names, stay as written. `mark` must give the same words the same
- * marks, as `answersWithAuthorWordsMarked` asks.
+ * `mark`: each excerpt, every phrase of the place it sits in, the page it
+ * marks, and the keys naming its parts, which hold the parts' markup and
+ * reach an agent wherever a read serves the notes as saved. What the
+ * captain wrote on each note and the part's kind, which the app names,
+ * stay as written. `mark` must give the same words the same marks, as
+ * `answersWithAuthorWordsMarked` asks.
  */
 export function notesWithAuthorWordsMarked(
   notes: readonly CardNote[],
@@ -253,25 +265,7 @@ export function notesWithAuthorWordsMarked(
             },
           }
         : {}),
-      ...(where?.found
-        ? {
-            where: {
-              found: true as const,
-              ...(where.line ? { line: marked(where.line) } : {}),
-              ...(where.question ? { question: marked(where.question) } : {}),
-              ...(where.heading ? { heading: marked(where.heading) } : {}),
-              ...(where.row
-                ? {
-                    row: {
-                      task: marked(where.row.task),
-                      title: marked(where.row.title),
-                      card: marked(where.row.card),
-                    },
-                  }
-                : {}),
-            },
-          }
-        : {}),
+      ...(where ? { where: placeMarked(where, marked) } : {}),
     };
   });
 }

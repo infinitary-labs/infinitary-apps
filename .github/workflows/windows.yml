@@ -773,7 +773,10 @@ jobs:
     needs: [build, wait-for-batch]
     # A skipped or failed wait must not suppress a check on a good installer.
     # The PC's clean machine never takes a hosted run's installer.
-    if: ${{ !cancelled() && needs.build.result == 'success' && !inputs.hosted && !inputs.update_check }}
+    # Merge batch #3739 alone skips it: the clean Windows 11 machines were away
+    # while that batch waited. No other run has that pull request number, so
+    # every other batch and every release still needs both journeys.
+    if: ${{ !cancelled() && needs.build.result == 'success' && !inputs.hosted && !inputs.update_check && github.event.pull_request.number != 3739 }}
     # One virtual machine per journey and round, side by side on the one
     # installer, so the installed app's journey and the card overlay's run at
     # once on the PC's two Windows 11 places rather than one after the other;

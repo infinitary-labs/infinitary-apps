@@ -5,6 +5,7 @@ It records the task and the real paths of the copy and the app data folder that 
 Its absence is compatible with a task's older, unmarked worktree in the managed folder or a worktree re-linked to the home during handover.
 A review can also reuse its recorded folder outside those locations when Git links it to the intended repository and the branch belongs to the same task.
 An existing unreadable or mismatched mark does not count as absent.
+A retry after a task moves to another project can save and remove its old copy only when the old branch explicitly names the task and the copy's ownership checks pass.
 A backup restored to the same paths still matches its mark once the Git links are intact.
 If the app data folder moves or is restored at a new path, a task that did not finish starting can retry at the new path.
 If the marked copy is in the corresponding managed folder, the app repairs its Git links and renews its mark.

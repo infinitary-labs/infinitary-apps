@@ -172,7 +172,9 @@ Ses réglages viennent en premier, chacun avec un interrupteur qui montre s’il
 - **Privilégier pour le travail de l’équipage** fait utiliser ce compte en premier par votre équipage.
   Quand il lui reste 10 % ou moins et qu’un autre compte de votre équipage chez ce fournisseur a davantage, le nouveau travail de l’équipage utilise l’autre, et Activité le signale une fois.
   Un ✱ le signale.
-- **En pause** arrête tout travail sur ce compte tant que son interrupteur est activé.
+- **En pause** n’envoie aucun nouveau travail à ce compte tant que son interrupteur est activé.
+  Un membre d’équipage qui y travaille déjà s’arrête à son prochain point sûr et reprend dès que vous désactivez l’interrupteur.
+  Votre second termine la réponse qu’il est en train de donner et n’en commence pas d’autre sur ce compte.
 - **Utiliser pour** fixe les projets qui peuvent utiliser ce compte : **Tous les projets**, par défaut, ou **Projets choisis**, que vous cochez dans une liste qui s’ouvre sous la ligne.
   Un compte limité indique combien, par exemple **2 projets**.
   Cherchez par le nom ou la clé d’un projet, ou utilisez **Choisir tous ceux affichés**.
@@ -263,6 +265,7 @@ Si la revérification ne trouve aucun changement, la carte propose aussi de rée
 Certains fournisseurs peuvent continuer à répondre avec des crédits que vous avez configurés chez eux.
 Pour un compte Claude, Codex ou OpenCode Go, le menu propose **Continuer avec les crédits**.
 Votre équipage ne dépense alors des crédits qu’après toutes les allocations incluses.
+Tant que cette option est désactivée, un membre d’équipage sur un compte dont l’allocation est épuisée s’arrête à son prochain point sûr au lieu de dépenser des crédits.
 Infinitary n’achète jamais de crédits et ne fixe pas leur limite ; c’est le site du fournisseur qui le fait.
 OpenCode Go dépense votre solde OpenCode, dès lors que **Use balance** est activé sur opencode.ai.
 OpenCode n’indique pas s’il est activé, Infinitary l’apprend donc de sa réponse : s’il est désactivé, ou si votre solde ou votre budget est épuisé, OpenCode refuse et votre équipage cesse d’utiliser ce compte jusqu’à la réinitialisation de son allocation.

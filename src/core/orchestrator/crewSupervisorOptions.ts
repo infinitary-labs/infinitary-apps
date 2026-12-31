@@ -2,7 +2,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import type { CutOff, CutOffClass } from "@shared/authFailure";
 import type { Card, CardAnswer, CardThread, TurnImage } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
-import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import type { ClaudeAccessSource, GatewayRefusal } from "@shared/claudeAccess";
 import type { ComputerReach } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
@@ -62,6 +62,7 @@ import type { CheckWatcherHost } from "./checkWatch";
 import type { CrewmateSpec } from "./crewSession";
 import type { RunBatchFacts } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
+import type { AccountHeldNews } from "./idleAccountHolds";
 import type { AccountServeability } from "./idleLadder";
 import type { PersonalBriefFacts } from "./intentBrief";
 import type { BoundJob } from "./jobWakes";
@@ -270,6 +271,11 @@ export type AccountAttachment = {
    * subscription: one of this Mac's by its id, a computer's by its key there.
    */
   accessOf?(accountId: string): ClaudeAccessSource | undefined;
+  /**
+   * The refusal of an address Claude Code's settings name that keeps this
+   * Mac's accounts for the provider from serving, when one stands.
+   */
+  gatewayRefusal?(piProviderId: string): GatewayRefusal | undefined;
   /**
    * What a pick reads of the accounts on the computer the task runs on
    * (absent or null, this Mac), as one comparable string - each account,
@@ -524,6 +530,8 @@ export type CrewSupervisorOptions = {
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   workspace: WorkspaceService;
+  /** The default branch the project's host names now (`branchProjectMergesInto`); the folder's own reading without it. */
+  hostDefaultBranch?: import("./projectBranch").HostDefaultBranch;
   /**
    * This computer's git endpoint's list of the branches each task created
    * through it, which a move carries both ways (docs/forge.md, "Crew git
@@ -635,9 +643,10 @@ export type CrewSupervisorOptions = {
     seat: (accountKey: string) => boolean;
   };
   /**
-   * Whether each account serves, and the cut-off standing on it (the
-   * cut-off contract): a lane is held while a cut-off stands on its
-   * account, and the Firstmate hears the cut-off once and its end once.
+   * Whether each account serves, the cut-off standing on it, and what its
+   * own settings and reading stop (docs/quota.md, "An account that takes no
+   * turn"): either holds the account's lanes, and the Firstmate hears the
+   * hold once and its end once.
    * Absent = no account is ever held.
    */
   serveability?: AccountServeability;
@@ -660,6 +669,8 @@ export type CrewSupervisorOptions = {
    * held.
    */
   costLimits?: import("./costLimits").CostLimitFacts;
+  /** An account began to hold crew work that waits on it, once per hold (`AccountHolds`); absent, only the first mate hears. */
+  accountHeld?: (news: AccountHeldNews) => void;
   /** Records per-turn usage for burn tracking (D-18), per account. */
   recordUsage?: (input: {
     taskId: string;

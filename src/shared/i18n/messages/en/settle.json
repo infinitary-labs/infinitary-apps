@@ -135,6 +135,7 @@
   "settleHoldOfferChecking": "the app is still checking whether this merge needs your answer - try again shortly",
   "settleHoldOpenQuestion": "a question about it is waiting for your answer - answer it, or press Merge yourself",
   "settleHoldOperationTask": "it delivers an operation, not code, so there is nothing to merge",
+  "settleHoldOtherBase": "its pull request goes into {base}, not {into}, the branch set for its work",
   "settleHoldOtherChange": "its change is not the one you approved",
   "settleHoldOtherPull": "its pull request is not the one you approved",
   "settleHoldPersonalDiscard": "it builds in place on your personal workspace, so there is nothing to discard",

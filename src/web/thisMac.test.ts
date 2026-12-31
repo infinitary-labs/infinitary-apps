@@ -35,6 +35,7 @@ const said = (welcome: DoorWelcome | null) =>
     heardAt: 1,
     caughtUp: 0,
     linkBack: 1,
+    behind: true,
     signIn: "return-1",
   });
 

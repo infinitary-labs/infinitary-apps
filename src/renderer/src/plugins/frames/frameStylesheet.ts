@@ -428,6 +428,17 @@ export const FRAME_BASE_STYLE = `
   .inf-foot-ref { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap; }
   .inf-foot-ref a, .inf-foot-ref [data-fact="lines"] { font-family: var(--font-mono); }
   .inf-foot-ref > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  /* On a card its window cuts off, the facts take one line (docs/card-authoring.md,
+     "The fact strip"): the change's name gives way, and with less than 120px left
+     for it the reference takes a line of its own. The name reads left to right in
+     every language, so its end is what a right-to-left card shortens. */
+  html[data-inf-facts-cut] .inf-foot-states { display: contents; }
+  html[data-inf-facts-cut] .inf-foot-ref { flex: 1 1 min-content; flex-wrap: nowrap; justify-content: flex-end; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact] { flex: none; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="project"] { display: none; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="into"] { flex: 0 1 auto; min-width: 0; }
+  html[data-inf-facts-cut] .inf-foot-ref > [data-fact="change"] { flex: 1 1 auto; width: var(--inf-foot-change, 120px); max-width: max-content; min-width: 0; border-radius: var(--radius-s); direction: ltr; }
+  .inf-foot-ref:has([data-fact="change"]:focus-visible, [data-fact="change"] :focus-visible) ~ .inf-foot-whole { display: block; }
   .inf-facts > .inf-foot-needs { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; padding-inline-start: var(--space-4); }
   /* Why a state needs the captain, such as the batch's own words, wrapped whole (INF-3208). */
   .inf-foot-why { margin: 0; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }

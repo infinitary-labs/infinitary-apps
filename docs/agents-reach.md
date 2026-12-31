@@ -214,6 +214,7 @@ What it says reaches the first mate between `reader-data` marks (`src/core/orche
   button and option labels and the words in what a button does or waits for,
   stay as written on the captain's screens and are marked where an agent reads them:
   a card read,
+  the notes a card read says were sent with a choice (`servedChoiceNotes`),
   the open-work read,
   the `tasks` query by key with its card,
   the captain's closing choice and the wake that answers or undoes it,

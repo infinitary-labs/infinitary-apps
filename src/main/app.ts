@@ -186,6 +186,7 @@ import {
 } from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
+import { WindowWaits } from "./windowWaits";
 import { workContext, workEntryStart, workKeepsOwnCopy } from "./workContext";
 
 /**
@@ -1134,7 +1135,9 @@ export async function startApp(
       // browsers (docs/browser-door.md, "Frames"); made below, after the connection starts.
       let frameHosts: FrameHosts | null = null;
       const browserFrames = new BrowserFrames(() => frameHosts);
+      const waits = new WindowWaits(appPathsFor(dataDir).windowWaitsPath, app.getVersion());
       const shell: Shell = new Shell({
+        waits,
         keyReminders: () => keyReminders,
         chooseBrowserFiles: host.browser?.chooseFiles,
         ...(host.unsentWords ? { unsentWords: host.unsentWords } : {}),
@@ -1625,6 +1628,7 @@ export async function startApp(
         isRelease,
         pageArguments,
         keyReminders: reminders,
+        waits,
       });
       followReleaseNotes = opened.followReleaseNotes;
       reopen = opened.reopen;

@@ -293,6 +293,13 @@ function closesEndWithTheCase(supervisor: CrewSupervisor, workspace: WorkspaceSe
   });
 }
 
+/**
+ * The default branch a project's host names, as the app asks its host (src/core/orchestrator/homeCrew.ts).
+ * Without it a merge card's branch is read by git in the project's folder, on the real clock, which
+ * `tick` never waits for: whether a card named the branch then depended on the computer's load.
+ */
+const hostDefaultBranch = async () => "main";
+
 export function reboot(
   over: RebootOver,
   open: (spec: SessionSpec) => Promise<ModelSession>,
@@ -315,6 +322,7 @@ export function reboot(
     broadcastEvent: () => {},
     broadcastCards: () => {},
     heldPartSince: (taskId, since) => new DecisionStore(over.db).heldPartSince(taskId, since),
+    hostDefaultBranch,
     ...given,
   });
   closesEndWithTheCase(supervisor, over.workspace);
@@ -405,6 +413,7 @@ export type SetupExtras = {
   /** A model's Settings name (`ModelSlots.nameOf`). */
   modelName?: (model: { provider: string; id: string }) => string;
   serveability?: AccountServeability;
+  accountHeld?: CrewSupervisorOptions["accountHeld"];
   /** Where the first mate's reading of a refusal holds an account (`CrewSupervisorOptions.refusals`). */
   refusals?: CrewSupervisorOptions["refusals"];
   quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
@@ -813,6 +822,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.bind ? { bind: extras.bind } : {}),
     workspace: realWorkspace ?? workspace,
     repos,
+    hostDefaultBranch,
     tasks,
     cardStore,
     inbox,
@@ -862,6 +872,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.noteCutOff ? { noteCutOff: extras.noteCutOff } : {}),
     ...(extras.modelName ? { modelName: extras.modelName } : {}),
     ...(extras.serveability ? { serveability: extras.serveability } : {}),
+    ...(extras.accountHeld ? { accountHeld: extras.accountHeld } : {}),
     ...(extras.refusals ? { refusals: extras.refusals } : {}),
     ...(extras.quotaGateCleared ? { quotaGateCleared: extras.quotaGateCleared } : {}),
     ...(extras.quotaGateRefValid ? { quotaGateRefValid: extras.quotaGateRefValid } : {}),

@@ -569,10 +569,15 @@ export type IntegrationBinding = {
   ) => Promise<string>;
   /**
    * Sign one connection in again in the person's browser (an MCP server's
-   * whose sign-in ended); throws words when it cannot. Its actions and
-   * rules stay as they were.
+   * whose sign-in ended), and try the new sign-in before it hands `commit`
+   * the save that puts it in the earlier one's place, as `editRuns` does.
+   * When it cannot, it throws words and the earlier one stays as it was.
    */
-  signInAgain?: (id: string, signIn: IntegrationSignInHandle) => Promise<void>;
+  signInAgain?: (
+    id: string,
+    signIn: IntegrationSignInHandle,
+    commit: (save: () => void) => void,
+  ) => Promise<void>;
   /**
    * Sign in where the person signs in in their own browser (Google's
    * loopback sign-in) and answer the connection's id once it comes back;

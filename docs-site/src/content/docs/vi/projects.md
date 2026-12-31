@@ -231,8 +231,9 @@ Một máy tính đã ghép nối được yêu cầu cập nhật trước khi 
 Một tên không phải là nhánh tại nơi lưu trữ dự án sẽ bị từ chối, và công việc không bắt đầu từ một nhánh khác thay thế.
 Một pull request bạn nhắm vào một nhánh khác vẫn được nhắm vào nhánh đó.
 Khi bạn chỉ định một nhánh cho một phần việc, tác vụ đó bắt đầu từ nhánh ấy và thay đổi của nó đi vào nhánh ấy.
+Kế hoạch bạn duyệt có thể chỉ định một nhánh cho từng phần: thẻ kế hoạch hiện nhánh đó dưới phần ấy, và khi bạn duyệt, nhánh mà kế hoạch nói là mới sẽ được tạo.
 Thay đổi đó mở pull request riêng và được gộp riêng khi bạn duyệt, kể cả khi dự án gộp theo lô.
-Phần chi tiết của tác vụ và thẻ gộp của nó ghi tên nhánh đó.
+Phần chi tiết của tác vụ ghi tên nhánh đó, và mọi thẻ gộp đều ghi tên nhánh mà thay đổi của nó đi vào.
 **Nơi chuyển các thay đổi** có các lựa chọn:
 
 - **Pull request**: mỗi thay đổi được đề xuất dưới dạng một pull request trên GitHub, GitLab hoặc Bitbucket.

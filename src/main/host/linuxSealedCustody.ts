@@ -33,6 +33,7 @@ const SLOTS = [
   "root",
   "authority-head",
   "task-uses-head",
+  "project-uses-head",
   "post-quantum",
   "forge-sign-ins",
 ] as const satisfies readonly CustodySlot[];

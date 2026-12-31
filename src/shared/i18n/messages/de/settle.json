@@ -135,6 +135,7 @@
   "settleHoldOfferChecking": "die App prüft noch, ob dieses Zusammenführen deine Antwort braucht – versuch es gleich noch einmal",
   "settleHoldOpenQuestion": "eine Frage dazu wartet auf deine Antwort – beantworte sie oder führe sie selbst zusammen",
   "settleHoldOperationTask": "sie liefert einen Vorgang, keinen Code, also gibt es nichts zusammenzuführen",
+  "settleHoldOtherBase": "ihr Pull Request geht in {base}, nicht in {into}, den für ihre Arbeit festgelegten Branch",
   "settleHoldOtherChange": "ihre Änderung ist nicht die, die du bestätigt hast",
   "settleHoldOtherPull": "ihr Pull Request ist nicht der, den du bestätigt hast",
   "settleHoldPersonalDiscard": "sie arbeitet direkt in deinem persönlichen Arbeitsbereich, also gibt es nichts zu verwerfen",

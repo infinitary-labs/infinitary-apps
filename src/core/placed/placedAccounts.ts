@@ -5,6 +5,8 @@ import { catalogEntry } from "@shared/providers";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { AccountSelectors } from "../computers/accountChoice";
 import { choiceThere, choiceWhateverUseOn, heldBySignIn } from "../computers/accountChoice";
+import type { StandingCutOff } from "../orchestrator/idleAccountHolds";
+import { type AccountStop, crewAccountStop } from "../quota/accountStops";
 import type { QuotaCatalogModel } from "../quota/auth";
 import {
   actualComputerPool,
@@ -26,7 +28,7 @@ export { accountKey, accountKeyOn, accountOnKey, parseAccountKey } from "./accou
  * What the crew reads of a computer's own sign-ins and accounts (docs/helper.md,
  * "Its own sign-ins"), from what that computer last said of them: the models
  * a task there is routed among, the account a conversation there is bound to,
- * and a cut-off standing on it. Never one of this Mac's own accounts.
+ * and what holds its crew work. Never one of this Mac's own accounts.
  */
 
 export type PlacedAccountsOptions = {
@@ -68,6 +70,7 @@ export class PlacedAccounts
       | "servingAccount"
       | "cutOffOf"
       | "modelHeldOf"
+      | "stopOf"
       | "knows"
       | "accountPlace"
       | "signInWait"
@@ -146,7 +149,7 @@ export class PlacedAccounts
     return session instanceof PlacedSession ? session.servingAccount() : undefined;
   }
 
-  cutOffOf(account: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined {
+  cutOffOf(account: string): StandingCutOff | undefined {
     const row = this.accountRow(account);
     return row ? standingCutOff(row, this.options.now()) : undefined;
   }
@@ -175,6 +178,12 @@ export class PlacedAccounts
           ...(hold.limit !== undefined ? { limit: hold.limit } : {}),
         }
       : undefined;
+  }
+
+  stopOf(account: string, model?: string): AccountStop | undefined {
+    const row = this.accountRow(account);
+    const allowance = this.options.saidSignIns?.(parseAccountKey(account)?.deviceId ?? "")?.quota;
+    return crewAccountStop(row, allowance, this.options.now(), model);
   }
 
   knows(account: string): boolean {

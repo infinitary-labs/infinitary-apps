@@ -4,8 +4,12 @@ import type { IntegrationAllowance, IntegrationAsk, PlaceFacts } from "@shared/w
 import type { ModeKeep } from "../yeses/outsideYeses";
 import type { PastAsks } from "./askStore";
 
-/** The allowance no longer binds: the person changed the action's rule, or the action changed. */
-export type EndedYes = "rule" | "changed";
+/**
+ * The allowance no longer binds: the person changed the action's rule, the
+ * action changed, or the connection was signed in again since, which the card
+ * says only as ended.
+ */
+export type EndedYes = "rule" | "changed" | "sign-in";
 
 /**
  * Why a task's call waits on the person's card (docs/integrations.md, "Why it
@@ -34,7 +38,7 @@ export function whyActionAsks(facts: {
         : "other-request",
     };
   const ended = allowances.at(-1)?.ended;
-  if (ended) return { reason: "ended", how: ended };
+  if (ended) return { reason: "ended", ...(ended === "sign-in" ? {} : { how: ended }) };
   const same = (ask: IntegrationAsk) =>
     ask.by === undefined &&
     ask.connection === facts.connection &&

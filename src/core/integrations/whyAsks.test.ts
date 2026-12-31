@@ -54,10 +54,13 @@ function fixture(mode: ApprovalMode = "full", verdict: ReviewVerdict = "allow") 
     bindings: [
       {
         kind: "github",
-        connections: () => [{ id: "octo", account: "sam", health: "ok", actions: [spec] }],
+        connections: () => [
+          { id: "octo", account: "sam", health: "ok", signIn: true, actions: [spec] },
+        ],
         check: async () => {},
         remove: () => {},
         call: async () => ({ text: "done" }),
+        signInAgain: async (_id, _signIn, commit) => commit(() => {}),
       },
     ],
     store: new IntegrationSettingsStore(join(scratchDir("infinitary-why-asks-"), "integrations")),
@@ -98,6 +101,7 @@ function fixture(mode: ApprovalMode = "full", verdict: ReviewVerdict = "allow") 
         integrations.setRule(row?.id ?? "", "write", on, row?.runsRevision);
       }
     },
+    signInAgain: () => integrations.signInAgain("octo"),
     changeAction: () => {
       spec = write("Make or remove anything through the GitHub REST API.");
     },
@@ -157,6 +161,27 @@ describe("Why an integration's card says it asks", () => {
     action.changeAction();
     expect(await action.asks(...CHANGE)).toBe(
       "Your yes to this task ended when the action changed.",
+    );
+  });
+
+  // Intent: INF-23259, signing in again ends a task's yes, and INF-18859's real reason: the person
+  // who signed in again changed no rule, so the card may not say they did.
+  it("blames no Settings change for a yes that signing in again ended", async () => {
+    for (const ruleChangedToo of [false, true]) {
+      const f = fixture();
+      await f.asks(...CHANGE);
+      await f.press("task");
+      await f.signInAgain();
+      if (ruleChangedToo) f.changeRule();
+      expect(await f.asks(...CHANGE)).toBe("Your earlier yes to this task has ended.");
+    }
+    const since = fixture();
+    await since.signInAgain();
+    await since.asks(...CHANGE);
+    await since.press("task");
+    since.changeRule();
+    expect(await since.asks(...CHANGE)).toBe(
+      "Your yes to this task ended when you changed this action's rule in Settings.",
     );
   });
 

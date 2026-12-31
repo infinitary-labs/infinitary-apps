@@ -168,6 +168,7 @@ describe("the Windows request gate leaves existing checks runnable", () => {
       jobStarts(
         job.if,
         {
+          github: { event_name: "workflow_dispatch", event: {} },
           inputs: { hosted, update_check: id === "update" },
           needs: { build: { result: buildResult }, "wait-for-batch": { result: gateResult } },
         },

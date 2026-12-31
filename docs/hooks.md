@@ -44,6 +44,31 @@ A source that changed since, in its command, matcher, time limit or any file's b
 Turn on names the fingerprint of what the person saw, and the home refuses it when the source changed since.
 The kept copies cross with the record in a home move and stream to each computer that keeps a copy of it (`RECORD_ROOTS`, [devices](devices.md)).
 
+### Paths on Windows
+
+On Windows `cmd.exe` runs a hook's line, so Infinitary reads a path in it as `cmd.exe` does (`fromProjectOnWindows`, `src/core/hooks/hookCommand.ts`):
+
+- A relative path follows the rule above with either slash.
+  `scripts\guard.cmd`,
+  `.\guard.cmd` and `node scripts\guard.js` name the project folder's file as `scripts/guard.cmd` does,
+  and so does a path from a drive's current folder,
+  such as `C:scripts\guard.cmd`.
+  Its kept copy runs, or the hook is Not run.
+- `%CLAUDE_PROJECT_DIR%` and `%CD%` before a slash name the project's folder, and `~\` the home folder, for a kept copy.
+- `cmd.exe` expands neither `~` nor `$HOME`, nor a `%NAME%` the computer does not have, so a path under one of those that has no kept copy is Not run.
+- A path under a variable the computer has, such as `%USERPROFILE%\hooks\guard.cmd`, runs the file it leads to, with no kept copy and no fingerprint; one written with `/` is Not run.
+
+The computer that runs a line reads it once more (`windowsWorkingCopyWord`),
+since a line may have been kept on a Mac or Linux computer,
+where `\` parts no folders,
+or by a version that did not read its path.
+A hook whose line names a project file there with no kept copy stops every call it covers,
+and fails every result after one,
+with words that name the file,
+until the person turns it on again with a path that has a kept copy or a full path,
+or turns it off.
+An organization's hook is read by the same rule, so one that names such a file is refused as "An organization's hooks" says.
+
 ## An organization's hooks
 
 An administrator sets hooks in the policy key `hooks`, in Claude Code's own `hooks` shape ([administrator policy](managed-policy.md)), so a company's Claude Code hooks carry over unchanged.
@@ -52,7 +77,18 @@ Infinitary reads them from its own policy, never from Claude Code's settings fil
 
 Each `command` hook at `PreToolUse` or `PostToolUse` runs ahead of the person's hooks at every crewmate call it covers, whether or not Hooks is on (`organizationRuns`, `src/core/hooks/organizationHooks.ts`).
 It runs as written, with no kept copy, since the administrator installed what it runs: each program the line runs, and each script a shell or interpreter it names runs, is an absolute path, and no word names a file from the project's folder (`organizationCommandProblem`, `src/core/hooks/hookCommand.ts`).
-A hook written another way stops every call it covers, and fails every result after one, rather than being left out, so a policy written wrong fails closed: a command that is missing, not absolute or from the project's folder, a matcher that is not a regular expression (it then covers every call), a time limit not between 1 second and 10 minutes, or `args`.
+A hook written another way stops every call it covers,
+and fails every result after one,
+rather than being left out,
+so a policy written wrong fails closed:
+a command that is missing,
+not absolute or from the project's folder,
+a matcher that is not a regular expression (it then covers every call),
+a time limit not between 1 second and 10 minutes,
+`args`,
+or a `shell` other than `bash`,
+`shell` with a value that is not text included.
+With no `shell`, or `bash`, the line runs in the system shell ("Where it runs").
 Another event or hook type is listed as Not run and does nothing.
 Infinitary does not read Claude Code's `if` filter: such a hook runs on every call its matcher covers, and its Settings row shows the rule and says so.
 Its answers are read as the person's are ("Answers"), except on Claude for a hook left to the client (below); an organization's stop or ask is the answer without the person's hooks running, and after a call the organization's hooks run first and every hook still runs.
@@ -100,7 +136,22 @@ A hook's stop, ask or failed result is a line on the task's timeline, with step 
 
 Hooks run on the computer that runs the crewmate, under its task's process root, with the system shell (`runHook`, `src/core/hooks/hookRunner.ts`).
 On Windows that shell is `cmd.exe`, which answers a program it cannot find or start with exit 1, the code a hook's own failure gives, where `sh` answers 126 or 127.
-So before a line runs there, the runner looks for the program of its last command, the one whose exit is the line's, as `cmd.exe` finds it: at the path the line names, or in the working copy and then each folder of the search path, each with the endings `PATHEXT` names (`missingWindowsProgram`, `src/core/hooks/windowsProgram.ts`); a program it does not find is a hook that cannot start.
+So before a line runs there,
+the runner looks for the program of its last command,
+the one whose exit is the line's,
+as `cmd.exe` finds it:
+at the path the line names,
+or,
+for a name with no folder,
+in each folder of the search path,
+each with the endings `PATHEXT` names (`missingWindowsProgram`,
+`src/core/hooks/windowsProgram.ts`);
+a program it does not find is a hook that cannot start.
+A program named with no folder comes from the search path alone,
+never from the crewmate's working copy:
+the line runs with Windows' search of the folder it runs in turned off,
+and with only the search path's entries that are full paths (`searchPathOnly`).
+A program a line hands to `start` is Windows' to find, so such a line names it by its full path.
 `cmd.exe` runs only a line's first line, so only that line is read.
 The runner leaves the line to `cmd.exe` when its program is one of `cmd.exe`'s own commands, is named through a variable, an escape or a wildcard, or comes after another command without an absolute path, since an earlier `cd` or `set PATH` can move it.
 A program that is there but cannot start, such as a damaged one, answers exit 1 and lets the call go on.

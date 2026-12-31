@@ -1168,6 +1168,7 @@
   "recordPolicyThisTask": "هذه المهمة",
   "recordPushedBranch": "دُفع الفرع {change}.",
   "recordRecordedDetails": "التفاصيل المسجّلة",
+  "recordReopenPlan": "إعادة فتح الخطة",
   "recordReplied": "رددت في «{title}»: {words}",
   "recordRepliedNoWords": "رددت في «{title}».",
   "recordRepliedNoWordsUntitled": "رددت في بطاقة.",

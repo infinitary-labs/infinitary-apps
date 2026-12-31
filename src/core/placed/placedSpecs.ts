@@ -300,6 +300,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     },
     instructions: spec.instructions.base,
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
+    // Set only for a computer that lists `builder-text` (`CrewSessions.openBound`).
+    ...(spec.callbacks?.guides === "builder" ? { builderText: true } : {}),
+    ...(spec.withoutSource ? { withoutSource: true } : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
     ...(spec.runbooks
       ? { runbooks: runbooksThere(spec.runbooks, takes.listsChange(deviceId, PROJECT_RUNBOOKS)) }

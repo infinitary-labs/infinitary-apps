@@ -5,8 +5,10 @@ import * as m from "@shared/i18n/messages.generated";
 import { type IntegrationsView, mcpOwnAppReturn } from "@shared/integrations";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
+import { deferred } from "../../../../../tests/helpers/deferred";
 import { allowIntegrationReads } from "../../../../../tests/helpers/integrationApprovals";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
+import { serviceIn } from "../../../../../tests/helpers/mcpIntegrationHome";
 import { serveSignInNotes } from "../../../../../tests/helpers/mcpSignInStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../../../hostEnv";
@@ -217,6 +219,55 @@ describe("an MCP server that signs in only with the person's own app", () => {
       await world.service.remove("mcp-notes");
       expect(await world.secrets.entries()).toEqual([]);
       expect(existsSync(join(world.root, "mcp-sign-in-apps.json"))).toBe(false);
+    },
+  );
+
+  // Review INF-23432: the app closing while the server was asked to end a
+  // sign-in left its lasting key in Secrets, on no row that could forget it.
+  it.each([
+    { ending: "signing in again", left: ["Notes sign-in", "Notes sign-in app"] },
+    { ending: "removing the server", left: [] },
+  ])(
+    "forgets at the next start the keys of a sign-in $ending was ending as the app closed",
+    async ({ ending, left }) => {
+      const world = await ownAppWorld({ secret: APP_SECRET, clientAuth: "client_secret_post" });
+      await world.add({ clientId: APP_ID, clientSecret: APP_SECRET });
+      const { keys } = world.secrets;
+      const use = keys.use.bind(keys);
+      const [asked, answered] = [deferred<void>(), deferred<void>()];
+      keys.use = async (input) => {
+        if ((input.input as { op?: string }).op === "revoke") {
+          asked.resolve();
+          await answered.promise;
+        }
+        return use(input);
+      };
+      const running =
+        ending === "removing the server"
+          ? world.service.remove("mcp-notes")
+          : world.service.signInAgain("mcp-notes");
+      await asked.promise;
+      expect(await world.secrets.entries()).toHaveLength(left.length + (left.length ? 1 : 2));
+
+      const next = serviceIn(world.root, world.secrets.restart());
+      closing.push(next.close, () => next.service.dispose());
+      await next.binding.moveKeys();
+
+      const entries = await world.secrets.entries();
+      expect(entries.map((entry) => entry.label).sort()).toEqual(left);
+      const saved = JSON.parse(readFileSync(join(world.root, "mcp-sign-ins.json"), "utf8"));
+      expect(saved.signIns.map((one: McpSavedSignIn) => one.id)).toEqual(
+        left.length ? ["mcp-notes"] : [],
+      );
+      // The app's secret, which both sign-ins shared, still renews the one that is left.
+      if (left.length) {
+        allowIntegrationReads(next.service);
+        const list = await next.service.call(task, "Notes", "list_notes", {}, "To read the notes.");
+        expect(list.refused).toBeUndefined();
+        expect(world.standIn.renewals).toHaveLength(1);
+      }
+      answered.resolve();
+      await running;
     },
   );
 

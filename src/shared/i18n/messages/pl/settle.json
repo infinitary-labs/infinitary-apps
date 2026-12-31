@@ -151,6 +151,7 @@
   "settleHoldOfferChecking": "aplikacja jeszcze sprawdza, czy to scalenie wymaga twojej odpowiedzi – spróbuj ponownie za chwilę",
   "settleHoldOpenQuestion": "pytanie o nią czeka na twoją odpowiedź – odpowiedz na nie albo scal ją sam",
   "settleHoldOperationTask": "jej wynikiem jest operacja, a nie kod, więc nie ma czego scalać",
+  "settleHoldOtherBase": "jej pull request trafia do {base}, a nie do {into}, gałęzi ustalonej dla tej pracy",
   "settleHoldOtherChange": "jej zmiana nie jest tą, którą zatwierdzono",
   "settleHoldOtherPull": "jej pull request nie jest tym, który zatwierdzono",
   "settleHoldPersonalDiscard": "pracuje bezpośrednio w twoim osobistym obszarze pracy, więc nie ma czego odrzucać",

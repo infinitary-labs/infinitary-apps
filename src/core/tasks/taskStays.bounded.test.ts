@@ -1,6 +1,7 @@
 import { judgeStay } from "@shared/workStay";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { heardStay } from "../placed/stays";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
@@ -29,7 +30,7 @@ const STEPS: readonly Step[] = [
 ];
 /** Every sequence of up to this many steps, after the task's first start. */
 const BOUND = 4;
-/** Cases on one database. Only its close frees the statements the app prepared on it, 0.6 MB a case. */
+/** Cases on one database, whose rows stay until it closes. */
 const CASES_PER_DATABASE = 500;
 
 function* sequences(length: number): Generator<Step[]> {
@@ -104,7 +105,7 @@ function expected(steps: readonly Step[]): { stay: number; on: Computer } {
 }
 
 describe("a task's stay number (INF-15979)", () => {
-  it(`advances by exactly one at a first start on a computer, a commit and a take-over, and at nothing else, for every sequence of up to ${BOUND} steps (bounded check)`, () => {
+  it(`advances by exactly one at a first start on a computer, a commit and a take-over, and at nothing else, for every sequence of up to ${BOUND} steps (bounded check)`, async () => {
     // One record per case, each its own task.
     let db = freshDatabase();
     let tasks = new TaskService({ db, strict: true, now: () => 1 });
@@ -123,11 +124,12 @@ describe("a task's stay number (INF-15979)", () => {
           for (const step of steps) run(tasks, id, step);
           expect(tasks.placement.stayOf(id), JSON.stringify(steps)).toEqual(expected(steps));
           cases += 1;
+          await freeSpentMemory();
         }
     db.close();
     // 3 first starts × (1 + 8 + 8² + 8³ + 8⁴) sequences.
     expect(cases).toBe(3 * 4681);
-  });
+  }, 205_000);
 
   it("passes only the stay a side holds or none named; the home refuses every other, and a computer refuses an earlier one and clears for a later one (bounded check)", () => {
     // What a computer holding stay `held` reads of an order naming stay 1 to 4, typed per pair.

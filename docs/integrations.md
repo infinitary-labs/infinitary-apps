@@ -219,7 +219,12 @@ and a removal's says so;
 a card with no task keeps Allow a change on GitHub? or Allow a removal on GitHub?
 Calendar's `create_event` and `update_event` use the calendar, primary when omitted, and whom `send_updates` notifies; Gmail's `send_message` uses its recipients, to and cc together in any order.
 Every other action, and every MCP server's, is covered whole on its connection.
-The choice runs the call and keeps an `IntegrationAllowance` on the task (`delivery.integrationAllowances`), bound to the connection reference, the action's signature and the action's rule mark (`rule-marks.json`, renewed by every change of the action's rule or switch, Always allow's click included).
+The choice runs the call and keeps an `IntegrationAllowance` on the task (`delivery.integrationAllowances`),
+bound to the connection reference,
+the action's signature and the action's rule mark (`rule-marks.json`,
+renewed by every change of the action's rule or switch,
+Always allow's click included,
+and for every action at once by signing the connection in again).
 The crewmate's later call that one covers runs at once, after the Off, input and key checks, and every ask of that task already waiting inside it on a card that is up, the card that comes up after the click included, runs on the same click, leaving its card; an ask on a card still waiting its turn waits for that card.
 A crewmate's call that no yes covers may still run once when the person turned on Screen approval requests ("Inside a job you allowed").
 The task's timeline keeps one line naming the allowance, and `write-answered` tells the crewmate what it covers.
@@ -412,7 +417,8 @@ Remove in Settings, turning the action off, changing its rule, removing or repla
 Settings shows an action's state as a keyboard-reachable choice between Asks you and Always allowed, beside its independent Off switch, under its group's line ("Group rules"); on a connection whose place asks itself, Always allowed reads as that place asking, such as Google asks, under a line over the actions saying Infinitary does not ask there (`IntegrationRule.tsx`).
 A press shows its new choice at once while the core keeps it, the newest of several quick presses stays shown whichever answer comes last, and a refusal puts the choice back with the tab saying why (`IntegrationsTab.tsx`).
 A server can list hundreds of actions, so drawing a connection's actions reads each rule file once however many there are (`RuleReads`), a press answers with the one view it pushed, and only an action line whose content changed draws again.
-A crewmate's list and show of a connection read its rule files the same way, and signing a connection in again ends Always allow on all its actions with one write of each rule file and one pushed view (`writeRules`).
+A crewmate's list and show of a connection read its rule files the same way,
+and signing a connection in again ends every yes on it with one write of each rule file and one pushed view (`IntegrationYeses.endAll`).
 Under each action it lists the places Always allow here keeps, each with a Remove button, and under the actions each open task's Allow for this task, by task (`inf:integrations:places`, `inf:integrations:forget-place`, `IntegrationPlaces.tsx`).
 On a forge connection with a `write` action it then lists where directions heard from the captain let a crewmate's write go when it names one: one line per project with how many, then one for Everywhere, each with a Show button opening those directions in Knowledge (`IntegrationPlacesView.directions`, `directionYeses.ts`, `DirectionYeses`); an older view leaves the lines out.
 The rule choice and the group press are captain-only catalog actions; the first mate cannot grant itself access by changing Settings.
@@ -448,7 +454,8 @@ Automatic review sent it to the captain;
 this task has a yes for this action, in another place,
 or one that does not cover this request, such as a removal in the project whose changes it covers;
 its yes ended,
-by a Settings change or because the action changed;
+by a Settings change or because the action changed,
+or, said only as ended, since the connection was signed in again;
 its last yes was Only this time;
 or it is the task's first,
 with how many other tasks of the project were allowed the same today.
@@ -637,6 +644,22 @@ Each successful addition through Settings or `app_change` keeps its own complete
 The binding speaks MCP through the SDK's second version (`@modelcontextprotocol/client`), which reaches a server in either protocol era, the 2025 one or 2026-07-28's; the first version stays for the in-process Claude tool server.
 It asks an address which era it speaks with a version probe that waits 10 seconds (`PROBE_WAIT_MS`) for an answer carrying the probe's own id; with none, it connects again the older way, as a 2025-era server, before calling the server unreachable, since a 2025-era server may answer the unknown probe with another id (#1379).
 A program's probe needs no such step: the library already treats a program's silence as the 2025 era.
+The library wraps a request that fails during an address's probe in an error of its own,
+so the binding words the refusal from the error beneath it (`wordsOf` in `mcpRefusals.ts`):
+an address that refuses the connection could not be reached,
+and a certificate the normal roots do not vouch for could not be verified (INF-10299).
+Revision 2026-07-28 asks a server to send `ttlMs` and `cacheScope` with each list of tools,
+prompts,
+resources and resource templates and with each resource read,
+and some servers leave them out (#2548).
+The library refuses such an answer,
+though it fills both in for `server/discover`,
+so `patches/@modelcontextprotocol__client@2.3.1.patch` gives the five the same defaults,
+`ttlMs` 0 and `cacheScope` `private`:
+nothing is kept from an answer that does not say it may be.
+Google's connections use the same client.
+A new version of the library needs the patch made again until the library reads these answers itself; `mcpIntegration.noHints.test.ts` fails without it.
+An answer that leaves out `resultType` is still refused.
 What it runs is read by no shell (`runs.ts`): quotes group words, leading `NAME=value` words set the program's environment, and a pipe, a redirect, a `$` or a backtick is refused in words.
 A backslash escapes the next character, as a shell's does, except on Windows, where it is part of the word inside quotes or out, so a path is written as Windows writes it and a `"` inside a word goes in single quotes.
 The form's hint says to put a path with spaces in quotes.
@@ -670,6 +693,15 @@ A saved server that breaks it stays listed with Remove, its row saying why (`hel
 The app's own loopback listeners - the sign-in's way back, the task channel and the tool server - are not MCP addresses and stay as they are.
 An administrator's `allowedMcpServers` and `deniedMcpTools` (`docs/managed-policy.md`, "MCP servers") hold every MCP connection - these servers, Slack's and Google's services - to the servers they allow and refuse the tools they deny: `add` and Edit command refuse a server they do not allow before connecting, a saved one is listed blocked (`held: "server-policy"`) and never starts, and a denied tool is marked and refused at the integrations service (`checked`, a kept ask's send) and the binding's `call`, a task's calls under that task's policy.
 Adding connects at once and keeps the server's own list (the captain's q7, "trust the server's list and show it after"): each tool is an action under the name it had when first seen, in snake case, with the server's own JSON Schema as its input, and a server that cannot connect is refused with why and leaves no row.
+The refusal says a program stopped only when its connection ended;
+a program still running did not answer as an MCP server,
+with what it wrote to stderr beside the reason,
+and a server that answered with an error is quoted (`wordsOf` in `mcpRefusals.ts`).
+A saved server that did not connect, or whose lists could not be read, says "could not connect" on its row, whether or not it was reached.
+A refused addition and a failed Check now each write one `[integrations]` warning to the app's log naming the server and the library's reason (`loggedWhy`):
+a server's error is its code alone,
+and a program's stderr is left out,
+since either can hold a key.
 A tool the server marks read-only (`readOnlyHint`) reads; every other tool changes.
 A server that declares resources gains one more read, `read_resource`, which reads one by its address, and keeps it while it lists none.
 Its description is fixed, "Read one of the server's resources by its address.", and the first 20 addresses the server offers, each with its title, ride beside it in the action's `offers`, which the crew reads after the description in `show` and no yes binds (`actionSignature`), so a resource the server adds or drops keeps the action's Always allow and a task's allowance.
@@ -741,8 +773,29 @@ A file that is not a list of sign-ins is left as it is, and a sign-in made while
 Renewal runs through the `mcp-sign-in` broker inside Secrets with no card, as the sign-in's own use ("Keys"): before the access key runs out, and once when the server refuses a request; a renewal that hands a new lasting key replaces it in place.
 The server refusing the lasting key, or refusing a request again with a key just renewed, signs the row out: it shows "needs a sign-in again" with Sign in again on the row and in its menu (`inf:integrations:sign-in-again`), and a call answers that the captain signs in again in Settings.
 Signing in again keeps the action switches, ends Always allow on each action, and forgets the earlier sign-in once the new one is kept.
+The new sign-in is tried first beside the earlier one,
+which carries calls until then:
+once the server answers and lists its tools and resources with it,
+one step ends every yes given under the earlier one (Always allow,
+its places,
+the group rules and each task's Allow for this task) and puts the new one in its place (`takePlace` in `mcpSignIns.ts`).
+When the server refuses it or a list fails,
+or the person cancels,
+it is undone instead:
+every key it was given is revoked and leaves Secrets,
+the earlier sign-in and its yeses stay as they were,
+and Settings says why.
+A call checked, or a click made on its card, before that step and not yet sent refuses after it (`SignInTurns`),
+and a request already at the server is never sent again with the new sign-in's key,
+so a yes never lets a call run under another sign-in than its own.
+The server refusing such a request, or an event's look under the earlier key, ends that request alone:
+only a refusal of the sign-in the row holds now signs it out (`signedOut` in `mcpSignIns.ts`).
 Sign in again pressed twice keeps the later press's sign-in: the earlier one, once its wait ended, takes back only its own keys and pending sign-in, never the later one's, however late its browser or its server answers.
 Removing the server revokes its keys at the sign-in where it offers revocation (RFC 7009) and forgets them in Secrets either way.
+A sign-in removed or replaced stays in `mcp-sign-ins.json`, under an id no server has, until both are done (`endSignIn`):
+an app that closes before then forgets its keys in Secrets at its next start,
+except one another sign-in still names,
+and asks the server for no revocation again.
 A revocation does not take the registered app off every service's list, and Notion kept listing such entries.
 So after Remove, and after Sign in again on a row signed in before, Settings says where to clear Infinitary at the service (`src/renderer/src/settings/mcpLeftover.ts`).
 For Notion's address it names Disconnect under Manage workspace clients in Notion's MCP settings, since Remove under Enabled clients left such entries listed.
@@ -1699,9 +1752,22 @@ The panel caller's cases in `service.test.ts` list and show only what a manifest
 `src/core/integrations/providers/mcp/runs.bounded.test.ts` reads every Runs word on Windows up to five characters back as written, unquoted, in double quotes and in single quotes, and with its keys moved to Secrets, and holds a backslash escaping as a shell's does on a Mac or Linux; `program.test.ts` beside it finds a program among a Windows runner's own Node folder and PATHEXT, by path and by name, and refuses each file Windows would open with an app; `windowsRuns.integration.test.ts` adds a stand-in server on Windows from each way a person there writes Runs and refuses a script with no #! line before anything starts.
 `mcpIntegration.signIn.test.ts` signs in to a stand-in server that asks for one (`tests/helpers/mcpSignInStandIn.ts`) in both eras: the keys reach Secrets and no file, the view or the answer, the access key renews before it runs out and after a refusal, a refused lasting key signs the row out and Sign in again ends Always allow, removal revokes, a declined or cancelled sign-in keeps nothing, the page opens again, a sign-in that will not register Infinitary is refused, an app given a key of its own renews with it either way the sign-in takes it, a document naming an address in a private network or over plain http is refused before the browser opens, Cancel ends a sign-in whose document never answers, a server refusing the sign-in just made keeps nothing, the name is escaped on the browser's page, the first mate's add opens no browser, and a sign-in whose server is gone is forgotten at launch; its address cases refuse a private address, plain http and a redirect.
 `tests/browser/integrations-mcp-refill.test.tsx` opens the MCP form from a card while another server's sign-in waits and finds the new server's fields with Connect, no wait and one cancel naming the earlier form's attempt, and the earlier server's late answer leaves the new form open, and `tests/browser/integrations-mcp-refill-older-home.test.tsx` finds Connect and no cancel for a home that knows no attempts; `src/core/integrations/providers/signInEnded.test.ts` ends a sign-in's wait just as its browser comes back - by Cancel or by another server's sign-in - and finds no MCP server, Google sign-in or key kept, an MCP server's earlier sign-in still in place, the later of two Sign in again presses kept whichever answers last, its first look at the server included, and an earlier Google sign-in still connected when a new one's wait ends before or while it would replace it, or before a failed one takes the wait, still working for the same account, and a failed one that took its wait says why it failed when Cancel comes while Google forgets the grant; `src/core/integrations/service.test.ts` ends and reopens a sign-in only by the attempt it was for; `src/core/connection/signInAttemptCompatibility.test.ts` reads a waiting sign-in as an older view and a current one do; `src/core/orchestrator/firstmateAgent.mcpOffers.test.ts` puts two servers' offers on two cards, and runs every order of a steered message, its read and the offer, up to four steps, on a captain's wake and on a report with and without the captain's words: the offer goes up only once the turn holds the captain's words the model read.
+`mcpIntegration.signInAgain.bounded.test.ts` signs in again in both eras while the first list of tools or of resources answers 503 or 401,
+finding the new sign-in undone whole and Settings' words saying why,
+and then checks the rule on yeses and sign-ins over each way a sign-in again can end and each point at which a call can be made or its card clicked meanwhile,
+and with a call let go up to 20 steps of the app's own queue after the new sign-in may be kept.
+It also refuses a handshake of the earlier sign-in, asked again with a key just renewed, once the new one is kept,
+and renews the new one's key as it is kept,
+and finds the row connected with the new sign-in's key in use.
+`slackEvents.test.ts` and `xEvents.test.ts` refuse an event's look the same way,
+and `ownApp.test.ts` closes the app while a sign-in is being revoked, by Sign in again and by Remove, and finds its keys gone from Secrets after the next start and the app's shared secret kept.
 `src/core/secrets/programBroker.test.ts` starts nothing once the program changed after its use was prepared, still starts after its data file changed, and hides the key in a failed start's words.
 `tests/e2e/integrations-mcp.spec.ts` adds the stand-in by keyboard, reads through an Always allow card, refuses one change with Not now, runs another with Only this time, and changes the read’s state by keyboard; it also opens Edit command from the menu at the end of the row, verifies focus on Runs, and checks that Escape closes the editor and returns focus to the menu button.
 It then adds the stand-in that asks for a sign-in by keyboard, signs in through the stand-in's page, and sees the row open on its tools.
+`mcpIntegration.noHints.test.ts` and `tests/e2e/integrations-mcp-no-hints.spec.ts` add servers that leave `ttlMs` and `cacheScope` out,
+by address and as a program,
+and keep a saved one that moves to revision 2026-07-28 connected;
+the unit file also holds the refusal's words and the log lines.
 `src/core/integrations/providers/google/googleIntegration.test.ts` signs in to a stand-in Google (`tests/helpers/googleStandIn.ts`,
 its sign-in answering in Google's documented shapes,
 its revoke ending every lasting key one account gave the same client,

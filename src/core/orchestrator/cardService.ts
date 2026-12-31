@@ -146,6 +146,7 @@ export class CardService {
   private readonly stage = new CardStage();
   /** A held merge card's recheck is queued for after the current record change. */
   private heldRecheck: ReturnType<typeof setImmediate> | undefined;
+  private disposed = false;
   private readonly evidence: CardEvidence;
   readonly threads: CardThreads;
   private readonly emits: CardEmits;
@@ -361,9 +362,11 @@ export class CardService {
   private heldNotes = "";
 
   dispose(): void {
+    this.disposed = true;
     this.unsubscribeTasks();
     this.unsubscribeMessages?.();
     this.order.dispose();
+    this.factsRefresh.stop();
     this.push.dispose();
     if (this.heldRecheck) clearImmediate(this.heldRecheck);
     this.heldRecheck = undefined;
@@ -376,7 +379,14 @@ export class CardService {
    * from the task change seam, so it writes no task itself.
    */
   refreshSettleFacts(taskIds?: readonly string[]): void {
+    // A fact read from git can land after the app closed its database.
+    if (this.disposed) return;
     this.factsRefresh.refresh(taskIds);
+  }
+
+  /** The same for every open card, over turns `turn` runs one by one (`CardFactsRefresh`). */
+  refreshSettleFactsInTurns(turn: <R>(run: () => R) => R): Promise<void> {
+    return this.factsRefresh.refreshInTurns(turn);
   }
 
   /**

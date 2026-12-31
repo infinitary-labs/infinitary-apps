@@ -1391,6 +1391,7 @@
   "settingsHooksProblemMatcher": "它的比對器不是 Infinitary 能讀懂的模式，所以會停止每次呼叫。",
   "settingsHooksProblemNoCommand": "它沒有指定命令，所以會停止它涵蓋的每次呼叫。",
   "settingsHooksProblemNotAbsolute": "它執行的程式或指令碼不是絕對路徑，所以會停止它涵蓋的每次呼叫。",
+  "settingsHooksProblemShell": "它的 shell 欄位要求使用 bash 以外的 shell，而 Infinitary 不使用它，所以會停止它涵蓋的每次呼叫。",
   "settingsHooksProblemTimeout": "它的時限不在 1 秒到 10 分鐘之間，所以會停止它涵蓋的每次呼叫。",
   "settingsHooksProblemWorkingCopy": "它執行專案資料夾中的檔案，所以會停止它涵蓋的每次呼叫。",
   "settingsHooksReadFile": "查看",
@@ -1449,6 +1450,7 @@
   "settingsIntegrationsConnectionsLead": "大副和船員在每台電腦上能存取的其他一切。",
   "settingsIntegrationsConnectionsTitle": "連線",
   "settingsIntegrationsCopying": "複製中…",
+  "settingsIntegrationsCouldNotConnect": "無法連線",
   "settingsIntegrationsData": "資料",
   "settingsIntegrationsDestructive": "破壞性",
   "settingsIntegrationsDirectionYesCount": {
@@ -1515,7 +1517,6 @@
   "settingsIntegrationsTaskYesesNote": "每一項在其任務開啟期間有效，並延續到接手其工作的任務。",
   "settingsIntegrationsThroughCli": "透過 GitHub CLI",
   "settingsIntegrationsTitle": "整合",
-  "settingsIntegrationsUnreachable": "連不上它",
   "settingsIntegrationsUseOnUnread": "無法讀取。請重新選擇",
   "settingsIntegrationsYourPanel": "你的面板",
   "settingsKeepHomeBoth": "{home} 和 {other} 都說自己在執行你的大副，編號相同。",
@@ -1993,6 +1994,7 @@
   "settingsPhoneSignInAction": "登入",
   "settingsPhoneStoppedThere": "{reason}請在 {home} 上的「設定 → 自動化」重新選擇它的整合。",
   "settingsPhoneTodayPartial": "今天尚未結束",
+  "settingsPhoneTryAgainOrSignIn": "再試一次或登入",
   "settingsPhoneUsageThere": "最近的任務和各模型的詳細資料在 {home} 上的「設定 → 用量」。",
   "settingsPhoneUseOnThere": "它的整合的「用於」沒有包含這條規則的專案，所以它不會讀取任何事件。請在 {home} 上的「設定 → 整合」更改「用於」。",
   "settingsPlaceMissing": "這台電腦沒有「{setting}」設定。",
@@ -2151,14 +2153,58 @@
   "settingsProjectsBatchAnswerRuleNote": "兩個回答都不符合這條規則。每個都會改變批次包含的內容。",
   "settingsProjectsBatchAnswerYourself": "親自介入",
   "settingsProjectsBatchBranch": "批次的分支名稱",
+  "settingsProjectsBatchBranchAddFirst": "先加入 {name}",
+  "settingsProjectsBatchBranchAddFirstNote": "船員會把它加在舊名稱旁邊。合併之前，批次繼續使用 {before}；等沒有批次需要舊名稱時，再把它移除。",
+  "settingsProjectsBatchBranchAdding": "在 {key} 把 {name} 加進規則之前，批次繼續使用 {before}。",
+  "settingsProjectsBatchBranchAskAgain": "再次請求",
   "settingsProjectsBatchBranchBlocked": "你的專案有一個名為 {branch} 的分支，Git 無法在它底下再保留其他分支。請選擇其他名稱。",
+  "settingsProjectsBatchBranchBoth": {
+    "plural": "count",
+    "other": "{count} 個檢查檔案已包含兩個名稱。"
+  },
   "settingsProjectsBatchBranchChecks": "如果檢查只在名為 {before} 的分支上啟動，需要把 {name} 也加進它們的規則。",
+  "settingsProjectsBatchBranchClosed": "{key} 未合併就已關閉，因此批次繼續使用 {before}。",
+  "settingsProjectsBatchBranchFileOn": "{path}（{branch} 分支）",
+  "settingsProjectsBatchBranchFilesUnread": "無法讀取專案的檔案，因此批次繼續使用 {before}，名稱未儲存。請在可以連上專案時再試一次。",
   "settingsProjectsBatchBranchInvalid": "Git 不接受以 {name} 開頭的分支。請使用字母、數字、連字號和單個斜線，例如 acme/batch-。",
+  "settingsProjectsBatchBranchKeep": "保留 {name}",
+  "settingsProjectsBatchBranchMoreFiles": {
+    "plural": "count",
+    "other": "還有 {count} 個"
+  },
+  "settingsProjectsBatchBranchNamed": {
+    "plural": "count",
+    "other": "{count} 個檢查檔案仍在使用 {name}。"
+  },
+  "settingsProjectsBatchBranchNamedElsewhere": "沒有檢查檔案提到 {name}，但其他檔案有提到。",
+  "settingsProjectsBatchBranchNoChange": "沒有變更",
+  "settingsProjectsBatchBranchNotSaved": "尚未儲存。",
   "settingsProjectsBatchBranchNote": "每個新批次的分支都以此開頭，應用程式會再加上一段代碼，讓它不會重複。已開啟的批次會保留原來的分支。",
+  "settingsProjectsBatchBranchOpenTask": "開啟 {key}",
+  "settingsProjectsBatchBranchOthersHide": {
+    "plural": "count",
+    "other": "隱藏其他 {count} 個檔案"
+  },
+  "settingsProjectsBatchBranchOthersShow": {
+    "plural": "count",
+    "other": "顯示其他 {count} 個檔案"
+  },
   "settingsProjectsBatchBranchPreview": "下一個批次的分支會類似 {branch}。",
+  "settingsProjectsBatchBranchRemoving": {
+    "plural": "count",
+    "other": "{key} 正在從 {count} 個檢查檔案中移除 {name}。"
+  },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} 正在從專案的檔案中移除 {name}。",
+  "settingsProjectsBatchBranchRules": "與舊名稱綁定的檢查",
   "settingsProjectsBatchBranchShared": "你的專案有一個名為 {branch} 的分支，開頭相同，但不屬於任何批次。請選擇沒有其他分支以它開頭的名稱。",
+  "settingsProjectsBatchBranchShort": {
+    "plural": "count",
+    "other": "{count} 個檢查檔案還沒有 {name}，因此批次繼續使用 {before}。"
+  },
   "settingsProjectsBatchBranchTasks": "以 {start} 開頭的分支保留給船員的工作。請選擇其他名稱。",
   "settingsProjectsBatchBranchUnread": "無法讀取你專案的分支，所以沒有儲存這個名稱。等專案可以連線後再試一次。",
+  "settingsProjectsBatchBranchUseNow": "立即使用",
+  "settingsProjectsBatchBranchUseNowNote": "下一個批次就會使用它。與舊名稱綁定的檢查要等規則裡兩個名稱都有了才會執行。",
   "settingsProjectsBatchChanges": "要退回的變更",
   "settingsProjectsBatchCheckingFix": "在你核准 {key} 的修正之前，檢查正帶上這個修正執行。若檢查通過，核准該修正就會照原樣合併這個批次。",
   "settingsProjectsBatchCheckingFixFailed": "在你核准 {key} 的修正之前，帶著該修正執行的部分檢查失敗了。",
@@ -2569,8 +2615,12 @@
   "settingsSecretsAdd": "新增機密",
   "settingsSecretsAddedWithProgram": "隨程式一起新增",
   "settingsSecretsAllowedBySetting": "依你的設定允許",
+  "settingsSecretsAllowedForItsProject": "已為其專案允許",
+  "settingsSecretsAllowedForItsProjectOn": "已在 {computer} 上為其專案允許",
   "settingsSecretsAllowedForItsTask": "已為其任務允許",
   "settingsSecretsAllowedForItsTaskOn": "已在 {computer} 上為其任務允許",
+  "settingsSecretsAllowedForProjectRow": "{project} 任何任務中的任何程式都可使用",
+  "settingsSecretsAllowedForProjectUsed": "上次使用：{when}",
   "settingsSecretsAllowedForTaskRow": "「{task}」中的任何程式都可使用 {secrets}",
   "settingsSecretsAllowedForTaskRowOn": "「{task}」中在 {computer} 上的任何程式都可使用 {secrets}",
   "settingsSecretsAlwaysConfirm": "將 {name} 設為「一律允許」，讓船員執行的任何程式都能使用它，不必詢問你。",
@@ -2680,6 +2730,10 @@
   "settingsSecretsNotRequested": "尚未請求",
   "settingsSecretsOnlyThere": "只能在 {mac} 上的設定中進行。",
   "settingsSecretsPermissionsRecovery": "權限需要復原",
+  "settingsSecretsProjectsStatus": {
+    "plural": "count",
+    "other": "已在 {count} 個專案中允許\u2003{status}"
+  },
   "settingsSecretsProtected": "受保護的機密",
   "settingsSecretsReading": "正在讀取機密…",
   "settingsSecretsRecoveredAt": "復原時間：{at}",
@@ -2883,6 +2937,8 @@
   "settingsSubscriptionsFirstmateAccountLabel": "大副帳號",
   "settingsSubscriptionsFirstmateAccountTag": "大副",
   "settingsSubscriptionsFirstmateAccountTagTitle": "你的大副在這個帳號上運作",
+  "settingsSubscriptionsGatewayHoldLabel": "位址拒絕",
+  "settingsSubscriptionsGatewayHoldText": "工作已暫停。{refusal}{way}",
   "settingsSubscriptionsHeading": "AI 訂閱方案",
   "settingsSubscriptionsKindSubscription": "訂閱方案",
   "settingsSubscriptionsMenuCheckModels": "檢查新模型",

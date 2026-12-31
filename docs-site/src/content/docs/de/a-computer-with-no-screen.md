@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 Nach dem Verbinden findest du diesen Befehl auch unter **Einstellungen → Geräte**, falls der Computer noch die Erlaubnis braucht, vor der Anmeldung zu starten.
-Wähle **Über SSH ausführen**, um ihn mit deinem eigenen SSH-Schlüssel in deinem Fenster auszuführen.
+Wähle **Über SSH ausführen**, um ihn in deinem Fenster auszuführen, angemeldet mit einem SSH-Schlüssel oder dem Passwort dieses Kontos.
 
 Ob Infinitary läuft, prüfst du mit `infinitary status`.
 

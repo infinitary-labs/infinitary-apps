@@ -147,6 +147,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     takesWork: z.literal(true).optional(),
     /**
+     * An answer from the first mate there went ahead of updates still on
+     * their way here, so what a press changed may be among them
+     * (docs/connection.md, "Pacing and liveness"). Only while one is.
+     */
+    behind: z.literal(true).optional(),
+    /**
      * While `readOnly`, the first mate there still hears this Mac's
      * plain-text messages (the `messages-while-reading` contract change), so
      * the message box stays on (docs/view.md, "Two versions apart").

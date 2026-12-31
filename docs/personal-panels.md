@@ -39,6 +39,7 @@ FI3-1014 piece 6 added what a panel that draws tasks draws them with, so its row
 | `foldForSearch` | A task's key or title folded the way the app's own search folds it |
 | `feedRelativeAge` | A feed line's age in the Activity panel's words, in the app's language (`3m`, `3 Min.`): draw it, and compare times, never its words |
 | `DROP_WORDS.task` (current language), `DROP_TASK_LABEL` (English), `dropConfirmLead`, `dropQuestionOf`, `dropReviewKeys`, `dropUnderwayLine`, `dropWaitingLine` | Drop task's question, in the task record's own sentences: `dropQuestionOf` gives them as lines for `NamedLines`, the others one sentence as text |
+| `REOPEN_PLAN_WORDS` | What Start says on a plan the person saved (`savedPlan` on its row): the button, what it does, the question before it, the line after it and why the plan is not queued |
 | `startAnywayAsk` | What Start now asks once on a task that waits for room, from its row's `queueWait.startNow`: the computer and what it is short of |
 | `NamedLines`, `NamesFold`, `NameRows`, `namedLine`, `namedLinesText`, `fewNames` | A long list: a sentence that names three and counts the rest, with a button opening every name as a row, and a list of files or models as a count that opens (docs/named-lists.md) |
 | `PanelExpandChevron` | The chevron a group or a strip opens with |

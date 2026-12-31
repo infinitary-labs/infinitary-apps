@@ -85,7 +85,14 @@ A window on that computer itself shows its own folder picker in that pill's plac
 
 `RepoRegistry.setup` (`bringOver`, `src/core/workspace/repoRegistry.ts`, through `FolderArrivals`, `src/core/workspace/folderArrivals.ts`) asks that computer through the computer port (`ComputerFoldersSide`, `src/core/computers/folders.ts`):
 
-1. `look` reads the folder with git's read-only commands: its name, whether it is a git repository's top, its branch and its remotes, each address with any sign-in taken out.
+1. `look` reads the folder with git's read-only commands:
+   its name,
+   whether it is a git repository's top,
+   its branch and its remotes,
+   each address as the folder's git settings hold it,
+   before git rewrites it for a request (`savedRemoteAddress`,
+   `src/core/workspace/git.ts`),
+   with any sign-in taken out.
    A folder with the origin of a project already on the list is answered as that project.
 2. `bundle` makes a git bundle there of every branch and tag and, as one commit on `refs/infinitary/folder-worktree`, the files git does not ignore that differ from the checkout: edited, staged, untracked and deleted ones.
    The bundle is made in a git folder of the app's own outside the folder, so nothing is written into it, its `.git` included (`bundleFolder`, `src/core/files/folderBundle.ts`).

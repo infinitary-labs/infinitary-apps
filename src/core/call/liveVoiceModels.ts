@@ -40,6 +40,7 @@ import {
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
 import type { BedrockVoiceMiss, BedrockVoicePlace, ConnectNova } from "../pi/bedrockVoice";
 import type { OpenAiVoice } from "../pi/openAiVoiceSocket";
+import { openRouterAppHeaders } from "../pi/openRouterApp";
 import type { ModelRuntime } from "../pi/types";
 import {
   CALL_SETUP,
@@ -923,7 +924,7 @@ export class LiveVoiceModels {
       openRealtimeVoice({
         socket: (this.options.openSocket ?? openSocket)(
           url,
-          requestHeaders({ apiKey: key, headers: {}, usingOAuth: false }),
+          requestHeaders({ apiKey: key, headers: openRouterAppHeaders(), usingOAuth: false }),
         ),
         dialect: GROK_REALTIME,
         setup,

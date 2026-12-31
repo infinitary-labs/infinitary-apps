@@ -30,6 +30,7 @@ import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/voc
 import { resolveTakingWork } from "@shared/workComputer";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { z } from "zod";
+import type { BatchNames } from "../batches/batchNames";
 import type { CoreDispatch } from "../dispatcher";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { WakeFacts } from "../orchestrator/wakes";
@@ -59,6 +60,8 @@ export class ProjectChanges {
   constructor(
     private readonly options: {
       repos: RepoRegistry;
+      /** Refuses a batch branch name the project's files are not ready for, before a card offers it. */
+      batchNames?: Pick<BatchNames, "prepare">;
       devices: () => readonly DeviceView[];
       /**
        * What a move of repositories takes along, for its card (INF-5005): the
@@ -110,6 +113,12 @@ export class ProjectChanges {
         value.repoId as string,
         value.changes as RepoPolicyPatch,
       );
+      const { batchBranch, batchBranchRules } = value.changes as RepoPolicyPatch;
+      if (batchBranch !== undefined)
+        await this.options.batchNames?.prepare(value.repoId as string, {
+          batchBranch,
+          batchBranchRules,
+        });
     }
     // A normal card choice is not authority for a different change. Only
     // the host button below applies the exact stored patch. A destination
@@ -438,6 +447,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     reviewGate: m.settingsProjectsReviewGate(),
     batchGap: BATCH_GAP_WORDS.title,
     batchBranch: m.settingsProjectsBatchBranch(),
+    batchBranchRules: m.settingsProjectsBatchBranchRules(),
     contributorDisclosure: m.settingsProjectsDisclosure(),
     workingBranch: m.settingsProjectsWorkingBranch(),
   };
@@ -477,6 +487,14 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);
     if (key === "batchBranch")
       return batchBranchName({ batchBranch: (value as string | null | undefined) ?? undefined });
+    if (key === "batchBranchRules")
+      return value === "use-now"
+        ? m.settingsProjectsBatchBranchUseNow()
+        : value === "add-first"
+          ? m.settingsProjectsBatchBranchAddFirst({
+              name: words("batchBranch", changes.batchBranch),
+            })
+          : m.settingsProjectsBatchBranchNoChange();
     if (key === "contributorDisclosure")
       return value == null
         ? DEFAULT_CONTRIBUTOR_DISCLOSURE

@@ -172,7 +172,9 @@ As configurações vêm primeiro, cada uma com um interruptor que mostra se est�
 - **Preferir para o trabalho da tripulação** faz sua tripulação usar esta conta primeiro.
   Quando ela tem 10% ou menos restante e outra conta da sua tripulação no mesmo provedor tem mais, o novo trabalho da tripulação usa a outra, e a Atividade avisa uma vez.
   Um ✱ a marca.
-- **Pausada** para todo o trabalho nesta conta enquanto o interruptor estiver ligado.
+- **Pausada** não deixa esta conta receber trabalho novo enquanto o interruptor estiver ligado.
+  Um tripulante que já trabalha nela para no próximo ponto seguro e continua quando você desliga o interruptor.
+  Seu imediato termina a resposta que está dando e não começa outra nela.
 - **Usar em** define quais projetos podem usar esta conta: **Todos os projetos**, o padrão, ou **Projetos escolhidos**, que você marca numa lista que se abre embaixo da linha.
   Uma conta limitada mostra quantos são, por exemplo **2 projetos**.
   Busque pelo nome ou pela chave de um projeto, ou use **Escolher todos os mostrados**.
@@ -263,6 +265,7 @@ Se a verificação não encontrar mudança, o cartão também oferece tentar seu
 Alguns provedores podem continuar respondendo com créditos que você configura com eles.
 Em uma conta do Claude, do Codex ou do OpenCode Go, o menu tem **Continuar com créditos**.
 Sua tripulação então só gasta créditos depois de usar todas as franquias incluídas.
+Enquanto essa opção está desativada, um tripulante em uma conta com a franquia esgotada para no próximo ponto seguro em vez de gastar créditos.
 O Infinitary nunca compra créditos nem define o limite deles; quem faz isso é o próprio site do provedor.
 O OpenCode Go gasta seu saldo do OpenCode, desde que **Use balance** esteja ativado em opencode.ai.
 O OpenCode não informa se está ativado, então o Infinitary descobre pela resposta: se estiver desativado, ou se seu saldo ou orçamento acabou, o OpenCode recusa e sua tripulação deixa de usar essa conta até a franquia renovar.

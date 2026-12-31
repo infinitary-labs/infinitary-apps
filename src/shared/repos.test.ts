@@ -137,6 +137,20 @@ describe("the delivery enum says only where a change lands", () => {
     expect(repoPolicyPatchSchema.safeParse({ delivery: "live" }).success).toBe(false);
     expect(repoPolicyPatchSchema.safeParse({ delivery: "local-only" }).success).toBe(true);
   });
+
+  // INF-23525: "nothing is saved yet" until the person chooses how a name goes on, so a choice that
+  // names no batch branch is refused rather than answered as if it was saved.
+  it("refuses a way to save a batch branch name without the name", () => {
+    const alone = repoPolicyPatchSchema.safeParse({
+      batchBranchRules: "add-first",
+      delivery: "queue-pr",
+    });
+    expect(alone.error?.issues[0]?.message).toContain("pass batchBranch beside batchBranchRules");
+    for (const batchBranch of ["acme/batch-", null])
+      expect(
+        repoPolicyPatchSchema.safeParse({ batchBranch, batchBranchRules: "add-first" }).success,
+      ).toBe(true);
+  });
 });
 
 describe("repoConfiguredEvent / repoPolicyOutcome", () => {

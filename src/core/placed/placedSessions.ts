@@ -884,6 +884,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.accounts.accessOf(account);
   }
 
+  stopOf(account: string, model?: string): ReturnType<PlacedAccounts["stopOf"]> {
+    return this.accounts.stopOf(account, model);
+  }
+
   modelHeldOf(account: string, model: string): ReturnType<PlacedAccounts["modelHeldOf"]> {
     return this.accounts.modelHeldOf(account, model);
   }

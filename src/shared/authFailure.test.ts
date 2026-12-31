@@ -273,6 +273,39 @@ describe("classifyClaudeSignal", () => {
       }),
     ).toEqual({ kind: "cut-off", cutOff: { class: "no_headroom", resetsAt: 1_800_000_000_000 } });
   });
+  // Reported (Claude 429 on Fable): a refusal that names neither credits nor a
+  // spent plan window waits for a reading taken after it.
+  it("marks the refused model as checking when its plan window reads short of spent and no credits are named", () => {
+    const refused = {
+      ...failedResult,
+      assistantError: "rate_limit",
+      rateLimitStatus: "rejected",
+      resetsAt: 1_800_000_000_000,
+      model: "claude-fable-5-2",
+    } as const;
+    const checking = {
+      kind: "cut-off",
+      cutOff: {
+        class: "no_headroom",
+        resetsAt: 1_800_000_000_000,
+        model: "claude-fable-5-2",
+        checking: true,
+      },
+    };
+    expect(classifyClaudeSignal({ ...refused, utilization: 0.3 })).toEqual(checking);
+    expect(classifyClaudeSignal(refused)).toEqual({
+      kind: "cut-off",
+      cutOff: { class: "no_headroom", resetsAt: 1_800_000_000_000 },
+    });
+    expect(classifyClaudeSignal({ ...refused, utilization: 1 })).toEqual({
+      kind: "cut-off",
+      cutOff: { class: "no_headroom", resetsAt: 1_800_000_000_000 },
+    });
+    expect(classifyClaudeSignal({ ...refused, utilization: 0.3, creditsRequired: true })).toEqual({
+      kind: "cut-off",
+      cutOff: { class: "no_headroom", resetsAt: 1_800_000_000_000, model: "claude-fable-5-2" },
+    });
+  });
   it("reads a rate limit without the vendor's rejected reading as an ordinary failed turn", () => {
     // The client types a transient capacity 429 and a switched-off model
     // as `rate_limit` too: only a rejected reading says the allowance is spent.

@@ -47,6 +47,7 @@ import {
   modelGroupRooms,
 } from "./catalog";
 import { stampSnapshot } from "./creditsSwitch";
+import { REFUSAL_REASON } from "./fetchQuota";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
 import { panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
@@ -569,7 +570,9 @@ export function startHomeQuota(options: {
         accountId,
         cutOff,
         quota.latest(),
-        words.refusal(() => void quota.refresh("pushed")),
+        words.refusal(
+          (fresh) => void quota.refresh(fresh ? `${REFUSAL_REASON}${fresh}` : "pushed"),
+        ),
       ),
     recheckCredits: () => allowance.recheckCredits(),
     noteServedPaid: (accountId, startedAt) => {

@@ -250,6 +250,7 @@
   "feedMicrophoneStopped": "Infinitary hat {program} beendet: Zugriff auf das Mikrofon versucht",
   "feedMicrophoneStoppedAny": "Infinitary hat ein Programm beendet: Zugriff auf das Mikrofon versucht",
   "feedModelCreditsRanOut": "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird",
+  "feedModelRefusedChecking": "Claude hat dieses Modell abgelehnt - es wird geprüft, ob der Tarif noch Raum hat, bevor es weitergeht",
   "feedModelSpentCrewWaits": "Crew-Arbeit auf {account}, die {model} braucht, wartet, bis dieses Kontingent zurückgesetzt wird.",
   "feedMoved": "Zu einem stärkeren Modell gewechselt: geht weiter als {key}",
   "feedMovedOnTier": "Zu einem stärkeren Modell gewechselt: {tier}; geht weiter als {key}",

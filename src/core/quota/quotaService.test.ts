@@ -151,6 +151,26 @@ describe("QuotaService", () => {
     expect(fromBackground).toBeDefined();
     expect(fromDemand).toBeDefined();
   });
+  it("a refused account's read chains after an in-flight read instead of joining it", async () => {
+    const db = openInMemoryDatabase();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const reasons: string[] = [];
+    const refresh = vi.fn(async (reason?: string) => {
+      reasons.push(reason ?? "");
+      if (reasons.length === 1) await gate;
+      return { snapshot: SNAPSHOT, catalog: CATALOG };
+    });
+    const service = new QuotaService({ refresh, db, broadcast: () => {}, now: () => 5000 });
+    const pushed = service.refresh("pushed");
+    const refusal = service.refresh("refusal:acct_claude");
+    release();
+    await Promise.all([pushed, refusal]);
+    expect(refresh.mock.calls.map((call) => call[0])).toEqual(["pushed", "refusal:acct_claude"]);
+  });
+
   // INF-1079: after a switch of the machine's Claude login, the old login's
   // spent reading must not stand in for the new one's.
   it("takes a changed login's reading after one in flight, and never carries the old login's forward", async () => {

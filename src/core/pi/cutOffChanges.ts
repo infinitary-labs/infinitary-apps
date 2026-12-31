@@ -19,6 +19,7 @@ export function newCutOff(cutOff: CutOff, seen: HoldSeen | undefined, now: numbe
     since: now,
     ...(spent && cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
     ...(spent && seen?.leftPercent !== undefined ? { leftPercent: seen.leftPercent } : {}),
+    ...(spent && seen?.model ? { model: seen.model } : {}),
     ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
     ...(spent && cutOff.creditsState !== undefined ? { creditsState: cutOff.creditsState } : {}),
     ...(spent && cutOff.budget !== undefined ? { budget: cutOff.budget } : {}),

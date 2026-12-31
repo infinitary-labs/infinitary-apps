@@ -26,6 +26,7 @@ export type StandingCutOff = {
   class: CutOffClass;
   since: number;
   resetsAt?: number;
+  model?: string;
   gateway?: GatewayRefusal;
   /** The person's own spending budget is what is spent (`AccountStop`). */
   budget?: AccountBudget;
@@ -196,16 +197,24 @@ export class AccountHolds {
   private accountHold(accountId: string): LaneCutOff | undefined {
     const serveability = this.host.serveability;
     const stop = serveability?.stop?.(accountId);
-    const cutOff = serveability?.cutOff(accountId);
-    if (cutOff && stop?.class !== "paused") {
+    const standing = serveability?.cutOff(accountId);
+    // An account hold that still waits to scope a model is the account's, not that model's.
+    if (standing && stop?.class !== "paused") {
+      const { model: _waiting, ...cutOff } = standing;
       // The refusal a spent reading foretold is the same hold, already heard.
       const read = this.began.get(accountId);
-      if (cutOff.class === "no_headroom" && read?.class === "no_headroom")
+      if (standing.class === "no_headroom" && read?.class === "no_headroom")
         return { ...cutOff, since: read.since };
       this.began.delete(accountId);
       return cutOff;
     }
     return this.stopHold(accountId, stop);
+  }
+
+  /** A refusal's account hold waits for the reading taken after it, which scopes it to its model or the plan. */
+  private waitsToScope(accountId: string): boolean {
+    const standing = this.host.serveability?.cutOff(accountId);
+    return standing?.class === "no_headroom" && standing.model !== undefined;
   }
 
   /** What holds one model of an account that serves its others: its own refusal, or its limit's reading. */
@@ -291,6 +300,8 @@ export class AccountHolds {
         this.checkModelHolds(accountId, tasks);
         continue;
       }
+      // Neither the run-out card nor the first mate's wake before the reading says what ran out.
+      if (this.waitsToScope(accountId)) continue;
       const once = cutOffOnce(accountId, cutOff.since);
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, once)) continue;
       const movesByItself = (task: WakeTask) =>

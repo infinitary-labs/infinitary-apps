@@ -239,6 +239,7 @@
   "feedMicrophoneStopped": "Infinitary가 {program} 중지: 마이크를 사용하려 했음",
   "feedMicrophoneStoppedAny": "Infinitary가 프로그램 중지: 마이크를 사용하려 했음",
   "feedModelCreditsRanOut": "이 모델에는 추가 사용량이 필요한데 모두 썼어요 - 추가 사용량에 여유가 다시 생기거나 요금제가 초기화되면 다시 진행돼요",
+  "feedModelRefusedChecking": "Claude가 이 모델을 거부했어요 - 요금제에 여유가 있는지 확인한 뒤에 진행돼요",
   "feedModelSpentCrewWaits": "{account}에서 {model}이(가) 필요한 선원 작업이 해당 한도의 초기화를 기다리고 있어요.",
   "feedMoved": "더 강력한 모델로 옮김: {key}에서 이어서 진행",
   "feedMovedOnTier": "더 강력한 모델로 옮김: {tier}. {key}에서 이어서 진행",

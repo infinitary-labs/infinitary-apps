@@ -381,6 +381,34 @@ describe("createQuotaFetcher (per-account sensor)", () => {
     expect(http).toHaveBeenCalledTimes(1);
   });
 
+  // Reported: a refused model waits for a reading taken after the refusal, but
+  // Claude's usage service is asked at most every five minutes per account.
+  it("asks only the refused Claude account again inside the ask interval", async () => {
+    const asked: string[] = [];
+    const http: QuotaHttp = async (_url, init) => {
+      asked.push(String(init.headers?.Authorization));
+      return {
+        status: 200,
+        json: { five_hour: { utilization: 8, resets_at: "2026-08-14T15:00:00Z" } },
+      };
+    };
+    const fetchQuota = createQuotaFetcher({
+      auth: {
+        accounts: () => [account("acct_a", "claude"), account("acct_b", "claude")],
+        resolve: async (accountId) => ({ apiKey: `key-${accountId}`, usingOAuth: true }),
+      },
+      http,
+      models: () => [],
+      now: () => NOW,
+    });
+    await fetchQuota();
+    asked.length = 0;
+    await fetchQuota("pushed");
+    expect(asked).toEqual([]);
+    await fetchQuota("refusal:acct_a");
+    expect(asked).toEqual(["Bearer key-acct_a"]);
+  });
+
   // INF-8664's approved plan, part 2: a reading naming another plan reads the account's model list.
   it("hands on the plan each fresh reading names: Codex's own answer, Claude's saved login", async () => {
     const accepted: [string, string | undefined][] = [];

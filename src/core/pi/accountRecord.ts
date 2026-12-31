@@ -152,11 +152,22 @@ export type AccountCutOff = {
    * back before the one it named.
    */
   leftPercent?: number;
+  /**
+   * The model whose refusal this spent allowance answers (`no_headroom` only):
+   * the account is held until a reading taken after the refusal shows whether
+   * the plan itself is spent (`narrowHeldModel`).
+   */
+  model?: string;
   stamp: CredentialStamp;
 };
 
 /** What the sensor showed when a spent allowance was held (`noteCutOff`). */
-export type HoldSeen = { leftPercent?: number; creditsLeft?: number };
+export type HoldSeen = {
+  leftPercent?: number;
+  creditsLeft?: number;
+  /** The model whose refusal this hold waits to scope (`AccountCutOff.model`). */
+  model?: string;
+};
 
 /**
  * How strict each cut-off's way back is: a refusal clears only on the

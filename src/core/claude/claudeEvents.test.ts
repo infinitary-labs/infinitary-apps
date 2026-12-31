@@ -419,6 +419,31 @@ describe("extra usage in the pushed reading", () => {
       resetsAt: 1_763_074_800_000,
     });
   });
+
+  // Reported: a refusal of a model that carried no credits code paused every
+  // Claude seat. With the plan window short of spent, the refusal names the
+  // model and waits for the reading after it (docs/quota.md, "A hold on one model").
+  it("names the model, checking, for a refusal that says neither credits nor a spent plan window", () => {
+    const state = createNormalizerState();
+    state.model = "claude-fable-5-2";
+    const refused = fixture("claude-rate-limit-credits-required.json") as {
+      rate_limit_info: Record<string, unknown>;
+    };
+    delete refused.rate_limit_info.errorCode;
+    fmEventsFromClaudeMessage(refused, "task-1", state);
+    expect(
+      fmEventsFromClaudeMessage(
+        successResult({ is_error: true, result: "API Error: 429" }),
+        "task-1",
+        state,
+      ).failure?.cutOff,
+    ).toEqual({
+      class: "no_headroom",
+      resetsAt: 1_763_074_800_000,
+      model: "claude-fable-5-2",
+      checking: true,
+    });
+  });
 });
 
 describe("client background membership", () => {

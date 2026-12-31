@@ -261,6 +261,7 @@
   "feedMicrophoneStopped": "Infinitary detuvo {program}: intentó usar el micrófono",
   "feedMicrophoneStoppedAny": "Infinitary detuvo un programa: intentó usar el micrófono",
   "feedModelCreditsRanOut": "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca",
+  "feedModelRefusedChecking": "Claude rechazó este modelo - se comprueba si el plan tiene margen antes de seguir",
   "feedModelSpentCrewWaits": "El trabajo de la tripulación en {account} que necesita {model} espera a que se restablezca esa asignación.",
   "feedMoved": "Pasó a un modelo más potente: continúa como {key}",
   "feedMovedOnTier": "Pasó a un modelo más potente: {tier}; continúa como {key}",

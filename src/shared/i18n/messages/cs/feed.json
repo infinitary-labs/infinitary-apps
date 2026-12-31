@@ -272,6 +272,7 @@
   "feedMicrophoneStopped": "Infinitary zastavil program {program}: pokusil se použít mikrofon",
   "feedMicrophoneStoppedAny": "Infinitary zastavil program: pokusil se použít mikrofon",
   "feedModelCreditsRanOut": "tento model potřebuje využití navíc a to je vyčerpané – pokračuje, jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví",
+  "feedModelRefusedChecking": "Claude odmítl tento model – kontroluje se, zda má tarif ještě rezervu, než se pokračuje",
   "feedModelSpentCrewWaits": "Práce posádky na účtu {account}, která potřebuje {model}, čeká, až se tento limit obnoví.",
   "feedMoved": "Přesunuto na silnější model: pokračuje jako {key}",
   "feedMovedOnTier": "Přesunuto na silnější model: {tier}; pokračuje jako {key}",

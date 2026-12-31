@@ -190,6 +190,9 @@ export type CutOffClass = (typeof CUT_OFF_CLASSES)[number];
  * `model` rides a `no_headroom` the provider gave one model alone: it needs
  * usage credits, which are spent, while the plan's own allowance may have
  * room (a Claude credits-only model). It is held on that model, not the account.
+ * `checking` rides that `model` when the refusal did not say what ran out and
+ * its plan window read short of spent: the account stays held until a reading taken
+ * after the refusal shows whether the plan has room (`narrowHeldModel`).
  * `limit` rides such a `model` when what is spent is a limit the model
  * shares with a group of the account's models, named as the provider names
  * the group (an Antigravity usage report's "Claude and GPT models"), not
@@ -213,6 +216,7 @@ export type CutOff = {
   class: CutOffClass;
   resetsAt?: number;
   model?: string;
+  checking?: true;
   limit?: string;
   credits?: true;
   creditsState?: CreditsRefusedState;
@@ -455,6 +459,8 @@ export type ClaudeSignal = {
    * window rather than one of the plan's.
    */
   creditsRequired?: boolean;
+  /** That reading's share of its window used, 1 when the window is spent. */
+  utilization?: number;
   /** The model the turn asked for. */
   model?: string;
 };
@@ -564,9 +570,24 @@ export function classifyClaudeSignal(signal: ClaudeSignal): ClaudeOutcome {
       cutOff: {
         class: "no_headroom",
         ...(signal.resetsAt !== undefined ? { resetsAt: signal.resetsAt } : {}),
-        ...(signal.creditsRequired && signal.model ? { model: signal.model } : {}),
+        ...refusedModel(signal),
       },
     };
   }
   return { kind: "turn-failed" };
+}
+
+/**
+ * The model a spent-allowance refusal names: one that says it needs usage
+ * credits holds that model alone at once. One whose plan window reads short of
+ * spent (`utilization` below 1) yet refused is the model's, and leaves the
+ * account held until a reading after it shows what ran out. A spent window, or
+ * one that reads no utilization (the real client's `rejected` reading for a
+ * plan run-out carries none), names no model, as before.
+ */
+function refusedModel(signal: ClaudeSignal): Pick<CutOff, "model" | "checking"> {
+  if (!signal.model) return {};
+  if (signal.creditsRequired) return { model: signal.model };
+  if (signal.utilization === undefined || signal.utilization >= 1) return {};
+  return { model: signal.model, checking: true };
 }

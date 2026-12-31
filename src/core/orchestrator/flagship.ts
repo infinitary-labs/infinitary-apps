@@ -100,6 +100,8 @@ export type FlagshipVaultView = {
     | {
         class: CutOffClass;
         resetsAt?: number;
+        /** The model a refusal's account hold still waits to scope (`AccountCutOff.model`). */
+        model?: string;
         gateway?: GatewayRefusal;
         budget?: AccountBudget;
         spendingLimit?: true;

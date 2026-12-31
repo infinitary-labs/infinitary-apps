@@ -173,6 +173,8 @@ export const cutOffSchema = z.object({
   resetsAt: z.number().optional(),
   /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
   model: z.string().min(1).optional(),
+  /** The account is held for `model` until a reading after the refusal shows whether the plan has room (`docs/quota.md`, "A hold on one model"). */
+  checking: z.literal(true).optional(),
   /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
   limit: z.string().min(1).optional(),
   /** What the refusal said of the credits past the allowance (`opencode-go-credits.md`). */

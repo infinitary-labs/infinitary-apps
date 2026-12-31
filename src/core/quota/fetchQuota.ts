@@ -179,6 +179,13 @@ function credentialDigest(auth: ManagedAuth): string {
 }
 
 /**
+ * A refresh for one Claude account's refused model is `refusal:<account id>`:
+ * forced like a person's Recheck, and only that account's reading skips the
+ * ask interval, though never Claude's saved wait and never prompting.
+ */
+export const REFUSAL_REASON = "refusal:";
+
+/**
  * The per-account quota sensor (broker phase 2): the provider fetchers are
  * unchanged - they take one ManagedAuth and return one outcome - but they run
  * once per enabled vault account instead of once per provider. Each account's
@@ -200,10 +207,17 @@ export function createQuotaFetcher(
     const allowPrompt = reason === "demand";
     const providers = await Promise.all(
       options.auth.accounts().map((account) =>
-        fetchOneAccount(account, options, fetchedAt, allowPrompt, {
-          asks: claudeAsks,
-          holds: claudeHolds,
-        })
+        fetchOneAccount(
+          account,
+          options,
+          fetchedAt,
+          allowPrompt,
+          reason === `${REFUSAL_REASON}${account.accountId}`,
+          {
+            asks: claudeAsks,
+            holds: claudeHolds,
+          },
+        )
           .catch(
             (): QuotaProviderView => ({
               provider: account.quotaId,
@@ -252,6 +266,7 @@ async function fetchOneAccount(
   options: QuotaFetcherOptions,
   now: number,
   allowPrompt: boolean,
+  fresh: boolean,
   claude: { asks: Map<string, ClaudeAsk>; holds: Map<string, ClaudeHold> },
 ): Promise<QuotaProviderView> {
   const { auth } = options;
@@ -439,7 +454,8 @@ async function fetchOneAccount(
       // A person's Recheck always asks; everything else waits out the
       // interval or Claude's saved wait, unless the login changed since.
       const last = claude.asks.get(accountId);
-      if (last && last.login === login && now < last.nextAskAt - ASK_SLACK_MS) return last.view;
+      if (!fresh && last && last.login === login && now < last.nextAskAt - ASK_SLACK_MS)
+        return last.view;
       const waiting = savedWait();
       if (waiting) return waiting;
       // A wait that is over, or another login's, ends.

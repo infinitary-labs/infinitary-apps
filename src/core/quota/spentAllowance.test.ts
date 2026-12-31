@@ -2,13 +2,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { QuotaSnapshotView } from "@shared/quota";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseClaudeUsage } from "./providers/claude";
 import { withRejectedReadings } from "./pushedQuota";
 import {
   heldAgainst,
   lowestLeft,
+  narrowHeldModel,
   recordCutOff,
+  recordedScope,
   roomOf,
   type SpentAllowanceSeams,
   spentAllowanceOf,
@@ -193,7 +195,7 @@ describe("recordCutOff", () => {
       },
       holding: () => held,
       refuse: (id, refused) => calls.push(["refuse", id, refused]),
-      refresh: () => calls.push(["refresh"]),
+      refresh: (fresh) => calls.push(fresh ? ["refresh", fresh] : ["refresh"]),
     };
     return { seam, calls };
   }
@@ -276,6 +278,133 @@ describe("recordCutOff", () => {
     seam.sensedRoom = () => roomOf(windows);
     recordCutOff(seam, "acct_claude", refusal, NOW);
     expect(lowestLeft(windows)).toBe(0);
+    expect(calls).toEqual([["hold", "acct_claude", refusal, { creditsLeft: 0 }]]);
+  });
+
+  // Reported: a Claude model's refusal paused the whole account while the plan
+  // had room. The recorder holds the account against 0% and keeps the model, so
+  // the first reading taken after the refusal decides the scope
+  // (`narrowHeldModel`), never the meter from before it.
+  it("holds a refusal that names neither credits nor a spent plan window on the account against 0% and reads that account fresh", () => {
+    const refusal = {
+      class: "no_headroom",
+      resetsAt: RESET,
+      model: "claude-fable-5-2",
+      checking: true,
+    } as const;
+    const { seam, calls } = seams("anthropic-claude", undefined, 60);
+    recordCutOff(seam, "acct_claude", refusal, NOW);
+    expect(calls).toEqual([
+      [
+        "hold",
+        "acct_claude",
+        { class: "no_headroom", resetsAt: RESET },
+        { leftPercent: 0, model: "claude-fable-5-2" },
+      ],
+      ["refresh", "acct_claude"],
+    ]);
+  });
+
+  // The first reading after the refusal decides: room in the plan frees the
+  // account and holds the model with the reading's credits; a model's own
+  // weekly spent at 0% is not the plan running out.
+  describe("narrowing a model's account hold from the reading taken after the refusal", () => {
+    const usage = JSON.parse(
+      readFileSync(
+        join(__dirname, "../../../tests/fixtures/quota-credits/claude-usage.json"),
+        "utf8",
+      ),
+    ) as { limits: Record<string, unknown>[]; extra_usage: Record<string, unknown> };
+    // Extra usage switched on with 12% of its monthly limit used.
+    const readingAt = (scopedPercent: number, planPercent?: number) =>
+      parseClaudeUsage(
+        {
+          ...usage,
+          extra_usage: {
+            ...usage.extra_usage,
+            is_enabled: true,
+            monthly_limit: 5000,
+            currency: "USD",
+            used_credits: 600,
+            utilization: 12,
+          },
+          limits: usage.limits.map((limit) =>
+            limit.kind === "weekly_scoped"
+              ? { ...limit, percent: scopedPercent }
+              : planPercent !== undefined && limit.kind === "weekly_all"
+                ? { ...limit, percent: planPercent }
+                : limit,
+          ),
+        },
+        Date.parse("2026-11-13T21:00:00Z"),
+      ).windows;
+    const held = () => {
+      const hold = vi.fn();
+      const noteReading = vi.fn(() => true);
+      const vault = {
+        cutOff: () => ({
+          class: "no_headroom",
+          since: 1,
+          resetsAt: RESET,
+          model: "claude-fable-5-2",
+        }),
+        modelHolds: { hold },
+        noteReading,
+      } as unknown as Parameters<typeof narrowHeldModel>[0];
+      return { vault, hold, noteReading };
+    };
+
+    it("holds the model alone when only that model's own weekly is spent", () => {
+      const windows = readingAt(100);
+      const { vault, hold, noteReading } = held();
+      expect(lowestLeft(windows)).toBe(0);
+      narrowHeldModel(vault, "acct_claude", roomOf(windows));
+      expect(hold).toHaveBeenCalledWith("acct_claude", "claude-fable-5-2", {
+        resetsAt: RESET,
+        creditsLeft: 88,
+      });
+      expect(noteReading).toHaveBeenCalledWith("acct_claude", 39);
+    });
+
+    it("leaves the account held when the plan's own weekly is spent too", () => {
+      const { vault, hold, noteReading } = held();
+      expect(narrowHeldModel(vault, "acct_claude", roomOf(readingAt(100, 100)))).toBe(false);
+      expect(hold).not.toHaveBeenCalled();
+      expect(noteReading).not.toHaveBeenCalled();
+    });
+  });
+
+  // The record of a turn the vault just held for a refused model names what
+  // the hold waits on: checking, the plan's own, or the model alone.
+  it("words a refused model's turn record by the hold the vault stands", () => {
+    const refusal = {
+      class: "no_headroom",
+      resetsAt: RESET,
+      model: "claude-fable-5-2",
+      checking: true,
+    } as const;
+    expect(recordedScope(refusal, { class: "no_headroom", model: "claude-fable-5-2" })).toEqual(
+      refusal,
+    );
+    expect(recordedScope(refusal, { class: "no_headroom" })).toEqual({
+      class: "no_headroom",
+      resetsAt: RESET,
+    });
+    expect(recordedScope(refusal, undefined)).toEqual({
+      class: "no_headroom",
+      resetsAt: RESET,
+      model: "claude-fable-5-2",
+    });
+  });
+
+  // Maintainer review of the first version: a refusal that says the model needs
+  // usage credits is held on the model at once, with no reading to wait for,
+  // since Claude's usage service can be unreachable or ask for a wait of hours.
+  it("holds a credits-required refusal on its model at once, asking for no new reading", () => {
+    const refusal = { class: "no_headroom", resetsAt: RESET, model: "claude-fable-5-2" } as const;
+    const { seam, calls } = seams("anthropic-claude", undefined, 60);
+    seam.sensedRoom = () => ({ planLeft: 60, creditsLeft: 0 });
+    recordCutOff(seam, "acct_claude", refusal, NOW);
     expect(calls).toEqual([["hold", "acct_claude", refusal, { creditsLeft: 0 }]]);
   });
 

@@ -2,6 +2,7 @@ import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import { turnRefusalWords } from "@shared/plainProblem";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
+import { recordedScope } from "../quota/spentAllowance";
 import type { SessionEvent } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { AskCapture } from "./askCapture";
@@ -218,8 +219,12 @@ export class FirstmateSessionEvents {
       this.host.turn.summaryRefused = event.summaryRefused;
       this.host.turn.replyRefused = event.replyRefused;
       this.limitCut = firstmateTimeLimitCut(event.error) ?? this.limitCut;
-      if (event.cutOff && this.host.seat.boundAccountId) {
-        this.host.options.noteCutOff?.(this.host.seat.boundAccountId, event.cutOff);
+      let cutOff = event.cutOff;
+      const bound = this.host.seat.boundAccountId;
+      if (cutOff && bound) {
+        this.host.options.noteCutOff?.(bound, cutOff);
+        // The words follow what the vault held, as a crewmate's turn does.
+        cutOff = recordedScope(cutOff, this.host.options.flagship?.cutOff(bound));
       }
       // A cut-off is a designed path: when it pauses the seat, the card the
       // ladder raises for its class speaks for it, in product words, never
@@ -228,10 +233,11 @@ export class FirstmateSessionEvents {
       // card, its feed line, and the honest retry - never invisible and
       // retried.
       const pausing = Boolean(
-        event.cutOff && this.host.seat.pausesOnCutOff() && this.host.seat.pausesNow(),
+        cutOff && this.host.seat.pausesOnCutOff() && this.host.seat.pausesNow(),
       );
       const labeled = {
         ...event,
+        ...(cutOff ? { cutOff } : {}),
         error: formatFlagshipError(this.host.seat.session?.modelRef(), event.error),
         ...(pausing ? { paused: true } : {}),
       };
@@ -243,8 +249,8 @@ export class FirstmateSessionEvents {
       const words = event.bypassWithheld ? undefined : turnRefusalWords(event.error, event);
       this.host.turn.refusal = words ? this.host.seat.refusals.met(words, event) : undefined;
       this.host.seat.noteRunaway(event.error);
-      if (event.cutOff) this.host.turn.cutOff = event.cutOff;
-      if (event.cutOff && this.host.seat.pausesOnCutOff()) {
+      if (cutOff) this.host.turn.cutOff = cutOff;
+      if (cutOff && this.host.seat.pausesOnCutOff()) {
         this.host.turn.pausing = pausing;
         if (this.host.turn.pausing) return;
       }

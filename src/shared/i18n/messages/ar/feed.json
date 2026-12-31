@@ -294,6 +294,7 @@
   "feedMicrophoneStopped": "أوقف Infinitary {program}: حاول استخدام الميكروفون",
   "feedMicrophoneStoppedAny": "أوقف Infinitary برنامجًا: حاول استخدام الميكروفون",
   "feedModelCreditsRanOut": "يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة",
+  "feedModelRefusedChecking": "رفض Claude هذا النموذج - يجري التحقق من توفر مجال في الباقة قبل أن يستمر العمل",
   "feedModelSpentCrewWaits": "عمل الطاقم على {account} الذي يحتاج إلى {model} ينتظر تجدّد ذلك الرصيد.",
   "feedMoved": "نُقلت إلى نموذج أقوى: تستمر باسم {key}",
   "feedMovedOnTier": "نُقلت إلى نموذج أقوى: {tier}؛ تستمر باسم {key}",

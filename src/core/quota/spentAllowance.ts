@@ -149,6 +149,15 @@ export function spentAllowanceHold(
   sensedLeft: number | undefined,
   sensedRoom?: SensedRoom,
 ): { cutOff: CutOff; seen?: HoldSeen } {
+  if (cutOff.model && cutOff.checking) {
+    // A refusal that says neither that the model needs usage credits nor that
+    // the plan's window is spent is held on the account until a reading
+    // taken after it shows room in the plan (`narrowHeldModel`): the sensor's
+    // reading from before it can be minutes old.
+    const { model, checking: _checking, ...account } = cutOff;
+    const held = spentAllowanceHold(account, spent, 0);
+    return { ...held, seen: { ...held.seen, model } };
+  }
   if (cutOff.model) {
     // A refusal that names one model's credits holds that model only while
     // the sensor reads room in the plan's account-wide allowance; otherwise
@@ -175,6 +184,52 @@ export function spentAllowanceHold(
   return { cutOff };
 }
 
+/**
+ * A reading taken after a model's refusal shows room in the plan: the account
+ * hold that waited for it becomes a hold on that model alone, and the hold
+ * ends. A reading that finds the plan spent leaves the plan's hold
+ * (`AccountVault.noteReading` drops the model). Answers whether the account
+ * hold ended.
+ */
+export function narrowHeldModel(
+  vault: Pick<AccountVault, "cutOff" | "modelHolds" | "noteReading">,
+  accountId: string,
+  room: SensedRoom,
+): boolean {
+  const held = vault.cutOff(accountId);
+  if (!held?.model || held.resetsAt === undefined || !(room.planLeft && room.planLeft > 0))
+    return false;
+  // The reading's own credits, so the model's hold is not ended by the same reading.
+  vault.modelHolds.hold(accountId, held.model, {
+    resetsAt: held.resetsAt,
+    creditsLeft: room.creditsLeft,
+  });
+  return vault.noteReading(accountId, room.planLeft);
+}
+
+/**
+ * What a turn's record says of a refused model right after the vault recorded
+ * it. A refusal still waiting for its reading keeps `checking`; one the
+ * account is held for without waiting (the plan's spent) names no model.
+ */
+export function recordedScope(
+  cutOff: CutOff,
+  standing: { class: string; model?: string } | undefined,
+): CutOff {
+  if (cutOff.class !== "no_headroom" || !cutOff.model) return cutOff;
+  if (cutOff.checking) {
+    if (standing?.model) return cutOff;
+    const { checking: _checking, ...held } = cutOff;
+    return standing?.class === "no_headroom" ? withoutModel(held) : held;
+  }
+  return standing?.class === "no_headroom" ? withoutModel(cutOff) : cutOff;
+}
+
+function withoutModel(cutOff: CutOff): CutOff {
+  const { model: _model, ...plan } = cutOff;
+  return plan;
+}
+
 /** What recording a cut-off on this Mac reaches (the vault, the pushed readings, the quota clock). */
 export type SpentAllowanceSeams = {
   providerOf(accountId: string): string | undefined;
@@ -192,8 +247,11 @@ export type SpentAllowanceSeams = {
   holding(accountId: string): boolean;
   /** Lay a refused reading for one window over the meter until its reset. */
   refuse(accountId: string, refused: { windowId: string; resetsAt: number; at: number }): void;
-  /** The meter moves now rather than at the next reading. */
-  refresh(): void;
+  /**
+   * The meter moves now rather than at the next reading; with an account id,
+   * that Claude account's reading is taken fresh, past the ask interval.
+   */
+  refresh(freshAccountId?: string): void;
 };
 
 /**
@@ -226,10 +284,12 @@ export function recordCutOff(
     seams.sensedRoom?.(accountId),
   );
   seams.hold(accountId, held.cutOff, held.seen);
-  if (spent && seams.holding(accountId)) {
+  if (!seams.holding(accountId)) return;
+  if (spent)
     seams.refuse(accountId, { windowId: spent.window.id, resetsAt: spent.resetsAt, at: now });
-    seams.refresh();
-  }
+  // A hold waiting to scope a model needs a reading taken after the refusal.
+  if (held.seen?.model) seams.refresh(accountId);
+  else if (spent) seams.refresh();
 }
 
 /**

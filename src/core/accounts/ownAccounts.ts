@@ -61,6 +61,7 @@ import type { QuotaRefresh } from "../quota/quotaService";
 import {
   latestSpentWindow,
   lowestLeft,
+  narrowHeldModel,
   readerHold,
   recordCutOff,
   roomOf,
@@ -255,7 +256,7 @@ export type OwnPushedWords = {
    */
   rateLimit: (accountId: string, reading: ClaudeRateLimit, refresh: () => void) => void;
   /** The refusal a typed cut-off lays over this computer's readings (`noteCutOff`). */
-  refusal: (refresh: () => void) => OwnRefusal;
+  refusal: (refresh: (freshAccountId?: string) => void) => OwnRefusal;
 };
 
 /** One allowance reader run, kept for the Claude ask interval. */
@@ -364,6 +365,9 @@ export function ownAllowance(
   ) => {
     if (left === undefined) sensedLeft.delete(accountId);
     else sensedLeft.set(accountId, left);
+    // The reading taken after a model's refusal: room in the plan means the
+    // refusal was the model's, so the account is freed and only it is held.
+    if (narrowHeldModel(vault, accountId, roomOf(windows))) refusalEnded?.(accountId);
     if (left !== undefined && vault.noteReading(accountId, left)) refusalEnded?.(accountId);
     const held = vault.cutOff(accountId);
     // A refusal of learned credits is held to the reading of the moment:
@@ -743,13 +747,13 @@ export function ownAllowance(
 /** A refused reading laid over a computer's own meter until its reset, and the meter moving now. */
 export type OwnRefusal = {
   refuse: (accountId: string, refused: { windowId: string; resetsAt: number; at: number }) => void;
-  refresh: () => void;
+  refresh: (freshAccountId?: string) => void;
 };
 
 /**
  * Records a typed cut-off a session met on its account in this computer's
- * store, by the one rule (`recordCutOff`). `sensedLeft` and `sensedRoom`
- * read the sensor's own latest reading before any refusal is laid over it.
+ * store, by the one rule (`recordCutOff`). `sensedLeft`
+ * reads the sensor's own latest reading before any refusal is laid over it.
  */
 function recordOwnCutOff(
   seams: {

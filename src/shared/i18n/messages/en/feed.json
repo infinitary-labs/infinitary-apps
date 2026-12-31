@@ -250,6 +250,7 @@
   "feedMicrophoneStopped": "Infinitary stopped {program}: it tried to use the microphone",
   "feedMicrophoneStoppedAny": "Infinitary stopped a program: it tried to use the microphone",
   "feedModelCreditsRanOut": "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets",
+  "feedModelRefusedChecking": "Claude refused this model - checking whether your plan has room before it goes on",
   "feedModelSpentCrewWaits": "Crew work on {account} that needs {model} is waiting for that allowance to reset.",
   "feedMoved": "Moved to a stronger model: continues as {key}",
   "feedMovedOnTier": "Moved to a stronger model: {tier}; continues as {key}",

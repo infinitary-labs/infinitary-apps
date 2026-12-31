@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-model-refusal-keeps-account",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "One Claude model's refusal no longer pauses your whole Claude account",
+      "body": "When Claude refuses a single model, such as one that needs extra usage, while your plan still has allowance, only that model waits: at once when Claude says it needs extra usage, and once Infinitary has read your allowance again otherwise. Before, your first mate and every Claude crewmate could pause for days with the allowance meter showing room.",
+      "noPicture": "No view changes: the spent-allowance card and routing appear only for the refused model.",
+      "noDocsSite": "No docs site page describes how a refusal is scoped.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

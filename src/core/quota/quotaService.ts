@@ -8,6 +8,7 @@ import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { AppDatabase } from "../storage/db";
 import { QuotaSnapshotStore } from "../storage/quotaSnapshotStore";
 import { markCredits } from "./catalog";
+import { chainedReads } from "./chainedReads";
 import type { QuotaFetchResult } from "./fetchQuota";
 import { CLAUDE_ACCESS_REASON } from "./outcome";
 
@@ -21,12 +22,6 @@ import { CLAUDE_ACCESS_REASON } from "./outcome";
 export type QuotaRefresh = (reason?: string) => Promise<QuotaFetchResult>;
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
-/**
- * Refreshes an in-flight background one never swallows: a person's Retry
- * (`demand`, the only one that may ask for access) and a changed login,
- * whose reading must be taken under the new login.
- */
-const FORCED_REASONS: ReadonlySet<string> = new Set(["demand", "account-changed"]);
 /** A focus event only refreshes when the last snapshot is older than this. */
 const FOCUS_STALENESS_MS = 60 * 1000;
 /**
@@ -60,10 +55,14 @@ export type QuotaServiceOptions = {
 export class QuotaService {
   private latestSnapshot: QuotaSnapshotView | undefined;
   private latestCatalog: ModelsCatalogView | undefined;
-  private refreshing: Promise<QuotaSnapshotView | undefined> | undefined;
-  private refreshingReason: string | undefined;
-  /** The forced refresh waiting on the one in flight, by reason. */
-  private readonly followUps = new Map<string, Promise<QuotaSnapshotView | undefined>>();
+  private readonly read = chainedReads<QuotaSnapshotView | undefined>(async (reason) => {
+    try {
+      const result = await this.options.refresh(reason);
+      return (this.options.step ?? unstepped)("quota-reading", () => this.keep(result));
+    } catch {
+      return this.latestSnapshot;
+    }
+  });
   private interval: ReturnType<typeof setInterval> | undefined;
   private readonly now: () => number;
   private readonly snapshots: QuotaSnapshotStore;
@@ -160,39 +159,13 @@ export class QuotaService {
 
   /**
    * Single-flight refresh; failures keep the last snapshot (stale > wrong).
-   * A forced refresh (`FORCED_REASONS`) is never swallowed by an in-flight
+   * A forced refresh (`forcesRead`) is never swallowed by an in-flight
    * one of another reason: it chains a follow-up, so a person's Retry
    * actually runs with its `allowPrompt`, and a changed login's reading is
    * taken after a request the old login started.
    */
   refresh(reason: string): Promise<QuotaSnapshotView | undefined> {
-    if (this.refreshing) {
-      if (FORCED_REASONS.has(reason) && this.refreshingReason !== reason) {
-        let followUp = this.followUps.get(reason);
-        if (!followUp) {
-          followUp = this.refreshing.then(() => {
-            this.followUps.delete(reason);
-            return this.refresh(reason);
-          });
-          this.followUps.set(reason, followUp);
-        }
-        return followUp;
-      }
-      return [...this.followUps.values()].at(-1) ?? this.refreshing;
-    }
-    this.refreshingReason = reason;
-    this.refreshing = (async () => {
-      try {
-        const result = await this.options.refresh(reason);
-        return (this.options.step ?? unstepped)("quota-reading", () => this.keep(result));
-      } catch {
-        return this.latestSnapshot;
-      } finally {
-        this.refreshing = undefined;
-        this.refreshingReason = undefined;
-      }
-    })();
-    return this.refreshing;
+    return this.read(reason);
   }
 
   private keep(result: QuotaFetchResult): QuotaSnapshotView {

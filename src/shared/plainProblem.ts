@@ -592,9 +592,10 @@ export function plainProblemSaid(
   if (typed?.cutOff?.gateway) return gatewayRefusalSaid(typed.cutOff.gateway);
   if (typed?.cutOff?.class === "signed_out" && typed.access)
     return CLAUDE_ACCESS_REFUSED_LINE[typed.access];
-  // A model held for usage credits is not the plan running out (docs/quota.md, "A hold on one model").
+  // A refused model is not the plan running out: until the reading after the
+  // refusal says, it is being checked; then it is held alone (docs/quota.md, "A hold on one model").
   if (typed?.cutOff?.class === "no_headroom" && typed.cutOff.model)
-    return saidPart("feedModelCreditsRanOut");
+    return saidPart(typed.cutOff.checking ? "feedModelRefusedChecking" : "feedModelCreditsRanOut");
   if (typed?.cutOff?.class === "no_headroom" && typed.cutOff.spendingLimit)
     return OPENROUTER_LINES.spending_limit;
   if (typed?.cutOff) return CUT_OFF_LINES[typed.cutOff.class];
@@ -890,12 +891,14 @@ function typedClassOf(data: Record<string, unknown>): TypedFailure {
       model,
       gateway,
       spendingLimit,
+      checking,
     } = cutOff as {
       class: CutOffClass;
       resetsAt?: unknown;
       model?: unknown;
       gateway?: unknown;
       spendingLimit?: unknown;
+      checking?: unknown;
     };
     const refusal = gatewayRefusalSchema.safeParse(gateway);
     const access = data.access;
@@ -906,6 +909,7 @@ function typedClassOf(data: Record<string, unknown>): TypedFailure {
         ...(typeof model === "string" && model ? { model } : {}),
         ...(refusal.success ? { gateway: refusal.data } : {}),
         ...(spendingLimit === true ? { spendingLimit } : {}),
+        ...(typeof model === "string" && model && checking === true ? { checking } : {}),
       },
       ...(access === "organization" || access === "claude-settings" ? { access } : {}),
       ...(refused ? { refused } : {}),

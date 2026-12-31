@@ -239,6 +239,7 @@
   "feedMicrophoneStopped": "Infinitary が {program} を停止：マイクを使おうとしたため",
   "feedMicrophoneStoppedAny": "Infinitary がプログラムを停止：マイクを使おうとしたため",
   "feedModelCreditsRanOut": "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します",
+  "feedModelRefusedChecking": "Claudeがこのモデルを拒否しました - プランに余裕があるか確認し、あれば再開します",
   "feedModelSpentCrewWaits": "{account} で {model} が必要な乗組員の作業は、その利用枠のリセットを待っています。",
   "feedMoved": "より強力なモデルに移行：{key} として続行",
   "feedMovedOnTier": "より強力なモデルに移行：{tier}。{key} として続行",

@@ -869,6 +869,71 @@ describe("CrewSupervisor", () => {
     }
   });
 
+  // Reported: Claude's refusal paused the whole account. The classifier names the
+  // model the turn asked for; the feed line follows the scope the vault held.
+  it.each([
+    [
+      "held account-wide",
+      { class: "no_headroom", resetsAt: 1_800_000_000_000, since: 1 },
+      "your plan's allowance ran out",
+    ],
+    [
+      "still waiting to scope the model",
+      { class: "no_headroom", resetsAt: 1_800_000_000_000, since: 1, model: "claude-fable-5-2" },
+      "Claude refused this model - checking whether your plan has room",
+    ],
+    ["held on the model alone", undefined, "this model needs extra usage"],
+  ] as const)(
+    "words a named model's spent allowance by the scope the vault %s",
+    async (_name, standing, words) => {
+      const claude = { provider: "anthropic-claude", id: "claude-fable-5-2" };
+      const crewmate = {
+        ...fakeCrewmate({ model: claude }),
+        controlProfile: {
+          ...PI_CONTROL_PROFILE,
+          backgroundWork: "client",
+          failureSignals: "typed",
+        },
+      } satisfies FakeCrewmate;
+      const { supervisor, tasks } = setup(crewmate, {
+        routedModel: claude,
+        accounts: {
+          selectForSpawn: () => "acct_claude",
+          reselectForResume: () => ({ changed: false }),
+          labelOf: () => undefined,
+        },
+        serveability: { cutOff: () => standing, providerName: () => "Claude" },
+      });
+      const { taskId, started } = await supervisor.intake.commission({
+        title: "t",
+        intent: intentOf("work"),
+      });
+      await started;
+      await tick();
+      crewmate.emit({
+        type: "turn_failed",
+        taskId,
+        error: "429",
+        cutOff: {
+          class: "no_headroom",
+          resetsAt: 1_800_000_000_000,
+          model: "claude-fable-5-2",
+          checking: true,
+        },
+      });
+      crewmate.emit({ type: "turn_end", taskId });
+      crewmate.finishPrompt();
+      await tick();
+      const failed = tasks
+        .timeline(taskId)
+        .filter((event) => event.kind === "failed")
+        .at(-1);
+      expect(taskFeedLine(tasks.get(taskId) as TaskRecord, failed as TaskEvent)?.text).toContain(
+        words,
+      );
+    },
+  );
+
   it("records a typed backend's session failure as typed, so its words never read as a sign-in", async () => {
     const crewmate = {
       ...fakeCrewmate(),

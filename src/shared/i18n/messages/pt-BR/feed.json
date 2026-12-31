@@ -261,6 +261,7 @@
   "feedMicrophoneStopped": "O Infinitary parou {program}: tentou usar o microfone",
   "feedMicrophoneStoppedAny": "O Infinitary parou um programa: ele tentou usar o microfone",
   "feedModelCreditsRanOut": "este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado",
+  "feedModelRefusedChecking": "Claude recusou este modelo - verificando se o plano tem espaço antes de continuar",
   "feedModelSpentCrewWaits": "O trabalho da tripulação em {account} que precisa de {model} espera essa franquia ser renovada.",
   "feedMoved": "Passou para um modelo mais forte: continua como {key}",
   "feedMovedOnTier": "Passou para um modelo mais forte: {tier}; continua como {key}",

@@ -23,7 +23,9 @@ import type { AccountVault } from "../pi/accountVault";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import { PiAuthService } from "../pi/piAuth";
 import { quotaEntryForPiProvider } from "../quota/auth";
+import { chainedReads } from "../quota/chainedReads";
 import { stampSnapshot } from "../quota/creditsSwitch";
+import { REFUSAL_REASON } from "../quota/fetchQuota";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { mergeStaleProviders } from "../quota/quotaService";
@@ -293,14 +295,13 @@ export async function startComputerAccounts(
   // accounts: laid over each reading as the home lays its own, so the home
   // routes a spent account here on credits while the switch serves.
   const stamped = (): QuotaSnapshotView | null => latest && stampSnapshot(latest, vault);
-  let reading: Promise<QuotaSnapshotView | null> | undefined;
-  const readAllowance = (reason: string): Promise<QuotaSnapshotView | null> => {
+  const read = (reason: string): Promise<QuotaSnapshotView | null> => {
     // Each account's own model list is read here when it is first seen and
     // once a day after its last try, whether that try succeeded or failed;
     // the home reads its own on its catalog pass (docs/model-lists.md,
     // "Where served comes from").
     void readStale(MODEL_LISTS_EVERY_MS);
-    reading ??= fetch(reason)
+    return fetch(reason)
       .then(({ snapshot }) => {
         latest = mergeStaleProviders(snapshot, latest ?? undefined, now());
         // Credits that answer again (a top-up) end a refusal held here; the
@@ -313,12 +314,9 @@ export async function startComputerAccounts(
       .catch((error: unknown) => {
         options.log?.(`the allowance could not be read: ${messageOf(error)}`);
         return stamped();
-      })
-      .finally(() => {
-        reading = undefined;
       });
-    return reading;
   };
+  const readAllowance = chainedReads(read);
 
   // A custom connection's allowance reader, as the home's own
   // (docs/custom-api.md, "An allowance reader"): a Save that changes it reads
@@ -342,7 +340,7 @@ export async function startComputerAccounts(
       id,
       cutOff,
       stamped(),
-      words.refusal(() => void readAllowance("pushed")),
+      words.refusal((fresh) => void readAllowance(fresh ? `${REFUSAL_REASON}${fresh}` : "pushed")),
     );
   antigravity.connect(
     vault,

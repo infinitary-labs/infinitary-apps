@@ -47,7 +47,12 @@ export type ClaudeNormalizerState = {
    */
   turnSignal: Pick<
     ClaudeSignal,
-    "assistantError" | "rateLimitStatus" | "resetsAt" | "overageStatus" | "creditsRequired"
+    | "assistantError"
+    | "rateLimitStatus"
+    | "resetsAt"
+    | "overageStatus"
+    | "creditsRequired"
+    | "utilization"
   >;
   /** The model the session asks for, set by the session before each message. */
   model?: string;
@@ -266,6 +271,8 @@ export function fmEventsFromClaudeMessage(
       if (rateLimit.overageStatus !== undefined)
         state.turnSignal.overageStatus = rateLimit.overageStatus;
       else delete state.turnSignal.overageStatus;
+      if (rateLimit.utilization !== undefined) state.turnSignal.utilization = rateLimit.utilization;
+      else delete state.turnSignal.utilization;
       if (needsCredits(rateLimit)) state.turnSignal.creditsRequired = true;
       else delete state.turnSignal.creditsRequired;
       return { events: [], rateLimit };

@@ -22,6 +22,10 @@ import { limitingResetOf } from "./catalog";
 import { CLAUDE_ASK_INTERVAL_MS } from "./fetchQuota";
 import { allowanceLine, allowanceState, quotaContextLine, startHomeQuota } from "./homeQuota";
 
+// What Claude's usage service answers now: its recorded shape, one reading per
+// scenario below.
+const usage = vi.hoisted(() => ({ body: undefined as Record<string, unknown> | undefined }));
+
 // No allowance request leaves the test: Claude's usage answers as its
 // recorded shape does, and every other request is refused.
 vi.mock("./http", async (importOriginal) => {
@@ -32,7 +36,7 @@ vi.mock("./http", async (importOriginal) => {
       url === "https://api.anthropic.com/api/oauth/usage"
         ? {
             status: 200,
-            json: {
+            json: usage.body ?? {
               five_hour: {
                 utilization: 27,
                 resets_at: new Date(Date.now() + 2 * 3_600_000).toISOString(),
@@ -565,4 +569,83 @@ it("serves the first mate's allowance line with each computer that runs work's a
   expect(home.contextLine()).toContain(
     "claude/Claude Code access on Mac mini not measured (account acct_mini_access: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none;",
   );
+});
+
+// Reported: a Fable refusal paused every Claude crewmate and the first mate
+// while the plan had room. A refused model's hold waits for a reading taken
+// after the refusal (docs/quota.md, "A hold on one model"); this runs the real
+// vault, sensor and quota service with Claude's usage service answering.
+describe("a Claude model's refusal, through the real sensor path", () => {
+  const FABLE = "claude-fable-5-2";
+  const resetsAt = () => Date.now() + 5 * 3_600_000;
+  const plan = (fiveHourUsed: number, extra: Record<string, unknown> = {}) => {
+    usage.body = {
+      five_hour: {
+        utilization: fiveHourUsed,
+        resets_at: new Date(Date.now() + 2 * 3_600_000).toISOString(),
+      },
+      ...extra,
+    };
+  };
+  const refused = async (id: string, home: Awaited<ReturnType<typeof heldHome>>["home"]) => {
+    // The turn's rejected rate-limit reading comes first, then its failed result.
+    home.recordClaudeRateLimit(id, {
+      status: "rejected",
+      windowId: "five_hour",
+      resetsAt: resetsAt(),
+    });
+    home.noteCutOff(id, {
+      class: "no_headroom",
+      resetsAt: resetsAt(),
+      model: FABLE,
+      checking: true,
+    });
+    await settle();
+  };
+  const left = (home: Awaited<ReturnType<typeof heldHome>>["home"], id: string) =>
+    home.quota.latest()?.providers.find((row) => row.accountId === id)?.windows[0]
+      ?.percentRemaining;
+
+  afterEach(() => {
+    usage.body = undefined;
+  });
+
+  it("holds only the refused model once the reading after it shows plan room", async () => {
+    const { store, home, ids } = await heldHome({ held: false, plan: "pro" });
+    await home.quota.refresh("startup");
+    plan(27);
+    await refused(ids[0] as string, home);
+    await vi.waitFor(() => expect(store.vault.cutOff(ids[0] as string)).toBeUndefined());
+    expect(store.vault.heldModels(ids[0] as string)).toEqual([FABLE]);
+    await vi.waitFor(() => expect(left(home, ids[0] as string)).toBe(73));
+    expect(store.vault.cutOff(ids[1] as string)).toBeUndefined();
+  });
+
+  it("keeps the whole account held, with no model, once the reading after it shows the plan spent", async () => {
+    const { store, home, ids } = await heldHome({ held: false, plan: "pro" });
+    await home.quota.refresh("startup");
+    plan(100);
+    await refused(ids[0] as string, home);
+    await vi.waitFor(() => expect(store.vault.cutOff(ids[0] as string)?.model).toBeUndefined());
+    expect(store.vault.cutOff(ids[0] as string)?.class).toBe("no_headroom");
+    expect(store.vault.heldModels(ids[0] as string)).toEqual([]);
+    await vi.waitFor(() => expect(left(home, ids[0] as string)).toBe(0));
+  });
+
+  it("keeps the model held when extra usage shows room in the same reading", async () => {
+    const { store, home, ids } = await heldHome({ held: false, plan: "pro" });
+    await home.quota.refresh("startup");
+    plan(27, {
+      extra_usage: {
+        is_enabled: true,
+        monthly_limit: 5000,
+        currency: "USD",
+        used_credits: 600,
+        utilization: 12,
+      },
+    });
+    await refused(ids[0] as string, home);
+    await vi.waitFor(() => expect(store.vault.cutOff(ids[0] as string)).toBeUndefined());
+    expect(store.vault.heldModels(ids[0] as string)).toEqual([FABLE]);
+  });
 });

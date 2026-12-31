@@ -19,8 +19,9 @@ import { WorkspaceWatch } from "./workspaceWatch";
  * Issue #3619, checked on the real watch for every sequence of up to two of
  * the changes below, each followed by its folder event:
  *
- * 1. A change to a file a panel's build can read looks at the panels again.
- * 2. A folder event that changes no panel's file does not.
+ * 1. A change to a file a panel's build can read, or to a file of the person's
+ *    own runbooks, looks at the panels again.
+ * 2. A folder event that changes neither does not.
  *
  * Which rule a change falls under is typed beside it, and the compiler
  * confirms it for every change to the clock panel's own code.
@@ -74,6 +75,14 @@ import { value as either } from "./either";
 export default () => helper + hidden + linked + folder + either;
 `;
 
+const runbook = (id: string, version: string) =>
+  JSON.stringify({ id, name: id, description: "Reading.", version, panels: ["reading"] });
+
+function addRunbook(id: string): void {
+  save(`runbooks/${id}/runbook.json`, runbook(id, "0"));
+  save(`runbooks/${id}/reading/panel.tsx`, PANEL);
+}
+
 type Change = { name: string; make: (turn: number) => void };
 
 const CODE_CHANGES: Change[] = [
@@ -116,6 +125,19 @@ const PANEL_CHANGES: Change[] = [
     make: (turn) =>
       renameSync(at(turn === 1 ? "board" : "renamed"), at(turn === 1 ? "renamed" : "board")),
   },
+  {
+    name: "a runbook's panel is saved",
+    make: (turn) => save("runbooks/desk/reading/panel.tsx", `${PANEL}//${turn}`),
+  },
+  {
+    name: "a runbook.json is saved",
+    make: (turn) => save("runbooks/desk/runbook.json", runbook("desk", `${turn}`)),
+  },
+  { name: "a runbook with a panel is added", make: (turn) => addRunbook(`added-${turn}`) },
+  {
+    name: "a runbook with a panel is removed",
+    make: (turn) => rmSync(at(`runbooks/spare-${turn}`), { recursive: true }),
+  },
 ];
 
 const OTHER_EVENTS: Change[] = [
@@ -148,6 +170,7 @@ function freshWorkspace(): void {
   save("../outside/0.txt", "outside");
   symlinkSync("../../outside", at("clock/outside"));
   for (const id of ["board", "spare-1", "spare-2"]) save(`${id}/panel.tsx`, PANEL);
+  for (const id of ["desk", "spare-1", "spare-2"]) addRunbook(id);
 }
 
 afterEach(() => {

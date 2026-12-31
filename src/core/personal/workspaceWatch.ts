@@ -23,8 +23,9 @@ export type WorkspaceWatchHost = {
 
 /**
  * The watch on the personal workspace: after a short debounce, a folder
- * event compares the panels' files with what the rails were last built from,
- * and only a difference rescans them. An event alone proves no change: a
+ * event compares the files of the panels and of the person's own runbooks,
+ * which can bring panels, with what the rails were last built from, and only
+ * a difference rescans them. An event alone proves no change: a
  * Mac's clonefile(2) reports one on a file it only read (issue #3619).
  * The watch (../treeWatch.ts) skips installed packages and `.git`, and
  * runs on a thread of its own on Linux, where a large removal on the main
@@ -136,12 +137,12 @@ export class WorkspaceWatch {
     void this.host.refresh();
   }
 
-  /** What tells a change in each file and link under each panel's folder. */
+  /** What tells a change in each file and link under each panel's folder and under `runbooks/`. */
   async workspaceFingerprint(): Promise<string> {
-    const ids = await this.discover();
+    const folders = [...(await this.discover()), "runbooks"];
     const parts: string[] = [];
-    for (const id of ids) {
-      await walkSourceStats(join(this.host.options.workspaceDir, id), id, parts);
+    for (const folder of folders) {
+      await walkSourceStats(join(this.host.options.workspaceDir, folder), folder, parts);
     }
     return parts.join("\n");
   }

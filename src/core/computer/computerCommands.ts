@@ -33,11 +33,13 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
   return {
     list: {
       // i18n-exempt: served to a crewmate in English
+      // i18n-exempt: served to a crewmate in English
       usage: "list <app>",
       description: "List an allowed app's controls with stable refs.", // i18n-exempt: served to a crewmate in English
       run: async (args, conn) => {
         const app = args.positional.join(" ").trim();
         if (!app) // i18n-exempt: served to a crewmate in English
+        // i18n-exempt: served to a crewmate in English
         if (!app) invalid("list needs an app name", usage("list", "list <app>")); // i18n-exempt: served to a crewmate in English
         const reply = await conn.call("list", "computer.list", { app });
         if (reply.kind === "answer" && reply.answer.refused)
@@ -45,6 +47,7 @@ export function computerCommands(): Record<string, AxiCommand<ComputerConnection
         const data = reply.kind === "answer" ? (reply.answer.data ?? {}) : {};
         return encode({
           ...data,
+          // i18n-exempt: served to a crewmate in English
           help: ["Click with `click @ref`, set a value with `set-value @ref <value>`", ...NO_RULES], // i18n-exempt: served to a crewmate in English
         });
       },
@@ -101,7 +104,7 @@ export function computerAxi(
     description: DESCRIPTION,
     version,
     commands: computerCommands(),
-    bare: "an allowed app's controls with stable refs", // i18n-exempt: served to a crewmate in English
+    bare: "an allowed app's controls with stable refs", // i18n-exempt: served to a crewmate in English // i18n-exempt: served to a crewmate in English
     home: async (conn) => encode({ command: COMPUTER_COMMAND, purpose: DESCRIPTION }),
     connect,
   };

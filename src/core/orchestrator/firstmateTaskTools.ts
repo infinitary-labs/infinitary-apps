@@ -110,18 +110,17 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
    */
   const cardQuestion = (
     record: TaskRecord,
-    named: Quoted,
+    named: Pick<Quoted, "quote">,
     edit?: "when-ready" | "wait-removal" | "waits-ended",
   ): { refused: string } | { passed?: string } => {
-    const refused = cardHeldStartRefusal(record, {
-      ...cardHold(record.id),
-      ...(edit ? { edit } : {}),
-    });
+    const facts = { ...cardHold(record.id), ...(edit ? { edit } : {}) };
+    const refused = cardHeldStartRefusal(record, facts);
     if (!refused) return {};
     if (!host.authority().typed) return { refused };
-    const cited = quotedOn(record, named, "");
-    if (!cited.ok) return { refused: `${refused} ${cited.text.trim()}` };
-    return { passed: cited.words };
+    const cited = quotedOn(record, { quote: named.quote }, "");
+    if (cited.ok) return { passed: cited.words };
+    const unquoted = cited.text.trim();
+    return { refused: cardHeldStartRefusal(record, { ...facts, unquoted }) ?? refused };
   };
   /** Whether an autonomy edit lets the task merge its own work: on, or back to a project that does. */
   const turnsMergingOn = (record: TaskRecord, autonomy: boolean | null): boolean =>

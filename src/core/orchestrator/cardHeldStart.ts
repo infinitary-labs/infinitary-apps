@@ -121,6 +121,8 @@ export function cardHeldStartRefusal(
     /** The captain's choices on the first mate's own cards it has not read yet. */
     unreadChoices: () => readonly ChoiceCard[];
     captainPressedStart: boolean;
+    /** Why the words the captain typed this turn did not pass it, where they typed any. */
+    unquoted?: string;
     /** The edit held, when it is not start_now itself. */
     edit?: "when-ready" | "wait-removal" | "waits-ended";
   },
@@ -140,7 +142,9 @@ export function cardHeldStartRefusal(
         : facts.edit === "waits-ended"
           ? "Not updated, since the edit ends every wait of work set to start when ready"
           : "Not started";
-  const hold = inSeatCommands(softHoldWords("card-question", "firstmate"));
+  const hold = [inSeatCommands(softHoldWords("card-question", "firstmate")), facts.unquoted]
+    .filter(Boolean)
+    .join(" ");
   const card = openCardAskingAbout(record.id, facts.open, facts.tasks);
   if (card)
     return withReaderDataReminder(

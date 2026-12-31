@@ -74,7 +74,7 @@ export function captainWordsIn(
 ): CitedWords {
   const refused = (text: string): CitedWords => ({
     ok: false,
-    text: named.lead ? text.replace(OVERRIDE_REFUSED, named.lead) : text,
+    text: named.lead !== undefined ? text.replace(OVERRIDE_REFUSED, named.lead) : text,
   });
   const source = wordsSource(turn, named.from, cite, named.scheduledElse);
   if (!source.ok) return refused(source.text);

@@ -69,11 +69,14 @@ describe("FirstmateAgent start held by its own open card", () => {
     return { ...f, tools, task, card };
   }
 
-  const startNow = async (f: Awaited<ReturnType<typeof cardUp>>, quote?: string) =>
+  const startNow = async (f: Awaited<ReturnType<typeof cardUp>>, quote?: string, from?: string) =>
     (
-      await f.tools
-        .get("update_task")
-        ?.execute("start", { task: f.task.key, start_now: true, ...(quote ? { quote } : {}) })
+      await f.tools.get("update_task")?.execute("start", {
+        task: f.task.key,
+        start_now: true,
+        ...(quote ? { quote } : {}),
+        ...(from ? { from } : {}),
+      })
     )?.content[0]?.text;
 
   /** The Nov 21 turn: an operational wake carrying none of the captain's words. */
@@ -409,6 +412,12 @@ describe("FirstmateAgent start held by its own open card", () => {
     await f.agent.converse("The report reads well.\ngo ahead and start the key fix");
     expect(await startNow(f)).toContain(`Not started: your open card "${decision.title}"`);
     expect(await startNow(f, "start it all")).toContain("is not in the captain's words there");
+    expect(await startNow(f)).not.toContain("Override refused");
+    // Words recorded earlier on the task answer no question asked since.
+    seedDelivery(f.tasks, f.task.id, {
+      override: { words: "Skip its checks.", holds: ["checks"], until: "task", at: 1 },
+    });
+    expect(await startNow(f, "Skip its checks.", "standing")).toContain("Not started");
     expect(f.tasks.get(f.task.id)?.status).toBe("open");
     expect(await startNow(f, "go ahead and start the key fix")).not.toContain("Not started");
     expect(f.tasks.timeline(f.task.id).map((event) => event.text)).toContain(

@@ -644,9 +644,12 @@ export class ComputerOrbits extends CrewOrbit {
         (group) => group === HOME_COMPUTER || group.startsWith(PROJECT_GROUP) || crewed.has(group),
       );
       const at = live.length > 0 ? live : kept.length > 0 ? kept : [HOME_COMPUTER];
-      const moved = before !== undefined && live.length === 0 && kept.length === 0;
-      // A closed program folds once, wherever its crew go after.
-      placed.set(program.id, program.state === "live" ? at : [HOME_COMPUTER]);
+      // A closed program whose fold has ended there moves nowhere: it folds once.
+      const moved =
+        live.length === 0 &&
+        kept.length === 0 &&
+        (before ?? []).some((group) => this.locals.get(group)?.model.holdsProgram(program.id));
+      placed.set(program.id, at);
       for (const computer of at) {
         const parts = program.parts.filter(
           (part) => part.state !== "live" || this.groupOf(part.id) === computer,
@@ -765,8 +768,6 @@ export class ComputerOrbits extends CrewOrbit {
     delete local.frozen;
     delete local.lastFrame;
     local.model.leave(id, mode, this.localTime(computer));
-    // Its group may have held only it, and a program's ring kept there between stages.
-    this.routePrograms(now);
   }
   override settleBootRoster(now: number): void {
     super.settleBootRoster(now);
@@ -788,9 +789,17 @@ export class ComputerOrbits extends CrewOrbit {
   ): OrbitFrame {
     const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
     this.clock = now;
-    // A crewmate arriving or gone can change the middle project, and with it others' groups.
-    if (this.grouping?.grouping === "project" && this.present().join() !== this.rosterKey)
-      this.regroup();
+    // A crewmate arriving or gone can change the middle project, and with it others' groups, and the last one gone
+    // takes its group off the stage from under a program's ring. Read here, not in `leave`: one a steer is still
+    // flying to departs only as the steer lands, inside an update.
+    const roster = this.present().join();
+    if (roster !== this.rosterKey) {
+      if (this.grouping?.grouping === "project") this.regroup();
+      else {
+        this.rosterKey = roster;
+        this.routePrograms(now);
+      }
+    }
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
     this.settleSeats(dt, settled);
     const clusters = this.clusters();

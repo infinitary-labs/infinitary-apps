@@ -667,6 +667,27 @@ describe.each([
     expect(ringsAt(model, 32)).toEqual([group]);
   });
 
+  // The app's own order: a close steers its crewmate first, so the crewmate
+  // departs once that lands, after the board that lists the part done.
+  it.each([
+    ["between stages", "live"],
+    ["as the program closes", "done"],
+  ] as const)("gives up its ring once a closing steer has landed, %s", (_, state) => {
+    const model = running();
+    ringsAt(model, 0, false);
+    model.signal("part", "steer", 16);
+    model.leave("part", "home", 16);
+    model.update(32);
+    model.setPrograms([program(state, "done")], 56);
+    expect(ringsAt(model, 56, false)).toEqual([group]);
+    let now = 72;
+    for (; model.present().includes("part"); now += 16) model.update(now);
+    expect(now).toBeGreaterThan(500);
+    expect(ringsAt(model, now, false)).toEqual([HOME_COMPUTER]);
+    for (; now < 6000; now += 16) model.update(now);
+    expect(ringsAt(model, now, false)).toEqual(state === "live" ? [HOME_COMPUTER] : []);
+  });
+
   it("leaves its ring there while other crew hold the group, until the last of them goes", () => {
     const model = running(true);
     model.leave("part", "home", 16);

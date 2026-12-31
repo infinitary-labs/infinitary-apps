@@ -381,6 +381,11 @@ export class CrewOrbit {
     return this.roster().map((c) => c.id);
   }
 
+  /** Whether a program's mark is here, one still closing included. */
+  holdsProgram(id: string): boolean {
+    return this.programs.has(id);
+  }
+
   private removeCrew(id: string): void {
     this.crew.delete(id);
     this.fleet.forget(id);

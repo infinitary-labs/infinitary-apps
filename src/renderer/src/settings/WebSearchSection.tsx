@@ -91,7 +91,7 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
     .join(",");
   useEffect(() => {
     void save.refresh();
-  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
+    // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   }, [save.refresh, accountsKey, thereKey]);
   const rows = save.value?.rows ?? [];
   const addable = save.value?.addable ?? [];

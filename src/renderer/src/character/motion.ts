@@ -165,7 +165,7 @@ export function useAnimationLoop(
       unbindSeen();
       unbindMotion();
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- resetKey is the caller's redraw input
+    // oxlint-disable-next-line react/exhaustive-deps -- resetKey is the caller's redraw input
   }, [resetKey, followsCards]);
 
   return step;

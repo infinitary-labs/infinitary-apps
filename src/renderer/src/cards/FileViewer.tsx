@@ -129,13 +129,13 @@ export function FileViewer({
       live = false;
       if (opened) void window.infinitary.cards.closeView(opened);
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- one view per viewer: its owner keys it by the file
+    // oxlint-disable-next-line react/exhaustive-deps -- one view per viewer: its owner keys it by the file
   }, []);
 
   useEffect(() => {
     dialogRef.current?.focus();
     open();
-  // oxlint-disable-next-line react/exhaustive-deps -- focus and fade once, when it opens
+    // oxlint-disable-next-line react/exhaustive-deps -- focus and fade once, when it opens
   }, []);
 
   const post = useCallback((message: FileViewToFrame, transfer: Transferable[] = []) => {

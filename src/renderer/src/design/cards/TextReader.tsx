@@ -64,7 +64,7 @@ export function TextReader({
   useEffect(() => {
     dialogRef.current?.focus();
     open();
-  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
+    // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   }, []);
 
   // The text takes focus once it is there, so the reading keys scroll it at once.

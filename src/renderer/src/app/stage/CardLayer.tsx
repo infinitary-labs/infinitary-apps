@@ -891,7 +891,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       played.stop();
       if (listSlide.current?.id === viewTurn.id) listSlide.current = null;
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- keyed on the change's id
+    // oxlint-disable-next-line react/exhaustive-deps -- keyed on the change's id
   }, [viewTurnId]);
   useLayoutEffect(() => {
     if (stage.revealed && viewTurnId !== undefined) listSlide.current?.reveal();

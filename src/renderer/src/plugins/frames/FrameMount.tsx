@@ -356,7 +356,7 @@ export function useFrameController(
       controllerRef.current = null;
       if (pageRef) pageRef.current = null;
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed separately; specRef is a ref
+    // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed separately; specRef is a ref
   }, [frameRef, pageRef]);
 
   // Compared by content: the host hands a fresh list on every render.
@@ -638,7 +638,7 @@ export function FrameMount({
     return () => {
       active = false;
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed, not re-mounted; attempt is the retry
+    // oxlint-disable-next-line react/exhaustive-deps -- theme is pushed, not re-mounted; attempt is the retry
   }, [title, template, panelSource, layout, attempt, fontsDrawn]);
 
   // A mount refused while the link to the first mate was down, or while the

@@ -97,7 +97,7 @@ export function CommunityItem({
     return () => {
       newest.current += 1;
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- a new commit or policy asks again
+    // oxlint-disable-next-line react/exhaustive-deps -- a new commit or policy asks again
   }, [known?.commit, blocked]);
   useLayoutEffect(() => back.current?.focus({ preventScroll: true }), []);
 

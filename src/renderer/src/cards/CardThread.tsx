@@ -1076,7 +1076,7 @@ export function MessageList({
       else toFoot(node);
     }
     measure();
-  // oxlint-disable-next-line react/exhaustive-deps -- a message or the tail is the trigger; `messages` is read as it stands then.
+    // oxlint-disable-next-line react/exhaustive-deps -- a message or the tail is the trigger; `messages` is read as it stands then.
   }, [count, tail, pendingCount, measure]);
   // The list changing size, as the card or the reply field grows, keeps a
   // following foot in view and measures again, so a jump down leaves once

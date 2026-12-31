@@ -97,7 +97,7 @@ export function useBodyCapture(
       navigator.mediaDevices.removeEventListener("devicechange", changed);
       door.show(false);
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when a device comes or goes
+    // oxlint-disable-next-line react/exhaustive-deps -- the controller is read when a device comes or goes
   }, [door]);
   return useMemo(
     () => door && { ask: (ask) => door.ask(ask), documentGone: () => door.documentGone() },

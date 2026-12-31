@@ -108,7 +108,7 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
     if (!armPending) return;
     useHomeUpdateState.setState({ armPending: false });
     void arm();
-  // oxlint-disable-next-line react/exhaustive-deps -- arm reads the row's facts at the press, like a click.
+    // oxlint-disable-next-line react/exhaustive-deps -- arm reads the row's facts at the press, like a click.
   }, [armPending]);
 
   // Read again whenever the window hears that computer again.

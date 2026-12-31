@@ -225,7 +225,7 @@ export function BrowsersSection({
     if ("certificateFor" in does) return certificate(does.certificateFor);
     openPage(does.open);
     setPresses((pressed) => ({ ...pressed, signIn: "opened" }));
-  // oxlint-disable-next-line react/exhaustive-deps -- once for each page or name, read by its address.
+    // oxlint-disable-next-line react/exhaustive-deps -- once for each page or name, read by its address.
   }, [doing]);
 
   const ids = view?.browsers.map((browser) => browser.id) ?? [];
@@ -253,7 +253,7 @@ export function BrowsersSection({
     }
     const target = restsAt();
     if (target) focusWithRing(target);
-  // oxlint-disable-next-line react/exhaustive-deps -- runs as the list changes, read by its ids.
+    // oxlint-disable-next-line react/exhaustive-deps -- runs as the list changes, read by its ids.
   }, [idsKey]);
 
   if (!view) return null;

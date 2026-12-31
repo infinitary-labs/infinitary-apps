@@ -225,7 +225,7 @@ function useRecordSecrets(taskId: string, detail: TaskDetail | null, drawn: bool
         gone: PRIVATE_WORDS.secretGone(),
       },
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- the states and words are read as of `version` and `language`
+    // oxlint-disable-next-line react/exhaustive-deps -- the states and words are read as of `version` and `language`
   }, [taskId, marks, version, language]);
   const showing = drawn && Object.keys(secrets.shown).length > 0;
   useEffect(() => (showing ? secretDrawn() : undefined), [showing]);

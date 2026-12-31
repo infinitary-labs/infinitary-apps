@@ -53,7 +53,7 @@ export function useFocusAfter(
       focusWithRing(target);
       setSelector(null);
     }
-  // oxlint-disable-next-line react/exhaustive-deps -- it runs after each render the callers name
+    // oxlint-disable-next-line react/exhaustive-deps -- it runs after each render the callers name
   }, [selector, ...deps]);
   return setSelector;
 }

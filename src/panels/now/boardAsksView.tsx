@@ -66,7 +66,7 @@ export function BoardAsksView({
     if (focusFirst === 0) return;
     setLanding((last) => ({ at: "first", n: (last?.n ?? 0) + 1 }));
     onLanded();
-  // oxlint-disable-next-line react/exhaustive-deps -- each ask is answered once, as it comes
+    // oxlint-disable-next-line react/exhaustive-deps -- each ask is answered once, as it comes
   }, [focusFirst]);
   useLayoutEffect(() => {
     if (!landing) return;
@@ -75,7 +75,7 @@ export function BoardAsksView({
     if (!id || !lineOf(id)) return;
     setLanding(null);
     focusWhenAble(() => lineOf(id));
-  // oxlint-disable-next-line react/exhaustive-deps -- each landing is answered once, against the lines as drawn
+    // oxlint-disable-next-line react/exhaustive-deps -- each landing is answered once, against the lines as drawn
   }, [landing, page]);
 
   const onKey = (event: ReactKeyboardEvent<HTMLElement>) => {

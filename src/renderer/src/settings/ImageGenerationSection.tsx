@@ -49,7 +49,7 @@ export function ImageGenerationSection({ accountsKey }: { accountsKey: string })
     .join(",");
   useEffect(() => {
     void save.refresh();
-  // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
+    // oxlint-disable-next-line react/exhaustive-deps -- the keys are the reason to read again
   }, [save.refresh, accountsKey, thereKey]);
   if (!save.value) return null;
   const rows = save.value.rows;

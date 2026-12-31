@@ -359,7 +359,7 @@ export function PictureViewer({
     // A GIF opened from its Play button plays at once, as a video's autoplay does.
     if (gif && demo?.play) startGif();
     open();
-  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
+    // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   }, []);
 
   useLayoutEffect(() => {

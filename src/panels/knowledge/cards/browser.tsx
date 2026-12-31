@@ -96,7 +96,7 @@ function useRead<T>(
       live = false;
       stop();
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- a read is its key
+    // oxlint-disable-next-line react/exhaustive-deps -- a read is its key
   }, [key]);
   return held && held.key === key ? held.value : null;
 }
@@ -393,7 +393,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
     }
     keepPlace.current();
     setAsked(ask.focus);
-  // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
+    // oxlint-disable-next-line react/exhaustive-deps -- an ask is answered once, as it comes
   }, [collections, revision]);
   useEffect(() => {
     if (!asked) return;
@@ -428,7 +428,7 @@ export default function KnowledgeBrowser({ card, reads, point, view }: PanelProp
       else if (asked !== "inspector" || entry !== null) setAsked(null);
     };
     requestAnimationFrame(() => land(120));
-  // oxlint-disable-next-line react/exhaustive-deps -- an ask lands on what is drawn
+    // oxlint-disable-next-line react/exhaustive-deps -- an ask lands on what is drawn
   }, [asked, graph, concepts, findings, entry, directions, directionRead]);
 
   // -- Ask about this ---------------------------------------------------------

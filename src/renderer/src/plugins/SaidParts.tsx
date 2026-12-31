@@ -116,7 +116,7 @@ export function SaidParts({
       observer?.disconnect();
       fonts?.removeEventListener?.("loadingdone", measure);
     };
-  // oxlint-disable-next-line react/exhaustive-deps -- `parts` is read through `whole` and `restMarks`, so a new array of the same words measures nothing new
+    // oxlint-disable-next-line react/exhaustive-deps -- `parts` is read through `whole` and `restMarks`, so a new array of the same words measures nothing new
   }, [box, fit, whole, restMarks]);
   const drawn = parts.map((part, index) => shown?.[index] ?? !part.onRest);
   const leftOut = drawn.some((isDrawn) => !isDrawn);

@@ -57,7 +57,7 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
 
   useEffect(() => {
     void save.refresh();
-  // oxlint-disable-next-line react/exhaustive-deps -- purges counts Purge task data's runs, which delete kept files, so the row reads them again
+    // oxlint-disable-next-line react/exhaustive-deps -- purges counts Purge task data's runs, which delete kept files, so the row reads them again
   }, [save.refresh, purges]);
   // oxlint-disable-next-line react/exhaustive-deps -- each new view (a save, Remove, a purge) reads the computers again
   useEffect(() => {

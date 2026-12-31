@@ -55,7 +55,7 @@ export function ExpandedPart({
   useEffect(() => {
     dialogRef.current?.focus();
     open();
-  // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
+    // oxlint-disable-next-line react/exhaustive-deps -- focus moves in once, on opening
   }, []);
 
   // Escape and the Tab ring while focus is on the overlay's own chrome; inside

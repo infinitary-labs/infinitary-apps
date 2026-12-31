@@ -205,7 +205,7 @@ export function DeviceAbilities({
     setAsking(
       lastIf(askFirst) ? { role: askFirst, kind: "last" } : { role: askFirst, kind: "off" },
     );
-  // oxlint-disable-next-line react/exhaustive-deps -- the arrival alone opens it.
+    // oxlint-disable-next-line react/exhaustive-deps -- the arrival alone opens it.
   }, [askFirst]);
 
   useEffect(() => {

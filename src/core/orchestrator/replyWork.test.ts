@@ -367,10 +367,11 @@ describe("a reply under a crewmate's card", () => {
       ],
     });
     await endTurn();
-    const turn = () => turnOf(h.cards().find((card) => card.taskId === taskId));
+    const cardId = h.cards().find((card) => card.taskId === taskId)?.id ?? "";
+    // By its own id: the app may put a card of its own on the same task.
+    const turn = () => turnOf(h.cards().find((card) => card.id === cardId));
     expect(turn()).toBe("the captain's");
     clock.now += minutes(1);
-    const cardId = h.cards().find((card) => card.taskId === taskId)?.id ?? "";
     h.supervisor.cardActions.replyToCard(cardId, "How long does it take?");
     await settle();
     const toBacklog = async () => {

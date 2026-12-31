@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { TaskBrowserFact } from "@shared/taskBrowser";
+import { stopViewWords, type TaskBrowserFact } from "@shared/taskBrowser";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CREWMATE_FILES_TASK as TASK_ID } from "../fixtures/crewmateTabFiles";
@@ -113,3 +113,54 @@ test("a refusal stays through the late news of the page it was refused on, and g
   await expect.poll(address).toContain("/after");
   await expect.element(page.getByText(refusal)).not.toBeInTheDocument();
 });
+
+test.each(["after", "before"] as const)(
+  "a press refused by a browser that had stopped leaves why it stopped, heard %s the refusal, and Open again's own refusal stays",
+  async (heard) => {
+    const stopped: Extract<TaskBrowserFact, { state: "stopped" }> = {
+      state: "stopped",
+      site: OPEN.site,
+      url: OPEN.url,
+      stopped: "idle",
+      at: 1,
+      session: OPEN.session,
+      generation: OPEN.generation,
+    };
+    const there: { shows: TaskBrowserFact } = { shows: OPEN };
+    const { bridge, home, open } = await browserWindow(there);
+    const answer = deferred<Said>();
+    bridge.answer("inf:browser:input", (_task, input) =>
+      input.kind === "go" ? answer.promise : { ok: true },
+    );
+    const notReopened = "Every browser here is in use.";
+    bridge.answer("inf:browser:reopen", { ok: false, text: notReopened });
+    await open();
+    const board = home["inf:tasks:board"];
+    if (!board || typeof board === "function") throw new Error("The seeded home read no board");
+    const view = () => document.querySelector("[data-task-browser]");
+    const why = page.getByText(stopViewWords(stopped).lead);
+    const readings = () => bridge.requests("inf:tasks:detail").length;
+    const refuse = async () => {
+      const before = readings();
+      answer.resolve({ ok: false, text: "You do not have control of this browser." });
+      await expect.poll(readings).toBeGreaterThan(before);
+      await new Promise(requestAnimationFrame);
+    };
+
+    await userEvent.click(press(m.cardBrowserReload()));
+    there.shows = stopped;
+    if (heard === "after") await refuse();
+    bridge.push("inf:tasks", board);
+    await expect.poll(() => view()?.querySelector("[data-browser-stopped]")).toBeTruthy();
+    if (heard === "before") await refuse();
+    await expect.element(why).toBeVisible();
+
+    await userEvent.click(press(m.cardBrowserOpenAgain()));
+    await expect.element(page.getByText(notReopened)).toBeVisible();
+    const before = readings();
+    bridge.push("inf:tasks", board);
+    await expect.poll(readings).toBeGreaterThan(before);
+    await new Promise(requestAnimationFrame);
+    await expect.element(page.getByText(notReopened)).toBeVisible();
+  },
+);

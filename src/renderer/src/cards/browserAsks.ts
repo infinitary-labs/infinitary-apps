@@ -55,10 +55,8 @@ export function browserShows(taskId: string, fact: TaskBrowserFact): void {
   if (asks?.refusal && asks.refusedAt !== shownBy(fact)) sayBrowserRefusal(taskId, null);
 }
 
-const shownThere = async (taskId: string): Promise<string | undefined> => {
-  const fact = (await window.infinitary.tasks.detail(taskId).catch(() => null))?.browser;
-  return fact && shownBy(fact);
-};
+const browserThere = async (taskId: string): Promise<TaskBrowserFact | undefined> =>
+  (await window.infinitary.tasks.detail(taskId).catch(() => null))?.browser;
 
 /** For a failure that gave no reason. */
 const failedWords = (what: "opening" | "working") =>
@@ -80,8 +78,12 @@ export async function askBrowser(
   try {
     const answer = await sendForAnswer(send);
     if (!answer.ok) {
-      refusal = answer.text;
-      refusedAt = await shownThere(taskId);
+      const there = await browserThere(taskId);
+      // A browser that stopped refuses every press but Open again, and the view says why it stopped.
+      if (what === "opening" || there?.state !== "stopped") {
+        refusal = answer.text;
+        refusedAt = there && shownBy(there);
+      }
     }
   } catch (error) {
     refusal = (error instanceof Error && error.message) || failedWords(what);

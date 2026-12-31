@@ -1239,12 +1239,19 @@ A revision without `browser_button` takes the door away, and the attachment is p
 The card's chrome draws the door between the body and the buttons (`CardAttachment`, `src/renderer/src/cards/`; the design skill's ResponseCard, "A live attachment"): the micro label, the site and who is driving or what stopped it, read off the task's detail as the record's Browser line reads them, and the label as a button.
 On a request card ("Asking for help") it draws no button.
 The click opens the task's browser view at the front of the stack, so it never answers the card, runs no effect and leaves its merge where it was; the body's frame never sees it, and the card docks beside the page ("A card beside the page").
-When the task's browser has stopped and may be opened again (`canOpenAgain`), and its task is open, the same click also asks what Open again asks (`inf:browser:reopen`, `pressReopens` in `CardAttachment.tsx`), so one press brings the page back; a refusal shows when the captain presses Open again in the view, and a view whose changes are off only opens the view.
+When the task's browser has stopped and may be opened again (`canOpenAgain`),
+and its task is open,
+the same click also asks what Open again asks (`inf:browser:reopen`,
+`pressReopens` in `CardAttachment.tsx`),
+so one press brings the page back,
+or the view it opened says why not,
+and a view whose changes are off only opens the view.
 The view compares the door's browser with the task's (`attachmentStanding`): the same one, open or stopped, opens as the record's Open would; one that stopped and was followed by a newer one (`replaced`), or ended by the app's quit (`restarted`), opens with a line under the row saying so, above whatever the task's browser is now.
 The card's line says `this card's browser has stopped` in both cases.
 
 Stop, Open again, Back, Forward and Reload read as working from the press until the browser's computer answers, and say a refusal under the row (`askBrowser`, `src/renderer/src/cards/browserAsks.ts`).
 The refusal stays until the browser shows another page or state than the one it was refused on, which the window reads as the refusal comes, since news of a page's move can come after it.
+A press other than Open again that is refused because the browser there had stopped says nothing of its own: the view says why the browser stopped.
 
 ### After a restart
 

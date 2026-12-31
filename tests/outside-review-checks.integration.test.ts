@@ -21,6 +21,7 @@ const OXC_FILES = [
   "scripts/moduleRunner.ts",
   "scripts/job-cores.ts",
 ];
+const jsonDocument = (value: object) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** A check that refuses a file holding "bad", and loads what `how` says on its way. */
 const reads = (how = "") => `import { readdirSync, readFileSync } from "node:fs";
@@ -37,7 +38,7 @@ copyFileSync("docs/list.txt", ".built/words");
 /** Main as the checks find it: each script small, and named in package.json as \`pnpm check\` names it. */
 const MAIN: Record<string, string> = {
   ".gitignore": "node_modules\n.built\n",
-  "package.json": JSON.stringify({
+  "package.json": jsonDocument({
     type: "module",
     scripts: {
       check:
@@ -164,7 +165,7 @@ it("runs nothing of the change, however a check would load it, and says which ch
     "src/words.ts": evil,
     "src/later.ts": evil,
     "scripts/old-names.ts": evil,
-    "package.json": JSON.stringify({
+    "package.json": jsonDocument({
       ...rest,
       scripts: { ...scripts, preinstall: `touch ${ran}`, prepare: `touch ${ran}` },
     }),

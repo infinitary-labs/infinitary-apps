@@ -316,6 +316,7 @@
   "feedProblemCrewUnsummarizedStopped": "رفض المزوّد تلخيص المحادثة، فتوقّفت - رسالة أو التنبيه تبدأ محادثة جديدة",
   "feedProblemCrewWindowTooSmall": "نافذة سياق النموذج أصغر من أن تتسع لتعليمات فرد الطاقم - يحتاج إلى نموذج بنافذة أكبر",
   "feedProblemFirstMateTold": "حدث خطأ - أُبلغ نائب القبطان",
+  "feedProblemFolderMissing": "المجلد الذي يعمل فيه مفقود - يواصل العمل عند عودة المجلد إلى {folder}",
   "feedProblemNamedFirstMateTold": "{problem} - أُبلغ نائب القبطان",
   "feedProblemRetriedOnItsOwn": "{problem} - يعيد التطبيق المحاولة تلقائيًا",
   "feedProblemRetryStopped": "{problem} - توقف التطبيق عن إعادة المحاولة، ونائب القبطان يختار ما يفعله",

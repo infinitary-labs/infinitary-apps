@@ -38,6 +38,7 @@ import { KeyedTurns } from "../keyedTurns";
 import type { RestingTaskFilesOptions } from "../tasks/restingTaskFiles";
 import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
 import { writeArtifact } from "../workspace/artifacts";
+import { keepAwayCopies, letGoOf } from "../workspace/awayCopies";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { changeFileStats } from "../workspace/changeFileStats";
 import { seededReviewBase } from "../workspace/changeReading";
@@ -76,6 +77,7 @@ import {
   type WorkspaceService,
   type WorkspaceServiceOptions,
 } from "../workspace/workspaceService";
+import { pathExists } from "../workspace/worktreeLink";
 import { ProjectAccounts } from "./projectAccounts";
 
 /** A clone's folder name here, by the origin it was cloned from. */
@@ -270,6 +272,10 @@ export class WorkingCopies {
         fetchTimeoutMs: this.fetchTimeoutMs,
         ownClone: (task) => this.contained.has(task),
       },
+    );
+    keepAwayCopies(
+      this.worktreesDir,
+      async (dir) => (await this.branchNote(basename(dir))) !== undefined,
     );
   }
 
@@ -830,7 +836,7 @@ export class WorkingCopies {
   }
 
   private async cloneOnce(origin: string, dir: string): Promise<{ dir: string; cloned: boolean }> {
-    if (existsSync(dir)) {
+    if (await pathExists(dir)) {
       // The address the clone saved, not as this computer's git rewrites it
       // (`url.<base>.insteadOf`): a rule that fetches SSH addresses over
       // HTTPS would otherwise refuse every clone of an SSH project.
@@ -1427,6 +1433,7 @@ export class WorkingCopies {
    * `removeTaskWorktree` leaves a copy with none alone, so it goes here.
    */
   private async removeCopy(workspace: TaskWorkspace): Promise<void> {
+    await letGoOf(this.dir(workspace.taskId));
     if (workspace.cwd) await this.workspace.removeTaskWorktree(workspace);
     else if (
       workspace.branch &&

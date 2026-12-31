@@ -1,3 +1,4 @@
+import type { TurnFailed } from "@shared/events";
 import {
   isWorkOrderChannel,
   type PlacedEvent,
@@ -23,6 +24,7 @@ import {
   keepsClient,
   type Told,
 } from "../session/conversationRules";
+import { missingFolder } from "../session/missingFolder";
 import { type ModelSession, type SessionEvent, StoppedBeforeStartError } from "../session/session";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
@@ -784,6 +786,7 @@ export class SessionHost {
     // The home told the crewmate why with this turn's prompt, so a home
     // that opens it again later hears of no move.
     if (outcome === "done") held.renewal = undefined;
+    const failure = running.failure ?? this.endedWithNoFolder(held, outcome, unstarted, error);
     this.record(held, {
       type: "turn_ended",
       turn,
@@ -793,11 +796,24 @@ export class SessionHost {
       ...(unstarted === "leftOut" ? { leftOut: true as const } : {}),
       ...(promptUnread ? { promptUnread } : {}),
       orderId: running.orderId,
-      ...(running.failure ? { failure: running.failure } : {}),
+      ...(failure ? { failure } : {}),
       undelivered,
       state: this.stateOf(held),
     });
     this.outbox.writeOut(held);
+  }
+
+  /** The failure of a turn whose client could not start because the task's folder here is missing. */
+  private endedWithNoFolder(
+    held: Held,
+    outcome: "done" | "failed",
+    unstarted: true | "leftOut" | undefined,
+    error = "",
+  ): TurnFailed | undefined {
+    if (outcome !== "failed" || unstarted) return undefined;
+    const folderMissing = missingFolder(this.options.tasks.folders(held.task).work);
+    if (folderMissing === undefined) return undefined;
+    return { type: "turn_failed", taskId: held.task, error, folderMissing };
   }
 
   /** Its home asked something (`UpdateSaves.homeAsked`). */

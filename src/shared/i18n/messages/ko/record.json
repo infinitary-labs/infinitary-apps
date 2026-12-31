@@ -530,6 +530,9 @@
   "recordNoteAwayCopyBackSaved": "{computer}이(가) 돌아왔습니다: 이 작업 실행을 멈췄고, 그곳에 남긴 작업 사본은 그대로 남아 있습니다. 병합되지 않았던 내용은 {here} {ref}에 저장돼 있습니다",
   "recordNoteAwayCopyRemovedNothing": "이 작업이 {computer}에 남긴 작업 사본을 그곳에서 지웠습니다. 병합되지 않은 내용은 없었습니다",
   "recordNoteAwayCopyRemovedSaved": "이 작업이 {computer}에 남긴 작업 사본을 그곳에서 지웠습니다. 병합되지 않았던 내용은 {here} {ref}에 계속 저장돼 있습니다",
+  "recordNoteBringRefused": "GitHub에서 바뀐 내용을 선장님의 {item} 사본에 가져오지 못했어요: {why}",
+  "recordNoteBringStopped": "GitHub에서 바뀐 내용을 선장님의 {item} 사본에 가져오다가 중간에 멈췄어요 ({why}). 다시 클릭하지 않아도 마칠 수 있어요.",
+  "recordNoteBroughtIn": "GitHub에서 바뀐 내용을 선장님의 {item} 사본에 가져왔어요",
   "recordNoteCopyKeptMounts": "작업 사본을 남겨 뒀어요: {why}",
   "recordNoteCrewAnotherComputer": "다른 컴퓨터",
   "recordNoteCrewAnsweredAskAgain": "{waited} 동안 답이 없어 선원 대신 {tool}에 \"다시 요청\"으로 답했어요",
@@ -556,6 +559,10 @@
   "recordNoteCrewDependenciesInstalled": "프로젝트의 의존성을 설치했어요 ({seconds})",
   "recordNoteCrewDependenciesLeadOut": "프로젝트의 의존성을 설치하지 않았어요: node_modules가 이 작업 사본 밖의 폴더로 연결되어 있어, 설치하면 그 폴더가 바뀌어요",
   "recordNoteCrewEarlierConversationUnopenable": "이전 대화를 다시 열 수 없어서 새 대화를 시작해요",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "other": "폴더가 돌아와서 {count}번 실패한 뒤 다시 작업하고 있어요"
+  },
   "recordNoteCrewGuidanceDropped": "일등항해사가 선원에게 전달되기를 기다리던 안내를 버렸어요: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "안내가 전달되지 못함 - {why}: {guidance}",
   "recordNoteCrewLintAtCommit": {

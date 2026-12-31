@@ -294,6 +294,7 @@
   "feedProblemCrewUnsummarizedStopped": "провайдер отказался делать сводку разговора, поэтому он остановился — сообщение или «Nudge» начинает новый",
   "feedProblemCrewWindowTooSmall": "контекстное окно модели слишком мало для инструкций члена экипажа — нужна модель с окном побольше",
   "feedProblemFirstMateTold": "что-то пошло не так — ваш старпом в курсе",
+  "feedProblemFolderMissing": "папки, в которой он работает, нет на месте — он продолжит, когда папка вернётся в {folder}",
   "feedProblemNamedFirstMateTold": "{problem} — ваш старпом в курсе",
   "feedProblemRetriedOnItsOwn": "{problem} — приложение повторит попытку само",
   "feedProblemRetryStopped": "{problem} — приложение больше не повторяет попытки, и ваш старпом решает, что делать",

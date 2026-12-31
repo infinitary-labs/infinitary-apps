@@ -568,6 +568,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} ha vuelto: dejó de ejecutar esta tarea y la copia de trabajo que dejó allí sigue allí; lo que contenía sin fusionar está guardado {here} en {ref}",
   "recordNoteAwayCopyRemovedNothing": "La copia de trabajo que esta tarea dejó en {computer} se eliminó allí; no contenía nada sin fusionar",
   "recordNoteAwayCopyRemovedSaved": "La copia de trabajo que esta tarea dejó en {computer} se eliminó allí; lo que contenía sin fusionar sigue guardado {here} en {ref}",
+  "recordNoteBringRefused": "No se incorporó lo que cambió en GitHub a la copia propia del capitán de {item}: {why}",
+  "recordNoteBringStopped": "La incorporación de lo que cambió en GitHub a la copia propia del capitán de {item} se detuvo a medias ({why}). Terminarla no requiere otro clic.",
+  "recordNoteBroughtIn": "Se incorporó lo que cambió en GitHub a la copia propia del capitán de {item}",
   "recordNoteCopyKeptMounts": "copia de trabajo conservada: {why}",
   "recordNoteCrewAnotherComputer": "otra computadora",
   "recordNoteCrewAnsweredAskAgain": "respondió «volver a preguntar» a {tool} en nombre del tripulante: llevaba {waited} sin respuesta",
@@ -596,6 +599,12 @@
   "recordNoteCrewDependenciesInstalled": "las dependencias del proyecto están instaladas ({seconds})",
   "recordNoteCrewDependenciesLeadOut": "no se instalaron las dependencias del proyecto: node_modules enlaza a una carpeta fuera de esta copia de trabajo, y la instalación la modificaría",
   "recordNoteCrewEarlierConversationUnopenable": "no se pudo reabrir su conversación anterior, así que empieza una nueva",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "one": "Trabaja de nuevo porque su carpeta ha vuelto, tras {count} intento fallido",
+    "many": "Trabaja de nuevo porque su carpeta ha vuelto, tras {count} de intentos fallidos",
+    "other": "Trabaja de nuevo porque su carpeta ha vuelto, tras {count} intentos fallidos"
+  },
   "recordNoteCrewGuidanceDropped": "El primer oficial descartó orientaciones que esperaban a su tripulante: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "orientación nunca entregada - {why}: {guidance}",
   "recordNoteCrewLintAtCommit": {

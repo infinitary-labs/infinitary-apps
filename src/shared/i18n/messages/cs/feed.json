@@ -294,6 +294,7 @@
   "feedProblemCrewUnsummarizedStopped": "poskytovatel odmítl konverzaci shrnout, a tak se zastavil – zpráva nebo „Nudge“ začne novou",
   "feedProblemCrewWindowTooSmall": "kontextové okno modelu je pro pokyny člena posádky příliš malé – potřebuje model s větším oknem",
   "feedProblemFirstMateTold": "něco se pokazilo – váš první důstojník o tom ví",
+  "feedProblemFolderMissing": "složka, ve které pracuje, chybí – bude pokračovat, až bude složka zpět na {folder}",
   "feedProblemNamedFirstMateTold": "{problem} – váš první důstojník o tom ví",
   "feedProblemRetriedOnItsOwn": "{problem} – aplikace to sama zkouší znovu",
   "feedProblemRetryStopped": "{problem} – aplikace přestala opakovat pokusy a váš první důstojník vybírá, co dál",

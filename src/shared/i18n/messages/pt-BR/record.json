@@ -568,6 +568,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} voltou: parou de rodar esta tarefa, e a cópia de trabalho que ficou lá continua lá; o que ela tinha sem mesclar está salvo {here} em {ref}",
   "recordNoteAwayCopyRemovedNothing": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; ela não tinha nada sem mesclar",
   "recordNoteAwayCopyRemovedSaved": "A cópia de trabalho que esta tarefa deixou em {computer} foi removida de lá; o que ela tinha sem mesclar continua salvo {here} em {ref}",
+  "recordNoteBringRefused": "O que mudou no GitHub não foi trazido para a cópia do capitão de {item}: {why}",
+  "recordNoteBringStopped": "A inclusão do que mudou no GitHub na cópia do capitão de {item} parou no meio ({why}). Concluí-la não exige outro clique.",
+  "recordNoteBroughtIn": "O que mudou no GitHub foi trazido para a cópia do capitão de {item}",
   "recordNoteCopyKeptMounts": "cópia de trabalho mantida: {why}",
   "recordNoteCrewAnotherComputer": "outro computador",
   "recordNoteCrewAnsweredAskAgain": "respondeu a {tool} com “pergunte de novo” pelo tripulante: estava sem resposta havia {waited}",
@@ -596,6 +599,12 @@
   "recordNoteCrewDependenciesInstalled": "as dependências do projeto estão instaladas ({seconds})",
   "recordNoteCrewDependenciesLeadOut": "as dependências do projeto não foram instaladas: node_modules aponta para uma pasta fora desta cópia de trabalho, e a instalação a alteraria",
   "recordNoteCrewEarlierConversationUnopenable": "não foi possível reabrir a conversa anterior, então começa uma nova",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "one": "Trabalhando de novo, agora que a pasta voltou, depois de {count} tentativa malsucedida",
+    "many": "Trabalhando de novo, agora que a pasta voltou, depois de {count} tentativas malsucedidas",
+    "other": "Trabalhando de novo, agora que a pasta voltou, depois de {count} tentativas malsucedidas"
+  },
   "recordNoteCrewGuidanceDropped": "O imediato descartou orientações que aguardavam o tripulante: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "orientação nunca entregue - {why}: {guidance}",
   "recordNoteCrewLintAtCommit": {

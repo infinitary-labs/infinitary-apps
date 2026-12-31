@@ -587,6 +587,9 @@
   "recordNoteAwayCopyBackSaved": "{computer} снова на связи: он больше не выполняет эту задачу, а оставленная там рабочая копия остаётся там; то, что в ней так и не было слито, сохранено {here} в {ref}",
   "recordNoteAwayCopyRemovedNothing": "Рабочая копия, которую эта задача оставила на {computer}, там удалена; в ней не было ничего неслитого",
   "recordNoteAwayCopyRemovedSaved": "Рабочая копия, которую эта задача оставила на {computer}, там удалена; то, что в ней так и не было слито, остаётся сохранённым {here} в {ref}",
+  "recordNoteBringRefused": "Изменения с GitHub не перенесены в собственную копию капитана {item}: {why}",
+  "recordNoteBringStopped": "Перенос изменений с GitHub в собственную копию капитана {item} прервался на полпути ({why}). Чтобы завершить его, новое нажатие не нужно.",
+  "recordNoteBroughtIn": "Изменения с GitHub перенесены в собственную копию капитана: {item}",
   "recordNoteCopyKeptMounts": "рабочая копия оставлена: {why}",
   "recordNoteCrewAnotherComputer": "другой компьютер",
   "recordNoteCrewAnsweredAskAgain": "приложение ответило на вызов {tool} члена экипажа: «спросите ещё раз», потому что ответа не было {waited}",
@@ -616,6 +619,13 @@
   "recordNoteCrewDependenciesInstalled": "зависимости проекта установлены ({seconds})",
   "recordNoteCrewDependenciesLeadOut": "зависимости проекта не установлены: node_modules ведёт в папку за пределами этой рабочей копии, и установка изменила бы её",
   "recordNoteCrewEarlierConversationUnopenable": "не удалось снова открыть его прежний разговор, поэтому он начинает новый",
+  "recordNoteCrewFolderBack": {
+    "plural": "count",
+    "one": "Снова работает: папка вернулась на место после {count} неудачной попытки",
+    "few": "Снова работает: папка вернулась на место после {count} неудачных попыток",
+    "many": "Снова работает: папка вернулась на место после {count} неудачных попыток",
+    "other": "Снова работает: папка вернулась на место после {count} неудачной попытки"
+  },
   "recordNoteCrewGuidanceDropped": "Старпом отозвал сообщения, ждавшие члена экипажа: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "сообщения так и не доставлены — {why}: {guidance}",
   "recordNoteCrewLintAtCommit": {

@@ -261,6 +261,7 @@
   "feedProblemCrewUnsummarizedStopped": "服务商拒绝总结这段对话，所以它停了下来——发一条消息或点“催促”即可开始新对话",
   "feedProblemCrewWindowTooSmall": "模型的上下文窗口太小，装不下船员的指令——需要换一个窗口更大的模型",
   "feedProblemFirstMateTold": "出了点问题——已告知你的大副",
+  "feedProblemFolderMissing": "它工作所在的文件夹不见了——文件夹回到 {folder} 后会继续",
   "feedProblemNamedFirstMateTold": "{problem}——已告知你的大副",
   "feedProblemRetriedOnItsOwn": "{problem}——应用会自动重试",
   "feedProblemRetryStopped": "{problem}——应用已停止重试，你的大副正在决定怎么做",

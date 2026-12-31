@@ -107,7 +107,12 @@ export class NeedsNewConversation extends Error {
 export class NothingOpenedThere extends Error {
   /** Use on left the task's project no account there (`UseOnLeftOut`). */
   readonly leftOut: boolean;
-  constructor(why: string, leftOut?: true) {
+  constructor(
+    why: string,
+    leftOut?: true,
+    /** The task's folder there, when it was not at its place. */
+    readonly folderMissing?: string,
+  ) {
     super(why);
     this.name = "NothingOpenedThere";
     this.leftOut = leftOut === true;

@@ -261,6 +261,7 @@
   "feedProblemCrewUnsummarizedStopped": "プロバイダーが会話の要約を拒否したため停止しました - メッセージか「促す」で新しい会話が始まります",
   "feedProblemCrewWindowTooSmall": "モデルのコンテキストウィンドウが乗組員の指示に対して小さすぎます - より大きなウィンドウのモデルが必要です",
   "feedProblemFirstMateTold": "問題が発生しました - 一等航海士に伝えました",
+  "feedProblemFolderMissing": "作業中のフォルダーが見つかりません - フォルダーが {folder} に戻ると続きを始めます",
   "feedProblemNamedFirstMateTold": "{problem} - 一等航海士に伝えました",
   "feedProblemRetriedOnItsOwn": "{problem} - アプリが自動的にもう一度試します",
   "feedProblemRetryStopped": "{problem} - アプリは再試行をやめました。一等航海士が対応を決めています",

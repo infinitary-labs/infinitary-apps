@@ -1250,6 +1250,10 @@ export class CardStore {
     return this.threads.threadStats(cardIds);
   }
 
+  cardsWithThread(cardIds: readonly string[]): Set<string> {
+    return this.threads.cardsWithThread(cardIds);
+  }
+
   threadStat(cardId: string): ThreadSummary | undefined {
     return this.threads.threadStat(cardId);
   }

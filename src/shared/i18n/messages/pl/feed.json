@@ -294,6 +294,7 @@
   "feedProblemCrewUnsummarizedStopped": "dostawca odmówił streszczenia rozmowy, więc się zatrzymał – wiadomość lub „Ponaglij” zaczyna nową",
   "feedProblemCrewWindowTooSmall": "okno kontekstu modelu jest za małe na instrukcje członka załogi – potrzebny jest model z większym oknem",
   "feedProblemFirstMateTold": "coś poszło nie tak – twój pierwszy oficer już wie",
+  "feedProblemFolderMissing": "brakuje folderu, w którym pracuje – ruszy dalej, gdy folder wróci do {folder}",
   "feedProblemNamedFirstMateTold": "{problem} – twój pierwszy oficer już wie",
   "feedProblemRetriedOnItsOwn": "{problem} – aplikacja sama spróbuje ponownie",
   "feedProblemRetryStopped": "{problem} – aplikacja przestała ponawiać, a twój pierwszy oficer decyduje, co dalej",

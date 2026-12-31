@@ -19,7 +19,7 @@ import type { ActionActor } from "@shared/actions";
 import type { Card, PastCard } from "@shared/cards";
 import type { KnowledgeDirectionChange, KnowledgeDirectionRow } from "@shared/knowledge";
 import { expect, it } from "vitest";
-import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
+import { collect } from "../../../tests/helpers/spentMemory";
 import { heardFromActor } from "../dispatcher/catalogDispatch";
 import type { DirectionBy } from "../knowledge/directions";
 import { KnowledgeService } from "../knowledge/knowledgeService";
@@ -344,6 +344,16 @@ async function step(home: Home, { name, who, run }: Step): Promise<void> {
     });
 }
 
+/**
+ * Frees what one first step's orders left. `freeSpentMemory` waits for 512 MiB of growth, and what
+ * builds up until then took this file past its share on Linux (docs/test-cohorts/file-memory-share.md).
+ * better-sqlite3 frees a collected statement only on a later turn, which awaiting a promise never takes.
+ */
+async function letGo(): Promise<void> {
+  collect();
+  await new Promise<void>((resolve) => setImmediate(() => resolve()));
+}
+
 const DEPTH = 4;
 let orders = 0;
 async function search(home: Home, taken: readonly string[]): Promise<void> {
@@ -351,7 +361,7 @@ async function search(home: Home, taken: readonly string[]): Promise<void> {
     orders += 1;
     return;
   }
-  for (const next of STEPS)
+  for (const next of STEPS) {
     await home.branch(async () => {
       const path = [...taken, next.name];
       try {
@@ -360,8 +370,9 @@ async function search(home: Home, taken: readonly string[]): Promise<void> {
         throw new Error(`${path.join(", then ")}: ${(error as Error).message}`, { cause: error });
       }
       await search(home, path);
-      await freeSpentMemory();
     });
+    if (taken.length === 0) await letGo();
+  }
 }
 
 it(`holds the three rules in every order of ${DEPTH} steps, from no direction and from a confirmed one`, async () => {

@@ -30,7 +30,7 @@ import { seedHostedOrigins, seedProject } from "../e2e/projectSeed";
 import { seedQuotaFixture } from "../e2e/quotaFixtures";
 import { starterFor } from "../e2e/starters";
 import { findableListings } from "./findableListings";
-import { PHONE_COPIES, phoneCopiesState, seedPhoneCopies } from "./phoneCopies";
+import { PHONE_COPIES, PHONE_UNMATCHED, phoneCopiesState, seedPhoneCopies } from "./phoneCopies";
 
 /**
  * INF-3563: what the phone check's computer holds for the phone's Settings
@@ -506,7 +506,7 @@ function shareItems(author: ReturnType<typeof authorRepository>) {
  */
 export const PHONE_MADE = {
   shared: { id: PHONE_COPIES.inStep.id, name: PHONE_COPIES.inStep.name },
-  unshared: { id: "weekly-budget", name: "Weekly budget" },
+  unshared: { id: PHONE_UNMATCHED.item, name: "Weekly budget" },
   takenBack: { id: "trip-planner", name: "Trip planner" },
   gone: { id: "garden-log", name: "Garden log" },
   harmful: { id: "inbox-sweeper", name: "Inbox sweeper" },

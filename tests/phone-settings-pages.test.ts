@@ -5,7 +5,7 @@ import type { AutomationList } from "@shared/automation";
 import type { MineItem, ShareStart } from "@shared/listingShare";
 import type { ListedAddAnswer, ListedAsk, ListedFound, ListedLook } from "@shared/listings";
 import type { RunbookView } from "@shared/runbooks";
-import type { CopiesView } from "@shared/sharedCopies";
+import type { CopiesView, CopyChangeAnswer } from "@shared/sharedCopies";
 import { expect, test, vi } from "vitest";
 import { PHONE_COPY_INSIDE, PHONE_COPY_WORDS, PHONE_UNMATCHED } from "./helpers/phoneCopies";
 import { phoneFile } from "./helpers/phoneFiles";
@@ -114,7 +114,13 @@ type PhoneCommunity = {
       lines: string[];
       state?: string;
       error?: string;
-      presses: { kind: string; label: string; name: string; ask?: { question: string } }[];
+      presses: {
+        kind: string;
+        label: string;
+        name: string;
+        ask?: { question: string };
+        change?: unknown;
+      }[];
       facts?: string[];
       pictures?: { themes: { theme: string }[] };
       open?: PhoneOpen;
@@ -122,7 +128,7 @@ type PhoneCommunity = {
         changed?: {
           sides: { title?: string; changes: { words: string; task?: { name: string } }[] }[];
         };
-        keep?: { label: string };
+        keep?: { label: string; change?: unknown };
       };
       pick?: { choices: { label: string; press: { change?: unknown } }[] };
     }[];
@@ -235,15 +241,6 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
         true,
       ]);
       const plain = await read<MineItem[]>("inf:settings:listings:mine");
-      const started = [
-        await read<ShareStart>("inf:settings:share", [
-          { kind: "runbook", id: PHONE_MADE.unshared.id },
-        ]),
-        await read<ShareStart>("inf:settings:share", [
-          { kind: "runbook", id: PHONE_MADE.shared.id, ask: "take-back" },
-        ]),
-      ];
-      const sharing = await read<MineItem[]>("inf:settings:listings:mine");
       const community = (change: Record<string, unknown>) =>
         page<PhoneCommunity>("community", {
           side: "find",
@@ -264,7 +261,39 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
           now,
           ...change,
         });
+      // A listing no item matches, linked, its item's own change kept, then unlinked: each press sends the
+      // `change` its row carries, and the row is drawn again from what the computer then holds.
+      const budget = async () => {
+        const held = await read<CopiesView>("inf:settings:listings:copies", [false]);
+        const drawn = community({ side: "mine", mine: held.items, unmatched: held.unmatched });
+        return drawn.sections[0]?.rows.find((row) => row.name === PHONE_MADE.unshared.name);
+      };
+      const link = (change: unknown) =>
+        read<CopyChangeAnswer>("inf:settings:listings:link", [change]);
+      const matched = await link({
+        act: "match",
+        listing: PHONE_UNMATCHED.id,
+        item: PHONE_UNMATCHED.item,
+      });
+      const linked = await budget();
+      const kept = await link(linked?.copy?.keep?.change);
+      const level = await budget();
+      const unlinked = await link(level?.presses.find((press) => press.kind === "unlink")?.change);
+      const matching = {
+        answers: [matched, kept, unlinked],
+        rows: [linked, level, await budget()],
+      };
+      const started = [
+        await read<ShareStart>("inf:settings:share", [
+          { kind: "runbook", id: PHONE_MADE.unshared.id },
+        ]),
+        await read<ShareStart>("inf:settings:share", [
+          { kind: "runbook", id: PHONE_MADE.shared.id, ask: "take-back" },
+        ]),
+      ];
+      const sharing = await read<MineItem[]>("inf:settings:listings:mine");
       return {
+        matching,
         mine,
         books,
         rules,
@@ -649,9 +678,47 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(
       before.sections.flatMap((one) => one.rows).filter((one) => one.copy ?? one.pick),
     ).toEqual([]);
-    // One that links copies and brings none keeps Share new version from undoing what GitHub holds.
-    const links = community({ side: "mine", copies: { brings: false, keepsGitHub: false } });
-    expect(made(links)["Packing list"]?.slice(1)).toEqual(["Take back"]);
+    // One that links copies and brings none offers a new version of both copies' changes only where that
+    // version keeps what GitHub holds.
+    const newVersion = (keepsGitHub: boolean) =>
+      made(community({ side: "mine", copies: { brings: false, keepsGitHub } }))["Reading log"];
+    expect(newVersion(false)?.slice(1)).toEqual(["Take back"]);
+    expect(newVersion(true)?.slice(1)).toEqual(["Share new version", "Take back"]);
+    // Keep to myself and Unlink, as the computer took them.
+    expect(pages.matching.answers).toEqual([{ done: true }, { done: true }, { done: true }]);
+    expect(
+      pages.matching.rows.map((row) => [
+        ...(row?.lines ?? []),
+        ...[...(row?.copy?.keep ? [row.copy.keep] : []), ...(row?.presses ?? [])].map(
+          (press) => press.label,
+        ),
+      ]),
+    ).toEqual([
+      [
+        "Shared as version 1.2.0. Yours has changed since.",
+        "Keep to myself",
+        "Share new version",
+        "Take back",
+        "Unlink",
+      ],
+      [
+        "Shared as version 1.2.0, added fewer than 10 times.",
+        "Share new version",
+        "Take back",
+        "Unlink",
+      ],
+      ["Not shared.", "Share"],
+    ]);
+    expect(pages.matching.rows[0]?.copy?.keep?.change).toEqual({
+      act: "keep",
+      item: { kind: "runbook", id: PHONE_UNMATCHED.item },
+      seen: expect.any(String),
+    });
+    expect(pages.matching.rows[1]?.presses.at(-1)?.change).toEqual({
+      act: "match",
+      listing: PHONE_UNMATCHED.id,
+      item: null,
+    });
     const keepsNothing = community({
       side: "mine",
       said: { "mine-panel-tide-table": { kind: "keep", answer: { done: false, why: "changed" } } },

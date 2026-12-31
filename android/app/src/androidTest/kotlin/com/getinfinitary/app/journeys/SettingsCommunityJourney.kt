@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
  * consent card here, and the project's own pages, which need no computer; the approved plan for its tabs adds what was
  * added, with Remove, and what the person made, with Share.
  *
- * Data: the test home reads a public list of 41 runbooks and panels from its own loopback address, one of them added at an
+ * Data: the test home reads a public list of runbooks and panels from its own loopback address, one of them added at an
  * older version, and the person made five runbooks, one in each standing the list gives a made item
  * (`tests/helpers/phoneSettings.ts`), and shared a panel and three runbooks whose two copies stand each way they can, over
  * a stand-in GitHub on the Mac (`tests/helpers/phoneCopies.ts`).
@@ -151,6 +151,7 @@ class SettingsCommunityJourney : SettingsJourney() {
         }
         settingsToTop()
         appearances("settings-community-mine", By.res("community-sides"), "Mine")
+        match()
         val share = By.res("community-share-mine-runbook-weekly-budget")
         pressWhenOn(share)
         requireWordsIn(By.res("community-item-mine-runbook-weekly-budget"), "Being shared. A card asks you before anything is public.", whole = false)
@@ -158,6 +159,41 @@ class SettingsCommunityJourney : SettingsJourney() {
         keeps("shared.sharing.weekly-budget", "share")
         still("settings-community-mine-sharing")
         copies()
+    }
+
+    /**
+     * INF-21958's approved plan: a listing no item matches asks which one it is, and that choice can be made again, taken
+     * back with Unlink, and its item's own change kept from the shared copy, each the computer's own afterwards.
+     */
+    private fun match() {
+        val pick = By.res("community-pick-unmatched-runbook-budget-tracker")
+        val asked = By.res("community-item-unmatched-runbook-budget-tracker")
+        val budget = By.res("community-item-mine-runbook-weekly-budget")
+        val keep = By.res("community-keep-mine-runbook-weekly-budget")
+        requireWordsIn(asked, "Which of your runbooks is it?", whole = false)
+        keeps("shared.links.budget-tracker", "asks")
+        pressWhenOn(pick)
+        requireVisible(By.res("community-pick-none"), "None of these", 10_000)
+        still("settings-community-copies-pick")
+        requireVisible(By.res("community-pick-none"), "None of these", 10_000).tapWhenStill()
+        requireWordsIn(asked, "None of your runbooks", whole = false)
+        keeps("shared.links.budget-tracker", "none")
+
+        pressWhenOn(pick)
+        requireVisible(By.res("community-pick-item-weekly-budget"), "the runbook it may be", 10_000).tapWhenStill()
+        requireWordsIn(budget, "Shared as version 1.2.0. Yours has changed since.", whole = false)
+        requireThat(waitForGone(asked, 10_000), "Mine still asks which runbook a linked listing is")
+        keeps("shared.links.budget-tracker", "weekly-budget")
+        keeps("shared.copies.weekly-budget", "yours")
+        pressWhenOn(keep)
+        requireThat(waitForGone(keep, 20_000), "Keep to myself stayed once the change was kept")
+        requireWordsIn(budget, "Shared as version 1.2.0, added", whole = false)
+        keeps("shared.copies.weekly-budget", "in-step")
+        still("settings-community-copies-kept")
+        pressWhenOn(By.res("community-unlink-mine-runbook-weekly-budget"))
+        requireWordsIn(budget, "Not shared.", whole = false)
+        requireWordsIn(asked, "None of your runbooks", whole = false)
+        keeps("shared.links.budget-tracker", "none")
     }
 
     /**
@@ -192,13 +228,6 @@ class SettingsCommunityJourney : SettingsJourney() {
         requireThat(waitForGone(bring, 20_000), "Bring it in stayed once its task was started")
         keeps("shared.bringing.packing-list", "true")
         still("settings-community-copies-bringing")
-
-        pressWhenOn(By.res("community-pick-unmatched-runbook-budget-tracker"))
-        requireVisible(By.res("community-pick-none"), "None of these", 10_000)
-        still("settings-community-copies-pick")
-        requireVisible(By.res("community-pick-none"), "None of these", 10_000).tapWhenStill()
-        requireWordsIn(By.res("community-item-unmatched-runbook-budget-tracker"), "None of your runbooks", whole = false)
-        keeps("shared.links.budget-tracker", "none")
 
         pressWhenOn(By.res("community-changed-$yours"))
         fact("The panel's change opens in the words of its task") {

@@ -23,8 +23,13 @@ export const PHONE_COPIES = {
   both: { kind: "runbook", id: "reading-log", name: "Reading log", version: "2.0.0" },
 } as const;
 
-/** Shared under a name none of their items has, so Mine asks which one it is. */
-export const PHONE_UNMATCHED = { id: "budget-tracker", name: "Budget tracker", version: "1.2.0" };
+/** Shared under a name none of their items has, so Mine asks which one it is; `item` is theirs, changed since. */
+export const PHONE_UNMATCHED = {
+  id: "budget-tracker",
+  name: "Budget tracker",
+  version: "1.2.0",
+  item: "weekly-budget",
+} as const;
 
 /** What Mine says of each change: a turn's report for theirs, a commit's message for the shared one. */
 export const PHONE_COPY_WORDS = {
@@ -32,6 +37,7 @@ export const PHONE_COPY_WORDS = {
   theirs: "Add a line for travel adapters",
   bothYours: "The reading log keeps the page each book was left at.",
   bothTheirs: "Sort the finished books by month",
+  matched: "The weekly budget keeps a line for fuel.",
 } as const;
 
 /** Written inside each changed file, and never to be read on a phone. */
@@ -131,6 +137,11 @@ export async function seedPhoneCopies(root: string, userData: string, taskId: st
   turn(later, PHONE_COPY_WORDS.yours);
   write(both, { "guide.md": guide(both.name, "Note the page each book was left at.") });
   turn(later, PHONE_COPY_WORDS.bothYours);
+  write(
+    { kind: "runbook", id: PHONE_UNMATCHED.item },
+    { "guide.md": guide("Weekly budget", "Keep a line for fuel.") },
+  );
+  turn(later, PHONE_COPY_WORDS.matched);
   hub.commit(
     `${STUB_LOGIN}/${theirs.id}`,
     "main",

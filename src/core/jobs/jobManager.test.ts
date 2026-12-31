@@ -77,6 +77,45 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(jobs.hasRunningJobs("t1")).toBe(false);
   });
 
+  it("finishes on shell exit while an inherited writer can still write without changing the result", async () => {
+    const { jobs, exits } = manager();
+    const cwd = scratchDir("inherited-output-");
+    const release = join(cwd, "release");
+    const files: (string | undefined)[] = [];
+    await jobs.run({
+      ownerId: "t1",
+      cwd,
+      background: true,
+      command: `
+        (
+          for ((i=0; i<500; i++)); do
+            [[ -e release ]] && break
+            sleep 0.02
+          done
+          [[ -e release ]] && printf '%1048576s' late && echo ok > result
+        ) &
+        printf '%65536s' before
+        echo final >&2
+        exit 17`,
+      jobEnded: ({ file }) => files.push(file),
+    });
+    try {
+      await vi.waitFor(() => expect(exits).toHaveLength(1), 3000);
+      expect(jobs.runningJobCount("t1")).toBe(0);
+      expect(exits[0]).toMatchObject({
+        exitCode: 17,
+        tail: expect.stringContaining("beforefinal"),
+      });
+      expect(files).toHaveLength(1);
+    } finally {
+      writeFileSync(release, "");
+      await vi.waitFor(() => expect(existsSync(join(cwd, "result"))).toBe(true), 3000);
+    }
+    expect(readFileSync(files[0] ?? "", "utf8")).toBe(" ".repeat(65536 + 6 - 32768));
+    expect(exits).toHaveLength(1);
+    expect(files).toHaveLength(1);
+  });
+
   // INF-18981: the client's call of a command that runs inside an environment is a run here, and
   // the person's interrupt ends that call as it ends the client's own.
   it("ends a command inside its limit when its caller gives it up, and leaves a job alone", async () => {

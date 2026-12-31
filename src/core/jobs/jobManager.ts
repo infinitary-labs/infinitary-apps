@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { Socket } from "node:net";
 import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
@@ -463,10 +464,15 @@ export class JobManager {
         resolve({ kind: "job", jobId: id, tail: renderOutput(job.output) });
       };
 
-      child.on("error", (error) => {
-        append(Buffer.from(`${error.message}\n`));
-      });
-      child.on("close", (code, signal) => {
+      const onError = (error: Error) => append(Buffer.from(`${error.message}\n`));
+      const finish = (code: number | null, signal: NodeJS.Signals | null) => {
+        if (exited) return;
+        child.off("close", finish);
+        child.off("error", onError);
+        for (const stream of [child.stdout, child.stderr]) {
+          stream?.off("data", append).resume();
+          if (stream instanceof Socket) stream.unref();
+        }
         exited = true;
         input.signal?.removeEventListener("abort", abandon);
         this.limited.delete(shellId);
@@ -514,6 +520,13 @@ export class JobManager {
           ...(job.stoppedBy === "asked" ? { stopped: "owner" as const } : {}),
         });
         input.jobEnded?.({ jobId: id, exitCode: code, durationMs, ...file() });
+      };
+      child.on("error", onError);
+      child.once("close", finish);
+      child.once("exit", (code, signal) => {
+        input.signal?.removeEventListener("abort", abandon);
+        if (timer) clearTimeout(timer);
+        setImmediate(finish, code, signal);
       });
 
       if (input.background) {

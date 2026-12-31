@@ -21,7 +21,6 @@ import {
 import { refusalUnless, refuseUnless } from "@shared/managedPolicy";
 import { OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import { panelSettingsNow } from "@shared/panelSettings";
-import { type PanelRead, panelNamed, panelNamedParts } from "@shared/panelSignIns";
 import { type AuthPromptView, providerServesRole } from "@shared/providers";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
@@ -68,6 +67,7 @@ import {
   answerBrowserPush,
   pairedBrowserHandlers,
 } from "./dispatcher/pairedBrowserHandlers";
+import { createPanelReadNaming } from "./dispatcher/panelReadNaming";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
 import { saveFollowingFolder } from "./dispatcher/projectFolder";
 import { projectHandlers } from "./dispatcher/projectHandlers";
@@ -107,7 +107,6 @@ import { DeviceTailscaleHub } from "./tailscale/deviceTailscale";
 import { ProjectKeyRefusal } from "./tasks/projectKey";
 import { recentFeed } from "./tasks/taskFeed";
 import { taskRowChannels } from "./tasks/taskRowChannels";
-import { inTurns } from "./turnParts";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
 import { homeViewWindows, pickerAt, type ViewWindows } from "./viewWindows";
@@ -401,14 +400,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (!computer) return { ok: true as const };
     return computer.signIns.cancel(flowBridge, signInId);
   };
-  // A panel's or a card's read names each Claude account as `v_feed_v1` does,
-  // from the newest reading's names (`panel-read-names.md`).
-  const panelNamesFor = (read: PanelRead | undefined) =>
-    read?.panel ? (services.quota.latest()?.panelSignInNames ?? []) : [];
-  const namedFor = <T>(read: PanelRead | undefined, value: T): T =>
-    panelNamed(value, panelNamesFor(read));
-  const namedForInTurns = <T>(read: PanelRead | undefined, value: T): T | Promise<T> =>
-    read?.panel ? inTurns(panelNamedParts(value, panelNamesFor(read))) : value;
+  const { namedFor, namedForInTurns } = createPanelReadNaming(
+    () => services.quota.latest()?.panelSignInNames ?? [],
+  );
 
   const handlers: CoreHandlers = {
     "inf:app:healthcheck": () => ({

@@ -63,7 +63,9 @@ struct PhoneFilterSheet: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
             .phoneTitle(PhoneMessages.phoneFilterTitle())
             .toolbar { ToolbarItem(placement: .confirmationAction) {
-                Button(PhoneMessages.phoneCommonDone()) { dismiss() }.accessibilityIdentifier("close-project-filter")
+                // Escape also reaches Done while the sheet waits for the board and has no row to hold focus.
+                Button(PhoneMessages.phoneCommonDone()) { dismiss() }.keyboardShortcut(.cancelAction)
+                    .accessibilityIdentifier("close-project-filter")
             } }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { sheet = $0 }

@@ -920,8 +920,8 @@ class PhoneScreensTest : PhoneScreenFixture() {
     }
 
     /**
-     * Issue #889's review: Filter brought back before the board is read offers no row, so no press clears the saved
-     * focus on zero counts; the rows come with the first board.
+     * Filter brought back before the board is read offers no row: All projects would read zero counts, and a press on it
+     * would silently clear the saved focus.
      */
     @Test fun filterOffersNoRowBeforeTheBoardIsRead() {
         val board = mutableStateOf<PhoneBoard?>(null)

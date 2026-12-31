@@ -683,22 +683,25 @@ function annotation(
  * The same protection as the outline: a password, and once the captain has
  * held the page any text the crewmate did not type itself, is never read out.
  * `rule` is the whole page's rule for a key, since a label or a list of
- * codes elsewhere on the page decides too.
+ * codes elsewhere on the page decides too, and `kept` the whole page's
+ * (`typedHidden`), since text in an editor is known as the crewmate's by the
+ * editor around it.
  */
 export function passageOf(
   page: BrowserNode,
   refs: RefBook,
   options: OutlineOptions = {},
   rule: PageKeyRule = pageKeyRule([page]),
+  kept: ReadonlySet<string> = typedHidden([page], refs).kept,
 ): { hidden: true } | { hidden: false; text: string; omitted: number } {
   // What the crewmate typed is matched before a key in it is hidden: hidden, it never matches.
   const typed = page.value === undefined ? "" : String(page.value);
-  const own = page.target !== undefined && refs.holdsTyped(page.target, typed || page.name);
+  const own = page.target !== undefined && refs.holdsTyped(page.target, typed);
+  // An editor that holds nothing kept itself may still take in what one inside it does.
+  const theirs = kept.has(page.id) || (takesTyping(page) && flat(typed) !== "" && !own);
   const node = options.hideKeys ? nodeKeysHidden(page, rule).node : page;
   const value = node.value === undefined ? "" : String(node.value);
-  if (HIDDEN_VALUE.test(value) || (options.typedOnly && typedInto(node) && !own)) {
-    return { hidden: true };
-  }
+  if (HIDDEN_VALUE.test(value) || (options.typedOnly && theirs)) return { hidden: true };
   const raw = (FIELDS.has(node.role) || isEditor(node)) && value ? value : node.name;
   const text = raw
     .replace(/\r\n/g, "\n")

@@ -176,6 +176,25 @@ describe('what a person can type in (docs/task-browser.md, "What a crewmate read
     expect((await browser.inspect({ ref })).text).not.toContain("First line");
   });
 
+  it("reads by the ref of a line in it just what the outline reads there", async () => {
+    const { browser, page } = await opened({ handBack: true });
+    const target = nodes.find((node) => node.editor && node.name === "Reply")?.target as number;
+    const ref = refOf((await browser.inspect({ full: true })).text, 'editable text "Reply"');
+    // What is said of the line itself, without the outline shown around it.
+    const byRef = async (each: string) =>
+      (await browser.inspect({ ref: each })).text.split("\noutline:")[0];
+    expect(await byRef(ref)).not.toContain("(value hidden)");
+    const text = "A long answer in one paragraph. ".repeat(90).trim();
+    await browser.act({ action: "fill", fields: [{ ref, text }] });
+    page.nodeList = holding(nodes, target, text);
+    const outline = (await browser.inspect({ full: true })).text;
+    const cut = outline.match(/ {2}text "A long answer.*\[(g\d+:e\d+)\]/)?.[1] as string;
+    expect(await byRef(cut)).toContain(text);
+    page.nodeList = holding(nodes, target, `${text} 4111 0000 TYPED`);
+    expect(await byRef(cut)).toContain("(value hidden)");
+    expect(await byRef(cut)).not.toContain("4111");
+  });
+
   it("answers for itself alone when it holds another one", async () => {
     const { browser, page, read } = await opened({ handBack: true });
     const caption = nodes.find((node) => node.editor && node.value === "Harbor crane");

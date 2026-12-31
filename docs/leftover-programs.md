@@ -40,7 +40,16 @@ A stop deletes what the task created, such as a machine or a simulator it made, 
 
 ## At the close
 
-Every record close goes through `TaskClosing.closeAndPurge`, which begins the sweep as the record closes, after the crewmate's session and shell commands have ended (`LeftoverPrograms`, `src/core/tasks/leftoverPrograms.ts`): a finished, discarded, cancelled or failed task, a stronger-model retry's earlier attempt, and a task dropped before it started alike.
+Every record close goes through `TaskClosing.closeAndPurge`,
+which begins the sweep as the record closes,
+once the crewmate's session and shell commands have been asked to end,
+which step 2 waits for (`LeftoverPrograms`,
+`src/core/tasks/leftoverPrograms.ts`):
+a finished,
+discarded,
+cancelled or failed task,
+a stronger-model retry's earlier attempt,
+and a task dropped before it started alike.
 The working copy's retirement and the temporary folder's removal (`TaskTempFiles`) wait for the sweep, so nothing that holds a folder is moved away under it.
 Neither holds the close's answer (`docs/task-record.md`, "After the close answers").
 

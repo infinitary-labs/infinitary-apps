@@ -74,7 +74,8 @@ The one exception waits on purpose: a press that closes a card is held 4 seconds
   One outside Settings hands it `sayElsewhere`, where its words go once it is gone.
 - The controls that only work until the answer:
   a task's browser (`askBrowser` in [`../src/renderer/src/cards/browserAsks.ts`](../src/renderer/src/cards/browserAsks.ts)),
-  a call on another device (`endOtherCall` in [`../src/renderer/src/call/callElsewhere.ts`](../src/renderer/src/call/callElsewhere.ts)) and a panel's own buttons (`sendPanelAsk` in [`../src/renderer/src/plugins/panelAsks.ts`](../src/renderer/src/plugins/panelAsks.ts)).
+  a call on another device (`endOtherCall` in [`../src/renderer/src/call/callElsewhere.ts`](../src/renderer/src/call/callElsewhere.ts)),
+  a panel's status mark (`PressButton` in [`../src/renderer/src/personal/PanelStatusMark.tsx`](../src/renderer/src/personal/PanelStatusMark.tsx)) and a panel's own buttons (`sendPanelAsk` in [`../src/renderer/src/plugins/panelAsks.ts`](../src/renderer/src/plugins/panelAsks.ts)).
 - The check: [`../scripts/press-door.ts`](../scripts/press-door.ts), which `pnpm check` runs.
 
 One writer: `predictedCards.ts` alone writes the drawn cards, threads, last turn and first mate's turn, and each saved view in Settings has one `SettingSave`.
@@ -278,6 +279,7 @@ What a request may do, and to whom it answers, stays with its owner.
 - A call on another device: End works until the call is over ([calls](../docs/live-voice/a-call-on-another-device.md)).
 - A panel: its header's dot reads as working while a press in it waits for its own work, a connected service or a setting ([panels](../docs/ui-plugins.md)).
   What a panel asks by itself, such as on a timer, shows nothing.
+  A button in its status mark works until the answer, and says there why it was not made.
 - A window on another computer and the page in a browser take the same path as the first mate's own window ([the view](../docs/view.md), [the browser door](../docs/browser-door.md)).
 - The phones keep a ledger of their own with the same rules ([the iPhone app](../docs/ios.md), "Changes show at the tap").
 
@@ -334,6 +336,8 @@ A press whose answer was lost, in a part of Settings since left, is said there a
   and a record kept behind the Crewmate tab does not say it again as it returns.
 - [`../tests/browser/crewmate-tab-unread-send.test.tsx`](../tests/browser/crewmate-tab-unread-send.test.tsx):
   a line sent before its transcript is read shows once, in the tab and beside the browser page, and a refusal gives its words back.
+- [`../tests/browser/panel-status-mark-refused.test.tsx`](../tests/browser/panel-status-mark-refused.test.tsx):
+  a status mark's button that was refused, or pressed out of reach, says why beside it.
 - [`../src/shared/changePresses.test.ts`](../src/shared/changePresses.test.ts): every change request a window can send has a class.
 - [`../tests/press-door.test.ts`](../tests/press-door.test.ts): what the check passes and what it refuses.
 - [`../tests/e2e/last-presses.spec.ts`](../tests/e2e/last-presses.spec.ts): a Tasks row, a share switch, a task's browser and a panel's button over a held, cut and slowed link.

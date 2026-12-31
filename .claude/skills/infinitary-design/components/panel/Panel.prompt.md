@@ -105,6 +105,7 @@ Its tone is `warn` for stopped or failing, `captain` for a call waiting on them,
 Rest or Tab focus shows the most urgent line in the app's rest label ("Background reads failing since 9:05 AM").
 A press, Enter or Space opens its details as a popover under it, the `UpdatePanel` look: `--bg-2`, a 1 px `--line-1` border, `--radius-m`, `--shadow-2`, 340 px wide, one section per thing to say, most urgent first, each its host sentence at `--text-sm` / `--fg-2` and one `secondary` `sm` Button (Retry, Ask the first mate, Ask again, Update panel).
 A failing read's newest answer sits under its sentence in mono `--text-xs`, after a 2 px `--line-2` rule; Ask the first mate becomes an off Asked with "The first mate is looking into it." beside it.
+Why a press was not made stands under its button at `--text-sm` / `--danger`, as an alert, until the button is pressed again.
 Focus lands on the first button; Esc or a press outside closes it, focus back on the mark.
 
 **The create-your-own-panel slot.**

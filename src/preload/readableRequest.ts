@@ -136,6 +136,12 @@ export const REQUEST_COPY = {
   "inf:browser:stop": { fallback: "", prefix: "" },
   "inf:browser:reopen": { fallback: "", prefix: "" },
   "inf:call:end": PRESS,
+  // A panel's status mark shows why beside the button that asked.
+  "inf:plugins:retry": PRESS,
+  "inf:plugins:update": PRESS,
+  "inf:plugins:allow": PRESS,
+  "inf:plugins:ask-firstmate": PRESS,
+  "inf:plugins:ask-again": PRESS,
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },

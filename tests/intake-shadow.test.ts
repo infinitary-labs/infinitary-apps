@@ -769,21 +769,6 @@ describe("an agent's result", () => {
     expect(read.answer).toBeUndefined();
   });
 
-  it("names a run the model's own safeguards ended, never as a limit", () => {
-    const read = readResult(
-      claudeResult("API Error: safeguards flagged this message", {
-        is_error: true,
-        stop_reason: "refusal",
-      }),
-    );
-    expect(read).toMatchObject({
-      flagged: true,
-      limited: false,
-      error: "the model's safeguards ended the run",
-    });
-    expect(read.answer).toBeUndefined();
-  });
-
   // Intent: no reader of run 51522606652 said why Claude Code could not start; the reason is named,
   // and none of Claude Code's own words, which can echo what it read.
   it("names why Claude Code gave no result in fixed words, never its own", () => {

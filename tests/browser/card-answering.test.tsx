@@ -76,7 +76,9 @@ test("a replied card stays in the stack as Answering and lists under Answered un
 
   const sentBackAt = Date.now();
   push({ awaiting: "answer", sentBackAt, unanswered: true });
-  await expect.poll(kind, "nobody works on the reply any more").toBe(m.uiCardKindDecision());
+  await expect
+    .poll(kind, { message: "nobody works on the reply any more" })
+    .toBe(m.uiCardKindDecision());
   expect(besideKind(), "nor does the end of the work on it").toBe(atRest);
   expect(pager()).toBe("2");
 

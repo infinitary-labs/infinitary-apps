@@ -21,6 +21,7 @@ import {
   gitlabReviewHost,
   type ScriptedHost,
 } from "../../../tests/helpers/reviewHosts";
+import { ForgeBaseMoved } from "../forge/forge";
 import { type ChangeDelivery, createChangeDelivery } from "./changeDelivery";
 import { Ticker } from "./ticker";
 
@@ -324,6 +325,25 @@ it("a merge that waits for an approval can still go without one", async () => {
   expect(change.buttons()).toEqual(expect.arrayContaining(["Merge once approved", WITHOUT]));
   await change.press(WITHOUT);
   expect(change.changed()).toEqual(["MERGED"]);
+});
+
+// Intent: outside issue #2536's button merges without an approval, so a refusal that says nothing of the change never
+// turns that merge back into a wait for one.
+it("a merge without an approval is sent again after its main branch moved", async () => {
+  const scripted = github({ required: 0 })();
+  const putIn = scripted.forge.putIn.bind(scripted.forge);
+  const refusal = new ForgeBaseMoved(
+    "GitHub answered 405 to PUT /repos/o/r/pulls/7/merge: Base branch was modified. Review and try the merge again.",
+  );
+  const sends = vi
+    .spyOn(scripted.forge, "putIn")
+    .mockRejectedValueOnce(refusal)
+    .mockImplementation(putIn);
+  const change = await offered({ make: () => scripted, gate: "person" });
+  change.changed();
+  await change.press(WITHOUT);
+  expect(sends).toHaveBeenCalledTimes(2);
+  expect(change.changed()).toEqual(["marked ready", "MERGED"]);
 });
 
 it("a draft someone already approved offers the plain merge, and its click merges", async () => {

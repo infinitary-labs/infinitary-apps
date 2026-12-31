@@ -1109,7 +1109,13 @@ export class MergeReviews {
     };
     const refusal =
       guard || (caught instanceof ForgeBaseMoved && !caught.holdsApproval)
-        ? await this.merges.refusalStop(forge, refusalTarget, caught, message, taskId)
+        ? await this.merges.refusalStop(
+            forge,
+            { ...guard, ...refusalTarget },
+            caught,
+            message,
+            taskId,
+          )
         : /Head branch was modified/i.test(message)
           ? "moved"
           : undefined;

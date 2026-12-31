@@ -715,7 +715,7 @@ export class ChangeMerge {
     };
     const stop =
       guard || (caught instanceof ForgeBaseMoved && !caught.holdsApproval)
-        ? await this.refusalStop(forge, refusalTarget, caught, message, taskId)
+        ? await this.refusalStop(forge, { ...guard, ...refusalTarget }, caught, message, taskId)
         : undefined;
     const baseMoved =
       caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing");
@@ -1619,7 +1619,7 @@ export class ChangeMerge {
    */
   async refusalStop(
     forge: Forge,
-    guard: Pick<MergeGuard, "head" | "prNumber">,
+    guard: Pick<MergeGuard, "head" | "prNumber" | "withoutApproval">,
     caught: unknown,
     message: string,
     /** The task whose pull request it is, which keeps the review the read carries. */

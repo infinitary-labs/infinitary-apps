@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events";
+import type { IncomingMessage } from "node:http";
 import type { Server as NetServer } from "node:net";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Duplex } from "node:stream";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { standInCore } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -12,12 +14,16 @@ import type { PairedDevices } from "./connectionTypes";
 // that was free at a try since, never closes one it still wants under the same
 // key, and has one try pending exactly while an address is missing; otherwise
 // it listens on none and has no try pending. One event tries an address once.
+// A window that came in at the browser door loses its connection only when one
+// of these listeners closes or remote access is refused, never to a try alone.
 // Bounded check: every order of three events from each start below, with and
 // without the local door. Only the system's own bind is stood in.
 const LOOPBACK = "127.0.0.1";
 const WIFI = "192.168.1.20";
 const PORT = 47_623;
 const LONGEST_WAIT_MS = 30_000;
+/** The first byte of a WebSocket close frame. */
+const WS_CLOSE = 0x88;
 const EVENTS = [
   "loopback",
   "wifi",
@@ -139,6 +145,12 @@ function home(busy: readonly string[], localDoor?: string) {
     port: PORT,
     address: () => [LOOPBACK, WIFI],
     beatEvery: () => () => {},
+    browsers: {
+      any: () => true,
+      holds: () => true,
+      remove: () => false,
+      subscribe: () => () => {},
+    },
     onProblem: (text) => problems.push(text),
     ...(localDoor ? { localDoor } : {}),
   });
@@ -178,8 +190,35 @@ function home(busy: readonly string[], localDoor?: string) {
   return { connection, problems, happens, on: () => paired && allowed, flips: () => flips };
 }
 
+/** A paired browser's window handed over by the browser door, or null where the connection takes none. */
+function browserWindow(connection: ReturnType<typeof startConnection>) {
+  const socket: Duplex = new Duplex({
+    read() {},
+    write(chunk: Buffer, _encoding, done) {
+      done();
+      if (chunk[0] === WS_CLOSE) socket.destroy();
+    },
+  });
+  const request = {
+    method: "GET",
+    headers: {
+      upgrade: "websocket",
+      "sec-websocket-key": Buffer.alloc(16).toString("base64"),
+      "sec-websocket-version": "13",
+    },
+    socket,
+  } as unknown as IncomingMessage;
+  if (!connection.acceptBrowser?.(request, socket, Buffer.alloc(0), "browser")) return null;
+  return {
+    connected: () => !socket.destroyed,
+    gone: () => new Promise((resolve) => setImmediate(resolve)),
+  };
+}
+
 async function follows(start: readonly string[], events: readonly Event[], localDoor?: string) {
   const { connection, problems, happens, on: isOn, flips } = home(start, localDoor);
+  let window: ReturnType<typeof browserWindow> = null;
+  let windowsKept = 0;
   let expected = new Set<string>();
   const check = async (
     event: Event | "start",
@@ -209,43 +248,57 @@ async function follows(start: readonly string[], events: readonly Event[], local
   for (const event of events) {
     const before = new Map(system.open);
     const flipsBefore = flips();
+    if (!window?.connected()) window = isOn() ? browserWindow(connection) : null;
     system.tries.clear();
     await happens[event]();
     await settles(connection);
-    await check(event, before, flips() > flipsBefore);
+    const flipped = flips() > flipsBefore;
+    const listenerClosed = [...before.values()].some((server) => !server.listening);
+    if (window && event !== "policy" && !flipped && !listenerClosed) {
+      windowsKept += 1;
+      expect(window.connected(), `${events.join(" > ")}, window at ${event}`).toBe(true);
+    }
+    if (window && !window.connected()) await window.gone();
+    await check(event, before, flipped);
   }
   await connection.close();
   expect(system.open.size).toBe(0);
   expect(vi.getTimerCount()).toBe(0);
-  return problems;
+  return { problems, windowsKept };
 }
 
-const STARTS = [[], [LOOPBACK], [WIFI], [LOOPBACK, WIFI]];
+const STARTS = [[[]], [[LOOPBACK]], [[WIFI]], [[LOOPBACK, WIFI]]];
 const ORDERS = EVENTS.flatMap((first) =>
   EVENTS.flatMap((second) => EVENTS.map((third): Event[] => [first, second, third])),
 );
 
-it.each([
+describe.each([
   ["with", true],
   ["without", false],
-] as const)(
-  "listens on every free address in every order of three events, %s the local door",
-  async (_, door) => {
-    const localDoor = door ? scratchDir("bind-retry-local-") : undefined;
-    let orders = 0;
-    for (const start of STARTS)
+] as const)("every order of three events, %s the local door", (_, door) => {
+  it.each(STARTS)(
+    "listens on every free address and cuts no window, busy at start: %j",
+    async (start) => {
+      const localDoor = door ? scratchDir("bind-retry-local-") : undefined;
+      let orders = 0;
+      let windowsKept = 0;
       for (const events of ORDERS) {
-        await follows(start, events, localDoor);
+        windowsKept += (await follows(start, events, localDoor)).windowsKept;
         orders += 1;
       }
-    expect(orders).toBe(4 * 9 ** 3);
-  },
-);
+      expect(orders).toBe(9 ** 3);
+      expect(windowsKept).toBeGreaterThan(0);
+    },
+  );
+});
 
 it("says a repeated failure once, and says it again after it recovered", async () => {
   const wifiBusy = `could not listen: listen EADDRINUSE: address already in use ${WIFI}:${PORT}`;
-  expect(await follows([WIFI], ["wait", "wait", "wait"])).toEqual([wifiBusy]);
-  expect(await follows([WIFI], ["wifi", "wait", "wifi", "key"])).toEqual([wifiBusy, wifiBusy]);
+  expect((await follows([WIFI], ["wait", "wait", "wait"])).problems).toEqual([wifiBusy]);
+  expect((await follows([WIFI], ["wifi", "wait", "wifi", "key"])).problems).toEqual([
+    wifiBusy,
+    wifiBusy,
+  ]);
 });
 
 it("tries again after 1, 2, 4, 8 and 15 seconds, then every 30, and from 1 again once woken", async () => {

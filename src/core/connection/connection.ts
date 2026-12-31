@@ -1373,7 +1373,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         );
       },
       listen: async (want) => {
-        const hadAny = held.size > 0;
+        const had = held.size;
         held = new Map([...held].filter(([, server]) => server.listening));
         const change = listenChange(listened && { ...listened, addresses: [...held.keys()] }, want);
         const kept = new Map([...held].filter(([address]) => change.keep.includes(address)));
@@ -1388,9 +1388,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         };
         show();
         started.chosen = want.key;
-        // A device that came in on an address still listened on stays; one
-        // listened for elsewhere comes back where it is listened for now.
-        if (hadAny)
+        // Once a listener closed, a device that came in on an address still listened
+        // on stays; one listened for elsewhere comes back where it is listened for now.
+        if (held.size < had)
           for (const client of clients)
             if (!client.local && !cameThrough(client.wire.localAddress, change.keep))
               cut(client, CONNECTION_CLOSE.closing, "closing");

@@ -61,6 +61,7 @@ With `allowRemoteAccess` it admits only the kinds the list allows ("Who gets in"
   at once when this computer wakes,
   and at each change to what is paired or to its addresses.
   The same failure again is not logged again.
+  A try leaves connected devices alone, those on built-in Tailscale's forward and the browser door's windows too: only an address that closes takes connections with it.
   It never waits for a closed listener's `close` event first: the port is free as soon as `close()` returns,
   while the event waits for every connection that came through it.
   The tries end once every address is open, nothing is paired, the policy refuses remote access or the connection closes.

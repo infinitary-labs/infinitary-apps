@@ -800,8 +800,7 @@ Persistence:
   Whisper takes 2 to 2.5 s for a piece on an M4 almost whatever its length, so its words alone trail the voice by several seconds.
   A second, smaller model hears the sound as it is spoken, and its words show about 0.4 s behind the voice on an M4 (`src/main/voice/liveRecognizer.ts`).
   Whisper still reads every piece once it is cut off, and its words take the live ones' place, so what stays has Whisper's accuracy, punctuation and languages.
-  The live model is NVIDIA's Nemotron 3.5 ASR Streaming 0.6B in sherpa-onnx's int8 export, under the OpenMDW-1.1 license.
-  It hears the language itself, among 40 locales.
+  The live model is NVIDIA's Nemotron 3.5 ASR Streaming 0.6B in sherpa-onnx's int8 export, under the OpenMDW-1.1 license, and hears the language itself, among 40 locales.
   It keeps what it heard in its caches, so a third of a second of new sound costs the same at any point of a recording.
   It runs on two processor threads, at about a seventh of the time the sound lasts on an M4, and leaves the graphics card to Whisper.
   `onnxruntime-node` holds its whole process while a pass runs, so in Whisper's process no word would show during a pass.
@@ -901,14 +900,17 @@ Persistence:
 - **Model lifecycle**:
   the local core,
   or the desktop shell when it runs no core,
-  requests the local host to download each model's **pinned HF revision** with an explicit file manifest (`WHISPER_FILES`, and `LIVE_FILES` where the recognizer runs in the helper; stream to `.partial`,
+  requests the local host to download each model's **pinned HF revision** with an explicit file manifest (`WHISPER_FILES`,
+  and `LIVE_FILES` where the recognizer runs in the helper;
+  stream to `.partial`,
   rename,
   single-flight,
   progress) into `userData/models/`;
   download starts on first voice use with progress + consent,
   or on a captain-requested catalog action.
   Dictation is ready once Whisper is there; a computer that has it without the live model is offered that one download after a recording, once a run of the window and again if it fails.
-  Progress counts the bytes received against each file's size pinned beside the revision (`ModelFile`), so it moves with the download whether or not the host sends a content-length; it goes out once per 0.1% of the download and at each file's end.
+  Progress counts the bytes received against each file's size pinned beside the revision (`ModelFile`), so it moves with the download whether or not the host sends a content-length.
+  It goes out once per 0.1% of the download and at each file's end.
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.
   The voice helper reads them from disk,
   and only ONNX Runtime reads the weights there:

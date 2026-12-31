@@ -80,7 +80,7 @@ export type QueueRun = {
 export type LoadHostHost = {
   options: Pick<
     ConstructorParameters<typeof LoadLine>[0],
-    "closing" | "groupExists" | "moving" | "overridden" | "processes"
+    "changed" | "closing" | "groupExists" | "moving" | "overridden" | "processes"
   >;
   stopped: () => boolean;
   hasFailure: () => boolean;
@@ -94,8 +94,6 @@ export type LoadHostHost = {
   admit: () => void;
   watch: () => void;
   notify: () => void;
-  changedSafe: () => void;
-  reconsiderSafe: () => void;
   recover: () => boolean;
   fail: (error: unknown) => void;
   scheduled: () => boolean;
@@ -141,6 +139,32 @@ export class LoadHostAdmission {
   private nextArrival = 0;
 
   constructor(private readonly host: LoadHostHost) {}
+
+  allRuns(): readonly QueueRun[] {
+    const held = this.host.held();
+    return this.reservations.size === 0 ? held : [...held, ...this.reservations.values()];
+  }
+
+  changedSafe(): void {
+    try {
+      this.host.options.changed?.();
+    } catch (error) {
+      console.warn(`[load-line] a listener failed after a save: ${messageOf(error)}`);
+    }
+  }
+
+  private reconsiderSafe(): void {
+    if (!this.host.stopped() && this.host.recover()) {
+      try {
+        this.host.admit();
+        this.host.settle();
+      } catch (error) {
+        this.host.fail(error);
+      }
+    }
+    this.changedSafe();
+    this.host.notify();
+  }
 
   /** Records first-seen arrival numbers for `Held` runs and prunes departed ids. */
   syncArrivals(list: readonly Held[]): void {
@@ -402,7 +426,7 @@ export class LoadHostAdmission {
             CANCELLED_WHY,
             "cancelled",
           );
-          this.host.reconsiderSafe();
+          this.reconsiderSafe();
         };
         signal.addEventListener("abort", onAbort, { once: true });
         res.unlisten = () => signal.removeEventListener("abort", onAbort);
@@ -422,7 +446,7 @@ export class LoadHostAdmission {
         }
       }
       this.host.watch();
-      this.host.changedSafe();
+      this.changedSafe();
       this.host.notify();
     });
   }
@@ -506,12 +530,12 @@ export class LoadHostAdmission {
     if (!res || res.taskId !== taskId) return undefined;
     if (res.state === "waiting") {
       this.settleWaiting(res, { admitted: false, reason: "cancelled" }, CANCELLED_WHY, "cancelled");
-      this.host.reconsiderSafe();
+      this.reconsiderSafe();
       return { id: hold, state: "waiting", signal: "none" };
     }
     if (!res.attached) {
       this.dropReservation(res, CANCELLED_WHY, "cancelled");
-      this.host.reconsiderSafe();
+      this.reconsiderSafe();
       return { id: hold, state: "running", signal: "none" };
     }
     return undefined;
@@ -594,7 +618,7 @@ export class LoadHostAdmission {
       release: (why, ending = "left") => {
         if (res.attached || res.released) return;
         this.dropReservation(res, why, ending);
-        this.host.reconsiderSafe();
+        this.reconsiderSafe();
       },
       cancelled: () => res.released,
     };
@@ -626,7 +650,7 @@ export class LoadHostAdmission {
         "attached process had no valid pid",
         "left",
       );
-      this.host.reconsiderSafe();
+      this.reconsiderSafe();
       return;
     }
     const jobs = this.host.jobs();
@@ -653,7 +677,7 @@ export class LoadHostAdmission {
               "attached process could not join a Windows job",
           knownEnded ? "released" : "left",
         );
-        this.host.reconsiderSafe();
+        this.reconsiderSafe();
         if (knownEnded) return;
         throw new Error(
           `Process ${pid} could not be attached to a Windows job and may still be running; stop the process.`,
@@ -667,7 +691,7 @@ export class LoadHostAdmission {
         if (row && row.group === pid) {
           if (row.exited && living.length === 0) {
             this.dropReservation(res, GROUP_ENDED_WHY, "released");
-            this.host.reconsiderSafe();
+            this.reconsiderSafe();
             return;
           }
           started = row.started;
@@ -679,7 +703,7 @@ export class LoadHostAdmission {
             "attached process does not lead its own process group",
             "left",
           );
-          this.host.reconsiderSafe();
+          this.reconsiderSafe();
           throw new Error(
             `Process ${pid} does not lead its own process group (group ${row.group}); spawn it detached before attaching.`,
           );
@@ -688,7 +712,7 @@ export class LoadHostAdmission {
           exitedWithDescendants = living.length;
         } else {
           this.dropReservation(res, GROUP_ENDED_WHY, "released");
-          this.host.reconsiderSafe();
+          this.reconsiderSafe();
           return;
         }
       } else {
@@ -702,7 +726,7 @@ export class LoadHostAdmission {
                 "attached process has no readable process group",
             knownEnded ? "released" : "left",
           );
-          this.host.reconsiderSafe();
+          this.reconsiderSafe();
           if (knownEnded) return;
           throw new Error(
             `Process ${pid} has no process group ${pid} while the process table is unreadable and may still be running; stop the process.`,
@@ -761,7 +785,7 @@ export class LoadHostAdmission {
           why: EXITED_WHY,
         });
       }
-      this.host.reconsiderSafe();
+      this.reconsiderSafe();
     }
     this.host.watch();
     if (res.childExited) void this.reobserveAfterExit(held.id);
@@ -772,7 +796,7 @@ export class LoadHostAdmission {
     if (this.reservations.has(res.id)) {
       if (!res.attached) {
         this.dropReservation(res, GROUP_ENDED_WHY, "released");
-        this.host.reconsiderSafe();
+        this.reconsiderSafe();
       }
       return;
     }

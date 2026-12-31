@@ -81,7 +81,9 @@ extension PhoneJourney {
 
         // Add closes Settings on the computer's own consent card, whose Add it adds the runbook there.
         settingsUp(to: addRecap)
-        tapOnPhone(addRecap, repeatDiscarded: false)
+        // Pressed as a switch is: on the iPad a tap's touch-down and lift came 6 ms apart, just after XCTest read the app
+        // for it, and Add did not act (phone run 52874715006).
+        toggleOnPhone(addRecap, repeatDiscarded: false)
         XCTAssertTrue(cardHeading("Add Evening recap?").waitForPresence(timeout: 30), app.debugDescription)
         XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10), "Settings makes way for the card")
         waitForShownBodyRevealed()

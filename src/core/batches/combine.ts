@@ -178,7 +178,7 @@ export type CombineInput = {
    * once and would read each other's branch from a shared one.
    */
   scratch?: string;
-  /** Its reads of the project's place run below the UI (`readRemote`): no batch waits on it. */
+  /** Its reads of the project's place run below the UI (`readRemote`): no batch or new approval waits on it. */
   belowUi?: boolean;
   /**
    * Asked before each change with how many fit so far: true leaves it and every later one untried,

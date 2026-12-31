@@ -280,7 +280,7 @@ export function unread(caught: unknown): null {
  * One read from where the project lives, tried once more when the time limit cut it: a single
  * slow answer otherwise ended a whole pass, and the pass after it read everything again.
  * It runs at a program's usual priority, since a busy Mac starved it past the limit below the
- * UI; `belowUi` keeps it there, for a practice run no batch waits on.
+ * UI; `belowUi` keeps it there, for a practice run neither a batch nor a new approval waits on.
  */
 export async function readRemote(
   repoDir: string,

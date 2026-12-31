@@ -8,6 +8,7 @@ import {
 } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
+import { gitAtUsualPriority } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import { recordedVersions } from "./branchVersions";
 import { clashPartner } from "./clashPartner";
@@ -139,6 +140,16 @@ export type BatchPracticeSnapshot = {
 
 type Entry = BatchPracticeSnapshot["entries"][number];
 
+/** The readings a try of the change itself gives: any other leaves it as one never tried. */
+const TRIED_STATES: readonly PracticeLineState[] = [
+  "fits",
+  "rebuilding",
+  "clashes-change",
+  "clashes-branch",
+  "moved",
+  "refused",
+];
+
 export type PracticeOwner = {
   options: Pick<
     BatchesOptions,
@@ -225,6 +236,12 @@ type Ground = {
   formed: number;
 };
 
+/** What one step of a run reads. */
+type At = { plan: Plan; ground: Ground; state: State };
+
+/** A change to try, and whether beside the tip: read on it as it is, and not put on it. */
+type Next = { change: BatchChange; beside: boolean };
+
 type State = {
   /** The clone the tip's commits are in. */
   path: string;
@@ -232,6 +249,8 @@ type State = {
   /** Moves whenever a change leaves the tip, so what was tried on it is tried again. */
   epoch: number;
   verdicts: Map<string, Verdict>;
+  /** The version of each change in line that was tried, by task: at any other it never was. */
+  tried: Map<string, string>;
   /**
    * What the last try of each change whose checks still run said, and the tip it was tried on: one
    * that fits is not on the tip, so whatever joins it later may still clash.
@@ -257,6 +276,7 @@ type State = {
  * or the default branch with each approved waiting change that fits on top, each as its own
  * commit. A change is tried once, on the tip as it is, by the batch's own combine, and git runs
  * outside the project's turn: the tip takes it in a short one that reads its approval again.
+ * While the tip is built again, one never tried is tried before its turn, beside the tip (`next`).
  * One that clashes has its crewmate told once to rebuild it (docs/forge.md, "A change rebuilt
  * while it waits"): on the default branch for a clash with it alone while no batch is open, on
  * the open batch's version while the tip holds nothing more, and otherwise on the tip, which the
@@ -497,6 +517,11 @@ export class BatchPractice {
       path: repo.path,
       epoch: 0,
       verdicts: new Map(),
+      tried: new Map(
+        (this.host.record(repo.id).checked?.entries ?? [])
+          .filter((entry) => TRIED_STATES.includes(entry.state))
+          .map(({ taskId, head }) => [taskId, head]),
+      ),
       early: new Map(),
       formed: 0,
     };
@@ -599,7 +624,7 @@ export class BatchPractice {
       edits.set(regenerates, own);
       return own;
     };
-    // Not told in this run, though owed: the next run asks again.
+    // Not told though owed, since the record moved: asked again after the next try, or by the next run.
     const later = new Set<string>();
     let ground: Ground | undefined;
     let worked = false;
@@ -622,27 +647,33 @@ export class BatchPractice {
         continue;
       }
       const tip = state.tip as WaitingTip;
-      const next = plan.line.find((change) => this.untried(state, plan as Plan, ground, change));
+      const at: At = { plan, ground, state };
+      const owes = (change: BatchChange, verdict: Verdict | undefined) =>
+        verdict?.left?.clash &&
+        !verdict.answered &&
+        !later.has(change.taskId) &&
+        !this.keepsPlace(at.plan, verdict.left);
+      const changes = [...plan.early.values()].map(({ change }) => change);
+      // Before any other try, so its crewmate rebuilds while the rest of the line is tried.
+      const owed =
+        plan.trial || !plan.onApproved
+          ? undefined
+          : (plan.line.find((change) =>
+              owes(change, this.verdictOf(state, at.plan, at.ground, change)),
+            ) ??
+            changes.find((change) =>
+              owes(change, this.earlyVerdict(state, at.plan, at.ground, change)),
+            ));
+      const next = owed ? undefined : this.next(at);
       if (next) {
         worked = true;
-        plan = await this.try(repo, plan, ground, state, tip, next, ownEdits(plan));
+        later.clear();
+        plan = await this.try(repo, at, tip, next, ownEdits(plan));
       } else {
-        const owes = (change: BatchChange, verdict: Verdict | undefined) =>
-          verdict?.left?.clash &&
-          !verdict.answered &&
-          !later.has(change.taskId) &&
-          !this.keepsPlace(plan as Plan, verdict.left);
-        const changes = [...plan.early.values()].map(({ change }) => change);
         // The line first: whether an early change fits is read on the tip the line leaves.
         const early = changes.find((change) =>
-          this.untriedEarly(state, plan as Plan, ground, change),
+          this.untriedEarly(state, at.plan, at.ground, change),
         );
-        const owed = plan.trial
-          ? undefined
-          : (plan.line.find((change) => owes(change, state.verdicts.get(change.taskId))) ??
-            changes.find((change) =>
-              owes(change, this.earlyVerdict(state, plan as Plan, ground, change)),
-            ));
         if (owed) {
           worked = true;
           const told = await this.answer(repo, plan, ground, state, tip, owed, ownEdits(plan));
@@ -654,6 +685,22 @@ export class BatchPractice {
         plan = this.plan(repo);
       }
     }
+  }
+
+  /**
+   * The change a run tries next: the first in line order that is owed a try. Where that one was
+   * tried before, as while the tip is built again, the first that never was goes ahead of it. It is
+   * tried beside the tip and joins it in its own turn, so of two changes that clash the one that
+   * came later is still the one to rebuild. One built on a change still owed a try waits for it.
+   */
+  private next({ plan, ground, state }: At): Next | undefined {
+    const owed = plan.line.filter((change) => this.untried(state, plan, ground, change));
+    const [first] = owed;
+    if (!first || neverTried(state, first)) return first && { change: first, beside: false };
+    const ahead = owed.find(
+      (change) => neverTried(state, change) && !awaitsTry(plan, owed, change),
+    );
+    return ahead ? { change: ahead, beside: true } : { change: first, beside: false };
   }
 
   /** Nothing approved waits: what is held back is all there is to show. */
@@ -674,16 +721,23 @@ export class BatchPractice {
     );
   }
 
-  /** A due batch waits on the tries, so a busy Mac holding their reads back holds it back too. */
-  private belowUi(repoId: string): boolean {
-    return !this.states.get(repoId)?.due;
+  /**
+   * Whether what a run reads from the project's place stays below the UI. A due batch waits on the
+   * tries, and a new approval on its first, so a busy Mac holding their reads back holds those too.
+   */
+  private belowUi(repoId: string, first = false): boolean {
+    return !first && !this.states.get(repoId)?.due;
   }
 
   /** Undefined when this clone misses the open batch's version: nothing to stand on. */
   private async ground(repo: RepoView, plan: Plan, formed: number): Promise<Ground | undefined> {
     const forge = this.host.options.forgeFor(repo);
     const defaultBranch = await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch());
-    const belowUi = this.belowUi(repo.id);
+    const state = this.state(repo);
+    const first = plan.line.some(
+      (change) => neverTried(state, change) && !this.needsNoTry(state, plan, change),
+    );
+    const belowUi = this.belowUi(repo.id, first);
     const main = await fetchDefault({
       repoDir: repo.path,
       defaultBranch,
@@ -774,10 +828,16 @@ export class BatchPractice {
     ground: Ground | undefined,
     change: BatchChange,
   ): boolean {
-    if (!ground || state.tip?.members.some(({ member }) => member.taskId === change.taskId))
-      return false;
-    if (!change.admission?.parent && this.toldStands(state, plan, change)) return false;
+    if (!ground || this.needsNoTry(state, plan, change)) return false;
     return !this.verdictOf(state, plan, ground, change);
+  }
+
+  /** Whether the tip holds `change`, or what its crewmate was told still stands. */
+  private needsNoTry(state: State, plan: Plan, change: BatchChange): boolean {
+    return (
+      !!state.tip?.members.some(({ member }) => member.taskId === change.taskId) ||
+      (!change.admission?.parent && this.toldStands(state, plan, change))
+    );
   }
 
   /** Whether `change`, whose checks still run, is owed a try on the tip as it is. */
@@ -907,36 +967,48 @@ export class BatchPractice {
    * while the change and every one on the tip stand as they were tried, on the same tip. Anything
    * else leaves the answer unread, and the next step tries on what is there then. Answers the
    * plan read in that turn.
+   *
+   * A first try runs its git at the usual priority, since its approval waits for that answer. One
+   * `beside` the tip that fits is shown so and joins in its own turn. One left out there over
+   * another change's version may only miss that change, still owed a try: its turn decides.
    */
   private async try(
     repo: RepoView,
-    plan: Plan,
-    ground: Ground,
-    state: State,
+    at: At,
     tip: WaitingTip,
-    change: BatchChange,
+    { change, beside }: Next,
     edits: OwnEdits,
   ): Promise<Plan | undefined> {
+    const { plan, ground, state } = at;
     const key = plan.waiting.get(change.taskId)?.key as string;
-    this.show(repo, plan, ground, state, change);
-    const result = await (this.host.options.combine ?? combineChanges)({
-      ...this.combineInput(repo, plan, ground),
-      belowUi: this.belowUi(repo.id),
-      tip: membersOf(tip),
-      changes: [change],
-    });
-    const left = result.leftOut[0];
-    const clash = left ? await this.clashWith(repo, plan, ground, tip, left, edits) : {};
+    const first = neverTried(state, change);
+    this.show(repo, plan, ground, state, { trying: change });
+    const read = async () => {
+      const result = await (this.host.options.combine ?? combineChanges)({
+        ...this.combineInput(repo, plan, ground),
+        belowUi: this.belowUi(repo.id, first),
+        tip: membersOf(tip),
+        changes: [change],
+      });
+      const left = result.leftOut[0];
+      const clash = left ? await this.clashWith(repo, plan, ground, tip, left, edits) : {};
+      return { joined: result.members[tip.members.length], left, clash };
+    };
+    const { joined, left, clash } = await (first ? gitAtUsualPriority(read) : read());
     await nextTurn();
     return this.turn(repo, () => {
       const now = this.stands(repo, plan, state, tip, [change]);
       if (!now?.stands) return now?.plan;
       if (state.due) Object.assign(state.due, { tried: this.host.options.now(), news: true });
-      const joined = result.members[tip.members.length];
-      if (joined) {
+      const owed = now.plan.line.filter((each) => this.untried(state, now.plan, ground, each));
+      const itsTurn =
+        beside && (joined || left?.holdsVersion || (left && awaitsTry(plan, owed, left.change)));
+      // A clash on an early run says nothing once the line goes on another version.
+      if (itsTurn || !plan.trial || !left?.clash) state.tried.set(change.taskId, change.head);
+      if (joined && !beside) {
         state.tip = { onto: tip.onto, members: [...tip.members, { key, member: joined }] };
         state.verdicts.delete(change.taskId);
-      } else {
+      } else if (!itsTurn) {
         state.verdicts.set(change.taskId, {
           key,
           on: this.restsOn(state, now.plan, ground, change, left?.clash === true),
@@ -948,7 +1020,8 @@ export class BatchPractice {
       }
       // Telling its crewmate writes the record, which says the change is being rebuilt.
       const told = { ...now.plan, record: this.host.record(repo.id) };
-      this.saveShown(repo, this.show(repo, told, ground, state));
+      const fits = joined && beside ? { fits: change } : {};
+      this.saveShown(repo, this.show(repo, told, ground, state, fits));
       return told;
     });
   }
@@ -1154,21 +1227,29 @@ export class BatchPractice {
     const members = carries.map(({ taskId, head }) => ({ taskId, head }));
     const target = ahead.at(-1)?.commit ?? ground.onto;
     const reason = this.reasonFor(plan, left, { mainOnly, ahead, partner, target });
-    const stands = () => {
+    const standing = () => {
       const now = this.stands(repo, plan, state, tip, [change]);
-      return now?.stands === true && now.plan.onApproved;
+      return now?.stands && now.plan.onApproved ? now.plan : undefined;
+    };
+    // Saved with the instruction: the next try may take long, and the app may close during it.
+    const told = (now: Plan) => {
+      const done = settle("told");
+      const record = this.host.record(repo.id);
+      if (!early) this.saveShown(repo, this.show(repo, { ...now, record }, ground, state));
+      return done;
     };
     if (open && !open.hold && target === open.head) {
       await nextTurn();
       return this.turn(repo, () => {
-        if (!stands()) return "later";
+        const now = standing();
+        if (!now) return "later";
         this.host.tellOpen(
           repo.id,
           change,
           left.holdsVersion ? left.reason : LEFT_OUT_WORDS.clashesBatch,
           early ? { early } : {},
         );
-        return settle("told");
+        return told(now);
       });
     }
     let branch = ground.defaultBranch;
@@ -1177,7 +1258,7 @@ export class BatchPractice {
       await nextTurn();
       // Kept to delete before the push, so a push that never comes back is still deleted.
       const named = await this.turn(repo, () => {
-        if (!stands()) return false;
+        if (!standing()) return false;
         const latest = this.host.record(repo.id);
         const practiced = [...(latest.practiced ?? []), branch];
         this.host.save(repo.id, { ...latest, practiced });
@@ -1198,16 +1279,17 @@ export class BatchPractice {
     }
     await nextTurn();
     return this.turn(repo, () => {
-      if (!stands()) return "later";
+      const now = standing();
+      if (!now) return "later";
       const settles = partner ? { settles: [partner.taskId] } : {};
-      const told = toldPractice(
+      const made = toldPractice(
         this.host.record(repo.id),
         change,
         { on: target, branch, members, ...settles },
         this.host.options.now(),
       );
-      this.host.save(repo.id, told.record);
-      settle("told");
+      this.host.save(repo.id, made.record);
+      told(now);
       this.host.options.taskNote(
         change.taskId,
         early
@@ -1219,7 +1301,7 @@ export class BatchPractice {
       this.host.options.rebuild?.({
         change,
         reason,
-        told: told.told,
+        told: made.told,
         ...(early ? { early: true as const } : {}),
         ...(open ? { open } : {}),
         carries: carries.map(({ taskId, title }) => ({ taskId, title })),
@@ -1316,7 +1398,8 @@ export class BatchPractice {
     plan: Plan,
     ground: Ground,
     state: State,
-    trying?: BatchChange,
+    /** The change whose try is under way, or one that fits though it is not on the tip yet. */
+    { trying, fits }: { trying?: BatchChange; fits?: BatchChange } = {},
   ): BatchPracticeSnapshot {
     const known = this.snapshots.get(repo.id) ?? plan.record.checked;
     const entries: Entry[] = [
@@ -1324,17 +1407,16 @@ export class BatchPractice {
       ...plan.line.flatMap((change): Entry[] => {
         const entry = this.entryOf(plan, ground, state, change);
         if (entry) return [entry];
+        const { taskId, head } = change;
+        if (fits?.taskId === taskId) return [{ taskId, head, state: "fits" }];
         // While the tip is built again, a change keeps its last answer until its own next try.
-        if (state.verdicts.has(change.taskId) && this.verdictOf(state, plan, ground, change))
-          return [];
+        if (state.verdicts.has(taskId) && this.verdictOf(state, plan, ground, change)) return [];
         return (known?.entries ?? []).flatMap((last) => {
           // A newer version of the app may have saved a state this one does not know.
           const state = PRACTICE_LINE_STATES.find((each) => each === last.state);
           // A clash on an early run says nothing once the line goes on another version.
           if (state === "clashes" && !plan.trial) return [];
-          return state && last.taskId === change.taskId && last.head === change.head
-            ? [{ ...last, state }]
-            : [];
+          return state && last.taskId === taskId && last.head === head ? [{ ...last, state }] : [];
         });
       }),
     ];
@@ -1399,6 +1481,8 @@ export class BatchPractice {
     for (const taskId of state.verdicts.keys())
       if (!plan.record.line.some((change) => change.taskId === taskId))
         state.verdicts.delete(taskId);
+    for (const taskId of state.tried.keys())
+      if (!plan.record.line.some((change) => change.taskId === taskId)) state.tried.delete(taskId);
     if (ended && state.kept !== tip && state.tip === tip) {
       await keepTip(repo.path, tip);
       state.kept = tip;
@@ -1538,8 +1622,13 @@ export class BatchPractice {
         }),
       ),
     };
-    for (const { taskId } of [...result.members, ...result.leftOut.map((left) => left.change)])
+    for (const { taskId, head } of [
+      ...result.members,
+      ...result.leftOut.map((left) => left.change),
+    ]) {
       awaited.delete(taskId);
+      state.tried.set(taskId, head);
+    }
     if (due && awaited.size && firstEnded()) {
       Object.assign(due, { tried: this.host.options.now(), news: false });
       return undefined;
@@ -1608,6 +1697,19 @@ export class BatchPractice {
       this.host.save(repo.id, practiced.length ? { ...rest, practiced } : rest);
     });
   }
+}
+
+/** Whether `change` was tried at its version by no run, before this start or since. */
+function neverTried({ tried }: State, { taskId, head }: BatchChange): boolean {
+  return tried.get(taskId) !== head;
+}
+
+/** Whether `change` is built on one of `owed`, still owed a try, whose version the tip then lacks. */
+function awaitsTry(plan: Plan, owed: readonly BatchChange[], change: BatchChange): boolean {
+  const waiting = new Set(owed.map(({ taskId }) => taskId));
+  const line = plan.line.map(({ taskId, head }) => [taskId, head] as const);
+  const settled = new Set(line.map(([taskId]) => taskId).filter((taskId) => !waiting.has(taskId)));
+  return waitingOn(change, plan.line, settled, plan.closed, new Map(line)) !== undefined;
 }
 
 /** A tip git cannot read costs a batch its head start, never its forming. */

@@ -1058,13 +1058,15 @@ describe("a practice combine of the changes waiting in line", () => {
           holds: 1,
         },
         held: [heldBatch.head],
-        line: [csv, json, title],
+        line: [csv, title],
       },
       [],
       undefined,
       () => true,
     );
 
+    await home.run();
+    home.set({ line: [csv, json, title] });
     await home.run();
 
     // Never calls tellOpen (held branch stays untouched); wakes json once via immutable practice ref.

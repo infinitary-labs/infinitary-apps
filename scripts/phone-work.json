@@ -535,11 +535,11 @@
   },
   "cards-build": {
     "iphone": {
-      "reads": 715,
+      "reads": 675,
       "launches": 1
     },
     "ipad": {
-      "reads": 690,
+      "reads": 600,
       "launches": 1
     }
   },

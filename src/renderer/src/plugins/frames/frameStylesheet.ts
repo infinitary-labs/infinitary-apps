@@ -387,10 +387,10 @@ export const FRAME_BASE_STYLE = `
      long one wraps in its tile, and a narrower card holds fewer columns instead of shrinking the type. */
   .inf-metrics {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-    gap: var(--space-2); text-align: center;
+    gap: var(--space-2); text-align: center; font-size: var(--text-sm);
   }
   .inf-metrics > * { min-width: 0; overflow-wrap: anywhere; }
-  .inf-metrics strong { display: block; color: var(--fg-1); font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 500; }
+  .inf-metrics > * > strong { display: block; color: var(--fg-1); font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 500; }
   .inf-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
   /* Its hairline parts it from a body above; beside a card's buttons it stands alone. */
   * + .inf-facts { border-top: 1px solid var(--line-1); padding-top: var(--space-2); margin: var(--space-3) 0 0; }

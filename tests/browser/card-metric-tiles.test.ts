@@ -16,13 +16,17 @@ const TILES = [
   ["60 s", "average build time"],
 ] as const;
 
+/** A caption with a word of emphasis, which is not the tile's display number. */
+const EMPHASIZED = "files <strong>skipped</strong>";
+
 /** A test name, which has no space or hyphen to break at. */
 const UNBROKEN = "test_checkout_flow_retries_after_timeout";
 
-async function draw(width: number, captions: readonly string[]) {
+/** Captions come bare, as the card guide writes them, or in mono as the reported figure had them. */
+async function draw(width: number, captions: readonly string[], captionClass: string) {
   const body = `<div class="inf-metrics">${TILES.map(
     ([value], i) =>
-      `<div class="inf-panel"><strong>${value}</strong><div class="inf-mono">${captions[i]}</div></div>`,
+      `<div class="inf-panel"><strong>${value}</strong><div class="${captionClass}">${captions[i]}</div></div>`,
   ).join("")}</div>`;
   const frame = document.createElement("iframe");
   frame.style.cssText = `width:${width}px;height:600px;border:0`;
@@ -34,7 +38,12 @@ async function draw(width: number, captions: readonly string[]) {
   await doc.fonts.ready;
   const tiles = [...doc.querySelectorAll(".inf-panel")];
   const top = tiles[0]?.getBoundingClientRect().top;
+  const emphasis = [...doc.querySelectorAll(".inf-panel > div strong")].map((word) => {
+    const style = getComputedStyle(word);
+    return { display: style.display, type: style.fontSize };
+  });
   return {
+    emphasis,
     columns: tiles.filter((tile) => tile.getBoundingClientRect().top === top).length,
     spill: tiles.map((tile) => {
       const box = tile.getBoundingClientRect();
@@ -57,9 +66,13 @@ it("keeps every number tile's caption inside its tile, at readable size, from a 
     [430, 2],
     [320, 2],
   ] as const) {
-    for (const words of [captions, captions.with(3, UNBROKEN)]) {
-      const drawn = await draw(width, words);
-      expect(drawn, `${width}px`).toEqual({
+    for (const [captionClass, words] of [
+      ["", captions.with(0, EMPHASIZED)],
+      ["inf-mono", captions.with(3, UNBROKEN)],
+    ] as const) {
+      const drawn = await draw(width, words, captionClass);
+      expect(drawn, `${width}px ${captionClass}`).toEqual({
+        emphasis: captionClass ? [] : [{ display: "inline", type: "12.5px" }],
         columns,
         spill: [0, 0, 0, 0, 0],
         type: ["12.5px", "12.5px", "12.5px", "12.5px", "12.5px"],

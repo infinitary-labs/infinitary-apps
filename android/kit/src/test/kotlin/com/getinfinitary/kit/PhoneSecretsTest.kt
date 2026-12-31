@@ -2,6 +2,7 @@ package com.getinfinitary.kit
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -11,6 +12,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -315,6 +317,50 @@ class PhoneSecretsTest {
         val reads = home.reads
         advanceTimeBy(300_000); runCurrent()
         assertEquals(reads, home.reads)
+    }
+
+    /**
+     * docs/secrets.md: a bring's press goes with an Allow "read from the computer's answer now", so it waits for a list
+     * asked for after it, though four reads for changes are out and answer first.
+     */
+    @Test fun aPressThatReadsTheListWaitsForOneAskedAfterIt() = runTest {
+        val home = Home().apply { holdsReads = true }
+        val secrets = PhoneSecrets(home, "Pixel", Keys(), backgroundScope)
+        repeat(4) { secrets.changed(); runCurrent() }
+        home.waiting = listOf(row("a"))
+        var named: String? = null
+        val press = launch { secrets.read(); named = secrets.named(card)?.request }
+        runCurrent()
+        assertEquals(5, home.held.size)
+        for (read in home.held.take(4)) read.complete(true)
+        runCurrent()
+        assertTrue(press.isActive)
+        home.held[4].complete(true); runCurrent()
+        assertEquals("a", named)
+    }
+
+    /**
+     * #2917: a list slower than 40 seconds never came, since the phone cut the connection it waited on. Over the real
+     * session, a list still out never counts as a computer that stopped answering, as any other read out does.
+     */
+    @Test fun aSlowListNeverCountsAsAComputerThatStoppedAnswering() = runTest {
+        val computer = StandInComputer()
+        val session = PhoneSession(
+            mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio"), dialer = { computer },
+            scope = backgroundScope, appVersion = "1.0.0", now = { testScheduler.currentTime }, wall = { testScheduler.currentTime },
+            random = { 1.0 }, decoding = StandardTestDispatcher(testScheduler),
+        )
+        session.start(); runCurrent()
+        computer.welcome(seq = 0, catchUp = "reload"); runCurrent()
+        // An answer can start the session's next reads.
+        repeat(3) { computer.answer(); runCurrent() }
+        assertFalse(session.awaitsAnswer)
+        val secrets = PhoneSecrets(session.secretsHome, "Pixel", Keys(), backgroundScope)
+        backgroundScope.launch { secrets.read() }; runCurrent()
+        assertEquals(1, computer.invokes.count { it["channel"].text == PhoneRequest.`secretApprovals`.raw })
+        assertFalse(session.awaitsAnswer)
+        backgroundScope.launch { session.ask(PhoneRequest.`asks`) }; runCurrent()
+        assertTrue(session.awaitsAnswer)
     }
 
     /** #2917: a card whose use the list does not name yet keeps the phone reading, so "still reading" stays true. */

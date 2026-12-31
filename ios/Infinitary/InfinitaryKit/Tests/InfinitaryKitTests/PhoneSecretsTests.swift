@@ -770,6 +770,76 @@ import Testing
         #expect(!pauses.due)
     }
 
+    /// docs/secrets.md: a bring's press goes with an Allow "read from the computer's answer now", so it waits for a list
+    /// asked for after it, though four reads for changes are out and answer first.
+    @Test func aPressThatReadsTheListWaitsForOneAskedAfterIt() async throws {
+        let home = Home(), card = "card-secrets-use-a"
+        home.holdsReads = true
+        let secrets = Self.secrets(home, ApprovalStorageTests.Keychain())
+        for change in 1...4 {
+            secrets.changed()
+            await Self.settle { home.heldReads == change }
+        }
+        home.waiting = [Self.waits("a", on: card)]
+        var named: String?, returned = false
+        let press = Task { await secrets.read(); named = secrets.named(card: card)?.request; returned = true }
+        await Self.settle { home.heldReads == 5 }
+        #expect(home.heldReads == 5)
+        for read in 0..<4 { home.answerHeld(read) }
+        await Self.settle { secrets.approvals != nil }
+        #expect(!returned)
+        if home.heldReads == 5 { home.answerHeld(4) }
+        await press.value
+        #expect(named == "a")
+    }
+
+    /// A first mate's computer that holds back the reads a test names; the sample home answers every other.
+    private final class Computer: PhoneSocket, @unchecked Sendable {
+        private let home = PhoneSampleHome(), socket: PhoneSampleSocket, holds: Set<String>
+        private let kept = NSLock()
+        private var asked: Set<String> = []
+        init(holds: [PhoneRequest]) { self.holds = Set(holds.map(\.rawValue)); socket = home.connect() }
+        func holds(_ read: PhoneRequest) -> Bool { kept.withLock { asked.contains(read.rawValue) } }
+        func send(_ message: URLSessionWebSocketTask.Message) async throws {
+            if case .string(let text) = message,
+               let frame = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+               let channel = frame["channel"] as? String, holds.contains(channel) {
+                _ = kept.withLock { asked.insert(channel) }
+            } else { try await socket.send(message) }
+        }
+        func receive() async throws -> URLSessionWebSocketTask.Message { try await socket.receive() }
+        func sendPing(pongReceiveHandler: @escaping @Sendable (Error?) -> Void) { socket.sendPing(pongReceiveHandler: pongReceiveHandler) }
+        func cancel(with closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) { socket.cancel(with: closeCode, reason: reason) }
+        var closeCode: URLSessionWebSocketTask.CloseCode { .invalid }
+    }
+
+    /// #2917: a list slower than 40 seconds never came, since the phone cut the connection it waited on. Over the real
+    /// session, a list still out never counts as a computer that stopped answering, as any other read out does.
+    @Test func aSlowListNeverCountsAsAComputerThatStoppedAnswering() async throws {
+        func until(_ why: Comment, _ met: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(20)
+            while !met() {
+                try #require(ContinuousClock.now < deadline, why)
+                try await Task.sleep(for: .milliseconds(1))
+            }
+        }
+        let computer = Computer(holds: [.secretApprovals, .asks])
+        let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
+                                      phone: nil, sampleHome: nil, dialer: { computer })
+        session.start()
+        defer { session.stop() }
+        try await until("The phone never read the cards") { session.readsCurrent && !session.cards.isEmpty }
+        let list = Task { await PhoneSecrets(home: session, loadKey: { nil }, createKey: { throw PhoneError.unavailable },
+                                             replaceKey: { _ in throw PhoneError.unavailable }).read() }
+        defer { list.cancel() }
+        try await until("The list was never asked for") { computer.holds(.secretApprovals) }
+        try await until("The list still out counts as a computer that stopped answering") { !session.awaitsAnswer }
+        let other = Task { try await session.request(.asks, as: PhoneJSON.self) }
+        defer { other.cancel() }
+        try await until("The other read was never asked for") { computer.holds(.asks) }
+        #expect(session.awaitsAnswer)
+    }
+
     /// #2917: a card whose use the list does not name yet keeps the phone reading, so "still reading" stays true.
     @Test func aListThatDoesNotNameAShownCardIsReadAgain() async throws {
         let home = Home(), pauses = Pauses(), card = "card-secrets-use-a"

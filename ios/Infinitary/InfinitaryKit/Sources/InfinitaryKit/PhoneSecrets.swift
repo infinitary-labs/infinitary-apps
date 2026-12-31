@@ -342,7 +342,9 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     /// The home's Secrets changed, or contact came back: every notice starts a read of its own, up to `readsAtOnce`, and
     /// the last-asked read to answer stands, so changes that arrive together end at the home's last answer (INF-4168).
     func changed() {
-        rereading = Task { await read() }
+        rereading = Task {
+            if out < Self.readsAtOnce { await read() } else { changedSince = true }
+        }
     }
 
     /// Reads the list unless a read is out or due: a card just shown whose use the list does not name asks for it.
@@ -350,21 +352,22 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         if out == 0, again == nil { changed() }
     }
 
-    /// The most reads out at once. A home slower than its changes would otherwise be asked for one more list at every
-    /// change; a change past this many is read once one of them ends.
+    /// The most reads out at once for changes. A home slower than its changes would otherwise be asked for one more list
+    /// at every change; a change past this many is read once one of them ends.
     static let readsAtOnce = 4
     /// The longest wait before the list is read again after a failure, or while it does not name a card on the stage.
     static let longestPause = 60
 
-    /// Reads the home's answer again. A failed read leaves the last list standing, whose uses the home still checks one
-    /// by one as they are decided. A home without phone approvals refuses every read, and the phone shows none.
+    /// Reads the home's answer again, and returns once a list asked for after the call landed or failed, however many are
+    /// out: a press that awaits it goes by the home's answer now. A failed read leaves the last list standing, whose uses
+    /// the home still checks one by one as they are decided. A home without phone approvals refuses every read, and the
+    /// phone shows none.
     /// When the person turned this phone's switch on at the computer (INF-1690 piece 4), the phone offers its key
     /// at once, as its own switch does: the computer then shows the code to compare, and nothing is enrolled until
     /// the person confirms there. A key the home holds without knowing which paired phone it belongs to is offered
     /// again so the home can link it, through the same comparison. A damaged record waits for the person's choice.
     public func read() async {
         if !loaded { loadKept() }
-        guard out < Self.readsAtOnce else { changedSince = true; return }
         again?.cancel(); again = nil
         asked += 1; out += 1
         let mine = asked

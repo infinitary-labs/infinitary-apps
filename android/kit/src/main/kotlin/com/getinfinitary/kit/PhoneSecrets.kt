@@ -342,7 +342,7 @@ class PhoneSecrets(
      * and the last-asked read to answer stands, so changes that arrive together end at the computer's last answer.
      */
     fun changed() {
-        rereading = scope.launch { read() }
+        rereading = scope.launch { if (out < READS_AT_ONCE) read() else changedSince = true }
     }
 
     /** Reads the list unless a read is out or due: a card just shown whose use the list does not name asks for it. */
@@ -351,13 +351,14 @@ class PhoneSecrets(
     }
 
     /**
-     * Reads the computer's answer again. A failed read leaves the last list standing, whose uses the computer still checks
-     * one by one as they are decided; a computer without phone approvals refuses every read and the phone shows none.
+     * Reads the computer's answer again, and returns once a list asked for after the call landed or failed, however many
+     * are out: a press that awaits it goes by the computer's answer now. A failed read leaves the last list standing,
+     * whose uses the computer still checks one by one as they are decided; a computer without phone approvals refuses
+     * every read and the phone shows none.
      * When the person turned this phone's switch on at the computer, the phone offers its key at once.
      */
     suspend fun read() {
         if (!loaded) loadKept()
-        if (out >= READS_AT_ONCE) { changedSince = true; return }
         again?.cancel(); again = null
         asked += 1; out += 1
         val mine = asked
@@ -564,8 +565,8 @@ class PhoneSecrets(
         const val UNENROLLED = "unenrolled"
 
         /**
-         * The most reads out at once. A computer slower than its changes would otherwise be asked for one more list at every
-         * change; a change past this many is read once one of them ends.
+         * The most reads out at once for changes. A computer slower than its changes would otherwise be asked for one more
+         * list at every change; a change past this many is read once one of them ends.
          */
         const val READS_AT_ONCE = 4
 

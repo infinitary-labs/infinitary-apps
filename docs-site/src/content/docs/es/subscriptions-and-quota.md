@@ -38,6 +38,8 @@ Una cuenta de Claude añadida antes de esto sigue usando el inicio de sesión de
 Tu propia configuración de Claude Code, como tus instrucciones, habilidades y plugins, sigue saliendo de tu carpeta de Claude Code.
 
 Cuando una cuenta de Claude agota su cuota, las tareas que tiene pasan solas, entre turnos, a la cuenta de Claude con más cuota restante que su proyecto puede usar, y cada conversación sigue allí.
+Una tarea que aún ejecuta un comando en segundo plano se queda en la cuenta hasta que el comando termina o algo espera a la tarea, como un mensaje tuyo, así que puede seguir un tiempo en una cuenta agotada.
+Cuando un cambio sí detiene un comando, la cronología de la tarea lo nombra y el tripulante sabe dónde está su salida.
 Tu primer oficial pasa del mismo modo, solo a una cuenta en **Todos los proyectos**, y Actividad lo indica cada vez; nada vuelve atrás cuando la primera cuenta se restablece.
 Si mueves a tu primer oficial a otro proveedor desde una tarjeta de pausa, una tarjeta ofrece volver cuando la cuenta original vuelve a servir; pulsa **Seguir en** para mantener el proveedor actual y que no vuelva a preguntar en recuperaciones posteriores.
 Si ninguna cuenta que el proyecto puede usar tiene cuota, el trabajo espera al restablecimiento.
@@ -351,12 +353,15 @@ Configúralo desde el menú de la cuenta con **Presupuesto de gasto**, desde el 
 Un día empieza a medianoche, una semana el lunes y un mes el día 1, en la hora de la computadora donde vive tu primer oficial.
 Infinitary cuenta lo que la cuenta gastó en ese periodo a partir del precio de cada modelo, en cualquiera de tus computadoras, y tu tripulación pondera la cuenta como pondera la asignación de una suscripción.
 Mientras el gasto va por detrás de un ritmo parejo hasta el final del periodo, la tripulación usa más la cuenta; cuando va por delante, la tripulación usa antes otras cuentas.
-Cuando el presupuesto se agota, la cuenta se pausa hasta que empieza el siguiente día, semana o mes.
+La respuesta que agota el presupuesto detiene la cuenta: un tripulante que trabaja con ella se detiene en su siguiente punto seguro, y su trabajo espera hasta que empieza el siguiente día, semana o mes, o hasta que subes o quitas el presupuesto.
+Tu primer oficial termina la respuesta que está dando; después, una tarjeta nombra el presupuesto y ofrece subirlo.
 Con dos o más cuentas de OpenRouter o Amazon Bedrock, dale un presupuesto a cada una: hasta que todas tengan uno, todas se ponderan como sin presupuesto.
 Una API personalizada necesita primero un precio o **Gratis** en cada modelo, y una API personalizada cuyos modelos son todos **Gratis** no tiene nada que contar.
 Cuando hubo respuestas sin precio o sin recuento de tokens, la fila dice que su cantidad es al menos la que muestra; sin ninguna respuesta con precio todavía, la cuenta se pondera como sin presupuesto.
 Un lector de asignación, si está configurado, tiene prioridad sobre un presupuesto.
 **Why this model** y la tarjeta de una asignación agotada nombran el presupuesto.
+Un límite que pongas en OpenRouter mismo también funciona: cuando se agota, el trabajo de tu tripulación en esa cuenta se detiene y espera, y tu primer oficial te lo dice.
+El trabajo sigue cuando el límite se restablece o lo aumentas en OpenRouter, sin volver a iniciar sesión.
 
 ### Conexiones desde un archivo {#connections-from-a-file}
 

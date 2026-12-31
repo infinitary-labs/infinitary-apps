@@ -8,7 +8,9 @@
  */
 
 import type { CutOffClass } from "@shared/authFailure";
+import type { AccountBudget } from "@shared/budget";
 import type { GatewayRefusal } from "@shared/claudeAccess";
+import { formatUsd } from "@shared/costLimit";
 import type { ReplyRefused } from "@shared/customReplyRules";
 import { formatDurationShort } from "@shared/durationWords";
 import type { Slot } from "@shared/modelSlots";
@@ -158,6 +160,10 @@ export type OutageFacts =
        * names it, when that and not usage credits is what is spent.
        */
       limit?: string;
+      /** The captain's own spending budget is what is spent, not the plan's allowance. */
+      budget?: AccountBudget;
+      /** The spent allowance is a limit set at the provider on the key itself (`CutOff.spendingLimit`). */
+      spendingLimit?: true;
       /**
        * The open tasks on the account, or on the held model, that wait; for
        * a spent allowance each with the move it can make.
@@ -438,7 +444,14 @@ export function heldModelOf(key: string): { accountId: string; model: string } |
 
 export function providerCutOffWake(
   account: { id: string; provider: string; model?: string; limit?: string },
-  cutOff: { class: HeldClass; since: number; resetsAt?: number; gateway?: GatewayRefusal },
+  cutOff: {
+    class: HeldClass;
+    since: number;
+    resetsAt?: number;
+    gateway?: GatewayRefusal;
+    budget?: AccountBudget;
+    spendingLimit?: true;
+  },
   tasks: readonly WakeTask[],
   options: {
     /** Whether a task moves by itself to another account: named as moving, not waiting. */
@@ -463,6 +476,10 @@ export function providerCutOffWake(
           }
         : {}),
       ...(cutOff.gateway ? { gateway: cutOff.gateway } : {}),
+      ...(cutOff.budget
+        ? { budget: { usd: cutOff.budget.usd, period: cutOff.budget.period } }
+        : {}),
+      ...(cutOff.spendingLimit ? { spendingLimit: true as const } : {}),
       ...(account.model ? { model: account.model } : {}),
       ...(account.model && account.limit !== undefined ? { limit: account.limit } : {}),
       tasks: tasks
@@ -550,7 +567,10 @@ function pausedWays(cutOff: HeldClass): string {
 type CutOffFacts = Extract<WakeFacts, { kind: "provider-cut-off" }>;
 
 export function cutOffOpening(
-  facts: Pick<CutOffFacts, "class" | "provider" | "model" | "limit" | "gateway">,
+  facts: Pick<
+    CutOffFacts,
+    "class" | "provider" | "model" | "limit" | "gateway" | "budget" | "spendingLimit"
+  >,
 ): string {
   if (facts.model && facts.limit !== undefined)
     // i18n-exempt: served to the first mate, never shown to a person
@@ -573,7 +593,9 @@ function backAgain(provider: string, model: string): string {
   return `${provider} serves ${model} again`;
 }
 
-function cutOffCause(facts: Pick<CutOffFacts, "class" | "provider" | "gateway">): string {
+function cutOffCause(
+  facts: Pick<CutOffFacts, "class" | "provider" | "gateway" | "budget" | "spendingLimit">,
+): string {
   switch (facts.class) {
     case "refused":
       return `${facts.provider} is refusing this sign-in`;
@@ -583,7 +605,13 @@ function cutOffCause(facts: Pick<CutOffFacts, "class" | "provider" | "gateway">)
         return `the address ${facts.gateway.source === "organization" ? "the captain's organization set" : "in the captain's Claude Code settings"} for Claude refused the request, or Anthropic refused the captain's sign-in through it (${JSON.stringify(facts.gateway.said)})`;
       return `${facts.provider} needs the captain to sign in again`;
     case "no_headroom":
-      return `${facts.provider} has used up this plan's allowance`;
+      return facts.budget
+        ? // i18n-exempt: served to the first mate, never shown to a person
+          `The captain's spending budget on ${facts.provider}, ${formatUsd(facts.budget.usd)} a ${facts.budget.period}, is spent`
+        : facts.spendingLimit
+          ? // i18n-exempt: served to the first mate, never shown to a person
+            `The spending limit the captain's key has at ${facts.provider} is used up`
+          : `${facts.provider} has used up this plan's allowance`;
     case "paused":
       // i18n-exempt: served to the first mate, never shown to a person
       return `The captain paused the ${facts.provider} account in Settings`;
@@ -617,6 +645,12 @@ function cutOffWayBack(facts: CutOffFacts, timeZone?: string): string {
       if (facts.model)
         // i18n-exempt: served to the first mate, never shown to a person
         return `until a reading shows ${facts.limit !== undefined ? "room in that limit" : "usage credits"} again or it resets${resetText(facts, timeZone)}`;
+      if (facts.budget)
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `until the captain raises or removes that budget, or it resets${resetText(facts, timeZone)}`;
+      if (facts.spendingLimit)
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `until ${facts.resetsAt !== undefined ? `it resets${resetText(facts, timeZone)} or ` : ""}the limit is raised at ${facts.provider}`;
       return `before it resets${resetText(facts, timeZone)}`;
     case "paused":
       // i18n-exempt: served to the first mate, never shown to a person

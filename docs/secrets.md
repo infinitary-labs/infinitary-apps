@@ -107,6 +107,7 @@ Custody holds only what the owner cannot protect on its own:
 a 32-byte random root key,
 the head of the protected rules record,
 the digest of the saved task allowances,
+the marks of the locks confirmed for the computers that keep a copy,
 and the selected directory of a recovered home.
 Values never live in custody.
 An existing home keeps its root and authority head in two separate slots.
@@ -114,6 +115,10 @@ A recovered home carries its root, authority head and directory identifier toget
 The task allowances' digest is its own item, `task-uses-head`, in either home, made by the first Allow for this task ("Allow for this task").
 The project yeses' digest is `project-uses-head`, made by the first For this project ("For this project").
 It names one home's sealed file, so after a recovery or Start over it matches nothing in the new home.
+The locks' marks are their own item too,
+`standby-locks-head`,
+so that while it is held, an older version that drops the list of locks from the rules record cannot make the plain lock file trusted whole again (`docs/devices.md`,
+"Secrets on a computer that keeps a copy").
 Each app flavor uses its own custody name, so the local dev bundle and an isolated run from source never read the release root.
 `pnpm dev` on the person's own data folder is the release flavor for its folders and reads the release root, as the installed app does (`docs/saved-data-compatibility.md`, "A run from source").
 On a Mac every Electron signed with the local development identity shares one designated requirement, so an Always Allow the person gives `pnpm dev` on the release root lets every such build on that Mac read it.
@@ -129,6 +134,8 @@ An item the app creates trusts only the program that created it, so another prog
 That is the operating system's program identity, not a promise that a reusable development runtime distinguishes every script it can load.
 Production custody proof must use the packaged, integrity-checked app with its code-loading and debugging fuses, not infer that boundary from a scratch runtime's successful Keychain calls.
 Every read and write is silent unless the caller asks for interaction: a locked keychain answers `locked`, never a dialog the person did not ask for.
+Turning the Keychain's dialogs off is not enough for that in the app's own process, where Chromium's https checks touch the login keychain with dialogs allowed:
+so a silent call reads the keychain's lock first and never reaches an item while it is locked (`silentWhileLocked`; [architecture](architecture.md), "The latch").
 
 The Linux Secret Service adapter [`../src/main/host/linuxSecretCustody.ts`](../src/main/host/linuxSecretCustody.ts) keeps each slot as an item of the schema `app.infinitary.Secrets`, creating it in the default collection through libsecret on the session bus and replacing an existing item in its original collection.
 It refuses libsecret's file backend.
@@ -157,7 +164,8 @@ On Windows,
 [`../src/main/host/windowsSecretCustody.ts`](../src/main/host/windowsSecretCustody.ts) keeps each slot as a generic credential in Windows Credential Manager,
 named for the flavor's custody name and the slot (`Infinitary Secrets/root`,
 `Infinitary Secrets/authority-head`,
-`Infinitary Secrets/task-uses-head`),
+`Infinitary Secrets/task-uses-head`,
+`Infinitary Secrets/standby-locks-head`),
 through advapi32 in the app's own process.
 Each is kept for this person on this PC alone (`CRED_PERSIST_LOCAL_MACHINE`), so a roaming profile never carries the root to another PC.
 Credential Manager opens with the person's Windows session and has no lock of its own: it never asks the person anything, and there is no Unlock gesture.
@@ -302,7 +310,9 @@ Only a run on the person's own data folder gets it: a run on an isolated folder 
 The custody name is one per flavor (`SECRETS_CUSTODY_NAMES`): `Infinitary Secrets` for the release and for `pnpm dev` on the person's own data, and `Infinitary Secrets (development)` for the local dev bundle and every isolated run from source.
 Renaming one loses every secret that flavor kept, because its sealed files then sit beside no root.
 On macOS the app composes the Keychain custody on the account's own login keychain, LocalAuthentication and an Unlock gesture in two parts.
-First a silent Keychain process reads that file's lock, and when it is locked, or its lock cannot be read, a fresh one unlocks that same file by its path with macOS's own dialog: the app's own process touched the store silently first, so it can never show that dialog itself ([architecture](architecture.md), "The latch").
+First a silent Keychain process reads that file's lock.
+When it is locked, or its lock cannot be read, a fresh one unlocks that same file by its path with macOS's own dialog.
+The app's own process never asks for that, because what touched the store first there decides whether that dialog can show ([architecture](architecture.md), "The latch").
 Unlock never searches for the store holding an item, so it opens the file custody uses even when another keychain holds an item of the same name.
 Then one read of each slot in the app's own process, with the Keychain's dialog allowed, lets the person trust the app with an item again, a dialog the latch does not cover.
 Only the dialog's Always Allow trusts the app from then on:
@@ -310,10 +320,34 @@ its default Allow hands the value once and changes nothing,
 so Unlock then reads each slot silently,
 as Secrets opens,
 and answers unlocked only when every read works.
-An Unlock that answers locked keeps Unlock on the ask card ("Asking to keep a secret") and in Settings, with a line saying to unlock again and choose Always Allow on each Keychain dialog.
 That read waits until the person answers, on one of Koffi's native worker threads, so the app's main thread keeps running while the dialog is up; silent custody calls take a few milliseconds and stay on the main thread.
 Whether the Keychain may show a dialog is one setting for the whole process, so every custody call in the process, of every custody name, Reset's removal of Chromium's window key included, waits for the one before it (`inKeychainTurn`): no silent call turns the dialog off under a waiting read or is allowed a dialog of its own, and each waits until the person answers.
 The Keychain trusts the app that created an item by its signature, so a release signed by another team reads the items as locked until that gesture.
+Unlock answers what it came to (`SecretsUnlock`,
+`src/shared/secretsUnlock.ts`),
+and every answer but opened keeps Unlock on the ask card ("Asking to keep a secret") and in Settings,
+with that answer's own words:
+
+| Answer | What happened |
+| --- | --- |
+| `cancelled` | The Keychain did not get the Mac password: the person cancelled, or macOS rejected it. |
+| `timed-out` | Nobody unlocked the Keychain within two minutes. |
+| `helper-failed` | The Keychain process did not start, crashed or answered with another error. |
+| `no-dialog` | macOS could not show a dialog, as outside the account's logged-in session or behind a locked screen. |
+| `refused-asks` | A saved item's dialog was shown and was not answered with Always Allow. |
+| `refused-silently` | macOS refused a saved item, and no dialog is known to have shown. |
+
+Only the words of `refused-asks` name a button of a Keychain dialog.
+Its proof is macOS saying the person cancelled,
+or a value handed once that a silent read is still refused;
+errSecAuthFailed (-25293) is none,
+since macOS answers it for a rejected password and for a refusal with nothing on screen alike.
+After a failed unlock of a file read as locked,
+the slots are read silently only:
+a read with dialogs allowed can open the unlock dialog in the app's process too, inside securityd's own access list request,
+and answering it, or ending the asking process under it, can abort securityd,
+which leaves the login keychain locked.
+Each Unlock writes one log line with the status codes of the lock, the unlock and each slot's two reads, never a value.
 The login keychain's lock is kept per session, so the store is unlocked only for a run in the account's logged-in session, where the log in unlocked it.
 `start-at-boot` starts the run there, as a login agent, at boot too once the Mac logs the account in automatically ([run](run.md), "Starting at boot").
 Where an installed Mac app's window starts that same run through that agent and opens beside it ([run](run.md), "The window starts it"), Secrets, their confirmations and the Unlock dialog come from the run, in the logged-in session; where the window runs its first mate itself, as when the command cannot start or after Start it here, they come from the window's own process.
@@ -588,7 +622,9 @@ A missing value, a spent or stale pass, or a closed task's ask keeps nothing.
 A Save that cannot finish leaves the card up with new passes, and the window or phone that pressed it says why once, outside the card's body (a window above the body, the phone beside the card's buttons, kept through the card's new passes), while a card a restore changed says why above its rows: storage that needs recovery points to Settings, and a replaced secret that changed since the card asked names its current version.
 While storage is locked and the computer has an Unlock, Unlock is the card's one step: a warning heads the body saying storage is locked and what to do, Unlock takes Save's place and no field is drawn, so nobody types a value Save cannot keep.
 The card reads the lock when it is raised, again after a restart, and when a Save finds it locked, which then answers only that nothing was saved.
-Once Unlock opens storage the card comes back with its fields and Save; an Unlock that leaves it locked keeps the warning and says to unlock again, on a Mac choosing Always Allow on each Keychain dialog.
+Once Unlock opens storage the card comes back with its fields and Save;
+an Unlock that leaves it locked keeps the warning and says to unlock again,
+on a Mac with what the Unlock came to ("In the app").
 A Linux store with no keyring, or no store at all, does the same with its own step ("When the store needs setting up"): Set up keyring, or Check again with what to install, holds Save's place, read when the card is raised, after a restart and when a Save meets it, and a press that leaves it missing says so on the card; no answer for these says to try Save again.
 What was kept stays kept, and the card asks again only for the rest.
 When the ask ends, its asker hears once, through its inbox (`secrets-ask-ended`), each kept secret's name, place, reference and version, that the captain chose Don't save, or that it was withdrawn; never a value.
@@ -1305,9 +1341,16 @@ An app service keeps its own keys here as hidden entries, through `SecretsSettin
 A hidden entry is written with `discoverable: false`: Settings → Secrets lists it by its label, while the crew's catalog, a task's request and a program launch never reach it.
 `keepHidden` writes under a reference the service names, or a fresh one no entry, rule or history names; it never replaces an entry the captain added, and it zero-fills the value it was handed.
 A fresh reference, from `keepHidden` or `reference`, stays reserved until its entry is written, and its write lands only where no entry stands, so two keeps under one label at the same moment get two references, and a secret saved meanwhile under the picked one sends the keep to the next.
+One from `reference` carries a random part of its own, so no other key is ever kept under it:
+the service saves it before the key is written,
+and that record then names no other service's key,
+even when Secrets was locked as it was made or the key never came.
 With `forProgram` it marks a key the service hands a program it starts ("Programs that keep running"), and `programKeys` lists those references, so the service can forget one no saved setting names.
 It forgets one only after reading every saved setting whole: a damaged file, or one a newer build wrote, names nothing the service can see, so it forgets nothing.
-`forgetHidden` forgets only a hidden entry.
+`forgetHidden` forgets only a hidden entry,
+and answers that one is gone only once Secrets opened and lists it no more:
+while Secrets is locked it answers no,
+so a service that keeps its record of the entry until a yes can forget it later.
 `use` runs through the service's own registered broker and waits for the use to end with the broker's private result.
 The Google integration's sign-in,
 MCP servers' keys,
@@ -1381,7 +1424,16 @@ The MCP transport may start the program a second time while connecting, to learn
 
 [`../src/core/secrets/recipient.ts`](../src/core/secrets/recipient.ts) binds the program, its interpreter and every argument naming a regular file by digest.
 A file this user could change, by writing it or any folder above it, is copied into the use's private folder and runs from there; one it cannot change runs in place and is hashed again right before it starts.
-A native program or interpreter, a Mach-O on a Mac or an ELF on Linux read from its first bytes as a `#!` line is read (`nativeProgram`), runs in place and is hashed again right before it starts whoever could change it, as a Windows program does, since it loads the libraries beside it: Homebrew's Node, for one, aborts before it starts from a copy (INF-7917's plan, the captain's choice).
+A native program or interpreter,
+a Mach-O on a Mac or an ELF on Linux read from its first bytes as a `#!` line is read (`nativeProgram`,
+`src/core/programFile.ts`),
+runs in place and is hashed again right before it starts whoever could change it,
+as a Windows program does,
+since it loads the libraries beside it:
+Homebrew's Node,
+for one,
+aborts before it starts from a copy (INF-7917's plan,
+the captain's choice).
 The card says so for such a file ("runs where it is and is checked again right before it starts", from the owner's `checkedAgain`, never a fact the key binds), on a computer that runs work from the `checkedAgain` it sends; an older one sends none and runs in place only what the person cannot change and Windows programs, as before.
 A saved decision made when such a program ran from a copy keeps meeting it: the run's keys end with the ones an earlier version gave the same run with each program or interpreter that now runs in place although the person could change it read as copied (`operationKeys`), so a saved Never still refuses it.
 The program, its interpreter and every file argument are refused by real path inside Infinitary's own command folders ("The crew's pre-check").

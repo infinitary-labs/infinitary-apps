@@ -303,6 +303,7 @@
   "taskStartAnywayMemory": "{computer} má málo volné paměti. Spuštění tohoto úkolu ho může zpomalit.",
   "taskStartAnywayProcessor": "{computer} je zaneprázdněný jinou prací. Spuštění tohoto úkolu ho může zpomalit.",
   "taskStartAnywayWarning": "{computer} má málo paměti. Spuštění tohoto úkolu ho může zpomalit.",
+  "taskStartWaitsBudget": "{task} čeká na rozpočet {budget} u poskytovatele {provider} na počítači {name}, který se obnoví v {time}. Potom se spustí sám a {here} ho nikdy nepřevezme.",
   "taskStartWaitsTag": "Úkol {task} zatím nelze spustit: spustí se, až některý z tagů jeho projektu bude obsahovat veškerou sloučenou práci, na kterou čeká.",
   "taskStartWithFirstmate": "Úkol {task} už má váš první důstojník: udělá ho vlastními nástroji, takže ho žádný člen posádky nespouští.",
   "taskStatusAnswerReady": "Odpověď připravena",
@@ -399,6 +400,7 @@
   "taskWaitBackgroundRunningSince": "Práce na pozadí, běží od {time}",
   "taskWaitBackgroundWork": "Práce na pozadí",
   "taskWaitBacklog": "Čeká na „Spustit“",
+  "taskWaitBudget": "Rozpočet {budget} u poskytovatele {provider}",
   "taskWaitChainUntil": "Čeká na úkol {on}. Úkol {end} čeká do {time}",
   "taskWaitChainUpdate": "Čeká na úkol {on}. Úkol {end} čeká na aktualizaci aplikace",
   "taskWaitChainVia": "Čeká na úkol {on}, ten čeká na úkol {end}",
@@ -424,5 +426,6 @@
   "taskWaitOnUntil": "Čeká na úkol {on}, ten čeká do {time}",
   "taskWaitOnUpdate": "Čeká na úkol {on}, ten čeká na aktualizaci aplikace",
   "taskWaitScheduledContinuation": "Naplánované pokračování",
-  "taskWaitScheduledStart": "Naplánované spuštění"
+  "taskWaitScheduledStart": "Naplánované spuštění",
+  "taskWaitsBudgetThere": "{task} čeká na rozpočet {budget} u poskytovatele {provider} na počítači {name}, který se obnoví v {time}."
 }

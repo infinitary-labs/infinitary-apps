@@ -7,6 +7,7 @@ import {
   LEFT_OUT_WORDS,
   type MergedBase,
 } from "../../src/core/batches/combine";
+import type { FixStopped } from "../../src/core/batches/fixWait";
 import type { ConfirmedFix } from "../../src/core/batches/trial";
 import type { BatchUnmerged } from "../../src/core/batches/unmerged";
 import type {
@@ -601,6 +602,8 @@ export function setup(
     sentBack: [] as { taskId: string; reason: string }[],
     addressMoved: [] as { taskId: string; reason: string }[],
     held: [] as BatchHeld[],
+    /** Each time a look or a failed pass told of an approved fix that stopped (`FixWaits`). */
+    fixStopped: [] as FixStopped[],
     /** Each pass that found a batch whose checks passed unmerged past `BATCH_UNMERGED_WAKE_MS`. */
     unmerged: [] as BatchUnmerged[],
     /** Each failure of a held batch's early run with its fix: the fix's task and the checks that failed. */
@@ -713,6 +716,7 @@ export function setup(
       // A former address's change leaves the line with its approval ended, and no send-back.
       addressMoved: (change, reason) => heard.addressMoved.push({ taskId: change.taskId, reason }),
       held: (held) => heard.held.push(held),
+      fixStopped: (stopped) => heard.fixStopped.push(stopped),
       unmerged: (facts) => heard.unmerged.push(facts),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),

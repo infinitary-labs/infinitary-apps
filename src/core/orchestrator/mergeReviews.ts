@@ -779,7 +779,10 @@ export class MergeReviews {
     if (!forge.pull) {
       return { ok: false, text: "this host cannot read a pull request by its number." };
     }
-    const read = forge.pull.bind(forge);
+    const own = !review.repoId || review.repoId === this.options.tasks.get(taskId)?.repoId;
+    const read = own
+      ? (number: number) => this.context.readPull(taskId, forge, number)
+      : forge.pull.bind(forge);
     const reread = await this.reread(located.record, review, () =>
       readDecided(() => read(review.number), review.headSha, click ? UNDECIDED_REREAD_MS : []),
     );

@@ -168,8 +168,23 @@ That moved the hash again.
 A card body's TASK KEYS are the bridge's to link (FI3-594, FI3-1271; `docs/card-authoring.md` "Task keys"): after the host's `tasks` message - which only a card mount or a task's record sends (`FrameMountSpec.taskKeys`), naming the keys the body writes that are recorded tasks, a record's own task's aside - the bridge wraps each where text writes it, outside links and controls (a toggle's summary, a `role=button` element and a draft button among them) but inside a choice's label, whose key click opens the task and leaves the choice as it was, as its two parts (#311) - `<span data-inf-key>` holding an `<a data-inf-task data-inf-key-part>` for the project part and one for the number part - and posts the one-way `task` message (`rest` with the part's box, `leave`, `open`) with the key and the closed `part`, `project` or `number`.
 The host takes a gesture only on a key it told that document, so a frame can point at no task its body does not name, and reads the task and its project from the key itself, so a frame names no project; a message with no `part`, from a frame built before keys split, is the number part's (`frameController.ts`).
 Linking moves no text, so it is not a live change; it too moved the hash.
-A card body's KNOWLEDGE REFERENCES are linked the same way (FI3-1150; `docs/knowledge.md` "References in an answer"): after the host's `entries` message - which only a card mount sends (`FrameMountSpec.entryRefs`), naming the entry ids the body writes that the window reads, each with the words it is read by and its standing's mark (`ok`, `warn`, `none`) - the bridge wraps each where text writes it in `<a data-inf-entry>`, and a click or Enter posts the one-way `entry` message; a reference has no rest.
+A card body's KNOWLEDGE REFERENCES are linked the same way (FI3-1150;
+`docs/knowledge.md` "References in an answer"):
+after the host's `entries` message - which only a card mount sends (`FrameMountSpec.entryRefs`),
+naming the entry ids the body writes that the window reads,
+each with the words it is read by and its standing's mark (`ok`,
+`warn`,
+`none`) - the bridge wraps each where text writes it in `<a data-inf-entry>`,
+and a click or Enter posts the one-way `entry` message;
+a concept or a finding has no rest.
 The host takes one only for an id it told that document, and opens it only from the captain's own gesture; that moved the hash once more.
+A STANDING DIRECTION's id is such a reference too (`docs/knowledge.md`,
+"Directions a card names"):
+its entry carries `direction`,
+with the revision the host line that names it read,
+and its link is marked `data-inf-direction` and takes no dot and no title.
+Its `entry` message carries a `gesture` (`rest` with the link's box, `leave`, `open`) and that `revision`; a message with no `gesture`, from a frame built before them, is an `open`.
+The host takes one only for an id and a revision it told that document (`frameController.ts`), which is never told the direction's words; that moved the hash too.
 A card body's KEYBOARD is the bridge's to complete (FI3-800 piece 6; `docs/keyboard.md` "Cards and frames"): after the host's `keys` message - sent to a mount that opens pictures (`onImage`) or hears Escape (`FrameMountSpec.onEscape`), so a panel's pictures stay off the Tab order - each picture a click would open is a Tab stop that Enter or Space opens, and an Escape nothing in the body used posts the one-way `escape`.
 A task key the keyboard moves focus to posts `rest` as the pointer's does.
 The host's `move` message presses a movement command's key where focus is in the body, for the frame that holds focus (`docs/keyboard.md`, "Moving by a key of your own"); that moved the hash again.
@@ -593,6 +608,10 @@ The caps are the panels' own: 4 KB of SQL, 32 params, 2,000 rows and 256 KB.
 **The agents' form of the views.**
 The agents' process makes each view again as a `TEMP` view of the same name, with every value drawn from an unsafe data reader's words, or from a title one wrote, read as `(reader words: read <KEY> by key)` (`agentViewSql`, `src/core/storage/views.ts`; `docs/agents-reach.md`, "An unsafe data reader").
 A reader's every timeline text goes, and so does a line on another task's timeline that points at a held task, such as a follow-up's filing note quoting the reader's why, a move naming a held parent's title, or the captain's message typed under a reader's card (a held task's card, or an automation run's card, which may draw one in a row), whose saved text carries the card's pointed-at excerpts and settings' labels; on a task whose title a reader wrote (`readerWroteTitle`) its title, goal and branch go, and so does a timeline line naming that title; a link line naming such a task goes wherever it shows.
+The line of work filed from the captain's choice on a held task's card, whoever put it up,
+or on an automation run's card goes too,
+since it quotes the card's title and the button's label,
+and so does one whose card the line does not name or the record no longer holds.
 On a reader's own card, and on every automation run's card, held whole since an answered row leaves its body while its answers and thread keep that row's words, its title, closing action and that action's label, each answer's question, value and label, and every thread line go, the captain's too, since a captain's line ends with the card's settings; on a card of a task whose title a reader wrote, each of those that names the title goes.
 Only a dismissal (`close`) stays: `host:<id>` names the author's action.
 A captain message goes when it attached to a reader's task, was typed under a held task's card or a run card (`typed_card_id`, the rule its ask line on the timeline reads), or names a title a reader wrote, since its stored text carries the card's excerpts and settings.
@@ -797,6 +816,7 @@ The stage draws `PanelCardView`: the app's one row of chrome - the title, the ma
 A card runs where its panel runs, in a frame of its own (`framedCardBody`, a `kind: "panel"` mount whose `panel.view` names the card view - the module `cards/<view>.mjs` beside `panel.mjs` - and whose config carries the card's id; its data rides view state).
 Only the shown card runs a page: the stage prepares no held entry, so waiting cards cost nothing and take no panel mount.
 Hide or an Escape nothing in the card used hides it (the bridge's `escape`), F6 lands on it and gives the card's page focus (`enterCard`), and a panel that leaves the core's snapshot - removed, or every panel taken back by the switch or safe mode - takes its cards with it (`PersonalPlugins.closeCards`).
+The Knowledge browser, opened from a link in a card's body or from a task record's Knowledge used row, keeps the entry it came from (`from`), and hiding it returns there while that entry is still up.
 
 **What the frame realm gained.**
 A frame's action is now answered with its handler's plain data (`FrameController`; the bridge already resolved `inf.action` with the response's `result`, so its script and its hash are unchanged).

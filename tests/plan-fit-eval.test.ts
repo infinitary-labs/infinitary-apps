@@ -77,9 +77,19 @@ const planCard = (fold: string, open = false) => ({
   asking: false,
   answering: true,
   actions: [
-    { id: "approve-build", label: "Approve and build", default: true },
-    { id: "save-defer", label: "Save and defer", until: { kind: "word", backlog: true } },
-    { id: "abandon", label: "Abandon", declines: true },
+    {
+      id: "approve-build",
+      label: "Approve and build",
+      follows: "Its author takes it from here.",
+      default: true,
+    },
+    {
+      id: "save-defer",
+      label: "Save and defer",
+      follows: "Its author takes it from here.",
+      until: { kind: "word", backlog: true },
+    },
+    { id: "abandon", label: "Abandon", follows: "Its author takes it from here.", declines: true },
   ],
 });
 

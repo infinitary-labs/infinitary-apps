@@ -293,7 +293,11 @@ filling the `MenuSplit` a review button uses).
 The host marks that action `builds` (`src/shared/buildMenu.ts`); an agent's card that sets it is refused, and no other button of the card carries the menu.
 Usual settings comes first, checked while nothing is picked, then up to five rows, each with its value now and, first in its submenu, what an approval with nothing picked does:
 
-- **Computer**: each computer every build may run on (`BuildMenus.read`, `src/core/orchestrator/buildMenus.ts`); the row is left out when there is only one.
+- **Computer**:
+  each computer every build may run on,
+  and Cloud sandbox last once an account at a provider is connected (`BuildMenus.read`,
+  `src/core/orchestrator/buildMenus.ts`);
+  the row is left out when there is only one.
 - **Start**: as soon as it can, or a clock time, read as the next moment the clock shows it where the person is.
 - **Model**: each model placed at a level, once, at its strongest level; one that cannot take the work now on the picked computer is dim with why.
 - **Priority**: Normal, Urgent, High or Low.
@@ -306,6 +310,16 @@ is part of the card's unsent draft (`docs/card-authoring.md`,
 Usual settings,
 or Delete on the arrow,
 clears every pick.
+
+The menu opens at once on the rows it last had for that card and reads them again behind them (`useMenuRead` in `src/renderer/src/cards/useMenuRead.ts` over `src/renderer/src/app/menuReads.ts`,
+the one reader of every menu whose rows the first mate's computer lists):
+
+- Only a card's first opening waits for its rows; they leave with the card (`keptFor` in `src/renderer/src/app/predictedCards.ts`).
+- What changed since comes up in place, except that from the moment the pointer comes onto a row every row already drawn stands still until the menu closes; the next opening has the newer ones.
+- A reading that fails takes no row away.
+- The models are kept for each picked computer apart, so Model says it is reading rather than offer another computer's; picking a computer reads its models at once, before the menu opens again.
+
+[`menuReads.bounded.test.ts`](../src/renderer/src/app/menuReads.bounded.test.ts) runs every order of up to seven openings, picks, answers and failures against these rules.
 
 The press sends the picks as `buildSettings` on the action's value.
 `CardActions.act` keeps them on the card's answer only for the person's own press of the marked action, in a window or by voice; a card's script, an agent and an automatic decision carry none.

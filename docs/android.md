@@ -713,7 +713,17 @@ Every row, button, switch and choice is a keyboard stop: the arrows and Tab move
 
 #### Google in Settings
 
-Settings → Integrations has the computer's Google row, the iPhone's (`docs/ios.md`, "Google in Settings"): who is signed in there, the person's own client set up from its file, Google's notice before anything is asked, Sign in, the client's states with Google Cloud's steps, and Sign out (`PhoneGoogle`, `GoogleSection.kt`).
+Settings → Integrations has the computer's Google row,
+the iPhone's (`docs/ios.md`,
+"Google in Settings"):
+who is signed in there,
+the person's own client set up from its file,
+Google's notice before anything is asked,
+with Replace client file while a kept file's account is not connected and Remove client file for one not added yet,
+Sign in,
+the client's states with Google Cloud's steps,
+and Sign out (`PhoneGoogle`,
+`GoogleSection.kt`).
 The sign-in runs on the computer and its keys stay there.
 On `inf:app:sign-in-page` the phone listens on the same port of its own loopback address (`PhoneSignInReturnListener`) and opens the page in a Custom Tab, the phone's own browser over the app, since Google refuses its sign-in in an app's own web view; a phone with no browser that offers Custom Tabs opens it in the browser it has.
 The listener passes only GET, as its path, to `inf:integrations:sign-in-return` and answers the browser with the page the computer said; when it cannot listen, or the return could not reach the computer, the row asks for the address the browser ended on.

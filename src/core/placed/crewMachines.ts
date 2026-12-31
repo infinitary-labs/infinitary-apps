@@ -1,4 +1,5 @@
 import type { CutOffClass } from "@shared/authFailure";
+import type { AccountBudget } from "@shared/budget";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type { LeftoversReport } from "@shared/leftoverPrograms";
 import type { BrowserRuleValues } from "@shared/managedPolicy";
@@ -238,7 +239,7 @@ export type PlacedHost = {
    */
   leftComputer?(taskId: string, deviceId: string, report: LeftoversReport, order: string): void;
   /**
-   * Decides the jobs a closed task left running on computers it moved off
+   * Decides the jobs a closed task left running for a close to decide
    * (`LeftoverPrograms.decideKept`), once a close order there answered after
    * the task closed recorded them.
    */
@@ -535,8 +536,8 @@ export type CrewMachines = {
   ): Promise<LandingCheck> | undefined;
   /** Removes the copy a move off that computer left there while it was out of reach (`PlacedCopies.removeAwayCopy`). */
   removeAwayCopy?(machine: string, taskId: string): Promise<void>;
-  /** Removes a working copy a move left there (`PlacedCopies.retireMoved`); `stay` names the move on each try. */
-  retireMoved?(machine: string, taskId: string, stay: number): Promise<void>;
+  /** Removes a working copy a move left there (`PlacedCopies.retireMoved`); `stay` names the move on each try. Answers the ref here that holds what a copy that had stayed held. */
+  retireMoved?(machine: string, taskId: string, stay: number): Promise<string | undefined>;
   /**
    * Refuses a move's commit while the task's conversation on the computer
    * it leaves is still held here. Nothing is set aside: the commit begins
@@ -641,6 +642,12 @@ export type CrewMachines = {
    */
   accountOf(machine: string, taskId: string): string | undefined;
   /**
+   * Whether that computer last said the task's conversation is open there
+   * while this home holds none and has not let it go, so what its client
+   * runs is not known here.
+   */
+  openUnheld?(machine: string, taskId: string): boolean;
+  /**
    * The version of the home's personal instructions and skills a task's
    * conversation there read when it opened (docs/personal-resources.md);
    * undefined when it read none, or its computer did not say.
@@ -682,9 +689,16 @@ export type CrewMachines = {
    * waits until it serves again. Undefined when something there serves,
    * nothing would, or it has said nothing yet.
    */
-  signInWait(
-    machine: string,
-  ): { account: string; provider: string; class: CutOffClass; resetsAt?: number } | undefined;
+  signInWait(machine: string):
+    | {
+        account: string;
+        provider: string;
+        class: CutOffClass;
+        resetsAt?: number;
+        budget?: AccountBudget;
+        spendingLimit?: true;
+      }
+    | undefined;
 };
 
 /** What a task's browser on a computer tells this Mac, by the computer that asked. */

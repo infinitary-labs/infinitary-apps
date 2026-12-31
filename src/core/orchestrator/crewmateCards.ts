@@ -93,7 +93,7 @@ import {
   mergeHold,
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
-import { mergeAnswerWords, SupersededMergeOffer } from "./mergeDirections";
+import { mergeAnswerLine, SupersededMergeOffer } from "./mergeDirections";
 import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
@@ -101,7 +101,7 @@ import { skipRulesStrip, writeAskStrip } from "./requestStrips";
 import { keepFindingShown, withReviewAdvice } from "./reviewAdvices";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
-import { contributionStatusLine } from "./settleWords";
+import { contributionStatusLine, directionRevisionMark } from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
 import { stepsMomentUnsaidWake } from "./startWakes";
 import { checkPlanBranches } from "./taskInto";
@@ -1093,14 +1093,14 @@ export class CrewmateCards {
         (decision.start
           ? decision.start.hold !== undefined
           : !decision.choice.startsWith("merge:") && decision.choice !== "unsure")
-          ? mergeAnswerWords(decision)
+          ? mergeAnswerLine(decision)
           : undefined;
       // The card is itself the asking, so what the change is comes first and
       // why it asks last, muted.
       const withReason = reason
         ? {
             ...card,
-            body: `${card.body}${saidMark(reason, "p", 'class="inf-muted" style="margin-top: var(--space-4)"')}`,
+            body: `${card.body}${saidMark(reason.words, "p", `class="inf-muted" style="margin-top: var(--space-4)"${directionRevisionMark(reason.revision)}`)}`,
           }
         : card;
       const cardId = input.id ? crewmateCardId(task.id, input.id) : undefined;

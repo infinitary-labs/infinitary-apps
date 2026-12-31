@@ -23,9 +23,9 @@ import {
 import { browserCommand } from "./commandWords";
 import type { PageRequest } from "./destinations";
 import {
-  atOrUnder,
   cookiesOfSite,
   coversSite,
+  nameAtOrUnder,
   namesPage,
   type SignedInSite,
   sameSignInSite,
@@ -611,9 +611,9 @@ export class SavedSignInGrants {
       ]),
     );
     // A name that covers the removed site too claims nothing, or names under this one would stay.
-    const claiming = [...others].filter((other) => !atOrUnder(key, other));
+    const claiming = [...others].filter((other) => !nameAtOrUnder(key, other));
     const anothers = (one: string): boolean =>
-      others.has(one) || claiming.some((other) => atOrUnder(one, other));
+      others.has(one) || claiming.some((other) => nameAtOrUnder(one, other));
     const sites = [
       key,
       ...[...(removed?.via ?? []), ...(removed?.opened ?? [])].filter((one) => !anothers(one)),
@@ -622,7 +622,7 @@ export class SavedSignInGrants {
     const names = [...(shown?.sites ?? [])];
     const under = names
       .map(([one]) => one)
-      .filter((one) => sites.some((site) => atOrUnder(one, site)) && !anothers(one));
+      .filter((one) => sites.some((site) => nameAtOrUnder(one, site)) && !anothers(one));
     const pages = names.filter(([, as]) => as === "page").map(([one]) => one);
     let failed = shown?.unread ?? false;
     try {

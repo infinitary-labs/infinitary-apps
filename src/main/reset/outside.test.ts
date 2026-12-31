@@ -68,6 +68,7 @@ describe("the password store a reset clears", () => {
       "authority-head": "absent",
       "task-uses-head": "removed",
       "project-uses-head": "removed",
+      "standby-locks-head": "removed",
       "post-quantum": "removed",
       "forge-sign-ins": "removed",
     });
@@ -79,6 +80,7 @@ describe("the password store a reset clears", () => {
       "authority-head",
       "task-uses-head",
       "project-uses-head",
+      "standby-locks-head",
       "post-quantum",
       "forge-sign-ins",
     ]);
@@ -92,6 +94,7 @@ describe("the password store a reset clears", () => {
           "authority-head": "unavailable",
           "task-uses-head": "absent",
           "project-uses-head": "absent",
+          "standby-locks-head": "absent",
           "post-quantum": "absent",
           "forge-sign-ins": "absent",
         }).fake,
@@ -104,6 +107,7 @@ describe("the password store a reset clears", () => {
           "authority-head": "absent",
           "task-uses-head": "absent",
           "project-uses-head": "absent",
+          "standby-locks-head": "absent",
           "post-quantum": "absent",
           "forge-sign-ins": "absent",
         }).fake,

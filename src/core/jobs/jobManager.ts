@@ -70,6 +70,8 @@ export type JobExit = {
   unseen?: true;
   /** With `interrupted`: Infinitary's pause for an update stopped it, before anything quit. */
   paused?: true;
+  /** With `interrupted`: its task's move to another account or model ended the client it ran in. */
+  moved?: true;
   /** When it started, on the clock of the computer that ran it, which tells one run of a resumed subagent from the next. */
   startedAt?: number;
 };
@@ -907,6 +909,7 @@ export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
       ...(exit.outcome ? { outcome: exit.outcome } : {}),
       ...(exit.unseen ? { unseen: exit.unseen } : {}),
       ...(exit.paused ? { paused: exit.paused } : {}),
+      ...(exit.moved ? { moved: exit.moved } : {}),
     },
   };
 }

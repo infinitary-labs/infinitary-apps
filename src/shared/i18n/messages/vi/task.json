@@ -252,6 +252,7 @@
   "taskStartAnywayMemory": "{computer} còn ít bộ nhớ trống. Bắt đầu tác vụ này có thể làm máy chậm lại.",
   "taskStartAnywayProcessor": "{computer} đang bận việc khác. Bắt đầu tác vụ này có thể làm máy chậm lại.",
   "taskStartAnywayWarning": "{computer} còn ít bộ nhớ. Bắt đầu tác vụ này có thể làm máy chậm lại.",
+  "taskStartWaitsBudget": "{task} chờ ngân sách {budget} của {provider} trên {name}, đặt lại lúc {time}. Tác vụ tự bắt đầu khi ngân sách đặt lại, và không bao giờ chạy trên {here} thay vào đó.",
   "taskStartWaitsTag": "Chưa thể khởi chạy {task}: tác vụ sẽ khởi chạy khi một tag của dự án chứa tất cả công việc đã gộp mà nó đang chờ.",
   "taskStartWithFirstmate": "{task} đã ở chỗ thuyền phó của bạn: thuyền phó tự thực hiện bằng các công cụ của mình, nên không có thủy thủ nào khởi chạy nó.",
   "taskStatusAnswerReady": "Đã có câu trả lời",
@@ -342,6 +343,7 @@
   "taskWaitBackgroundRunningSince": "Công việc chạy nền, đang chạy từ {time}",
   "taskWaitBackgroundWork": "Công việc chạy nền",
   "taskWaitBacklog": "Đang chờ Bắt đầu",
+  "taskWaitBudget": "Ngân sách {budget} của {provider}",
   "taskWaitChainUntil": "Đang chờ {on}. {end} chờ đến {time}",
   "taskWaitChainUpdate": "Đang chờ {on}. {end} chờ cập nhật ứng dụng",
   "taskWaitChainVia": "Đang chờ {on}, đang chờ {end}",
@@ -367,5 +369,6 @@
   "taskWaitOnUntil": "Đang chờ {on}. Chờ đến {time}",
   "taskWaitOnUpdate": "Đang chờ {on}. Chờ cập nhật ứng dụng",
   "taskWaitScheduledContinuation": "Tiếp tục theo lịch",
-  "taskWaitScheduledStart": "Bắt đầu theo lịch"
+  "taskWaitScheduledStart": "Bắt đầu theo lịch",
+  "taskWaitsBudgetThere": "{task} chờ ngân sách {budget} của {provider} trên {name}, đặt lại lúc {time}."
 }

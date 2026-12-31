@@ -60,6 +60,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/generate-messages.ts",
   "scripts/github-errors.ts",
   "scripts/web-bridge.ts",
+  "scripts/browser-copy.ts",
 ];
 
 /**

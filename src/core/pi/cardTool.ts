@@ -293,6 +293,7 @@ export function putOffUntil(until: UntilParam): PutOffUntil {
 export function emittedAction(action: {
   id: string;
   label?: string;
+  follows?: string;
   default?: boolean;
   effect?: EffectParam;
   danger?: boolean;
@@ -302,6 +303,7 @@ export function emittedAction(action: {
   return {
     id: action.id,
     ...(action.label !== undefined ? { label: action.label } : {}),
+    ...(action.follows?.trim() ? { follows: action.follows.trim() } : {}),
     ...(action.default ? { default: true } : {}),
     ...(action.effect ? { effect: agentEffect(action.effect) } : {}),
     ...(action.danger ? { danger: true } : {}),
@@ -673,6 +675,7 @@ function actionParam<Effect extends TSchema>(effect: Effect) {
     {
       id: Type.String(),
       label: Type.String(),
+      follows: Type.Optional(Type.String()),
       default: Type.Optional(Type.Boolean()),
       effect: Type.Optional(effect),
       danger: Type.Optional(Type.Boolean()),
@@ -1324,6 +1327,26 @@ function refuseActionFields(
 }
 
 /**
+ * Refuses a card with a button that does not say what follows its press. The
+ * app words the line of an action whose effect or put-off it carries out
+ * (`appFollowsOf`), so only an action that returns to its author owes one.
+ * It asks here and not at the home, so a computer that runs work on an older
+ * version still gets its cards up.
+ */
+function refuseMissingFollows(actions: NonNullable<EmitCardParams["actions"]>): void {
+  const silent = actions.filter(
+    (action) => !action.effect && !action.until && !action.follows?.trim(),
+  );
+  if (silent.length === 0) return;
+  const named = silent
+    .map((action) => `"${action.label?.trim() || action.id}" (${action.id})`)
+    .join(", ");
+  // i18n-exempt: a refusal served only to the model that emits the card
+  const why = `${silent.length === 1 ? "button" : "buttons"} ${named} ${silent.length === 1 ? "has" : "have"} no follows. Give each one its own line of at most 20 words: what the press starts, what stays as it is, what waits and what brings it back.`;
+  throw new CardRefusedError(`Card refused: ${why}`, "shape", why);
+}
+
+/**
  * One emit_card call, whichever role and runtime made it: the size bound,
  * the stable id, the pictures, then the host, which reads the card as
  * declared. Thrown errors are the loud refusals the tool reports.
@@ -1448,6 +1471,7 @@ async function emitCard(
   if (options.firstmate && params.body_file !== undefined) {
     throw new Error("Card refused: the first mate's cards use inline body, not body_file.");
   }
+  refuseMissingFollows(params.actions ?? []);
   const sourceBody =
     params.body_file !== undefined
       ? await readCardBodyFile(params.body_file, options.cardBodiesDir)

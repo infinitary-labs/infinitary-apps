@@ -884,8 +884,7 @@ async function buildServices(
     devices,
     homeName,
     runs: () => loadLine.snapshot().runs,
-    environments,
-    shellGroups,
+    commandsRunIn: { environments, shellGroups },
   });
   // Where the captain's input comes from, for a crewmate's card that needs
   // them at a named computer (docs/devices.md, "Where the captain is").

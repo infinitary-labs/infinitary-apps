@@ -353,7 +353,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/placed/placedLocalProject.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority: a project with no origin's history crossing there and its work coming home, and a review there of a task with no project | 25 s (Mac slowest case 4.0 s alone) |
 | `src/core/placed/placedComputers.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 10 s |
 | `src/core/placed/placedMoveLeftoverBranch.test.ts` | real git on both sides of a started task's move to a computer whose clone fetched its branch, at the run's own priority | 20 s (Mac fastest of the slowest case 3.3 s) |
-| `src/core/placed/placedMoveKeeps.test.ts` | real git on both sides of a started task's move home, at the run's own priority, and the stops' and kept jobs' commands run on the computer it leaves, or on the one a first mate's move left them on | 20 s (Mac slowest case 3.4 s) |
+| `src/core/placed/placedMoveKeeps.test.ts` | real git on both sides of a started task's move home, at the run's own priority, and the stops' and kept jobs' commands run on the computer it leaves, on the one a first mate's move left them on, or for a stronger-model retry of the task | 20 s (Mac slowest case 3.4 s) |
 | `src/core/placed/placedMoveSoak.test.ts` | real Git and Pi across four successful crossings, two restarts, one cancellation and one refused landing, at the run's own priority | 135 s (Mac reference 26.1 s) |
 | `src/core/placed/placedStays.test.ts` | real git and Pi on both sides of a started task's moves there and back, at the run's own priority | 30 s |
 | `src/core/placed/placedMoveRehearsal.test.ts` | real git on both sides of a started task's move whose rehearsal the computer it moves to answers, at the run's own priority | 20 s, as `placedMoveLeftoverBranch.test.ts` |
@@ -383,7 +383,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/release-publication.test.ts` | the release workflow's tap and release-asset scripts: real git on a stand-in tap, the publication CLI, a stand-in `gh`, `brew` and `curl` | 50 s |
 | `tests/release-windows-zip.test.ts` | node and bash running the release workflow's own Windows file check and fetch-back line on a scratch folder | 5 s default, 10 s on the case that names the zip (Linux fastest 1.0 s) |
 | `tests/release-notes.test.ts` | the release-notes gate: real git on scratch repositories with commits and tags, the `scripts/release-notes.ts` CLI | 10 s |
-| `tests/requested-version.test.ts` | a by-hand check request's version guard run through bash and real git, against a scratch bare repository standing in for GitHub's address | 5 s default |
+| `tests/requested-version.test.ts` | a by-hand check request's version guard and a focused request's own checks run through bash, node and real git, against a scratch bare repository standing in for GitHub's address | 5 s default |
 | `tests/universal-file-types.test.ts` | the system `file` behind a counting stand-in, over Electron's distribution and darwin prebuilds | 15 s (Mac whole file 2.4 s) |
 | `tests/osx-sign-walk.test.ts` | eight seeded app bundles of the repository's own files copied to scratch folders, walked by osx-sign in a Node child under a 256-file limit | 40 s (Linux check 7.4 s; Mac fastest 4.5 s, on a loaded host) |
 | `tests/cask-consumers.test.ts` | a scratch clone of the installed Homebrew (macOS only, skipped without it), git, ditto, the publication CLI | 340 s |

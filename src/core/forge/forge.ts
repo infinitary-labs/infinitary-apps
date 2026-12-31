@@ -187,6 +187,17 @@ export function checkTimes(
 /** One run of a batched watch read. */
 export type WatchedRun = { run: WorkflowRun; list: WorkflowJobList };
 
+/**
+ * What one pass over a waiting pull request may answer without asking its
+ * host again (`Forge.waitingPulls`), carried to the forge's own reads by
+ * `callsByWaitingPulls`. `of` names the pull request and its project, so a
+ * read of any other goes out as it always does.
+ */
+export type KeptAnswers = {
+  readonly of: string;
+  answer<T>(call: string, read: () => Promise<T>, keeps: (value: T) => boolean): Promise<T>;
+};
+
 /** One version of a batched watch read: a change's checks there, or nothing when `checks` must read them. */
 export type WatchedChecks = (change: ForgeChange) => Promise<ForgeChecks | undefined>;
 
@@ -247,7 +258,12 @@ export type ForgePullComment = import("@shared/pullComments").PullCommentFact & 
 /** One of the app's own comments on a pull request, with its words: an id to rewrite or delete it by. */
 export type ForgeComment = { id: number; body: string };
 
-export type ForgePullOptions = { description?: true; recipients?: true };
+export type ForgePullOptions = {
+  description?: true;
+  recipients?: true;
+  /** Read who approved an open pull request (`ForgePull.approvals`), even one its host reads clean. */
+  approvals?: true;
+};
 
 /** One pull request (a merge request on GitLab) read by its number, whatever its state (FI3-304). */
 export type ForgePull = {
@@ -293,6 +309,13 @@ export type ForgePull = {
    * failed read is `unknown`, never `none`.
    */
   review?: import("@shared/pullReview").PullReview;
+  /**
+   * The approvals and changes requests given on it, read from the host's own
+   * lists whatever its rules require, never from a merge status that reads
+   * approved when no approval is asked for. Only when asked for
+   * (`ForgePullOptions.approvals`); absent then means the host did not say.
+   */
+  approvals?: import("@shared/pullReview").PullApprovals;
   /** Reviewers actually listed on readback, not the people eligible under branch rules. */
   requestedReviewers?: import("@shared/pullReview").PullReviewer[];
   mergeable?: boolean | null;
@@ -824,6 +847,15 @@ export interface Forge {
   watchedRuns?(ids: readonly number[]): Promise<Map<number, WatchedRun>>;
   /** The same for pushed versions: each one's checks, as `checks` reads them. */
   watchedChecks?(versions: readonly string[]): Promise<Map<string, WatchedChecks>>;
+  /**
+   * How the project's open pull requests of these numbers stand, asked
+   * together (docs/forge.md, "Asking which waiting pull requests changed"):
+   * each one's pass over the reads of its state, change and checks, answered
+   * without a request while nothing about it changed. One not in the answer is
+   * read whole, and a refusal leaves every one out rather than throwing.
+   * Absent on a host that cannot say it for many at once.
+   */
+  waitingPulls?(numbers: readonly number[]): Promise<Map<number, KeptAnswers>>;
   /** Close a change with a note saying where its work went. */
   closeWithNote?(change: ForgeChange, note: string): Promise<void>;
   /**

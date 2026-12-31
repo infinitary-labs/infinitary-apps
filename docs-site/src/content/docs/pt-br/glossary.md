@@ -73,7 +73,7 @@ Veja [Teclado](/pt-br/keyboard/#command-search).
 ### Computador que executa o trabalho {#computer-that-runs-work}
 
 Outro computador que você adicionou e que faz o trabalho dos seus projetos, sem nenhuma janela aberta nele e com as próprias assinaturas.
-**Roda em**, em Ajustes → **Projetos**, escolhe o computador de cada projeto.
+**Roda em**, em Ajustes → **Projetos**, escolhe o computador, ou um sandbox na nuvem, de cada projeto.
 Veja [Seus outros computadores](/pt-br/your-other-computers/#a-computer-that-runs-work).
 
 ### Computador onde o seu imediato vive {#computer-where-your-first-mate-lives}

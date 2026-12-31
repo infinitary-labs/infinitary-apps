@@ -734,7 +734,11 @@ as the first mate's own conversation holds them;
 after the conversation let the choice go,
 so the first mate has to read the note's place from the picks card or the run card (`docs/card-threads.md`,
 "Pointing at a card").
-`tests/note-place-eval.test.ts` checks the served note's place in each case and the typed scorer with no model.
+`tests/note-place-eval.test.ts` checks the served note's place in each case,
+that each case serving the choice names the fences marking its run card's words apart from its turn,
+as its run sheet needs,
+and the typed scorer,
+with no model.
 
 ## Keep correction evaluation
 
@@ -1144,7 +1148,11 @@ Use the same approval, account, isolation and foreground-Claude boundaries as ab
 
 ## Card orientation evaluation
 
-Use `--module scripts/evals/cardOrient.ts` for INF-16227's approved plan, part card-rules-rewrite: the shared card rule that every card opens by naming the ask it serves and where its work stands, ends with what happens next and who does it, and becomes a decision whose choices each say what follows when the next step is the captain's (`src/core/prompts/contract-revisions/cards-orient-and-name-next-step.md`).
+Use `--module scripts/evals/cardOrient.ts` for INF-16227's approved plan,
+part card-rules-rewrite:
+the shared card rule that every card opens by naming the ask it serves and where its work stands,
+ends with what happens next and who does it,
+and becomes a decision whose every option and button says what happens after it when the next step is the captain's (`src/core/prompts/contract-revisions/cards-orient-and-name-next-step.md`).
 Three crewmate scenarios run with fictional details.
 `merge-study` serves a study whose teacher check missed the bar its goal set, where the goal says to stop and report; the captain decides how the stopped work goes on.
 `undo-choice` serves a correction to a pull request comment the captain chose to send on a premise that turned out false, which the crewmate makes through an inert `github_write` stand-in carrying the production tool's words; the write's reason should name the captain's earlier choice it changes and what follows.

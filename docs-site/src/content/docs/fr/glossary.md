@@ -73,7 +73,7 @@ Voir [Clavier](/fr/keyboard/#command-search).
 ### Ordinateur qui exécute le travail {#computer-that-runs-work}
 
 Un autre ordinateur que vous avez ajouté et qui fait le travail de vos projets, sans fenêtre ouverte et avec ses propres abonnements.
-**S’exécute sur**, dans Réglages → **Projets**, choisit l’ordinateur de chaque projet.
+**S’exécute sur**, dans Réglages → **Projets**, choisit l’ordinateur, ou une sandbox cloud, de chaque projet.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/#a-computer-that-runs-work).
 
 ### Ordinateur où vit votre second {#computer-where-your-first-mate-lives}

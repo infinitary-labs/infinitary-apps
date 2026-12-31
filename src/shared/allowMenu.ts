@@ -146,6 +146,7 @@ export type AllowWhy =
   | { reason: "replaced"; of?: "project" }
   | { reason: "asks-each" }
   | { reason: "ask-first" }
+  | { reason: "only-answers" }
   | { reason: "reviewed" }
   | {
       reason: "ended";
@@ -174,6 +175,8 @@ export function allowWhySaid(why: AllowWhy): Said {
       return said("allowWhyAsksEach");
     case "ask-first":
       return said("allowWhyAskFirst");
+    case "only-answers":
+      return said("allowWhyOnlyAnswers");
     case "reviewed":
       return said("allowWhyReviewed");
     case "ended":

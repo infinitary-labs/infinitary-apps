@@ -135,7 +135,8 @@ What differs from the client's own tools:
 
 `claudeInsideTools.integration.test.ts` runs the same calls on the real client with its own tools and with these, and compares every answer and file;
 `claudeInsideCalls.bounded.test.ts` checks that each redirected call is judged as the client's own in every mode;
-and `tests/containers/claude-inside-container.spec.ts` is the journey in a real container.
+and `tests/containers/claude-inside-container.spec.ts` is the journey in a real container,
+as `tests/containers/claude-cloud-task.spec.ts` is on a cloud provider's machine at the providers' stand-in.
 
 ## Notes
 
@@ -262,6 +263,26 @@ and its timeline and the feed say so;
 a task mid-turn moves once its turn ends,
 and a task whose work is crossing to another computer (`docs/helper.md`,
 "The work crossing") is tried again at the next sync once the work has crossed.
+That move ends the client,
+and with it every command the client runs in the background,
+so it waits while the task's client runs one or a job of the task runs in the app's runner or waits in the heavy-run line,
+by the rule a waiting client is let go by (`keepsClient`,
+"A waiting client lets go" below;
+`CrewSessions.moveWaits`).
+So a task can stay on a spent account for as long as its command runs.
+It waits only while the task's lane holds nothing a turn would serve:
+a message needs an account that serves,
+so with one there the move goes ahead (`CrewFacts.workWaits`),
+and a command that never ends holds no work.
+A row set aside and a lane held after crashes are not such work.
+On a computer that runs work that computer answers whether its client still runs something,
+at most every 15 seconds,
+and a conversation still open there that this home has not opened since it started waits for its next work (`CrewSessions.moveWaitsThere`).
+No other move waits: not the captain's switch, a card's Move, a disconnected account's or a carry-on move.
+Whichever move ends a command names it on the task's timeline (`crewmateMoveEndedCommand`),
+and the conversation it opens hears first that the move ended it and where its output is:
+the move reopens the task only once the released client has said how each of its commands ended (`CrewSessions.releaseForMove`).
+A heavy run of the task still waiting keeps its place for 30 minutes (`docs/heavy-runs.md`, "A whole group's lifetime").
 A Codex account's usage limit is the same cut-off (`docs/quota.md`,
 "Typed cut-offs"),
 and crew work on a Codex model moves the same way between that computer's Codex accounts;

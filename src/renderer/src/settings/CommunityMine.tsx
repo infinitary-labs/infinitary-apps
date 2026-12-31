@@ -56,6 +56,7 @@ export function CommunityMine({
   const { mine, unmatched, mineFailed, readMine, tabsOlder } = community;
   const sharing = useShare();
   const thisMac = useShellStore((s) => s.thisMac);
+  const keepsGitHub = !isView(thisMac) || thisMac.versionsKeepGitHub === true;
   const off = isView(thisMac) && changesOff(thisMac) ? changesOffWords(thisMac) : undefined;
   const keepFocus = useFocusThroughSave(sharing.busy);
   const box = useRef<HTMLDivElement>(null);
@@ -121,8 +122,9 @@ export function CommunityMine({
     const said = sharing.line(item);
     const presses = minePresses(item);
     const page = minePage(item);
-    // Their own copy lacks what the shared one gained, so a version made from it would undo that.
-    const behind = item.copy?.theirs !== undefined;
+    // Nothing of theirs is new, or a first mate from before versions kept GitHub's changes would undo one.
+    const behind =
+      item.copy?.stands === "theirs" || (item.copy?.theirs !== undefined && !keepsGitHub);
     return (
       <SettingRow
         key={itemKey(item)}

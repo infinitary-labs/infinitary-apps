@@ -207,6 +207,7 @@ Where it lives is the approved address, not whatever git currently says.
 The app notices a changed origin at startup and before starting a task, and proposes the exact address on the same card; no detection writes the registry or moves its API write fence.
 The address must still match git when the captain approves it, and a read failure never clears an address.
 Detection and registration read the configured origin address before git's transport rewrites, so a local mirror does not become the approved hosting address.
+The approved address holds no sign-in; the folder's own git settings keep the one written there (`docs/saved-data/project-addresses.md`).
 Removing the origin also chooses Local merge and returns Runs on to this computer.
 A project with no approved address cannot choose Pull requests in Settings or through the first mate.
 The expanded Settings row offers Name, Scope, Folder and Where it lives with Save details, using the same dispatcher; its hosting field accepts the address the folder already points at rather than editing git configuration.

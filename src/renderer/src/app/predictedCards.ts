@@ -171,6 +171,7 @@ function keptFor(s: ShellState, homeCards: readonly Card[]): Partial<ShellState>
     unsentPicks: keyedBy(s.unsentPicks, has),
     broughtOver: keyedBy(s.broughtOver, has),
     cardDrags: keyedBy(s.cardDrags, hasEntry),
+    menuReads: keyedBy(s.menuReads, hasEntry),
     closedThreadIds: s.closedThreadIds.filter(has),
     openedThreadIds: s.openedThreadIds.filter(has),
     requestColumns: keyedBy(s.requestColumns, hasEntry),
@@ -446,6 +447,7 @@ export function predictionSlice(
         cards: [],
         threads: {},
         threadsLoaded: {},
+        menuReads: {},
       });
     },
   };

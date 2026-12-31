@@ -78,6 +78,7 @@ A maioria das decisões também tem um botão discreto, **Recusar**, para encerr
 
 Pressione um botão para escolher.
 ⌘1 (Ctrl+1 no Linux e no Windows) pressiona o botão principal, e ⌘2 a ⌘4, os outros.
+Deixe o ponteiro sobre um botão, ou vá até ele com Tab, para ler o que ele começa e o que espera.
 
 Alguns cartões fazem mais de uma pergunta no corpo, ao lado da parte de que cada pergunta trata.
 Escolha uma resposta para cada uma e depois pressione um botão para enviar todas juntas.
@@ -338,6 +339,7 @@ Seu trabalho fica salvo.
 Se depois o Infinitary mesclar a mudança por conta própria, os botões do cartão somem.
 Quando o servidor do projeto ainda precisa da revisão de uma pessoa, o botão diz **Mesclar quando for aprovada**: seu clique fica guardado, a tarefa espera pelos revisores indicados, e a mudança é mesclada assim que eles aprovam. Se o GitHub deixa sua conta conectada mesclar sem a revisão, o botão continua **Mesclar a solicitação de pull**, a linha **Aprovação** diz que sua conta pode mesclar sem ela, e seu clique mescla na hora.
 Quando as mesclagens de um projeto precisam de revisão, a solicitação de pull abre como um rascunho, e o botão diz **Enviar para revisão**: seu clique a marca como pronta para quem o cartão nomeia, ou o cartão diz quem pode aprovar quando o serviço não chama ninguém, e a mudança é mesclada quando aprovada.
+Ela espera essa aprovação mesmo quando o host do projeto não exige nenhuma; **Mesclar sem aprovação**, ao lado, mescla na hora, para quem trabalha só.
 Veja [Sua primeira tarefa](/pt-br/your-first-task/) para saber o que cada botão faz enquanto as verificações rodam ou depois que elas falham.
 
 Se a solicitação de pull da tarefa já existe como rascunho, **Enviar apenas para revisão** a marca como pronta sem aprovar a mesclagem, mesmo quando as verificações ignoram rascunhos.

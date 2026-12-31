@@ -4,6 +4,7 @@ import { createWriteStream } from "node:fs";
 import { appendFile, lstat, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
+import { withoutSignIn } from "@shared/forge";
 import { refusalLine } from "@shared/gitRefusals";
 import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
@@ -12,13 +13,7 @@ import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv, hostPath } fr
 import { processRoots } from "../placed/processRoots";
 import { atWorkPriority } from "../workPriority";
 import { asCloneCommand, stageAll, withInnerStatus } from "./cloneCommands";
-import {
-  cloneAround,
-  cloneEnvironment,
-  ownGitDir,
-  refuseLinksWithin,
-  withoutSignIn,
-} from "./cloneSettings";
+import { cloneAround, cloneEnvironment, ownGitDir, refuseLinksWithin } from "./cloneSettings";
 import { fetchFailureKind } from "./fetchFailure";
 import { cleanUp, GitCleanups } from "./gitCleanup";
 import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
@@ -50,28 +45,6 @@ export const APP_GIT_IDENTITY = [
  * falls back to the last fetched commit, and a batch's pass reads again.
  */
 export const REMOTE_TIMEOUT_MS = 30 * 1000;
-
-/** Nearest recorded version the head builds on, excluding the head itself. */
-export async function nearestAncestor(
-  repoDir: string,
-  head: string,
-  versions: readonly string[],
-): Promise<string | undefined> {
-  const contains = (ancestor: string, descendant: string) =>
-    git(repoDir, ["merge-base", "--is-ancestor", ancestor, descendant]).then(
-      () => true,
-      () => false,
-    );
-  let nearest: string | undefined;
-  for (const version of versions)
-    if (
-      version !== head &&
-      (await contains(version, head)) &&
-      (nearest === undefined || (await contains(nearest, version)))
-    )
-      nearest = version;
-  return nearest;
-}
 
 /**
  * Thin git runner for the work substrate. Always explicit about the repo via

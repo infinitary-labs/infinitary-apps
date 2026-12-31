@@ -93,6 +93,8 @@ import type { PersistentAsk, PersistentSelection } from "./session";
 export type EmittedAction = {
   id: string;
   label: string;
+  /** What follows the press, in the author's words (`CardAction.follows`). */
+  follows?: string;
   default?: boolean;
   effect?: CardEffect;
   danger?: boolean;

@@ -18,7 +18,10 @@ import {
 } from "@core/helper/background";
 import { carriedProxy } from "@core/helper/carriedProxy";
 import { grantFollowed } from "@core/helper/fromWindow";
+import { folderHolder } from "@core/helper/lock";
 import { workForUpdate } from "@core/helper/workForUpdate";
+import { ArrivingHeldError } from "@core/homeMove/arrivingHeld";
+import { arrivingHere } from "@core/homeMove/arrivingState";
 import { JoinHeldError } from "@core/homeMove/joinHeld";
 import { hostPath } from "@core/hostEnv";
 import type { Core } from "@core/index";
@@ -555,9 +558,13 @@ export async function startApp(
   // beside nothing yet and asks whoever holds the lock to answer (`lockHolderKind`), starting again
   // once a run is known to hold it.
   const unknownHolder = holding.running && !holding.known;
+  // A command started, or waited for, while a move is placed here or taken back would only be
+  // refused as this window is (`ArrivingHeldError`): the window says so itself.
+  const arriving = !windowless && (await arrivingHere(dataDir)) !== null;
   const starter =
     windowless ||
     move ||
+    arriving ||
     (startsHere && holding.owned === null && !unknownHolder) ||
     ownStartEntry(dataDir) === "mac-daemon" ||
     dataFolderRefusal(dataDir, privacy) ||
@@ -597,7 +604,7 @@ export async function startApp(
       besideRun = true;
       commandStart = starter.start();
     }
-  } else if (!besideRun && !windowless && !startsHere)
+  } else if (!besideRun && !windowless && !startsHere && !arriving)
     besideRun = betweenStops(readRunStatus(dataDir), ownStartEntry(dataDir), {
       now: Date.now(),
       waitMs: entryWaitMs(restartWaitMs),
@@ -1118,6 +1125,16 @@ export async function startApp(
           },
         };
       };
+      // The work service alone finishes a move placed here or takes it back, and one with Start at
+      // login off runs only once something starts it after this computer did.
+      const keepWorkGoing = async () => {
+        if (folderHolder(work.place.dataDir) !== null) return;
+        await ownWorkService()
+          ?.resume()
+          .catch((error: unknown) =>
+            console.warn(`[work] could not start the work service: ${String(error)}`),
+          );
+      };
       // Whether the program this window runs was replaced since it started,
       // read where a run follows it (`followInstalledProgram`).
       const programPath =
@@ -1298,7 +1315,8 @@ export async function startApp(
           // accepted (tests/e2e/run-command.spec.ts), marked reached as the start's hold is.
           await devHold("RUN_STARTED_HOLD");
           capabilities.started?.(core);
-          life.guardTells(core.services.broadcastEvent);
+          if (!windowless) life.guardWindow(mainDir, isDev);
+          life.guardTells(core.services);
           // A window that runs its own first mate is connected to it once its core started.
           if (!windowless) launchMarks.mark("firstMateConnected");
           return core;
@@ -1320,7 +1338,11 @@ export async function startApp(
             ...(changes ? { changes } : {}),
             ...(standInSpelling ? { speaks: standInSpelling } : {}),
             appVersion: app.getVersion(),
-            browserFiles: { renderer: join(mainDir, "../renderer"), web: join(mainDir, "../web") },
+            browserFiles: {
+              renderer: join(mainDir, "../renderer"),
+              web: join(mainDir, "../web"),
+              copy: join(mainDir, "../browser"),
+            },
             browserFrames: (path, origin, details) => browserFrames.answer(path, origin, details),
           });
         },
@@ -1458,7 +1480,8 @@ export async function startApp(
         resets.started();
       } catch (error) {
         if (windowless && life.stopping) return;
-        if (error instanceof JoinHeldError) {
+        if (error instanceof JoinHeldError || error instanceof ArrivingHeldError) {
+          if (error instanceof ArrivingHeldError) await keepWorkGoing();
           if (windowless) endRun(1, RUN_WORDS.refusal(error.refusal));
           else await showDataRefusal(hideWindow, error.refusal);
           return;

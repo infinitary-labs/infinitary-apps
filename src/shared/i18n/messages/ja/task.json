@@ -252,6 +252,7 @@
   "taskStartAnywayMemory": "{computer} の空きメモリはわずかです。このタスクを開始すると、動作が遅くなることがあります。",
   "taskStartAnywayProcessor": "{computer} はほかの作業で混み合っています。このタスクを開始すると、動作が遅くなることがあります。",
   "taskStartAnywayWarning": "{computer} のメモリが不足しています。このタスクを開始すると、動作が遅くなることがあります。",
+  "taskStartWaitsBudget": "{task} は {name} の {provider} の予算（{budget}）を待っています。予算は {time} にリセットされます。リセットされると自動で開始し、代わりに {here} で実行されることはありません。",
   "taskStartWaitsTag": "{task} はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。",
   "taskStartWithFirstmate": "{task} はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。",
   "taskStatusAnswerReady": "回答の準備完了",
@@ -342,6 +343,7 @@
   "taskWaitBackgroundRunningSince": "バックグラウンド処理、{time} から実行中",
   "taskWaitBackgroundWork": "バックグラウンド処理",
   "taskWaitBacklog": "開始待ち",
+  "taskWaitBudget": "{provider} の予算（{budget}）",
   "taskWaitChainUntil": "{on} 待ち。{end} は {time} まで待機",
   "taskWaitChainUpdate": "{on} 待ち。{end} はアプリのアップデート待ち",
   "taskWaitChainVia": "{on} 待ち、その先は {end} 待ち",
@@ -367,5 +369,6 @@
   "taskWaitOnUntil": "{on} 待ち。{time} まで待機",
   "taskWaitOnUpdate": "{on} 待ち。アプリのアップデート待ち",
   "taskWaitScheduledContinuation": "継続予定",
-  "taskWaitScheduledStart": "開始予定"
+  "taskWaitScheduledStart": "開始予定",
+  "taskWaitsBudgetThere": "{task} は {name} の {provider} の予算（{budget}）を待っています。予算は {time} にリセットされます。"
 }

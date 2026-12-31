@@ -49,6 +49,10 @@ export const ONE_TIME_CALLERS: Record<string, string> = {
     "runs once per folder move, at the first open after it, and marks that move repaired",
   "src/core/folderMove/taskFolders.ts repairForeignHomePaths":
     "reads the one personal workspace row at an open, and rewrites only a home moved from another kind of computer, once",
+  "src/core/storage/savedAddresses.ts addressesWithSignIn":
+    "reads the project rows and the app's own project cards at an open, one row per project the captain adds",
+  "src/core/storage/savedAddresses.ts cleanSavedAddresses":
+    "rewrites the record only when a project's saved address holds a sign-in, once",
   "src/core/tasks/taskArchive.ts TaskArchive.purge": "the D-13 purge deletes every task at once",
   "src/core/homeMove/handOver.ts handOverWork":
     "runs once per move, when a first mate arrives over a computer's work service and takes its tasks over",

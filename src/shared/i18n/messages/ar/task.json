@@ -337,6 +337,7 @@
   "taskStartAnywayMemory": "الذاكرة المتاحة على {computer} قليلة. قد يؤدي بدء هذه المهمة إلى إبطائه.",
   "taskStartAnywayProcessor": "{computer} مشغول بعمل آخر. قد يؤدي بدء هذه المهمة إلى إبطائه.",
   "taskStartAnywayWarning": "ذاكرة {computer} منخفضة. قد يؤدي بدء هذه المهمة إلى إبطائه.",
+  "taskStartWaitsBudget": "تنتظر {task} ميزانية {provider} البالغة {budget} على {name}، التي تتجدد عند {time}. ستبدأ من تلقاء نفسها حين تتجدد، ولن تعمل على {here} بدلًا من ذلك أبدًا.",
   "taskStartWaitsTag": "لا يمكن بدء {task} بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.",
   "taskStartWithFirstmate": "{task} لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.",
   "taskStatusAnswerReady": "الإجابة جاهزة",
@@ -437,6 +438,7 @@
   "taskWaitBackgroundRunningSince": "العمل في الخلفية، قيد التشغيل منذ {time}",
   "taskWaitBackgroundWork": "العمل في الخلفية",
   "taskWaitBacklog": "بانتظار «بدء»",
+  "taskWaitBudget": "ميزانية {provider} البالغة {budget}",
   "taskWaitChainUntil": "بانتظار {on}. {end} ينتظر حتى {time}",
   "taskWaitChainUpdate": "بانتظار {on}. {end} ينتظر تحديث التطبيق",
   "taskWaitChainVia": "بانتظار {on}، الذي ينتظر {end}",
@@ -462,5 +464,6 @@
   "taskWaitOnUntil": "بانتظار {on}، الذي ينتظر حتى {time}",
   "taskWaitOnUpdate": "بانتظار {on}، الذي ينتظر تحديث التطبيق",
   "taskWaitScheduledContinuation": "متابعة مجدولة",
-  "taskWaitScheduledStart": "بدء مجدول"
+  "taskWaitScheduledStart": "بدء مجدول",
+  "taskWaitsBudgetThere": "تنتظر {task} ميزانية {provider} البالغة {budget} على {name}، التي تتجدد عند {time}."
 }

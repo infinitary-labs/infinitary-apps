@@ -875,6 +875,10 @@ describe("the phone's Runbooks page for a runbook added from Community", () => {
       "By ana-r\u2003https://github.com/ana-r/desk/standup-notes\u2003version 1.0.0",
     );
     expect(marked?.notes).toEqual(["Version 1.1.0 is in Community."]);
+    // INF-21958's approved plan: the version's note shows "on the Update row of people who added it".
+    expect(row({ update: "1.1.0", updateNote: "Adds a reading list." })?.notes).toEqual([
+      "Version 1.1.0 is in Community. Adds a reading list.",
+    ]);
     expect(marked?.presses?.map((press) => [press.kind, press.label])).toEqual([
       ["update", "Update"],
       ["remove", "Remove"],

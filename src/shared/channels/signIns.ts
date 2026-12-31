@@ -619,6 +619,14 @@ export const signInChannels = {
     ]),
     response: integrationsViewSchema,
   },
+  // Forget the client kept for the kind's next account, before it signs in.
+  "inf:integrations:forget-client": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([integrationKindSchema]),
+    response: integrationsViewSchema,
+  },
   // The person's answer to a sign-in that came back as another account than
   // its row (`IntegrationsView.otherAccount`): add it as a row of its own,
   // answering its id, or let it go.

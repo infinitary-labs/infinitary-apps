@@ -1,6 +1,7 @@
 import { allowMenu, allowReachWords } from "@shared/allowMenu";
 import { hasBuildMenu } from "@shared/buildMenu";
 import { mergeEffectOf } from "@shared/cardActionEffects";
+import { followsWords } from "@shared/cardFollows";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
@@ -55,6 +56,7 @@ import { bridgeActionIds } from "../../cards/bridgeActions";
 import { CardAttachment } from "../../cards/CardAttachment";
 import { CardCapture, useCardCaptureShown } from "../../cards/CardCapture";
 import { CardFiles } from "../../cards/CardFiles";
+import { CardNewVersions } from "../../cards/CardNewVersions";
 import { CardRefusedLink } from "../../cards/CardRefusedLink";
 import { CardSound } from "../../cards/CardSound";
 import { ChatButton, LiveMessageList, ThreadSegments } from "../../cards/CardThread";
@@ -317,6 +319,7 @@ export function StackedCard({
   const setCardAnswers = useShellStore((s) => s.setCardAnswers);
   const [showing, setShowing] = useState<"card" | "thread">("card");
   const bodyEntrance = useBodyEntrance();
+  const { onDrawn: noteBodyDrawn } = bodyEntrance;
   const admitted = useRef(active);
   admitted.current = active;
   // The latest reading a not-yet-shown body posted: its saved draft once shown.
@@ -370,10 +373,10 @@ export function StackedCard({
   }, [threadLoaded, messages.length, threadBelow]);
   useLayoutEffect(() => {
     if (!bodyPending && showThread) {
-      bodyEntrance.onDrawn();
+      noteBodyDrawn();
       onDrawn?.();
     }
-  }, [bodyPending, showThread, bodyEntrance.onDrawn, onDrawn]);
+  }, [bodyPending, showThread, noteBodyDrawn, onDrawn]);
   // A settle card's fact strip stands above its buttons, in view however
   // long the body is, and the body shows the rest (`factStripOf`); so
   // does the strip on the note of a task that merges on its own. The stage's
@@ -675,7 +678,8 @@ export function StackedCard({
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
                     (mergeEffectOf(action) ? closesWords : undefined) ??
                     // Where in Settings it opens, named before the press.
-                    settingsPlaceWords(action))
+                    settingsPlaceWords(action) ??
+                    followsWords(action))
               }
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
@@ -683,9 +687,13 @@ export function StackedCard({
                 actionOff ??
                 (allow && action.id === allow.drawn.id
                   ? allowReachWords(allow.drawn.yes)
-                  : buildPicks && action.id === builds?.id
-                    ? formatList(buildPicks)
-                    : undefined)
+                  : undefined)
+              }
+              // Heard after the button's own line, which the tooltip shows alone.
+              alsoDescribed={
+                actionOff === null && buildPicks && action.id === builds?.id
+                  ? formatList(buildPicks)
+                  : undefined
               }
               aria-disabled={unanswered && action.default ? true : undefined}
               // The offer this footer belongs to rides the click, read now.
@@ -1147,6 +1155,7 @@ export function StackedCard({
             (card.answerDone && !card.noteDone) ||
             card.attachment ||
             card.files?.length ||
+            card.newVersions?.length ||
             sound ||
             secretAsk ||
             secretBring) ? (
@@ -1185,6 +1194,9 @@ export function StackedCard({
                 />
               ) : null}
               {card.attachment && <CardAttachment cardId={card.id} attachment={card.attachment} />}
+              {card.newVersions?.length ? (
+                <CardNewVersions cardId={card.id} versions={card.newVersions} />
+              ) : null}
             </>
           ) : undefined
         }

@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 import { asciiSourcePlugin } from "./scripts/ascii-source";
+import { browserCopyPlugin } from "./scripts/browser-copy";
 import {
   buildFolderWatchHelper,
   buildFseventsdRestartHelper,
@@ -229,6 +230,8 @@ export default defineConfig({
       ]),
       // The browser door's page entry, built on its own into out/web (scripts/web-bridge.ts).
       webBridgePlugin(__dirname, resolve(__dirname, "out/web")),
+      // The door's packed copy of both, which only a browser gets (scripts/browser-copy.ts).
+      browserCopyPlugin(__dirname),
     ],
   },
 });

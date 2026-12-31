@@ -60,6 +60,8 @@ export type TurnFacts =
        * for the restart the words offer.
        */
       conversationFull?: string;
+      /** Beside `conversationFull`: the provider refused to summarize it, rather than its length ending it. */
+      summaryRefused?: true;
       /**
        * Its model's window cannot hold the crewmate's instructions, tools and
        * output limit (`turn_failed`'s `windowTooSmall`), so no new
@@ -424,7 +426,7 @@ function turnFailedWays(facts: TurnFailedFacts): string {
     return ` Its model's context window is too small for the crewmate's instructions, tools and output limit together, so a new conversation fails the same way and unstick restart cannot help: it needs a model with a larger context window. ${seatTool("update_task")} task ${facts.windowTooSmall} override_model_id moves it to the model the captain names; unless their words already name one, ask them on a card which model to move it to.`;
   // i18n-exempt: a wake served to the first mate, not shown to a person
   if (facts.conversationFull)
-    return ` Its conversation is over the model's context limit, so it has to be replaced: whatever wakes it next, such as ${seatTool("steer_crewmate")}, starts it in a new conversation from its brief; ${seatTool("update_task")} task ${facts.conversationFull} unstick restart starts one now.`;
+    return ` ${facts.summaryRefused ? "The provider refuses to summarize its conversation" : "Its conversation is over the model's context limit"}, so it has to be replaced: whatever wakes it next, such as ${seatTool("steer_crewmate")}, starts it in a new conversation from its brief; ${seatTool("update_task")} task ${facts.conversationFull} unstick restart starts one now.`;
   // i18n-exempt: a wake served to the first mate, not shown to a person
   return " The crewmate is still steerable; you can retry, steer, or interrupt it.";
 }
@@ -482,7 +484,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
             `Your last turn, one you began by yourself (such as after a background command ended), failed at its provider; this turn is the app's retry. ${RESUME_CHECK}`
           : facts.stopped === "account"
             ? // i18n-exempt: served to the crewmate, never shown to a person
-              `Your last turn stopped at a safe point because its account was paused or had used up its allowance, and it can go on now. ${RESUME_CHECK}`
+              `Your last turn stopped at a safe point because its account was paused or had used up its allowance or the captain's spending budget on it, and it can go on now. ${RESUME_CHECK}`
             : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
 };
 

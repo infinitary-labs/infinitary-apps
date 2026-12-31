@@ -794,6 +794,7 @@ export function buildEmittedCard(
       return {
         id: action.id,
         label: action.label,
+        ...(action.follows ? { follows: action.follows } : {}),
         variant: danger
           ? ("danger" as const)
           : action.default

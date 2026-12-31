@@ -44,6 +44,9 @@ import Testing
         var closeCode: URLSessionWebSocketTask.CloseCode { .invalid }
     }
 
+    /// The sample home's greeting renames the computer the phone joined as Studio.
+    private static let outOfReach = "Sample computer is out of reach. Nothing will be sent later."
+
     /// The first connection reaches `first`; every one after it reaches a computer that never greets.
     private func joined(_ first: Computer) async throws -> ReadOnlySession {
         var dialed = false
@@ -75,7 +78,7 @@ import Testing
         ]
         for (kind, move) in presses {
             await #expect(throws: (any Error).self) { try await session.change(kind, .run, args: ["task-lights", move]) }
-            #expect(session.changeNotice?.words == PhoneMessages.phoneSessionOutOfReach(computer: "Studio"), "\(move)")
+            #expect(session.changeNotice?.words == Self.outOfReach, "\(move)")
             #expect(session.drawnIntents.isEmpty, "\(move) is not left drawn")
         }
         #expect(computer.asked.isEmpty)
@@ -95,7 +98,7 @@ import Testing
         computer.cancel(with: .goingAway, reason: nil)
         _ = await (first.value, second.value, third.value)
         #expect(computer.asked.count == 2, "The third is never sent")
-        #expect(settings.problem == PhoneMessages.phoneSessionOutOfReach(computer: "Studio"))
+        #expect(settings.problem == Self.outOfReach)
     }
 
     @Test func aSettingsPressMadeWhileReconnectingSaysWhyItWasRefused() async throws {
@@ -105,6 +108,6 @@ import Testing
         computer.cancel(with: .goingAway, reason: nil)
         try await wait("The phone never saw the drop") { !session.canChange }
         await settings.setRule("rule-friday", "resume")
-        #expect(settings.problem == PhoneMessages.phoneSessionOutOfReach(computer: "Studio"))
+        #expect(settings.problem == Self.outOfReach)
     }
 }

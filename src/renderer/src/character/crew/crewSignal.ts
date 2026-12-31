@@ -1,4 +1,5 @@
 import { type CenterNode, centerCues, crewedWaits } from "@shared/dependencyVisual";
+import { type DshSessionView, dshCrewId, isDshCrewId } from "@shared/dshSessions";
 import type { FmEvent } from "@shared/events";
 import type { Slot } from "@shared/modelSlots";
 import { nowGroupOf } from "@shared/nowPanel";
@@ -183,12 +184,35 @@ export function reconcileCrew(
   const listed = new Set(board.tasks.filter(inOrbit).map((task) => task.id));
   for (const id of listed) seen.set(id, Math.max(seen.get(id) ?? board.seq, board.seq));
   for (const id of model.present()) {
-    if (listed.has(id)) continue;
+    if (listed.has(id) || isDshCrewId(id)) continue;
     const since = seen.get(id);
     if (since !== undefined && since > board.seq) continue;
     seen.delete(id);
     model.leave(id, "away", now);
   }
+}
+
+/**
+ * The DeepSeek Harness sessions open right now (`crew.dshSessions`): each
+ * takes a seat on the ring as a crewmate of its own (`dsh:<session id>`),
+ * working while its turn runs and idle otherwise. One no longer open
+ * leaves the ring. Its seat is not a task's, so `reconcileCrew` leaves it be.
+ */
+export function applyDshSessions(
+  model: CrewOrbit,
+  sessions: readonly DshSessionView[],
+  now: number = stageNow(),
+): void {
+  const listed = new Set<string>();
+  for (const session of sessions) {
+    const id = dshCrewId(session.id);
+    listed.add(id);
+    const status: CrewStatus = session.running ? "working" : "idle";
+    if (model.present().includes(id)) model.setStatus(id, status);
+    else model.spawn(id, status, now, true);
+  }
+  for (const id of model.present())
+    if (isDshCrewId(id) && !listed.has(id)) model.leave(id, "away", now);
 }
 
 function inOrbit(task: Pick<TaskView, "kind" | "status">): boolean {

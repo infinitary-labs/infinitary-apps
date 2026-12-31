@@ -418,6 +418,8 @@
   "accountsCustomApiUseProfileSizes": "Użyj tych rozmiarów",
   "accountsCustomApiUseProfileSizesFor": "Użyj tych rozmiarów dla modelu {name}",
   "accountsCustomApiUseTitle": "Użyj połączenia {name} {on}",
+  "accountsDshOwnSignInDetail": "DeepSeek Harness loguje się i wyświetla swoje modele w samym DeepSeek Harness. Tutaj nie ma konta do dodania.",
+  "accountsDshOwnSignInNote": "używa własnego logowania DeepSeek Harness",
   "accountsInstallClaude": "Zainstaluj Claude Code",
   "accountsInstallCodex": "Zainstaluj Codex CLI",
   "accountsInstallFailed": "Infinitary nie może potwierdzić instalacji. Spróbuj ponownie.",

@@ -20,6 +20,7 @@ describe("the read catalog", () => {
       "batches.list",
       "computers.resources",
       "crew.counts",
+      "crew.dshSessions",
       "feed.recent",
       "forge.changes",
       "knowledge.collections",

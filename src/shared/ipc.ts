@@ -12,6 +12,7 @@ import { callChannels } from "./channels/call";
 import { cardChannels } from "./channels/cards";
 import { type ChannelDeclaration, okSchema } from "./channels/common";
 import { deviceChannels } from "./channels/devices";
+import { dshChannels } from "./channels/dsh";
 import { knowledgeChannels } from "./channels/knowledge";
 import { modelChannels } from "./channels/models";
 import { ownWindowChannels, ownWindowPushes } from "./channels/ownWindow";
@@ -143,6 +144,7 @@ const healthcheckChannels = {
 type InvokeContract = typeof healthcheckChannels &
   typeof talkChannels &
   typeof deviceChannels &
+  typeof dshChannels &
   typeof cardChannels &
   typeof signInChannels &
   typeof modelChannels &
@@ -162,6 +164,7 @@ export const invokeContract: InvokeContract = {
   ...healthcheckChannels,
   ...talkChannels,
   ...deviceChannels,
+  ...dshChannels,
   ...cardChannels,
   ...signInChannels,
   ...modelChannels,

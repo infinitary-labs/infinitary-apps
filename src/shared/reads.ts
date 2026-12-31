@@ -475,6 +475,15 @@ export const readCatalog = {
     invalidate: { events: (event) => event.type === "crew_counts" },
     description: "Live crew strip counts.",
   }),
+  "crew.dshSessions": entry({
+    channel: "inf:dsh:sessions",
+    args: noArgs,
+    toRequest: () => [],
+    // DSH sessions open and close outside the app, so the read polls.
+    invalidate: { pollMs: 5_000 },
+    // i18n-exempt: served only to the first mate, as the read's description (src/core/pi/appReads.ts).
+    description: "The DeepSeek Harness sessions open on this computer right now.",
+  }),
   "repos.list": entry({
     channel: "inf:repos:list",
     args: noArgs,

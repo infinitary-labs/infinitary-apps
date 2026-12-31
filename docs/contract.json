@@ -42598,6 +42598,67 @@
         ]
       }
     },
+    "inf:dsh:sessions": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cwd": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "project": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "number"
+            },
+            "updatedAt": {
+              "type": "number"
+            },
+            "running": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "cwd",
+            "project",
+            "createdAt",
+            "updatedAt",
+            "running"
+          ]
+        }
+      }
+    },
     "inf:cards:list": {
       "effect": "read",
       "reach": "views",

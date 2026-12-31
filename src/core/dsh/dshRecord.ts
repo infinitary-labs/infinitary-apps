@@ -11,9 +11,10 @@ import type { ContractStamp, SessionImage } from "../session/session";
  * a Pi-served one, through the one reader (`src/core/storage/sessionReader.ts`),
  * with nothing of its own.
  *
- * DSH keeps its own session store under `$DSH_HOME/sessions`, which
- * Infinitary never reads; this record is built from what DSH streams to the
- * client (`session.event`): the prompt as sent, each assistant message's
+ * DSH keeps its own session store under `$DSH_HOME/sessions`; the app reads
+ * it only to list the sessions open on this computer (`dshSessions.ts`), never
+ * for a conversation's record. This record is built from what DSH streams to
+ * the client (`session.event`): the prompt as sent, each assistant message's
  * words, thinking and tool calls, and each call's result as a `toolResult`
  * message. The shape mirrors `AntigravityRecord` (`../antigravity/`), written
  * through async I/O and in call order.

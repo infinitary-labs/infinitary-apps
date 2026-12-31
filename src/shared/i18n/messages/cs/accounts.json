@@ -418,6 +418,8 @@
   "accountsCustomApiUseProfileSizes": "Použít tyto velikosti",
   "accountsCustomApiUseProfileSizesFor": "Použít tyto velikosti pro model {name}",
   "accountsCustomApiUseTitle": "Použít připojení {name} {on}",
+  "accountsDshOwnSignInDetail": "DeepSeek Harness se přihlašuje a své modely vypisuje v DeepSeek Harness samotném. Tady není žádný účet k přidání.",
+  "accountsDshOwnSignInNote": "používá vlastní přihlášení DeepSeek Harness",
   "accountsInstallClaude": "Nainstalovat Claude Code",
   "accountsInstallCodex": "Nainstalovat Codex CLI",
   "accountsInstallFailed": "Aplikaci Infinitary se nepodařilo ověřit instalaci. Zkuste to znovu.",

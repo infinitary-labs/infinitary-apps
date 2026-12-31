@@ -400,6 +400,8 @@
   "accountsCustomApiUseProfileSizes": "使用這些大小",
   "accountsCustomApiUseProfileSizesFor": "為 {name} 使用這些大小",
   "accountsCustomApiUseTitle": "{on}使用 {name}",
+  "accountsDshOwnSignInDetail": "DeepSeek Harness 在 DeepSeek Harness 內部登入並列出其模型。這裡沒有要新增的帳戶。",
+  "accountsDshOwnSignInNote": "使用 DeepSeek Harness 自己的登入",
   "accountsInstallClaude": "安裝 Claude Code",
   "accountsInstallCodex": "安裝 Codex CLI",
   "accountsInstallFailed": "Infinitary 無法確認是否安裝成功。請再試一次。",

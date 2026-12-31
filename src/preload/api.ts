@@ -578,6 +578,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
     },
     crew: {
       counts: () => invoke("inf:crew:counts"),
+      dshSessions: () => invoke("inf:dsh:sessions"),
     },
     tasks: {
       board: (read) => (read ? invoke("inf:tasks:board", read) : invoke("inf:tasks:board")),

@@ -430,6 +430,8 @@
   "accountsCustomApiUseProfileSizes": "استخدام هذه الأحجام",
   "accountsCustomApiUseProfileSizesFor": "استخدام هذه الأحجام لـ {name}",
   "accountsCustomApiUseTitle": "استخدام {name} {on}",
+  "accountsDshOwnSignInDetail": "يسجّل DeepSeek Harness الدخول ويسرد نماذجه داخل DeepSeek Harness نفسه. لا يوجد حساب لإضافته هنا.",
+  "accountsDshOwnSignInNote": "يستخدم تسجيل دخول DeepSeek Harness الخاص",
   "accountsInstallClaude": "تثبيت Claude Code",
   "accountsInstallCodex": "تثبيت Codex CLI",
   "accountsInstallFailed": "تعذر على Infinitary تأكيد التثبيت. حاول مجددًا.",

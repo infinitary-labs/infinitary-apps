@@ -79,6 +79,7 @@ import { answeringOnCommentWords, isCommentLine, ownCardLineWords } from "./card
 import { escapeCardText } from "./cardText";
 import type { DecisionCapture } from "./decisionCapture";
 import { refuseStepDone } from "./doneClose";
+import { createDshSessionTool } from "./dshSessionTools";
 import { withoutEmoteMarks } from "./emoteMarks";
 import { lineNamesRefusal, linkLineRelated, linkRelated } from "./firstmateLine";
 import { premiumCanServe } from "./firstmateModelPick";
@@ -1220,6 +1221,7 @@ export function buildFirstmateTools(
           },
         )
       : []),
+    createDshSessionTool(projectFolders(host.options.repos)),
     ...createProjectReadTools(projectFolders(host.options.repos)),
     ...(host.options.agentSql ? [createFirstmateSqlTool(host.options.agentSql)] : []),
   ];

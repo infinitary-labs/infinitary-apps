@@ -1,6 +1,11 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Said } from "@shared/i18n/said";
-import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
+import {
+  backendForProvider,
+  CLAUDE_PROVIDER_ID,
+  catalogEntry,
+  DSH_PROVIDER_ID,
+} from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
@@ -175,7 +180,19 @@ export function startHomeRouting(options: {
         providerId: row.providerId,
         models: row.models,
       }));
-      return [...home, ...computerBoardModels(computerSignIns.view?.() ?? [], home)];
+      // DeepSeek Harness serves its profile's models with no account in the
+      // vault (servesWithoutAccount): they take the board like a sign-in's,
+      // so a person can place them at a level and routing can pick them.
+      const dsh = availableModels().filter((model) => model.provider === DSH_PROVIDER_ID);
+      const rows = [...home, ...computerBoardModels(computerSignIns.view?.() ?? [], home)];
+      if (dsh.length > 0)
+        rows.push({
+          accountId: DSH_PROVIDER_ID,
+          accountLabel: catalogEntry(DSH_PROVIDER_ID)?.name ?? DSH_PROVIDER_ID,
+          providerId: DSH_PROVIDER_ID,
+          models: dsh,
+        });
+      return rows;
     },
     quotaModels: () => quota.latestModels(),
     // Pins and the Firstmate model keep a model listed like a slot does.

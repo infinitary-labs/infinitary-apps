@@ -881,6 +881,26 @@ describe("ModelSlots listing - kept models stay listed", () => {
     ];
     expect(slots.listedOf(dsh)).toEqual(dsh);
   });
+
+  it("puts a DeepSeek Harness model on the board and routes to it once placed", () => {
+    const dsh: AccountModels = {
+      accountId: "dsh",
+      accountLabel: "DeepSeek Harness",
+      providerId: "dsh",
+      models: [{ provider: "dsh", id: "fireworks/accounts/fireworks/models/deepseek-v4p1-flash" }],
+    };
+    const { slots } = build([codex, dsh]);
+    slots.reconcile();
+    const row = slots.view().models.find((model) => model.provider === "dsh");
+    expect(row).toMatchObject({ providerLabel: "DeepSeek Harness", slots: [] });
+    slots.setSlotMembership(
+      "dsh/fireworks/accounts/fireworks/models/deepseek-v4p1-flash",
+      "high",
+      true,
+    );
+    const routed = slots.routable(dsh.models).models;
+    expect(routed).toEqual([{ ...dsh.models[0], slot: "high" }]);
+  });
 });
 
 describe("ModelSlots.departures - only successful reads say a model left", () => {

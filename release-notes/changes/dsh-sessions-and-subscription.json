@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "id": "dsh-sessions-on-the-orbit",
+      "kind": "feature",
+      "area": "firstmate",
+      "title": "See your DeepSeek Harness sessions on the orbit, and start one from the first mate",
+      "body": "The orbit now shows the DeepSeek Harness sessions open on your computer beside your crew, each by its own title: working while its turn runs, resting otherwise. Ask the first mate to start a DeepSeek Harness session and it opens a new one in a project with your prompt, running on DeepSeek Harness's own tools; the session shows in DeepSeek Harness and on the orbit while it works.",
+      "noPicture": "A release review takes the orbit's picture with DeepSeek Harness sessions on it from the app's checks if this becomes a highlight.",
+      "noDocsSite": "No docs site page covers DeepSeek Harness sessions yet.",
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "dsh-listed-on-subscriptions",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "DeepSeek Harness is listed on Subscriptions, and its models can be chosen",
+      "body": "Subscriptions now lists DeepSeek Harness, using DeepSeek Harness's own sign-in. Its models can be placed on a lane like any other provider's, so the first mate can route work to them and Auto can pick them.",
+      "noPicture": "The row looks like the other subscriptions' rows, with a note that DeepSeek Harness signs in itself.",
+      "noDocsSite": "No docs site page lists the subscriptions' providers yet.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

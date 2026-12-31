@@ -217,8 +217,13 @@ const runFile = promisify(execFile);
 export async function readDshProviders(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<DshProviderConfig[]> {
+  const dump = await dumpDshConfig(env);
+  return dump === undefined ? [] : parseDshConfigDump(dump);
+}
+
+/** The DSH profile's configuration dump (`--dump-config`), or undefined when it cannot run. */
+async function dumpDshConfig(env: NodeJS.ProcessEnv): Promise<string | undefined> {
   const { command, args } = await dshSdkCommand(env);
-  let dump: string;
   try {
     const result = await runFile(command, [...args, "--dump-config"], {
       env: hostEnv(env),
@@ -226,11 +231,47 @@ export async function readDshProviders(
       timeout: 30_000,
       maxBuffer: 8 * 1024 * 1024,
     });
-    dump = result.stdout;
+    return result.stdout;
   } catch {
-    return [];
+    return undefined;
   }
-  return parseDshConfigDump(dump);
+}
+
+/**
+ * The route a new DSH session runs on when none is chosen: the `provider`
+ * and `model` of the profile's `agent-default-model` row, which is what a
+ * session started in DeepSeek Harness itself runs on.
+ */
+export function parseDshDefaultModel(
+  dump: string,
+): { provider: string; model: string } | undefined {
+  const lines = dump.split("\n");
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index] ?? "";
+    if (line.trim() !== "name: '@deepseek-ai/dsh-agent-default-model'") continue;
+    const rowIndent = indentOf(line);
+    let provider: string | undefined;
+    let model: string | undefined;
+    for (let at = index + 1; at < lines.length; at++) {
+      const next = lines[at] ?? "";
+      // The next entry of the list (a row is `- id: ...` at its own indent).
+      if (next.trimStart().startsWith("- ") && indentOf(next) <= rowIndent) break;
+      const match = /^\s*(provider|model):\s*(.+)$/.exec(next);
+      if (!match) continue;
+      if (match[1] === "provider") provider = scalarValue(match[2] ?? "");
+      else model = scalarValue(match[2] ?? "");
+    }
+    if (provider && model) return { provider, model };
+  }
+  return undefined;
+}
+
+/** The DSH profile's default model route, read from its own configuration. */
+export async function readDshDefaultModel(
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<{ provider: string; model: string } | undefined> {
+  const dump = await dumpDshConfig(env);
+  return dump === undefined ? undefined : parseDshDefaultModel(dump);
 }
 
 /** Whether a provider's named credential reference resolves in the environment. */

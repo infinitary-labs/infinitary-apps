@@ -81,6 +81,7 @@ describe("FirstmateAgent", () => {
       "search_project",
       "settle_task",
       "spawn_crewmate",
+      "start_dsh_session",
       "steer_crewmate",
       "tasks",
       "update_task",

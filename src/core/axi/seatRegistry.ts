@@ -22,6 +22,8 @@ import {
 
 export const CREW_AXI_COMMAND = "infinitary-crew-axi";
 export const PROJECT_AXI_COMMAND = "infinitary-project-axi";
+/** Starts a DeepSeek Harness session of its own (`dshSessionTools.ts`). */
+export const DSH_AXI_COMMAND = "infinitary-dsh-axi";
 
 /**
  * A verb's tool, alone or with the optional fields its call template shows
@@ -225,6 +227,10 @@ export const SEAT_COMMANDS = [
   seatCommand(PROJECT_AXI_COMMAND, {
     read: "read_project_file",
     search: { tool: "search_project", showsWhenNeeded: ["text", "names", "under"] },
+  }),
+  // A DeepSeek Harness session of its own (`dshSessionTools.ts`).
+  seatCommand(DSH_AXI_COMMAND, {
+    start: { tool: "start_dsh_session", shows: ["prompt"], showsWhenNeeded: ["project", "model"] },
   }),
 ] as const;
 

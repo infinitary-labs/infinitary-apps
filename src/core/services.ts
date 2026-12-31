@@ -30,6 +30,7 @@ import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
 import { homeDeviceServices, startHomeDevices } from "./devices/homeDevices";
 import { homeSourceOf, ownSourceLocation, starterBuild } from "./devices/sourceArchive";
+import { stopStartedDshSessions } from "./dsh/dshSessionStart";
 import { computerEnvironments } from "./environments/computerEnvironments";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
@@ -1597,6 +1598,7 @@ async function buildServices(
     tagging,
     stopLivenessSweep: () => {
       awake.stop();
+      stopStartedDshSessions();
       stopPolicyPush();
       const browsersSaved = paired.stopPairedBrowsers();
       yesAtHome.stop();

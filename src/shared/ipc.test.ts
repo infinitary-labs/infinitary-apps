@@ -731,6 +731,7 @@ describe("ipc contract", () => {
       "inf:devices:update-app",
       "inf:devices:update-later",
       "inf:devices:work-setup",
+      "inf:dsh:sessions",
       "inf:feed:recent",
       "inf:forges:cancel",
       "inf:forges:changes",

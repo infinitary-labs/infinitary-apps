@@ -400,6 +400,8 @@
   "accountsCustomApiUseProfileSizes": "Dùng các kích thước này",
   "accountsCustomApiUseProfileSizesFor": "Dùng các kích thước này cho {name}",
   "accountsCustomApiUseTitle": "Dùng {name} {on}",
+  "accountsDshOwnSignInDetail": "DeepSeek Harness tự đăng nhập và liệt kê các mô hình trong chính DeepSeek Harness. Không có tài khoản nào để thêm ở đây.",
+  "accountsDshOwnSignInNote": "dùng chính đăng nhập của DeepSeek Harness",
   "accountsInstallClaude": "Cài Claude Code",
   "accountsInstallCodex": "Cài Codex CLI",
   "accountsInstallFailed": "Infinitary không thể xác nhận việc cài đặt. Hãy thử lại.",

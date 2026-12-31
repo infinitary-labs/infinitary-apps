@@ -1,12 +1,14 @@
 import { HERE } from "@shared/deviceNames";
+import { dshCrewId, isDshCrewId } from "@shared/dshSessions";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useAnyCallOn } from "../call/callController";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
 import { builtInProject } from "../character/crew/crewGroups";
-import { crewOrbit } from "../character/crew/crewSignal";
+import { applyDshSessions, crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
 import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
+import { useDshSessions } from "../character/crew/useDshSessions";
 import { requestStageClearedFidget } from "../character/emoteSignal";
 import { Firstmate } from "../character/Firstmate";
 import { motionToken } from "../design/motion";
@@ -145,6 +147,18 @@ export const HomeMate = memo(function HomeMate() {
   const showCards = cardUp || covered;
   const crewLabels = useShellStore((s) => s.crewLabels);
   const { names, facts } = useCrewBoard(crewLabels);
+  // The DeepSeek Harness sessions open on this computer right now sit on the
+  // ring beside the crew, named by their own titles.
+  const dshSessions = useDshSessions();
+  useEffect(() => applyDshSessions(orbit, dshSessions), [orbit, dshSessions]);
+  const crewNames = useMemo(() => {
+    if (names === undefined) return undefined;
+    if (dshSessions.length === 0) return names;
+    const all: Record<string, string> = { ...names };
+    for (const session of dshSessions)
+      all[dshCrewId(session.id)] = session.title ?? (session.project || session.id);
+    return all;
+  }, [names, dshSessions]);
   // The project in light (docs/project-focus.md): the pill a pointer or the
   // keyboard rests on in the open row, else the focus; All projects lights all.
   const { focus, rest } = useProjectFocus();
@@ -239,10 +253,12 @@ export const HomeMate = memo(function HomeMate() {
       >
         <CrewOrbit
           model={orbit}
-          names={names}
+          names={crewNames}
           labelsInMono={crewLabels === "key"}
           facts={facts}
-          onOpen={openRecord}
+          onOpen={(id) => {
+            if (!isDshCrewId(id)) openRecord(id);
+          }}
           summaryRoom={crewSummaryRoom}
           observeSummaryRoom={observeCrewSummaryRoom}
           interactive={!showCards}

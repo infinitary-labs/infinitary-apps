@@ -77,6 +77,7 @@ import type {
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
+import type { DshSessionView } from "./dshSessions";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
@@ -1002,6 +1003,8 @@ export type FirstmateApi = SignInsApi & {
   crew: {
     /** Live strip counts; live updates ride inf:event crew_counts. */
     counts: () => Promise<CrewCounts>;
+    /** The DSH sessions a DSH process has open on this computer right now. */
+    dshSessions: () => Promise<DshSessionView[]>;
   };
   /**
    * The task protocol (task-system P3): reads. The record's lifecycle

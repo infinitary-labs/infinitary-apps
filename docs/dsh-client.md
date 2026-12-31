@@ -34,11 +34,37 @@ on the providers its own profile serves.
   and the host's event-driven `bash` through the job manager) wrapped as plain tools (`src/core/pi/dshCodingTools.ts`),
   so the action gate,
   hooks and shell audit rows apply as they do on Pi.
-- The conversation's record is the app's own, in the Pi session dialect (`dshRecord.ts`), written from DSH's `session.event` stream; DSH's own session store is never read.
+- The conversation's record is the app's own,
+  in the Pi session dialect (`dshRecord.ts`),
+  written from DSH's `session.event` stream;
+  the DSH session store is read only to list the sessions open on this computer (below),
+  never for a record.
   Observe and the task's transcript read it as any Pi record.
 - DSH owns its context and compaction; the app reads its `compaction/*` events as a `compact_context` tool row.
 - The first mate and crewmates resume by the DSH session id (`dsh:<id>`);
   a changed served text or thinking level reattaches the next prompt to a fresh runtime with a new patch and resumes the same DSH session.
+
+## The sessions open on this computer
+
+- `src/core/dsh/dshSessions.ts` lists the DSH sessions a DSH process has open right now, read from `$DSH_HOME/sessions/<cwd>/<session id>/`:
+  a session is open while its `session.lock` is held (a non-blocking `flock` probe through libc);
+  its title,
+  working folder and running turn come from its `session.v4.jsonl.zstd` log,
+  read frame by frame (its first frames and its last ones,
+  then only what was appended).
+  Subagent sessions fold into their parent and are not listed.
+- The read is `inf:dsh:sessions` (`crew.dshSessions`, polled every 5 s, `src/shared/reads.ts`).
+  The home orbit seats each open session as a crewmate of its own (`dsh:<session id>`):
+  working while its turn runs,
+  idle otherwise,
+  named by its title;
+  one no longer open leaves the ring (`applyDshSessions`,
+  `crewSignal.ts`).
+  The seat is not a task's: clicking it opens no record and the board's reconcile leaves it alone.
+- The first mate's `start_dsh_session` tool (`src/core/orchestrator/dshSessionTools.ts`,
+  the `infinitary-dsh-axi start` command) starts a new DSH session with a prompt in a project's folder (`dshSessionStart.ts`):
+  a `dsh --profile sdk` runtime with no patch, so it runs on DSH's own harness and tools on the profile's default model (`agent-default-model`, or the model named), not as an Infinitary crewmate.
+  The session is a normal DSH session in the store: it shows in DeepSeek Harness's session list and on the orbit while its turn runs; its runtime closes when the turn ends.
 
 ## Limits
 

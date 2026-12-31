@@ -75,6 +75,7 @@ import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import { starHandlers } from "./dispatcher/starHandlers";
+import { listOpenDshSessions } from "./dsh/dshSessions";
 import type { CoreEventSink } from "./events";
 import { blockedProjectError, SignInRequiredError, signInRefusal } from "./forge";
 import {
@@ -86,6 +87,7 @@ import { homeMoveHandlers } from "./homeMove/handlers";
 import type { OutgoingHomeMove } from "./homeMove/outgoing";
 import { setAsideHandlers } from "./homeMove/setAsideHome";
 import type { HostCapabilities } from "./host";
+import { hostEnv } from "./hostEnv";
 import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
 import { withPlaceQuestion } from "./orchestrator/placeQuestion";
@@ -1300,6 +1302,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // user's own models.json providers. Everything else served stays
     // reachable by name through the slot view's `byName`.
     "inf:models:available": () => services.slots.listedOf(services.availableModels()),
+
+    // The DSH sessions the DSH runtime has open right now (the orbit shows them).
+    "inf:dsh:sessions": () => listOpenDshSessions(hostEnv()),
 
     "inf:models:slots": () => services.slots.view(),
 

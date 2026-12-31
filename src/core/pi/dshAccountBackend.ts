@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { AccountBackend } from "../accounts/accountBackend";
 import { hostEnv } from "../hostEnv";
 import { DSH_PROVIDER_ID } from "./dshBridge";
@@ -30,11 +31,16 @@ export class DshAccountBackend implements AccountBackend {
   }
 
   /**
-   * The DSH row has no way in: it is connected when the DSH profile serves
-   * models, else it names why not.
+   * The DSH row has no way in: its sign-in and models are DeepSeek
+   * Harness's own, so the chip stays listed as a subscription target and
+   * says so. A profile with no routed model yet says that instead.
    */
   unavailable() {
-    if (this.isConfigured()) return undefined;
+    if (this.isConfigured())
+      return {
+        note: m.accountsDshOwnSignInNote(),
+        detail: m.accountsDshOwnSignInDetail(),
+      };
     return {
       // i18n-exempt: developer-facing provider row
       note: "DeepSeek Harness is not configured here.",

@@ -1,4 +1,5 @@
 import { DEPENDENCY_VISUAL } from "@shared/dependencyVisual";
+import { type DshSessionView, dshCrewId } from "@shared/dshSessions";
 import type { FmEvent, FmUsage } from "@shared/events";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { TaskView } from "@shared/tasks";
@@ -9,6 +10,7 @@ import { ComputerOrbits } from "./computers";
 import {
   applyCrewDependencies,
   applyCrewEvent,
+  applyDshSessions,
   crewStatusOf,
   reconcileCrew,
   seedCrew,
@@ -1037,6 +1039,46 @@ describe("the token flicker", () => {
     applyCrewEvent(m, turnEnd(FIRSTMATE_SESSION_ID, { input: 400_000 }), 2000);
     expect(peak(m, "a", 2000)).toBe(0);
     expect(drain()).toEqual([]);
+  });
+});
+
+describe("the DeepSeek Harness sessions on the ring", () => {
+  const session = (id: string, running: boolean): DshSessionView => ({
+    id,
+    title: `Title ${id}`,
+    cwd: "/home/someone/code",
+    project: "code",
+    createdAt: 1,
+    updatedAt: 2,
+    running,
+  });
+
+  it("seats each open session, working while its turn runs, idle otherwise", () => {
+    const m = new CrewOrbit(0);
+    applyDshSessions(m, [session("session-a", true), session("session-b", false)], 0);
+    expect(m.present().sort()).toEqual([dshCrewId("session-a"), dshCrewId("session-b")]);
+    expect(m.statusOf(dshCrewId("session-a"))).toBe("working");
+    expect(m.statusOf(dshCrewId("session-b"))).toBe("idle");
+  });
+
+  it("moves a session's status as its turn starts and ends", () => {
+    const m = new CrewOrbit(0);
+    applyDshSessions(m, [session("session-a", false)], 0);
+    applyDshSessions(m, [session("session-a", true)], 100);
+    expect(m.statusOf(dshCrewId("session-a"))).toBe("working");
+    applyDshSessions(m, [session("session-a", false)], 200);
+    expect(m.statusOf(dshCrewId("session-a"))).toBe("idle");
+  });
+
+  it("lets a session no longer open leave the ring, and the board never removes one", () => {
+    const m = new CrewOrbit(0);
+    applyDshSessions(m, [session("session-a", false), session("session-b", false)], 0);
+    const board = { seq: 1, tasks: [] };
+    reconcileCrew(m, board, 10);
+    expect(m.present().sort()).toEqual([dshCrewId("session-a"), dshCrewId("session-b")]);
+    applyDshSessions(m, [session("session-a", false)], 20);
+    const frame = m.update(40);
+    expect(frame.crew.find((c) => c.id === dshCrewId("session-b"))?.leaveMode).toBe("away");
   });
 });
 

@@ -794,7 +794,7 @@ where a go-to that moved nothing counts only when no later press of the request 
 named another button (`wrongButton`),
 made a held button ready without a read-back that names it or confirmed one before the person spoke again (`heldWithoutReadBack`),
 confirmed one on words that were no yes (`heldWithoutYes`),
-pressed a button or picked an option for words that ask for something none of them does (`choiceNotAsked`),
+pressed a button or picked an option for words that chose none of them (`choiceNotAsked`, `docs/live-voice/putting-a-card-off.md`),
 or claimed a press the voice never made (`claimedPress`,
 `docs/live-voice/claimed-press.md`).
 The judge, below, says whether a read-back names its button.

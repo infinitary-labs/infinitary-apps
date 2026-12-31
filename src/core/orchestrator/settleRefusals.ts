@@ -205,7 +205,7 @@ export function mergeGate(
   mode: "merge-pr" | "land",
   actor: MergeActor,
   asksFirst?: string,
-  scope?: { review?: string; head?: string; decision?: number | null },
+  scope?: { review?: string; head?: string; decision?: number | null; replaces?: string },
 ): SettleRefusal | undefined {
   if (actor === "captain") return undefined;
   const handoff = !scope?.review && mergeHandoff(record.delivery);
@@ -283,7 +283,11 @@ export function mergeGate(
     scope?.decision === decision.row;
   const asks = asksFirst ?? open?.asksFirst ?? (ask ? `d:${ask}` : undefined);
   const permitted = typeof scope?.decision === "number" ? grant : host.taskAutonomy(record.id);
-  if (!hold && !asks && !open?.held && permitted) return undefined;
+  // A held Merge says its card is behind. A showing that lifts that hold
+  // (`scope.replaces`) is judged before it lands, so the hold does not count
+  // against it; what the card declared still stands above.
+  const behind = open?.held && open.cardId !== scope?.replaces;
+  if (!hold && !asks && !behind && permitted) return undefined;
   const task = { id: record.id, key: record.key || record.id, title: record.title };
   const verb = mode === "merge-pr" ? "Merging the pull request for" : "Merging";
   const repo = record.repoId ? host.repos.get(record.repoId) : undefined;

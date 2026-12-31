@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "newer-version-merges-on-first-merge-card",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A newer version no longer waits for a needless Merge click",
+      "body": "In a project that merges on its own, a newer version could wait for your click when the crewmate's earlier merge card was still open, although nothing asked you. It now merges when its merge card first goes up. A version that something does hold back for you still waits.",
+      "noPicture": "This changes when the app merges, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

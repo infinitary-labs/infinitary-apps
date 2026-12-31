@@ -1,6 +1,7 @@
-import { type Card, type MergeEffect, mergeEffectOf } from "@shared/cards";
+import { type Card, type CardAction, type MergeEffect, mergeEffectOf } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { type SaidPart, saidPart } from "@shared/i18n/said";
+import { mergeActionsOf } from "@shared/mergeHeld";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
 import { currentChange } from "../storage/changeProjection";
 import type { MergeReceipt } from "../storage/decisionStore";
@@ -29,6 +30,28 @@ export function mergeOf(
 }
 
 /**
+ * `card` with what the card it replaces asked first. The merge gate reads the
+ * ask from the open card, so one left off a revision is gone by the next.
+ */
+export function keepingAsksFirst<T extends { actions: CardAction[] }>(
+  card: T,
+  replaced: Card | undefined,
+): T {
+  if (!replaced) return card;
+  const before = mergeActionsOf(replaced).map(mergeEffectOf);
+  return {
+    ...card,
+    actions: card.actions.map((action) => {
+      const merge = mergeEffectOf(action);
+      const asksFirst = before.find((effect) => effect?.review === merge?.review)?.asksFirst;
+      return merge && !merge.asksFirst && asksFirst
+        ? { ...action, effect: { ...merge, asksFirst } }
+        : action;
+    }),
+  };
+}
+
+/**
  * The app's own merge from a crewmate's merge card (INF-2744), and the
  * offer a merge card's click approves: whether the app takes the merge,
  * the approval it keeps or the merge it sends at once, the merging line in
@@ -48,8 +71,14 @@ export class CrewmateCardMerges {
    * merge gate lets the app through - autonomy on, no hold on the task, and
    * no asks-first declaration on the card. A review the app cannot keep -
    * one that merges past the branch rules - stays the captain's click.
+   * `replaces` names the open card whose held Merge this showing lifts.
    */
-  appMergesFromCard(taskId: string, merge: MergeEffect, decision?: number | null): boolean {
+  appMergesFromCard(
+    taskId: string,
+    merge: MergeEffect,
+    decision?: number | null,
+    replaces?: string,
+  ): boolean {
     const record = this.options.tasks.get(taskId);
     if (!record) return false;
     const target = merge.review
@@ -61,6 +90,7 @@ export class CrewmateCardMerges {
       this.host.settling.settle.mergeRefusal(record, mode, "app", merge.asksFirst, {
         review: merge.review,
         decision,
+        replaces,
       }) === undefined
     );
   }

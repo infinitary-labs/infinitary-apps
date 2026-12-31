@@ -141,7 +141,7 @@ export class SettleService {
     mode: "merge-pr" | "land",
     actor: MergeActor,
     asksFirst?: string,
-    scope?: { review?: string; head?: string; decision?: number | null },
+    scope?: { review?: string; head?: string; decision?: number | null; replaces?: string },
   ): SettleRefusal | undefined {
     return mergeGate(this.host, record, mode, actor, asksFirst, scope);
   }

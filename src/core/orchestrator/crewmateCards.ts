@@ -82,7 +82,7 @@ import {
   yesStrip,
 } from "./cardYeses";
 import { type CardChecksDeps, pendingCiGate } from "./crewmateCardChecks";
-import { CrewmateCardMerges, mergeOf } from "./crewmateCardMerges";
+import { CrewmateCardMerges, keepingAsksFirst, mergeOf } from "./crewmateCardMerges";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
 import { currentHandoff, mergeHandoff } from "./draftHandoff";
@@ -221,7 +221,7 @@ export class CrewmateCards {
    */
   crewmateCardWrite(
     task: TaskRuntime,
-    input: DeclaredCardInput & { selectedRequest?: number },
+    input: DeclaredCardInput & { selectedRequest?: number; appRedraw?: true },
   ): string | CardMutation | Promise<string> {
     const caller: CardCaller = { actor: "crewmate", taskId: task.id };
     const target = this.host.cards.targetOf(caller, input.id);
@@ -546,6 +546,9 @@ export class CrewmateCards {
       .find((effect) => effect !== undefined && !effect.review);
     const write = async () =>
       this.crewmateCardWrite(task, {
+        // Its crewmate has not shown this version to merge, so the held Merge
+        // it redraws over still counts.
+        appRedraw: true,
         title: newest.title,
         body: "",
         presentationRevision: newest.revision,
@@ -612,7 +615,7 @@ export class CrewmateCards {
 
   private addCrewmateCard(
     task: TaskRuntime,
-    input: DeclaredCardInput & { selectedRequest?: number },
+    input: DeclaredCardInput & { selectedRequest?: number; appRedraw?: true },
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
     drawnShare?: string,
@@ -958,6 +961,7 @@ export class CrewmateCards {
       risk: _undeclaredRisk,
       riskDeclaration,
       sinceSeen: sinceSeenGiven,
+      appRedraw,
       ...declared
     } = input;
     const browserDisabled = this.options.browserDisabled?.(task.id) === true;
@@ -1045,10 +1049,13 @@ export class CrewmateCards {
       this.isAnswerTask(task.id),
       branches,
     );
-    const card =
+    const replacedId = input.id ? crewmateCardId(task.id, input.id) : undefined;
+    const card = keepingAsksFirst(
       strip || summary || body !== shown.body
         ? { ...shown, body: `${summary}${body}${strip}` }
-        : shown;
+        : shown,
+      replacedId ? this.host.cards.get(replacedId) : undefined,
+    );
     // The merge card of a task that merges on its own is the app's own
     // merge (INF-2744): the app approves it as it goes up (`mergeFromCard`).
     // Its crewmate's asks-first declaration, or a hold, leaves it to the
@@ -1086,6 +1093,12 @@ export class CrewmateCards {
       // The model rides beside the meta line as its own chip (the
       // captain's 1C, 2026-09-28), and where the task runs as its own
       // words, never inside it.
+      // The replaced card's hold is lifted only for the crewmate's own showing,
+      // and never while the captain has written under that card.
+      const replaces =
+        appRedraw || (replacedId && this.host.cards.get(replacedId)?.sentBackAt !== undefined)
+          ? undefined
+          : replacedId;
       const appMerges =
         !!declaredMerge &&
         this.merges.appMergesFromCard(
@@ -1093,6 +1106,7 @@ export class CrewmateCards {
           declaredMerge,
           // A start-set task merges on its setting, never on a grant of the answer's.
           decision?.choice.startsWith("merge:") && !decision.start ? decision.row : undefined,
+          replaces,
         );
       // An unsure answer tells the captain nothing they can act on, so the
       // card says nothing about it; Activity still records it.
@@ -1112,18 +1126,17 @@ export class CrewmateCards {
             body: `${card.body}${saidMark(reason.words, "p", `class="inf-muted" style="margin-top: var(--space-4)"${directionRevisionMark(reason.revision)}`)}`,
           }
         : card;
-      const cardId = input.id ? crewmateCardId(task.id, input.id) : undefined;
       const id = this.host.cards.emitCrewmateCard(
         task.id,
         withReviewAdvice(
           this.options.tasks,
           task.id,
-          cardId,
+          replacedId,
           input,
           withPlanCritique(
             this.options.tasks,
             task.id,
-            cardId,
+            replacedId,
             input,
             risk ? { ...withReason, risk } : withReason,
           ),

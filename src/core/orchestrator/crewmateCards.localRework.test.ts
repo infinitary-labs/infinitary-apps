@@ -28,12 +28,19 @@ import {
   fakeCrewTimersEachTest,
   intentOf,
   METER_RISK,
+  type SetupExtras,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { TEST_DIRECTION } from "../../../tests/helpers/mergeCardHarness";
+import { readingsNone } from "../../../tests/helpers/mergeReadings";
 import { removeOnceGitEnds } from "../../../tests/helpers/trackedGit";
+import type { ComputerCopiesSide } from "../computers/copies";
+import { nativeServing } from "../decisions/decisionModel";
+import type { EventScreenModels } from "../decisions/eventScreen";
 import { presentationCardBody, presentationContentHash } from "../forge";
+import { DecisionStore } from "../storage/decisionStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { WatchedReading } from "./checkWatch";
 import { JOB_BOUND_MS } from "./idleLadder";
@@ -68,7 +75,13 @@ const text = (html: string | undefined) =>
  * A local-only task whose crewmate committed version A in its working copy,
  * saved its story there and showed the merge card for it.
  */
-async function shownAtA() {
+async function shownAtA({
+  mergesOwn = false,
+  mergeDecision,
+}: {
+  mergesOwn?: boolean;
+  mergeDecision?: SetupExtras["mergeDecision"];
+} = {}) {
   const crewmate = fakeCrewmate();
   let story: ChangePresentation | undefined;
   const completionPresentation = vi.fn(async (_taskId: string, revision: number) => {
@@ -88,7 +101,18 @@ async function shownAtA() {
   const hostReads: string[] = [];
   const h = setup(crewmate, {
     realWorkspace: true,
+    ...(mergeDecision
+      ? {
+          mergeDecision,
+          copiesOf: () =>
+            ({
+              fileStats: async () => [{ path: "display.ts", status: "A", added: 1, deleted: 0 }],
+            }) as unknown as ComputerCopiesSide,
+        }
+      : {}),
     completionPresentation,
+    // The landing's own story check is the publisher's; it answers the saved head.
+    validateLocalStory: async () => story?.head ?? "",
     prepareChange: async () => "Prepared presentation 1.",
     openChange: async () => "Opened the change.",
     checkChange: async () => "Checks passed.",
@@ -100,7 +124,7 @@ async function shownAtA() {
   });
   const project = gitRepo("meter");
   const { repo } = await h.repos.setup({ kind: "adopt", path: project.dir, name: "meter" });
-  h.repos.configure(repo.id, { delivery: "local-only", rigor: "quick" });
+  h.repos.configure(repo.id, { delivery: "local-only", rigor: "quick", autonomy: mergesOwn });
   const { taskId, started } = await h.supervisor.intake.commission({
     title: "Share the meter fix",
     intent: intentOf("share the meter fix"),
@@ -108,7 +132,7 @@ async function shownAtA() {
   });
   await started;
   await tick();
-  vi.spyOn(h.supervisor.facts, "taskAutonomy").mockReturnValue(false);
+  vi.spyOn(h.supervisor.facts, "taskAutonomy").mockReturnValue(mergesOwn);
   const worktree = h.tasks.get(taskId)?.worktreeDir;
   if (!worktree) throw new Error("no working copy");
   const git = (...args: string[]) =>
@@ -391,6 +415,84 @@ describe("a local-only merge card under a rework reply (#483)", () => {
     expect(merges(back)).toHaveLength(1);
     expect(back?.awaiting).toBeUndefined();
     expect(isReadyDecision(back as Card)).toBe(true);
+    await removeOnceGitEnds(at.project.dir);
+  });
+});
+
+// #3895: in a project that merges on its own, a newer version waited for a
+// click the first time its card went up, because the merge gate still read the
+// held Merge of the card that write replaces.
+describe("a newer local version shown over a merge card whose Merge the app holds (#3895)", () => {
+  const LEFT = `ask:d:${TEST_DIRECTION.id}`;
+
+  /**
+   * A card at A that a direction left to the captain, held by a commit B, then
+   * brought to B by its crewmate's call or, with `redraw`, by the saved story
+   * alone.
+   */
+  async function shownAtB(later: string, { redraw = false } = {}) {
+    let asks = 0;
+    const decide = vi.fn<EventScreenModels["decide"]>(async (_caller, _state, questions) => {
+      const readings = readingsNone(questions);
+      if (readings) return readings;
+      const serving = nativeServing(questions, "meter-decision-model");
+      asks += 1;
+      return {
+        merge: {
+          value: asks === 1 ? LEFT : later,
+          outcome: "answered",
+          version: serving.versions.merge ?? "",
+        },
+      };
+    });
+    const at = await shownAtA({
+      mergesOwn: true,
+      mergeDecision: (db) => ({
+        models: { allowsUse: () => true, switchMark: () => 0, decide },
+        ledger: new DecisionStore(db),
+        words: () => "Share the meter fix",
+        directions: () => [TEST_DIRECTION],
+      }),
+    });
+    const B = at.commit("display.ts", "export const display = 1;\n", "refactor: split the display");
+    await endTurn(at.crewmate, at.taskId);
+    await at.settled();
+    expect(merges(at.onStage())).toEqual([]);
+    at.save(2, B);
+    if (redraw) await at.settled();
+    else await at.show(2, B);
+    // The commit woke the crewmate; its turn's end brings the new card to the stage.
+    await endTurn(at.crewmate, at.taskId);
+    await at.settled();
+    const merged = () =>
+      execFileSync("git", ["-C", at.project.dir, "log", "--format=%H", "-n", "5"], {
+        encoding: "utf8",
+      }).includes(B);
+    return { ...at, merged };
+  }
+
+  it("is merged by the app the first time its card goes up", async () => {
+    const at = await shownAtB("none");
+    expect(merges(at.onStage())).toEqual([]);
+    await vi.waitFor(() => expect(at.h.tasks.get(at.taskId)?.status).toBe("done"));
+    expect(at.merged()).toBe(true);
+    await removeOnceGitEnds(at.project.dir);
+  });
+
+  it("keeps the button when the app redraws the card from the saved story", async () => {
+    const at = await shownAtB("none", { redraw: true });
+    await vi.waitFor(() =>
+      expect(text(at.onStage()?.body)).toContain("The meter reads true at night too."),
+    );
+    expect(merges(at.onStage())).toHaveLength(1);
+    expect(at.merged()).toBe(false);
+    await removeOnceGitEnds(at.project.dir);
+  });
+
+  it("waits for the captain when a direction leaves the newer version to them", async () => {
+    const at = await shownAtB(LEFT);
+    expect(merges(at.onStage())).toHaveLength(1);
+    expect(at.merged()).toBe(false);
     await removeOnceGitEnds(at.project.dir);
   });
 });

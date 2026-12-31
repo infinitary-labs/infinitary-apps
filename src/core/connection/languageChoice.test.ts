@@ -350,6 +350,60 @@ it("leaves the panels that read settings out of the panel list a view without se
   await current.close();
 });
 
+// Issue #1549 (`panel-heavy-runs-read`): an older view reads a panel's reads as a closed list, so
+// one panel declaring `computers.runs` would make it refuse the whole panel list.
+it("leaves the panels that read heavy runs out of the panel list a view without panel-heavy-runs-read is pushed or answered", async () => {
+  const fleet: PersonalExtensionView = {
+    id: "fleet",
+    source: "yours",
+    by: null,
+    title: "Fleet",
+    placement: { x: "left", y: "top" },
+    order: 100,
+    size: "content",
+    present: true,
+    ownPresence: false,
+    moves: false,
+    running: false,
+    reads: ["computers.resources"],
+    sql: [],
+    panel: null,
+    frame: { version: "0".repeat(16) },
+    server: null,
+    cardViews: [],
+    cards: {},
+    header: [],
+    commands: [],
+    error: null,
+  };
+  const runs: PersonalExtensionView = {
+    ...fleet,
+    id: "fleet-runs",
+    reads: ["computers.resources", "computers.runs"],
+  };
+  const panels = personalSnapshotSchema.parse({ extensions: [fleet, runs], drafts: [] });
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:plugins:personal:list") return panels;
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const older = await connectClient(grant, { changes: ["settings-current"] });
+  const current = await connectClient(grant, {
+    changes: ["settings-current", "panel-heavy-runs-read"],
+  });
+  const withoutRuns = { extensions: [fleet], drafts: [] };
+  expect(await older.invoke("inf:plugins:personal:list", [])).toEqual(withoutRuns);
+  expect(await current.invoke("inf:plugins:personal:list", [])).toEqual(panels);
+  at.events.emit("inf:plugins:personal", panels);
+  expect((await older.push((push) => push.channel === "inf:plugins:personal")).payload).toEqual(
+    withoutRuns,
+  );
+  await older.close();
+  await current.close();
+});
+
 // The approved plan for color themes (INF-6888, part 1, `color-theme`): a view whose hello does
 // not list the change is never pushed or answered the chosen theme, which its stricter reading
 // of the look would refuse; it still reads the theme's base. One naming it reads the whole look.

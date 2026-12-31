@@ -52,3 +52,49 @@ export type PanelComputerResources = {
     reading: PanelComputerResourceReading;
   }[];
 };
+
+/** One declared heavy run in a computer's line. Demand is what the caller asked to hold, never measured use. */
+export type PanelHeavyRun = {
+  id: string;
+  /** The task's id as `tasks.board` names it; its key and title are read there. */
+  taskId: string;
+  state: "waiting" | "running";
+  demand: { cpu: number; memoryBytes: number };
+  /** Runs ahead of it in this line; 0 while it runs. */
+  ahead: number;
+  /** Why it waits, when the line said. */
+  reason?: "line" | "capacity" | "pressure" | "unavailable";
+  /** First in line and waiting for room: what the line had to give when it last compared. */
+  free?: { cpu: number; memoryBytes: number };
+  /** Held because the disk of its task's work is under the disk floor: that disk's free bytes. */
+  diskFreeBytes?: number;
+  /** Since it joined the line, and since it started; absent is unknown, never zero. */
+  ageMs?: number;
+  runningMs?: number;
+  /** It holds room for its task's container while that is open, with or without a command running. */
+  container?: true;
+};
+
+export type PanelHeavyRunLine =
+  | {
+      status: "fresh";
+      /** The computer's System resource scheduler is off, so its line starts every run at once. */
+      scheduler?: "off";
+      runs: PanelHeavyRun[];
+    }
+  | {
+      /** Its line cannot be read now. Unknown never means no runs. */
+      status: "unknown";
+      scheduler?: "off";
+      /** The line refuses every run because it could not save them, and since when on that computer's clock. */
+      stopped?: { cause: "disk-full" | "not-writable" | "unreadable" | "other"; since: number };
+    };
+
+/** computers.runs: the heavy-run line of the home (null) and of each paired work computer. */
+export type PanelComputerRuns = {
+  computers: {
+    computerId: string | null;
+    label: string;
+    line: PanelHeavyRunLine;
+  }[];
+};

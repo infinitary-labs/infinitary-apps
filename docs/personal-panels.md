@@ -146,6 +146,14 @@ Its observation carries `graphics.busyFraction`, the share of the graphics chip 
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.
 
+`computers.runs` reads the heavy-run line of the home and each paired work computer (`PanelComputerRuns`; `docs/heavy-runs.md`).
+It is a read of its own, so a panel that reads `computers.resources` is given no runs.
+A `fresh` line lists every running and waiting run by its `id` and `taskId`, with what it asked to hold, its place, why it waits and how long it has waited or run;
+it names no command, argument, path or program, and a run that ended is not listed.
+An `unknown` line lists no runs, which never means there are none,
+and a line that could not save its runs says so in `stopped`.
+`scheduler: "off"` marks a computer whose line starts every run at once.
+
 `batches.list` reads each project on batched pull requests from the app's own record: its line, its open batch with the checks the batch pass last read, the changes left out and the batches that ended in the last day (`PanelBatchRepo`; `docs/forge.md`, "The Batches panel").
 A panel declares it like any read; nothing in it asks where the project lives.
 

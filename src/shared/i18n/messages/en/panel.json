@@ -138,6 +138,7 @@
   "panelReadsClosedTasks": "your closed tasks, found by words in them, with the words that matched",
   "panelReadsDirectionHistory": "a standing direction and its edit history",
   "panelReadsDirections": "your standing directions",
+  "panelReadsHeavyRuns": "the heavy runs waiting and running on each computer",
   "panelReadsKeptJobs": "the jobs kept running after their task closed",
   "panelReadsKnowledgeCollections": "what your crew learned, counted by collection",
   "panelReadsKnowledgeEntries": "each idea and finding in full, with its evidence",

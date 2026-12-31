@@ -126,3 +126,15 @@ describe("where a panel's consent card says it is from", () => {
     expect(more).toContain(asks);
   });
 });
+
+// Issue #1549: adding a panel says in the person's words that it reads the computers' heavy runs.
+describe("a panel's consent card for the heavy-run read", () => {
+  it("says the read in the reader's words, its catalog name only under Full details", () => {
+    const saved = panelConsentBody({ source: SOURCE, capabilities: { reads: ["computers.runs"] } });
+    const body = inLanguage("en", () => wordSaidMarks(saved));
+    const [plain, details] = body.split("<details");
+    expect(plain).toContain("The heavy runs waiting and running on each computer");
+    expect(plain).not.toContain("computers.runs");
+    expect(details).toContain("computers.runs");
+  });
+});

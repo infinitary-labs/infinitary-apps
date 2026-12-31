@@ -1,7 +1,7 @@
 import type { Card } from "@shared/cards";
 import type { FeedLine } from "@shared/feed";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
-import { panelComputerResources } from "@shared/panelResources";
+import { panelComputerResources, panelComputerRuns } from "@shared/panelResources";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type {
   ProjectView,
@@ -385,6 +385,15 @@ describe("the app read executor's computer readings", () => {
     const { firstmateReadApi } = await import("./appExecutor");
     expect(firstmateReadApi().present?.("computers.resources", macBookResourcesView)).toEqual(
       panelComputerResources(macBookResourcesView),
+    );
+  });
+
+  // Issue #1549: a window hands `computers.runs` its own projection, never the reading.
+  it("hands a reader of the runs the line projection of the same reading", async () => {
+    vi.stubGlobal("window", { infinitary: {} });
+    const { firstmateReadApi } = await import("./appExecutor");
+    expect(firstmateReadApi().present?.("computers.runs", macBookResourcesView)).toStrictEqual(
+      panelComputerRuns(macBookResourcesView),
     );
   });
 });

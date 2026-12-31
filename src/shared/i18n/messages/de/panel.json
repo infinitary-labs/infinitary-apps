@@ -138,6 +138,7 @@
   "panelReadsClosedTasks": "deine geschlossenen Aufgaben, gesucht nach Wörtern darin, mit den gefundenen Wörtern",
   "panelReadsDirectionHistory": "eine dauerhafte Vorgabe und ihren Bearbeitungsverlauf",
   "panelReadsDirections": "deine dauerhaften Vorgaben",
+  "panelReadsHeavyRuns": "die wartenden und laufenden aufwendigen Läufe auf jedem Computer",
   "panelReadsKeptJobs": "die Prozesse, die nach dem Schließen ihrer Aufgabe weiterlaufen",
   "panelReadsKnowledgeCollections": "was deine Crew gelernt hat, gezählt nach Sammlung",
   "panelReadsKnowledgeEntries": "jede Idee und Erkenntnis vollständig, mit ihren Belegen",

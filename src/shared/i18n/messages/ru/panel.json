@@ -142,6 +142,7 @@
   "panelReadsClosedTasks": "ваши закрытые задачи, найденные по словам в них, и совпавшие слова",
   "panelReadsDirectionHistory": "постоянное указание и историю его правок",
   "panelReadsDirections": "ваши постоянные указания",
+  "panelReadsHeavyRuns": "тяжёлые запуски, которые ждут и идут на каждом компьютере",
   "panelReadsKeptJobs": "процессы, которые продолжают работать после закрытия задачи",
   "panelReadsKnowledgeCollections": "что узнал ваш экипаж, с подсчётом по коллекциям",
   "panelReadsKnowledgeEntries": "каждую идею и вывод целиком, с подтверждениями",

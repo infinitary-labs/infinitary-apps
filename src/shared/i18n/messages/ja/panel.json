@@ -136,6 +136,7 @@
   "panelReadsClosedTasks": "タスク内の言葉で検索した、終了したタスクと、一致した言葉",
   "panelReadsDirectionHistory": "継続的な方針とその編集履歴",
   "panelReadsDirections": "継続的な方針",
+  "panelReadsHeavyRuns": "各コンピューターで順番待ちや実行中の重い実行",
   "panelReadsKeptJobs": "タスクの終了後も動き続けている処理",
   "panelReadsKnowledgeCollections": "乗組員が学んだことのコレクション別の件数",
   "panelReadsKnowledgeEntries": "それぞれの考えと知見の全内容（根拠を含む）",

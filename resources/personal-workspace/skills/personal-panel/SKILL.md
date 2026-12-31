@@ -232,6 +232,12 @@ These are computer readings, not task limits or guaranteed capacity.
 All screens and panels share one sampling source; do not add a server poller or write live refreshes to the store.
 Unsubscribe when the view goes away.
 
+`computers.runs` is the heavy-run line of the same computers: declare it in `reads`, then call `reads.subscribe("computers.runs", listener)`.
+Each entry of its `computers` array has a `line`, which is `fresh` with `runs` or `unknown` without them: show unknown as unavailable, never as an empty line.
+A run carries `state` (`waiting` or `running`), `taskId`, its `demand` in processors and bytes, `ahead`, and when known `reason`, `free`, `diskFreeBytes`, `ageMs`, `runningMs` and `container`.
+A task's key and title come from `tasks.board` or `tasks.detail` by `taskId`.
+It never names a command, path or program, and lists no run that ended; do not add a server module to read those elsewhere.
+
 A panel that reads `tasks.board` points at tasks by the ids it gave, or a closed one its own
 `tasks.search` found: `point.openTask(id)` opens one as a Tasks row does,
 `point.openRecord(id)` opens its record even while its card waits, `point.peekTask({ taskId, box })` (the row's box from

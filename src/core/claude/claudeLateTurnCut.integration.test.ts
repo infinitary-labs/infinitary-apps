@@ -58,6 +58,7 @@ import { resetStoreLeasesForTest } from "./claudeStoreLease";
 vi.setConfig({ testTimeout: 30_000 });
 
 const ACCOUNT = "acct_claude";
+const STATUS_COMMAND = "infinitary-crew-axi status";
 const LONG = "INF-204 is merged and its crewmate is idle. ".repeat(200);
 
 let reported = 0;
@@ -100,7 +101,7 @@ const works: Reply = (request, res) => {
     writeAnthropicToolUse(res, 0, {
       id: `toolu_${request.n}`,
       name: `mcp__infinitary__${SEAT_COMMAND_TOOL_NAME}`,
-      args: { command: "infinitary-crew-axi status" },
+      args: { command: STATUS_COMMAND },
     });
     finishAnthropicStream(res, "tool_use", 7);
   }
@@ -184,7 +185,7 @@ const hash = (file: string) => createHash("sha256").update(readFileSync(file)).d
 const cuts = (events: SessionEvent[]) => events.filter((event) => event.type === "late_cut");
 const failures = (events: SessionEvent[]) => events.filter((event) => event.type === "turn_failed");
 
-const NOTE = "You ran `crew_status`";
+const NOTE = `You ran \`${STATUS_COMMAND}\``;
 const SECOND = "And the pier lights?";
 const SECOND_INPUT = `[user] ${SECOND}`;
 
@@ -322,7 +323,7 @@ describe("a late first mate turn on the real Claude client", () => {
     for (let said = 2; said <= 16; said += 2) expect(words).toContain(`Said in request ${said}.`);
     const states = [...words.matchAll(/\\nstate (\d)\\n/g)].map(([, turn]) => turn);
     expect(states).toEqual(["6", "7", "8", "9"]);
-    expect(words.split("You ran `infinitary-crew-axi status`")).toHaveLength(6);
+    expect(words.split(NOTE)).toHaveLength(6);
     expect(words.split(LONG)).toHaveLength(4);
     expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "answered" }]);
     expect(failures(events)).toEqual([]);
@@ -392,7 +393,7 @@ describe("a late first mate turn on the real Claude client", () => {
     const { session, events, from, files, hashes } = await cutAfterEight(b);
     const copy = session.sessionId;
     api.answer((request, res) =>
-      read(request).includes("You ran `infinitary-crew-axi status`")
+      read(request).includes(NOTE)
         ? writeAnthropicError(res, 400, {
             type: "invalid_request_error",
             message: "messages.3.content.0: Invalid `signature` in `thinking` block",
@@ -533,7 +534,7 @@ describe("a late first mate turn on the real Claude client", () => {
     quietFor(59 * 60_000);
     const whole = await says("Fifty-nine minutes on.");
     expect(t.settings.getFirstmateClaudeSession()).toBe(from);
-    expect(read(whole)).not.toContain("You ran `infinitary-crew-axi status`");
+    expect(read(whole)).not.toContain(NOTE);
 
     await transcriptWhole(b, from);
     const file = clientFile(b, from);
@@ -542,7 +543,7 @@ describe("a late first mate turn on the real Claude client", () => {
     const cut = await says("An hour on.");
     expect(t.settings.getFirstmateClaudeSession()).not.toBe(from);
     expect((size(whole) - size(cut)) / 2.4).toBeGreaterThan(20_000);
-    expect(read(cut)).toContain("You ran `infinitary-crew-axi status`");
+    expect(read(cut)).toContain(NOTE);
     expect(read(cut)).toContain("Captain's words in turn 1.");
     // One whole state, compact, with the words that say why, at the end.
     expect(read(cut).split(CUT_RECOVERY.slice(0, 80))).toHaveLength(2);

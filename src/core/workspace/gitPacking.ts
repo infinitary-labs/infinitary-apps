@@ -181,7 +181,7 @@ async function namesListed(path: string): Promise<string | undefined> {
     let left = head.readUInt32BE(head.length - 4);
     let lines = "";
     // A little at a time: this runs on the app's own thread, and an index can list millions.
-    for (let at = head.length; left > 0; ) {
+    for (let at = head.length; left > 0;) {
       const some = Buffer.alloc(Math.min(left, 10_000) * width);
       const { bytesRead } = await file.read(some, 0, some.length, at);
       if (bytesRead < some.length) throw new Error(`${path} ends early`);

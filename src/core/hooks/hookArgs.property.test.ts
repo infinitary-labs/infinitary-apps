@@ -91,112 +91,118 @@ type Case = {
  * home or on a computer that is sent the hook.
  */
 describe("a hook's arguments, from the settings file to the program", () => {
-  it(`arrive as written in ${CASES} generated hooks, or the program never starts`, {
-    timeout: 30_000,
-  }, async () => {
-    const next = seededRandom(SEED);
-    const pick = <T>(items: readonly T[]): T => pickFrom(next, items);
-    const seen = { exact: 0, notRun: 0, stopped: 0, keptFile: 0, none: 0 };
+  it(
+    `arrive as written in ${CASES} generated hooks, or the program never starts`,
+    {
+      timeout: 30_000,
+    },
+    async () => {
+      const next = seededRandom(SEED);
+      const pick = <T>(items: readonly T[]): T => pickFrom(next, items);
+      const seen = { exact: 0, notRun: 0, stopped: 0, keptFile: 0, none: 0 };
 
-    const one = async (made: Case, person: Person) => {
-      const { file } = made;
-      const args = [...made.before, ...made.args];
-      const hook = { type: "command", command: made.command, args };
-      const hooks = { PreToolUse: [{ matcher: "Bash", hooks: [hook] }] };
-      person.writeUser(made.project ? {} : hooks);
-      person.writeProject(made.project ? hooks : {});
-      person.settings.setHooks({ enabled: false, approved: [], written: [] });
-      const record = join(person.work, "argv");
-      rmSync(record, { force: true });
-      const home = person.open();
-      await turnOnAll(home);
-      const [row] = (await home.view()).rows;
-      const label = `${made.name} ${JSON.stringify(args)}`;
-      expect(
-        row?.hook.args?.map((arg) => arg.text),
-        label,
-      ).toEqual(args);
+      const one = async (made: Case, person: Person) => {
+        const { file } = made;
+        const args = [...made.before, ...made.args];
+        const hook = { type: "command", command: made.command, args };
+        const hooks = { PreToolUse: [{ matcher: "Bash", hooks: [hook] }] };
+        person.writeUser(made.project ? {} : hooks);
+        person.writeProject(made.project ? hooks : {});
+        person.settings.setHooks({ enabled: false, approved: [], written: [] });
+        const record = join(person.work, "argv");
+        rmSync(record, { force: true });
+        const home = person.open();
+        await turnOnAll(home);
+        const [row] = (await home.view()).rows;
+        const label = `${made.name} ${JSON.stringify(args)}`;
+        expect(
+          row?.hook.args?.map((arg) => arg.text),
+          label,
+        ).toEqual(args);
 
-      // As a computer that runs work reads it off the wire.
-      const runs = home
-        .runsFor(person.project.id)
-        .map((run) => hookRunSchema.parse(JSON.parse(JSON.stringify(run))));
-      const crew: ReturnType<typeof crewOf> = {
-        runs: () => runs,
-        context: { copies: home.copies(), owner: "task-1" },
-        sessionId: () => "session-1",
-      };
-      const call = await beforeCall(crew, "claude", person.work, "Bash", { command: "ls" });
-      const started = existsSync(record);
+        // As a computer that runs work reads it off the wire.
+        const runs = home
+          .runsFor(person.project.id)
+          .map((run) => hookRunSchema.parse(JSON.parse(JSON.stringify(run))));
+        const crew: ReturnType<typeof crewOf> = {
+          runs: () => runs,
+          context: { copies: home.copies(), owner: "task-1" },
+          sessionId: () => "session-1",
+        };
+        const call = await beforeCall(crew, "claude", person.work, "Bash", { command: "ls" });
+        const started = existsSync(record);
 
-      const decidedByWorkingCopy = made.args.some(fromWorkingCopy);
-      expect(row?.hook.notRun, label).toBe(decidedByWorkingCopy ? "working-copy-file" : undefined);
-      if (row?.hook.notRun) {
-        expect([started, call.stop], label).toEqual([false, undefined]);
-        seen.notRun += 1;
-        return;
-      }
-      if (made.args.some((arg) => arg.includes("\u0000"))) {
-        expect([started, call.stop?.answer], label).toEqual([false, "deny"]);
-        seen.stopped += 1;
-        return;
-      }
-      expect(call.stop, label).toBeUndefined();
-      const [count, ...got] = readFileSync(record, "utf8").split("\u0000").slice(0, -1);
-      expect(Number(count), label).toBe(made.args.length);
-      expect(got.length, label).toBe(made.args.length);
-      made.args.forEach((arg, place) => {
-        const arrived = got[place] ?? "";
-        if (arg !== file) {
-          expect(arrived, label).toBe(arg.split(PROJECT).join(person.work));
+        const decidedByWorkingCopy = made.args.some(fromWorkingCopy);
+        expect(row?.hook.notRun, label).toBe(
+          decidedByWorkingCopy ? "working-copy-file" : undefined,
+        );
+        if (row?.hook.notRun) {
+          expect([started, call.stop], label).toEqual([false, undefined]);
+          seen.notRun += 1;
           return;
         }
-        expect(arrived.startsWith(`${home.copies()}/`), label).toBe(true);
-        expect(readFileSync(arrived, "utf8"), label).toBe(readFileSync(file, "utf8"));
-        seen.keptFile += 1;
-      });
-      seen.exact += 1;
-      if (made.args.length === 0) seen.none += 1;
-    };
-
-    const written = (from: Person): Case => {
-      const project = next() < 0.4;
-      const { recorder, file } = project ? from.shop : from.user;
-      const text = () =>
-        next() < 0.08
-          ? file
-          : Array.from({ length: 1 + Math.floor(next() * 3) }, () => pick(PIECES)).join("");
-      // A NUL or a working-copy file ends a case early, so most hold neither.
-      const mostlyRuns = () => {
-        for (;;) {
-          const made = text();
-          if (next() < 0.2 || !(made.includes("\u0000") || fromWorkingCopy(made))) return made;
+        if (made.args.some((arg) => arg.includes("\u0000"))) {
+          expect([started, call.stop?.answer], label).toEqual([false, "deny"]);
+          seen.stopped += 1;
+          return;
         }
+        expect(call.stop, label).toBeUndefined();
+        const [count, ...got] = readFileSync(record, "utf8").split("\u0000").slice(0, -1);
+        expect(Number(count), label).toBe(made.args.length);
+        expect(got.length, label).toBe(made.args.length);
+        made.args.forEach((arg, place) => {
+          const arrived = got[place] ?? "";
+          if (arg !== file) {
+            expect(arrived, label).toBe(arg.split(PROJECT).join(person.work));
+            return;
+          }
+          expect(arrived.startsWith(`${home.copies()}/`), label).toBe(true);
+          expect(readFileSync(arrived, "utf8"), label).toBe(readFileSync(file, "utf8"));
+          seen.keptFile += 1;
+        });
+        seen.exact += 1;
+        if (made.args.length === 0) seen.none += 1;
       };
-      const args = Array.from({ length: Math.floor(next() * 6) }, mostlyRuns);
-      const name = pick(project ? ["path", "script", "placeholder"] : ["path", "script"]);
-      const placed = `${PROJECT}/.claude/hooks/record.sh`;
-      return {
-        name,
-        project,
-        args,
-        file,
-        command: name === "script" ? "sh" : name === "path" ? recorder : placed,
-        before: name === "script" ? [recorder] : [],
-      };
-    };
-    const people = Array.from({ length: PEOPLE }, () => {
-      const each = person();
-      return { each, cases: Array.from({ length: CASES / PEOPLE }, () => written(each)) };
-    });
-    await Promise.all(
-      people.map(async ({ each, cases }) => {
-        for (const made of cases) await one(made, each);
-      }),
-    );
 
-    // Every way a hook can end was tried, most of them by running it.
-    expect(seen.exact).toBeGreaterThan(CASES / 2);
-    for (const [end, count] of Object.entries(seen)) expect(count, end).toBeGreaterThan(5);
-  });
+      const written = (from: Person): Case => {
+        const project = next() < 0.4;
+        const { recorder, file } = project ? from.shop : from.user;
+        const text = () =>
+          next() < 0.08
+            ? file
+            : Array.from({ length: 1 + Math.floor(next() * 3) }, () => pick(PIECES)).join("");
+        // A NUL or a working-copy file ends a case early, so most hold neither.
+        const mostlyRuns = () => {
+          for (;;) {
+            const made = text();
+            if (next() < 0.2 || !(made.includes("\u0000") || fromWorkingCopy(made))) return made;
+          }
+        };
+        const args = Array.from({ length: Math.floor(next() * 6) }, mostlyRuns);
+        const name = pick(project ? ["path", "script", "placeholder"] : ["path", "script"]);
+        const placed = `${PROJECT}/.claude/hooks/record.sh`;
+        return {
+          name,
+          project,
+          args,
+          file,
+          command: name === "script" ? "sh" : name === "path" ? recorder : placed,
+          before: name === "script" ? [recorder] : [],
+        };
+      };
+      const people = Array.from({ length: PEOPLE }, () => {
+        const each = person();
+        return { each, cases: Array.from({ length: CASES / PEOPLE }, () => written(each)) };
+      });
+      await Promise.all(
+        people.map(async ({ each, cases }) => {
+          for (const made of cases) await one(made, each);
+        }),
+      );
+
+      // Every way a hook can end was tried, most of them by running it.
+      expect(seen.exact).toBeGreaterThan(CASES / 2);
+      for (const [end, count] of Object.entries(seen)) expect(count, end).toBeGreaterThan(5);
+    },
+  );
 });

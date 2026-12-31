@@ -69,9 +69,14 @@ function home(ids: string[]) {
   const insert = db.prepare("INSERT INTO notes (text) VALUES (?)");
   const task = join(userData, "crewmates", "t1");
   mkdirSync(task, { recursive: true });
-  const computers = ids.map(
-    (id): Computer => ({ id, reach: true, failing: false, stream: null, seq: 0, fulls: 0 }),
-  );
+  const computers = ids.map((id): Computer => ({
+    id,
+    reach: true,
+    failing: false,
+    stream: null,
+    seq: 0,
+    fulls: 0,
+  }));
   const there = (id: string) => computers.find((each) => each.id === id);
   const listeners = new Set<(id: string) => void>();
   const logged: string[] = [];

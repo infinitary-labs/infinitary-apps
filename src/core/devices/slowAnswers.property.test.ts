@@ -78,7 +78,7 @@ it("holds only the app's own names, and counts exactly what arrived during the w
       const bytes = Buffer.from(frame(), "utf8");
       if (next() < 0.4) return write(bytes);
       reader.read(partsHeader(bytes.length));
-      for (let at = 0; at < bytes.length; ) {
+      for (let at = 0; at < bytes.length;) {
         if (next() < 0.2) write(Buffer.concat([BETWEEN_PARTS, Buffer.from(frame())]));
         const end = at + 1 + upTo(bytes.length - at);
         write(bytes.subarray(at, end));

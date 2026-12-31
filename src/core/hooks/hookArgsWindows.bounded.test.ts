@@ -101,58 +101,62 @@ function person(run: string) {
  * kept copy of the project's own runs, or the hook is Not run.
  */
 describe.runIf(windows)("a hook's paths on Windows, with either slash", () => {
-  it("never run the working copy's file, wherever the hook names it", {
-    timeout: 120_000,
-  }, async () => {
-    const run = join(scratchDir("inf-hook-run-"), "run.exe");
-    copyFileSync(process.execPath, run);
-    const cases = PLACES.flatMap((place) =>
-      place.folders.flatMap((folder) =>
-        [...new Set([folder.written, folder.written.replaceAll("/", "\\")])].flatMap((written) =>
-          OWNERS.filter((owner) => owner !== "project with the file" || !place.file).map(
-            (owner) => ({ place, folder, written, owner }),
+  it(
+    "never run the working copy's file, wherever the hook names it",
+    {
+      timeout: 120_000,
+    },
+    async () => {
+      const run = join(scratchDir("inf-hook-run-"), "run.exe");
+      copyFileSync(process.execPath, run);
+      const cases = PLACES.flatMap((place) =>
+        place.folders.flatMap((folder) =>
+          [...new Set([folder.written, folder.written.replaceAll("/", "\\")])].flatMap((written) =>
+            OWNERS.filter((owner) => owner !== "project with the file" || !place.file).map(
+              (owner) => ({ place, folder, written, owner }),
+            ),
           ),
         ),
-      ),
-    );
-    // Four places of 10 texts and a script's 16 for each owner, and a program's 15 for the first two.
-    expect(cases).toHaveLength(56 * 3 + 15 * 2);
+      );
+      // Four places of 10 texts and a script's 16 for each owner, and a program's 15 for the first two.
+      expect(cases).toHaveLength(56 * 3 + 15 * 2);
 
-    const wrong: string[] = [];
-    const one = async (made: (typeof cases)[number], each: ReturnType<typeof person>) => {
-      const { place, folder, written, owner } = made;
-      const path = `${written.replace(/^C:/, each.work.slice(0, 2))}${place.file ?? SCRIPT}`;
-      const holds = owner === "project with the file";
-      const own = resolve(each.project.path, folder.leads, SCRIPT);
-      const ran = join(each.work, RAN);
-      for (const old of [own, ran]) rmSync(old, { force: true });
-      if (holds) each.file(own, writes("approved"));
-      const hook = bash(place.hook(path, run));
-      each.writeUser(owner === "user" ? hook : {});
-      each.writeProject(owner === "user" ? {} : hook);
-      each.settings.setHooks({ enabled: false, approved: [], written: [] });
+      const wrong: string[] = [];
+      const one = async (made: (typeof cases)[number], each: ReturnType<typeof person>) => {
+        const { place, folder, written, owner } = made;
+        const path = `${written.replace(/^C:/, each.work.slice(0, 2))}${place.file ?? SCRIPT}`;
+        const holds = owner === "project with the file";
+        const own = resolve(each.project.path, folder.leads, SCRIPT);
+        const ran = join(each.work, RAN);
+        for (const old of [own, ran]) rmSync(old, { force: true });
+        if (holds) each.file(own, writes("approved"));
+        const hook = bash(place.hook(path, run));
+        each.writeUser(owner === "user" ? hook : {});
+        each.writeProject(owner === "user" ? {} : hook);
+        each.settings.setHooks({ enabled: false, approved: [], written: [] });
 
-      const hooks = each.open();
-      await turnOnAll(hooks);
-      const [row] = (await hooks.view()).rows;
-      const crew = crewOf(hooks, each.project.id);
-      await beforeCall(crew, "claude", each.work, "Bash", { command: "ls" });
-      const who = existsSync(ran) ? readFileSync(ran, "utf8") : "none";
-      const end = `${row?.hook.notRun ?? row?.state}, ${row?.hook.files.length} kept, ran ${who}`;
-      const right = holds ? "on, 1 kept, ran approved" : "working-copy-file, 0 kept, ran none";
-      if (end !== right) wrong.push(`${place.name} ${path} (${owner}): ${end}`);
-    };
-    const lanes = Array.from({ length: 8 }, () => person(run));
-    await Promise.all(
-      lanes.map(async (each, lane) => {
-        for (let at = lane; at < cases.length; at += lanes.length) {
-          const made = cases[at];
-          if (made) await one(made, each);
-        }
-      }),
-    );
-    expect(wrong.sort()).toEqual([]);
-  });
+        const hooks = each.open();
+        await turnOnAll(hooks);
+        const [row] = (await hooks.view()).rows;
+        const crew = crewOf(hooks, each.project.id);
+        await beforeCall(crew, "claude", each.work, "Bash", { command: "ls" });
+        const who = existsSync(ran) ? readFileSync(ran, "utf8") : "none";
+        const end = `${row?.hook.notRun ?? row?.state}, ${row?.hook.files.length} kept, ran ${who}`;
+        const right = holds ? "on, 1 kept, ran approved" : "working-copy-file, 0 kept, ran none";
+        if (end !== right) wrong.push(`${place.name} ${path} (${owner}): ${end}`);
+      };
+      const lanes = Array.from({ length: 8 }, () => person(run));
+      await Promise.all(
+        lanes.map(async (each, lane) => {
+          for (let at = lane; at < cases.length; at += lanes.length) {
+            const made = cases[at];
+            if (made) await one(made, each);
+          }
+        }),
+      );
+      expect(wrong.sort()).toEqual([]);
+    },
+  );
 
   it("are not read in an argument that starts elsewhere", async () => {
     const each = personHooks();

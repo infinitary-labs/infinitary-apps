@@ -90,95 +90,99 @@ async function choose(row: string, choice: string): Promise<void> {
   await menuGone();
 }
 
-test("a card's button menus open again with the rows they last had, however slow the next reading is", {
-  timeout: 90_000,
-}, async () => {
-  const home = subscribed(await seededHome({ title: TITLE }));
-  const [card] = home["inf:cards:list"] as Card[];
-  if (!card) throw new Error("The seeded home lists no plan card");
-  const bridge = fakeBridge(home);
-  bridge.answer("inf:cards:seen-update", { ok: true });
-  bridge.answer("inf:cards:draft", draftStandIn([untouchedDraft(card)]).change);
-  bridge.answer("inf:cards:build-waits", { ok: false, reason: "no-menu" });
-  const settings = slowReads(bridge, "inf:cards:build-menu");
-  const reviewers = slowReads(bridge, "inf:cards:review-models");
-  await openSize();
-  await openWindow(bridge);
-  await bodyDrawn(TITLE);
-  await stageAtRest();
+test(
+  "a card's button menus open again with the rows they last had, however slow the next reading is",
+  {
+    timeout: 90_000,
+  },
+  async () => {
+    const home = subscribed(await seededHome({ title: TITLE }));
+    const [card] = home["inf:cards:list"] as Card[];
+    if (!card) throw new Error("The seeded home lists no plan card");
+    const bridge = fakeBridge(home);
+    bridge.answer("inf:cards:seen-update", { ok: true });
+    bridge.answer("inf:cards:draft", draftStandIn([untouchedDraft(card)]).change);
+    bridge.answer("inf:cards:build-waits", { ok: false, reason: "no-menu" });
+    const settings = slowReads(bridge, "inf:cards:build-menu");
+    const reviewers = slowReads(bridge, "inf:cards:review-models");
+    await openSize();
+    await openWindow(bridge);
+    await bodyDrawn(TITLE);
+    await stageAtRest();
 
-  // Section: the first opening has nothing to show yet, and its rows come with the answer.
-  expect(await open()).toEqual(["usual", "reading"]);
-  settings.answer(MENU);
-  await shown("merging");
-  expect(rows()).toEqual(EVERY_ROW);
+    // Section: the first opening has nothing to show yet, and its rows come with the answer.
+    expect(await open()).toEqual(["usual", "reading"]);
+    settings.answer(MENU);
+    await shown("merging");
+    expect(rows()).toEqual(EVERY_ROW);
 
-  // Section: several settings in a row, each opening's reading still unanswered.
-  await choose("priority", "priority:high");
-  expect(await open()).toEqual(EVERY_ROW);
-  expect(value("priority")).toBe(m.uiTaskPriorityHigh());
-  await choose("model", `model:${OPUS}`);
-  expect(await open()).toEqual(EVERY_ROW);
-  await choose("merging", "merging:own");
-  await expect.poll(line).toEqual(["Opus 5.6", "High priority", "Merges on its own"]);
-  expect(settings.count()).toBe(3);
+    // Section: several settings in a row, each opening's reading still unanswered.
+    await choose("priority", "priority:high");
+    expect(await open()).toEqual(EVERY_ROW);
+    expect(value("priority")).toBe(m.uiTaskPriorityHigh());
+    await choose("model", `model:${OPUS}`);
+    expect(await open()).toEqual(EVERY_ROW);
+    await choose("merging", "merging:own");
+    await expect.poll(line).toEqual(["Opus 5.6", "High priority", "Merges on its own"]);
+    expect(settings.count()).toBe(3);
 
-  // Section: what changed since comes up in place while the pointer is on none of the rows.
-  expect(await open()).toEqual(EVERY_ROW);
-  settings.answer(ONE_COMPUTER);
-  await expect.poll(() => rows()).toEqual(WITHOUT_COMPUTER);
-  await close();
+    // Section: what changed since comes up in place while the pointer is on none of the rows.
+    expect(await open()).toEqual(EVERY_ROW);
+    settings.answer(ONE_COMPUTER);
+    await expect.poll(() => rows()).toEqual(WITHOUT_COMPUTER);
+    await close();
 
-  // Section: with the pointer on a row nothing moves until the menu closes, and the next opening has it.
-  expect(await open()).toEqual(WITHOUT_COMPUTER);
-  await userEvent.hover(await shown("priority"));
-  settings.answer(MENU);
-  await drawnAgain();
-  expect(rows()).toEqual(WITHOUT_COMPUTER);
-  await userEvent.hover(await shown("model"));
-  await shown(`model:${OPUS}`);
-  expect(rows()).toEqual(WITHOUT_COMPUTER);
-  await close();
-  expect(await open()).toEqual(EVERY_ROW);
+    // Section: with the pointer on a row nothing moves until the menu closes, and the next opening has it.
+    expect(await open()).toEqual(WITHOUT_COMPUTER);
+    await userEvent.hover(await shown("priority"));
+    settings.answer(MENU);
+    await drawnAgain();
+    expect(rows()).toEqual(WITHOUT_COMPUTER);
+    await userEvent.hover(await shown("model"));
+    await shown(`model:${OPUS}`);
+    expect(rows()).toEqual(WITHOUT_COMPUTER);
+    await close();
+    expect(await open()).toEqual(EVERY_ROW);
 
-  // Section: a reading that fails keeps the rows and every pick.
-  settings.fail("The connection went.");
-  await drawnAgain();
-  expect(rows()).toEqual(EVERY_ROW);
-  expect(line()).toEqual(["Opus 5.6", "High priority", "Merges on its own"]);
+    // Section: a reading that fails keeps the rows and every pick.
+    settings.fail("The connection went.");
+    await drawnAgain();
+    expect(rows()).toEqual(EVERY_ROW);
+    expect(line()).toEqual(["Opus 5.6", "High priority", "Merges on its own"]);
 
-  // Section: a picked computer is asked for its models at once, and shows no other computer's meanwhile.
-  await choose("computer", "computer:dev-mini");
-  expect(settings.request()).toEqual([card.id, "approve", "dev-mini"]);
-  expect(await open()).toEqual(EVERY_ROW);
-  expect(value("computer")).toBe("Harbor mini");
-  await userEvent.hover(await shown("model"));
-  await expect.poll(() => rows("beside")).toEqual(["model:usual", "model:reading"]);
-  // By keyboard, the row that said so held the focus: it stays among the models as they come.
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowRight}{ArrowDown}");
-  expect(document.activeElement).toBe(found("model:reading"));
-  settings.answer(ON_THE_MINI);
-  await expect.poll(() => rows("beside")).toEqual(["model:usual", `model:${SONNET}`]);
-  expect(document.activeElement).toBe(found("model:usual"));
-  await close();
+    // Section: a picked computer is asked for its models at once, and shows no other computer's meanwhile.
+    await choose("computer", "computer:dev-mini");
+    expect(settings.request()).toEqual([card.id, "approve", "dev-mini"]);
+    expect(await open()).toEqual(EVERY_ROW);
+    expect(value("computer")).toBe("Harbor mini");
+    await userEvent.hover(await shown("model"));
+    await expect.poll(() => rows("beside")).toEqual(["model:usual", "model:reading"]);
+    // By keyboard, the row that said so held the focus: it stays among the models as they come.
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowRight}{ArrowDown}");
+    expect(document.activeElement).toBe(found("model:reading"));
+    settings.answer(ON_THE_MINI);
+    await expect.poll(() => rows("beside")).toEqual(["model:usual", `model:${SONNET}`]);
+    expect(document.activeElement).toBe(found("model:usual"));
+    await close();
 
-  // Section: back on the first computer, its own rows are still there.
-  await open();
-  await choose("computer", "computer:usual");
-  await open();
-  await userEvent.hover(await shown("model"));
-  await expect.poll(() => rows("beside")).toEqual(["model:usual", `model:${OPUS}`]);
-  await close();
+    // Section: back on the first computer, its own rows are still there.
+    await open();
+    await choose("computer", "computer:usual");
+    await open();
+    await userEvent.hover(await shown("model"));
+    await expect.poll(() => rows("beside")).toEqual(["model:usual", `model:${OPUS}`]);
+    await close();
 
-  // Section: a review button's model menu keeps its rows the same way.
-  expect(await open("review-model")).toEqual(["auto", "reading"]);
-  reviewers.answer(REVIEWERS);
-  await choose("level:high", `model:high:${OPUS}`);
-  expect(await open("review-model")).toEqual(["auto", "level:high"]);
-  reviewers.fail("The connection went.");
-  await drawnAgain();
-  expect(rows()).toEqual(["auto", "level:high"]);
-  expect(found("level:high")?.getAttribute("aria-current")).toBe("true");
-  await close();
-  expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
+    // Section: a review button's model menu keeps its rows the same way.
+    expect(await open("review-model")).toEqual(["auto", "reading"]);
+    reviewers.answer(REVIEWERS);
+    await choose("level:high", `model:high:${OPUS}`);
+    expect(await open("review-model")).toEqual(["auto", "level:high"]);
+    reviewers.fail("The connection went.");
+    await drawnAgain();
+    expect(rows()).toEqual(["auto", "level:high"]);
+    expect(found("level:high")?.getAttribute("aria-current")).toBe("true");
+    await close();
+    expect([...new Set(bridge.unanswered)]).toEqual([]);
+  },
+);

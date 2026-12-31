@@ -97,7 +97,7 @@ class Expected {
   /** The task moves: each of its waiting wrappers ends with its client. */
   move(task: string, now: number): number[] {
     const ended: number[] = [];
-    for (let pid = this.end(task, now, MOVED_PLACE_MS); pid !== undefined; ) {
+    for (let pid = this.end(task, now, MOVED_PLACE_MS); pid !== undefined;) {
       ended.push(pid);
       pid = this.end(task, now, MOVED_PLACE_MS);
     }

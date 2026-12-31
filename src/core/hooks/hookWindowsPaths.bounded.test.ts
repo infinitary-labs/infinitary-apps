@@ -234,72 +234,76 @@ async function only(hooks: HomeHooks) {
  * runs, or the hook is Not run, or it stops the call.
  */
 describe.runIf(process.platform === "win32")("a hook's relative path under cmd.exe", () => {
-  it("never runs the working copy's file, in every form of the line", {
-    timeout: 120_000,
-  }, async () => {
-    const cases = RUNS.flatMap((run) =>
-      FOLDERS.flatMap((folder) =>
-        SLASHES.flatMap((slash) =>
-          LEADS.flatMap((lead) =>
-            FORMS.map((form) => ({
-              run,
-              folder,
-              command: `${lead}${run.lead}${form(`${folder.written}${run.name}`.replaceAll("\\", slash))}`,
-            })),
+  it(
+    "never runs the working copy's file, in every form of the line",
+    {
+      timeout: 120_000,
+    },
+    async () => {
+      const cases = RUNS.flatMap((run) =>
+        FOLDERS.flatMap((folder) =>
+          SLASHES.flatMap((slash) =>
+            LEADS.flatMap((lead) =>
+              FORMS.map((form) => ({
+                run,
+                folder,
+                command: `${lead}${run.lead}${form(`${folder.written}${run.name}`.replaceAll("\\", slash))}`,
+              })),
+            ),
           ),
         ),
-      ),
-    );
-    expect(cases).toHaveLength(2 * 10 * 2 * 2 * 3);
+      );
+      expect(cases).toHaveLength(2 * 10 * 2 * 2 * 3);
 
-    const one = async ({ run, folder, command }: (typeof cases)[number], each: Person) => {
-      const ran = join(each.work, RAN);
-      const own = join(each[folder.holds], folder.under, run.name);
-      const task = join(each.work, folder.inWork ?? folder.under, run.name);
-      for (const path of [ran, own]) rmSync(path, { force: true });
-      for (const path of [own, task]) mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(task, run.text("task"));
+      const one = async ({ run, folder, command }: (typeof cases)[number], each: Person) => {
+        const ran = join(each.work, RAN);
+        const own = join(each[folder.holds], folder.under, run.name);
+        const task = join(each.work, folder.inWork ?? folder.under, run.name);
+        for (const path of [ran, own]) rmSync(path, { force: true });
+        for (const path of [own, task]) mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(task, run.text("task"));
 
-      for (const source of ["user", "project"] as const) {
-        const hooks = each.open(source, command);
-        const hook = await only(hooks);
-        expect(hook.notRun, `${source}: ${command}`).toBe("working-copy-file");
-        const change = { kind: "on" as const, id: hook.id, fingerprint: hook.fingerprint };
-        await expect(hooks.change(change), command).rejects.toBeInstanceOf(HooksRefused);
+        for (const source of ["user", "project"] as const) {
+          const hooks = each.open(source, command);
+          const hook = await only(hooks);
+          expect(hook.notRun, `${source}: ${command}`).toBe("working-copy-file");
+          const change = { kind: "on" as const, id: hook.id, fingerprint: hook.fingerprint };
+          await expect(hooks.change(change), command).rejects.toBeInstanceOf(HooksRefused);
 
-        each.keptBefore(hook);
-        const held = await each.call(hooks);
-        expect(held.stop?.answer, `${source}: ${command}`).toBe("deny");
-        expect(held.stop?.words, `${source}: ${command}`).toContain(run.name);
-        expect(existsSync(ran), `${source}: ${command}`).toBe(false);
-      }
-
-      writeFileSync(own, run.text("approved"));
-      for (const source of folder.holds === "home"
-        ? (["user", "project"] as const)
-        : (["project"] as const)) {
-        const hooks = each.open(source, command);
-        const hook = await only(hooks);
-        expect(hook.notRun, `${source}: ${command}`).toBeUndefined();
-        const kept = hook.files.map((file) => file.path);
-        expect(kept, `${source}: ${command}`).toEqual([own]);
-        await hooks.change({ kind: "on", id: hook.id, fingerprint: hook.fingerprint });
-        const stopped = await each.call(hooks);
-        expect(stopped.stop?.answer, `${source}: ${command}`).toBe("deny");
-        expect(readFileSync(ran, "utf8").trim(), `${source}: ${command}`).toBe("approved");
-        rmSync(ran);
-      }
-    };
-    const lanes = Array.from({ length: 8 }, person);
-    await Promise.all(
-      lanes.map(async (each, lane) => {
-        for (let at = lane; at < cases.length; at += lanes.length) {
-          const made = cases[at];
-          if (made) await one(made, each);
+          each.keptBefore(hook);
+          const held = await each.call(hooks);
+          expect(held.stop?.answer, `${source}: ${command}`).toBe("deny");
+          expect(held.stop?.words, `${source}: ${command}`).toContain(run.name);
+          expect(existsSync(ran), `${source}: ${command}`).toBe(false);
         }
-      }),
-    );
-  });
+
+        writeFileSync(own, run.text("approved"));
+        for (const source of folder.holds === "home"
+          ? (["user", "project"] as const)
+          : (["project"] as const)) {
+          const hooks = each.open(source, command);
+          const hook = await only(hooks);
+          expect(hook.notRun, `${source}: ${command}`).toBeUndefined();
+          const kept = hook.files.map((file) => file.path);
+          expect(kept, `${source}: ${command}`).toEqual([own]);
+          await hooks.change({ kind: "on", id: hook.id, fingerprint: hook.fingerprint });
+          const stopped = await each.call(hooks);
+          expect(stopped.stop?.answer, `${source}: ${command}`).toBe("deny");
+          expect(readFileSync(ran, "utf8").trim(), `${source}: ${command}`).toBe("approved");
+          rmSync(ran);
+        }
+      };
+      const lanes = Array.from({ length: 8 }, person);
+      await Promise.all(
+        lanes.map(async (each, lane) => {
+          for (let at = lane; at < cases.length; at += lanes.length) {
+            const made = cases[at];
+            if (made) await one(made, each);
+          }
+        }),
+      );
+    },
+  );
 
   it.each([
     ["a name with no ending", () => "scripts\\guard"],

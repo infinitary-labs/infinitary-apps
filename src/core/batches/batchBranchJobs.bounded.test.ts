@@ -16,16 +16,14 @@ const HEADS = [
   "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
   "0f9e8d7c6b5a49382716f5e4d3c2b1a009182736",
 ];
-const [FIRST, SECOND, THIRD] = HEADS.map(
-  (head, index): BatchChange => ({
-    taskId: `t-${index}`,
-    branch: `fm/task-${index}`,
-    head,
-    title: ["fix: read dates", "feat: export as CSV", "fix: keep the legend"][index] as string,
-    body: "- One thing a person sees.",
-    at: 1_000 * (index + 1),
-  }),
-) as [BatchChange, BatchChange, BatchChange];
+const [FIRST, SECOND, THIRD] = HEADS.map((head, index): BatchChange => ({
+  taskId: `t-${index}`,
+  branch: `fm/task-${index}`,
+  head,
+  title: ["fix: read dates", "feat: export as CSV", "fix: keep the legend"][index] as string,
+  body: "- One thing a person sees.",
+  at: 1_000 * (index + 1),
+})) as [BatchChange, BatchChange, BatchChange];
 
 const STATES = {
   ran: "success",
@@ -84,45 +82,49 @@ describe("a batch whose host names its jobs (bounded check)", () => {
       "one under the same name never holds or waits for a job that did not run",
     ],
   ] as const)
-    it(title, async () => {
-      let cases = 0;
-      for (const last of BEFORE)
-        for (const now of NOW) {
-          const home = await secondBatch(name, reading(last));
-          home.host.report(...reading(now, "merge request"));
-          const failing = NAMES.filter((_, at) => now[at] === "failed");
-          const runs = now.includes("running");
-          const lost = (did: Did) =>
-            name === "infinitary-batch/"
-              ? []
-              : NAMES.filter((_, at) => last[at] === "ran" && now[at] === did);
-          let merged = false;
-          for (const [elapsed, early] of [
-            [WORKFLOWS_WAIT_MS - 1_000, true],
-            [1_000, false],
-          ] as const) {
-            cases++;
-            home.advance(elapsed);
-            await home.pass();
-            const order = `${last.join(", ")} before; ${now.join(", ")} now; early ${early}`;
-            const waited = early || runs ? lost("absent") : [];
-            const absent = early || runs ? [] : lost("absent");
-            const skipped = lost("skipped");
-            const held = [
-              ...failing.map((job) => `${job} [merge request]`),
-              ...skipped.map((job) => `${job} (skipped)`),
-              ...absent.map((job) => `${job} (not started)`),
-            ];
-            const suspected = [...(failing.length ? [] : skipped), ...absent];
-            merged ||= !held.length && !waited.length && !runs;
-            const hold = home.record().open?.hold;
-            expect([...(hold?.checks ?? [])].sort(), order).toEqual(held.sort());
-            expect([...(hold?.notStarted?.checks ?? [])].sort(), order).toEqual(suspected.sort());
-            expect(home.host.merges, order).toHaveLength(merged ? 2 : 1);
+    it(
+      title,
+      async () => {
+        let cases = 0;
+        for (const last of BEFORE)
+          for (const now of NOW) {
+            const home = await secondBatch(name, reading(last));
+            home.host.report(...reading(now, "merge request"));
+            const failing = NAMES.filter((_, at) => now[at] === "failed");
+            const runs = now.includes("running");
+            const lost = (did: Did) =>
+              name === "infinitary-batch/"
+                ? []
+                : NAMES.filter((_, at) => last[at] === "ran" && now[at] === did);
+            let merged = false;
+            for (const [elapsed, early] of [
+              [WORKFLOWS_WAIT_MS - 1_000, true],
+              [1_000, false],
+            ] as const) {
+              cases++;
+              home.advance(elapsed);
+              await home.pass();
+              const order = `${last.join(", ")} before; ${now.join(", ")} now; early ${early}`;
+              const waited = early || runs ? lost("absent") : [];
+              const absent = early || runs ? [] : lost("absent");
+              const skipped = lost("skipped");
+              const held = [
+                ...failing.map((job) => `${job} [merge request]`),
+                ...skipped.map((job) => `${job} (skipped)`),
+                ...absent.map((job) => `${job} (not started)`),
+              ];
+              const suspected = [...(failing.length ? [] : skipped), ...absent];
+              merged ||= !held.length && !waited.length && !runs;
+              const hold = home.record().open?.hold;
+              expect([...(hold?.checks ?? [])].sort(), order).toEqual(held.sort());
+              expect([...(hold?.notStarted?.checks ?? [])].sort(), order).toEqual(suspected.sort());
+              expect(home.host.merges, order).toHaveLength(merged ? 2 : 1);
+            }
           }
-        }
-      expect(cases).toBe(450);
-    }, 60_000);
+        expect(cases).toBe(450);
+      },
+      60_000,
+    );
 });
 
 describe("the first batch under another name that lost a job", () => {

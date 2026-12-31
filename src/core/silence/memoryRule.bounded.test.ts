@@ -381,9 +381,12 @@ it.each([
             },
           ];
         });
-        const crew = [71, 72].map(
-          (pid): CrewEntry => ({ kind: "command", owner: "A", pid, birth: birthOf(pid) }),
-        );
+        const crew = [71, 72].map((pid): CrewEntry => ({
+          kind: "command",
+          owner: "A",
+          pid,
+          birth: birthOf(pid),
+        }));
         const next: { state: MemoryState; stop: MemoryStop | null } = read.list
           ? nextMemoryStop(read.state, table, crew, PLACE)
           : { state: read.state, stop: null };

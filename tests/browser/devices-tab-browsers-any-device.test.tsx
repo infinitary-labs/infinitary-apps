@@ -26,10 +26,10 @@ test("the switch beside the address opens it to any device, says strangers can r
     });
   const { bridge, devices } = await openedBrowsers(at("off"));
   let origin = AT_APP;
-  bridge.answer(
-    "inf:browsers:invite",
-    (): BrowserInvite => ({ ...invite(true), tailscale: `${origin}/pair#${CODE}` }),
-  );
+  bridge.answer("inf:browsers:invite", (): BrowserInvite => ({
+    ...invite(true),
+    tailscale: `${origin}/pair#${CODE}`,
+  }));
   bridge.answer("inf:browsers:stop", { ok: true });
   bridge.answer("inf:browsers:any-device", ({ on }: { on: boolean }) => at(on ? "opening" : "off"));
   const internet = () => devices.querySelector('[data-device-way="internet"]');

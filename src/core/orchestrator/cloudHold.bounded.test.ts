@@ -66,50 +66,54 @@ const STEPS: Record<string, (w: World) => unknown> = {
 const LENGTH = 4;
 const ASKING = ["the task is named for a cloud sandbox", "the task is tried"];
 
-it("starts a task in a cloud sandbox only where it is named and allowed, never elsewhere instead, and leaves it there, in any order", {
-  timeout: 300_000,
-}, async () => {
-  const seen = { orders: 0, cloud: 0, computer: 0, waited: 0 };
-  const queue = [[], ASKING].flatMap((before) =>
-    Object.keys(STEPS).map((step) => ({ before, order: [step] })),
-  );
-  for (let next = queue.pop(); next; next = queue.pop()) {
-    const { before, order } = next;
-    const w = world();
-    let still = false;
-    let place: string | undefined;
-    for (const step of [...before, ...order]) {
-      still = (await STEPS[step]?.(w)) === false;
-      await tick();
-      // A start that began reads and writes real files, which the fake clock does not wait for.
-      while (w.tasks.get(TASK)?.status !== "open" && !w.sessionSpecs.length)
-        await new Promise(setImmediate);
-      const about = [...before, ...order].join(", ");
-      const kept = w.tasks.get(TASK)?.runsIn ?? null;
-      if (place === undefined && w.sessionSpecs.length) {
-        place = w.opened.length ? CLOUD : RUNS_ON_THIS_MAC;
-        expect(place, about).toBe(wanted(w));
-        if (place === CLOUD) expect([w.yes, w.account.paused], about).toEqual([true, false]);
+it(
+  "starts a task in a cloud sandbox only where it is named and allowed, never elsewhere instead, and leaves it there, in any order",
+  {
+    timeout: 300_000,
+  },
+  async () => {
+    const seen = { orders: 0, cloud: 0, computer: 0, waited: 0 };
+    const queue = [[], ASKING].flatMap((before) =>
+      Object.keys(STEPS).map((step) => ({ before, order: [step] })),
+    );
+    for (let next = queue.pop(); next; next = queue.pop()) {
+      const { before, order } = next;
+      const w = world();
+      let still = false;
+      let place: string | undefined;
+      for (const step of [...before, ...order]) {
+        still = (await STEPS[step]?.(w)) === false;
+        await tick();
+        // A start that began reads and writes real files, which the fake clock does not wait for.
+        while (w.tasks.get(TASK)?.status !== "open" && !w.sessionSpecs.length)
+          await new Promise(setImmediate);
+        const about = [...before, ...order].join(", ");
+        const kept = w.tasks.get(TASK)?.runsIn ?? null;
+        if (place === undefined && w.sessionSpecs.length) {
+          place = w.opened.length ? CLOUD : RUNS_ON_THIS_MAC;
+          expect(place, about).toBe(wanted(w));
+          if (place === CLOUD) expect([w.yes, w.account.paused], about).toEqual([true, false]);
+        }
+        if (place === undefined) expect(w.opened, about).toEqual([]);
+        else {
+          expect(kept, about).toBe(place === CLOUD ? CLOUD : null);
+          expect(w.sessionSpecs, about).toHaveLength(1);
+        }
+        if (w.waits(TASK) && place === undefined) seen.waited++;
       }
-      if (place === undefined) expect(w.opened, about).toEqual([]);
-      else {
-        expect(kept, about).toBe(place === CLOUD ? CLOUD : null);
-        expect(w.sessionSpecs, about).toHaveLength(1);
-      }
-      if (w.waits(TASK) && place === undefined) seen.waited++;
+      if (!still && order.length < LENGTH)
+        for (const step of Object.keys(STEPS)) queue.push({ before, order: [...order, step] });
+      seen.orders++;
+      if (place === CLOUD) seen.cloud++;
+      if (place === RUNS_ON_THIS_MAC) seen.computer++;
+      await w.supervisor.disposeAll();
+      w.db.close();
+      await freeSpentMemory();
     }
-    if (!still && order.length < LENGTH)
-      for (const step of Object.keys(STEPS)) queue.push({ before, order: [...order, step] });
-    seen.orders++;
-    if (place === CLOUD) seen.cloud++;
-    if (place === RUNS_ON_THIS_MAC) seen.computer++;
-    await w.supervisor.disposeAll();
-    w.db.close();
-    await freeSpentMemory();
-  }
-  // The orders reach tasks that start at each place, and tasks that wait.
-  expect(seen.orders).toBeGreaterThan(1000);
-  expect(seen.cloud).toBeGreaterThan(50);
-  expect(seen.computer).toBeGreaterThan(100);
-  expect(seen.waited).toBeGreaterThan(100);
-});
+    // The orders reach tasks that start at each place, and tasks that wait.
+    expect(seen.orders).toBeGreaterThan(1000);
+    expect(seen.cloud).toBeGreaterThan(50);
+    expect(seen.computer).toBeGreaterThan(100);
+    expect(seen.waited).toBeGreaterThan(100);
+  },
+);

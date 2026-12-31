@@ -163,192 +163,213 @@ async function picture(page: Page, name: string) {
   await test.info().attach(name, { path, contentType: "image/png" });
 }
 
-test("a window's own first mate is stalled: the crewmate's command is stopped meanwhile, and the crewmate hears it once", {
-  tag: [PERF_TAG, MAC_ONLY_TAG],
-}, async () => {
-  test.setTimeout(240_000);
-  const mac = await fixture();
-  const userDataDir = scratchDir("infinitary-memory-limit-window-");
-  const app = await launchApp({ userDataDir, reuseMockProvider: mac.provider, env: mac.env });
-  try {
-    await app.page.evaluate(() => window.infinitary.devices.setScheduler(null, true));
-    await commission(app.page);
-    await mac.holds();
-    let answered = false;
-    const stalled = app.app
-      .evaluate((_electron, ms) => {
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-      }, STALL_MS)
-      .then(() => {
-        answered = true;
-      });
-    // The approved plan: the command is gone within 3 seconds, while the server is still blocked.
-    measured("a shortage to the command's end", [await mac.ends()], 3_000);
-    expect(answered).toBe(false);
-    await stalled;
+test(
+  "a window's own first mate is stalled: the crewmate's command is stopped meanwhile, and the crewmate hears it once",
+  {
+    tag: [PERF_TAG, MAC_ONLY_TAG],
+  },
+  async () => {
+    test.setTimeout(240_000);
+    const mac = await fixture();
+    const userDataDir = scratchDir("infinitary-memory-limit-window-");
+    const app = await launchApp({ userDataDir, reuseMockProvider: mac.provider, env: mac.env });
+    try {
+      await app.page.evaluate(() => window.infinitary.devices.setScheduler(null, true));
+      await commission(app.page);
+      await mac.holds();
+      let answered = false;
+      const stalled = app.app
+        .evaluate((_electron, ms) => {
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+        }, STALL_MS)
+        .then(() => {
+          answered = true;
+        });
+      // The approved plan: the command is gone within 3 seconds, while the server is still blocked.
+      measured("a shortage to the command's end", [await mac.ends()], 3_000);
+      expect(answered).toBe(false);
+      await stalled;
 
-    await expect.poll(() => mac.told().length, { timeout: 60_000 }).toBe(1);
-    expect(mac.told()[0]).toContain("most of it in one `perl");
-    expect(mac.told()[0]).toContain("it was outside the heavy-run line");
-    await expect.poll(() => stoppedLines(app.page), { timeout: 60_000 }).toHaveLength(1);
-    // The guard of a window guards memory alone.
-    const notes = readFileSync(join(userDataDir, "guard.log"), "utf8");
-    expect(notes.match(/the memory limit stopped/g)).toHaveLength(1);
-    expect(notes).not.toMatch(/is woken|is ended/);
-    await picture(app.page, "stopped-in-activity");
-  } finally {
-    await app.close();
-  }
-});
+      await expect.poll(() => mac.told().length, { timeout: 60_000 }).toBe(1);
+      expect(mac.told()[0]).toContain("most of it in one `perl");
+      expect(mac.told()[0]).toContain("it was outside the heavy-run line");
+      await expect.poll(() => stoppedLines(app.page), { timeout: 60_000 }).toHaveLength(1);
+      // The guard of a window guards memory alone.
+      const notes = readFileSync(join(userDataDir, "guard.log"), "utf8");
+      expect(notes.match(/the memory limit stopped/g)).toHaveLength(1);
+      expect(notes).not.toMatch(/is woken|is ended/);
+      await picture(app.page, "stopped-in-activity");
+    } finally {
+      await app.close();
+    }
+  },
+);
 
 /** "Never stop Infinitary itself or the claude sessions": the client here is the real one, before a stand-in model. */
-test("a Claude crewmate's command is stopped, and its client, which holds more, goes on and hears it once", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.setTimeout(240_000);
-  const mac = await fixture();
-  const app = await launchClaudeCrew({
-    userDataDir: scratchDir("infinitary-memory-limit-claude-"),
-    reuseMockProvider: mac.provider,
-    env: mac.env,
-  });
-  try {
-    await commission(
-      app.page,
-      `${SPAWN_PROMPT_MARKER} ${MEMORY_COMMAND_MARKER} ${CLAUDE_CREWMATE_MARKER}`,
-    );
-    const command = await mac.holds();
-    const client = mac.above(command.pid).find(({ name }) => name === "claude");
-    if (!client) throw new Error("the command runs under no Claude client");
-    expect(client.bytes).toBeGreaterThan(command.bytes);
-
-    await mac.ends();
-    await expect.poll(() => mac.told().length, { timeout: 60_000 }).toBe(1);
-    expect(mac.told()[0]).toContain("most of it in one `perl");
-    await expect.poll(() => stoppedLines(app.page), { timeout: 60_000 }).toHaveLength(1);
-    expect(mac.program(client.pid)).toMatchObject({ birth: client.birth, ended: false });
-  } finally {
-    await app.close();
-  }
-});
-
-test("a first mate that ends between the stop and its telling tells it once when it starts again", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.setTimeout(300_000);
-  const mac = await fixture();
-  const userDataDir = scratchDir("infinitary-memory-limit-run-");
-  seedMockModelCatalog(userDataDir, mockModelsJson(mac.provider.port));
-  const env = await runEnv(userDataDir, mac.env);
-  const first = run(env);
-  await first.started();
-  await waitForRunListener(userDataDir);
-  const app = await launchApp({ userDataDir });
-  try {
-    await commission(app.page);
-    await mac.holds();
-    // Stopped by a signal, the server does nothing at all, and its guard leaves it alone.
-    first.child.kill("SIGSTOP");
-    await mac.ends();
-    await expect
-      .poll(() => existsSync(join(userDataDir, MEMORY_STOPS_FILE)), { timeout: 10_000 })
-      .toBe(true);
-    first.child.kill("SIGKILL");
-    await first.exited;
-    expect(mac.told()).toEqual([]);
-
-    for (const start of ["the next start", "the one after it"])
-      await test.step(start, async () => {
-        const next = run(env);
-        await next.started();
-        await waitForRunListener(userDataDir);
-        await expect.poll(() => mac.told().length, { timeout: 90_000 }).toBe(1);
-        // The System resource scheduler is off here, as on a fresh install, so there is no line to name.
-        expect(mac.told()[0]).not.toContain("heavy-run line");
-        await expect
-          .poll(() => stoppedLines(app.page).catch(() => []), { timeout: 60_000 })
-          .toHaveLength(1);
-        await expect
-          .poll(() => JSON.parse(readFileSync(join(userDataDir, MEMORY_STOPS_FILE), "utf8")))
-          .toEqual({ version: 1, untold: [] });
-        next.child.kill("SIGTERM");
-        await next.exited;
-      });
-  } finally {
-    await app.close();
-  }
-});
-
-test("a computer that runs work stops the command while its home is out of reach, and the crewmate hears it once the home is back", {
-  tag: MAC_ONLY_TAG,
-}, async () => {
-  test.setTimeout(300_000);
-  const mac = await fixture();
-  const userDataDir = scratchDir("infinitary-memory-limit-home-");
-  // Each computer has a key of its own, which the stand-in model answers.
-  const model = starterFor("xai", "medium");
-  const catalog = JSON.parse(mockModelsJson(mac.provider.port));
-  catalog.providers.xai = {
-    ...catalog.providers[MOCK_PROVIDER_ID],
-    models: [{ id: model, name: "Mock Grok", input: ["text", "image"] }],
-  };
-  const modelsJson = JSON.stringify(catalog);
-  const me = user();
-  for (const [dir, id] of [
-    [userDataDir, "acct_home"],
-    [me.dataDir, "acct_there"],
-  ] as const) {
-    seedAccountStore(dir, "xai", id);
-    seedAccountAuth(dir, "xai", id, { xai: { type: "api_key", key: `disposable-${id}` } });
-    seedAccountRegistry(dir, [
-      { id, providerId: "xai", kind: "api_key", label: id, enabled: true, createdAt: 1 },
-    ]);
-  }
-  seedWorkModelCatalog(me.dataDir, modelsJson);
-  const env = { INFINITARY_CONNECTION_LOOPBACK_PORT: String(await claimedPort()) };
-  const home = () =>
-    launchApp({ userDataDir, reuseMockProvider: mac.provider, modelsJson: () => modelsJson, env });
-
-  let app = await home();
-  try {
-    const { link } = await app.page.evaluate(() =>
-      window.infinitary.devices.invite({ kind: "work" }),
-    );
-    const joined = await joinHome({
-      text: link,
-      dataDir: me.dataDir,
-      io: { say: () => {}, ask: async () => "yes" },
-      device: { name: COMPUTER, user: BUILDER },
-      timeoutMs: 20_000,
+test(
+  "a Claude crewmate's command is stopped, and its client, which holds more, goes on and hears it once",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.setTimeout(240_000);
+    const mac = await fixture();
+    const app = await launchClaudeCrew({
+      userDataDir: scratchDir("infinitary-memory-limit-claude-"),
+      reuseMockProvider: mac.provider,
+      env: mac.env,
     });
-    if (!joined.ok) throw new Error(joined.reason);
-    work(["run"], { ...me.env, ...mac.env });
-    await expect
-      .poll(
-        async () =>
-          (await app.page.evaluate(() => window.infinitary.devices.list())).find(
-            (device) => device.name === COMPUTER,
-          )?.inReach,
-        { timeout: 60_000 },
-      )
-      .toBe(true);
-    await commission(app.page, `${MEMORY_COMMAND_MARKER} ${MEMORY_COMMAND_PLACE}`);
-    await mac.holds();
+    try {
+      await commission(
+        app.page,
+        `${SPAWN_PROMPT_MARKER} ${MEMORY_COMMAND_MARKER} ${CLAUDE_CREWMATE_MARKER}`,
+      );
+      const command = await mac.holds();
+      const client = mac.above(command.pid).find(({ name }) => name === "claude");
+      if (!client) throw new Error("the command runs under no Claude client");
+      expect(client.bytes).toBeGreaterThan(command.bytes);
 
-    await app.close();
-    await mac.ends();
-    const untold = () =>
-      JSON.parse(readFileSync(join(me.dataDir, MEMORY_STOPS_FILE), "utf8")).untold.length;
-    expect(untold()).toBe(1);
-    expect(mac.told()).toEqual([]);
+      await mac.ends();
+      await expect.poll(() => mac.told().length, { timeout: 60_000 }).toBe(1);
+      expect(mac.told()[0]).toContain("most of it in one `perl");
+      await expect.poll(() => stoppedLines(app.page), { timeout: 60_000 }).toHaveLength(1);
+      expect(mac.program(client.pid)).toMatchObject({ birth: client.birth, ended: false });
+    } finally {
+      await app.close();
+    }
+  },
+);
 
-    app = await home();
-    await expect.poll(() => mac.told().length, { timeout: 90_000 }).toBe(1);
-    expect(mac.told()[0]).toContain(`${STOPPED} `);
-    await expect.poll(untold, { timeout: 30_000 }).toBe(0);
-    await expect.poll(() => stoppedLines(app.page), { timeout: 60_000 }).toHaveLength(1);
-    await picture(app.page, "stopped-on-another-computer");
-  } finally {
-    await app.close();
-  }
-});
+test(
+  "a first mate that ends between the stop and its telling tells it once when it starts again",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.setTimeout(300_000);
+    const mac = await fixture();
+    const userDataDir = scratchDir("infinitary-memory-limit-run-");
+    seedMockModelCatalog(userDataDir, mockModelsJson(mac.provider.port));
+    const env = await runEnv(userDataDir, mac.env);
+    const first = run(env);
+    await first.started();
+    await waitForRunListener(userDataDir);
+    const app = await launchApp({ userDataDir });
+    try {
+      await commission(app.page);
+      await mac.holds();
+      // Stopped by a signal, the server does nothing at all, and its guard leaves it alone.
+      first.child.kill("SIGSTOP");
+      await mac.ends();
+      await expect
+        .poll(() => existsSync(join(userDataDir, MEMORY_STOPS_FILE)), { timeout: 10_000 })
+        .toBe(true);
+      first.child.kill("SIGKILL");
+      await first.exited;
+      expect(mac.told()).toEqual([]);
+
+      for (const start of ["the next start", "the one after it"])
+        await test.step(start, async () => {
+          const next = run(env);
+          await next.started();
+          await waitForRunListener(userDataDir);
+          await expect.poll(() => mac.told().length, { timeout: 90_000 }).toBe(1);
+          // The System resource scheduler is off here, as on a fresh install, so there is no line to name.
+          expect(mac.told()[0]).not.toContain("heavy-run line");
+          await expect
+            .poll(() => stoppedLines(app.page).catch(() => []), { timeout: 60_000 })
+            .toHaveLength(1);
+          await expect
+            .poll(() => JSON.parse(readFileSync(join(userDataDir, MEMORY_STOPS_FILE), "utf8")))
+            .toEqual({ version: 1, untold: [] });
+          next.child.kill("SIGTERM");
+          await next.exited;
+        });
+    } finally {
+      await app.close();
+    }
+  },
+);
+
+test(
+  "a computer that runs work stops the command while its home is out of reach, and the crewmate hears it once the home is back",
+  {
+    tag: MAC_ONLY_TAG,
+  },
+  async () => {
+    test.setTimeout(300_000);
+    const mac = await fixture();
+    const userDataDir = scratchDir("infinitary-memory-limit-home-");
+    // Each computer has a key of its own, which the stand-in model answers.
+    const model = starterFor("xai", "medium");
+    const catalog = JSON.parse(mockModelsJson(mac.provider.port));
+    catalog.providers.xai = {
+      ...catalog.providers[MOCK_PROVIDER_ID],
+      models: [{ id: model, name: "Mock Grok", input: ["text", "image"] }],
+    };
+    const modelsJson = JSON.stringify(catalog);
+    const me = user();
+    for (const [dir, id] of [
+      [userDataDir, "acct_home"],
+      [me.dataDir, "acct_there"],
+    ] as const) {
+      seedAccountStore(dir, "xai", id);
+      seedAccountAuth(dir, "xai", id, { xai: { type: "api_key", key: `disposable-${id}` } });
+      seedAccountRegistry(dir, [
+        { id, providerId: "xai", kind: "api_key", label: id, enabled: true, createdAt: 1 },
+      ]);
+    }
+    seedWorkModelCatalog(me.dataDir, modelsJson);
+    const env = { INFINITARY_CONNECTION_LOOPBACK_PORT: String(await claimedPort()) };
+    const home = () =>
+      launchApp({
+        userDataDir,
+        reuseMockProvider: mac.provider,
+        modelsJson: () => modelsJson,
+        env,
+      });
+
+    let app = await home();
+    try {
+      const { link } = await app.page.evaluate(() =>
+        window.infinitary.devices.invite({ kind: "work" }),
+      );
+      const joined = await joinHome({
+        text: link,
+        dataDir: me.dataDir,
+        io: { say: () => {}, ask: async () => "yes" },
+        device: { name: COMPUTER, user: BUILDER },
+        timeoutMs: 20_000,
+      });
+      if (!joined.ok) throw new Error(joined.reason);
+      work(["run"], { ...me.env, ...mac.env });
+      await expect
+        .poll(
+          async () =>
+            (await app.page.evaluate(() => window.infinitary.devices.list())).find(
+              (device) => device.name === COMPUTER,
+            )?.inReach,
+          { timeout: 60_000 },
+        )
+        .toBe(true);
+      await commission(app.page, `${MEMORY_COMMAND_MARKER} ${MEMORY_COMMAND_PLACE}`);
+      await mac.holds();
+
+      await app.close();
+      await mac.ends();
+      const untold = () =>
+        JSON.parse(readFileSync(join(me.dataDir, MEMORY_STOPS_FILE), "utf8")).untold.length;
+      expect(untold()).toBe(1);
+      expect(mac.told()).toEqual([]);
+
+      app = await home();
+      await expect.poll(() => mac.told().length, { timeout: 90_000 }).toBe(1);
+      expect(mac.told()[0]).toContain(`${STOPPED} `);
+      await expect.poll(untold, { timeout: 30_000 }).toBe(0);
+      await expect.poll(() => stoppedLines(app.page), { timeout: 60_000 }).toHaveLength(1);
+      await picture(app.page, "stopped-on-another-computer");
+    } finally {
+      await app.close();
+    }
+  },
+);

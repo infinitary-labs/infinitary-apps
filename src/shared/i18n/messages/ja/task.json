@@ -48,6 +48,10 @@
   },
   "taskChecksIncomplete": "取得が不完全",
   "taskChecksMergedOutside": "アプリの外でマージ済み",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names}は準備完了にすると開始"
+  },
   "taskChecksNeedsDecision": "判断が必要",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -86,6 +90,11 @@
   "taskChecksSkippedCount": {
     "plural": "count",
     "other": "スキップ {count}件"
+  },
+  "taskChecksStartOnReady": "準備完了にすると開始",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "準備完了にすると開始 {count}件"
   },
   "taskChecksTimedOut": "タイムアウト",
   "taskChecksTimedOutCount": {

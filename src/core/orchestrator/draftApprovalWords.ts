@@ -17,12 +17,20 @@ export function draftOnlyWords(review: NonNullable<TaskDelivery["draftHandoff"]>
  * rules let approve where it asks no one by itself; that no one would be
  * asked, so the captain may name someone; or, when the host could
  * not say, only that it sends it. A sign-in the host lets merge past the
- * review merges at once, as a draft already approved does. With the
+ * review merges without waiting for it, once the checks marking it ready
+ * starts pass (`checksToCome`), as a draft already approved does. With the
  * project's switch off since the draft was opened, only the host's own rules
  * can still hold it.
  */
-export function draftApprovalWords(review: KeptPullReview | undefined, gateOn: boolean): Said {
-  if (review?.signInMaySkip) return said("settleApprovalDraftSignInMaySkip");
+export function draftApprovalWords(
+  review: KeptPullReview | undefined,
+  gateOn: boolean,
+  checksToCome: boolean,
+): Said {
+  if (review?.signInMaySkip)
+    return said(
+      checksToCome ? "settleApprovalDraftSignInMaySkipChecks" : "settleApprovalDraftSignInMaySkip",
+    );
   if (!gateOn) return said("settleApprovalDraftSwitchOff");
   if (review?.projectRule && review.state === "approved")
     return said("settleApprovalDraftApproved");

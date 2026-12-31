@@ -1111,7 +1111,17 @@ export class ChangeChecks {
           headSha: checked.change.headSha,
           ...(checked.change.number !== undefined ? { prNumber: checked.change.number } : {}),
           items: checks.map(
-            ({ name, state, manual, expected, failureAllowed, queued, queuedAt, awaited }) => ({
+            ({
+              name,
+              state,
+              manual,
+              expected,
+              failureAllowed,
+              queued,
+              queuedAt,
+              awaited,
+              onReady,
+            }) => ({
               name,
               state,
               ...(manual ? { manual } : {}),
@@ -1120,6 +1130,7 @@ export class ChangeChecks {
               ...(queued && state === "pending" ? { queued } : {}),
               ...(queued && state === "pending" && queuedAt !== undefined ? { queuedAt } : {}),
               ...(awaited ? { awaited } : {}),
+              ...(onReady ? { onReady } : {}),
             }),
           ),
           absenceDeclared: this.absenceDeclared(task, checked),

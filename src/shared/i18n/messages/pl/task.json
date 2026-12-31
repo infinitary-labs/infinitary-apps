@@ -63,6 +63,13 @@
   },
   "taskChecksIncomplete": "odczyt niepełny",
   "taskChecksMergedOutside": "scalono poza aplikacją",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "one": "{names} uruchomi się po oznaczeniu jako gotowe",
+    "few": "{names} uruchomią się po oznaczeniu jako gotowe",
+    "many": "{names} uruchomią się po oznaczeniu jako gotowe",
+    "other": "{names} uruchomią się po oznaczeniu jako gotowe"
+  },
   "taskChecksNeedsDecision": "wymaga decyzji",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -122,6 +129,14 @@
     "few": "{count} pominięte",
     "many": "{count} pominiętych",
     "other": "{count} pominiętej"
+  },
+  "taskChecksStartOnReady": "uruchomi się po oznaczeniu jako gotowe",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "one": "{count} uruchomi się po oznaczeniu jako gotowe",
+    "few": "{count} uruchomią się po oznaczeniu jako gotowe",
+    "many": "{count} uruchomi się po oznaczeniu jako gotowe",
+    "other": "{count} uruchomi się po oznaczeniu jako gotowe"
   },
   "taskChecksTimedOut": "przekroczyła limit czasu",
   "taskChecksTimedOutCount": {

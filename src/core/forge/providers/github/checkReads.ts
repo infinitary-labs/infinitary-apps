@@ -1,6 +1,7 @@
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import { checkSnapshotSummary, noCheckRan } from "@shared/checkSnapshot";
 import { awaitingWorkflows, type HostWorkflow, mayStillRegister } from "../../awaitedWorkflows";
+import type { DraftRun, DraftRuns, ReadyWorkflow } from "../../draftRuns";
 import {
   allowanceResetOf,
   checkTimes,
@@ -12,6 +13,7 @@ import {
   isTransientForgeFailure,
 } from "../../forge";
 import { type BranchCheckRules, readBranchCheckRules } from "./branchRules";
+import { mayBeJob, type StartsOnReady, startsOnReady } from "./readyWorkflows";
 
 export type CheckRunJson = {
   id?: number;
@@ -101,6 +103,13 @@ const REPLACED_BY_NEWER_RUN = "Canceling since a higher priority waiting request
  */
 export const REPLACED_RUN_WAIT_MS = 10 * 60_000;
 
+/**
+ * How long a version just marked ready may still read as a draft before that counts as a person
+ * returning it to one: GitHub's reads can trail its writes, and a run ready started must not be
+ * kept as one of the draft's.
+ */
+const READY_SETTLES_MS = 60_000;
+
 type RunRepository = { id?: number; full_name?: string };
 
 type BranchRequest = {
@@ -141,7 +150,12 @@ type CheckReads = {
   ) => Promise<{ items: T[]; complete: boolean }>;
   /** When the app first read a pull request at a version, this reading included; absent, no run is waited for. */
   firstRead?: (version: string, now: number) => Promise<number>;
+  /** What each version ran as a draft; absent, a version just marked ready is read as any other. */
+  draftRuns?: Pick<DraftRuns, "of" | "keep">;
 };
+
+/** A pull request as the reads around marking it ready need it. */
+type ReadyPull = { draft?: boolean; head: { sha: string }; merge_commit_sha?: string | null };
 
 /** Whether the change is a batch the app formed, by the one asking or by the app's own branch name. */
 const ofBatch = (change: ForgeChange) =>
@@ -294,15 +308,135 @@ export class GitHubChecks {
       statuses.complete &&
       workflowRuns !== null &&
       (workflowRuns.total_count ?? workflows.length) <= workflows.length;
+    const around =
+      complete && movedPast === undefined && change.number !== undefined && !ofBatch(change)
+        ? await this.aroundReady(change, change.number, read, scoped, runs.items)
+        : { items: read, notYet: [] };
     return {
       items:
         firstRead !== undefined && complete
-          ? await this.withAwaitedRuns(read, scoped, head, firstRead)
-          : read,
+          ? await this.withAwaitedRuns(around.items, scoped, head, firstRead, around.notYet)
+          : around.items,
       ...(problem ? { problem } : {}),
       ...(unowned ? { jobs: unowned } : {}),
       complete,
     };
+  }
+
+  /**
+   * The reading of a pull request that is or was a draft (docs/forge.md, "Checks that start on
+   * ready"). A draft's says which checks marking it ready starts, and `notYet` names the workflows
+   * nothing else starts, which it must not wait for. Once ready, a pending row stands for each
+   * workflow ready starts until a run the draft did not have stands for it.
+   */
+  private async aroundReady(
+    change: ForgeChange,
+    number: number,
+    items: ForgeCheck[],
+    scoped: SuiteRunJson[],
+    checks: CheckRunJson[],
+  ): Promise<{ items: ForgeCheck[]; notYet: StartsOnReady[] }> {
+    const { draftRuns } = this.options;
+    const version = `${number} ${change.headSha}`;
+    let kept = await draftRuns?.of(version);
+    if (!draftRuns || (!change.draft && !kept)) return { items, notYet: [] };
+    if (change.draft || !kept?.ready) {
+      const pull = (await this.options.read(
+        `${this.options.repoPath}/pulls/${number}`,
+      )) as ReadyPull;
+      if (pull.head.sha !== change.headSha) return { items, notYet: [] };
+      const starts =
+        (await startsOnReady(
+          this.options.repoPath,
+          pull.merge_commit_sha ?? change.headSha,
+          this.options.read,
+        )) ?? [];
+      const now = Date.now();
+      const keep = (entry: DraftRun) =>
+        draftRuns.keep(version, entry).catch((caught: unknown) => {
+          console.warn("[forge] could not keep what a draft ran:", caught);
+        });
+      if (pull.draft) {
+        if (!kept?.ready || now - kept.ready.at >= READY_SETTLES_MS)
+          await keep({ runs: idsOf(scoped) });
+        return {
+          items: withStartsOnReady(items, starts, scoped),
+          notYet: starts.filter((start) => start.onlyReady),
+        };
+      }
+      // Marked ready where the project lives: the runs read while it was a draft are the draft's.
+      const runs = kept?.runs ?? idsOf(scoped);
+      kept = { runs, ready: { at: now, starts: awaitedOnReady(starts, runs, scoped, checks) } };
+      await keep(kept);
+    }
+    if (!kept.ready) return { items, notYet: [] };
+    const { at, starts } = kept.ready;
+    const drafts = new Set(kept.runs);
+    const waiting = starts.filter(
+      (start) =>
+        !standsForReady(start, scoped, drafts, checks) &&
+        // Past the wait nothing tells a workflow whose paths leave the version out from one still
+        // to come, but a check it skipped on the draft never passes in its place.
+        (mayStillRegister(at, Date.now()) || start.skipped),
+    );
+    return {
+      items: [
+        ...items,
+        ...waiting.map(({ path, event, name }): ForgeCheck => {
+          const workflow = scoped.find((run) => isRunOf(run, { path, event }))?.workflow_id;
+          return {
+            // i18n-exempt: a check row named as the host's own unfinished run rows are
+            name: `${name} (not started)`,
+            state: "pending",
+            awaited: true,
+            summary: true,
+            ...(workflow !== undefined ? { workflow } : {}),
+            workflowName: name,
+            event,
+          };
+        }),
+      ],
+      notYet: [],
+    };
+  }
+
+  /**
+   * Keeps what a draft ran and what marking it ready starts, before the ready request goes out.
+   * It throws where either cannot be read or kept: a merge after a ready request nobody could
+   * account for would pass on the draft's skipped checks.
+   */
+  async beforeReady(change: ForgeChange, number: number, pull: ReadyPull): Promise<void> {
+    const { draftRuns, repoPath, place, read, pages } = this.options;
+    if (!draftRuns) return;
+    const head = change.headSha;
+    const sha = encodeURIComponent(head);
+    const listed = (await read(`${repoPath}/actions/runs?head_sha=${sha}&per_page=100`).catch(
+      (caught: unknown) => {
+        // A server without Actions has no runs to list. A reading there is never complete, so a
+        // list hidden this way still passes nothing.
+        if (caught instanceof ForgeError && caught.failure === "not-found") return null;
+        throw caught;
+      },
+    )) as { workflow_runs?: SuiteRunJson[] } | null;
+    const all = listed?.workflow_runs ?? [];
+    const starts = await startsOnReady(repoPath, pull.merge_commit_sha ?? head, read);
+    if (!starts)
+      throw new ForgeError(
+        "permission",
+        `${place} refused the project's workflow files, which say which checks start once the pull request is ready.`,
+      );
+    const checks = starts.length
+      ? await pages<CheckRunJson>(
+          `${repoPath}/commits/${sha}/check-runs`,
+          (page) => (page as { check_runs?: CheckRunJson[] }).check_runs ?? [],
+        )
+      : { items: [] };
+    const runs = idsOf(all);
+    const own = (await this.scopeWorkflows(change, head, all)).runs;
+    await draftRuns.keep(`${number} ${head}`, {
+      runs,
+      ready: { at: Date.now(), starts: awaitedOnReady(starts, runs, own, checks.items) },
+    });
   }
 
   /**
@@ -314,13 +448,15 @@ export class GitHubChecks {
    * costs no read more. An empty reading is left empty, since it is pending
    * by itself and only a declaration ends it. One where a required check has
    * not reported gets the rows too: that check alone arms no watch, and the
-   * rows keep one standing until the run is there.
+   * rows keep one standing until the run is there. A draft waits for no
+   * workflow in `notYet`, which only marking it ready starts.
    */
   private async withAwaitedRuns(
     items: ForgeCheck[],
     scoped: SuiteRunJson[],
     head: string,
     firstRead: number,
+    notYet: readonly StartsOnReady[],
   ): Promise<ForgeCheck[]> {
     if (!mayStillRegister(firstRead, Date.now())) return items;
     const reported = items.filter((item) => item.expected !== true);
@@ -337,7 +473,8 @@ export class GitHubChecks {
       // A run that ended before any job leaves no row, yet it was created.
       .filter(
         (run) =>
-          !scoped.some((own) => own.workflow_id === run.workflow_id && own.event === run.event),
+          !scoped.some((own) => own.workflow_id === run.workflow_id && own.event === run.event) &&
+          !notYet.some((start) => isRunOf(run, start)),
       )
       .map(
         (run): HostWorkflow => ({
@@ -1060,6 +1197,104 @@ function jobless(scoped: SuiteRunJson[], checks: CheckRunJson[]): ForgeCheck[] {
       },
     ];
   });
+}
+
+const idsOf = (runs: readonly SuiteRunJson[]) => runs.flatMap(({ id }) => id ?? []);
+
+/** Whether a run is of the workflow at `path`; GitHub adds the ref to a path from elsewhere. */
+function isRunOf(run: SuiteRunJson, workflow: { path: string; event: string }): boolean {
+  return run.event === workflow.event && run.path?.split("@")[0] === workflow.path;
+}
+
+const hasCheck = (
+  run: SuiteRunJson,
+  checks: readonly CheckRunJson[],
+  is: (check: CheckRunJson) => boolean = () => true,
+) => checks.some((check) => check.check_suite?.id === run.check_suite_id && is(check));
+const skipped = (check: CheckRunJson) => check.conclusion === "skipped";
+
+/**
+ * The workflows a merge waits for once the draft that had `drafts` is ready. One a push starts
+ * too, with no run beside the draft's other runs of that event, was left out by its own paths or
+ * branches, which ready does not change.
+ */
+function awaitedOnReady(
+  starts: readonly StartsOnReady[],
+  drafts: readonly number[],
+  scoped: readonly SuiteRunJson[],
+  checks: readonly CheckRunJson[],
+): ReadyWorkflow[] {
+  const before = scoped.filter((run) => run.id !== undefined && drafts.includes(run.id));
+  return starts.flatMap((start) => {
+    const own = before.filter((run) => isRunOf(run, start));
+    if (!own.length && start.onPush && before.some((run) => run.event === start.event)) return [];
+    return [
+      {
+        path: start.path,
+        event: start.event,
+        name: start.name,
+        late: !own.length && !start.onlyReady,
+        skipped: own.some((run) => hasCheck(run, checks, skipped)),
+      },
+    ];
+  });
+}
+
+/** Whether a run the draft did not have stands for a workflow ready starts, going or finished. */
+function standsForReady(
+  start: ReadyWorkflow,
+  scoped: readonly SuiteRunJson[],
+  drafts: ReadonlySet<number>,
+  checks: readonly CheckRunJson[],
+): boolean {
+  const own = scoped.filter(
+    (run) => run.id !== undefined && !drafts.has(run.id) && isRunOf(run, start),
+  );
+  if (start.late && own.length === 1 && own.every((run) => hasCheck(run, checks, skipped)))
+    return false;
+  return own.some(
+    (run) =>
+      run.status !== "completed" ||
+      hasCheck(run, checks) ||
+      run.conclusion === "startup_failure" ||
+      run.conclusion === "action_required",
+  );
+}
+
+/**
+ * A draft's reading with `onReady` on each check marking it ready starts: those of a workflow that
+ * ran on the draft and starts again, those of a workflow nothing else starts, and a required one that has not
+ * reported where a job ready starts may be it, which could otherwise never report before the press.
+ */
+function withStartsOnReady(
+  items: readonly ForgeCheck[],
+  starts: readonly StartsOnReady[],
+  scoped: readonly SuiteRunJson[],
+): ForgeCheck[] {
+  if (!starts.length) return [...items];
+  const restarted = new Set(
+    idsOf(scoped.filter((run) => starts.some((start) => isRunOf(run, start)))),
+  );
+  const read = items.map((item): ForgeCheck => {
+    if (item.run !== undefined && restarted.has(item.run)) return { ...item, onReady: true };
+    if (item.expected && starts.some(({ jobs }) => jobs.some((job) => mayBeJob(job, item.name))))
+      return { name: item.name, state: "skipped", awaited: true, onReady: true };
+    return item;
+  });
+  for (const { name, event, jobs, onlyReady } of starts)
+    for (const job of onlyReady ? jobs : []) {
+      const row = job.includes("${{") ? name : job;
+      if (!read.some((item) => item.onReady && item.name === row))
+        read.push({
+          name: row,
+          state: "skipped",
+          awaited: true,
+          onReady: true,
+          workflowName: name,
+          event,
+        });
+    }
+  return read;
 }
 
 /** The runs of `run`'s workflow that the same event started after it at this version. */

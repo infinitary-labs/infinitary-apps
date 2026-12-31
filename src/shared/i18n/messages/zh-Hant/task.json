@@ -48,6 +48,10 @@
   },
   "taskChecksIncomplete": "讀取不完整",
   "taskChecksMergedOutside": "已在 Infinitary 之外合併",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names} 在標記為就緒後啟動"
+  },
   "taskChecksNeedsDecision": "需要決定",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -86,6 +90,11 @@
   "taskChecksSkippedCount": {
     "plural": "count",
     "other": "{count} 項已略過"
+  },
+  "taskChecksStartOnReady": "標記為就緒後啟動",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "{count} 項在標記為就緒後啟動"
   },
   "taskChecksTimedOut": "已逾時",
   "taskChecksTimedOutCount": {

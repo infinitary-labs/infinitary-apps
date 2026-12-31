@@ -58,6 +58,12 @@
   },
   "taskChecksIncomplete": "leitura incompleta",
   "taskChecksMergedOutside": "mesclada fora do app",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "one": "{names} começa quando for marcada como pronta",
+    "many": "{names} começam quando for marcada como pronta",
+    "other": "{names} começam quando for marcada como pronta"
+  },
   "taskChecksNeedsDecision": "precisa de uma decisão",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -110,6 +116,13 @@
     "one": "{count} pulada",
     "many": "{count} puladas",
     "other": "{count} puladas"
+  },
+  "taskChecksStartOnReady": "começa quando for marcada como pronta",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "one": "{count} começa quando for marcada como pronta",
+    "many": "{count} começam quando for marcada como pronta",
+    "other": "{count} começam quando for marcada como pronta"
   },
   "taskChecksTimedOut": "com tempo esgotado",
   "taskChecksTimedOutCount": {

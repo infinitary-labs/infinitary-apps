@@ -48,6 +48,10 @@
   },
   "taskChecksIncomplete": "读取不完整",
   "taskChecksMergedOutside": "已在应用之外合并",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names} 在标记为就绪后启动"
+  },
   "taskChecksNeedsDecision": "需要决定",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -86,6 +90,11 @@
   "taskChecksSkippedCount": {
     "plural": "count",
     "other": "{count} 项已跳过"
+  },
+  "taskChecksStartOnReady": "标记为就绪后启动",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "{count} 项在标记为就绪后启动"
   },
   "taskChecksTimedOut": "已超时",
   "taskChecksTimedOutCount": {

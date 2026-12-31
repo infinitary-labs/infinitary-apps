@@ -613,9 +613,10 @@ describe("a merge card's Approval state (INF-8759)", () => {
 describe("a merge card's review draft (INF-8759 piece 2)", () => {
   const now = Date.parse("2026-11-30T18:00:00Z");
   const at = { number: 412, head: HEAD, at: now - 60_000 };
-  const line = (delivery: {
+  const wordsOf = (delivery: {
     reviewDraft?: { number: number; draft: boolean };
     pullReview?: Parameters<typeof seedDelivery>[2]["pullReview"];
+    checks?: Parameters<typeof seedDelivery>[2]["checks"];
   }) => {
     const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
     seedTask(tasks, {
@@ -647,6 +648,10 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
         ?.replace(/<svg.*?<\/svg>/, "")
         .replace(/<[^>]*>/g, "")
         .trim();
+    return words;
+  };
+  const line = (delivery: Parameters<typeof wordsOf>[0]) => {
+    const words = wordsOf(delivery);
     return { change: words("change"), approval: words("approval") };
   };
   const draft = { number: 412, draft: true };
@@ -709,6 +714,32 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
       }).approval,
     ).toBe(
       "Approval your click marks it ready and merges at once; your sign-in may merge without a review",
+    );
+  });
+
+  // #3747: the card says which checks the click starts instead of "Checks passed", and never that
+  // a merge which waits for them goes at once.
+  it("names the checks the click starts, and says the merge waits for them", () => {
+    const strip = (names: string[]) =>
+      wordsOf({
+        reviewDraft: draft,
+        pullReview: { state: "required", asks: [{ name: "alice" }], signInMaySkip: true, ...at },
+        checks: {
+          headSha: HEAD,
+          items: [
+            { name: "label", state: "success", onReady: true },
+            ...names.map((name) => ({ name, state: "skipped" as const, onReady: true as const })),
+          ],
+          absenceDeclared: false,
+        },
+      });
+    expect(strip(["lint", "test"])("checks")).toBe("Checks lint and test start once marked ready");
+    expect(strip(["lint", "test"])("approval")).toBe(
+      "Approval your click marks it ready, then merges once its checks pass; your sign-in may merge without a review",
+    );
+    expect(strip(["lint"])("checks")).toBe("Checks lint starts once marked ready");
+    expect(strip(["lint", "test", "build", "docs"])("checks")).toBe(
+      "Checks 4 start once marked ready",
     );
   });
 

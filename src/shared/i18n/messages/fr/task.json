@@ -58,6 +58,12 @@
   },
   "taskChecksIncomplete": "lecture incomplète",
   "taskChecksMergedOutside": "fusionnée en dehors de l’app",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "one": "{names} démarre une fois marquée prête",
+    "many": "{names} démarrent une fois marquée prête",
+    "other": "{names} démarrent une fois marquée prête"
+  },
   "taskChecksNeedsDecision": "en attente de décision",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -110,6 +116,13 @@
     "one": "{count} ignorée",
     "many": "{count} ignorées",
     "other": "{count} ignorées"
+  },
+  "taskChecksStartOnReady": "démarre une fois marquée prête",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "one": "{count} démarre une fois marquée prête",
+    "many": "{count} démarrent une fois marquée prête",
+    "other": "{count} démarrent une fois marquée prête"
   },
   "taskChecksTimedOut": "expirée",
   "taskChecksTimedOutCount": {

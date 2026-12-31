@@ -19,8 +19,8 @@ import {
   CHECKS_ABSENT_WORDS,
   CHECKS_UNREADABLE_WORDS,
   checkQueuedWords,
+  checkSnapshotCardSaid,
   checkSnapshotState,
-  checkSnapshotStateSaid,
   currentCheckSummary,
   currentCheckTally,
   ownChecks,
@@ -621,7 +621,7 @@ export class SettleFacts {
         : queued
           ? queuedInCiForSaid(span.startedAt, now)
           : reading
-            ? checkSnapshotStateSaid(reading)
+            ? checkSnapshotCardSaid(reading)
             : countsSaid;
       const age =
         span?.finishedAt != null
@@ -703,11 +703,14 @@ export class SettleFacts {
     const draft = sendOnly || offersReviewDraft(factsDelivery);
     if (draft) {
       const kept = offeredDraftReview(factsDelivery);
+      const checksToCome = own?.checks?.items.some((item) => item.onReady) === true;
       state(
         "approval",
         "idle",
         saidMark(said("settleApprovalLabel")),
-        saidMark(sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn)),
+        saidMark(
+          sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn, checksToCome),
+        ),
       );
     } else if (approval) {
       const who = reviewWho(approval);

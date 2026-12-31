@@ -35,6 +35,22 @@ describe("the checks' one state as a fact", () => {
     [reading([]), "none reported", "keine gemeldet"],
     [reading([], { complete: false }), "reading incomplete", "unvollständig gelesen"],
     [reading([{ name: linux, state: "skipped" }]), "skipped", "übersprungen"],
+    // #3747: what marking a draft ready starts is still to come, whatever passed on the draft.
+    [
+      reading([
+        { name: "label", state: "success", onReady: true },
+        { name: "lint", state: "skipped", onReady: true },
+        { name: "test", state: "skipped", onReady: true },
+      ]),
+      "2 start once marked ready",
+      "2 starten, sobald er bereit ist",
+    ],
+    [
+      reading([{ name: "lint", state: "skipped", onReady: true }]),
+      "1 starts once marked ready",
+      "1 startet, sobald er bereit ist",
+    ],
+    [reading([{ name: "label", state: "success", onReady: true }]), "passed", "erfolgreich"],
     [reading([{ name: linux, state: "success" }]), "passed", "erfolgreich"],
     [
       reading([

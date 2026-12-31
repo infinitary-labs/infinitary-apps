@@ -1945,6 +1945,47 @@ GitHub gives no time for a push, so the app keeps when it first read each versio
 
 Evidence: `src/core/forge/providers/github/checkReads.awaitedRuns.bounded.test.ts` and `src/core/forge/firstReads.test.ts`.
 
+### Checks that start on ready
+
+Many projects skip checks on a draft and run them once it is marked ready (`ready_for_review`).
+GitHub creates those runs some time after the ready request, and until then the version holds only what the draft ran, with its skipped checks beside the passed ones.
+Read alone, that passed, and the merge went out before any of them ran (#3747).
+So the app works out what ready starts, and waits for it (`GitHubChecks.aroundReady`):
+
+- Which workflows:
+  those whose file names `ready_for_review` among the types of `pull_request`,
+  read at the pull request's test merge,
+  or of `pull_request_target`,
+  read on the default branch (`readyWorkflows.ts`).
+  GitHub's default types leave it out, so a project that names it nowhere waits for nothing.
+- Which runs are new:
+  each reading of a draft keeps the ids of its runs,
+  and `markReady` keeps them once more,
+  with the workflows and the time,
+  just before its request goes out (`DraftRuns`,
+  `userData/forges/draft-runs.json`;
+  `docs/saved-data/draft-runs.md`).
+  A run with an id the draft did not have is ready's; no clock decides it.
+  Where a person marks the draft ready on GitHub, the first reading that finds it ready takes the last draft reading's ids.
+- Until each such workflow has a new run, a pending row `<workflow> (not started)`, marked `awaited`, holds the reading, and so a kept merge waits on `checks` and goes by itself once they pass.
+  Ten minutes after ready (`WORKFLOWS_WAIT_MS`) the row goes, since a workflow whose paths or branches leave the version out never starts.
+  It stays where the workflow skipped a check on the draft: nothing then stands in that check's place.
+- A workflow that every push starts too, with no run on a draft that has another `pull_request` run, was left out by its paths or branches, and is not waited for.
+- `markReady` sends nothing where GitHub refuses the runs or the workflow files, or where the ids cannot be written: nobody could tell the draft's checks from ready's afterwards.
+- While the pull request is a draft, a check of such a workflow is marked `onReady`: each one it ran, each job of a workflow only ready starts, and a required check one of those jobs may report.
+  A skipped one holds no card and never reads passed: the strip says "lint and test start once marked ready", or how many where more than three, and the phones say how many.
+
+A workflow another repository requires through an organization's rule set is not in the project's files, so its run on ready is not known in advance.
+A pull request the app never read as a draft counts every run it has as ready's own.
+GitLab's and Bitbucket's readers do not look for checks that start on ready.
+Evidence:
+`checkReads.draftReady.bounded.test.ts` (every order of draft reading,
+ready,
+run and restart its lists name,
+on the real reader),
+`readyWorkflows.test.ts` (which files start on ready),
+`draftRuns.test.ts` (what is kept) and `settleOwners.keptMergeDraftReady.test.ts` (the kept merge).
+
 ## A project with no checks
 
 A project whose pull requests run no checks is a recorded fact on the project, not something each change declares again (INF-2114).
@@ -2262,8 +2303,9 @@ that the click sends it for review.
 A draft someone already approved says so and keeps "Merge the pull request";
 one opened before the switch was turned off keeps those words too,
 and says the click marks it ready and merges it unless its host still requires an approval.
-A sign-in the host lets merge without the review keeps "Merge the pull request", and its click marks the draft ready and merges at once (the captain's answer to INF-8780).
-Checks that skip drafts leave the reading empty, so the card goes up then too (`pendingCiGate`), and the merge waits for them once the click made the draft ready.
+A sign-in the host lets merge without the review keeps "Merge the pull request", and its click marks the draft ready and merges without waiting for the review (the captain's answer to INF-8780).
+Checks that skip drafts leave the reading with no check that ran, so the card goes up then too (`pendingCiGate`).
+Whatever the sign-in, the merge waits for the checks ready starts ("Checks that start on ready"), and the strip names them.
 
 The click marks the draft ready through the host's ready step (`Forge.markReady`) before anything else the merge checks (`ChangeMerge.sendForReview`): only the task's own draft, under the captain's kept approval, at most once per approval.
 The captain's approval, its newer words and the approved version are read once more in the host's last step before the request goes out, and a change there sends nothing.

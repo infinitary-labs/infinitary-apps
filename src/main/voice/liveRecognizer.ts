@@ -176,8 +176,7 @@ export async function loadLiveRecognizer(
       const steps = encoded.dims[2] as number;
       predicted ??= await predict(blank);
       for (let step = 0; step < steps; step++) {
-        const at = new Float32Array(ENCODER_WIDTH);
-        for (let i = 0; i < ENCODER_WIDTH; i++) at[i] = values[i * steps + step] as number;
+        const at = new Float32Array(ENCODER_WIDTH).map((_, i) => values[i * steps + step] ?? 0);
         const sound = new Tensor("float32", at, [1, ENCODER_WIDTH, 1]);
         for (let n = 0; n < MAX_TOKENS_PER_FRAME; n++) {
           const scores = await joiner.run({ encoder_outputs: sound, decoder_outputs: predicted });
@@ -198,12 +197,8 @@ export async function loadLiveRecognizer(
   };
 }
 
-function highest(scores: Float32Array): number {
-  let best = 0;
-  for (let i = 1; i < scores.length; i++)
-    if ((scores[i] as number) > (scores[best] as number)) best = i;
-  return best;
-}
+const highest = (scores: Float32Array) =>
+  scores.reduce((best, score, i) => (score > (scores[best] as number) ? i : best), 0);
 
 /** A tag naming the language heard, such as `<en-US>`, which is no word. */
 const LANGUAGE_TAG = /^<[a-z]{2,3}(-[A-Z]{2})?>$/;

@@ -505,8 +505,7 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
   From an empty field the text row folds away, so the pill is the one-row waveform it always was.
 - The words show as they are said, about 0.4 seconds behind the voice on an M4 (`docs/architecture.md` section 8, "Words while the person talks").
   Whisper's reading of each piece takes their place a few seconds later.
-  The recording ends when its last live words are in, or Whisper's where the live model stopped answering.
-  Whisper's last corrections land in the draft about 2 seconds after that, while the person may already be typing.
+  Its last corrections land in the draft about 2 seconds after the recording ends, while the person may already be typing.
 - The field reports its caret (`onSelect`, blur) into `inputCaret`.
   A recording's words stand in one place in the draft (`DictatedDraft`, `src/renderer/src/voice/dictatedDraft.ts`), which starts at the caret and is written again as more are heard and corrected.
   `insertVoiceTranscript(draft, caret, transcript)` writes them,

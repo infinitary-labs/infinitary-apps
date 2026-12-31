@@ -30,9 +30,8 @@ const PRE_ROLL_MS = 300;
  * Continuous microphone capture for hold-to-talk. Opens
  * the mic once and keeps a short rolling pre-roll buffer of raw PCM;
  * `beginCapture`/`endCapture` bracket the utterance and prepend the
- * pre-roll. Its sound is handed out as it comes (`onSound`), a long one
- * also in pieces (`onPiece`), and the recording guard ends it
- * (`onLimitReached`). Capture runs in an AudioWorklet on the audio thread so a busy
+ * pre-roll. A long utterance is handed out in pieces as it goes
+ * (`onPiece`), and the recording guard ends it (`onLimitReached`). Capture runs in an AudioWorklet on the audio thread so a busy
  * main thread cannot drop samples; frames arrive as Float32 PCM. Audio
  * lives only in these in-memory buffers and is discarded after
  * transcription - it never touches disk (decision D-13).

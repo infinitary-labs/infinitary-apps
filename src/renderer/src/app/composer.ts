@@ -618,8 +618,8 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           },
         );
       };
-      // Live words are all there a moment after the release, so a send in
-      // that moment waits for the last of them.
+      // The last piece is still being read for a moment after the release,
+      // so a send in that moment waits for its words.
       if (recordingIntoMain(get()) || wordsComing(get(), null)) {
         void get().afterWords(null, async () => {
           // A voice send still waits for every file to be ready.

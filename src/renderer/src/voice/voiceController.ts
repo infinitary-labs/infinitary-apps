@@ -26,7 +26,7 @@ export type Listening = {
   onHeard: (piece: number, words: string) => void;
   /** What Whisper made of a whole piece, in the order they were spoken. A piece may have none. */
   onWords: (piece: number, words: string) => void;
-  /** A piece before the last whose words never came, and why; listening goes on. */
+  /** A piece before the last could not be transcribed, and why; listening goes on. */
   onPieceFailed: (error: unknown) => void;
   /** A send waits for the words, so abandoning them drops nothing while it does. */
   awaited?: () => boolean;
@@ -235,9 +235,8 @@ class VoiceController {
   }
 
   /**
-   * Ends the capture. Settles once every word is in; Whisper may still
-   * correct live ones after that. Fails when the last piece could not be
-   * transcribed.
+   * Ends the capture. Settles once every word is in, and fails when the
+   * last piece could not be transcribed.
    */
   async finish(held = false): Promise<void> {
     // A stop before getUserMedia resolves still cancels the pending start.

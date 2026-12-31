@@ -799,7 +799,7 @@ Persistence:
 - **Words while the person talks** (outside issue #2389):
   Whisper takes 2 to 2.5 s for a piece on an M4 almost whatever its length, so its words alone trail the voice by several seconds.
   A second, smaller model hears the sound as it is spoken, and its words show about 0.4 s behind the voice on an M4 (`src/main/voice/liveRecognizer.ts`).
-  Whisper still reads every piece once it is cut off, and its words take the live ones' place, so what stays has Whisper's accuracy, punctuation and languages.
+  Whisper still reads every piece once it is cut off, and its words take the live ones' place, unless they are only a stock phrase, so what stays has Whisper's accuracy, punctuation and languages.
   The live model is NVIDIA's Nemotron 3.5 ASR Streaming 0.6B in sherpa-onnx's int8 export, under the OpenMDW-1.1 license, and hears the language itself, among 40 locales.
   It keeps what it heard in its caches, so a third of a second of new sound costs the same at any point of a recording.
   It runs on two processor threads, at about a seventh of the time the sound lasts on an M4, and leaves the graphics card to Whisper.
@@ -807,11 +807,9 @@ Persistence:
   So the live model has a voice helper process of its own (`VoiceHelper`), started and ended the same way, with about 1.2 GB of memory while it is loaded.
   The PCM worker posts the sound a tenth of a second at a time, and the window sends it on through `inf:voice:listen` (`LiveWords`, `src/renderer/src/voice/liveWords.ts`).
   One request is out at a time and takes everything that came in meanwhile, so a slow moment is made up and builds no queue.
-  Each answer is every word of the piece so far.
   Whisper starts to load once the live model has answered, since loading both at once kept the first words waiting.
   Live words stop when the helper ends, and past 10 s of sound waiting, as on a slow processor.
-  There are none where the live model is not downloaded or the window's worker transcribes.
-  Whisper's words are then the first to show, and its pieces end sooner (`FIRST_WORDS_CUTS`, `docs/composer.md`, "Talking for a long time").
+  There are none where the live model is not downloaded or the window's worker transcribes; pieces then end sooner (`docs/composer.md`, "Talking for a long time").
 - **A call's speech detector** runs on the CPU in the main process, beside the core that holds the call (`src/core/call/speechDetector.ts`): Silero VAD is a 2 MB model that reads a 32 ms window in under a millisecond, uses no graphics card and loads no other weights, so it needs no process of its own.
   Where `onnxruntime-node` cannot load, as on an Intel Mac, a call keeps its session open.
   The voice helper loads the same model for dictation the first time a piece's words are in doubt ("Quality guards" below).

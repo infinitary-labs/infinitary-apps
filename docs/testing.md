@@ -868,9 +868,7 @@ The captain's principle of 2026-10-28 (`docs/principles.md`): a test runs on the
 A journey needs a Mac when it skips on Linux, or when it has a step only a Mac runs; it then carries `MAC_ONLY_TAG` (`tests/e2e/tags.ts`) in its own details, `test("…", { tag: MAC_ONLY_TAG }, …)`, or a describe's around it, beside its own `test.skip` and reason.
 A unit test that needs a Mac is a file of the reviewed list in `scripts/mac-unit-tests.ts` instead (`docs/test-cohorts.md`).
 `tests/mac-unit-gates.test.ts` holds the list to that: a case behind a `runIf` or `skipIf` that runs it on macOS and not on Linux sits in a listed file, or Linux skips it and the Mac lane never runs it.
-An edited file on that list also keeps three local rounds on a Mac ("This project's rulings on tests"),
-except one that starts an installed browser,
-which no test does on a computer someone uses (`docs/testing/installed-browsers.md`).
+An edited file on that list also keeps three local rounds on a Mac ("This project's rulings on tests"), or a request's three (`docs/testing/installed-browsers.md`).
 
 Where each journey runs:
 
@@ -2418,8 +2416,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The Linux sweep | never, outside a named exception ("When to request full verification") | `source-journeys.yml` with `suite: full`, task and reason |
 | The phone check | its change selects the phone gate ("Native phone checks") | `phone.yml` with `affected: "true"`, or named `parts`; every part only with `task` and `reason` |
 | The Android check | its change touches `android/`, a phone generator or the Android check ("The Android check on request") | `android.yml` with `affected: "true"` |
-| Chosen Mac unit files | its change edits a file of `scripts/mac-unit-tests.ts` that starts an installed browser (`docs/testing/installed-browsers.md`) | `verify.yml` with `mac_only`, `mac_unit_files` naming those files, task and reason: three rounds each, no other Mac job |
-| The installed browser policy check | its change edits `src/main/host/chrome/` or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch |
+| The installed browser policy check | its change edits `src/main/host/chrome/` or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch, and for an edited Mac unit file that starts an installed browser `verify.yml` with `mac_only` and `mac_unit_files` (`docs/testing/installed-browsers.md`) |
 | The Claude managed tier check | its change edits `src/core/claude/claudeOrganizationHooks.ts`, the managed tier's reading in `src/core/claude/claudePermissionMode.ts`, the Claude SDK's version or the check's own workflow ("The Claude managed tier check on request") | `claude-managed-tier.yml` on the task's branch |
 | The replay gate | its change touches a replay trigger (`docs/replay-harness.md`, "The gate") | `replay.yml` |
 | The Linux package check | its change edits how the Linux packages are made or checked (`docs/testing/linux-package-status.md`) | `linux-packages.yml`, which no pull request starts (INF-2834) |
@@ -2813,8 +2810,7 @@ Its `mac_all` input runs every named journey on the Mac as well, every test of i
 Its `base` input, the comparison that decides which named files the change edits, is read where the checkout holds it, or else as the branch of that name where the project lives, so `main` reads `origin/main`; a base that names neither stops placement or execution with words before it runs a journey (`comparisonBase`, `scripts/journey-runs.ts`).
 It is a computer's route for journeys in CI mode ("Where the heavy checks run"), such as a journey a change is still being written against.
 Its optional `mac_runner` input selects an isolated Mac runner for that request, as `verify.yml` does, without changing shared runner variables.
-Ordinary journeys pin the built-in task browser even with an installed browser present,
-and a journey asked for Chrome stops before it starts on a Mac or Windows PC someone uses (`docs/testing/installed-browsers.md`).
+Ordinary journeys pin the built-in task browser even with an installed browser present; one asked for Chrome refuses on a computer someone uses (`docs/testing/installed-browsers.md`).
 Its `browser_engine` input set to `chrome` runs the Mac journeys with task browsers in Google Chrome (`INFINITARY_TASK_BROWSER_ENGINE`, `docs/task-browser.md` "Installed browser engines"), and the Mac job installs Google's stable Chrome where it is missing and stops before the journeys if Chrome still is not there; pair it with `platforms=mac` and `mac_all`, since the Linux jobs keep the built-in engine.
 A newer request on the same task branch naming the same journeys with the same inputs cancels the older run, so a request may name any number of journeys; a request naming other journeys runs beside it, and a request on `main` or a rerun is never replaced, so another task's request on `main` never cancels it (INF-941, INF-3380, INF-3635; "What a task branch requests").
 A finished request is decided by a newer request at the same version, whatever it read: one that failed for a wrong input, such as a comparison the checkout lacks, is retried by a corrected request, and the merge reads that one in its place (`docs/forge.md`, "Check facts and crew judgment").
@@ -3207,7 +3203,11 @@ A virtual Mac runs the journeys like the Mac mini does only when its image holds
 `scripts/virtual-mac/image.sh [name]` builds that image with tart (`brew install cirruslabs/cli/tart`, or name it with `TART`), under tart's own `TART_HOME`, `~/.tart` by default.
 It clones Cirrus Labs' `macos-tahoe-xcode` image of the Xcode `scripts/phone-pin.json` names with 6 CPUs and 16 GB by default (the granted size under a borrow) as `infinitary-lane`, and `provision.sh` adds Node 24, the `packageManager` pnpm, a warm pnpm store and the two things below inside it.
 Each part checks itself as the image is built, and the image is renamed into place only once all of them pass, so a fix lands in the script and never in an image by hand.
-`scripts/virtual-mac/run.sh <files>` runs journeys in a fresh clone of the image the way `journeys.yml` runs them on the Mac, on the working copy's committed version, keeps the run's log and `test-results/runs/` in `test-results/virtual-mac/`, and deletes the clone, which it marks as disposable (`docs/testing/installed-browsers.md`).
+`scripts/virtual-mac/run.sh <files>` runs journeys in a fresh clone of the image the way `journeys.yml` runs them on the Mac,
+on the working copy's committed version,
+keeps the run's log and `test-results/runs/` in `test-results/virtual-mac/`,
+and deletes the clone,
+which it marks as disposable (`docs/testing/installed-browsers.md`).
 `scripts/virtual-mac/phone.sh` retains its legacy lifecycle for existing callers and cleanup; no current workflow calls it, and it is not the route for phone proof.
 
 ### One image for every project

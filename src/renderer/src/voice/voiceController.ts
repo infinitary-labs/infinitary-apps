@@ -10,15 +10,13 @@ import { transcribeAudio, warmUpWhisper } from "./whisperClient";
 /** Short holds are accidental; tap-to-toggle and explicit controls may finish sooner. */
 const MIN_CLIP_SECONDS = 0.4;
 
-/** What came of a piece's live words: all of them, a whole piece with none, or a model that stopped on the way. */
-type Heard = "words" | "nothing" | "cut";
-
-class HeardLater {
-  settle: (heard: Heard) => void = () => {};
-  readonly known = new Promise<Heard>((resolve) => {
-    this.settle = resolve;
-  });
-}
+type Piece = {
+  /** Says whether the live model has its words: it heard the whole piece, or stopped on the way. */
+  heard: (words: boolean) => void;
+  read: Promise<void>;
+  /** Every word of it is in, live or read. */
+  in: Promise<void>;
+};
 
 /** What a recording tells its owner, until every piece of it is read. */
 export type Listening = {
@@ -41,7 +39,7 @@ export type Listening = {
  * spoken and read by Whisper once it is cut off, one after another.
  */
 class Recording {
-  private readonly pieces: Array<{ heard: HeardLater; read: Promise<void> }> = [];
+  private readonly pieces: Piece[] = [];
   private readonly live: LiveWords;
   private hearsLive = true;
   private warmed = false;
@@ -62,12 +60,12 @@ class Recording {
           listening.onHeard(piece, words);
           this.putProven();
         }
-        if (last) this.pieces[piece]?.heard.settle(words ? "words" : "nothing");
+        if (last) this.pieces[piece]?.heard(words !== "");
         this.warmWhisper();
       },
       ended: (why) => {
         this.hearsLive = false;
-        for (const { heard } of this.pieces) heard.settle("cut");
+        for (const { heard } of this.pieces) heard(false);
         this.warmWhisper();
         if (why === "no-model") listening.onNoLiveModel();
       },
@@ -101,18 +99,7 @@ class Recording {
     this.held = held;
     const failures: unknown[] = [];
     this.cutOff(clip, (error) => failures.push(error));
-    // A live model that fell behind or hangs never holds up words Whisper already has.
-    const pieces = await Promise.all(
-      this.pieces.map(async ({ heard, read }) => ({
-        heard: await Promise.race([heard.known, read.then(() => "cut" as const)]),
-        read,
-      })),
-    );
-    // Whisper knows languages the live model does not, so a recording with no live word waits for it.
-    const mute = !pieces.some(({ heard }) => heard === "words");
-    await Promise.all(
-      pieces.map(({ heard, read }) => (mute || heard === "cut" ? read : undefined)),
-    );
+    await Promise.all(this.pieces.map((piece) => piece.in));
     if (failures.length > 0) throw failures[0];
   }
 
@@ -120,12 +107,13 @@ class Recording {
     if (this.listening.awaited?.()) return;
     this.abandoned = true;
     this.live.stop();
-    for (const { heard } of this.pieces) heard.settle("cut");
+    for (const { heard } of this.pieces) heard(false);
   }
 
   private cutOff(clip: Promise<PcmClip>, failed: (error: unknown) => void): void {
-    const heard = new HeardLater();
-    if (!this.hearsLive) heard.settle("cut");
+    let heard: Piece["heard"] = () => {};
+    const live = new Promise<boolean>((resolve) => (heard = resolve));
+    if (!this.hearsLive) heard(false);
     const index = this.pieces.length;
     const earlier = this.pieces.at(-1)?.read ?? Promise.resolve();
     this.unread++;
@@ -133,18 +121,21 @@ class Recording {
       .then(() => this.read(clip, index, heard))
       .catch(async (error: unknown) => {
         // The voice log has the failure; words the person can already see need no notice about it.
-        if ((await heard.known) !== "words") failed(error);
+        if (!(await live)) failed(error);
       })
       .then(() => {
         this.unread--;
       });
-    this.pieces.push({ heard, read });
+    // The live model misses some short words and knows fewer languages than Whisper,
+    // so sound it heard no word in waits for Whisper.
+    const words = live.then(async (all) => {
+      if (!all && !(await clip.then(({ silent }) => silent).catch(() => false))) await read;
+    });
+    // A live model that fell behind or hangs never holds up words Whisper already has.
+    this.pieces.push({ heard, read, in: Promise.race([words, read]) });
   }
 
-  /**
-   * Loads Whisper while the person talks, once the live model has answered:
-   * loading both at once keeps the first words waiting, and Whisper's come later.
-   */
+  /** Once the live model has answered: loading both at once keeps the first words waiting. */
   private warmWhisper(): void {
     if (this.warmed) return;
     this.warmed = true;
@@ -163,9 +154,9 @@ class Recording {
     for (const [piece, words] of this.unproven.splice(0)) this.listening.onWords(piece, words);
   }
 
-  private async read(clip: Promise<PcmClip>, index: number, heard: HeardLater): Promise<void> {
+  private async read(clip: Promise<PcmClip>, index: number, heard: Piece["heard"]): Promise<void> {
     const { samples, silent } = await clip;
-    if (this.abandoned || this.accidental()) return heard.settle("cut");
+    if (this.abandoned || this.accidental()) return heard(false);
     if (silent) return;
     const words = await transcribeAudio(samples);
     const stock = isLikelyHallucination(words);

@@ -260,13 +260,12 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
             : null,
       }));
       const draft = new DictatedDraft(voiceField ?? main);
-      // Whisper still corrects an earlier recording's words, and adds none.
-      if (latest && !awaited(latest)) latest.draft.close();
       const said: Dictation = { field: voiceField, draft, ended: null, failure: null };
       latest = said;
       const current = () => said === latest;
       const show = (put: () => boolean) =>
         inTurn(said, () => {
+          // Whisper still corrects an earlier recording's words, and adds none.
           if (!current() && !awaited(said)) draft.close();
           const voiceWordsIn = put();
           if (current() && voiceWordsIn !== get().voiceWordsIn) set({ voiceWordsIn });

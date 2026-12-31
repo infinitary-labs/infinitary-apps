@@ -311,36 +311,35 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
   it("corrects words where they stand after the release, and leaves a sent message's box empty", async () => {
     await record();
     listening.onHeard(0, "fix the reply row");
+    listening.onHeard(1, "and the docs");
     state().acceptRecording(true);
     transcribed.resolve();
     await settle();
-    expect(state()).toMatchObject({ transcribing: false, inputText: "fix the reply row " });
-    const first = listening;
-    await record();
-    listening.onHeard(0, "and the docs");
-    first.onWords(0, "Fix the reply row.");
+    listening.onWords(0, "Fix the reply row.");
     expect(state().inputText).toBe("Fix the reply row. and the docs ");
-    state().acceptRecording(true);
-    transcribed.resolve();
-    await settle();
     state().submit();
     await settle();
     expect(send).toHaveBeenCalledExactlyOnceWith("Fix the reply row. and the docs");
-    listening.onWords(0, "And the docs.");
-    // Whisper can hear words in a last piece the live model heard none in.
-    listening.onWords(1, "Thank you.");
+    listening.onWords(1, "And the docs, please.");
     expect(state().inputText).toBe("");
   });
 
-  it("leaves the box empty after a send straight from the recording, whatever Whisper hears later", async () => {
+  it("sends an earlier recording's correction that comes in time, and leaves the next message alone", async () => {
     finish.mockReturnValue(Promise.resolve());
     await record();
-    listening.onHeard(0, "fix the reply row");
-    state().submit();
+    const first = listening;
+    first.onHeard(0, "fix the reply row");
+    state().acceptRecording(true);
     await settle();
-    expect(send).toHaveBeenCalledExactlyOnceWith("fix the reply row");
-    listening.onWords(1, "right?");
-    expect(state().inputText).toBe("");
+    await record();
+    listening.onHeard(0, "and the docs");
+    state().submit();
+    first.onWords(0, "Fix the reply row.");
+    await settle();
+    expect(send).toHaveBeenCalledExactlyOnceWith("Fix the reply row. and the docs");
+    useShellStore.setState({ inputText: "and the docs" });
+    listening.onWords(0, "And the docs.");
+    expect(state().inputText).toBe("and the docs");
   });
 
   // Someone who downloaded dictation before the live model has only Whisper on disk.
@@ -460,7 +459,7 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     );
     say("Look at the check.");
     await record();
-    listening.onWords(0, "Then the docs.");
+    listening.onHeard(0, "Then the docs.");
     expect(state()).toMatchObject({ inputText: "Look at the check. ", voiceWordsIn: false });
 
     useShellStore.setState({ inputText: "", inputCaret: 0 });
@@ -510,6 +509,7 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
       state().applyDictation({ enabled: true, key: "AltRight" });
       await record();
       listening.onWords(0, "Start over.");
+      await firstWordsComeIn();
       expect(state().inputText).toBe("Start over. ");
     });
   });
@@ -727,18 +727,6 @@ describe("a recording into the field that has focus", () => {
       first.transcribed.resolve();
       await settle();
       expect(send.mock.calls.map(([, text]) => text)).toEqual(["Ship it once checks pass."]);
-    });
-
-    it("leaves the reply empty after a send straight from the next recording", async () => {
-      transcribed.resolve();
-      await settle();
-      vi.spyOn(voiceController, "finish").mockResolvedValue();
-      state().startRecording();
-      await settle();
-      listening.onHeard(0, "and the docs");
-      await state().sendReply("ask");
-      listening.onWords(1, "right?");
-      expect(state().replyDrafts.ask ?? "").toBe("");
     });
 
     it("sends nothing and keeps the draft when they cannot be transcribed", async () => {

@@ -519,7 +519,7 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
   The ones after them grow and are corrected where they stand, as long as Whisper's words line up with the live ones there; with none left standing, later words go in at the caret.
 - A submit from the recording, or in the moment its last words are still coming, waits for them and sends.
   A recording begun before it has gone neither stops it nor joins it.
-  It does not wait for Whisper, so a message sent within about 2 seconds of the stop goes out with the live words Whisper had not yet corrected.
+  It does not wait for Whisper's corrections, so a message sent within about 2 seconds of the stop can go out with live words Whisper had not yet corrected.
 - Typing still holds the listening state; Esc abandons a recording, takes out every word it put in, and never clears what was there before.
 - The first use asks before the download, and names its size: 2.3 GB for both models, or 1.6 GB on a computer whose window transcribes, which has no live words (`VOICE_DOWNLOAD_GB`).
   A computer that already has Whisper is offered the live model's 0.7 GB after a recording, once a run of the window and again if that download fails; until then its words come a piece at a time.
@@ -538,7 +538,7 @@ a piece ends at the first pause of 150 ms from 100 seconds in (`BEHIND_CUTS`),
 so a slow computer reads fewer, longer pieces instead of falling further behind the voice.
 A piece with no pause ends at two minutes.
 The PCM worker hands the piece over and keeps capturing (`cut`), and each piece's words go in as soon as they come back, in the order they were spoken, while listening goes on.
-So the wait after the stop is that of the last live words, or of the last piece where there are none, and a submit from the recording sends every piece's words.
+So the wait after the stop is that of the last live words, or of Whisper where the live model heard no word in a piece that holds sound, and a submit from the recording sends every piece's words.
 Each piece is decoded in the language Whisper hears in its first 30 seconds, so a talk that changes language changes with it from the next piece.
 A piece that cannot be transcribed keeps its live words; one without any says so under the field, and listening goes on.
 A send that waits for that recording is then not made, whichever piece failed: the draft stays with the line under it, and the next send takes it as it stands.

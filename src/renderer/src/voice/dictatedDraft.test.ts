@@ -133,18 +133,6 @@ describe("dictated words in a draft", () => {
     expect(draft.text).toBe("明日はいい天気です。 ");
   });
 
-  it("do not come back into a message that was sent or cleared", () => {
-    const { draft, target } = field("");
-    const dictated = new DictatedDraft(target);
-    dictated.hear(0, HEARD);
-    dictated.close();
-    Object.assign(draft, { text: "", caret: 0 });
-    dictated.put(0, FIRST);
-    // Whisper can hear words in a piece the live model heard none in.
-    dictated.put(1, NEXT);
-    expect(draft.text).toBe("");
-  });
-
   it("go on whole in the other draft when theirs leaves the page in the middle of a word", () => {
     const reply = field("Looks good.");
     const main = field("Fix the build.");

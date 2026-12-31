@@ -826,39 +826,57 @@ describe("the remembered credential", () => {
     expect(keychain.reads).toHaveLength(1);
   });
 
-  it("re-reads after an external store mtime change but not for an unchanged store", async () => {
-    const { home, dir } = storeWithHomeIdentity("account-a");
-    let stored = credentialJson("kc-a", 9e15);
-    const keychain = fakeKeychain({
-      find: { kind: "found", modifiedAt: "20260915183000Z" },
-      read: () => ({ kind: "value", value: stored }),
-    });
-    const options = { keychain, env: { HOME: home }, now: () => 1_000 };
-
-    await readClaudeStore(dir, options);
-    expect(keychain.reads).toHaveLength(1);
-    await readClaudeStore(dir, options);
-    expect(keychain.reads).toHaveLength(1);
-
-    // A swap can rewrite the non-secret home-root config without changing the
-    // account UUID. Its mtime alone must invalidate the remembered token.
-    utimesSync(join(home, ".claude.json"), new Date(2_000), new Date(2_000));
-    stored = credentialJson("kc-mtime", 9e15);
-    const afterMtime = await readClaudeStore(dir, options);
-    expect(afterMtime).toMatchObject({ state: "present", auth: { accessToken: "kc-mtime" } });
-    expect(keychain.reads).toHaveLength(2);
-
-    // An account rotation rewrites the config; its modification date
-    // invalidates the identity and credential together.
-    writeFileSync(
-      join(home, ".claude.json"),
-      JSON.stringify({ oauthAccount: { accountUuid: "account-b" } }),
+  // Outside issue #2806: the client saves its config as sessions run, so a save
+  // alone keeps the held login. A rewritten item, another account or another
+  // organization replaces it. Every combination of those runs here.
+  it("keeps the held value exactly while the item, account and organization are the same", async () => {
+    const named = ["same", "other", "none"] as const;
+    const cases = [false, true].flatMap((rewritten) =>
+      named.flatMap((account) =>
+        named.flatMap((organization) =>
+          // A change of account or organization is itself a save.
+          (account === "same" && organization === "same" ? [false, true] : [true]).map((saved) => ({
+            rewritten,
+            account,
+            organization,
+            saved,
+          })),
+        ),
+      ),
     );
-    utimesSync(join(home, ".claude.json"), new Date(3_000), new Date(3_000));
-    stored = credentialJson("kc-uuid", 9e15);
-    const afterUuid = await readClaudeStore(dir, options);
-    expect(afterUuid).toMatchObject({ state: "present", auth: { accessToken: "kc-uuid" } });
-    expect(keychain.reads).toHaveLength(3);
+    for (const change of cases) {
+      const { home, dir } = storeWithHomeIdentity("account-a");
+      const config = join(home, ".claude.json");
+      const save = (account: string, organization: string, at: number) => {
+        const oauthAccount = {
+          ...(account === "none" ? {} : { accountUuid: `account-${account}` }),
+          ...(organization === "none" ? {} : { organizationUuid: `organization-${organization}` }),
+        };
+        writeFileSync(config, JSON.stringify({ oauthAccount }));
+        utimesSync(config, at, at);
+      };
+      let modifiedAt = "20260915183000Z";
+      let stored = "kc-held";
+      const keychain = fakeKeychain({
+        find: () => ({ kind: "found", modifiedAt }),
+        read: () => ({ kind: "value", value: credentialJson(stored, 9e15) }),
+      });
+      const token = async () => {
+        const read = await readClaudeStore(dir, { keychain, env: { HOME: home } });
+        return read.state === "present" ? read.auth.accessToken : read.state;
+      };
+
+      save("same", "same", 1_000);
+      await token();
+      stored = "kc-next";
+      if (change.rewritten) modifiedAt = "20260915183100Z";
+      if (change.saved) save(change.account, change.organization, 2_000);
+
+      const replaced =
+        change.rewritten || change.account !== "same" || change.organization !== "same";
+      expect(await token(), JSON.stringify(change)).toBe(replaced ? "kc-next" : "kc-held");
+    }
+    expect(cases).toHaveLength(20);
   });
 
   it("invalidates a Keychain-only cache when the item changes", async () => {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { expect, it } from "vitest";
@@ -122,7 +122,7 @@ it("offers the client fallback only for remote or unattended Mac reads", () => {
 
 async function accountMeter(
   source: "keychain" | "file",
-  state: "held" | "cold" | "changed",
+  state: "held" | "saved" | "cold" | "changed",
   remote: boolean,
 ) {
   const home = scratchDir("held-meter-");
@@ -157,10 +157,19 @@ async function accountMeter(
     },
   };
   if (source === "file") claudeHomeWithCredential("first-token", Date.parse("2100-01-01"))(home);
+  // The client keeps the account beside the login, and saves this file as sessions run.
+  const config = join(dir, ".claude.json");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    config,
+    JSON.stringify({ oauthAccount: { accountUuid: "account", organizationUuid: "organization" } }),
+  );
+  utimesSync(config, 1_000, 1_000);
   if (state !== "cold") {
     expect((await readClaudeStore(dir, { keychain })).state).toBe("present");
     calls.length = 0;
   }
+  if (state === "saved") utimesSync(config, 2_000, 2_000);
   if (state === "changed") {
     changed = true;
     if (source === "file") rewrittenClaudeHome(home);
@@ -203,9 +212,10 @@ async function accountMeter(
 
 // docs/quota.md: a remote Retry has no more permission than an unattended tick.
 // The held login needs no exclusive store access, unlike the client's fallback.
+// Outside issue #2806: a save of the account config alone leaves the held login current.
 it("uses only a still-current held login before the idle client, even during a session", async () => {
   for (const source of ["keychain", "file"] as const)
-    for (const state of ["held", "cold", "changed"] as const)
+    for (const state of ["held", "saved", "cold", "changed"] as const)
       for (const remote of [true, false])
         for (const busy of [true, false])
           for (const reason of ["demand", "interval"]) {
@@ -217,7 +227,8 @@ it("uses only a still-current held login before the idle client, even during a s
                 ? asAView(() => refresh(reason), { view: "studio" })
                 : refresh(reason));
               const row = result.snapshot.providers[0];
-              const expected = state === "held" ? ["held"] : busy ? [] : ["client"];
+              const current = state === "held" || state === "saved";
+              const expected = current ? ["held"] : busy ? [] : ["client"];
               const label = JSON.stringify({ source, state, busy, remote, reason });
               expect(calls, label).toEqual(expected);
               expect(row?.status, label).toBe(expected.length ? "ok" : "unavailable");

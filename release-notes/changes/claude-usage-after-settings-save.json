@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-usage-after-settings-save",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A busy Claude account on a Mac keeps its usage current",
+      "body": "On a Mac, Claude's usage could show an old number while the account was working, because Claude Code saving its settings made the app set aside the sign-in it was holding. The app now keeps it until the sign-in itself, its account or its organization changes. It also counts the app's window on that Mac as someone being there.",
+      "noPicture": "The usage row looks the same; it shows an old reading less often.",
+      "noDocsSite": "No page describes when a Claude usage reading is taken.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

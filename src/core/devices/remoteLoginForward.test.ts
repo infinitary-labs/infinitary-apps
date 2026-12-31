@@ -45,15 +45,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("a private socket the home's own SSH forwar
     delete env.SSH_ASKPASS_REQUIRE;
     const master = spawn(
       ssh.program,
-      [
-        ...ssh.args,
-        ...SSH_MASTER_OPTIONS,
-        "-S",
-        control,
-        "-N",
-        "--",
-        sshd.address,
-      ],
+      [...ssh.args, ...SSH_MASTER_OPTIONS, "-S", control, "-N", "--", sshd.address],
       { env, stdio: ["ignore", "ignore", "pipe"] },
     );
     let said = "";

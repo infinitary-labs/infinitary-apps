@@ -1530,7 +1530,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                     }
                   : {}),
               } as CSSProperties)),
-          ...(unseen ? { visibility: "hidden", pointerEvents: "none" } : {}),
+          // Chromium gives a sandboxed page under `visibility: hidden` no
+          // drawing frame, so a card being prepared is hidden by opacity.
+          ...(unseen
+            ? { ...(stage.warm ? { opacity: 0 } : { visibility: "hidden" }), pointerEvents: "none" }
+            : {}),
         }}
       >
         {maximized && <FocusEdge onFocus={() => focusRound("head")} />}

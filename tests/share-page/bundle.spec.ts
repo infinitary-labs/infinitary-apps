@@ -63,8 +63,8 @@ test("every part of the page is served never to be indexed, each under its own p
   expect(page.headers()["x-robots-tag"]).toBe("noindex, nofollow, noarchive");
   // Share rounds in WebKit left a first visit blank: this header makes WebKit swap processes (WebKit bug 325840).
   expect(page.headers()["cross-origin-opener-policy"]).toBeUndefined();
-  expect(await page.text()).toContain(
-    '<meta name="robots" content="noindex, nofollow, noarchive">',
+  expect(await page.text()).toMatch(
+    /<meta name="robots" content="noindex, nofollow, noarchive"(?: \/)?>/,
   );
   const policy = page.headers()["content-security-policy"] ?? "";
   expect(policy).toContain("script-src 'self';");

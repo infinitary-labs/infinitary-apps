@@ -6,7 +6,8 @@ The hosted code checks run the same command.
 `pnpm format` applies oxfmt without applying lint fixes or sorting imports.
 `pnpm check:changed` checks the changed files, and `pnpm check:quick` applies safe lint fixes before formatting them.
 Both use the same scope as the whole-tree check: `src/`, `tests/`, `worker-environments/` and selected root files, with the exclusions in the respective tool configurations.
-Generated outputs are owned by their generators, not the formatter. The architecture map template is also excluded because its whitespace is copied verbatim into generated HTML.
+Generated outputs are owned by their generators, not the formatter.
+The architecture map template is also excluded because its whitespace is copied verbatim into generated HTML.
 
 The project JS plugin is in `tests/lint/project-rules.mjs`.
 Oxlint's JS plugins are alpha, so oxlint is pinned to an exact version and upgrades run the real CLI tests of the project rules.

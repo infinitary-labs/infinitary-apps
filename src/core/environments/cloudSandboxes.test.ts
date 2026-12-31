@@ -122,6 +122,10 @@ const refused = () => {
   const said = cloud.clouds.refusal("task");
   return said && wordSaid(said);
 };
+// Keep the reservation and the proposed lease in the same billing month, even when CI runs on its last day.
+const pinBillingMonth = () =>
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 0, 15, 12) });
+
 /** Another task's machine of E2B's default size, running for this many hours. */
 const spend = (connection: string, hours: number, id = `another-${connection}`) => {
   const { price, size } = PROVIDERS.e2b({
@@ -246,6 +250,7 @@ describe("a new task's account", () => {
     [
       "without room under its limit",
       () => {
+        pinBillingMonth();
         cloud.setLimits("e2b", { limitUsd: 1, leaseMinutes: 60 });
         spend("e2b", 5);
       },
@@ -286,6 +291,7 @@ describe("a task that no cloud provider can take", () => {
       "E2B is paused, so no cloud sandbox starts there. Turn it on in Settings → Integrations, then start the task again.",
     );
     paused.clear();
+    pinBillingMonth();
     cloud.setLimits("e2b", { limitUsd: 1, leaseMinutes: 60 });
     spend("e2b", 5);
     expect(refused()).toBe(

@@ -146,6 +146,7 @@ export const SYNC_CAP_MS = 3000;
 
 /** Keep the tail; a command that prints megabytes keeps its last words. */
 const OUTPUT_CAP = 32_768;
+const EXIT_OUTPUT_DRAIN_MS = 50;
 const COMMAND_EXCERPT = 80;
 
 type RunningJob = {
@@ -445,6 +446,7 @@ export class JobManager {
       let becameJob = false;
       let exited = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let drainTimer: ReturnType<typeof setTimeout> | undefined;
       const file = () =>
         job.output.overflowFile === undefined ? {} : { file: job.output.overflowFile };
       const abandon = () => {
@@ -467,6 +469,7 @@ export class JobManager {
       const onError = (error: Error) => append(Buffer.from(`${error.message}\n`));
       const finish = (code: number | null, signal: NodeJS.Signals | null) => {
         if (exited) return;
+        if (drainTimer) clearTimeout(drainTimer);
         child.off("close", finish);
         child.off("error", onError);
         for (const stream of [child.stdout, child.stderr]) {
@@ -526,7 +529,7 @@ export class JobManager {
       child.once("exit", (code, signal) => {
         input.signal?.removeEventListener("abort", abandon);
         if (timer) clearTimeout(timer);
-        setImmediate(finish, code, signal);
+        drainTimer = setTimeout(finish, EXIT_OUTPUT_DRAIN_MS, code, signal);
       });
 
       if (input.background) {
@@ -646,8 +649,13 @@ export class JobManager {
     );
     if (!job.windows && !waited.done) {
       signal = "KILL";
-      if (this.jobs.get(jobId) === job) killGroup(job, "SIGKILL");
-      await this.killLeft(groups);
+      const root = job.child.pid;
+      const shellEnded = ended(job);
+      if (!shellEnded) killGroup(job, "SIGKILL");
+      await this.killLeft(
+        groups,
+        shellEnded && root && found ? { id: root, members: found } : undefined,
+      );
       waited = await this.waitEnded(job, found, JOB_STOP_KILL_MS);
     }
     return {
@@ -746,10 +754,18 @@ export class JobManager {
    * leader's number now carries another birth stamp is another program's,
    * reused, and is left alone.
    */
-  private async killLeft(groups: readonly { id: number; started: string }[]): Promise<void> {
-    if (groups.length === 0) return;
+  private async killLeft(
+    groups: readonly { id: number; started: string }[],
+    root?: { id: number; members: readonly ProcessReading[] },
+  ): Promise<void> {
+    if (groups.length === 0 && !root) return;
     const rows = await (this.options.processes ?? readProcesses)();
     if (!rows) return;
+    if (root) {
+      const members = (row: ProcessReading) => row.group === root.id;
+      if (stillRunning(root.members.filter(members), rows.filter(members)).length > 0)
+        signalGroup(root.id, "SIGKILL");
+    }
     for (const group of groups) {
       const leader = rows.find((row) => row.pid === group.id);
       if (leader && leader.started !== group.started) continue;

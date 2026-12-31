@@ -1,4 +1,6 @@
+import * as childProcess from "node:child_process";
 import { execFileSync } from "node:child_process";
+import { once } from "node:events";
 import {
   existsSync,
   mkdirSync,
@@ -82,7 +84,8 @@ describe("JobManager (R2: the exit is the wake)", () => {
     const cwd = scratchDir("inherited-output-");
     const release = join(cwd, "release");
     const files: (string | undefined)[] = [];
-    await jobs.run({
+    const spawn = vi.spyOn(childProcess, "spawn");
+    const outcome = jobs.run({
       ownerId: "t1",
       cwd,
       background: true,
@@ -99,6 +102,10 @@ describe("JobManager (R2: the exit is the wake)", () => {
         exit 17`,
       jobEnded: ({ file }) => files.push(file),
     });
+    const child = spawn.mock.results.at(-1)?.value;
+    spawn.mockRestore();
+    const closed = once(child, "close");
+    await outcome;
     try {
       await vi.waitFor(() => expect(exits).toHaveLength(1), 3000);
       expect(jobs.runningJobCount("t1")).toBe(0);
@@ -109,7 +116,8 @@ describe("JobManager (R2: the exit is the wake)", () => {
       expect(files).toHaveLength(1);
     } finally {
       writeFileSync(release, "");
-      await vi.waitFor(() => expect(existsSync(join(cwd, "result"))).toBe(true), 3000);
+      await closed;
+      expect(existsSync(join(cwd, "result"))).toBe(true);
     }
     expect(readFileSync(files[0] ?? "", "utf8")).toBe(" ".repeat(65536 + 6 - 32768));
     expect(exits).toHaveLength(1);
@@ -518,8 +526,6 @@ describe("JobManager (R2: the exit is the wake)", () => {
     const { jobs, exits } = manager();
     await jobs.run({ ownerId: "t1", command: "sleep 5", cwd: "/tmp", background: true });
     jobs.killForOwner("t1");
-    // The job leaves the running set in the same close handler that would tell its owner, so
-    // once it is gone, any word it was going to send has been sent.
     await expect.poll(() => jobs.hasRunningJobs("t1"), { timeout: 3_000 }).toBe(false);
     expect(exits).toEqual([]);
   });
@@ -1073,6 +1079,32 @@ describe.skipIf(process.platform === "win32")(
       expect(exits[0]).toMatchObject({ jobId, ownerId: "t1", stopped: "owner" });
       expect(await jobs.stopOwned("t1", jobId)).toBeUndefined();
     });
+
+    it("finishes stopping the original group after its shell exits", async () => {
+      const { jobs, exits } = manager();
+      const cwd = scratchDir("infinitary-job-stop-");
+      const outcome = await jobs.run({
+        ownerId: "t1",
+        cwd,
+        command: `
+          (trap '' TERM; echo ready > ready; for ((i=0; i<200; i++)); do
+            [[ -e release ]] && exit
+            sleep 0.1
+          done) &
+          wait`,
+        background: true,
+      });
+      if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+      try {
+        await vi.waitFor(() => expect(existsSync(join(cwd, "ready"))).toBe(true), 3000);
+        const stopped = jobs.stopOwned("t1", outcome.jobId);
+        await vi.waitFor(() => expect(jobs.runningJobCount("t1")).toBe(0), 3000);
+        expect(exits).toHaveLength(1);
+        expect(await stopped).toMatchObject({ signal: "KILL", left: [] });
+      } finally {
+        writeFileSync(join(cwd, "release"), "");
+      }
+    }, 12_000);
 
     // #2088: a stop names the processes it found that the table still lists after it, and only those.
     it("counts a found process as still running only by its number and birth, and never once it has exited", () => {

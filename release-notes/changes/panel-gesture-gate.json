@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panel-gesture-gate",
+      "reason": "Adds a shared one-shot gesture gate without connecting it to an action."
+    }
+  ]
+}

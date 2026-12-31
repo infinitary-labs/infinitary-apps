@@ -34,8 +34,8 @@ import { homeEnvironments } from "./environments/homeEnvironments";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
 import { startHomeFeedback } from "./feedback/feedbackHost";
-import { homeCardFileReads } from "./files/cardFileReads";
 import { startHomeFiles } from "./files/homeFiles";
+import { homeTaskAttachments } from "./files/homeTaskAttachments";
 import { startFirstLaunch } from "./firstLaunch";
 import { startHomeForges } from "./forge/homeForges";
 import { startHomeSignIns } from "./forge/signInValues";
@@ -1621,7 +1621,7 @@ async function buildServices(
     unsentWords,
     recordDatabase: db,
     onDisk,
-    cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
+    ...homeTaskAttachments({ cardStore, supervisor, tasks, paths, workDevices, files }),
     cardDrafts,
     captainPlaces,
     timeline,

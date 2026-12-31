@@ -193,7 +193,16 @@ A `resize` also carries `line`, the width a card's facts strip takes on one line
 that moved the hash again.
 A panel's page is never held; this too moved the hash.
 The bridge keeps the element that last had focus in its document and a text field's caret; the host's `focus` message, sent right after the host gave the frame focus back, puts focus back there, in a panel's frame as in a card's.
-The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, a card body's `link`, `escape`), only from a frame that holds the window's focus (`whenFrameHeld`): the window's page first and, when the page never names the frame, where Chromium itself keeps focus (`frameHoldsFocus`), as a panel's gesture is read below.
+The host counts a gesture that opens something over the window or in the browser,
+or moves the captain's focus (`image`,
+a task's `open`,
+a card body's `link`,
+`escape`),
+only from a frame that holds the window's focus (`whenFrameHeld`):
+the app waits for the page,
+then asks where Chromium keeps focus (`frameHoldsFocus`);
+a paired browser uses its own focus proof,
+as a panel's gesture is read below.
 That moved the hash again.
 A document's MARKUP can be refreshed in place (FI3-1093): the host's `markup` message carries it anew (`FrameMountSpec.markup`, pushed after every `ready` and on every change), and the bridge rewrites only what differs - an attribute, a text, an element that is not the one in its place - so every node the refresh leaves alone is the same node afterwards.
 Only a card's fact strip asks for it (`CardFactsFrame`): the host rewrites its facts every minute while the checks' running time grows, and a new document under a press on its pull request link ended that press in another document, so no click came.
@@ -347,6 +356,12 @@ This word changes only the **Continue writing** hint, never focus, a command, a 
 A panel's pointing asks its frame to answer a ping before that card decides (`FrameController.heard`), so a `pressed` the frame's process sent late, just after the pointing, still counts.
 Where the pointer never crossed the page, a script may still take focus back in the task right after its frame lost it; for the activation's lifespan after focus left a frame for another, focus that lands back in it while no click or key of the captain's holds the page goes back to the frame the captain moved to (`giveFocusBack`).
 The window's own gates read the captain's gesture through `windowGesture`, which keeps counting a spent one for as long as it would have lasted, so a press that brings focus back from a frame still counts as the captain's.
+A native action requested by a frame instead uses `takeFrameGesture`: the frame must hold focus and the current gesture can be taken only once.
+A trusted pointer press on the window's page while a frame holds focus,
+Tab or Shift+Tab on the page,
+and the shell's own move into a frame void that frame entitlement;
+they do not erase the window's own `windowGesture`.
+Other page presses retain their native activation for the page's controls.
 When the window's own page takes focus off a frame without the captain's doing, as a page in a new process does the first time the window is focused, the shell gives it back, whether the page's focus then rests on the frame or on nothing (`guardFrameFocus`, `docs/keyboard.md` "Cards and frames").
 Focus the captain's own click had put there goes back through the frame's window, so the page still sees the captain click from that frame straight into another, and the guards above still hold.
 `tests/e2e/frame-focus.spec.ts` proves the rule for a card body and an added panel, also right after the captain's own click or key in a card, whether the captain goes from the card to the main message or straight to a panel's field, and that the captain's key and click and the shell's own move still work.
@@ -821,6 +836,8 @@ The Knowledge browser, opened from a link in a card's body or from a task record
 **What the frame realm gained.**
 A frame's action is now answered with its handler's plain data (`FrameController`; the bridge already resolved `inf.action` with the response's `result`, so its script and its hash are unchanged).
 Every panel mount declares only the actions its grants allow (`framePanelActions`, `plugins/panelActions.ts`): the three card actions, `card.keep` on a card's own page, `point.*` for one that reads `tasks.board`, `tasks.run` and `tasks.pin` for one the captain agreed may move the captain's tasks, `rail.*` on the panel's own page, `keys.clicked` on every page but a crewmate's draft (`docs/keyboard.md`, "The key reminder"), and for the captain's own panels `panel.body` on that page, `server.invoke` (its value at most a store value's size, 256 KiB) and `files.show` on every page but a draft's, which opens a file its server kept in the app's viewer on the captain's own click or key (`docs/personal-panels.md`, "Files a panel shows").
+A personal panel that declares `tasks.attachments` also gets `tasks.openAttachment` on each non-draft page;
+the host takes one fresh press from that frame before opening an offered file (`docs/personal-panels.md`).
 A page drawn for a crewmate's build is declared the same actions but `keys.clicked`, bound apart: its draft's rail copy and store slice, cards that reach no stack, and no click or key of the captain's.
 Its view state carries the presses of its header buttons, counted, with how the latest came and the letters typed after it while its page was being born, and F6's focus asks, counted, so the runtime hears only an ask made after the document was born, counted from `inf.birthState`, and the view, whether it is collapsed, the keys its commands have now, and a card's data, revision and kept place (`frameRealm/panelProps.ts`).
 
@@ -907,7 +924,8 @@ An app panel, one a runbook ships with the app, holds the grant its own manifest
 The Batches panel is the first: it names `project-batch-control` and `project-batch-answer` (`docs/forge.md`, "Batch controls").
 A panel with the grant gets `PanelProps.settings.change(action, value)` (`panelSettings.ts`), whose value is the line's own value, as the first mate's `app_change` takes it.
 A change counts only while the captain's click or key is in the page: the panel's frame holds the window's focus, the same gate as a task move.
-The gate reads the window's page first and, when the page never names the panel's frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page goes on naming that card when the captain's click moves focus straight into the panel.
+The gate waits for the window's page, then the app always asks where Chromium keeps focus (`frameHoldsFocus`, `inf:frames:focused`); a paired browser uses its own focus proof.
+After the shell put focus on a card's frame itself, such as closing command search back into it, the page can keep naming that card when the captain's click moves focus straight into the panel.
 A change asked without it answers "Only your own click or key press in this panel changes a setting.
 Nothing was changed.", and nothing is written.
 Focus is the gate rather than a count of presses, because a frame's own script can send `pressed` itself, so while the captain's focus stays in the panel it may make more than one granted change.

@@ -30,6 +30,8 @@ export const PANEL_POINT_ACTIONS = [
 export const PANEL_DRAFT_ACTION = "point.draft";
 export const PANEL_OPEN_SETTINGS_ACTION = "point.openSettings";
 
+export const PANEL_OPEN_ATTACHMENT_ACTION = "tasks.openAttachment";
+
 /** The words `point.draft` takes: one line, not blank, at most `PANEL_DRAFT_MAX` characters. */
 export const panelDraftSchema = z
   .string()

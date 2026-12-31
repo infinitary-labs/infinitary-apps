@@ -1,3 +1,4 @@
+import { fileSizeWords } from "@shared/attachments";
 import { windowFrameText } from "@shared/browserFrames";
 import { CARD_FILE_PIECE_BYTES } from "@shared/cardFiles";
 import { FACT_GAP } from "@shared/factGap";
@@ -74,6 +75,8 @@ type Media = Extract<FileViewFromFrame, { type: "media" }>;
 export type FileViewerProps = {
   /** The file's name, as the viewer's heading shows it. */
   name: string;
+  /** Size shown for an attachment that can only be saved. */
+  saveOnlyBytes?: number | undefined;
   /**
    * Opens the view, once, when the viewer opens: a card's file through
    * `cards.viewFile`, a panel's kept file through `plugins.viewKeptFile`.
@@ -90,6 +93,7 @@ export type FileViewerProps = {
 
 export function FileViewer({
   name,
+  saveOnlyBytes,
   open: openView,
   onSave,
   saving,
@@ -306,6 +310,8 @@ export function FileViewer({
       clock(media.duration)
     ) : kind === "picture" && picture ? (
       <span dir="ltr">{`${formatNumber(picture.width)} × ${formatNumber(picture.height)}`}</span>
+    ) : saveOnlyBytes !== undefined ? (
+      fileSizeWords(saveOnlyBytes)
     ) : (
       ""
     );

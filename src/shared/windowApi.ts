@@ -81,7 +81,7 @@ import type {
 import type { DictationSettings } from "./dictation";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
-import type { FileViewAnswer } from "./fileViewer";
+import type { AttachmentViewAnswer, FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
 import type { FirstmateTurnView, InterruptFirstmateResult, TryAgainResult } from "./firstmateTurn";
@@ -1038,6 +1038,8 @@ export type FirstmateApi = SignInsApi & {
    * toggles are `task.run`; every other write is a conversation.
    */
   tasks: {
+    viewAttachment: (id: string) => Promise<AttachmentViewAnswer>;
+    saveAttachment: (id: string) => Promise<CardFileSaved>;
     /**
      * The live board a client resyncs from; live updates ride onBoard.
      * `{ closed: false }` reads it without its closed rows (`boardWithoutClosed`).

@@ -460,6 +460,8 @@ describe("ipc contract", () => {
       // The save sheet for Secrets history, metadata only, on the window the
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
+      "inf:tasks:save-attachment",
+      "inf:tasks:view-attachment",
       "inf:update:unsent",
       "inf:voice:mic-access",
       "inf:voice:open-mic-settings",
@@ -985,6 +987,9 @@ describe("ipc contract", () => {
       "inf:task:tags",
       // Your asks (docs/task-board.md): another computer's board draws the view as the home's does.
       "inf:tasks:asks",
+      "inf:tasks:attachment-check",
+      "inf:tasks:attachment-piece",
+      "inf:tasks:attachments",
       "inf:tasks:board",
       "inf:tasks:crewmate",
       "inf:tasks:crewmate:live",

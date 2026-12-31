@@ -439,6 +439,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:cards:open-saved-file": () => "missing",
   "inf:cards:open-task-folder": () => "missing",
   "inf:cards:view-file": () => ({ refused: "not-viewable" }),
+  "inf:tasks:view-attachment": () => ({ refused: "not-viewable" }),
   "inf:cards:view-close": () => ok,
   "inf:plugins:view-kept-file": () => ({ refused: "not-viewable" }),
 
@@ -519,6 +520,8 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:devices:reach": "The window's page never asks it; the desktop program does.",
   "inf:cards:view-piece":
     "Only the file viewer asks it, and inf:cards:view-file answers not-viewable here, so it never opens.",
+  "inf:tasks:save-attachment":
+    "Only the attachment viewer asks it, and inf:tasks:view-attachment answers not-viewable here, so it never opens.",
   "inf:secrets:export":
     "The first mate refuses Secrets to a browser as to a phone, so its history and export never show.",
   "inf:admin-step:read":

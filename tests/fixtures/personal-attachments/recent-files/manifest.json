@@ -1,0 +1,6 @@
+{
+  "title": "Recent files",
+  "api": 2,
+  "placement": { "x": "right", "y": "top" },
+  "reads": ["tasks.attachments"]
+}

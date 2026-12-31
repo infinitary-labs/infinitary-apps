@@ -576,7 +576,15 @@ Listing asks for no entitlement and no `NSBonjourServices` list, which macOS doe
 
 Every step runs the system's own ssh - a Mac's `/usr/bin/ssh`, Linux's from its search path, since NixOS keeps none in `/usr/bin` (`systemSshTool`; so do `ssh-keyscan` and `ssh-keygen`) - with the app's environment (`hostEnv`), so the captain's own agent answers, in batch mode, so it never asks anything (`runSsh`, `src/core/devices/ssh.ts`).
 The app reads no SSH settings and no keys: SSH reads the person's own, so an alias still resolves.
-What the app adds only narrows what SSH does: no terminal, no agent or display forwarding, no port forwarding a setting asks for, no local command, and no shared connection, neither one left behind nor one the person's settings share (`ControlPath=none`): each run opens its own, so it moves at the network's pace and checks the other computer's key itself.
+What the app adds only narrows what SSH does:
+no terminal,
+no agent or display forwarding,
+no port forwarding a setting asks for,
+no local command,
+and no shared connection,
+neither one left behind nor one the person's settings share (`ControlPath=none`):
+each run opens its own,
+so it moves at the network's pace and checks the other computer's key itself.
 It never loosens how SSH checks that the other Mac is the one it reached before.
 It stores no password, and every SSH sign-in but one types none: the one that lets Infinitary's own key in (below, "The password, once").
 An Ubuntu package install types that account's password to the installer on an already signed-in session, never to SSH, and keeps none of it (below, "The Ubuntu package").

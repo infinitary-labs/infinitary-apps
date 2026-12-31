@@ -239,7 +239,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // Until saved work whose ref is gone is named again (`nameSavedWork` below),
   // the app cleans up no project: git's cleanup deletes a save no ref names,
   // and a ref made midway through one is left naming nothing. Held from before
-  // the services start, since their first commits and merges would start git's.
+  // the services start, since their first fetches and commits would ask for one.
   const letCleanupsRun = paused ? () => {} : holdCleanups();
   const services = await createServices(host, events.emit, {
     ...(options.policy ? { policy: options.policy } : {}),

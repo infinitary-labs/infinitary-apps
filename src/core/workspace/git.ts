@@ -95,6 +95,8 @@ export async function git(
     belowUi?: false;
     /** Leaves the project's own `commit.gpgsign` standing, for the one read of it (`signedMerge.ts`). */
     ownSigning?: boolean;
+    /** Leaves the project's own `maintenance.auto` standing, for the one read of it (`cleanUp`). */
+    ownMaintenance?: boolean;
     /**
      * Reads a task's clone by its own settings and not the app's
      * (`cloneSettings.ts`). Only for one no container has had yet, or once
@@ -144,7 +146,7 @@ export async function git(
       options,
     );
   if (commandOf(args) !== "fetch") return runGit(repoDir, args, options);
-  const fetch = () => runGit(repoDir, args, { ...options, noCleanup: true });
+  const fetch = () => runGit(repoDir, args, options);
   const said = await fetch().catch(async (caught: unknown) => {
     // An empty lock a stopped git left beside a ref fails every fetch that
     // writes or prunes it (`gitLeftOverLocks.ts`), and no lock makes git
@@ -159,12 +161,7 @@ export async function git(
     );
     return fetch();
   });
-  if (!args.includes("--no-auto-maintenance")) {
-    const cleanup = usualPriority.run(false, () => cleanAfterFetch(repoDir));
-    cleaning.add(cleanup);
-    const settle = () => cleaning.delete(cleanup);
-    cleanup.then(settle, settle);
-  }
+  if (!args.includes("--no-auto-maintenance")) askCleanup(repoDir);
   return said;
 }
 
@@ -226,18 +223,14 @@ const cleanups = new GitCleanups({
     ),
 });
 
-/**
- * Keeps every git the app starts from cleaning a project up, the app's own
- * cleanup after a fetch and git's after a commit or a merge alike, until the
- * release it answers is called.
- */
+/** Starts none of the app's own cleanups until the release it answers is called. */
 export const holdCleanups = (): (() => void) => cleanups.hold();
 
-/** The cleanups fetches asked for that have not ended, for `cleanupsSettled`. */
+/** The cleanups asked for that have not ended, for `cleanupsSettled`. */
 const cleaning = new Set<Promise<void>>();
 
 /**
- * Resolves once every cleanup a fetch asked for has ended. Whoever removes a
+ * Resolves once every cleanup asked for has ended. Whoever removes a
  * project's folder, such as a test's scratch folder, waits here first: a
  * cleanup still running there fails and warns after the folder is gone, and
  * under vitest a warning after the test file ended fails the whole run.
@@ -246,8 +239,21 @@ export async function cleanupsSettled(): Promise<void> {
   while (cleaning.size > 0) await Promise.allSettled([...cleaning]);
 }
 
-/** Asks for the cleanup a fetch in `repoDir` would have started, and never fails the fetch. */
-async function cleanAfterFetch(repoDir: string): Promise<void> {
+/**
+ * Asks for the app's own cleanup of the project `repoDir` is in, which runs on
+ * after this returns and never fails its caller. Each fetch asks. So does what
+ * commits or merges in a project the app may never fetch, since no git the app
+ * runs starts git's own cleanup there (`startGit`) and nothing else would keep
+ * its loose files few.
+ */
+export function askCleanup(repoDir: string): void {
+  const cleanup = usualPriority.run(false, () => cleanProjectOf(repoDir));
+  cleaning.add(cleanup);
+  const settle = () => cleaning.delete(cleanup);
+  cleanup.then(settle, settle);
+}
+
+async function cleanProjectOf(repoDir: string): Promise<void> {
   // A cleanup of the folder a clone's settings are in would not see what its checkout holds.
   if (cloneAround(repoDir)) return;
   const gitFolder = await gitFolderOf(repoDir).catch(() => undefined);
@@ -665,12 +671,11 @@ async function startGit(
     trim?: boolean;
     input?: string;
     signal?: AbortSignal;
-    /** Keeps this command from starting git's automatic cleanup (`gitCleanup.ts`). */
-    noCleanup?: boolean;
     ownGroup?: boolean;
     onStart?: (pid: number) => void;
     belowUi?: false;
     ownSigning?: boolean;
+    ownMaintenance?: boolean;
     cloneOwnSettings?: true;
   },
   hooksOff: readonly string[],
@@ -695,7 +700,9 @@ async function startGit(
     ...hooksOff,
     // A person's own settings can ask for these, and each would act on a clone by its own.
     ...(clone ? ["'core.fsmonitor=false'", "'submodule.recurse=false'"] : []),
-    ...(clone || options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
+    // Git's own cleanup after a fetch, a commit or a merge can delete the only
+    // copy of an object (`gitPacking.ts`), so the app asks for its own (`askCleanup`).
+    ...(options.ownMaintenance ? [] : ["'maintenance.auto=false'"]),
     ...(printsAddress(args) ? [] : gitRouteParameters()),
   ].join(" ");
   const stdout = await runGitProcess(command.file, command.args, {

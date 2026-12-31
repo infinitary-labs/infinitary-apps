@@ -40,6 +40,7 @@ import { forgetCopy } from "./copyNote";
 import { DefaultRepo } from "./defaultRepo";
 import { deleteTree, removeInPlace } from "./deleteTree";
 import {
+  askCleanup,
   git,
   gitFailure,
   inheritWorktreeRemotes,
@@ -1078,17 +1079,20 @@ export class WorkspaceService {
    * comes (`landInTurn`). `onSigning` hears that the person's signing
    * program is about to be asked, in a project that signs its commits.
    */
-  landTaskWork(
+  async landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
     onSigning?: () => void,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
     const signer = new MergeSigner(workspace.repoDir, onSigning, this.options.signingWaitMs);
-    return landInTurn(
+    const land = await landInTurn(
       workspace.repoDir,
       () => this.landTaskWorkNow(workspace, signer, beforeDispatch),
       this.options.heldLockWaitMs,
     );
+    // A project that lands its work here can have no remote, so no fetch would ever ask.
+    if (land.landed) askCleanup(workspace.repoDir);
+    return land;
   }
 
   private async landTaskWorkNow(

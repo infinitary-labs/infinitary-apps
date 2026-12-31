@@ -751,7 +751,7 @@ A name that holds a link to a missing branch counts as taken too, though git lis
 A saved ref a person deletes comes back at the next launch while git still holds its commit.
 A save whose commit is gone, a project no longer here and a folder git cannot read are passed over, and each launch looks at them again.
 Git's cleanup deletes a commit no ref has named for two weeks, and a ref made midway through one may be left naming nothing, which fails every later cleanup there.
-So from before a launch's services start until the saves are named again, no git command the app runs starts one, neither the app's own after a fetch nor git's after a commit or a merge (`holdCleanups` in `src/core/workspace/git.ts`).
+So from before a launch's services start until the saves are named again, the app starts none of its own (`holdCleanups` in `src/core/workspace/git.ts`), and no git command it runs ever starts git's.
 The repair passes over a project where a cleanup that anything else started is under way.
 A version before the kept lines of `docs/task-retention.md` ("What is bounded") could fold a long task's save note away, though its ref stayed.
 So each launch also looks for the ref of every closed task whose history was folded and names no save (`lostSaves`, `findLostSaves`).

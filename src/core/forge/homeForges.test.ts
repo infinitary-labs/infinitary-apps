@@ -255,7 +255,7 @@ describe("the account a pasted project is added with, read from the host", () =>
   });
 });
 
-// The reviewers' ask on the Azure DevOps pull request (issue 408, part 1): a
+// Issue 408: a
 // person signed in to one organization twice, with a token of their own and a
 // service account's, can still add a project of it. Azure DevOps has no
 // forge yet, so the project uses the host's first account.

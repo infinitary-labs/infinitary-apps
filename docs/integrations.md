@@ -1417,9 +1417,10 @@ These kinds tell a watch, which looks every minute ("A watch"), and their sign-i
 ## Azure DevOps
 
 An Azure DevOps organization's sign-in is the `azure-repos` integration,
-one row named by `dev.azure.com/<organization>` over `ForgeSignIns` and its per-host file and health,
-keyed by the organization's host (`docs/forge.md`,
-"Azure DevOps sign-in and projects").
+one row per token over `ForgeSignIns` and its per-host file and health:
+the first is named by `dev.azure.com/<organization>` and keyed by the organization's host,
+and each further token for the same organization has its own key and is named with its login,
+as in "Several accounts on one host" (`docs/forge.md`, "Azure DevOps sign-in and projects").
 Its chip opens the key form for a personal access token and its address field takes the organization's address in either spelling.
 The row has no actions yet, so it shows no action count and tells no watch; the app's pull requests on Azure Repos are a later part, and a task there delivers by pushing its branch.
 Its host kind `azure` and its integration kind reach a paired window only when that window lists `azure-devops-sign-in`;

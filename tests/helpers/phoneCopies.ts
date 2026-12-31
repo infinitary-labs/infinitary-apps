@@ -99,7 +99,10 @@ export async function seedPhoneCopies(root: string, userData: string, taskId: st
       author: STUB_LOGIN,
       repository: `https://github.com/${STUB_LOGIN}/${id}`,
       folder: undefined,
-      versions: [{ version, commit, listedOn: "2026-12-12" }],
+      // Behind the one in step, so Find keeps its first rows.
+      versions: [
+        { version, commit, listedOn: id === PHONE_COPIES.inStep.id ? "2026-12-12" : "2026-12-11" },
+      ],
     });
 
   execFileSync("git", ["init", "--quiet", "--initial-branch=main", workspace]);

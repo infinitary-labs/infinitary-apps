@@ -492,7 +492,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(open.find?.kinds?.choices.map((one) => one.value)).toEqual(["all", "runbook", "panel"]);
     expect([listedBooks?.rows.length, listedBooks?.more, listedPanels?.more?.alone]).toEqual([
       6,
-      { label: "Show all 27 runbooks", alone: true },
+      { label: "Show all 30 runbooks", alone: true },
       true,
     ]);
     // One kind alone goes on twenty rows at a time.
@@ -502,7 +502,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(alone(found.first)).toMatchObject([{ id: "runbook", more: { alone: false } }]);
     expect(alone(found.first)[0]?.rows).toHaveLength(20);
     const all = alone(found.first, found.second);
-    expect(new Set(all[0]?.rows.map((row) => row.id)).size).toBe(27);
+    expect(new Set(all[0]?.rows.map((row) => row.id)).size).toBe(30);
     expect(all[0]?.more).toBeUndefined();
     expect(open.links?.rows.map((row) => [row.id, new URL(row.url).host])).toEqual([
       ["github", "github.com"],
@@ -640,7 +640,11 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       copies: { brings: false, keepsGitHub: false },
     });
     expect(made(before)).toMatchObject({
-      "Tide table": ["Shared as version 1.0.0.", "Share new version", "Take back"],
+      "Tide table": [
+        "Shared as version 1.0.0, added fewer than 10 times.",
+        "Share new version",
+        "Take back",
+      ],
     });
     expect(
       before.sections.flatMap((one) => one.rows).filter((one) => one.copy ?? one.pick),

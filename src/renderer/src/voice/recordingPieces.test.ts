@@ -10,9 +10,9 @@ import {
 
 // INF-12338's answer: a recording keeps listening past two minutes in
 // pieces, each ending in a pause where it can, and only a much longer guard
-// ends it. #2389: the words show while the person is still talking, so
-// without the live model a piece ends early unless the one before it is still
-// being transcribed (docs/composer.md, "Talking for a long time").
+// ends it. #2389: the words show while the person is still talking, so a
+// piece ends early unless the one before it is still being transcribed
+// (docs/composer.md, "Talking for a long time").
 
 /** The capture worklet's frame: 1024 mono samples at the microphone's 48 kHz. */
 const RATE = 48_000;

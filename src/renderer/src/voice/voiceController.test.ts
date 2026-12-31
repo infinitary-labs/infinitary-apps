@@ -134,7 +134,7 @@ describe("voice capture duration", () => {
 });
 
 // INF-12338's answer: a recording past two minutes hands its pieces out as it goes.
-describe("a recording in pieces, with no live model", () => {
+describe("a recording in pieces", () => {
   it("gives each piece's words in order while listening, and the last piece's after them", async () => {
     const opened = listening();
     let firstDone!: (text: string) => void;
@@ -182,6 +182,7 @@ describe("a recording in pieces, with no live model", () => {
     cutOff(clipOf(5));
     await release(true, TAP);
     expect(opened.onWords).toHaveBeenLastCalledWith(1, "right?");
+    expect(opened.onNoLiveModel).toHaveBeenCalledOnce();
   });
 
   // #2389's review: at a cut on every breath, a short "Okay." is a piece of its own. The words
@@ -350,14 +351,20 @@ describe("a recording heard live", () => {
     expect(opened.onNoLiveModel).not.toHaveBeenCalled();
   });
 
-  it("says once that the live model is not on this computer", async () => {
+  // #2389's review: Whisper makes "Thank you." of noise and of quiet speech, and of a real one.
+  it("keeps live words over a stock phrase, and takes a held okay once it hears somebody talk", async () => {
+    for (const words of ["Okay.", "Thank you."]) fixture.transcribe.mockResolvedValueOnce(words);
     const opened = listening();
     await voiceController.start(opened);
-    say(0.5);
-    answers.shift()?.({ none: "no-model" });
+    cutOff(clipOf(8));
+    answers.shift()?.({ text: "" });
     await flush();
-    await release(true, clipOf(1.5));
-    expect(opened.onNoLiveModel).toHaveBeenCalledOnce();
+    expect(opened.onWords).not.toHaveBeenCalled();
+    const finished = release(true, clipOf(1.5));
+    answers.shift()?.({ text: "fix the reply row" });
+    await finished;
+    await flush();
+    expect(opened.onWords.mock.calls).toEqual([[0, "Okay."]]);
   });
 
   it("keeps words the person can see when only their correction fails, and says nothing of it", async () => {

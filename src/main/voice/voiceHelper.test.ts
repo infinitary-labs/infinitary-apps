@@ -486,7 +486,7 @@ describe("the voice helper and Dictation off", () => {
 
 // The goal asks for the helper's load and inference errors in the voice log.
 describe("the voice log of the helper's requests", () => {
-  it("keeps a failed warm-up and failed transcriptions with their errors, and fails them as before", async () => {
+  it("keeps a failed warm-up and a failed transcription with their errors, and fails them as before", async () => {
     const log = vi.fn();
     const logged = withFailuresLogged(
       {

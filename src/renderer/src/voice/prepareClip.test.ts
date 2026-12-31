@@ -125,14 +125,11 @@ it("the real worker posts the sound a tenth of a second at a time, and ends a pi
   );
   // The pre-roll's two tenths at once, two more as they fill up, then what the cut leaves over.
   expect(shape).toEqual(["3200", "1600", "1600", "427 last", "clip", "1600", "107 last", "clip"]);
-  // Laid end to end, a piece's sound is the clip Whisper reads.
-  const sounds = posted.flatMap((message) => ("sound" in message ? [message] : []));
-  const clips = posted.flatMap((message) => ("samples" in message ? [message] : []));
-  const first = sounds.slice(0, 4).flatMap(({ sound }) => [...sound]);
-  expect(first).toEqual([...(clips[0]?.samples ?? [])]);
-  expect(sounds.slice(4).flatMap(({ sound }) => [...sound])).toEqual([
-    ...(clips[1]?.samples ?? []),
-  ]);
+  // Laid end to end, the pieces' sound is the clips Whisper reads.
+  const sounds = posted.flatMap((message) => ("sound" in message ? [...message.sound] : []));
+  expect(sounds).toEqual(
+    posted.flatMap((message) => ("samples" in message ? [...message.samples] : [])),
+  );
 });
 
 it("hears the capture as it goes without taking it for the piece asked for", async () => {

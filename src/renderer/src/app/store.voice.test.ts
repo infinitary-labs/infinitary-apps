@@ -292,8 +292,8 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     expect(state()).toMatchObject({ transcribing: false, inputText: "" });
   });
 
-  // #2389: words keep up with the voice. They are in within a few
-  // tenths of the release, so Return pressed in that moment must not leave without them.
+  // #2389: the message shows a recording's words before the last of them are
+  // in, so Return pressed right after the release must not leave without those.
   it("holds a send pressed right after the release until the last words are in", async () => {
     await record();
     listening.onHeard(0, "look at the");
@@ -727,6 +727,18 @@ describe("a recording into the field that has focus", () => {
       first.transcribed.resolve();
       await settle();
       expect(send.mock.calls.map(([, text]) => text)).toEqual(["Ship it once checks pass."]);
+    });
+
+    it("leaves the reply empty after a send straight from the next recording", async () => {
+      transcribed.resolve();
+      await settle();
+      vi.spyOn(voiceController, "finish").mockResolvedValue();
+      state().startRecording();
+      await settle();
+      listening.onHeard(0, "and the docs");
+      await state().sendReply("ask");
+      listening.onWords(1, "right?");
+      expect(state().replyDrafts.ask ?? "").toBe("");
     });
 
     it("sends nothing and keeps the draft when they cannot be transcribed", async () => {

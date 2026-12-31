@@ -1113,10 +1113,15 @@ describe.skipIf(process.platform === "win32")(
         ownerId: "t1",
         cwd,
         command: `
-          (trap '' TERM; echo "$BASHPID" > ready; for ((i=0; i<200; i++)); do
-            [[ -e release ]] && exit
-            sleep 0.1
-          done) &
+          (
+            trap '' TERM
+            : > ready
+            for ((i=0; i<200; i++)); do
+              [[ -e release ]] && exit
+              sleep 0.1
+            done
+          ) &
+          printf '%s\\n' "$!" > writer
           wait`,
         background: true,
       });

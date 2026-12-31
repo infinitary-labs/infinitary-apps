@@ -1053,7 +1053,7 @@ describe("a small point", () => {
 });
 
 describe("a run's decisions", () => {
-  it("counts a finished reading as read, one that failed as a try, and one the plan stopped as neither", () => {
+  it("counts a finished reading as read, one that failed as a try, one the plan stopped as neither, and one the model's safeguards ended as the crew's", () => {
     const run = mkdtempSync(join(tmpdir(), "outside-review-run-"));
     try {
       const write = (path: string, value: unknown) => {
@@ -1064,6 +1064,7 @@ describe("a run's decisions", () => {
         [1, 50],
         [2, 51],
         [3, 52],
+        [4, 54],
       ] as const) {
         write(`material/${index}/facts.json`, facts({ number, key: `k${number}` }));
         write(`answers/checks-${index}.json`, checked());
@@ -1074,15 +1075,20 @@ describe("a run's decisions", () => {
       write("answers/second-1.json", { second: second() });
       write("answers/usage-rules-2.json", { limited: false });
       write("answers/usage-rules-3.json", { limited: true });
+      write("answers/usage-rules-4.json", { limited: false, flagged: true });
       const held = {
         ...decideOn({ facts: facts({ number: 53, key: "k53" }), review: null, second: null }),
         outcome: "crew" as const,
       };
       const { decisions, read: kept } = decideRun({
         list: {
-          picks: [50, 51, 52].map((number, at) => ({ index: at + 1, number, key: `k${number}` })),
+          picks: [50, 51, 52, 54].map((number, at) => ({
+            index: at + 1,
+            number,
+            key: `k${number}`,
+          })),
           held: [held],
-          open: [50, 51, 52, 53],
+          open: [50, 51, 52, 53, 54],
           read: {
             "51": { key: "k51", tries: 1, done: false },
             "9": { key: "k9", tries: 1, done: true },
@@ -1096,11 +1102,14 @@ describe("a run's decisions", () => {
         "unfinished",
         "unfinished",
         "crew",
+        "crew",
       ]);
+      expect(decisions[3]?.why).toEqual(["the model's safeguards ended a reading"]);
       expect(kept).toEqual({
         "50": { key: "k50", tries: 1, done: true },
         "51": { key: "k51", tries: 2, done: false },
         "53": { key: "k53", tries: 1, done: true },
+        "54": { key: "k54", tries: 1, done: true },
       });
       expect(summaryOf(decisions).split("\n")[0]).toBe("- #50, version bbbbbbb: pass");
     } finally {

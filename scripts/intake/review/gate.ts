@@ -48,9 +48,9 @@ export function inputFor(role: string, { index, material, answers }: { index: nu
   return findings && secondText(seen, { ...(review as { review: object }).review, findings: findings.map((finding, at) => ({ index: at, ...finding })) });
 }
 
-/** Whether the plan's limit stopped any reader, so the version was not tried. */
-const wasLimited = (answers: string, index: number) =>
-  ["reviewer", ...LOOKS, "confirmer"].some((role) => (json(join(answers, `usage-${role}-${index}.json`)) as { limited?: boolean } | null)?.limited === true);
+/** Whether any reader ended so: at the plan's limit, so the version was not tried, or by the model's own safeguards. */
+const anyEnded = (how: "limited" | "flagged", answers: string, index: number) =>
+  ["reviewer", ...LOOKS, "confirmer"].some((role) => (json(join(answers, `usage-${role}-${index}.json`)) as { limited?: boolean; flagged?: boolean } | null)?.[how] === true);
 
 /** Decides every pick of one run from its files, and says what the next list may leave out. */
 export function decideRun({ list, material, answers, repo }: { list: Listed; material: string; answers: string; repo?: string }): { decisions: Decision[]; read: Read } {
@@ -59,11 +59,11 @@ export function decideRun({ list, material, answers, repo }: { list: Listed; mat
     const review = json(join(answers, `review-${index}.json`));
     const second = json(join(answers, `second-${index}.json`));
     const checks = json(join(answers, `checks-${index}.json`)) as Checked | null;
-    return decide({ facts, checks, review, looks: looksOf(answers, index), second, ...(repo ? { repo } : {}) });
+    return decide({ facts, checks, review, looks: looksOf(answers, index), second, flagged: anyEnded("flagged", answers, index), ...(repo ? { repo } : {}) });
   });
   const decisions = [...decided, ...list.held];
   const finished = new Set(decisions.filter((each) => each.outcome !== "unfinished").map((each) => each.number));
-  const started = [...list.picks.filter(({ index, number }) => finished.has(number) || !wasLimited(answers, index)), ...list.held];
+  const started = [...list.picks.filter(({ index, number }) => finished.has(number) || !anyEnded("limited", answers, index)), ...list.held];
   return { decisions, read: keepRead(list.read, { started, finished, open: new Set(list.open) }) };
 }
 

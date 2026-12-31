@@ -196,8 +196,8 @@ function holdsBack(facts: Facts, checks: Checked): string[] {
   ];
 }
 
-/** Decides one reading. `review`, `looks` and `second` are the agents' answers as parsed JSON, null for one that never came, and `checks` is null when main's checks did not end. */
-export function decide({ facts, checks, review: reviewed, looks, second: checked, repo = DEFAULT_REPO }: { facts: Facts; checks: Checked | null; review: unknown; looks: readonly unknown[]; second: unknown; repo?: string }): Decision {
+/** Decides one reading. `review`, `looks` and `second` are the agents' answers as parsed JSON, null for one that never came, `checks` is null when main's checks did not end, and `flagged` says the model's own safeguards ended a reading. */
+export function decide({ facts, checks, review: reviewed, looks, second: checked, flagged = false, repo = DEFAULT_REPO }: { facts: Facts; checks: Checked | null; review: unknown; looks: readonly unknown[]; second: unknown; flagged?: boolean; repo?: string }): Decision {
   const kept: Finding[] = [];
   const dropped: Decision["dropped"] = [];
   const ends = (outcome: Outcome, why: string[], more: Partial<Decision> = {}): Decision => ({
@@ -215,6 +215,8 @@ export function decide({ facts, checks, review: reviewed, looks, second: checked
     ...more,
   });
   if (checks?.head !== facts.head) return ends("unfinished", ["main's checks did not end"]);
+  // Another try would read the same words, and no other model goes on with them.
+  if (flagged) return ends("crew", ["the model's safeguards ended a reading"]);
   const review = readReviewAnswer(reviewed);
   if (!review) return ends("unfinished", ["the reviewer gave no whole answer"]);
   // The second reader is not asked about a version the reviewer already leaves to a person.

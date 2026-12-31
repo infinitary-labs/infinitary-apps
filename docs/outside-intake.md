@@ -3871,7 +3871,7 @@ With nothing left open the version passes.
 - a fault the last reader says repeats one left out about a line already read, when it is serious itself or on a changed line;
 - a version any of them did not read whole;
 - a version nobody finds a fault in that one of `main`'s checks refuses, that git cannot merge by itself, or that holds a commit GitHub credits to no account;
-- a reading that failed twice;
+- a reading that failed twice, or one the model's own safeguards ended, which is not tried again;
 - what its author writes on a version GitHub passed, since no request is open for it to answer.
 
 Each comment ends in a hidden line that names the version, its requests and what became of earlier ones (`scripts/intake/review/thread.mjs`), and counts only from the workflow's own account.

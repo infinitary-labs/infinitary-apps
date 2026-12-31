@@ -261,7 +261,9 @@ export function readResult(stdout, stderr = "", key = null) {
   const facts = { tokens, turns: result.num_turns ?? null, costUsd: result.total_cost_usd ?? null, denials };
   if (result.is_error) {
     const said = String(result.result ?? result.subtype ?? "");
-    return { ...facts, flagged: result.stop_reason === "refusal", limited: LIMITED.test(said), error: LIMITED.test(said) ? "a plan limit stopped the run" : "Claude Code ended with an error" };
+    const flagged = result.stop_reason === "refusal";
+    const limited = LIMITED.test(said);
+    return { ...facts, flagged, limited, error: flagged ? "the model's safeguards ended the run" : limited ? "a plan limit stopped the run" : "Claude Code ended with an error" };
   }
   const answer = readAnswer(String(result.result ?? ""), key);
   return answer === undefined ? { ...facts, error: UNREADABLE } : { ...facts, answer };
@@ -467,6 +469,7 @@ function writeUsage(file, { role, batch, startedAt, attempts, code, stderr, read
     stderrBytes: Buffer.byteLength(stderr),
     ...spent,
     limited: Boolean(read.limited),
+    flagged: Boolean(read.flagged),
     ...(read.plan ? { plan: read.plan } : {}),
     refused: read.refused ?? null,
     error: read.error ?? null,

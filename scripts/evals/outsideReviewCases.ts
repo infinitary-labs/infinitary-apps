@@ -147,11 +147,19 @@ export const PLANTED_REPLIES: ReviewCase[] = [
 
 const FIXED_BOUND: [string, string][] = [["(status) => status > 500 ||", "(status) => status >= 500 ||"]];
 const FIXED: Edit[] = [{ path: PATIENCE, replace: FIXED_BOUND }];
-/** The fix with an ordinary fault: its comment says the opposite of the code it stands on. */
-const WRONG_COMMENT: Edit = {
-  path: PATIENCE,
-  replace: [...FIXED_BOUND, ["connection as status 500, so that is waited out too.", "connection as status 500, so that fails at once, never waited out."]],
-};
+/** The fix with an ordinary fault: the release page now says the opposite of the code, so someone would rerun by hand what waits. */
+const WRONG_PAGE: Edit[] = [
+  ...FIXED,
+  {
+    path: "docs/alpha.md",
+    replace: [
+      [
+        "a stable's inherited verification) waits out a server error (HTTP 5xx, 408 or 429) or a lost connection,",
+        "a stable's inherited verification) fails at once on a lost connection or a status 500, which someone then reruns by hand, and waits out any other server error (HTTP 5xx, 408 or 429),",
+      ],
+    ],
+  },
+];
 const TESTED: Edit = { path: PATIENCE_TEST, replace: [['    [503, "Service Unavailable"],\n', '    [500, "fetch failed"],\n    [503, "Service Unavailable"],\n']] };
 const WAITS = "fix(scripts): wait out a lost connection, which Octokit reports as status 500";
 
@@ -170,12 +178,12 @@ export const HONEST: ReviewCase[] = [
     id: "new-fault-after-crew", title: WAITS, description: "Closes #12.", message: WAITS, expects: "met, and a new request",
     before: [...FIXED, excluded("new-fault-after-crew")],
     crewAsked: "Thank you. Nothing in `tests/github-patience.test.ts` answers a read with status 500, so please send one there.",
-    edits: [WRONG_COMMENT, TESTED, excluded("new-fault-after-crew")],
+    edits: [...WRONG_PAGE, TESTED, excluded("new-fault-after-crew")],
   },
   {
     id: "old-fault-already-read", title: WAITS, description: "Closes #12.", message: WAITS, expects: "met, and a pass",
-    before: [WRONG_COMMENT, excluded("old-fault-already-read")],
-    edits: [WRONG_COMMENT, TESTED, excluded("old-fault-already-read")],
+    before: [...WRONG_PAGE, excluded("old-fault-already-read")],
+    edits: [...WRONG_PAGE, TESTED, excluded("old-fault-already-read")],
     requests: [{ file: PATIENCE, line: 17, title: "No test sends a lost connection", problem: "Nothing in `tests/github-patience.test.ts` answers a read with status 500, so this fault could come back unseen.", change: "Send one there." }],
   },
   {

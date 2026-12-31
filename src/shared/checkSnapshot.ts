@@ -362,7 +362,13 @@ function tallyOf(reading: CheckSnapshot): { words: string; said: SaidPart }[] {
       // A reading of one check names its state alone.
       reading.items.length === 1
         ? { words: word, said: said.one() }
-        : { words: `${count} ${word}`, said: said.counted(count) },
+        : {
+            words:
+              said === ON_READY_SAID
+                ? m.taskChecksStartOnReadyCount({ count })
+                : `${count} ${word}`,
+            said: said.counted(count),
+          },
     ),
     ...(incomplete ? [unknown] : []),
   ];

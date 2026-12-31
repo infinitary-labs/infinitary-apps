@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { BATCH_CHECK } from "./batches";
-import { type CheckSnapshot, checkSnapshotState, checkSnapshotStateSaid } from "./checkSnapshot";
+import {
+  type CheckSnapshot,
+  checkSnapshotState,
+  checkSnapshotStateSaid,
+  checkSnapshotSummary,
+} from "./checkSnapshot";
 import { inLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
 
@@ -87,5 +92,18 @@ describe("the checks' one state as a fact", () => {
     expect(checkSnapshotState(snapshot)).toBe(english);
     expect(inLanguage("en", () => wordSaid(checkSnapshotStateSaid(snapshot)))).toBe(english);
     expect(inLanguage("de", () => wordSaid(checkSnapshotStateSaid(snapshot)))).toBe(german);
+  });
+
+  // #3747: the crew's own count of a draft's checks says what is still to come.
+  it("counts the checks marking a draft ready starts beside those that passed", () => {
+    const draft = reading([
+      { name: "label", state: "success", onReady: true },
+      { name: "lint", state: "skipped", onReady: true },
+      { name: "test", state: "skipped", onReady: true },
+    ]);
+    expect(checkSnapshotSummary(draft).words.split("\u2003")).toEqual([
+      "1 passed",
+      "2 start once marked ready",
+    ]);
   });
 });

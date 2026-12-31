@@ -24,6 +24,7 @@ import type {
 } from "../../src/core/workspace/workspaceService";
 import { type FakeCrewmate, fakeCrewmate, intentOf, reboot, setup } from "./crewHarness";
 import { deferred } from "./deferred";
+import { NO_CLOUD_SANDBOX } from "./noCloudSandbox";
 import { scratchDir } from "./scratchDirs";
 
 export const REAL_GIT_WAIT = { timeout: 8_000, interval: 25 };
@@ -265,6 +266,7 @@ export function computerMoveHome() {
         ? {
             leftovers: { begin: async () => {}, settled: async () => {}, leave: options.leave },
             environments: {
+              ...NO_CLOUD_SANDBOX,
               refusal: async () => undefined,
               open: async () => ({
                 name: "Docker",

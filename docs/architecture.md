@@ -133,6 +133,7 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   on the Tailscale app's address,
   and on port 443 of the built-in Tailscale device,
   which passes it those connections over loopback,
+  and, only while the person's switch lets any device open the address, the connections Tailscale's Funnel brings to it from the internet,
   and admits only a browser that signs a fresh challenge of its own origin with a key the captain paired;
   the device door still refuses every browser (`docs/browser-door.md`).
   The local door listens on loopback alone for as long as the app runs, over TLS 1.3 with a key of its own, and admits only a client that read its key from a folder only this account can open (`docs/connection.md`, "The local door").
@@ -735,7 +736,8 @@ Persistence:
   and so does every other close - always,
   with whatever never landed saved first as one commit on the hidden ref `refs/infinitary/kept/<task-id>` (a tree stays,
   said in the feed,
-  only when that save fails or a disk or folder is mounted in it;
+  only when that save fails,
+  a disk or folder is mounted in it or a program is using it;
   boot sweeps closed rows' trees and record-less directories under `userData/worktrees` the same way;
   a saved tree is reset clean into the warm worktree pool rather than deleted,
   see D-8);
@@ -856,7 +858,12 @@ Persistence:
   or on a captain-requested catalog action.
   Progress counts the bytes received against each file's size pinned beside the revision (`VOICE_MODEL_FILE_BYTES`), so it moves with the download whether or not the host sends a content-length; it goes out once per 0.1% of the download and at each file's end.
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.
-  The voice helper reads them from disk; the window's worker reads them over a privileged `app-model://` protocol, whose scoped direct file response lets Chromium stream the weights without per-chunk Node work on the main thread.
+  The voice helper reads them from disk,
+  and only ONNX Runtime reads the weights there:
+  transformers.js would also queue each weights file in JavaScript memory,
+  so the helper answers that library's cache lookup with the file's path (`voiceHelperEntry.ts`,
+  #2655).
+  The window's worker reads them over a privileged `app-model://` protocol, whose scoped direct file response lets Chromium stream the weights without per-chunk Node work on the main thread.
   Whichever holds the recognizer releases it after three idle minutes with no pending request - the helper process exits, the worker terminates - and the next recording starts it again without delaying microphone capture (`RecognizerClient`).
   The recognizer answers one request at a time,
   so only the oldest pending one runs,
@@ -1335,11 +1342,13 @@ A locked login keychain must still offer its unlock dialog on Retry at the Mac i
 - **The latch.**
   Security.framework settles, per process and per store, whether that process may ever show the store's unlock dialog.
   It settles it at the process's first touch of the store, with the interaction flag as it was at that moment.
-  - A long-lived reader's first touch is the silent startup tick.
-    After it, nothing in-process can raise the unlock dialog again, measured on scratch keychains:
+  - When that first touch is silent, nothing in-process can raise the unlock dialog again, measured on scratch keychains:
     - the legacy read, and `SecItemCopyMatching` with any `kSecUseAuthenticationUI` or `LAContext`;
     - a reopened handle, or another spelling of the same path;
     - an explicit `SecKeychainUnlock`.
+  - In the app's main process the first touch can be Chromium's: its https certificate checks touch the login keychain with dialogs allowed, measured on macOS 26.6.
+    A later read made with dialogs off then still shows the unlock dialog on a locked keychain and holds the main thread until someone answers.
+    So custody's silent calls read the lock first and never reach a locked store (`silentWhileLocked`, `src/main/host/darwinSecretCustody.ts`).
   - The ACL-grant prompt is not latched, so the grant story in §16.5 is unaffected.
   - A status query made before the flag is set counts as a first touch too.
     The darwin host therefore sets the flag before every call.
@@ -1412,7 +1421,18 @@ A cut-off is a designed path, never a retry into a wall (the owner's rider on W1
 Every class reaches the seat through the one admission ladder, the same for a Pi seat and a Claude seat (the owner's Q5 a), and every move asks (answer 1): nothing moves or retries until the captain clicks.
 
 - **The class is a typed fact.**
-  `Flagship.pause(accountId)` reads the account the vault holds - gone or paused is `unavailable`; a standing refusal is `refused`, read before the connection, since signing in again does not clear it; a proven sign-out or a standing `signed_out` cut-off is `signed_out`; a missing or outdated client is `client`; a standing spent allowance (with its reset) or a zero reading is `no_headroom`, except a zero reading on an account that keeps going on credits (`docs/quota.md` "Keep going on credits") or one the captain tried past its reading (`AccountRecord.goesByAnswers`); a hold on the first mate's own model (`docs/quota.md`, "A hold on one model") is `no_headroom` naming that model - and `undefined` when it can serve.
+  `Flagship.pause(accountId)` reads the account the vault holds - gone or paused is `unavailable`;
+  a standing refusal is `refused`,
+  read before the connection,
+  since signing in again does not clear it;
+  a proven sign-out or a standing `signed_out` cut-off is `signed_out`;
+  a missing or outdated client is `client`;
+  a standing spent allowance (with its reset,
+  and the spending budget when that is what is spent) or a zero reading is `no_headroom`,
+  except a zero reading on an account that keeps going on credits (`docs/quota.md` "Keep going on credits") or one the captain tried past its reading (`AccountRecord.goesByAnswers`),
+  neither of which passes a spent budget;
+  a hold on the first mate's own model (`docs/quota.md`,
+  "A hold on one model") is `no_headroom` naming that model - and `undefined` when it can serve.
   A seat turn's typed cut-off is recorded on its account first (S7's `noteCutOff`), so the next read already sees it; nothing reads the client's words.
 - **The ladder at an idle boundary** (`FirstmateSeat.admitTurn`): rung 1 rebinds to a sibling of the same provider that can serve (a feed line, the system working); otherwise the seat pauses.
   A seat that serves on credits takes rung 1 too when a sibling still has included allowance, since credits come after every included allowance.

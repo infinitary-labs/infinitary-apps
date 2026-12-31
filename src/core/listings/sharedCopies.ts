@@ -16,14 +16,14 @@ import {
   type SharedCopy,
   type UnmatchedListing,
 } from "@shared/sharedCopies";
-import { cutText } from "@shared/textCut";
 import type { ForgeWriteAsk } from "@shared/writeAsk";
 import type { ListedFacts } from "../plugins/listingFacts";
 import type { TaskService } from "../tasks/taskService";
 import { changedFiles, copyStands, type SideChange, sideChange } from "./copyStands";
+import { commitsTold } from "./githubChanges";
 import { type ItemLink, madeItems, ownListing } from "./madeItems";
+import type { AheadItem } from "./newVersionOffers";
 import {
-  CHANGE_WORDS_MAX,
   type ItemPlace,
   type OwnChange,
   ownAt,
@@ -40,7 +40,7 @@ import {
   type SharedCopyStore,
 } from "./sharedCopyStore";
 import { shareMarker } from "./shareFromApp";
-import type { SharedCommit, ShareGitHub } from "./shareGitHub";
+import type { ShareGitHub } from "./shareGitHub";
 
 /**
  * Each panel and runbook the person shared, linked to its shared copy
@@ -78,10 +78,10 @@ export type SharedCopiesParts = {
 type Items = Awaited<ReturnType<ShareHost["items"]>>;
 
 /** What a share of an item that already has a shared copy must know (`shareDraft.ts`, `shareFromApp.ts`). */
-export type LinkedShare = Pick<SharedCopyLink, "listing" | "repository" | "kept"> & {
-  /** The shared copy's own changes the person's copy lacks, as last read, and the page that shows them whole. */
-  theirs: (CopySide & { compare: string }) | undefined;
-};
+export type LinkedShare = Pick<
+  SharedCopyLink,
+  "listing" | "repository" | "repositoryId" | "folder" | "own" | "shared" | "kept" | "samples"
+>;
 
 export class SharedCopies {
   private readonly reading = new Map<string, Promise<void>>();
@@ -144,7 +144,9 @@ export class SharedCopies {
     const known = this.parts.store.get(listing.id);
     const same = known?.item === item.id && known.kind === item.kind ? known : undefined;
     // What they keep to themself stays with the item, whichever listing it goes out under.
-    const kept = this.linkOf(item)?.kept ?? [];
+    const older = this.linkOf(item);
+    const kept = older?.kept ?? [];
+    const samples = share.samples ?? older?.samples;
     const shared = Object.fromEntries(files.map(({ path, blob }) => [path, blob]));
     this.parts.store.put({
       listing: listing.id,
@@ -159,6 +161,7 @@ export class SharedCopies {
       own,
       shared: { commit, files: shared },
       kept: kept.filter((change) => !share.sharesKept?.includes(keptId(change))),
+      ...(samples === undefined ? {} : { samples }),
       ...(landed === undefined
         ? {}
         : {
@@ -251,6 +254,30 @@ export class SharedCopies {
       ),
       unmatched: unmatchedOf(listings ?? [], login, items, links),
     };
+  }
+
+  /**
+   * Each shared item whose own copy changed since the last share, with the
+   * commits that changed it, read from what is saved here alone.
+   */
+  async ahead(): Promise<AheadItem[]> {
+    const { parts } = this;
+    const links = parts.store.list();
+    if (links.length === 0) return [];
+    const items = await parts.items();
+    const found = await Promise.all(
+      (await this.made()).map(async ({ kind, id, name, stands, version, listing }) => {
+        const own = links.find((link) => link.listing === listing)?.own;
+        const place = this.placeOf(items, { kind, id });
+        if (stands !== "shared" || !version || !own || !place) return [];
+        const now = await ownNow(place, this.scratch());
+        const files = now ? changedFiles(own.files, now.files) : [];
+        if (files.length === 0) return [];
+        const commits = (await ownChanges(place, own, files)).map(({ commit }) => commit);
+        return [{ kind, id, name, version, commits }];
+      }),
+    );
+    return found.flat();
   }
 
   private async copyOf(link: SharedCopyLink, place: ItemPlace): Promise<SharedCopy> {
@@ -446,41 +473,59 @@ export class SharedCopies {
   linkedShare(item: ShareItem): LinkedShare | undefined {
     const link = this.linkOf(item);
     if (!link) return undefined;
-    const theirs = sideChange(link.shared.files, link.reading?.files ?? null);
-    const { listing, repository, kept } = link;
+    const { listing, repository, repositoryId, folder, own, shared, kept, samples } = link;
     return {
       listing,
       repository,
+      repositoryId,
+      ...(folder ? { folder } : {}),
+      own,
+      shared,
       kept,
-      theirs: theirs?.length
-        ? {
-            ...theirSide(link, theirs),
-            compare: `https://github.com/${repository}/compare/${link.shared.commit}...${link.reading?.commit}`,
-          }
-        : undefined,
+      ...(samples === undefined ? {} : { samples }),
     };
+  }
+
+  /** `linkedShare`, with GitHub asked first for how both copies stood where no share of the app's says it. */
+  async leveled(item: ShareItem): Promise<LinkedShare | undefined> {
+    const link = this.linkOf(item);
+    if (link && (!link.own || !link.shared.files))
+      await this.read(({ listing }) => listing === link.listing);
+    return this.linkedShare(item);
+  }
+
+  /** What changed in the person's own copy since both were level, or null where that is unknown. */
+  async ownSince(
+    place: ItemPlace,
+    own: CopyState | null,
+    now: CopyState | null,
+  ): Promise<{ files: string[]; changes: CopyChange[] } | null> {
+    if (!own || !now) return null;
+    const files = changedFiles(own.files, now.files);
+    return { files, changes: (await ownChanges(place, own, files)).map(this.told) };
   }
 
   /**
    * Whose item a task's draft is, with that item's files as they are now:
    * the one the crewmate named, else the one its press named, the one its
    * listing is linked to, or the one that carries the draft's own id.
+   * Before there is a draft, only the first two can say.
    */
   async drafting(
     taskId: string,
-    draft: ShareItem,
+    draft: ShareItem | undefined,
     named: string | undefined,
   ): Promise<{ item: ShareItem; place: ItemPlace; state: CopyState | null } | undefined> {
     const items = await this.parts.items();
     const markers = new Set(this.parts.tasks.markersOf(taskId));
-    const linked = this.parts.store.get(draft.id);
-    const same = (id: string | null | undefined) =>
-      items.find((one) => one.kind === draft.kind && one.id === id);
+    const linked = draft && this.parts.store.get(draft.id);
+    const fits = (one: Pick<ShareItem, "kind">) => !draft || one.kind === draft.kind;
+    const same = (id: string | null | undefined) => items.find((one) => fits(one) && one.id === id);
     const found =
       named === undefined
-        ? (items.find((one) => one.kind === draft.kind && markers.has(shareMarker(one))) ??
-          same(linked?.kind === draft.kind ? linked.item : undefined) ??
-          same(draft.id))
+        ? (items.find((one) => fits(one) && markers.has(shareMarker(one))) ??
+          same(linked && fits(linked) ? linked.item : undefined) ??
+          same(draft?.id))
         : same(named);
     const place = found && this.placeOf(items, found);
     if (!found || !place) return undefined;
@@ -521,30 +566,6 @@ function unmatchedOf(
         ? { none: true as const }
         : {}),
     }));
-}
-
-/** The commits that changed the shared folder, newest first, by the first line of each one's message. */
-async function commitsTold(
-  github: ShareGitHub,
-  id: number,
-  from: string,
-  to: string,
-  folder: string | undefined,
-): Promise<CopyChange[]> {
-  const gained = await github.commitsSince(id, from, to);
-  const here = folder ? await github.commitsIn(id, to, folder) : undefined;
-  const told = gained.filter(({ sha }) => !here || here.has(sha));
-  const own = told.filter(({ joins }) => !joins);
-  const tell = ({ message, at, author, url }: SharedCommit): CopyChange => ({
-    words: cutText(message.trim().split("\n")[0] ?? "", CHANGE_WORDS_MAX),
-    at,
-    ...(author ? { by: author } : {}),
-    ...(url ? { url } : {}),
-  });
-  return (own.length > 0 ? own : told)
-    .map(tell)
-    .filter(({ words }) => words !== "")
-    .reverse();
 }
 
 /** The proposed changes that wait on the shared folder. */

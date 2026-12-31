@@ -328,6 +328,8 @@ export async function placed(
     tools?: readonly CrewmateTool[];
     /** The close order's sweep of what a task left running (docs/leftover-programs.md). */
     leftovers?: SessionHostOptions["leftovers"];
+    /** A task's move there keeps its waiting heavy runs' places (`LoadLine.accountMoved`). */
+    accountMoved?: SessionHostOptions["accountMoved"];
     /** What commands still running there have printed (`JobManager.runningOutputs`). */
     runningOutputs?: SessionHostOptions["runningOutputs"];
     /** How long a saved update waits for the home before it lets the save go there. */
@@ -416,6 +418,7 @@ export async function placed(
           tasks: new PlacedTasks(dir, copies?.worktreesDir),
           ...(copies ? { copies } : {}),
           ...(options.leftovers ? { leftovers: options.leftovers } : {}),
+          ...(options.accountMoved ? { accountMoved: options.accountMoved } : {}),
           ...(options.runningOutputs ? { runningOutputs: options.runningOutputs } : {}),
           ...(options.commitName ? { commitName: options.commitName } : {}),
           ...(options.accounts ? { accounts: options.accounts } : {}),

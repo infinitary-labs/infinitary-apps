@@ -303,6 +303,7 @@
   "taskStartAnywayMemory": "На {computer} мало свободной памяти. Запуск этой задачи может замедлить компьютер.",
   "taskStartAnywayProcessor": "{computer} загружен другой работой. Запуск этой задачи может замедлить компьютер.",
   "taskStartAnywayWarning": "На {computer} мало памяти. Запуск этой задачи может замедлить компьютер.",
+  "taskStartWaitsBudget": "{task} ждёт бюджет {provider} ({budget}) на {name}, который сбросится в {time}. Она начнётся сама, как только он сбросится, и {here} никогда не возьмёт её вместо него.",
   "taskStartWaitsTag": "Пока нельзя запустить задачу {task}: она запустится, как только один из тегов её проекта будет содержать всю слитую работу, которую она ждёт.",
   "taskStartWithFirstmate": "Задача {task} уже у вашего старпома: он делает работу своими инструментами, поэтому член экипажа её не запускает.",
   "taskStatusAnswerReady": "Ответ готов",
@@ -399,6 +400,7 @@
   "taskWaitBackgroundRunningSince": "Фоновая работа, выполняется с {time}",
   "taskWaitBackgroundWork": "Фоновая работа",
   "taskWaitBacklog": "Ждёт «Запустить»",
+  "taskWaitBudget": "Бюджет {provider}: {budget}",
   "taskWaitChainUntil": "Ждёт {on}. {end} ждёт до {time}",
   "taskWaitChainUpdate": "Ждёт {on}. {end} ждёт обновления приложения",
   "taskWaitChainVia": "Ждёт {on}, а та ждёт {end}",
@@ -424,5 +426,6 @@
   "taskWaitOnUntil": "Ждёт {on}. Она ждёт до {time}",
   "taskWaitOnUpdate": "Ждёт {on}. Она ждёт обновления приложения",
   "taskWaitScheduledContinuation": "Запланированное продолжение",
-  "taskWaitScheduledStart": "Запланированный запуск"
+  "taskWaitScheduledStart": "Запланированный запуск",
+  "taskWaitsBudgetThere": "{task} ждёт бюджет {provider} ({budget}) на {name}, который сбросится в {time}."
 }

@@ -78,6 +78,7 @@ Most decisions also have a quiet **Decline** button, to end the card with none o
 
 Press a button to choose.
 ⌘1 (Ctrl+1 on Linux and Windows) presses the main button, and ⌘2 to ⌘4 the others.
+Rest the pointer on a button, or move to it with Tab, to read what it starts and what waits.
 
 Some cards ask more than one question in their body, beside the part each question is about.
 Pick an answer for each, then press a button to send them all together.
@@ -338,6 +339,7 @@ Your work stays saved.
 If Infinitary then merges the change itself, the card's buttons go away.
 When the project's host still needs a person's review, the button reads **Merge once approved**: your click is kept, the task waits on the reviewers it names, and the change merges once they approve. If GitHub lets your sign-in merge without the review, the button keeps **Merge the pull request**, the Approval line says your sign-in may merge without it, and your click merges at once.
 When a project's merges need a review, its pull request opens as a draft, and the button reads **Send for review**: your click marks it ready for the reviewers the card names, or says who may approve where the host asks no one, and the change merges once approved.
+It waits for that approval even where the project's host requires none; **Merge without an approval**, beside it, merges at once, for someone working alone.
 See [Your first task](/your-first-task/) for what each button does while the checks run or after they fail.
 
 If the task’s pull request already exists as a draft, **Send for review only** marks it ready without approving a merge, even when checks skip drafts.

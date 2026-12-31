@@ -538,7 +538,14 @@ It is display only too, and its risk table never reaches the card's risk dots or
 ### Critiquing a plan
 
 A ready plan card carries a Critique button left of its default choice, keyed ⌘2, in every catalog language (#426).
-A ready plan card is an open answer task's decision that is a plan, by its task's shape or the parts it declares, that asks nothing more and is no design-only preview, with exactly one default and no host effect (`isReadyPlanCard` in `src/core/orchestrator/planCritiques.ts`).
+A ready plan card is an open answer task's decision that is a plan,
+by its task's shape or the parts it declares,
+and no design-only preview,
+with exactly one default and no host effect (`isReadyPlanCard` in `src/core/orchestrator/planCritiques.ts`).
+A card that declares parts is ready whether or not it also asks a question and whatever its planner declared in `asking`,
+since its default approves those parts and answers the question in one press;
+it keeps both Critique and the settings menu ("Settings picked at approval" in `docs/task-graph.md`).
+A card with no parts whose planner declared it `asking` only asks, so it carries neither.
 The host adds the button as the card goes up (`withPlanCritique` in `planCritiques.ts`) as an action with `critique: true` and no effect, after the plan's own choices; no agent declares it, a body's script cannot press it, and the card lint does not count it among the author's two or three choices.
 The button shows while no critique runs on the version shown and none finished at it, and reads Critique again once a finished critique read an earlier version.
 A plan card's version is a digest of what its planner wrote on it (`planCardVersion`), recorded on the planner as `delivery.planCritique.shown` when the card goes up, so the host's own redraws are the same version and a planner's revision is a new one.
@@ -727,6 +734,7 @@ a level's Auto adds "by your standing direction" when a direction picked it,
 the planner's model is tagged Planned this, the builder's Built this and, on Advise, the reviewer's Reviewed this,
 and a model that cannot take the run is dim with the record menu's reason.
 The answer a direction gives is kept two minutes per card, so reopening the menu asks no model again.
+The window opens the menu on the rows it last had for that card while it reads them again (`docs/task-graph.md`, "Settings picked at approval").
 
 A pick starts nothing: the button reads "Critique with", "Advise with" or "Review carefully with" and the model's name in the accent color, or "at" a level for a level's Auto, and the menu checks it.
 Choosing Auto, or Delete or Backspace on the chevron, clears it.
@@ -1427,7 +1435,18 @@ A failed batch still needs a repair.
   The task rests under Waiting on others, its word naming the reviewers, and Activity says the merge waits for their review ([the forge seam](forge.md), "A review the host requires").
   The first mate hears of the wait once per version: when the captain's sign-in may skip the rules that hold it, the note steers the crewmate to its skip merge card, as the branch-rules wait does; otherwise nothing is needed from the crew, and the crewmate pushes nothing just to bring the branch up to date unless the host reads it behind.
 - **A project whose merges need a review (INF-8759 piece 2).**
-  The crew's pull request opens as a draft, and the captain's click is the first moment it goes for review: the click marks it ready, once under that approval, then waits on `checks` and `review` as above ([the forge seam](forge.md), "A project whose merges need a review").
+  The crew's pull request opens as a draft,
+  and the captain's click is the first moment it goes for review:
+  the click marks it ready,
+  once under that approval,
+  then waits on `checks` and `review` ([the forge seam](forge.md),
+  "A project whose merges need a review").
+  It waits on `review` until the app reads an approval on that pull request,
+  whatever the host requires,
+  for the click and for the app's own merges (the `project-review` hold);
+  the card's separate **Merge without an approval**,
+  or an administrator's plain merge words,
+  keeps `withoutApproval` on the approval and passes it.
   A draft a person returns to after the click holds the approval on `draft`; only a new click marks it ready again.
 - **No card after the click (INF-2913).**
   A captain's merge click on any project, on any merge card, takes the card away and the host puts up no card of its own while the merge waits, goes through or stops; the captain's words: "only show a card if the merge went wrong and needs the user's decision".
@@ -1558,8 +1577,9 @@ The last column names exceptions, not the normal owner.
 | `room-wait` | soft | record | start | outside | a queued Automatic task waiting for a computer with room for it | the captain's Start now on that task, or the override |
 | `cost-limit` | soft | consent | run | captain | a task, and everything under it, past its cost limit (docs/usage.md, "The cost limit") | the captain's click on its card, or the override |
 | `model-levels` | soft | record | start, move | captain | a task's next conversation while the model it routed to left every level and no model where it runs can take it (docs/routing.md, "A model that left every level") | the captain places a model that can take it on a level, names one for the task, or adds a sign-in that serves one where it runs |
-| `kept-write` | soft | consent | write | captain | a write where a project lives that a task keeps for the captain's click: an answer or side-effect task's write on its own project, or any write through the github.com sign-in (docs/forge.md, "A write that asks") | the captain's click on its card, or a yes that still stands named as `github_write`'s allowance |
+| `kept-write` | soft | consent | write | captain | a write where a project lives that a task keeps for the captain's click: a side-effect task's write on its own project, or any write through the github.com sign-in, but none of a task that only answers, whose writes no named yes passes (docs/forge.md, "A write that asks") | the captain's click on its card, or a yes that still stands named as `github_write`'s allowance |
 | `draft-review-only` | soft | consent | merge | captain | a merge of the task’s review-only draft, before it is sent and afterward, including after a push | the captain chooses Send for review only if it is still a draft, then clicks Merge on the current version’s merge card; neither words nor an override pass it |
+| `project-review` | soft | consent | merge | outside, captain | a merge of the crew's review draft in a project whose merges need a review, until the app reads an approval on it | someone approves the pull request where the project lives, or the captain clicks Merge without an approval or turns off the project's Merges need a review; neither words nor an override pass it |
 | `host-rules` | fixed | outside fact | merge | outside | a merge the rules or readiness where the project lives hold | no one |
 | `nothing-to-merge` | fixed | physical limit | merge | nobody | a merge or merge policy for work that has no merge | no one |
 | `sign-in` | fixed | outside fact | run | captain | work where the app is not signed in | no one |
@@ -1569,7 +1589,7 @@ The last column names exceptions, not the normal owner.
 The list leaves out what is no hold of the app's on work: an unsafe data reader's fence ("An unsafe data reader" in `docs/agents-reach.md`), which keeps its writes for the captain's click whatever yes they name, a feedback report, which only the captain's click or their spoken yes on a call publishes, and the limits ledger, which counts limits and holds nothing.
 Every refusal ends with its hold's sentence.
 `softHoldWords(kind, audience)` names the override: to the first mate as the way the captain declares it, and to a crewmate as words only the captain gives, through the first mate.
-A soft hold with its own way (`escalation`, `program-bound`, `start-waits`, `card-question`, `model-levels`, `kept-write`, `draft-review-only`) names that way instead.
+A soft hold with its own way (`escalation`, `program-bound`, `start-waits`, `card-question`, `model-levels`, `kept-write`, `draft-review-only`, `project-review`) names that way instead.
 `fixedHoldWords(kind)` says no one's word passes it.
 
 **The override.**
@@ -1971,7 +1991,18 @@ No-surface means nothing to run, not missing access, and needs the reviewer's re
 ### Kept proof and exact-version gates
 
 `TaskService` alone writes validation plans, runs, reviews and permissions into the existing delivery record.
-The existing `report` tool keeps selected UTF-8 `.txt`, `.json` or `.log` transcripts, PNG, JPEG or WebP pictures, and MP4 or GIF recordings with inspected posters through the card-media owner before recording their digests.
+The existing `report` tool keeps selected `.txt`,
+`.json` or `.log` transcripts (UTF-8,
+UTF-8 with a byte order mark,
+or UTF-16 that starts with its byte order mark;
+the bytes stay as selected and the text must decode from them;
+a home built before `transcript-byte-order-marks` is refused by the worker,
+only for a transcript that starts with a byte order mark and before any evidence or report is sent;
+plain UTF-8 still goes,
+and the original bytes of a kept transcript go home through the media call before the report that names them),
+PNG,
+JPEG or WebP pictures,
+and MP4 or GIF recordings with inspected posters through the card-media owner before recording their digests.
 It refuses any other kind of file by its extension, before any picture check, and refuses directories; selected text totals at most 1 MB, individual media at most 16 MB, and the selected proof at most 64 MB.
 The kept bytes live in the task's cards folder until the task record is purged, not in its seven-day evidence folder.
 Delivery rows contain only evidence metadata; validation events contain compact references, never the complete validation history or transcript bytes.

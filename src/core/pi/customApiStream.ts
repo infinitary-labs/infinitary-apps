@@ -9,6 +9,7 @@ import { CustomApiError } from "./customApiPolicy";
 import { type CustomGeneration, generateCustomApi } from "./customApiProtocol";
 import { CustomReplyRefusedError } from "./customApiReplyRefused";
 import type { CustomApiTransport } from "./customApiTransport";
+import { OpenRouterRefusedError, openRouterFailure } from "./openRouterRefusal";
 
 /** Only checked capabilities and the requested level enter the guarded Pi path. */
 export function customApiStream(
@@ -48,7 +49,12 @@ export function customApiStream(
           },
           options?.signal,
           (event) => stream.push(event),
-        );
+        ).catch(async (error: unknown) => {
+          // Pi's own clients name a failed request's status here too, and a 404's words below do not.
+          if (error instanceof CustomApiError && error.status !== undefined)
+            await options?.onResponse?.({ status: error.status, headers: {} }, model);
+          throw error;
+        });
       } catch (error) {
         const safe = error instanceof CustomApiError ? error : new CustomApiError("malformed");
         if (!options?.signal?.aborted) refused?.(safe);
@@ -61,8 +67,9 @@ export function customApiStream(
           content: [],
           timestamp: Date.now(),
           stopReason: options?.signal?.aborted ? "aborted" : "error",
-          errorMessage: turnWords(safe),
-          ...turnFacts(safe),
+          ...(safe instanceof OpenRouterRefusedError
+            ? openRouterFailure(safe.refusal, safe.reason)
+            : { errorMessage: turnWords(safe), ...turnFacts(safe) }),
           usage: {
             input: unknown,
             output: unknown,

@@ -70,6 +70,7 @@ The journey still owns its scenario values, enabled accounts, timestamps, author
 | Predecessor/future profile formats, retired stores and installer markers | `tests/e2e/savedDataFixtures.ts` |
 | A paired computer reached from elsewhere | `tests/e2e/deviceFixtures.ts` |
 | Staged card media directories | `tests/e2e/cardFixtures.ts` |
+| Folders finished moves set aside, and how far a move to the computer went | `tests/e2e/setAsideFixtures.ts` |
 | Closed tasks' working files kept apart | `tests/e2e/keptFilesFixtures.ts` |
 | Isolated service-manager behavior, retained sign-in sentinels, a taken-back join's note and a join held part way | `tests/e2e/workFixtures.ts` |
 
@@ -382,7 +383,17 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
 
 - **The box.**
   The client runs with `CLAUDE_CONFIG_DIR`, `TMPDIR` and `CLAUDE_CODE_TMPDIR` inside the run's throwaway HOME - the account's own folder when the app names one, else that HOME's `.claude`, and a folder outside HOME is refused; the client keeps its own scratch in `/tmp/claude-<uid>` unless `CLAUDE_CODE_TMPDIR` names another folder, and never removes it, so the box keeps a `CLAUDE_CODE_TMPDIR` the app names inside that HOME, as a crewmate's task's temporary folder, and otherwise names its own - the dummy `MOCK_CLAUDE_API_KEY`, `ANTHROPIC_BASE_URL` at the mock provider, nonessential traffic and the updater off, and a Keychain shim first on its `PATH`.
-  Neither the client nor the app inherits the session that ran the tests: the e2e global setup drops its `CLAUDECODE`, `AI_AGENT`, `CLAUDE_*` and `ANTHROPIC_*`, and `tests/e2e/launch.ts` builds the app's environment without them (`tests/helpers/runnerSession.ts`).
+  Neither the client nor the app inherits the session that ran the tests:
+  the e2e global setup drops its `CLAUDECODE`,
+  `AI_AGENT`,
+  `CLAUDE_*` and `ANTHROPIC_*`,
+  and every model provider key Pi would read (`*_API_KEY`,
+  `HF_TOKEN`,
+  `COPILOT_GITHUB_TOKEN`,
+  `GOOGLE_APPLICATION_CREDENTIALS`,
+  `GOOGLE_CLOUD_LOCATION`,
+  in any case),
+  and `tests/e2e/launch.ts` builds the app's environment without them (`tests/helpers/runnerSession.ts`).
   A run from a Claude crewmate therefore hands the client no messaging socket, token, session id or effort, and the client's entrypoint and SDK version are the SDK's own, as in CI; every `CLAUDE_*` it sees is the app's or the box's.
   The shim records each lookup and answers "not found" (exit 44).
   With `credential: "settings"` the box adds neither the dummy key nor an `ANTHROPIC_BASE_URL` and keeps the one its session handed it,

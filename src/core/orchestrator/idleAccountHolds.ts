@@ -1,4 +1,5 @@
 import type { CutOffClass } from "@shared/authFailure";
+import type { AccountBudget } from "@shared/budget";
 import type { GatewayRefusal } from "@shared/claudeAccess";
 import type { AccountStop } from "../quota/accountStops";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -26,6 +27,10 @@ export type StandingCutOff = {
   since: number;
   resetsAt?: number;
   gateway?: GatewayRefusal;
+  /** The person's own spending budget is what is spent (`AccountStop`). */
+  budget?: AccountBudget;
+  /** The spent allowance is a limit set at the provider (`CutOff.spendingLimit`). */
+  spendingLimit?: true;
 };
 
 /** What holds a crewmate's lane: a typed cut-off, or its account paused or spent (`AccountStop`). */
@@ -41,7 +46,7 @@ export type AccountHeldNews = {
   /** The account's provider as the person names it, with the computer it is on when that is not this one. */
   provider: string;
   hold: LaneCutOff;
-  /** Its own settings or reading hold it, and no refusal failed a turn that would say so. */
+  /** Its own settings, reading or budget hold it, and no refusal failed a turn that would say so. */
   unrefused: boolean;
 };
 
@@ -395,7 +400,12 @@ export class AccountHolds {
     this.announced.add(once);
     const key = hold.model ? modelHoldKey(account, hold.model) : account;
     const provider = this.host.serveability?.providerName(account) ?? "";
-    this.host.accountHeld?.({ account, provider, hold, unrefused: this.began.has(key) });
+    this.host.accountHeld?.({
+      account,
+      provider,
+      hold,
+      unrefused: this.began.has(key) || hold.budget !== undefined,
+    });
   }
 
   /**

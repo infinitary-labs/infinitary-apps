@@ -173,6 +173,36 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
 }
 
 /**
+ * A Claude client stops its background tasks as its session is let go, says so with where each
+ * one's output is, and only then is gone (`ClaudeRollingSession.close`), after `closing` when given.
+ */
+export function saysStoppedAsItGoes(
+  crewmate: FakeCrewmate,
+  tasks: { id: string; description: string }[],
+  closing: Promise<void> = Promise.resolve(),
+): void {
+  const goes = crewmate.dispose.getMockImplementation();
+  crewmate.dispose.mockImplementation(() => {
+    setImmediate(async () => {
+      await closing;
+      crewmate.emit({
+        type: "background_work_changed",
+        count: 0,
+        tasks: tasks.map((task) => ({
+          ...task,
+          ended: {
+            status: "stopped",
+            by: "close",
+            output: { path: `/private/tmp/claude-501/tasks/${task.id}.output` },
+          },
+        })),
+      });
+      goes?.();
+    });
+  });
+}
+
+/**
  * An `open` that gives each recorded conversation back as itself, as Pi does while its file is
  * there: a session of its own under the file it was asked for. A session that names another file
  * reads as a conversation that could not be reopened, and its next turn says so. `prompts` is
@@ -449,6 +479,7 @@ export type SetupExtras = {
   copiesOf?: CrewSupervisorOptions["copiesOf"];
   reviewGate?: CrewSupervisorOptions["reviewGate"];
   readPull?: CrewSupervisorOptions["readPull"];
+  openPulls?: CrewSupervisorOptions["openPulls"];
   mergedStory?: CrewSupervisorOptions["mergedStory"];
   openChange?: (
     taskId: string,
@@ -514,6 +545,8 @@ export type SetupExtras = {
   load?: CrewSupervisorOptions["load"];
   /** This computer's task containers; absent, it opens none. */
   environments?: CrewSupervisorOptions["environments"];
+  /** The accounts at cloud sandbox providers on the harness's database; absent, none is connected. */
+  cloud?: (db: AppDatabase) => CrewSupervisorOptions["cloud"];
   /** The host's one clock (the ticker's), for the task record, the inbox and the supervisor. */
   now?: () => number;
   /** An account's binding; absent, every account binds to a Pi runtime. */
@@ -882,6 +915,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.oldestRunningJob ? { oldestRunningJob: extras.oldestRunningJob } : {}),
     ...(extras.oldestLineJob ? { oldestLineJob: extras.oldestLineJob } : {}),
     ...(extras.environments ? { environments: extras.environments } : {}),
+    ...(extras.cloud ? { cloud: extras.cloud(db) } : {}),
     ...(extras.lineRun ? { lineRun: extras.lineRun } : {}),
     ...(extras.killJobs ? { killJobs: extras.killJobs } : {}),
     ...(extras.purgedFolders ? { purgedFolders: extras.purgedFolders(db) } : {}),
@@ -894,6 +928,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.reviewGate ? { reviewGate: extras.reviewGate } : {}),
     ...(extras.closePullRequest ? { closePullRequest: extras.closePullRequest } : {}),
     ...(extras.readPull ? { readPull: extras.readPull } : {}),
+    ...(extras.openPulls ? { openPulls: extras.openPulls } : {}),
     ...(extras.mergedStory ? { mergedStory: extras.mergedStory } : {}),
     ...(extras.githubRead ? { githubRead: extras.githubRead } : {}),
     ...(extras.webRead ? { webRead: extras.webRead } : {}),

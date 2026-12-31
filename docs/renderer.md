@@ -218,6 +218,7 @@ plus a populated Info document only during the same task’s tab visit and the t
 
 - **Shown**: the selected entry, in flow; the shell measures only it.
 - **Prepared successor** (`warm`): the entry a close would bring up - `dismissalSuccessor`, the same action-specific `departureIndex` rule the stack uses, never the next arrow - drawn invisibly at its own final width once its thread history is read, with only its body (no chrome), inert and hidden from assistive technology.
+  It lies under the shown card, because iOS Safari gives a finger's drag to the frame on top, even an inert one nobody can see.
   Hide on a task record or past card prepares the first live card, even if already read; ordinary departure prepares the first unread card, falling back to the live card after the shown one, then the one before it, then a held entry.
   A live card opened from the conversation has no prepared successor: the conversation comes back in its place, and it draws when shown.
   Any ordinary ready card is prepared, with a script or without: its page is born held (below), so nothing of its own runs before it is shown.

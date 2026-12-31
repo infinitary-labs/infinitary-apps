@@ -73,7 +73,7 @@ Mac에서는 ⌘K, Linux와 Windows에서는 Ctrl+K를 누르세요.
 ### 일을 실행하는 컴퓨터 {#computer-that-runs-work}
 
 선장님이 추가한 다른 컴퓨터로, 그곳에 창을 열지 않고 자체 구독으로 프로젝트의 일을 해요.
-설정 → **프로젝트**의 **실행 위치**가 프로젝트마다 컴퓨터를 골라요.
+설정 → **프로젝트**의 **실행 위치**가 프로젝트마다 컴퓨터나 클라우드 샌드박스를 골라요.
 [다른 컴퓨터](/ko/your-other-computers/#a-computer-that-runs-work)를 보세요.
 
 ### 일등항해사가 있는 컴퓨터 {#computer-where-your-first-mate-lives}

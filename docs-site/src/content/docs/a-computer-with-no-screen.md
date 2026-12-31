@@ -28,7 +28,7 @@ This page does the same setup by hand, with commands.
 - **An ordinary account there, not root.**
   Sign in to that account over SSH for each step below.
 - **A network both computers are on.**
-  Infinitary never opens a computer to the internet, so put both computers on the same private network, such as Tailscale, unless they share a local network.
+  Your other computers cannot reach it over the internet, so put both computers on the same private network, such as Tailscale, unless they share a local network.
 - **Infinitary on your other computer, not set up yet.**
   You join your first mate from its first launch.
   If you already set up a first mate there, see [If your other computer already has a first mate](#if-your-other-computer-already-has-a-first-mate).

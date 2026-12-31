@@ -89,6 +89,7 @@ import type { ComputerLoads } from "./placed/computerLoads";
 import type { ComputerResourceFeed } from "./placed/computerResourceFeed";
 import type { ComputerResources } from "./placed/computerResources";
 import type { LoadLine } from "./placed/loadLine";
+import type { MemoryStopNotices } from "./placed/memoryStopNotices";
 import type { HomeBrowsers } from "./placed/placedBrowsers";
 import type { PlacedSessions } from "./placed/placedSessions";
 import type { PlacedWork } from "./placed/placedWork";
@@ -431,6 +432,8 @@ export type CoreServices = {
   ) => Promise<RuntimeFact[] | null>;
   /** The freeze recorder (docs/freeze-recorder.md); null outside an alpha build. Stopped at dispose. */
   freezeRecorder: FreezeRecorder | null;
+  /** Tells whoever ran a program that a Mac's hard memory limit stopped it (docs/run.md). */
+  memoryStops: MemoryStopNotices;
   /**
    * This Mac's own SSH connection to each computer it added by its address
    * (docs/devices.md, "Through the home's SSH"): the shell starts it once it

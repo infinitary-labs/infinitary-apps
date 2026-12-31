@@ -71,6 +71,8 @@ export type CardServiceHost = {
   settleFacts(taskId: string, part: TaskFactsPart, target?: SettleFactsTarget): string | undefined;
   /** Someone else's pull request a card is about, for the mark in its head (`SettleFacts.theirMark`). */
   theirMark?: (card: Card) => Card["theirs"];
+  /** The new versions a card offers of what its own work changed (`NewVersionOffers.of`). */
+  newVersions?: (card: Card) => Card["newVersions"];
   /** The card with its author's own story in a fold, for the views alone (`TheirStories.draw`). */
   withTheirStory?: (card: Card) => Card;
   /** The words a settle card's merge reads now, when the host names it; undefined leaves it. */
@@ -78,6 +80,8 @@ export type CardServiceHost = {
   sendOnlyRound?(card: Card): string | null | undefined;
   /** The action ID for the exception the card offers now, absent when its checks cannot be passed. */
   mergeAnyway?(card: Card): string | undefined;
+  /** The action ID for merging without the approval the project asks for, absent when the click needs none. */
+  mergeWithoutApproval?(card: Card): string | undefined;
   /** Why a merge card no longer shows its task's current change (INF-4031, `CardActions.mergeBehind`). */
   mergeBehind?(card: Card): MergeBehind | null | undefined;
   /**

@@ -24,6 +24,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the field takes no more, since GitHub refuses a longer ref; the person or the first mate gives a shorter name",
     ),
   },
+  // The captain's approved plan for new versions asks for one or two sentences for people.
+  "src/shared/versionNotes.ts": {
+    VERSION_NOTE_MAX: {
+      rests: "consent",
+      way: "a longer note is refused and the crewmate says it in one or two sentences; one an author wrote by hand is cut, and their repository holds the whole",
+    },
+  },
   // A shared panel's pictures, drawn from made-up answers (docs/listing-share.md, "A panel's pictures").
   "src/shared/panelPreview.ts": {
     PANEL_PREVIEW_MAX_CSS_HEIGHT: physical(
@@ -605,6 +612,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/placement.ts": {
     RESOLVED_TOOL_LIMIT: record("none needed: no resolved set can exceed it"),
+    SANDBOX_LACKS_MAX: record(
+      "the refusal says so, and the crewmate names what is missing in fewer words and puts the rest in its report",
+    ),
     FLOOR_REJECTIONS: record("the start is held until that level's reset, then placed again"),
   },
   "src/shared/protocolVersion.ts": {

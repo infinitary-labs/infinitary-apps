@@ -83,7 +83,7 @@ So a copy goes only once a pack the app wrote, under a lasting name and on disk,
 Its name is one no pack had before,
 since a repack that listed a pack of that name before passes over its objects for the `.keep` and still deletes it.
 Git's own automatic cleanup (`git maintenance run --auto`) does delete by any pack it can read, and git starts it after a commit or a merge as after a fetch:
-beside a full repack someone typed, which then stopped, it deleted the only copies of what branches name (INF-24358).
+beside a `git gc` or a full repack someone typed, it deleted the only copies of what branches name, whether that one was stopped or ran on and failed because of it (INF-24358).
 So the app turns it off for every git it runs (`startGit` in `src/core/workspace/git.ts`),
 whatever the project's own `maintenance.auto` says, which only the app's own cleanup reads.
 Loose objects are packed over `gc.auto`,

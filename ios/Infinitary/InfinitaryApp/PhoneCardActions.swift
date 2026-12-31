@@ -357,7 +357,7 @@ extension PhoneCardPane {
                 showsBack: showsBack,
                 requiredUnanswered: unanswered,
                 carryHolds: carry.holds,
-                isSecretsApproval: !card.isPast && secrets?.use(card: card.id) != nil,
+                isSecretsApproval: PhoneSecrets.asksUse(card),
                 unsentAnswers: sendsAnswers
             )
         }
@@ -454,18 +454,7 @@ extension PhoneCardPane {
     /// Runs a popover menu row whose button has special handling (`onMac` or Secrets approval/save/bring).
     func runMenuDirectAction(_ action: PhoneJSON) {
         guard host.cardReady else { return }
-        if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
-            let choice = secrets.choice(action["id"].text, for: use)
-            if let words = choice.notice(computer: session.mac.name, approvers: secrets.approvals?.approvers) {
-                host.notice = words
-            } else if choice == .deny && secrets.shares(card: card.id) {
-                choose(action)
-            } else {
-                decide { try await secrets.decide(choice, use, card: card.id, pass: action["id"].text, answers: host.reading["answers"].list) }
-            }
-            return
-        }
-        choose(action)
+        if let secrets, PhoneSecrets.asksUse(card) { pressUse(action, secrets) } else { choose(action) }
     }
 
     func loadPhotos() async {

@@ -1247,21 +1247,22 @@ internal fun CardPage(
     }
     CardAsideKeys.Register(shown && (refusal == null || card.isPast)) { spoken -> putAside(spoken) }
 
-    /** A press on one of a use card's own choices: decided here, sent as the card's choice, or said where to make it. */
-    fun decide(action: JsonElement, choice: PhoneSecrets.Choice) {
+    /**
+     * A press on one of a use card's own choices, from its foot or the deck's menu: decided here, sent as the card's own
+     * choice, or answered with where to make it (`PhoneSecrets.press`).
+     */
+    fun decide(action: JsonElement) {
         if (!drawNow.ready) return
         val secrets = secrets ?: return
         val answers = reading?.get("answers").list
-        val use = secrets.use(card.id, answers) ?: return
-        when {
-            choice == PhoneSecrets.Choice.SetUpFirst || choice == PhoneSecrets.Choice.OnComputer ->
-                choice.notice(computer, secrets.approvals.value?.approvers)?.let { session.say(it, card.id) }
-            choice == PhoneSecrets.Choice.Deny && secrets.shares(card.id) -> choose(action)
-            else -> {
+        when (val press = secrets.press(action["id"].text, card.id, answers, computer)) {
+            is PhoneSecrets.Press.Says -> press.words?.let { session.say(it, card.id) }
+            PhoneSecrets.Press.AsCard -> choose(action)
+            is PhoneSecrets.Press.Decides -> {
                 deck?.hold?.flush()
                 CharacterReactions.pressed(card.id)
                 perform {
-                    when (val outcome = secrets.decide(choice, use, card.id, action["id"].text, answers)) {
+                    when (val outcome = secrets.decide(press.choice, press.use, card.id, action["id"].text, answers)) {
                         PhoneSecrets.Outcome.Accepted -> null
                         PhoneSecrets.Outcome.StillWaiting -> PhoneMessages.`phoneCardsApprovalStillWaiting`(`computer` = computer)
                         is PhoneSecrets.Outcome.Refused -> outcome.words
@@ -1271,7 +1272,9 @@ internal fun CardPage(
         }
     }
 
-    val use = if (card.isPast) null else secrets?.use(card.id, reading?.get("answers").list)
+    val asksUse = secrets != null && PhoneSecrets.asksUse(card)
+    val use = if (asksUse) secrets?.named(card.id, reading?.get("answers").list) else null
+    LaunchedEffect(asksUse, use == null) { if (asksUse && use == null) secrets?.look() }
     // The shown card tells the deck how it stands and how its presses go, read when a throw asks.
     if (deck != null && shown) {
         val canChange = inReach && refusal == null
@@ -1281,7 +1284,7 @@ internal fun CardPage(
                 PhoneSwipeCardState(
                     canChange = canChange, changing = busy || discard != null, revealed = draw.ready, showsBack = showsBack,
                     requiredUnanswered = card.waitsOnAnswers(reading), carryHolds = carryOf(fieldNow()).holds,
-                    isSecretsApproval = use != null, unsentAnswers = ended && drafts.sendsAnswers(card.id),
+                    isSecretsApproval = asksUse, unsentAnswers = ended && drafts.sendsAnswers(card.id),
                 )
             }
             deck.prepare = { outcome ->
@@ -1293,10 +1296,7 @@ internal fun CardPage(
                 }
             }
             // A menu row that needs another step follows the same path as its button.
-            deck.press = { action ->
-                val choice = use?.let { secrets?.choice(action["id"].text, it) }
-                if (choice != null) decide(action, choice) else choose(action)
-            }
+            deck.press = { action -> if (asksUse) decide(action) else choose(action) }
             deck.answerFirst = { stepQuestion(1, unpicked = true, keyboard = false) }
         }
     }
@@ -1353,7 +1353,7 @@ internal fun CardPage(
                 careful = null
                 if (confirm) prepareChoice(carefulAsk)?.let(::pressNow)
             }
-        } else if (use != null && secrets != null) {
+        } else if (asksUse && secrets != null) {
             ApprovalFoot(card, use, secrets, computer, enabled && draw.ready, ::decide)
         } else {
             // The line names what goes with a button, so it shows only over a foot that has one.

@@ -36,6 +36,7 @@ describe("inTurns", () => {
     let slicesInTurn = 0;
     let startedAfterBudget = 0;
     let running = true;
+    let marker: ReturnType<typeof setImmediate> | undefined;
 
     const markTurn = () => {
       if (slicesInTurn > 0) {
@@ -43,11 +44,8 @@ describe("inTurns", () => {
         workInTurn = 0;
         slicesInTurn = 0;
       }
-      if (running) setImmediate(markTurn);
+      if (running) marker = setImmediate(markTurn);
     };
-    // Queued before the readers so each mark runs at the start of the next
-    // event-loop pass, grouping all callbacks of one pass together.
-    setImmediate(markTurn);
 
     const observeTurn = <R>(run: () => R): R => {
       if (workInTurn >= TURN_SLICE_MS) startedAfterBudget += 1;
@@ -63,19 +61,29 @@ describe("inTurns", () => {
     // Each step advances the hand-driven clock by 5 ms, so two steps spend
     // 10 ms (> TURN_SLICE_MS = 8 ms) and exhaust the shared turn budget.
     const stepMs = Math.ceil(TURN_SLICE_MS / 2) + 1;
-    const results = await Promise.all(
-      Array.from({ length: 5 }, (_, idx) =>
-        inTurns(stepped(idx, 4, advance, stepMs), { turn: observeTurn }),
-      ),
-    );
-    running = false;
-    await new Promise<void>((resolve) => setImmediate(resolve));
-    if (slicesInTurn > 0) turnWork.push(workInTurn);
+    let results: string[];
+    try {
+      // Start the burst inside an immediate and queue the marker before the
+      // readers so each mark runs at the start of the next event-loop pass.
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      marker = setImmediate(markTurn);
+      results = await Promise.all(
+        Array.from({ length: 5 }, (_, idx) =>
+          inTurns(stepped(idx, 4, advance, stepMs), { turn: observeTurn }),
+        ),
+      );
+      running = false;
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      if (slicesInTurn > 0) turnWork.push(workInTurn);
+    } finally {
+      running = false;
+      if (marker) clearImmediate(marker);
+    }
 
+    const chargedPasses = turnWork.filter((ms) => ms > 0);
     expect(results).toEqual(["done-0", "done-1", "done-2", "done-3", "done-4"]);
     expect(startedAfterBudget).toBe(0);
-    expect(Math.max(...turnWork)).toBe(stepMs * 2);
-    expect(turnWork.length).toBeGreaterThanOrEqual(10);
+    expect(chargedPasses).toEqual(Array(10).fill(stepMs * 2));
   });
 
   it("isolates a throwing generator from concurrent peers in the shared queue", async () => {

@@ -8,7 +8,7 @@ since stopping it would lose what the crewmate declared (`RequestsToTheirEnd`,
 `src/core/session/requestLimit.ts`).
 
 - The answer at the limit says the work goes on and that a message will tell how it ended.
-- The same declaration sent again meanwhile waits on the work that runs, never on a second one.
+- The same declaration sent again meanwhile, its evidence and validation in the same words or others, waits on the work that runs, never on a second one.
 - The crewmate hears the end once:
   as the call's answer while a call still waits for it,
   and otherwise as one message (`repair-ended-late`,

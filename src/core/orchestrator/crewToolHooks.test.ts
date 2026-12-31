@@ -257,15 +257,19 @@ describe("a declared repair the home stopped waiting for", () => {
     });
     await supervisor.intake.commission({ title: "Fix it", intent: intentOf("fix the thing") });
     await tick();
-    const declare = () =>
-      Promise.resolve(specs[0]?.onCheckChange?.({ conflictRepair })).catch(
-        (caught: Error) => caught.message,
-      );
+    const declare = (words = {}) =>
+      Promise.resolve(
+        specs[0]?.onCheckChange?.({ conflictRepair: { ...conflictRepair, ...words } }),
+      ).catch((caught: Error) => caught.message);
     const first = declare();
     await vi.advanceTimersByTimeAsync(REQUEST_QUIET_MS);
     expect(await first).toContain("the work goes on there");
-    // The crewmate asks again all the same: the work that runs answers it, never a second one.
-    const second = declare();
+    // The crewmate asks again all the same, in other words: the work that runs answers it,
+    // never a second one.
+    const second = declare({
+      evidence: "both versions hold the same diff",
+      validation: "its eight test files",
+    });
     await vi.advanceTimersByTimeAsync(REQUEST_QUIET_MS);
     expect(await second).toContain("the work goes on there");
     expect(checkChange).toHaveBeenCalledTimes(1);

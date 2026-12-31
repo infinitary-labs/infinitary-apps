@@ -1,6 +1,10 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { CheckChangeInput } from "@shared/checkRepair";
+import {
+  type CheckChangeInput,
+  type MergeRepairDeclaration,
+  repairImpact,
+} from "@shared/checkRepair";
 import { type SpeedSelection, speedNoteSaid, tierConfirmsSpeed } from "@shared/crewSpeed";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import { formatDurationShort } from "@shared/durationWords";
@@ -259,7 +263,7 @@ export class CrewToolHooks {
   /** Tells the crewmate how the repair it declared ended, once no call of its waits for that. */
   private repairEndedLate(
     taskId: string,
-    { fromHead, toHead }: NonNullable<CheckChangeInput["conflictRepair"]>,
+    { fromHead, toHead }: MergeRepairDeclaration,
     end: LateEnd<string>,
   ): void {
     const record = this.core.options.tasks.get(taskId);
@@ -1012,7 +1016,7 @@ export class CrewToolHooks {
               };
               const repair = input?.conflictRepair;
               return repair
-                ? this.repairs.run(`${task.id} ${JSON.stringify(input)}`, check, (end) =>
+                ? this.repairs.run(repairKey(task.id, repair, input), check, (end) =>
                     this.repairEndedLate(task.id, repair, end),
                   )
                 : check();
@@ -1311,6 +1315,26 @@ export class CrewToolHooks {
       },
     };
   }
+}
+
+/**
+ * What makes a declared repair the one that already runs: the repair itself and
+ * what the call asks beside it, never the words that argue for them, which a
+ * crewmate that asks again may write anew.
+ */
+function repairKey(
+  taskId: string,
+  { fromHead, toHead, newBase, impact, changedPaths }: MergeRepairDeclaration,
+  { change: _own, captainGuidance: guidance, ...beside }: CheckChangeInput,
+): string {
+  return JSON.stringify([
+    taskId,
+    ...[fromHead, toHead, newBase].map((head) => head.trim().toLowerCase()),
+    repairImpact(impact),
+    [...changedPaths].sort(),
+    guidance && [guidance.mark, guidance.impact],
+    { ...beside, conflictRepair: undefined },
+  ]);
 }
 
 /** The lane rows an order names; none for one this Mac did not mint from rows. */

@@ -812,7 +812,7 @@ A sweep on the shared ticker, once a minute, reads only the conversations holdin
 A conversation in a turn is never rewritten under its writer.
 The pass lets go of it between turns, so its next turn opens it from its files, and one that is working is noted to be visited again on the next sweep, whatever its files' age.
 The first mate keeps every conversation it had, so the pass lets go of its live conversation only when a due file is one the seat resumes from:
-the current Claude session's transcript, outputs and the app's copy, or the Pi session file.
+the current Claude session's transcript, outputs and the app's copy, or the Pi session file, or the record of its current Antigravity or DeepSeek Harness session (named by that backend's session id).
 Due words in its earlier conversations are rewritten with the live one left open, and the log says which of the two happened (`[outside-data] firstmate: ...`).
 Until a visit finishes,
 the app keeps in memory which of the conversation's files a visit found nothing due in,

@@ -124,6 +124,10 @@ export type SavedOutsideDataOptions = {
   firstmateClaudeSessions: () => readonly string[];
   /** The first mate's Pi session file, which its seat resumes on a Pi model; absent when none. */
   firstmateSessionFile?: () => string | undefined;
+  /** The first mate's Antigravity session id, which its seat resumes on Antigravity; absent when none. */
+  firstmateAntigravitySession?: () => string | undefined;
+  /** The first mate's DSH session id, which its seat resumes on DSH; absent when none. */
+  firstmateDshSession?: () => string | undefined;
   /** The live conversations' owners: the supervisor's crewmates and the first mate. */
   conversations: {
     /** In a turn, or opening: its files are left for a later sweep, unread. */
@@ -666,7 +670,9 @@ export class SavedOutsideData {
       const ids = [
         ...this.options.firstmateClaudeSessions(),
         ...(piFile ? [basename(piFile, ".jsonl")] : []),
-      ].filter((id) => id.length > 0);
+        this.options.firstmateAntigravitySession?.(),
+        this.options.firstmateDshSession?.(),
+      ].filter((id): id is string => typeof id === "string" && id.length > 0);
       const name = basename(file);
       const folders = file.split(sep);
       return ids.some((id) => name.startsWith(id) || folders.includes(id));

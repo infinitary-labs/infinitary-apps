@@ -111,7 +111,7 @@ async function world(options: { logins?: number; settledBefore?: true } = {}) {
   ];
   const firstmateClaudeSessions: string[] = [];
   /** The Pi session file the first mate's seat resumes from, once a test names one. */
-  const firstmate: { sessionFile?: string } = {};
+  const firstmate: { sessionFile?: string; antigravitySession?: string; dshSession?: string } = {};
   const logged: string[] = [];
   /** What commands running now have printed, and the file each writes (`JobManager.runningOutputs`). */
   const running: RunningOutput[] = [];
@@ -241,6 +241,8 @@ async function world(options: { logins?: number; settledBefore?: true } = {}) {
     },
     firstmateClaudeSessions: () => firstmateClaudeSessions,
     firstmateSessionFile: () => firstmate.sessionFile,
+    firstmateAntigravitySession: () => firstmate.antigravitySession,
+    firstmateDshSession: () => firstmate.dshSession,
     conversations: {
       busy: (reader) => busy.has(reader),
       release: async (reader) => {
@@ -1267,6 +1269,47 @@ describe("words from outside in saved conversations", () => {
     expect(readFileSync(earlierFile, "utf8")).toContain(NOTE);
     expect(readFileSync(earlierFile, "utf8")).not.toContain(LENA.subject);
     expect([liveFile, liveTranscript].map((file) => readFileSync(file, "utf8"))).toEqual(live);
+    expect(w.released).toEqual([]);
+    expect(w.logged).toEqual([
+      `[outside-data] ${FIRSTMATE_READER}: rewrote 1 earlier conversation files and kept its conversation open`,
+    ]);
+  });
+
+  it("keep a live first mate DSH conversation whole while rewriting an earlier one", async () => {
+    const w = await world();
+    const old = await w.service.call(
+      { kind: "firstmate" },
+      "Google",
+      "read_message",
+      { id: w.google.deliver(LENA) },
+      CALL_REASON,
+    );
+    const earlierFile = join(w.paths.firstmateSessionsDir, "2026-09-20T16-09-00-000Z_9c1d.jsonl");
+    w.append(earlierFile, w.piTurn("call-1", old.text));
+    w.clock.now += 20 * DAY;
+    const recent = await w.service.call(
+      { kind: "firstmate" },
+      "Google",
+      "read_message",
+      { id: w.google.deliver(LENA) },
+      CALL_REASON,
+    );
+    // The first mate's live DSH conversation: its record is <session id>.jsonl in
+    // the seat's folder, and the seat resumes it by the settings row (`firstmateDshSession`).
+    const dshSession = "b0f6d3a4-1f0c-4e1b-8a55-5c9d2e7a31f0";
+    const liveFile = join(w.paths.firstmateSessionsDir, `${dshSession}.jsonl`);
+    w.append(liveFile, w.piTurn("call-2", recent.text));
+    w.firstmate.dshSession = dshSession;
+    const live = readFileSync(liveFile, "utf8");
+    // The seat holds its session open between turns, as the live first mate does.
+    w.holding.add(FIRSTMATE_READER);
+
+    w.clock.now += 11 * DAY;
+    await w.saved.sweep();
+
+    expect(readFileSync(earlierFile, "utf8")).toContain(NOTE);
+    expect(readFileSync(earlierFile, "utf8")).not.toContain(LENA.subject);
+    expect(readFileSync(liveFile, "utf8")).toBe(live);
     expect(w.released).toEqual([]);
     expect(w.logged).toEqual([
       `[outside-data] ${FIRSTMATE_READER}: rewrote 1 earlier conversation files and kept its conversation open`,

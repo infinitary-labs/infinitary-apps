@@ -47,7 +47,11 @@ export function startHomeSavedOutsideData({
   claudeLoginFolders: SavedOutsideDataOptions["claudeConfigDirs"];
   settings: Pick<
     SettingsStore,
-    "getFirstmateClaudeSession" | "getFirstmateSessionFile" | "getKeptFilesThere"
+    | "getFirstmateClaudeSession"
+    | "getFirstmateSessionFile"
+    | "getFirstmateAntigravitySession"
+    | "getFirstmateDshSession"
+    | "getKeptFilesThere"
   >;
   firstmate: Pick<FirstmateAgent, "conversationBusy" | "releaseConversation" | "conversationHeld">;
   supervisor: Pick<CrewSupervisor, "sessions"> & {
@@ -75,6 +79,8 @@ export function startHomeSavedOutsideData({
       return current ? [current] : [];
     },
     firstmateSessionFile: () => settings.getFirstmateSessionFile() ?? undefined,
+    firstmateAntigravitySession: () => settings.getFirstmateAntigravitySession() ?? undefined,
+    firstmateDshSession: () => settings.getFirstmateDshSession() ?? undefined,
     conversations: {
       busy: (reader) =>
         reader === FIRSTMATE_READER

@@ -4,6 +4,10 @@
     {
       "id": "dsh-sessions-read",
       "reason": "What the first mate is told: it can read the DeepSeek Harness sessions already shown on the orbit (app_state's crew.dshSessions read). No screen changes; the orbit's DSH sessions were already noted."
+    },
+    {
+      "id": "dsh-firstmate-conversation-kept",
+      "reason": "Internal data handling: the pass that removes words past their days now recognises the first mate's live DeepSeek Harness (and Antigravity) conversation by its session id, so it is not rewritten while the seat holds it open. No screen changes."
     }
   ]
 }

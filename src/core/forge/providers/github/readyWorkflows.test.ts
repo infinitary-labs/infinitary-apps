@@ -8,13 +8,21 @@ import { mayBeJob, startsOnReady } from "./readyWorkflows";
 
 const MERGE = "3c9f2e77a2cb6b2eadadbf8c6e5a413226bdeaf9";
 const REPO_PATH = "/repos/octo-labs/print-shop";
+const HEAD = "8dfa51b3d36a02be894955b0a33b802474155655";
 let blob = 0;
 
 /** The project's workflow files at the pull request's version and on its default branch. */
-const github = (version: Record<string, string>, main: Record<string, string> = version) => {
+const github = (
+  version: Record<string, string>,
+  main: Record<string, string> = version,
+  at = MERGE,
+  unread?: string,
+) => {
   const contents = async (path: string) => {
     const [file, ref] = path.replace(`${REPO_PATH}/contents/`, "").split("?ref=");
-    const files = ref === MERGE ? version : main;
+    if (ref !== undefined && ref !== at)
+      throw new ForgeError("not-found", "GitHub answered 404: No commit found for the ref");
+    const files = ref === undefined ? main : version;
     if (file === ".github/workflows" && Object.keys(files).length > 0)
       return Object.keys(files).map((name) => ({
         type: "file",
@@ -23,9 +31,10 @@ const github = (version: Record<string, string>, main: Record<string, string> = 
       }));
     const text = files[file?.replace(".github/workflows/", "") ?? ""];
     if (text === undefined) throw new ForgeError("not-found", "GitHub answered 404: Not Found");
+    if (file?.endsWith(unread ?? "none")) return { encoding: "none", content: "" };
     return { encoding: "base64", content: Buffer.from(text).toString("base64") };
   };
-  return startsOnReady(REPO_PATH, MERGE, contents);
+  return startsOnReady(REPO_PATH, [MERGE, HEAD], contents);
 };
 const named = async (files: ReturnType<typeof github>) =>
   (await files)?.map(({ path, event }) => `${path.split("/").at(-1)} ${event}`);
@@ -83,7 +92,26 @@ describe("which workflows marking a pull request ready starts", () => {
     const refused = async () => {
       throw new ForgeError("permission", "GitHub answered 403: Resource not accessible");
     };
-    expect(await startsOnReady(REPO_PATH, MERGE, refused)).toBeUndefined();
+    expect(await startsOnReady(REPO_PATH, [MERGE, HEAD], refused)).toBeUndefined();
+  });
+
+  const READY = `on:\n  pull_request:\n    types: [ready_for_review]\n${JOBS}`;
+
+  it("reads the change's head where GitHub has no test merge of it", async () => {
+    expect(await named(github({ "ci.yml": READY }, {}, HEAD))).toEqual(["ci.yml pull_request"]);
+  });
+
+  it("reads every file of a project with more than a hundred", async () => {
+    const many = Object.fromEntries(
+      Array.from({ length: 120 }, (_, at) => [`${1_000 + at}.yml`, `on: push\n${JOBS}`]),
+    );
+    expect(await named(github({ ...many, "ready.yml": READY }, {}))).toEqual([
+      "ready.yml pull_request",
+    ]);
+  });
+
+  it("does not know where GitHub gives a file no content", async () => {
+    expect(await github({ "big.yml": READY }, {}, MERGE, "big.yml")).toBeUndefined();
   });
 
   it.each([

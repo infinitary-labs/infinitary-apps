@@ -13,12 +13,15 @@ const readyWorkflowSchema = z.object({
   event: z.string(),
   name: z.string(),
   late: z.boolean(),
+  leftOut: z.boolean(),
   skipped: z.boolean(),
 });
 
 /**
  * A workflow marking a pull request ready starts, as the draft left it: `late` where a push starts
  * it too yet the draft had no run of it, so the first new run may still be the draft's own;
+ * `leftOut` where the draft had other runs of that event beside that gap, which its own paths or
+ * branches explain, so it is waited for only once the version has a run of it;
  * `skipped` where a job it skipped on the draft would pass for one that ran.
  */
 export type ReadyWorkflow = z.infer<typeof readyWorkflowSchema>;

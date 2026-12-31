@@ -1954,7 +1954,7 @@ So the app works out what ready starts, and waits for it (`GitHubChecks.aroundRe
 
 - Which workflows:
   those whose file names `ready_for_review` among the types of `pull_request`,
-  read at the pull request's test merge,
+  read at the pull request's test merge, or its head where GitHub has none,
   or of `pull_request_target`,
   read on the default branch (`readyWorkflows.ts`).
   GitHub's default types leave it out, so a project that names it nowhere waits for nothing.
@@ -1970,8 +1970,12 @@ So the app works out what ready starts, and waits for it (`GitHubChecks.aroundRe
 - Until each such workflow has a new run, a pending row `<workflow> (not started)`, marked `awaited`, holds the reading, and so a kept merge waits on `checks` and goes by itself once they pass.
   Ten minutes after ready (`WORKFLOWS_WAIT_MS`) the row goes, since a workflow whose paths or branches leave the version out never starts.
   It stays where the workflow skipped a check on the draft: nothing then stands in that check's place.
-- A workflow that every push starts too, with no run on a draft that has another `pull_request` run, was left out by its paths or branches, and is not waited for.
-- `markReady` sends nothing where GitHub refuses the runs or the workflow files, or where the ids cannot be written: nobody could tell the draft's checks from ready's afterwards.
+- A read that still says draft within a minute of ready (`READY_SETTLES_MS`) trails the request, so the version keeps waiting as a ready one.
+- A workflow that every push starts too, with no run on a draft that has another `pull_request` run, was left out by its paths or branches, and is not waited for while the version has no run of it.
+  Once one appears, a single run with a skipped check may still be the draft's own, so ready's run is waited for.
+- Workflow files the app could not read never count as starting nothing.
+  `markReady` then sends nothing, nor where GitHub refuses the runs or the ids cannot be written: nobody could tell the draft's checks from ready's afterwards.
+  After a person's own ready press the reading stays incomplete until the files can be read.
 - While the pull request is a draft, a check of such a workflow is marked `onReady`: each one it ran, each job of a workflow only ready starts, and a required check one of those jobs may report.
   A skipped one holds no card and never reads passed: the strip says "lint and test start once marked ready", or how many where more than three, and the phones say how many.
 

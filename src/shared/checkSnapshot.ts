@@ -52,8 +52,9 @@ export function isRedCheckState(state: ForgeCheckState): boolean {
  * held by a concurrency group or a GitLab job waiting for a runner, since
  * `queuedAt`, the time the host created it (epoch ms). It is the host's
  * typed state, never a guess from how long the check took. `awaited` marks
- * a `pending` row for a workflow the version is expected to run and has no
- * run of yet: the app's own marker, never a check that ran. `onReady` marks
+ * a row for a workflow the version is expected to run and has no run of yet,
+ * `pending`, or `skipped` on a draft where only marking it ready starts it:
+ * the app's own marker, never a check that ran. `onReady` marks
  * a draft's check that marking it ready starts, once more where it ran already
  * (docs/forge.md, "Checks that start on ready"). A `skipped` one is still to
  * come (`startsOnReady`): it holds no card, and the reading never says passed.

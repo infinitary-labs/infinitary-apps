@@ -18,6 +18,7 @@ const READY: DraftRun = {
         event: "pull_request",
         name: "ci",
         late: false,
+        leftOut: false,
         skipped: true,
       },
     ],

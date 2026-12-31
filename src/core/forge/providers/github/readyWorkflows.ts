@@ -3,8 +3,6 @@ import { ForgeAllowanceSpent, ForgeError } from "../../forge";
 
 /** The folder GitHub Actions reads a project's workflows from. */
 const WORKFLOWS = ".github/workflows";
-/** At most this many workflow files are read at one version. */
-const MOST_FILES = 100;
 /** How many files' triggers are kept, by the content id GitHub gives each. */
 const KEPT_FILES = 2_000;
 /** What `pull_request` and `pull_request_target` start on where a workflow names no `types`. */
@@ -75,18 +73,24 @@ export function mayBeJob(job: string, check: string): boolean {
 /**
  * The workflows marking a pull request ready starts: those whose file names `ready_for_review`,
  * which GitHub's default types leave out. A `pull_request` run takes its file from the pull
- * request's own version (`version`, its test merge where GitHub has one), and a
- * `pull_request_target` run from the default branch. Undefined where GitHub refuses the files.
+ * request's own version, the first of `versions` GitHub has: its test merge, which can be absent
+ * or gone, then its head. A `pull_request_target` run takes it from the default branch. Undefined
+ * where any of the files could not be read, which never means that nothing starts.
  */
 export async function startsOnReady(
   repoPath: string,
-  version: string,
+  versions: readonly (string | null | undefined)[],
   read: (path: string) => Promise<unknown>,
 ): Promise<StartsOnReady[] | undefined> {
   const starts: StartsOnReady[] = [];
   for (const event of REQUEST_EVENTS) {
-    const ref = event === "pull_request" ? `?ref=${encodeURIComponent(version)}` : "";
-    const listed = await filesAt(repoPath, ref, read);
+    const refs =
+      event === "pull_request"
+        ? versions.flatMap((version) => (version ? `?ref=${encodeURIComponent(version)}` : []))
+        : [""];
+    let listed: Awaited<ReturnType<typeof filesAt>> = "none";
+    for (const ref of refs) if (listed === "none") listed = await filesAt(repoPath, ref, read);
+    if (listed === "none") continue;
     if (!listed) return undefined;
     for (const { path, file } of listed) {
       const types = file.triggers.find((trigger) => trigger.event === event)?.types;
@@ -104,11 +108,12 @@ export async function startsOnReady(
   return starts;
 }
 
+/** The workflow files at `ref`; undefined where one could not be read, "none" for no such folder or ref. */
 async function filesAt(
   repoPath: string,
   ref: string,
   read: (path: string) => Promise<unknown>,
-): Promise<{ path: string; file: WorkflowFile }[] | undefined> {
+): Promise<{ path: string; file: WorkflowFile }[] | "none" | undefined> {
   let refused = false;
   const get = (path: string) =>
     read(`${repoPath}/contents/${path}${ref}`).catch((caught: unknown) => {
@@ -119,11 +124,12 @@ async function filesAt(
     });
   const listed = await get(WORKFLOWS);
   if (refused) return undefined;
+  if (listed === null) return "none";
   const entries = (
     Array.isArray(listed) ? (listed as { type?: string; path?: string; sha?: string }[]) : []
   ).filter((entry) => entry.type === "file" && /\.ya?ml$/.test(entry.path ?? ""));
   const found: { path: string; file: WorkflowFile }[] = [];
-  for (const { path, sha } of entries.slice(0, MOST_FILES)) {
+  for (const { path, sha } of entries) {
     if (!path) continue;
     let file = sha ? files.get(sha) : undefined;
     if (!file) {
@@ -131,13 +137,10 @@ async function filesAt(
         content?: string;
         encoding?: string;
       } | null;
-      if (refused) return undefined;
-      file = workflowFileOf(
-        answer?.encoding === "base64" && answer.content
-          ? Buffer.from(answer.content, "base64").toString("utf8")
-          : "",
-      );
-      if (sha && answer) files.set(sha, file);
+      // GitHub gives a file too large for this read no content.
+      if (answer?.encoding !== "base64") return undefined;
+      file = workflowFileOf(Buffer.from(answer.content ?? "", "base64").toString("utf8"));
+      if (sha) files.set(sha, file);
       if (files.size > KEPT_FILES) files.delete(files.keys().next().value as string);
     }
     found.push({ path, file });

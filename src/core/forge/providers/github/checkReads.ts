@@ -302,7 +302,7 @@ export class GitHubChecks {
         });
       }
     }
-    const complete =
+    let complete =
       !problem &&
       runs.complete &&
       statuses.complete &&
@@ -312,6 +312,10 @@ export class GitHubChecks {
       complete && movedPast === undefined && change.number !== undefined && !ofBatch(change)
         ? await this.aroundReady(change, change.number, read, scoped, runs.items)
         : { items: read, notYet: [] };
+    if (around.problem) {
+      problem = around.problem;
+      complete = false;
+    }
     return {
       items:
         firstRead !== undefined && complete
@@ -335,7 +339,7 @@ export class GitHubChecks {
     items: ForgeCheck[],
     scoped: SuiteRunJson[],
     checks: CheckRunJson[],
-  ): Promise<{ items: ForgeCheck[]; notYet: StartsOnReady[] }> {
+  ): Promise<{ items: ForgeCheck[]; notYet: StartsOnReady[]; problem?: string }> {
     const { draftRuns } = this.options;
     const version = `${number} ${change.headSha}`;
     let kept = await draftRuns?.of(version);
@@ -345,31 +349,34 @@ export class GitHubChecks {
         `${this.options.repoPath}/pulls/${number}`,
       )) as ReadyPull;
       if (pull.head.sha !== change.headSha) return { items, notYet: [] };
-      const starts =
-        (await startsOnReady(
-          this.options.repoPath,
-          pull.merge_commit_sha ?? change.headSha,
-          this.options.read,
-        )) ?? [];
       const now = Date.now();
       const keep = (entry: DraftRun) =>
         draftRuns.keep(version, entry).catch((caught: unknown) => {
           console.warn("[forge] could not keep what a draft ran:", caught);
         });
-      if (pull.draft) {
-        if (!kept?.ready || now - kept.ready.at >= READY_SETTLES_MS)
+      // A read that trails the ready request still says draft; the version waits as a ready one.
+      const settling = kept?.ready !== undefined && now - kept.ready.at < READY_SETTLES_MS;
+      if (!settling) {
+        const starts = await startsOnReady(
+          this.options.repoPath,
+          [pull.merge_commit_sha, change.headSha],
+          this.options.read,
+        );
+        if (pull.draft) {
           await keep({ runs: idsOf(scoped) });
-        return {
-          items: withStartsOnReady(items, starts, scoped),
-          notYet: starts.filter((start) => start.onlyReady),
-        };
+          return {
+            items: withStartsOnReady(items, starts ?? [], scoped),
+            notYet: (starts ?? []).filter((start) => start.onlyReady),
+          };
+        }
+        if (!starts) return { items, notYet: [], problem: this.workflowFilesUnread() };
+        // Marked ready where the project lives: the runs read while it was a draft are the draft's.
+        const runs = kept?.runs ?? idsOf(scoped);
+        kept = { runs, ready: { at: now, starts: awaitedOnReady(starts, runs, scoped, checks) } };
+        await keep(kept);
       }
-      // Marked ready where the project lives: the runs read while it was a draft are the draft's.
-      const runs = kept?.runs ?? idsOf(scoped);
-      kept = { runs, ready: { at: now, starts: awaitedOnReady(starts, runs, scoped, checks) } };
-      await keep(kept);
     }
-    if (!kept.ready) return { items, notYet: [] };
+    if (!kept?.ready) return { items, notYet: [] };
     const { at, starts } = kept.ready;
     const drafts = new Set(kept.runs);
     const waiting = starts.filter(
@@ -406,7 +413,7 @@ export class GitHubChecks {
    * account for would pass on the draft's skipped checks.
    */
   async beforeReady(change: ForgeChange, number: number, pull: ReadyPull): Promise<void> {
-    const { draftRuns, repoPath, place, read, pages } = this.options;
+    const { draftRuns, repoPath, read, pages } = this.options;
     if (!draftRuns) return;
     const head = change.headSha;
     const sha = encodeURIComponent(head);
@@ -419,12 +426,8 @@ export class GitHubChecks {
       },
     )) as { workflow_runs?: SuiteRunJson[] } | null;
     const all = listed?.workflow_runs ?? [];
-    const starts = await startsOnReady(repoPath, pull.merge_commit_sha ?? head, read);
-    if (!starts)
-      throw new ForgeError(
-        "permission",
-        `${place} refused the project's workflow files, which say which checks start once the pull request is ready.`,
-      );
+    const starts = await startsOnReady(repoPath, [pull.merge_commit_sha, head], read);
+    if (!starts) throw new ForgeError("permission", this.workflowFilesUnread());
     const checks = starts.length
       ? await pages<CheckRunJson>(
           `${repoPath}/commits/${sha}/check-runs`,
@@ -437,6 +440,11 @@ export class GitHubChecks {
       runs,
       ready: { at: Date.now(), starts: awaitedOnReady(starts, runs, own, checks.items) },
     });
+  }
+
+  private workflowFilesUnread(): string {
+    // i18n-exempt: served to the crew in a check reading, and a forge refusal as the others are
+    return `${this.options.place} did not give all of the project's workflow files, which say which checks start once the pull request is ready.`;
   }
 
   /**
@@ -1214,9 +1222,7 @@ const hasCheck = (
 const skipped = (check: CheckRunJson) => check.conclusion === "skipped";
 
 /**
- * The workflows a merge waits for once the draft that had `drafts` is ready. One a push starts
- * too, with no run beside the draft's other runs of that event, was left out by its own paths or
- * branches, which ready does not change.
+ * The workflows a merge waits for once the draft that had `drafts` is ready.
  */
 function awaitedOnReady(
   starts: readonly StartsOnReady[],
@@ -1225,18 +1231,16 @@ function awaitedOnReady(
   checks: readonly CheckRunJson[],
 ): ReadyWorkflow[] {
   const before = scoped.filter((run) => run.id !== undefined && drafts.includes(run.id));
-  return starts.flatMap((start) => {
+  return starts.map((start) => {
     const own = before.filter((run) => isRunOf(run, start));
-    if (!own.length && start.onPush && before.some((run) => run.event === start.event)) return [];
-    return [
-      {
-        path: start.path,
-        event: start.event,
-        name: start.name,
-        late: !own.length && !start.onlyReady,
-        skipped: own.some((run) => hasCheck(run, checks, skipped)),
-      },
-    ];
+    return {
+      path: start.path,
+      event: start.event,
+      name: start.name,
+      late: !own.length && !start.onlyReady,
+      leftOut: !own.length && start.onPush && before.some((run) => run.event === start.event),
+      skipped: own.some((run) => hasCheck(run, checks, skipped)),
+    };
   });
 }
 
@@ -1250,6 +1254,7 @@ function standsForReady(
   const own = scoped.filter(
     (run) => run.id !== undefined && !drafts.has(run.id) && isRunOf(run, start),
   );
+  if (start.leftOut && !own.length) return true;
   if (start.late && own.length === 1 && own.every((run) => hasCheck(run, checks, skipped)))
     return false;
   return own.some(

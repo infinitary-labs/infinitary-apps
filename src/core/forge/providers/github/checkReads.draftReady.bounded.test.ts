@@ -20,6 +20,8 @@ import { GitHubChecks } from "./checkReads";
 //    passed. A check skipped on the draft never stands for it. A restart changes nothing.
 // 2. The wait counts ten minutes from the ready request, for a workflow no check of which was
 //    skipped on the draft; a project where nothing starts on ready waits for nothing.
+//    One its own paths leave out, seen by the draft's other runs, is waited for only once the
+//    version has a run of it, since a draft's run can register after ready.
 // 3. On the draft, a workflow only ready starts holds nothing, and the checks still to come are
 //    marked so.
 // The shapes, times and names are the reproduction's lab's.
@@ -40,9 +42,12 @@ const file = (name: string, types: string, jobs: string[]) =>
     .map((job) => `  ${job}:\n    runs-on: ubuntu-latest\n`)
     .join("")}`;
 
+/** How long after ready a draft's run can register, where GitHub is slow to create it. */
+const LATE = 2_000;
 /**
  * Each repository: its workflow files, what `ci` reports on the draft (null: it has no run then),
- * and what `ci` reports once ready starts it.
+ * how long after ready that run registers (absent: it was there), and what `ci` reports once
+ * ready starts it.
  */
 const SHAPES = {
   "some checks skipped on the draft": {
@@ -65,20 +70,39 @@ const SHAPES = {
     draft: { label: "success", lint: "success" },
     toCome: [],
   },
+  "the draft's run registers after ready": {
+    files: { [CI.path]: file("ci", EVERY, ["label", "lint"]) },
+    draft: { label: "success", lint: "skipped" },
+    late: LATE,
+    toCome: [],
+  },
+  "a workflow its paths leave out": {
+    files: { [CI.path]: file("ci", EVERY, ["label", "lint"]) },
+    draft: null,
+    leftOut: true,
+    toCome: [],
+  },
   "nothing starts on ready": {
     files: { [CI.path]: "name: ci\non: [push, pull_request]\njobs:\n  label: {}\n  lint: {}\n" },
     draft: { label: "success", lint: "success" },
     toCome: [],
   },
-} satisfies Record<
-  string,
-  { files: Record<string, string>; draft: Record<string, string> | null; toCome: string[] }
->;
+} satisfies Record<string, Repository>;
+type Repository = {
+  files: Record<string, string>;
+  draft: Record<string, string> | null;
+  late?: number;
+  leftOut?: true;
+  toCome: string[];
+};
 type Shape = keyof typeof SHAPES;
+const repositoryOf = (c: Case): Repository => SHAPES[c.shape];
 
 const BESIDE = ["nothing", "another workflow passed"] as const;
 const REQUIRED = [false, true];
-const BY = ["the app", "a person"] as const;
+const BY = ["the app", "the app, read as a draft a while longer", "a person"] as const;
+/** How long GitHub's reads of the pull request then trail the ready request. */
+const TRAILS = 45_000;
 const RESTART = [false, true];
 /** How long after ready its run appears; Infinity: never. */
 const DELAYS = [5_000, 90_000, WORKFLOWS_WAIT_MS - 1_000, Number.POSITIVE_INFINITY];
@@ -99,15 +123,28 @@ type Case = {
 };
 
 const startsNothing = (c: Case) => c.shape === "nothing starts on ready";
-const appears = (c: Case) => (startsNothing(c) ? Number.POSITIVE_INFINITY : c.delay);
+const appears = (c: Case) =>
+  startsNothing(c) || repositoryOf(c).leftOut ? Number.POSITIVE_INFINITY : c.delay;
+/** Whether `ci` has the run the draft started, which a slow GitHub registers late. */
+const hasDraftRun = (c: Case, after: number) => {
+  const { draft, late } = repositoryOf(c);
+  return draft !== null && after >= (late ?? Number.NEGATIVE_INFINITY);
+};
 
 /** The rules above, `after` milliseconds past ready. */
 function overallOnceReady(c: Case, after: number): "green" | "red" | "pending" {
   if (startsNothing(c)) return "green";
   if (after >= appears(c) + RUNS_FOR) return c.outcome === "success" ? "green" : "red";
-  if (after >= appears(c) || after < WORKFLOWS_WAIT_MS) return "pending";
+  if (after >= appears(c)) return "pending";
+  const { draft, toCome, late, leftOut } = repositoryOf(c);
+  // Its other runs say `ci` was left out: only a young version still waits for its usual runs.
+  if ((late !== undefined || leftOut) && !hasDraftRun(c, after)) {
+    if (c.required || c.beside === "nothing") return "pending";
+    return c.draftAge + after < WORKFLOWS_WAIT_MS ? "pending" : "green";
+  }
+  if (after < WORKFLOWS_WAIT_MS) return "pending";
   // Ready's run never came.
-  const { draft, toCome } = SHAPES[c.shape];
+  if (late !== undefined) return "green";
   if (draft) return toCome.length > 0 ? "pending" : "green";
   return c.required || c.beside === "nothing" ? "pending" : "green";
 }
@@ -136,12 +173,13 @@ const runJson = (run: Run) => ({
 });
 
 function githubOf(c: Case) {
-  const { files, draft } = SHAPES[c.shape];
+  const { files, draft } = repositoryOf(c);
   const all: Record<string, string> = {
     ...files,
     ...(c.beside === "nothing" ? {} : { [CHECKS.path]: "name: checks\non: pull_request\n" }),
   };
-  const isReady = () => Date.now() >= READY;
+  const trails = c.by === "the app, read as a draft a while longer" ? TRAILS : 0;
+  const isReady = () => Date.now() >= READY + trails;
   const pull = () => ({
     number: NUMBER,
     draft: !isReady(),
@@ -164,7 +202,9 @@ function githubOf(c: Case) {
       ...(c.beside === "nothing"
         ? []
         : [{ id: 902, workflow: CHECKS, head: HEAD, jobs: { size: "success" } }]),
-      ...(draft ? [{ id: 901, workflow: CI, head: HEAD, jobs: draft }] : []),
+      ...(draft && hasDraftRun(c, after)
+        ? [{ id: 901, workflow: CI, head: HEAD, jobs: draft }]
+        : []),
     ];
   };
   const usual: Run = { id: 801, workflow: CI, head: EARLIER, jobs: { lint: "success" } };
@@ -226,7 +266,7 @@ function appOver(github: ReturnType<typeof githubOf>, dir: string) {
     source: REPO.full_name,
     firstRead: (version, now) => firstReads.of(version, now),
     draftRuns,
-    read: github.read,
+    read: (path) => github.read(path),
     pages: async (path, itemsOf) => ({
       items: itemsOf(path.endsWith("/check-runs") ? { check_runs: github.checkRuns() } : {}),
       complete: true,
@@ -266,6 +306,11 @@ const casesOf = (shape: Shape): Case[] =>
         ),
       ),
     ),
+  ).filter(
+    // A run that never appears has no outcome, and one no case starts has no delay either.
+    (c) =>
+      (Number.isFinite(c.delay) || c.outcome === "success") &&
+      (Number.isFinite(appears(c)) || !Number.isFinite(c.delay)),
   );
 
 describe("a draft marked ready waits for the runs ready starts (bounded)", () => {
@@ -285,19 +330,35 @@ describe("a draft marked ready waits for the runs ready starts (bounded)", () =>
       vi.setSystemTime(READY - 1_000);
       const drafted = await app.read(changeAt(true));
       const toCome = drafted.items.filter(startsOnReady).map((item) => item.name);
-      if (toCome.sort().join() !== SHAPES[shape].toCome.join()) told("to come", toCome);
-      if (checksStillRunning(drafted)) told("the draft reads running", drafted.items);
+      const { late, leftOut } = repositoryOf(c);
+      const noRunYet = late !== undefined || leftOut === true;
+      // A required check that has not reported may be one ready's run of `ci` reports.
+      const said = noRunYet && c.required ? ["lint"] : SHAPES[shape].toCome;
+      if (toCome.sort().join() !== said.join()) told("to come", toCome);
+      // A young draft waits for a workflow the project's other changes ran.
+      const waits = noRunYet && c.draftAge < WORKFLOWS_WAIT_MS;
+      if (checksStillRunning(drafted) && !waits) told("the draft reads running", drafted.items);
       if (summaryOf(drafted).overall === "red") told("the draft reads failed", drafted.items);
 
       vi.setSystemTime(READY);
-      if (c.by === "the app") await app.beforeReady(changeAt(true), NUMBER, github.pull());
-      const times = [0, 1_000, 60_000, 90_000, WORKFLOWS_WAIT_MS - 1, WORKFLOWS_WAIT_MS];
+      if (c.by !== "a person") await app.beforeReady(changeAt(true), NUMBER, github.pull());
+      const times = [
+        0,
+        1_000,
+        LATE,
+        TRAILS - 1,
+        TRAILS,
+        60_000,
+        90_000,
+        WORKFLOWS_WAIT_MS - 1,
+        WORKFLOWS_WAIT_MS,
+      ];
       if (Number.isFinite(c.delay))
         times.push(c.delay - 1, c.delay, c.delay + RUNS_FOR - 1, c.delay + RUNS_FOR);
       for (const after of times.sort((a, b) => a - b)) {
         vi.setSystemTime(READY + after);
         if (c.restart) app = appOver(github, dir);
-        const facts = await app.read(changeAt(false));
+        const facts = await app.read(changeAt(github.pull().draft));
         const { overall } = summaryOf(facts);
         const right = overallOnceReady(c, after);
         if (overall !== right) told(`${after} ms after ready reads ${overall}`, facts.items);
@@ -308,7 +369,69 @@ describe("a draft marked ready waits for the runs ready starts (bounded)", () =>
     }
     expect(wrong.slice(0, 5)).toEqual([]);
     // Every case of a repository that starts something on ready was seen waiting for it.
-    if (shape !== "nothing starts on ready") expect(held).toBeGreaterThan(casesOf(shape).length);
-    else expect(held).toBe(0);
+    if (shape !== "nothing starts on ready" && shape !== "a workflow its paths leave out")
+      expect(held).toBeGreaterThan(casesOf(shape).length);
+    else if (shape === "nothing starts on ready") expect(held).toBe(0);
+  });
+});
+
+describe("a draft marked ready", () => {
+  const c: Case = {
+    shape: "some checks skipped on the draft",
+    beside: "another workflow passed",
+    required: false,
+    by: "the app",
+    restart: false,
+    delay: Number.POSITIVE_INFINITY,
+    outcome: "success",
+    draftAge: 3 * 3_600_000,
+  };
+
+  /** The app that read the draft, over a GitHub whose answers `instead` can change. */
+  async function drafted(instead: (path: string) => unknown) {
+    const github = githubOf(c);
+    const { read } = github;
+    github.read = async (path) => (await instead(path)) ?? read(path);
+    const app = appOver(github, scratchDir("fm-draft-once-ready-"));
+    vi.setSystemTime(READY - 1_000);
+    await app.read(changeAt(true));
+    vi.setSystemTime(READY);
+    return { app, github };
+  }
+
+  // A read can trail the ready request; one a minute later means a person took it back.
+  it("reads as a draft again once a person returned it to one", async () => {
+    const draft = { number: NUMBER, draft: true, head: { sha: HEAD }, merge_commit_sha: MERGE };
+    const { app, github } = await drafted((path) =>
+      path.endsWith(`/pulls/${NUMBER}`) ? draft : undefined,
+    );
+    await app.beforeReady(changeAt(true), NUMBER, github.pull());
+    vi.setSystemTime(READY + 59_999);
+    expect((await app.read(changeAt(true))).items).toContainEqual(
+      expect.objectContaining({ name: "ci (not started)", state: "pending" }),
+    );
+    vi.setSystemTime(READY + 60_000);
+    const { items } = await app.read(changeAt(true));
+    expect(items.filter(startsOnReady).map((item) => item.name)).toEqual(["lint"]);
+    expect(items.map((item) => item.name)).not.toContain("ci (not started)");
+  });
+
+  // What starts on ready is unknown then, which is not that nothing does.
+  it("never passes while GitHub refuses the workflow files, and waits once it gives them", async () => {
+    let refuses = false;
+    const { app } = await drafted((path) => {
+      if (refuses && path.includes("/contents/"))
+        throw new ForgeError("permission", "GitHub answered 403: Resource not accessible");
+      return undefined;
+    });
+    refuses = true;
+    const refused = await app.read(changeAt(false));
+    expect(refused.complete).toBe(false);
+    expect(refused.problem).toContain("workflow files");
+    expect(summaryOf(refused).overall).toBe("pending");
+    refuses = false;
+    expect((await app.read(changeAt(false))).items).toContainEqual(
+      expect.objectContaining({ name: "ci (not started)", state: "pending" }),
+    );
   });
 });

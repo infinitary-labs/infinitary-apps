@@ -232,6 +232,7 @@ export const DESKTOP_SUITES = [
   "merge-card-files.spec.ts",
   "merge-card-since-seen.spec.ts",
   "merge-card-words.spec.ts",
+  "message-task-presses.spec.ts",
   "mic-access.spec.ts",
   "model-menu.spec.ts",
   "model-switch.spec.ts",

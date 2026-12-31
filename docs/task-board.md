@@ -253,6 +253,7 @@ Without the optional structured waits it keeps the previous reason and recorded-
 A crew filing's wait words wrap onto the status area's second line instead of ending in an ellipsis, so the reason reads whole on the tile.
 A crew filing the first mate has judged adds one dim line under its status, `First mate: <verdict>`, cut with an ellipsis (`crewFiling`, `docs/task-record.md`, "A task waiting to start"); the tile's description carries it, its summary and record show it whole, and a list row never shows it, so the row stays one line.
 Pressing Start, or dragging a tile to Working, shows it in Queued at once, labeled Starting, and moves it to Working when its crewmate begins.
+Every move shows at the press on the board, the row and the record together, before the home answers, and one the home refuses goes back (`primitives/predicted-changes.md`).
 A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.".
 Dragging a tile to Queued that nothing holds is a Start.
 A Start tells the first mate first (`captain-start`, `docs/inbox.md`): it applies the standing directions that bear on the task, then starts it.
@@ -415,9 +416,12 @@ On the record, here and on both phones, Cancel takes the spot Start now was pres
 
 The live line under the body (`role="status"`) says what each move did or why it was refused.
 A Start the host refuses comes back to it as well as to the feed.
-Focus follows an accepted move to the tile's new lane when the view draws it, else to the row now nearest where it was, and comes back to the tile after a refusal or a cancel.
-An accepted move follows focus at once when its result is already drawn; changing the view or a lane's page forgets a follow still waiting for that result, so it never takes focus later in the place you chose next.
+Focus follows a move to the tile's new lane when the view draws it, at the press, else to the row now nearest where it was, and goes back with the tile after a refusal or a cancel.
+A move follows focus at once when its result is already drawn;
+changing the view or a lane's page forgets a follow still waiting for that result,
+so it never takes focus later in the place you chose next.
 When a live change takes the focused tile away - another surface moved its task, or a page shrank under it - focus goes to the task where the view draws it now, turning its lane's page, or else to the row now nearest its old place, and the live line says where the task went.
+When that task's move was just refused, or cancelled because the task changed, the reason stays and where the task went follows it.
 
 ## Keys
 

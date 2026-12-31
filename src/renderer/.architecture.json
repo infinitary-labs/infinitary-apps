@@ -861,7 +861,7 @@
         {
           "from": "sent",
           "to": "over",
-          "why": "it is refused and the card or the control goes back, or a list already shows it",
+          "why": "it is refused and what it changed comes back, or a list already shows it",
           "by": "app"
         },
         {
@@ -873,7 +873,7 @@
         {
           "from": "lost",
           "to": "over",
-          "why": "a list or a saved view read since shows it, or puts it back",
+          "why": "a list or a saved view read since shows it or brings back what it changed, or a later press on the same place overtook it",
           "by": "app"
         }
       ]

@@ -13,8 +13,12 @@ and one ledger draws the requests under way over what the first mate's computer 
 
 ## When to use it, and when not
 
-Use it for a press whose result the window already knows from the press alone, such as a card put aside, a reply sent or a switch turned in Settings.
-Do not predict what only the first mate's computer can judge, such as whether a merge lands or a sign-in works: its control reads as working within a frame, and nothing is drawn as done.
+Use it for a press whose result the window already knows from the press alone, such as a card put aside, a message sent, a task pinned or a switch turned in Settings.
+Do not predict what only the first mate's computer can judge,
+such as whether a merge lands,
+a sign-in works or which task Start again files:
+its control reads as working within a frame,
+and nothing is drawn as done.
 Do not predict an open: what it brings forward has to be read first.
 Do not keep a flag, a hidden id or a copied list in a control to make it look quicker; class its request instead.
 Do not queue a press for later: out of reach, it is refused where it is made, in words.
@@ -24,12 +28,17 @@ The one exception waits on purpose: a press that closes a card is held 4 seconds
 
 - The table: `CHANGE_PRESSES`, `NOT_YET_MOVED` and `unclassedChanges` in [`../src/shared/changePresses.ts`](../src/shared/changePresses.ts), keyed by the contract's change channels.
   Its Settings rows, for sign-ins, devices, models, secrets, upkeep and knowledge too, stand in [`../src/shared/settingsChangePresses.ts`](../src/shared/settingsChangePresses.ts).
-- What a card press draws and what shows it was done: `foldCards` and `cardEvidence` in [`../src/shared/intents.ts`](../src/shared/intents.ts), which the phones replay from the same fixture.
+- What a press draws and what shows it was done, which the phones replay from the same fixture:
+  - for cards, `foldCards` and `cardEvidence` in [`../src/shared/intents.ts`](../src/shared/intents.ts);
+  - for messages, `foldTurn`, `foldPage` and `turnEvidence`, and for the first mate's turn `foldRunning` and `interruptEvidence`, in [`../src/shared/turnIntents.ts`](../src/shared/turnIntents.ts);
+  - for tasks and lines to a crewmate, `foldTask`, `foldTranscript` and `taskEvidence` in [`../src/shared/taskIntents.ts`](../src/shared/taskIntents.ts).
 - The door:
   `createChangeDoor` in [`../src/preload/changeDoor.ts`](../src/preload/changeDoor.ts),
   which `createApi` puts under every request the desktop window and the browser page make,
   and which tells the page of each change before it leaves and once it is answered (`changes.follow`).
 - The step every ledger takes: `stepPresses` in [`../src/renderer/src/app/pressSteps.ts`](../src/renderer/src/app/pressSteps.ts), pure.
+  Each ledger hands it its own rules (`PressRules`);
+  one whose lists only count their lines, as messages do, adds `lines`.
 - What a sender may ask of a request:
   whether its answer was lost,
   whether a change can be made now,
@@ -40,16 +49,32 @@ The one exception waits on purpose: a press that closes a card is held 4 seconds
   `stepWait` and `choiceWaits` in [`../src/renderer/src/app/pressWait.ts`](../src/renderer/src/app/pressWait.ts),
   pure,
   driven by `holdPress` in `predictedCards.ts`.
-- The cards' ledger: `stepLedger`, `drawnCards` and `drawnThread` in [`../src/renderer/src/app/pressLedger.ts`](../src/renderer/src/app/pressLedger.ts), pure.
+- The ledger of cards,
+  messages and tasks:
+  `stepLedger`,
+  `drawnCards`,
+  `drawnThread`,
+  `drawnTurn` and `drawnRunning` in [`../src/renderer/src/app/pressLedger.ts`](../src/renderer/src/app/pressLedger.ts),
+  pure.
 - The pressed cards' pages: `selectSlots` in [`../src/renderer/src/cards/stageSlots.ts`](../src/renderer/src/cards/stageSlots.ts), given `pressedAway` from the ledger.
-- The window's lists: `predictionSlice`, `sendPress` and `pressTogether` in [`../src/renderer/src/app/predictedCards.ts`](../src/renderer/src/app/predictedCards.ts).
+- The window's lists: `predictionSlice`, `sendPress`, `sendChange` and `pressTogether` in [`../src/renderer/src/app/predictedCards.ts`](../src/renderer/src/app/predictedCards.ts).
+  `sendChange` is `sendPress` for a control that says a refusal in its own line:
+  a lost press answers it only once it has ended, as made or with "Could not confirm the change", so the control stands as pressed until then.
+  `useTaskChange` in [`../src/renderer/src/app/useTaskChange.ts`](../src/renderer/src/app/useTaskChange.ts) is `sendChange` for a task's control that says a refusal in its own line and may leave the screen before the answer:
+  on a record,
+  a card or a panel's page.
+- The tasks: every running read of a board, a record or a transcript is held as the first mate's computer sent it in [`../src/renderer/src/app/homeTasks.ts`](../src/renderer/src/app/homeTasks.ts),
+  and [`../src/renderer/src/plugins/reads/appExecutor.ts`](../src/renderer/src/plugins/reads/appExecutor.ts) hands each reader that value with the presses drawn over it, with no read of its own.
 
 - A saved view in Settings:
   `useSettingSave` in [`../src/renderer/src/settings/useSettingSave.ts`](../src/renderer/src/settings/useSettingSave.ts),
   over `SettingSave` in [`../src/renderer/src/settings/settingSave.ts`](../src/renderer/src/settings/settingSave.ts).
 
-One writer: `predictedCards.ts` alone writes the drawn cards and threads, and each saved view in Settings has one `SettingSave`.
-Code that needs what the first mate's computer really holds reads `homeCardsOf` or `homeThreadOf`, or a saved view's `saved`.
+One writer: `predictedCards.ts` alone writes the drawn cards, threads, last turn and first mate's turn, and each saved view in Settings has one `SettingSave`.
+Code that needs what the first mate's computer really holds reads `homeCardsOf`, `homeThreadOf` or `homeTurnOf`, or a saved view's `saved`.
+An open conversation folds its own page (`foldPage`) and hands each page it reads to the ledger (`heardPage`),
+since a message that waits for Try again may be older than the last turn's two rounds.
+A round is told as a message by its `askId`, never by its own `id`, which is its place in the record.
 
 ## Operations and lifecycle
 
@@ -71,14 +96,32 @@ A press is `sent`, then `accepted`, `refused` or `lost`:
   When the question it answered is gone, no card comes back: what the press carried goes to the message box, with the words of the refusal under it (`refusedPress.ts`).
 - **Lost**, when the connection went and the press's own answer never came:
   at the drop,
-  or once the link is back for a reply, a button or a Got it,
+  or once the link is back for a reply, a button, a Got it,
+  a message or a line to a crewmate,
   since the link then asks what became of it (`docs/connection.md`, "A message whose answer was lost").
   It stays drawn until a list asked for after that says whether it was done, or ends quietly when a list had shown it already.
+  For a Try again on a message older than the last turn's two rounds, that is the conversation, read back to the page that holds it.
   One lost while such a list is being read gets the next, asked for as soon as that one is in.
-  One that was not brings the card or the words back with "Could not confirm the change", and is never sent again.
+  One that was not brings the card, the task or the words back with "Could not confirm the change", and is never sent again.
+  One that a later press on the same place has undone since ends with nothing said.
 
 A list that shows the change, or a card that changed or left meanwhile, ends the press quietly; a button's or a Got it's refusal that comes after that is still said.
-Presses on one card's place settle in the order made, and so do the replies in one thread and the sightings of one card.
+Presses on one place settle in the order made (`sharePlace`):
+a card's place,
+the replies in one thread,
+the sightings of one card,
+the messages,
+the Try again of one of them,
+the first mate's turn,
+the lines to one crewmate,
+and, each apart from the others, a task's place in the work, its pin, its tags, its model, its reasoning level and its crewmate's stop.
+A list only counts lines, so one more of them, heard while an earlier line's answer is out and a later one waits behind it, may be either's:
+the earlier is drawn no more, and waits for its own answer, or for a reading that tells the two apart, before anything is said of it.
+A line to a crewmate sent before its transcript has been read counts only the lines stamped later than all the window then held of the task (`since` on `SteerIntent`),
+and is drawn alone until the transcript lands (`unreadTranscript`).
+Done on a saved answer closes its task only where the answer's own button says so (`Card.noteDone`);
+where another of its cards still asks, the answer alone goes and the task stays open.
+A task shows in several places, each read on its own, so its press stays drawn until every one of them shows it.
 Several presses made as one, such as putting every card aside, are drawn in one move (`pressTogether`).
 
 ### The wait before a send
@@ -160,7 +203,11 @@ A change request that joins the contract needs a row in `CHANGE_PRESSES`, or `pn
 Pick the first that is true:
 
 1. `at-press`: the request alone says what changes on screen.
-   For a card or a thread, give the function that reads the change from the request, and add its fold and evidence to `src/shared/intents.ts` when no kind there fits.
+   For a card,
+   a message or a task,
+   give the function that reads the change from the request,
+   and add its fold and evidence beside the kinds in `src/shared/intents.ts`,
+   `turnIntents.ts` or `taskIntents.ts` when none there fits.
    For a saved view, say `over: "saved view"`; the press's own `draw` says what it changes.
 2. `working`: only the first mate's computer can say what comes of it.
    Say why, and make its control read as working.
@@ -178,6 +225,25 @@ What a request may do, and to whom it answers, stays with its owner.
 ## Compositions
 
 - Cards: put aside, bring back, Got it, close, a card's buttons, Merge included, a reply and a sighting ([cards-and-consent.md](cards-and-consent.md)).
+- Messages: one sent or edited, one taken back, and Try again on one an interrupt set aside ([the message box](../docs/composer.md)).
+- The first mate's turn: its interrupt ([the message box](../docs/composer.md), "Interrupting your first mate").
+- Tasks:
+  Start,
+  Start now on a task that waits for room,
+  Continue,
+  Done,
+  Decline,
+  Close as done,
+  Drop,
+  Stop,
+  queue and take out of the queue,
+  pin,
+  tags,
+  and the model and reasoning switches,
+  on the board,
+  the row and the record at once ([the task board](../docs/task-board.md),
+  [the record](../docs/task-record.md)).
+- A crewmate: a line to it and the stop of its turn ([the Crewmate tab](../docs/task-card-tabs.md)).
 - A window on another computer and the page in a browser take the same path as the first mate's own window ([the view](../docs/view.md), [the browser door](../docs/browser-door.md)).
 - The phones keep a ledger of their own with the same rules ([the iPhone app](../docs/ios.md), "Changes show at the tap").
 
@@ -185,9 +251,26 @@ What a request may do, and to whom it answers, stays with its owner.
 
 A press that was not made says so where it was made:
 on its card,
-under its reply with the words back in the field,
-or in a line above the message box when its card is not on the stage.
-Those words go as the card is pressed again or replied to.
+under its reply, message or line to a crewmate with the words back in the field,
+under its row or in the record's footer,
+in the board's own line,
+or in a line below the message box when its card is not on the stage,
+its control has no line of its own,
+or its record, card or panel left the screen before the answer came.
+It is said in one of them alone, so a panel's page that left hears a refusal with no words.
+A collapsed panel that keeps its page running, as the Tasks panel does,
+still says it under its own row,
+where it waits until the panel is opened;
+once that page is let go, the line below the message box says it.
+A lost press that was not made ends without words in four cases alone:
+its task closed meanwhile,
+the first mate's turn it named ended,
+its message was tried again elsewhere,
+or a later press took over its place.
+Those words go as the card or the control is pressed again, and a card's as it is replied to;
+those about a message or the first mate's turn go as the next press on either is made.
+A reading of the last turn asked for before the answer to a take back or a Try again is read again,
+since no list repeats that answer (`turnReadBehind`).
 A button in a card's own body hears its refusal too,
 and after a lost answer it hears nothing until a list says whether the press was made.
 The card overlay leaves with its last card only once that card's press is settled and its answer dealt with (`pressUnderWay`),
@@ -204,10 +287,17 @@ A press whose answer was lost, in a part of Settings since left, is said there a
 
 - The card stage and the list of open cards, by mouse, by key, from the call's voice and from a card's own page.
 - The card panel over other apps, and a card's thread.
+- The last turn above the message box, and the conversation view.
+- The Tasks panel, the board, a task's record and its Crewmate tab, and a panel of the person's own that runs or pins a task.
 - Every switch, picker and row action in Settings.
 
 ## Checks
 
+- [`../tests/browser/record-closed-before-answer.test.tsx`](../tests/browser/record-closed-before-answer.test.tsx):
+  a refusal or a lost answer that finds its record closed is said below the message box,
+  and a record kept behind the Crewmate tab does not say it again as it returns.
+- [`../tests/browser/crewmate-tab-unread-send.test.tsx`](../tests/browser/crewmate-tab-unread-send.test.tsx):
+  a line sent before its transcript is read shows once, in the tab and beside the browser page, and a refusal gives its words back.
 - [`../src/shared/changePresses.test.ts`](../src/shared/changePresses.test.ts): every change request a window can send has a class or is named as not yet moved.
 - [`../src/renderer/src/app/pressLedger.bounded.test.ts`](../src/renderer/src/app/pressLedger.bounded.test.ts):
   every order of one or two presses on two cards,
@@ -221,6 +311,15 @@ A press whose answer was lost, in a part of Settings since left, is said there a
   and always ends.
 - [`../src/renderer/src/app/pressWait.test.ts`](../src/renderer/src/app/pressWait.test.ts): the shared cases of the wait, and which choices wait.
 - [`../tests/e2e/card-undo.spec.ts`](../tests/e2e/card-undo.spec.ts): Undo by press and key, what goes at once, and a window closed or an app quit during the wait.
+- [`../src/renderer/src/app/pressLedger.tasks.bounded.test.ts`](../src/renderer/src/app/pressLedger.tasks.bounded.test.ts):
+  the same for messages, the first mate's turn, one task and one crewmate,
+  with the board open alone and beside the task's record.
+- [`../src/shared/intents.test.ts`](../src/shared/intents.test.ts): each kind's fold and evidence, over the fixture the phones replay.
+- [`../src/core/tasks/pressedReading.test.ts`](../src/core/tasks/pressedReading.test.ts):
+  a drop,
+  close as done,
+  queue or unqueue is drawn with nothing the home's own reading leaves out,
+  against a real record.
 - [`../src/renderer/src/app/predictedCards.test.ts`](../src/renderer/src/app/predictedCards.test.ts): where a refused or unconfirmed press leaves its card and words.
 - [`../src/renderer/src/app/refusedPress.test.ts`](../src/renderer/src/app/refusedPress.test.ts): what a press refused after its question left puts in the message box.
 - [`../src/renderer/src/cards/stageSlots.test.ts`](../src/renderer/src/cards/stageSlots.test.ts) and [`../tests/browser/card-refusal-same-body.test.tsx`](../tests/browser/card-refusal-same-body.test.tsx):
@@ -232,6 +331,8 @@ A press whose answer was lost, in a part of Settings since left, is said there a
 - [`../tests/e2e/card-presses.spec.ts`](../tests/e2e/card-presses.spec.ts):
   two apps over a held and cut link,
   and with the first mate's computer closed;
+  [`../tests/e2e/message-task-presses.spec.ts`](../tests/e2e/message-task-presses.spec.ts):
+  the same for messages, the first mate's turn, tasks and a crewmate, with each press timed;
   [`../tests/e2e/browser-door.spec.ts`](../tests/e2e/browser-door.spec.ts):
   the same in a browser.
 

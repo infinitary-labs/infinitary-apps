@@ -453,6 +453,7 @@
         "on": [
           "ar-XB home/animation-loop-beat",
           "ar-XB home/board-drop-question",
+          "ar-XB home/board-refused-move",
           "ar-XB home/board-wait-gap",
           "ar-XB home/card-action-feedback-accounts",
           "ar-XB home/card-overlay-message-alone",
@@ -465,6 +466,7 @@
           "ar-XB home/crewmate-tab-files",
           "ar-XB home/crewmate-tab-long",
           "ar-XB home/crewmate-tab-pending-send",
+          "ar-XB home/crewmate-tab-unread-send",
           "ar-XB home/crewmate-tab-said-marks",
           "ar-XB home/crewmate-tab-scroll-up",
           "ar-XB home/crewmate-tab-streaming",
@@ -483,6 +485,7 @@
           "ar-XB home/top-bar-pill-room",
           "en-XA home/animation-loop-beat",
           "en-XA home/board-drop-question",
+          "en-XA home/board-refused-move",
           "en-XA home/board-wait-gap",
           "en-XA home/card-overlay-message-alone",
           "en-XA home/character-supernova",
@@ -494,6 +497,7 @@
           "en-XA home/crewmate-tab-files",
           "en-XA home/crewmate-tab-long",
           "en-XA home/crewmate-tab-pending-send",
+          "en-XA home/crewmate-tab-unread-send",
           "en-XA home/crewmate-tab-said-marks",
           "en-XA home/crewmate-tab-scroll-up",
           "en-XA home/crewmate-tab-streaming",
@@ -512,6 +516,7 @@
           "en-XA home/top-bar-pill-room",
           "pl home/animation-loop-beat",
           "pl home/board-drop-question",
+          "pl home/board-refused-move",
           "pl home/board-wait-gap",
           "pl home/card-action-feedback-accounts",
           "pl home/card-overlay-message-alone",
@@ -524,6 +529,7 @@
           "pl home/crewmate-tab-files",
           "pl home/crewmate-tab-long",
           "pl home/crewmate-tab-pending-send",
+          "pl home/crewmate-tab-unread-send",
           "pl home/crewmate-tab-said-marks",
           "pl home/crewmate-tab-scroll-up",
           "pl home/crewmate-tab-streaming",
@@ -867,8 +873,11 @@
       {
         "on": [
           "ar-XB home/crew-summary-tags",
+          "ar-XB home/record-closed-before-answer",
           "en-XA home/crew-summary-tags",
-          "pl home/crew-summary-tags"
+          "en-XA home/record-closed-before-answer",
+          "pl home/crew-summary-tags",
+          "pl home/record-closed-before-answer"
         ],
         "issues": [
           "data-crew-model-name horizontal overflow",

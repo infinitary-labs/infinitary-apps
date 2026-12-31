@@ -211,27 +211,42 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       lastTurn: () => invoke("inf:conversation:last-turn"),
       state: () => invoke("inf:conversation:state"),
       thread: (request) => invoke("inf:conversation:thread", request),
-      takeBack: (askId) => invoke("inf:conversation:take-back", { askId }),
+      takeBack: (askId) =>
+        readableRequest("inf:conversation:take-back", () =>
+          invoke("inf:conversation:take-back", { askId }),
+        ),
       onTurn: (listener) => subscribe("inf:firstmate:turn", ({ turn }) => listener(turn)),
-      interrupt: (turnId) => invoke("inf:firstmate:interrupt", { turnId }),
-      tryAgain: (askId) => invoke("inf:firstmate:try-again", { askId }),
+      interrupt: (turnId) =>
+        readableRequest("inf:firstmate:interrupt", () =>
+          invoke("inf:firstmate:interrupt", { turnId }),
+        ),
+      tryAgain: (askId) =>
+        readableRequest("inf:firstmate:try-again", () =>
+          invoke("inf:firstmate:try-again", { askId }),
+        ),
       sentPicture: (owner, number) => invoke("inf:pictures:sent", owner, number),
     },
     task: {
       abort: (taskId) => invoke("inf:task:abort", taskId),
       delete: (taskId) => invoke("inf:task:delete", taskId),
       run: (taskId, op, review, from) =>
-        from
-          ? invoke("inf:task:run", taskId, op, review, from)
-          : review
-            ? invoke("inf:task:run", taskId, op, review)
-            : invoke("inf:task:run", taskId, op),
-      closeDone: (taskId) => invoke("inf:task:close-done", taskId),
+        readableRequest("inf:task:run", () =>
+          from
+            ? invoke("inf:task:run", taskId, op, review, from)
+            : review
+              ? invoke("inf:task:run", taskId, op, review)
+              : invoke("inf:task:run", taskId, op),
+        ),
+      closeDone: (taskId) =>
+        readableRequest("inf:task:close-done", () => invoke("inf:task:close-done", taskId)),
       pin: (taskId, pinned, from) =>
-        from
-          ? invoke("inf:task:pin", taskId, pinned, from)
-          : invoke("inf:task:pin", taskId, pinned),
-      tags: (taskId, tagIds) => invoke("inf:task:tags", taskId, tagIds),
+        readableRequest("inf:task:pin", () =>
+          from
+            ? invoke("inf:task:pin", taskId, pinned, from)
+            : invoke("inf:task:pin", taskId, pinned),
+        ),
+      tags: (taskId, tagIds) =>
+        readableRequest("inf:task:tags", () => invoke("inf:task:tags", taskId, tagIds)),
       moveOptions: (taskId) => invoke("inf:task:move-options", taskId),
       move: (taskId, to, options) =>
         options
@@ -243,10 +258,15 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             ? invoke("inf:task:steer", taskId, text, more)
             : invoke("inf:task:steer", taskId, text),
         ),
-      interrupt: (taskId) => invoke("inf:task:interrupt", taskId),
-      switchModel: (taskId, to) => invoke("inf:task:switch-model", taskId, to),
+      interrupt: (taskId) =>
+        readableRequest("inf:task:interrupt", () => invoke("inf:task:interrupt", taskId)),
+      switchModel: (taskId, to) =>
+        readableRequest("inf:task:switch-model", () => invoke("inf:task:switch-model", taskId, to)),
       switchOptions: (taskId) => invoke("inf:task:switch-options", taskId),
-      switchEffort: (taskId, to) => invoke("inf:task:switch-effort", taskId, to),
+      switchEffort: (taskId, to) =>
+        readableRequest("inf:task:switch-effort", () =>
+          invoke("inf:task:switch-effort", taskId, to),
+        ),
     },
     automation: {
       list: () => invoke("inf:automation:list"),

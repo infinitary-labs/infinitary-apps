@@ -211,7 +211,8 @@ describe("the stack orders each card priority group by task priority", () => {
   });
 
   // #1719: open decisions go by the most urgent live task waiting on them,
-  // directly or through a chain, then by how many tasks wait, then oldest.
+  // directly or through a chain, or by their own when that is more urgent,
+  // then by how many tasks wait, then oldest.
   it("#1719 lifts a normal task's decision by the urgent work waiting on it, above an older decision", () => {
     const { tasks, make } = setup(undefined, now);
     task(tasks, "export", "Add the export button", 2);

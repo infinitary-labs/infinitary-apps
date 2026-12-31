@@ -12,7 +12,8 @@ Cards come up in the middle of the window, over your first mate.
 When more than one card is waiting, they form a stack, and you see one at a time.
 A new card arrives without pushing aside the one you are reading.
 Among cards of the same kind, those about more urgent tasks come first, then the oldest.
-A decision also counts the tasks waiting on its task, directly or in a chain, taking the urgency of the most urgent among them, with more waiting tasks coming first on a tie.
+An open decision sorts by the highest urgency among its own task and the tasks waiting on it, directly or in a chain.
+When two decisions are equally urgent, the one with more waiting tasks comes first.
 When the order changes, the cards reorder without moving the one you are reading.
 
 - **Show the next card**: ⇧⌘] (Ctrl+Shift+] on Linux and Windows).

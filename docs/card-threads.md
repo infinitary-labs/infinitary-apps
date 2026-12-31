@@ -144,9 +144,10 @@ The author's close-out clears the stamp: the answered card redraws in its place,
 A captain reply's hold is pushed at once rather than in the core's 60 ms push window, so the window always sees the wait that the close-out ends, however fast the author answers.
 Bands sort by card priority; inside a band, cards about more urgent work come first, then the decision more tasks wait on, then the oldest creation time (`compareStack`, INF-11095).
 The urgency is the task rank of the work a card asks about (`stackRanks`, `src/core/orchestrator/stackRanks.ts`), 0 urgent to 3 low: a reviewer's finding card ranks by its builder (`reviewedTaskOf`), a first mate decision with no task by the most urgent task its newest emit named in `related` (`cardRelated`), a run card by its most urgent row's task, a host card several tasks share, such as a Secrets use card, by the most urgent task it lists (`TaskService.listedTasks`), and any other card by its own task; no task, or a task the record does not know, ranks normal (2), as the heavy-run line does.
-A decision also takes the urgency of the most urgent open or running task that waits on a task it asks about,
+A decision takes the urgency of the most urgent open or running task that waits on a task it asks about,
 directly or through a chain of waits (`heldUp`,
-`src/core/storage/taskTreeQueries.ts`);
+`src/core/storage/taskTreeQueries.ts`),
+when that is more urgent than its own;
 each such task counts once,
 the card's own never do,
 and nothing waits on a note or an ended card.

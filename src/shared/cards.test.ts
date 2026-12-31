@@ -504,8 +504,9 @@ describe("stack order", () => {
     ]);
   });
 
-  // #1719: open decisions go by the most urgent task waiting on them, then by
-  // how many tasks wait, then oldest, and notes stay below decisions.
+  // #1719: open decisions go by the most urgent of their own task and those
+  // waiting on them, then by how many tasks wait, then oldest, and notes stay
+  // below decisions.
   it("puts the card holding up more tasks first at one task rank, then the older one", () => {
     const waiting: Record<string, number> = { few: 1, many: 3, manyNewer: 3, urgent: 1, note: 9 };
     const heldUp = (c: { id: string }) => waiting[c.id] ?? 0;

@@ -19,15 +19,16 @@ import {
   STACK_WAIT_ENDS_ASK,
   stackTaskPriority,
 } from "./scenarios/stackTaskPriority";
-import { pagerAt, showCard, shownCard, stageAtRest } from "./stack";
+import { pagerAt, showCard, shownCard, shownCardFrame, stageAtRest } from "./stack";
 
 // The captain's ask (INF-11095): "when new cards join the stack, do we use
 // priority to order them?" and "within each card priority group we order by
 // task priority (important first)", and the approved plan's "A new card or a
 // priority change moves cards into place at once, and the card on screen
-// stays shown". And #1719: open decisions go by the most urgent live task
-// waiting on them, directly or through a chain, then by how many tasks wait,
-// and the rows of an open card list move to their new places at once.
+// stays shown". And #1719: open decisions go by the most urgent of their
+// own task and the live tasks waiting on them, directly or through a chain,
+// then by how many tasks wait, and the rows of an open card list move to their
+// new places at once.
 
 type Seed = {
   readonly id: string;
@@ -115,6 +116,23 @@ async function stackTitles(page: Page): Promise<string[]> {
   return page.evaluate(async () =>
     (await window.infinitary.cards.list()).map((card: { title: string }) => card.title),
   );
+}
+
+/** Where the shown docs theme decision's title, body and button stand. */
+async function themePlaces(page: Page) {
+  const card = shownCard(page, titleOf("theme"));
+  const parts = {
+    title: card.locator("[data-card-title]"),
+    body: shownCardFrame(page).getByText("Pick the docs theme"),
+    button: card.getByRole("button", { name: "Slate", exact: true }),
+  };
+  await stageAtRest(page);
+  const places: Record<string, unknown> = {};
+  for (const [name, part] of Object.entries(parts)) {
+    await expect(part).toBeVisible();
+    places[name] = await part.boundingBox();
+  }
+  return places;
 }
 
 async function ask(page: Page, words: string): Promise<void> {
@@ -206,27 +224,23 @@ test("each card priority group orders its cards by their task's priority and the
       await expect(shownCard(page, titleOf("settings"))).toBeVisible();
     });
 
-    await test.step("work starts waiting on the shown decision, each task behind another: it moves to the front and stays shown where it was", async () => {
+    await test.step("work starts waiting on the shown decision, each task behind another: it moves to the front and stays shown, its title, body and buttons where they were", async () => {
       await showCard(page, titleOf("theme"));
       await expect(pagerAt(page, 2, 5)).toBeVisible();
-      await stageAtRest(page);
-      const title = shownCard(page, titleOf("theme"));
-      const place = await title.boundingBox();
+      const places = await themePlaces(page);
       await picture("shown-before-wait");
       await ask(page, STACK_WAIT_ASK);
       await expect(pagerAt(page, 1, 5)).toBeVisible({ timeout: 30_000 });
-      await expect(title).toBeVisible();
-      await stageAtRest(page);
-      expect(await title.boundingBox()).toEqual(place);
+      expect(await themePlaces(page)).toEqual(places);
       await picture("shown-after-wait");
       await listed("list-after-wait", ["theme", "joined", "settings", "release", "onboarding"]);
     });
 
-    await test.step("the wait ends while the decision is shown: it takes its old place and stays shown", async () => {
-      await expect(shownCard(page, titleOf("theme"))).toBeVisible();
+    await test.step("the wait ends while the decision is shown: it takes its old place and stays shown, its title, body and buttons where they were", async () => {
+      const places = await themePlaces(page);
       await ask(page, STACK_WAIT_ENDS_ASK);
       await expect(pagerAt(page, 2, 5)).toBeVisible({ timeout: 30_000 });
-      await expect(shownCard(page, titleOf("theme"))).toBeVisible();
+      expect(await themePlaces(page)).toEqual(places);
     });
 
     await test.step("the wait starts again while the list is open: the decision's row moves to its new place at once and stays the lit one", async () => {

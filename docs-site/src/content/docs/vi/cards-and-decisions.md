@@ -12,7 +12,8 @@ Thẻ hiện lên ở giữa cửa sổ, phía trên thuyền phó của bạn.
 Khi có nhiều hơn một thẻ đang chờ, chúng xếp thành một chồng, và bạn thấy từng thẻ một.
 Một thẻ mới đến mà không đẩy thẻ bạn đang đọc sang một bên.
 Trong các thẻ cùng loại, thẻ về tác vụ khẩn cấp hơn đứng trước, rồi đến thẻ cũ nhất.
-Thẻ quyết định cũng tính cả những tác vụ đang chờ tác vụ của nó, trực tiếp hoặc theo chuỗi, lấy mức độ khẩn cấp của tác vụ khẩn cấp nhất trong số đó, và nếu ngang nhau thì thẻ có nhiều tác vụ chờ hơn đứng trước.
+Thẻ quyết định đang mở được xếp theo mức độ khẩn cấp cao nhất trong số tác vụ của chính nó và các tác vụ đang chờ tác vụ đó, trực tiếp hoặc theo chuỗi.
+Khi hai quyết định khẩn cấp như nhau, thẻ có nhiều tác vụ chờ hơn đứng trước.
 Khi thứ tự thay đổi, các thẻ được sắp xếp lại mà không di chuyển thẻ bạn đang đọc.
 
 - **Hiện thẻ tiếp theo**: ⇧⌘] (Ctrl+Shift+] trên Linux và Windows).

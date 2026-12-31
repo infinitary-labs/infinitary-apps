@@ -12,7 +12,8 @@ Karten erscheinen in der Mitte des Fensters, über deinem ersten Offizier.
 Wenn mehr als eine Karte wartet, bilden sie einen Stapel, und du siehst jeweils eine.
 Eine neue Karte kommt an, ohne die zur Seite zu schieben, die du gerade liest.
 Unter Karten derselben Art kommen die zu dringenderen Aufgaben zuerst, danach die ältesten.
-Eine Entscheidung zählt auch die Aufgaben mit, die direkt oder über eine Kette auf ihre Aufgabe warten, übernimmt die Dringlichkeit der dringendsten davon, und bei Gleichstand kommt die mit mehr wartenden Aufgaben zuerst.
+Eine offene Entscheidung richtet sich nach der höchsten Dringlichkeit unter ihrer eigenen Aufgabe und den Aufgaben, die direkt oder über eine Kette auf sie warten.
+Sind zwei Entscheidungen gleich dringend, kommt die mit mehr wartenden Aufgaben zuerst.
 Ändert sich die Reihenfolge, ordnen sich die Karten neu, ohne die zu verschieben, die du gerade liest.
 
 - **Nächste Karte anzeigen**: ⇧⌘] (Ctrl+Shift+] unter Linux und Windows).

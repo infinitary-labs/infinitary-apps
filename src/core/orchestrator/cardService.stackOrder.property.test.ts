@@ -8,8 +8,9 @@ import { seedTask } from "../tasks/seedTask";
 // the stack the core sends:
 // 1. A card is never ahead of a card with a higher card priority.
 // 2. Inside one card priority group, a card is never ahead of a card about a
-//    more urgent task. A decision counts as urgent as the most urgent live
-//    task waiting on it, directly or through a chain (#1719).
+//    more urgent task. A decision counts as urgent as its own task or the most
+//    urgent live task waiting on it, directly or through a chain, whichever is
+//    more urgent (#1719).
 // 3. At the same card priority and task rank, a card is never ahead of a
 //    decision more tasks wait on (#1719).
 // 4. Cards with the same card priority, task rank and count go oldest first.

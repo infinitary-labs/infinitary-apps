@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "listed-sites-behind-fake-ip-proxy",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A listed site loads behind a proxy app's fake-IP DNS",
+      "body": "When a proxy app in TUN mode uses fake-IP DNS and answers website names with a stand-in address, a task browser can now open a site you have added to Private sites. Task browsers still refuse fake-IP addresses for names not on the list, and still never reach this computer's own services, link-local addresses or cloud metadata addresses. Unlisted names keep their existing behavior: their fake-IP answers stay refused and only public answers are dialed.",
+      "noPicture": "No new view: the existing Private sites list is unchanged, and a listed site now opens when a proxy app's fake-IP DNS answers for it.",
+      "noDocsSite": "No docs site page describes how task browsers treat a proxy app's fake-IP DNS answers.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

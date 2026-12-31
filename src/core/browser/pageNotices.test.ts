@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { PageNotices, refusalWords } from "./pageNotices";
+import { guardRefusalLead, PageNotices, refusalWords } from "./pageNotices";
 
 // Intent: INF-9584's approved plan, part 3 (`served-words`), and its review: a
 // kept host refusal names the app's tools by their commands, and what a
@@ -24,4 +24,20 @@ it("names the command that hands off in a kept passkey refusal", () => {
   const notices = new PageNotices(() => false);
   notices.keep("refusals", PASSKEY);
   expect(notices.drain(false).join("\n")).toContain("(infinitary-card-axi emit browser_handoff)");
+});
+
+// outside issue #3303: a listed site's proxy fake-IP answer is dialed, not named as skipped.
+it("does not name a listed site's proxy stand-in answer as skipped", () => {
+  const lead = guardRefusalLead("signal.example", {
+    host: "signal.example",
+    kind: "unreachable",
+    listed: true,
+    answers: [
+      { address: "198.18.0.42", kind: "reserved" },
+      { address: "0.0.0.0", kind: "reserved" },
+    ],
+  });
+  expect(lead).toContain("did not answer at 198.18.0.42.");
+  expect(lead).toContain("skipped 0.0.0.0");
+  expect(lead).not.toContain("skipped 198.18.0.42");
 });

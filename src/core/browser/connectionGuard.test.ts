@@ -492,6 +492,73 @@ describe("the task browser's connection guard", () => {
     ]);
   });
 
+  // outside issue #3303: a listed name reaches a proxy app's fake-IP stand-in answers, never an unlisted one's.
+  it("tunnels a listed name to its proxy fake-IP answers, never an unlisted name's", async () => {
+    const { port } = await site();
+    const { guard, connects, refused } = await guarded(
+      {
+        "signal.example": ["198.18.0.42"],
+        "signal6.example": ["2001:2::42"],
+        "mapped.example": ["::ffff:198.18.0.42"],
+        "mixed.example": ["169.254.169.254", "198.18.0.42"],
+        "mixed-public.example": ["93.184.215.14", "198.18.0.42"],
+        "other.example": ["198.18.0.42"],
+        "other6.example": ["2001:2::42"],
+        "documentation.example": ["192.0.2.42"],
+      },
+      port,
+      [
+        "signal.example",
+        "signal6.example",
+        "mapped.example",
+        "mixed.example",
+        "documentation.example",
+      ],
+    );
+    const tunnel = (host: string): Promise<string> =>
+      exchange(guard, connectTo(`${host}:443`, guard), {
+        until: /pong/,
+        afterHead: (socket) => socket.write("ping"),
+      });
+    for (const host of ["signal.example", "signal6.example", "mapped.example"]) {
+      expect(await tunnel(host), host).toMatch(/^HTTP\/1\.1 200 Connection Established\r\n\r\n/);
+    }
+    // Among a never-reach answer first and a stand-in one, only the stand-in is dialed.
+    expect(await tunnel("mixed.example")).toMatch(/^HTTP\/1\.1 200 /);
+    // An unlisted name with a public and a stand-in answer dials its public one alone.
+    expect(await tunnel("mixed-public.example")).toMatch(/^HTTP\/1\.1 200 /);
+    for (const host of ["other.example", "other6.example", "documentation.example"]) {
+      expect(await exchange(guard, connectTo(`${host}:443`, guard)), host).toMatch(
+        /^HTTP\/1\.1 403 /,
+      );
+    }
+    expect(connects).toEqual([
+      "198.18.0.42:443",
+      "2001:2::42:443",
+      "::ffff:198.18.0.42:443",
+      "198.18.0.42:443",
+      "93.184.215.14:443",
+    ]);
+    expect(refused).toEqual([
+      {
+        host: "other.example",
+        kind: "private",
+        answers: [{ address: "198.18.0.42", kind: "reserved" }],
+      },
+      {
+        host: "other6.example",
+        kind: "private",
+        answers: [{ address: "2001:2::42", kind: "reserved" }],
+      },
+      {
+        host: "documentation.example",
+        kind: "private",
+        listed: true,
+        answers: [{ address: "192.0.2.42", kind: "reserved" }],
+      },
+    ]);
+  });
+
   // INF-3116, answer 4: a listed site opens over plain http too.
   it("carries a plain http request for a listed name to the address it checked", async () => {
     const { port } = await webSite();

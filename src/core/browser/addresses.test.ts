@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addressKind, isPublicAddress, literalAddress, neverReachable } from "./addresses";
+import {
+  addressKind,
+  isProxyStandIn,
+  isPublicAddress,
+  literalAddress,
+  neverReachable,
+} from "./addresses";
 
 /**
  * Which addresses a task browser may connect to on the internet: public
@@ -112,6 +118,36 @@ describe("public addresses", () => {
     expect(
       kinds(["0.0.0.0", "198.18.0.42", "169.254.169.254", "224.0.0.251", "::", "fe80::1"]),
     ).toEqual(["reserved", "reserved", "reserved", "reserved", "reserved", "reserved"]);
+  });
+
+  // outside issue #3303: a proxy app in fake-IP mode answers from the benchmarking ranges.
+  it("recognises only the proxy fake-IP stand-in ranges, mapped and NAT64 forms included", () => {
+    for (const address of [
+      "198.18.0.1",
+      "198.18.0.42",
+      "198.19.255.254",
+      "2001:2::1",
+      "2001:2:0:ffff::42",
+      "::ffff:198.18.0.42",
+      "64:ff9b::c612:2a",
+    ]) {
+      expect(isProxyStandIn(address), address).toBe(true);
+    }
+    for (const address of [
+      "198.17.255.255",
+      "198.20.0.1",
+      "10.0.0.1",
+      "127.0.0.1",
+      "0.0.0.0",
+      "169.254.169.254",
+      "93.184.215.14",
+      "2001:2:1::1",
+      "2001:db8::1",
+      "2606:4700:10::6814:2011",
+      "example.com",
+    ]) {
+      expect(isProxyStandIn(address), address).toBe(false);
+    }
   });
 
   // INF-9453, part 3: Azure's 168.63.129.16 is on the never-reach list and

@@ -3,7 +3,7 @@ import { TASK_BROWSER_PAGES_MAX } from "@shared/taskBrowser";
 import { cutText } from "@shared/textCut";
 import { renderAppToolMentions } from "../axi/appToolWords";
 import type { HostBrowserRefusal } from "../host";
-import { type AddressKind, neverReachable } from "./addresses";
+import { type AddressKind, listedAnswerReachable } from "./addresses";
 import { quoted, siteOf } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import type { GuardAnswer, GuardRefusal, GuardRefusalKind } from "./connectionGuard";
@@ -229,10 +229,10 @@ function nonPublic(answers: readonly GuardAnswer[]): { named: string[]; after: s
  * page may go"); nothing for a refusal these words do not cover.
  */
 export function guardRefusalLead(site: string, refusal: GuardRefusal): string | undefined {
-  // A listed name's private answers are dialed too, unless no allowance reaches them.
+  // A listed name's private and proxy stand-in answers are dialed too, unless no allowance reaches them.
   const admitted = (answer: GuardAnswer): boolean =>
     answer.kind === "public" ||
-    (refusal.listed === true && answer.kind === "private" && !neverReachable(answer.address));
+    (refusal.listed === true && listedAnswerReachable(answer.address, answer.kind));
   const skipped = refusal.answers.filter((answer) => !admitted(answer));
   const { named, after } = nonPublic(skipped);
   const allow =

@@ -8,7 +8,8 @@ import { isIP } from "node:net";
  * multicast group, or a range kept for documentation, benchmarks or later
  * use. The connection guard (`connectionGuard.ts`) asks this of every
  * address a name resolves to, and the destination policy of every address
- * written into a URL.
+ * written into a URL. A listed name may also reach a proxy app's fake-IP
+ * stand-in answers (`isProxyStandIn`), never one `neverReachable` names.
  *
  * Pure: an address in, a verdict out.
  */
@@ -142,6 +143,37 @@ export function addressKind(address: string): AddressKind {
   }
   if (value === 1n) return "this-computer";
   return inIpv6(value, ["fc00::", 7]) ? "private" : "reserved";
+}
+
+/**
+ * A proxy app's fake-IP stand-in answers: the IPv4 benchmarking range
+ * 198.18.0.0/15 (RFC 2544) and the IPv6 benchmarking range 2001:2::/48
+ * (RFC 5180), which a proxy app in TUN mode answers for every name instead
+ * of its real addresses. A listed private site may reach these as its
+ * private answers, so a site behind such a proxy still loads
+ * (docs/task-browser.md, "Private sites"). An IPv4 address mapped into IPv6
+ * or translated by NAT64 is read by its IPv4 address.
+ */
+export function isProxyStandIn(address: string): boolean {
+  const family = isIP(address);
+  if (family === 4) return inIpv4(ipv4Value(address), ["198.18.0.0", 15]);
+  if (family !== 6) return false;
+  const value = ipv6Value(address);
+  if (inIpv6(value, ["::ffff:0:0", 96]) || inIpv6(value, ["64:ff9b::", 96])) {
+    return isProxyStandIn(ipv4OfValue(value));
+  }
+  return inIpv6(value, ["2001:2::", 48]);
+}
+
+/**
+ * Whether a task browser may dial an answer once its name is on the
+ * captain's private sites list: a private-network answer or a proxy app's
+ * fake-IP stand-in answer, never one no allowance reaches. A public answer
+ * is dialed without the list. One owner for the guard and its refusal words
+ * (docs/task-browser.md, "Private sites").
+ */
+export function listedAnswerReachable(address: string, kind: AddressKind): boolean {
+  return (kind === "private" || isProxyStandIn(address)) && !neverReachable(address);
 }
 
 /**

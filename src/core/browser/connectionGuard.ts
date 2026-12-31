@@ -10,7 +10,7 @@ import { type AddressInfo, isIP, connect as netConnect, type Socket } from "node
 import { type Duplex, pipeline } from "node:stream";
 import { settingFrom } from "@shared/envSettings";
 import type { HostChildSpawner, HostSignInCheck } from "../host";
-import { type AddressKind, addressKind, neverReachable } from "./addresses";
+import { type AddressKind, addressKind, listedAnswerReachable } from "./addresses";
 import { type CertificateAsker, CertificateAsks, HelloWatch } from "./certificateAsk";
 import { isLoopbackHost } from "./destinations";
 import { GuardSignIn, type SignInAnswer } from "./guardSignIn";
@@ -32,9 +32,10 @@ import { LocalDials } from "./localDials";
  * reads only the record headers (`certificateAsk.ts`).
  *
  * A name on the captain's private sites list (`listed`, docs/task-browser.md,
- * "Private sites") may also reach its answers on a private network, never
- * one no allowance reaches (`neverReachable`), and only such a name may ask
- * for a plain http page, which the guard carries to the address it checked.
+ * "Private sites") may also reach its answers on a private network and a
+ * proxy app's fake-IP stand-in answers (`isProxyStandIn`), never one no
+ * allowance reaches (`neverReachable`), and only such a name may ask for a
+ * plain http page, which the guard carries to the address it checked.
  * The one other plain http page it carries is a public website's host and
  * port the captain allowed with Open over http (`insecure`), and only to that
  * name's public answers.
@@ -74,7 +75,10 @@ export type GuardRefusal = {
   host: string;
   kind: GuardRefusalKind;
   answers: readonly GuardAnswer[];
-  /** The name is on the captain's private sites list, so its private answers were admitted too. */
+  /**
+   * The name is on the captain's private sites list, so its private and
+   * proxy stand-in answers were admitted too.
+   */
   listed?: true;
   /**
    * An unreachable name whose every dialed address this computer's
@@ -417,9 +421,10 @@ export async function startConnectionGuard(
 
   /**
    * Resolve a name once and dial only the answers it may reach: public
-   * ones, and for a listed name a private network's too, never one no
-   * allowance reaches. Nothing when the guard closed meanwhile, or when
-   * the browser let go of the connection (`gone`) while it was dialed.
+   * ones, and for a listed name a private network's and a proxy app's
+   * fake-IP stand-ins too, never one no allowance reaches. Nothing when the
+   * guard closed meanwhile, or when the browser let go of the connection
+   * (`gone`) while it was dialed.
    */
   const admit = async (
     host: string,
@@ -451,8 +456,7 @@ export async function startConnectionGuard(
     const answers = addresses.map((address) => ({ address, kind: addressKind(address) }));
     const reachable = answers.filter(
       (answer) =>
-        answer.kind === "public" ||
-        (listed && answer.kind === "private" && !neverReachable(answer.address)),
+        answer.kind === "public" || (listed && listedAnswerReachable(answer.address, answer.kind)),
     );
     if (reachable.length === 0) return refused("private", answers);
     const { upstream, noRoute } = await reach(

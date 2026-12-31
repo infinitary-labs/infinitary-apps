@@ -205,7 +205,8 @@ export function withShownVersion(
 
 /**
  * The version a tip of the waiting batch is: the changes of the version it stands on, then its
- * own. With none where the record cannot say what the version beneath carried.
+ * own. With none where the record cannot say what the version beneath carried. The changes of one
+ * that merged whole are the default branch's by now, and listed they would pile up tip after tip.
  */
 export function tipVersion(
   record: BatchRecord,
@@ -213,7 +214,8 @@ export function tipVersion(
 ): BatchBranchVersion {
   const beneath = recordedVersions(record).find((version) => version.head === tip.onto);
   const unknown = beneath && !beneath.landed && beneath.members.length === 0;
-  const members = unknown ? [] : [...(beneath?.members ?? []), ...tip.members];
+  const waiting = beneath?.landed ? [] : (beneath?.members ?? []);
+  const members = unknown ? [] : [...waiting, ...tip.members];
   return { head: tip.head, members: members.map(({ taskId, head }) => ({ taskId, head })) };
 }
 

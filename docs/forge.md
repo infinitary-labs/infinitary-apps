@@ -3518,7 +3518,11 @@ A change built on such a merged version is carried as its own difference from it
 whether or not the record still names its changes:
 the default branch holds their work as commits of its own,
 so what it dropped or edited since neither comes back with the change nor makes it clash.
-The merge card counts the change from there too.
+That holds too once the change's branch took in the default branch:
+the change is then read from that version and the commit it took in joined,
+the default branch's side kept where the two clash (`landedWork`,
+`src/core/batches/ownEarlier.ts`).
+The merge card counts the change from there too (`stackedBase`).
 A change built on another task's approved version is read from the nearest version its branch holds that this task's version does not,
 and without one from that task's version;
 one that a verified replay carries from that task's earlier version is always read from there.

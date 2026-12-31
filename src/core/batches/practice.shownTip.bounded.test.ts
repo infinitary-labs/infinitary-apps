@@ -66,11 +66,15 @@ const SINCE = [
   ...["stayed", "left", "moved", "all left"],
   // A project merges a batch as commits of its own, and its work moves on from there.
   ...["merged", "merged, then dropped", "merged, then edited"],
+  // The change's branch takes in the default branch as it then reads.
+  ...["merged, dropped, then taken in", "merged, edited, taken in, then edited again"],
 ];
 const FIXED = {
   merged: 'export const fix = "fix";',
   "merged, then dropped": undefined,
   "merged, then edited": 'export const fix = "edited since";',
+  "merged, dropped, then taken in": undefined,
+  "merged, edited, taken in, then edited again": 'export const fix = "edited again";',
 } as const;
 type Merged = keyof typeof FIXED;
 /** What the record says of the version the change was built on. */
@@ -108,17 +112,38 @@ const ROUTES = {
   },
 };
 
-/** The batch at `on` merges as one new commit, its branch gone, and the default branch moves on. */
-function merges(at: Host, home: ReturnType<typeof practiceAt>, on: string, since: Merged): void {
+/**
+ * The batch at `on` merges as one new commit, its branch gone, and the default branch moves on.
+ * `split` as its branch then stands.
+ */
+function merges(
+  at: Host,
+  home: ReturnType<typeof practiceAt>,
+  on: string,
+  since: Merged,
+  split: BatchChange,
+): BatchChange {
   const before = home.record();
   const members = versionAt(before, on)?.members ?? [];
   const carried = (taskId: string) => members.some((member) => member.taskId === taskId);
   run(at.work, "fetch", "--quiet", "origin");
   const landed = run(at.work, "commit-tree", `${on}^{tree}`, "-p", "origin/main", "-m", "a batch");
   run(at.work, "checkout", "--quiet", "-B", "moves-on", landed);
-  if (since === "merged, then dropped") run(at.work, "rm", "--quiet", "src/fix.ts");
-  if (since === "merged, then edited") write(at.work, "src/fix.ts", `${FIXED[since]}\n`);
-  if (since !== "merged") run(at.work, "commit", "--quiet", "-am", "refactor: move on");
+  const moveOn = (fix: string | undefined) => {
+    if (fix === undefined) run(at.work, "rm", "--quiet", "src/fix.ts");
+    else write(at.work, "src/fix.ts", `${fix}\n`);
+    run(at.work, "commit", "--quiet", "-am", "refactor: move on");
+  };
+  let { head } = split;
+  if (since.includes("taken in")) {
+    moveOn(FIXED[since] && 'export const fix = "edited since";');
+    run(at.work, "checkout", "--quiet", split.branch);
+    run(at.work, "merge", "--quiet", "--no-edit", "-X", "theirs", "moves-on");
+    head = run(at.work, "rev-parse", "HEAD");
+    run(at.work, "push", "--quiet", "origin", `HEAD:refs/heads/${split.branch}`);
+    run(at.work, "checkout", "--quiet", "moves-on");
+    if (FIXED[since]) moveOn(FIXED[since]);
+  } else if (since !== "merged") moveOn(FIXED[since]);
   run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
   const batch = before.line.filter(({ taskId }) => carried(taskId));
   const open = {
@@ -134,6 +159,7 @@ function merges(at: Host, home: ReturnType<typeof practiceAt>, on: string, since
   }));
   const line = before.line.filter(({ taskId }) => !carried(taskId));
   home.set(withBatchVersions({ ...before, open }, { ...before, line, receipts }, AT));
+  return { ...split, head };
 }
 
 const isMerged = (since: string): since is Merged => since in FIXED;
@@ -149,8 +175,8 @@ describe("a change built on a version of the waiting batch goes in alone, or is 
             const at = host();
             let home = practiceAt(at, { line: [page(at, "legend", 100), page(at, "fix", 300)] });
             const on = await build(at, home);
-            const split = page(at, "split", 900, on);
-            if (isMerged(since)) merges(at, home, on, since);
+            let split = page(at, "split", 900, on);
+            if (isMerged(since)) split = merges(at, home, on, since, split);
             else if (since !== "stayed")
               home.set({
                 line: without(home.record().line, "fix").filter(() => since !== "all left"),

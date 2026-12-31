@@ -93,6 +93,19 @@ describe("the waiting batch's versions the record names", () => {
     expect(on(sha(9))).toEqual([FIX]);
   });
 
+  // A project that merges by fast-forward: its default branch stands at the merged batch's version.
+  it("carry nothing of a version beneath that merged whole", () => {
+    const record = {
+      ...shows(EMPTY_BATCH_RECORD, sha(1), 1, [LEGEND]),
+      endedVersions: [{ head: sha(1), at: 2, tasks: [] }],
+    };
+    expect(recordedVersions(record)).toContainEqual({
+      ...{ head: sha(1), members: [LEGEND], landed: true },
+    });
+    const tip = tipVersion(record, { onto: sha(1), head: sha(3), members: [FIX] });
+    expect(tip.members).toEqual([FIX]);
+  });
+
   it("are saved for a project whose batches hold nothing else", () => {
     const db = freshDatabase();
     const id = "repo-meter";

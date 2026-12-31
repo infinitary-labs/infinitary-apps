@@ -1,5 +1,6 @@
 import type { BatchRebuild } from "@shared/batches";
 import { generatedPaths, git } from "../workspace/git";
+import { stackedBase } from "../workspace/stackedBase";
 import { holdingBase, rebased, settledTree } from "./stackReplay";
 
 /** What a change built on a batch version is carried as: the difference `from` to `theirs`. */
@@ -44,11 +45,35 @@ export async function ownWork(input: {
   tip: string;
   regenerates?: boolean;
 }): Promise<OwnWork | null> {
-  if (input.landed) return { from: input.from, theirs: input.theirs, earlier: [], kept: [] };
+  if (input.landed) return landedWork(input);
   const places = input.members.flatMap((member, place) =>
     member.taskId === input.taskId && !input.stands(member.head) ? [place] : [],
   );
   return ownWorkAt({ ...input, changes: input.members.length, places });
+}
+
+/**
+ * The change's own difference from a version whose every change merged, read
+ * where the merge card counts it from (`stackedBase`). A branch brought up to
+ * date since holds that version and a default branch commit with the same work,
+ * maybe edited or dropped there: git would merge the two as one start and read
+ * their clash as the change's, and either alone leaves some of that work in it.
+ */
+async function landedWork(input: {
+  repoDir: string;
+  from: string;
+  theirs: string;
+  tip: string;
+}): Promise<OwnWork> {
+  const { repoDir, theirs, tip } = input;
+  const from = await stackedBase(repoDir, {
+    head: theirs,
+    main: tip,
+    fork: await git(repoDir, ["merge-base", tip, theirs]),
+    batch: input.from,
+    versions: [],
+  });
+  return { from, theirs: await holdingBase(repoDir, theirs, from), earlier: [], kept: [] };
 }
 
 /**

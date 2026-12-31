@@ -2257,6 +2257,7 @@ At green, the merge card's button reads "Merge once approved" while the kept fac
 The fact strip adds an Approval state beside the crew's Review: who it waits on (code owners marked), who asked for changes, or that no one is asked yet.
 A sign-in the host lets merge without the review (`signInMaySkip`, GitHub's administrator merge) keeps the plain merge words instead, its Approval state adds "your sign-in may merge without it", and its click merges at once; the Activity line then says the host let the sign-in skip the review, naming who was asked, when the merge's own read of the pull request (the checks run's) still finds the review holding; an approval since or an unknown read gives the plain Merged line (the captain's answer to INF-8780's finding f1: "Show Merge the pull request for such sign-ins; still merges at once").
 A click, or a kept approval, that meets the pull request blocked with the review holding it waits on `review` ([delivery rigor](delivery-rigor.md), "A review the host requires"), and merges at the approved version once the host reads it clean.
+One click passes it later: the one that marked the crew's draft ready and said to merge without an approval ("A project whose merges need a review").
 While it waits, the task rests under Waiting on others, its word naming the reviewers, and its idle crewmate is not nudged and its conversation ends (`keptMergeRests`, as a merge waiting in a line) while the approved version is the task's current one (`docs/report-sort.md`, "The idle ladder").
 A changes request while no runbook reads the pull request's comments tells the captain once, in Activity, that turning on the Pull request comments runbook lets the crew answer them; until then the crew waits for the captain's word.
 The crew is told to show the merge card at green with a review still pending, and to push nothing just to update the branch while it waits unless the host reads it behind.
@@ -2314,9 +2315,18 @@ and says the click marks it ready and merges it unless its host still requires a
 A sign-in the host lets merge without the review keeps "Merge the pull request", and its click marks the draft ready and merges without waiting for the review (the captain's answer to INF-8780).
 Checks that skip drafts leave the reading with no check that ran, so the card goes up then too (`pendingCiGate`).
 Whatever the sign-in, the merge waits for the checks ready starts ("Checks that start on ready"), and the strip names them.
-A merge that waited runs on the kept approval, which never uses the sign-in's right to skip a review:
-one the host requires then holds it on `review`,
-so the Approval state says it merges once its checks pass unless the project's host still requires an approval.
+Once they pass, the click that marked the draft ready carries through past an approval the host still requires (the captain's answer on INF-24593; `clickPassesReview`):
+only a click that said to merge without one,
+on **Merge the pull request** or **Merge without an approval**,
+only at the version that click sent,
+and only while that last read says an approval is what is missing and the sign-in may merge without it.
+A changes request,
+a review the host cannot state,
+a version repaired since,
+a draft marked ready by someone else and the words **Send for review** all wait on `review` as before.
+GitHub reads every rule that holds a pull request as one `blocked`,
+so such a merge passes the branch's other rules too,
+as an administrator's click at once does.
 
 The click marks the draft ready through the host's ready step (`Forge.markReady`) before anything else the merge checks (`ChangeMerge.sendForReview`): only the task's own draft, under the captain's kept approval, at most once per approval.
 The captain's approval, its newer words and the approved version are read once more in the host's last step before the request goes out, and a change there sends nothing.
@@ -2373,6 +2383,9 @@ a person's keeps Send for review only;
 and `changeMerge.reviewDraft.test.ts` checks the ready step's rule over every order of up to three events and replays the orders a spec check of the design found (an approval ending at the send,
 a lost answer,
 a restart);
+`changeMerge.clickPassesReview.bounded.test.ts` checks which merge that waited passes a required review, over every click,
+send, review, sign-in and check result,
+and `settleOwners.keptMergeDraftReady.test.ts` presses each button;
 `projectReview.hosts.test.ts` runs the real merge card over each host's real provider,
 with every reading of who approved and every way a merge is asked for,
 a GitHub administrator's card drawn before the review could be read among them;

@@ -89,6 +89,27 @@ export async function sendForReview(
 }
 
 /**
+ * Whether a merge that waited for the checks ready starts still carries the
+ * captain's click past an approval the host requires (docs/forge.md, "A
+ * project whose merges need a review"): the click said to merge without one,
+ * and that same click marked this draft ready at the version merging now. A
+ * version repaired since, or a draft someone else marked ready, waits for
+ * the review as every kept approval does.
+ */
+export function clickPassesReview(
+  draft: ReviewDraft | undefined,
+  guard: Pick<MergeGuard, "approval" | "withoutApproval"> | undefined,
+  head: string,
+): boolean {
+  return (
+    guard?.withoutApproval === true &&
+    guard.approval !== undefined &&
+    draft?.sent?.approval === guard.approval &&
+    draft.sent.head === head
+  );
+}
+
+/**
  * Keep the answered send and say it in Activity, naming only the reviewers
  * the host reads as asked once the pull request is ready: who a draft said
  * would be asked, or who may approve under its rules, is a prediction, not

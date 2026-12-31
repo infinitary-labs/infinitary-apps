@@ -89,7 +89,7 @@ import {
   savedRequestAtRepo,
 } from "./publicationRepo";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
-import { sendForReview } from "./reviewDraftSend";
+import { clickPassesReview, sendForReview } from "./reviewDraftSend";
 import { taskContributesUpstream } from "./workShape";
 
 export {
@@ -534,7 +534,8 @@ export class ChangeMerge {
       }
       // A merge the host runs on the captain's kept approval goes only where
       // the host itself says the change may merge now: the app never leans on
-      // a sign-in that could bypass the branch's rules (FI3-304 section 4).
+      // a sign-in that could bypass the branch's rules (FI3-304 section 4),
+      // but for the one click `clickPassesReview` names.
       // Guidance is read after the carry, so a newer word during that wait
       // still stops the merge.
       // A host whose merge names no version is read this way on every merge,
@@ -564,6 +565,7 @@ export class ChangeMerge {
           pull,
           { head, ...(guard?.withoutApproval ? { withoutApproval: true } : {}) },
           kept,
+          clickPassesReview(this.options.tasks.get(taskId)?.delivery?.reviewDraft, guard, head),
         );
         if (held) return held;
       }

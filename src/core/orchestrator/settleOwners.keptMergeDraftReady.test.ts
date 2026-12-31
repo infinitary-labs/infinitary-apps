@@ -1,3 +1,5 @@
+import type { PullReview } from "@shared/pullReview";
+import { MERGE_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
@@ -26,7 +28,13 @@ const TAKES = 20_000;
 const EVERY = "[opened, synchronize, reopened, ready_for_review]";
 
 /** The task's pull request as a draft on a stand-in GitHub whose `lint` skips drafts. */
-async function draftOnGitHub(types: string, lint: "success" | "failure") {
+async function draftOnGitHub(
+  types: string,
+  lint: "success" | "failure",
+  reviewGate = false,
+  /** What GitHub reads once the pull request is ready; a hold on it reads blocked. */
+  owed?: PullReview,
+) {
   const at: { ready?: number } = {};
   const startsOnReady = types.includes("ready_for_review");
   const runs = () => {
@@ -100,16 +108,18 @@ async function draftOnGitHub(types: string, lint: "success" | "failure") {
   const h = await approved({
     forgeFor: (_repo, own) =>
       Object.assign(own, {
-        readiness: at.ready === undefined ? "draft" : "clean",
+        readiness: at.ready === undefined ? "draft" : owed ? "blocked" : "clean",
         checks: async (change: Parameters<typeof forge.checks>[0]) =>
           forge.checks({ ...change, draft: at.ready === undefined }),
         markReady: async (...[change, beforeSend]: Parameters<typeof forge.markReady>) => {
           const ready = await forge.markReady({ ...change, branch: BRANCH }, beforeSend);
-          own.readiness = "clean";
+          own.readiness = owed ? "blocked" : "clean";
+          own.review = owed;
           return ready;
         },
       }),
   });
+  h.repos.configure(h.tasks.get(h.taskId)?.repoId ?? "", { reviewGate });
   h.tasks.delivery.recordChangeEvidence(h.taskId, {
     prNumber: 7,
     reviewDraft: { number: 7, draft: true },
@@ -119,8 +129,8 @@ async function draftOnGitHub(types: string, lint: "success" | "failure") {
     timers: { repeat: () => 0, cancel: () => {} },
   });
   h.supervisor.watch.startWatchdog(ticker);
-  const click = async () => {
-    h.supervisor.cardActions.act(h.card.id, "merge");
+  const click = async (action = "merge") => {
+    h.supervisor.cardActions.act(h.card.id, action);
     await vi.waitFor(() => expect(at.ready).toBeDefined());
   };
   /** The kept approval's own run, `after` milliseconds past ready. */
@@ -166,6 +176,75 @@ describe("a click that marks the draft ready (#3747)", () => {
     await h.click();
     await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
     expect(Date.now() - pressed).toBeLessThan(APPEARS);
+    await h.supervisor.disposeAll();
+  });
+});
+
+// The captain's answer where the branch requires a review the sign-in may skip: "Merge on that
+// first click". Which clicks, versions and reviews pass is
+// `changeMerge.clickPassesReview.bounded.test.ts`'s; this is each button's own click.
+describe("a click by a sign-in that may merge without the required review", () => {
+  const owed: PullReview = {
+    state: "required",
+    waitsOn: [{ name: "alice" }],
+    signInMaySkip: true,
+  };
+  /** The draft as GitHub reads it for that sign-in, `known` before the card is drawn or only once ready. */
+  async function offered(lint: "success" | "failure", gate: boolean, known: boolean) {
+    const h = await draftOnGitHub(EVERY, lint, gate, owed);
+    h.forge.review = { state: "none", ...(known ? { signInMaySkip: true as const } : {}) };
+    await h.checkService.checks.readForOffer(h.taskId);
+    const actions = () => h.supervisor.cards.get(h.card.id)?.actions ?? [];
+    return { ...h, actions };
+  }
+
+  it.each([true, false])(
+    "Merge the pull request goes past it once the checks pass, with the review switch on: %s",
+    async (gate) => {
+      const h = await offered("success", gate, true);
+      expect(h.actions().find((action) => action.id === "merge")?.label).toBe(
+        MERGE_WORDS["merge-pr"],
+      );
+      await h.click();
+      await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("checks"));
+      await h.rerun(APPEARS + TAKES - 1);
+      expect(h.forge.merges).toEqual([]);
+      await h.rerun(APPEARS + TAKES);
+      await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+      await h.supervisor.disposeAll();
+    },
+  );
+
+  it("Merge without an approval goes past it too", async () => {
+    const h = await offered("success", true, false);
+    const without = h.actions().find((action) => action.withoutApproval);
+    await h.click(without?.id);
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("checks"));
+    await h.rerun(APPEARS + TAKES);
+    await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+    await h.supervisor.disposeAll();
+  });
+
+  it("Send for review waits for the reviewer", async () => {
+    const h = await offered("success", true, false);
+    expect(h.actions().find((action) => action.id === "merge")?.label).toBe(
+      MERGE_WORDS.sendForReview,
+    );
+    await h.click();
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("checks"));
+    await h.rerun(APPEARS + TAKES);
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("review"));
+    expect(h.forge.merges).toEqual([]);
+    await h.supervisor.disposeAll();
+  });
+
+  it("merges nothing when a check fails", async () => {
+    const h = await offered("failure", true, true);
+    await h.click();
+    await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("checks"));
+    for (const after of [APPEARS + TAKES, 3_600_000]) await h.rerun(after);
+    expect(h.forge.merges).toEqual([]);
+    expect(h.authorization()).toMatchObject({ status: "standing", waiting: { on: "checks" } });
     await h.supervisor.disposeAll();
   });
 });

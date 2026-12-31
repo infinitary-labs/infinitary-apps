@@ -22,23 +22,27 @@ import type { LinkedShare, SharedCopies } from "./sharedCopies";
  * either is pressed. It changes nothing public; that task's card asks first.
  */
 
+export const SHARE_MARKER_PREFIX = "share:";
+
 /** What finds an item's open share task; a long id gives way to its hash, past what a marker holds. */
 export function shareMarker({ kind, id }: ShareItem): string {
-  const marker = `share:${kind}:${id}`;
+  const marker = `${SHARE_MARKER_PREFIX}${kind}:${id}`;
   if (marker.length <= MARKER_MAX_CHARS) return marker;
-  return `share:${kind}:${createHash("sha256").update(id).digest("hex").slice(0, 32)}`;
+  return `${SHARE_MARKER_PREFIX}${kind}:${createHash("sha256").update(id).digest("hex").slice(0, 32)}`;
 }
 
 /** Beside an item's share marker on a task asked to take its listing back. */
 export const TAKE_BACK_MARKER = "share-ask:take-back";
 
-type ShareParts = {
+export type ShareParts = {
   items: ShareHost["items"];
   runbooks: Pick<Runbooks, "list">;
   tasks: Pick<TaskService, "listLive" | "markersFinding" | "replaceMarkers" | "markersOf" | "get">;
   intake: Pick<TaskIntake, "commission">;
   /** What the item was already shared as, and what a new version of it must mind. */
   linkedShare: SharedCopies["linkedShare"];
+  /** The title of a card on the stack, for the record of a press on it. */
+  cardTitle: (cardId: string) => string | undefined;
 };
 
 /** Presses still starting: the marker that finds a task is written only once the task exists. */
@@ -56,27 +60,17 @@ export function startShare(item: ShareRequest, parts: ShareParts): Promise<Share
 }
 
 /** What a new version of an item already shared must mind, for its crewmate. */
-function linkedConstraints(
-  { id, kind }: ShareItem,
-  { listing, repository, kept, theirs }: LinkedShare,
-) {
+function linkedConstraints({ id }: ShareItem, { listing, repository, kept }: LinkedShare) {
   const free = (text: string) => ({ kind: "free" as const, text });
   // i18n-exempt: served to the crewmate's model, never shown to a person
   return [
     free(
-      `It is already shared as ${listing}, from ${repository}. Share a new version of that listing and never a second one: give your copy the id ${listing}${kind === "panel" ? " as its folder's name" : " in its runbook.json"}, and draft with --item ${id}.`,
+      `It is already shared as ${listing}, from ${repository}, so this is a new version of that listing and never a second one. Start with ${SHARE_COMMAND} version --folder <a new folder of yours> --item ${id}: it writes GitHub's copy as it is now with what changed in the captain's own, and says what changed on each side. Follow the skill's steps for a new version, and draft with --item ${id}.`,
     ),
     ...(kept.length > 0
       ? [
           free(
-            `The captain keeps these changes to themself, so leave them out of your copy: ${kept.map(keptWords).join(" ")}`,
-          ),
-        ]
-      : []),
-    ...(theirs
-      ? [
-          free(
-            `The shared copy has changes on GitHub that the captain's copy lacks, in ${theirs.files.join(", ")}${theirs.moreFiles > 0 ? ` and ${theirs.moreFiles} more` : ""}. ${theirs.compare} shows them whole. Keep them in the new version, and say on your card what they are.`,
+            `The captain keeps these changes to themself, so they stay out of the version and of everything public: ${kept.map(keptWords).join(" ")}`,
           ),
         ]
       : []),
@@ -102,6 +96,12 @@ async function begin(item: ShareRequest, marker: string, parts: ShareParts): Pro
   const title = takesBack
     ? m.listingTakeBackTitle({ name: own.name })
     : m.listingTaskTitle({ name: own.name });
+  const card = item.card === undefined ? undefined : parts.cardTitle(item.card);
+  // i18n-exempt: served to the crewmate's model, never shown to a person
+  const pressed =
+    item.card === undefined
+      ? `The captain pressed Share on the ${own.kind} "${own.name}" in Settings.`
+      : `The captain pressed Share new version for the ${own.kind} "${own.name}" on the card${card === undefined ? "" : ` "${card}"`} that shows its finished change.`;
   // i18n-exempt: served to the crewmate's model, never shown to a person
   const intent = takesBack
     ? {
@@ -116,7 +116,7 @@ async function begin(item: ShareRequest, marker: string, parts: ShareParts): Pro
       }
     : {
         goal: `Share the captain's ${own.kind} "${own.name}" for others to add, with the share-item skill, and ask on your card before anything is public.`,
-        userWords: `The captain pressed Share on the ${own.kind} "${own.name}" in Settings.`,
+        userWords: pressed,
         constraints: [
           {
             kind: "free" as const,

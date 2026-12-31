@@ -364,6 +364,13 @@
   margin: 0;
 }
 
+.fm-item-version-note {
+  display: block;
+  margin-block-end: var(--space-2);
+  color: var(--settings-quiet-fg, var(--fg-3));
+  overflow-wrap: anywhere;
+}
+
 .fm-item-own {
   padding: 14px 18px;
 }

@@ -10,7 +10,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -128,6 +128,12 @@ function keptMovie(movie: string, name = "screen.mov") {
   return kept;
 }
 
+/** A kept file's record as another computer wrote it, before the first mate moved here with its folders. */
+function writtenElsewhere(kept: ReturnType<typeof keptMovie>) {
+  const names = kept.path.split(sep).slice(-2);
+  return { ...kept, path: ["C:", "Users", "before", "attachments", ...names].join("\\") };
+}
+
 /** The colour at the middle of each frame on a 2x2 sheet of 320x240 frames with 8 px between them. */
 function tileColours(sheetJpeg: Buffer, dir: string): string[] {
   const file = join(dir, `${randomUUID()}.jpg`);
@@ -213,6 +219,7 @@ function briefFor(dir: string) {
       }),
       knowledgeFor: () => undefined,
       backendOf: () => undefined,
+      builderText: () => false,
       workspaceRetired: async () => {},
     },
   );
@@ -244,6 +251,17 @@ describe.skipIf(windows)("a video attached to a crewmate's brief", () => {
     expect(result.riding).toHaveLength(1);
     const [ref] = result.riding;
     expect(ref && existsSync(attachmentPath(ref))).toBe(true);
+  });
+
+  it("rides as frames when its record names a folder on the computer the first mate moved from", async () => {
+    const dir = scratchDir("infinitary-brief-video-home-moved-");
+    initAttachmentsDir(join(dir, "attachments"));
+    const kept = writtenElsewhere(keptMovie(redThenBlueMovie(dir)));
+
+    const result = await briefFor(dir).briefPictures("t1", [], [kept], ASTRA);
+
+    expect(result.section).toContain("Frames of screen.mov (4.0 s long): 1 picture rides");
+    expect(result.images).toHaveLength(1);
   });
 
   it("samples a video whose length is not a whole number of sheets up to its last stretch, naming each frame's real time", async () => {
@@ -349,6 +367,7 @@ describe.skipIf(windows)("a video attached to a crewmate's brief", () => {
     expect(await needs([])).toEqual({});
     expect(await needs([notes, far])).toEqual({});
     expect(await needs([kept])).toEqual({ frames: true });
+    expect(await needs([writtenElsewhere(kept)])).toEqual({ frames: true });
     expect(await needs([here])).toEqual({ frames: true });
     // The captain's own picture stays a need, a video beside it or not.
     expect(await needs([kept], pictures)).toEqual({ images: true });

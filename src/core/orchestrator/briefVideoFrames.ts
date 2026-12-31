@@ -3,6 +3,7 @@ import { stat } from "node:fs/promises";
 import type { AttachmentRef } from "@shared/attachments";
 import type { TurnImage } from "@shared/cards";
 import { keepImages } from "../attachments";
+import { keptFilePath } from "../keptFile";
 import type { MessageFile } from "../overflow";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { FRAMES_PER_SHEET, ffmpegHere, isVideoName, videoFrameSheets } from "../videoFrames";
@@ -104,8 +105,8 @@ async function keptFrames(file: VideoFile, places: number, limit: AbortSignal) {
 type ReferencedFile = Extract<MessageFile, { kind: "reference" }>;
 
 /** Whether a file is still there at the size its message recorded. */
-async function stillThere(file: { path: string; bytes: number }): Promise<boolean> {
-  const found = await stat(file.path).catch(() => undefined);
+async function stillThere(file: MessageFile): Promise<boolean> {
+  const found = await stat(keptFilePath(file)).catch(() => undefined);
   return found?.size === file.bytes;
 }
 

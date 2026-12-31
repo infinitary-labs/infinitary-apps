@@ -398,6 +398,11 @@ function About({ row, about }: { row: ListedRow; about: ListedAbout | undefined 
                   tabIndex={at === VERSIONS_SHOWN ? -1 : undefined}
                 >
                   {versionLine(one)}
+                  {one.note ? (
+                    <span className="fm-item-version-note" data-shared-version-note="">
+                      {one.note}
+                    </span>
+                  ) : null}
                 </p>
               ))}
           {!all && versions.length > VERSIONS_SHOWN && (

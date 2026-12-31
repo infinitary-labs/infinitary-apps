@@ -1,45 +1,49 @@
 /**
- * Isolated fault and read-cost regressions for the inbox log (#3219):
+ * Isolated fault, durability and read-cost regressions for the inbox log (#3219):
  * chmod failures must fail before writing payload bytes so no unacknowledged
- * record or missing wake can occur, permissions stay 0600, strict reads remain
- * ENOENT-only, and appending notes or handled batches avoids full-file re-reads.
+ * record or missing wake can occur, permissions stay 0600, retained request-id
+ * digests fsync before the active inbox folder is deleted, and appending notes
+ * or handled batches avoids full-file re-reads.
  */
 import * as fs from "node:fs";
-import { appendFileSync, chmodSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, existsSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { Inbox } from "./inbox";
 
 const hooks = vi.hoisted(() => ({
   realChmod: undefined as typeof fs.chmodSync | undefined,
   realRead: undefined as typeof fs.readFileSync | undefined,
+  realFsync: undefined as typeof fs.fsyncSync | undefined,
+  realRm: undefined as typeof fs.rmSync | undefined,
 }));
 
-// Observe real filesystem reads and inject chmod failures on isolated scratch files only.
+// Observe real filesystem reads/syncs and inject chmod failures on isolated scratch files only.
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
   hooks.realChmod = actual.chmodSync;
   hooks.realRead = actual.readFileSync;
+  hooks.realFsync = actual.fsyncSync;
+  hooks.realRm = actual.rmSync;
   return {
     ...actual,
     readFileSync: vi.fn(actual.readFileSync),
     chmodSync: vi.fn(actual.chmodSync),
+    fsyncSync: vi.fn(actual.fsyncSync),
+    rmSync: vi.fn(actual.rmSync),
   };
-});
-
-// Another test file in the same worker may have loaded ./inbox before this mock registered.
-vi.resetModules();
-const { Inbox } = await import("./inbox");
-
-afterAll(() => {
-  vi.resetModules();
 });
 
 afterEach(() => {
   if (hooks.realChmod) vi.mocked(fs.chmodSync).mockImplementation(hooks.realChmod);
   if (hooks.realRead) vi.mocked(fs.readFileSync).mockImplementation(hooks.realRead);
+  if (hooks.realFsync) vi.mocked(fs.fsyncSync).mockImplementation(hooks.realFsync);
+  if (hooks.realRm) vi.mocked(fs.rmSync).mockImplementation(hooks.realRm);
   vi.mocked(fs.chmodSync).mockClear();
   vi.mocked(fs.readFileSync).mockClear();
+  vi.mocked(fs.fsyncSync).mockClear();
+  vi.mocked(fs.rmSync).mockClear();
 });
 
 function makeInbox() {
@@ -78,7 +82,7 @@ function makeInbox() {
   };
 }
 
-describe("inbox fault consistency and read cost", () => {
+describe("inbox fault consistency, sync ordering and read cost", () => {
   // A chmodSync error must fail before appending payload bytes so note() never leaves an
   // unacknowledged record on disk whose retry returns duplicate with no immediate wake (#3219).
   it("fails before writing payload when chmod fails, avoiding unacknowledged records and preserving 0600 mode", () => {
@@ -144,6 +148,53 @@ describe("inbox fault consistency and read cost", () => {
     );
   });
 
+  // Retained request-id digests must be synced to disk via AppendLog before rmSync deletes the
+  // active inbox folder, and a torn retained tail must stay isolated across deletes (#3219).
+  it("fsyncs retained request-id digests before deleting the inbox folder and isolates torn ledger tails", () => {
+    const { dir, ledgerPath, inbox, open } = makeInbox();
+    const first = inbox.door.note({ text: "Sync before delete", requestId: "sync-req-1" });
+    expect(first.recorded).toBe(true);
+
+    const order: string[] = [];
+    vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+      order.push("fsync");
+      return hooks.realFsync!(fd);
+    });
+    vi.mocked(fs.rmSync).mockImplementation((target, options) => {
+      if (String(target) === dir) order.push("rm-dir");
+      return hooks.realRm!(target, options);
+    });
+
+    inbox.delete();
+    expect(order).toEqual(["fsync", "rm-dir"]);
+    expect(existsSync(dir)).toBe(false);
+    expect(statSync(ledgerPath).mode & 0o777).toBe(0o600);
+
+    // Same Inbox instance after a torn trailing fragment is left in inbox-request-ids.jsonl.
+    inbox.turnOn();
+    appendFileSync(ledgerPath, '{"sha256":"torn', { mode: 0o600 });
+    const second = inbox.door.note({ text: "After torn ledger", requestId: "sync-req-2" });
+    expect(second.recorded).toBe(true);
+    order.length = 0;
+    inbox.delete();
+    expect(order).toEqual(["fsync", "rm-dir"]);
+
+    const reopened = open();
+    reopened.turnOn();
+    expect(reopened.door.note({ text: "Retry 1", requestId: "sync-req-1" })).toMatchObject({
+      event: first.event,
+      at: first.at,
+      recorded: false,
+      duplicate: true,
+    });
+    expect(reopened.door.note({ text: "Retry 2", requestId: "sync-req-2" })).toMatchObject({
+      event: second.event,
+      at: second.at,
+      recorded: false,
+      duplicate: true,
+    });
+  });
+
   // Appending a note or a batch of handled receipts must reuse the initial log read instead of
   // re-reading events.jsonl per append, while preserving torn-line separation (#3219).
   it("reads events.jsonl once per note or 100-item handled batch and preserves torn-line separation", () => {
@@ -173,10 +224,9 @@ describe("inbox fault consistency and read cost", () => {
       for (let i = 0; i < readSpy.mock.calls.length; i++) {
         const target = String(readSpy.mock.calls[i]?.[0] ?? "");
         const returned = readSpy.mock.results[i];
+        const value = returned?.type === "return" ? returned.value : undefined;
         const size =
-          returned?.type === "return" && typeof returned.value === "string"
-            ? Buffer.byteLength(returned.value)
-            : 0;
+          typeof value === "string" || Buffer.isBuffer(value) ? Buffer.byteLength(value) : 0;
         if (target === logPath && returned?.type === "return") {
           activeReads += 1;
           activeBytes += size;

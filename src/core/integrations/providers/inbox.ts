@@ -19,6 +19,7 @@ import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
 import { INBOX_WORDS, type IntegrationDoorView } from "@shared/integrations";
 import { AXI_KEY_HEADER } from "../../axi/protocol";
+import { AppendLog } from "../../storage/appendLog";
 import type { IntegrationBinding, IntegrationEventItem, IntegrationEventSpec } from "../binding";
 import { INFINITARY_COMMAND } from "../commandWords";
 
@@ -550,46 +551,23 @@ export class Inbox {
     );
   }
 
-  private deletedRequestsPath(): string {
-    return join(dirname(this.options.dir), `${basename(this.options.dir)}-request-ids.jsonl`);
+  private deletedRequestsLog(): AppendLog {
+    return new AppendLog(
+      join(dirname(this.options.dir), `${basename(this.options.dir)}-request-ids.jsonl`),
+    );
   }
 
-  private deletedRequests(
-    text = this.readIfPresent(this.deletedRequestsPath()),
-  ): Map<string, DeletedRequestLine> {
+  private deletedRequests(): Map<string, DeletedRequestLine> {
     const seen = new Map<string, DeletedRequestLine>();
-    if (text === undefined) return seen;
-    for (const raw of text.split("\n")) {
-      if (!raw.trim()) continue;
-      try {
-        const parsed = JSON.parse(raw) as unknown;
-        if (
-          parsed &&
-          typeof parsed === "object" &&
-          "sha256" in parsed &&
-          "id" in parsed &&
-          "at" in parsed &&
-          typeof parsed.sha256 === "string" &&
-          /^[0-9a-f]{64}$/.test(parsed.sha256) &&
-          typeof parsed.id === "string" &&
-          parsed.id.length > 0 &&
-          typeof parsed.at === "number" &&
-          Number.isFinite(parsed.at) &&
-          !seen.has(parsed.sha256)
-        )
-          seen.set(parsed.sha256, { sha256: parsed.sha256, id: parsed.id, at: parsed.at });
-      } catch {
-        // A line cut by a crash mid-write is ignored.
-      }
-    }
+    this.deletedRequestsLog().scan(parseDeletedRequestLine, (entry) => {
+      if (!seen.has(entry.sha256)) seen.set(entry.sha256, entry);
+    });
     return seen;
   }
 
-  /** Flush request-id digests before deleting the folder so an interrupted delete loses none. */
+  /** Sync request-id digests to disk before deleting the folder so an interrupted delete loses none. */
   private keepDeletedRequestIds(): void {
-    const target = this.deletedRequestsPath();
-    const current = this.readIfPresent(target);
-    const existing = this.deletedRequests(current);
+    const existing = this.deletedRequests();
     const added: DeletedRequestLine[] = [];
     for (const line of this.lines()) {
       if (line.type !== "event" || line.request_id === undefined) continue;
@@ -600,12 +578,7 @@ export class Inbox {
       added.push(entry);
     }
     if (added.length === 0) return;
-    this.folder(dirname(this.options.dir), false);
-    this.appendPrivate(
-      target,
-      added.map((entry) => `${JSON.stringify(entry)}\n`).join(""),
-      current !== undefined && current.length > 0 && !current.endsWith("\n"),
-    );
+    this.deletedRequestsLog().append(added);
   }
 
   /** Only a genuinely missing file reads as absent; real I/O or permission errors propagate. */
@@ -638,9 +611,9 @@ export class Inbox {
     }
   }
 
-  private folder(dir = this.options.dir, tighten = true): void {
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    if (tighten) chmodSync(dir, 0o700);
+  private folder(): void {
+    mkdirSync(this.options.dir, { recursive: true, mode: 0o700 });
+    chmodSync(this.options.dir, 0o700);
   }
 
   private path(name: string): string {
@@ -673,6 +646,24 @@ export class Inbox {
       return false;
     }
   }
+}
+
+function parseDeletedRequestLine(parsed: unknown): DeletedRequestLine | undefined {
+  if (
+    parsed &&
+    typeof parsed === "object" &&
+    "sha256" in parsed &&
+    "id" in parsed &&
+    "at" in parsed &&
+    typeof parsed.sha256 === "string" &&
+    /^[0-9a-f]{64}$/.test(parsed.sha256) &&
+    typeof parsed.id === "string" &&
+    parsed.id.length > 0 &&
+    typeof parsed.at === "number" &&
+    Number.isFinite(parsed.at)
+  )
+    return { sha256: parsed.sha256, id: parsed.id, at: parsed.at };
+  return undefined;
 }
 
 function requestIdHash(requestId: string): string {

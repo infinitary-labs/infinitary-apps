@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { create } from "zustand";
 import { sendForAnswer } from "../app/predictedCards";
 import { useShellStore } from "../app/store";
@@ -18,9 +19,15 @@ type BrowserAsks = {
   working: boolean;
   /** Why the last ask was not done. */
   refusal: string | null;
+  /** What the browser showed there as it refused, by `shownBy`; unknown for a failure that gave no answer. */
+  refusedAt?: string;
 };
 
 const NONE: BrowserAsks = { opening: false, working: false, refusal: null };
+
+/** A browser's state, and its page while it has one: what a refusal belongs to. */
+const shownBy = (fact: TaskBrowserFact): string =>
+  fact.state === "open" ? `open ${fact.url}` : fact.state;
 
 const useAsks = create<{ tasks: Readonly<Record<string, BrowserAsks>> }>(() => ({ tasks: {} }));
 
@@ -37,7 +44,22 @@ export const useBrowserAsks = (taskId: string): BrowserAsks =>
   useAsks((s) => s.tasks[taskId] ?? NONE);
 
 export const sayBrowserRefusal = (taskId: string, refusal: string | null): void =>
-  note(taskId, { refusal });
+  note(taskId, { refusal, refusedAt: undefined });
+
+/**
+ * Drops a refusal once the browser shows something else. The window hears of a
+ * page's move later than of an answer sent after it, so the news of the very
+ * page that was refused can come after the refusal, which then stays.
+ */
+export function browserShows(taskId: string, fact: TaskBrowserFact): void {
+  const asks = useAsks.getState().tasks[taskId];
+  if (asks?.refusal && asks.refusedAt !== shownBy(fact)) sayBrowserRefusal(taskId, null);
+}
+
+const shownThere = async (taskId: string): Promise<string | undefined> => {
+  const fact = (await window.infinitary.tasks.detail(taskId).catch(() => null))?.browser;
+  return fact && shownBy(fact);
+};
 
 /** For a failure that gave no reason. */
 const failedWords = (what: "opening" | "working") =>
@@ -53,15 +75,19 @@ export async function askBrowser(
   const ask = ++asked;
   const key = `${what} ${taskId}`;
   newest.set(key, ask);
-  note(taskId, { [what]: true, refusal: null });
+  note(taskId, { [what]: true, refusal: null, refusedAt: undefined });
   let refusal: string | null = null;
+  let refusedAt: string | undefined;
   try {
     const answer = await sendForAnswer(send);
-    if (!answer.ok) refusal = answer.text;
+    if (!answer.ok) {
+      refusal = answer.text;
+      refusedAt = await shownThere(taskId);
+    }
   } catch (error) {
     refusal = (error instanceof Error && error.message) || failedWords(what);
   }
   if (newest.get(key) !== ask) return;
   newest.delete(key);
-  note(taskId, { [what]: false, ...(refusal === null ? {} : { refusal }) });
+  note(taskId, { [what]: false, ...(refusal === null ? {} : { refusal, refusedAt }) });
 }

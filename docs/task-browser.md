@@ -1244,6 +1244,7 @@ The view compares the door's browser with the task's (`attachmentStanding`): the
 The card's line says `this card's browser has stopped` in both cases.
 
 Stop, Open again, Back, Forward and Reload read as working from the press until the browser's computer answers, and say a refusal under the row (`askBrowser`, `src/renderer/src/cards/browserAsks.ts`).
+The refusal stays until the browser shows another page or state than the one it was refused on, which the window reads as the refusal comes, since news of a page's move can come after it.
 
 ### After a restart
 

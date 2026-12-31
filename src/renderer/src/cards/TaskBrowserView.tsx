@@ -71,7 +71,7 @@ import {
   usePagePointAt,
   type WatchedPage,
 } from "./BrowserPointAt";
-import { askBrowser, sayBrowserRefusal, useBrowserAsks } from "./browserAsks";
+import { askBrowser, browserShows, sayBrowserRefusal, useBrowserAsks } from "./browserAsks";
 import { CrewmateView } from "./CrewmateView";
 import { pageQueue } from "./markedPictures";
 import { RecordPaneChrome } from "./RecordPaneChrome";
@@ -839,21 +839,20 @@ export function TaskBrowserView({
   const takesKeys = captain && offWords === null && !point.on;
   const input = useCaptainInput(taskId, takesKeys);
   useHandedOverFocus(taskId, fact, takesKeys, input.ref);
-  // A refusal belongs to the state it answered.
   const factState = fact?.state;
-  useEffect(() => {
-    if (factState !== undefined) setRefusal(null);
-  }, [factState, setRefusal]);
-  // A refused move belongs to the page it was refused on.
   const factUrl = fact?.state === "open" ? fact.url : undefined;
+  // A refusal belongs to the state, and the page, it was refused on.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a fact that names the same state and page moves nothing.
   useEffect(() => {
-    if (factUrl !== undefined) setRefusal(null);
+    if (fact) browserShows(taskId, fact);
+  }, [taskId, factState, factUrl]);
+  useEffect(() => {
     setAddressRefusal((now) =>
       now?.typed !== undefined && factUrl !== undefined && onTypedHttps(now.typed, factUrl)
         ? now
         : null,
     );
-  }, [factUrl, setRefusal]);
+  }, [factUrl]);
   // An address refusal is the captain's own while they hold the page.
   useEffect(() => {
     if (!captain) setAddressRefusal(null);

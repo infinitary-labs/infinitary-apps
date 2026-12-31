@@ -149,7 +149,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   Ordinary coverage is included, so do not add a fourth run or repeat the hosted rounds locally.
   Declare the whole batch's processor and memory needs through the local load path, and bound Vitest workers to that declaration.
   `scripts/mac-unit-tests.ts` identifies native prerequisites.
-  An edited file on that list keeps its three rounds on the Mac beside its hosted ones, which skip its Mac cases.
+  An edited file on that list keeps its three rounds on the Mac beside its hosted ones, which skip its Mac cases; one that starts an installed browser runs them on a check machine by request (`docs/testing/installed-browsers.md`).
   A developer without a Mac cannot count skipped native cases as proof.
 - Edited phone parts retain three runs on the iPhone and one on the iPad (INF-2732, the captain: "run each edited phone part three times on the iPhone and once on the iPad"), the iPad's only for a part about the iPad, and one on the iPhone Duo for a part about the Duo (`docs/ios.md`, "Which parts run on which device").
   An affected request gives ordinary coverage once and only its distance-zero parts twice more, on the iPhone alone, in the same CI gate, whether it selects every part or a proper subset (INF-2811: a computer in CI mode cannot run a local phone check), so no local phone repeat or second request is needed.

@@ -70,6 +70,7 @@ Once the branch is pushed, request `verify.yml` on it with `mac_only` and the fi
 It starts the Mac unit job alone and runs each named file three rounds with no retries (`node scripts/unit-repeats.ts --mac-files "<files>" --run`).
 It refuses a file `scripts/mac-unit-tests.ts` does not list, and fails a file whose every case skips there.
 Any listed file can be named, edited or not, and requests that name files never cancel one another.
+Name every owed file in one request: each request at a version reports under the same check name, so a later one's pass can hide an earlier one's failure.
 `pnpm test:repeats` prints the inputs with the files filled in.
 
 ## The check

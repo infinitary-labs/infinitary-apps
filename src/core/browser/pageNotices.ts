@@ -236,7 +236,7 @@ export function guardRefusalLead(site: string, refusal: GuardRefusal): string | 
   const skipped = refusal.answers.filter((answer) => !admitted(answer));
   const { named, after } = nonPublic(skipped);
   const allow =
-    !refusal.listed && skipped.some((answer) => answer.kind === "private")
+    !refusal.listed && skipped.some((answer) => listedAnswerReachable(answer.address, answer.kind))
       ? ` The captain can allow it for task browsers: if the task needs ${refusal.host}, ask the first mate in your report (needs_firstmate), naming ${refusal.host}.`
       : "";
   switch (refusal.kind) {

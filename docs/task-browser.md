@@ -173,7 +173,12 @@ The next answer names what was refused, by host and by why: a private network, p
 A name the guard could not find, or whose server did not answer, is named too, with a line saying the page itself loaded and only these parts it asked for are missing, since a page often works without them.
 A name this computer's network has no route to - every address it dialed answered at once that there is no way there, as when a name has only IPv6 addresses and the network has no IPv6 - is named apart (`GuardRefusal.noRoute`), saying no server was asked.
 A load of the crewmate's own that the guard refused says why in its lead (`guardRefusalLead`, `src/core/browser/pageNotices.ts`): the name was not found, did not answer, had no route from this computer's network, or leads to the addresses it names, each with its kind.
-A private network's answer says the captain can allow the site for task browsers, and tells the crewmate to ask the first mate in its report (`needs_firstmate`), naming the site; a listed name that leads only to an address no task browser reaches says so; this computer's says to open the page by localhost; a reserved one says a proxy app or DNS filter usually gives it.
+An answer the private sites list can admit - a private network's or a proxy app's fake-IP stand-in - says the captain can allow the site for task browsers,
+and tells the crewmate to ask the first mate in its report (`needs_firstmate`),
+naming the site;
+a listed name that leads only to an address no task browser reaches says so;
+this computer's says to open the page by localhost;
+a reserved one says a proxy app or DNS filter usually gives it.
 A mixed name whose public answers did not respond names them, and the other answers it skipped.
 
 The browser also refuses, and tells the crewmate once:

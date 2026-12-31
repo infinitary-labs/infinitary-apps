@@ -41,3 +41,16 @@ it("does not name a listed site's proxy stand-in answer as skipped", () => {
   expect(lead).toContain("skipped 0.0.0.0");
   expect(lead).not.toContain("skipped 198.18.0.42");
 });
+
+// outside issue #3303: an unlisted name's fake-IP refusal still tells the crewmate how to allow it.
+it("offers the allowance for an unlisted name's proxy stand-in answer", () => {
+  expect(
+    guardRefusalLead("signal.example", {
+      host: "signal.example",
+      kind: "private",
+      answers: [{ address: "198.18.0.42", kind: "reserved" }],
+    }),
+  ).toBe(
+    "signal.example leads to 198.18.0.42, a reserved address that is not on the internet, so the browser refused it at the connection. A proxy app or DNS filter usually gives such an address in place of a site's own. The captain can allow it for task browsers: if the task needs signal.example, ask the first mate in your report (needs_firstmate), naming signal.example.",
+  );
+});

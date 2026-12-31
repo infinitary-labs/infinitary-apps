@@ -110,7 +110,7 @@ extension PhoneJourney {
     /// computer waiting for a sign-in or out of reach reads why to VoiceOver, as its tab does on the computer.
     private func settingsIntelligenceComputers(first: XCUIElement) async throws {
         let home = app.buttons["intelligence-computer-home"], other = app.buttons["intelligence-computer-dev_phone_builder"]
-        for _ in 0..<4 where !(home.exists && home.isHittable) { app.swipeDown(velocity: .slow) }
+        settingsUp(to: home)
         XCTAssertTrue(other.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertLessThan(home.frame.minX, other.frame.minX, "The first mate's computer comes first")
         XCTAssertTrue(home.isSelected, "Intelligence opens on the first mate's computer")

@@ -81,9 +81,7 @@ extension PhoneJourney {
 
         // Add closes Settings on the computer's own consent card, whose Add it adds the runbook there.
         settingsUp(to: addRecap)
-        // Pressed as a switch is: on the iPad a tap's touch-down and lift came 6 ms apart, just after XCTest read the app
-        // for it, and Add did not act (phone run 52874715006).
-        toggleOnPhone(addRecap, repeatDiscarded: false)
+        tapOnPhone(addRecap, repeatDiscarded: false)
         XCTAssertTrue(cardHeading("Add Evening recap?").waitForPresence(timeout: 30), app.debugDescription)
         XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10), "Settings makes way for the card")
         waitForShownBodyRevealed()
@@ -97,8 +95,11 @@ extension PhoneJourney {
         try await settingsHolds("shared.added.evening-recap", "true")
     }
 
+    /// Scrolls up until the element's middle is clear of the sheet's title bar. An edge that shows past the bar already reads
+    /// hittable, and a tap there lands on the bar: on the iPad, Add was pressed so and nothing came (phone run 52967479997).
     func settingsUp(to element: XCUIElement) {
-        for _ in 0..<12 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
+        let bar = app.buttons["close-phone-settings"]
+        for _ in 0..<12 where !(element.exists && element.isHittable && element.frame.midY > bar.frame.maxY) { app.swipeDown(velocity: .slow) }
         waitForSteadyTarget(element)
     }
 

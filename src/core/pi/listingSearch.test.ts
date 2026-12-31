@@ -30,13 +30,19 @@ async function search(
         of: ({ id }) => (adds ? { adds: adds.get(id) ?? { total: 0, month: 0 } } : {}),
       }),
     },
+    pictures: {
+      refresh: async () => {},
+      recorded: async () => () => [],
+      read: async () => null,
+    },
+    notes: { changes: async () => undefined },
     installer: {
       holdsListed: () => false,
       lookListed: () => Promise.reject(new Error("no look")),
       addListed: () => Promise.reject(new Error("no add")),
     },
     records: { view: () => undefined },
-    made: { items: async () => [], login: () => undefined },
+    made: { items: async () => [], login: () => undefined, links: () => [] },
   });
   const ask = listingAsk(listingSearchArgs.parse(args));
   return foundListings(await lists.find(ask), NOW, ask);

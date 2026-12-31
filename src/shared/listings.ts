@@ -2,7 +2,9 @@ import { z } from "zod";
 import { LISTING_WITHDRAWN_REASONS } from "./addedItems";
 import type { MineItem } from "./listingShare";
 import { newestListed } from "./newestListed";
+import { PANEL_PREVIEW_THEMES } from "./panelPreviewFiles";
 import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/storeRequest";
+import type { CopiesView, CopyChangeAnswer, CopyChangeRequest } from "./sharedCopies";
 
 /**
  * One panel or runbook in the public registry: the one owner of what its
@@ -216,6 +218,31 @@ export const listedHoldsSchema = z.object({
 
 export type ListedHolds = z.infer<typeof listedHoldsSchema>;
 
+/** The most bytes a shared panel's picture holds, as the registry's check has it (scripts/registry/inside.mjs). */
+export const LISTED_PICTURE_BYTES_MAX = 300_000;
+
+const pictureHashSchema = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** A shared panel's picture in one theme: the fingerprint the registry recorded and its size in pixels. */
+export const listedPictureSchema = z.object({
+  theme: z.enum(PANEL_PREVIEW_THEMES),
+  sha256: pictureHashSchema,
+  width: z.int().positive(),
+  height: z.int().positive(),
+});
+
+export type ListedPicture = z.infer<typeof listedPictureSchema>;
+
+/** Which picture a window asks for; the home answers one the list records for the item now. */
+export const listedPictureAskSchema = z.strictObject({ id, sha256: pictureHashSchema });
+
+export type ListedPictureAsk = z.infer<typeof listedPictureAskSchema>;
+
+/** The picture's PNG in base64, only when its bytes have that fingerprint; null when it cannot be shown. */
+export const listedPictureAnswerSchema = z.object({ png: z.string().nullable() });
+
+export type ListedPictureAnswer = z.infer<typeof listedPictureAnswerSchema>;
+
 /** One found item: its newest version alone, and how it stands with this home. */
 export const listedRowSchema = z.object({
   ...{ id, kind, name, description, author, repository, folder, license },
@@ -232,6 +259,8 @@ export const listedRowSchema = z.object({
   adds: listedAddsSchema.optional(),
   /** A runbook's contents at this version; absent until the registry has read them. */
   holds: listedHoldsSchema.optional(),
+  /** A panel's pictures at this version; absent when it has none, and from a home older than pictures. */
+  pictures: z.array(listedPictureSchema).optional(),
 });
 
 export type ListedRow = z.infer<typeof listedRowSchema>;
@@ -340,7 +369,12 @@ export type ListedOutline = z.infer<typeof listedOutlineSchema>;
 export const listedAboutSchema = z.object({
   row: listedRowSchema,
   /** Every version with the day it was shared, newest first. */
-  versions: z.array(listingVersionSchema.pick({ version: true, listedOn: true })),
+  versions: z.array(
+    listingVersionSchema
+      .pick({ version: true, listedOn: true })
+      // Absent from an older home, and for a version whose author said nothing.
+      .extend({ note: z.string().optional() }),
+  ),
   withdrawn: listingSchema.shape.withdrawn,
   /** The same author's other items, newest first. */
   more: z.array(listedRowSchema),
@@ -383,8 +417,14 @@ export type ListingsApi = {
   find: (ask: ListedAsk) => Promise<ListedFound>;
   /** The captain's own panels and runbooks, each with how it stands in the list as last read. */
   mine: () => Promise<MineItem[]>;
+  /** The same with how each one's copies stand; `fresh` reads the shared ones on GitHub first. */
+  copies: (fresh?: boolean) => Promise<CopiesView>;
+  /** Keeps a change out of later versions, or says which item a listing belongs to. */
+  link: (request: CopyChangeRequest) => Promise<CopyChangeAnswer>;
   /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */
   look: (id: string) => Promise<ListedLook>;
+  /** A shared panel's picture; asked only for one its row names, which an older home's never does. */
+  picture: (ask: ListedPictureAsk) => Promise<ListedPictureAnswer>;
   /** Ask to add a listed item: its consent card comes up, as when asking the first mate. */
   add: (id: string) => Promise<ListedAddAnswer>;
 };

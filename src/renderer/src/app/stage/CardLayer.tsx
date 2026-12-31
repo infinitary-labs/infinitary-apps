@@ -67,6 +67,7 @@ import type { CardFind } from "../../design/cards/CardFind";
 import { CardMenu } from "../../design/cards/CardMenu";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
 import { type CardViewSwitch, drawsLane } from "../../design/cards/CardStack";
+import { leadHeight } from "../../design/cards/cardLead";
 import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
@@ -114,6 +115,7 @@ import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
 import { COLUMN_ATTRIBUTE, lastColumn } from "./columnFocus";
 import { drawStageSlots, type Frozen, heldCorner, type Lent, leavingBox } from "./drawStageSlots";
+import { useEntryCorner } from "./entryCorner";
 import {
   drawnBody,
   type EntryView,
@@ -771,6 +773,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     `${layout.windowWidth}:${layout.left}:${layout.right}:${dragging}:${theme}:${maximized}`,
     shownReady,
     (id) => noteMotionRef.current("height", id),
+    stage.revealed,
   );
   useLayoutEffect(() => {
     lastShown.current = card && view ? { entry: card, view } : null;
@@ -1084,6 +1087,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             top: body.scrollTop,
             height: body.clientHeight,
             scrollHeight: body.scrollHeight,
+            lead: leadHeight(body),
           }),
         }
       : null;
@@ -1124,6 +1128,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       release?.();
     };
   }, [maximized]);
+  const corner = useEntryCorner(card);
   // The shown entry's one way aside, for its corner and for the commands:
   // a held view closes, and a card is put aside as it is mounted.
   const putAside = () => {
@@ -1161,9 +1166,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               ),
             }
           : {}),
-        corner: isHeldEntry(card)
-          ? cardCornerOf(card.recordTaskId ? "record" : "window-panel")
-          : (card.corner ?? cardCornerOf("note")),
+        corner,
         ...(phone ? {} : { toggle: toggleSize, ...maximizeKeys }),
         minimize: { run: putAside, ...minimizeKeys },
         minimizeAll: {

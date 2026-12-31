@@ -1,4 +1,9 @@
-import { type RecognizerPlace, WHISPER_SAMPLE_RATE } from "@shared/voiceRecognizer";
+import {
+  bareWords,
+  type RecognizerPlace,
+  THANKS,
+  WHISPER_SAMPLE_RATE,
+} from "@shared/voiceRecognizer";
 
 /** The sample rate Whisper expects: 16kHz mono. */
 export const VOICE_SAMPLE_RATE = WHISPER_SAMPLE_RATE;
@@ -94,15 +99,7 @@ export function isAudioSilent(samples: Float32Array, threshold = 0.006): boolean
  * counts as said once the recording has other words, and as noise until then.
  */
 // i18n-exempt: not shown (transcripts compared, never shown)
-const COURTESIES = new Set([
-  "thank you",
-  "thanks",
-  "thank you very much",
-  "bye",
-  "bye bye",
-  "okay",
-  "ok",
-]);
+const COURTESIES = new Set([...THANKS, "bye", "bye bye", "okay", "ok"]);
 
 /**
  * Whisper hallucinates stock phrases on silence/noise. Drop the output only
@@ -132,14 +129,6 @@ export function isLikelyHallucination(text: string): boolean {
 
 export function isCourtesy(text: string): boolean {
   return COURTESIES.has(bareWords(text));
-}
-
-function bareWords(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N} ]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 const OPENING = /[\s([{]/;

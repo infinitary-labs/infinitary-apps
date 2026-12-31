@@ -39,6 +39,84 @@ const PINNED_VOCABULARY = 51_866;
 const MANDARIN_READINGS = { "<|zh|>": 17.64, "<|en|>": 10.89, "<|ja|>": 9.81, "<|ko|>": 8.9 };
 
 /**
+ * What the pinned model wrote for five short recordings: each token after the
+ * prompt, and how likely the model found it, with what a call's speech
+ * detector said of the same sound. The noises are from ESC-50, the people from
+ * the AMI meeting corpus. Of the thank yous NOISE_LIKELIHOOD keeps, the
+ * person's is the one the model was least sure of.
+ */
+const SHORT_RECORDINGS = {
+  sneeze: {
+    text: " Thank you.",
+    wrote: [
+      [50364, 0.54],
+      [1044, 0.145],
+      [291, 0.997],
+      [13, 0.964],
+    ],
+    someoneSpeaks: true,
+  },
+  footsteps: {
+    text: " Thank you.",
+    wrote: [
+      [50364, 0.538],
+      [1044, 0.359],
+      [291, 0.998],
+      [13, 0.942],
+    ],
+    someoneSpeaks: false,
+  },
+  breath: {
+    text: " Oh",
+    wrote: [
+      [50364, 0.566],
+      [876, 0.092],
+    ],
+    someoneSpeaks: false,
+  },
+  personThanking: {
+    text: " Thank you.",
+    wrote: [
+      [50364, 0.498],
+      [1044, 0.347],
+      [291, 0.994],
+      [13, 0.928],
+    ],
+    someoneSpeaks: true,
+  },
+  personSayingOkay: {
+    text: " Okay.",
+    wrote: [
+      [50364, 0.572],
+      [1033, 0.268],
+      [13, 0.937],
+    ],
+    someoneSpeaks: true,
+  },
+} satisfies Record<
+  string,
+  { text: string; wrote: Array<[token: number, likelihood: number]>; someoneSpeaks: boolean }
+>;
+
+/**
+ * Writes one of those recordings' words as transformers.js does: a token at
+ * a time, each step's scores passed through the request's logits processors.
+ */
+function writing({ text, wrote }: (typeof SHORT_RECORDINGS)[keyof typeof SHORT_RECORDINGS]) {
+  return async (_audio: Float32Array, options: WhisperTranscribeOptions) => {
+    const written = [...(options.decoder_input_ids ?? [])];
+    for (const [token = 0, likelihood = 0] of wrote) {
+      const rest = Math.log((1 - likelihood) / (PINNED_VOCABULARY - 1));
+      const row = new Float32Array(PINNED_VOCABULARY).fill(rest);
+      row[token] = Math.log(likelihood);
+      for (const process of options.logits_processor ?? []) process([written], [{ data: row }]);
+      written.push(token);
+    }
+    return { text };
+  };
+}
+
+/**
  * A Whisper pipeline whose words come from `transcribe` and whose model
  * answers each request greedily from `readings` after the request's own
  * logits processors, as transformers.js's `generate` does. `heard` keeps
@@ -389,6 +467,33 @@ describe("createRecognizerHandler", () => {
         PINNED_TOKENS.lang_to_id["<|zh|>"],
         PINNED_TOKENS.task_to_id.transcribe,
       ],
+      logits_processor: [expect.any(Function)],
+    });
+  });
+
+  // #3759's review: a noise in a recording added a "Thank you." nobody said, and real short
+  // phrases must stay.
+  it("answers no words for a noise, and keeps what a person said", async () => {
+    const answers: Record<string, string> = {};
+    for (const [name, recording] of Object.entries(SHORT_RECORDINGS)) {
+      const load = async () => whisperHearing(writing(recording)).asr;
+      const handle = createRecognizerHandler(load, undefined, async () => recording.someoneSpeaks);
+      const answer = await handle(transcribe(1));
+      answers[name] = answer.type === "result" ? answer.text : answer.type;
+    }
+    expect(answers).toEqual({
+      sneeze: "",
+      footsteps: "",
+      breath: "",
+      personThanking: "Thank you.",
+      personSayingOkay: "Okay.",
+    });
+  });
+
+  it("keeps words it doubts where nothing can tell whether anyone speaks", async () => {
+    const load = async () => whisperHearing(writing(SHORT_RECORDINGS.footsteps)).asr;
+    expect(await createRecognizerHandler(load)(transcribe(1))).toMatchObject({
+      text: "Thank you.",
     });
   });
 });

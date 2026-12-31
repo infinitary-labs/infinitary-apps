@@ -14,6 +14,7 @@ import {
   WHISPER_MODEL_ID,
   WHISPER_PIPELINE_OPTIONS,
 } from "@shared/voiceRecognizer";
+import { speechCheck } from "../../core/call/speechDetector";
 import { type ProbeLibrary, runsHalfPrecision } from "./halfPrecisionProbe";
 
 /**
@@ -28,13 +29,14 @@ import { type ProbeLibrary, runsHalfPrecision } from "./halfPrecisionProbe";
  * card can run the model (`HalfPrecisionRequest`), it opens one for a single
  * small step, never the model.
  *
- * The models directory arrives as the one argument; the weights are read
- * from disk there and nowhere else. Audio arrives in messages and leaves as
- * words; nothing here writes a file or opens a connection (D-13).
+ * The models directory arrives as the last argument; the weights are read
+ * from disk there and nowhere else. The argument before it is a call's speech
+ * detector, which tells a thank you from a noise. Audio arrives in messages
+ * and leaves as words; nothing here writes a file or opens a connection (D-13).
  * Entry-point only - it runs on load, so nothing imports it.
  */
 
-const modelsDir = process.argv.length > 2 ? (process.argv.at(-1) ?? "") : "";
+const [speechModelPath = "", modelsDir = ""] = process.argv.slice(-2);
 
 // This process never needs the network: refuse it before the model library
 // loads, so nothing it does can reach out.
@@ -94,7 +96,7 @@ async function cardRunsHalfPrecision(): Promise<boolean | null> {
   }
 }
 
-const handle = createRecognizerHandler(async () => {
+async function load(): Promise<Transcriber | null> {
   // Without weights there is nothing to load (development and the
   // end-to-end suite can show the voice controls without them), and the
   // GPU device is never opened.
@@ -111,7 +113,9 @@ const handle = createRecognizerHandler(async () => {
     device,
   });
   return asr as unknown as Transcriber;
-}, log);
+}
+
+const handle = createRecognizerHandler(load, log, speechCheck(speechModelPath));
 
 parentPort?.on("message", ({ data }) => {
   if (data.type === "ability") {

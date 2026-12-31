@@ -764,6 +764,7 @@ Persistence:
   Where the helper cannot run, the recognizer stays in a network-isolated renderer Web Worker on onnxruntime-web, single-threaded (WebGPU does the work); `inf:voice:recognizer` tells the window which.
 - **A call's speech detector** runs on the CPU in the main process, beside the core that holds the call (`src/core/call/speechDetector.ts`): Silero VAD is a 2 MB model that reads a 32 ms window in under a millisecond, uses no graphics card and loads no other weights, so it needs no process of its own.
   Where `onnxruntime-node` cannot load, as on an Intel Mac, a call keeps its session open.
+  The voice helper loads the same model for dictation the first time a piece's words are in doubt ("Quality guards" below).
 - **Where speech runs** (Linux plan piece 4, FI3-1432): the main process decides once per run, at startup, from what the computer can do, never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
   It first asks whether the computer has a graphics card its speech library can run on (`src/main/voice/graphicsCard.ts`).
   Every Mac has one (Metal); Linux reads the kernel's render nodes (`/sys/class/drm/renderD*`) and counts Intel's, AMD's and NVIDIA's drivers (`i915`, `xe`, `amdgpu`, `nvidia`, `nouveau`), never a virtual device or a processor standing in for a card.
@@ -875,6 +876,10 @@ Persistence:
   “Thank you.” or “Bye.” stays once its recording has other words;
   letters of every script count,
   so a transcript in another script is never read as empty),
+  noise check (a piece has no words when Whisper finds the first of them less than half likely, `SAID_LIKELIHOOD`,
+  and the speech detector hears nobody in it;
+  a “Thank you.” under 0.3, `NOISE_LIKELIHOOD`, is a noise whoever it hears;
+  where that detector cannot run, as in the window's recognizer, only the second rule applies),
   warm-up inference,
   capture-before-warm-up ordering.
 - **Graphics gate**:

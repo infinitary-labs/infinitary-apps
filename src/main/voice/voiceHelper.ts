@@ -40,6 +40,8 @@ export type VoiceHelperOptions = {
   entryPath: string;
   /** Where the downloaded model lives (userData/models). */
   modelsDir: string;
+  /** Where a call's speech detector is (`speechModelPath`, src/core/call/speechDetector.ts). */
+  speechModelPath: string;
   /** Electron's `utilityProcess.fork` in the app; a stand-in in tests. */
   fork?: (entryPath: string, args: string[], env: NodeJS.ProcessEnv) => VoiceHelperProcess;
   /**
@@ -78,7 +80,11 @@ export function voiceHelperStarter(
   const fork = options.fork ?? forkUtility;
   const log = options.log ?? (() => {});
   return (events) => {
-    const child = fork(options.entryPath, [options.modelsDir], hostEnv(extraEnv));
+    const child = fork(
+      options.entryPath,
+      [options.speechModelPath, options.modelsDir],
+      hostEnv(extraEnv),
+    );
     let exited = false;
     let stopping = false;
     child.on("message", (message) => {
@@ -257,7 +263,11 @@ export function askSpeechAbility(
       child?.postMessage(question);
     };
     try {
-      child = fork(options.entryPath, [options.modelsDir], hostEnv(cardEnv));
+      child = fork(
+        options.entryPath,
+        [options.speechModelPath, options.modelsDir],
+        hostEnv(cardEnv),
+      );
     } catch {
       settle();
       return;

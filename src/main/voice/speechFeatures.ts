@@ -84,7 +84,7 @@ function transform(re: Float64Array, im: Float64Array): void {
 
 /** Turns sound into feature frames as it comes in. Frame n is centered on sample n × 160. */
 export class SpeechFeatures {
-  /** Pre-emphasized samples from `heldFrom` on, with half a window of silence before the first. */
+  /** Pre-emphasized samples the next frame starts from, with half a window of silence before the first. */
   private held = new Float64Array(WINDOW / 2);
   private last = 0;
   private readonly re = new Float64Array(FFT);
@@ -107,8 +107,7 @@ export class SpeechFeatures {
   }
 
   private frame(held: Float64Array, at: number): Float32Array {
-    const re = this.re;
-    const im = this.im;
+    const { re, im } = this;
     re.fill(0);
     im.fill(0);
     for (let i = 0; i < WINDOW; i++) re[i] = (held[at + i] as number) * (HANN[i] as number);

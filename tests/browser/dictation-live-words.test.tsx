@@ -4,6 +4,7 @@ import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { useDictationField } from "../../src/renderer/src/app/dictationField";
 import { useShellStore } from "../../src/renderer/src/app/store";
+import { VoiceNotice } from "../../src/renderer/src/app/VoiceNotice";
 import { type Listening, voiceController } from "../../src/renderer/src/voice/voiceController";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
@@ -89,6 +90,24 @@ test("pieces land one after another mid-draft, readable and in view, and Escape 
     .poll(() => Math.round(box.scrollHeight - box.scrollTop - box.clientHeight))
     .toBeLessThanOrEqual(1);
   useShellStore.getState().abandonRecording();
+});
+
+// The live words brought a second model, so each ask names what this computer would fetch.
+test("an ask for a download names its size: both models, the live one alone, or Whisper alone in the window", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  root.render(<VoiceNotice width="100%" />);
+  for (const [voicePlace, asks, words] of [
+    ["helper", "dictation", "Voice needs a one-time model download (about 2.3 GB)."],
+    ["helper", "live-words", "That takes one more download (about 0.7 GB)."],
+    ["window", "dictation", "Voice needs a one-time model download (about 1.6 GB)."],
+  ] as const) {
+    useShellStore.setState({ voicePlace, voiceNotice: { kind: "consent", asks } });
+    await expect.poll(() => host.innerText).toContain(words);
+  }
+  root.unmount();
+  host.remove();
 });
 
 test("a field that records leaves the focus where the person moved it, and only the last words bring it back", async () => {

@@ -1,22 +1,13 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { speech } from "../../../tests/helpers/speechReading";
 import { SpeechFeatures } from "./speechFeatures";
 
 /**
  * What the live model reads of a recording (docs/architecture.md section 8,
  * "Words while the person talks"; #2389 asks for words that
  * keep up with the voice). The model knows only the numbers it was trained on, and wrong
- * ones give wrong words without any error. The fixture is a public-domain
- * LibriVox reading (tests/fixtures/sound/README.md).
+ * ones give wrong words without any error.
  */
-
-const wav = readFileSync(join(__dirname, "../../../tests/fixtures/sound/speech-16k.wav"));
-const data = wav.indexOf("data", 12, "latin1") + 8;
-const speech = Float32Array.from(
-  { length: (wav.length - data) >> 1 },
-  (_, i) => wav.readInt16LE(data + i * 2) / 32_768,
-);
 
 describe("the live model's speech features", () => {
   it("match the published recipe on real speech", () => {

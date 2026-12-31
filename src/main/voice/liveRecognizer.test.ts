@@ -1,8 +1,9 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ListenRequest } from "@shared/voiceRecognizer";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { speech } from "../../../tests/helpers/speechReading";
 import {
   createListenHandler,
   type LiveLibrary,
@@ -10,6 +11,7 @@ import {
   type LiveTensor,
   loadLiveRecognizer,
 } from "./liveRecognizer";
+import { SpeechFeatures } from "./speechFeatures";
 
 /**
  * Words while the person talks (docs/architecture.md section 8;
@@ -42,17 +44,11 @@ const PASSES = [
   [2974, _, _, _, _],
 ];
 
-const wav = readFileSync(join(__dirname, "../../../tests/fixtures/sound/speech-16k.wav"));
-const data = wav.indexOf("data", 12, "latin1") + 8;
-const speech = Float32Array.from(
-  { length: (wav.length - data) >> 1 },
-  (_, i) => wav.readInt16LE(data + i * 2) / 32_768,
-);
-
 /** ONNX Runtime with the model's networks played back; `passes` keeps what each encoder pass was given and gave. */
 function playback() {
   const passes: Array<{ given: Record<string, LiveTensor>; gave: Record<string, LiveTensor> }> = [];
   const answers = PASSES.flat();
+  let written = BLANK;
   class Tensor {
     constructor(
       readonly type: string,
@@ -60,6 +56,7 @@ function playback() {
       readonly dims: readonly number[],
     ) {}
   }
+  const stepOf = (_: number, i: number) => i % 4;
   const empty = (dims: number[]) => new Tensor("float32", new Float32Array(1), dims);
   const networks: Record<
     string,
@@ -67,7 +64,8 @@ function playback() {
   > = {
     encoder: (given) => {
       const gave = {
-        outputs: new Tensor("float32", new Float32Array(1024 * 4), [1, 1024, 4]),
+        // Each value says which of the pass's four steps it belongs to.
+        outputs: new Tensor("float32", new Float32Array(4096).map(stepOf), [1, 1024, 4]),
         cache_last_channel_next: empty([1, 24, 56, 1024]),
         cache_last_time_next: empty([1, 24, 1024, 8]),
         cache_last_channel_next_len: empty([1]),
@@ -75,15 +73,20 @@ function playback() {
       passes.push({ given, gave });
       return gave;
     },
-    decoder: () => ({
-      outputs: empty([1, 640, 1]),
+    decoder: ({ targets }) => ({
+      outputs: new Tensor("float32", Float32Array.from(targets?.data as Int32Array), [1, 640, 1]),
       prednet_lengths: empty([1]),
       states: empty([2, 1, 640]),
       "162": empty([2, 1, 640]),
     }),
-    joiner: () => {
+    joiner: ({ encoder_outputs: sound, decoder_outputs: told }) => {
+      // It hears one step at a time, beside the last token written.
+      expect(new Set(sound?.data as Float32Array).size).toBe(1);
+      expect(told?.data).toEqual(Float32Array.of(written));
+      const token = answers.shift() ?? BLANK;
+      if (token !== BLANK) written = token;
       const scores = new Float32Array(BLANK + 1);
-      scores[answers.shift() ?? BLANK] = 1;
+      scores[token] = 1;
       return { outputs: new Tensor("float32", scores, [1, 1, 1, BLANK + 1]) };
     },
   };
@@ -125,6 +128,13 @@ describe("the live model", () => {
     // The language tag before "It" is no word, and the space beside it is one space.
     expect(await stream.end()).toBe("Her birthday by Algernon Blackwood. It was her birthday");
     expect(passes).toHaveLength(PASSES.length);
+    // Each pass reads 41 frames, 32 of them new, laid out band after band.
+    const frames = new SpeechFeatures().push(speech);
+    const seventh = Float32Array.from(
+      { length: 128 * 41 },
+      (_, i) => frames[6 * 32 + (i % 41)]?.[Math.floor(i / 41)] ?? 0,
+    );
+    expect(passes[6]?.given.audio_signal).toMatchObject({ data: seventh, dims: [1, 128, 41] });
   });
 
   it("remembers one recording between passes, and starts the next from silence", async () => {

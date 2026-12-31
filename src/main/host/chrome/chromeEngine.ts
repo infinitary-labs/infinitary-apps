@@ -861,10 +861,15 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     return true;
   };
 
-  /** A page Chrome attached and holds before it runs: a browser's first, or one a page opened. */
+  /**
+   * A page Chrome attached and holds before it runs: a browser's first, or
+   * one a page opened. Or a site's worker, which has no window to bring out.
+   */
   const attached = async (state: Running, params: Record<string, unknown>): Promise<void> => {
-    if (outside(state, params.targetInfo as { targetId: string })) return;
-    await state.dock.whileOpening(() => attachedPage(state, params));
+    const info = params.targetInfo as { targetId: string; type?: string };
+    if (outside(state, info)) return;
+    if (info.type === "page") await state.dock.whileOpening(() => attachedPage(state, params));
+    else await attachedPage(state, params);
   };
 
   const attachedPage = async (state: Running, params: Record<string, unknown>): Promise<void> => {

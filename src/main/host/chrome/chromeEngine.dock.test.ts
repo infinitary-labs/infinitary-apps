@@ -161,7 +161,10 @@ class Mac {
     this.send({ id, result });
   }
 
-  private attach(targetId: string, opened: { openerId?: string; url?: string } = {}): void {
+  private attach(
+    targetId: string,
+    opened: { type?: string; openerId?: string; url?: string } = {},
+  ): void {
     const targetInfo = {
       targetId,
       type: "page",
@@ -189,6 +192,11 @@ class Mac {
     if (at >= 0) this.bringOut(at);
     this.appHidden = false;
     this.toFront(TASKS);
+  }
+
+  /** A site's service or shared worker starts, which has no window. */
+  worker(type: string): void {
+    this.attach("0-worker", { type, url: "https://site.example/worker.js" });
   }
 
   /** A page opens another, which Chrome shows in the window its opener is in. */
@@ -401,6 +409,22 @@ it.each([0, 100, 700, 1_400])(
     mac?.do("own window");
     await pass(after);
     mac?.passkey(0, true);
+    await pass(STEP_MS);
+    expect(mac?.front).toBe(TASKS);
+  },
+);
+
+// A worker has no window, so its start takes nothing.
+it.each(["service_worker", "shared_worker"])(
+  "leaves the person at a passkey's window they come back to just after a %s started",
+  async (type) => {
+    const [mac] = await macs([{ stage: false, canHide: true }]);
+    mac?.passkey(0, true);
+    await pass(STEP_MS);
+    mac?.toFront(PERSONS);
+    mac?.worker(type);
+    await pass(100);
+    mac?.toFront(TASKS);
     await pass(STEP_MS);
     expect(mac?.front).toBe(TASKS);
   },

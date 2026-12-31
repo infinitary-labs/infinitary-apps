@@ -2060,7 +2060,10 @@ On a Mac, the installed engine's Chrome or Edge is the person's own app run from
   and for any other app through macOS's `osascript`,
   since macOS refuses that to an app in the background.
   That program starts with the first task browser and waits for each ask, since starting it takes longer than the time between two keys.
-  Chrome is in front for some 2 to 20 ms, and a key pressed just then goes to it.
+  Chrome is in front for that moment, and a key pressed just then goes to it:
+  some 1 to 40 ms when the app itself was in front,
+  some 10 to 70 ms when another app was,
+  and up to 160 ms on a very busy computer, by macOS's own log in a virtual Mac.
   A passkey's window the host brings out keeps the front while a page opens too, from the ask until 1.5 s after (`SHOWING_MS`).
   A click that brings Chrome to the front just after a page opened is given back like the rest,
   and a Dock click then still opens the person's own copy.

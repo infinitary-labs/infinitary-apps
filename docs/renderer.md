@@ -385,7 +385,7 @@ The bounds stay where they were.
 One card is prepared, the one pointed at or else the successor (`entryToPrepare`), beside the ordinary document pair and the same-task parked Info document.
 A closed card leaves at once, and a new version, width or theme prepares afresh (the draw key).
 A hidden window drops the prepared page, and so does a window nobody has touched for a minute (`useAtRest`, `src/renderer/src/app/stage/atRest.ts`).
-That window prepares again at the next pointer move, key, scroll or focus, press in a card's frame, or rest on a panel's task.
+That window prepares again at the next pointer move, key, scroll or focus, press in a card's frame, or rest that a pointer, key or press made on a panel's task.
 The watchdog runs from the mount.
 A prepared page that was refused or stopped is not shown as such: shown, the card mounts afresh, and Retry belongs to that mount.
 A prepared scripted card costs one more idle renderer process while it waits.

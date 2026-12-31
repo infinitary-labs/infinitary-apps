@@ -20,11 +20,15 @@ export const PANEL_CARD_VIEW_ACTIONS = [...PANEL_CARD_ACTIONS, "card.keep"] as c
  */
 export const PANEL_REST_ACTION = "point.restTask";
 
-/** What it says: the task and how the page came to rest on it, or null once it rests on none. */
+/**
+ * What it says: the task, how the page came to rest on it and whether a
+ * person just moved, pressed or typed there, or null once it rests on none.
+ */
 export const panelRestSchema = z
   .strictObject({
     taskId: z.string().min(1).max(64),
     by: z.enum(["pointer", "key", "press"]),
+    byHand: z.boolean(),
   })
   .nullable();
 export type PanelRest = z.infer<typeof panelRestSchema>;

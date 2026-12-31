@@ -270,12 +270,12 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
 
 /**
  * A page's rest on a task the host presented (`PANEL_REST_ACTION`): its
- * put-aside card is prepared, and the window counts as touched, since it
- * hears no pointer or key inside the page's frame itself.
+ * put-aside card is prepared, and one made by hand counts as touching the
+ * window, which hears no pointer or key inside the page's frame itself.
  */
 export function restOnTask(value: unknown, page: Pick<PointPage, "reads" | "frame">): void {
   const rest = panelRestSchema.parse(value);
-  if (rest !== null) window.dispatchEvent(new Event(PAGE_RESTED));
+  if (rest?.byHand) window.dispatchEvent(new Event(PAGE_RESTED));
   const listed = rest !== null && listedFor(page.reads)(rest.taskId) !== undefined;
   pointedCard.rest(page.frame(), listed ? putAsideCardOf(rest.taskId) : null, rest?.by);
 }

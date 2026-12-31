@@ -84,7 +84,7 @@ describe("point", () => {
     onTestFinished(() => void vi.unstubAllGlobals());
     const rested = { reads: ["tasks.board"], frame: () => frameAt };
     for (const asked of [true, false]) {
-      restOnTask({ taskId: "t-waits", by: "press" }, rested);
+      restOnTask({ taskId: "t-waits", by: "press", byHand: true }, rested);
       let judge = (_asked: boolean) => {};
       const judged = new Promise<boolean>((resolve) => {
         judge = resolve;
@@ -98,7 +98,7 @@ describe("point", () => {
     }
   });
 
-  it("counts a page's rest on a task as the window being touched", () => {
+  it("counts a page's rest on a task as the window being touched only when a hand made it", () => {
     vi.useFakeTimers();
     const window = new EventTarget();
     vi.stubGlobal("window", window);
@@ -114,7 +114,9 @@ describe("point", () => {
     const rested = { reads: ["tasks.board"], frame: () => frameAt };
     restOnTask(null, rested);
     expect(seen).toEqual([true]);
-    restOnTask({ taskId: "t-waits", by: "pointer" }, rested);
+    restOnTask({ taskId: "t-waits", by: "key", byHand: false }, rested);
+    expect(seen).toEqual([true]);
+    restOnTask({ taskId: "t-waits", by: "pointer", byHand: true }, rested);
     expect(seen).toEqual([true, false]);
   });
 

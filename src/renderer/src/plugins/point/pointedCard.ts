@@ -20,7 +20,14 @@ export function createPointedCard(clock: RestClock = pageClock) {
   /** A pointer's rest told while what is around its page scrolls, until that has been still too. */
   let unsettled: Pointed | null = null;
   let stopSettling = () => {};
-  let scrolled: { around: Node; at: number } | null = null;
+  /** When each scroller last scrolled: one beside the page says nothing of the one around it. */
+  const scrolls = new WeakMap<Node, number>();
+  const lastCarried = (frame: Node): number => {
+    let last = Number.NEGATIVE_INFINITY;
+    for (let at: Node | null = frame; at; at = at.parentNode)
+      last = Math.max(last, scrolls.get(at) ?? last);
+    return last;
+  };
   const listeners = new Set<() => void>();
 
   const set = (to: Pointed | null) => {
@@ -73,10 +80,7 @@ export function createPointedCard(clock: RestClock = pageClock) {
       }
       forget();
       const at = { cardId, frame, by };
-      const wait =
-        by === "pointer" && scrolled?.around.contains(frame)
-          ? scrolled.at + REST_MS - clock.now()
-          : 0;
+      const wait = by === "pointer" ? lastCarried(frame) + REST_MS - clock.now() : 0;
       if (wait > 0) settle(at, wait);
       else take(at);
     },
@@ -89,7 +93,7 @@ export function createPointedCard(clock: RestClock = pageClock) {
     },
     /** `around` scrolled, carrying any page inside it under a still pointer, which that page cannot hear. */
     scrolled(around: Node): void {
-      scrolled = { around, at: clock.now() };
+      scrolls.set(around, clock.now());
       if (unsettled && around.contains(unsettled.frame)) settle(unsettled, REST_MS);
     },
     letGo,

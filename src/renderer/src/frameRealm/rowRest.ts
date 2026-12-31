@@ -11,6 +11,12 @@ import { pageClock, REST_MS, type RestClock } from "@shared/plugins/restClock";
  */
 export const TELL_AGAIN_MS = 30_000;
 
+/**
+ * How long after a move, press or key a rest still comes of it. A list that
+ * changes by itself names its rows again too, with nobody there.
+ */
+const HAND_MS = 1_000;
+
 type Box = NonNullable<Parameters<PanelPoint["peekTask"]>[0]>["box"];
 /** Hears which task the panel names, with its box (`createRowRest` `name`). */
 export type RestOn = (taskId: string | null, box?: Box) => void;
@@ -39,9 +45,15 @@ export function createRowRest(
    * once, has let it go.
    */
   let under: { taskId: string; box: Box } | null = null;
-  /** The task the window was last told of, and when. */
+  /** The task the window was last told of, and when it last heard of a hand. */
   let told: string | null = null;
   let toldAt = 0;
+  let handAt = Number.NEGATIVE_INFINITY;
+  const hand = () => {
+    handAt = clock.now();
+  };
+  /** Where the pointer is, or null outside the page. */
+  let pointer: Place | null = null;
   let byKeyboard = false;
   let repeating = false;
   let down = false;
@@ -56,8 +68,9 @@ export function createRowRest(
   const tell = (by: "pointer" | "key" | "press", taskId: string) => {
     stopWaiting();
     told = taskId;
-    toldAt = clock.now();
-    send({ taskId, by });
+    const byHand = clock.now() - handAt < HAND_MS;
+    if (byHand) toldAt = clock.now();
+    send({ taskId, by, byHand });
   };
   const settle = () => {
     stopWaiting();
@@ -85,6 +98,11 @@ export function createRowRest(
     repeating = false;
     if (named?.byKeyboard && named.taskId !== told) settle();
   };
+  const pointing = (place: Place | null) => {
+    byKeyboard = false;
+    pointer = place;
+    if (under && (place === null || !holds(under.box, place))) under = null;
+  };
   const moved = () => {
     if (named === null) return;
     const said = named.taskId === told && !settling;
@@ -99,23 +117,35 @@ export function createRowRest(
         letGoSoon();
         return;
       }
-      named = { taskId, byKeyboard };
-      if (!byKeyboard) under = box ? { taskId, box } : null;
+      // The keyboard's row is named again as it moves, whichever hand came last.
+      const again = named?.byKeyboard && named.taskId === taskId;
+      const elsewhere = box && !(pointer && holds(box, pointer));
+      named = { taskId, byKeyboard: byKeyboard || Boolean(again && elsewhere) };
+      if (!named.byKeyboard) under = box ? { taskId, box } : null;
       // Said again even of the task last told, which the window may have let go of since.
       settle();
     },
-    moved,
+    moved(place: Place) {
+      hand();
+      pointer = place;
+      moved();
+    },
+    wheeled: hand,
     /** The page scrolled: what is under the pointer now, it names again. */
     scrolled() {
       under = null;
       moved();
     },
-    /** The pointer crossed to something at `place`, or left the page: what is named next, it names. */
-    pointing(place: Place | null) {
-      byKeyboard = false;
-      if (under && (place === null || !holds(under.box, place))) under = null;
+    /** The pointer left what it was on, for something at `place` or none in the page. */
+    leaving(place: Place | null) {
+      // It has not moved, so what it was on has.
+      if (place?.x === pointer?.x && place?.y === pointer?.y) under = null;
+      pointing(place);
     },
+    /** The pointer crossed to something at `place`, or left the page: what is named next, it names. */
+    pointing,
     keyDown(repeat: boolean) {
+      hand();
       byKeyboard = true;
       if (repeat) repeating = true;
       // A new key ends the sweep where it is: Enter opens the task it stopped on.
@@ -123,6 +153,7 @@ export function createRowRest(
     },
     keyUp: sweepEnded,
     pressed() {
+      hand();
       stopWaiting();
       byKeyboard = false;
       // Never the keyboard's row, which this press is not on.
@@ -132,6 +163,7 @@ export function createRowRest(
     },
     released() {
       if (!down) return;
+      hand();
       down = false;
       if (named === null) letGoSoon();
       else tell(named.byKeyboard ? "key" : "pointer", named.taskId);
@@ -152,9 +184,10 @@ export function followRowRest(doc: Document, bridge: FrameBridgeApi): RestOn {
   ) => doc.addEventListener(kind, heard, { capture: true, passive: true });
   const placeOf = (event: PointerEvent) => ({ x: event.clientX, y: event.clientY });
   // React names an entered element as the pointer leaves the last one, so both are heard.
-  hear("pointerout", (event) => rest.pointing(event.relatedTarget ? placeOf(event) : null));
+  hear("pointerout", (event) => rest.leaving(event.relatedTarget ? placeOf(event) : null));
   hear("pointerover", (event) => rest.pointing(placeOf(event)));
-  hear("pointermove", rest.moved);
+  hear("pointermove", (event) => rest.moved(placeOf(event)));
+  hear("wheel", rest.wheeled);
   hear("scroll", rest.scrolled);
   hear("pointerdown", (event) => {
     if (event.button === 0) rest.pressed();

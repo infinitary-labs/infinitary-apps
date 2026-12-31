@@ -50,6 +50,9 @@ const EVENTS = [
   "move across its parts",
   "scroll in the page",
   "scroll around it",
+  "scroll beside it",
+  "the list moves by itself",
+  "the keyboard's row moves by itself",
   "40 ms",
   "50 ms",
   "down",
@@ -69,10 +72,27 @@ const EVENTS = [
 ] as const;
 type Event = (typeof EVENTS)[number];
 
-const FRAME = {} as HTMLIFrameElement;
-const AROUND = { contains: (one: unknown) => one === FRAME } as Node;
+const AROUND = { contains: (one: unknown) => one === FRAME, parentNode: null } as Node;
+const BESIDE = { contains: () => false, parentNode: null } as unknown as Node;
+const FRAME = { parentNode: AROUND } as unknown as HTMLIFrameElement;
 const ROWS: Row[] = ["a", "b", "none"];
 const ROW_HEIGHT = 10;
+/** A rest comes a moment after the hand that made it, and the window's minute counts from the rest. */
+const UNTOUCHED_MS = PREPARED_REST_MS + 1_000;
+/** What only the page or the app does; every other event but time passing is the person's. */
+const UNATTENDED: ReadonlySet<Event> = new Set([
+  "40 ms",
+  "50 ms",
+  "a minute",
+  "the list moves by itself",
+  "the keyboard's row moves by itself",
+  "revise a",
+  "opened",
+  "refused",
+  "moves done",
+  "close",
+  "hide or show",
+]);
 const entry = (id: string, body = "first") => ({ id, body }) as unknown as StackEntry;
 
 /** A window with the Tasks panel, and `stack` on its stage. */
@@ -105,12 +125,14 @@ function world(stack: string[]) {
   let shown: string | null = stack[0] ?? null;
   let settled = true;
   let hidden = false;
-  let touchedAt = 0;
-  const resting = () => now - touchedAt >= PREPARED_REST_MS;
+  /** When the window last heard it was touched. */
+  let heardAt = 0;
+  const resting = () => now - heardAt >= PREPARED_REST_MS;
   let slots: StageSlots<string> = emptySlots();
   let prepared: StackEntry | undefined;
 
   // What the person did, kept apart from what the code made of it.
+  let touchedAt = 0;
   let over: Row | null = null;
   let ring: Row | null = null;
   let sweeping = false;
@@ -136,7 +158,7 @@ function world(stack: string[]) {
   };
   const pointedCard = createPointedCard(clock);
   const rest = createRowRest((said: PanelRest) => {
-    if (said) touchedAt = now;
+    if (said?.byHand) heardAt = now;
     pointedCard.rest(FRAME, said?.taskId ?? null, said?.by);
   }, clock);
 
@@ -181,6 +203,10 @@ function world(stack: string[]) {
     "move across its parts": () => over !== null && downOn === null,
     "scroll in the page": () => over !== null && downOn === null,
     "scroll around it": () => over !== null && downOn === null,
+    "scroll beside it": () => carried < REST_MS,
+    "the list moves by itself": () => (over !== null || ring !== null) && downOn === null,
+    "the keyboard's row moves by itself": () =>
+      ring !== null && peeked === ring && peekedByKey && over !== ring && downOn === null,
     "40 ms": () => true,
     "50 ms": () => true,
     down: () => over !== null && downOn === null && opening === null,
@@ -222,7 +248,7 @@ function world(stack: string[]) {
     still = 0;
     stoodStill = false;
     if (from !== null) {
-      rest.pointing(place);
+      rest.leaving(place);
       leaveRow(from);
       if (to === "b") name("b");
       if (to === "none") name(null);
@@ -234,7 +260,7 @@ function world(stack: string[]) {
   const point = (row: Row | null) => {
     if (row) y = boxOf(row).top + 1;
     cross(row);
-    if (row) rest.moved();
+    if (row) rest.moved({ x: 1, y });
   };
   const rowAfter = () => ROWS[(ROWS.indexOf(over as Row) + 1) % ROWS.length] as Row;
   const focus = (row: Row) => {
@@ -257,24 +283,40 @@ function world(stack: string[]) {
       still = 0;
       const { top } = boxOf(over as Row);
       y = y === top + 1 ? top + 8 : top + 1;
+      rest.leaving({ x: 1, y });
       rest.pointing({ x: 1, y });
-      rest.pointing({ x: 1, y });
-      rest.moved();
+      rest.moved({ x: 1, y });
     },
     "scroll in the page": () => {
       const to = rowAfter();
       offset += y - 1 - boxOf(to).top;
+      rest.wheeled();
       rest.scrolled();
       // A panel lets go of a row it named that has moved.
       name(null);
       cross(to);
-      rest.moved();
+      rest.moved({ x: 1, y });
     },
+    // A row that arrives above: the keyboard's row is named again where it is
+    // now, and the browser finds another one under a pointer nobody moved.
+    "the list moves by itself": () => {
+      const to = over && rowAfter();
+      offset += to ? y - 1 - boxOf(to).top : 1;
+      if (ring !== null && peeked === ring && peekedByKey) name(ring, true);
+      else name(null);
+      if (to) cross(to);
+    },
+    // A row that arrives between the two, with the pointer's own row where it was.
+    "the keyboard's row moves by itself": () => name(ring, true),
     // Until the browser finds what is under the pointer now, the page hears nothing.
     "scroll around it": () => {
       carried = 0;
-      touchedAt = now;
+      heardAt = now;
       pointedCard.scrolled(AROUND);
+    },
+    "scroll beside it": () => {
+      heardAt = now;
+      pointedCard.scrolled(BESIDE);
     },
     "40 ms": () => wait(40),
     "50 ms": () => wait(50),
@@ -355,7 +397,7 @@ function world(stack: string[]) {
     "hide or show": () => {
       hidden = !hidden;
     },
-    "a minute": () => wait(PREPARED_REST_MS),
+    "a minute": () => wait(UNTOUCHED_MS),
   };
 
   const check = () => {
@@ -364,6 +406,8 @@ function world(stack: string[]) {
     expect(unseen.length, "cards prepared at once").toBeLessThanOrEqual(1);
     const warm = unseen[0]?.id;
     if (hidden || resting()) expect(warm, "prepared in a hidden or resting window").toBeUndefined();
+    if (now - touchedAt >= UNTOUCHED_MS)
+      expect(warm, "prepared in a window nobody touched for a minute").toBeUndefined();
     if (warm === "a" || warm === "b") {
       expect([...rested], `${warm} prepared with its row never rested on`).toContain(warm);
       expect(prepared, "the prepared card, as the stack holds it").toBe(cards.get(warm));
@@ -380,7 +424,8 @@ function world(stack: string[]) {
       !slots.outgoing
     )
       expect(warm, "the pressed row's card is the one prepared").toBe(awaited);
-    const pointedAt = still >= REST_MS && carried >= REST_MS && still < PREPARED_REST_MS;
+    const pointedAt =
+      still >= REST_MS && carried >= REST_MS && Math.max(still, now - touchedAt) < PREPARED_REST_MS;
     if (pointedAt && !downOn && !opening && (over === "a" || over === "b") && pointerOn(over)) {
       expect(resting(), "a window pointed at counts as untouched").toBe(false);
       if (over !== shown && !hidden && !slots.outgoing)
@@ -396,6 +441,7 @@ function world(stack: string[]) {
   return {
     may: (event: Event) => may[event](),
     async run(event: Event) {
+      if (!UNATTENDED.has(event)) touchedAt = now;
       await step[event]();
       render();
       check();
@@ -446,6 +492,7 @@ it.each<[string, string[], number, Event[]]>([
   ["with cards on the stage", ["one", "two"], LENGTH, []],
   ["on an empty stage", [], LENGTH, []],
   ["after the pointer reached a row", ["one", "two"], LENGTH + 1, ["over a", "40 ms"]],
+  ["in a window left untouched", ["one", "two"], LENGTH + 1, ["over a", "a minute"]],
 ])(
   `prepares only the card of the row rested on, in every order of events, %s`,
   async (_name, stack, length, start) => {

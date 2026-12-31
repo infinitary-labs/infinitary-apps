@@ -288,7 +288,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:automation:notes-save", () =>
           invoke("inf:automation:notes-save", id, text),
         ),
-      pauseAll: () => invoke("inf:automation:pause-all"),
+      pauseAll: () =>
+        readableRequest("inf:automation:pause-all", () => invoke("inf:automation:pause-all")),
       delete: (id) => invoke("inf:automation:delete", id),
       kept: () => invoke("inf:automation:kept"),
       checkKept: (id) =>
@@ -998,15 +999,24 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       card: (cardId) => invoke("inf:card-links:card", cardId),
       preview: (cardId, choices, look) => invoke("inf:card-links:preview", cardId, choices, look),
       post: (cardId, choices, look) => invoke("inf:card-links:post", cardId, choices, look),
-      postSwitch: (on) => invoke("inf:card-links:post-switch", on),
+      postSwitch: (on) =>
+        readableRequest("inf:card-links:post-switch", () =>
+          invoke("inf:card-links:post-switch", on),
+        ),
       create: (cardId, choices, look) => invoke("inf:card-links:create", cardId, choices, look),
       update: (linkId, choices, look) => invoke("inf:card-links:update", linkId, choices, look),
       end: (linkId) => invoke("inf:card-links:end", linkId),
-      showDecision: (linkId, on) => invoke("inf:card-links:show-decision", linkId, on),
+      showDecision: (linkId, on) =>
+        readableRequest("inf:card-links:show-decision", () =>
+          invoke("inf:card-links:show-decision", linkId, on),
+        ),
       onChange: (listener) => subscribe("inf:card-links", listener),
       inputCounts: () => invoke("inf:card-link-input:counts"),
       input: (cardId) => invoke("inf:card-link-input:card", cardId),
-      removeNote: (cardId, noteId) => invoke("inf:card-link-input:remove", cardId, noteId),
+      removeNote: (cardId, noteId) =>
+        readableRequest("inf:card-link-input:remove", () =>
+          invoke("inf:card-link-input:remove", cardId, noteId),
+        ),
       onInput: (listener) => subscribe("inf:card-link-input", listener),
     },
     policy: {

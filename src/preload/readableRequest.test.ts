@@ -192,6 +192,7 @@ describe("a refused press says the home's own words", () => {
     app,
     automation,
     browser,
+    cardLinks,
     devices,
     forges,
     integrations,
@@ -254,6 +255,10 @@ describe("a refused press says the home's own words", () => {
     ["a panel's Allow", () => panels.allow("growth")],
     ["a failing panel's Ask the first mate", () => panels.askFirstmate("growth")],
     ["a panel's Ask again", () => panels.askAgain("growth", "github", "list")],
+    ["the share panel's posts switch", () => cardLinks.postSwitch(true)],
+    ["the share panel's Show decision", () => cardLinks.showDecision("link", true)],
+    ["Remove on a reader's note", () => cardLinks.removeNote("card", "note")],
+    ["Pause all automations", () => automation.pauseAll()],
   ])("%s", async (_press, ask) => {
     await expect(ask()).rejects.toMatchObject({ message: REFUSAL });
   });

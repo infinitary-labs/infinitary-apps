@@ -31,7 +31,7 @@ export type StageRole = "shown" | "warm" | "outgoing" | "parked";
  * at birth, or as a prepared entry is first shown: only one shown on an empty
  * stage after the boot read takes the surface entrance; a replacement crossfades instead
  * (docs/renderer.md). Only the shown entry is the card: a prepared
- * successor and a leaving drawing are inert and hidden from assistive
+ * entry and a leaving drawing are inert and hidden from assistive
  * technology. The shown entry is the selected card even before it is ready
  * to appear; the stage keeps it transparent and out of the pointer's way
  * until then (`app/stage/CardLayer.tsx`). The shown entry is also one of the

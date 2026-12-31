@@ -14,6 +14,7 @@ import { mainMessageRefusal } from "../app/composer";
 import { pressesSoFar } from "../app/presses";
 import { projectFocus, useProjectFocus } from "../app/projectFocus";
 import { isHeldEntry, shownEntry } from "../app/stack";
+import { PAGE_RESTED } from "../app/stage/atRest";
 import { type ShellState, useShellStore } from "../app/store";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
@@ -133,14 +134,16 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       hearFrameOut(page.frame());
       const id = idOf("openTask", taskId);
       const task = listed(id);
-      if (!task || !(await page.gate())) return false;
-      await pointedCard.through(() =>
-        openTask(
+      if (!task) return false;
+      // Held from before the gate, which can wait past the page letting go of its row.
+      return pointedCard.through(async () => {
+        if (!(await page.gate())) return false;
+        await openTask(
           { taskId: id, ...(task.waitingCardId ? { cardId: task.waitingCardId } : {}) },
           since,
-        ),
-      );
-      return true;
+        );
+        return true;
+      });
     },
     openRecord: async (taskId) => {
       need("openRecord");
@@ -175,6 +178,10 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
         throw new Error(
           "point.peekTask: a task's id, its box and the key part it rests on, or null",
         );
+      const at = parsed.data?.part === undefined ? parsed.data?.taskId : undefined;
+      pointedCard.pointing(page.frame(), () =>
+        at !== undefined && listed(at) ? putAsideCardOf(at) : null,
+      );
       const where = pageOf(panel, page.card);
       if (!parsed.data || !listed(parsed.data.taskId) || !where) {
         if (where) taskPeek.release(where);
@@ -261,9 +268,14 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
   };
 }
 
-/** A page's rest on a task the host presented (`PANEL_REST_ACTION`): its put-aside card is prepared. */
+/**
+ * A page's rest on a task the host presented (`PANEL_REST_ACTION`): its
+ * put-aside card is prepared, and the window counts as touched, since it
+ * hears no pointer or key inside the page's frame itself.
+ */
 export function restOnTask(value: unknown, page: Pick<PointPage, "reads" | "frame">): void {
   const rest = panelRestSchema.parse(value);
+  if (rest !== null) window.dispatchEvent(new Event(PAGE_RESTED));
   const listed = rest !== null && listedFor(page.reads)(rest.taskId) !== undefined;
   pointedCard.rest(page.frame(), listed ? putAsideCardOf(rest.taskId) : null, rest?.by);
 }

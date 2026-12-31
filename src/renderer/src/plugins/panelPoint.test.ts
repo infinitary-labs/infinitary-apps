@@ -34,9 +34,14 @@ vi.mock("../app/projectFocus", () => ({
   useProjectFocus: () => ({ focus: null }),
 }));
 const opened = vi.fn(async (_value: { taskId: string; cardId?: string }) => {});
-vi.mock("./point/openTask", () => ({ openTask: (value: never) => opened(value) }));
+vi.mock("./point/openTask", () => ({
+  openTask: (value: never) => opened(value),
+  putAsideCardOf: (taskId: string) => (taskId === "t-waits" ? "card-decide" : null),
+}));
 
-const { panelPoint, panelViewKey, panelViewOf } = await import("./panelPoint");
+const { panelPoint, panelViewKey, panelViewOf, restOnTask } = await import("./panelPoint");
+const { pointedCard } = await import("./point/pointedCard");
+const { watchRest } = await import("../app/stage/atRest");
 const { panelPeekBox, taskPeek } = await import("./point/taskPeek");
 const { pluginHost } = await import("./host");
 
@@ -72,6 +77,45 @@ describe("point", () => {
     await expect(point.openTask("t-open")).resolves.toBe(true);
     expect(opened).toHaveBeenLastCalledWith({ taskId: "t-open" });
     await expect(point.openTask("t-gone")).resolves.toBe(false);
+  });
+
+  it("keeps the card a press was rested on while the press waits to be judged, and lets it go when refused", async () => {
+    vi.stubGlobal("window", new EventTarget());
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const rested = { reads: ["tasks.board"], frame: () => frameAt };
+    for (const asked of [true, false]) {
+      restOnTask({ taskId: "t-waits", by: "press" }, rested);
+      let judge = (_asked: boolean) => {};
+      const judged = new Promise<boolean>((resolve) => {
+        judge = resolve;
+      });
+      const press = panelPoint("desk", { ...page(true), gate: () => judged }).openTask("t-waits");
+      restOnTask(null, rested);
+      expect(pointedCard.get()).toBe("card-decide");
+      judge(asked);
+      await expect(press).resolves.toBe(asked);
+      expect(pointedCard.get()).toBeNull();
+    }
+  });
+
+  it("counts a page's rest on a task as the window being touched", () => {
+    vi.useFakeTimers();
+    const window = new EventTarget();
+    vi.stubGlobal("window", window);
+    const seen: boolean[] = [];
+    const stop = watchRest(window, 60_000, (resting) => seen.push(resting));
+    onTestFinished(() => {
+      stop();
+      pointedCard.letGo();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    });
+    vi.advanceTimersByTime(60_000);
+    const rested = { reads: ["tasks.board"], frame: () => frameAt };
+    restOnTask(null, rested);
+    expect(seen).toEqual([true]);
+    restOnTask({ taskId: "t-waits", by: "pointer" }, rested);
+    expect(seen).toEqual([true, false]);
   });
 
   it("opens a task's record, its waiting card or not, only from the captain's click or key", async () => {

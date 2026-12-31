@@ -35,6 +35,7 @@ import {
   type PanelFrameConfig,
 } from "@shared/plugins/frameDocument";
 import { KEY_COMMAND_ATTRIBUTE } from "../app/keyClick";
+import type { RestOn } from "./rowRest";
 
 /**
  * `PanelProps` in the frame realm (one plugin vehicle, Phase A item 4): the
@@ -78,7 +79,7 @@ export function framePanelProps(
   bridge: FrameBridgeApi,
   warn: (...args: unknown[]) => void = (...args) => console.warn(...args),
   /** Hears which task `peekTask` names (`followRowRest`). */
-  restOn: (taskId: string | null) => void = () => {},
+  restOn: RestOn = () => {},
 ): Omit<PanelProps, "theme" | "card" | "view" | "keys" | "rail"> {
   return {
     id: config.id,
@@ -163,7 +164,7 @@ function framePoint(
   config: PanelFrameConfig,
   bridge: FrameBridgeApi,
   warn: (...args: unknown[]) => void,
-  restOn: (taskId: string | null) => void,
+  restOn: RestOn,
 ): PanelPoint {
   const reads = config.reads.includes("tasks.board");
   const need = (call: string) => {
@@ -192,8 +193,9 @@ function framePoint(
       bridge
         .action("point.peekTask", peek)
         .catch((error: unknown) => warn("point.peekTask:", error));
-      // A key's project part opens nothing of its task's.
-      restOn(peek && peek.part !== "project" ? peek.taskId : null);
+      // A press on a key's part opens a project or the task's record, never its put-aside card.
+      if (peek && peek.part === undefined) restOn(peek.taskId, peek.box);
+      else restOn(null, peek?.box);
     },
     showCard: async (cardId) => {
       need("showCard");

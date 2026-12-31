@@ -855,6 +855,25 @@ test("a put-aside card opens within a tenth of a second of the press on its task
   }
 });
 
+/** Every entry the stage prepares from here on, and the most it had prepared at once. */
+const watchPrepared = (page: Page) =>
+  page.evaluateHandle(() => {
+    const ids = new Set<string>();
+    let most = 0;
+    const look = () => {
+      const warm = [...document.querySelectorAll<HTMLElement>('[data-stage-entry="warm"]')];
+      most = Math.max(most, warm.length);
+      for (const one of warm) ids.add(one.dataset.stageEntryId ?? "");
+    };
+    new MutationObserver(look).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-stage-entry"],
+    });
+    return { read: () => ({ ids: [...ids], most }) };
+  });
+
 /**
  * "but what if i move my mouse quickly over a ton of rows? would this then
  * load a ton of cards all at the same time?" A pointer that crosses the rows
@@ -882,23 +901,8 @@ test("only the row the pointer stops on has its card prepared, unseen and idle u
     rows.sort((a, b) => a.y - b.y);
     const [top, foot] = [rows[0], rows.at(-1)] as [(typeof rows)[number], (typeof rows)[number]];
 
-    await test.step("a sweep over every row prepares no card", async () => {
-      const built = await page.evaluateHandle(() => {
-        const ids = new Set<string>();
-        let most = 0;
-        const look = () => {
-          const warm = [...document.querySelectorAll<HTMLElement>('[data-stage-entry="warm"]')];
-          most = Math.max(most, warm.length);
-          for (const one of warm) ids.add(one.dataset.stageEntryId ?? "");
-        };
-        new MutationObserver(look).observe(document.body, {
-          subtree: true,
-          childList: true,
-          attributes: true,
-          attributeFilter: ["data-stage-entry"],
-        });
-        return { read: () => ({ ids: [...ids], most }) };
-      });
+    await test.step("a sweep prepares no card of a row it only crosses", async () => {
+      const built = await watchPrepared(page);
       // A busy computer can hold the pointer still on a row for longer than a
       // rest; the page says where it did.
       const crossed = await nowFrame(page)
@@ -972,6 +976,77 @@ test("only the row the pointer stops on has its card prepared, unseen and idle u
       await expect(shownCardFrame(page).locator("body")).toHaveAttribute("data-ran", "yes");
       await expectCardSeen(page, legCard(last));
     });
+  } finally {
+    await two.close();
+  }
+});
+
+/**
+ * The same sweep by scrolling: the pointer stays where it is and the list
+ * goes by under it, slowly enough that each row is there longer than a rest.
+ */
+test("a list scrolled under a still pointer prepares no card until it stops, then only the one there", async () => {
+  test.setTimeout(240_000);
+  const legs = Array.from({ length: 24 }, (_, index) => `leg-${index}`);
+  const two = await harbour(legs, { realPointer: true });
+  const { page } = two.home;
+  try {
+    await resizeWindow(two.home.app, page, { width: 1600, height: 720 });
+    await threadsRead(page);
+    await expandDock(page, "now");
+    await stageAtRest(page);
+    const list = page.locator('[data-side-panel="now"] [data-side-panel-body]');
+    await atRest(page, list);
+    const box = await list.boundingBox();
+    if (!box) throw new Error("The list is not on screen");
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const crossed = await nowFrame(page)
+      .locator("body")
+      .evaluateHandle((body) => {
+        const over: string[] = [];
+        body.ownerDocument.addEventListener(
+          "pointerover",
+          (event) => {
+            const row = (event.target as Element).closest<HTMLElement>("[data-now-row]");
+            const id = row?.dataset.nowRow;
+            if (id && over.at(-1) !== id) over.push(id);
+          },
+          true,
+        );
+        return { read: () => over };
+      });
+    const built = await watchPrepared(page);
+    await slidePointer(page, { x: at.x, y: at.y - 2 }, at, 2);
+    const { pauses, ids, most, far } = await list.evaluate(async (body, built) => {
+      const before = built.read().ids.length;
+      const far = body.scrollHeight - body.clientHeight;
+      let pauses = 0;
+      let last = performance.now();
+      for (const step of [3, -3, 3])
+        for (let gone = 0; gone < far; gone += Math.abs(step)) {
+          await new Promise(requestAnimationFrame);
+          body.scrollTop += step;
+          const now = performance.now();
+          // A busy computer can hold the list still for longer than a rest.
+          if (now - last >= 45) pauses++;
+          last = now;
+        }
+      const { ids, most } = built.read();
+      return { pauses, ids: ids.slice(before), most, far };
+    }, built);
+    const over = await crossed.evaluate((at) => at.read());
+    console.log(
+      `[scroll] ${far} px, ${over.length} rows crossed, ${pauses} pauses, prepared ${ids.length}`,
+    );
+    expect(new Set(over).size).toBeGreaterThan(5);
+    expect(most).toBeLessThanOrEqual(1);
+    expect(ids.length).toBeLessThanOrEqual(pauses);
+    await expect
+      .poll(async () => {
+        const last = await crossed.evaluate((at) => at.read().at(-1));
+        return (await anyPrepared(page).getAttribute("data-stage-entry-id")) === `card-${last}`;
+      })
+      .toBe(true);
   } finally {
     await two.close();
   }

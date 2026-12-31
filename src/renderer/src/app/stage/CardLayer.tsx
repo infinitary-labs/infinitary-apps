@@ -206,9 +206,10 @@ const drawnDocument = (key: string) => key.slice(0, key.lastIndexOf(":"));
  * footer on the same ResponseCard surface, never a persisted card row.
  *
  * The stage keeps up to two entries mounted (`stageSlots.ts`, FI3-596): the
- * shown one, and either the successor a close would bring up, prepared
- * while the captain reads, or the drawing that is leaving. A prepared
- * successor is promoted in place - the same document, never rebuilt - and a
+ * shown one, and either the entry prepared ahead - the put-aside card the
+ * captain points at, else the successor a close would bring up - or the
+ * drawing that is leaving. A prepared entry is promoted in place - the same
+ * document, never rebuilt - and a
  * replacement that is not ready yet keeps the previous drawing, inert, until
  * it is; then one move (../../cards/stageMoves: a slide for the arrows, a drop
  * for a close, else a crossfade) and one height easing. When the stack
@@ -334,7 +335,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // A past card (FI3-579) is read once when its entry comes to the front.
   const pastRead = usePastCard(card?.pastCardId);
   // The shown card's thread is read once, here, and so is the prepared
-  // successor's (below): its history decides the width it is drawn at.
+  // entry's (below): its history decides the width it is drawn at.
   const replyable = card !== undefined && !isHeldEntry(card) && cardTakesReplies(card);
   const cardId = card?.id;
   // The entry last open in front of the list. When the list returns because
@@ -481,10 +482,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   }, [maximized]);
   const [dragging, setDragging] = useState(false);
 
-  // A close brings up its successor by the stack's own rule, never the next
-  // arrow. The conversation prepares none.
+  // The card pointed at, else what a close brings up by the stack's own rule,
+  // never the next arrow. The conversation prepares no successor.
   const {
-    next: successor,
+    next: toPrepare,
     refused,
     view: candidateView,
     warm,
@@ -662,7 +663,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // One outcome for each selection that replaces a shown card, against what
   // the stage had prepared just before it (../../cards/stageMarks).
   const prepared = useRef<{ facts: PrepareFacts; windowShown: boolean }>({
-    facts: { successor: null, warm: null },
+    facts: { next: null, warm: null },
     windowShown: true,
   });
   const selected = useRef<{ card: string | null; outcome: string; how: string | null } | null>(
@@ -717,16 +718,16 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       : null;
   if (shownKey && shownReady) stage = revealSlot(stage, shownKey);
   if (stage !== slots) setSlots(stage);
-  const successorFacts: PrepareFacts["successor"] = successor
+  const nextFacts: PrepareFacts["next"] = toPrepare
     ? {
-        id: successor.id,
+        id: toPrepare.id,
         unprepared:
           refused ??
           (!candidateView
             ? "thread-pending"
             : candidateView.home === "in-place"
               ? "in-place"
-              : stage.warm?.id === successor.id
+              : stage.warm?.id === toPrepare.id
                 ? null
                 : stage.outgoing
                   ? "slot-busy"
@@ -735,7 +736,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     : null;
   useLayoutEffect(() => {
     prepared.current = {
-      facts: { successor: successorFacts, warm: stage.warm?.id ?? null },
+      facts: { next: nextFacts, warm: stage.warm?.id ?? null },
       windowShown,
     };
     const select = selected.current;

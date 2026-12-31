@@ -91,7 +91,7 @@ export type ViewFacts = {
 
 /**
  * An entry's place on the stage, the same arithmetic for the shown entry
- * and the successor the stage prepares: the thread ladder when its thread
+ * and the entry the stage prepares: the thread ladder when its thread
  * is open, else the card's own width (the captain's Q5 A: the host's size
  * from the body's facts and the author's hint, the saved minimum, then his drag).
  */

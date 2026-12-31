@@ -1,20 +1,22 @@
+import type { PanelPoint } from "@shared/personal/contracts";
 import type { FrameBridgeApi } from "@shared/plugins/bridge";
 import { PANEL_REST_ACTION, type PanelRest } from "@shared/plugins/panelActionIds";
+import { pageClock, REST_MS, type RestClock } from "@shared/plugins/restClock";
 
 /**
- * How long the pointer stays still on one task before the app hears it rests
- * there. A pointer crossing a list moves again well within this, so it
- * prepares nothing on its way.
+ * How old a rest is when the next move says it again. A window nobody has
+ * touched for a minute prepares nothing (`app/stage/atRest.ts`) and hears no
+ * move inside a frame, so a pointer that stirs on the row it was left on has
+ * to say so.
  */
-export const REST_MS = 50;
+export const TELL_AGAIN_MS = 30_000;
 
-type Clock = { after: (ms: number, run: () => void) => () => void };
-const pageClock: Clock = {
-  after: (ms, run) => {
-    const timer = setTimeout(run, ms);
-    return () => clearTimeout(timer);
-  },
-};
+type Box = NonNullable<Parameters<PanelPoint["peekTask"]>[0]>["box"];
+/** Hears which task the panel names, with its box (`createRowRest` `name`). */
+export type RestOn = (taskId: string | null, box?: Box) => void;
+type Place = { x: number; y: number };
+const holds = (box: Box, { x, y }: Place) =>
+  x >= box.left && x < box.right && y >= box.top && y < box.bottom;
 
 /**
  * Which task a panel's page rests on, so the window can prepare the card a
@@ -26,36 +28,54 @@ const pageClock: Clock = {
  * can tell. A press lets go of the named task before its click opens it, so
  * the last rest stands until that click has been made.
  */
-export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pageClock) {
-  let named: string | null = null;
-  /** The task the pointer is on, which a press is on even while the keyboard's focus names another. */
-  let under: string | null = null;
-  /** The task the window was last told of. */
+export function createRowRest(
+  send: (rest: PanelRest) => void,
+  clock: Pick<RestClock, "now" | "after"> = pageClock,
+) {
+  let named: { taskId: string; byKeyboard: boolean } | null = null;
+  /**
+   * The task the pointer is on and where it is drawn: a press is on it even
+   * while the keyboard's focus names another, or the panel, which names a row
+   * once, has let it go.
+   */
+  let under: { taskId: string; box: Box } | null = null;
+  /** The task the window was last told of, and when. */
   let told: string | null = null;
+  let toldAt = 0;
   let byKeyboard = false;
   let repeating = false;
   let down = false;
-  let stopWaiting = () => {};
+  /** A pointer's rest on what is named is under way. */
+  let settling = false;
+  let stopTimer = () => {};
+  const stopWaiting = () => {
+    settling = false;
+    stopTimer();
+  };
 
-  const tell = (by: "pointer" | "key" | "press", taskId = named) => {
+  const tell = (by: "pointer" | "key" | "press", taskId: string) => {
     stopWaiting();
-    if (taskId === null) return;
     told = taskId;
+    toldAt = clock.now();
     send({ taskId, by });
   };
   const settle = () => {
     stopWaiting();
     if (named === null || down) return;
-    if (byKeyboard) {
+    const { taskId } = named;
+    if (named.byKeyboard) {
       // A held arrow key sweeps the list as a moving pointer does.
-      if (!repeating) tell("key");
-    } else stopWaiting = clock.after(REST_MS, () => tell("pointer"));
+      if (!repeating) tell("key", taskId);
+    } else {
+      settling = true;
+      stopTimer = clock.after(REST_MS, () => tell("pointer", taskId));
+    }
   };
   /** After the event that let go: a click or key opens the task within that same event. */
   const letGoSoon = () => {
     stopWaiting();
     if (told === null || down) return;
-    stopWaiting = clock.after(0, () => {
+    stopTimer = clock.after(0, () => {
       told = null;
       send(null);
     });
@@ -63,25 +83,37 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
   const sweepEnded = () => {
     if (!repeating) return;
     repeating = false;
-    if (byKeyboard && named !== null && named !== told) settle();
+    if (named?.byKeyboard && named.taskId !== told) settle();
+  };
+  const moved = () => {
+    if (named === null) return;
+    const said = named.taskId === told && !settling;
+    if (said ? clock.now() - toldAt >= TELL_AGAIN_MS : !named.byKeyboard) settle();
   };
   return {
-    /** The panel named the task it is on, or none. */
-    name(taskId: string | null) {
-      named = taskId;
-      if (taskId !== null && !byKeyboard) under = taskId;
-      if (taskId === null) letGoSoon();
-      else if (taskId !== told) settle();
-      else stopWaiting();
+    /** The panel named the task it is on and that task's box, or none; a box alone is of something else pointed at. */
+    name(taskId: string | null, box?: Box) {
+      if (taskId === null) {
+        named = null;
+        if (box) under = null;
+        letGoSoon();
+        return;
+      }
+      named = { taskId, byKeyboard };
+      if (!byKeyboard) under = box ? { taskId, box } : null;
+      // Said again even of the task last told, which the window may have let go of since.
+      settle();
     },
-    /** The pointer moved, or the page scrolled under it. */
-    moved() {
-      if (named !== null && named !== told && !byKeyboard) settle();
-    },
-    /** The pointer reached something: what is named next, it names. */
-    pointing() {
-      byKeyboard = false;
+    moved,
+    /** The page scrolled: what is under the pointer now, it names again. */
+    scrolled() {
       under = null;
+      moved();
+    },
+    /** The pointer crossed to something at `place`, or left the page: what is named next, it names. */
+    pointing(place: Place | null) {
+      byKeyboard = false;
+      if (under && (place === null || !holds(under.box, place))) under = null;
     },
     keyDown(repeat: boolean) {
       byKeyboard = true;
@@ -91,24 +123,24 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
     },
     keyUp: sweepEnded,
     pressed() {
+      stopWaiting();
       byKeyboard = false;
-      tell("press", under ?? named);
+      // Never the keyboard's row, which this press is not on.
+      const at = under?.taskId ?? (named?.byKeyboard ? undefined : named?.taskId);
+      if (at !== undefined) tell("press", at);
       down = true;
     },
     released() {
       if (!down) return;
       down = false;
       if (named === null) letGoSoon();
-      else tell("pointer");
+      else tell(named.byKeyboard ? "key" : "pointer", named.taskId);
     },
   };
 }
 
 /** Follows the pointer and the keyboard in `doc` for `createRowRest`, telling the window over the bridge. */
-export function followRowRest(
-  doc: Document,
-  bridge: FrameBridgeApi,
-): (taskId: string | null) => void {
+export function followRowRest(doc: Document, bridge: FrameBridgeApi): RestOn {
   // A host that prepares nothing, such as a phone's, may not know the action.
   const rest = createRowRest((value) => {
     bridge.action(PANEL_REST_ACTION, value).catch(() => {});
@@ -118,9 +150,12 @@ export function followRowRest(
     kind: K,
     heard: (event: DocumentEventMap[K]) => void,
   ) => doc.addEventListener(kind, heard, { capture: true, passive: true });
-  hear("pointerover", rest.pointing);
+  const placeOf = (event: PointerEvent) => ({ x: event.clientX, y: event.clientY });
+  // React names an entered element as the pointer leaves the last one, so both are heard.
+  hear("pointerout", (event) => rest.pointing(event.relatedTarget ? placeOf(event) : null));
+  hear("pointerover", (event) => rest.pointing(placeOf(event)));
   hear("pointermove", rest.moved);
-  hear("scroll", rest.moved);
+  hear("scroll", rest.scrolled);
   hear("pointerdown", (event) => {
     if (event.button === 0) rest.pressed();
   });

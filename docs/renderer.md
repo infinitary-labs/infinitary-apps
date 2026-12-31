@@ -232,15 +232,17 @@ plus a populated Info document only during the same task’s tab visit and the t
 - **The card you point at** takes the prepared slot from the successor while the pointer or the keyboard rests on a Tasks row or a board tile whose card is put aside,
   since a press there comes sooner than a close (`stage/useEntryToPrepare.ts`, by `entryToPrepare`,
   `stage/entryView.ts`).
+  A task's key in a panel's words counts for none, since a press there opens the task's record or its project.
   A panel's page says when a rest counts (`frameRealm/rowRest.ts`), as the window hears no move inside a frame:
   once the pointer has been still on one row for 50 ms, with each move, row change or scroll starting that over;
   at once on the keyboard's focus, unless an arrow key is held;
   and at once as a button goes down.
-  So a sweep over many rows prepares nothing, and one card at a time is prepared.
+  The Tasks list scrolls in the window, which its page cannot hear, so the window holds a pointer's rest until that scroll has been still for 50 ms too.
+  So a sweep over many rows, by moving or by scrolling, prepares nothing, and one card at a time is prepared.
   The window finds the card by the rule the press itself follows (`putAsideCardOf`,
   `plugins/point/openTask.ts`) and holds which one it is (`plugins/point/pointedCard.ts`),
   through the press,
-  which lets go of its row before the card is shown.
+  which lets go of its row before the card is shown, and before the window has judged the press.
   Then, or once the row is left, the slot goes back to the successor.
   The card is prepared exactly as a successor is, on an empty stage too, where the card layer stands unseen meanwhile, and at once rather than after the shown card's moves.
 - **Leaving drawing** (`outgoing`): the entry that was on screen, kept inert and hidden from assistive technology in exactly the box it was shown in through its move; paging and replacements may hold it until the selected entry gets ready.
@@ -379,7 +381,12 @@ The page then releases once its markup is read: the scripts go back in order und
 It reports its drawing at once rather than on its next frame, because a hidden frame's frames are throttled, and its first two frames after the release settle the drawing rather than count as a live change.
 So scripts behave like `defer` in every card, prepared or not.
 
-The bounds stay where they were: one prepared card, chosen by the same rule; the ordinary document pair plus the same-task parked Info document; a closed card leaves at once; a new version, width or theme prepares afresh (the draw key); a hidden window drops the prepared page, and so does a window nobody has touched for a minute, which prepares again at the next pointer move, key, scroll, focus or press in a card's frame (`useAtRest`, `src/renderer/src/app/stage/atRest.ts`); the watchdog runs from the mount.
+The bounds stay where they were.
+One card is prepared, the one pointed at or else the successor (`entryToPrepare`), beside the ordinary document pair and the same-task parked Info document.
+A closed card leaves at once, and a new version, width or theme prepares afresh (the draw key).
+A hidden window drops the prepared page, and so does a window nobody has touched for a minute (`useAtRest`, `src/renderer/src/app/stage/atRest.ts`).
+That window prepares again at the next pointer move, key, scroll or focus, press in a card's frame, or rest on a panel's task.
+The watchdog runs from the mount.
 A prepared page that was refused or stopped is not shown as such: shown, the card mounts afresh, and Retry belongs to that mount.
 A prepared scripted card costs one more idle renderer process while it waits.
 Not held: animated GIF and WebP pictures, `<marquee>`, and `@starting-style` entrances.

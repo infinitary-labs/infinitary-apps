@@ -8,11 +8,15 @@ import { pressNotice } from "../presses";
  */
 export const PREPARED_REST_MS = 60_000;
 
+/** A panel's page says the pointer or the keyboard came to rest on a task (`restOnTask`, plugins/panelPoint.ts). */
+export const PAGE_RESTED = "infinitary-page-rested";
+
 /**
  * What counts as the captain using the window again. The page hears none of
- * these inside a card's frame: a press there counts through the frame's own
- * `pressed` notice (../presses), and a wheel over a card's body as the scroll
- * of the card's own scroller, which a capture listener on the window hears.
+ * these inside a frame: a rest on a panel's task counts as `PAGE_RESTED`, a
+ * press in a card through the frame's own `pressed` notice (../presses), and
+ * a wheel over a card's body as the scroll of the card's own scroller, which
+ * a capture listener on the window hears.
  */
 export const ACTIVITY_EVENTS = [
   "pointerdown",
@@ -21,6 +25,7 @@ export const ACTIVITY_EVENTS = [
   "wheel",
   "scroll",
   "focus",
+  PAGE_RESTED,
 ] as const;
 
 export type Clock = {

@@ -9,7 +9,7 @@ import {
   crewmateTimeZoneNote,
 } from "../pi/piResources";
 import { promptOrderArgs } from "../placed/placedSession";
-import { crewmateFoldersNote } from "../prompts/crewGuides";
+import { crewmateFoldersNote, withRadarMoment } from "../prompts/crewGuides";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import { LOCAL_MACHINE_ID, type SessionCompaction } from "../session/session";
@@ -267,10 +267,11 @@ export function directionsFor(
 ): string | undefined {
   const repoId = core.options.tasks.get(taskId)?.repoId ?? "";
   if (!core.options.knowledge) return undefined;
-  const block = renderDirections(
+  const standing = renderDirections(
     core.options.knowledge.directions.standing({ kind: "crewmate", taskId, repoId }),
   );
-  if (!block) return undefined;
+  if (!standing) return undefined;
+  const block = task?.builderText?.radar ? withRadarMoment(standing) : standing;
   return servesDirections(
     task?.directions,
     task?.session?.sessionId,

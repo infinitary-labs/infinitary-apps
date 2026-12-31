@@ -430,6 +430,10 @@ export function useFrameController(
   }, [insetWidth, insetHeight]);
 
   useEffect(() => {
+    controllerRef.current?.setFactsCut(spec.factsCut);
+  }, [spec.factsCut]);
+
+  useEffect(() => {
     controllerRef.current?.setMarkup(spec.markup);
   }, [spec.markup]);
 

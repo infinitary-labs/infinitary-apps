@@ -13,6 +13,7 @@ import {
   type ForgeCheckState,
   type ForgeComment,
   ForgeError,
+  type ForgeJob,
   type ForgeLocation,
   type ForgePull,
   type ForgePullOptions,
@@ -421,13 +422,15 @@ export class GitLabForge implements Forge {
       newestOnEachRef: true,
     });
     const items: ForgeCheck[] = [];
+    const jobs: ForgeJob[] = [];
     let complete = ofRequest.length < 100 && onHead.length < 100 && !unopened;
     for (const pipeline of counted) {
       const read = await this.pipelineChecks(pipeline, counted.length > 1);
       items.push(...read.items);
+      jobs.push(...read.jobs);
       complete &&= read.complete;
     }
-    return { items, complete };
+    return { items, complete, ...(change.batch ? { jobs } : {}) };
   }
 
   /** The project's pipelines GitLab reads running now, one read for the project. */
@@ -970,12 +973,16 @@ export class GitLabForge implements Forge {
     }
   }
 
-  /** A pipeline as checks: the pipeline itself, then each of its jobs (latest attempts only). */
+  /**
+   * A pipeline as checks: the pipeline itself, then each of its jobs (latest attempts only).
+   * `jobs` names the same jobs without the kind of pipeline a check's name may carry.
+   */
   private async pipelineChecks(
     pipeline: PipelineJson,
     several: boolean,
-  ): Promise<{ items: ForgeCheck[]; complete: boolean }> {
+  ): Promise<{ items: ForgeCheck[]; jobs: ForgeJob[]; complete: boolean }> {
     const what = pipelineKind(pipeline.ref);
+    const named: ForgeJob[] = [];
     const items: ForgeCheck[] = [
       {
         name: `pipeline #${pipeline.id} (${what})`,
@@ -1003,11 +1010,12 @@ export class GitLabForge implements Forge {
           event: pipeline.source,
           ref: pipeline.ref,
         };
+        named.push({ name: check.name, state: check.manual ? "pending" : check.state });
         items.push(several ? { ...check, name: `${check.name} [${what}]` } : check);
       }
-      if (jobs.length < 100) return { items: pipelineQueue(items), complete: true };
+      if (jobs.length < 100) return { items: pipelineQueue(items), jobs: named, complete: true };
     }
-    return { items: pipelineQueue(items), complete: false };
+    return { items: pipelineQueue(items), jobs: named, complete: false };
   }
 
   private read(path: string): Promise<unknown> {

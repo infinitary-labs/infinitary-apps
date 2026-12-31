@@ -610,6 +610,11 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
 
 - **Held before delivery, on one predicate.**
   A task lane is held while a typed cut-off stands on its account (`AccountHolds.cutOffHolds` in `src/core/orchestrator/idleAccountHolds.ts`, over `AccountVault.cutOff`): a refusal, a lost sign-in, or a spent allowance until the vault clears it at its reset.
+  It is held the same way while the account is paused,
+  or its reading says its allowance is used up with Keep going on credits off,
+  before any request is refused (`docs/quota.md`,
+  "An account that takes no turn");
+  a running turn then stops at its next safe point.
   The wakes below read the same predicate, so a lane is held exactly when the first mate has been told.
   A held lane is not attempted at all - no attempt spent, no backoff advanced, no session resumed.
   Every path that delivers a lane checks it: the idle boundary, the tick's sweep, a steer (which answers `recorded-held`: kept, goes out when the account answers again, and the first mate will hear it; a captain reply's card thread says so in its waiting line, `docs/card-threads.md`), a job's result, and a resume.
@@ -622,7 +627,16 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   A task whose crewmate runs on a computer that runs work is held while that computer is out of reach or back and not yet caught up (`CrewFacts.outOfReach`, read inside the same `laneHeld`), on every path above; a steer to its running turn answers `recorded-held` too, and goes into that turn once it is back (`docs/helper.md`, "The home's side").
   The boot's `resetInFlight` leaves such a task's in-flight rows in flight, because its turn went on there; once that computer is back and caught up, a row no turn there took goes back on the lane.
 - **A kept steer names its hold.**
-  A lane is held for one of several reasons: a cut-off on its account, its computer out of reach, an update, a move to another computer, a hand-over of files still crossing, or a cost limit on it or a task above it (`docs/usage.md`, "The cost limit").
+  A lane is held for one of several reasons:
+  a cut-off on its account,
+  its account paused,
+  its account's allowance used up,
+  its computer out of reach,
+  an update,
+  a move to another computer,
+  a hand-over of files still crossing,
+  or a cost limit on it or a task above it (`docs/usage.md`,
+  "The cost limit").
   `CrewFacts.laneHold` names which one, and `laneHeld` is only whether it names any.
   A first mate steer that answers `recorded-held` says that hold (`heldSteerText`), and for a cost limit the task it stands on and the card whose answer releases it, so a spending limit is never reported as an account that is not answering.
 - **A task on another computer is held by that computer's own account.**
@@ -653,7 +667,12 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   Each writes one `sort` row per task it names, with its facts (`rule:provider-cut-off`, `rule:provider-back`).
   A hold on one model goes out the same way, once per held model, with `model` in both wakes' facts and the model beside the account in their once-names (`<account>#<model>`), naming only the tasks on that model; its end - at its reset, or when a reading shows usage credits again - makes those lanes' kept rows due and delivers them.
 - **When it runs.**
-  On every tick, when a turn records a cut-off, when the vault records or clears one (`AccountVault.onCutOffChange`), and when a computer that runs work says anything new of its sign-ins (`DeviceSignIns`), so a held lane goes on the moment a fact changes rather than at the next tick.
+  On every tick,
+  when a turn records a cut-off,
+  when the vault records or clears one or an account is paused or resumed (`AccountVault.onCutOffChange`),
+  when an account's switches or reading change (`CrewSupervisor.reconcileCutOffs`),
+  and when a computer that runs work says anything new of its sign-ins (`DeviceSignIns`),
+  so a held lane goes on the moment a fact changes rather than at the next tick.
 - **Nothing moves a crewmate to another model on its own.**
   The first mate decides any re-routing with its own tools:
   a follow-up on another model for a refused or lost sign-in,

@@ -177,6 +177,19 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       needs: { "submitted-version": { ...pass, outputs: { version: "1.0.0" } } },
     },
   },
+  // The hourly check on an Android build on its way out (android-soak.yml, docs/android/soak-check.md).
+  ...(
+    [
+      ["Hourly", "schedule"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "android-soak.yml",
+    trigger,
+    scenario: {
+      github: { event_name, repository: releaseConfig.repository, ref: "refs/heads/main" },
+    },
+  })),
   // The App Store step's read-only preflight (app-store-preflight.yml, docs/ios.md "The preflight").
   {
     file: "app-store-preflight.yml",

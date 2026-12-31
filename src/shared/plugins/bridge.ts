@@ -8,6 +8,7 @@ import {
   cardAnswerSchema,
   cardQuestionsGapSchema,
 } from "../cardAnswers";
+import { noteDrawnSchema } from "../cardNotes";
 import type { CardSectionKind } from "../cardSectionName";
 import type { CardWidth } from "../cardWidth";
 import type { MoveKey } from "../keyboard";
@@ -306,6 +307,8 @@ export const framePictureSchema = z.object({
    * nearest heading before it (INF-7148). Absent when the card names neither.
    */
   where: z.string().min(1).max(FRAME_PICTURE_WHERE_MAX).optional(),
+  /** What is around it as it stands now, on a card whose own script draws (`noteDrawnSchema`). */
+  drawn: noteDrawnSchema.optional().catch(undefined),
 });
 export type FramePicture = z.infer<typeof framePictureSchema>;
 
@@ -424,6 +427,11 @@ export const frameAnnotationTargetSchema = z.object({
     })
     .refine((s) => s.endPart !== undefined || s.end > s.start)
     .optional(),
+  /**
+   * What is around the pick as it stands now, on a card whose own script draws. One past its bounds
+   * is left out, so a page never costs the captain the note.
+   */
+  drawn: noteDrawnSchema.optional().catch(undefined),
 });
 export type FrameAnnotationTarget = z.infer<typeof frameAnnotationTargetSchema>;
 
@@ -437,6 +445,8 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     focus: z.boolean(),
     /** Picked by keys in visual mode: after Queue, focus goes back to the words, not Point at. */
     keys: z.boolean().optional(),
+    /** The words selected, when the app's own lines are among them: the note quotes only the card's. No note keeps these. */
+    selected: z.string().min(1).max(240).optional(),
   }),
   z.object({ fm: fmMarker, type: z.literal("point-exit"), document: z.string() }),
   /** Visual mode ended in the frame (docs/keyboard.md, "Selecting words by keys"). */
@@ -699,6 +709,13 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type FrameMessage = z.infer<typeof frameMessageSchema>;
 
+/** The words a report's pick was made by selecting, for Copy and Hide selected words; undefined for a part pressed. */
+export function selectedWords(
+  report: Extract<FrameMessage, { type: "annotate" }>,
+): string | undefined {
+  return report.selected ?? (report.target.span && report.target.excerpt);
+}
+
 /**
  * Why the host refused a request, in a closed vocabulary the template can
  * branch on. Messages are for people; codes are the contract.
@@ -906,6 +923,8 @@ export type HostMessage =
     }
   /** The box the card's chrome holds over the document's top right, in CSS pixels. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "inset"; width: number; height: number }
+  /** The window cuts the card's body off: its fact strip takes one line (docs/card-authoring.md, "The fact strip"). */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "facts-cut"; cut: boolean }
   /**
    * A phone's Text Size reached a shown page (docs/ios.md, "Text size"): the factor its type tokens are the Mac's sizes
    * times, which only a phone's own rule reads. The Mac never sends it.

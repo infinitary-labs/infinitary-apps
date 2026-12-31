@@ -4,8 +4,13 @@ import {
   type CutOffClass,
   isAuthFailureMessage,
 } from "./authFailure";
-import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
+import {
+  CLAUDE_ACCESS_REFUSED_LINE,
+  type ClaudeAccessSource,
+  gatewayRefusalSchema,
+} from "./claudeAccess";
 import { type ReplyRefused, replyRefusedOf, replyRuleSaid } from "./customReplyRules";
+import { gatewayRefusalSaid } from "./gatewayRefusal";
 import { addressRefusalHost, refusedSignedOut } from "./gitRefusals";
 import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
@@ -546,6 +551,7 @@ export function plainProblemSaid(
   if (typed?.bypassWithheld) return saidPart("feedClaudeBypassWithheld");
   const rule = typed?.replyRefused && replyRuleSaid(typed.replyRefused);
   if (rule) return rule;
+  if (typed?.cutOff?.gateway) return gatewayRefusalSaid(typed.cutOff.gateway);
   if (typed?.cutOff?.class === "signed_out" && typed.access)
     return CLAUDE_ACCESS_REFUSED_LINE[typed.access];
   // A model held for usage credits is not the plan running out (docs/quota.md, "A hold on one model").
@@ -823,17 +829,21 @@ function typedClassOf(data: Record<string, unknown>): TypedFailure {
       class: cls,
       resetsAt,
       model,
+      gateway,
     } = cutOff as {
       class: CutOffClass;
       resetsAt?: unknown;
       model?: unknown;
+      gateway?: unknown;
     };
+    const refusal = gatewayRefusalSchema.safeParse(gateway);
     const access = data.access;
     return {
       cutOff: {
         class: cls,
         ...(typeof resetsAt === "number" ? { resetsAt } : {}),
         ...(typeof model === "string" && model ? { model } : {}),
+        ...(refusal.success ? { gateway: refusal.data } : {}),
       },
       ...(access === "organization" || access === "claude-settings" ? { access } : {}),
       ...(refused ? { refused } : {}),

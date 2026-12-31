@@ -117,7 +117,7 @@ export const SIGNS_OFF_DESCRIPTION = "Closes your answer as Done does.";
  * (`putOffRefusal`, `checkPutOffUntil`).
  */
 export const PUTS_OFF_DESCRIPTION =
-  "On your card whose captain's message asks to see it later: the moment, as an action's until.";
+  "On your card whose captain's message asks to see it later: the moment, as an action's until. On your plan card, when it asks to save the plan, kind word with backlog true.";
 
 /**
  * What a crewmate's settling line does (#454, the captain's pick on

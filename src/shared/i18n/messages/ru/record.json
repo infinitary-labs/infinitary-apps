@@ -1090,6 +1090,7 @@
   "recordPolicyThisTask": "Эта задача",
   "recordPushedBranch": "Отправлена ветка {change}.",
   "recordRecordedDetails": "Записанные подробности",
+  "recordReopenPlan": "Открыть план снова",
   "recordReplied": "Вы ответили в карточке «{title}»: {words}",
   "recordRepliedNoWords": "Вы ответили в карточке «{title}».",
   "recordRepliedNoWordsUntitled": "Вы ответили в карточке.",

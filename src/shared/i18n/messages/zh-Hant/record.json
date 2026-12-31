@@ -973,6 +973,7 @@
   "recordPolicyThisTask": "這項任務",
   "recordPushedBranch": "已推送分支 {change}。",
   "recordRecordedDetails": "記錄的詳細資料",
+  "recordReopenPlan": "重新開啟計畫",
   "recordReplied": "你在「{title}」下回覆：{words}",
   "recordRepliedNoWords": "你在「{title}」下回覆了。",
   "recordRepliedNoWordsUntitled": "你在一張卡片下回覆了。",

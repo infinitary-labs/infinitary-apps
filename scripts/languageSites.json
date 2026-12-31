@@ -210,6 +210,7 @@
           "ar-XB home/card-overlay-message-last-card",
           "ar-XB home/card-overlay-refused-last-card",
           "ar-XB home/card-overlay-waiting",
+          "ar-XB home/card-preview-note",
           "ar-XB home/card-refusal-same-body",
           "ar-XB home/card-picture-fit",
           "ar-XB home/card-picture-marks",
@@ -292,6 +293,7 @@
           "pl home/card-overlay-message-last-card",
           "pl home/card-overlay-refused-last-card",
           "pl home/card-overlay-waiting",
+          "pl home/card-preview-note",
           "pl home/card-refusal-same-body",
           "pl home/card-picture-fit",
           "pl home/card-picture-marks",
@@ -463,6 +465,7 @@
           "ar-XB home/language-record",
           "ar-XB home/load-clock",
           "ar-XB home/past-card-draft-starter",
+          "ar-XB home/past-card-risk-chart",
           "ar-XB home/projects-tab-added-focus",
           "ar-XB home/record-activity-ages",
           "ar-XB home/record-card-kinds",
@@ -491,6 +494,7 @@
           "en-XA home/language-record",
           "en-XA home/load-clock",
           "en-XA home/past-card-draft-starter",
+          "en-XA home/past-card-risk-chart",
           "en-XA home/projects-tab-added-focus",
           "en-XA home/record-activity-ages",
           "en-XA home/record-card-kinds",
@@ -520,6 +524,7 @@
           "pl home/language-record",
           "pl home/load-clock",
           "pl home/past-card-draft-starter",
+          "pl home/past-card-risk-chart",
           "pl home/projects-tab-added-focus",
           "pl home/record-activity-ages",
           "pl home/record-card-kinds",
@@ -689,7 +694,9 @@
       },
       {
         "on": [
+          "ar-XB home/card-maximize-slow-body",
           "ar-XB home/card-overlay-pager",
+          "pl home/card-maximize-slow-body",
           "pl home/card-overlay-pager"
         ],
         "issues": [
@@ -1068,6 +1075,7 @@
           "en-XA home/card-overlay-message-last-card",
           "en-XA home/card-overlay-refused-last-card",
           "en-XA home/card-overlay-waiting",
+          "en-XA home/card-preview-note",
           "en-XA home/card-refusal-same-body",
           "en-XA home/card-picture-marks",
           "en-XA home/card-press-input",
@@ -1372,6 +1380,7 @@
       },
       {
         "on": [
+          "en-XA home/card-maximize-slow-body",
           "en-XA home/card-overlay-pager"
         ],
         "issues": [

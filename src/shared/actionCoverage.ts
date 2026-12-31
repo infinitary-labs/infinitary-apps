@@ -190,6 +190,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own key or click on the first mate's turn, which no agent may end; nothing is set",
   ],
+  "inf:accounts:try-again": [
+    "consent",
+    "The captain's own Try again on an account an address refused; only their word ends a refusal, and it starts no sign-in",
+  ],
   "inf:firstmate:try-again": [
     "consent",
     "The captain's own click on a message whose turn they interrupted; nothing is set",

@@ -80,6 +80,7 @@ import {
   reasonOf,
   withdrawnOutcome,
 } from "./mergeOutcome";
+import { goesElsewhere, isOwnRequest, mergeElsewhereWords } from "./otherBranch";
 import { approveOnce } from "./outsideApproval";
 import {
   pinnedRequestRepo,
@@ -375,6 +376,17 @@ export class ChangeMerge {
           stop: "moved",
         };
       }
+    }
+    // Every merge reads where the task's own request goes, a project that merges by itself included:
+    // the host can move an open request onto another branch after it was approved.
+    const task = this.options.tasks.get(taskId);
+    const elsewhere =
+      task && checked && !target?.repoId && isOwnRequest(task, checked.change)
+        ? goesElsewhere(task, { ...checked.change, head: checked.change.headSha })
+        : undefined;
+    if (checked && elsewhere) {
+      const words = mergeElsewhereWords(elsewhere, checked.forge.label(checked.change));
+      return { ok: false, text: inSeatCommands(words.text), ...reasonOf(words.said) };
     }
     // Every merge reads it, an unapproved one sent on the captain's words included.
     const unpushed =

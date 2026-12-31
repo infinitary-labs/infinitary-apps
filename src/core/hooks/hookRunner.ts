@@ -8,7 +8,7 @@ import { asTaskProgram } from "../taskPrograms";
 import { endWindowsTree } from "../tasks/windowsTree";
 import { keptCopyPath, runLine } from "./hookCommand";
 import type { HookEnd } from "./hookWire";
-import { missingWindowsProgram } from "./windowsProgram";
+import { missingWindowsProgram, searchPathOnly } from "./windowsProgram";
 
 /**
  * Runs one approved hook (docs/hooks.md, "Where it runs"): its kept
@@ -88,7 +88,7 @@ export async function runHook(
     try {
       const options = {
         cwd: context.cwd,
-        env,
+        env: windows ? searchPathOnly(env) : env,
         stdio: ["pipe", "pipe", "pipe"] as ["pipe", "pipe", "pipe"],
         // Its own process group, so a hook ended early ends with every program it started.
         detached: !windows,

@@ -141,13 +141,16 @@ export type AllowWhy =
   | { reason: "once" }
   | { reason: "other-secret" }
   | { reason: "other-place" }
-  | { reason: "other-request" }
+  | { reason: "other-request"; of?: "project" }
   | { reason: "other-computer" }
-  | { reason: "replaced" }
+  | { reason: "replaced"; of?: "project" }
   | { reason: "asks-each" }
   | { reason: "ask-first" }
   | { reason: "reviewed" }
-  | { reason: "ended"; how?: "rule" | "changed" | "settings" };
+  | {
+      reason: "ended";
+      how?: "rule" | "changed" | "settings" | "project" | "project-settings" | "project-policy";
+    };
 
 export function allowWhySaid(why: AllowWhy): Said {
   switch (why.reason) {
@@ -162,11 +165,11 @@ export function allowWhySaid(why: AllowWhy): Said {
     case "other-place":
       return said("allowWhyOtherPlace");
     case "other-request":
-      return said("allowWhyOtherRequest");
+      return said(why.of === "project" ? "allowWhyOtherRequestProject" : "allowWhyOtherRequest");
     case "other-computer":
       return said("allowWhyOtherComputer");
     case "replaced":
-      return said("allowWhyReplaced");
+      return said(why.of === "project" ? "allowWhyReplacedProject" : "allowWhyReplaced");
     case "asks-each":
       return said("allowWhyAsksEach");
     case "ask-first":
@@ -177,6 +180,9 @@ export function allowWhySaid(why: AllowWhy): Said {
       if (why.how === "rule") return said("allowWhyEndedRule");
       if (why.how === "changed") return said("allowWhyEndedChanged");
       if (why.how === "settings") return said("allowWhyEndedSettings");
+      if (why.how === "project") return said("allowWhyEndedProject");
+      if (why.how === "project-settings") return said("allowWhyEndedProjectSettings");
+      if (why.how === "project-policy") return said("allowWhyEndedProjectPolicy");
       return said("allowWhyEnded");
   }
 }

@@ -259,6 +259,15 @@ export const signInChannels = {
     ]),
     response: z.union([accountViewSchema, signInStartedSchema]),
   },
+  // Try again on a refusal the row names (`gateway-refusal`): it ends on the
+  // captain's word, on the computer the second element names, with no sign-in.
+  "inf:accounts:try-again": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string(), DEVICE]),
+    response: okSchema,
+  },
   // A last element names the computer that runs work whose own account it
   // is (`computer-account-settings`): the change is made and saved there.
   "inf:accounts:remove": {

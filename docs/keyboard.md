@@ -950,7 +950,10 @@ Under a saved Vim or tmux preset (changed keys included), the cursor is the defa
 - Visual mode starts on a lit Point at part's first word, dragged words, the current find match selected whole, a click, or the first words at the top of the view; Enter or Tab opens the note popover, and after Queue, Cancel or Remove the cursor lands at the end of those words with focus on the card (`startCardCursorAtWordsEnd`).
 - Esc order, one press each: selected words to the cursor, the cursor hidden or left, close Find, leave the body for the card, restore a maximized card.
 - Leaving the card or body (the note popover, Find, command search, another card, tab or page, or a new revision) ends the mode; a pointer press ends the cursor and its click marks where the cursor starts next.
-- The bottom strip (`NextKeysHint.tsx`) shows `Cursor` or `Visual` lit with the preset's keys (leading with `Space` Pick, `⏎` Pick and next and option numbers when the cursor rests on an option, and `Esc` Back to the cursor in visual mode).
+- The next-keys strip (`NextKeysHint.tsx`;
+  "Where a hint stands") shows `Cursor` or `Visual` lit with the preset's keys (leading with `Space` Pick,
+  `⏎` Pick and next and option numbers when the cursor rests on an option,
+  and `Esc` Back to the cursor in visual mode).
 
 Only the window starts or moves the cursor and selection, with the bridge's `visual`, `cursor-key`, `cursor-scroll`, `cursor-question` and `move` messages, and only a trusted key or the window's own press moves or acts on them; the bridge posts only the box and closed mode/option/focus facts, never words (`docs/live-prototype-security.md`, "Selecting words by keys").
 The phone has no cursor or visual mode.
@@ -1080,7 +1083,13 @@ A window command may answer to two keys pressed one after the other, `⌘K S`: a
 Its first key holds ⌘ or ⌃, or is a plain key with `when: "not-typing"` (`G T`), so typing never starts one; only a window command takes two keys, because only the main process waits between them.
 The second key may be an arrow, held or not (`⌘K ⌘→`, `G ↓`), because the window takes a listed second key before anything else hears it.
 `followWindowCommands` takes a first key that starts one (`startsTwoKeys`) for the window, heard before the page or offered by a document outside typing ("Keys used when not typing"), and waits for the second with no time limit.
-While it waits, the page is told each pair that may follow (`nextKeys`, the `inf:keyboard:next` push) and shows the next-keys hint, a quiet strip at the window's bottom listing each next key and its command's words; the push says null once the wait ends.
+While it waits,
+the page is told each pair that may follow (`nextKeys`,
+the `inf:keyboard:next` push) and shows the next-keys hint,
+a quiet strip at the window's bottom,
+or above a message box that stands there ("Where a hint stands"),
+listing each next key and its command's words;
+the push says null once the wait ends.
 The window hears the second key in `before-input-event`, whichever place the first was in: a listed key runs its pair once (`secondKeyCommand`) and reaches nothing else, and any other key ends the wait and acts as it would have, so a mismatch never swallows input.
 A key pressed after a not-typing first key but before that key's offer landed reached its document before the wait began, so the wait hears it at its own offer instead, the same way.
 Such a key that is also an anywhere key, as Emacs on Linux's Ctrl+B after Ctrl+X, reaches the document too when it is one of the pairs that first key starts, so the pair runs at its offer instead of the anywhere command running at its press; right after a Ctrl+X cut in a text field, it therefore does nothing there.
@@ -1239,16 +1248,37 @@ Settings → Appearance's Size row writes the keys Make everything larger and Ma
 The app menu shows the size keys, Check for Updates…'s, Settings…'s, Keyboard Settings…'s and What’s New's keys through `menuAccelerator`.
 Every hint reads the installed map, the same keys the window resolves.
 
+### Where a hint stands
+
+The key reminder, the next-keys hint and the cursor's keys draw in one box (`KeyHintBox`, `src/renderer/src/app/KeyHintBox.tsx`), which never covers the message box.
+It stands at the bottom of the window where 64 px or more are free under the message box and its notices, in Settings, and over a maximized card, which has no message box.
+With less room, as in a laptop's window (`docs/renderer.md`, "Short windows"), it stands above the box in one 28 px row as wide as its words, centred on the box.
+There it takes the line of the last choice,
+which fades out while the hint shows;
+where the first mate's reply shows on that line,
+the hint takes the line of the captain's own words over it,
+so the reply stays in sight.
+A list of keys too long for one row takes two and may cover the pager's count.
+The box moves nothing: the message box, the counter and the card keep their places while it shows.
+`tests/e2e/laptop-card-height.spec.ts` checks both places.
+
 ### The key reminder
 
 A hint shows its key before a click, and only to someone who waits on the control, so a person who clicks quickly never learns it.
-The key reminder names it after the click (design skill `components/core/KeyReminder.prompt.md`): a mouse click on a control whose command has a key shows, at the bottom of the window, the key the control's own label shows and the command's words, for about five seconds (`--hold-key-reminder`), fading in and out over `--dur-fast`.
+The key reminder names it after the click (design skill `components/core/KeyReminder.prompt.md`):
+a mouse click on a control whose command has a key shows,
+at the bottom of the window,
+the key the control's own label shows and the command's words,
+for about five seconds (`--hold-key-reminder`),
+fading in and out over `--dur-fast`;
+where the message box stands there,
+it takes the line above the box ("Where a hint stands").
 A key that works only when not typing reads "when not typing" beside it, as Q does for Put aside under Vim keys.
 `useCommandKeys` marks each control with its command while the command has a key (`data-key-command`), and one listener in the window (`KeyReminder`) hears the click.
 Only a pointer's click shows it: Enter or Space on a button, a command's own key, command search and a script's click show nothing, and neither does a control marked off.
 Any key or another press takes it away at once, and a click on another control with a key shows that one instead.
 It gives way to the line that says the disk did not confirm a change (`docs/composer.md`, "Recall and a failed send"), which the same click can bring to the same place.
-It takes no pointer and no focus, nothing moves for it, and a screen reader skips it, since the control already names its key.
+It takes no pointer and no focus, neither the message box nor the card moves for it, and a screen reader skips it, since the control already names its key.
 It shows on home and in Settings alike, and for a control inside a panel's own page, such as the task board's Backlog, Done, 7d, Dropped and a tile's ⋯.
 The window does not hear a click inside a panel's frame, so each of the page's keys (`PanelProps.keys`) carries the same mark under the command's id in its manifest, and the page's runtime (`followKeyClicks`, `src/renderer/src/frameRealm/keyClicks.ts`) tells the window of a mouse click on a marked control by one panel action, `keys.clicked`.
 The window answers it only while that page's frame holds focus, as for any of its gestures, and names the command under the page's own panel (`panel:<panel>/<command>`), so a page shows only its own commands' keys; a crewmate's draft of a panel gets no answer.

@@ -207,6 +207,7 @@ Voir [Connaissances](/fr/knowledge/#tell-your-first-mate-about-yourself).
 
 Une carte qu’un équipier apporte avant de construire quelque chose de plus important, et qui ne pose que les questions qu’il vous revient de trancher.
 **Approuver et construire** lance le travail, et **Garder pour plus tard** conserve le plan pour la suite.
+Appuyez sur **Rouvrir le plan** sur un plan gardé, ou demandez-le, et la même carte revient avec vos réponses précédentes déjà sélectionnées.
 Voir [Ce que vous pouvez demander](/fr/what-you-can-ask-for/#a-plan-before-building).
 
 ### Sites privés {#private-sites}

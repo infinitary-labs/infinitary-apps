@@ -1391,6 +1391,7 @@
   "settingsHooksProblemMatcher": "マッチャーが Infinitary の読み取れるパターンではないため、すべての呼び出しを停止します。",
   "settingsHooksProblemNoCommand": "コマンドが指定されていないため、対象のすべての呼び出しを停止します。",
   "settingsHooksProblemNotAbsolute": "実行するプログラムかスクリプトが絶対パスではないため、対象のすべての呼び出しを停止します。",
+  "settingsHooksProblemShell": "shell フィールドが Infinitary の使わない bash 以外のシェルを指定しているため、対象のすべての呼び出しを停止します。",
   "settingsHooksProblemTimeout": "制限時間が 1 秒から 10 分の範囲にないため、対象のすべての呼び出しを停止します。",
   "settingsHooksProblemWorkingCopy": "プロジェクトのフォルダにあるファイルを実行するため、対象のすべての呼び出しを停止します。",
   "settingsHooksReadFile": "読む",
@@ -1449,6 +1450,7 @@
   "settingsIntegrationsConnectionsLead": "一等航海士と乗組員がどのコンピュータからでも届くその他の先です。",
   "settingsIntegrationsConnectionsTitle": "接続",
   "settingsIntegrationsCopying": "コピー中...",
+  "settingsIntegrationsCouldNotConnect": "接続できませんでした",
   "settingsIntegrationsData": "データ",
   "settingsIntegrationsDestructive": "破壊的",
   "settingsIntegrationsDirectionYesCount": {
@@ -1515,7 +1517,6 @@
   "settingsIntegrationsTaskYesesNote": "それぞれ、そのタスクが開いている間有効で、その作業を引き継ぐタスクにも引き継がれます。",
   "settingsIntegrationsThroughCli": "GitHub CLI 経由",
   "settingsIntegrationsTitle": "連携",
-  "settingsIntegrationsUnreachable": "接続できませんでした",
   "settingsIntegrationsUseOnUnread": "読み取れませんでした。もう一度選んでください",
   "settingsIntegrationsYourPanel": "あなたのパネル",
   "settingsKeepHomeBoth": "{home} と {other} が、同じ番号の一等航海士を実行していると伝えています。",
@@ -1993,6 +1994,7 @@
   "settingsPhoneSignInAction": "サインイン",
   "settingsPhoneStoppedThere": "{reason}連携は、{home} の「設定 → 自動化」で選び直してください。",
   "settingsPhoneTodayPartial": "今日はまだ途中です",
+  "settingsPhoneTryAgainOrSignIn": "再試行またはサインイン",
   "settingsPhoneUsageThere": "最近のタスクと各モデルの詳細は、{home} の「設定 → 使用量」にあります。",
   "settingsPhoneUseOnThere": "この連携の使用先にこのルールのプロジェクトが含まれていないため、イベントを読みません。{home} の「設定 → 連携」で使用先を変更してください。",
   "settingsPlaceMissing": "このコンピューターには「{setting}」の設定はありません。",
@@ -2151,14 +2153,58 @@
   "settingsProjectsBatchAnswerRuleNote": "どちらの回答もルールを満たしません。どちらも一括プルリクエストの中身を変えます。",
   "settingsProjectsBatchAnswerYourself": "自分で対応する",
   "settingsProjectsBatchBranch": "一括プルリクエストのブランチ名",
+  "settingsProjectsBatchBranchAddFirst": "先に {name} を追加",
+  "settingsProjectsBatchBranchAddFirstNote": "乗組員が古い名前の隣に追加します。それがマージされるまで一括プルリクエストは {before} のままで、古い名前はどの一括プルリクエストにも必要なくなったら取り除かれます。",
+  "settingsProjectsBatchBranchAdding": "{key} がルールに {name} を追加するまで、一括プルリクエストは {before} のままです。",
+  "settingsProjectsBatchBranchAskAgain": "もう一度頼む",
   "settingsProjectsBatchBranchBlocked": "プロジェクトに {branch} というブランチがあり、Git ではその下に別のブランチを作れません。別の名前を選んでください。",
+  "settingsProjectsBatchBranchBoth": {
+    "plural": "count",
+    "other": "{count} 件のチェックのファイルに両方の名前があります。"
+  },
   "settingsProjectsBatchBranchChecks": "{before} という名前のブランチでだけ始まるチェックには、ルールに {name} を追加する必要があります。",
+  "settingsProjectsBatchBranchClosed": "{key} はマージされずに閉じたため、一括プルリクエストは {before} のままです。",
+  "settingsProjectsBatchBranchFileOn": "{path}（{branch} ブランチ）",
+  "settingsProjectsBatchBranchFilesUnread": "プロジェクトのファイルを読み取れなかったため、一括プルリクエストは {before} のままで、名前は保存されませんでした。プロジェクトに接続できるようになったら、もう一度お試しください。",
   "settingsProjectsBatchBranchInvalid": "{name} で始まるブランチは Git で使えません。acme/batch- のように、英数字、ハイフン、1つずつのスラッシュを使ってください。",
+  "settingsProjectsBatchBranchKeep": "{name} のままにする",
+  "settingsProjectsBatchBranchMoreFiles": {
+    "plural": "count",
+    "other": "ほか {count} 件"
+  },
+  "settingsProjectsBatchBranchNamed": {
+    "plural": "count",
+    "other": "{count} 件のチェックのファイルにまだ {name} があります。"
+  },
+  "settingsProjectsBatchBranchNamedElsewhere": "{name} を含むチェックのファイルはありませんが、ほかのファイルにはあります。",
+  "settingsProjectsBatchBranchNoChange": "変更なし",
+  "settingsProjectsBatchBranchNotSaved": "まだ保存されていません。",
   "settingsProjectsBatchBranchNote": "新しい一括プルリクエストのブランチはこの名前で始まり、重複しないようにアプリがコードを付け加えます。すでに開いている一括プルリクエストのブランチは変わりません。",
+  "settingsProjectsBatchBranchOpenTask": "{key} を開く",
+  "settingsProjectsBatchBranchOthersHide": {
+    "plural": "count",
+    "other": "ほかの {count} 件のファイルを隠す"
+  },
+  "settingsProjectsBatchBranchOthersShow": {
+    "plural": "count",
+    "other": "ほかの {count} 件のファイルを表示"
+  },
   "settingsProjectsBatchBranchPreview": "次の一括プルリクエストのブランチは {branch} のようになります。",
+  "settingsProjectsBatchBranchRemoving": {
+    "plural": "count",
+    "other": "{key} が {count} 件のチェックのファイルから {name} を取り除いています。"
+  },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} がプロジェクトのファイルから {name} を取り除いています。",
+  "settingsProjectsBatchBranchRules": "古い名前に結び付いたチェック",
   "settingsProjectsBatchBranchShared": "プロジェクトに {branch} というブランチがあり、同じ文字で始まりますが、一括プルリクエストのものではありません。ほかのブランチと始まりが重ならない名前を選んでください。",
+  "settingsProjectsBatchBranchShort": {
+    "plural": "count",
+    "other": "{count} 件のチェックのファイルにまだ {name} がないため、一括プルリクエストは {before} のままです。"
+  },
   "settingsProjectsBatchBranchTasks": "{start} で始まるブランチは乗組員の作業用です。別の名前を選んでください。",
   "settingsProjectsBatchBranchUnread": "プロジェクトのブランチを読み取れなかったため、名前は保存されませんでした。プロジェクトに接続できるようになったら、もう一度お試しください。",
+  "settingsProjectsBatchBranchUseNow": "今すぐ使う",
+  "settingsProjectsBatchBranchUseNowNote": "次の一括プルリクエストから使います。古い名前に結び付いたチェックは、ルールに両方が入るまで実行されません。",
   "settingsProjectsBatchChanges": "差し戻す変更",
   "settingsProjectsBatchCheckingFix": "{key} の修正を承認する前に、その修正を含めてチェックを実行しています。合格すれば、修正を承認するとこの一括プルリクエストがそのままマージされます。",
   "settingsProjectsBatchCheckingFixFailed": "{key} の修正を承認する前に、その修正を含めたチェックの一部が失敗しました。",
@@ -2569,8 +2615,12 @@
   "settingsSecretsAdd": "シークレットを追加",
   "settingsSecretsAddedWithProgram": "プログラムと一緒に追加",
   "settingsSecretsAllowedBySetting": "あなたの設定で許可",
+  "settingsSecretsAllowedForItsProject": "そのプロジェクトで許可済み",
+  "settingsSecretsAllowedForItsProjectOn": "{computer} でそのプロジェクトに許可済み",
   "settingsSecretsAllowedForItsTask": "そのタスクで許可済み",
   "settingsSecretsAllowedForItsTaskOn": "{computer} でそのタスクに許可済み",
+  "settingsSecretsAllowedForProjectRow": "{project} のどのタスクのどのプログラムでも使えます",
+  "settingsSecretsAllowedForProjectUsed": "最終使用: {when}",
   "settingsSecretsAllowedForTaskRow": "「{task}」内のどのプログラムでも {secrets} を使えます",
   "settingsSecretsAllowedForTaskRowOn": "{computer} 上の「{task}」内のどのプログラムでも {secrets} を使えます",
   "settingsSecretsAlwaysConfirm": "{name} を「常に許可」にして、乗組員が実行するどのプログラムも確認なしで使えるようにします。",
@@ -2680,6 +2730,10 @@
   "settingsSecretsNotRequested": "まだリクエストされていません",
   "settingsSecretsOnlyThere": "{mac} の設定でのみ行えます。",
   "settingsSecretsPermissionsRecovery": "権限の復元が必要です",
+  "settingsSecretsProjectsStatus": {
+    "plural": "count",
+    "other": "{count} 件のプロジェクトで許可\u2003{status}"
+  },
   "settingsSecretsProtected": "保護されたシークレット",
   "settingsSecretsReading": "シークレットを読み込み中…",
   "settingsSecretsRecoveredAt": "復元日時：{at}",
@@ -2883,6 +2937,8 @@
   "settingsSubscriptionsFirstmateAccountLabel": "一等航海士のアカウント",
   "settingsSubscriptionsFirstmateAccountTag": "航海士",
   "settingsSubscriptionsFirstmateAccountTagTitle": "一等航海士はこのアカウントで動いています",
+  "settingsSubscriptionsGatewayHoldLabel": "アドレスが拒否",
+  "settingsSubscriptionsGatewayHoldText": "作業は一時停止中です。{refusal}{way}",
   "settingsSubscriptionsHeading": "AI サブスクリプション",
   "settingsSubscriptionsKindSubscription": "サブスクリプション",
   "settingsSubscriptionsMenuCheckModels": "新しいモデルを確認",

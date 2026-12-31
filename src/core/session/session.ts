@@ -274,6 +274,8 @@ export type { PersistentSelection };
 
 export type SessionSpec = {
   homeSource?: SourceIdentity;
+  /** The computer it runs on adds no Infinitary source facts: the task's project is not the app. */
+  withoutSource?: true;
   /**
    * The machine the session runs on (D-11): "local" for this Mac, or a
    * computer that runs work by its device id, which only that computer's

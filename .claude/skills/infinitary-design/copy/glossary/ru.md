@@ -23,7 +23,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | account | аккаунт | The everyday word, as Google and most services say it. |
 | action (an integration action) | действие | |
 | administrative template (Windows) | административный шаблон | Windows' own Russian word; the Group Policy editor's folder is «Административные шаблоны». |
-| administrator password | Пароль администратора | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Пароль администратора | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | совет | The Advise button: "Посоветовать". |
 | adviser (the model an Advise press asks) | советник | On its finding card's Advice block. |
 | agent plugins | плагины агента | Only the plugins turned on in the person's coding agent; a panel stays "панель". |

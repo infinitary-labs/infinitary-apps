@@ -231,8 +231,9 @@ Déjala vacía para usar la rama predeterminada del proyecto.
 Un nombre que no es una rama donde vive el proyecto se rechaza, y el trabajo no empieza desde otra rama.
 Una solicitud de incorporación que apuntes a otra rama sigue apuntando allí.
 Cuando nombras una rama para un solo trabajo, esa tarea empieza desde ella y su cambio va a ella.
+Un plan que apruebas puede nombrar una para cada parte: la tarjeta del plan la muestra bajo esa parte, y al aprobar el plan se crea la rama que el plan indica como nueva.
 Ese cambio abre su propia solicitud de incorporación y se fusiona por separado cuando lo apruebas, aunque el proyecto fusione en lotes.
-Los detalles de la tarea y su tarjeta de fusión nombran esa rama.
+Los detalles de la tarea nombran esa rama, y cada tarjeta de fusión nombra la rama a la que va su cambio.
 **Adónde van los cambios** ofrece:
 
 - **solicitudes de incorporación de cambios**: cada cambio se ofrece como una solicitud de incorporación de cambios en GitHub, GitLab o Bitbucket.

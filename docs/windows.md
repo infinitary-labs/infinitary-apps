@@ -29,7 +29,11 @@ The Start menu entry carries the app's identity (its AppUserModelID), `appId` fr
 A run from source takes the development flavor's identity, with `.dev` after it, so it never stands in for the installed app.
 At its end the installer opens the app through that Start menu entry (electron-builder's `runAfterFinish`, a shell open of the shortcut), so Explorer starts the app as the Start menu does, never the installer.
 Removing Infinitary in Windows Settings keeps the saved work: `deleteAppDataOnUninstall` is false, so tasks, settings and sign-ins stay in `%APPDATA%\infinitary` for a later install.
-Nothing the app does afterwards needs administrator rights either: every link the app makes to a folder is a junction, which a standard account may make, where a folder symlink would need Developer Mode (`folderLinkType` in `src/core/platform.ts`).
+Nothing the app does afterwards needs administrator rights either:
+every link the app makes to a folder of its own accord is a junction,
+which a standard account may make,
+where any other link would need Developer Mode (`folderLinkType` in `src/core/platform.ts`).
+A task moved to the PC may bring links a crewmate or the project made, and what such an account may not make arrives as a small file instead (`docs/helper/moved-links.md`).
 The projects folder links an adopted project that way (`src/core/workspace/repoRegistry.ts`), and so does a Claude crewmate's staged skills: its working copy's, its personal ones and the runbooks' (`src/core/claude/claudeProjectResources.ts`).
 The inbox's one-click link for `infinitary-axi` goes into `/usr/local/bin`, a folder Windows does not have, so Settings offers no link there and shows the command's full path.
 
@@ -147,7 +151,7 @@ Secrets work on Windows as on a Mac or Linux computer (`docs/secrets.md`): the i
 The root and the rules' head live in Windows Credential Manager,
 for this person on this PC alone,
 under `Infinitary Secrets/root` and `Infinitary Secrets/authority-head`,
-with the check on what tasks may use under `Infinitary Secrets/task-uses-head`,
+with the check on what tasks may use under `Infinitary Secrets/task-uses-head` and on what projects may use under `Infinitary Secrets/project-uses-head`,
 which Credential Manager lists under Windows Credentials.
 Each allow is confirmed with Windows Hello, or with the person's Windows password where Hello is off.
 Where Hello is off and the account has no password, that dialog can confirm nobody: once the person presses OK there with nothing typed, Settings and the card say to set a password until the app quits or one is set (`docs/secrets.md`, "On a computer that cannot confirm you").

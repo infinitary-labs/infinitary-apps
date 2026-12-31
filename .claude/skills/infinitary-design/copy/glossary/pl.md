@@ -23,7 +23,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | account | konto | |
 | action (an integration action) | działanie | |
 | administrative template (Windows) | szablon administracyjny | Windows' own Polish word; the Group Policy editor's folder is „Szablony administracyjne”. |
-| administrator password | Hasło administratora | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | Hasło administratora | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | porada | The Advise button: "Doradź". |
 | adviser (the model an Advise press asks) | doradca | On its finding card's Advice block. |
 | agent plugins | wtyczki agenta | Only the plugins turned on in the person's coding agent; a panel stays "panel". |

@@ -15,6 +15,8 @@ import type { AwayCopy } from "@shared/placement";
 import { moveOutOfReachSaid } from "@shared/recordBar";
 import {
   CHECKED_FILES_MAX_PER_ORDER,
+  followProjectOrder,
+  movedAddressOrder,
   SOURCE_REF_FROM,
   type WorkingCopyBase,
   type WorkOrderChannel,
@@ -269,7 +271,7 @@ export class PlacedCopies {
     const orderId = committed?.orderId ?? `prepare:${taskId}:${this.options.now()}`;
     // A preparation receipt for the former address must not answer this request.
     const routeOrder = moved
-      ? `${orderId}:origin:${createHash("sha256").update(project.origin).digest("hex")}`
+      ? movedAddressOrder(orderId, createHash("sha256").update(project.origin).digest("hex"))
       : orderId;
     if (moved && !this.followsProjectAddress(deviceId))
       throw new ComputerBehindError(
@@ -413,7 +415,7 @@ export class PlacedCopies {
     const answer = await this.ask(deviceId, "inf:working-copy:prepare", [
       {
         task: taskId,
-        orderId: `follow-project:${randomUUID()}`,
+        orderId: followProjectOrder(randomUUID()),
         project: { origin: withoutSignIn(origin) },
         branch: record.branch,
         ...(from ? { workingBranch: from } : {}),

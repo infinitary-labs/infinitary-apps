@@ -1051,6 +1051,7 @@
   "recordPolicyThisTask": "Cette tâche",
   "recordPushedBranch": "Branche {change} poussée.",
   "recordRecordedDetails": "Détails enregistrés",
+  "recordReopenPlan": "Rouvrir le plan",
   "recordReplied": "Vous avez répondu sous « {title} » : {words}",
   "recordRepliedNoWords": "Vous avez répondu sous « {title} ».",
   "recordRepliedNoWordsUntitled": "Vous avez répondu sous une carte.",

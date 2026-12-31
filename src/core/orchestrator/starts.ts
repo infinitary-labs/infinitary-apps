@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync } from "node:fs";
 import type { AttachmentRef } from "@shared/attachments";
+import type { GatewayRefusal } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
+import { gatewayCannotStartText, gatewayRefusalText } from "@shared/gatewayRefusal";
 import { type Said, said, saidLine, saidPart } from "@shared/i18n/said";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import type { TASK_CARD_VIA } from "@shared/provenance";
@@ -103,6 +105,7 @@ export function downgradeLine(
   title: string,
   served: RouteResult["bucket"],
   routed: Pick<RouteResult, "bucket" | "withheld" | "picturesUnread">,
+  gateway?: GatewayRefusal,
 ): string {
   const lead = `"${title}" is ${routed.bucket === "premium" ? "an" : "a"} ${levelName(routed.bucket)} task on ${levelModel(served)}`;
   const withheld = routed.withheld;
@@ -114,6 +117,8 @@ export function downgradeLine(
   }
   const name = catalogEntry(withheld.provider)?.name ?? "Its provider";
   const held = `${lead}. ${name}'s ${levelModels(routed.bucket)} are paused`;
+  if (withheld.reason === CUT_OFF_SIGNED_OUT && gateway)
+    return `${lead}. ${gatewayRefusalText(gateway)}`;
   if (withheld.reason === CUT_OFF_SIGNED_OUT) return `${held} until you sign in again.`;
   if (withheld.reason === CUT_OFF_REFUSED) return `${held} while ${name} refuses your sign-in.`;
   if (isClientIssueReason(withheld.reason))
@@ -653,9 +658,14 @@ export class CrewStarts {
       // Never silently downgrade intelligence (P7): a task served from a
       // lesser bucket than it called for says so in the feed.
       if (routed?.servedBucket && isDowngrade(routed.bucket, routed.servedBucket)) {
+        const withheld = routed.withheld;
+        const gateway =
+          withheld && !withheld.place
+            ? this.core.options.accounts?.gatewayRefusal?.(withheld.provider)
+            : undefined;
         this.core.options.broadcastEvent({
           type: "firstmate_note",
-          text: downgradeLine(title, routed.servedBucket, routed),
+          text: downgradeLine(title, routed.servedBucket, routed, gateway),
         });
       }
       // The account-selection step (broker phase 4): one rule on every computer
@@ -683,6 +693,8 @@ export class CrewStarts {
         !accountId &&
         this.core.options.accountlessServes?.(routedModel) !== true
       ) {
+        const gateway = this.core.options.accounts.gatewayRefusal?.(routedModel.provider);
+        if (gateway) throw new Error(gatewayCannotStartText(gateway));
         throw new Error(
           "No eligible account can serve the selected model now. Check your accounts and their allowance in Settings → Intelligence.",
         );

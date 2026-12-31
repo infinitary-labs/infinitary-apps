@@ -1051,6 +1051,7 @@
   "recordPolicyThisTask": "Esta tarea",
   "recordPushedBranch": "Rama {change} enviada.",
   "recordRecordedDetails": "Detalles registrados",
+  "recordReopenPlan": "Reabrir el plan",
   "recordReplied": "Respondiste en «{title}»: {words}",
   "recordRepliedNoWords": "Respondiste en «{title}».",
   "recordRepliedNoWordsUntitled": "Respondiste en una tarjeta.",

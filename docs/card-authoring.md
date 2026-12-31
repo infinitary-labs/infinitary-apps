@@ -252,6 +252,13 @@ the close names its question as one that went unanswered (`docs/task-record.md`,
 Authors set no reminder of their own for a put-off.
 While a card is put off, `emit_card` under its id is refused, so it never comes back before its moment.
 
+The word kind takes one flag, `backlog`, which is a plan's **Save and defer** ("The handoff" below).
+The write that keeps such a put-off also moves the card's own task back to the backlog, and the task's Start raises the card (`PutOffs.savedOn`), so the put-off is the one record that a plan is saved.
+`emit_card` refuses the flag off a crewmate's own plan card.
+Unlike any other put-off it gives back no answer that gave a consent (`allows.when`): a permission is asked again.
+The raised card waits for the captain in every Decision cards setting.
+An older home reads the flag as a plain word put-off, and a card an older computer wrote carries no `until`, so its save closes the plan and the first mate files a build for it.
+
 The captain's words can put a card off too: when their reply under a card asks to see it later, its author answers naming their message with `puts_off`, and the host keeps the same put-off a click keeps, with no Not until choice on the card (`docs/card-threads.md`, "Put off by your reply").
 
 ## The host's settle facts
@@ -268,6 +275,8 @@ The strip is at most two parts: the status line, and under it what needs the cap
   For the keyboard a state with such words is a Tab stop, by itself or through the link its words hold, and while it holds focus the same words show on a line under the states (`data-rest`), which never moves the reference.
   At the line's far end stands the quiet reference:
   the project (or "Default workspace"),
+  the branch the change goes into (`docs/forge.md`,
+  "A task's own branch"),
   the PR number as a link for the change the card offers (its completion offer or merge review,
   else the task's current change),
   the lines the offered change adds and deletes (`+128 −42`,
@@ -351,6 +360,9 @@ The strip is at most two parts: the status line, and under it what needs the cap
   A strip that is one status line starts the buttons' row when it fits there: its frame reports the width its facts take on one line (`resize`'s `line`, `src/shared/plugins/frameScript.ts`),
   `ResponseCard` gives the strip that width, and the row wraps unless it and the buttons all fit, so a strip with more facts, or with something that needs the captain,
   keeps the card's full width above the buttons.
+  In a card whose body would scroll with the facts whole, the strip takes one line (`useBodyWouldScroll`, `src/renderer/src/cards/bodyWouldScroll.ts`; the bridge's `facts-cut`):
+  the states stay whole, the change's name is cut with an ellipsis before its line counts, and the project's name, the change's whole name and the rest show on rest and focus.
+  With under 120 px left for the change's name, the change takes one line of its own under the states.
   It takes the merge line out of that strip (`splitMergeClosesLine`): that the merge closes the task is the merge button's note on rest, and that the task continues stands before the buttons,
   on a line above them when the row is too narrow.
   A past card shows the body whole, strip last, and the phone draws the same strip with the merge line above its own buttons.
@@ -409,7 +421,7 @@ The headline and the revised line give way by the chart's width.
 The body carries the app's spacer at its start (`INSET_SPACER`), floated right and as big as the chart's box over the body, which the stage measures and sends the frame (the bridge's `inset`, as `--inf-inset-width` and `--inf-inset-height`), so Why and What changed flow around the chart.
 From the third heading on - Before, After and every section below - each heading clears the spacer (`CARD_INSET_STYLE`), so those take the body's whole width.
 A body the stage prepares before its chrome joins keeps clear of the box a one-line headline leaves (`riskBodyInset`), so the body keeps one document when the chrome arrives.
-The chart scrolls away with the top of the body, clipped at the headline's top.
+The chart stands in the card's one scroller beside the headline, so it scrolls away with it.
 
 **Reading it.**
 Each dot is a target and a Tab stop of its own, in the radar's order, right after the card's close.
@@ -454,7 +466,13 @@ The file draws in a frame of its own whose bytes come through `inf:cards:file`, 
 A card with one to four files draws a row for each; one with five or more folds (INF-4427): the first three in the crewmate's order, then one counting row reading how many more files there are and their total size, with Show all and Save all, so the folded strip is never taller than four rows.
 Show all opens every row in a list that scrolls after six rows, and the counting row stays below it, counting every file, with Show fewer and Save all; the toggle keeps the focus.
 In a card whose body would scroll with those rows whole, two or more files fold further, to the counting row alone (#627): it reads every file's count and total size, then the files' names in mono as one list in the app's language, cut with an ellipsis and whole on hover, with Show all and Save all; Show all opens every row as above and Show fewer folds back to the one row, and one file keeps its own row.
-The card decides from what the middle's title, asked line and body content need against the room the middle would have with the rows whole and the card grown to its cap (`useBodyWouldScroll`, `CardFiles.tsx`); folded, that room leaves out what the whole rows took, so folding never gives back the room that would unfold it, and the layout cannot loop.
+The card decides from what the title,
+asked line and body content need against the room the middle would have with the rows whole and the card grown to its cap (`useBodyWouldScroll`,
+`src/renderer/src/cards/bodyWouldScroll.ts`);
+folded,
+that room leaves out what the whole rows took,
+so folding never gives back the room that would unfold it,
+and the layout cannot loop.
 It decides again when the window, the body or its revision changes, and a list the captain opened stays open until they fold it.
 The fold is display only: a crewmate may still hand any number of files, and a revision's new list folds again from its own count.
 Save all asks the window's own process (`inf:cards:save-files`, a host channel) to save every file into one new folder in Downloads named for the task's title, or `title (2)` and on when a folder or file of that name is there, so it never writes into an existing folder (`saveAllIntoDownloads`, `src/core/files/downloadsSave.ts`).
@@ -2017,17 +2035,28 @@ A crewmate's prompt keeps only what every crewmate needs - the question-card fla
   A question card and a design-only exploration are declared facts on the card, not a reading of its sentences.
   The captain asks for changes by reply, so a plan card carries no revise button.
 - **Save and defer** keeps the agreed plan and authorizes no build.
-  In that turn the first mate reuses the plan's planned successor,
-  or files one with `create_task` on request,
+  The action carries `until` word with `backlog` true ("Not until"),
+  so the app puts the plan's own task back in the backlog with its card and picks;
+  the first mate files nothing (`docs/sequences.md`,
+  "A plan saved for later").
+  Only a save that closed the plan,
+  on a card from an older version,
+  has the first mate reuse the plan's planned successor or file one with `create_task` on request,
   titled "Build the saved plan" with what it builds,
   with the plan as `basis`,
   kind `implement`,
   the implement constraint and the plan's original words;
   never a second,
   and with no card or reminder.
-  The build waits in the Tasks backlog until the captain presses Start on its record (`docs/sequences.md`, "A plan saved for later").
-  **Abandon** files nothing; either click closes the plan with its spec and answers kept, as every closing choice on an answer does.
-- The captain's Start on a saved build, or the captain's words to build it, authorizes it, and its basis's Save and defer choice is not a refusal.
+  **Abandon** files nothing and closes the plan with its spec and answers kept, as every closing choice on an answer does.
+- Words that ask to bring back,
+  revise or talk over a saved plan,
+  or would change it,
+  start that same task,
+  which brings its card back and builds nothing;
+  a question that changes nothing moves nothing.
+  Words to build it approve it without reopening it: `start_plan` files its declared parts and the host then closes the plan as answered (`DoneClose.closeApprovedPlan`).
+- The captain's Start on a separate saved build, or the captain's words to build it, authorizes it, and its basis's Save and defer choice is not a refusal.
   The builder first checks the plan against the current code and asks one specific question on a card only when something the plan relied on changed or a question was left unanswered.
 - The captain's **Approve and build** submits the current values, including unchanged defaults, and authorizes implementation, not merging; the captain's explicit build or ship words do the same, in a reply too, with no second approval.
   Selection, praise, finish/keep, dismissal, script-triggered actions, a preview's own report, settings capture and controls do not; feedback revises the preview.
@@ -2045,7 +2074,11 @@ Until v4.40 the rule was restated in the first mate core, three `CARD_AUTHORING`
 
 Whether a first mate acts on it is scored on recordings: the replay gate's `approval_handoff_share` counts the builders grounded on a plan that the first mate's answer to a hand-labelled captain choice started, starting from the real FI3-309 to FI3-310 session (`docs/replay-harness.md`, "The plan-to-build handoff").
 A recording keeps the judgment it was made with, so a new text is measured on a new recording or by the account evaluation (`docs/account-evaluation.md`).
-Save and defer has no recording yet, so the approval-handoff evaluation's `save-and-defer` case measures it: no start, and one build planned on request with the plan as its basis (`docs/replay-harness.md`).
+Save and defer has no recording yet,
+so the approval-handoff evaluation's `save-and-defer` case measures a save that closed its plan:
+no start,
+and one build planned on request with the plan as its basis (`docs/replay-harness.md`).
+Words about a plan saved in the backlog have their own live cases (`docs/account-evaluation.md`, "Saved plan words evaluation").
 
 ## Notes moved from AGENTS.md
 

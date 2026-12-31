@@ -22,7 +22,7 @@ import { SHARE_AGREEMENT_FIELD, SHARE_AGREEMENT_VALUE } from "@shared/listingSha
 import { tickedRequests } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
 import { isTurnReferencedFile } from "@shared/pictureSets";
-import { keptDraftOfAnswers } from "@shared/putOff";
+import { keptDraftOfAnswers, savesToBacklog } from "@shared/putOff";
 import { asksSecondRead } from "@shared/reviewAdvice";
 import { hasModelMenu } from "@shared/reviewModels";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
@@ -967,6 +967,14 @@ export class CardActions {
         });
       throw new CardChoiceUnavailableError("action-changed");
     }
+    // The put-off's own write moved the task; the turn it was in stops here.
+    if (card.taskId && savesToBacklog(chosen.until))
+      this.core.hostOps.planSaved(card.taskId, {
+        actor: "captain",
+        via: "shell",
+        decision: null,
+        backlog: true,
+      });
     // An answer task another card keeps open goes on with its crewmate, while
     // the first mate already has the choice (`DeclaredCloses`).
     const closedAnswer = answered === true;

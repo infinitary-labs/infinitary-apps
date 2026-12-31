@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 Al conectarte, también encontrarás este comando en **Configuración → Dispositivos** si el equipo aún necesita permiso para arrancar antes de que inicies sesión.
-Elige **Ejecutar por SSH** para ejecutarlo desde tu ventana con tu propia clave SSH.
+Elige **Ejecutar por SSH** para ejecutarlo desde tu ventana, con una clave SSH o la contraseña de esa cuenta.
 
 Para comprobar que Infinitary se está ejecutando, usa `infinitary status`.
 

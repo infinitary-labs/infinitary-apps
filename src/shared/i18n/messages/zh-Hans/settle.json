@@ -127,6 +127,7 @@
   "settleHoldOfferChecking": "应用还在确认这次合并是否需要你回答——请稍后再试",
   "settleHoldOpenQuestion": "关于它的一个问题在等你回答——回答它，或者自己合并",
   "settleHoldOperationTask": "它交付的是一项操作而不是代码，所以没有可合并的内容",
+  "settleHoldOtherBase": "它的拉取请求合入 {base}，而不是为这项工作指定的分支 {into}",
   "settleHoldOtherChange": "它的改动不是你批准的那一个",
   "settleHoldOtherPull": "它的拉取请求不是你批准的那一个",
   "settleHoldPersonalDiscard": "它直接在你的个人工作区里进行，所以没有可丢弃的内容",

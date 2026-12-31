@@ -7,7 +7,6 @@ import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
 import { saidPart } from "@shared/i18n/said";
-import type { PlanChange } from "@shared/planParts";
 import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
@@ -30,12 +29,12 @@ import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
 import { CardActions } from "./cardActions";
-import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
+import { choiceLane, type OwnCardWrite } from "./cardEmit";
 import { CardService } from "./cardService";
 import { CostLimits } from "./costLimits";
 import { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
-import { CrewFacts, serveabilityOf } from "./crewFacts";
+import { accountHoldFacts, CrewFacts } from "./crewFacts";
 import { CrewmateCards } from "./crewmateCards";
 import { PURGE_SETTLE_MS, QUIT_SETTLE_MS, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { crewSignInCardId } from "./crewServing";
@@ -81,6 +80,7 @@ import { endAdviceAway, REVIEW_ADVICE } from "./reviewAdvices";
 import { ReviewReads } from "./reviewReads";
 import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
+import { reworkHoldHostOf } from "./reworkHoldHost";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
 import { endReadsCutOff } from "./secondReads";
 import { SettleFacts } from "./settleCardFacts";
@@ -243,7 +243,7 @@ export class CrewSupervisor {
     this.now = now ? () => now() : () => Date.now();
     this.reviewReads = new ReviewReads({
       options,
-      reviewFacts: (builder, since) => this.reviews.reviewFacts(builder, since),
+      reviewFacts: (builder, earlier) => this.reviews.reviewFacts(builder, earlier),
       claimRepair: (builderId, reviewId, head) =>
         this.reviews.claimRepair(builderId, reviewId, head),
       taskDelivery: (taskId) => this.facts.taskDelivery(taskId),
@@ -429,6 +429,7 @@ export class CrewSupervisor {
       now: this.now,
       taskDelivery: (taskId) => this.facts.taskDelivery(taskId),
       reviewOpen: (taskId) => this.reviewReads.openReviewOf(taskId) !== undefined,
+      redraw: () => this.cards.refreshSettleFacts(),
     });
     this.cards = new CardService({
       now: this.now,
@@ -458,18 +459,17 @@ export class CrewSupervisor {
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
       closesUnshown: (card) => this.storyNotes.closesUnshown(card),
-      reworkHold: (card) =>
-        reworkHold(card, {
-          now: this.now,
-          tasks: options.tasks,
-          cardStore: options.cardStore,
-          readOwed: (record) => !this.holdReadable || this.watch.afterTurnReadOwed(record),
-          jobRunning: (taskId) => this.holdReadable && this.ladder.jobInBound(taskId, this.now()),
-          witnesses: (taskId) =>
-            this.holdReadable ? this.ladder.witnesses(taskId, this.now()) : undefined,
-          stuck: (taskId) => options.inbox.holds.stuck(taskId) !== undefined,
-          waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),
-        }),
+      reworkHold: (card, waitedAt) =>
+        reworkHold(
+          card,
+          reworkHoldHostOf(options, this.now, this.holdReadable, {
+            watch: this.watch,
+            ladder: this.ladder,
+            updates: this.updates,
+            reviewReads: this.reviewReads,
+          }),
+          waitedAt,
+        ),
       readAfterTurn: (taskId) => {
         if (this.holdReadable) this.watch.readAfterTurn(taskId);
       },
@@ -481,10 +481,8 @@ export class CrewSupervisor {
       mergedLine: (card) => this.storyNotes.mergedLineOf(card),
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
-      choiceUnheard: (card) => {
-        const lane = card.id.startsWith(FIRSTMATE_CARD_PREFIX) ? FIRSTMATE_RECIPIENT : card.taskId;
-        return lane !== undefined && options.inbox.holdsUndeliveredChoice(lane, card.id);
-      },
+      choiceUnheard: (card) => options.inbox.holdsUndeliveredChoice(choiceLane(card), card.id),
+      planSaved: (taskId) => this.hostOps.planSaved(taskId),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
       broadcastEvent: options.broadcastEvent,
       broadcastCards: options.broadcastCards,
@@ -780,6 +778,7 @@ export class CrewSupervisor {
         this.sessions.deliverHandover(taskId, path, name, sha256),
       knowledgeFor: (taskId) => this.toolHooks.knowledgeFor(taskId),
       backendOf: (taskId) => this.tasks.get(taskId)?.backend,
+      builderText: (taskId) => this.tasks.get(taskId)?.builderText !== undefined,
       workspaceRetired: (taskId) => this.settling.closing.workspaceRetired(taskId),
       ruleNotesSection: (taskId) =>
         this.ruleNotes?.briefSection(taskId) ?? Promise.resolve(undefined),
@@ -908,7 +907,6 @@ export class CrewSupervisor {
       finish: (program, end) => this.crewPrograms.finishProgram(program, end),
       bounded: (program, calls) => this.crewPrograms.programBounded(program, calls),
     });
-    const serveability = serveabilityOf(options);
     this.holdRules = new HoldRules({
       now: this.now,
       tasks: options.tasks,
@@ -953,9 +951,8 @@ export class CrewSupervisor {
       withdrawCard: (id, resolution) => this.cards.takeDown(id, resolution),
       answerOwed: (id) => this.cards.answerOwed(id),
       dispatchQueuedTask: (taskId) => this.starts.dispatchQueuedTask(taskId),
-      ...(serveability ? { serveability } : {}),
+      ...accountHoldFacts(options, () => this.turns),
       placedAccount: (deviceId, taskId) => options.machines?.accountOf(deviceId, taskId),
-      ...(options.router ? { spentMove: (taskId: string) => this.turns.spentMove(taskId) } : {}),
       disposed: () => this.disposed,
       outOfReach: (taskId) => this.facts.outOfReach(taskId),
       waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),
@@ -1097,15 +1094,16 @@ export class CrewSupervisor {
   }
 
   /**
-   * Run the cut-off watch now (`IdleLadder.checkCutOffs`): the vault just
-   * recorded or cleared a cut-off, or a computer that runs work said
-   * something new of its own sign-ins, so the Firstmate hears it and a held
-   * lane goes on without waiting for the tick.
+   * Run the cut-off watch now (`IdleLadder.checkCutOffs`), not at the tick: the vault just
+   * recorded or cleared a cut-off, an account's switches or reading changed, or a computer that
+   * runs work said something new of its own sign-ins, so the Firstmate hears it, a held lane goes
+   * on and an open card reads as its refusal now stands.
    */
   reconcileCutOffs(): void {
     this.hostOps.resumePendingStarts();
     this.placement.reconcileStartChecks();
     this.ladder.checkCutOffs();
+    this.turns.reviseGatewayCards();
   }
 
   /**
@@ -1263,7 +1261,7 @@ export class CrewSupervisor {
   /** The first mate's start_plan on an approved plan (`startApprovedPlan`). */
   startPlan(
     planId: string,
-    input: { changes?: PlanChange[]; careful?: string[] } = {},
+    input: Parameters<typeof startApprovedPlan>[2] = {},
   ): ReturnType<typeof startApprovedPlan> {
     return startApprovedPlan(this.planStarts(), planId, input);
   }
@@ -1272,7 +1270,7 @@ export class CrewSupervisor {
     remindUnfiledPlans(this.planStarts());
   }
 
-  private planStarts(): PlanStartHost {
+  planStarts(): PlanStartHost {
     return {
       options: this.options,
       cards: this.cards,

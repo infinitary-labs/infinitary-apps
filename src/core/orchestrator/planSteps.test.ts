@@ -726,6 +726,38 @@ describe("an approved plan's chain", () => {
       ]);
     });
 
+    // #471's approved plan, the set-time defect: a start time on a saved build is the same
+    // approval as a press of Start, so it files the plan's parts and never builds the plan whole.
+    it.each([
+      ["finishes its turn without filing the parts", undefined],
+      ["cannot answer", "your first mate is paused"],
+    ])("starts nothing whole at a set time when the first mate %s", async (_when, cannot) => {
+      const h = await saved(TWO_PARTS, cannot);
+      h.tasks.updateFields(h.build.id, { startPolicy: "when-ready" }, "firstmate");
+      await h.supervisor.watch.sweepGates(Date.now());
+      await tick();
+      const [row] = h.inbox.allFor(FIRSTMATE_RECIPIENT);
+      expect(row?.facts).toMatchObject({
+        kind: "ready-start",
+        task: { id: h.build.id },
+        savedPlan: { id: h.taskId, key: h.tasks.get(h.taskId)?.key },
+      });
+      h.inbox.ack([row?.id ?? 0]);
+      h.supervisor.hostOps.firstmateTurnEnded([row?.id ?? 0], "clean");
+      // Later sweeps ask nothing more: one reminder, and the build waits for the captain.
+      for (let sweep = 0; sweep < 2; sweep += 1) {
+        await h.supervisor.watch.sweepGates(Date.now());
+        await tick();
+      }
+      expect(h.tasks.get(h.build.id)).toMatchObject({ status: "open", startPolicy: "on-request" });
+      expect(h.wakes()).toEqual([
+        expect.objectContaining({
+          kind: "plan-unfiled",
+          savedBuild: expect.objectContaining({ id: h.build.id, timed: true }),
+        }),
+      ]);
+    });
+
     it("keeps its Start on a plan of steps alone, whose steps do not build the plan", async () => {
       const h = await saved({ required_actions: [GOOGLE_REQUEST] });
       h.supervisor.hostOps.runTaskOp(h.build.id, "start-task");

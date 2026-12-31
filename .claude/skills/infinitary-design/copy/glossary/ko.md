@@ -18,7 +18,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | account | 계정 | |
 | action (an integration action) | 동작 | Kept apart from 작업 (task) |
 | administrative template (Windows) | 관리 템플릿 | Windows's own Korean name in the Group Policy editor. |
-| administrator password | 관리자 암호 | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | 관리자 암호 | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | 조언 | The Advise button: "조언". |
 | adviser (the model an Advise press asks) | 조언자 | On its finding card's Advice block. |
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |

@@ -251,6 +251,12 @@ export class GitHubChecks {
       }),
     ];
     read.push(...jobless(scoped, runs.items));
+    // The checks no workflow owns, before the rows below that stand for one not reported yet.
+    const unowned = change.batch
+      ? read.flatMap(({ name, state, workflow }) =>
+          workflow === undefined ? [{ name, state }] : [],
+        )
+      : undefined;
     if (change.number !== undefined && change.base)
       read.push(
         ...(await this.unreported(
@@ -294,6 +300,7 @@ export class GitHubChecks {
           ? await this.withAwaitedRuns(read, scoped, head, firstRead)
           : read,
       ...(problem ? { problem } : {}),
+      ...(unowned ? { jobs: unowned } : {}),
       complete,
     };
   }

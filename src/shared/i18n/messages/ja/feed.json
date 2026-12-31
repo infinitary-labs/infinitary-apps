@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "{account} は一時停止中のため、乗組員の作業が待っています。",
+  "feedAccountSpentCrewWaits": "{account} での乗組員の作業は、利用枠のリセットを待っています。",
   "feedAddListingMoved": "「{title}」を追加できませんでした：カードに表示されたバージョンは、もうコミュニティに掲載されていません。",
   "feedAddListingUnread": "「{title}」を追加できませんでした：コミュニティの一覧を読み込めませんでした。もう一度頼んでください。",
   "feedAddListingWithdrawn": "「{title}」を追加できませんでした：コミュニティから取り下げられました。",
@@ -192,6 +194,8 @@
   "feedFirstmateStepFiled": "{change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録",
   "feedFirstmateStepFiledWhy": "{change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録: {why}",
   "feedFirstmateWaitedOnCommand": "一等航海士が自動でもう一度試します - アプリのコマンド {command} が時間内に応答しませんでした",
+  "feedGatewayRefusedOrganization": "組織の Claude 用アドレスがリクエストを拒否したか、Anthropic がそのアドレス経由のサインインを拒否しました：「{words}」 - アドレス専用のキーが必要な場合は組織に問い合わせてから「もう一度試す」を押してください",
+  "feedGatewayRefusedOwn": "Claude Code の設定にあるアドレスがリクエストを拒否したか、Anthropic がそのアドレス経由のサインインを拒否しました：「{words}」 - アドレス専用のキーが必要な場合は追加してから「もう一度試す」を押してください",
   "feedGuidanceKeepsPlace": "「{task}」のマージは保たれ、その変更は順番を失いません。担当の乗組員があなたの新しい言葉で承認済みの作業は変わらないと答えると、マージされます。",
   "feedHandedToFirstmate": "一等航海士に渡しました。一等航海士が自分のツールで行います",
   "feedLineKeptByDirection": "方針どおり、ここで重い実行の順番待ちを続けます：{direction}",
@@ -223,6 +227,7 @@
   "feedMicrophoneStopped": "Infinitary が {program} を停止：マイクを使おうとしたため",
   "feedMicrophoneStoppedAny": "Infinitary がプログラムを停止：マイクを使おうとしたため",
   "feedModelCreditsRanOut": "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します",
+  "feedModelSpentCrewWaits": "{account} で {model} が必要な乗組員の作業は、その利用枠のリセットを待っています。",
   "feedMoved": "より強力なモデルに移行：{key} として続行",
   "feedMovedOnTier": "より強力なモデルに移行：{tier}。{key} として続行",
   "feedNoChecksEnded": "プロジェクト {name}：プルリクエストのチェックを再び必須にしました：{change}で{check}が実行されました。",

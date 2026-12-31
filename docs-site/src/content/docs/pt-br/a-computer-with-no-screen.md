@@ -88,7 +88,7 @@ sudo loginctl enable-linger <your account>
 ```
 
 Depois de se conectar, você também encontra esse comando em **Ajustes → Dispositivos** se o computador ainda precisar de permissão para iniciar antes do login.
-Escolha **Executar via SSH** para executá-lo da sua janela com sua própria chave SSH.
+Escolha **Executar via SSH** para executá-lo da sua janela, com uma chave SSH ou a senha daquela conta.
 
 Para conferir se o Infinitary está rodando, use `infinitary status`.
 

@@ -1391,6 +1391,7 @@
   "settingsHooksProblemMatcher": "它的匹配器不是 Infinitary 能读懂的模式，所以会停止每次调用。",
   "settingsHooksProblemNoCommand": "它没有指定命令，所以会停止它涵盖的每次调用。",
   "settingsHooksProblemNotAbsolute": "它运行的程序或脚本不是绝对路径，所以会停止它涵盖的每次调用。",
+  "settingsHooksProblemShell": "它的 shell 字段要求使用 bash 以外的 shell，而 Infinitary 不使用它，所以会停止它涵盖的每次调用。",
   "settingsHooksProblemTimeout": "它的时限不在 1 秒到 10 分钟之间，所以会停止它涵盖的每次调用。",
   "settingsHooksProblemWorkingCopy": "它运行项目文件夹中的文件，所以会停止它涵盖的每次调用。",
   "settingsHooksReadFile": "查看",
@@ -1449,6 +1450,7 @@
   "settingsIntegrationsConnectionsLead": "大副和船员在每台电脑上能访问的其他一切。",
   "settingsIntegrationsConnectionsTitle": "连接",
   "settingsIntegrationsCopying": "正在复制...",
+  "settingsIntegrationsCouldNotConnect": "无法连接",
   "settingsIntegrationsData": "数据",
   "settingsIntegrationsDestructive": "破坏性",
   "settingsIntegrationsDirectionYesCount": {
@@ -1515,7 +1517,6 @@
   "settingsIntegrationsTaskYesesNote": "每一项在其任务打开期间有效，并延续到接手其工作的任务。",
   "settingsIntegrationsThroughCli": "通过 GitHub CLI",
   "settingsIntegrationsTitle": "集成",
-  "settingsIntegrationsUnreachable": "无法连接到它",
   "settingsIntegrationsUseOnUnread": "无法读取。请重新选择",
   "settingsIntegrationsYourPanel": "你的面板",
   "settingsKeepHomeBoth": "{home} 和 {other} 都说自己在运行你的大副，编号相同。",
@@ -1993,6 +1994,7 @@
   "settingsPhoneSignInAction": "登录",
   "settingsPhoneStoppedThere": "{reason} 请在 {home} 上的“设置” → “自动化”中重新选择它的集成。",
   "settingsPhoneTodayPartial": "今天尚未结束",
+  "settingsPhoneTryAgainOrSignIn": "重试或登录",
   "settingsPhoneUsageThere": "最近的任务和各模型的明细在 {home} 上的“设置” → “用量”中。",
   "settingsPhoneUseOnThere": "它的集成的“用于”没有包含这条规则的项目，所以它不会读取任何事件。请在 {home} 上的“设置” → “集成”中更改“用于”。",
   "settingsPlaceMissing": "这台电脑没有“{setting}”设置。",
@@ -2151,14 +2153,58 @@
   "settingsProjectsBatchAnswerRuleNote": "两个回答都不满足这条规则。每个都会改变这批改动包含的内容。",
   "settingsProjectsBatchAnswerYourself": "亲自介入",
   "settingsProjectsBatchBranch": "批量拉取请求的分支名",
+  "settingsProjectsBatchBranchAddFirst": "先添加 {name}",
+  "settingsProjectsBatchBranchAddFirstNote": "船员会把它加在旧名称旁边。合并之前，批量拉取请求继续使用 {before}；等没有批量拉取请求需要旧名称时，再把它移除。",
+  "settingsProjectsBatchBranchAdding": "在 {key} 把 {name} 加进规则之前，批量拉取请求继续使用 {before}。",
+  "settingsProjectsBatchBranchAskAgain": "再次请求",
   "settingsProjectsBatchBranchBlocked": "你的项目有一个名为 {branch} 的分支，Git 无法在它下面再保留其他分支。请换一个名字。",
+  "settingsProjectsBatchBranchBoth": {
+    "plural": "count",
+    "other": "{count} 个检查文件已包含两个名称。"
+  },
   "settingsProjectsBatchBranchChecks": "如果检查只在名为 {before} 的分支上启动，需要把 {name} 也加进它们的规则。",
+  "settingsProjectsBatchBranchClosed": "{key} 未合并就已关闭，因此批量拉取请求继续使用 {before}。",
+  "settingsProjectsBatchBranchFileOn": "{path}（{branch} 分支）",
+  "settingsProjectsBatchBranchFilesUnread": "无法读取项目的文件，因此批量拉取请求继续使用 {before}，名称未保存。请在可以访问项目时重试。",
   "settingsProjectsBatchBranchInvalid": "Git 不接受以 {name} 开头的分支。请使用字母、数字、连字符和单个斜杠，例如 acme/batch-。",
+  "settingsProjectsBatchBranchKeep": "保留 {name}",
+  "settingsProjectsBatchBranchMoreFiles": {
+    "plural": "count",
+    "other": "还有 {count} 个"
+  },
+  "settingsProjectsBatchBranchNamed": {
+    "plural": "count",
+    "other": "{count} 个检查文件仍在使用 {name}。"
+  },
+  "settingsProjectsBatchBranchNamedElsewhere": "没有检查文件提到 {name}，但其他文件提到了。",
+  "settingsProjectsBatchBranchNoChange": "无更改",
+  "settingsProjectsBatchBranchNotSaved": "尚未保存。",
   "settingsProjectsBatchBranchNote": "每个新的批量拉取请求，其分支都以此开头，应用会再加上一段代码，使它不会重名。已打开的批量拉取请求保留原来的分支。",
+  "settingsProjectsBatchBranchOpenTask": "打开 {key}",
+  "settingsProjectsBatchBranchOthersHide": {
+    "plural": "count",
+    "other": "隐藏其他 {count} 个文件"
+  },
+  "settingsProjectsBatchBranchOthersShow": {
+    "plural": "count",
+    "other": "显示其他 {count} 个文件"
+  },
   "settingsProjectsBatchBranchPreview": "下一个批量拉取请求的分支会类似 {branch}。",
+  "settingsProjectsBatchBranchRemoving": {
+    "plural": "count",
+    "other": "{key} 正在从 {count} 个检查文件中移除 {name}。"
+  },
+  "settingsProjectsBatchBranchRemovingElsewhere": "{key} 正在从项目的文件中移除 {name}。",
+  "settingsProjectsBatchBranchRules": "与旧名称绑定的检查",
   "settingsProjectsBatchBranchShared": "你的项目有一个名为 {branch} 的分支，开头相同，但不属于批量拉取请求。请选一个没有其他分支以它开头的名字。",
+  "settingsProjectsBatchBranchShort": {
+    "plural": "count",
+    "other": "{count} 个检查文件还没有 {name}，因此批量拉取请求继续使用 {before}。"
+  },
   "settingsProjectsBatchBranchTasks": "以 {start} 开头的分支留给船员们的工作。请换一个名字。",
   "settingsProjectsBatchBranchUnread": "无法读取你项目的分支，所以没有保存这个名字。等项目可以访问后再试。",
+  "settingsProjectsBatchBranchUseNow": "立即使用",
+  "settingsProjectsBatchBranchUseNowNote": "下一个批量拉取请求就会使用它。与旧名称绑定的检查要等规则里两个名称都有了才会运行。",
   "settingsProjectsBatchChanges": "要退回的改动",
   "settingsProjectsBatchCheckingFix": "在你批准 {key} 的修正之前，检查正在带上这个修正运行。若检查通过，批准该修正即会按原样合并这批改动。",
   "settingsProjectsBatchCheckingFixFailed": "在你批准 {key} 的修复之前，带着该修复运行的部分检查失败了。",
@@ -2569,8 +2615,12 @@
   "settingsSecretsAdd": "添加机密",
   "settingsSecretsAddedWithProgram": "随程序一起添加",
   "settingsSecretsAllowedBySetting": "按你的设置允许",
+  "settingsSecretsAllowedForItsProject": "已为其项目允许",
+  "settingsSecretsAllowedForItsProjectOn": "已在 {computer} 上为其项目允许",
   "settingsSecretsAllowedForItsTask": "已为其任务允许",
   "settingsSecretsAllowedForItsTaskOn": "已在 {computer} 上为其任务允许",
+  "settingsSecretsAllowedForProjectRow": "{project} 任何任务中的任何程序都可使用",
+  "settingsSecretsAllowedForProjectUsed": "上次使用：{when}",
   "settingsSecretsAllowedForTaskRow": "“{task}”中的任何程序都可使用 {secrets}",
   "settingsSecretsAllowedForTaskRowOn": "“{task}”中在 {computer} 上的任何程序都可使用 {secrets}",
   "settingsSecretsAlwaysConfirm": "将 {name} 设为“始终允许”，让船员运行的任何程序都能使用它而无需询问你。",
@@ -2680,6 +2730,10 @@
   "settingsSecretsNotRequested": "尚未请求",
   "settingsSecretsOnlyThere": "只能在 {mac} 上的设置中进行。",
   "settingsSecretsPermissionsRecovery": "权限需要恢复",
+  "settingsSecretsProjectsStatus": {
+    "plural": "count",
+    "other": "已在 {count} 个项目中允许\u2003{status}"
+  },
   "settingsSecretsProtected": "受保护的机密",
   "settingsSecretsReading": "正在读取机密…",
   "settingsSecretsRecoveredAt": "恢复时间：{at}",
@@ -2883,6 +2937,8 @@
   "settingsSubscriptionsFirstmateAccountLabel": "大副账户",
   "settingsSubscriptionsFirstmateAccountTag": "大副",
   "settingsSubscriptionsFirstmateAccountTagTitle": "你的大副在这个账户上运行",
+  "settingsSubscriptionsGatewayHoldLabel": "地址拒绝",
+  "settingsSubscriptionsGatewayHoldText": "工作已暂停。{refusal}{way}",
   "settingsSubscriptionsHeading": "AI 订阅",
   "settingsSubscriptionsKindSubscription": "订阅",
   "settingsSubscriptionsMenuCheckModels": "检查新模型",

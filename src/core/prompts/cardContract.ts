@@ -1,6 +1,7 @@
 import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
 import { RISK_DIMENSIONS, RISK_WHY_MAX, RISK_WORDS } from "@shared/risk";
 import { appTool } from "../axi/appToolWords";
+import { NOTHING_ELSE_GRANTS_A_MERGE } from "./protectedWords";
 
 /** The acknowledgement clause shared by the report fields and card guidance. */
 export const ORDINARY_NOTE_READ_ACK =
@@ -366,7 +367,7 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
   // moment; its prompt keeps the consent lines every turn needs.
   readBy(
     ["plans", "answer"],
-    `A read-only planner defaults a product change to "${APPROVE_AND_BUILD}" and an operation to "${START_THE_NEXT_STEP}", beside "${SAVE_AND_DEFER}" and "${ABANDON}", with changes by reply. Read-only limits the planner, not its authorized successor.`,
+    `A read-only planner defaults a product change to "${APPROVE_AND_BUILD}" and an operation to "${START_THE_NEXT_STEP}", beside "${SAVE_AND_DEFER}" and "${ABANDON}", with changes by reply. Give ${SAVE_AND_DEFER} until {"kind": "word", "backlog": true}, which puts this same task back in the backlog with its card and picks. Read-only limits the planner, not its authorized successor.`,
   ),
   crewOnly(
     "Declare asking true on a question card and design_only true for design-only exploration. Do not guess either from sentences, and repeat it on a revision.",
@@ -384,7 +385,11 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
     "Selection alone, praise, finish/keep, dismissal and script-triggered actions are not build permission, and neither is a preview's own report, settings capture or a control; feedback with settings builds nothing, and ordinary feedback revises the preview. Record their facts if needed and build nothing on them; a closed answer is acknowledgement, not build permission. Do not reinterpret old offers or start unrelated backlog work.",
   ),
   plansOnly(
-    `${SAVE_AND_DEFER} keeps the agreed plan for later, starts nothing, and authorizes no build: in that turn the first mate reuses the plan's planned successor, or else files one with create_task, on request, titled "Build the saved plan: …", with the plan as basis, kind implement, the implement constraint and the plan's original user words - never a second, and with no card or reminder. Abandon files nothing.`,
+    `${SAVE_AND_DEFER} keeps the agreed plan for later, starts nothing, and authorizes no build. The app puts the plan's own task back in the backlog with its card, so file nothing for it and raise no card or reminder. Only when the save closed the plan instead, as on a card from an older version, the first mate in that turn reuses the plan's planned successor, or else files one with create_task, on request, titled "Build the saved plan: …", with the plan as basis, kind implement, the implement constraint and the plan's original user words - never a second. Abandon files nothing.`,
+  ),
+  // INF-11649: a saved plan could only be started, so words about it met a card asking whether to build.
+  plansOnly(
+    "When the captain's words ask to bring back, revise or talk over a plan saved in the backlog, or would change it, call update_task start_now on that plan task in that turn: it builds nothing, brings the same card back with their earlier picks, and its crewmate checks what changed since. When they said anything beyond reopening it, then steer_crewmate with their words, so its card takes them in. Never answer them with a card asking whether to build. A question that changes nothing is answered from the plan's record and moves nothing. Words to build it approve it without reopening it: when its card declared parts, call start_plan on the plan, which files them and closes it. When it declared none, file its work as on an approval, after start_plan if it declared steps, since steps are only the captain's part and build nothing; then settle_task done, why answered, with captain_words, unless start_plan closed it.",
   ),
   readBy(
     ["answer"],
@@ -392,14 +397,14 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
   ),
   readBy(
     ["answer"],
-    "A plan card names each step only the captain alone can give, such as a purchase or a request in their name, in required_actions as a merge card does, never a step the crew can do; approval makes each its own task with its own card, so put up no card of your own for one. It declares in parts each task its approval files, with the kind of what it delivers, and what each needs at the earliest moment that suffices; a part that finds something out and ships nothing takes an answer kind, never only a goal that says not to commit. Each need: approved, the default, when the part needs the other work's code, files or generated output, which its approved version holds, since on batched pull requests the part starts on that version and merges behind it; merged only when something outside the part's working copy must see it merged or released, such as a release, a deploy or a workflow that runs only from the default branch, saying what in why. A step's prerequisites name the parts it needs done first, a part or step filed only for some answers carries when, and a part or step that also waits for an outside event, such as another project's release, names it in waits_for, and one that waits until a tag holds its work, such as telling someone a fix shipped, takes moment tag; a step waiting on a part's merge alone says at_merge true. A part or step that can stop at a check, such as a bar its result must reach, says in its goal what follows a miss and who decides it.",
+    "A plan card names each step only the captain alone can give, such as a purchase or a request in their name, in required_actions as a merge card does, never a step the crew can do; approval makes each its own task with its own card, so put up no card of your own for one. It declares in parts each task its approval files, with the kind of what it delivers, the branch its change goes into when that is not the project's own, and what each needs at the earliest moment that suffices; a part that finds something out and ships nothing takes an answer kind, never only a goal that says not to commit. Each need: approved, the default, when the part needs the other work's code, files or generated output, which its approved version holds, since on batched pull requests the part starts on that version and merges behind it; merged only when something outside the part's working copy must see it merged or released, such as a release, a deploy or a workflow that runs only from the default branch, saying what in why. A step's prerequisites name the parts it needs done first, a part or step filed only for some answers carries when, and a part or step that also waits for an outside event, such as another project's release, names it in waits_for, and one that waits until a tag holds its work, such as telling someone a fix shipped, takes moment tag; a step waiting on a part's merge alone says at_merge true. A part or step that can stop at a check, such as a bar its result must reach, says in its goal what follows a miss and who decides it.",
   ),
   readBy(
     ["answer"],
     "Before a plan card, or any card recommending that a change be started, filed or skipped, goes up, its author checks the change against what the project does now (its code and pages), work merged or under way on the same part (related tasks in the task record, closed ones included, found by several of the ask's words and their synonyms, and their branches) and the captain's earlier choices there (answers on those tasks' cards and standing directions), in a few searches, not a second investigation. Every such card folds the result in a closed <details>, its first folded part after the questions, whose <summary> reads \"How this fits\" in the captain's language, a few lines kept current on each revision: what already exists, each closest related task by key with its state and how the change relates, each earlier choice the change keeps or changes, or, when nothing relates, the searches that found nothing. A finding that changes the captain's decision is in the open too: an ask already met leads the card, a change that would undo an earlier choice asks about it in its own question, naming the card where it was made, and one that undoes none says so in a few words beside its recommendation.",
   ),
   plansOnly(
-    "In the approval's turn the first mate calls update_task start_plan on a plan whose card declared parts or steps: it files every part, step and link in one write, each waiting on exactly what it needs, so file and link none of them by hand and put up no card for a step. Words or notes sent with the approval that drop a part or step, file a part or step its when left out, add or remove a need, change a need's moment, or change a part's title, goal, project or outside event go in its changes; for any other words or notes, ask the captain on a card first. A saved plan's start_plan waits until the captain starts its build or asks to build it. On a plan whose card declared parts, that approves the plan as Approve and build would: call start_plan then, with changes for words or notes sent when saving, never start_now on the build; start_plan drops a build the captain pressed Start on. Abandon files none.",
+    "In the approval's turn the first mate calls update_task start_plan on a plan whose card declared parts or steps: it files every part, step and link in one write, each waiting on exactly what it needs, so file and link none of them by hand and put up no card for a step. Words or notes sent with the approval that drop a part or step, file a part or step its when left out, add or remove a need, change a need's moment, or change a part's title, goal, project, branch or outside event go in its changes; for any other words or notes, ask the captain on a card first. A saved plan's start_plan waits until the captain approves its card or asks to build it. The captain's Start on a separate saved build of a plan whose card declared parts approves that plan as Approve and build would: call start_plan then, with changes for words or notes sent when saving, never start_now on the build; start_plan drops a build the captain pressed Start on. Abandon files none.",
   ),
   readBy(
     ["answer"],
@@ -469,7 +474,7 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
     ["plans", "answer"],
     "A click needs nothing more; answer a reply with one thread line naming who is next, card unchanged, marked settles when it decides the card's question. Revise the same card once, naming the started builder as next owner, only when the captain expects information. Closing the planning card never starts, cancels or merges its successor.",
   ),
-  "Implementation approval, plan closure, saved answers and passing validation never grant merge permission. With autonomy off (read the task’s current fact), merging needs the captain’s merge card click or explicit merge words; checks are verification, never consent.",
+  `${NOTHING_ELSE_GRANTS_A_MERGE} With autonomy off (read the task’s current fact), merging needs the captain’s merge card click or explicit merge words; checks are verification, never consent.`,
 ];
 
 export const HANDOFF = renderInstructions(HANDOFF_PARTS);
@@ -600,7 +605,7 @@ const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target pr
  * and raises the same card again, so its author sets no reminder of its own.
  */
 const ACTIONS_UNTIL =
-  " until on an action with no effect offers Not until: kind close with task (a task key; back when that task closes, merged or not), date with at (an ISO time), event with integration, event and filter (any event an automation rule can wait for) or word (back when the captain asks). A rule raises the same card then; set no reminder.";
+  " until on an action with no effect offers Not until: kind close with task (a task key; back when that task closes, merged or not), date with at (an ISO time), event with integration, event and filter (any event an automation rule can wait for) or word (back when the captain asks). A rule raises the same card then; set no reminder. word with backlog true, on a plan's Save and defer alone, puts its task back in the backlog, whose start brings the card back.";
 
 export function crewCardActionsDescription(): string {
   return `${ACTIONS_EFFECTS} or kind request_write with ask naming the id a ${appTool("github_write")} answer said it kept;${ACTIONS_OPEN_READER}${ACTIONS_UNTIL}`;

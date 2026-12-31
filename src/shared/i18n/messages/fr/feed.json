@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "Le travail de l’équipage sur {account} attend tant que le compte est en pause.",
+  "feedAccountSpentCrewWaits": "Le travail de l’équipage sur {account} attend la réinitialisation de son allocation.",
   "feedAddListingMoved": "Impossible d’ajouter « {title} » : la version affichée sur sa carte n’est plus répertoriée dans Communauté.",
   "feedAddListingUnread": "Impossible d’ajouter « {title} » : la liste de Communauté n’a pas pu être lue. Redemandez l’ajout.",
   "feedAddListingWithdrawn": "Impossible d’ajouter « {title} » : l’élément a été retiré de Communauté.",
@@ -210,6 +212,8 @@
   "feedFirstmateStepFiled": "Enregistrée pour votre second quand {change} a été fusionnée, comme sa carte de fusion l’indiquait",
   "feedFirstmateStepFiledWhy": "Enregistrée pour votre second quand {change} a été fusionnée, comme sa carte de fusion l’indiquait : {why}",
   "feedFirstmateWaitedOnCommand": "votre second réessaiera de lui-même – la commande de l’app {command} n’a pas répondu à temps",
+  "feedGatewayRefusedOrganization": "l’adresse de votre organisation pour Claude a refusé la requête, ou Anthropic a refusé votre connexion passant par elle : « {words} » - demandez à votre organisation la clé propre à l’adresse si elle en a besoin, puis appuyez sur Réessayer",
+  "feedGatewayRefusedOwn": "l’adresse indiquée dans vos réglages Claude Code a refusé la requête, ou Anthropic a refusé votre connexion passant par elle : « {words} » - ajoutez la clé propre à l’adresse si elle en a besoin, puis appuyez sur Réessayer",
   "feedGuidanceKeepsPlace": "Ta fusion de « {task} » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.",
   "feedHandedToFirstmate": "Remise à votre second, qui la fait avec ses propres outils",
   "feedLineKeptByDirection": "Reste ici dans la file des exécutions lourdes, comme le dit votre consigne : {direction}",
@@ -241,6 +245,7 @@
   "feedMicrophoneStopped": "Infinitary a arrêté {program} : tentative d’utilisation du micro",
   "feedMicrophoneStoppedAny": "Infinitary a arrêté un programme : tentative d’utilisation du micro",
   "feedModelCreditsRanOut": "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise",
+  "feedModelSpentCrewWaits": "Le travail de l’équipage sur {account} qui a besoin de {model} attend la réinitialisation de cette allocation.",
   "feedMoved": "Passée à un modèle plus puissant : se poursuit en {key}",
   "feedMovedOnTier": "Passée à un modèle plus puissant : {tier} ; se poursuit en {key}",
   "feedNoChecksEnded": "Projet {name} : exige de nouveau les vérifications : {check} s’est exécutée sur {change}.",

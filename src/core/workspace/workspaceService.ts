@@ -9,10 +9,11 @@ import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
+import { SaidError } from "@shared/i18n/saidError";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
-import type { OwnEarlierAt } from "@shared/workCopies";
+import type { ChangeOnBatch, OwnEarlierAt } from "@shared/workCopies";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { FolderHoldsMount, refuseMounts } from "../folderMounts";
@@ -56,7 +57,7 @@ import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import type { ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ReviewBases } from "./reviewBases";
-import { readBranchHead, readSince } from "./reviewRevision";
+import { changedPaths, readBranchHead, readSince } from "./reviewRevision";
 import { MergeSigner } from "./signedMerge";
 import { type ApprovedVersion, stackedBase } from "./stackedBase";
 import { type DispatchBase, type DispatchBaseOptions, StartBases } from "./startBases";
@@ -64,6 +65,7 @@ import {
   branchForWorktree,
   leftoverBranchReading,
   type MovingTaskBranch,
+  markedTaskOf,
   markTaskBranch,
   nameTaskBranch,
   type TaskBranchStem,
@@ -95,6 +97,7 @@ import { type KeptWork, keptRefFor, keptRefsFor } from "./workspaceRefs";
 import { isMatchingWorktree, pruneWorktrees, worktreePlace } from "./worktreePlace";
 import {
   clearCutMarks,
+  commonDir,
   copyToTakeBack,
   dropHandoverMark,
   finishIndex,
@@ -124,6 +127,12 @@ export type TaskWorkspace = {
 /** What a change adds and deletes in text lines, against the commit it was read from. */
 export type ChangeLineCount = {
   base: string;
+  /**
+   * `base` holds earlier work of this change that could not be taken out of
+   * the batch version under it (`batchCountBase`), so what it changed since
+   * leaves that work out.
+   */
+  ownLeftIn?: true;
   /** Lines in files the project does not mark generated. */
   added: number;
   deleted: number;
@@ -404,12 +413,46 @@ export class WorkspaceService {
     const base =
       (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch)) ??
       (await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)));
-    const out = await git(
+    return changedPaths(repoDir, `${base}...${headSha}`);
+  }
+
+  /**
+   * The change at a head as a review reads it where `changeLines` counted it
+   * from a batch or practice version: that commit and the paths changed
+   * since. Undefined where the count starts at `builtOn` or where the head
+   * left the branch work goes into, and where it holds the change's own work
+   * (`ownLeftIn`), whose files that list would miss: `reviewChangedFiles`
+   * then reads the change.
+   */
+  async changeOnBatch(
+    repoDir: string,
+    headSha: string,
+    /** What `changeLines` counted at this head. */
+    { base, ownLeftIn }: Pick<ChangeLineCount, "base" | "ownLeftIn">,
+    /** The approved version the head builds on, as `builtOnAt` read it. */
+    builtOn?: string,
+    /** As `reviewChangedFiles`'s. */
+    defaultBranch?: string,
+  ): Promise<ChangeOnBatch | undefined> {
+    if (ownLeftIn || base === builtOn) return undefined;
+    if (await this.onReviewBase(repoDir, base, defaultBranch)) return undefined;
+    // The base may be a merge no branch names (`stackedBase`), which shares several commits with the
+    // head: `base...head` would read from one of them, so the two are compared directly.
+    return { from: base, changedFiles: await changedPaths(repoDir, base, headSha) };
+  }
+
+  /** Whether the branch a review measures from holds a commit; false where this checkout lacks it. */
+  async onReviewBase(
+    repoDir: string,
+    commit: string,
+    /** As `reviewChangedFiles`'s. */
+    defaultBranch?: string,
+  ): Promise<boolean> {
+    return isAncestor(
       repoDir,
-      ["diff", "--ignore-submodules=none", "--name-only", "-z", `${base}...${headSha}`],
-      { trim: false },
+      commit,
+      await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)),
     );
-    return out.split("\0").filter(Boolean);
   }
 
   /**
@@ -541,15 +584,23 @@ export class WorkspaceService {
         this.options.workingBranch?.(repoDir),
       );
       const batch = await nearestAncestor(repoDir, headSha, batchBases);
+      const under = batch
+        ? await batchCountBase(repoDir, { batch, head: headSha, main, ownEarlier })
+        : undefined;
       const base = await stackedBase(repoDir, {
         head: headSha,
         main,
         fork: await git(repoDir, ["merge-base", main, headSha]),
-        batch: batch && (await batchCountBase(repoDir, { batch, head: headSha, main, ownEarlier })),
+        ...(under ? { batch: under.base } : {}),
         versions: typeof builtOn === "string" ? [{ head: builtOn }] : builtOn,
       });
       const lines = await countChangeLines(repoDir, base, headSha);
-      return { base, ...lines, ...(await projectFolderChanges(repoDir, base, headSha)) };
+      return {
+        base,
+        ...(under?.ownLeftIn ? { ownLeftIn: true } : {}),
+        ...lines,
+        ...(await projectFolderChanges(repoDir, base, headSha)),
+      };
     } catch {
       return null;
     }
@@ -614,7 +665,8 @@ export class WorkspaceService {
    * first when a quit left it without one (`finishIndex`), one a quit left
    * there on its new branch before the branch's mark is reused on it
    * (`branchForWorktree`), and any other copy there not on the task's
-   * branch is refused. `startAt`
+   * branch is refused. This task's own copy in another repository is saved
+   * and removed first (`retireCopyElsewhere`). `startAt`
    * can name a seeded dispatch base (`SEEDED_REF`) for projectless work,
    * or an exact review commit. An existing review copy moves only from its
    * previous assigned base, never over other commits or edits, in the folder
@@ -647,6 +699,9 @@ export class WorkspaceService {
     await syncTaskClone(cwd);
     if (at && (await resolveCommit(repo, at.headSha)) !== at.headSha)
       throw new Error(`The assigned commit ${at.headSha} is not in this repository.`);
+    // A started task's landing (`moving`) is refused there instead, as its rehearsal reads it.
+    if (own && !(typeof named === "object" && "moving" in named))
+      await this.retireCopyElsewhere(taskId, repo);
     const place = await worktreePlace(repo, cwd, branch, at, own);
     if (place.refused === "edits")
       throw new Error("The working copy has edits; nothing was replaced.");
@@ -761,6 +816,30 @@ export class WorkspaceService {
       if (remote && !existing) await releaseTaskRemote(repo, branch);
       throw error;
     }
+  }
+
+  /**
+   * Saves and removes the copy at the task's own path when it is this task's
+   * in a repository other than `repo`: what a start that did not finish left
+   * before the task moved to another repository or project. Only the mark a
+   * start puts on its branch proves that. A branch's name does not, since a
+   * person can check out a branch of any name there, so every other folder is
+   * left for `worktreePlace` to judge. Throws in words when the copy cannot
+   * be saved or removed, leaving it as it was.
+   */
+  private async retireCopyElsewhere(taskId: string, repo: string): Promise<void> {
+    const found = await this.workspaceAt(taskId);
+    if (!found?.branch || (await commonDir(found.repoDir)) === (await commonDir(repo))) return;
+    if ((await markedTaskOf(found.repoDir, found.branch)) !== taskId) return;
+    const retired = await this.retireTaskWorktree(found);
+    if (retired.outcome === "kept")
+      throw new SaidError(
+        saidPart("projectsLeftCopyStays", { copy: found.cwd, error: retired.reason }),
+      );
+    if (retired.kept)
+      console.info(
+        `[workspace] removed ${taskId}'s copy of ${found.repoDir}; its work is saved there at ${retired.kept.ref}`,
+      );
   }
 
   /**

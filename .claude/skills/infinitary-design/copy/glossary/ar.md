@@ -18,7 +18,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | account | حساب | |
 | action (an integration action) | إجراء | Plural "إجراءات". |
 | administrative template (Windows) | قالب إداري | Windows' own Arabic word; the Group Policy editor's folder is «القوالب الإدارية». |
-| administrator password | كلمة مرور المسؤول | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | كلمة مرور المسؤول | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | مشورة | The Advise button: "مشورة". |
 | adviser (the model an Advise press asks) | مستشار | On its finding card's Advice block. |
 | agent plugins | إضافات الوكلاء | Only the plugins turned on in the person's coding agent; a panel stays "لوحة". |

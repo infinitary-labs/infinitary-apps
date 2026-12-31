@@ -16,6 +16,7 @@ import { libraryPhotoAdded, photosOpened } from "../tests/helpers/phonePhotos.ts
 import { changePhoneTextSize, hardwareKeyboardArguments, observePhoneKeyboard, type PhoneChord, type PhoneDisplayReport, type PhoneTextSize, phoneApplicationPid, phoneDisplayDeadline, phoneTouchDeadline, withPhoneHardwareKeyboard } from "../tests/helpers/phoneKeyboard.ts";
 import { removeScratchDirs, scratchDir } from "../tests/helpers/scratchDirs.ts";
 import { ciModeRefusal } from "./checks-mode.ts";
+import { completeMigrationOrder } from "./migration-list.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { takeHeavyRunPlace } from "./heavy-run-place.ts";
 import { startPhoneActivity } from "./phone-activity.ts";
@@ -204,6 +205,7 @@ process.env.INFINITARY_MANAGED_POLICY_DIR = join(root, "no-managed-policy");
 // token, whose refusal would raise a sign-in card on the phone's deck mid-step.
 process.env.INFINITARY_GITHUB_API_URL = "http://127.0.0.1:9";
 startPhoneLoadClock();
+completeMigrationOrder(REPO_ROOT);
 const runner = await openModuleRunner();
 const core = await runner.import<typeof import("../src/core/hostEnv")>(join(REPO_ROOT, "src/core/hostEnv.ts"));
 const { env, packageFetch } = phoneGateEnvs(core, home);

@@ -10,7 +10,7 @@ import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workC
 import { operationRefs } from "../forge/gitEndpoint/appOperation";
 import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv, hostPath } from "../hostEnv";
 import { processRoots } from "../placed/processRoots";
-import { atUtilityQos } from "../utilityQos";
+import { atWorkPriority } from "../workPriority";
 import { asCloneCommand, stageAll, withInnerStatus } from "./cloneCommands";
 import {
   cloneAround,
@@ -171,6 +171,20 @@ function commandOf(args: readonly string[]): string | undefined {
   let at = 0;
   while (args[at] === "-c") at += 2;
   return args[at];
+}
+
+/**
+ * The commands that print a remote's address and reach no host. With the
+ * app's route among their settings (`gitRouteParameters`) they would name this
+ * computer's own endpoint for the code host, an address no other computer
+ * reaches and that changes at the next start.
+ */
+function printsAddress(args: readonly string[]): boolean {
+  const command = commandOf(args);
+  return (
+    (command === "ls-remote" && args.includes("--get-url")) ||
+    (command === "remote" && (args.includes("get-url") || args.at(-1) === "-v"))
+  );
 }
 
 /** Git takes a deleted branch's settings out of `.git/config`, so this writes that file too. */
@@ -493,6 +507,23 @@ export async function configValues(repo: string, scope: string[], key: string): 
 }
 
 /**
+ * A remote's address as saved, never as a `url.<base>.insteadOf` rule rewrites
+ * it, which `git remote get-url` applies: for an address another computer
+ * keeps, or that is compared with a saved one. A remote kept outside the
+ * config (.git/remotes) has only get-url's reading.
+ */
+export async function savedRemoteAddress(
+  repo: string,
+  name: string,
+  options: { timeoutMs?: number } = {},
+): Promise<string> {
+  const saved = await git(repo, ["config", "--get-all", `remote.${name}.url`], options).catch(
+    () => "",
+  );
+  return saved.split("\n")[0]?.trim() || git(repo, ["remote", "get-url", name], options);
+}
+
+/**
  * Every setting whose name `pattern` matches, read by one git: its values in
  * git's order, by its name as git writes it, the section and the last part in
  * lower case.
@@ -632,8 +663,8 @@ async function startGit(
   const clone = options.cloneOwnSettings ? null : cloneAround(repoDir);
   if (clone && !READS.has(commandOf(args) ?? "")) await refuseLinksWithin(clone);
   const cloneEnv = clone ? await cloneGitEnvironment(repoDir) : undefined;
-  // Checkouts and removals can touch tens of thousands of files: below the UI.
-  const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, ...args]);
+  // Checkouts and removals can touch tens of thousands of files: below the UI wherever one is drawn.
+  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args]);
   // A push carries a key for itself alone; any other command fetches with the key every child carries.
   const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
   // Worktree/commit plumbing must not stall on user hooks or signing (a local
@@ -648,7 +679,7 @@ async function startGit(
     // A person's own settings can ask for these, and each would act on a clone by its own.
     ...(clone ? ["'core.fsmonitor=false'", "'submodule.recurse=false'"] : []),
     ...(clone || options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
-    ...gitRouteParameters(),
+    ...(printsAddress(args) ? [] : gitRouteParameters()),
   ].join(" ");
   const stdout = await runGitProcess(command.file, command.args, {
     maxBuffer: 16 * 1024 * 1024,
@@ -693,7 +724,7 @@ export async function cloneGitEnvironment(dir: string): Promise<NodeJS.ProcessEn
  */
 export async function writeGitBlob(repoDir: string, object: string, to: string): Promise<void> {
   const app = bundledGit();
-  const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, "cat-file", "blob", object]);
+  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, "cat-file", "blob", object]);
   const child = spawn(command.file, command.args, {
     env: { ...hostEnv(), ...(await cloneGitEnvironment(repoDir)), ...app?.env },
     stdio: ["ignore", "pipe", "pipe"],

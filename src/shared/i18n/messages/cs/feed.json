@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "Práce posádky na účtu {account} čeká, protože je účet pozastavený.",
+  "feedAccountSpentCrewWaits": "Práce posádky na účtu {account} čeká, až se limit obnoví.",
   "feedAddListingMoved": "„{title}“ se nepodařilo přidat: verze zobrazená na kartě už v Komunitě není uvedena.",
   "feedAddListingUnread": "„{title}“ se nepodařilo přidat: seznam v Komunitě se nepodařilo načíst. Požádejte o přidání znovu.",
   "feedAddListingWithdrawn": "„{title}“ se nepodařilo přidat: položka byla z Komunity stažena.",
@@ -219,6 +221,8 @@
   "feedFirstmateStepFiled": "Zařazeno pro vašeho prvního důstojníka po sloučení změny {change}, jak uváděla její karta sloučení",
   "feedFirstmateStepFiledWhy": "Zařazeno pro vašeho prvního důstojníka po sloučení změny {change}, jak uváděla její karta sloučení: {why}",
   "feedFirstmateWaitedOnCommand": "váš první důstojník to zkusí znovu sám – příkaz aplikace {command} neodpověděl včas",
+  "feedGatewayRefusedOrganization": "adresa vaší organizace pro Claude požadavek odmítla, nebo Anthropic odmítl vaše přihlášení přes ni: „{words}“ – požádejte organizaci o vlastní klíč adresy, pokud ho potřebuje, a stiskněte Zkusit znovu",
+  "feedGatewayRefusedOwn": "adresa z vašeho nastavení Claude Code požadavek odmítla, nebo Anthropic odmítl vaše přihlášení přes ni: „{words}“ – přidejte vlastní klíč adresy, pokud ho potřebuje, a stiskněte Zkusit znovu",
   "feedGuidanceKeepsPlace": "Vaše sloučení úkolu „{task}“ zůstává naplánované a jeho změna si drží své místo. Sloučí se, jakmile člen posádky uvede, že vaše novější zprávy schválenou práci nemění.",
   "feedHandedToFirstmate": "Předáno vašemu prvnímu důstojníkovi, který to udělá vlastními nástroji",
   "feedLineKeptByDirection": "Zůstává tady ve frontě náročných běhů, jak říká vaše zásada: {direction}",
@@ -250,6 +254,7 @@
   "feedMicrophoneStopped": "Infinitary zastavil program {program}: pokusil se použít mikrofon",
   "feedMicrophoneStoppedAny": "Infinitary zastavil program: pokusil se použít mikrofon",
   "feedModelCreditsRanOut": "tento model potřebuje využití navíc a to je vyčerpané – pokračuje, jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví",
+  "feedModelSpentCrewWaits": "Práce posádky na účtu {account}, která potřebuje {model}, čeká, až se tento limit obnoví.",
   "feedMoved": "Přesunuto na silnější model: pokračuje jako {key}",
   "feedMovedOnTier": "Přesunuto na silnější model: {tier}; pokračuje jako {key}",
   "feedNoChecksEnded": "Projekt {name}: znovu vyžaduje kontroly pull requestů: kontrola {check} proběhla na změně {change}.",

@@ -1,4 +1,6 @@
 {
+  "feedAccountPausedCrewWaits": "Praca załogi na {account} czeka, bo to konto jest wstrzymane.",
+  "feedAccountSpentCrewWaits": "Praca załogi na {account} czeka, aż limit się odnowi.",
   "feedAddListingMoved": "Nie udało się dodać „{title}”: wersji pokazanej na karcie nie ma już w sekcji Społeczność.",
   "feedAddListingUnread": "Nie udało się dodać „{title}”: nie można odczytać listy w sekcji Społeczność. Poproś o to jeszcze raz.",
   "feedAddListingWithdrawn": "Nie udało się dodać „{title}”: pozycję wycofano z sekcji Społeczność.",
@@ -219,6 +221,8 @@
   "feedFirstmateStepFiled": "Dodano dla twojego pierwszego oficera po scaleniu zmiany {change}, zgodnie z jej kartą scalenia",
   "feedFirstmateStepFiledWhy": "Dodano dla twojego pierwszego oficera po scaleniu zmiany {change}, zgodnie z jej kartą scalenia: {why}",
   "feedFirstmateWaitedOnCommand": "twój pierwszy oficer sam spróbuje ponownie – polecenie aplikacji {command} nie odpowiedziało na czas",
+  "feedGatewayRefusedOrganization": "adres twojej organizacji dla Claude odrzucił żądanie albo Anthropic odrzucił twoje logowanie przez ten adres: „{words}” – poproś organizację o własny klucz adresu, jeśli go wymaga, a potem kliknij Spróbuj ponownie",
+  "feedGatewayRefusedOwn": "adres z twoich ustawień Claude Code odrzucił żądanie albo Anthropic odrzucił twoje logowanie przez ten adres: „{words}” – dodaj własny klucz adresu, jeśli go wymaga, a potem kliknij Spróbuj ponownie",
   "feedGuidanceKeepsPlace": "Twoje scalenie zadania „{task}” pozostaje w mocy, a jego zmiana zachowuje swoje miejsce. Zostanie scalona, gdy członek załogi potwierdzi, że twoje nowsze słowa nie zmieniają zatwierdzonej przez ciebie pracy.",
   "feedHandedToFirstmate": "Przekazano twojemu pierwszemu oficerowi, który zrobi to własnymi narzędziami",
   "feedLineKeptByDirection": "Zostaje tutaj w kolejce ciężkich uruchomień, zgodnie z twoją wytyczną: {direction}",
@@ -250,6 +254,7 @@
   "feedMicrophoneStopped": "Infinitary zatrzymał {program}: program próbował użyć mikrofonu",
   "feedMicrophoneStoppedAny": "Infinitary zatrzymał program: próbował użyć mikrofonu",
   "feedModelCreditsRanOut": "ten model wymaga dodatkowego użycia, a ono jest wyczerpane – praca ruszy dalej, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje",
+  "feedModelSpentCrewWaits": "Praca załogi na {account}, która wymaga {model}, czeka, aż ten limit się odnowi.",
   "feedMoved": "Przeniesiono na mocniejszy model: dalej jako {key}",
   "feedMovedOnTier": "Przeniesiono na mocniejszy model: {tier}; dalej jako {key}",
   "feedNoChecksEnded": "Projekt {name}: znów wymaga kontroli pull requestów: kontrola {check} uruchomiła się na zmianie {change}.",

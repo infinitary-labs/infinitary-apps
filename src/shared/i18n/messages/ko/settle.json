@@ -127,6 +127,7 @@
   "settleHoldOfferChecking": "이 병합에 선장님의 답이 필요한지 앱이 아직 확인하고 있어요. 잠시 뒤 다시 시도하세요",
   "settleHoldOpenQuestion": "이 작업에 대한 질문이 선장님의 답을 기다리고 있어요. 답하거나 직접 병합하세요",
   "settleHoldOperationTask": "코드가 아니라 실행을 맡은 작업이라 병합할 것이 없어요",
+  "settleHoldOtherBase": "끌어오기 요청이 이 작업에 정해진 브랜치 {into} 대신 {base}에 들어가요",
   "settleHoldOtherChange": "승인한 변경과 다른 변경이에요",
   "settleHoldOtherPull": "승인한 끌어오기 요청과 다른 요청이에요",
   "settleHoldPersonalDiscard": "개인 작업 공간에서 바로 작업하므로 폐기할 것이 없어요",

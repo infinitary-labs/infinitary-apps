@@ -38,7 +38,7 @@ import type { ModelWaitCause } from "./taskMoves";
  * recorded on the task's lane, which is held while an earlier message with
  * files is still being handed over, so the crewmate reads them
  * in the order they were sent. `recorded-held`: the task's lane is held
- * (`LaneHold`: a cut-off on its account, its computer out of reach, an
+ * (`LaneHold`: its account takes no turn, its computer out of reach, an
  * update, a move, a hand-over or a cost limit), so the message is kept on
  * its lane, not attempted, and goes out when the hold ends (docs/inbox.md,
  * "A lane on a withheld account").
@@ -58,10 +58,11 @@ export type SteerDelivery =
 
 /**
  * What keeps a task's lane held (`CrewFacts.laneHold`), so a message kept
- * there is answered with the hold that keeps it: the task's account under
- * a cut-off, its computer out of reach, an update, a move to another
- * computer or its cancel not yet confirmed, a hand-over of files still crossing, or a cost limit, named
- * with the task it stands on and the card whose answer releases it.
+ * there is answered with the hold that keeps it: the task's account
+ * taking no turn (a cut-off, a pause or a used-up allowance), its computer out
+ * of reach, an update, a move to another computer or its cancel not yet
+ * confirmed, a hand-over of files still crossing, or a cost limit, named with
+ * the task it stands on and the card whose answer releases it.
  */
 export type LaneHold =
   | { kind: "cost-limit"; holder: string; holderKey: string; limitUsd: number; cardId: string }
@@ -69,7 +70,7 @@ export type LaneHold =
   | { kind: "move-cancel" }
   | { kind: "hand-over" }
   | { kind: "model"; cause: ModelWaitCause }
-  | { kind: "account"; model?: string; limit?: string }
+  | { kind: "account"; paused?: true; model?: string; limit?: string }
   | { kind: "update" }
   /** Its computer, or that computer's catching up with the builder a review reads (`ReviewReads.awaitsBuilder`). */
   | { kind: "out-of-reach" }
@@ -233,6 +234,11 @@ export type TaskRuntime = {
   crewmate: string;
   /** The backend serving the open conversation, a fact the runbook selectors read. */
   backend?: string;
+  /**
+   * The open conversation was served a builder's short text (`builderText.ts`), and whether its
+   * runbooks hold the bundled risk radar section, whose guide its directions then name.
+   */
+  builderText?: { radar: boolean };
   workspace?: TaskWorkspace;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */

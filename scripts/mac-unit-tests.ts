@@ -60,6 +60,7 @@ export const MAC_UNIT_FILES = [
   "src/core/devices/remoteLoginPassword.test.ts",
   "src/core/devices/remoteLoginUbuntu.test.ts",
   "src/core/devices/remoteLoginUpdate.test.ts",
+  "src/core/terminalStep/sshStepSignIn.integration.test.ts",
   "src/core/devices/joinCommand.test.ts",
   "src/core/devices/computerUpdate.test.ts",
   "src/core/devices/computerUpdateDownload.test.ts",

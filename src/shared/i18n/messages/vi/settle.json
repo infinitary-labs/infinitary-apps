@@ -127,6 +127,7 @@
   "settleHoldOfferChecking": "ứng dụng vẫn đang kiểm tra xem lần gộp này có cần bạn trả lời không - hãy thử lại sau giây lát",
   "settleHoldOpenQuestion": "một câu hỏi về tác vụ đang chờ bạn trả lời - hãy trả lời, hoặc tự gộp",
   "settleHoldOperationTask": "tác vụ này thực hiện một thao tác chứ không phải mã, nên không có gì để gộp",
+  "settleHoldOtherBase": "pull request của nó vào {base}, không phải {into}, nhánh đã đặt cho công việc này",
   "settleHoldOtherChange": "thay đổi của nó không phải là thay đổi bạn đã phê duyệt",
   "settleHoldOtherPull": "pull request của nó không phải là pull request bạn đã phê duyệt",
   "settleHoldPersonalDiscard": "tác vụ này làm trực tiếp trong không gian làm việc cá nhân của bạn, nên không có gì để hủy bỏ",

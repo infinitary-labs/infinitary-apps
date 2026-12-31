@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { Batches, type BatchesOptions, type BatchHeld } from "../../src/core/batches/batches";
+import type { BatchNames } from "../../src/core/batches/batchNames";
 import {
   type Combined,
   type CombineInput,
@@ -12,6 +13,7 @@ import type {
   Forge,
   ForgeChange,
   ForgeCheck,
+  ForgeJob,
   ForgePull,
   ForgeReadiness,
 } from "../../src/core/forge";
@@ -146,6 +148,8 @@ function standInHost(ways: MergeWays) {
     generated: new Map<string, { parent: string; title: string }>(),
     pulls: new Map<number, StandInPull>(),
     checks: new Map<string, ForgeCheck[]>(),
+    /** The jobs behind those checks, by version, where the host names them (`ForgeChecks.jobs`). */
+    jobs: new Map<string, ForgeJob[]>(),
     /** The host's words when it could not list every check, as a partial reading carries them. */
     checksProblem: undefined as string | undefined,
     merges: [] as {
@@ -254,8 +258,11 @@ function standInHost(ways: MergeWays) {
       return mergedSha;
     },
     /** The checks the host reports on the open batch's version. */
-    report(checks: ForgeCheck[]): void {
-      host.checks.set(host.batchHead(), checks);
+    report(checks: ForgeCheck[], jobs?: ForgeJob[]): void {
+      const head = host.batchHead();
+      host.checks.set(head, checks);
+      if (jobs) host.jobs.set(head, jobs);
+      else host.jobs.delete(head);
     },
     batchHead(): string {
       const open = [...host.pulls.values()].find((pull) => pull.state === "open");
@@ -371,9 +378,13 @@ function standInHost(ways: MergeWays) {
     checks: async (change: ForgeChange) => {
       host.beforeChecks?.();
       const items = host.checks.get(change.headSha) ?? [];
-      return host.checksProblem
-        ? { complete: false, problem: host.checksProblem, items }
-        : { complete: true, items };
+      const jobs = host.jobs.get(change.headSha);
+      return {
+        complete: !host.checksProblem,
+        ...(host.checksProblem ? { problem: host.checksProblem } : {}),
+        items,
+        ...(jobs ? { jobs } : {}),
+      };
     },
     putIn: async (change: ForgeChange, headSha: string, way?: MergeWay) => {
       const number = change.number as number;
@@ -497,6 +508,8 @@ export function setup(
     request?: BatchesOptions["request"];
     /** The timer a crewmate's write waits its turn under, which the test moves. */
     schedule?: BatchesOptions["schedule"];
+    /** The name a new batch takes and what a merged one shows of it, as `BatchNames` answers them. */
+    names?: () => Pick<BatchNames, "forBatch" | "merged">;
     /** A migrated database the test opened and closes itself, for one that sets up many homes. */
     db?: ReturnType<typeof freshDatabase>;
   } = {},
@@ -726,6 +739,12 @@ export function setup(
         return input.versions.find((version) => builtOn.get(input.head) === version);
       },
       ...(opts.name ? { name: opts.name } : {}),
+      ...(opts.names
+        ? {
+            batchName: (repo, base) => opts.names?.().forBatch(repo, base) as Promise<() => string>,
+            batchMerged: (...merged) => opts.names?.().merged(...merged),
+          }
+        : {}),
       ...(opts.mergeWait ? { mergeWait: opts.mergeWait } : {}),
       ...(opts.request ? { request: opts.request } : {}),
       ...(opts.schedule ? { schedule: opts.schedule } : {}),

@@ -25,6 +25,7 @@ import {
   settle,
   wakesThroughInbox,
 } from "../../../tests/helpers/idleLadderHarness";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { REPLY_TOOL, REPORT_TOOL } from "../pi/crewmateTaskTools";
 import { bindTool } from "../session/tools";
@@ -259,6 +260,7 @@ describe("a crewmate's check-back while its decision card waits on the captain",
         else expect(sent(), label).toBeLessThanOrEqual(1);
       }
       app.supervisor.disposeAll();
+      await freeSpentMemory();
     }
   }, 240_000);
 });

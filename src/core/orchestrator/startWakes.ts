@@ -192,6 +192,8 @@ export type StartFacts =
        * restores this row (`HostOps.stillReady`).
        */
       waits?: string[];
+      /** As `captain-start`'s: this build's start files the plan's parts in its place. */
+      savedPlan?: WakeKeyedTask;
     }
   | {
       /**
@@ -325,7 +327,10 @@ export type StartFacts =
       parts: string[];
       steps: string[];
       /** The saved build whose Start, unanswered by start_plan, the host held back instead of starting it whole. */
-      savedBuild?: WakeKeyedTask;
+      savedBuild?: WakeKeyedTask & {
+        /** Its start came by itself, such as at a set time, and not by the captain's press. */
+        timed?: true;
+      };
     }
   | {
       /**
@@ -580,8 +585,11 @@ export const START_WORDS: KindWords<StartFacts> = {
         ? `[fm-op] the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}". It shows Starting and waits for you. Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then ${seatTool("update_task")} start_now. Never decline their Start; if no direction applies, just start_now.`
         : `[fm-op] the captain queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}". Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id. Do not start it: the host starts it when its wait ends.`,
   "ready-start": (facts) =>
-    // i18n-exempt: a wake served to the first mate's model
-    `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then ${seatTool("update_task")} start_now. Hold it only when a direction says when such work starts: ${seatTool("update_task")} start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.`,
+    facts.savedPlan
+      ? // i18n-exempt: a wake served to the first mate's model
+        `[fm-op] task ${facts.task.id} ${facts.task.key} "${facts.task.title}", the saved build of plan ${facts.savedPlan.key} "${facts.savedPlan.title}", whose card declared parts, is ready to start, such as at a time the captain set. It shows Starting and waits for you. That start approves the plan as Approve and build would have: call ${seatTool("update_task")} start_plan on ${facts.savedPlan.key}, with changes for any words the captain sent when saving, and no start_now; start_plan files the plan's parts in place of ${facts.task.key}. Hold it only when a direction says when such work starts: ${seatTool("update_task")} start_policy on-request with that reason.`
+      : // i18n-exempt: a wake served to the first mate's model
+        `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with ${seatTool("update_task")} (delivery, care, model, runs_on; merging when the merge decision use is off, or while it is on only from a heard direction naming this task's kind, with direction_item), passing direction with each direction's id, then ${seatTool("update_task")} start_now. Hold it only when a direction says when such work starts: ${seatTool("update_task")} start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.`,
   "firstmate-task-handed": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] ${facts.by === "captain" ? `the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}", which is assigned to you` : `task ${facts.task.id} ${facts.task.key} "${facts.task.title}", assigned to you, is ready: nothing it waits for is still open`}. It is yours now and no crewmate starts on it. Its goal: ${facts.goal} ${inSeatCommands(FIRSTMATE_TASK_CLOSE_WORDS)}`,
@@ -635,7 +643,7 @@ export const START_WORDS: KindWords<StartFacts> = {
     ].filter(Boolean);
     const approval = facts.savedBuild
       ? // i18n-exempt: a wake served to the first mate's model
-        `the captain pressed Start on ${facts.savedBuild.key} "${facts.savedBuild.title}", the saved build of plan ${facts.task.key} "${facts.task.title}", which approves that plan; ${facts.savedBuild.key} was not started, and the plan's declared ${declared.join(" and ")} were never filed. Call ${seatTool("update_task")} start_plan on ${facts.task.key} now, with changes for any words the captain sent when saving, then drop ${facts.savedBuild.key}.`
+        `${facts.savedBuild.timed ? "the start the captain set came for" : "the captain pressed Start on"} ${facts.savedBuild.key} "${facts.savedBuild.title}", the saved build of plan ${facts.task.key} "${facts.task.title}", which approves that plan; ${facts.savedBuild.key} was not started, and the plan's declared ${declared.join(" and ")} were never filed. Call ${seatTool("update_task")} start_plan on ${facts.task.key} now, with changes for any words the captain sent when saving, then drop ${facts.savedBuild.key}.`
       : // i18n-exempt: a wake served to the first mate's model
         `the captain approved plan ${facts.task.key} "${facts.task.title}" with its card's default choice, and its declared ${declared.join(" and ")} were never filed. Call ${seatTool("update_task")} start_plan on ${facts.task.key} now, with changes for any words the captain sent with the approval.`;
     // i18n-exempt: a wake served to the first mate's model
@@ -783,10 +791,18 @@ export function planPartsOf(
   return { id: plan.id, key: plan.key, title: plan.title, filed: filedParts !== undefined, parts };
 }
 
+/** What a reopened saved plan's crewmate does first (`backlogLeftLine`). */
+// i18n-exempt: served to the crewmate's model, never shown to a person
+export const REOPENED_PLAN_FIRST = "First check what changed since the save";
+
 /** The one reminder for an approved plan whose chain was never filed. */
 export function planUnfiledWake(
   record: Pick<TaskRecord, "id" | "key" | "title">,
-  declared: { parts: readonly string[]; steps: readonly string[]; savedBuild?: WakeKeyedTask },
+  declared: {
+    parts: readonly string[];
+    steps: readonly string[];
+    savedBuild?: WakeKeyedTask & { timed?: true };
+  },
 ): TypedWake & { once: string } {
   return {
     facts: {

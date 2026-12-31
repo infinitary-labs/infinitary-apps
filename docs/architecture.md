@@ -486,6 +486,11 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
   the same words as every other API-key sign-in).
   Amazon Bedrock serves Claude models through the built-in agent after connecting a named AWS profile or a Bedrock API key with an AWS region, sent straight to AWS or through the organization's own address; with that address it may connect with no key (§1).
   Browser sign-in opens `openrouter.ai/auth`, exchanges the returned authorization with `POST openrouter.ai/api/v1/auth/keys`, and listens on a local loopback callback while sign-in is underway.
+  Every request to OpenRouter that a model answers names Infinitary in the headers its app rankings count by (`src/core/pi/openRouterApp.ts`):
+  `HTTP-Referer: https://getinfinitary.com`, which is the app's identity there, `X-OpenRouter-Title: Infinitary` and `X-OpenRouter-Categories: personal-agent`.
+  The runtime factory puts them in place of Pi's own on every request Pi sends, and a custom connection at OpenRouter and live voice send the same ones.
+  When the person's own headers, on a custom connection or in `models.json`, name any app, theirs are sent alone.
+  The `User-Agent` stays Pi's, and no other provider receives these headers.
   The standing rule (captain, 2026-09-24, widened 2026-11-11 and 2026-12-11): supported subscriptions are only those that run through Pi; Claude, Antigravity and Cursor (through Grok Build, crew only) are the three exceptions (`docs/principles.md`).
   Antigravity runs crewmates only, never the first mate, on the person's installed program as Google ships it, signed in by that program under its catalog entry `google-antigravity` (`docs/antigravity-client.md`).
   A provider off for now keeps its chip, greyed out as coming soon, and its stored accounts are skipped like a retired provider's until it is on again (`isComingSoonProvider`); no provider is off now (`setComingSoonProviders`), and a person whose computer holds a sign-in for one gets one card asking them to move (`syncComingSoonCards`), which comes down once the provider is on again.
@@ -643,7 +648,7 @@ Only for an unnamed task the app adds a hyphen and a code from the task's id, it
 A branch the repository already marks as the task's, left by a start that did not finish or whose answer was lost, is the name chosen then, whatever name a later attempt sends.
 Under the restart rule, a start marks a branch Git made but the previous start did not mark only when it is checked out in the task's own working copy of the same project, no other task's mark or saved name claims it, and it is the name that start would choose; any other branch is left as it was (`branchForWorktree`).
 The filing tool refuses invalid Git names and the names reserved for batches (`infinitary-batch`,
-`infinitary-batch/…` and the same for the project's own batch branch name,
+`infinitary-batch/…` and the same for the project's own batch branch name and one that waits,
 `docs/forge.md`) or legacy tasks (`fm/task-…`).
 At start, the allocator refuses a written name that is already taken, conflicts with an existing ref, or names the branch work goes into.
 It explains the refusal instead of rewriting the name.
@@ -1705,7 +1710,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   so the core's heavy children (git,
   pnpm,
   crewmate bash jobs,
-  tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`) - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs at its own priority,
+  tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`) - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs and the app's own git at its own priority (`atWorkPriority`,
+  `src/core/workPriority.ts`),
   while another user's work on the home's own Mac keeps them below (`docs/helper.md`,
   "Holding a conversation") - and a retired worktree leaves its path by rename - into the warm pool when it can (`src/core/workspace/worktreePool.ts`:
   reset clean in the background with only `node_modules` kept,

@@ -116,6 +116,8 @@ export type SignInsApi = {
         options?: { another?: true; deviceId?: string },
       ): Promise<AccountView | { signInId: string }>;
     };
+    /** Ends a refusal the row names, so the next turn asks again; it signs nothing in. */
+    tryAgain: (accountId: string, deviceId?: string) => Promise<{ ok: true }>;
     remove: (accountId: string, deviceId?: string) => Promise<{ ok: true }>;
     /** With `deviceId`, rename, pause and prefer act on that computer that runs work's own account. */
     rename: (accountId: string, label: string, deviceId?: string) => Promise<{ ok: true }>;

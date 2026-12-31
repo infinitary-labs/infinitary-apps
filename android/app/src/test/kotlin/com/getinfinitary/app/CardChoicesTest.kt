@@ -13,6 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -347,7 +350,8 @@ class CardChoicesTest {
         "id" to JsonPrimitive("card-phone-parts-plan"), "title" to JsonPrimitive("Plan: read the meter on its first paint"),
         "author" to JsonPrimitive("crewmate"), "body" to JsonPrimitive("<p>The plan reads the meter once on the first paint.</p>"),
         "actions" to PhoneJson.parse("""[{"id":"save","label":"Save and defer"},{"id":"abandon","label":"Abandon","declines":true},
-            {"id":"critique","label":"Critique","critique":true},{"id":"approve","label":"Approve and build","default":true,"builds":true}]"""),
+            {"id":"critique","label":"Critique","critique":true},{"id":"approve","label":"Approve and build","default":true,"builds":true,
+              "follows":"Files both parts. The second waits for the first to merge."}]"""),
     ))
 
     /** What a computer with a second one beside it answers for that approval (`inf:cards:build-menu`), one model's allowance spent. */
@@ -427,6 +431,17 @@ class CardChoicesTest {
         assertEquals(null, kept())
         compose.onAllNodesWithTag("card-build-picks").assertCountEquals(0)
         assertEquals("A pick starts nothing", emptyList<JsonElement>(), pressed)
+    }
+
+    /**
+     * The captain, on the plan that gave each choice its line: "we can have a tooltip per button that has what the "a line
+     * per button" has". TalkBack reads the approval's line after its label, and the arrow, which presses nothing, tells its picks.
+     */
+    @Test fun anApprovalWithAMenuSaysWhatFollowsItsPress() {
+        partsPlanFoot {}
+        compose.onNodeWithTag("card-action-approve")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Files both parts. The second waits for the first to merge."))
+        compose.onNodeWithTag("build-menu-approve").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Usual settings"))
     }
 
     /** "like how we did on critique": holding the approval's words opens its menu and never presses, and a tap still does. */

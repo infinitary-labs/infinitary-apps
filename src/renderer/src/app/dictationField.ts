@@ -29,17 +29,20 @@ export type DictationFieldState = {
  * the field's caret through `write`, the field keeps the focus and the
  * caret goes after them. `read` is the field's draft as it stands then.
  * A field that leaves the page while its words come in hands the rest to
- * the main message.
+ * the main message, unless a send already waits for them: a draft saved
+ * under `draft` still takes them then.
  */
 export function useDictationField(
   element: RefObject<HTMLTextAreaElement | null>,
   read: () => string,
   write: (text: string) => void,
+  draft?: string,
 ): DictationFieldState {
   const latest = useRef({ read, write });
   latest.current = { read, write };
   const field = useMemo<DictationField>(
     () => ({
+      draft,
       element: () => element.current,
       read: () => ({
         text: latest.current.read(),
@@ -53,7 +56,7 @@ export function useDictationField(
       },
       focus: () => element.current?.focus(),
     }),
-    [element],
+    [element, draft],
   );
   useEffect(() => {
     const withdraw = offerDictationField(field);

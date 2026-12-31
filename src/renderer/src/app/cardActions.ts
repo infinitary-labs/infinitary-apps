@@ -63,7 +63,13 @@ import { askThread } from "./askThread";
 import { homeTakesBuildMenu } from "./buildSettings";
 import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
-import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
+import {
+  dictatingInto,
+  picturesRefusal,
+  takePictures,
+  takesAnyFiles,
+  takesPictureSets,
+} from "./composer";
 import { withDraftAnswers } from "./draftSync";
 import { sendPress } from "./predictedCards";
 import { pressesSoFar } from "./presses";
@@ -915,6 +921,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         };
       }),
     sendReply: async (cardId, collect, answersAlone = false) => {
+      if (dictatingInto(get(), cardId))
+        return get().afterWords(cardId, () => get().sendReply(cardId, collect, answersAlone));
       const notes = get().replyNotes[cardId] ?? [];
       const draft = get().replyDrafts[cardId] ?? "";
       const text = composeTurnText(draft, []);

@@ -19,6 +19,7 @@ import { RecognizerError } from "@shared/voiceRecognizer";
 import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
 import { changesOff, changesOffWords, isView, messagesWhileReading } from "../devices/viewWords";
+import type { DictationField } from "../voice/dictationFields";
 import { voiceController } from "../voice/voiceController";
 import { messageProjectFilter } from "./projectFocus";
 import { isHeldEntry, shownEntry } from "./stack";
@@ -227,11 +228,21 @@ export function recordingIntoMain(s: Pick<ShellState, "recording" | "voiceField"
   return s.recording && s.voiceField === null;
 }
 
-/** The same, or its last words are still on their way here. */
-function dictatingIntoMain(
-  s: Pick<ShellState, "recording" | "transcribing" | "voiceField">,
+/**
+ * Words are being said into a draft, or their last are still on their way
+ * there, so a send from it waits (`finishRecording`). `into` is null for the
+ * main message, and otherwise the field or the saved draft it writes.
+ */
+export function dictatingInto(
+  {
+    recording,
+    transcribing,
+    voiceField,
+  }: Pick<ShellState, "recording" | "transcribing" | "voiceField">,
+  into: DictationField | string | null,
 ): boolean {
-  return (s.recording || s.transcribing) && s.voiceField === null;
+  if (!recording && !transcribing) return false;
+  return voiceField === into || (into !== null && voiceField?.draft === into);
 }
 
 /**
@@ -291,16 +302,16 @@ export function takePictures(
  * the current one; a failure says so under the input instead, and the
  * recording is never left pending.
  */
-export function finishRecording(
+export async function finishRecording(
   set: ShellSet,
   get: ShellGet,
   held: boolean,
   then: (current: () => boolean) => unknown,
-): void {
+): Promise<void> {
   const generation = get().voiceGeneration;
   const current = () => generation === get().voiceGeneration;
   set({ recording: false, transcribing: true });
-  void voiceController
+  await voiceController
     .finish(held)
     .then(() => (get().dictation?.enabled && current() ? then(current) : undefined))
     .catch((error: unknown) => {
@@ -635,8 +646,8 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
       };
       // The last piece is still being read for a moment after the release,
       // so a send in that moment waits for its words.
-      if (dictatingIntoMain(get())) {
-        finishRecording(set, get, false, async (current) => {
+      if (dictatingInto(get(), null)) {
+        void finishRecording(set, get, false, async (current) => {
           // A voice send still waits for every file to be ready.
           await whenPrepared(MAIN_FILES_KEY);
           if (current()) return sendTurn(get().inputText);

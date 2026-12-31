@@ -396,4 +396,64 @@ describe("a recording into the field that has focus", () => {
     });
     expect(state().focusRequest).toBeGreaterThan(2);
   });
+
+  describe("a card's reply sent while its last words are still coming", () => {
+    const send = vi.fn(async (cardId: string, _reply: unknown) => ({ cardId, messages: [] }));
+    let fail: (error: Error) => void;
+
+    beforeEach(async () => {
+      send.mockClear();
+      vi.stubGlobal("window", {
+        infinitary: {
+          voice: { micAccess: async () => ({ access: "granted" }) },
+          cards: { reply: send },
+        },
+      });
+      vi.spyOn(voiceController, "finish").mockImplementation(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            transcribed = { resolve };
+            fail = reject;
+          }),
+      );
+      withdraw();
+      withdraw = offerDictationField({
+        draft: "ask",
+        element: () => element as unknown as HTMLElement,
+        read: () => ({ text: state().replyDrafts.ask ?? "", caret: null }),
+        write: (text) => state().setReplyDraft("ask", text),
+        focus: () => {},
+      });
+      state().startRecording();
+      await settle();
+      listening.onWords(0, "Ship it");
+      state().acceptRecording(true);
+      void state().sendReply("ask");
+      await settle();
+    });
+
+    // #2389's review: the person sends and moves on to the next card before the last words are in.
+    it("takes them along even when the field has left the page", async () => {
+      const field = state().voiceField;
+      if (field) state().dropVoiceField(field);
+      listening.onWords(1, "once checks pass.");
+      transcribed.resolve();
+      await settle();
+
+      expect(send.mock.calls.map(([, text]) => text)).toEqual(["Ship it once checks pass."]);
+      expect(state()).toMatchObject({ transcribing: false, inputText: "Fix the build" });
+    });
+
+    it("sends nothing and keeps the draft when they cannot be transcribed", async () => {
+      fail(new Error("whisper failed"));
+      await settle();
+
+      expect(send).not.toHaveBeenCalled();
+      expect(state()).toMatchObject({
+        transcribing: false,
+        replyDrafts: { ask: "Ship it " },
+        voiceNotice: { kind: "error", message: TRANSCRIBE_FAILED },
+      });
+    });
+  });
 });

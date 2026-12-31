@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "../app/store";
 import { card, DECIDE, picture, resetShell } from "../app/storeTestKit";
+import { voiceController } from "../voice/voiceController";
 import { returnWordsOf } from "./returnWords";
 
 /**
@@ -21,6 +22,7 @@ describe("returnWordsOf", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     resetShell();
   });
 
@@ -28,6 +30,34 @@ describe("returnWordsOf", () => {
     state().applyCards([ask]);
     state().setReplyDraft("ask", "  Signed in.  ");
     expect(await returnWordsOf("ask")).toEqual({ words: "Signed in." });
+  });
+
+  // #2389's review: the field shows a recording's words before the last of them are in.
+  it("waits for the last dictated words, and holds the return when they cannot be transcribed", async () => {
+    state().applyCards([ask]);
+    const field = {
+      draft: "ask",
+      element: () => null,
+      read: () => ({ text: "", caret: null }),
+      write: () => {},
+      focus: () => {},
+    };
+    const dictating = (spoken: string) => {
+      state().setReplyDraft("ask", spoken);
+      useShellStore.setState({
+        dictation: { enabled: true, key: "AltRight" },
+        transcribing: true,
+        voiceField: field,
+      });
+    };
+    dictating("Signed");
+    vi.spyOn(voiceController, "finish").mockImplementationOnce(async () =>
+      state().setReplyDraft("ask", "Signed in."),
+    );
+    expect(await returnWordsOf("ask")).toEqual({ words: "Signed in." });
+    dictating("Signed");
+    vi.spyOn(voiceController, "finish").mockRejectedValueOnce(new Error("whisper failed"));
+    expect(await returnWordsOf("ask")).toEqual({ held: true });
   });
 
   it("holds the return with a plain line when the words are past a reply's limit", async () => {

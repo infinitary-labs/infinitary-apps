@@ -550,7 +550,11 @@ with no submit (`DictationMark`,
 "transcribing what you said" takes that row while the words come back.
 Microphone lines and voice errors draw under the field that records (`VoiceNotice`'s `field`), and the main message keeps its own pill and hint.
 Enter in a field that records sends nothing, and Esc there abandons the recording and keeps the draft, before the field's own Escape.
+A send from the field while its last words are still coming waits for them, as the main message's does (`afterWords`, `src/renderer/src/app/voice.ts`): Enter, Chat, a note's Queue and Return control.
+Words that cannot be transcribed send nothing, and the draft stays.
+A card's own choices never wait: they take the words the field holds.
 A field that leaves the page while its words come in keeps those it has, and hands the recording, the words still to come and its lines to the main message, so nothing said is lost.
+Once a reply or a line to a crewmate has been sent, the words it waits for go with it instead, whether or not its field is still on the page.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).

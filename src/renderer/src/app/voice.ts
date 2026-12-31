@@ -6,7 +6,7 @@ import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess"
 import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
 import { voiceController } from "../voice/voiceController";
 import { releaseWhisper } from "../voice/whisperClient";
-import { finishRecording, mainInputHeld, transcribeFailedWords } from "./composer";
+import { dictatingInto, finishRecording, mainInputHeld, transcribeFailedWords } from "./composer";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 
 /**
@@ -65,9 +65,17 @@ export type VoiceSlice = {
   acceptRecording: (held?: boolean) => void;
   abandonRecording: () => void;
   /**
+   * Runs a send from a field, named as it is or by its saved draft, with
+   * every word said into it: at once when none are on their way there, and
+   * otherwise once the last are in, ending a recording that still runs.
+   * Words that cannot be transcribed send nothing, and the draft stays.
+   */
+  afterWords: (into: DictationField | string, send: () => unknown) => Promise<void>;
+  /**
    * A field leaving the page: if the dictation key writes into it, its
    * recording, its words still to come and its voice lines go to the
-   * main message instead, so nothing said is lost.
+   * main message instead, so nothing said is lost. Words a send waits for
+   * still go into the field's saved draft.
    */
   dropVoiceField: (field: DictationField) => void;
 };
@@ -76,6 +84,8 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
   const main = mainDraft(set, get);
   /** The latest recording's words in their draft. */
   let dictated: DictatedDraft | null = null;
+  /** The recording whose last words a send waits for. */
+  let awaited: DictatedDraft | null = null;
   return {
     recording: false,
     voiceWordsIn: false,
@@ -217,7 +227,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     acceptRecording: (held = false) => {
       if (!get().recording) return;
       const draft = dictated;
-      finishRecording(set, get, held, () => {
+      void finishRecording(set, get, held, () => {
         if (get().voiceWordsIn) draft?.focus();
       });
     },
@@ -227,8 +237,20 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       set({ recording: false });
       dictated?.takeBack();
     },
+    afterWords: async (into, send) => {
+      if (!dictatingInto(get(), into)) {
+        await send();
+        return;
+      }
+      awaited = dictated;
+      await finishRecording(set, get, false, () => {
+        // The words are in, and a send that asks again (`sendReply`) must not wait for itself.
+        set({ transcribing: false });
+        return send();
+      });
+    },
     dropVoiceField: (field) => {
-      dictated?.move(field, main);
+      if (field.draft === undefined || awaited !== dictated) dictated?.move(field, main);
       if (get().voiceField === field) set({ voiceField: null });
     },
   };

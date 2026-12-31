@@ -5,9 +5,13 @@ import type { DraftTarget } from "./dictatedDraft";
  * (docs/composer.md, "Voice"): a card's reply, a note's comment and the
  * crewmate's message box offer themselves here while they are on the page,
  * and the one with focus takes the next recording. The voice store holds
- * whichever field that was and names none of them.
+ * whichever field that was and names none of them. `draft` is the key of the
+ * saved draft its words go into, for a field whose draft outlives it.
  */
-export type DictationField = DraftTarget & { element: () => HTMLElement | null };
+export type DictationField = DraftTarget & {
+  element: () => HTMLElement | null;
+  draft?: string | undefined;
+};
 
 const offered = new Set<DictationField>();
 

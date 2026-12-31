@@ -13,6 +13,11 @@ import { useShellStore } from "../app/store";
 export async function returnWordsOf(
   cardId: string,
 ): Promise<{ words: string } | { refusal: string } | { held: true }> {
+  let heard = false;
+  await useShellStore.getState().afterWords(cardId, () => {
+    heard = true;
+  });
+  if (!heard) return { held: true };
   const shell = useShellStore.getState();
   if ((shell.replyDrafts[cardId]?.trim().length ?? 0) > CARD_REPLY_MAX_CHARS) {
     return { refusal: m.cardBrowserReturnWordsTooLong() };

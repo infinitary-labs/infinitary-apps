@@ -268,6 +268,7 @@ The provider tests, `projectContributions.test.ts`, and the `fork-contribution.s
   The home's forge wiring (`src/core/forge/homeForges.ts`) binds every GitHub project to it; no other program's GitHub sign-in is ever read, and the app no longer runs any GitHub tool of the Mac's.
 - `gitlab`: `providers/gitlab/gitlabForge.ts`, GitLab's REST API (`/api/v4`) with the app’s own sign-in, on gitlab.com and on each self-hosted server ("GitLab merge requests" below).
 - `bitbucket`: `providers/bitbucket/bitbucketForge.ts`, Bitbucket Cloud's REST API (`/2.0`) with the app's own API token sign-in, at bitbucket.org ("Bitbucket pull requests" below); at any other address, `providers/bitbucket/dataCenterForge.ts`, a Bitbucket Data Center server's REST API (`/rest/api/latest`) with the person's HTTP access token ("Bitbucket Data Center" below).
+- `gitea`: `providers/gitea/`, Gitea's REST API (`/api/v1`) with the person's access token, to sign in and to list and find projects ("Gitea" below); its changes are sent up as a branch like a plain Git host's until its pull requests are built.
 - `git`: `providers/plainGit.ts`, git against the repository's own `origin` with prompts off.
 - `none`: `providers/noHost.ts`.
   There is nowhere to send a change.
@@ -903,6 +904,20 @@ Evidence: `providers/bitbucket/dataCenterForge.test.ts` holds the sign-in, the p
 
 **Not yet on Data Center:** a computer that runs work signing in there before it has this version.
 
+## Gitea
+
+A Gitea server is kind `gitea` at the address the person gives it (no public host is built in, so every host is known from a sign-in or a project address).
+`GITEA_SIGN_IN_HOST` (`src/shared/forgeKinds.ts`) is in `SIGN_IN_KINDS` but not yet in `CHANGE_REQUEST_KINDS`: the app signs in, lists and clones projects, and pushes changes as plain Git branches (`PlainGitForge`) until pull requests are built.
+`hasChangeRequests("gitea")` and `hostTakesBatches` are false, Integrations shows no actions (`KIND_API` has no Gitea entry), and the crew's gateway refuses the host.
+
+The key form opens `https://<host>/user/settings/applications` and names the permissions (`read:user`, `read:repository`, `write:repository`; `forgeKeyScopesText`).
+`createGiteaServer` (`providers/gitea/signIn.ts`) verifies `GET /api/v1/version` (>= 1.26, including Gitea 28+; refusing Forgejo `+gitea-` strings as `not-server`), then `GET /api/v1/user` to record the login (also the HTTPS `gitUser`, updated on rename) and permanent `id`.
+`GiteaClient` (`providers/gitea/client.ts`) sends `Authorization: token` only to that server's `/api/v1` (unpackaged `INFINITARY_GITEA_API_URL` override only), forbids redirects, bounds answers to 256 KiB and 30 s, pages with `page`/`limit` until `X-Total-Count` or an empty page, and strips reflected tokens (plain or percent-encoded) from errors and leaving views.
+`addressIsOnlyHost` refuses `http://`, ports, logins and `www.` before any key is sent, `openGitRoute` routes only the standard HTTPS host (never another port), and `GiteaProjects` (`providers/gitea/projects.ts`) lists `/user/repos` (50/page, up to 10 pages), looks up `/repos/<owner>/<name>`, and rewrites off-host or off-port clone URLs to that host.
+A project on a known Gitea host is stamped `gitea` (`stampKnownHosts`), guarded on upgrade by `guardGiteaProjects` (`docs/saved-data/gitea-projects.md`).
+A paired computer running work keeps its own Gitea key in its own store (`helper/signIns.forges.test.ts`, `placed/placedSignIns.test.ts`), and views predating `gitea-sign-in` (`giteaCompatibility.ts`, `taskAllow.ts`) read Gitea projects as plain `git`, omit Gitea rows/servers, and show the fallback line on Gitea host sign-in cards.
+Evidence: `providers/gitea/gitea.test.ts`, `connection/giteaCompatibility.test.ts`, `tests/e2e/gitea-signin.spec.ts`.
+
 ## GitLab merge requests
 
 A GitLab project's direct-pr task delivers the way a GitHub one does: the crewmate pushes its branch and calls `open_change`, the checks gate and `check_change` read the pipelines, the check watch follows them, and the captain's merge, or a kept merge approval (FI3-304), merges the checked version the way the project allows ("A requested merge").
@@ -948,7 +963,7 @@ Evidence: `tests/gitlabStub.test.ts` drives the real forge against the e2e stand
 
 ## A computer's own sign-in
 
-A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterprise, GitLab and Bitbucket for its own clones and pushes, and never uses this Mac's sign-in; pull requests are still opened, checked and merged from this Mac, with its own (design skill `components/devices/SignInOnAMac`, "GitHub on another device").
+A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterprise, GitLab, Bitbucket and Gitea for its own clones and pushes, and never uses this Mac's sign-in; pull requests are still opened, checked and merged from this Mac, with its own (design skill `components/devices/SignInOnAMac`, "GitHub on another device").
 
 - **The same service, there.**
   The computer keeps a `ForgeSignIns` of its own over `work/forges/` (`startComputerForges`, `src/core/helper/forges.ts`), from the same providers as this Mac (`forgeSignInProviders`, `src/core/forge/index.ts`): the same 0700/0600 files, health log, five health rules and renewal of a short-lived sign-in, on that computer's own minute tick.
@@ -985,7 +1000,7 @@ A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterpri
   Its row then reads "clones and pushes · through GitHub CLI" (`way`), and its git's helper asks that computer's GitHub CLI at each push.
   An older computer that sends no `githubCli` is offered the code alone.
 - **Hosts on the person's own server, there.**
-  The computer's `ForgeSignIns` also holds the same servers as this Mac (`forgeSignInServers`): GitHub Enterprise and GitLab, on gitlab.com or the person's own server, and Bitbucket, at bitbucket.org or on a Bitbucket Data Center server ("Hosts on your own server", "GitLab sign-in", "Bitbucket sign-in" and "Bitbucket Data Center" above).
+  The computer's `ForgeSignIns` also holds the same servers as this Mac (`forgeSignInServers`): GitHub Enterprise and GitLab, on gitlab.com or the person's own server, Bitbucket, at bitbucket.org or on a Bitbucket Data Center server, and Gitea on the person's own server ("Hosts on your own server", "GitLab sign-in", "Bitbucket sign-in", "Bitbucket Data Center" and "Gitea" above).
   Its forges list them (`servers`), and Settings -> Integrations draws a chip for each in that computer's group's foot, "+ GitHub Enterprise" and "+ GitLab", whose spoken name says "on Mac mini", which opens the same key form, or GitLab's browser setup, naming that computer.
   A key is typed here and sent once with `inf:forges:sign-in-key` and that computer's `deviceId` (with `inf:devices:forge-sign-in-key` as an alias), which asks the computer `inf:sign-ins:forge-key` (`DeviceSignIns.forgeWithKey`); the computer asks the server who the key is and keeps it, and answers only whether it kept it, so this Mac keeps nothing of it.
   GitLab's browser code runs there like GitHub's (`inf:forges:sign-in-browser` with `deviceId` and its `inf:devices:forge-sign-in-browser` alias, `inf:sign-ins:forge-browser`): the computer asks the server for the code with the Application ID the captain entered here, the code shows under the chips, and the computer keeps the sign-in.

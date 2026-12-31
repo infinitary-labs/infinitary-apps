@@ -3,7 +3,7 @@ import { HERE } from "./deviceNames";
 import { type ComputerReach, type FoundTools, namesInWords } from "./devices";
 import { FACT_GAP } from "./factGap";
 import { forgePlace, kindByName } from "./forge";
-import { changeRequestKind } from "./forgeKinds";
+import { signInHost } from "./forgeKinds";
 import { catalogEntry } from "./providers";
 import type { RepoHost } from "./repos";
 import { type ComputerSignIns, computerItem, type PlaceWords } from "./signIns";
@@ -49,7 +49,7 @@ export function computerForgeHost(
   forges: ComputerSignIns["forges"],
   host: RepoHost | undefined,
 ): string | undefined {
-  if (!forges || !host?.name || !changeRequestKind(host.kind)) return undefined;
+  if (!forges || !host?.name || !signInHost(host.kind)) return undefined;
   const name = host.name;
   if (forges.hosts.some((entry) => entry.host === name)) return name;
   // github.com signs in with its own code; only another host is offered by its kind.

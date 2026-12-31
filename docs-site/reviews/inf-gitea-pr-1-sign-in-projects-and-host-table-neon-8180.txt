@@ -1,0 +1,11 @@
+reviewed ar/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed de/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed es/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed fr/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed ja/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed ko/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed pt-br/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed ru/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed vi/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed zh-hans/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f
+reviewed zh-hant/projects.md #your-github-gitlab-or-bitbucket-sign-in read=d8b204b2c9b2fd5a lines=2e183015,88c8ee21,ed40b350,d524aa7f

@@ -38,10 +38,11 @@ function gitWords(caught: unknown): string {
  * (`gitEndpoint/`), which git names when the host refused the sign-in the
  * endpoint added.
  */
-function httpsOf(name: string): RegExp {
+function httpsOf(name: string, allowPort = true): RegExp {
   const host = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const port = allowPort ? "(?::\\d+)?" : "";
   return new RegExp(
-    `(?:https://(?:[^\\s/'@]+@)?${host}(?::\\d+)?|http://127\\.0\\.0\\.1:\\d+/forge/${host})(?:/|['"\\s])`,
+    `(?:https://(?:[^\\s/'@]+@)?${host}${port}|http://127\\.0\\.0\\.1:\\d+/forge/${host})(?:/|['"\\s])`,
     "i",
   );
 }
@@ -62,7 +63,7 @@ export function projectRefused(
   if (!signsInTo(where.kind) || !where.host) return false;
   const words = gitWords(caught);
   return (
-    httpsOf(where.host).test(words) &&
+    httpsOf(where.host, !signInHost(where.kind)?.exactHostAddress).test(words) &&
     /repository '[^']+' not found|The requested URL returned error: 40[34]\b/i.test(words)
   );
 }
@@ -95,7 +96,7 @@ export function forgeAuthRequired(
   const message = gitWords(caught);
   // The app is signed in there, and the person signing in again would meet the same refusal.
   if (refusedForAddress(message)) return undefined;
-  const https = httpsOf(where.host);
+  const https = httpsOf(where.host, !signInHost(where.kind)?.exactHostAddress);
   // No credential helper answers a host the app signs in to but has no
   // sign-in for yet, and git may not ask the person.
   const unableToPrompt =

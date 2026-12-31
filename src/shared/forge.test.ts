@@ -264,6 +264,25 @@ describe("a Bitbucket Data Center server", () => {
   });
 });
 
+describe("a Gitea server", () => {
+  it("is Gitea only when known, named by host, with no pull requests or batches yet", () => {
+    const H = "gitea.example.com";
+    const known = [{ host: H, kind: "gitea" as const }];
+    const origin = `https://${H}/synth-owner/field-notes.git`;
+    expect(forgeOf(origin, known)).toEqual({
+      kind: "gitea",
+      host: H,
+      owner: "synth-owner",
+      name: "field-notes",
+    });
+    expect(forgeOf(origin).kind).toBe("git");
+    expect(kindOfHost(H, known)).toBe("gitea");
+    expect(forgePlace(forgeOf(origin, known))).toBe(H);
+    expect(hasChangeRequests("gitea")).toBe(false);
+    expect(hostTakesBatches({ kind: "gitea", name: H })).toBe(false);
+  });
+});
+
 describe("forgePlace", () => {
   it("names a public host by its provider and any other host by its address", () => {
     expect(forgePlace(forgeOf("git@github.com:o/app.git"))).toBe("GitHub");

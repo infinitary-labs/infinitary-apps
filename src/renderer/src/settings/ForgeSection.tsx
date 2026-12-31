@@ -1,11 +1,13 @@
 import { hereAs } from "@shared/deviceNames";
-import { hostOfAddress, kindByName } from "@shared/forge";
+import { addressIsOnlyHost, hostOfAddress, kindByName } from "@shared/forge";
 import { hostOfSignInKey } from "@shared/forgeAccounts";
 import {
   changeRequestHostAt,
   isServerIntegration,
   keyFormStartHost,
+  SIGN_IN_KINDS,
   serverIntegrationHost,
+  signInHost,
 } from "@shared/forgeKinds";
 import {
   FORGE_BROWSER_WORDS,
@@ -287,8 +289,8 @@ export function useForgeHostSignIn() {
   };
 }
 
-/** The order every computer's chips come in, by the kind they sign in to: GitHub's, then GitLab, then Bitbucket. */
-const FORGE_CHIP_ORDER: readonly string[] = ["github", "gitlab", "bitbucket"];
+/** The order every computer's chips come in, by the kind they sign in to (`SIGN_IN_KINDS`). */
+const FORGE_CHIP_ORDER: readonly string[] = [...SIGN_IN_KINDS];
 
 export function forgeChipRank(kind: string | undefined): number {
   const at = FORGE_CHIP_ORDER.indexOf(kind ?? "");
@@ -367,6 +369,11 @@ export function KeyAside({
   const hereAsThis = useHereAs();
   const here = computer ? (text: string) => hereAs(text, computer.who) : hereAsThis;
   const host = hostOfAddress(address);
+  // A key page opens only at the address the sign-in would accept, never a normalized one.
+  const keyHost =
+    host && (!signInHost(form.server.kind)?.exactHostAddress || addressIsOnlyHost(address, host))
+      ? host
+      : null;
   // The scopes a key needs where its page cannot tick them (Bitbucket's API
   // token), or a Bitbucket Data Center token's permissions.
   const scopes = forgeKeyScopesText(form.server.kind, host);
@@ -423,13 +430,14 @@ export function KeyAside({
         <Button
           variant="secondary"
           size="sm"
-          disabled={!host}
+          disabled={!keyHost}
           onClick={() =>
-            host && void window.infinitary.app.openExternal(forgeKeyPage(form.server.kind, host))
+            keyHost &&
+            void window.infinitary.app.openExternal(forgeKeyPage(form.server.kind, keyHost))
           }
         >
           {m.settingsForgeMakeKey({
-            host: host ? forgeKeyPlace(form.server.kind, host) : form.server.name,
+            host: keyHost ? forgeKeyPlace(form.server.kind, keyHost) : form.server.name,
           })}
         </Button>
       </div>

@@ -20,7 +20,7 @@ import {
   reachFrom,
 } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import { changeRequestKind } from "@shared/forgeKinds";
+import { signInHost } from "@shared/forgeKinds";
 import { forgeSignInCardId } from "@shared/forges";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
@@ -154,7 +154,7 @@ export class DeviceSetup {
       if (deviceRunsWork(device.kind)) this.refresh(device.id);
     const deviceId = repo.runsOn;
     if (!deviceId || deviceId === AUTOMATIC_COMPUTER || deviceId === CLOUD) return;
-    if (!repo.host?.name || !changeRequestKind(repo.host.kind)) return;
+    if (!repo.host?.name || !signInHost(repo.host.kind)) return;
     void this.options.signIns.signInsOf(deviceId).then((signIns) => {
       // Only a sign-in that computer offers from here is asked for.
       const host = computerForgeHost(signIns?.forges, repo.host);
@@ -210,7 +210,7 @@ export class DeviceSetup {
       // Each host a project lives on may have raised its own card for it.
       const hosts = new Set([GITHUB_HOST]);
       for (const repo of this.options.repos.list())
-        if (repo.host?.name && changeRequestKind(repo.host.kind)) hosts.add(repo.host.name);
+        if (repo.host?.name && signInHost(repo.host.kind)) hosts.add(repo.host.name);
       for (const host of hosts)
         this.options.cards.withdraw(forgeSignInCardId(host, deviceId), "the computer was removed");
     }

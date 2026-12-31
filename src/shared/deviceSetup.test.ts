@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AccountView } from "./accounts";
 import {
+  computerForgeHost,
   DEVICE_SETUP_ACTIONS,
   type DeviceSetupFacts,
   deviceForgeGateRef,
@@ -72,6 +73,20 @@ function facts(overrides: Partial<DeviceSetupFacts> = {}): DeviceSetupFacts {
     ...overrides,
   };
 }
+
+describe("the host a computer signs in to for a Gitea project", () => {
+  // A computer that offers Gitea holds a task and raises the sign-in card even before PR support lands.
+  it("is the project's own address when the computer offers Gitea", () => {
+    const forges = { hosts: [], signIns: [], servers: [{ kind: "gitea", name: "Gitea" }] };
+    expect(computerForgeHost(forges, { kind: "gitea", name: "gitea.example.com" })).toBe(
+      "gitea.example.com",
+    );
+    expect(
+      computerForgeHost({ hosts: [], signIns: [] }, { kind: "gitea", name: "gitea.example.com" }),
+    ).toBeUndefined();
+    expect(computerForgeHost(forges, { kind: "git", name: "git.example.com" })).toBeUndefined();
+  });
+});
 
 describe("the setup card's rows", () => {
   it("open every row for a computer that has just joined and said nothing yet", () => {

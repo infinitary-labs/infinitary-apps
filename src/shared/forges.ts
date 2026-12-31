@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { HERE } from "./deviceNames";
-import { CHANGE_REQUEST_HOSTS, type SignInKind, serverFactsAt, signInHost } from "./forgeKinds";
+import {
+  CHANGE_REQUEST_HOSTS,
+  GITEA_SIGN_IN_GUARD,
+  type SignInKind,
+  serverFactsAt,
+  signInHost,
+} from "./forgeKinds";
 import * as m from "./i18n/messages.generated.ts";
 
 /**
@@ -397,10 +403,15 @@ export const GITLAB: ForgeServerView = { kind: "gitlab", name: "GitLab", browser
 /** Bitbucket Cloud, which signs in with an API token the person makes on their Atlassian account. */
 export const BITBUCKET: ForgeServerView = { kind: "bitbucket", name: "Bitbucket" };
 
+/** Gitea on the person's own server, which signs in with a key made on its applications page. */
+// i18n-exempt: a product name
+export const GITEA: ForgeServerView = { kind: "gitea", name: "Gitea" };
+
 export const SERVER_VIEWS: Readonly<Record<SignInKind, ForgeServerView>> = {
   github: GITHUB_ENTERPRISE,
   gitlab: GITLAB,
   bitbucket: BITBUCKET,
+  gitea: GITEA,
 };
 
 /** A useful sample address for each kind's existing key form. */
@@ -437,10 +448,16 @@ export function forgeKeyPlace(kind: string, host: string): string {
  * page cannot tick them (Bitbucket's API token); null where it can. A
  * Bitbucket Data Center address names its HTTP access token's permissions.
  */
+const KEY_SCOPES_TEXT = { settingsForgeKeyGiteaScopes: m.settingsForgeKeyGiteaScopes } as const;
+const NOT_SERVER_TEXT = { settingsForgeKeyNotGitea: m.settingsForgeKeyNotGitea } as const;
+
 export function forgeKeyScopesText(kind: string, host: string | null = null): string | null {
   if (host && serverFactsAt(kind, host)) return m.settingsForgeKeyDataCenterScopes();
-  const scopes = signInHost(kind)?.keyScopes;
+  const hostFacts = signInHost(kind);
+  const scopes = hostFacts?.keyScopes;
   if (!scopes?.length) return null;
+  if (hostFacts?.keyScopesMessage)
+    return KEY_SCOPES_TEXT[hostFacts.keyScopesMessage]({ scopes: scopes.join(", ") });
   const name = SERVER_VIEWS[kind as SignInKind]?.name ?? kind;
   return `Choose Create API token with scopes, pick ${name} as the app, and tick these scopes: ${scopes.join(", ")}.`;
 }
@@ -462,10 +479,13 @@ export function forgeKeyProblemText(
       return `${where} did not accept that key. Make a new one and try again.`;
     case "unreachable":
       return `Could not reach ${where}. Check the address and your connection.`;
-    case "not-server":
+    case "not-server": {
       if (host && serverFactsAt(server.kind, host))
         return m.settingsForgeKeyNotDataCenter({ host });
+      const notServer = signInHost(server.kind)?.notServerMessage;
+      if (notServer) return NOT_SERVER_TEXT[notServer]({ host: where });
       return `${where} did not answer as ${server.name} does. Check the address.`;
+    }
   }
 }
 
@@ -482,15 +502,25 @@ export function notSignedInText(name: string, host: string): string {
   return name === host ? `Not signed in to ${host}` : `Not signed in to ${name} (${host})`;
 }
 
+/** A host card for a sign-in where projects live, by its id (`forgeSignInCardId`). */
+export const FORGE_CARD_ID_PREFIX = "card-forge-";
+
+/**
+ * The Gitea sign-in card guard read from `forgeKinds.ts` so one table owns
+ * the button ids and hidden fallback line (`taskAllow.ts`, `hostCards.ts`).
+ */
+export { GITEA_SIGN_IN_GUARD };
+
 /**
  * The one host card for a sign-in where projects live: a singleton per host
  * on each computer, the home's own when `deviceId` is absent.
  */
 export function forgeSignInCardId(host: string, deviceId?: string): string {
   // A wait for one account (`accountWaitTarget`) names it in words a card id keeps.
-  return ["card-forge", host.replace("#", "-account-"), deviceId]
-    .filter((part) => part !== undefined)
-    .join("-");
+  return (
+    FORGE_CARD_ID_PREFIX +
+    [host.replace("#", "-account-"), deviceId].filter((part) => part !== undefined).join("-")
+  );
 }
 
 /**

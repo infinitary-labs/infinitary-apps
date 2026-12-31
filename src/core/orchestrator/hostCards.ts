@@ -12,6 +12,8 @@ import { NEEDS_REAUTH_CONSEQUENCE, restoreAccountEffect } from "@shared/credenti
 import { type ReplyRefused, replyRuleSaid } from "@shared/customReplyRules";
 import { HERE } from "@shared/deviceNames";
 import { deviceForgeSignInBody } from "@shared/deviceSetup";
+import type { ForgeKind } from "@shared/forge";
+import { signInHost } from "@shared/forgeKinds";
 import {
   forgeCliRefusedText,
   forgeRefusedText,
@@ -771,6 +773,7 @@ export function forgeSignInCard(
   options: {
     reauth?: boolean;
     cli?: boolean;
+    kind?: ForgeKind;
     there?: {
       deviceId: string;
       project: string;
@@ -782,6 +785,10 @@ export function forgeSignInCard(
     here?: boolean;
   } = {},
 ): HostCard {
+  const guard = signInHost(options.kind)?.signInCardGuard;
+  const fallbackLine = guard
+    ? `${guard.elsewhereHidden}${saidMark(said(guard.elsewhereMessage))}</p>`
+    : "";
   const there = options.there;
   if (there) {
     const title = forgeSignInTitle(name, false, there.place.where);
@@ -789,10 +796,10 @@ export function forgeSignInCard(
       id,
       title,
       meta: there.place.label,
-      body: deviceForgeSignInBody(there.project, there.place, name),
+      body: `${deviceForgeSignInBody(there.project, there.place, name)}${fallbackLine}`,
       actions: [
         {
-          id: "sign-in",
+          id: guard ? guard.action : "sign-in",
           label: title,
           variant: "primary",
           effect: {
@@ -821,13 +828,17 @@ export function forgeSignInCard(
     id,
     title: forgeSignInTitle(name, reauth, options.here ? `on ${HERE.this}` : undefined),
     meta: name,
-    body: reauth
-      ? `<p>${cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
-      : `<p>A task for a project on ${name} is waiting for your sign-in.${waiting}</p><p>Once you sign in, your first mate will retry starting the task. ${LOCAL_PROJECTS_UNAFFECTED}</p>`,
+    body:
+      (reauth
+        ? `<p>${cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
+        : `<p>A task for a project on ${name} is waiting for your sign-in.${waiting}</p><p>Once you sign in, your first mate will retry starting the task. ${LOCAL_PROJECTS_UNAFFECTED}</p>`) +
+      fallbackLine,
 
     actions: [
       {
-        id: reauth ? "sign-in" : FORGE_SIGN_IN_WAITING_ACTION,
+        id: reauth
+          ? (guard?.action ?? "sign-in")
+          : (guard?.waitingAction ?? FORGE_SIGN_IN_WAITING_ACTION),
         label: cli ? INTEGRATIONS_WORDS.open : reauth ? "Sign in again" : `Sign in to ${name}`,
         variant: "primary",
         effect: { kind: "open", target: "projects", signIn: host },

@@ -159,6 +159,7 @@ export const DESKTOP_SUITES = [
   "forge-two-accounts.spec.ts",
   "fork-contribution.spec.ts",
   "formal-verification-story.spec.ts",
+  "gitea-signin.spec.ts",
   "gitlab-own-batches.spec.ts",
   "hidden-secrets.spec.ts",
   "home-move-command.spec.ts",

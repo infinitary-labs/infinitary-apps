@@ -9,6 +9,7 @@ import {
   type AppDatabase,
   assertSavedDataCompatible,
   DATABASE_VERSION,
+  GITEA_PROJECTS_VERSION,
   openDatabase,
   STABLE_WRITE_ASKS_VERSION,
   schemaHistoryKnown,
@@ -107,6 +108,20 @@ it("leaves a build without the write-ask entry refusing a profile this build ope
   expect(schemaHistoryKnown(after, STABLE_WRITE_ASKS_VERSION - 1)).toBe(false);
   expect(schemaHistoryKnown(after, STABLE_WRITE_ASKS_VERSION)).toBe(true);
   after.close();
+});
+
+// A build that predates Gitea cannot read a project stamped `gitea`, so it must refuse
+// a profile this build opened rather than show it a kind it does not know.
+it("leaves a build without the Gitea entry refusing a profile this build opened", () => {
+  const dir = scratchDir("infinitary-db-gitea-");
+  const before = openDatabase(dir, GITEA_PROJECTS_VERSION - 1);
+  expect(schemaHistoryKnown(before, GITEA_PROJECTS_VERSION - 1)).toBe(true);
+  before.close();
+  const after = openDatabase(dir, GITEA_PROJECTS_VERSION);
+  expect(schemaHistoryKnown(after, GITEA_PROJECTS_VERSION - 1)).toBe(false);
+  expect(schemaHistoryKnown(after, GITEA_PROJECTS_VERSION)).toBe(true);
+  after.close();
+  expect(() => assertSavedDataCompatible(dir)).not.toThrow();
 });
 
 it("keeps a version-16 status this build does not know, rather than guessing another", () => {

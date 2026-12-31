@@ -231,11 +231,12 @@ export function githubIntegration(
 ): IntegrationBinding {
   const { host, id, name, label, kind } = target;
   // A server running another product than the kind's public host (Bitbucket
-  // Data Center) speaks its own REST API.
-  const dialect = apiDialectAt(kind, host) ?? kind;
-  const api = KIND_API[dialect];
+  // Data Center) speaks its own REST API; a kind the crew has no API
+  // reach for yet (Gitea) offers no actions.
+  const dialect = apiDialectAt(kind, host);
+  const api = dialect ? KIND_API[dialect] : null;
   // Allow for this task covers adds and changes in one repository or project; removals and the project itself ask apart.
-  const scope = api ? forgeScope(dialect) : undefined;
+  const scope = api && dialect ? forgeScope(dialect) : undefined;
   const actions =
     api && scope
       ? ACTIONS.map((action) => ({

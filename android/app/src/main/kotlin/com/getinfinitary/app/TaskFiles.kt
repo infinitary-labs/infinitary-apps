@@ -93,16 +93,14 @@ fun TaskFilesContent(
     Column(Modifier.fillMaxWidth().testTag("task-files"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space5)) {
         for (group in PhoneTaskFiles.groups(listing, cards)) {
             Column(Modifier.fillMaxWidth().testTag("task-files-card"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3)) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button) { openCard(group.card.id) }
-                        .padding(vertical = PhoneTheme.space2).testTag("task-files-card-link"),
-                    horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
-                ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                    val working = group.card.id in bringing
                     Text(
                         group.card.title, style = PhoneFonts.headline.ownDirectionFromLeading(), color = LocalPalette.current.accent,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f, fill = !working).heightIn(min = 44.dp).clickable(role = Role.Button) { openCard(group.card.id) }
+                            .padding(vertical = PhoneTheme.space2).testTag("task-files-card-link"),
                     )
-                    if (group.card.id in bringing) WorkingMark(Modifier.padding(top = 5.dp))
+                    if (working) WorkingMark(Modifier.padding(top = PhoneTheme.space2 + 5.dp))
                 }
                 if (group.files.isNotEmpty()) CardFileRows(session, group.card.id, group.files, inset = false)
                 if (group.pictures.isNotEmpty() || group.recordings.isNotEmpty()) {

@@ -703,14 +703,11 @@ export class SettleFacts {
     const draft = sendOnly || offersReviewDraft(factsDelivery);
     if (draft) {
       const kept = offeredDraftReview(factsDelivery);
-      const checksToCome = own?.checks?.items.some((item) => item.onReady) === true;
       state(
         "approval",
         "idle",
         saidMark(said("settleApprovalLabel")),
-        saidMark(
-          sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn, checksToCome),
-        ),
+        saidMark(sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn, own)),
       );
     } else if (approval) {
       const who = reviewWho(approval);

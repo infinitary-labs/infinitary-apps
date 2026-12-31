@@ -48,11 +48,22 @@ function approvalsToMerge(
   );
 }
 
+/** A version a merge approval covers, and the task it is of. */
+export type TaskApprovedVersion = ApprovedVersion & { taskId: string };
+
 /** The versions a task's approvals to merge cover in a project, the newest of each approval first. */
-function approvedVersions(top: MergeAuthorization | undefined, repoId: string): ApprovedVersion[] {
+function approvedVersions(
+  taskId: string,
+  top: MergeAuthorization | undefined,
+  repoId: string,
+): TaskApprovedVersion[] {
   return approvalsToMerge(top, repoId).flatMap((approval) => {
     const landed = approval.receipt?.sha;
-    return versionsCovered(approval).map((head) => ({ head, ...(landed ? { landed } : {}) }));
+    return versionsCovered(approval).map((head) => ({
+      taskId,
+      head,
+      ...(landed ? { landed } : {}),
+    }));
   });
 }
 
@@ -995,14 +1006,14 @@ export class TaskGraph {
   approvedAmong(
     record: Pick<TaskRecord, "id" | "repoId">,
     commits: readonly string[],
-  ): ApprovedVersion[] {
+  ): TaskApprovedVersion[] {
     const { repoId } = record;
     if (!repoId) return [];
-    const approved = new Map<string, ApprovedVersion>();
+    const approved = new Map<string, TaskApprovedVersion>();
     for (const { taskId, head } of this.writer.store.changes.recordedAt(repoId, commits)) {
       if (taskId === record.id || approved.has(head)) continue;
       const top = this.tasks.get(taskId)?.delivery?.mergeAuthorization;
-      const version = approvedVersions(top, repoId).find((each) => each.head === head);
+      const version = approvedVersions(taskId, top, repoId).find((each) => each.head === head);
       if (version) approved.set(head, version);
     }
     return commits.flatMap((commit) => approved.get(commit) ?? []);
@@ -1040,14 +1051,14 @@ export class TaskGraph {
   approvedBeside(
     record: Pick<TaskRecord, "id" | "repoId" | "createdAt" | "startedAt">,
     limit: number,
-  ): ApprovedVersion[] {
+  ): TaskApprovedVersion[] {
     const { repoId } = record;
     if (!repoId) return [];
     return this.writer.store.delivery
       .approvalsOf(repoId, record.startedAt ?? record.createdAt, limit)
       .filter(({ taskId }) => taskId !== record.id)
-      .flatMap(({ approval }) =>
-        approvedVersions(JSON.parse(approval) as MergeAuthorization, repoId),
+      .flatMap(({ taskId, approval }) =>
+        approvedVersions(taskId, JSON.parse(approval) as MergeAuthorization, repoId),
       )
       .slice(0, limit);
   }

@@ -11,6 +11,7 @@ import {
   write,
 } from "../../../tests/helpers/combineHost";
 import { STORY } from "../../../tests/helpers/ownBatchChangeHome";
+import { ownWorkIn } from "../../../tests/helpers/ownWorkOnBatch";
 import { insertTask, setup } from "../../../tests/helpers/prCiHarness";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -449,10 +450,19 @@ describe("reconciling an already-directed exclusion", () => {
     expect(first.leftOut.map(({ change }) => change.taskId)).toContain(child.taskId);
     home.save(home.repo.id, toldRebuild(home.record(), child, AT).record);
     const replacement = await home.move([home.blocked]);
-    expect(await git.versionsClash(home.at.home, replacement.head, child.head)).toBe(true);
-    expect(
-      await git.versionsClash(home.at.home, replacement.head, child.head, home.parent.head),
-    ).toBe(false);
+    const clashes = async (parent?: string) => {
+      const from = parent ? { parent: { taskId: home.parent.taskId, head: parent } } : {};
+      const work = await ownWorkIn(home.at.home, child, from);
+      return git.clashesWithBatch({
+        repoDir: home.at.home,
+        branch: child.branch,
+        head: child.head,
+        batch: replacement.head,
+        work,
+      });
+    };
+    expect(await clashes()).toBe(true);
+    expect(await clashes(home.parent.head)).toBe(false);
     await home.reload().reconcileExcluded(home.repo);
     expect(standing(home.record(), child.taskId, child.head)).toBeUndefined();
     expect(home.settled).toContainEqual([child.taskId]);

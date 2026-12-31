@@ -171,48 +171,51 @@ it("gives the count a fresh one gives in every state, read after every other sta
   expect(answers.size).toBe(10);
 });
 
-it("counts again after a reading in which any one git failed, or main moved before it", async () => {
-  const { dir, main, other, first, elsewhere, arrive, moveMain, count } = await project();
-  await arrive();
-  const state: Counted = {
-    main,
-    versions: [{ head: first }, { head: elsewhere }],
-    batch: "a batch with the change's own earlier version",
-  };
-  const failing = (code: string | number) => async () => {
-    throw Object.assign(new Error("git could not read"), { code, stdout: "", stderr: "" });
-  };
-  const faults: Record<string, (clone: string) => Fault["strike"]> = {
-    "git could not read an object": () => failing(128),
-    "git never started": () => failing("EAGAIN"),
-    "main moved": (clone) => () => moveMain(other, clone).then(() => undefined),
-  };
-  const expected = { [main]: await count(fresh(), state), [other]: undefined as unknown };
-  await moveMain(other);
-  expected[other] = await count(fresh(), state);
-  expect(expected[other]).not.toEqual(expected[main]);
-  /** Strikes every third git of a reading from `first` on, each in a reading of its own, until one ran out of gits. */
-  const strikes = async (name: string, first: number) => {
-    const clone = `${dir} ${name} ${first}`;
-    cpSync(dir, clone, { recursive: true });
-    for (let at = first; ; at += 3) {
-      await moveMain(main, clone);
-      const workspace = fresh();
-      gits.asked.set(clone, 0);
-      gits.faults.set(clone, { at, strike: faults[name]?.(clone) as Fault["strike"] });
-      await count(workspace, state, clone);
-      gits.faults.delete(clone);
-      if ((gits.asked.get(clone) ?? 0) < at) return at;
-      expect(await count(workspace, state, clone), `${name}, git ${at}`).toEqual(
-        expected[name === "main moved" ? other : main],
-      );
-    }
-  };
-  const reached = await Promise.all(
-    Object.keys(faults).flatMap((name) => [1, 2, 3].map((first) => strikes(name, first))),
-  );
-  for (const at of reached) expect(at).toBeGreaterThan(20);
-});
+const failing = (code: string | number) => async () => {
+  throw Object.assign(new Error("git could not read"), { code, stdout: "", stderr: "" });
+};
+
+it.each(["git could not read an object", "git never started", "main moved"] as const)(
+  "counts again after a reading in which any one git failed, or main moved before it: %s",
+  async (name) => {
+    const { dir, main, other, first, elsewhere, arrive, moveMain, count } = await project();
+    await arrive();
+    const state: Counted = {
+      main,
+      versions: [{ head: first }, { head: elsewhere }],
+      batch: "a batch with the change's own earlier version",
+    };
+    const fault = (clone: string): Fault["strike"] =>
+      ({
+        "git could not read an object": failing(128),
+        "git never started": failing("EAGAIN"),
+        "main moved": () => moveMain(other, clone).then(() => undefined),
+      })[name];
+    const expected = { [main]: await count(fresh(), state), [other]: undefined as unknown };
+    await moveMain(other);
+    expected[other] = await count(fresh(), state);
+    expect(expected[other]).not.toEqual(expected[main]);
+    /** Strikes every third git of a reading from `first` on, each in a reading of its own, until one ran out of gits. */
+    const strikes = async (first: number) => {
+      const clone = `${dir} ${first}`;
+      cpSync(dir, clone, { recursive: true });
+      for (let at = first; ; at += 3) {
+        await moveMain(main, clone);
+        const workspace = fresh();
+        gits.asked.set(clone, 0);
+        gits.faults.set(clone, { at, strike: fault(clone) });
+        await count(workspace, state, clone);
+        gits.faults.delete(clone);
+        if ((gits.asked.get(clone) ?? 0) < at) return at;
+        expect(await count(workspace, state, clone), `${name}, git ${at}`).toEqual(
+          expected[name === "main moved" ? other : main],
+        );
+      }
+    };
+    const reached = await Promise.all([1, 2, 3].map(strikes));
+    for (const at of reached) expect(at).toBeGreaterThan(20);
+  },
+);
 
 it("reads again what it kept for an hour, and keeps nothing under a name that can move", async () => {
   let now = 0;

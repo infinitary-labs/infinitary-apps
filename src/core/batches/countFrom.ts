@@ -7,14 +7,14 @@ import { changeLineBatchBases } from "./line";
  * Where the merge card counts `taskId`'s change at `head` from, as the
  * combine reads it (docs/forge.md, "Line counts on merge cards"). `bases`:
  * the batch versions the count takes the nearest of that the change's branch
- * holds. A change no mark covers is read, as the combine reads it
- * (`readFrom`, `./versionsUnder`), from every version the record names that
+ * holds. A change no mark covers is read, as its own work is
+ * (`ownWorkOf`, `./ownWork`), from every version the record names that
  * carried another change or whose changes it cannot say, and from every
  * ended version whose changes all merged, so the work of other changes there
  * is not counted. `ownEarlier`: each of
  * them that carried an earlier version of this change that has not merged
  * there, whose files the count takes out of that version first, as the
- * combine does (`ownWork`, `./ownEarlier`), so they are counted.
+ * own work's reading does, so they are counted.
  */
 export function changeCountFrom(
   record: BatchRecord,

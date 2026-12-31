@@ -322,7 +322,7 @@ it("answers from disk for a version a partial clone lacks", async () => {
     seeded: undefined,
     past: undefined,
     under: [],
-    stacked: main,
+    stacked: { base: main, marked: main, found: [], landed: [] },
     contained: false,
     landing: undefined,
     landedUnder: false,

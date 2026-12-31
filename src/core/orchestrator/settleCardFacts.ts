@@ -86,7 +86,7 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { draftApprovalWords, draftNamesChanges, draftOnlyWords } from "./draftApprovalWords";
 import { currentHandoff } from "./draftHandoff";
 import { LineReadings, type LinesAsked, type Sharing } from "./lineReadings";
-import { ownChangeLines } from "./ownChangeLines";
+import { linesThere, offeredLines, ownChangeLines } from "./ownChangeLines";
 import { offeredDraftReview, offeredPullReview, owedProjectReview } from "./pullReviews";
 import { batchCheck } from "./settleBatchCheck";
 import { FOLLOWUPS, followupNotice } from "./settleFollowups";
@@ -1106,28 +1106,10 @@ export class SettleFacts {
       ? changeCountFrom(batch, record.id, record.delivery?.headSha)
       : { bases: [], ownEarlier: [] };
     const { deviceId } = record;
-    const machines = this.options.machines;
-    const startedOn = this.options.tasks.graph.startedOn(record)?.head;
     const offered = record.delivery?.headSha;
-    const ask = (machine: string) =>
-      ownEarlier.length
-        ? machines?.revision(
-            machine,
-            record.id,
-            offered,
-            startedOn,
-            batchBases,
-            undefined,
-            undefined,
-            undefined,
-            ownEarlier,
-          )
-        : batchBases.length
-          ? machines?.revision(machine, record.id, offered, startedOn, batchBases)
-          : machines?.revision(machine, record.id, offered, startedOn);
-    const there = deviceId
-      ? await ask(deviceId)?.then((reading) => ({ machine: deviceId, reading }))
-      : undefined;
+    const recorded = await offeredLines(this.options, record, offered);
+    if (recorded && offered) return { ...recorded, head: offered };
+    const there = await linesThere(this.options, record, { offered, batchBases, ownEarlier });
     const head = deviceId
       ? there?.reading.headSha
       : (offered ??

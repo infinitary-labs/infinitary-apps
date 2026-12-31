@@ -374,7 +374,7 @@ export function endedBuiltOnVersions(record: BatchRecord, taskId: string): strin
  * ended batches, and every tip of the waiting batch the clone showed
  * (`BatchRecord.shownVersions`). One whose changes the record cannot say is
  * among them with none, so a change built on it is left out rather than
- * carried with work nobody can name (`ownWork`, `./ownEarlier`); one whose
+ * carried with work nobody can name (`ownWorkOf`, `./ownWork`); one whose
  * every change merged at its version there says so (`landed`), beside its
  * changes where the record still names them. The receipts that says it from
  * outlive their tasks (`pruned`, `./line`).

@@ -99,6 +99,7 @@ import {
   withdraw,
 } from "./line";
 import { behindNoteWords } from "./lineBehind";
+import type { lineWork } from "./lineWork";
 import { BatchMerges, memberName } from "./merge";
 import { letsGo } from "./mergedTask";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
@@ -318,6 +319,8 @@ export type BatchesOptions = TaskReads & {
   clashes?: typeof clashesWithBatch;
   /** Which open batch version a change's branch builds on; injectable for a test. */
   builtOnVersion?: typeof batchVersionIn;
+  /** A waiting change's own work (`lineWork`); injectable for a test. */
+  ownWork?: typeof lineWork;
   push?: typeof pushBatch;
   leftovers?: typeof removeLeftovers;
   landed?: typeof landedCommits;

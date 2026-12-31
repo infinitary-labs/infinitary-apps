@@ -61,6 +61,7 @@ import {
   unaccountedPaths,
 } from "./mergeAuthorization";
 import type { MergeReviews } from "./mergeReviews";
+import { commitAt, ownBaseAt } from "./ownWork";
 import { publicationRepo, savedRequestAtRepo } from "./publicationRepo";
 import { repairBaseRefusal } from "./repairBase";
 import { taskChangeReader } from "./reviewCarry";
@@ -486,6 +487,7 @@ export class CheckChangeTool {
         const facts = await lineageFacts(repo.path, {
           approvedHead: approval.head,
           ...conflictRepair,
+          ...ownBaseAt({ repos: this.options.repos }, record, approval.head),
           builtOn,
           stackedOn: await stackedOnVersions(
             this.options.tasks,
@@ -563,6 +565,7 @@ export class CheckChangeTool {
           ? { known: false, why: "no approved head or project folder" }
           : await (this.options.lineageFacts ?? lineageFacts)(dir, {
               approvedHead,
+              ...ownBaseAt({ repos: this.options.repos }, record, approvedHead),
               fromHead: conflictRepair.fromHead,
               toHead: conflictRepair.toHead,
               newBase: conflictRepair.newBase,
@@ -1180,14 +1183,16 @@ export async function lineageFacts(dir: string, question: LineageQuestion): Prom
       .map((line) => line.trim())
       .filter(Boolean);
   // Read from the version the approved head was built on, so no other change's work under it is counted.
-  const approvedBase = await approvedChangeBase(
-    dir,
-    approvedHead,
-    newBase,
-    question.builtOn,
-    question.stackedOn,
-    question.workBranch,
-  );
+  const approvedBase =
+    (await commitAt(dir, question.ownBase)) ??
+    (await approvedChangeBase(
+      dir,
+      approvedHead,
+      newBase,
+      question.builtOn,
+      question.stackedOn,
+      question.workBranch,
+    ));
   // The branch is already home. Store both versions' readings with the
   // repair so a kept merge compares stored facts and does not read again.
   const read = question.read ?? readChangeReading;

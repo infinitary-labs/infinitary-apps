@@ -1,6 +1,6 @@
 # What a waiting change was read as built on
 
-Each change in a project's batch line (`repos.batch_json`) keeps in optional `baseRead` that what its version sits on was read from its branch,
+Each change in a project's batch line (`repos.batch_json`) that named no base keeps in optional `baseRead` that what its version sits on was read from its branch,
 and which other tasks' work it held then (`batchChangeSchema`, `src/shared/batches.ts`;
 `docs/forge.md`,
 "What a waiting change is built on").

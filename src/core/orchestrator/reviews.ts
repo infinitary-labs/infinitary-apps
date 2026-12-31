@@ -75,6 +75,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import { ownChangeLines } from "./ownChangeLines";
+import { commitAt, ownBaseAt } from "./ownWork";
 import type { QuietLookWait } from "./quietLook";
 import { fixFindings, fixOnce } from "./repeatedFixes";
 import type {
@@ -729,6 +730,7 @@ export class Reviews {
     const delivery = builder.delivery;
     const approvedBase =
       undecided.paths?.approvedBase ??
+      (await commitAt(builder.repoDir, ownBaseAt(this.options, builder, approved.head).ownBase)) ??
       (builder.repoDir
         ? await approvedChangeBase(
             builder.repoDir,

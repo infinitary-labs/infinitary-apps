@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { OwnEdits, ownVersion } from "./ownEdits";
+import { OwnEdits } from "./ownEdits";
+import { ownWorkOf } from "./ownWork";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -211,7 +212,14 @@ describe("whether two waiting changes clash by their own edits", () => {
     async ({ newer, regenerates }) => {
       const { dir, main, pairs } = project(newer);
       const ownEdits = new OwnEdits(dir, regenerates);
-      const read = ({ head, carried }: Pushed) => ownVersion(dir, main, head, carried);
+      const read = async ({ head, carried }: Pushed) => {
+        const members = [{ taskId: "others", head: "others-approved" }];
+        const versions = carried ? [{ head: carried, members }] : [];
+        const stands = () => true;
+        const read = await ownWorkOf({ repoDir: dir, taskId: "own", head, main, versions, stands });
+        if (read.untold) throw new Error(`${head}: ${read.untold.why}`);
+        return { head: read.work.commit, start: read.work.base };
+      };
       const wrong: string[] = [];
       await together(
         pairs.map(([first, second]) => async () => {

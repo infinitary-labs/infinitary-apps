@@ -1,31 +1,11 @@
-import { git } from "../workspace/git";
-import { contains } from "./combine";
 import { markedTree, rebased, settledTree } from "./stackReplay";
 
 /**
- * A change as its own edits are read: its version, the newest commit it shares with the branch
- * work goes into, and the version carrying other changes' work it was built on, where it was
- * built on one. Commits all three, so an answer read from them never changes.
+ * A change as its own edits are read: its version and the one they start from, both commits, so an
+ * answer read from them never changes. For a change no batch carries yet they are its recorded own
+ * work and that commit's parent (`OwnWork.commit`).
  */
-export type OwnVersion = { head: string; shared: string; carried?: string };
-
-/** `carried` is dropped when the change's branch no longer holds it, or its work already landed. */
-export async function ownVersion(
-  repoDir: string,
-  main: string,
-  head: string,
-  carried: string | undefined,
-): Promise<OwnVersion> {
-  const shared = await git(repoDir, ["merge-base", main, head]);
-  return carried &&
-    (await contains(repoDir, head, carried)) &&
-    !(await contains(repoDir, shared, carried))
-    ? { head, shared, carried }
-    : { head, shared };
-}
-
-/** A change's version as one commit on the version its own edits start from. */
-type Placed = { start: string; head: string };
+export type OwnVersion = { head: string; start: string };
 
 /**
  * Whether two changes edit the same lines themselves (docs/forge.md, "A change rebuilt while it
@@ -37,7 +17,7 @@ type Placed = { start: string; head: string };
  * practice, places each change on each version once.
  */
 export class OwnEdits {
-  private readonly placings = new Map<string, Promise<Placed>>();
+  private readonly placings = new Map<string, Promise<OwnVersion>>();
   private readonly carriedOnto = new Map<string, Promise<string>>();
 
   constructor(
@@ -61,7 +41,7 @@ export class OwnEdits {
    * with that version itself, git's markers stand in its lines, so only an edit of `onto`'s there
    * clashes again, never one elsewhere in the file.
    */
-  private async meets(change: Placed, onto: Placed): Promise<boolean> {
+  private async meets(change: OwnVersion, onto: OwnVersion): Promise<boolean> {
     const ours = await once(this.carriedOnto, `${change.head} ${onto.start}`, async () => {
       const start = await rebased(this.repoDir, onto.start, change.start);
       return rebased(this.repoDir, await markedTree(this.repoDir, start, change.head), onto.start);
@@ -69,19 +49,11 @@ export class OwnEdits {
     return (await settledTree(this.repoDir, ours, onto.head, this.regenerates)) === null;
   }
 
-  private placed(own: OwnVersion): Promise<Placed> {
-    return once(this.placings, `${own.head} ${own.shared} ${own.carried ?? ""}`, async () => {
-      const start = await this.startOf(own);
-      return { start, head: await rebased(this.repoDir, own.head, start) };
-    });
-  }
-
-  private async startOf({ shared, carried }: OwnVersion): Promise<string> {
-    if (!carried) return shared;
-    if (await contains(this.repoDir, carried, shared)) return carried;
-    // Brought up to date after it was built on `carried`: neither that version nor the newer
-    // default branch is its own work, so it starts from both.
-    return rebased(this.repoDir, await markedTree(this.repoDir, carried, shared), shared);
+  private placed({ head, start }: OwnVersion): Promise<OwnVersion> {
+    return once(this.placings, `${head} ${start}`, async () => ({
+      start,
+      head: await rebased(this.repoDir, head, start),
+    }));
   }
 }
 

@@ -2,6 +2,7 @@ import type { BatchChange, BatchControl } from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
 import { BatchHostForge } from "../../../tests/helpers/batchHost";
 import {
+  AT,
   change,
   type Host,
   host,
@@ -218,6 +219,33 @@ describe("the waiting batch's tip", () => {
       expect(run(at.home, "show", `${batch?.head}:src/${name}.ts`)).toBe(
         `export const ${name} = "${name}";`,
       );
+  });
+
+  it("is tried again where an earlier build kept it without a change's own work, so none that cannot be told goes in", async () => {
+    const at = host();
+    const TIP = "refs/infinitary/practice/tip";
+    const title = page(at, "title", 1_000);
+    const scale = page(at, "scale", 2_000);
+    const axis = change(at, {
+      ...{ taskId: "task-axis", title: "feat(axis): an axis", approvedAt: 3_000, from: scale.head },
+      files: { "src/axis.ts": "export const axis = 'axis';\n" },
+    });
+    const line = [title, axis];
+    await practiceAt(at, { line }).run();
+    const kept = JSON.parse(run(at.home, "cat-file", "blob", TIP));
+    expect(kept.members).toHaveLength(2);
+    for (const { member } of kept.members) delete member.work;
+    write(at.home, "tip.json", JSON.stringify(kept));
+    run(at.home, "update-ref", TIP, run(at.home, "hash-object", "-w", "tip.json"));
+
+    const endedVersions = [{ head: scale.head, tasks: ["task-gone"], at: AT }];
+    const after = practiceAt(at, { line, endedVersions });
+    await after.run();
+    const batch = await after.form();
+    expect(ids(batch?.members)).toEqual(["task-title"]);
+    expect(batch?.leftOut.map(({ reason }) => reason)).toEqual([
+      LEFT_OUT_WORDS.unknownWork(scale.head),
+    ]);
   });
 
   it("starts a batch from what fits while another change is being tried, and leaves that one for the next", async () => {

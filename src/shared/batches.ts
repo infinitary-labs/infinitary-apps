@@ -3,6 +3,7 @@ import type { NamedCheck } from "./checkNames.ts";
 import { formatTime, servedDateTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said, saidSchema } from "./i18n/said.ts";
+import { ownWorkSchema } from "./ownWork.ts";
 
 export { BATCH_BRANCH_PREFIX } from "./batchBranchName.ts";
 export {
@@ -125,16 +126,14 @@ export const batchChangeSchema = z.object({
    * The batch or practice version this change was built on (docs/forge.md,
    * "A change rebuilt on an open batch"): the one a pass offered it, or the
    * nearest its branch holds of those the record names, an older or ended
-   * batch's included, as a combine read it (`readFrom`,
-   * `src/core/batches/versionsUnder.ts`); and the changes, by task and
+   * batch's included, as its own work was read (`OwnWork.on`); and the changes, by task and
    * approved version, that version carries in commit order. It goes behind
    * the other changes among them, carried as its own difference from `head`,
    * never whole; once any of those is neither ahead of it at that version nor
    * merged at it, that difference still goes while it combines, and the
    * change is left out for its crewmate to rebuild when it clashes. This
    * change's own earlier version may be among them: it never waits for that
-   * one, whose files in `head` go with it (`ownWork`,
-   * `src/core/batches/ownEarlier.ts`).
+   * one, whose files in `head` go with it (`OwnWork.earlier`).
    */
   onBatch: z
     .object({
@@ -142,6 +141,12 @@ export const batchChangeSchema = z.object({
       members: z.array(z.object({ taskId: z.string(), head: z.string() })),
     })
     .optional(),
+  /**
+   * What this version adds by itself, as worked out at its offer (docs/forge.md, "A change's own
+   * work"). Absent on a reviewed pull request, whose commits go in whole, and on an entry an
+   * earlier build saved until its first pass.
+   */
+  work: ownWorkSchema.optional(),
 });
 export type BatchChange = z.infer<typeof batchChangeSchema>;
 

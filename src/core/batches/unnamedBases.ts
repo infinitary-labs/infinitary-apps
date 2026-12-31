@@ -11,6 +11,9 @@ export type UnnamedBase = Required<Pick<BatchChange, "after" | "base">>;
 
 const keyOf = (change: BatchChange) => `${change.taskId} ${change.head}`;
 
+const leavesTo = ({ head, work }: BatchChange, task: string) =>
+  work?.head === head && work.approved?.some(({ taskId }) => taskId === task);
+
 /**
  * What each change in line is built on (docs/forge.md, "What a waiting change is built on"): a
  * batch's version (`BatchRebuilds.markRebuilt`), or another task's that no record names, which is
@@ -31,7 +34,7 @@ export class UnnamedBases {
   constructor(
     private readonly host: {
       options: Pick<BatchesOptions, "unnamedBase" | "workUnder">;
-      rebuilds: Pick<BatchRebuilds, "markRebuilt" | "unread">;
+      rebuilds: Pick<BatchRebuilds, "asks" | "markRebuilt">;
       record: (repoId: string) => BatchRecord;
       save: (repoId: string, record: BatchRecord) => BatchRecord;
       stillAt: (repo: RepoView) => boolean;
@@ -47,13 +50,6 @@ export class UnnamedBases {
       change.fork === undefined &&
       change.heldBase === undefined &&
       declarationsOf(record, change).length === 0
-    );
-  }
-
-  private unread(repoId: string, record: BatchRecord, change: BatchChange): boolean {
-    return (
-      change.baseRead === undefined &&
-      (this.unnamed(record, change) || this.host.rebuilds.unread(repoId, record, change))
     );
   }
 
@@ -94,7 +90,8 @@ export class UnnamedBases {
   /**
    * The record with each change not read yet read and marked. One whose read fails stays unread,
    * in line, and is read again on the next pass; `failed` hears why. Each is saved as it is read,
-   * so a pass that starts over goes on from there.
+   * so a pass that starts over goes on from there. Each change's own work is worked out after
+   * that, since it rests on what the change is built on.
    */
   async read(
     repo: RepoView,
@@ -102,33 +99,32 @@ export class UnnamedBases {
     failed: (caught: unknown) => void = () => {},
   ): Promise<BatchRecord> {
     let record = await this.judge(repo, given);
-    const unread = record.line.filter((change) => this.unread(repo.id, record, change));
+    const unread = record.line.filter(
+      (change) => change.baseRead === undefined && this.unnamed(record, change),
+    );
     const gone = new Set<string>();
     this.gone.set(repo.id, gone);
-    if (!unread.length) return record;
-    record = await this.host.rebuilds.markRebuilt(repo, record, unread);
     for (const change of unread) {
-      const read = this.unnamed(record, change)
-        ? await this.under(repo, change).catch((caught: unknown) => {
-            failed(caught);
-            return undefined;
-          })
-        : { baseRead: "" };
+      const read = await this.under(repo, change).catch((caught: unknown) => {
+        failed(caught);
+        return undefined;
+      });
       if (read === null) gone.add(keyOf(change));
       if (!read || !this.host.stillAt(repo)) continue;
-      // A batch version that could not be read now is read again on the next pass.
-      const { baseRead, ...base } = read;
-      const whole = !this.host.rebuilds.unread(repo.id, record, change);
-      if (!whole) gone.add(keyOf(change));
+      const { after } = read;
       record = this.host.save(repo.id, {
         ...record,
-        line: record.line.map((entry) =>
-          keyOf(entry) === keyOf(change)
-            ? { ...entry, ...base, ...(whole ? { baseRead } : {}) }
-            : entry,
-        ),
+        line: record.line.map((entry) => {
+          if (keyOf(entry) !== keyOf(change)) return entry;
+          // Worked out before anything said what it was built on, it held that task's work, but
+          // for a record that already left that work to that task's own approval.
+          const again = after !== undefined && !leavesTo(entry, after);
+          return { ...entry, ...read, ...(again ? { work: undefined } : {}) };
+        }),
       });
     }
+    const { rebuilds } = this.host;
+    if (rebuilds.asks(repo, record)) record = await rebuilds.markRebuilt(repo, record);
     return record;
   }
 

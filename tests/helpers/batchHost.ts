@@ -13,6 +13,7 @@ import {
 import type { BatchMember, MergeWay } from "../../src/shared/batches";
 import { branchComparePage } from "../../src/shared/forge";
 import { type Host, run } from "./combineHost";
+import { ownWorkAt } from "./ownWorkOnBatch";
 import { FakeForge } from "./prCiHarness";
 
 /**
@@ -249,7 +250,7 @@ export function standInGit(
     | "push"
     | "landed"
     | "branchCode"
-    | "builtOnVersion"
+    | "ownWork"
     | "leftovers"
     | "unnamedBase"
     | "workUnder"
@@ -257,7 +258,7 @@ export function standInGit(
 > {
   return {
     // No change here is rebuilt on an open batch's version.
-    builtOnVersion: async () => undefined,
+    ownWork: async ({ change }) => ({ work: ownWorkAt(change) }),
     // Nor moved onto another task's version its record does not name; its real git is
     // unnamedBase.bounded.test.ts.
     unnamedBase: async () => undefined,

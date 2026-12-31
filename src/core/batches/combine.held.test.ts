@@ -15,6 +15,7 @@ import {
   run,
   write,
 } from "../../../tests/helpers/combineHost";
+import { ownWorkIn, withWork } from "../../../tests/helpers/ownWorkOnBatch";
 import { type BatchBranchVersion, keptBatchVersions, recordedVersions } from "./branchVersions";
 import { combine, LEFT_OUT_WORDS, pushBatch } from "./combine";
 import {
@@ -189,6 +190,55 @@ describe("a held batch's fix built on the version that held", () => {
     );
   });
 
+  // Intent: the goal's "held batches' fixes work as today": the held batch keeps the line until its
+  // fix goes in, so a fix that waited on another task's approval would hold up both for good.
+  it("goes in whole with another task's approved version on its branch, never waiting for it", async () => {
+    const at = host();
+    const { column, page, held, versions } = await heldBatch(at);
+    const legend = change(at, {
+      taskId: "task-legend",
+      title: "feat(chart): add a legend",
+      files: { "src/legend.ts": "export const legend = 1;\n" },
+      approvedAt: 2_500,
+    });
+    run(at.work, "checkout", "--quiet", "-B", "both", `origin/${BATCH}`);
+    run(at.work, "merge", "--quiet", "--no-edit", legend.head);
+    const fix = change(at, {
+      taskId: "task-fix",
+      title: "fix(docs): list the time zone column",
+      files: { "docs/report.md": "| date | total | zone |\n" },
+      from: run(at.work, "rev-parse", "HEAD"),
+      approvedAt: 3_000,
+    });
+    // As its offer leaves it where the fix was declared after it.
+    const approved = [{ taskId: legend.taskId, head: legend.head }];
+    const on = versions.find(({ head }) => head === held);
+    const work = await ownWorkIn(at.home, fix, {
+      ...(on ? { on } : {}),
+      versions,
+      approved,
+    });
+    expect(work.approved).toEqual(approved);
+
+    for (const stands of [true, false]) {
+      const result = await combine({
+        repoDir: at.home,
+        defaultBranch: "main",
+        changes: [column, page, { ...fix, fix: true, work }],
+        fixTasks: new Set(["task-fix"]),
+        at: AT + 60_000,
+        held: [held],
+        versions,
+        comes: () => stands,
+      });
+      expect([result.waiting ?? [], result.leftOut]).toEqual([[], []]);
+      expect(run(at.home, "diff", "--name-only", held, result.head).split("\n")).toEqual([
+        "docs/report.md",
+        "src/legend.ts",
+      ]);
+    }
+  });
+
   // Intent: a bug being fixed: a change never merges with files of its own silently missing. Only
   // what a held version carried says whether a fix built on it has an earlier version there.
   it("is left out with a reason when nothing says what its held version carried", async () => {
@@ -311,9 +361,13 @@ describe("a held batch's fix built on the version that held", () => {
     });
 
     expect(result.members.map((member) => member.taskId)).toEqual(["task-column"]);
-    // The version it was verified on goes with it, left out as it is (`fixBases`).
+    // The version it was verified on goes with it, left out as it is (`fixBases`), and its own
+    // work as read from that version, for the reading that names what it clashes with.
     expect(result.leftOut).toEqual([
-      { change: { ...fix, heldBase: held }, reason: LEFT_OUT_WORDS.fixClash(held) },
+      {
+        change: withWork({ ...fix, heldBase: held }, held),
+        reason: LEFT_OUT_WORDS.fixClash(held),
+      },
     ]);
   });
 

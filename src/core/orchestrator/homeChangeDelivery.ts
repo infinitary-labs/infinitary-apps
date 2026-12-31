@@ -31,6 +31,7 @@ import type { CrewSupervisor } from "./crewSupervisor";
 import type { FirstmateAgent } from "./firstmateAgent";
 import { GithubGatewayService } from "./githubGateway";
 import { createOwnBatches } from "./ownBatches";
+import { dropClosedWork } from "./ownWork";
 import { TICK_PERIOD_MS, type Ticker } from "./ticker";
 import { WorkflowEvidenceService } from "./workflowEvidence";
 
@@ -201,6 +202,7 @@ export function startHomeChangeDelivery({
     proofDir: (taskId) => crewmateCardPicturesDir(paths, taskId),
     now: ticker.now,
   });
+  dropClosedWork({ tasks, repos });
   // A project's batch changed (docs/forge.md, "Batches of your own"): Settings reads it again.
   repos.onBatch((repo) => broadcastEvent({ type: "repo_batch", repoId: repo.id }));
   // Which runbooks are on may have changed: a window reads them again for the

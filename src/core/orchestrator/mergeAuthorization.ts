@@ -935,6 +935,12 @@ export type LineageFacts = {
 /** The git questions a declaration asks; `CheckChangeTool` answers them. */
 export type LineageQuestion = {
   approvedHead: string;
+  /**
+   * Where the approved head's own difference starts, by the own work recorded at its offer
+   * (docs/forge.md, "A change's own work"). Absent for one offered before the app recorded it,
+   * which is then read from `builtOn`, `stackedOn` and `workBranch`.
+   */
+  ownBase?: string;
   fromHead: string;
   toHead: string;
   newBase: string;

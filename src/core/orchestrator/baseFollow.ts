@@ -5,6 +5,7 @@ import { changeGoesInto, taskWorkBranch } from "@shared/workingBranch";
 import { endedBuiltOnVersions, recordedVersions } from "../batches/branchVersions";
 import { LEFT_OUT_WORDS, landedUnder } from "../batches/combine";
 import { builtOnVersions, versionsCarrying } from "../batches/line";
+import { pushedTips } from "../batches/stackReplay";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -251,8 +252,9 @@ export async function otherVersionsUnder(
   const found = tasks.changesAt(repoId, commits).filter(({ taskId }) => taskId !== id);
   if (!found.length) return [];
   const own = (tasks.changeFor(id)?.versions ?? []).filter((version) => under.has(version.head));
+  const defaultName = () => defaultBranchName(repoDir);
   const endsIn = ({ id, shape }: Pick<TaskRecord, "id" | "shape">, change?: ChangeRecord) =>
-    workEndsIn(tasks, { id, shape, repoId }, change, repoDir, repos);
+    workEndsIn(tasks, { id, shape, repoId }, change, defaultName, repos);
   const into = asked.anyBranch
     ? undefined
     : ((await endsIn(record, changeHolding(tasks, record, head))) ?? (await endsIn(record)));
@@ -270,6 +272,159 @@ export async function otherVersionsUnder(
     if (!carried.includes(true)) versions.push(version);
   }
   return versions;
+}
+
+/**
+ * Of `approved`, versions of other tasks, those whose work ends in the branch the change at `head`
+ * ends in (`workEndsIn`). Work that ends in another branch never reaches this one by itself, so it
+ * is the change's that carries it.
+ */
+export async function approvedInto<T extends { taskId: string; head: string }>(
+  tasks: TaskService,
+  { id, shape, repoId }: TaskRecord,
+  repoDir: string,
+  head: string,
+  repos: Projects,
+  approved: readonly T[],
+): Promise<T[]> {
+  if (!repoId || !approved.length) return [];
+  // Asked of git once, however many versions are approved.
+  let named: Promise<string> | undefined;
+  const defaultName = () => (named ??= defaultBranchName(repoDir));
+  const endsIn = (task: Pick<TaskRecord, "id" | "shape">, at: string) =>
+    workEndsIn(
+      tasks,
+      { ...task, repoId },
+      changeHolding(tasks, { id: task.id, repoId }, at),
+      defaultName,
+      repos,
+    );
+  const into = await endsIn({ id, shape }, head);
+  const ends = await Promise.all(
+    approved.map((version) => {
+      const task = tasks.get(version.taskId);
+      return task && endsIn({ id: task.id, shape: task.shape }, version.head);
+    }),
+  );
+  return approved.filter(
+    (_, at) => into === undefined || ends[at] === undefined || ends[at] === into,
+  );
+}
+
+/**
+ * A version of another open task's own change that `head` holds past every commit of `beyond` and
+ * that no merge approval of that task covers now, with the name a crewmate knows the task by: it
+ * would merge with this change though nobody approved it. One that an approved version holds is
+ * covered with it, and so is one older than an approved version `head` holds too, which replaced
+ * it: what that one dropped is read by itself (`droppedWork`). A commit both changes were pushed at
+ * is this change's own. A task's record names a version only once its story is confirmed or its
+ * checks are read, so what its branch was pushed at counts before that too (`pushedUnder`). It
+ * throws where git cannot read the range.
+ */
+export async function unapprovedUnder(
+  tasks: TaskService,
+  record: Pick<TaskRecord, "id" | "repoId">,
+  project: { path: string; origin?: string | null },
+  head: string,
+  beyond: readonly string[],
+): Promise<{ head: string; name: string } | undefined> {
+  const { repoId } = record;
+  if (!repoId) return undefined;
+  const repoDir = project.path;
+  const past = beyond.map((commit) => `^${commit}`);
+  const listed = await git(repoDir, ["rev-list", "--topo-order", `${head}^@`, ...past], {
+    env: NO_LAZY_FETCH,
+  });
+  const own = new Set(tasks.changeFor(record.id)?.versions.map((version) => version.head));
+  const commits = listed.split("\n").filter((commit) => commit && !own.has(commit));
+  const covered = async (taskId: string, at: string) => {
+    const versions = tasks.changeFor(taskId)?.versions.map((version) => version.head) ?? [];
+    const place = versions.indexOf(at);
+    const approved = tasks.graph.approvedAmong(record, versions).map((version) => version.head);
+    const covers = async (version: string) =>
+      (await holds(repoDir, version, at)) ||
+      (place >= 0 && versions.indexOf(version) > place && (await holds(repoDir, head, version)));
+    return (await Promise.all(approved.map(covers))).includes(true);
+  };
+  for (const { taskId, head: at } of tasks.changesAt(repoId, commits)) {
+    const task = taskId === record.id ? undefined : tasks.get(taskId);
+    if (!task || TaskService.isClosed(task)) continue;
+    if (!tasks.changeFor(taskId)?.versions.some((version) => version.head === at)) continue;
+    if (!(await covered(taskId, at))) return { head: at, name: task.key || task.id };
+  }
+  for (const { task, head: at } of await pushedUnder(tasks, { ...record, repoId }, project, {
+    commits,
+    past,
+  }))
+    if (!(await covered(task.id, at))) return { head: at, name: task.key || task.id };
+  return undefined;
+}
+
+/**
+ * The nearest of `commits`, those under a change's version, that each other open task of the
+ * project wrote on its pushed branch. A commit that branch took in by a merge, or that a version
+ * recorded for another task's change brought it, is not that task's.
+ */
+async function pushedUnder(
+  tasks: TaskService,
+  { id, repoId }: { id: string; repoId: string },
+  { path: repoDir, origin }: { path: string; origin?: string | null },
+  { commits, past }: { commits: readonly string[]; past: readonly string[] },
+): Promise<{ task: TaskRecord; head: string }[]> {
+  if (!commits.length) return [];
+  const others = tasks
+    .listLive()
+    .filter((task) => task.id !== id && task.repoId === repoId && task.branch);
+  const tips = await pushedTips(
+    repoDir,
+    others.flatMap(({ branch }) => branch ?? []),
+    origin ?? undefined,
+  );
+  if (!tips.size) return [];
+  // One walk answers for every branch: a project can have dozens, and a walk of each adds up.
+  const walked = await git(repoDir, ["rev-list", "--parents", ...new Set(tips.values()), ...past], {
+    env: NO_LAZY_FETCH,
+  });
+  const parents = new Map(
+    walked
+      .split("\n")
+      .filter(Boolean)
+      .map((row) => {
+        const [commit = "", ...on] = row.split(" ");
+        return [commit, on] as const;
+      }),
+  );
+  if (!commits.some((commit) => parents.has(commit))) return [];
+  const heldBy = (heads: readonly string[]) => {
+    const held = new Set<string>();
+    const next = [...heads];
+    for (let at = next.pop(); at !== undefined; at = next.pop()) {
+      const on = parents.get(at);
+      if (!on || held.has(at)) continue;
+      held.add(at);
+      next.push(...on);
+    }
+    return held;
+  };
+  const found: { task: TaskRecord; head: string }[] = [];
+  for (const task of others) {
+    const tip = tips.get(task.branch ?? "");
+    if (!tip) continue;
+    const held = heldBy([tip]);
+    if (!commits.some((commit) => held.has(commit))) continue;
+    const recorded = tasks.changesAt(repoId, [...held]).filter(({ taskId }) => taskId !== task.id);
+    const brought = heldBy(recorded.map(({ head }) => head));
+    const wrote = new Set<string>();
+    for (
+      let at: string | undefined = tip;
+      at && parents.has(at) && !brought.has(at);
+      at = parents.get(at)?.[0]
+    )
+      wrote.add(at);
+    const head = commits.find((commit) => wrote.has(commit));
+    if (head) found.push({ task, head });
+  }
+  return found;
 }
 
 /**
@@ -491,18 +646,18 @@ async function workEndsIn(
   tasks: TaskService,
   { id, shape, repoId }: Pick<TaskRecord, "id" | "shape"> & { repoId: string },
   change: ChangeRecord | undefined,
-  repoDir: string,
+  defaultName: () => Promise<string>,
   repos: Projects | undefined,
   passed: readonly string[] = [],
 ): Promise<string | undefined> {
   const goes = await changeGoesInto(change ?? { base: null, handle: null }, () =>
-    taskWorkBranch({ shape }, repos?.get(repoId), () => defaultBranchName(repoDir)),
+    taskWorkBranch({ shape }, repos?.get(repoId), defaultName),
   );
   if (!goes || passed.includes(goes)) return goes;
   const under = tasks.get(tasks.starts.branchSavedByAnother(repoId, goes, id) ?? "");
   if (!under || TaskGraph.closedUnmerged(under)) return goes;
   const on = { id: under.id, shape: under.shape, repoId };
-  return workEndsIn(tasks, on, tasks.changeFor(under.id), repoDir, repos, [...passed, goes]);
+  return workEndsIn(tasks, on, tasks.changeFor(under.id), defaultName, repos, [...passed, goes]);
 }
 
 /**

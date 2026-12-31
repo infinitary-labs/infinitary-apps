@@ -41,6 +41,7 @@ import type {
 import type { Said } from "../../src/shared/i18n/said";
 import { confirmedFirst } from "./confirmedFirst";
 import { freshDatabase } from "./database";
+import { ownWorkAt } from "./ownWorkOnBatch";
 
 /**
  * The project and host the tests of `Batches` run on (`src/core/batches/`).
@@ -523,7 +524,7 @@ const SILENCES: Record<PushSilence, { killed?: true; code: number | null; stderr
   },
 };
 /** A read a pass makes that a test can keep waiting (`slowRead`). */
-export type SlowRead = "combine" | "builtOnVersion" | "story" | "checks";
+export type SlowRead = "combine" | "ownWork" | "story" | "checks";
 
 export function setup(
   ways: MergeWays = EVERY_WAY,
@@ -792,9 +793,12 @@ export function setup(
       checksRead: (repoId) => heard.checksRead.push(repoId),
       taskNote: (taskId, text) => heard.taskNotes.push({ taskId, text }),
       // As git reads it (combine.test.ts): the open batch version a change's branch builds on.
-      builtOnVersion: async (input) => {
-        await slowReads.get("builtOnVersion");
-        return input.versions.find((version) => builtOn.get(input.head) === version);
+      builtOnVersion: async (input) =>
+        input.versions.find((version) => builtOn.get(input.head) === version),
+      ownWork: async ({ change, versions, on }) => {
+        await slowReads.get("ownWork");
+        const under = versions.find((version) => builtOn.get(change.head) === version.head);
+        return { work: ownWorkAt(change, on ?? under) };
       },
       ...(opts.name ? { name: opts.name } : {}),
       ...(opts.names

@@ -396,7 +396,7 @@ describe("mixed-base child descending from an older batch and its approved paren
     ).toEqual(Object.keys(childFiles).sort());
   });
 
-  it("refuses the narrower parent range when oldBatch and parent are incomparable", async () => {
+  it("carries only the child's own work when oldBatch and parent are incomparable", async () => {
     const at = host();
     const m0 = change(at, {
       taskId: "old-member",
@@ -451,9 +451,9 @@ describe("mixed-base child descending from an older batch and its approved paren
       base: parent.branch,
       onBatch: { head: oldBatch.head, members: [{ taskId: m0.taskId, head: m0.head }] },
     };
-    // Because oldBatch.head is not an ancestor of parent.head, combine refuses the narrower
-    // parent range and measures from oldBatch.head, which clashes on src/parent.ts (whereas
-    // wrongly narrowing to parent.head would silently accept it).
+    // Neither version holds the other, so its own work is read from both joined: a range from
+    // oldBatch.head would take src/parent.ts as its own and undo the intervening edit, and one
+    // from parent.head would take src/old.ts.
     const result = await combine({
       repoDir: at.home,
       defaultBranch: "main",
@@ -464,9 +464,11 @@ describe("mixed-base child descending from an older batch and its approved paren
       m0.taskId,
       parent.taskId,
       intervening.taskId,
+      child.taskId,
     ]);
-    expect(result.leftOut).toHaveLength(1);
-    expect(result.leftOut[0]?.reason).toContain(oldBatch.head);
+    const carried = result.members.at(-1)?.commit ?? "";
+    expect(run(at.home, "diff", "--name-only", `${carried}^`, carried)).toBe("src/child.ts");
+    expect(run(at.home, "show", `${result.head}:src/parent.ts`)).toBe("export const parent = 2;");
   });
 });
 

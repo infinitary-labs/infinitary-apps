@@ -6,7 +6,7 @@ import { type BatchBranchVersion, recordedVersions, withBatchVersions } from "./
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
 import { changeCountFrom } from "./countFrom";
 import { pruned } from "./line";
-import { departedBeyond } from "./versionsUnder";
+import { ownWorkOf } from "./ownWork";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -349,13 +349,17 @@ describe("a version the record only names, beside one that accounts for it", () 
     run(at.work, "merge", "--quiet", "--no-edit", newer);
     const head = run(at.work, "rev-parse", "HEAD");
     const said = versionAt(home.record(), newer) as BatchBranchVersion;
-    const beyond = (versions: BatchBranchVersion[]) =>
-      departedBeyond(
-        { repoDir: at.work, taskId: "task-split", head, versions, without: [], stands: () => true },
-        start,
-      );
+    const beyond = async (versions: BatchBranchVersion[]) => {
+      const main = run(at.work, "rev-parse", "origin/main");
+      const parent = { taskId: "task-start", head: start };
+      const read = { repoDir: at.work, taskId: "task-split", head, main, versions, parent };
+      return (await ownWorkOf({ ...read, stands: () => true })).untold;
+    };
     expect(await beyond([said, { head: under, members: [] }])).toBeUndefined();
-    expect(await beyond([{ head: under, members: [] }])).toMatchObject({ head: under });
+    expect(await beyond([{ head: under, members: [] }])).toEqual({
+      why: "unknown",
+      version: under,
+    });
     // The project's record of a batch that merged whole may only name its version.
     const merged: BatchBranchVersion = { head: newer, members: [], landed: true };
     expect(await beyond([merged, { head: under, members: [] }])).toBeUndefined();

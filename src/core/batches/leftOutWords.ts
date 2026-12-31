@@ -35,6 +35,12 @@ export const LEFT_OUT_WORDS = {
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   parentDropped: ({ version, files }: DroppedWork, approved: string) =>
     `its branch still holds ${version}, an earlier version of the change it was built on, and brings back work that ${approved}, that change's approved version, no longer has, in ${files.slice(0, 3).join(", ")}${files.length > 3 ? ` and ${files.length - 3} more` : ""}; rebuild your branch with only its own work, without that version, add whatever of that work your change still needs as its own, and show a new version`,
+  // i18n-exempt: a refusal is English the crewmate reads, beside its siblings
+  unapprovedWork: (head: string, name: string) =>
+    `its branch also holds ${head}, a version of ${name}, which is open and has no merge approval for it, so the batch would carry work that was not approved with it; rebuild your branch with only its own work, without that version, and show a new version, or wait until that change is approved`,
+  // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
+  endedWork: (head: string) =>
+    `its branch also holds ${head}, an approved version of another change that does not go in with it any more, since that approval ended or moved on or that change left the line, so the batch would carry yours without the work it was built on; rebuild your branch without that version and show a new version`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   batchChanged: (head: string) =>
     `it was rebuilt on ${head}, the changes it was built on are no longer all ahead of it at their versions, and what it changes since that version no longer combines with the batch as it is now; rebuild your branch on the batch's version as it is now and show a new version`,

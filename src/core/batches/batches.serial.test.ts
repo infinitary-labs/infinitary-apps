@@ -370,7 +370,7 @@ describe("a write while a pass reads", () => {
     await home.pass();
     const { head: batch } = home.open();
     home.builtOn.set(EXPORT.head, batch);
-    const letGo = home.slowRead("builtOnVersion");
+    const letGo = home.slowRead("ownWork");
     void home.approve(EXPORT);
     await settle();
     const approved = heard(home.approve(LEGEND));

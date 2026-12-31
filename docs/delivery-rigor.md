@@ -1356,7 +1356,8 @@ A failed batch still needs a repair.
   A declaration that takes longer than the home waits for a request still runs to its end, and its crewmate hears that end in a message (`docs/helper/repair-ends-late.md`).
   Before those checks it writes each of `fromHead`, `toHead` and `newBase` given as a short commit id as the whole id of the one commit it names here, and refuses a short id that names more than one (`wholeRepairHeads`): the merge compares the branch head it reads with the recorded heads as whole ids.
   Generated files count among those paths, so the crewmate diffs the two heads before it declares.
-  The ORIGINAL approved change is read from the version its approved head was built on (`approvedChangeBase` over `approvedBaseCandidates`):
+  The ORIGINAL approved change is read from the base of the own work recorded when that version was offered (`ownBaseAt`, `docs/forge.md`, "A change's own work").
+  One offered before the app recorded it is read from the version its approved head was built on (`approvedChangeBase` over `approvedBaseCandidates`):
   the nearest of the versions the record names that the approved head holds - the part it was built on and that task's pushed versions,
   and each batch or practice version that carries only other changes,
   as far as the record still says what it carried (`builtOnVersions`):

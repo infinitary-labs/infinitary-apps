@@ -9,6 +9,7 @@ import {
   type StandInPull,
   setup,
 } from "../../../tests/helpers/batchesHarness";
+import { ownWorkAt } from "../../../tests/helpers/ownWorkOnBatch";
 import { BATCH_WORDS } from "./batches";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
 import { combined, enqueue } from "./line";
@@ -148,8 +149,8 @@ describe("a change that clashes with the open batch", () => {
     expect(home.record().line).toEqual([
       {
         ...rebuilt,
+        work: expect.objectContaining({ head: rebuilt.head }),
         admitted: expect.any(Number),
-        baseRead: "",
         rebuilt: true,
         onBatch: {
           head: open.head,
@@ -551,7 +552,9 @@ describe("a change rebuilt while it waits", () => {
       { branch: "infinitary-batch/31", at: 5_000 },
     );
     let record: BatchRecord = {
-      ...line.reduce(enqueue, pushed),
+      ...line
+        .map((entry) => ({ ...entry, work: ownWorkAt(entry, entry.onBatch) }))
+        .reduce(enqueue, pushed),
       ...(regenerated !== undefined ? { regenerated } : {}),
       ...(earlier ? { rebuilds: earlier } : {}),
     };
@@ -566,7 +569,7 @@ describe("a change rebuilt while it waits", () => {
         taskNote: () => {},
         rebuild: ({ change, reason }) => told.push({ taskId: change.taskId, reason }),
         clashes: async (input) => {
-          tried.push({ head: input.head, batch: input.batch, onBatch: input.onBatch });
+          tried.push({ head: input.head, batch: input.batch, onBatch: input.work.on?.head });
           regenerates.push(input.regenerates);
           return clashing.includes(input.head);
         },

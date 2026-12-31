@@ -10,6 +10,7 @@ and `refs/infinitary/practice/writing` those of a tip still being made.
 It is derived from the line and may be deleted at any time:
 a missing one,
 one this build's schema or git cannot read,
+one whose changes an earlier build kept without their own work (`recordedTip`),
 and one an older or newer build wrote in another shape each make the app try the line's changes again.
 What it was tried as is compared as text,
 so a build that reads more of a change tries it once more.

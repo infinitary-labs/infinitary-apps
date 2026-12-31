@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "change-own-work-once",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "A change's own work is settled when its merge card goes up",
+      "body": "The app now records exactly what a change adds, apart from the work it was built on, before you see its merge card. The card's line count, reviews and batches all read that one record. A change that holds work nobody approved is sent back to its crewmate then, instead of being left out of a batch after you approve it.",
+      "noPicture": "This changes which changes get a merge card and what a batch carries, not how any view looks.",
+      "noDocsSite": "The projects page already says a batch carries one commit for each change; this settles sooner what that commit holds, with nothing new to press.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

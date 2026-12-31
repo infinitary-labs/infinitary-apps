@@ -200,6 +200,21 @@ export function mergedWith(
   return record.receipts.find((entry) => entry.taskId === taskId)?.head ?? merged?.(taskId);
 }
 
+/**
+ * Whether `carried` goes in by itself beside `taskId`'s change. An earlier version of the change
+ * does only once merged: the new version replaces it wherever it still waits.
+ */
+export function goesInBeside(
+  record: BatchRecord,
+  taskId: string,
+  carried: { taskId: string; head: string },
+  merged?: (id: string) => string | undefined,
+): boolean {
+  if (carried.taskId === taskId) return mergedWith(record, taskId, merged) === carried.head;
+  const waiting = record.line.map(({ taskId: id, head }) => ({ taskId: id, head }));
+  return practiceStands(record, [carried], waiting);
+}
+
 /** A single snapshot for readers of the whole line. Practice counts the open
  * batch as already carried, while the view still names those branch owners. */
 function lineStanding(record: BatchRecord, closed: (id: string) => boolean) {
@@ -1478,7 +1493,7 @@ export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
  * crewmate, to rebuild on or to build a held batch's fix on. On any other,
  * every other change that version carried must, at the version it had there.
  * The combine brings none of their work back with this change
- * (`readFrom`, `./versionsUnder`): it takes the change's own difference, or
+ * (`ownWorkOf`, `./ownWork`): it takes the change's own difference, or
  * leaves the change out. An approval still stays off work nobody approves, as
  * one that has left the batch or a fix not approved yet in an early run.
  */
@@ -1556,7 +1571,7 @@ export function readingBatchBases(record: BatchRecord, taskId: string): string[]
  * it (`BatchChange.onBatch`): one its crewmate was told to rebuild on or the
  * open batch's branch carried, with every change it carried, in commit order.
  * The change's own earlier version stays among them, since the combine reads
- * that version's files from there (`ownWork`, `./ownEarlier`). Undefined for
+ * that version's files from there (`ownWorkOf`, `./ownWork`). Undefined for
  * any other version, and for one that carried no other change.
  */
 export function builtOnBatch(
@@ -1575,7 +1590,7 @@ export function builtOnBatch(
  * The record with each mark an earlier build saved (`BatchChange.onBatch`)
  * without a change its version carried made again, while the record still
  * names them all: the combine leaves a change out when its version holds a
- * commit its mark does not name (`ownWork`). A change the open batch already
+ * commit its mark does not name (`ownWorkOf`). A change the open batch already
  * carries whose mark named no earlier version of its own went in without that
  * version's files, so the batch is combined again.
  */

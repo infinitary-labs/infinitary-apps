@@ -7,11 +7,13 @@ import type { KnownForgeHost } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
+import type { OwnWork } from "@shared/ownWork";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { ChangeOnBatch, CopyHooks, OwnEarlierAt } from "@shared/workCopies";
 import { BackgroundWork, background } from "../background";
+import { countedWork } from "../batches/countedWork";
 import { type CopyRetirement, retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { holdsNoFiles } from "../files/holdsNoFiles";
@@ -21,10 +23,8 @@ import type { AppPaths } from "../paths";
 import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import { startProgramInline } from "../programThread";
-import { projectFolderChanges } from "../projectFiles/readFolder";
 import { renameUnlocking } from "../removePastRefusals";
 import { atUtilityQos } from "../utilityQos";
-import { nearestAncestor } from "./ancestry";
 import { copyStands, guardIfStanding, letGoIfAway, letGoOf } from "./awayCopies";
 import {
   defaultBranchName,
@@ -52,7 +52,7 @@ import {
 } from "./git";
 import { KeptReadings } from "./keptReadings";
 import { saveKeptCommit } from "./keptSave";
-import { batchCountBase, countChangeLines, type LineTotals } from "./lineCount";
+import { type LineTotals, linesBetween } from "./lineCount";
 import { linkOutOf, NODE_MODULES_LEADS_OUT } from "./linkOut";
 import {
   headLandedIn,
@@ -85,7 +85,7 @@ import { ReviewBases } from "./reviewBases";
 import { changedPaths, readBranchHead, readSince } from "./reviewRevision";
 import { type ScriptShell, scriptShell } from "./scriptShell";
 import { MergeSigner } from "./signedMerge";
-import { type ApprovedVersion, stackedBase } from "./stackedBase";
+import type { ApprovedVersion } from "./stackedBase";
 import { type DispatchBase, type DispatchBaseOptions, StartBases } from "./startBases";
 import {
   branchForWorktree,
@@ -166,7 +166,7 @@ export type ChangeLineCount = {
   base: string;
   /**
    * `base` holds earlier work of this change that could not be taken out of
-   * the batch version under it (`batchCountBase`), so what it changed since
+   * the batch version under it (`countedWork`), so what it changed since
    * leaves that work out.
    */
   ownLeftIn?: true;
@@ -634,7 +634,7 @@ export class WorkspaceService {
   /**
    * The offered change's net text edits, from the default branch as it took
    * it. The batch it was rebuilt on and the approved versions under it are
-   * not part of the change (`stackedBase`).
+   * not part of the change (`countedWork`).
    */
   async changeLines(
     repoDir: string,
@@ -642,13 +642,13 @@ export class WorkspaceService {
     /**
      * The approved versions the change may be built on, by their own ids or
      * replayed by a rebase: those under it are left out of the count
-     * (`stackedBase`), and any other changes nothing.
+     * (`ownWorkOf`), and any other changes nothing.
      */
     builtOn: string | readonly ApprovedVersion[] = [],
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
     batchBases: readonly string[] = [],
-    /** Those of `batchBases` that carried the change's own earlier versions (`batchCountBase`). */
+    /** Those of `batchBases` that carried the change's own earlier versions (`countedWork`). */
     ownEarlier: readonly OwnEarlierAt[] = [],
   ): Promise<ChangeLineCount | null> {
     if (!(await this.readings.holds(repoDir, headSha))) return null;
@@ -670,7 +670,7 @@ export class WorkspaceService {
         main,
         batchBases: batchBases.filter((version) => batches.has(version)),
         ownEarlier: ownEarlier.filter(({ version }) => batches.has(version)),
-        versions: approved.flatMap(({ head, landed }) =>
+        approved: approved.flatMap(({ head, landed }) =>
           here.has(head) ? [landed && here.has(landed) ? { head, landed } : { head }] : [],
         ),
       };
@@ -684,32 +684,25 @@ export class WorkspaceService {
 
   private async countedLines(
     repoDir: string,
-    from: {
-      head: string;
-      main: string;
-      batchBases: readonly string[];
-      ownEarlier: readonly OwnEarlierAt[];
-      versions: readonly ApprovedVersion[];
-    },
+    from: Omit<Parameters<typeof countedWork>[0], "repoDir">,
   ): Promise<ChangeLineCount> {
-    const { head, main, ownEarlier, versions } = from;
-    const batch = await nearestAncestor(repoDir, head, from.batchBases);
-    const under = batch
-      ? await batchCountBase(repoDir, { batch, head, main, ownEarlier })
-      : undefined;
-    const base = await stackedBase(repoDir, {
-      head,
-      main,
-      fork: await git(repoDir, ["merge-base", main, head]),
-      ...(under ? { batch: under.base } : {}),
-      versions,
-    });
+    const { work, untold } = await countedWork({ repoDir, ...from });
     return {
-      base,
-      ...(under?.ownLeftIn ? { ownLeftIn: true } : {}),
-      ...(await countChangeLines(repoDir, base, head)),
-      ...(await projectFolderChanges(repoDir, base, head)),
+      ...(await linesBetween(repoDir, `${work.commit}^`, from.head)),
+      ...(untold ? { ownLeftIn: true } : {}),
     };
+  }
+
+  /**
+   * The same count read from the own work recorded for the version at its offer, on the base that
+   * record names; null where this folder does not hold it.
+   */
+  async ownWorkLines(repoDir: string, work: OwnWork): Promise<ChangeLineCount | null> {
+    const { commit } = work;
+    if (!(await this.readings.holds(repoDir, commit))) return null;
+    return this.readings
+      .take(repoDir, commit, { ownBase: true }, () => linesBetween(repoDir, `${commit}^`, commit))
+      .catch(() => null);
   }
 
   /** The ref a review measures from with a working branch set (`ReviewBases.workingReviewBase`). */

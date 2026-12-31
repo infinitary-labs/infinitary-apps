@@ -4,6 +4,7 @@ import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { ForgeChange } from "../forge";
 import type { ChangeContext, ChangeDeliveryOptions, Located } from "./changeContext";
 import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
+import { offeredWork } from "./ownWork";
 import { admittedStack } from "./stackApproval";
 
 /** What an approved version is read from on its way to the project's batch. */
@@ -34,6 +35,7 @@ export function batchChange(
 ): BatchChange {
   const { heldBase, rangeBase, stacked } = from;
   const task = tasks.get(taskId);
+  const { repos } = context.options;
   // A part built on an earlier part's approved version waits in line
   // behind it until that work is in (docs/task-graph.md, "A part that
   // starts at approval"), and keeps naming it once it merged, so the
@@ -43,7 +45,10 @@ export function batchChange(
     !stacked && !heldBase && rangeBase
       ? admittedStack(tasks, task, repo, change.branch, change.headSha, rangeBase)
       : undefined;
+  // On a stacked branch it starts at that branch's work, which only the combine reads.
+  const work = stacked ? undefined : offeredWork({ repos }, task, change.headSha);
   return {
+    ...(work ? { work } : {}),
     ...(admitted ? { admission: admitted } : {}),
     taskId,
     branch: change.branch,

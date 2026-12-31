@@ -88,11 +88,12 @@ export function triedKey(
 /** A change on the tip as the line names it now, with what its combine wrote. */
 function refreshed({ member }: TipMember, entry: BatchChange): BatchMember {
   const { onBatch: _marked, fix: _fix, ...now } = entry;
-  const { commit, credit, generatedKept, appliedParent, onBatch } = member;
+  const { commit, credit, generatedKept, appliedParent, onBatch, work } = member;
   return {
     ...now,
     commit,
     ...(onBatch ? { onBatch } : {}),
+    ...(work ? { work } : {}),
     ...(credit ? { credit } : {}),
     ...(generatedKept ? { generatedKept } : {}),
     ...(appliedParent ? { appliedParent } : {}),
@@ -309,6 +310,18 @@ export async function keptTip(repoDir: string): Promise<WaitingTip | undefined> 
   const tip = keptTipSchema.safeParse(kept);
   if (!tip.success || !(await readable(repoDir, tipHead(tip.data)))) return undefined;
   return tip.data;
+}
+
+/**
+ * The tip this clone kept, for a start to go on from; undefined too where a change on it came
+ * without its own work, as on one an earlier build made: each is then tried again, so none goes
+ * in a batch unread.
+ */
+export async function recordedTip(repoDir: string): Promise<WaitingTip | undefined> {
+  const tip = await keptTip(repoDir);
+  return tip?.members.every(({ member: { fork, work } }) => fork !== undefined || work)
+    ? tip
+    : undefined;
 }
 
 /** The commit this clone shows as the waiting batch's tip; undefined with none. */

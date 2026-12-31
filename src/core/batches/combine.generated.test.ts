@@ -1,8 +1,10 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { BatchChange } from "@shared/batches";
+import type { OwnWork } from "@shared/ownWork";
 import { describe, expect, it, vi } from "vitest";
 import { AT, change, type Host, host, run, write } from "../../../tests/helpers/combineHost";
+import { ownWorkIn, withWork } from "../../../tests/helpers/ownWorkOnBatch";
 import { clashesWithBatch, combine, LEFT_OUT_WORDS, pushBatch } from "./combine";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -99,7 +101,7 @@ describe("an ordinary change that clashes with the batch", () => {
     expect(result.members.map((member) => member.taskId)).toEqual(["task-axis"]);
     expect(result.leftOut).toEqual([
       {
-        change: legend,
+        change: withWork(legend),
         reason: LEFT_OUT_WORDS.ahead(AHEAD.title),
         ahead: "task-axis",
         clash: true,
@@ -199,7 +201,7 @@ describe("an ordinary change that clashes with the batch", () => {
       regenerates: true,
     });
 
-    expect(result.leftOut).toEqual([{ change: legend, reason: LEFT_OUT_WORDS.nothing }]);
+    expect(result.leftOut).toEqual([{ change: withWork(legend), reason: LEFT_OUT_WORDS.nothing }]);
   });
 });
 
@@ -322,8 +324,15 @@ describe("a held batch's fix whose batch was combined again (INF-10603)", () => 
     // The legend went back; the fix still changes a line only the legend's card wrote.
     const before = await recombine();
     expect(before.leftOut).toEqual([
-      { change: { ...fix, heldBase: held.head }, reason: LEFT_OUT_WORDS.fixClash(held.head) },
+      {
+        change: withWork({ ...fix, heldBase: held.head }, held.head),
+        reason: LEFT_OUT_WORDS.fixClash(held.head),
+      },
     ]);
+    // It names the changes that version carried, and nothing more of them.
+    expect(before.leftOut[0]?.change.work?.on?.members).toEqual(
+      [axis, legend].map(({ taskId, head }) => ({ taskId, head })),
+    );
 
     const result = await recombine(true);
     expect(result.leftOut).toEqual([]);
@@ -409,13 +418,13 @@ describe("a change rebuilt on the open batch, and the line's try against it (INF
       changes: [axis, grid],
       at: AT + 60_000,
     });
-    const tried = (regenerates?: true) =>
+    const tried = async (regenerates?: true) =>
       clashesWithBatch({
         repoDir: at.home,
         branch: rebuilt.branch,
         head: rebuilt.head,
         batch: open.head,
-        onBatch: rebuilt.onBatch?.head as string,
+        work: await ownWorkIn(at.home, rebuilt, { on: rebuilt.onBatch as OwnWork["on"] }),
         ...(regenerates ? { regenerates } : {}),
       });
 

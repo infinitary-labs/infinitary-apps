@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { BatchChange } from "@shared/batches";
+import { readableCommits } from "../workspace/ancestry";
 import { fetchFailureKind } from "../workspace/fetchFailure";
 import {
   APP_GIT_IDENTITY,
@@ -409,6 +410,44 @@ export function fetchedDefault(
   return git(repoDir, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).catch(
     () => undefined,
   );
+}
+
+/**
+ * The commit each of `branches` is at where the project lives, every one readable in this folder;
+ * a branch that place does not have is left out. Where it does not answer, as this folder last saw
+ * them pushed.
+ */
+export async function pushedTips(
+  repoDir: string,
+  branches: readonly string[],
+  remote = "origin",
+): Promise<Map<string, string>> {
+  const asked = new Map(branches.map((branch) => [`refs/heads/${branch}`, branch]));
+  if (!asked.size) return new Map();
+  // A listing matches a name by its tail too, so only the refs asked for count.
+  const tipsIn = (rows: string) =>
+    new Map(
+      rows.split("\n").flatMap((row) => {
+        const [commit = "", ref = ""] = row.split("\t");
+        const branch = asked.get(ref);
+        return branch ? [[branch, commit] as const] : [];
+      }),
+    );
+  try {
+    const listing = ["ls-remote", "--refs", "--", remote, ...asked.keys()];
+    const tips = tipsIn(await readRemote(repoDir, listing));
+    const here = new Set(await readableCommits(repoDir, [...tips.values()]));
+    const away = [...tips].filter(([, commit]) => !here.has(commit));
+    const refs = away.map(([branch]) => `refs/heads/${branch}`);
+    if (refs.length)
+      await readRemote(repoDir, ["fetch", "--quiet", "--no-tags", "--refmap=", remote, ...refs]);
+    return tips;
+  } catch (caught) {
+    console.warn("[batches] reading pushed branches where the project lives:", caught);
+    const format = "--format=%(objectname)%09refs/heads/%(refname:lstrip=3)";
+    const seen = branches.map((branch) => `refs/remotes/origin/${branch}`);
+    return tipsIn(await git(repoDir, ["for-each-ref", format, ...seen]));
+  }
 }
 
 /** Names no commit: a ref read at two commits in one combine stands at neither. */

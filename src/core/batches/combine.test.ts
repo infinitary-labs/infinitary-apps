@@ -12,6 +12,7 @@ import {
   run,
   write,
 } from "../../../tests/helpers/combineHost";
+import { ownWorkIn, withWork } from "../../../tests/helpers/ownWorkOnBatch";
 import {
   batchVersionIn,
   clashesWithBatch,
@@ -131,7 +132,7 @@ describe("combining approved changes at home", () => {
       at: AT,
     });
     expect(result.leftOut).toEqual([{ change: old, reason: LEFT_OUT_WORDS.unrelated }]);
-    expect(result.members).toEqual([{ ...eligible, commit: result.head }]);
+    expect(result.members).toEqual([{ ...withWork(eligible), commit: result.head }]);
     expect(run(current.home, "diff", "--name-only", result.base, result.head)).toBe(
       "src/export.ts",
     );
@@ -187,7 +188,7 @@ describe("combining approved changes at home", () => {
     expect(result.members.map((member) => member.taskId)).toEqual(["task-parser", "task-export"]);
     expect(result.leftOut).toEqual([
       {
-        change: clash,
+        change: withWork(clash),
         reason: LEFT_OUT_WORDS.ahead(PARSER.title),
         ahead: "task-parser",
         clash: true,
@@ -219,7 +220,7 @@ describe("combining approved changes at home", () => {
 
     expect(result.members.map((member) => member.taskId)).toEqual(["task-export"]);
     expect(result.leftOut).toEqual([
-      { change: clash, reason: LEFT_OUT_WORDS.conflict, clash: true },
+      { change: withWork(clash), reason: LEFT_OUT_WORDS.conflict, clash: true },
     ]);
   });
 
@@ -253,7 +254,7 @@ describe("combining approved changes at home", () => {
       at: AT,
     });
 
-    expect(result.leftOut).toEqual([{ change: parser, reason: LEFT_OUT_WORDS.nothing }]);
+    expect(result.leftOut).toEqual([{ change: withWork(parser), reason: LEFT_OUT_WORDS.nothing }]);
   });
 
   it("carries a change stacked on another only once that work is in, never unapproved work", async () => {
@@ -650,7 +651,7 @@ describe("a change built on another change's version once that change merged", (
     expect(result.members.map((member) => member.taskId)).toEqual([ahead.taskId]);
     expect(result.leftOut).toEqual([
       {
-        change: panel,
+        change: withWork(panel, parser.head),
         reason: LEFT_OUT_WORDS.ahead(ahead.title),
         ahead: ahead.taskId,
         clash: true,
@@ -841,25 +842,19 @@ describe("a change rebuilt on an open batch's version", () => {
     const count = change(at, { ...COUNT, approvedAt: 3_000 });
     const exported = change(at, EXPORT);
 
-    const ask = (entry: BatchChange) =>
+    const ask = async (entry: BatchChange, version = batch.head) =>
       clashesWithBatch({
         repoDir: at.home,
         branch: entry.branch,
         head: entry.head,
-        batch: batch.head,
+        batch: version,
+        work: await ownWorkIn(at.home, entry),
       });
 
     expect(await ask(count)).toBe(true);
     expect(await ask(exported)).toBe(false);
     // A batch version this clone does not hold cannot be told here.
-    expect(
-      await clashesWithBatch({
-        repoDir: at.home,
-        branch: count.branch,
-        head: count.head,
-        batch: "0".repeat(40),
-      }),
-    ).toBeUndefined();
+    expect(await ask(count, "0".repeat(40))).toBeUndefined();
   });
 
   // Intent: a bug being fixed: the combine carries a change approved again on the batch version
@@ -889,14 +884,16 @@ describe("a change rebuilt on an open batch's version", () => {
       at: AT + 60_000,
     });
     const members = [rows, earlier].map(({ taskId, head }) => ({ taskId, head }));
-    const ask = (stands: boolean) =>
+    const ask = async (stands: boolean) =>
       clashesWithBatch({
         repoDir: at.home,
         branch: again.branch,
         head: again.head,
         batch: without.head,
-        onBatch: first.head,
-        own: { taskId: again.taskId, members, stands: () => stands },
+        work: await ownWorkIn(at.home, again, {
+          on: { head: first.head, members },
+          stands: () => stands,
+        }),
       });
 
     expect(await ask(false)).toBe(false);
@@ -909,7 +906,7 @@ describe("a change rebuilt on an open batch's version", () => {
     const { rows, count, first, rebuilt } = await openBatch(at);
     expect(first.leftOut).toEqual([
       {
-        change: count,
+        change: withWork(count),
         reason: LEFT_OUT_WORDS.ahead(ROWS.title),
         ahead: "task-rows",
         clash: true,
@@ -1099,7 +1096,9 @@ describe("a change rebuilt on an open batch's version", () => {
         branch: alone.branch,
         head: alone.head,
         batch: withoutExport.head,
-        onBatch: first.head,
+        work: await ownWorkIn(carried.home, alone, {
+          on: { head: first.head, members: [rows, exported] },
+        }),
       }),
     ).toBe(false);
 
@@ -1117,7 +1116,9 @@ describe("a change rebuilt on an open batch's version", () => {
         branch: rebuilt.branch,
         head: rebuilt.head,
         batch: withoutRows.head,
-        onBatch: rowsBatch.head,
+        work: await ownWorkIn(clashing.home, rebuilt, {
+          on: { head: rowsBatch.head, members: rebuilt.onBatch?.members ?? [] },
+        }),
       }),
     ).toBe(true);
   });
@@ -1137,7 +1138,7 @@ describe("a change rebuilt on an open batch's version", () => {
     expect(result.members.map((member) => member.taskId)).toEqual(["task-export"]);
     expect(result.leftOut).toEqual([
       {
-        change: rebuilt,
+        change: withWork(rebuilt, rebuilt.onBatch?.head),
         reason: LEFT_OUT_WORDS.batchChanged(rebuilt.onBatch?.head as string),
         clash: true,
       },

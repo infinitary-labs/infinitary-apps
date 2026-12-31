@@ -57,7 +57,7 @@ vi.mock("./combine", async (importOriginal) => {
     contains: waited("contains", actual.contains),
     markLanded: waited("markLanded", actual.markLanded),
     readable: waited("readable", actual.readable),
-    versionsClash: waited("versionsClash", actual.versionsClash),
+    clashesOnto: waited("clashesOnto", actual.clashesOnto),
     // Each run publishes under a name of its own, so neither question names it.
     deleteRef: (...args: Parameters<typeof actual.deleteRef>) =>
       steps.wait(["deleteRef"], () => actual.deleteRef(...args)),
@@ -103,12 +103,21 @@ vi.mock("./tip", async (importOriginal) => ({
   },
 }));
 
+vi.mock("./ownWork", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./ownWork")>();
+  return {
+    ...actual,
+    workOrWhole: (...args: Parameters<typeof actual.workOrWhole>) =>
+      args[2].work
+        ? actual.workOrWhole(...args)
+        : steps.wait(["workOrWhole", ...args], () => actual.workOrWhole(...args)),
+  };
+});
+
 vi.mock("./ownEdits", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./ownEdits")>();
   return {
     ...actual,
-    ownVersion: (...args: Parameters<typeof actual.ownVersion>) =>
-      steps.wait(["ownVersion", ...args], () => actual.ownVersion(...args)),
     OwnEdits: class extends actual.OwnEdits {
       override clash(...pair: Parameters<InstanceType<typeof actual.OwnEdits>["clash"]>) {
         return steps.wait(["ownEdits", ...pair], () => super.clash(...pair));
@@ -966,6 +975,16 @@ async function everyOrder(
   return { cases, wrong };
 }
 
+/** Each part's cases beside an open batch and before one, by the change whose checks run. */
+const EARLY_CASES = {
+  open: { "task-early": [2_193, 1_904, 1_887], "task-late": [2_482, 2_482, 2_482] },
+  none: { "task-early": [1_980, 1_755, 1_755], "task-late": [2_445, 2_205, 2_205] },
+} satisfies Record<string, Record<Early, number[]>>;
+
+/** One of the three parts that share out a list, since all its cases pass one test's budget. */
+const partOf = <T>(all: readonly T[], part: number): T[] =>
+  all.filter((_, place) => place % 3 === part);
+
 describe("the waiting batch's tip, whatever moves at any step of a run", () => {
   it("beside an open batch, holds what stands, loses no change and tells every clash nothing touched", async () => {
     const world = await project();
@@ -991,7 +1010,7 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
         : undefined;
     });
     expect(wrong).toEqual([]);
-    expect({ steps: still.steps, cases }).toEqual({ steps: 16, cases: 4_064 });
+    expect({ steps: still.steps, cases }).toEqual({ steps: 12, cases: 2_328 });
   });
 
   it("before a batch forms and as one forms from it, holds what stands and loses no change", async () => {
@@ -1003,7 +1022,7 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
       return one.wrong.length || one.stale.length ? JSON.stringify({ made, ...one }) : undefined;
     });
     expect(wrong).toEqual([]);
-    expect({ steps: still.steps, cases }).toEqual({ steps: 13, cases: 2_704 });
+    expect({ steps: still.steps, cases }).toEqual({ steps: 9, cases: 1_332 });
   });
 
   it("coming due by itself, forms with every change that was in line and fits, whatever moves meanwhile", async () => {
@@ -1020,7 +1039,7 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
       BEFORE_A_BATCH.map((move): [Move, Move] => [FALLS_DUE, move]),
     );
     expect(wrong.slice(0, 5)).toEqual([]);
-    expect({ steps: still.steps, cases }).toEqual({ steps: 16, cases: 3_344 });
+    expect({ steps: still.steps, cases }).toEqual({ steps: 12, cases: 1_884 });
   });
 
   it("started by a press, opens at once with what the branch holds then, whatever moves meanwhile", async () => {
@@ -1040,9 +1059,9 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
     );
     expect(wrong.slice(0, 5)).toEqual([]);
     expect({ steps: still.steps, cases, opened }).toEqual({
-      steps: 14,
-      cases: 2_758,
-      opened: 1_391,
+      steps: 10,
+      cases: 1_410,
+      opened: 769,
     });
   });
 
@@ -1074,7 +1093,7 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
       );
       expect(wrong.slice(0, 5)).toEqual([]);
       expect({ steps: still.steps, cases }).toEqual(
-        open ? { steps: 18, cases: 252 } : { steps: 15, cases: 2_895 },
+        open ? { steps: 14, cases: 196 } : { steps: 11, cases: 1_595 },
       );
     });
 
@@ -1102,7 +1121,7 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
       );
       expect(wrong.slice(0, 5)).toEqual([]);
       expect({ steps: still.steps, cases }).toEqual(
-        open ? { steps: 21, cases: 1_617 } : { steps: 27, cases: 2_538 },
+        open ? { steps: 19, cases: 1_349 } : { steps: 22, cases: 1_738 },
       );
     });
 
@@ -1127,12 +1146,14 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
       );
       expect(wrong.slice(0, 5)).toEqual([]);
       expect({ steps: still.steps, cases }).toEqual(
-        open ? { steps: 18, cases: 252 } : { steps: 23, cases: 299 },
+        open ? { steps: 16, cases: 224 } : { steps: 18, cases: 234 },
       );
     });
 
-  for (const [open, taskId] of [true, false].flatMap((o) => EARLY.map((id) => [o, id] as const)))
-    it(`${open ? "beside an open batch" : "before a batch forms and as one forms"}, carries a change whose checks run nowhere before they pass and tells its clash at once, whatever moves ${taskId}`, async () => {
+  for (const [open, taskId, part] of [true, false].flatMap((o) =>
+    EARLY.flatMap((id) => [0, 1, 2].map((third) => [o, id, third] as const)),
+  ))
+    it(`${open ? "beside an open batch" : "before a batch forms and as one forms"}, carries a change whose checks run nowhere before they pass and tells its clash at once, whatever moves ${taskId} (${part + 1} of 3)`, async () => {
       const world = await project();
       const still = await practiced(world, open, [], true);
       expect(still).toMatchObject({ wrong: [] });
@@ -1156,7 +1177,7 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
         { kind: open ? "batch merges" : "batch forms" },
       ]);
       const { cases, wrong } = await everyOrder(
-        moves,
+        partOf(moves, part),
         still.steps,
         async (made) => {
           const one = await practiced(world, open, made, true);
@@ -1164,14 +1185,13 @@ describe("the waiting batch's tip, whatever moves at any step of a run", () => {
             ? JSON.stringify({ made, ...one })
             : undefined;
         },
-        pairs,
-        orders,
+        partOf(pairs, part),
+        partOf(orders, part),
       );
       expect(wrong.slice(0, 5)).toEqual([]);
-      expect({ steps: still.steps, cases }).toEqual(
-        open
-          ? { steps: 21, cases: taskId === "task-early" ? 8_736 : 10_962 }
-          : { steps: 19, cases: taskId === "task-early" ? 8_398 : 10_583 },
-      );
+      expect({ steps: still.steps, cases }).toEqual({
+        steps: open ? 17 : 15,
+        cases: EARLY_CASES[open ? "open" : "none"][taskId][part],
+      });
     });
 });

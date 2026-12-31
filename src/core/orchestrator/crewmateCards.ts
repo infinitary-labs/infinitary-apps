@@ -95,6 +95,7 @@ import {
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
 import { mergeAnswerLine, SupersededMergeOffer } from "./mergeDirections";
+import { offerWork } from "./ownWork";
 import {
   becomesPlan,
   PLAN_SHAPE,
@@ -722,6 +723,8 @@ export class CrewmateCards {
             ? undefined
             : await followBase(this.options.tasks, task.id, head, this.options.repos);
           if (behind) throw new Error(`Card refused: ${behind}.`);
+          const holds = contributing ? undefined : await offerWork(this.options, task.id, head);
+          if (holds) throw new Error(`Card refused: ${holds}.`);
           const { presentationRevision: _revision, selectedRequest: _selected, ...rest } = input;
           return await this.addCrewmateCard(
             task,

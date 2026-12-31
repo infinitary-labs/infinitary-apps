@@ -267,6 +267,7 @@ export const DESKTOP_SUITES = [
   "own-batches.spec.ts",
   "own-chrome-joined.spec.ts",
   "own-chrome.spec.ts",
+  "own-work.spec.ts",
   "paired-window-settings.spec.ts",
   "panel-capture-beside-command.spec.ts",
   "panel-integrations.spec.ts",

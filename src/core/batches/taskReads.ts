@@ -1,4 +1,5 @@
 import type { BatchChange, BatchReceipt } from "@shared/batches";
+import type { OwnWork } from "@shared/ownWork";
 import type { RepoView } from "@shared/repos";
 import type { Forge } from "../forge";
 import type { CombineInput, MergedBase } from "./combine";
@@ -79,6 +80,10 @@ export type TaskReads = {
    * (`CombineInput.parentVersions`). Absent, none is known.
    */
   parentVersions?: CombineInput["parentVersions"];
+  /** Whether a task's merge approval stands at that version (`CombineInput.comes`). */
+  approvalStands?: (carried: { taskId: string; head: string }) => boolean;
+  /** Keeps the own work a pass worked out for a change that came without it, as its offer would. */
+  keepWork?: (change: BatchChange, repo: RepoView, work: OwnWork) => void;
   /**
    * For a change in line that names no task it was built on: the other task
    * whose version its branch holds, and that task's branch, read from git and

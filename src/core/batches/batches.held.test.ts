@@ -620,8 +620,16 @@ describe("a held batch", () => {
     await home.pass();
     expect(home.open()).toEqual({ ...held, repair: FIX.taskId });
     expect(home.record().line).toEqual([
-      { ...LEGEND, admitted: expect.any(Number) },
-      { ...older, admitted: expect.any(Number) },
+      {
+        ...LEGEND,
+        admitted: expect.any(Number),
+        work: expect.objectContaining({ head: LEGEND.head }),
+      },
+      {
+        ...older,
+        admitted: expect.any(Number),
+        work: expect.objectContaining({ head: older.head }),
+      },
     ]);
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit).toBe(
@@ -648,7 +656,13 @@ describe("a held batch", () => {
     home.approve(delivered);
     await home.pass();
     expect(home.open()).toEqual({ ...held, repair: FIX.taskId });
-    expect(home.record().line).toEqual([{ ...delivered, admitted: expect.any(Number) }]);
+    expect(home.record().line).toEqual([
+      {
+        ...delivered,
+        admitted: expect.any(Number),
+        work: expect.objectContaining({ head: delivered.head }),
+      },
+    ]);
     expect(home.host.merges).toEqual([]);
   });
 
@@ -697,7 +711,12 @@ describe("a held batch", () => {
       home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.base,
     ).toBeUndefined();
     expect(home.record().line).toEqual([
-      { ...delivered, heldBase: held.head, admitted: expect.any(Number), baseRead: "" },
+      {
+        ...delivered,
+        heldBase: held.head,
+        admitted: expect.any(Number),
+        work: expect.objectContaining({ head: delivered.head }),
+      },
     ]);
 
     // The checked batch merges, and the next one takes the delivery from that version.
@@ -723,7 +742,13 @@ describe("a held batch", () => {
     home.approve(moved);
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-export"]);
-    expect(home.record().line).toEqual([{ ...moved, admitted: expect.any(Number), baseRead: "" }]);
+    expect(home.record().line).toEqual([
+      {
+        ...moved,
+        admitted: expect.any(Number),
+        work: expect.objectContaining({ head: moved.head }),
+      },
+    ]);
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
   });
 

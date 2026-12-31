@@ -8,6 +8,7 @@ import type { CheckSnapshot, MainCheckEvidence } from "@shared/checkSnapshot";
 import type { HoldOverride } from "@shared/holds";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
+import type { OwnWork } from "@shared/ownWork";
 import type { CommittedPlacement } from "@shared/placement";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import type { RoundLines } from "@shared/provenance";
@@ -781,6 +782,11 @@ export type TaskDelivery = {
     /** What it does to each setting `settings.json` sets, read with the lines. */
     projectSettings?: ProjectSettingChange[];
   };
+  /**
+   * What each version adds by itself, as worked out when it was offered for merging, newest last
+   * (`offerWork`, `../orchestrator/ownWork.ts`; docs/forge.md, "A change's own work").
+   */
+  ownWork?: OwnWork[];
   /**
    * The merge card of the task's own change the captain last saw (INF-3715):
    * when, the version and story it offered, and the lines its strip showed.

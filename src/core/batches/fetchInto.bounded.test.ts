@@ -27,6 +27,7 @@ import {
   run,
   write,
 } from "../../../tests/helpers/combineHost";
+import { ownWorkIn } from "../../../tests/helpers/ownWorkOnBatch";
 import { LEFT_OVER_AFTER_MS } from "../workspace/gitLeftOverLocks";
 import {
   batchVersionIn,
@@ -136,6 +137,7 @@ it("reads all a batch reads while every ref of the copy is locked", async () => 
   };
   const bothIn = [[], made.head, [outside.title, later.title]];
   const { branch, head } = later;
+  const work = await ownWorkIn(maker, later);
   const members = made.members.map((member) => ({
     ...member,
     credit: { author: ADA, coAuthors: [] },
@@ -155,7 +157,13 @@ it("reads all a batch reads while every ref of the copy is locked", async () => 
     ],
     [
       "whether a change clashes",
-      (repoDir) => clashesWithBatch({ repoDir, branch, head, batch: first }),
+      (repoDir) => {
+        // The project's folder holds the recorded work before the branch is read again.
+        const borrowed = join(repoDir, ".git/objects/info/alternates");
+        mkdirSync(dirname(borrowed), { recursive: true });
+        writeFileSync(borrowed, `${join(maker, ".git/objects")}\n`);
+        return clashesWithBatch({ repoDir, branch, head, batch: first, work });
+      },
       false,
     ],
     ["a change's version", (repoDir) => headHere({ repoDir, branch, head }), true],

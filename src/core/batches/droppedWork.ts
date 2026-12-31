@@ -6,11 +6,12 @@ export type DroppedWork = { version: string; files: string[] };
 
 /**
  * The work a change would bring back from an earlier version of the task it
- * was built on (docs/forge.md, "A change rebuilt on an open batch"): its
+ * was built on (docs/forge.md, "A change's own work"): its
  * branch started on that version and later merged a newer one, or a batch
  * version that carries it, and git's merge kept what only the earlier one
  * had. That newer version's own approval dropped it, so it must not go in
- * with the change. Undefined where the change brings none of it back, however
+ * with the change. A batch version that carried the earlier one brings it
+ * back the same way (`batches`). Undefined where the change brings none of it back, however
  * many earlier versions its branch holds.
  *
  * Each earlier version is merged onto the batch as it stood before the
@@ -30,9 +31,18 @@ export async function droppedWork(input: {
   before: string;
   /** The same with the change in it, as a commit or a tree. */
   after: string;
+  /** The batch versions beside that task's version under the change which carried an earlier one. */
+  batches?: readonly { head: string; fork: string }[];
 }): Promise<DroppedWork | undefined> {
   const { repoDir, before, after } = input;
   if (input.versions.length === 0) return undefined;
+  for (const { head, fork } of input.batches ?? []) {
+    // `before` joins the batch version, so git would merge nothing of it again. Lines that clash
+    // are no sign here: the author settled them, and a batch carries the change without them.
+    const beside = await rebased(repoDir, before, fork);
+    const files = await broughtBack(repoDir, head, beside, after, { clashes: false });
+    if (files.length) return { version: head, files };
+  }
   const known = new Set(input.versions);
   const listed = await git(repoDir, [
     "rev-list",
@@ -57,6 +67,7 @@ async function broughtBack(
   version: string,
   before: string,
   after: string,
+  { clashes = true }: { clashes?: boolean } = {},
 ): Promise<string[]> {
   const both = await markedMerge(repoDir, before, version);
   const start = await rebased(repoDir, both.tree, before);
@@ -73,6 +84,7 @@ async function broughtBack(
   const files = new Set(
     differing.split("\0").filter((path) => path && !without.clashing.has(path)),
   );
+  if (!clashes) return [...files].filter((path) => !both.clashing.has(path)).sort();
   const add = async (path: string, ...sides: Parameters<typeof linesBroughtBack>[1]) => {
     if (!files.has(path) && (await linesBroughtBack(repoDir, sides))) files.add(path);
   };

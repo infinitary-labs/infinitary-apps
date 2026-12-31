@@ -5,7 +5,7 @@ import type { BatchesOptions } from "./batches";
 import { type Combined, contains } from "./combine";
 import { goesBehind } from "./lineBehind";
 import { fetchedDefault } from "./stackReplay";
-import { keptTip, named, tipHead, type WaitingTip } from "./tip";
+import { named, recordedTip, tipHead, type WaitingTip } from "./tip";
 
 /** Where a try beside the batch's own combine keeps what it fetches (`CombineInput.scratch`). */
 export const PRACTICE_REFS = "refs/infinitary/practice/";
@@ -73,7 +73,7 @@ export async function startOnTip<
     if (!plan?.line.length || plan.open) return undefined;
     const state = owner.state();
     const { formed } = state;
-    const tip = state.tip ?? (await keptTip(repo.path));
+    const tip = state.tip ?? (await recordedTip(repo.path));
     const main = await fetchedDefault(repo.path, into, repo.origin ?? undefined);
     if (!tip?.members.length || !main) return undefined;
     const ground: Ground = {

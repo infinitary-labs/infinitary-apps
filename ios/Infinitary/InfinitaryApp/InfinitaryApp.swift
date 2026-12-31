@@ -159,7 +159,8 @@ struct PhoneView: View {
                                                                open: { filtering = true }, clear: { session.savedProjectFocus = nil })
             })
             .sheet(isPresented: $filtering, onDismiss: sheetClosed) {
-                if let session = model.shown { PhoneFilterSheet(session: session) }
+                // The sheet keeps the rows it opened with; a phone that switches computers while it is open starts it again.
+                if let session = model.shown { PhoneFilterSheet(session: session).id(session.mac.deviceID) }
             }
             .onChange(of: settings != nil || filtering) { _, up in if up { sheetUp = true } }
             .sheet(item: $settings, onDismiss: settingsClosed) { opening in

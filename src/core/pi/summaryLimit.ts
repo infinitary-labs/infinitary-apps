@@ -64,6 +64,21 @@ export function summaryRefused(request: ObservedRequest): boolean {
 }
 
 /**
+ * How a failed summary's last failed call ends the turn in its place, as any
+ * failed request ends one, so what its provider said beside the words is kept.
+ * It carries no usage: `piSessionEvents` counts it with the summary.
+ */
+export function failedSummaryCall(
+  calls: readonly ObservedRequest[],
+): Partial<AssistantMessage> | undefined {
+  const failed = calls.findLast(
+    ({ summary, message }) =>
+      summary === true && (message as { stopReason?: unknown } | undefined)?.stopReason === "error",
+  );
+  return failed && { ...(failed.message as Partial<AssistantMessage>), usage: undefined };
+}
+
+/**
  * A failed request the provider refused as too large: Pi's overflow reading,
  * and a request too big for the Codex client's connection, which it misses.
  */
@@ -162,7 +177,7 @@ export function guardSummaries(
       try {
         await run();
       } catch {
-        // A failed summary before a prompt that fits fails nothing; whether it was at the limit is the answer.
+        // Whether it was at the limit is the answer; what else its failure means is the owner's to read.
       } finally {
         inEarly = false;
       }

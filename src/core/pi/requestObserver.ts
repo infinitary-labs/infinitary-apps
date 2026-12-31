@@ -133,13 +133,14 @@ export function observeRequests(
         // own counts; a provider that forwards no raw events leaves Pi's usage as reported.
         const reported = reportedCountsOf(message) ?? (forwarded ? counts : undefined);
         if (reported) rememberReportedCounts(message, reported);
-        // Only what the ledger reads, never the reply's content.
+        // Only what the ledger and a turn's failure read, never the reply's content.
         const kept = {
           role: message.role,
           provider: message.provider,
           timestamp: message.timestamp,
           stopReason: message.stopReason,
           usage: message.usage,
+          ...(message.errorMessage ? { errorMessage: message.errorMessage } : {}),
           ...(message.diagnostics ? { diagnostics: message.diagnostics } : {}),
         };
         if (reported) rememberReportedCounts(kept, reported);

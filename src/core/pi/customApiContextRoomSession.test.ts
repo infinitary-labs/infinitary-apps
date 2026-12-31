@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import { parseSessionEntries } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   beginAnthropicStream,
   finishAnthropicStream,
@@ -17,12 +17,25 @@ import {
   sendCustomStream,
 } from "../../../tests/helpers/customApiDialect";
 import { deferred } from "../../../tests/helpers/deferred";
+import { chatRefusal, startOpenRouterStandIn } from "../../../tests/helpers/openRouterStandIn";
 import type { SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
 import { input, vault } from "./customApiAccountsFixture";
 import { generateCustomApi } from "./customApiProtocol";
 import { createCustomApiTransport } from "./customApiTransport";
 import { createPiSessionFactory } from "./session";
+
+// A connection at openrouter.ai keeps its real name here, and that name answers this computer.
+vi.mock("node:dns/promises", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:dns/promises")>();
+  return {
+    ...real,
+    lookup: (name: string, options: never) =>
+      name === "openrouter.ai"
+        ? Promise.resolve([{ address: "127.0.0.1", family: 4 }])
+        : real.lookup(name, options),
+  };
+});
 
 // #3135: 255,029 + ceil(46,214 / 3.5) = 268,233. Pi's 4,096-token margin
 // leaves no room, even though the previous reply is below 255,616.
@@ -406,12 +419,13 @@ async function sendInTrouble(
   protocol: Protocol,
   mode: (typeof modes)[number],
   start: () => void,
+  { url = lab.url, length = 46_214 } = {},
 ) {
   const entered = deferred<void>();
   const finish = deferred<void>();
   const events: SessionEvent[] = [];
   const session = await openSession(
-    lab.url,
+    url,
     async () => {
       entered.resolve();
       await finish.promise;
@@ -430,13 +444,13 @@ async function sendInTrouble(
   };
   if (mode === "prompt") {
     trouble();
-    await session.prompt(logs(incoming, 46_214));
+    await session.prompt(logs(incoming, length));
   } else {
     const running = session.prompt(toolPrompt);
     try {
       await Promise.race([entered.promise, running]);
       trouble();
-      await session.steer(logs(incoming, 46_214));
+      await session.steer(logs(incoming, length));
     } finally {
       finish.resolve();
       await running;
@@ -485,6 +499,62 @@ it.each(
         session.dispose();
         await session.closed();
       }
+      await lab.close();
+    }
+  },
+);
+
+// docs/quota.md, "A limit set at OpenRouter": the refusal holds the account until the limit's
+// reset, so a turn that ends on its summary must still carry it (the review of #3462).
+it.each([
+  { what: "a prompt with no reply room", mode: "prompt", length: 46_214 },
+  { what: "a steer with no reply room", mode: "steer", length: 46_214 },
+  { what: "a prompt past the window", mode: "prompt", length: 180_000 },
+] as const)(
+  "keeps a spent OpenRouter limit and its reset when the summary fails, for $what (#3462)",
+  async ({ mode, length }) => {
+    const lab = await gateway();
+    const openRouter = await startOpenRouterStandIn(Number(new URL(lab.url).port));
+    let session: Awaited<ReturnType<typeof openSession>> | undefined;
+    try {
+      const said = "Budget limit exceeded (daily limit).";
+      const sent = await sendInTrouble(
+        lab,
+        "openai-completions",
+        mode,
+        () => {
+          openRouter.asked.length = 0;
+          openRouter.refusal = chatRefusal(403, said, {
+            limit_source: "openrouter_key_limit",
+            scope: "key_limit",
+            limit_usd: 4,
+            spend_usd: 4,
+            resets_at: "2099-01-02T00:00:00.000Z",
+          });
+        },
+        { url: `http://openrouter.ai:${openRouter.port}/api/v1`, length },
+      );
+      session = sent.session;
+      const ended = sent.events.filter(({ type }) => type === "turn_failed" || type === "turn_end");
+      const asked = openRouter.asked.map(({ body }) =>
+        body.includes("context summarization assistant") ? "summary" : "other",
+      );
+      console.info("CONTEXT_ROOM", JSON.stringify({ openRouter: mode, length, ended, asked }));
+      expect(asked).toEqual(["summary", "summary"]);
+      expect(ended.filter(({ type }) => type === "turn_failed")).toEqual([
+        expect.objectContaining({
+          cutOff: { class: "no_headroom", spendingLimit: true, resetsAt: Date.UTC(2099, 0, 2) },
+          serverReason: said,
+        }),
+      ]);
+      // The summary's own record holds what its requests used, so the turn's end counts none.
+      expect(ended.at(-1)).toEqual({ type: "turn_end", taskId: "incident-review" });
+    } finally {
+      if (session) {
+        session.dispose();
+        await session.closed();
+      }
+      await openRouter.close();
       await lab.close();
     }
   },

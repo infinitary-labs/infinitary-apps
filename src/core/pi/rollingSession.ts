@@ -63,6 +63,7 @@ import type { ServedPrefix } from "./servedPrefix";
 import { keepSentEffort, withReportFacts } from "./sessionReportFacts";
 import { type QueuedMessage, steeringQueue } from "./steeringQueue";
 import {
+  failedSummaryCall,
   failedTooLarge,
   SUMMARY_FAILED_TEXT,
   type SummaryGuard,
@@ -83,14 +84,6 @@ const ENDED_SESSION_TEXT = "This conversation has ended.";
  * (`[Image: original 1320x2868, displayed at ...]`), converted or left out.
  */
 const PI_PICTURE_NOTE = /^\[Image\b.*\]$/;
-
-/**
- * What Pi puts before a failed summary's own words on `compaction_end`. Left
- * out, a turn that failure ends says the same from Pi's run as from the check
- * before a prompt, which catches the words alone, and names no overflow.
- */
-const PI_SUMMARY_FAILED =
-  /^(?:Context overflow recovery failed|Auto-compaction failed|Compaction failed): /;
 
 /** A crewmate prompt that would not fit its model's context window, even after shortening. */
 // i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line for it (`crewProblem`)
@@ -117,10 +110,10 @@ export const SUMMARY_REFUSED_TEXT =
 // i18n-exempt: sent to the model, never shown to a person
 const SMALL_QUESTION = { systemPrompt: "Reply with one word.", text: "Reply with OK." } as const;
 
-/** Why a prompt was not sent: the turn's failure, or the small question's own ending in its place. */
+/** Why a prompt was not sent: the turn's failure, or the ending of a request that failed in its place, the small question or the summary. */
 type Unsent =
   | { error: string; contextOverflow?: true; windowTooSmall?: true; summaryRefused?: true }
-  | { asked: AssistantMessage };
+  | { asked: Partial<AssistantMessage> };
 
 /**
  * A rolling Pi session: one file-backed Pi session in the spec's record
@@ -146,8 +139,8 @@ export class PiRollingSession implements ModelSession {
   private readonly refusals: SummaryRefusals;
   /** Pi's words for the last summary the provider refused, the provider's own inside them. */
   private refusedWords = "";
-  /** Pi's words for a summary the provider failed for anything but its size, until a later one or a request's end. */
-  private failedSummary: string | undefined;
+  /** How a summary the provider failed for anything but its size ends the turn, until a later one or a request's end. */
+  private failedSummary: Unsent | undefined;
   /** The newest request was refused by its own connection for its reply room, so no server answered it. */
   private refusedHere = false;
   /** That request's ending, taken from Pi's run for `endRefusedHere` to settle. */
@@ -531,12 +524,11 @@ export class PiRollingSession implements ModelSession {
 
   /**
    * How the provider ends a turn whose summary it failed: a refused summary
-   * by the small question's answer, any other by the summary's own words.
+   * by the small question's answer, any other by the summary's own failure.
    * Undefined when no failure of its own stands in the way.
    */
   private async providerFailure(): Promise<Unsent | undefined> {
-    if (this.refusals.unsettled) return this.askSmallQuestion();
-    return this.failedSummary === undefined ? undefined : { error: this.failedSummary };
+    return this.refusals.unsettled ? this.askSmallQuestion() : this.failedSummary;
   }
 
   private lastReply(): AssistantMessage | undefined {
@@ -723,9 +715,10 @@ export class PiRollingSession implements ModelSession {
         !this.refusals.holds &&
         (first.refusesHere || first.replyCrowded || (await summaryCrowded(this.session, reserve)))
       ) {
-        // The prompt fits as it is, so a summary failing here fails nothing. One that failed
-        // at the limit, or that the request bound cuts (`cutSummary`), would only fail again before
-        // every later prompt: the next prompt ends the conversation instead (`summaryAtLimit`).
+        // The prompt fits as it is, so a summary failing here fails nothing unless the connection
+        // would refuse the prompt (`refusesHere`). One that failed at the limit, or that the request
+        // bound cuts (`cutSummary`), would only fail again before every later prompt: the next
+        // prompt ends the conversation instead (`summaryAtLimit`).
         const compact = () => this.session.compact();
         const summaries = this.options.summaries;
         if (summaries) {
@@ -771,7 +764,7 @@ export class PiRollingSession implements ModelSession {
       // A summary cut for room, cut at its whole allowance or out of time had no way to be written either.
       const sent = sentRequests.get(this.session) ?? [];
       if (sent.some((call) => call.seq > sentBefore && summaryAtLimit(call))) return pastWindow;
-      return { error };
+      return this.failedSummary ?? { error };
     }
     return (await measure()).total <= room ? true : pastWindow;
   }
@@ -1146,7 +1139,8 @@ export class PiRollingSession implements ModelSession {
       this.options.summaries?.stop();
       return;
     }
-    this.failedSummary = String(words).replace(PI_SUMMARY_FAILED, "");
+    const asked = failedSummaryCall(calls);
+    this.failedSummary = asked ? { asked } : { error: String(words) };
     if (!this.options.local && calls.some(summaryRefused)) {
       this.refusedWords = String(words);
       this.refusals.refused();

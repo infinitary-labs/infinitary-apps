@@ -272,6 +272,7 @@ async function buildServices(
     laid: laidBudgets,
     // Late-bound: the board's presentation refresh is set up with the crew below.
     scheduleWorkPresentation: () => late.scheduleWorkPresentation("devices"),
+    someoneAnywhere: () => late.someoneAnywhere(),
     step,
     // The build this Mac runs, which each computer is matched to (docs/devices.md, "Matching the home's build").
     ...(starter ? { homeBuild: starterBuild(starter) } : {}),
@@ -387,6 +388,7 @@ async function buildServices(
     homeName,
   });
   late.atHome = () => someoneHere.atHome();
+  late.someoneAnywhere = () => someoneHere.anywhere();
   const sourceLocation = ownSourceLocation(host.app, sourceComputer, starter);
   const source = () => readSelfSource(sourceLocation);
   const selfSourceDir = runbookSource;

@@ -1172,7 +1172,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         })
       : answer();
   }) as CoreDispatch;
-  return outer;
+  return services.someoneHere.hearingPhones(outer);
 
   function route<C extends Exclude<CoreInvokeChannel, WorkInvokeChannel>>(
     channel: C,

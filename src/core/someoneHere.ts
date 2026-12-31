@@ -13,6 +13,8 @@ type Word = { front?: boolean; here?: boolean };
  */
 export class SomeoneHere {
   private readonly words = new Map<BrowserViewer, Word>();
+  /** The phones connected now, which a phone's own notifications never wait for (`any`). */
+  private readonly phones = new Set<BrowserViewer>();
   private readonly heard = new WeakSet<BrowserViewer>();
   /** The reading of this program's own windows; undefined where it runs none (`own`). */
   private ownWord: boolean | undefined;
@@ -48,6 +50,29 @@ export class SomeoneHere {
     if (this.ownWord) return true;
     for (const word of this.words.values()) if (word.here ?? word.front) return true;
     return false;
+  }
+
+  /** A connected phone asked something; it counts until its connection drops. */
+  phone(phone: BrowserViewer): void {
+    if (this.phones.has(phone)) return;
+    this.phones.add(phone);
+    phone.onGone(() => this.phones.delete(phone));
+  }
+
+  /** The dispatcher with every phone that asks it anything counted here (`phone`). */
+  hearingPhones<Ask extends (...asked: never[]) => unknown>(ask: Ask): Ask {
+    const answer = ask as unknown as (...asked: unknown[]) => unknown;
+    const heard = (...asked: unknown[]) => {
+      const viewer = asked[3] as BrowserViewer | undefined;
+      if (viewer?.phone) this.phone(viewer);
+      return answer(...asked);
+    };
+    return heard as unknown as Ask;
+  }
+
+  /** Whether someone is at any connected window or phone. */
+  anywhere(): boolean {
+    return this.phones.size > 0 || this.any();
   }
 
   /** Runs `listener` each time the last word that someone is there ends. */

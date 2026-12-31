@@ -851,7 +851,8 @@ export class AxiChannel {
       (message.op === "load.claim" ||
         message.op === "load.receipt" ||
         message.op === "load.peak" ||
-        message.op === "load.own")
+        message.op === "load.own" ||
+        message.op === "load.pace")
         ? `${tool}:${message.command}`
         : tool;
     const processEnds = stopsAt - CAP_MARGIN_MS;
@@ -947,6 +948,7 @@ export class AxiChannel {
     if (!load) return { text: "This task has no load command.", refused: "refused" };
     try {
       if (message.op === "load.own") return { data: { commands: await ownPlaceCommands(cwd) } };
+      if (message.op === "load.pace") return { data: await load.pace() };
       if (message.op === "load.read") return { data: load.read() };
       if (message.op === "load.groups") return { data: { groups: load.groups() } };
       if (message.op === "load.cancel") {

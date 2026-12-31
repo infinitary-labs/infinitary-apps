@@ -283,6 +283,7 @@ El registro de la tarea muestra entonces una ejecución que espera su turno, y e
 Desactivarlo mientras hay ejecuciones en espera pregunta primero y dice cuántas empiezan de inmediato.
 Las ejecuciones que ya están en marcha siguen en marcha en ambos casos.
 Tras la actualización que lo añadió, una computadora cuya tripulación tenía ejecuciones en espera o en marcha lo mantuvo activado; las demás empiezan con él desactivado.
+Con él activado, tu tripulación también inicia una descarga de unos cuantos gigabytes de modo que ceda el paso: mientras usas esa computadora, o en la de tu primer oficial mientras estás en cualquier ventana o teléfono, todo lo demás en su conexión sigue rápido, y cuando no hay nadie la descarga va a toda velocidad. Las subidas y algunas herramientas, como la descarga de imágenes de Docker, no ceden el paso.
 
 Cuando otra computadora puede tomar ese trabajo ahora, no espera durante horas.
 Cuando una ejecución lleva 30 minutos esperando, la app pasa su tarea a una computadora que acepta trabajo, le quedan más de 30 minutos de su horario, no tiene ninguna ejecución pesada en espera y tiene espacio para ella, salvo que hayas elegido o mantenido la computadora de la tarea o que tus directrices digan otra cosa.

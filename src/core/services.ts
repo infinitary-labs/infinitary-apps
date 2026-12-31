@@ -42,6 +42,7 @@ import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
+import { MacComputerConnection } from "./computer/computerConnection";
 import { attachHomeCrewDevices } from "./orchestrator/homeCrewDevices";
 import { openHomeCrewTools } from "./orchestrator/homeCrewTools";
 import { startHomeDirectionCards } from "./orchestrator/homeDirectionCards";
@@ -657,6 +658,7 @@ async function buildServices(
     onDisk,
     crewApproval,
     taskCommands,
+    computer: { forTask: (_taskId: string) => new MacComputerConnection() },
     feedback: feedbackHost,
     share: shareHost,
     leftBehind,

@@ -749,18 +749,6 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         // A folded or hidden panel keeps running; one on the screen is told so, and the tab leaves once none is left.
         .onChange(of: shown == .panels || (wideBar && !panelsFolded && !maximized && rail == .panels), initial: true) { _, visible in panels.visible = visible }
         .onChange(of: scenePhase == .active, initial: true) { _, active in panels.active = active }
-        .onChange(of: selection) { _, tab in if tab != .tasks { messageContext.pointTask = nil } }
-        .onChange(of: rail) { _, rail in if rail != .tasks { messageContext.pointTask = nil } }
-        // One reading, since the person's own Maximize or fold drops a waiting task before the hidden panel would bring
-        // it back, while a card that hides the panel by arriving, or a new layout, brings Tasks back for it.
-        .onChange(of: PhoneTasksRoom(maximize: appearance?.cardMaximized == true, duoShows: appearance?.duoPanelsShown == true,
-                                     paged: paged, hidden: paged && (maximized || panelsFolded))) { old, now in
-            if (now.maximize && !old.maximize) || (old.duoShows && !now.duoShows) {
-                messageContext.pointTask = nil
-            } else if messageContext.pointTask != nil, now.hidden || now.paged != old.paged {
-                showTasks()
-            }
-        }
         .onChange(of: panels.available) { _, available in
             guard !available else { return }
             if selection == .panels { selection = .home }
@@ -801,11 +789,6 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             session.raisedCardID = nil
             messageContext.restoring = id
         }
-        .onChange(of: session.raisedTaskID) { _, id in
-            guard let id else { return }
-            session.raisedTaskID = nil
-            messageContext.pointTask = .init(id: id, record: true)
-        }
         .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
         .onChange(of: messageContext.homeCleared) { _, _ in closeSheets() }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.
@@ -815,9 +798,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             messageContext.openSettings = nil
             openSettings(place)
         }
-        .onChange(of: messageContext.pointTask) { _, point in
-            if point != nil { showTasks() }
-        }
+        .modifier(PhoneWaitingTask(session: session, context: messageContext, tab: selection, railOnTasks: rail == .tasks,
+                                   room: PhoneTasksRoom(maximize: appearance?.cardMaximized == true,
+                                                        duoShows: appearance?.duoPanelsShown == true, paged: paged,
+                                                        hidden: paged && (maximized || panelsFolded)),
+                                   showTasks: showTasks))
         // INF-7417: a widget's tap on a working task, its message box or anywhere else.
         .onChange(of: glanceOpening, initial: true) { _, opening in
             guard let opening else { return }
@@ -1152,6 +1137,40 @@ private struct PhoneNoticed: ViewModifier {
 
 /// What gives Tasks its room beside Home: the person's Maximize card and Duo choices, and whether its panel is hidden.
 private struct PhoneTasksRoom: Equatable { let maximize, duoShows, paged, hidden: Bool }
+
+/// What brings Tasks forward for a task waiting to open (`PhoneMessageContext.pointTask`), and what drops it.
+/// A modifier with a name of its own, as `PhoneChromeSignals` is, for the main thread's stack (docs/ios.md).
+private struct PhoneWaitingTask: ViewModifier {
+    let session: ReadOnlySession
+    let context: PhoneMessageContext
+    let tab: PhoneTab
+    let railOnTasks: Bool
+    let room: PhoneTasksRoom
+    let showTasks: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: tab) { _, tab in if tab != .tasks { context.pointTask = nil } }
+            .onChange(of: railOnTasks) { _, onTasks in if !onTasks { context.pointTask = nil } }
+            // One reading, since the person's own Maximize or fold drops a waiting task before the hidden panel would
+            // bring it back, while a card that hides the panel by arriving, or a new layout, brings Tasks back for it.
+            .onChange(of: room) { old, now in
+                if (now.maximize && !old.maximize) || (old.duoShows && !now.duoShows) {
+                    context.pointTask = nil
+                } else if context.pointTask != nil, now.hidden || now.paged != old.paged {
+                    showTasks()
+                }
+            }
+            .onChange(of: session.raisedTaskID) { _, id in
+                guard let id else { return }
+                session.raisedTaskID = nil
+                context.pointTask = .init(id: id, record: true)
+            }
+            .onChange(of: context.pointTask) { _, point in
+                if point != nil { showTasks() }
+            }
+    }
+}
 
 /// INF-1590: how many of the window's size changes, such as rotations, are still animating, and what runs once the
 /// last has ended. A plain class, so a change draws nothing.

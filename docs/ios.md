@@ -1159,7 +1159,10 @@ with an older computer it is a plain button and approves with the usual settings
 - The press carries them as `buildSettings` beside the answers, only on the button they were picked for.
   With an iPad's keyboard ⌥⌘1 opens the shown card's menu.
 
-The `cards-swipe` part approves one plan with nothing picked and one with a model, a start time, a priority and merging picked, and reads both plans' builds on the computer.
+The `cards-build` part (`PhoneJourney+CardsBuild.swift`) approves one plan with nothing picked and one with a model,
+a start time,
+a priority and merging picked,
+and reads both plans' builds on the computer.
 
 ### Text size
 
@@ -2852,7 +2855,9 @@ Inside a part the journey asks its test home, which does it the same way, and a 
 `POST turn-book`, `POST turn-side-left` and `POST turn-side-right` turn the open Duo.
 `POST key-tab`, `POST key-return`, `POST key-down` and `POST key-escape` press a key.
 On any device XCTest's typist sends no key event for Escape, so a part whose row in `PHONE_PARTS` is marked `keys` gets the same key route on the iPhone and the iPad, and the gate builds the helper for it too; the `project-filter`, `talk-compose`, `talk-tasks` and `cards-carried` parts press Escape that way (`pressKeyThroughHome`).
-An open UIKit menu ignores the arrows and Return that typist sends and takes them from the key route, so on the iPad `cards-swipe` walks, picks from and closes the review button's model menu that way.
+An open UIKit menu ignores the arrows and Return that typist sends and takes them from the key route,
+so on the iPad `cards-swipe` and `cards-build` walk,
+pick from and close the review button's model menu and the approval's settings menu that way.
 The `fold` part (`testLayoutFollowsTheFold`) checks INF-4210's promises: closed, the one column under the tab strip, upright and on its side alike, since the closed Duo's outer screen keeps the app upright as it turns, and open like a book the sidebar beside the stage reaching the fold with the card beside it.
 With panels shown, the open Duo turns onto its side and back like a book four times, each side twice, and Home's card comes back to the place and width it had like a book each time (INF-4539): TestFlight 0.16.0 narrowed the card from 338 to 239 points on each turn back, since the column kept a fold inset read in the middle of the turn.
 The message box under the sidebar keeps its place and width through the same turns (INF-4838), where it had shrunk to about half the sidebar after each turn back.
@@ -2872,11 +2877,13 @@ three join parts (`join-read`,
 three talk parts (`talk-compose`,
 `talk-tasks`,
 `talk-drafts`),
-four cards parts (`cards-merge`,
+five cards parts (`cards-merge`,
 `cards-stack` (the asked line and which cards the stack holds as they are held,
 seen,
 paged,
 ended and closed),
+`cards-build` (the settings menu on a ready plan's approval,
+its line of picks and the builds it files),
 `cards-form`,
 `cards-media`),
 `cards-files` (a card's files as rows,

@@ -284,8 +284,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   // The cards-run part's automation run card on the test home.
   { parts: ["cards-run"], files: ["tests/helpers/phoneRunCard.ts"] },
-  // The plan whose approval has a settings menu, in the swipe part.
-  { parts: ["cards-swipe"], files: ["tests/helpers/phoneBuildPlan.ts"] },
+  // The plan whose approval has a settings menu, in the approval menu's part.
+  { parts: ["cards-build"], files: ["tests/helpers/phoneBuildPlan.ts"] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/CardRuntime/sha256.ts",

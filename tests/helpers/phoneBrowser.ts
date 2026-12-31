@@ -373,7 +373,7 @@ export const olderHome = (command = ""): readonly string[] => {
   return without;
 };
 
-/** The scripted answers the browser, call, talk-compose and cards-swipe parts ask for. */
+/** The scripted answers the browser, call, talk-compose and cards-build parts ask for. */
 export const crewAsks = (options: { call?: boolean }) => [
   phoneBrowserCrew,
   hangsOnce,

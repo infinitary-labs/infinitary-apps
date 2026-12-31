@@ -250,6 +250,10 @@
     "ipad": 334316,
     "iphone": 305681
   },
+  "cards-build": {
+    "ipad": 200000,
+    "iphone": 150000
+  },
   "call": {
     "ipad": 123102,
     "iphone": 122935

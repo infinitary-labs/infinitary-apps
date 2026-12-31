@@ -860,9 +860,10 @@ export async function cardClosed(
  * `POST swipe-held-arrival`, `POST swipe-held-change`, `POST swipe-plan-fixture`, `GET swipe-plan-critique`,
  * `POST swipe-finding-fixture`, `GET swipe-finding-advice`, `POST swipe-careful-fixture`, `GET swipe-review-presses`,
  * `POST swipe-discard-fixture`, `POST swipe-discard-tall-fixture`, `POST swipe-strip-fixture`, `POST swipe-strip-rewrite`,
- * `POST swipe-stopped-note-fixture`, `POST swipe-build-plan`, `GET swipe-build-state` and `GET swipe-decide-state` for
- * the `cards-swipe` journey part, and `POST tap-wait-fixture`, `POST tap-wait-change`, `POST tap-wait-closed-fixture` and
- * `POST tap-wait-close` for the `cards-undo` part, which reads the same state.
+ * `POST swipe-stopped-note-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part,
+ * `POST swipe-build-plan` and `GET swipe-build-state` for the `cards-build` part, and
+ * `POST tap-wait-fixture`, `POST tap-wait-change`, `POST tap-wait-closed-fixture` and `POST tap-wait-close` for the
+ * `cards-undo` part, which reads the same state.
  */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
   if (route === "POST swipe-decide-fixture") {

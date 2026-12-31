@@ -6,3 +6,4 @@ A start time is picked in Material's time picker, on a 12 or 24 hour clock as th
 After a pick on this screen the card scrolls until its buttons show whole under the longer line,
 bringing the bottom row back first where reading had moved it aside;
 a pick kept from before or made on another screen leaves the card where it is read.
+The `cards-build` part (`CardsBuildJourney`) takes the iPhone journey's steps on a phone and the tablet.

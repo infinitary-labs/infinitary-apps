@@ -14,7 +14,7 @@ import { clearPhoneCards } from "./phoneCrewCards";
 import { untilHolds } from "./traceWait";
 
 /**
- * The build menu steps' fixture of the `cards-swipe` phone journey part
+ * The build menu steps' fixture of the `cards-build` phone journey part
  * (docs/task-graph.md, "Settings picked at approval"): a planning task whose
  * scripted planner puts up a ready plan card of two parts, so the host itself
  * marks its approval and keeps its chain, and the first mate's scripted turn on

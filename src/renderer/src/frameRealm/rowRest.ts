@@ -28,6 +28,8 @@ const pageClock: Clock = {
  */
 export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pageClock) {
   let named: string | null = null;
+  /** The task the pointer is on, which a press is on even while the keyboard's focus names another. */
+  let under: string | null = null;
   /** The task the window was last told of. */
   let told: string | null = null;
   let byKeyboard = false;
@@ -35,11 +37,11 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
   let down = false;
   let stopWaiting = () => {};
 
-  const tell = (by: "pointer" | "key" | "press") => {
+  const tell = (by: "pointer" | "key" | "press", taskId = named) => {
     stopWaiting();
-    if (named === null) return;
-    told = named;
-    send({ taskId: named, by });
+    if (taskId === null) return;
+    told = taskId;
+    send({ taskId, by });
   };
   const settle = () => {
     stopWaiting();
@@ -62,6 +64,7 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
     /** The panel named the task it is on, or none. */
     name(taskId: string | null) {
       named = taskId;
+      if (taskId !== null && !byKeyboard) under = taskId;
       if (taskId === null) letGoSoon();
       else if (taskId !== told) settle();
       else stopWaiting();
@@ -73,6 +76,7 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
     /** The pointer reached something: what is named next, it names. */
     pointing() {
       byKeyboard = false;
+      under = null;
     },
     keyDown(repeat: boolean) {
       byKeyboard = true;
@@ -85,7 +89,7 @@ export function createRowRest(send: (rest: PanelRest) => void, clock: Clock = pa
     },
     pressed() {
       byKeyboard = false;
-      tell("press");
+      tell("press", under ?? named);
       down = true;
     },
     released() {

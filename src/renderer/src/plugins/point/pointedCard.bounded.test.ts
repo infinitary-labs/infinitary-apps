@@ -323,6 +323,8 @@ async function every(
 ): Promise<{ tried: number; prepared: number }> {
   let tried = 0;
   let prepared = 0;
+  // The first order that breaks each rule: one run then names every rule broken.
+  const broken = new Map<string, string>();
   const from = async (events: Event[]): Promise<void> => {
     await new Promise<void>((resolve) => queueMicrotask(resolve));
     pointedCard.letGo();
@@ -330,7 +332,10 @@ async function every(
     try {
       for (const event of events) await at.run(event);
     } catch (error) {
-      throw new Error(`${stack.join(", ") || "an empty stage"}: ${events.join(" > ")}\n${error}`);
+      const [rule = ""] = String(error).split("\n");
+      if (!broken.has(rule)) broken.set(rule, events.join(" > "));
+      at.end();
+      return;
     }
     const next = events.length < length ? EVENTS.filter(at.may) : [];
     if (next.length === 0) {
@@ -341,6 +346,7 @@ async function every(
     for (const event of next) await from([...events, event]);
   };
   await from([]);
+  expect(Object.fromEntries(broken), "orders that break a rule").toEqual({});
   return { tried, prepared };
 }
 

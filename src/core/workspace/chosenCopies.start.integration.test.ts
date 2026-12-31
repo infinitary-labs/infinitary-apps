@@ -710,6 +710,21 @@ it("does not hand out the path when the slot that arrived there has been swapped
   }
 });
 
+function followAddress(copies: WorkingCopies, origin: string, branch: string) {
+  // Only a follow order can change an existing task's address without changing its project.
+  return copies.prepare(
+    task,
+    { origin },
+    undefined,
+    undefined,
+    branch,
+    undefined,
+    undefined,
+    undefined,
+    true,
+  );
+}
+
 it.each(["marked", "unmarked before the move", "unmarked after the move"])(
   "keeps the work computer's %s copy when its project changes address",
   async (when) => {
@@ -725,7 +740,7 @@ it.each(["marked", "unmarked before the move", "unmarked after the move"])(
     writeFileSync(join(dir, "meter-notes.txt"), fixtureEdit);
     if (when === "unmarked before the move") rmSync(mark);
     const next = { origin: current.paths.defaultWorkspaceDir };
-    await expect(copies.prepare(task, next, undefined, undefined, branch)).resolves.toMatchObject({
+    await expect(followAddress(copies, next.origin, branch)).resolves.toMatchObject({
       dir,
       branch,
     });
@@ -770,9 +785,7 @@ it("keeps a legacy work-computer copy when a home-only project gains an address"
   const mark = join(entry, markName);
   rmSync(mark);
   writeFileSync(join(dir, "meter-notes.txt"), fixtureEdit);
-  await expect(
-    copies.prepare(task, { origin: source }, undefined, undefined, branch),
-  ).resolves.toMatchObject({ dir, branch });
+  await expect(followAddress(copies, source, branch)).resolves.toMatchObject({ dir, branch });
   const remote = await git(dir, ["config", "--get", `branch.${branch}.remote`]);
   expect(await git(dir, ["remote", "get-url", remote])).toBe(source);
   expect(await entryOf(dir)).toBe(entry);

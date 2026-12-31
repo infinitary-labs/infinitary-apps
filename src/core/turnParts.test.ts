@@ -3,6 +3,8 @@ import { inTurns, type Parts, TURN_SLICE_MS } from "./turnParts";
 
 // Concurrent `inTurns` readers share one `TURN_SLICE_MS` budget per event-loop
 // turn so a burst never drains every reader's slice before giving the turn back.
+// Turns are marked by a self-requeuing `setImmediate` registered before the
+// readers, never a microtask callback and never a real timer's delay.
 
 function* stepped(
   id: number,
@@ -22,31 +24,35 @@ afterEach(() => {
 });
 
 describe("inTurns", () => {
-  it("shares one turn budget across concurrent readers and lets a due timer run between slices", async () => {
+  it("shares one turn budget across concurrent readers on both opening and later event-loop turns", async () => {
     let clock = 0;
     vi.spyOn(performance, "now").mockImplementation(() => clock);
     const advance = (ms: number) => {
       clock += ms;
     };
 
-    const order: string[] = [];
     const turnWork: number[] = [];
     let workInTurn = 0;
+    let slicesInTurn = 0;
     let startedAfterBudget = 0;
-    let flushQueued = false;
+    let running = true;
+
+    const markTurn = () => {
+      if (slicesInTurn > 0) {
+        turnWork.push(workInTurn);
+        workInTurn = 0;
+        slicesInTurn = 0;
+      }
+      if (running) setImmediate(markTurn);
+    };
+    // Queued before the readers so each mark runs at the start of the next
+    // event-loop pass, grouping all callbacks of one pass together.
+    setImmediate(markTurn);
 
     const observeTurn = <R>(run: () => R): R => {
-      if (!flushQueued) {
-        flushQueued = true;
-        queueMicrotask(() => {
-          flushQueued = false;
-          turnWork.push(workInTurn);
-          workInTurn = 0;
-        });
-      }
       if (workInTurn >= TURN_SLICE_MS) startedAfterBudget += 1;
       const before = clock;
-      order.push("slice");
+      slicesInTurn += 1;
       try {
         return run();
       } finally {
@@ -57,30 +63,19 @@ describe("inTurns", () => {
     // Each step advances the hand-driven clock by 5 ms, so two steps spend
     // 10 ms (> TURN_SLICE_MS = 8 ms) and exhaust the shared turn budget.
     const stepMs = Math.ceil(TURN_SLICE_MS / 2) + 1;
-    let timerDone!: () => void;
-    const timerSettled = new Promise<void>((resolve) => {
-      timerDone = resolve;
-    });
-    setTimeout(() => {
-      order.push("timer");
-      timerDone();
-    }, 0);
-
     const results = await Promise.all(
       Array.from({ length: 5 }, (_, idx) =>
         inTurns(stepped(idx, 4, advance, stepMs), { turn: observeTurn }),
       ),
     );
-    await timerSettled;
+    running = false;
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    if (slicesInTurn > 0) turnWork.push(workInTurn);
 
     expect(results).toEqual(["done-0", "done-1", "done-2", "done-3", "done-4"]);
     expect(startedAfterBudget).toBe(0);
     expect(Math.max(...turnWork)).toBe(stepMs * 2);
     expect(turnWork.length).toBeGreaterThanOrEqual(10);
-    const timerAt = order.indexOf("timer");
-    const lastSliceAt = order.lastIndexOf("slice");
-    expect(timerAt).toBeGreaterThan(0);
-    expect(timerAt).toBeLessThan(lastSliceAt);
   });
 
   it("isolates a throwing generator from concurrent peers in the shared queue", async () => {

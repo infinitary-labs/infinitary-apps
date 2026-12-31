@@ -10,8 +10,9 @@ export type Parts<T> = Generator<void, T, void>;
 
 /**
  * How long the parts work before the turn is given back, in milliseconds.
- * Counted in time, not parts: one part costs a hundred times another. A turn
- * ends at the first rest past it, so it holds this long plus one part.
+ * Counted in time, not parts: one part costs a hundred times another. A reader
+ * may start its own slice while the shared turn still has room, so one turn can
+ * hold up to nearly two slices plus one part, and whatever finished reads do next.
  */
 export const TURN_SLICE_MS = 8;
 

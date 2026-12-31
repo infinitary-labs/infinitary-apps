@@ -1347,9 +1347,10 @@ export class WorkspaceService {
           () => {},
         );
       }
-      // The worktree's path is gone, so prune drops its bookkeeping.
+      // Name the removed copy so only its stale entry can lose relocation protection.
       await pruneWorktrees(workspace.repoDir, dirname(this.paths.worktreesDir), {
         bestEffort: true,
+        missing: { task: workspace.taskId, branch: workspace.branch },
       });
     }
     // Only once the tree has gone: one that stays still pushes to its remote.

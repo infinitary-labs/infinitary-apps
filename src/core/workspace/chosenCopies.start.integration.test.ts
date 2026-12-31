@@ -10,9 +10,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { rm } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { SaidError } from "@shared/i18n/saidError";
 import { expect, it, vi } from "vitest";
+import { holdCopy } from "../../../tests/helpers/copyInUse";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { service } from "../../../tests/helpers/workspaceServices";
 import decisions from "../../../tests/proofs/task-copy-ownership/cases.generated.json";
@@ -470,6 +471,24 @@ it.each(["absolute", "relative"] as const)(
   },
 );
 
+it("removes the task branch when discarding its copy after app data moves", async () => {
+  const { paths, project, branch, entry, moved, newCwd } = await movedCopyFixture(true);
+  renameSync(paths.userData, moved.userData);
+  const workspace = new WorkspaceService(moved, { pool: false });
+  const home = homeCopies(workspace, async () => ({
+    taskId: task,
+    cwd: newCwd,
+    branch,
+    repoDir: project,
+  }));
+
+  await home.discard(task);
+  await workspace.deletionsSettled();
+  expect(existsSync(newCwd)).toBe(false);
+  expect(await git(project, ["branch", "--list", branch])).toBe("");
+  expect(existsSync(entry) ? "retained" : "pruned").toBe(decisions.pruneMissingOwnCopy);
+});
+
 it("removes the home’s leftover task branch when its folder did not come with the data", async () => {
   const { paths, project, branch, entry, moved, newCwd } = await movedCopyFixture(true);
   renameSync(paths.userData, moved.userData);
@@ -586,6 +605,29 @@ async function parkCopy() {
   expect(pool.idle()).toHaveLength(1);
   return { paths, workspace, pool, repo, entry, file, pending, receipt };
 }
+
+it("keeps the task mark when a copy in use cannot park, then clears it after retirement", async () => {
+  const { paths, workspace } = await service();
+  const copy = await workspace.createTaskWorktree(task);
+  const entry = await entryOf(copy.cwd);
+  const mark = join(entry, markName);
+  const before = readFileSync(mark, "utf8");
+  const free = await holdCopy(copy.cwd);
+
+  await expect(workspace.retireTaskWorktree(copy)).resolves.toMatchObject({
+    outcome: "kept",
+    inUse: true,
+  });
+  expect(readFileSync(mark, "utf8")).toBe(before);
+  expect(await git(copy.cwd, ["symbolic-ref", "--short", "HEAD"])).toBe(copy.branch);
+
+  await free();
+  await expect(workspace.retireTaskWorktree(copy)).resolves.toMatchObject({ outcome: "removed" });
+  await workspace.poolSettled();
+  const parked = dirname(resolve(entry, readFileSync(join(entry, "gitdir"), "utf8").trim()));
+  expect(dirname(dirname(parked))).toBe(realpathSync(paths.worktreePoolDir));
+  expect(existsSync(mark)).toBe(false);
+});
 
 it("parks an unmarked slot so a later task does not inherit the finished task's ownership", async () => {
   const { file, pending } = await parkCopy();

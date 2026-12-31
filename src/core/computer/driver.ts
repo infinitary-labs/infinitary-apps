@@ -16,7 +16,7 @@ var args=$.NSProcessInfo.processInfo.arguments.js;
 var appname=""; for(var i=0;i<args.length;i++){if(String(args[i])==="--app"&&i+1<args.length)appname=String(args[i+1]);}
 var ws=$.NSWorkspace.sharedWorkspace.runningApplications.js;var app=null;
 for(var i=0;i<ws.length;i++){if(String(ws[i].localizedName.js)===appname){app=ws[i];break;}}
-if(!app){JSON.stringify({ok:false,reason:"app not running",app:appname});}
+if(!app){JSON.stringify({ok:false,reason:"app not running",app:appname});exit(1);}
 else{var axe=$.AXUIElementCreateApplication(app.processIdentifier);var out=[];var c=0;
 function walk(e,d,m){if(d>m)return;var r=s(e,$.kAXRoleAttribute);if(r){c++;out.push({ref:"c"+c,role:r,title:t(e),label:l(e),value:v(e)});}
 var kids=a(e,$.kAXChildrenAttribute);if(kids)for(var i=0;i<kids.length;i++)walk(kids[i],d+1,m);}
@@ -34,13 +34,14 @@ var ws=$.NSWorkspace.sharedWorkspace.runningApplications.js;var app=null;
 for(var i=0;i<ws.length;i++){if(String(ws[i].localizedName.js)===appname){app=ws[i];break;}}
 if(!app){JSON.stringify({ok:false,reason:"app not running",app:appname});exit(1);}
 var axe=$.AXUIElementCreateApplication(app.processIdentifier);
-var target=null;
-function find(e,n){if(target!==null)return;var r=s(e,$.kAXRoleAttribute);
-if(e===n||true){var kids=a(e,$.kAXChildrenAttribute);if(kids)for(var i=0;i<kids.length;i++){var k=kids[i];if(s(k,$.kAXUniqueIdAttribute)===ref||s(k,$.kAXTitleAttribute)===ref||String(k)===ref){target=k;return;}find(k,n);}}}
-find(axe,null);
+var target=null;var want=parseInt(String(ref).replace(/^c/,""),10);var cnt=0;
+function walk2(e,d,m){if(target!==null||d>m)return;var r=s(e,$.kAXRoleAttribute);if(r){cnt++;if(cnt===want){target=e;return;}}
+var kids=a(e,$.kAXChildrenAttribute);if(kids)for(var i=0;i<kids.length;i++)walk2(kids[i],d+1,m);}
+walk2(axe,0,12);
 if(target===null){JSON.stringify({ok:false,reason:"ref not found",ref:ref});exit(1);}
 var w=Ref();var err=$.AXUIElementSetAttributeValue(target,$.kAXValueAttribute,val);
-JSON.stringify({ok:err===0,reason:err===0?"":err});`;
+var readback="";if(err===0){var vv=a(target,$.kAXValueAttribute);if(vv===null)readback="";else if(typeof vv==="string")readback=vv;else try{readback=String(vv.jsValue());}catch(e){readback=String(vv);}}
+JSON.stringify({ok:err===0,verified:err===0&&readback===val,reason:err===0?"":err,readback:readback});`;
 
 const CLICK = `ObjC.import("ApplicationServices");
 var args=$.NSProcessInfo.processInfo.arguments.js;var ref="";
@@ -48,13 +49,13 @@ for(var i=0;i<args.length;i++){if(String(args[i])==="--ref"&&i+1<args.length)ref
 var ws=$.NSWorkspace.sharedWorkspace.runningApplications.js;var app=null;
 for(var i=0;i<ws.length;i++){if(String(ws[i].localizedName.js)===args[args.indexOf("--app")+1]){app=ws[i];break;}}
 if(!app){JSON.stringify({ok:false,reason:"app not running"});exit(1);}
-var axe=$.AXUIElementCreateApplication(app.processIdentifier);var target=null;
-function find(e){if(target!==null)return;if(s(e,$.kAXUniqueIdAttribute)===ref||s(e,$.kAXTitleAttribute)===ref){target=e;return;}
-var kids=a(e,$.kAXChildrenAttribute);if(kids)for(var i=0;i<kids.length;i++)find(kids[i]);}
-find(axe);
+var axe=$.AXUIElementCreateApplication(app.processIdentifier);var target=null;var want=parseInt(String(ref).replace(/^c/,""),10);var cnt=0;
+function walk3(e,d,m){if(target!==null||d>m)return;var r=s(e,$.kAXRoleAttribute);if(r){cnt++;if(cnt===want){target=e;return;}}
+var kids=a(e,$.kAXChildrenAttribute);if(kids)for(var i=0;i<kids.length;i++)walk3(kids[i],d+1,m);}
+walk3(axe,0,12);
 if(target===null){JSON.stringify({ok:false,reason:"ref not found",ref:ref});exit(1);}
-var act=Ref();$.AXUIElementPerformAction(target,$.kAXPressAction,act);
-JSON.stringify({ok:true});`;
+var act=Ref();var err=$.AXUIElementPerformAction(target,$.kAXPressAction,act);
+JSON.stringify({ok:err===0,reason:err===0?"":err});`;
 
 export type TreeNode = { ref: string; role: string; title: string; label: string; value: string };
 

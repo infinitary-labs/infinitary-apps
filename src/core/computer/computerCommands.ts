@@ -4,7 +4,7 @@ import type { AxiArguments, AxiCommand, TaskAxiCli } from "../axi/cli";
 import type { ChannelReply } from "../axi/protocol";
 import { COMPUTER_COMMAND } from "./commandWords";
 
-export const COMPUTER_COMMANDS_LIST = ["list", "click", "set-value", "read"] as const;
+export const COMPUTER_COMMANDS_LIST = ["list", "click", "set-value"] as const;
 
 type ComputerConnection = {
   call: (

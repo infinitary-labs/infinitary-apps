@@ -2079,7 +2079,7 @@ no input to a page the captain does not hold, has not confirmed on this phone or
 one question for a page taken on another screen;
 and a touch on the drawn page landing on that same place of the page at any zoom.
 The `browser` part (`PhoneJourney`) signs in to a local test site with a password and a code in Google Chrome,
-which `phone.yml` installs on a Mac that has none (`.github/actions/google-chrome`),
+which `phone.yml` installs on a Mac that has none (`.github/actions/google-chrome`) and which `pnpm test:phone` starts on no Mac someone uses (`docs/testing/installed-browsers.md`),
 returns control and checks the crewmate was woken once.
 
 ### The computer by its name

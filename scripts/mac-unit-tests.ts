@@ -1,7 +1,9 @@
 // INF-1258's accepted mac-unit-only option: Linux runs the complete Vitest
 // suite; the full-check Mac lane runs only cases/readings Linux cannot cover.
 // An edited file here keeps three local rounds beside the branch check's three
-// on Linux, which skips its Mac cases (scripts/unit-repeats.ts, INF-17739).
+// on Linux, which skips its Mac cases (scripts/unit-repeats.ts, INF-17739),
+// except one that starts an installed browser, whose three rounds run on a Mac
+// check machine by request (scripts/installed-browser.ts, `requestedMacFiles`).
 // Keep mixed files whole: their platform-independent cases may run twice, but
 // their Mac-only cases must not disappear. Mock-only macOS tests stay on Linux.
 // This is a reviewed list, not a guess from filenames or test-source strings.
@@ -150,6 +152,17 @@ export function macUnitFiles(liveCatalog: "gate" | "warn" | "only"): readonly st
   if (liveCatalog === "only") return [LIVE_CATALOG_PROBE];
   if (liveCatalog === "warn") return MAC_UNIT_FILES.filter((file) => file !== LIVE_CATALOG_PROBE);
   return MAC_UNIT_FILES;
+}
+
+/** The files a request names for a Mac check machine (verify.yml's `mac_unit_files`), each one of the list. */
+export function requestedMacFiles(named: string): string[] {
+  const files = [...new Set(named.split(/\s+/).filter(Boolean))];
+  const unlisted = files.filter((file) => !(MAC_UNIT_FILES as readonly string[]).includes(file));
+  if (files.length === 0 || unlisted.length > 0)
+    throw new Error(
+      `mac_unit_files names files of scripts/mac-unit-tests.ts, separated by spaces; ${unlisted.length > 0 ? `it does not list ${unlisted.join(", ")}` : "it named none"}`,
+    );
+  return files;
 }
 
 function liveCatalogMode(args: readonly string[]): "gate" | "warn" | "only" {

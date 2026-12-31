@@ -73,7 +73,7 @@ This is a transport lifetime, not the account Pause policy.
   Callers cannot supply request headers or an alternate URL;
   the only extra headers are the connection's own,
   captured at construction ("Extra request headers" below),
-  and the ones OpenCode and OpenRouter read ("Checked reasoning and cache settings" below).
+  and the ones OpenCode, Command Code and OpenRouter read ("Checked reasoning and cache settings" below).
   A no-key connection sends no Authorization header of its own, in any mode.
   A bearer key is printable ASCII, at most 8 KiB, without outer whitespace; shell/environment-looking values stay literal.
   No auth file, environment lookup or other account is read.

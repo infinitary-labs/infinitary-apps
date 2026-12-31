@@ -242,9 +242,6 @@ class PhoneCommunityTest {
         override fun reach(side: PhoneCommunity.Side) = if (side == PhoneCommunity.Side.Mine) PhoneCommunity.Reach.Ready else PhoneCommunity.Reach.Older
         override val itemsReach = PhoneCommunity.Reach.Ready
         override val picturesReach = PhoneCommunity.Reach.Ready
-        override val linksCopies = false
-        override val bringsShared = false
-        override val versionKeepsGitHub = false
         override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean): JsonElement {
             assertEquals(PhoneRequest.`listingsCopies`, channel)
             newest = version

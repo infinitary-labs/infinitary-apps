@@ -40,7 +40,7 @@ Fill `criteria` from "Which pull requests reach the review" below for every pull
 
 ## What to try on `main`
 
-Reading does not settle everything: whether a test of `main` still passes once something it counts on moves, what a function answers for an odd value, in what order two things happen. Under `tries`, name up to three such questions whose answer could change what anyone finds here. A script runs each on `main`'s own code, on a machine that holds none of the change, and every agent after you reads what it printed. You see no result, so do not hold a finding back for one.
+Reading does not settle everything: whether a test of `main` still passes once something it counts on moves, what a function answers for an odd value, in what order two things happen. Under `tries`, name up to three such questions whose answer could change what anyone finds here. A script runs each on `main`'s own code with none of the change, and every agent after you reads what it printed. You see no result, so do not hold a finding back for one.
 
 - `test` is the one test file that runs, with the project's own Vitest: a test `main` has, or a new one ending in `.test.ts` beside the code it tries.
 - `edits` change `main`'s files for that run alone. `find` is text that stands exactly once in the file, and `with` takes its place. To write a new test file, name it with `find` null and the whole file in `with`.

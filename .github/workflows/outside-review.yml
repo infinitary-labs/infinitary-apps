@@ -18,9 +18,10 @@ name: outside-review
 # it from git as text, and the checks job lays it over main's files as data,
 # in the steps outside-checks.yml runs too (.github/actions/outside-checks), and
 # scripts/intake/review/load-guard.mjs refuses to load any of it as code;
-# the try job never gets the change, and runs what the reviewer wrote behind
-# scripts/intake/review/try-fence.sh with no network, no key and no right to
-# anything else on its machine; every job runs on GitHub's hosted Ubuntu, and
+# the try job is handed the vetted tries alone, and runs what the reviewer
+# wrote behind scripts/intake/review/try-fence.sh, which shows it only main as
+# it stood, with no network, no key and no right to anything else on its
+# machine; every job runs on GitHub's hosted Ubuntu, and
 # those two alone use a cache, for pnpm and before anything of a change or a
 # try is there; only the post job can write,
 # on main alone, with no agent and no plan token; that token is a secret of the
@@ -350,7 +351,7 @@ jobs:
             --input "$RUNNER_TEMP/input.txt" --cwd "$READER_FILES" --home "$RUNNER_TEMP/reader-home" \
             --claude "$RUNNER_TEMP/claude-code/node_modules/.bin/claude" \
             --out "$RUNNER_TEMP/out/review-$INDEX.json" --usage "$RUNNER_TEMP/out/usage-reviewer-$INDEX.json"
-      # Here, beside the change, so the machine that runs a try never gets a line of it.
+      # Here, beside the change, so the job that runs the tries is handed them alone.
       - name: Vet what it asks to try, with no model
         if: ${{ steps.input.outputs.wanted == 'true' }}
         run: |
@@ -387,8 +388,8 @@ jobs:
       VERSIONS: ${{ inputs.versions }}
       MAIN_THEN: ${{ matrix.pick.main }}
     steps:
-      # The reviewer's tries alone, already vetted beside the change: this
-      # machine never holds a line of it. None is there when none was asked for.
+      # The job is handed the reviewer's vetted tries alone, and none when none
+      # was asked for. Behind the fence, a try sees only main as it stood.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: outside-review-tries-${{ matrix.pick.index }}

@@ -1,7 +1,7 @@
 /**
  * What main's own code does, tried for the readers of GitHub's review (docs/outside-intake.md,
  * "Reviewed on GitHub"). The reviewer names up to three questions as a test and edits to main's files;
- * a script runs each on a machine that never holds the change, behind the fence ./try-fence.sh makes.
+ * a script runs each over main as it stood, in a job handed the tries alone, behind the fence ./try-fence.sh makes.
  * None of the author's code is run: `vet` refuses a try that holds a line the change adds.
  *
  *   node scripts/intake/review/try.ts vet --review <file> --added <file> --main <folder> --out <file>

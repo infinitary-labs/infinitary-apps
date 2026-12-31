@@ -33,7 +33,7 @@ sudo chmod 700 "$root"
 
 # Runs a command inside the fence, over the edits of folder $1.
 fenced() {
-  local folder="$1"
+  local folder="$1" ended=0
   shift
   sudo mkdir -p "$root/$folder/upper" "$root/$folder/work"
   sudo chown "$account:$account" "$root/$folder/upper"
@@ -53,7 +53,11 @@ fenced() {
       ulimit -c 0 -u 2048
       exec setpriv --reuid="$account" --regid="$account" --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all \
         env -i PATH="$(dirname "$node"):/usr/bin:/bin" HOME=/tmp TMPDIR=/tmp LANG=C.UTF-8 CI=true NO_COLOR=1 "$@"
-    ' fence "$root" "$folder" "$view" "$account" "$node" "$@" < /dev/null
+    ' fence "$root" "$folder" "$view" "$account" "$node" "$@" < /dev/null || ended=$?
+  # The change of account takes away what --kill-child relies on, and a run may leave the group that
+  # timeout ends: its first process ends here with all it started, before anyone waits on its output.
+  sudo pkill --signal KILL --uid "$account" || true
+  return "$ended"
 }
 
 # Fails the job when the fence does not hold, before any try starts. The first line says it can run at all.
@@ -81,6 +85,13 @@ fi
 # What one run wrote, the next must not see.
 if [ "$(fenced probe-again bash -c '[ -e src/written ] && echo kept || echo gone')" != gone ]; then
   echo "::error::What one run writes reaches the next."
+  exit 1
+fi
+# A run that leaves its group ends with its time too.
+SECONDS=0
+said="$(TRY_SECONDS=5 fenced probe setsid bash -c 'echo left; sleep 30')" || true
+if [ "$said" != left ] || [ "$SECONDS" -ge 30 ]; then
+  echo "::error::What one run starts outlasts its time."
   exit 1
 fi
 

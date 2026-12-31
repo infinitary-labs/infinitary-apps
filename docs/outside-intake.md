@@ -3815,9 +3815,10 @@ Its steps are jobs on GitHub's hosted Ubuntu.
    Each try is one test file and edits to `main`'s files under `src/`, `tests/` or `scripts/`, run with the project's own Vitest over `main`'s code for four minutes at most.
    None of the author's code is run:
    beside the change, a script refuses a try that holds a line the change adds and `main` does not, from 16 characters without spaces up,
-   and the machine that runs the rest never gets the change.
+   and the job that runs the rest is handed the tries alone.
    What a model wrote runs there behind `scripts/intake/review/try-fence.sh`:
-   an account of its own, with no network and no rights, that sees `main`'s files with that try's edits and nothing of the job or of another try.
+   an account of its own, with no network and no rights, that sees `main`'s files as they stood with that try's edits, and nothing of the job or of another try.
+   When its time is up, everything it started ends.
    The job fails before any try when the fence does not hold.
    Every reader after it gets how each try ended and what it printed.
 5. **One kind of fault each**: `states`, `callers` and `rules` read the same change, each for one thing.

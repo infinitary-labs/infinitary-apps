@@ -1009,6 +1009,8 @@ export class Batches {
     repo: RepoView,
     lap: (phase: string) => void,
   ): Promise<void> {
+    // Before the record is read: the pass combines with the versions that reading names.
+    if (this.options.practice) await this.practice.nameShown(repo, async (work) => work());
     let record = this.record(repoId);
     const former = record.open;
     if (former && !this.atBatchAddress(repo, former)) {

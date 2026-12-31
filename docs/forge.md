@@ -3502,12 +3502,19 @@ It is left out again, with its reason, when its branch no longer holds that vers
 A version no pass offers a change goes the same way:
 one the open batch has left,
 an ended batch's,
-and any practice version a crewmate was told of.
+any practice version a crewmate was told of,
+and every version of the waiting batch the clone showed (`BatchRecord.shownVersions`,
+"The waiting batch's tip").
 The combine reads each change's branch against every such version the record can name (`recordedVersions`,
 `src/core/batches/branchVersions.ts`) and carries a change no mark covers from the nearest one,
 marked as built on it (`readFrom`,
 `src/core/batches/versionsUnder.ts`),
 so the work of a change whose approval ended never comes back with another change built on that version.
+A version whose changes the record cannot say leaves the change built on it out with its reason (`LEFT_OUT_WORDS.unknownWork`),
+unless the branch holds it only under a newer one the record can say,
+which carried all it did,
+or under a version of an ended batch whose every change merged,
+whose work the default branch holds.
 A change built on another task's approved version is read from the nearest version its branch holds that this task's version does not,
 and without one from that task's version;
 one that a verified replay carries from that task's earlier version is always read from there.
@@ -3638,6 +3645,7 @@ which its kept merge asks at a reading that says those checks are pending;
 INF-19268's approved plan).
 It is not in line:
 its try never moves the tip,
+no ref keeps its commit (`CombineInput.keep` is false),
 no batch and no version another change is told to rebuild on carries it,
 and once its checks pass it goes in line and is tried there.
 A clash tells its crewmate then,
@@ -3870,6 +3878,28 @@ The wait is kept in memory alone, so a restart starts it anew.
 
 The clone keeps the tip under `refs/infinitary/practice/tip` with its commits under `refs/infinitary/practice/head`,
 so a restart tries nothing again ([saved-data note](saved-data/waiting-batch-tip.md)).
+Every working copy of the project reads that second ref,
+and a crewmate may build its change on whatever it shows,
+so it only ever shows a tip the record names:
+the turn that ends a run names the tip with the changes it carries,
+those of the version it stands on first (`tipVersion`,
+`withShownVersion`),
+and only then does `keepTip` move the ref.
+The commits of a tip still being made are kept under `refs/infinitary/practice/writing` meanwhile.
+The record names each for 14 days,
+and says the changes of the newest 20 (`SHOWN_VERSIONS_READ`);
+an older one is only named,
+so a change built on it is left out with its reason instead of carrying another change's work.
+A version a crewmate was told joins them once its task closed,
+with a count of 20 of its own,
+since `rebuilds` names it only until then.
+The one writer of the record keeps the list,
+so a step that saves an older reading loses none (`keptShownVersions`,
+`src/core/batches/branchVersions.ts`).
+What the clone shows when the app starts is named before anything else is read (`nameShown`):
+an earlier build named no tip,
+and moved the ref for a try alone,
+whose commit is then named without its changes.
 A tip git cannot read is made again, and a batch forming meanwhile combines its line as if there were none.
 
 Evidence:
@@ -3894,6 +3924,16 @@ each is tried before any other is tried again,
 the one that came later is the one told to rebuild,
 one built on a change still to be tried waits for that one,
 and every clash is told before another change is tried),
+`practice.shownTip.bounded.test.ts` (real git:
+a change built on the newest tip,
+an older one and one made again without a change that left,
+whatever the changes beside it did since,
+after a restart or not:
+its commit holds its own files alone,
+or it is left out where the record only names that version;
+an early try moves no ref;
+and a tip an earlier build kept),
+`branchVersions.test.ts` (which versions the record names, and for how long it says what each carried),
 `practice.waits.test.ts` (real git: that change tried once, those behind it tried too, and a due batch that takes them),
 `tip.test.ts` (real git:
 a tip read back after a restart,

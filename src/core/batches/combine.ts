@@ -162,9 +162,10 @@ export type CombineInput = {
   onto?: string;
   /**
    * The ref that keeps the combined version until the next combine of its
-   * kind, so a practice combine never replaces the batch's own.
+   * kind, so a practice combine never replaces the batch's own. False keeps
+   * nothing: a try whose commits no one is to build on.
    */
-  keep?: string;
+  keep?: string | false;
   /**
    * The project's batches took a generated commit before (`BatchRecord.regenerated`): a change
    * whose merge clashes only in files both sides mark generated goes in with the batch's copy
@@ -768,7 +769,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
     members[members.length - 1] = { ...last, commit: head };
   }
   // Kept until the next combine, so the written commits outlive a cleanup before their push.
-  if (!input.probe) await git(input.repoDir, ["update-ref", input.keep ?? HEAD_REF, head]);
+  if (!input.probe && input.keep !== false)
+    await git(input.repoDir, ["update-ref", input.keep ?? HEAD_REF, head]);
   return { base, head, members, leftOut, ...(waiting.length ? { waiting } : {}) };
 }
 

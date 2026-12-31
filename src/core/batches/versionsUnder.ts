@@ -15,7 +15,11 @@ export type VersionReading = {
   stands: (carried: BatchBranchVersion["members"][number]) => boolean;
 };
 
-/** The recorded versions the branch holds and neither `without` nor `start` does, nearest first. */
+/**
+ * The recorded versions the branch holds and neither `without` nor `start` does, nearest first.
+ * One whose changes the record cannot say is left out where another such version holds it that
+ * says its own or landed whole: a version carries what every version under it carried.
+ */
 async function versionsBeyond(
   { repoDir, head, versions, without }: VersionReading,
   start?: string,
@@ -23,13 +27,21 @@ async function versionsBeyond(
   if (versions.length === 0) return [];
   const named = new Map(versions.map((version) => [version.head, version]));
   // Every descendant comes before what it holds, so the first match holds the others on its line.
-  const commits = await git(repoDir, [
-    "rev-list",
-    "--topo-order",
-    head,
-    ...[...without, start].flatMap((version) => (version ? [`^${version}`] : [])),
-  ]);
-  return commits.split("\n").flatMap((commit) => named.get(commit) ?? []);
+  const past = async (...held: string[]) =>
+    (
+      await git(repoDir, [
+        "rev-list",
+        "--topo-order",
+        head,
+        ...[...without, start, ...held].flatMap((version) => (version ? [`^${version}`] : [])),
+      ])
+    ).split("\n");
+  const under = (await past()).flatMap((commit) => named.get(commit) ?? []);
+  const found = under.filter((version) => !version.landed);
+  const said = under.filter((version) => version.landed || version.members.length > 0);
+  if (!said.length || said.length === under.length) return found;
+  const beyondSaid = new Set(await past(...said.map((version) => version.head)));
+  return found.filter((version) => version.members.length > 0 || beyondSaid.has(version.head));
 }
 
 /**

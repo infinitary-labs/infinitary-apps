@@ -2,15 +2,17 @@ import type { BatchChange } from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
 import {
   AT,
-  answersInTurn,
   change,
+  dropCalls,
+  everyDrop,
   type Host,
   host,
   outsidePull,
   PARSER,
   run,
+  write,
 } from "../../../tests/helpers/combineHost";
-import { combine, LEFT_OUT_WORDS } from "./combine";
+import { combine, generatedOnTop, LEFT_OUT_WORDS, pushBatch } from "./combine";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -18,8 +20,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts/dropped-branch-reads.md): each test runs 24 combines on
-// real git against a bare host.
+// Integration budget (docs/test-cohorts/dropped-branch-reads.md): each test reads a branch over 24
+// connections on real git against a bare host.
 vi.setConfig({ testTimeout: 60_000 });
 
 // Intent: outside request #978, a bug being fixed: a dropped connection read as a moved branch.
@@ -29,10 +31,8 @@ vi.setConfig({ testTimeout: 60_000 });
 // Bounded check: every set of drops among the first three calls after the default branch's own
 // fetch, for a branch at its approved version, one moved past it and one that is gone.
 const STATES = ["approved", "moved", "gone"] as const;
-const CALLS = [1, 2, 3];
-const DROPS = Array.from({ length: 2 ** CALLS.length }, (_, bits) =>
-  CALLS.filter((_call, at) => bits & (1 << at)),
-);
+/** Turn 0 is the default branch's own fetch. */
+const DROPS = everyDrop(3).map((drops) => drops.map((turn) => turn + 1));
 
 /** One approved change of the project itself, or a contributor's, and the ref it is read from. */
 const ROUTES: Record<string, (at: Host) => { approved: BatchChange; ref: string }> = {
@@ -55,11 +55,7 @@ describe("a change's branch read over a connection that drops", () => {
       if (state === "moved") run(at.bare, "update-ref", ref, run(at.bare, "rev-parse", "main"));
       if (state === "gone") run(at.bare, "update-ref", "-d", ref);
       for (const drops of DROPS) {
-        answersInTurn(
-          at,
-          `case " ${drops.join(" ")} " in *" "$((n))" "*) true;; *) false;; esac`,
-          "exit 1",
-        );
+        dropCalls(at, drops);
         const result = await combine({
           repoDir: at.home,
           defaultBranch: "main",
@@ -92,4 +88,61 @@ describe("a change's branch read over a connection that drops", () => {
       `moved: ${LEFT_OUT_WORDS.moved}`,
     ]);
   });
+});
+
+// Intent: INF-19887's brief, a bug being fixed: a dropped fetch of the project's own generated commit
+// read as no such commit, so the batch was combined again over it and its checks ran again. As one
+// rule: that commit is passed over only when the branch really is elsewhere or gone, whichever of
+// the three calls that read it drop.
+it("never passes over a batch's generated commit for a connection that drops", async () => {
+  const at = host();
+  const branch = "infinitary-batch/7c41";
+  const commit = (words: string, path: string, text: string) => {
+    write(at.work, path, text);
+    run(at.work, "add", "-A");
+    run(at.work, "commit", "--quiet", "-m", words);
+  };
+  commit("chore: mark the words generated", ".gitattributes", "src/words.ts linguist-generated\n");
+  run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+  const { head } = await combine({
+    repoDir: at.home,
+    defaultBranch: "main",
+    changes: [change(at, PARSER)],
+    at: AT,
+  });
+  await pushBatch({ repoDir: at.home, branch, head, expected: null });
+  run(at.work, "fetch", "--quiet", "origin");
+  run(at.work, "checkout", "--quiet", "--detach", `origin/${branch}`);
+  commit("chore: write the words again", "src/words.ts", "export const words = 2;\n");
+  run(at.work, "push", "--quiet", "origin", `HEAD:refs/heads/${branch}`);
+  const pushed = run(at.work, "rev-parse", "HEAD");
+
+  const outcomes = new Set<string>();
+  for (const state of STATES) {
+    if (state === "moved") run(at.bare, "update-ref", `refs/heads/${branch}`, head);
+    if (state === "gone") run(at.bare, "update-ref", "-d", `refs/heads/${branch}`);
+    for (const drops of everyDrop(3)) {
+      dropCalls(at, drops);
+      const outcome = await generatedOnTop({ repoDir: at.home, branch, head, pushed, at: AT }).then(
+        (written) => (written ? "written again" : "passed over"),
+        (caught: { code?: number }) => `ended ${caught.code}`,
+      );
+      const answer = state === "approved" ? "written again" : "passed over";
+      const allowed =
+        drops.length === 0 || (state === "approved" && drops.length < 2)
+          ? [answer]
+          : [answer, "ended 128"];
+      expect(allowed, `${state}, calls ${drops.join(", ") || "none"} dropped`).toContain(outcome);
+      outcomes.add(`${state}: ${outcome}`);
+    }
+  }
+  // Every outcome the rule allows was reached, so no state passed for want of a drop that bit.
+  expect([...outcomes].sort()).toEqual([
+    "approved: ended 128",
+    "approved: written again",
+    "gone: ended 128",
+    "gone: passed over",
+    "moved: ended 128",
+    "moved: passed over",
+  ]);
 });

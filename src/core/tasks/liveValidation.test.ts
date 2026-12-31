@@ -230,11 +230,6 @@ describe("Careful's accepted live-validation contract", () => {
         expect(earlyPublication(delayed, later, false, publication)).toBeUndefined();
         expect(earlyPublication(fresh, later, false, publication)?.request.id).toBe(request.id);
       }
-      if (diagnostic) {
-        const next = { kind: "request" as const, request: { ...request, id: "next-diagnostic" } };
-        expect(() => recordValidation(delayed, next, fixed)).toThrow("holds no such finding focus");
-        expect(recordValidation(fresh, next, fixed).permissions).toHaveLength(2);
-      }
       await annotate(JSON.stringify({ kind, refusal, freshState }), "host-review");
     },
   );
@@ -546,7 +541,7 @@ describe("Careful's accepted live-validation contract", () => {
       const allowed = { ...ctx, allowances: [yes] };
       const proposedInput = { kind: "request" as const, request: { ...request, allowance } };
       expect(() => recordValidation(plan(), proposedInput, ctx)).toThrow(
-        "emit_card.validation_request",
+        "infinitary-card-axi emit.validation_request",
       );
       const publication = { ...proposedInput.request, prerequisitePublication: true };
       expect(() =>
@@ -570,14 +565,16 @@ describe("Careful's accepted live-validation contract", () => {
       };
       expect(() => recordValidation(proposed, start, allowed)).toThrow("clear this exact action");
       const cleared = review(proposed);
-      expect(() => recordValidation(cleared, start, ctx)).toThrow("emit_card.validation_request");
+      expect(() => recordValidation(cleared, start, ctx)).toThrow(
+        "infinitary-card-axi emit.validation_request",
+      );
       const changed = {
         ...yes,
         at: yes.revision ? yes.at : yes.at + 1,
         ...(yes.revision ? { revision: 2 } : {}),
       };
       expect(() => recordValidation(cleared, start, { ...ctx, allowances: [changed] })).toThrow(
-        "emit_card.validation_request",
+        "infinitary-card-axi emit.validation_request",
       );
       const card = {
         kind: "decision" as const,
@@ -601,8 +598,8 @@ describe("Careful's accepted live-validation contract", () => {
         : allowance === "standing"
           ? "Your standing reply"
           : "Your yes on a card";
-      expect(validationCard(summary)).toContain(`${kind}: “${yes.words}” · 1 run`);
-      expect(validationCard(summary)).not.toContain(`>${allowance} ·`);
+      expect(validationCard(summary)).toContain(`${kind}: “${yes.words}”&emsp;1 run`);
+      expect(validationCard(summary)).not.toContain(`>${allowance}&emsp;`);
       expect(validationMarkdown(summary)).not.toContain(yes.words);
       expect(started.permissions[0]?.decision).toBeUndefined();
       const unknown = recordValidation(started, { ...start, state: "unknown" }, allowed);

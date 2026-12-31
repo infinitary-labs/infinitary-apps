@@ -1,3 +1,4 @@
+import { batchBranchName } from "./batchBranchName";
 import { type RepoView, reviewGateOn } from "./repos";
 
 /** The project list a settings read shows, including the working branch. */
@@ -15,11 +16,13 @@ export function projectSettingsRead(projects: RepoView[]): Record<string, unknow
       autonomy,
       decisionCards,
       mergeNotes,
+      runsIn,
       rigor,
       costLimit,
       placementRequirements,
       noChecks,
       batchGap,
+      batchBranch,
       contributorDisclosure,
       fileSettings,
       reviewGate,
@@ -36,12 +39,14 @@ export function projectSettingsRead(projects: RepoView[]): Record<string, unknow
       autonomy,
       decisionCards: decisionCards ?? "ask",
       mergeNotes: mergeNotes ?? true,
+      runsIn: runsIn ?? null,
       rigor,
       costLimit,
       placementRequirements,
       requireChecks: !noChecks,
       reviewGate: reviewGateOn({ reviewGate }),
       batchGap: batchGap ?? null,
+      batchBranch: batchBranchName({ batchBranch }),
       contributorDisclosure: contributorDisclosure ?? null,
       ...(fileSettings ? { fileSettings } : {}),
       workingBranch: workingBranch ?? null,

@@ -1,13 +1,15 @@
 import XCTest
 
-/// The settings-pages part (scripts/phone-test-plan.ts): its test and the steps only it takes.
+/// The settings-pages part (scripts/phone-test-plan.ts): its test, and the page readers the settings-community part shares.
 extension PhoneJourney {
     /// INF-3563, the approved plan and the captain's choices on it: the phone's Settings shows the computer's
     /// Intelligence (the allowance only), Automation (Pause, Resume, Pause all, and a draft turned on after the
     /// computer's review), Usage (read only), Projects and Runbooks, in the computer's own words, and signing in stays
     /// on the computer.
+    /// Community, the list's last row, is the settings-community part's to open.
     /// Data: this part's computer starts with four accounts, the allowance readings of three, two projects, a few weeks
-    /// of recorded usage and four automations (tests/helpers/phoneSettings.ts), each written by the app's own writers.
+    /// of recorded usage and four automations (tests/helpers/phoneSettings.ts), each written by the app's own writers,
+    /// and one runbook added from the public list it reads at its own loopback address.
     /// Completion: each page shows what the computer holds; each change asked here is the computer's own afterwards
     /// (`settings-state`); a new allowance reading reaches the open page; the arrows, Return and Command-[ reach and
     /// leave every page. Escape leaves a page too, but XCTest's typist sends the simulator no key event for it, so
@@ -25,16 +27,16 @@ extension PhoneJourney {
         // The list: the computer's sections in the computer's order under First mate, after the computer's own row
         // (INF-14041), each row saying its state in the computer's words.
         tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
-        let rows = ["computer", "projects", "intelligence", "runbooks", "usage", "automation", "integrations"]
+        let rows = ["computer", "projects", "intelligence", "runbooks", "usage", "automation", "integrations", "community"]
             .map { app.buttons["phone-settings-\($0)"] }
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
         let on = books.values.filter { $0 }.count
         settingsShows(rows[1], "2 projects")
-        settingsShows(rows[2], "4 accounts · 1 needs a sign-in")
-        settingsShows(rows[3], "\(on) on · \(books.count - on) off")
-        settingsShows(rows[4], "19.00M tokens · Last 30 days")
-        settingsShows(rows[5], "1 active · 1 paused")
+        settingsShows(rows[2], "4 accounts\u{2003}1 needs a sign-in")
+        settingsShows(rows[3], "\(on) on\u{2003}\(books.count - on) off")
+        settingsShows(rows[4], "19.00M tokens\u{2003}Last 30 days")
+        settingsShows(rows[5], "1 active\u{2003}1 paused")
         try await appearances("settings-pages", showing: rows[2])
 
         try await settingsIntelligence(from: rows[2])
@@ -64,20 +66,18 @@ extension PhoneJourney {
         waitForSteadyTarget(rows[3])
         tapOnPhone(rows[3], repeatDiscarded: false)
         try await settingsRunbooks()
-        tapOnPhone(app.buttons["close-phone-settings"])
-        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10))
     }
 
     private func settingsIntelligence(from row: XCUIElement) async throws {
         tapOnPhone(row, repeatDiscarded: false)
         let summary = app.staticTexts["intelligence-summary"]
         XCTAssertTrue(summary.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(summary.label, "4 accounts · 1 needs a sign-in")
+        XCTAssertEqual(summary.label, "4 accounts\u{2003}1 needs a sign-in")
         let accounts = ["personal", "work", "team", "metered"].map { settingsPart("intelligence-account-acct_phone_\($0)") }
         for account in accounts { XCTAssertTrue(account.waitForPresence(timeout: 10), "\(account)\n\(app.debugDescription)") }
         for (above, below) in zip(accounts, accounts.dropFirst()) { XCTAssertLessThan(above.frame.minY, below.frame.minY, "The computer's order") }
         settingsShows(accounts[0], "Personal")
-        settingsShows(accounts[0], "Plus · ada@example.com")
+        settingsShows(accounts[0], "Plus\u{2003}ada@example.com")
         let session = settingsPart("intelligence-meter-session")
         XCTAssertTrue(session.label.hasPrefix("session, 74%"), session.label)
         XCTAssertTrue(settingsPart("intelligence-meter-weekly").label.hasPrefix("weekly, 62%"))
@@ -93,7 +93,7 @@ extension PhoneJourney {
         // INF-10022: a pay-per-use account with no allowance reader says what it spent this month, its replies with no
         // price counted.
         let month = settingsPart("intelligence-state-acct_phone_metered")
-        settingsShows(month, "About $0.0036 this month, estimated · 1 reply had no price")
+        settingsShows(month, "About $0.0036 this month, estimated\u{2003}1 reply had no price")
 
         let later = try await home("settings-allowance")
         let left = try XCTUnwrap(later["session"] as? Int)
@@ -114,7 +114,7 @@ extension PhoneJourney {
         XCTAssertTrue(other.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertLessThan(home.frame.minX, other.frame.minX, "The first mate's computer comes first")
         XCTAssertTrue(home.isSelected, "Intelligence opens on the first mate's computer")
-        XCTAssertEqual(home.label, "Test Mac mini: 4 accounts · 1 needs a sign-in")
+        XCTAssertEqual(home.label, "Test Mac mini: 4 accounts\u{2003}1 needs a sign-in")
         // Never reached since its computer started, Builder Mac reads connecting or out of reach.
         XCTAssertTrue(other.label.hasPrefix("Builder Mac: "), other.label)
         let group = settingsPart("intelligence-group-dev_phone_builder")
@@ -429,8 +429,17 @@ extension PhoneJourney {
         try await settingsKeeps("runbooks.standup-notes", "nil")
     }
 
-    private func settingsScroll(to element: XCUIElement) {
-        for _ in 0..<12 where !element.exists || element.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
+    /// How far down an element may stand to be tapped. The iPad's sheet ends above the screen's foot, and a tap past its
+    /// edge closes Settings.
+    private func settingsFoot(over element: XCUIElement) -> CGFloat {
+        let screen = app.frame.maxY - 40, id = element.identifier
+        guard !id.isEmpty else { return screen }
+        let page = app.scrollViews.containing(NSPredicate(format: "identifier == %@", id)).firstMatch
+        return page.exists ? min(screen, page.frame.maxY) : screen
+    }
+
+    func settingsScroll(to element: XCUIElement) {
+        for _ in 0..<12 where !element.exists || element.frame.maxY > settingsFoot(over: element) { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(element.waitForPresence(timeout: 10), app.debugDescription)
     }
 
@@ -460,7 +469,7 @@ extension PhoneJourney {
         XCTAssertTrue(back.waitForAbsence(timeout: 10), "Back leaves the page once its transition finishes")
     }
 
-    private func settingsPart(_ id: String) -> XCUIElement {
+    func settingsPart(_ id: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
@@ -476,21 +485,30 @@ extension PhoneJourney {
         return ([element.label] + element.descendants(matching: .staticText).allElementsBoundByIndex.map(\.label)).joined(separator: "\n")
     }
 
-    private func settingsShows(_ element: XCUIElement, _ words: String, file: StaticString = #filePath, line: UInt = #line) {
+    func settingsShows(_ element: XCUIElement, _ words: String, file: StaticString = #filePath, line: UInt = #line) {
         let says = NSPredicate { _, _ in self.settingsEveryWord(element).contains(words) }
         XCTAssertEqual(waitForPhonePredicate(says, object: nil, timeout: 20), .completed,
                        "\(words) is not in \(settingsEveryWord(element))\n\(app.debugDescription)", file: file, line: line)
     }
 
     /// What the computer holds at a dotted path of `settings-state`, read once after the page showed the change.
-    private func settingsKeeps(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+    func settingsKeeps(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+        let kept = try await settingsHeld(path)
+        XCTAssertEqual(kept, expected, path, file: file, line: line)
+    }
+
+    /// As `settingsKeeps`, for a change the computer finishes after the phone has shown its answer.
+    func settingsHolds(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+        let kept = try await readPhoneUntil(30, read: { try await settingsHeld(path) }, until: { $0 == expected })
+        XCTAssertEqual(kept, expected, path, file: file, line: line)
+    }
+
+    private func settingsHeld(_ path: String) async throws -> String {
         var value: Any? = try await home("settings-state", method: "GET")
         for key in path.split(separator: ".") { value = (value as? [String: Any])?[String(key)] }
-        let kept: String
-        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { kept = number.boolValue ? "true" : "false" }
-        else if let number = value as? NSNumber { kept = number.stringValue }
-        else if let words = value as? String { kept = words }
-        else { kept = String(describing: value) }
-        XCTAssertEqual(kept, expected, path, file: file, line: line)
+        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue ? "true" : "false" }
+        if let number = value as? NSNumber { return number.stringValue }
+        if let words = value as? String { return words }
+        return String(describing: value)
     }
 }

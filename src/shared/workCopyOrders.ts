@@ -1,12 +1,15 @@
 import { z } from "zod";
 import { changeFileStatSchema } from "./changeFileStat";
+import { unremovedMountsSchema } from "./folderMounts";
 import { saidPartSchema } from "./i18n/said";
+import { projectBlockSchema } from "./projectBlocks";
 import {
   PROJECT_FILE_CHANGES_KEPT,
   PROJECT_FILE_SETTING_KEYS,
   projectFileChangeSchema,
   projectSettingChangeSchema,
 } from "./projectFiles";
+import { containerRuntimeSchema, runtimeFactSchema } from "./runsIn";
 import {
   bundledRefSchema,
   bundleSchema,
@@ -113,10 +116,22 @@ export const workingCopyOrders = {
        * (`working-branch-prepare.md`). An older computer never receives it.
        */
       workingBranch: z.string().min(1).max(250).optional(),
+      /**
+       * The task's commands run in a container, so its working copy is a clone
+       * of its own (`project-runs-in.md`). An older computer never receives it.
+       */
+      runsIn: containerRuntimeSchema.optional(),
     }),
     response: z.union([
       z.object({ refused: z.literal("preparation-unknown") }),
-      z.object({ refused: z.literal("preparation-failed"), message: z.string().max(2000) }),
+      z.object({
+        refused: z.literal("preparation-failed"),
+        message: z.string().max(2000),
+        /** The runtime `runsIn` named is not ready there, which the home words with that computer's name. */
+        runtime: runtimeFactSchema.optional(),
+        /** The organization that stops this computer's own sign-in from the project; an older home shows the message alone. */
+        block: projectBlockSchema.optional(),
+      }),
       z.object({
         dir: z.string(),
         branch: z.string(),
@@ -435,7 +450,10 @@ export const workingCopyOrders = {
   /**
    * The task closed at home: what its working copy holds that never merged
    * is saved there as one commit on its kept ref, once, and answered the
-   * same when asked again. Null when nothing is unmerged.
+   * same when asked again. Null when nothing is unmerged. With `sayMounts`
+   * (`mounted-folders-stay.md`), a copy that could not be saved while
+   * something is mounted in it is answered with `mounts` and null, and nothing
+   * of it was saved; without it, the order fails as any refusal does.
    */
   "inf:working-copy:keep": {
     effect: "change",
@@ -443,8 +461,14 @@ export const workingCopyOrders = {
      * `always`: save one commit even when nothing is unmerged, as a
      * stronger-model retry's brief names it (`working-copy-shape.md`).
      */
-    request: ordered({ always: z.literal(true).optional() }),
-    response: z.object({ kept: keptWorkSchema.nullable() }),
+    request: ordered({
+      always: z.literal(true).optional(),
+      sayMounts: z.literal(true).optional(),
+    }),
+    response: z.object({
+      kept: keptWorkSchema.nullable(),
+      mounts: unremovedMountsSchema.optional(),
+    }),
   },
   /**
    * The task's work was rebuilt on `to`, the branch its working copy there
@@ -468,12 +492,18 @@ export const workingCopyOrders = {
    * `kept` names the commit the home holds, and must be the one the keep
    * answered; with null, nothing may be unmerged. `discard`: the person's
    * own discard of a kept copy, removed with whatever it holds
-   * (`working-copy-shape.md`).
+   * (`working-copy-shape.md`). With `sayMounts` (`mounted-folders-stay.md`) a
+   * copy that stays because something is mounted in it is answered with
+   * `mounts`; without it, the order fails as any refusal does.
    */
   "inf:working-copy:retire": {
     effect: "change",
-    request: ordered({ kept: commitSchema.nullable(), discard: z.literal(true).optional() }),
-    response: doneSchema,
+    request: ordered({
+      kept: commitSchema.nullable(),
+      discard: z.literal(true).optional(),
+      sayMounts: z.literal(true).optional(),
+    }),
+    response: doneSchema.extend({ mounts: unremovedMountsSchema.optional() }),
   },
   /**
    * One piece of an artifact the home downloaded for the task's crewmate,
@@ -557,6 +587,8 @@ export const workingCopyOrders = {
       pack: sourceFileSchema.optional(),
       /** The task's branch as the home names it, as `inf:working-copy:prepare` takes it. */
       branch: taskBranchSchema.optional(),
+      /** As `inf:working-copy:prepare` takes it. */
+      runsIn: containerRuntimeSchema.optional(),
     }),
     response: z.discriminatedUnion("outcome", [
       z.object({ outcome: z.literal("need"), have: z.array(commitSchema).max(64) }),

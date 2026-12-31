@@ -123,6 +123,33 @@ it("reads declared task ids without checking capacity or sampling resources", as
   }
 });
 
+// INF-18976's goal: a container's size is counted "once, at its start", and its line entry then
+// lasts as long as the container. Read as a running command, it would keep its task from ever
+// moving, resting or closing.
+it("counts an open container's room, and reads only a waiting one as its task's command", async () => {
+  const f = setup();
+  const open = () =>
+    held(
+      f.line.forTask("in-a-container").claim({
+        pid: rowAt(f.rows, 0).pid,
+        demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+        container: true,
+      }),
+    );
+  expect(await open()).toMatchObject({ state: "waiting", container: true });
+  expect(f.line.taskIds()).toEqual(["in-a-container"]);
+  f.sample(0, 2000);
+  expect(await open()).toMatchObject({
+    state: "running",
+    demand: { cpu: 4, memoryBytes: 1024 ** 3 },
+    container: true,
+  });
+  expect(f.line.taskIds()).toEqual([]);
+  // A command of the same task still counts beside its container.
+  await f.claim(1);
+  expect(f.line.taskIds()).toEqual(["same-task"]);
+});
+
 // INF-1978: an unavailable OS reading is not evidence that a waiting group ended.
 // Recorded identities above drive the same public claim boundary as native wrappers.
 describe("queued identity checks", () => {
@@ -1115,7 +1142,7 @@ describe("how long a run has waited", () => {
     if (!later) throw new Error("The waiting run left the line");
     expect(later.ageMs).toBe(76 * minute + 30_000);
     expect(loadRunWords(later, "Mac mini")).toBe(
-      "Waiting in line to run on \u2068Mac mini\u2069 · waited 76 minutes · readings unavailable · 4 processors · 1.00 GB declared",
+      "Waiting in line to run on \u2068Mac mini\u2069\u2003waited 76 minutes\u2003readings unavailable\u20034 processors\u20031.00 GB declared",
     );
     expect(loadRunWords({ ...later, ageMs: 59_999 }, "Mac mini")).toContain(
       "waited under a minute",
@@ -1726,10 +1753,10 @@ describe("a group left holding only exited processes (#1139)", () => {
     const one = await observed("exited", [1, 1], "running");
     const two = await observed("absent", [2, 0], "running");
     expect(loadRunWords(one.runs[0] as LoadRun, "Mac mini")).toBe(
-      "Program ended on \u2068Mac mini\u2069 · 1 process left · 3 processors · 3.91 GB declared",
+      "Program ended on \u2068Mac mini\u2069\u20031 process left\u20033 processors\u20033.91 GB declared",
     );
     expect(loadRunWords(two.runs[0] as LoadRun, "Mac mini")).toBe(
-      "Program ended on \u2068Mac mini\u2069 · 2 processes left · 3 processors · 3.91 GB declared",
+      "Program ended on \u2068Mac mini\u2069\u20032 processes left\u20033 processors\u20033.91 GB declared",
     );
   });
 });

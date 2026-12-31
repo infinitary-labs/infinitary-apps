@@ -27,7 +27,7 @@ const unreadDot: React.CSSProperties = {
   right: 6,
   width: 6,
   height: 6,
-  borderRadius: "var(--radius-pill)",
+  borderRadius: "50%",
   background: "var(--accent)",
   boxShadow: "0 0 0 2px var(--bg-0)",
   pointerEvents: "none",
@@ -333,8 +333,8 @@ export function CardStack({
                   style={{
                     gridArea: "1 / 1",
                     visibility: showCardCount ? "visible" : "hidden",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--text-xs)",
+                    fontFamily: "var(--font-ui)",
+                    fontSize: "var(--text-sm)",
                     color: "var(--fg-3)",
                     lineHeight: "28px",
                     whiteSpace: "nowrap",
@@ -396,9 +396,7 @@ export function CardStack({
                     description={m.uiCardStackMarkShownRead()}
                   />
                 ) : (
-                  <Badge tone="accent" mono>
-                    {m.uiCardStackNew({ count: unread })}
-                  </Badge>
+                  <Badge tone="accent">{m.uiCardStackNew({ count: unread })}</Badge>
                 )}
               </span>
             )}
@@ -498,7 +496,6 @@ function NewBadgeButton({
     >
       <Badge
         tone="accent"
-        mono
         style={{
           boxShadow: hover ? "inset 0 0 0 1px var(--accent)" : undefined,
           transition: "box-shadow var(--dur-fast) var(--ease-out)",

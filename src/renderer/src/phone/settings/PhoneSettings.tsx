@@ -8,6 +8,7 @@ import { IntegrationsTab } from "../../settings/IntegrationsTab";
 import { useNotificationsHere } from "../../settings/notificationsHere";
 import { COMPUTER } from "../icons";
 import { reachWords } from "../PhoneBar";
+import { PhoneSaveNotice } from "../PhoneSaveNotice";
 import { PhoneSheet } from "../PhoneSheet";
 import { AutomationPage, ReviewPage, RulePage } from "./AutomationPage";
 import { IntelligencePage } from "./IntelligencePage";
@@ -124,6 +125,7 @@ function Sheet({ mac }: { mac: ViewMac }) {
       <div ref={body} className="phone-settings" data-phone-settings={section ?? "list"}>
         {section ? pageOf(section) : list()}
       </div>
+      <PhoneSaveNotice />
     </PhoneSheet>
   );
 

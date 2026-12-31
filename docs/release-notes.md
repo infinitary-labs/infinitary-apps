@@ -41,7 +41,37 @@ An exclusion's `reason` and a `noPicture` reason never reach a screen, so the ru
   When a change to what the first mate or a crewmate is told does have a result a person notices, the note describes that result, not the instructions.
   The check refuses a `maintenance` entry from a change or a release review; `pi-1-0`, written and shipped before the rule, is the one it allows.
 - **Only products the app supports.**
-  A note may name a product Infinitary explicitly supports: a subscription on the Subscriptions tab (`src/shared/providers.ts`: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Antigravity, OpenRouter, or a custom provider the person names), a host where projects live (`docs/forge.md`: GitHub, on github.com and as GitHub Enterprise, and GitLab, on gitlab.com and on the person's own server, and Bitbucket, at bitbucket.org and as Bitbucket Data Center on the person's own server), GitHub CLI, whose sign-in the app can use for GitHub (`docs/forge.md`, "GitHub CLI's sign-in"), the Mac the app runs on, a Linux system it publishes packages for (`docs/linux-packages.md`: Ubuntu, Fedora, Arch, Omarchy and NixOS, and any other Linux through the AppImage), and a model a supported subscription serves, named the way the app names it.
+  A note may name a product Infinitary explicitly supports:
+  a subscription on the Subscriptions tab (`src/shared/providers.ts`:
+  Codex,
+  Grok,
+  Claude,
+  Kimi Code,
+  Copilot,
+  OpenCode Go,
+  Antigravity,
+  OpenRouter,
+  or a custom provider the person names),
+  a host where projects live (`docs/forge.md`:
+  GitHub,
+  on github.com and as GitHub Enterprise,
+  and GitLab,
+  on gitlab.com and on the person's own server,
+  and Bitbucket,
+  at bitbucket.org and as Bitbucket Data Center on the person's own server),
+  GitHub CLI,
+  whose sign-in the app can use for GitHub (`docs/forge.md`,
+  "GitHub CLI's sign-in"),
+  the Mac the app runs on,
+  a Linux system it publishes packages for (`docs/linux-packages.md`:
+  Ubuntu,
+  Fedora,
+  Arch,
+  Omarchy and NixOS,
+  and any other Linux through the AppImage),
+  a local container app or a cloud provider a project's commands can run in (`docs/worker-environments.md`),
+  and a model a supported subscription serves,
+  named the way the app names it.
   It names nothing else from outside: no engine or library the app is built on (such as Pi or Electron), no developer tool (such as npm), no other service (such as Discord), and no provider the app no longer supports.
   A `removal` entry may name the product whose support it removes, since saying what is gone is its whole point.
 - **People judge, not a word list.**
@@ -130,6 +160,7 @@ The captain's INF-6704 plan: the docs site (`docs/docs-site.md`) changes in the 
   They refuse an entry that should declare and declares neither, a page that is not a hand-written page, and a page whose English file the change did not add or modify; in a batch, the commit that adds the note must edit the page, or for an outside pull request, the merge that carries it ("The release check").
   The refusal lists the page names.
   Every other check parses the fields by shape only, so renaming a page never breaks an older note, and the packaged catalog leaves both fields out.
+- **Until a stable holds the change**, each page a feature or improvement names says so under its title, by the entry's title (`docs/docs-site.md`, "The line on a change no stable holds").
 - **Translations** follow the English page through the languages check (`docs/docs-site.md`, "The languages check"), which makes the same change carry every catalog language.
 - **Whether the page tells the truth** stays with the author and the reviewing crewmate ("Who writes what" above), as a note's prose does.
 
@@ -273,6 +304,7 @@ Nothing else asks: it is never a card, toast or reminder, and it offers no rewar
   Every button reads Open in both states, and the row's description carries the star, join or follow ask.
   It reads the star when it opens (`inf:star:get`), and a window controlling another computer reads that computer's; one that cannot answer leaves the ask.
   The tab has no limits of its own, and showing it counts as no show of the note's ask.
+  The phone apps' Community page has the same rows, and opening the project's page from a phone records nothing (`docs/ios.md`, "Community").
 - **When the note's ask shows** (`starAskDue`).
   Only on a note that lists changes, once the person's crew has finished three tasks (`firstRun.thirdCrewmateDoneAt`), at most three times and 30 or more days after the last.
   It stops for good once the person's github.com sign-in shows a star, or once they opened the project's page.

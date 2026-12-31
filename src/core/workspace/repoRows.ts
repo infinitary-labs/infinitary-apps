@@ -45,9 +45,11 @@ export type Row = HostRow & {
   batch_asks_json?: string | null;
   no_checks_json?: string | null;
   batch_gap_minutes?: number | null;
+  batch_branch?: string | null;
   contributor_disclosure?: string | null;
   decision_cards?: string | null;
   merge_notes?: number | null;
+  runs_in?: string | null;
   file_settings_json?: string | null;
   review_gate_json?: string | null;
   working_branch?: string | null;
@@ -57,7 +59,7 @@ export type Row = HostRow & {
 // `typeof` reads that from the row's header, where `IS NOT NULL` loads the whole text first.
 // i18n-exempt: a database statement's columns, read by no person
 export const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, working_branch, forge_account";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, forge_account";
 
 export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
   const contribution = row.contribution_json ? JSON.parse(row.contribution_json) : null;
@@ -89,12 +91,14 @@ export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
     ...asks,
     ...(row.no_checks_json ? noChecksOf(row.no_checks_json) : {}),
     ...(row.batch_gap_minutes ? { batchGap: row.batch_gap_minutes } : {}),
+    ...(row.batch_branch ? { batchBranch: row.batch_branch } : {}),
     ...(row.contributor_disclosure != null
       ? { contributorDisclosure: row.contributor_disclosure }
       : {}),
     ...(row.review_gate_json ? reviewGateOf(row.review_gate_json) : {}),
     decisionCards: decisionCardsOf(row.decision_cards),
     mergeNotes: row.merge_notes !== 0,
+    runsIn: row.runs_in ?? null,
     ...(row.working_branch ? { workingBranch: row.working_branch } : {}),
   };
 }
@@ -183,6 +187,7 @@ export function saveNewRepo(
     autonomy: spec.autonomy ?? false,
     decisionCards: "ask",
     mergeNotes: true,
+    runsIn: null,
     rigor: spec.rigor === undefined ? "standard" : spec.rigor,
     runsOn:
       spec.runsOn === undefined

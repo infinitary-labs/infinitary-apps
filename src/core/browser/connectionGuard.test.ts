@@ -3,6 +3,7 @@ import { createServer, connect as netConnect, type Server, type Socket } from "n
 import { Duplex, PassThrough } from "node:stream";
 import { listsPrivateSite } from "@shared/privateSites";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { digestHeader, nonceIn } from "../../../tests/helpers/guardDigest";
 import {
   type ConnectionGuardHandle,
   GUARD_SIGN_IN_HOST,
@@ -165,6 +166,49 @@ describe("the task browser's connection guard", () => {
       /^HTTP\/1\.1 204 /,
     );
     expect([lookups, connects, refused]).toEqual([[], [], []]);
+  });
+
+  // Outside issue #2235: an organization's Chrome policy may forbid Basic over
+  // plain http, which is how the guard is reached.
+  it("carries its browser's Digest sign-in once, for the address it was made for", async () => {
+    const { port } = await site();
+    const { guard, connects } = await guarded({ "skyfare.example": ["93.184.215.14"] }, port);
+    const asked = await exchange(guard, connectTo("skyfare.example:443"));
+    const ask = (target: string, uri: string, count: number) =>
+      exchange(
+        guard,
+        `CONNECT ${target} HTTP/1.1\r\nProxy-Authorization: ${digestHeader({
+          username: guard.username,
+          password: guard.password,
+          nonce: nonceIn(asked),
+          method: "CONNECT",
+          uri,
+          count,
+        })}\r\n\r\n`,
+        { until: /\r\n\r\n/ },
+      );
+    expect(await ask("skyfare.example:443", "skyfare.example:443", 1)).toMatch(/^HTTP\/1\.1 200 /);
+    const again = await ask("skyfare.example:443", "skyfare.example:443", 1);
+    expect(again).toMatch(/^HTTP\/1\.1 407 /);
+    expect(again).toContain("stale=true");
+    expect(await ask("skyfare.example:443", "other.example:443", 2)).toMatch(/^HTTP\/1\.1 407 /);
+    expect(connects).toEqual(["93.184.215.14:443"]);
+  });
+
+  it("says whether one check's own name was asked for signed in, without the sign-in, or never", async () => {
+    const { guard, lookups } = await guarded({});
+    // The managed key's unsigned window never counts as a sign-in.
+    guard.admitUnsigned?.(30_000);
+    const checks = [guard.checkSignIn?.(), guard.checkSignIn?.(), guard.checkSignIn?.()];
+    const [signed, unsigned] = checks.map((check) => `${new URL(check?.url ?? "").host}:443`);
+    expect(await exchange(guard, connectTo(signed ?? "", guard))).toMatch(/^HTTP\/1\.1 204 /);
+    expect(await exchange(guard, connectTo(unsigned ?? ""))).toMatch(/^HTTP\/1\.1 407 /);
+    expect(checks.map((check) => check?.answer())).toEqual([
+      "signed-in",
+      "unanswered",
+      "never-asked",
+    ]);
+    expect(lookups).toEqual([]);
   });
 
   // The captain's choice on INF-10824: while an installed browser under the
@@ -549,6 +593,38 @@ describe("the task browser's connection guard", () => {
       "private ::1",
       "private localhost",
     ]);
+  });
+
+  // INF-18976's goal: a contained task's "browser opens a page inside", where this computer may
+  // serve another program on the same port.
+  it("carries a registered port into the task's container, and to this computer only where it serves the port itself", async () => {
+    const here = await webSite();
+    const project = await webSite();
+    const containers = await webSite();
+    const asked: number[] = [];
+    const guard = await startConnectionGuard({
+      onRefused: () => undefined,
+      local: (_host, port) => port !== containers.port,
+      inside: (port) =>
+        port === project.port
+          ? undefined
+          : netConnect({ host: "127.0.0.1", port: containers.port }).on("connect", () =>
+              asked.push(port),
+            ),
+    });
+    open.push(guard);
+    const get = (port: number) =>
+      exchange(
+        guard,
+        `GET http://127.0.0.1:${port}/ HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\n${signIn(guard)}\r\n`,
+        { until: /proxy=none/ },
+      );
+    expect(await get(here.port)).toMatch(/^HTTP\/1\.1 200 /);
+    expect(await get(project.port)).toMatch(/^HTTP\/1\.1 200 /);
+    expect(asked).toEqual([here.port]);
+    // A port its browser did not register is refused inside as well.
+    expect(await get(containers.port)).toMatch(/^HTTP\/1\.1 403 /);
+    expect(asked).toEqual([here.port]);
   });
 
   it("drops the browser's request when the server it reached drops the connection or nothing listens, never answering for it", async () => {

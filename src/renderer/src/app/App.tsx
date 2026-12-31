@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { guardStrayFileDrops } from "../attachments/strayDrops";
 import { followSharedCall } from "../call/callController";
+import { followCallNow } from "../call/callElsewhere";
 import { closeCardFind, useCardFind } from "../cards/cardFind";
 import { LinkInputPanelHost } from "../cards/share/LinkInputPanel";
 import { SharePanelHost } from "../cards/share/SharePanel";
@@ -21,13 +22,14 @@ import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
+import { SettingsSaveNotice } from "./ComposerNotice";
 import { ControlOffNotes } from "./ControlOffNotes";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { followDictationKey } from "./dictationKey";
 import { focusLanding } from "./focusLanding";
 import { guardLostFocus } from "./focusRecovery";
 import { HomeMate } from "./HomeMate";
-import { HomePrompt } from "./HomePrompt";
+import { HomePrompt, PROMPT_WIDTH } from "./HomePrompt";
 import { HomeScreen } from "./HomeScreen";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
@@ -98,6 +100,8 @@ export function App() {
   useEffect(() => followDictationKey(), []);
   // A call the card overlay holds shows here too, and its Mute and End reach it.
   useEffect(() => followSharedCall(), []);
+  // A call on another device shows here, and may be ended here.
+  useEffect(() => followCallNow(), []);
 
   // Escape closes the one topmost thing that is open (docs/keyboard.md).
   useEffect(() => {
@@ -357,6 +361,7 @@ export function App() {
           backButtonRef={backButtonRef}
         />
       )}
+      {!phone && view === "settings" && <SettingsSaveNotice width={PROMPT_WIDTH} />}
       {/* The key a mouse click's command has, home or Settings, under the next keys. */}
       {!phone && <KeyReminder />}
       {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}

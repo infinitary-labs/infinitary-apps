@@ -1,12 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
-import { link, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 export type Claim = { id: string; owner: string; digest: string };
 
-/** `made`: the container existed. `setup`: its commands began. `ready` and `failed`: how create ended. */
-export type Mark = "made" | "setup" | "ready" | "failed" | "destroyed";
+/**
+ * `made`: the container existed. `setup`: its commands began. `ready` and
+ * `failed`: how create ended. `user`: whom its commands run as, when not root.
+ */
+export type Mark = "made" | "setup" | "user" | "ready" | "failed" | "destroyed";
 
 /**
  * What the driver must remember when a container is absent: whose an id is,
@@ -17,6 +20,8 @@ export interface Ledger {
   /** Takes the id, or gives the claim that already holds it. */
   claim(claim: Claim): Promise<Claim>;
   read(id: string): Promise<Claim | undefined>;
+  /** Every claim of this owner's, whatever became of its environment. */
+  claimsOf(owner: string): Promise<Claim[]>;
   /** True only for the caller that set it. */
   mark(id: string, mark: Mark, note?: string): Promise<boolean>;
   marked(id: string, mark: Mark): Promise<string | undefined>;
@@ -24,8 +29,10 @@ export interface Ledger {
   leaseEnd(id: string): Promise<string | undefined>;
 }
 
+const NAMED = "workenv-";
+
 export const nameOf = (id: string) =>
-  `workenv-${createHash("sha256").update(id).digest("hex").slice(0, 32)}`;
+  `${NAMED}${createHash("sha256").update(id).digest("hex").slice(0, 32)}`;
 
 /** One folder for each id. Several driver processes share it: a serve face and each exec face. */
 export class FileLedger implements Ledger {
@@ -39,13 +46,8 @@ export class FileLedger implements Ledger {
     return join(this.#folder, nameOf(id), file);
   }
 
-  async #read(id: string, file: string): Promise<string | undefined> {
-    try {
-      return await readFile(this.#path(id, file), "utf8");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-      throw error;
-    }
+  #read(id: string, file: string): Promise<string | undefined> {
+    return fileText(this.#path(id, file));
   }
 
   async #written(id: string, text: string): Promise<string> {
@@ -79,6 +81,22 @@ export class FileLedger implements Ledger {
     return text === undefined ? undefined : (JSON.parse(text) as Claim);
   }
 
+  async claimsOf(owner: string): Promise<Claim[]> {
+    const names = await readdir(this.#folder).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    });
+    const claims = await Promise.all(
+      names
+        .filter((name) => name.startsWith(NAMED))
+        .map((name) => fileText(join(this.#folder, name, "claim"))),
+    );
+    return claims
+      .filter((text) => text !== undefined)
+      .map((text) => JSON.parse(text) as Claim)
+      .filter((claim) => claim.owner === owner);
+  }
+
   mark(id: string, mark: Mark, note = ""): Promise<boolean> {
     return this.#once(id, mark, note);
   }
@@ -93,6 +111,15 @@ export class FileLedger implements Ledger {
 
   leaseEnd(id: string): Promise<string | undefined> {
     return this.#read(id, "lease");
+  }
+}
+
+async function fileText(path: string): Promise<string | undefined> {
+  try {
+    return await readFile(path, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
   }
 }
 

@@ -14,9 +14,13 @@ import {
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { z } from "zod";
+import { clearOlderPieces, completeGitFolders } from "../files/heldTogether";
 import { sha256Of } from "./bundles";
+import { innerCheckouts } from "./cloneCommands";
+import { cloneAround } from "./cloneSettings";
 import { git } from "./git";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
+import { withScratchIndex } from "./scratchIndex";
 
 /**
  * A started task's work, packed to move to another computer (docs/helper.md,
@@ -301,8 +305,9 @@ export function readManifest(pack: string): { manifest: MoveManifest; offset: nu
  * checkout of the manifest's commit, and into the task's folders: the
  * staged patch into the index and the files, the unstaged one into the
  * files, each untracked file and folder file where it was. A folder file
- * or kept ignored file already here is replaced by the moved one; nothing
- * else here is touched.
+ * or kept ignored file already here is replaced by the moved one, with what
+ * only reads right beside it (`clearOlderPieces`); nothing else here is
+ * touched.
  * Then the index and working tree must read as the trees the packing side
  * read, or it throws.
  */
@@ -384,14 +389,35 @@ async function unpackFiles(
   start: number,
   withWork: boolean,
 ): Promise<void> {
+  const rootOf = (area: MoveEntry["area"]) => (area === "work" ? cwd : folders[area]);
+  const areas = ["work", ...MOVED_FOLDERS] as const;
+  const arrivingIn = (area: MoveEntry["area"]) =>
+    manifest.entries
+      .filter((entry) => entry.area === area && (area !== "work" || entry.ignored))
+      .map((entry) => entry.path);
+  const strayLogs = new Set<string>();
+  for (const area of areas) {
+    const root = rootOf(area);
+    const arriving = arrivingIn(area);
+    if (!root || arriving.length === 0) continue;
+    for (const path of arriving) refuseLinkAbove(root, inside(root, path), path);
+    // The checkout, the patches or a first unpack put every file git does not
+    // ignore here, so a log among them is the newer database's own.
+    const landed = area === "work" ? (names: string[]) => unignoredAmong(cwd, names) : undefined;
+    const stray = await clearOlderPieces(arriving, root, landed);
+    // A log kept in the working copy can belong to a database git tracks, which the checkout holds.
+    if (area !== "work") for (const path of stray) strayLogs.add(`${area}/${path}`);
+  }
   let position = start;
   const fd = await open(pack, "r");
   try {
     for (const entry of manifest.entries) {
       const carried = entry.link === undefined ? entry.size : 0;
-      const skip = entry.area === "work" && !entry.ignored && !withWork;
+      const skip =
+        (entry.area === "work" && !entry.ignored && !withWork) ||
+        strayLogs.has(`${entry.area}/${entry.path}`);
       if (!skip) {
-        const root = entry.area === "work" ? cwd : folders[entry.area];
+        const root = rootOf(entry.area);
         if (root) {
           const target = inside(root, entry.path);
           refuseLinkAbove(root, target, entry.path);
@@ -413,6 +439,38 @@ async function unpackFiles(
   } finally {
     await fd.close();
   }
+  for (const area of areas) {
+    const root = rootOf(area);
+    const arrived = manifest.entries.filter((entry) => entry.area === area);
+    if (root)
+      await completeGitFolders(
+        arrived.map((entry) => entry.path),
+        root,
+      );
+  }
+}
+
+/** Which of these files at `cwd`, given relative to it, git tracks or would offer to add. */
+async function unignoredAmong(cwd: string, files: string[]): Promise<ReadonlySet<string>> {
+  const found = new Set<string>();
+  // In parts, since Windows takes no command line past 32,767 characters.
+  for (let at = 0; at < files.length; at += 50) {
+    const listed = await git(
+      cwd,
+      [
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "--",
+        ...files.slice(at, at + 50),
+      ],
+      { env: { GIT_LITERAL_PATHSPECS: "1" }, trim: false },
+    );
+    for (const file of listed.split("\0").filter(Boolean)) found.add(file);
+  }
+  return found;
 }
 
 /** The submodules the index at `cwd` names, by path. */
@@ -429,6 +487,7 @@ async function gitlinks(cwd: string): Promise<string[]> {
  * not read, so a submodule nobody could read is never taken as none.
  */
 async function checkedOutSubmodules(cwd: string): Promise<string[]> {
+  if (cloneAround(cwd)) return checkedOutInClone(cwd);
   const listed = await git(cwd, ["submodule", "status", "--recursive"], { trim: false });
   return listed
     .split("\n")
@@ -441,6 +500,17 @@ async function checkedOutSubmodules(cwd: string): Promise<string[]> {
     });
 }
 
+/** `checkedOutSubmodules` for a task's clone, whose submodules only their kept settings may read (`cloneCommands.ts`). */
+async function checkedOutInClone(cwd: string): Promise<string[]> {
+  const found: string[] = [];
+  const whole = (dir: string, args: string[]) => git(dir, args, { trim: false });
+  for (const { path } of await innerCheckouts(whole, cwd)) {
+    const inner = await checkedOutInClone(join(cwd, path));
+    found.push(path, ...inner.map((below) => `${path}/${below}`));
+  }
+  return found;
+}
+
 /**
  * Checks out each submodule the packing side had checked out, at the
  * commit the tree names, and throws unless every one is there: a move
@@ -450,17 +520,19 @@ async function checkOutSubmodules(cwd: string, manifest: MoveManifest): Promise<
   if (!manifest.submodules?.length) return;
   const wanted = manifest.submodules;
   const top = (await gitlinks(cwd)).filter((path) => wanted.includes(path));
-  await git(cwd, ["submodule", "update", "--init", "--recursive", "--", ...top]).catch(
-    (caught: unknown) => {
-      throw new Error(
-        `A submodule of the moved work could not be checked out here: ${caught instanceof Error ? caught.message : String(caught)}`,
-      );
-    },
-  );
+  // Git keeps a submodule's address in the settings of the repository it is in, so a clone's
+  // own are used: the task goes on, and its container opens, only once its work is unpacked.
+  const submodule = (args: string[]) =>
+    git(cwd, ["submodule", ...args], { cloneOwnSettings: true });
+  await submodule(["update", "--init", "--recursive", "--", ...top]).catch((caught: unknown) => {
+    throw new Error(
+      `A submodule of the moved work could not be checked out here: ${caught instanceof Error ? caught.message : String(caught)}`,
+    );
+  });
   const here = await checkedOutSubmodules(cwd);
   const missing = manifest.submodules.find((path) => !here.includes(path));
   if (missing) throw new Error(`The moved work's submodule ${missing} is not checked out here.`);
-  if (await git(cwd, ["submodule", "status", "--recursive"]).then((out) => /^[+U]/m.test(out)))
+  if (await submodule(["status", "--recursive"]).then((out) => /^[+U]/m.test(out)))
     throw new Error("A submodule of the moved work is not at the commit that left.");
 }
 
@@ -484,16 +556,12 @@ const DIFF = [
  */
 async function treesOf(cwd: string): Promise<{ indexTree: string; workTree: string }> {
   const indexTree = await git(cwd, ["write-tree"]);
-  const gitDir = await git(cwd, ["rev-parse", "--absolute-git-dir"]);
-  const scratch = join(gitDir, `infinitary-move-index-${process.pid}-${Date.now()}`);
-  try {
+  return withScratchIndex(cwd, async (scratch) => {
     const env = { GIT_INDEX_FILE: scratch };
     await git(cwd, ["read-tree", indexTree], { env });
     await git(cwd, ["add", "--all", "--", "."], { env });
     return { indexTree, workTree: await git(cwd, ["write-tree"], { env }) };
-  } finally {
-    await rm(scratch, { force: true });
-  }
+  });
 }
 
 async function entryOf(area: MoveEntry["area"], root: string, path: string): Promise<MoveEntry> {

@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -114,6 +114,63 @@ describe("a page's saved start", () => {
     expect(log.split("\n")[0]).toBe(realpathSync(folders));
     starts.stop("t1");
     await expect.poll(() => probeLoopback("127.0.0.1", port), { timeout: 5_000 }).toBe("refused");
+  });
+
+  // INF-18976's goal: "Every crew command enters the container ... page starts" among them.
+  it("starts a contained task's server in its container and waits for it there, never on this computer", async () => {
+    const folders = scratchDir("infinitary-page-starts-");
+    const enter = join(folders, "enter");
+    writeFileSync(enter, '#!/bin/sh\necho entered\nexec /bin/sh "$@"\n', { mode: 0o755 });
+    const probed: number[] = [];
+    const starts = new PageStarts({
+      folderOf: (taskId) => join(folders, taskId),
+      enterOf: (taskId) => (taskId === "t1" ? enter : undefined),
+      // This computer's own port answers, which must not count for the container's page.
+      probe: async () => "answered",
+      inside: async (taskId) =>
+        taskId === "t1"
+          ? {
+              probe: async (_host, port) => {
+                probed.push(port);
+                return probed.length > 2 ? "answered" : "refused";
+              },
+              connect: () => {
+                throw new Error("a start opens no connection");
+              },
+            }
+          : undefined,
+    });
+    started.push(starts);
+    const target = answerTarget("http://127.0.0.1:5173/");
+    if (!target) throw new Error("no target");
+    const start = startFor(5173, "sleep 10", 9_000, folders);
+    expect((await starts.run("t1", start, target)).kind).toBe("answered");
+    expect(probed).toEqual([5173, 5173, 5173]);
+    expect(readFileSync(join(folders, "t1", PAGE_START_LOG), "utf8")).toContain("entered");
+    expect((await starts.run("t2", start, target)).kind).toBe("answered");
+    expect(probed).toHaveLength(3);
+    expect(readFileSync(join(folders, "t2", PAGE_START_LOG), "utf8")).not.toContain("entered");
+  });
+
+  // The review of INF-18976: a page start of a task whose container is gone must not run here.
+  it("runs nothing on this computer while its task's container is not open, and says why", async () => {
+    const folders = scratchDir("infinitary-page-starts-");
+    const starts = new PageStarts({
+      folderOf: (taskId) => join(folders, taskId),
+      enterOf: () => {
+        throw new Error("the container is not open");
+      },
+    });
+    started.push(starts);
+    const target = answerTarget("http://127.0.0.1:5173/");
+    if (!target) throw new Error("no target");
+    const ran = join(folders, "ran");
+    const log = join(folders, "t1", PAGE_START_LOG);
+    expect(
+      await starts.run("t1", startFor(5173, `touch '${ran}'`, 9_000, folders), target),
+    ).toEqual({ kind: "failed", exit: null, log });
+    expect(existsSync(ran)).toBe(false);
+    expect(readFileSync(log, "utf8")).toContain("the container is not open");
   });
 
   it("lives through its crewmate's turn when its browser stops, and stops at the turn's end", async () => {

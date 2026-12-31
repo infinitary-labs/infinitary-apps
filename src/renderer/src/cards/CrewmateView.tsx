@@ -8,6 +8,7 @@ import {
   elapsedWords,
   CREWMATE_WORDS as WORDS,
 } from "@shared/crewTranscript";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
 import { messagePicturesGo, picturesBytes, toTurnFile } from "@shared/pictureSets";
@@ -44,7 +45,7 @@ import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
-import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import { type CrewState, crewStateOf, liveHidden, liveWords, runningCalls } from "./crewmateState";
 import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { privateSitesNow } from "./privateSitesView";
 import { RecordPaneChrome } from "./RecordPaneChrome";
@@ -549,7 +550,8 @@ const Composer = memo(function Composer({
             </span>
           )}
           <span className="to" data-crew-sends="">
-            {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo} ·{" "}
+            {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo}
+            {FACT_GAP}
             <KeyCap>{thisDesktop().mac ? "↩" : "Enter"}</KeyCap>
           </span>
         </div>
@@ -740,7 +742,7 @@ export function CrewmateView({
           lines={lines}
           earlier={transcript.earlier}
           running={running}
-          live={words}
+          live={{ text: words, hidden: liveHidden(live) }}
           opened={opened}
           onStage={onStage}
           onToggle={toggle}

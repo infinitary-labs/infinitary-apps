@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  type Arm,
   BASE_BEFORE,
   BRIEF_LINE,
   caseFor,
@@ -144,6 +143,21 @@ describe("the task-restart score", () => {
     expect(scoreRestart(meta(true), ran(accepted), review)).toMatchObject({
       pass: false,
       failures,
+    });
+  });
+  // INF-21966: a builder leaves out the versions, and the app fills them in.
+  it("scores a story that names no version as the app fills it in", () => {
+    const bare = paired.views.map((view) => ({
+      ...view,
+      before: view.before.map(({ captureHead: _, ...kept }) => kept),
+      after: view.after.map(({ captureHead: _, ...kept }) => kept),
+    }));
+    const unnamed = { base: undefined, head: undefined, views: bare };
+    expect(scoreRestart(meta(true), ran(unnamed), review)).toMatchObject({
+      pass: true,
+      reachedStory: true,
+      pairedAtVersions: true,
+      refusals: 1,
     });
   });
   it("fails a seen case a reviewer finds missing a view", () => {

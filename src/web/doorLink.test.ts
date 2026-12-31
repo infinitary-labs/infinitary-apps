@@ -1,4 +1,5 @@
 import { FRAME_REFUSAL } from "@shared/connection";
+import { LOST_ANSWER } from "@shared/lostAnswer";
 import { PROTOCOL_VERSION } from "@shared/protocolVersion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readStaged, StagedTexts } from "../core/connection/stagedText";
@@ -111,6 +112,7 @@ async function connected(
     onDropped: () => {},
     onEnding: () => {},
     onControlOff: () => {},
+    notSent: () => "Not sent: Studio is out of reach",
   });
   link.start();
   await vi.waitFor(() => expect(Socket.newest).not.toBe(before));
@@ -235,6 +237,27 @@ describe("a request past half a frame, from a paired browser", () => {
   });
 });
 
+// INF-19703's ask: "Once the app answers a write as saved ... that write is on disk and survives a power cut".
+describe("a change a paired browser made, whose save the disk did not confirm", () => {
+  it("is answered as made, and the window is told", async () => {
+    const heard: [string, unknown][] = [];
+    const { link, socket } = await connected([], (channel, payload) =>
+      heard.push([channel, payload]),
+    );
+    const change = async (answer: object) => {
+      const asked = link.invoke("inf:converse", [{ text: "Move the launch to Friday." }]);
+      socket.tell({ t: "result", id: JSON.parse(socket.sent.at(-1) ?? "{}").id, ...answer });
+      return asked;
+    };
+    expect(await change({ ok: true, value: { ok: true } })).toEqual({ ok: true });
+    expect(heard).toEqual([]);
+    expect(await change({ ok: true, value: { ok: true }, unconfirmed: true })).toEqual({
+      ok: true,
+    });
+    expect(heard).toEqual([["inf:save:unconfirmed", {}]]);
+  });
+});
+
 // From the same review (its call-frame-breaks-a-long-list finding): the page tells the first mate it reads such a frame.
 describe("a call's voice while a long list is on its way to a paired browser", () => {
   it("is heard at once, and the list comes whole", async () => {
@@ -255,5 +278,38 @@ describe("a call's voice while a long list is on its way to a paired browser", (
       ["inf:call:live", voice],
       ["inf:cards", cards],
     ]);
+  });
+});
+
+/**
+ * The saved answer on a press made during a drop, "Refuse it at the press, with
+ * words. Nothing lands late.", for the window a browser shows.
+ */
+describe("a change asked by a paired browser's page", () => {
+  const requests = (socket: Socket) =>
+    socket.sent.filter((text) => text.includes("inf:cards:close"));
+
+  it("is refused while the connection is down, and never sent once it is back", async () => {
+    const { link, socket } = await connected();
+    const { socket: next } = await socket.dropped();
+    await expect(link.ask("inf:cards:close", ["c1"])).rejects.toThrow(
+      "Not sent: Studio is out of reach",
+    );
+    const read = link.ask("inf:cards:list", []);
+    read.catch(() => {});
+    next.welcome(7, "replay");
+    expect(next.sent.some((text) => text.includes("inf:cards:list"))).toBe(true);
+    expect(requests(next)).toEqual([]);
+  });
+
+  it("is a lost answer when the connection goes before it came, sent once and never again", async () => {
+    const { link, socket } = await connected();
+    const asked = link.ask("inf:cards:close", ["c1"]);
+    const lost = expect(asked).rejects.toMatchObject({ name: LOST_ANSWER });
+    expect(requests(socket)).toHaveLength(1);
+    const { socket: next } = await socket.dropped();
+    await lost;
+    next.welcome(7, "replay");
+    expect(requests(next)).toEqual([]);
   });
 });

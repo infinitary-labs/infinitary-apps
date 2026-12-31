@@ -12,6 +12,7 @@ import {
   loadOrders,
   loadPriority,
   NORMAL_PRIORITY,
+  runsNoCommand,
 } from "@shared/load";
 import {
   memoryHeld,
@@ -526,6 +527,11 @@ export class LoadLine {
     this.front.levelsArrived();
   }
 
+  /** Whether the line has no reading recent enough to admit anything by. */
+  get unread(): boolean {
+    return this.observation() === undefined;
+  }
+
   get active(): boolean {
     return this.held.length > 0;
   }
@@ -751,9 +757,14 @@ export class LoadLine {
     if (this.held.length) this.reconsider();
   }
 
-  /** Live declared command groups, including ones awaiting admission; no resource sampling. */
+  /**
+   * Tasks with a declared command group, including ones awaiting admission; no resource
+   * sampling. An admitted container is no command (`runsNoCommand`).
+   */
   taskIds(): string[] {
-    return [...new Set(this.held.map((held) => held.taskId))];
+    return [
+      ...new Set(this.held.filter((held) => !runsNoCommand(held)).map((held) => held.taskId)),
+    ];
   }
 
   snapshot(): LoadSnapshot {
@@ -783,6 +794,7 @@ export class LoadLine {
     const order = this.ordered(levels, holdings);
     const place = new Map(order.map((held, index) => [held.id, index]));
     const level = (held: Held) => levelFacts(levels.get(held.taskId) ?? NORMAL_LEVEL);
+    const container = (held: Held) => (held.container ? { container: true as const } : {});
     const diskOf = (held: Held) => {
       const free = this.diskHeld.get(held.id);
       return free === undefined ? {} : { diskFreeBytes: free };
@@ -797,6 +809,7 @@ export class LoadLine {
             id: held.id,
             taskId: held.taskId,
             demand: held.demand,
+            ...container(held),
             state: held.state,
             ahead: 0,
             ...level(held),
@@ -812,6 +825,7 @@ export class LoadLine {
             id: held.id,
             taskId: held.taskId,
             demand: held.demand,
+            ...container(held),
             state: held.state,
             ahead: this.aheadOf(held, levels, holdings),
             ...level(held),
@@ -831,6 +845,7 @@ export class LoadLine {
           id: held.id,
           taskId: held.taskId,
           demand: held.demand,
+          ...container(held),
           state: held.state,
           ahead,
           ...level(held),

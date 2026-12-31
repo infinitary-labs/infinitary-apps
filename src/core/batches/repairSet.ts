@@ -12,6 +12,7 @@ import {
   type BatchTrial,
   repairTrialOf,
 } from "@shared/batches";
+import { sameCommitWords } from "./commitWords";
 
 /**
  * The declared fixes (`repairSet.fixes`) an approved change carries: its own
@@ -487,7 +488,7 @@ export function fixLeft(record: BatchRecord): string | undefined {
  * Whether the open batch's early run with its declared fix (`repairSet.fixes[].trial`) still
  * answers the batch as it stands: held for its checks at its version, with no rerun declared
  * passed there and no merge sent, and carrying the same members, at the same versions and
- * words, as the run was combined from. Otherwise the batch combines as it would without one.
+ * commit words, as the run was combined from. Otherwise the batch combines as it would without one.
  */
 export function trialStands(record: BatchRecord): boolean {
   const open = record.open;
@@ -501,11 +502,7 @@ export function trialStands(record: BatchRecord): boolean {
     held.every((member, at) => {
       const now = open.members[at];
       return (
-        now?.taskId === member.taskId &&
-        now.head === member.head &&
-        now.title === member.title &&
-        now.squashSubject === member.squashSubject &&
-        now.body === member.body
+        now?.taskId === member.taskId && now.head === member.head && sameCommitWords(now, member)
       );
     })
   );

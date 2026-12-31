@@ -5,8 +5,11 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { CLAUDE_FOLDER_FILE, MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import { HOME_ADDRESSES_FILE, JoinedHome } from "../devices/joinedHome";
 import { DISPLAY_KEY_FILE, isDisplayKeyPart } from "../displayKey";
+import { endEveryContainer } from "../environments/computerEnvironments";
+import { ENVIRONMENTS_DIR } from "../environments/environmentFolders";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
 import { removeUnlocking } from "../removePastRefusals";
+import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import { STANDBY_DIR } from "../standby/keeper";
 import { holdsUnmergedWork } from "../workspace/unmergedWork";
 import {
@@ -53,6 +56,10 @@ import { WorkingCopies } from "./workingCopies";
  * accounts' records in a folder at the data folder's root
  * (`LEFT_CLAUDE_ACCOUNTS`) for the run: until then the removal has not
  * finished, and the agent stays to finish it.
+ *
+ * The containers its tasks ran in go first, while the folder still says which
+ * app they are of. A container app that does not answer leaves the removal
+ * unfinished, with what the driver kept of them.
  *
  * What stays in the folder while a removal has not finished, or while
  * unmerged work is kept: the note of which home removed it (`left.json`,
@@ -194,7 +201,12 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   }
   // Before its account's folder goes with the rest.
   const claude = await claudeLogin(dataDir, options.signOutClaude);
+  const environments = join(dataDir, ENVIRONMENTS_DIR);
+  if (await endEveryContainer({ dataDir, log: (line) => console.warn(`[work] ${line}`) }))
+    await remove(environments);
+  else unremoved.push(environments);
   for (const folder of ALWAYS) await remove(join(dataDir, folder));
+  for (const left of workSecretRunsLeft(dataDir, workSecretRunsDir(dataDir))) await remove(left);
   if (kept.length === 0) {
     for (const folder of CLONES) await remove(join(dataDir, folder));
     await remove(copies.worktreesDir);

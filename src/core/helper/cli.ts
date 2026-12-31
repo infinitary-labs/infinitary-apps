@@ -58,6 +58,7 @@ import {
   startInBackground,
   stopUnjoinedTask,
 } from "./background";
+import { carriedProxy } from "./carriedProxy";
 import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
@@ -566,6 +567,7 @@ async function runCommand(
                 startInBackground(background, {
                   launcher: launcher ?? context.launcher,
                   env: context.backgroundEnv,
+                  proxy: carriedProxy(context.env),
                   app,
                 }),
               // Finding its home again stops the run the background started first.
@@ -783,6 +785,7 @@ async function runCommand(
         unitsDir: userUnitsDir(context.env, context.homeDir),
         launcher: fetchedLauncher(copy) ?? context.launcher,
         env: context.backgroundEnv,
+        proxy: carriedProxy(context.env),
         ...manager,
       });
       const started = startHelper({
@@ -806,7 +809,14 @@ async function runCommand(
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
         ...(context.gitHelper ? { gitHelper: context.gitHelper } : {}),
         ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
-        ...(context.appGit ? { commandFolders: appCommandFolders(context.appGit) } : {}),
+        ...(context.appGit
+          ? {
+              commandFolders: appCommandFolders(context.appGit),
+              resourcesDir: context.appGit.packaged
+                ? context.appGit.resourcesDir
+                : context.appGit.appDir,
+            }
+          : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
         ...(context.standbyLock ? { standbyLock: context.standbyLock } : {}),
         ...(context.awake ? { awake: context.awake } : {}),

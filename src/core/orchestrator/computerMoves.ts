@@ -14,7 +14,7 @@ import {
   verbatim,
 } from "@shared/i18n/said";
 import { failureLine, failureSaid, SaidError } from "@shared/i18n/saidError";
-import type { LeftoversReport } from "@shared/leftoverPrograms";
+import { type LeftoversReport, reportsAnything } from "@shared/leftoverPrograms";
 import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
 import { agoWords, leftBehindSaid, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -51,11 +51,14 @@ import { conversationOf } from "../session/tokenFile";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
+import { provisionTaskTemp } from "../tasks/taskTemp";
 import { installSaid } from "../workspace/installText";
 import type { LandingRefusal } from "../workspace/landingRehearsal";
 import { defaultTaskBranch } from "../workspace/taskBranches";
+import { bringTaskBranch } from "../workspace/taskClone";
 import { type MovedFolders, packHomeCopy, packWork, unpackWork } from "../workspace/workMove";
 import type { DependencyInstall } from "../workspace/workspaceService";
+import { pathExists } from "../workspace/worktreeLink";
 import { ANSWER_BOUND, ComputerMoveEligibility } from "./computerMoveEligibility";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { type MovePath, outcomeKind } from "./moveCrossing";
@@ -480,6 +483,10 @@ export class ComputerMoves {
     return this.eligibility.moveBlocker(record, replacing)?.();
   }
 
+  private prepareReturnedFiles<T>(taskId: string, restore: () => Promise<T>): Promise<T> {
+    return this.options.prepareReturnedFiles?.(taskId, restore) ?? restore();
+  }
+
   private localMoveFolders(taskId: string): MovedFolders {
     const paths = this.options.paths;
     return {
@@ -674,6 +681,9 @@ export class ComputerMoves {
       );
       return false;
     }
+    // A quit ends the question to a container app here, which then reads as missing: the move waits
+    // for the next launch, which gives its stay back.
+    if (this.host.disposed()) return false;
     if (stands === "unread") {
       this.waitsForAnswer(
         taskId,
@@ -738,7 +748,8 @@ export class ComputerMoves {
           const home = await machines?.homeCopy?.(taskId);
           if (!home) throw new SaidError(saidPart("crewmateMoveHoldsNone"));
           if (home.head !== away.head) throw new SaidError(saidPart("crewmateMoveCommitChanged"));
-          if (move.to !== RUNS_ON_THIS_MAC)
+          if (move.to !== RUNS_ON_THIS_MAC) {
+            await this.prepareReturnedFiles(taskId, async () => {});
             await packHomeCopy(
               home.repoDir,
               home.head,
@@ -746,10 +757,13 @@ export class ComputerMoves {
               this.localMoveFolders(taskId),
               pack,
             );
+          }
           out = { head: home.head, branch: home.branch, repoDir: home.repoDir };
         } else if (move.from === RUNS_ON_THIS_MAC) {
+          const cwd = record.worktreeDir || "";
+          await bringTaskBranch(cwd, { whole: true });
           const { manifest } = await packWork(
-            record.worktreeDir || "",
+            cwd,
             record.branch || "",
             this.localMoveFolders(taskId),
             pack,
@@ -781,7 +795,7 @@ export class ComputerMoves {
       if (move.to === RUNS_ON_THIS_MAC) {
         const model = this.eligibility.modelOfTask(record);
         const selecting = model
-          ? this.options.accounts?.selectForSpawn(taskId, model.provider)
+          ? this.options.accounts?.selectForSpawn(taskId, model.provider, { model: model.id })
           : undefined;
         accountId = selecting instanceof Promise ? await selecting : selecting;
         if (model && this.options.accounts && !accountId)
@@ -798,11 +812,15 @@ export class ComputerMoves {
           preparedPublicationRemote(record),
           { moving: out.branch },
         );
+        // Marked before its handed files arrive: a temporary folder that already
+        // holds files is never taken as the app's, so the close would leave it.
+        provisionTaskTemp(join(this.options.paths.crewmatesDir, taskId));
         // Its folders here are already the ones a move off a computer out of reach carries.
-        if (!away) {
+        await this.prepareReturnedFiles(taskId, async () => {
+          if (away) return;
           const arrived = await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));
           if (arrived.created) this.options.gitCreated?.carryCreated(taskId, arrived.created);
-        }
+        });
         cwd = workspace.cwd;
         branch = workspace.branch;
       } else {
@@ -913,7 +931,7 @@ export class ComputerMoves {
       this.options.tasks.get(taskId)?.backlogSince == null &&
       this.host.runtime(taskId)?.turn.stage !== "stopped" &&
       !this.host.laneHeld(taskId) &&
-      this.options.inbox.stuck(taskId) === undefined
+      this.options.inbox.holds.stuck(taskId) === undefined
     );
   }
 
@@ -1210,7 +1228,10 @@ export class ComputerMoves {
     this.clearingMoves.add(taskId);
     try {
       if (move.from === RUNS_ON_THIS_MAC) {
-        if (move.fromDir && existsSync(move.fromDir))
+        const left = await this.options.leftovers?.leave?.(taskId);
+        if (left && reportsAnything(left))
+          this.tellLeftComputer(taskId, RUNS_ON_THIS_MAC, left, String(move.at));
+        if (move.fromDir && (await pathExists(move.fromDir)))
           await this.options.workspace.removeTaskWorktree({
             taskId,
             cwd: move.fromDir,

@@ -4,7 +4,7 @@ import {
   validationStateRevision,
 } from "@shared/liveValidation";
 import { isHostAssessment } from "@shared/planCritique";
-import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
+import { renderSavedAppToolMentions } from "../axi/appToolWords";
 import { NotOpenThere } from "../placed/crewMachines";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -195,16 +195,23 @@ export class ReviewReads {
       throw caught;
     });
     if (!facts) {
-      const kept = restarted ? renderKeptAppToolMentions(review.prompt) : "";
+      const kept = restarted ? renderSavedAppToolMentions(review.prompt) : "";
       return kept ? { text: kept } : undefined;
     }
     const previousRevision = review.delivery?.validationAssignment?.revision ?? 0;
+    // A later turn whose prompt came back unread has moved the record's head already, so the brief
+    // told this one only when it names it.
     if (
       firstAssignment &&
       !restarted &&
       facts.headSha === review.delivery?.headSha &&
       (previousRevision === 0 ||
-        validationRunForReview(builder.delivery?.liveValidation, facts.headSha, previousRevision))
+        validationRunForReview(
+          builder.delivery?.liveValidation,
+          facts.headSha,
+          previousRevision,
+        )) &&
+      review.prompt.includes(facts.headSha)
     )
       return this.briefedRead(review, builder, facts);
     const approval = currentCarefulApproval(builder);
@@ -310,12 +317,10 @@ export class ReviewReads {
     facts: ReviewBriefFacts,
   ): ReviewServed | undefined {
     if (!review.intent) return undefined;
-    const joined = () =>
-      this.briefParts(review, builder, facts)
-        .parts.flatMap((part) => part.lines)
-        .join("\n");
-    // The commission kept the brief with its tool mentions unrendered; this turn reads its own words.
-    if (keepAppToolMentions(joined) !== review.prompt) return undefined;
+    const joined = this.briefParts(review, builder, facts)
+      .parts.flatMap((part) => part.lines)
+      .join("\n");
+    if (joined !== renderSavedAppToolMentions(review.prompt)) return undefined;
     return {
       read: reviewRead(this.briefParts(review, builder, facts), this.scoped(review, facts)),
     };

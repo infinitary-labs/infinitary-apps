@@ -1,7 +1,7 @@
-import type { DropTaskReview } from "@shared/cards";
 import { englishOf, type Said, said, saidLine } from "@shared/i18n/said";
 import type { TASK_CARD_VIA } from "@shared/provenance";
 import type { Reasoning } from "@shared/reasoning";
+import { isUnstartedWork } from "@shared/recordBarRule";
 import {
   DROP_BEFORE_START,
   DROP_WORDS,
@@ -11,6 +11,7 @@ import {
   sameDropReview,
 } from "@shared/recordDrop";
 import type { WorkShape } from "@shared/routingPolicy";
+import type { DropTaskReview } from "@shared/taskLifecycleOps";
 import {
   type BacklogStart,
   backlogActivitySaid,
@@ -28,13 +29,7 @@ import {
   startedOnActivity,
   UNQUEUED_ACTIVITY_SAID,
 } from "@shared/taskQueue";
-import {
-  CAPTAIN_PART_REF,
-  type CaptainPart,
-  type CrewStop,
-  crewStopSchema,
-  isUnstartedWork,
-} from "@shared/tasks";
+import { CAPTAIN_PART_REF, type CaptainPart, type CrewStop, crewStopSchema } from "@shared/tasks";
 import { START_GO_REF, type TaskEventActor } from "../storage/taskEventStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import {
@@ -45,6 +40,7 @@ import {
   triedBefore,
 } from "./roomRetry";
 import { START_AGAIN_KEY, TaskGraphRefusal } from "./taskGraph";
+import { runsInAsSaved } from "./taskRunsIn";
 import { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
 
@@ -758,6 +754,15 @@ export class TaskStarts {
     return this.writer.startGoAt(id);
   }
 
+  /**
+   * When the task's start was first tried since its last start began work (`dispatch`), or ever
+   * when none did. Each claim writes a go line (`claimForDispatch`), so a start tried again every
+   * minute without beginning anything leaves one a minute; only the first of them began the try.
+   */
+  firstTryAt(id: string, sinceBegan: number | undefined): number | undefined {
+    return this.writer.events.firstStartGoAfter(id, sinceBegan ?? Number.MIN_SAFE_INTEGER);
+  }
+
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */
   clearStartAttempt(id: string): void {
     if (!this.startAttempts.has(id)) return;
@@ -990,6 +995,8 @@ export class TaskStarts {
         status: "active",
         activity: "starting",
         gate: null,
+        // Settled in the write that begins the start: a started task's own answer is read, never its project's.
+        runsIn: runsInAsSaved(record, this.writer.repoOf(record)),
         startedAt: record.startedAt ?? at,
         updatedAt: at,
       });

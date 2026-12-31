@@ -1,5 +1,6 @@
 import type { FirstMates } from "@core/devices/firstMates";
 import { JoinedHome } from "@core/devices/joinedHome";
+import { endEveryContainer } from "@core/environments/computerEnvironments";
 import { workFromWindow } from "@core/helper/fromWindow";
 import { takeStopsLeftHere } from "@core/homeMove/leavingStops";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
@@ -205,16 +206,25 @@ export class ShellHome {
     } catch (error) {
       console.warn(`[shell] could not set the moved record aside: ${String(error)}`);
     }
-    // A move leaves each task's stops here for this computer's work to run
-    // (docs/leftover-programs.md, "A first mate's move"); the copy a
-    // takeover started from carried them, so a step-down leaves them aside.
-    if (aside && work && !handOver.steppedDown)
+    // A move leaves each task's stops here for this computer's work to run,
+    // and what its closes could not stop for the work to list
+    // (docs/leftover-programs.md, "A first mate's move"), and so does a
+    // step-down: the home that took over set them aside, since their
+    // commands were written for this computer ("A takeover").
+    if (aside && work)
       await takeStopsLeftHere(aside, work.dataDir, (line) => console.warn(`[shell] ${line}`)).catch(
         (error: unknown) =>
           console.warn(
             `[shell] the stops registered here stay with the moved record: ${String(error)}`,
           ),
       );
+    // Its tasks run on under the first mate that took over, in containers of their own, so nothing
+    // closes these. In a move each task left first, and its container with it.
+    if (userData && handOver.steppedDown)
+      await endEveryContainer({
+        dataDir: userData,
+        log: (line) => console.warn(`[shell] ${line}`),
+      });
     const joinedAt = this.host.now();
     this.host.firstMates.joinAsTop(handOver.grant, joinedAt, handOver.name);
     this.options.joined.keepHomeNumber(handOver.homeNumber);

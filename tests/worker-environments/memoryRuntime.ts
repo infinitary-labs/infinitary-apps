@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import type { Claim, Ledger, Mark } from "../../worker-environments/drivers/container/ledger.ts";
 import type {
   Found,
@@ -12,6 +14,7 @@ import { providerFailed } from "../../worker-environments/lib/protocol.ts";
 type Container = NewContainer & {
   handle: string;
   running: boolean;
+  paused?: boolean;
   startedAt?: string;
   removing?: true;
 };
@@ -19,7 +22,7 @@ type Container = NewContainer & {
 export type Event = {
   by: string;
   /** `answered` is written by a test, when a destroy has told its caller it is done. */
-  did: "create" | "start" | "remove" | "run" | "answered";
+  did: "create" | "start" | "pause" | "resume" | "remove" | "run" | "answered";
   handle: string;
 };
 
@@ -54,22 +57,24 @@ export class MemoryComputer {
   runtime(
     by: string,
     step: () => Promise<void> = async () => {},
-    more: Partial<Pick<Runtime, "isolation" | "wholeCpus">> & {
+    more: Partial<Pick<Runtime, "isolation" | "wholeCpus" | "sizeOf">> & {
       host?: Partial<RuntimeHost>;
       removing?: () => Promise<void>;
     } = {},
   ): Runtime {
     const saw = (did: Event["did"], handle: string) => this.events.push({ by, did, handle });
-    const found = ({ handle, labels, running, startedAt }: Container): Found => ({
+    const found = ({ handle, labels, running, paused, startedAt }: Container): Found => ({
       handle,
       labels,
       running,
+      ...(paused && { paused }),
       ...(startedAt && { startedAt }),
     });
     return {
       name: "docker",
       isolation: more.isolation ?? "container",
       wholeCpus: more.wholeCpus ?? false,
+      ...(more.sizeOf && { sizeOf: more.sizeOf }),
       host: async () => ({ ...HOST, ...more.host }),
       create: async (container) => {
         await step();
@@ -85,6 +90,24 @@ export class MemoryComputer {
         one.startedAt ??= "2026-12-26T00:00:00Z";
         saw("start", handle);
       },
+      pause: async (handle) => {
+        await step();
+        const one = this.#byHandle(handle);
+        saw("pause", handle);
+        if (one.paused) return;
+        if (!one.running) throw providerFailed("not running", true);
+        one.running = false;
+        one.paused = true;
+      },
+      resume: async (handle) => {
+        await step();
+        const one = this.#byHandle(handle);
+        saw("resume", handle);
+        if (one.running) return;
+        if (!one.paused) throw providerFailed("not paused", true);
+        one.running = true;
+        one.paused = false;
+      },
       inspect: async (name) => {
         await step();
         const one = this.containers.get(name);
@@ -96,9 +119,14 @@ export class MemoryComputer {
           .filter(({ labels }) => labels[label] === value)
           .map(found);
       },
-      run: async (handle, _script, _args): Promise<Output> => {
+      run: async (handle, _script, args = []): Promise<Output> => {
         await step();
-        if (!this.#byHandle(handle).running) throw providerFailed("not running", true);
+        const one = this.#byHandle(handle);
+        if (!one.running) throw providerFailed("not running", true);
+        // The one command that writes in a shared folder: the driver's look at who owns the file.
+        const [, back = ""] = args;
+        const mount = one.mounts.find(({ path }) => dirname(back) === path);
+        if (mount) writeFileSync(join(mount.source, basename(back)), "");
         saw("run", handle);
         return { code: 0, stdout: "", stderr: "" };
       },
@@ -112,7 +140,6 @@ export class MemoryComputer {
         this.containers.delete(one.name);
         saw("remove", handle);
       },
-      execArgs: () => [],
     };
   }
 
@@ -127,6 +154,10 @@ export class MemoryComputer {
       read: async (id) => {
         await step();
         return this.claims.get(id);
+      },
+      claimsOf: async (owner) => {
+        await step();
+        return [...this.claims.values()].filter((claim) => claim.owner === owner);
       },
       mark: async (id, mark, note = "") => {
         await step();

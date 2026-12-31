@@ -48,13 +48,13 @@ struct PhoneSettingsSheet: View {
     private enum Side: Hashable { case computer, phone }
 
     private enum Section: String, CaseIterable {
-        case computer, projects, intelligence, runbooks, usage, automation, integrations
+        case computer, projects, intelligence, runbooks, usage, automation, integrations, community
         case notifications, appearance, approvals, about
         var id: String { rawValue }
 
         var side: Side {
             switch self {
-            case .computer, .projects, .intelligence, .runbooks, .usage, .automation, .integrations: .computer
+            case .computer, .projects, .intelligence, .runbooks, .usage, .automation, .integrations, .community: .computer
             case .notifications, .appearance, .approvals, .about: .phone
             }
         }
@@ -70,6 +70,7 @@ struct PhoneSettingsSheet: View {
             case .usage: PhoneMessages.panelSettingsUsage()
             case .automation: PhoneMessages.panelSettingsAutomation()
             case .integrations: PhoneMessages.phoneSettingsIntegrations()
+            case .community: PhoneMessages.panelSettingsCommunity()
             case .notifications: PhoneMessages.phoneSettingsNotifications()
             case .appearance: PhoneMessages.phoneSettingsAppearance()
             case .approvals: PhoneMessages.phoneSettingsSecretsApprovals()
@@ -85,7 +86,7 @@ struct PhoneSettingsSheet: View {
             case .runbooks: .runbooks
             case .usage: .usage
             case .automation: .automation
-            case .computer, .integrations, .notifications, .appearance, .approvals, .about: nil
+            case .computer, .integrations, .community, .notifications, .appearance, .approvals, .about: nil
             }
         }
 
@@ -149,6 +150,8 @@ struct PhoneSettingsSheet: View {
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task { await session.follow { await google?.refresh() } }
         .task(id: watch) { await follow() }
+        // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
+        .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) + [settings.community.itemsReach] }, initial: true) { settings?.community.build() }
         // A page the computer stopped answering leaves the list, and the sheet with it.
         .onChange(of: shown) { _, shown in
             if let section, !shown.contains(section), !waiting(section) { path = []; settings?.closeRule(); self.section = nil }
@@ -162,7 +165,11 @@ struct PhoneSettingsSheet: View {
 
     @ViewBuilder private var content: some View {
         if let section {
-            if section.live == nil {
+            if section == .community {
+                if let community = settings?.community, let page = community.page {
+                    PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() }, back: back)
+                }
+            } else if section.live == nil {
                 page { own(section) }
             } else if let settings {
                 live(section, settings)
@@ -194,7 +201,7 @@ struct PhoneSettingsSheet: View {
         case .about:
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                 Text("Infinitary").font(PhoneFont.headline)
-                Text(PhoneMessages.phoneSettingsVersion(version: Self.version)).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted)
+                Text(PhoneMessages.phoneSettingsVersion(version: Self.version)).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     .accessibilityIdentifier("app-version")
                 if let privacy = URL(string: PhoneContract.privacyPolicyPage),
                    let store = URL(string: PhoneContract.appStorePage) {
@@ -240,7 +247,7 @@ struct PhoneSettingsSheet: View {
             if let pushes { PhonePushSection(session: session, pushes: pushes) }
         case .approvals:
             if let secrets, secrets.standing != .unavailable { approvals(secrets) }
-        case .projects, .intelligence, .runbooks, .usage, .automation:
+        case .projects, .intelligence, .runbooks, .usage, .automation, .community:
             EmptyView()
         }
     }
@@ -268,7 +275,7 @@ struct PhoneSettingsSheet: View {
             } else if let page = settings.automation {
                 PhoneAutomationView(page: page, settings: settings, open: { open(.rule($0)) }, review: { open(.review($0)) }, back: back)
             }
-        case .computer, .integrations, .notifications, .appearance, .approvals, .about:
+        case .computer, .integrations, .community, .notifications, .appearance, .approvals, .about:
             EmptyView()
         }
     }
@@ -321,13 +328,20 @@ struct PhoneSettingsSheet: View {
     /// long one wraps; between Back and the close button the bar would cut it short.
     private var title: String {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
-        return detail == nil ? section.title : ""
+        return detail == nil && sharedParent == nil ? section.title : ""
+    }
+
+    /// Where Back goes from a shared item's page or a file of it: the side it was opened from, or the item.
+    private var sharedParent: String? {
+        guard section == .community, let community = settings?.community, let item = community.page?.item else { return nil }
+        return community.file == nil ? item.back : item.name
     }
 
     /// Where Back goes, as the top bar names it: Settings or the section. From a page under a page it names
     /// nothing, and the bar reads plain Back.
     private var parent: String? {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
+        if let sharedParent { return sharedParent }
         guard let detail, let index = path.lastIndex(of: detail) else {
             return PhoneMessages.phoneCommonSettings()
         }
@@ -336,12 +350,16 @@ struct PhoneSettingsSheet: View {
 
     /// Back's spoken name: where it goes, or plain Back from a page under a page.
     private var backLabel: String {
-        guard detail != nil else { return PhoneMessages.phoneSettingsBack() }
+        guard detail != nil || sharedParent != nil else { return PhoneMessages.phoneSettingsBack() }
         return parent.map { PhoneMessages.phoneSettingsBackTo(place: $0) } ?? PhoneMessages.shellTopBarBack()
     }
 
     private func back() {
         settings?.problem = nil
+        if sharedParent != nil {
+            settings?.community.back()
+            return
+        }
         if let detail, let index = path.lastIndex(of: detail) {
             path.removeSubrange(index...)
         } else if !path.isEmpty {
@@ -362,8 +380,10 @@ struct PhoneSettingsSheet: View {
     }
 
     private var watch: Watch {
-        Watch(place: Place(section: section, detail: path.last),
-              settings: session.settingsRevision, work: section == .usage ? session.workRevision : 0)
+        // How a made item stands follows its share task, which nothing but the work itself tells of.
+        let works = section == .usage || section == .community && settings?.community.side == .mine
+        return Watch(place: Place(section: section, detail: path.last),
+                     settings: session.settingsRevision, work: works ? session.workRevision : 0)
     }
 
     /// Reads what the page under the top bar shows: at once as it opens, once after a burst of changes settles, and
@@ -375,8 +395,12 @@ struct PhoneSettingsSheet: View {
             try? await Task.sleep(for: .milliseconds(400))
             if Task.isCancelled { return }
         }
+        let opened = followed != place
         followed = place
+        // The public list is asked for once as the page opens; what changes on the computer reads its kept copy.
+        var fresh = opened
         await session.follow(poll: section?.readsEvery) {
+            if section == .community { await settings.community.read(fresh: fresh); fresh = false; return }
             guard let section else { await settings.refresh(); return }
             if let live = section.live { await settings.refresh(live) }
         }
@@ -459,6 +483,8 @@ struct PhoneSettingsSheet: View {
             case .runbooks: settings?.read == true && settings?.runbooks != nil
             case .usage: settings?.read == true && settings?.usage != nil
             case .automation: settings?.read == true && settings?.automation != nil
+            // Its links need no computer, so out of reach it waits for no reading.
+            case .community: settings?.community.page != nil && (settings?.read == true || session.contact != "in-reach")
             case .notifications: !session.isSample && pushes != nil
             case .approvals: secrets.map { $0.standing != .unavailable } ?? false
             case .computer, .appearance, .about: true
@@ -488,6 +514,7 @@ struct PhoneSettingsSheet: View {
         case .runbooks: settings?.runbooks?.summary ?? ""
         case .usage: settings?.usage?.summary ?? ""
         case .automation: settings?.automation?.summary ?? ""
+        case .community: settings?.community.page?.summary ?? ""
         case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google.flatMap { $0.rows.isEmpty ? nil : PhoneFormats.list($0.rows.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() }) } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
         }
     }
@@ -503,7 +530,7 @@ struct PhoneSettingsSheet: View {
     /// A section opened at a panel's word before its answer came: the computer's pages wait for the list's first reading,
     /// Integrations for the computer's connections. It leaves only once the answer says it is not there.
     private func waiting(_ section: Section) -> Bool {
-        section.live != nil ? settings?.read != true : section == .integrations && google?.read != true
+        section.live != nil || section == .community ? settings?.read != true : section == .integrations && google?.read != true
     }
 
     /// Shows the list, Your computer, or the section and page a panel named, as the captain's own taps there would.

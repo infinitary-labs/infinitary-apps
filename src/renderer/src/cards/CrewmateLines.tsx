@@ -1,15 +1,19 @@
 import {
   type CrewLine,
+  type CrewLive,
   type CrewPicture,
   type CrewPictureRef,
   type CrewResultText,
   diffWords,
   CREWMATE_WORDS as WORDS,
 } from "@shared/crewTranscript";
+import { FACT_GAP } from "@shared/factGap";
 import { type TaskFacts, taskChangeOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import type React from "react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { SecretText } from "../app/SecretText";
+import { useShellStore } from "../app/store";
 import { Button } from "../design";
 import { FactDot, PlanMark } from "../design/core/TaskFacts";
 import { useWindowedRows } from "../design/core/windowedRows";
@@ -62,9 +66,10 @@ function Line({
 }
 
 /**
- * A result's whole text, read once when its fold first opens, and a
- * picture, read once when its line first draws; each kept by task and ref
- * while the task's tab is open (`forgetCrewReads`).
+ * A result's whole text, read when its fold first opens and again each time
+ * the window caught up with its first mate (`caughtUp`), and a picture, read
+ * once when its line first draws; each kept while the task's tab is open
+ * (`forgetCrewReads`).
  */
 const resultTexts = new Map<string, Promise<CrewResultText | null>>();
 const pictures = new Map<string, Promise<CrewPicture | null>>();
@@ -78,9 +83,11 @@ export function forgetCrewReads(taskId: string): void {
 
 function useResultText(taskId: string, ref: string, open: boolean): CrewResultText | null {
   const [text, setText] = useState<CrewResultText | null>(null);
+  // A first mate that started again names its hidden secrets anew, so a text read before then can ask for none.
+  const caughtUp = useShellStore((s) => s.thisMac?.caughtUp ?? 0);
   useEffect(() => {
     if (!open) return;
-    const key = `${taskId}\n${ref}`;
+    const key = `${taskId}\n${ref}\n${caughtUp}`;
     let read = resultTexts.get(key);
     if (!read) {
       read = window.infinitary.tasks.crewmateResult(taskId, ref).catch(() => null);
@@ -93,7 +100,7 @@ function useResultText(taskId: string, ref: string, open: boolean): CrewResultTe
     return () => {
       live = false;
     };
-  }, [taskId, ref, open]);
+  }, [taskId, ref, open, caughtUp]);
   return open ? text : null;
 }
 
@@ -185,8 +192,26 @@ function ToolLine({
       >
         <span className="fm-crew-call">
           <span className="name">{line.name}</span>
-          {line.target && <span className="target">({line.target})</span>}
-          {line.reading && <span className="reading">{line.reading}</span>}
+          {line.target && (
+            <span className="target">
+              (
+              <SecretText
+                text={line.target}
+                hidden={line.hidden?.target}
+                from={{ taskId: taskId, id: `${line.id}:target` }}
+              />
+              )
+            </span>
+          )}
+          {line.reading && (
+            <span className="reading">
+              <SecretText
+                text={line.reading}
+                hidden={line.hidden?.reading}
+                from={{ taskId: taskId, id: `${line.id}:reading` }}
+              />
+            </span>
+          )}
         </span>
       </Line>
       <div
@@ -199,10 +224,18 @@ function ToolLine({
         </span>
         <div className="fm-crew-body">
           <span className="fm-crew-result" data-error={result?.error ? "" : undefined}>
-            {summary}
+            {summary && summary === result?.preview && !diff ? (
+              <SecretText
+                text={summary}
+                hidden={result.hidden}
+                from={{ taskId, id: `${line.id}:result` }}
+              />
+            ) : (
+              summary
+            )}
             {foldable && (
               <>
-                {summary ? " · " : ""}
+                {summary ? FACT_GAP : ""}
                 <Fold
                   open={open}
                   label={diff ? WORDS.open : more > 0 ? WORDS.moreLines(more) : WORDS.open}
@@ -217,7 +250,11 @@ function ToolLine({
                 // biome-ignore lint/suspicious/noArrayIndexKey: a diff's rows are its order.
                 <div key={index} data-diff={row.kind}>
                   {row.kind === "added" ? "+ " : row.kind === "removed" ? "- " : "  "}
-                  {row.text}
+                  <SecretText
+                    text={row.text}
+                    hidden={row.hidden}
+                    from={{ taskId, id: `${line.id}:diff:${index}` }}
+                  />
                 </div>
               ))}
               {diff.more > 0 && <div data-diff="more">{WORDS.moreLines(diff.more)}</div>}
@@ -225,7 +262,15 @@ function ToolLine({
           )}
           {open && !diff && whole && (
             <div className="fm-crew-out" data-crew-output="">
-              {whole.text}
+              <SecretText
+                text={whole.text}
+                hidden={whole.hidden}
+                from={{
+                  taskId,
+                  id: `${line.id}:output`,
+                  ...(result ? { result: result.ref } : {}),
+                }}
+              />
               {whole.cut > 0 && `\n${WORDS.cut(whole.cut)}`}
             </div>
           )}
@@ -243,10 +288,12 @@ function ToolLine({
 }
 
 function SentLine({
+  taskId,
   line,
   open,
   onToggle,
 }: {
+  taskId: string;
   line: Extract<CrewLine, { kind: "sent" }>;
   open: boolean;
   onToggle: () => void;
@@ -255,6 +302,7 @@ function SentLine({
   const end = line.text.indexOf("\n");
   const first = end < 0 ? line.text : line.text.slice(0, end);
   const folds = !captain && end >= 0;
+  const typed = captain && line.files !== undefined && line.words !== undefined;
   return (
     <Line
       line={line}
@@ -270,15 +318,15 @@ function SentLine({
           </span>
         )}
         <span data-crew-words="">
-          {captain && line.files && line.words !== undefined
-            ? line.words
-            : captain || open
-              ? line.text
-              : first}
+          <SecretText
+            text={typed ? (line.words ?? "") : captain || open ? line.text : first}
+            hidden={typed ? line.hidden?.words : line.hidden?.text}
+            from={{ taskId, id: `${line.id}:${typed ? "words" : "text"}` }}
+          />
         </span>
         {folds && (
           <>
-            {" · "}
+            {FACT_GAP}
             <Fold open={open} label={WORDS.open} onToggle={onToggle} />
           </>
         )}
@@ -351,7 +399,7 @@ export function CrewmateLines({
   lines: readonly CrewLine[];
   earlier: number;
   running: ReadonlySet<string>;
-  live: string;
+  live: { text: string; hidden?: CrewLive["hidden"] };
   opened: ReadonlySet<string>;
   /** The cards the stage holds now: an open card shows only where it is. */
   onStage: ReadonlySet<string>;
@@ -402,13 +450,15 @@ export function CrewmateLines({
           <div className="fm-crew-row" aria-hidden="true" style={{ height: rows.after }} />
         )}
       </div>
-      {live && (
+      {live.text && (
         <div className="fm-crew-row">
           <Line line={{ kind: "live", id: "live" }} mark={<Dot />} tone="hot">
             <SaidText
               className="fm-crew-said"
               data-crew-live=""
-              text={live}
+              text={live.text}
+              hidden={live.hidden}
+              from={{ taskId, id: "live" }}
               tail={<span className="fm-crew-caret" aria-hidden="true" />}
             />
           </Line>
@@ -437,15 +487,28 @@ const Row = memo(function Row({
       return (
         <Line line={line} mark={<Prompt />}>
           <span className="fm-crew-note">{WORDS.brief}</span>
-          {" · "}
+          {FACT_GAP}
           <Fold open={open} label={WORDS.open} onToggle={toggle(line.id)} />
-          {open && <div className="fm-crew-out">{line.text}</div>}
+          {open && (
+            <div className="fm-crew-out">
+              <SecretText
+                text={line.text}
+                hidden={line.hidden?.text}
+                from={{ taskId: taskId, id: `${line.id}:text` }}
+              />
+            </div>
+          )}
         </Line>
       );
     case "said":
       return (
         <Line line={line} mark={<Dot />}>
-          <SaidText className="fm-crew-said" text={line.text} />
+          <SaidText
+            className="fm-crew-said"
+            text={line.text}
+            hidden={line.hidden?.text}
+            from={{ taskId: taskId, id: `${line.id}:text` }}
+          />
         </Line>
       );
     case "tool":
@@ -459,7 +522,7 @@ const Row = memo(function Row({
         />
       );
     case "sent":
-      return <SentLine line={line} open={open} onToggle={toggle(line.id)} />;
+      return <SentLine taskId={taskId} line={line} open={open} onToggle={toggle(line.id)} />;
     case "plan": {
       // As the record counts a plan: a skipped item is not one to do.
       const done = line.items.filter((item) => item.state === "done").length;
@@ -468,15 +531,27 @@ const Row = memo(function Row({
         <Line line={line} mark={<Dot />}>
           <div className="fm-crew-block" data-crew-block="plan">
             <div className="k">
-              {total > 0 ? `${WORDS.plan} · ${done} of ${total}` : WORDS.progress}
+              {total > 0 ? `${WORDS.plan}${FACT_GAP}${done} of ${total}` : WORDS.progress}
             </div>
-            {line.text && <div className="ti">{line.text}</div>}
+            {line.text && (
+              <div className="ti">
+                <SecretText
+                  text={line.text}
+                  hidden={line.hidden?.text}
+                  from={{ taskId: taskId, id: `${line.id}:text` }}
+                />
+              </div>
+            )}
             {line.items.length > 0 && (
               <div className="items">
                 {line.items.map((item) => (
                   <div key={item.label} className="item" data-plan-item={item.state}>
                     <PlanMark state={item.state} />
-                    {item.label}
+                    <SecretText
+                      text={item.label}
+                      hidden={item.hidden}
+                      from={{ taskId, id: `${line.id}:${item.label}` }}
+                    />
                   </div>
                 ))}
               </div>
@@ -493,13 +568,27 @@ const Row = memo(function Row({
               {WORDS.report}
               {line.text !== line.summary && (
                 <>
-                  {" · "}
+                  {FACT_GAP}
                   <Fold open={open} label={WORDS.open} onToggle={toggle(line.id)} />
                 </>
               )}
             </div>
-            <div className="ti">{line.summary}</div>
-            {open && <div className="text">{line.text}</div>}
+            <div className="ti">
+              <SecretText
+                text={line.summary}
+                hidden={line.hidden?.summary}
+                from={{ taskId: taskId, id: `${line.id}:summary` }}
+              />
+            </div>
+            {open && (
+              <div className="text">
+                <SecretText
+                  text={line.text}
+                  hidden={line.hidden?.text}
+                  from={{ taskId: taskId, id: `${line.id}:text` }}
+                />
+              </div>
+            )}
           </div>
         </Line>
       );
@@ -512,9 +601,15 @@ const Row = memo(function Row({
           <div className="fm-crew-block" data-crew-block="card">
             <div className="k">
               {WORDS.card}
-              {card?.ending && ` · ${card.ending}`}
+              {card?.ending && `${FACT_GAP}${card.ending}`}
             </div>
-            <div className="ti">{line.title}</div>
+            <div className="ti">
+              <SecretText
+                text={line.title}
+                hidden={line.hidden?.title}
+                from={{ taskId: taskId, id: `${line.id}:title` }}
+              />
+            </div>
             {card && showable && (
               <div className="act">
                 <Button
@@ -554,7 +649,11 @@ const Row = memo(function Row({
                 label
               )}
               {label ? " " : ""}
-              {line.title}
+              <SecretText
+                text={line.title}
+                hidden={line.hidden?.title}
+                from={{ taskId: taskId, id: `${line.id}:title` }}
+              />
             </div>
             {checks && (
               <div className="item" data-crew-checks={checks.dot}>
@@ -582,7 +681,12 @@ const Row = memo(function Row({
       return (
         <Line line={line} mark={<Dot />} tone="danger">
           <span className="fm-crew-note">
-            {WORDS.failed} {line.text}
+            {WORDS.failed}{" "}
+            <SecretText
+              text={line.text}
+              hidden={line.hidden?.text}
+              from={{ taskId: taskId, id: `${line.id}:text` }}
+            />
           </span>
         </Line>
       );

@@ -6,14 +6,15 @@ import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { scratchDir } from "../helpers/scratchDirs";
 import { browserProbe } from "./browserProbe";
 import {
+  type EditorOnPage,
   type EditorPlace,
   editorPlaces,
   framedEditor,
   pageOfEditors,
-  readEditors,
+  READ_PAGE,
 } from "./editorPlaces";
 import { launchApp } from "./launch";
-import { closeSite } from "./taskBrowser";
+import { closeSite, onPage } from "./taskBrowser";
 
 /**
  * Whatever a person can type in on a page has a line of its own with a ref in
@@ -36,7 +37,8 @@ const IN_A_FILL = 50;
 const TYPED_IN =
   /^ *(?:editable text|textbox|searchbox|spinbutton|combobox) "Box (\d+)" \[(g\d+:e\d+)\]/gm;
 
-type Round = { read: string; filled: ReturnType<typeof readEditors>; readBack: string };
+type Probe = { browsers: TaskBrowsers };
+type Round = { read: string; filled: EditorOnPage[]; readBack: string };
 
 test("whatever takes typing has a ref that fills it, before the captain holds the page and once they hand it back", async ({
   browserName,
@@ -64,67 +66,84 @@ test("whatever takes typing has a ref that fills it, before the captain holds th
   const elsewhere = `http://localhost:${port}/framed`;
   const launched = await launchApp();
 
-  /** One page read, filled by each ref it gives and read again, in two rounds with a handback between. */
-  const fillByRefs = (page: number, typed: readonly (readonly [at: number, text: string])[][]) =>
-    launched.app.evaluate(
-      async ({ app, webContents }, input) => {
-        const { createRequire } = process.getBuiltinModule("node:module");
-        const require = createRequire(`${app.getAppPath()}/package.json`);
-        const { TaskBrowsers, createTaskBrowserHost } = require(input.bundle);
-        const browsers: TaskBrowsers = new TaskBrowsers({
+  await launched.app.evaluate(
+    ({ app }, input) => {
+      const { createRequire } = process.getBuiltinModule("node:module");
+      const require = createRequire(`${app.getAppPath()}/package.json`);
+      const { TaskBrowsers, createTaskBrowserHost } = require(input.bundle);
+      (globalThis as typeof globalThis & { __editorsProbe: Probe }).__editorsProbe = {
+        browsers: new TaskBrowsers({
           host: createTaskBrowserHost(),
           evidenceDir: () => input.dir,
-        });
-        try {
-          const crewmate = browsers.forTask("editors");
-          // A page reaches another server on this computer only once the crewmate opened it.
-          await crewmate.navigate({ url: input.elsewhere });
-          await crewmate.navigate({ url: input.url });
-          const shown = webContents.getAllWebContents().find((each) => each.getURL() === input.url);
-          const onPage = async (): Promise<Round["filled"]> => {
-            const documents = shown?.mainFrame.framesInSubtree ?? [];
-            const each = documents.map((frame) => frame.executeJavaScript(input.readEditors));
-            return (await Promise.all(each as Promise<Round["filled"]>[])).flat();
-          };
-          const read = async () => (await crewmate.inspect({ full: true })).text;
-          const found = await onPage();
-          const rounds: Round[] = [];
-          for (const texts of input.typed) {
-            if (rounds.length > 0) {
-              const handle = { session: browsers.session, generation: 1 };
-              await browsers.takeControl("editors", handle);
-              const returned = await browsers.returnControl("editors", handle);
-              if (!returned.ok) throw new Error("The page was not handed back.");
-            }
-            const outline = await read();
-            const named = [...outline.matchAll(new RegExp(input.typedIn, "gm"))];
-            const refs = new Map(named.map((match) => [Number(match[1]), match[2] as string]));
-            const fields = texts.flatMap(([at, text]) => {
-              const ref = refs.get(at);
-              return ref ? [{ ref, text }] : [];
-            });
-            for (let from = 0; from < fields.length; from += input.inAFill) {
-              const some = fields.slice(from, from + input.inAFill);
-              await crewmate.act({ action: "fill", fields: some });
-            }
-            rounds.push({ read: outline, filled: await onPage(), readBack: await read() });
-          }
-          return { found, rounds };
-        } finally {
-          browsers.closeAll();
+        }),
+      };
+    },
+    { bundle, dir },
+  );
+
+  type Step =
+    | { open: string[] }
+    | { fill: { ref: string; text: string }[] }
+    | { does: "read" | "hand back" | "close" };
+  /** One step in a page's browser, and what its crewmate reads after it. */
+  const take = (page: number, step: Step): Promise<string> =>
+    launched.app.evaluate(
+      async (_electron, { task, step }) => {
+        const { browsers } = (globalThis as typeof globalThis & { __editorsProbe: Probe })
+          .__editorsProbe;
+        const crewmate = browsers.forTask(task);
+        if ("open" in step) for (const url of step.open) await crewmate.navigate({ url });
+        else if ("fill" in step) await crewmate.act({ action: "fill", fields: step.fill });
+        else if (step.does === "close") return (await crewmate.close()).text;
+        else if (step.does === "hand back") {
+          const handle = { session: browsers.session, generation: 1 };
+          await browsers.takeControl(task, handle);
+          const returned = await browsers.returnControl(task, handle);
+          if (!returned.ok) throw new Error("The page was not handed back.");
         }
+        return (await crewmate.inspect({ full: true })).text;
       },
-      {
-        bundle,
-        dir,
-        url: `${siteUrl}${page}`,
-        elsewhere: `${elsewhere}?`,
-        typedIn: TYPED_IN.source,
-        typed,
-        inAFill: IN_A_FILL,
-        readEditors: `(${readEditors.toString()})()`,
-      },
+      { task: `editors-${page}`, step },
     );
+
+  /** One page read, filled by each ref it gives and read again, in two rounds with a handback between. */
+  const fillByRefs = async (
+    page: number,
+    typed: readonly (readonly [at: number, text: string])[][],
+  ) => {
+    const url = `${siteUrl}${page}`;
+    const editors = () => onPage(launched.app, url, READ_PAGE) as Promise<EditorOnPage[]>;
+    // A page reaches another server on this computer only once the crewmate opened it.
+    let read = await take(page, { open: [`${elsewhere}?`, url] });
+    // The app opens the built-in engine where Chrome does not start, which a Chrome trial must not pass for Chrome.
+    const builtIn = await launched.app.evaluate(
+      ({ webContents }, shown) =>
+        webContents.getAllWebContents().some((each) => each.getURL() === shown),
+      url,
+    );
+    expect(builtIn).toBe(process.env.INFINITARY_TASK_BROWSER_ENGINE !== "chrome");
+    const found = await editors();
+    const rounds: Round[] = [];
+    for (const texts of typed) {
+      if (rounds.length > 0) read = await take(page, { does: "hand back" });
+      const refs = new Map(
+        [...read.matchAll(TYPED_IN)].map((match) => [Number(match[1]), match[2]]),
+      );
+      const fields = texts.flatMap(([at, text]) => {
+        const ref = refs.get(at);
+        return ref ? [{ ref, text }] : [];
+      });
+      for (let from = 0; from < fields.length; from += IN_A_FILL)
+        await take(page, { fill: fields.slice(from, from + IN_A_FILL) });
+      rounds.push({
+        read,
+        filled: await editors(),
+        readBack: await take(page, { does: "read" }),
+      });
+    }
+    await take(page, { does: "close" });
+    return { found, rounds };
+  };
 
   const wrong: string[] = [];
   const untyped = new Set<string>();

@@ -118,14 +118,18 @@ for (const host of document.querySelectorAll("[data-shadow]")) {
 </script>`;
 }
 
-/** The other site's answer to a frame's address. */
+/** The other site's answer to a frame's address: the page around it asks what it holds by a message. */
 export function framedEditor(url: string): string {
-  return `<!doctype html><meta charset="utf-8">${STYLE}${decodeURIComponent(new URL(url, ELSEWHERE).search.slice(1))}`;
+  return `<!doctype html><meta charset="utf-8">${STYLE}${decodeURIComponent(new URL(url, ELSEWHERE).search.slice(1))}
+<script>addEventListener("message", async ({ ports }) => ports[0]?.postMessage(await ${READ_PAGE}));</script>`;
 }
 
+/** What the page itself says of one editor: whether typing goes into it, and the text it holds. */
+export type EditorOnPage = { at: number; takesTyping: boolean; text: string };
+
 /** What one document of the page says of each editor in it. Runs in the page, so it stands alone. */
-export function readEditors(): { at: number; takesTyping: boolean; text: string }[] {
-  const found: { at: number; takesTyping: boolean; text: string }[] = [];
+function readEditors(): EditorOnPage[] {
+  const found: EditorOnPage[] = [];
   const read = (root: Document | ShadowRoot): void => {
     for (const element of root.querySelectorAll<HTMLElement>("*")) {
       if (element.shadowRoot) read(element.shadowRoot);
@@ -148,3 +152,29 @@ export function readEditors(): { at: number; takesTyping: boolean; text: string 
   read(document);
   return found;
 }
+
+/**
+ * What the page and every frame in it say of their editors, for `onPage`
+ * (tests/e2e/taskBrowser.ts), which reads a page's own document alone on
+ * either engine.
+ */
+export const READ_PAGE = `(async function readPage() {
+  const frames = [];
+  const find = (root) => {
+    for (const element of root.querySelectorAll("*")) {
+      if (element.shadowRoot) find(element.shadowRoot);
+      if (element.localName === "iframe") frames.push(element);
+    }
+  };
+  find(document);
+  const own = (${readEditors.toString()})();
+  const framed = frames.map((frame) => {
+    if (frame.contentDocument) return frame.contentWindow.eval("(" + readPage + ")()");
+    const { port1, port2 } = new MessageChannel();
+    frame.contentWindow.postMessage("read", "*", [port2]);
+    return new Promise((done) => {
+      port1.onmessage = ({ data }) => done(data);
+    });
+  });
+  return [own, ...(await Promise.all(framed))].flat();
+})()`;

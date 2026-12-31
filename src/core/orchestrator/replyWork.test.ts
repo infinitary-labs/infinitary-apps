@@ -429,8 +429,10 @@ describe("a reply under a crewmate's card", () => {
       await settle();
       return h.turn();
     };
-    // The nudge and both of the first mate's wakes go out, then the app's own card.
-    for (const wait of [10, 20, 50]) expect(await at(minutes(wait))).toBe("its author's");
+    // The nudge starts a turn that answers nothing. Both of the first mate's wakes follow, then the app's own card.
+    expect(await at(minutes(10))).toBe("its author's");
+    await h.endTurn();
+    for (const wait of [20, 50]) expect(await at(minutes(wait))).toBe("its author's");
     expect(await at(minutes(80))).toBe("the captain's");
   });
 });

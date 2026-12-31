@@ -461,11 +461,11 @@ describe("waiting on you holds only what the captain can act on now", () => {
     const left = { awaiting: "answer", unanswered: true } as const;
     const { taskId: _task, ...standalone } = putAside(note);
     const step = task({ kind: "operation", requiredAction: stepOf("ready") });
-    const aside = task({ activity: "idle" });
+    const aside = task({ id: "t2", key: "SCR-2", status: "active", activity: "idle" });
     const board = { seq: 1, at: 1, projects: [], tasks: [step, aside], links: [] };
     const groups = (more: Partial<Card>) =>
       presentBoard(board, [
-        { ...standalone, ...more },
+        { ...standalone, id: "card-note", ...more },
         { ...readyMerge, id: "card-step", taskId: undefined, author: "firstmate", ...more },
         { ...putAside(readyMerge), taskId: aside.id, ...more },
       ]).tasks.map(nowGroupOf);

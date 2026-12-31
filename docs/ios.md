@@ -2217,7 +2217,7 @@ the card returns to its place in the stack,
 the draft returns,
 and a short notice where the captain is says the computer's words,
 a pill at the top of the tab or a line at the foot of the record or the Conversation,
-leaving after eight seconds or on a tap.
+leaving after eight seconds, the pill on a tap too.
 A change the computer made,
 though its disk did not confirm the save (`unconfirmed`,
 `docs/connection.md`,

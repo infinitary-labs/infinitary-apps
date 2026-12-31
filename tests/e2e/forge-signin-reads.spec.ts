@@ -671,6 +671,36 @@ test("a crewmate reads a failed job and downloads measurement evidence with the 
   ).toBe(false);
 });
 
+// Issue 3342: a project whose saved origin is the app's git endpoint address was read as a
+// plain git host, so the workflow reader answered unsupported.
+test("a crewmate reads a run of a project saved with the app's git endpoint address", async () => {
+  await arrange({ signedIn: true, endpointOrigin: true });
+  const headSha = git("-C", bare, "rev-parse", "main");
+  github.serveWorkflowEvidence(headSha);
+  const title = `meterlab ${WORKFLOW_EVIDENCE_MARKER}`;
+  await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
+  let id = "";
+  await expect
+    .poll(
+      async () => {
+        const task = (
+          await launched.page.evaluate(() => window.infinitary.tasks.board())
+        ).tasks.find((row) => row.title === title);
+        id = task?.id ?? "";
+        return task?.activity;
+      },
+      { timeout: 45_000 },
+    )
+    .toBe("idle");
+  const detail = await launched.page.evaluate(
+    (taskId) => window.infinitary.tasks.detail(taskId),
+    id,
+  );
+  expect(detail?.outcome).toContain(STUB_JOB_FAILURE_LINE);
+  expect(detail?.outcome).not.toContain("unsupported");
+  expect(github.requests()).toContain("GET /repos/octo/meterlab/actions/runs");
+});
+
 /**
  * Sends a crewmate to read the stand-in's running runs and answers its report, with the
  * runs the app then watches for it.

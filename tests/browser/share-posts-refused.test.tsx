@@ -14,7 +14,8 @@ import { openSize, openWindow } from "./window";
  * the first mate's computer would not make holds back no Create link pressed meanwhile, nor costs the link its preview.
  */
 
-const TITLE = "Pick the harbour's new light";
+const TITLE = "Checkout rounds tax twice";
+const PATH = "/Users/sam/Projects/print-shop/src/cart/checkout.ts";
 const REFUSED = "The switch could not be saved.";
 /** Well under what Create link waits for a picture that never comes (`LINK_PREVIEW_WAIT_MS`, 3 s). */
 const AT_ONCE = { timeout: 1_500 };
@@ -25,7 +26,7 @@ const pictureOf = (choices: ShareChoices) => `picture under ${choices.name ?? "n
  * picture of a named link until the test draws it.
  */
 async function openShare() {
-  const home = subscribed(await seededHome({ title: TITLE }));
+  const home = subscribed(await seededHome({ title: TITLE, path: PATH }));
   const bridge = fakeBridge(home);
   bridge.answer("inf:card-links:card", { shareable: true, closed: false });
   bridge.answer("inf:cards:seen-update", { ok: true });
@@ -33,9 +34,11 @@ async function openShare() {
     Answer<"inf:card-links:preview">,
     (...args: never[]) => unknown
   >;
-  bridge.answer("inf:card-links:preview", (cardId, choices, look) =>
-    built(cardId, choices, { ...look, style: "" }),
-  );
+  // The seed's core built the page before any choice; a name typed since comes back with it, as from the home.
+  bridge.answer("inf:card-links:preview", async (cardId, choices, look) => {
+    const answer = await built(cardId, null, { ...look, style: "" });
+    return answer.ok && choices ? { ...answer, preview: { ...answer.preview, choices } } : answer;
+  });
   const drawn = deferred<void>();
   bridge.answer("inf:card-links:post", async (_cardId, choices) => {
     if (choices.name) await drawn.promise;

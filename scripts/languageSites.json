@@ -824,6 +824,7 @@
           "ar-XB home/menu-keeps-rows",
           "ar-XB home/share-panel-named",
           "ar-XB home/share-panel-width",
+          "ar-XB home/share-posts-refused",
           "en-XA home/build-menu",
           "en-XA home/build-menu-older-home",
           "en-XA home/card-sections",
@@ -831,13 +832,15 @@
           "en-XA home/menu-keeps-rows",
           "en-XA home/share-panel-named",
           "en-XA home/share-panel-width",
+          "en-XA home/share-posts-refused",
           "pl home/build-menu",
           "pl home/build-menu-older-home",
           "pl home/card-sections",
           "pl home/card-viewport-height",
           "pl home/menu-keeps-rows",
           "pl home/share-panel-named",
-          "pl home/share-panel-width"
+          "pl home/share-panel-width",
+          "pl home/share-posts-refused"
         ],
         "issues": [
           "data-card-envelope horizontal overflow",

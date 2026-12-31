@@ -569,16 +569,18 @@ export class Inbox {
   private keepDeletedRequestIds(): void {
     const existing = this.deletedRequests();
     const added: DeletedRequestLine[] = [];
+    let hasRequestIds = false;
     for (const line of this.lines()) {
       if (line.type !== "event" || line.request_id === undefined) continue;
+      hasRequestIds = true;
       const sha256 = requestIdHash(line.request_id);
       if (existing.has(sha256)) continue;
       const entry: DeletedRequestLine = { sha256, id: line.id, at: line.at };
       existing.set(sha256, entry);
       added.push(entry);
     }
-    if (added.length === 0) return;
-    this.deletedRequestsLog().append(added);
+    if (!hasRequestIds) return;
+    this.deletedRequestsLog().append(added, true);
   }
 
   /** Only a genuinely missing file reads as absent; real I/O or permission errors propagate. */

@@ -655,7 +655,8 @@ export type IntegrationBinding = {
   /**
    * Removing deletes only local files (no remote sign-out to best-effort past):
    * a failure stops `IntegrationsService.remove` before clearing settings or
-   * references, so a paused connection is never left active with its files intact.
+   * references, so a paused connection is never left active when local removal
+   * fails.
    */
   localRemove?: true;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */

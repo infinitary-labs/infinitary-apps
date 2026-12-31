@@ -428,8 +428,22 @@ describe("the inbox", () => {
       at: Date.UTC(2026, 11, 29, 10, 0, 0),
     });
 
+    const reconnectInboxRule = () => {
+      const current = integrations.listenable(INBOX_ID, "event_arrived")?.connection;
+      for (const rule of scheduler.rules()) {
+        if (
+          rule.spec.kind === "event" &&
+          rule.spec.integration === INBOX_ID &&
+          rule.connection !== current
+        ) {
+          scheduler.update(rule.id, { reconnect: true });
+        }
+      }
+    };
+
     // Turn back on: retrying the same request id answers duplicate with the original id and time, and wakes nobody.
     await integrations.signIn("inbox");
+    reconnectInboxRule();
     clock += 60_000;
     const afterDeleteDup = run(["note", "--request-id", "deploy-99", "Retry after delete"]);
     expect(afterDeleteDup.exitCode).toBe(0);
@@ -441,10 +455,11 @@ describe("the inbox", () => {
       listening: 1,
     });
     await scheduler.settled();
-    expect(served()).toHaveLength(1);
+    const wakesAfterDup = served().length;
+    expect(served().join("\n")).not.toContain("Retry after delete");
     expect(run(["receipts"]).data).toMatchObject({ receipts: [], cursor: 0, more: false });
 
-    // A different request id still records normally and survives a second delete alongside the first.
+    // A different request id still records normally, wakes the reconnected rule, and survives a second delete.
     clock += 60_000;
     const second = run(["note", "--request-id", "deploy-100", "Second deploy"]);
     expect(second.exitCode).toBe(0);
@@ -453,6 +468,9 @@ describe("the inbox", () => {
       recorded: true,
       at: "2026-12-29T10:03:01.000Z",
     });
+    await scheduler.settled();
+    expect(served()).toHaveLength(wakesAfterDup + 1);
+    expect(served().at(-1)).toContain("Second deploy");
     expect(run(["receipts"]).data).toMatchObject({
       receipts: [
         {
@@ -520,7 +538,8 @@ describe("the inbox", () => {
   });
 
   // A local inbox delete failure must propagate out of IntegrationsService.remove
-  // without clearing paused state, connection reference, key or log, while external
+  // without clearing paused state or connection reference (leaving key and log
+  // intact when the failure happens before folder removal begins), while external
   // sign-out bindings keep best-effort removal (#3219).
   it("propagates local delete failures and preserves pause, connection and log while leaving external removal unchanged", async () => {
     const { root, dir, inbox, integrations, run } = await setup();

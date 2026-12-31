@@ -193,12 +193,65 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
       recorded: false,
       duplicate: true,
     });
+
+    // Retry resilience: if fsyncSync fails twice on delete, the next retry must still
+    // fsync the already-written digest before deleting the inbox folder.
+    const third = reopened.door.note({ text: "Retry fsync", requestId: "sync-req-3" });
+    expect(third.recorded).toBe(true);
+    let fsyncFailures = 0;
+    order.length = 0;
+    vi.mocked(fs.fsyncSync).mockImplementation((fd) => {
+      if (fsyncFailures < 2) {
+        fsyncFailures += 1;
+        order.push("fsync-fail");
+        throw Object.assign(new Error("EIO on fsync"), { code: "EIO" });
+      }
+      order.push("fsync");
+      return hooks.realFsync!(fd);
+    });
+    expect(() => reopened.delete()).toThrow("EIO");
+    expect(() => reopened.delete()).toThrow("EIO");
+    expect(existsSync(dir)).toBe(true);
+    reopened.delete();
+    expect(order).toEqual(["fsync-fail", "fsync-fail", "fsync", "rm-dir"]);
+    expect(existsSync(dir)).toBe(false);
+
+    // Existing 0644 ledger must be tightened to 0600 before appending new digests,
+    // without unlocking a read-only (0400) ledger.
+    const permInbox = open();
+    permInbox.turnOn();
+    const fourth = permInbox.door.note({ text: "Existing ledger perm", requestId: "sync-req-4" });
+    expect(fourth.recorded).toBe(true);
+    chmodSync(ledgerPath, 0o400);
+    const chmodSpy = vi.mocked(fs.chmodSync);
+    chmodSpy.mockClear();
+    expect(() => permInbox.delete()).toThrow();
+    expect(chmodSpy.mock.calls.some(([file]) => String(file) === ledgerPath)).toBe(false);
+    expect(statSync(ledgerPath).mode & 0o777).toBe(0o400);
+
+    chmodSync(ledgerPath, 0o644);
+    vi.mocked(fs.chmodSync).mockImplementation((file, mode) => {
+      if (String(file) === ledgerPath)
+        throw Object.assign(new Error("EIO on ledger chmod"), { code: "EIO" });
+      return hooks.realChmod!(file, mode);
+    });
+    expect(() => permInbox.delete()).toThrow("EIO");
+    expect(existsSync(dir)).toBe(true);
+    vi.mocked(fs.chmodSync).mockImplementation(hooks.realChmod!);
+    permInbox.delete();
+    expect(existsSync(dir)).toBe(false);
+    expect(statSync(ledgerPath).mode & 0o777).toBe(0o600);
   });
 
   // Appending a note or a batch of handled receipts must reuse the initial log read instead of
   // re-reading events.jsonl per append, while preserving torn-line separation (#3219).
   it("reads events.jsonl once per note or 100-item handled batch and preserves torn-line separation", () => {
     const { logPath, ledgerPath, inbox, open } = makeInbox();
+    // Pre-seed an existing retained ledger so zero-ledger-read checks observe real file state.
+    expect(inbox.door.note({ text: "pre-seed", requestId: "pre-seed-0" }).recorded).toBe(true);
+    inbox.delete();
+    inbox.turnOn();
+
     const seed = inbox.door.note({ text: "seed", requestId: "seed-0" });
     const baseItem = JSON.parse(hooks.realRead!(logPath, "utf8").trim()) as Record<string, unknown>;
     const count = 1000;
@@ -219,22 +272,17 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
       readSpy.mockClear();
       const result = fn();
       let activeReads = 0;
-      let activeBytes = 0;
       let ledgerReads = 0;
       for (let i = 0; i < readSpy.mock.calls.length; i++) {
         const target = String(readSpy.mock.calls[i]?.[0] ?? "");
         const returned = readSpy.mock.results[i];
-        const value = returned?.type === "return" ? returned.value : undefined;
-        const size =
-          typeof value === "string" || Buffer.isBuffer(value) ? Buffer.byteLength(value) : 0;
         if (target === logPath && returned?.type === "return") {
           activeReads += 1;
-          activeBytes += size;
-        } else if (target === ledgerPath && returned?.type === "return") {
+        } else if (target === ledgerPath) {
           ledgerReads += 1;
         }
       }
-      return { result, activeReads, activeBytes, ledgerReads };
+      return { result, activeReads, ledgerReads };
     };
 
     const unique = measure(() =>
@@ -242,6 +290,7 @@ describe("inbox fault consistency, sync ordering and read cost", () => {
     );
     expect(unique.result.recorded).toBe(true);
     expect(unique.activeReads).toBe(1);
+    expect(unique.ledgerReads).toBe(1);
 
     const activeDup = measure(() =>
       inbox.door.note({ text: "Duplicate note", requestId: "cost-unique" }),

@@ -15,6 +15,12 @@ import { INBOX_ID, Inbox } from "./inbox";
  * Exhaustively runs every length-4 sequence over 5 operations (5^4 = 625
  * sequences) against the real `Inbox` class on disk and checks the rule after
  * every step against an independent reference map.
+ *
+ * Rationale for bounded check over an abstract spec check: a standalone model
+ * checker would abstract away JSONL parsing, SHA-256 hashing, `AppendLog` sync
+ * and `0o600` file-mode checks; length 4 over all 5 operation kinds covers
+ * every reachable ordering (duplicate before/after delete, across two deletes,
+ * interleaved plain notes, and pause/restart) directly on the real `Inbox` code.
  */
 
 const BIN_DIR = resolve(__dirname, "../../../../resources/axi-bin");

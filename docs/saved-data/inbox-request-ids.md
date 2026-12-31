@@ -10,9 +10,8 @@ any real I/O or permission error propagates instead of confirming acceptance or 
 file mode `0600` is enforced before appending payload bytes,
 and a receipt-recording error inside `Scheduler.noteDecision` is warned separately without skipping later acknowledged runs or one-time rule retirement.
 `Inbox.binding()` declares `localRemove: true`,
-so a local deletion failure propagates out of `IntegrationsService.remove` and leaves pause state,
-connection reference,
-key and log intact while remote bindings keep best-effort sign-out removal.
+so a local deletion failure propagates out of `IntegrationsService.remove` without clearing pause state or connection references (leaving the key and log intact when the failure happens before folder removal begins),
+while remote bindings keep best-effort sign-out removal.
 Deleting an inbox whose notes carried no `request_id` writes no file.
 
 ## Version and retention boundaries

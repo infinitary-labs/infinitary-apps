@@ -761,7 +761,7 @@ async function preparedCard(page: Page, id: string): Promise<void> {
 async function backAside(two: Two, page: Page, leg: string, stage: "full" | "empty") {
   await two.home.page.evaluate((id) => window.infinitary.cards.minimize(id, true), `card-${leg}`);
   if (stage === "full") await expect(shownCard(page, SHARED)).toBeVisible();
-  else await expect(page.locator("[data-card-layer]")).toHaveCount(0);
+  else await expect(shownEntry(page)).toHaveCount(0);
   await expect
     .poll(() =>
       page.evaluate(
@@ -821,8 +821,8 @@ test("a put-aside card opens within a tenth of a second of the press on its row"
               nowFrame(page).locator(":root"),
             );
             await heldByCard(page, id);
+            await backAside(two, page, leg, stage);
           }
-          for (const leg of legs) await backAside(two, page, leg, stage);
           measured(
             `put-aside card shown by ${hand} on ${stage === "full" ? "a full" : "an empty"} stage in ${where}`,
             times,

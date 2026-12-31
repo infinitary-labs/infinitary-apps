@@ -51,6 +51,7 @@ import {
   shownEntry,
   stageAtRest,
 } from "./stack";
+import { boardEntry, boardPage, boardTile, openBoardButton } from "./taskBoard";
 import { browserView, clickOnPage } from "./taskBrowser";
 import {
   distantHome,
@@ -763,10 +764,13 @@ async function preparedCard(page: Page, id: string): Promise<void> {
   await expect(anyPrepared(page)).toHaveAttribute("data-stage-entry-id", id);
   await expect(warmBody(page).owner()).toHaveCount(1);
 }
-/** Puts a leg's card aside again, and leaves the shared card on the stage or nothing on it. */
-async function backAside(two: Two, page: Page, leg: string, stage: "full" | "empty") {
+/** What stands on the stage at the press: a card, nothing, or the board whose tile is pressed. */
+type PressedOver = "full" | "empty" | "board";
+/** Puts a leg's card aside again, and leaves what the next press is made over. */
+async function backAside(two: Two, page: Page, leg: string, stage: PressedOver) {
   await two.home.page.evaluate((id) => window.infinitary.cards.minimize(id, true), `card-${leg}`);
   if (stage === "full") await expect(shownCard(page, SHARED)).toBeVisible();
+  else if (stage === "board") await expect(boardEntry(page)).toBeVisible();
   else await expect(shownEntry(page)).toHaveCount(0);
   await expect
     .poll(() =>
@@ -784,14 +788,20 @@ async function backAside(two: Two, page: Page, leg: string, stage: "full" | "emp
  * The approved plan for "separately plan how we can make that pause fast as
  * well": the card of the row pointed at is prepared, and the press shows it
  * within 100 ms, on the first mate's own computer and in a window that
- * controls it, by mouse and by keyboard, over another card and on an empty
- * stage. The pointer comes to rest first, as a person's does before a press.
+ * controls it, by mouse and by keyboard, over another card, on an empty
+ * stage and from a tile of the task board. The pointer comes to rest first,
+ * as a person's does before a press.
  */
-test("a put-aside card opens within a tenth of a second of the press on its row", {
+test("a put-aside card opens within a tenth of a second of the press on its task", {
   tag: PERF_TAG,
 }, async () => {
   test.setTimeout(600_000);
   const legs = Array.from({ length: ROUNDS }, (_, index) => `leg-${index}`);
+  const over = {
+    full: "from its row over another card",
+    empty: "from its row on an empty stage",
+    board: "from its tile on the task board",
+  };
   const two = await harbour(legs, { link: DISTANT, realPointer: true });
   try {
     await resizeWindow(two.home.app, two.home.page, { width: 1600, height: 900 });
@@ -802,13 +812,14 @@ test("a put-aside card opens within a tenth of a second of the press on its row"
       await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", false));
       await threadsRead(page);
       await expandDock(page, "now");
-      for (const stage of ["full", "empty"] as const) {
+      for (const stage of ["full", "empty", "board"] as const) {
         if (stage === "empty")
           await two.home.page.evaluate(() => window.infinitary.cards.minimize("shared", true));
+        if (stage === "board") await openBoardButton(page).click();
         for (const hand of ["mouse", "keyboard"] as const) {
           const times: number[] = [];
           for (const leg of legs) {
-            const row = nowRow(page, two.key(leg));
+            const row = (stage === "board" ? boardTile : nowRow)(page, two.key(leg));
             const id = `card-${leg}`;
             await backAside(two, page, leg, stage);
             await atRest(page, row);
@@ -821,10 +832,10 @@ test("a put-aside card opens within a tenth of a second of the press on its row"
             await preparedCard(page, id);
             await timing(page)(
               times,
-              `${hand}, ${stage} stage, in ${where}`,
+              `${hand}, ${over[stage]}, in ${where}`,
               { selector: shownId(id) },
               () => (hand === "mouse" ? pressPointer(page, row) : pressKey(row, "Enter")),
-              nowFrame(page).locator(":root"),
+              (stage === "board" ? boardPage(page) : nowFrame(page)).locator(":root"),
             );
             await heldByCard(page, id);
             // The window shows the card before the link has carried its press.
@@ -832,7 +843,7 @@ test("a put-aside card opens within a tenth of a second of the press on its row"
             await backAside(two, page, leg, stage);
           }
           measured(
-            `put-aside card shown by ${hand} on ${stage === "full" ? "a full" : "an empty"} stage in ${where}`,
+            `put-aside card shown by ${hand} ${over[stage]} in ${where}`,
             times,
             PRESS_BUDGET_MS,
           );

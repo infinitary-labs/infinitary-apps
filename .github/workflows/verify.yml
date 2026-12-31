@@ -680,7 +680,7 @@ jobs:
       # case skips here.
       - id: requested-unit
         name: Requested Mac unit files, three rounds
-        if: ${{ !cancelled() && matrix.lane == 'mac-unit' && steps.install.outcome == 'success' && inputs.mac_unit_files }}
+        if: ${{ !cancelled() && matrix.lane == 'mac-unit' && steps.install.outcome == 'success' && inputs.mac_unit_files != '' }}
         timeout-minutes: 60
         env:
           FILES: ${{ inputs.mac_unit_files }}

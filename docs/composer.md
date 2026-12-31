@@ -516,7 +516,8 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
   The caret lands after them, scrolled into view, through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
   Words landing while the recording goes on place the caret the same way and leave the focus where it is.
 - Typing before or after the words moves their place along, and corrections still land.
-  Words the person edits are theirs: nothing corrects them any more, nor comes back into a draft that was sent or cleared.
+  Words the person edits, and the ones before them, are theirs: nothing corrects them any more, nor comes back into a draft that was sent or cleared.
+  The ones after them grow and are corrected where they stand, as long as Whisper's words line up with the live ones there; with none left standing, later words go in at the caret.
 - A submit from the recording, or in the moment its last words are still coming, waits for them and sends.
   A recording begun before it has gone neither stops it nor joins it.
   It does not wait for Whisper, so a message sent within about 2 seconds of the stop goes out with the live words Whisper had not yet corrected.
@@ -568,6 +569,7 @@ A send from the field while its last words are still coming waits for them, as t
 When any of the recording's words cannot be transcribed, nothing is sent and the draft stays.
 A card's own choices never wait: they take the words the field holds.
 A field that leaves the page while its words come in keeps those it has, and hands the recording, the words still to come and its lines to the main message, so nothing said is lost.
+A word it has half of goes in there whole.
 Once a reply or a line to a crewmate has been sent, the words it waits for go with it instead, whether or not its field is still on the page or a newer recording has begun.
 A newer recording's words into the same draft come in once that send has left, so each message goes out with its own words.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").

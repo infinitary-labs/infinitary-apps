@@ -315,11 +315,11 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
     transcribed.resolve();
     await settle();
     expect(state()).toMatchObject({ transcribing: false, inputText: "fix the reply row " });
-    listening.onWords(0, "Fix the reply row.");
-    expect(state().inputText).toBe("Fix the reply row. ");
-
+    const first = listening;
     await record();
     listening.onHeard(0, "and the docs");
+    first.onWords(0, "Fix the reply row.");
+    expect(state().inputText).toBe("Fix the reply row. and the docs ");
     state().acceptRecording(true);
     transcribed.resolve();
     await settle();

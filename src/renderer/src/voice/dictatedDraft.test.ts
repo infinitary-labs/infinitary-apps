@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { DictatedDraft, type DraftTarget } from "./dictatedDraft";
 
 // Outside issue #2389, "Show dictated text in the message box as I speak":
-// words show as they are heard and Whisper corrects them where they stand
-// (docs/composer.md, "Voice"). The sentences and what the live model made of
-// them are readings of a LibriVox clip.
+// a recording's words come in a piece at a time, and Escape takes them back
+// out (docs/composer.md, "Voice"). The sentences are the two models' readings
+// of a LibriVox clip.
 
 /** A draft as a text field holds it, with the person typing in it. */
 function field(text: string, caret = text.length) {
@@ -23,61 +23,114 @@ function field(text: string, caret = text.length) {
   return { draft, target, type };
 }
 
+const FIRST = "Concord returned to its place";
+const NEXT = "amidst the tents.";
 const HEARD = "concord returned to its place amid the tents";
-const READ = "Concord returned to its place amidst the tents.";
+/** The same a moment earlier, in the middle of a word. */
+const HALF_HEARD = "concord returned to its pla";
 
 describe("dictated words in a draft", () => {
-  it("grow at the caret as they are heard, and Whisper's take their place", () => {
+  it("go in at the caret, each piece after the one before it", () => {
     const { draft, target } = field("Read this:  Then stop.", 11);
     const dictated = new DictatedDraft(target);
-    dictated.hear(0, "concord returned");
-    dictated.hear(0, HEARD);
-    expect(draft.text).toBe(`Read this: ${HEARD} Then stop.`);
-    dictated.put(0, READ);
-    expect(draft).toEqual({
-      text: `Read this: ${READ} Then stop.`,
-      caret: `Read this: ${READ}`.length,
-    });
+    dictated.put(0, FIRST);
+    // A click elsewhere in the draft leaves the recording's place where it was.
+    draft.caret = 0;
+    dictated.put(1, NEXT);
+    expect(draft).toEqual({ text: `Read this: ${FIRST} ${NEXT} Then stop.`, caret: 0 });
   });
 
-  it("are corrected after the release while the person types on around them", () => {
+  it("go on where they stand while the person types around them", () => {
     const { draft, target, type } = field("");
     const dictated = new DictatedDraft(target);
-    dictated.hear(0, HEARD);
-    dictated.close();
-    type(`${HEARD} `, `${HEARD} And one more thing`);
+    dictated.put(0, FIRST);
+    type(`${FIRST} `, `${FIRST} And one more thing`);
     draft.text = `Note: ${draft.text}`;
     draft.caret += 6;
-    dictated.put(0, READ);
+    dictated.put(1, NEXT);
     expect(draft).toEqual({
-      text: `Note: ${READ} And one more thing`,
-      caret: `Note: ${READ} And one more thing`.length,
+      text: `Note: ${FIRST} ${NEXT} And one more thing`,
+      caret: `Note: ${FIRST} ${NEXT} And one more thing`.length,
     });
   });
 
-  it("are corrected when the person has already put a full stop after them", () => {
+  it("are the person's once edited, and later ones go in at the caret", () => {
     const { draft, target, type } = field("");
     const dictated = new DictatedDraft(target);
-    dictated.hear(0, HEARD);
-    dictated.close();
-    // Backspace over the space the words brought, then the stop.
-    type(`${HEARD} `, `${HEARD}. Next`);
-    dictated.put(0, "Concord returned to its place amidst the tents");
-    expect(draft.text).toBe("Concord returned to its place amidst the tents. Next");
+    dictated.put(0, FIRST);
+    type("its place", "her tent");
+    draft.caret = draft.text.length;
+    dictated.put(1, NEXT);
+    expect(draft.text).toBe(`Concord returned to her tent ${NEXT} `);
+    dictated.takeBack();
+    expect(draft.text).toBe("Concord returned to her tent ");
   });
 
-  it("stay as the person edited them, whatever Whisper makes of them, and new words go in at the caret", () => {
+  it("come out when the recording is abandoned, and the caret goes back", () => {
+    const { draft, target } = field("Plan the release: then rest.", 17);
+    const dictated = new DictatedDraft(target);
+    dictated.put(0, FIRST);
+    dictated.put(1, NEXT);
+    dictated.takeBack();
+    dictated.hear(1, HEARD);
+    expect(draft).toEqual({ text: "Plan the release: then rest.", caret: 17 });
+  });
+
+  it("go on in another draft when theirs leaves the page, which keeps the ones it has", () => {
+    const reply = field("Looks good.");
+    const main = field("Fix the build.");
+    const dictated = new DictatedDraft(reply.target);
+    dictated.put(0, FIRST);
+    dictated.move(reply.target, main.target);
+    dictated.put(1, NEXT);
+    expect(reply.draft.text).toBe(`Looks good. ${FIRST} `);
+    expect(main.draft.text).toBe(`Fix the build. ${NEXT} `);
+  });
+
+  it("show as they are heard, and are corrected in place once the recording is over", () => {
+    const { draft, target, type } = field("Read this:  Then stop.", 11);
+    const dictated = new DictatedDraft(target);
+    // A quiet piece before them brings no words.
+    dictated.hear(1, HALF_HEARD);
+    dictated.hear(1, HEARD);
+    expect(draft.text).toBe(`Read this: ${HEARD} Then stop.`);
+    dictated.close();
+    // The person has already put a full stop after them.
+    type(`${HEARD} Then`, `${HEARD}. Then`);
+    dictated.put(1, `${FIRST} amidst the tents`);
+    expect(draft.text).toBe(`Read this: ${FIRST} ${NEXT} Then stop.`);
+  });
+
+  it("stay as the person edited them, while the ones after go on and are corrected", () => {
     const { draft, target, type } = field("");
     const dictated = new DictatedDraft(target);
+    dictated.hear(0, HALF_HEARD);
+    type("returned", "went back");
     dictated.hear(0, HEARD);
-    type("amid the tents", "among the tents");
-    draft.caret = draft.text.length;
-    dictated.put(0, READ);
-    expect(draft.text).toBe("concord returned to its place among the tents ");
-    dictated.hear(1, "then the tents were struck");
-    expect(draft.text).toBe(
-      "concord returned to its place among the tents then the tents were struck ",
-    );
+    expect(draft.text).toBe("concord went back to its place amid the tents ");
+    dictated.put(0, `${FIRST} ${NEXT}`);
+    expect(draft.text).toBe(`concord went back to its place ${NEXT} `);
+  });
+
+  it("stay as edited in the word still being said, whatever Whisper makes of it", () => {
+    const { draft, target, type } = field("");
+    const dictated = new DictatedDraft(target);
+    dictated.hear(0, HALF_HEARD);
+    type("pla", "camp");
+    dictated.hear(0, HEARD);
+    expect(draft.text).toBe("concord returned to its camp amid the tents ");
+    // Its words no longer line up with the live ones, so those stand.
+    dictated.put(0, `Conquered, it returned to its place ${NEXT}`);
+    expect(draft.text).toBe("concord returned to its camp amid the tents ");
+  });
+
+  it("stay as edited in a script that writes no spaces", () => {
+    const { draft, target, type } = field("");
+    const dictated = new DictatedDraft(target);
+    dictated.hear(0, "今日はいい天");
+    type("今", "明");
+    dictated.put(0, "今日はいい天気です。");
+    expect(draft.text).toBe("明日はいい天気です。 ");
   });
 
   it("do not come back into a message that was sent or cleared", () => {
@@ -86,40 +139,22 @@ describe("dictated words in a draft", () => {
     dictated.hear(0, HEARD);
     dictated.close();
     Object.assign(draft, { text: "", caret: 0 });
-    dictated.put(0, READ);
+    dictated.put(0, FIRST);
     // Whisper can hear words in a piece the live model heard none in.
-    dictated.put(1, "Then the tents were struck.");
+    dictated.put(1, NEXT);
     expect(draft.text).toBe("");
   });
 
-  it("come out when the recording is abandoned, and nothing late goes in", () => {
-    const { draft, target } = field("Plan the release: then rest.", 17);
-    const dictated = new DictatedDraft(target);
-    dictated.hear(0, HEARD);
-    dictated.takeBack();
-    dictated.put(0, READ);
-    expect(draft).toEqual({ text: "Plan the release: then rest.", caret: 17 });
-  });
-
-  it("start after a piece with no words in it, such as a quiet moment before talking", () => {
-    const { draft, target } = field("Read this:");
-    const dictated = new DictatedDraft(target);
-    dictated.hear(1, HEARD);
-    expect(draft.text).toBe(`Read this: ${HEARD} `);
-    dictated.takeBack();
-    expect(draft.text).toBe("Read this:");
-  });
-
-  it("go on in another draft when theirs leaves the page, which keeps the ones it has", () => {
+  it("go on whole in the other draft when theirs leaves the page in the middle of a word", () => {
     const reply = field("Looks good.");
-    // The main message opens with the same words, which are its own.
-    const main = field("Concord: concord returned. ");
+    const main = field("Fix the build.");
     const dictated = new DictatedDraft(reply.target);
-    dictated.hear(0, "concord returned");
+    dictated.hear(0, HALF_HEARD);
     dictated.move(reply.target, main.target);
     dictated.hear(0, HEARD);
-    expect(reply.draft.text).toBe("Looks good. concord returned ");
-    expect(main.draft.text).toBe("Concord: concord returned. to its place amid the tents ");
+    dictated.put(0, `${FIRST} ${NEXT}`);
+    expect(reply.draft.text).toBe(`Looks good. ${HALF_HEARD} `);
+    expect(main.draft.text).toBe(`Fix the build. place ${NEXT} `);
   });
 });
 

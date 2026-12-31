@@ -34,9 +34,9 @@ export const FIRST_WORDS_CUTS: readonly PauseCut[] = [
 ];
 
 /**
- * Either way, while an earlier piece is still being read by Whisper: pieces
- * are read one at a time, so cutting more of them would only put its words
- * further behind the voice. A piece with no pause ends at PIECE_SECONDS.
+ * The same while an earlier piece is still being read by Whisper: pieces are
+ * read one at a time, so cutting more of them would only put the text further
+ * behind the voice. A piece with no pause ends at PIECE_SECONDS.
  */
 export const BEHIND_CUTS: readonly PauseCut[] = [{ fromSeconds: 100, pauseMs: 150 }];
 

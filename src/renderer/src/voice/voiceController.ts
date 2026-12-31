@@ -180,8 +180,9 @@ class Recording {
 /**
  * The voice session: one recorder at a time, opened on key press and
  * torn down on hold release, another tap, or an explicit control. Capture
- * starts before either model loads, so speech is never gated on a load.
- * Audio exists only in memory and is discarded after transcription (D-13).
+ * starts before Whisper warm-up so speech is never gated on the model load
+ * (capture-before-warm-up ordering). Audio exists only in memory and is
+ * discarded after transcription (D-13).
  */
 class VoiceController {
   private recorder: MicRecorder | null = null;

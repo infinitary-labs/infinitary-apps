@@ -901,17 +901,14 @@ Persistence:
 - **Model lifecycle**:
   the local core,
   or the desktop shell when it runs no core,
-  requests the local host to download each model's **pinned HF revision** with an explicit file manifest (`WHISPER_FILES`,
-  and `LIVE_FILES` where the recognizer runs in the helper;
-  stream to `.partial`,
+  requests the local host to download each model's **pinned HF revision** with an explicit file manifest (`WHISPER_FILES`, and `LIVE_FILES` where the recognizer runs in the helper; stream to `.partial`,
   rename,
   single-flight,
   progress) into `userData/models/`;
   download starts on first voice use with progress + consent,
   or on a captain-requested catalog action.
   Dictation is ready once Whisper is there; a computer that has it without the live model is offered that one download after a recording, once a run of the window and again if it fails.
-  Progress counts the bytes received against each file's size pinned beside the revision (`ModelFile`), so it moves with the download whether or not the host sends a content-length.
-  It goes out once per 0.1% of the download and at each file's end.
+  Progress counts the bytes received against each file's size pinned beside the revision (`ModelFile`), so it moves with the download whether or not the host sends a content-length; it goes out once per 0.1% of the download and at each file's end.
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.
   The voice helper reads them from disk,
   and only ONNX Runtime reads the weights there:
@@ -919,8 +916,7 @@ Persistence:
   so the helper answers that library's cache lookup with the file's path (`voiceHelperEntry.ts`,
   #2655).
   The window's worker reads them over a privileged `app-model://` protocol, whose scoped direct file response lets Chromium stream the weights without per-chunk Node work on the main thread.
-  Whichever holds the recognizer releases it after three idle minutes with no pending request: a helper process exits, the worker terminates.
-  The next recording starts it again without delaying microphone capture (`RecognizerClient`).
+  Whichever holds the recognizer releases it after three idle minutes with no pending request - the helper process exits, the worker terminates - and the next recording starts it again without delaying microphone capture (`RecognizerClient`).
   The recognizer answers one request at a time,
   so only the oldest pending one runs,
   and it alone has a time limit,

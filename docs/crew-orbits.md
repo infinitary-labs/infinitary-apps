@@ -238,7 +238,11 @@ Spawns, reports, steers and home departures connect to the one first mate, not t
 `ComputerOrbits` (`character/crew/computers.ts`) retains the original home orbit and adds remote adaptive orbits behind the existing `CrewOrbit` painter.
 The original adaptive orbit remains the unchanged single-computer rendering path, including character size, motion, expressions, model names, empty state, its 560 px formation and its height fit; its width fit and placement follow the room the panels leave, as with several computers.
 A control-only device contributes no cluster; a device explicitly known to be another user on this Mac shares the home cluster.
-The task board and `task_changed` carry `executionDeviceId`, the task's actual execution placement, with null meaning home.
+The task board and `task_changed` carry `executionDeviceId`,
+the task's actual execution placement,
+with null meaning home,
+and `sandbox`,
+the provider of the cloud sandbox it works in ("Crew in cloud sandboxes" below).
 Names and the project's current Runs on never determine identity.
 A paired view of an older home that has not published placement keeps the existing stage rather than inventing groups; clustering begins once the home supplies those facts.
 An unreachable peer remains configured, so it never collapses a multi-computer scene into the single-computer path.
@@ -246,7 +250,7 @@ Its last painted crew positions and spin freeze, with cool dim solids and a line
 That line says why it is away with the word Devices uses (`awayWord`, `docs/devices.md` "Updating"): Updating while its update is followed, Connecting while its connection is being made, both in the name's quiet color, and Out of reach in the warning color otherwise (`tests/browser/crew-remote-away.test.tsx`).
 A removed computer that still owns active work keeps an unavailable cluster until those tasks leave.
 
-Each page shows home and at most five other computers, without limiting tasks or computers.
+Each page shows home and at most five other groups, computers and then cloud sandbox providers, without limiting tasks or computers.
 Previous computers and Next computers are Tab-reachable controls; Previous work computers and Next work computers are commands in command search, with no default shortcut (`tests/browser/crew-orbit-pages.test.ts`).
 Every crew glyph on the page remains keyboard-inspectable even when model names are hidden or unassigned.
 While the crew is browsed from the keyboard, Tab to a crewmate the camera left outside the room moves the scene until it stands inside (`tests/browser/crew-orbit-browse.test.ts`).
@@ -257,11 +261,44 @@ All clusters and their controls hide with the character frame under cards.
 `tests/e2e/computer-clusters.spec.ts` drives actual saved placement through boot, keyboard inspection and record opening, minimum-width fitting and overflow paging, with every remote crewmate clear of the home crew and, at the minimum width, inside the window.
 `src/renderer/src/character/crew/computers.test.ts` holds the single-computer boundary: one computer draws the stage it drew before, with no names or paging.
 
+## Crew in cloud sandboxes
+
+By computer,
+a crewmate whose task works in a cloud sandbox ([Cloud sandboxes](worker-environments.md#cloud-sandboxes)) sits in its provider's group,
+under the provider's own name (`CLOUD_NAMES`:
+E2B,
+boat.dev or Agent37),
+and nobody else sits there.
+
+- Two accounts at one provider share its group.
+- A provider's group takes a free seat after every computer, in the order Settings lists the providers (`CLOUD_PROVIDERS`), and comes and goes with its crew.
+  It looks and moves as a computer's group does.
+- It is never away: the first mate's computer reports what a sandbox does.
+  A phone that loses that computer freezes and dims these groups with that computer's own crew.
+- `TaskView.sandbox` names the provider by its id from the moment one is picked, and never the account.
+  Until then the crewmate sits with the first mate's computer, and so does one at a provider this build does not know (`knownProvider`).
+- A task that changes provider, or leaves its sandbox, changes group in the same update, since `setPlacement` takes the computer and the provider together.
+- Such a task's `executionDeviceId` stays null and its row has no `place`,
+  so a window or phone from before `sandbox` draws the crewmate with the first mate's own computer (`src/shared/contract-changes/task-sandbox.md`).
+- A stopped sandbox changes no light on the stage; the crewmate's summary says it.
+  Its Project line reads "in a sandbox at E2B" after the project, then ", stopped" (`sandboxWords`), and a program's running parts say the same.
+
+`crewGroups.test.ts` checks over seeded rosters that a crewmate sits in a provider's group exactly when its task works there,
+and that by project or with No grouping its seat never depends on the sandbox once its project is named.
+Both phones replay the desktop's own readings of such rosters (`scripts/generate-phone-scene.ts`).
+`tests/e2e/computer-clusters.spec.ts` starts from saved accounts and machines and reads the groups, the light, the summary and a stop in the app.
+
 ## Grouping the crew
 
 Settings → Appearance's **Group crew animation** (the captain's INF-6955 and INF-14053 plans) seats the crew By computer (the default), By project, whichever computer runs each crewmate, or with No grouping, every crewmate on the first mate's ring.
 Each device keeps its own choice, so different devices draw different groupings: the computer where the first mate lives keeps its choice in its own settings row (`crew-grouping`, kept only while it is other than By computer) for its windows; a computer that controls the first mate from elsewhere keeps its own in its look (`docs/view.md`); each phone keeps its own beside its Theme and never sends it (`docs/ios.md`, `docs/android.md`, "Grouping the crew").
-The row's line reads "Which crew orbit together in the crew animation" and then "Set on this computer only", and the row shows with two projects of the person's own (the project pill, `docs/project-focus.md`), a second computer that runs work, or a choice other than By computer (`useCrewGroupingShown`); it is one Tab stop of three pills whose left and right arrows move the choice.
+The row's line reads "Which crew orbit together in the crew animation" and then "Set on this computer only",
+and the row shows with two projects of the person's own (the project pill,
+`docs/project-focus.md`),
+a second computer that runs work,
+crew in a cloud sandbox,
+or a choice other than By computer (`useCrewGroupingShown`);
+it is one Tab stop of three pills whose left and right arrows move the choice.
 Command search's Group crew animation by computer, by project and No grouping in crew animation (`crew-grouping.computer`, `crew-grouping.project`, `crew-grouping.none`, no default key) and the first mate's `crew-grouping` appearance action set it on this computer too; a key saved under the retired `crew-grouping.toggle` runs By project.
 A computer or phone without `crew-grouping-none` is never sent No grouping and reads By computer (`src/shared/contract-changes/crew-grouping-none.md`).
 
@@ -272,7 +309,10 @@ The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure 
 - The built-in projects, Scratch and the app's own workspace (`builtInProject`: no repository, or a `personal` one), always sit with the first mate (the captain: "the default built-in projects should always stay with first mate").
 - So does the middle project: the only project of the person's own with crew outside an away computer's frozen group, else the window's focused project, else none (the captain's written-in answer).
 - A starting crewmate takes its project's group from its first frame: its start's change (`task_changed`'s `projectId`) names its project ahead of the board, which is pushed after it, and the stage prefers the change's word (`ComputerOrbits.setProject`).
-- A crewmate whose project nothing names yet, as when an older core's change carries no project and its spawn arrives before its board row, keeps its computer's group until the row arrives; the others keep theirs.
+- A crewmate whose project nothing names yet,
+  as when an older core's change carries no project and its spawn arrives before its board row,
+  keeps the group of its computer or its sandbox's provider until the row arrives;
+  the others keep theirs.
 - A crewmate the board has named a project for keeps the group it sits in, a project group or the first mate's ring, when the board stops naming it, as when a closing task's row goes before its fall home starts, so it falls home from there (`ComputerOrbits.groupOf`); one the board has never named still follows its computer's group, so a late placement moves it.
 - Every other crewmate sits in its project's group, `project:` and the project's id, named for the project and seated in the board's order.
 - The first mate's ring, which now holds crew from every computer, is named for the middle project while that project's crew sit there, and has no name otherwise (the captain's choice; `ComputerOrbits.computers`, `labeled`).
@@ -283,6 +323,7 @@ A project group whose last crewmate is leaving stays on the stage until its fall
 With one group of the person's own, or No grouping, and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, By project stays grouped by computer.
 By project, while a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
+For a crewmate in a cloud sandbox that is every crewmate at its provider, and the first mate's own computer's crew dim with the rest.
 `crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage.
 
 ## Visible seats

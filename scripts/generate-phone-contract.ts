@@ -314,10 +314,12 @@ try {
   const welcomeTitle = (JSON.parse(readFileSync(join(REPO_ROOT, "src/shared/i18n/messages/en/welcome.json"), "utf8")) as Record<string, unknown>).welcomeTitle;
   if (typeof welcomeTitle !== "string") throw new Error("The catalog has no welcomeTitle");
   const { HERE, PLACE_SAID, placesAs } = await runner.import<typeof import("../src/shared/deviceNames.ts")>(join(REPO_ROOT, "src/shared/deviceNames.ts"));
+  const { CLOUD_NAMES, CLOUD_PROVIDERS } = await runner.import<typeof import("../src/shared/cloudSandboxes.ts")>(join(REPO_ROOT, "src/shared/cloudSandboxes.ts"));
   // What the generated file's first line says it was made from, one a line, so two changes that each add one do not clash.
   const sources = [
     "src/shared/feed.ts",
     "src/shared/deviceNames.ts",
+    "src/shared/cloudSandboxes.ts",
     "src/shared/nowPanel.ts",
     "src/panels/now/words.ts",
     "the task record's word owners",
@@ -416,6 +418,8 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let themeLooks = ${JSON.stringify(themeLooksChange)}
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
+    /// The cloud sandbox providers a task's row may name, in the order Settings lists them.
+    public static let cloudProviders: [(id: String, name: String)] = [${CLOUD_PROVIDERS.map((id) => `(id: ${JSON.stringify(id)}, name: ${JSON.stringify(CLOUD_NAMES[id])})`).join(", ")}]
     public static let automationSeveralTimes = ${JSON.stringify(automationSeveralTimesChange)}
     public static let automationPreviewRule = ${JSON.stringify(automationPreviewRuleChange)}
     public static let communityFind = ${JSON.stringify(communityFindChange)}
@@ -703,6 +707,8 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     ...Object.entries(browserFacts).map(([name, value]) => ktConst(name, value)),
     ktConst("homeUpdateSaveMinutes", UPDATE_SAVE_LIMIT_MS / 60_000),
     ktConst("connectionPort", CONNECTION_PORT),
+    "    /** The cloud sandbox providers a task's row may name, each with its name, in the order Settings lists them. */",
+    `    val cloudProviders = listOf(${CLOUD_PROVIDERS.map((id) => `${kt(id)} to ${kt(CLOUD_NAMES[id])}`).join(", ")})`,
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
       callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, cardsDelta: cardsDeltaChange, changedCards: CARDS_DELTA_CHANNEL, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,

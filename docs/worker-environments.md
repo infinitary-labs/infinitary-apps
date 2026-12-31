@@ -415,6 +415,9 @@ A machine starts from the provider's own template, with the size the project's `
 At E2B a machine has its template's size, and only some accounts may ask for another as it is made.
 So the driver builds a template for each size it is first asked for, named such as `workenv-base-2x4096`, and leaves it in the person's account for the next machine.
 
+The app's own views learn only the provider of a task's sandbox and whether it stands still (`sandboxOf`, `TaskView.sandbox`), from the choice of an account until the provider lets the machine go.
+Each change, a lease that runs out included, sends the task's row again, and the crew animation groups the crew by it (`docs/crew-orbits.md`, "Crew in cloud sandboxes").
+
 ### Within the limit and the lease
 
 `CloudMachines` stands before the driver's create, start, renew and exec.

@@ -111,6 +111,31 @@ describe("a project's first task named for a cloud sandbox", () => {
     await vi.waitFor(() => expect(h.opened).toEqual(["links", "typos", "review"]));
   });
 
+  // The approved plan for the crew animation's provider groups (INF-24136): a crewmate sits "where it
+  // actually runs", by its own sandbox and never its parent's, and one that ends names none at once.
+  it("names each crewmate's own provider while its task runs there", async () => {
+    const h = await withBuilderInCloud();
+    h.queue("typos", "Fix typos", undefined, { parentId: "links" });
+    const sandbox = (id: string) => {
+      const record = h.tasks.get(id);
+      return record && h.supervisor.placement.taskSandbox(record);
+    };
+    expect(sandbox("links")).toEqual({ provider: "boat" });
+    expect(sandbox("typos")).toBeUndefined();
+    await start(h, "typos");
+    await vi.waitFor(() => expect(sandbox("typos")).toEqual({ provider: "boat" }));
+    expect(h.tasks.get("links")?.deviceId).toBeNull();
+    h.tasks.close("links", { status: "dropped", reason: "cancelled", actor: "captain" });
+    expect(sandbox("links")).toBeUndefined();
+    expect(sandbox("typos")).toEqual({ provider: "boat" });
+    // One picked a provider in a start that never went, then runs on this computer instead.
+    h.queue("title", "Shorten the title", RUNS_ON_THIS_MAC);
+    h.accounts().clouds.choose("title");
+    await start(h, "title");
+    await vi.waitFor(() => expect(startedHere(h)).toEqual(["title"]));
+    expect(sandbox("title")).toBeUndefined();
+  });
+
   // The same words: only its parent put this part in the cloud, so without it its project decides.
   it.each([
     ["mini", "mini"],

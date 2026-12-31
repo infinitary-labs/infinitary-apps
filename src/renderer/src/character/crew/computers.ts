@@ -1,3 +1,4 @@
+import { CLOUD_NAMES, CLOUD_PROVIDERS } from "@shared/cloudSandboxes";
 import type { CenterCue, CrewedWait } from "@shared/dependencyVisual";
 import { type DeviceView, deviceConnecting, deviceRunsWork } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
@@ -9,12 +10,15 @@ import type { SupernovaFrame } from "../supernova";
 import type { WarpFrame } from "../warp";
 import { type Program, programShare } from "./constellation";
 import {
+  CLOUD_GROUP,
   type CrewGroupingInput,
+  cloudGroupOf,
   type GroupPlan,
   groupOf,
   groupPlanOf,
   HOME_GROUP,
   PROJECT_GROUP,
+  providerGroup,
 } from "./crewGroups";
 import {
   CrewOrbit,
@@ -102,6 +106,8 @@ type LocalOrbit = {
 export class ComputerOrbits extends CrewOrbit {
   private devices: readonly DeviceView[] = [];
   private placement = new Map<string, string | null>();
+  /** The cloud sandbox provider's group each crewmate in one works in (`setPlacement`). */
+  private clouds = new Map<string, string>();
   /** Each task's project as its own change says, ahead of the board (`setProject`). */
   private projectIds = new Map<string, string>();
   private locals = new Map<string, LocalOrbit>();
@@ -194,10 +200,19 @@ export class ComputerOrbits extends CrewOrbit {
     this.devices = devices;
     this.regroup();
   }
-  setPlacement(id: string, deviceId: string | null): void {
-    if (this.placement.get(id) === deviceId) return;
+  /**
+   * Where a crewmate works, as its record says: its computer, null for the
+   * first mate's own, and the provider of its cloud sandbox, null for none.
+   * An absent `provider` says nothing new of it. Both are taken in one move,
+   * so a crewmate that changes from one to the other never stops at home.
+   */
+  setPlacement(id: string, deviceId: string | null, provider?: string | null): void {
+    const cloud = provider === undefined ? this.clouds.get(id) : cloudGroupOf(provider);
+    if (this.placement.get(id) === deviceId && this.clouds.get(id) === cloud) return;
     const before = this.groupOf(id);
     this.placement.set(id, deviceId);
+    if (cloud) this.clouds.set(id, cloud);
+    else this.clouds.delete(id);
     this.plan = this.planFor(this.present());
     for (const each of this.present()) this.relocate(each);
     const after = this.groupOf(id);
@@ -255,10 +270,11 @@ export class ComputerOrbits extends CrewOrbit {
     }
   }
 
-  /** The computer a crewmate is placed on: home unless placed on another Mac. */
+  /** Where a crewmate works: another computer's id, its cloud sandbox provider's group, or home. */
   computerOf(id: string): string {
     const placed = this.placement.get(id);
-    if (!placed || this.devices.some((d) => d.id === placed && d.onThisMac)) return HOME_COMPUTER;
+    if (!placed || this.devices.some((d) => d.id === placed && d.onThisMac))
+      return this.clouds.get(id) ?? HOME_COMPUTER;
     return placed;
   }
   /**
@@ -289,7 +305,8 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /** Whether a computer is away: out of reach, updating, connecting or removed. */
   private away(computer: string): boolean {
-    if (computer === HOME_COMPUTER) return false;
+    // The first mate's computer reports what a sandbox does, so its crew are as near as that computer's own.
+    if (computer === HOME_COMPUTER || computer.startsWith(CLOUD_GROUP)) return false;
     return this.devices.find((d) => d.id === computer)?.inReach !== true;
   }
   private groupCrew(id: string): { id: string; computer: string; away: boolean } {
@@ -349,9 +366,27 @@ export class ComputerOrbits extends CrewOrbit {
         { id: HOME_COMPUTER, name: middle?.name ?? "", reachable: true },
         ...groups.map((group) => ({ ...group, reachable: true })),
         ...held,
+        ...this.providers(),
       ];
     }
-    return [{ id: HOME_COMPUTER, name: this.homeName, reachable: true }, ...this.machines()];
+    return [
+      { id: HOME_COMPUTER, name: this.homeName, reachable: true },
+      ...this.machines(),
+      ...this.providers(),
+    ];
+  }
+  /**
+   * The cloud sandbox providers with crew in their group, in the order
+   * Settings lists them. One whose last crewmate is leaving stays listed, as
+   * a project group does, so its fall home's cue reaches the first mate.
+   */
+  private providers(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
+    const held = new Set<string>();
+    for (const [id, group] of this.owners)
+      if (group.startsWith(CLOUD_GROUP) && this.locals.get(group)?.model.has(id)) held.add(group);
+    return CLOUD_PROVIDERS.filter((provider) => held.has(providerGroup(provider))).map(
+      (provider) => ({ id: providerGroup(provider), name: CLOUD_NAMES[provider], reachable: true }),
+    );
   }
   /** The other computers, in pairing order, and any removed one whose crew are still here. */
   private machines(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
@@ -372,7 +407,11 @@ export class ComputerOrbits extends CrewOrbit {
     // A removed computer's still-active last-known crew retain their identity.
     for (const id of this.present()) {
       const computer = this.computerOf(id);
-      if (computer !== HOME_COMPUTER && !list.some((d) => d.id === computer))
+      if (
+        computer !== HOME_COMPUTER &&
+        !computer.startsWith(CLOUD_GROUP) &&
+        !list.some((d) => d.id === computer)
+      )
         list.push({ id: computer, name: m.crewUnavailableComputer(), reachable: false });
     }
     return list;
@@ -860,6 +899,8 @@ export class ComputerOrbits extends CrewOrbit {
       };
       frames.push(frame);
     }
+    // A provider's group goes with its last crewmate, and the page it was alone on with it.
+    if (this.pageIndex >= this.pages) this.setPage(this.pages - 1);
     if (!this.multiple) {
       if (!cueing) this.clusterCues = [];
       return legacy;

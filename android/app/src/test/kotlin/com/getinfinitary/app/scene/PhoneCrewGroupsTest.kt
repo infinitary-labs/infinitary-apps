@@ -45,6 +45,45 @@ class PhoneCrewGroupsTest {
         }
     }
 
+    /**
+     * The approved plan for the cloud sandbox providers' groups (INF-24136): by computer each crewmate in a sandbox sits in
+     * its provider's group, named for it, after every computer; by project or with no grouping its seat never depends on
+     * the sandbox once its project is named; and one at a provider this app does not know sits with the first mate. Read
+     * from whole boards the desktop's stage grouped, with every set of providers (generate-phone-scene.ts). Without the
+     * first mate's computer in reach, a provider's group dims with that computer's own crew.
+     */
+    @Test
+    fun eachProvidersCrewSitWhereTheDesktopSeatsThem() {
+        val boards = SceneFixtures.readings("PhoneCrewGroups")["boards"].list
+        assertTrue(boards.isNotEmpty())
+        val projects = listOf(
+            mapOf("id" to "scratch", "name" to "Scratch"),
+            mapOf("id" to "workspace", "name" to "Workspace", "repo" to mapOf("name" to "workspace", "kind" to "personal")),
+            mapOf("id" to "website", "name" to "website", "repo" to mapOf("name" to "website", "kind" to "git")),
+            mapOf("id" to "shop", "name" to "shop", "repo" to mapOf("name" to "shop", "kind" to "git")),
+        )
+        for (reading in boards) {
+            val name = reading["name"].text!!
+            val tasks = reading["crew"].list.map { member ->
+                SceneBoards.task(member["id"].text!!, member["project"].text!!).apply {
+                    member["device"].text?.let { put("executionDeviceId", it) }
+                    member["provider"].text?.let { put("sandbox", mapOf("provider" to it)) }
+                }
+            }
+            val board = SceneBoards.board(1, tasks, projects)
+            fun roster(inReach: Boolean) =
+                PhoneSceneRoster.Cache().read(board, SceneBoards.studio, "Mac", inReach, 1, 1, reading["grouping"].text!!, null)
+            val shown = roster(true)
+            for (task in shown.tasks) assertEquals("$name, ${task.id}", reading["groups"][task.id].text, shown.groupID(task))
+            assertEquals(
+                name,
+                reading["others"].list.map { Triple(it["id"].text, it["name"].text, it["reachable"].bool) },
+                shown.computers.drop(1).map { Triple(it.id, it.name, it.reachable) },
+            )
+            assertTrue(name, roster(false).computers.none { it.reachable })
+        }
+    }
+
     private fun task(id: String, project: String, parent: String? = null, program: Boolean = false) =
         SceneBoards.task(id, project).apply {
             parent?.let { put("parentId", it) }

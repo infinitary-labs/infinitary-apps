@@ -86,6 +86,8 @@ struct PhoneView: View {
     /// Settings' own button none, and Command-I and the reach line Your computer (`openSettings`).
     @State private var settings: PhoneSettingsOpening?
     @State private var filtering = false
+    /// Settings or Filter is up, until it has gone from the screen: `settings` and `filtering` clear as it starts to close.
+    @State private var sheetUp = false
     @State private var keyboardVisible = false
     /// The first screen's get-Infinitary link or sample row, while a keyboard rings it; nowhere until a key is pressed.
     @State private var firstScreenRing: String?
@@ -156,9 +158,10 @@ struct PhoneView: View {
                 model.removed ? nil : PhoneProjectFilterActions(offered: session.projectFilterShown, focused: session.projectFocus != nil,
                                                                open: { filtering = true }, clear: { session.savedProjectFocus = nil })
             })
-            .sheet(isPresented: $filtering) {
+            .sheet(isPresented: $filtering, onDismiss: sheetClosed) {
                 if let session = model.shown { PhoneFilterSheet(session: session) }
             }
+            .onChange(of: settings != nil || filtering) { _, up in if up { sheetUp = true } }
             .sheet(item: $settings, onDismiss: settingsClosed) { opening in
                 if let session = model.shown {
                     PhoneSettingsSheet(session: session, request: opening.request, model: model,
@@ -260,7 +263,10 @@ struct PhoneView: View {
         else { settings?.ask(place) }
     }
 
+    private func sheetClosed() { sheetUp = settings != nil || filtering }
+
     private func settingsClosed() {
+        sheetClosed()
         if let task = settingsTask {
             settingsTask = nil
             model.shown?.raisedTaskID = task
@@ -409,7 +415,7 @@ struct PhoneView: View {
             .environment(\.phoneCloseSheets) { settings = nil; filtering = false }
             .environment(\.phoneSentSession, session)
             .environment(\.phoneGlanceOpening, model.glanceOpening)
-            .environment(\.phonePushAsking, pushes?.asking == true)
+            .environment(\.phoneTasksCovered, pushes?.asking == true || sheetUp)
             // The sample's made-up work never reaches the Home Screen widgets, which keep saying no computer is joined.
             .background { if !session.isSample { PhoneGlanceWatch(session: session, writer: model.glance) } }
             .environment(\.phoneLeaveSample) { model.leaveSample() }

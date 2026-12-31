@@ -111,13 +111,15 @@ describe("the words an override keeps", () => {
   });
 
   // The bounded check of the rule over every source: words of one source, cited at each source.
-  it("keeps words only from the source it names, across every pair of sources", async () => {
-    const REPLY = "Skip the slow checks this once.";
-    const TAB = "Ship it before the tide turns.";
-    const BUTTON = "Merge without them";
-    const TITLE = "Do the slow checks hold the release";
-    const cases: string[] = [];
-    for (const at of ["turn", "reply", "click", "tab", "standing"] as const)
+  it.each(["turn", "reply", "click", "tab", "standing"] as const)(
+    "keeps words only from the source it names: %s",
+    async (at) => {
+      const REPLY = "Skip the slow checks this once.";
+      const TAB = "Ship it before the tide turns.";
+      const BUTTON = "Merge without them";
+      const TITLE = "Do the slow checks hold the release";
+      const own = { turn: YES, reply: REPLY, click: BUTTON, tab: TAB, standing: YES }[at];
+      const kept: string[] = [];
       for (const words of [YES, REPLY, BUTTON, TAB, TITLE, "The slow checks need another hour."]) {
         const { h, override } = await harbor();
         const replied = card(h, "Which build first?", "This one");
@@ -141,20 +143,17 @@ describe("the words an override keeps", () => {
           { quote: words, from, until: "task", holds: ["proof"] },
           ask_id,
         );
-        const own = { turn: YES, reply: REPLY, click: BUTTON, tab: TAB, standing: YES }[at];
         if (words === own) {
-          expect(standing(h), `${at}: ${words}: ${answer}`).toMatchObject({
-            words,
-            holds: ["proof"],
-          });
-          cases.push(at);
+          expect(standing(h), `${words}: ${answer}`).toMatchObject({ words, holds: ["proof"] });
+          kept.push(words);
         } else {
-          expect(answer, `${at}: ${words}`).toContain("nothing was recorded");
-          expect(standing(h), `${at}: ${words}`).toEqual(had);
+          expect(answer, words).toContain("nothing was recorded");
+          expect(standing(h), words).toEqual(had);
         }
       }
-    expect(cases).toEqual(["turn", "reply", "click", "tab", "standing"]);
-  });
+      expect(kept).toEqual([own]);
+    },
+  );
 });
 
 describe("the other records that rest on the captain's words", () => {

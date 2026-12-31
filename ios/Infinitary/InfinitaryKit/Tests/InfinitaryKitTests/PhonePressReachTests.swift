@@ -76,7 +76,7 @@ import Testing
         for (kind, move) in presses {
             await #expect(throws: (any Error).self) { try await session.change(kind, .run, args: ["task-lights", move]) }
             #expect(session.changeNotice?.words == PhoneMessages.phoneSessionOutOfReach(computer: "Studio"), "\(move)")
-            #expect(session.intents.isEmpty, "\(move) is not left drawn")
+            #expect(session.drawnIntents.isEmpty, "\(move) is not left drawn")
         }
         #expect(computer.asked.isEmpty)
     }

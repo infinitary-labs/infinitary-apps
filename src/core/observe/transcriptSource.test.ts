@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir, locateClaudeTranscriptAsync } from "../claude/claudeTranscript";
+import { DSH_TOKEN } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { createCrewmateTranscriptResolver } from "./transcriptSource";
 
@@ -101,5 +102,30 @@ describe("a Claude crewmate's session file in its account's store", () => {
     expect(walks).toHaveBeenCalledTimes(2);
     expect(await walks.mock.results[1]?.value).toBe(renewed);
     expect(resolve(next).path).toBe(renewed);
+  });
+});
+
+// A DeepSeek Harness crewmate holds no Infinitary account: its record is the
+// app's own copy, in the Pi dialect, under the task's record folder.
+describe("a DeepSeek Harness crewmate's record", () => {
+  it("is read from the app's copy in its task's record folder, in the Pi dialect", () => {
+    const root = scratchDir("infinitary-transcript-source-dsh-");
+    const recordDir = join(root, "crewmates", "t-dsh", "sessions");
+    mkdirSync(recordDir, { recursive: true });
+    const record = join(recordDir, "session-0001.jsonl");
+    writeFileSync(record, `${JSON.stringify({ type: "session", version: 3, id: "session-0001" })}\n`);
+    const resolve = createCrewmateTranscriptResolver({
+      backendOf: () => "dsh",
+      configDirOf: () => undefined,
+      recordDirOf: () => recordDir,
+    });
+    const task = {
+      id: "t-dsh",
+      accountId: null,
+      deviceId: null,
+      sessionFile: `${DSH_TOKEN}session-0001`,
+      worktreeDir: join(root, "worktrees", "t-dsh"),
+    } as TaskRecord;
+    expect(resolve(task)).toEqual({ backend: "pi", path: record });
   });
 });
